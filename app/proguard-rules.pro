@@ -1,0 +1,2 @@
+-keep class com.saldovault.app.speech.WhisperNative { *; }
+-keepclasseswithmembernames class * { native <methods>; }
