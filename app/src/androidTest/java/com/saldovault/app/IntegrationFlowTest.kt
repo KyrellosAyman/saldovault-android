@@ -8,7 +8,10 @@ import com.saldovault.app.data.*
 import com.saldovault.core.*
 import kotlinx.coroutines.runBlocking
 import org.junit.*
+import org.junit.Assert.assertNotNull
 import org.junit.runner.RunWith
+import android.graphics.Bitmap
+import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class IntegrationFlowTest {
@@ -21,6 +24,8 @@ class IntegrationFlowTest {
         ui.onNodeWithText("Main currency").performClick();ui.onNodeWithText("EUR").performClick()
         ui.waitUntil(10000){runBlocking{repo.snapshot().setting("currency","EGP")=="EUR"}}
         ui.onNodeWithText("Main currency").assertIsDisplayed();ui.onNodeWithText("EUR",substring=false).assertIsDisplayed()
+        ui.runOnUiThread { ui.activity.onBackPressedDispatcher.onBackPressed() }
+        ui.onNodeWithText("Backup & restore").performScrollTo().assertIsDisplayed()
     }
     @Test fun arabicAndPorcelainSettingsRemainSelectable() {
         ui.waitUntil(120000){ui.onAllNodesWithText("More",useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()}
@@ -30,4 +35,20 @@ class IntegrationFlowTest {
         ui.waitUntil(10000){ui.onAllNodesWithText("العملة الرئيسية").fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText("العملة الرئيسية").performClick();ui.onNodeWithText("USD").performClick();ui.onNodeWithText("اللغة").assertIsDisplayed()
     }
+    @Test fun currencyDialogScreenshotsInBothThemesAndLanguages() {
+        ui.waitUntil(120000){ui.onAllNodesWithText("More",useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()}
+        ui.onNodeWithText("More").performClick();ui.onNodeWithText("Currencies & rates").performScrollTo().performClick()
+        for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
+            runBlocking { repo.setting("theme",theme);repo.setting("language",language) }
+            val label=if(language=="ar")"العملة الرئيسية"else"Main currency"
+            ui.waitUntil(20000){ui.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()};ui.waitForIdle()
+            ui.onNodeWithText(label).performClick()
+            listOf("EGP","EUR","USD").forEach { ui.onNodeWithText(it).assertIsDisplayed() }
+            ui.waitForIdle()
+            val shot=InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot();assertNotNull(shot)
+            val file=File(repoContext().filesDir,"qa-screenshots/rates-$theme-$language.png");file.parentFile!!.mkdirs();file.outputStream().use { shot.compress(Bitmap.CompressFormat.PNG,100,it) };shot.recycle()
+            ui.onNodeWithText(if(language=="ar")"إغلاق"else"Close").performClick()
+        }
+    }
+    private fun repoContext()=InstrumentationRegistry.getInstrumentation().targetContext
 }

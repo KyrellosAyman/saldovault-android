@@ -1,0 +1,26 @@
+# Android validation runbook
+
+Use JDK 17, Gradle 8.13, Android platform 36, NDK 27.0.12077973 and CMake 3.22.1. Set ANDROID_SDK_ROOT to the installed SDK. The build script adds the pinned CMake/Ninja directory to PATH for the Vulkan shader host-tool build. The wrapper distribution hash is pinned.
+
+```
+./scripts/build_android.sh :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+./scripts/build_android.sh :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=com.saldovault.app.UpgradeAndSpeechTest
+```
+
+Never run the complete UpgradeAndSpeechTest class blindly: its installation phases must be selected explicitly. On version 1 install the current test APK and run seedUpgradeMarker. Install version 2 with the same debug certificate and without clearing data, then run verifyUpgradeMarker. The fixture uses synthetic data only. A debug signer upgrade does not establish production-signature custody or a schema migration.
+
+The native Whisper test uses the public whisper.cpp JFK fixture and the multilingual base model only to test Android JNI/inference. Stage ggml-base.bin and jfk.wav inside the test application's files directory using adb run-as. These are test assets, not the production default. Accurate/Turbo and ARM Vulkan remain separate hardware acceptance tests.
+
+PaymentEvidenceTest covers independent source linking, separate-payment confirmation, mortgage reclassification/undo, bank messages arriving after settlement, goal capacity, budget scopes and relative dates. PersistenceTest covers encrypted restart, idempotence, portable restore, validation rollback, SQLCipher plaintext checks, immutable FX and recovery-secret cleanup. IntegrationFlowTest navigates both language/theme selectors and saves synthetic-data screenshots for all four theme/language combinations.
+
+## Required physical-phone acceptance
+
+- Test the minimum supported Android version and a current target-SDK device; include a representative ARM64 Samsung phone. Test 16 KB page-size execution, not just ELF/ZIP alignment.
+- Review every screen/dialog in English and Arabic, dark/light, normal and large text. Verify Cairo daylight-saving transitions against current device time-zone data. Check TalkBack, touch targets, system bars, keyboard/rotation, denied/revoked permissions and lock/task previews.
+- Use a held-out, consented financial speech corpus with Egyptian Arabic, English and natural within-sentence code switches. Measure transcript word errors separately from exact amount/currency/method/category/date errors. Never commit private recordings or financial messages.
+- Run 5/30/60/120-minute sessions with screen lock, calls, microphone competition, backgrounding, storage pressure and process interruption. Record backlog, p50/p95 transcript/extraction latency, peak memory, thermal state and battery use. Host/emulator timing is not phone performance evidence.
+- Test trusted SMS reception/history on a telephony-capable device with sanitized fixtures: purchases, refunds, credit-card repayments, own transfers, reversals, declined/pending items, duplicate multipart/delayed messages, balances, reference numbers, dates and unknown merchants.
+- Register the owner's Google Android OAuth client for the stable package and owned signing certificate. Verify Drive upload/download/hash, cancellation/revocation, full-storage/offline/rate-limit cases, scheduled background execution and clean-phone restore with a different device key.
+- Verify the owned release certificate, same-signer upgrade, signed/minified release build, future non-destructive schema migrations and recovery-key loss behavior. Keep signer/recovery secrets outside Git.
+
+No APK is released while the mandatory gates in RELEASE_GATES.md remain open.

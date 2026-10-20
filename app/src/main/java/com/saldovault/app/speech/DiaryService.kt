@@ -18,6 +18,7 @@ import org.json.JSONObject
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.time.Instant
 import java.util.UUID
 
 /** Foreground capture with encrypted, durable overlapping windows and resumable processing. */
@@ -52,7 +53,7 @@ class DiaryService:Service() {
         keepAwake()
         scope.launch {
             try { if(resume)process(id)else record(id) }
-            finally { wake?.takeIf { it.isHeld }?.release();wake=null;session=null;stopForeground(STOP_FOREGROUND_REMOVE);stopSelf() }
+            finally { wake?.takeIf { it.isHeld }?.release();wake=null;withContext(Dispatchers.Main){session=null;stopForeground(STOP_FOREGROUND_REMOVE);stopSelf(startId)} }
         }
         return START_NOT_STICKY
     }
@@ -61,7 +62,7 @@ class DiaryService:Service() {
         val repo=(application as VaultApp).repository
         val dir=File(noBackupFilesDir,"voice/$id").apply { check(mkdirs()||isDirectory) }
         val secrets=DeviceSecrets(this);var sequence=0;var overlap=ShortArray(0)
-        repo.dao.document(DocumentRow(id,"voice",JSONObject().put("status","recording").put("transcript","").toString()))
+        repo.dao.document(DocumentRow(id,"voice",JSONObject().put("status","recording").put("startedAt",System.currentTimeMillis()).put("transcript","").toString()))
         val processing=scope.launch { process(id) }
         try {
             if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)throw SecurityException("Microphone permission was revoked")
@@ -96,7 +97,7 @@ class DiaryService:Service() {
         val repo=(application as VaultApp).repository;val secrets=DeviceSecrets(this)
         var handle=0L
         try {
-            val model=File(noBackupFilesDir,"models/ggml-base.bin");require(model.exists()){ "Speech model is not installed" }
+            val profile=SpeechModel.valueOf(repo.metadata(listOf("setting")).setting("speechModel","ACCURATE"));val model=File(noBackupFilesDir,"models/${profile.fileName}");require(model.exists()){ "Speech model is not installed" }
             handle=WhisperNative.open(model.absolutePath);require(handle!=0L){"Speech model could not be loaded"}
             var transcript=JSONObject(repo.dao.document(id)?.payload?:"{}").optString("transcript")
             while(true) {
@@ -117,13 +118,13 @@ class DiaryService:Service() {
                     val voice=JSONObject(requireNotNull(repo.dao.document(id)).payload).put("status",if(recording)"recording"else"processing").put("transcript",transcript)
                     repo.dao.document(queued.copy(payload=j.put("status","done").put("transcript",text).toString()))
                     repo.dao.document(DocumentRow(id,"voice",voice.toString()))
-                    CaptureService(repo).ingest(transcript,"voice:$id",replaceDraft=true,provisional=true)
+                    CaptureService(repo).ingest(transcript,"voice:$id",replaceDraft=true,provisional=true,occurredAt=Instant.ofEpochMilli(voice.optLong("startedAt",System.currentTimeMillis())))
                 }
             }
             repo.db.withTransaction {
                 val j=JSONObject(requireNotNull(repo.dao.document(id)).payload)
                 j.put("status",if(j.has("error"))"partial"else"ready")
-                CaptureService(repo).ingest(transcript,"voice:$id",replaceDraft=true,provisional=false)
+                CaptureService(repo).ingest(transcript,"voice:$id",replaceDraft=true,provisional=false,occurredAt=Instant.ofEpochMilli(j.optLong("startedAt",System.currentTimeMillis())))
                 repo.dao.document(DocumentRow(id,"voice",j.toString()))
             }
         }catch(e:CancellationException){throw e}

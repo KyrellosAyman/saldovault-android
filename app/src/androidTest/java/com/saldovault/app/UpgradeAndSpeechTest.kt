@@ -1,0 +1,48 @@
+package com.saldovault.app
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.saldovault.app.data.*
+import com.saldovault.app.speech.WhisperNative
+import com.saldovault.core.*
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.time.Instant
+import java.security.MessageDigest
+
+/** Explicit methods are run before/after installation; no release signer is implied. */
+@RunWith(AndroidJUnit4::class)
+class UpgradeAndSpeechTest {
+    private val context=InstrumentationRegistry.getInstrumentation().targetContext
+    private val repo get()=(context.applicationContext as VaultApp).repository
+    @Test fun seedUpgradeMarker()=runBlocking {
+        repo.seed();repo.createAccount("QA Euro account",Currency.EUR,AccountType.ASSET,123456,PaymentMethod.DEBIT,"0001","qa-upgrade-account")
+        repo.postPayment("qa-upgrade-account","food",12345,EntryKind.EXPENSE,"Synthetic upgrade fixture",Instant.now(),"qa-upgrade-expense")
+        repo.saveCategory(Category("qa-books","Books","كتب","📚","#8DB7F2",listOf("books","كتاب")))
+        repo.setting("qaUpgradeMarker","retained");repo.setting("privacyScreen","false");repo.setting("language","en");repo.setting("theme","dark")
+        DeviceSecrets(context).rememberRecoverySecret("synthetic upgrade recovery phrase".toCharArray())
+        val keyFile=File(context.noBackupFilesDir,"database-key.v1")
+        File(context.noBackupFilesDir,"qa-key-hash").writeBytes(MessageDigest.getInstance("SHA-256").digest(keyFile.readBytes()))
+        assertEquals(111111L,repo.snapshot().balance("qa-upgrade-account"))
+    }
+    @Test fun verifyUpgradeMarker()=runBlocking {
+        val s=repo.snapshot();assertEquals("retained",s.setting("qaUpgradeMarker","missing"));assertEquals(111111L,s.balance("qa-upgrade-account"));assertEquals("EUR",s.accounts.first { it.id=="qa-upgrade-account" }.currency)
+        assertEquals(1,s.entries.count { it.idempotencyKey=="qa-upgrade-expense" });assertTrue(s.categoryRows().any { it.id=="qa-books"&&it.arabic=="كتب" })
+        assertEquals("synthetic upgrade recovery phrase",String(DeviceSecrets(context).recoverySecret()!!))
+        assertArrayEquals(File(context.noBackupFilesDir,"qa-key-hash").readBytes(),MessageDigest.getInstance("SHA-256").digest(File(context.noBackupFilesDir,"database-key.v1").readBytes()))
+    }
+    @Test fun nativeWhisperTranscribesEnglishFixtureOnAndroid() {
+        val files=context.filesDir;val model=File(files,"ggml-base.bin");val wav=File(files,"jfk.wav")
+        assertTrue("Push the public test fixtures before running",model.exists()&&wav.exists())
+        val bytes=wav.readBytes();val buffer=ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);assertEquals("RIFF",String(bytes,0,4));var offset=12;var dataStart=-1;var dataSize=0
+        while(offset+8<=bytes.size){val name=String(bytes,offset,4);val size=buffer.getInt(offset+4);require(size>=0&&offset+8L+size<=bytes.size);if(name=="data"){dataStart=offset+8;dataSize=size;break};offset+=8+size+(size%2)}
+        assertTrue(dataStart>=0);buffer.position(dataStart);val samples=FloatArray(dataSize/2){buffer.short/32768f}
+        val handle=WhisperNative.open(model.absolutePath);assertTrue(handle!=0L)
+        try { val text=String(requireNotNull(WhisperNative.transcribe(handle,samples,2))).lowercase();assertTrue(text,text.contains("fellow")&&text.contains("country")) }finally{WhisperNative.close(handle);samples.fill(0f);bytes.fill(0)}
+    }
+}

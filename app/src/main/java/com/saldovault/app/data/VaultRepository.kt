@@ -21,7 +21,9 @@ class VaultRepository(val db:VaultDatabase) {
     val dao=db.dao()
     val state=combine(dao.observeAccounts(),dao.observeEntries(),dao.observeDocuments()) { a,e,d -> VaultState(a,e.map { it.domain() },d) }
     suspend fun snapshot()=VaultState(dao.accounts(),dao.entries().map { it.domain() },dao.documents())
+    suspend fun metadata(kinds:List<String>)=VaultState(dao.accounts(),emptyList(),dao.documentsOfKinds(kinds))
     suspend fun setting(id:String,value:String)=dao.document(DocumentRow("setting:$id","setting",value))
+    suspend fun possiblePayments(account:String,amount:Money,kind:EntryKind,at:Instant)=RecordMatcher.possible(dao.activePayments(account,kind.name,at.minusSeconds(86400).toEpochMilli(),at.plusSeconds(86400).toEpochMilli()).map { it.domain() },account,amount,kind,at)
     suspend fun seed()=db.withTransaction {
         if(dao.document("setting:initialized")!=null)return@withTransaction
         for(c in Currency.entries) {
@@ -48,10 +50,11 @@ class VaultRepository(val db:VaultDatabase) {
         for(cur in Currency.entries)if(dao.accounts().none { it.id=="${c.id}:$cur" })dao.account(AccountRow("${c.id}:$cur",c.english,cur.name,"EXPENSE"))
     }
     suspend fun saveCategory(c:Category)=db.withTransaction { saveCategoryInside(c) }
-    suspend fun createAccount(name:String,currency:Currency,type:AccountType,opening:Long,method:PaymentMethod?,suffix:String?)=db.withTransaction {
+    suspend fun createAccount(name:String,currency:Currency,type:AccountType,opening:Long,method:PaymentMethod?,suffix:String?,id:String=UUID.randomUUID().toString())=db.withTransaction {
         require(name.isNotBlank()&&name.length<=80&&type in Ledger.userTypes)
         require(suffix.isNullOrBlank()||Regex("\\d{4}").matches(suffix))
-        val id=UUID.randomUUID().toString();val row=AccountRow(id,name.trim(),currency.name,type.name);dao.account(row)
+        if(dao.accounts().any { it.id==id })return@withTransaction
+        val row=AccountRow(id,name.trim(),currency.name,type.name);dao.account(row)
         if(method!=null)dao.document(DocumentRow("instrument:$id","instrument",JSONObject().put("account",id).put("method",method.name).put("suffix",suffix).toString()))
         if(opening!=0L) {
             val at=Instant.now();val e=JournalEntry(UUID.randomUUID().toString(),"opening:$id",EntryKind.OPENING,at,"Opening balance",listOf(Posting(id,opening,currency),Posting("equity:$currency",Math.negateExact(opening),currency)))
@@ -66,7 +69,7 @@ class VaultRepository(val db:VaultDatabase) {
     }
     suspend fun post(entry:JournalEntry)=db.withTransaction { postInside(entry) }
     suspend fun split(accountId:String,parts:List<Pair<String,Long>>,note:String,at:Instant,key:String)=db.withTransaction {
-        val s=snapshot();val account=s.accounts.first { it.id==accountId }.domain()
+        val s=metadata(listOf("fx"));val account=s.accounts.first { it.id==accountId }.domain()
         val categories=parts.map { (id,n)->s.accounts.first { it.id=="$id:${account.currency}" }.domain() to Money(n,account.currency) }
         val fx=s.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
         postInside(Ledger.splitPayment(UUID.randomUUID().toString(),key,account,categories,at,note,fx?.id))
@@ -89,13 +92,13 @@ class VaultRepository(val db:VaultDatabase) {
         dao.updateAccount(a.copy(archived=archived))
     }
     suspend fun postPayment(accountId:String,categoryId:String,amount:Long,kind:EntryKind,note:String,at:Instant,key:String=UUID.randomUUID().toString(),evidence:String?=null) = db.withTransaction {
-        val state=snapshot();val a=state.accounts.first { it.id==accountId }.domain();val id=if(kind==EntryKind.INCOME)"income:${a.currency}" else "$categoryId:${a.currency}"
+        val state=metadata(listOf("fx"));val a=state.accounts.first { it.id==accountId }.domain();val id=if(kind==EntryKind.INCOME)"income:${a.currency}" else "$categoryId:${a.currency}"
         val category=state.accounts.first { it.id==id }.domain()
         val quote=state.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
         postInside(Ledger.payment(UUID.randomUUID().toString(),key,a,category,Money(amount,a.currency),kind,note,at,quote?.id,evidence))
     }
     suspend fun saveFx(f:FxSnapshot)=db.withTransaction {
-        require(f.acceptsAfter(snapshot().latestFx())) { "Older FX snapshot rejected" }
+        require(f.acceptsAfter(metadata(listOf("fx")).latestFx())) { "Older FX snapshot rejected" }
         val previous=dao.document(f.id)?.let { JsonCodec.readFx(JSONObject(it.payload)) }
         if(previous?.perUsd==f.perUsd)return@withTransaction
         // Providers can revise the same effective timestamp. Never rewrite a rate used by history.
@@ -126,6 +129,8 @@ class VaultRepository(val db:VaultDatabase) {
             "instrument"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString("account")]);require(a.type in Ledger.userTypes);PaymentMethod.valueOf(p.getString("method"))}
             "recurring"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString("account")]);require(a.currency.name==p.getString("currency")&&p.getLong("minor")>0&&p.getString("category") in categoryIds);com.saldovault.app.integration.PlanCodec.recurrence(row.id,p).dateAt(0)}
             "occurrence"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString("account")]);require(a.currency.name==p.getString("currency")&&p.getString("category") in categoryIds);com.saldovault.app.integration.PlanCodec.installment(row.id,p).remaining()}
+            "budgets","goals"->{val p=JSONObject(row.payload);Currency.valueOf(p.getString("currency"));require(p.getLong("target")>0&&p.getString("name").isNotBlank());p.optional("account")?.let { account->require(map[account]?.type in Ledger.userTypes);if(row.kind=="goals")require(map[account]?.currency?.name==p.getString("currency")&&map[account]?.type==AccountType.ASSET) };p.optional("category")?.let { require(it in categoryIds) };if(row.kind=="goals")require(p.optLong("allocated",0) in 0..p.getLong("target"))}
+            "captureLink"->{val p=JSONObject(row.payload);require(entries.any { it.id==p.getString("entry") }&&docs.any { it.id==p.getString("evidence")&&it.kind=="source" })}
             "voicechunk"->error("Device-specific audio paths are not a portable backup")
         } }
         dao.clearPostings();dao.clearEntries();dao.clearAccounts();dao.clearDocuments()

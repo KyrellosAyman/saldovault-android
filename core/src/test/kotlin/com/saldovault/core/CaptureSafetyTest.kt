@@ -1,0 +1,26 @@
+package com.saldovault.core
+
+import org.junit.Assert.*
+import org.junit.Test
+import java.time.Instant
+
+class CaptureSafetyTest {
+    private val bank=Account("bank","Bank",Currency.EGP,AccountType.ASSET)
+    private val card=Account("card","Card",Currency.EGP,AccountType.LIABILITY)
+    private val food=Account("food:EGP","Food",Currency.EGP,AccountType.EXPENSE)
+    private val categories=listOf(Category("food","Food","طعام","🍽","#D9B76A",listOf("coffee","قهوة")))
+    private fun parse(text:String)=FinancialParser.parse(text,listOf(bank,card),listOf(Instrument("bank",PaymentMethod.DEBIT,"4821"),Instrument("card",PaymentMethod.CREDIT,"9216")),categories).single()
+    @Test fun declinedAndPendingPurchasesCannotBeAutomated(){listOf("Paid EGP 250 debit card ending 4821 coffee declined","Paid EGP 250 debit card ending 4821 coffee pending","شراء ٢٥٠ جنيه credit card ending 9216 قهوة مرفوض").forEach { val c=parse(it);assertNull(c.kind);assertTrue(c.issues.contains("not_a_confirmed_payment"));assertFalse(c.canAutoPost(true,true,false)) }}
+    @Test fun creditToLiabilityIsNeverSalaryByAssumption(){val c=parse("EGP 250 credited to credit card ending 9216");assertNull(c.kind);assertTrue(c.issues.contains("card_credit_requires_refund_or_transfer"))}
+    @Test fun refundReducesExpenseRatherThanCreatingIncome(){val c=parse("Refund EGP 250 credited to credit card ending 9216 coffee");assertEquals(EntryKind.REFUND,c.kind);assertEquals("food",c.categoryId);assertTrue(c.issues.isEmpty())}
+    @Test fun arabicRefundRecognized(){assertEquals(EntryKind.REFUND,parse("استرداد ٢٥٠ جنيه debit card ending 4821 قهوة").kind)}
+    @Test fun explicitDebitCannotSilentlySelectMappedCreditCard(){val c=parse("Paid EGP 250 with debit card ending 9216 coffee");assertTrue(c.issues.contains("method_conflict"));assertFalse(c.canAutoPost(true,true,false))}
+    @Test fun unknownCardSuffixCannotDefaultToOnlyBankAccount(){val c=parse("Paid EGP 250 with debit card ending 1111 coffee");assertTrue(c.issues.contains("unknown_card_suffix"));assertFalse(c.canAutoPost(true,true,false))}
+    @Test fun bankTemplatePreservesAmountPolarity(){assertNotEquals(SmsTemplate.shape("Paid -250 EGP"),SmsTemplate.shape("Paid +250 EGP"));assertNotEquals(SmsTemplate.shape("Paid −250 EGP"),SmsTemplate.shape("Paid 250 EGP"))}
+    private val at=Instant.parse("2026-10-20T12:00:00Z")
+    private fun entry(id:String="one",time:Instant=at)=Ledger.payment(id,id,bank,food,Money(25000,Currency.EGP),EntryKind.EXPENSE,"Coffee",time)
+    @Test fun matchingIsOnlyASuggestionAndKeepsRepeatedPurchases(){val a=entry();val b=entry("two",at.plusSeconds(60));assertEquals(listOf("one","two"),RecordMatcher.possible(listOf(a,b),"bank",Money(25000,Currency.EGP),EntryKind.EXPENSE,at).map { it.id })}
+    @Test fun matchingRespectsAccountCurrencyDirectionAmountAndTime(){val e=entry();assertTrue(RecordMatcher.possible(listOf(e),"card",Money(25000,Currency.EGP),EntryKind.EXPENSE,at).isEmpty());assertTrue(RecordMatcher.possible(listOf(e),"bank",Money(25000,Currency.EUR),EntryKind.EXPENSE,at).isEmpty());assertTrue(RecordMatcher.possible(listOf(e),"bank",Money(25000,Currency.EGP),EntryKind.REFUND,at).isEmpty());assertTrue(RecordMatcher.possible(listOf(e),"bank",Money(25001,Currency.EGP),EntryKind.EXPENSE,at).isEmpty());assertTrue(RecordMatcher.possible(listOf(e),"bank",Money(25000,Currency.EGP),EntryKind.EXPENSE,at.plusSeconds(86401)).isEmpty())}
+    @Test fun reversedEntryIsNotSuggested(){val e=entry();assertTrue(RecordMatcher.possible(listOf(e,e.reversal("void",at)),"bank",Money(25000,Currency.EGP),EntryKind.EXPENSE,at).isEmpty())}
+    @Test fun bankMessagesCanLinkBothSidesOfAlreadyRecordedCardRepayment(){val transfer=Ledger.transfer("repayment","repayment",bank,card,Money(25000,Currency.EGP),Money(25000,Currency.EGP),at,"Card repayment");assertEquals(1,RecordMatcher.possible(listOf(transfer),"bank",Money(25000,Currency.EGP),EntryKind.EXPENSE,at).size);assertEquals(1,RecordMatcher.possible(listOf(transfer),"card",Money(25000,Currency.EGP),EntryKind.INCOME,at).size);assertTrue(RecordMatcher.possible(listOf(transfer),"card",Money(25000,Currency.EGP),EntryKind.REFUND,at).isEmpty())}
+}

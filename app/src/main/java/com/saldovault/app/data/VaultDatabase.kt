@@ -29,8 +29,10 @@ interface VaultDao {
     @Query("SELECT * FROM documents") fun observeDocuments():Flow<List<DocumentRow>>
     @Query("SELECT * FROM accounts") suspend fun accounts():List<AccountRow>
     @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC") suspend fun entries():List<EntryWithPostings>
+    @Transaction @Query("SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN :from AND :until AND (e.kind=:kind OR (:kind='EXPENSE' AND e.kind='INSTALLMENT') OR (:kind IN ('EXPENSE','INCOME') AND e.kind='TRANSFER')) AND EXISTS (SELECT 1 FROM postings p WHERE p.entryId=e.id AND p.accountId=:account) AND NOT EXISTS (SELECT 1 FROM entries r WHERE r.reversesId=e.id) ORDER BY e.occurredAt DESC") suspend fun activePayments(account:String,kind:String,from:Long,until:Long):List<EntryWithPostings>
     @Query("SELECT * FROM documents") suspend fun documents():List<DocumentRow>
     @Query("SELECT * FROM documents WHERE kind=:kind AND id LIKE :prefix") suspend fun documentsByPrefix(kind:String,prefix:String):List<DocumentRow>
+    @Query("SELECT * FROM documents WHERE kind IN (:kinds)") suspend fun documentsOfKinds(kinds:List<String>):List<DocumentRow>
     @Query("SELECT * FROM documents WHERE id=:id") suspend fun document(id:String):DocumentRow?
     @Insert(onConflict=OnConflictStrategy.ABORT) suspend fun account(row:AccountRow)
     @Update suspend fun updateAccount(row:AccountRow)

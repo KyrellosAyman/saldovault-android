@@ -83,5 +83,20 @@ class PersistenceTest {
         repo.saveFx(first);repo.postPayment(id,"food",10000,EntryKind.EXPENSE,"Meal",now,"fx-locked");repo.saveFx(first.copy(fetchedAt=now.plusSeconds(2),perUsd=first.perUsd+(Currency.EGP to java.math.BigDecimal("55"))))
         val s=repo.snapshot();assertEquals(2,s.fxSnapshots().size);val e=s.entries.first { it.idempotencyKey=="fx-locked" };assertEquals(first.id,e.fxSnapshotId);assertEquals(500000L,s.fxSnapshots().first { it.id==e.fxSnapshotId }.convert(Money(10000,Currency.EUR),Currency.EGP).minor);assertEquals(550000L,s.latestFx()!!.convert(Money(10000,Currency.EUR),Currency.EGP).minor)
     }
+    @Test fun repeatedAccountSaveKeepsOneOpeningBalance()=runBlocking {
+        val repo=VaultRepository(db);repo.seed();repeat(3){repo.createAccount("Cash",Currency.EGP,AccountType.ASSET,1000,PaymentMethod.CASH,null,"stable-account-id")};assertEquals(1,repo.snapshot().accounts.count { it.type=="ASSET" });assertEquals(1000L,repo.snapshot().balance("stable-account-id"))
+    }
+    @Test fun growingDiaryReplacesProvisionalDraftWithoutPostingMoney()=runBlocking {
+        val repo=VaultRepository(db);repo.seed();repo.createAccount("Cash",Currency.EGP,AccountType.ASSET,100000,PaymentMethod.CASH,null);val capture=com.saldovault.app.integration.CaptureService(repo)
+        capture.ingest("I paid 50 EGP cash for coffee","voice:test",replaceDraft=true,provisional=true)
+        capture.ingest("I paid 150 EGP cash for coffee","voice:test",replaceDraft=true,provisional=false)
+        val s=repo.snapshot();assertEquals(1,s.docs("candidate").size);val candidate=org.json.JSONObject(s.docs("candidate").single().payload);assertEquals(15000L,candidate.getLong("minor"));assertFalse(candidate.getBoolean("provisional"));assertEquals(100000L,s.balance(s.userAccountId()))
+    }
     private fun VaultState.userAccountId()=accounts.first { it.type=="ASSET" }.id
+    @Test fun failedBackupRestoreWipesPasswordAndKeepsLedger()=runBlocking {
+        val repo=VaultRepository(db);repo.seed();repo.createAccount("Cash",Currency.EGP,AccountType.ASSET,12345,PaymentMethod.CASH,null)
+        val encrypted=BackupCrypto.encrypt(repo.exportJson(),"synthetic correct recovery phrase".toCharArray());val wrong="synthetic wrong recovery phrase".toCharArray()
+        assertTrue(runCatching { com.saldovault.app.integration.DriveBackup(repo).restore(encrypted,wrong) }.isFailure)
+        assertTrue(wrong.all { it=='\u0000' });assertEquals(12345L,repo.snapshot().balance(repo.snapshot().userAccountId()))
+    }
 }

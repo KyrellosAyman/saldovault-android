@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.room.withTransaction
@@ -17,43 +18,78 @@ import java.time.*
 import java.util.UUID
 
 @Composable fun AccountEditor(model:VaultModel,close:()->Unit) {
-    var name by remember { mutableStateOf("") };var currency by remember { mutableStateOf("EGP") };var kind by remember { mutableStateOf("DEBIT") };var opening by remember { mutableStateOf("0") };var suffix by remember { mutableStateOf("") }
-    Editor(tr("New account","حساب جديد"),close,{model.execute(onSuccess=close) { val money=Money.parse(opening,Currency.valueOf(currency));val type=if(kind=="CREDIT")AccountType.LIABILITY else AccountType.ASSET;require(type!=AccountType.LIABILITY||money.minor>=0);model.repo.createAccount(name,money.currency,type,if(type==AccountType.LIABILITY)Math.negateExact(money.minor)else money.minor,PaymentMethod.valueOf(kind),suffix.ifBlank { null }) }}) {
+    var name by rememberSaveable { mutableStateOf("") };var currency by rememberSaveable { mutableStateOf("EGP") };var kind by rememberSaveable { mutableStateOf("DEBIT") };var opening by rememberSaveable { mutableStateOf("0") };var suffix by rememberSaveable { mutableStateOf("") }
+    val accountKey=rememberSaveable { UUID.randomUUID().toString() }
+    Editor(tr("New account","حساب جديد"),close,{model.execute(onSuccess=close) { val money=Money.parse(opening,Currency.valueOf(currency));val type=if(kind=="CREDIT")AccountType.LIABILITY else AccountType.ASSET;require(type!=AccountType.LIABILITY||money.minor>=0);model.repo.createAccount(name,money.currency,type,if(type==AccountType.LIABILITY)Math.negateExact(money.minor)else money.minor,PaymentMethod.valueOf(kind),suffix.ifBlank { null },accountKey) }}) {
         Field(tr("Account name","اسم الحساب"),name,{name=it});Choice(tr("Currency","العملة"),currency,Currency.entries.map { it.name to it.name }){currency=it};Choice(tr("Account type","نوع الحساب"),kind,listOf("DEBIT" to tr("Bank / debit","بنك / خصم مباشر"),"CASH" to tr("Cash","نقدي"),"CREDIT" to tr("Credit card / liability","بطاقة ائتمان / التزام"))){kind=it};Field(if(kind=="CREDIT")tr("Opening amount owed","الدين الافتتاحي")else tr("Opening balance","الرصيد الافتتاحي"),opening,{opening=it},numeric=true);if(kind!="CASH")Field(tr("Card last 4 digits · optional","آخر ٤ أرقام للبطاقة · اختياري"),suffix,{suffix=it},numeric=true)
     }
 }
 @Composable fun EntryEditor(s:VaultState,model:VaultModel,close:()->Unit) {
-    var account by remember { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var category by remember { mutableStateOf("food") };var kind by remember { mutableStateOf("EXPENSE") };var amount by remember { mutableStateOf("") };var note by remember { mutableStateOf("") };var date by remember { mutableStateOf(LocalDate.now(ZoneId.of("Africa/Cairo")).toString()) }
-    Editor(tr("Add transaction","إضافة معاملة"),close,{model.execute(onSuccess=close) { val a=s.accounts.first { it.id==account };val n=Money.parse(amount,Currency.valueOf(a.currency));require(n.minor>0);val at=LocalDate.parse(Digits.normalize(date)).let { d->if(d==LocalDate.now(ZoneId.of("Africa/Cairo")))Instant.now()else d.atTime(12,0).atZone(ZoneId.of("Africa/Cairo")).toInstant() };require(at.atZone(ZoneId.of("Africa/Cairo")).toLocalDate()<=LocalDate.now(ZoneId.of("Africa/Cairo")));model.repo.postPayment(account,category,n.minor,EntryKind.valueOf(kind),note.ifBlank { if(kind=="INCOME")"Income"else s.categoryRows().first { it.id==category }.english },at) }}) {
+    var account by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var category by rememberSaveable { mutableStateOf("food") };var kind by rememberSaveable { mutableStateOf("EXPENSE") };var amount by rememberSaveable { mutableStateOf("") };var note by rememberSaveable { mutableStateOf("") };var date by rememberSaveable { mutableStateOf(LocalDate.now(ZoneId.of("Africa/Cairo")).toString()) }
+    val entryKey=rememberSaveable { UUID.randomUUID().toString() }
+    Editor(tr("Add transaction","إضافة معاملة"),close,{model.execute(onSuccess=close) { val a=s.accounts.first { it.id==account };val n=Money.parse(amount,Currency.valueOf(a.currency));require(n.minor>0);val at=LocalDate.parse(Digits.normalize(date)).let { d->if(d==LocalDate.now(ZoneId.of("Africa/Cairo")))Instant.now()else d.atTime(12,0).atZone(ZoneId.of("Africa/Cairo")).toInstant() };require(at.atZone(ZoneId.of("Africa/Cairo")).toLocalDate()<=LocalDate.now(ZoneId.of("Africa/Cairo")));model.repo.postPayment(account,category,n.minor,EntryKind.valueOf(kind),note.ifBlank { if(kind=="INCOME")"Income"else s.categoryRows().first { it.id==category }.english },at,key=entryKey) }}) {
         Choice(tr("Type","النوع"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","استرداد"))){kind=it};Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it};Field(tr("Amount in account currency","المبلغ بعملة الحساب")+" · "+(s.accounts.firstOrNull { it.id==account }?.currency?:""),amount,{amount=it},numeric=true);Field(tr("Merchant or note","التاجر أو ملاحظة"),note,{note=it});if(kind!="INCOME")Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it};Field(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it})
     }
 }
 @Composable fun TransferEditor(s:VaultState,model:VaultModel,close:()->Unit) {
-    var source by remember { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var destination by remember { mutableStateOf(s.userAccounts().getOrNull(1)?.id?:"") };var debit by remember { mutableStateOf("") };var credit by remember { mutableStateOf("") };var fees by remember { mutableStateOf("0") }
+    var source by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var destination by rememberSaveable { mutableStateOf(s.userAccounts().getOrNull(1)?.id?:"") };var debit by rememberSaveable { mutableStateOf("") };var credit by rememberSaveable { mutableStateOf("") };var fees by rememberSaveable { mutableStateOf("0") }
+    val transferKey=rememberSaveable { UUID.randomUUID().toString() }
     val a=s.accounts.firstOrNull { it.id==source };val b=s.accounts.firstOrNull { it.id==destination }
-    Editor(tr("Transfer / card repayment","تحويل / سداد بطاقة"),close,{model.execute(onSuccess=close) { require(a!=null&&b!=null);val from=a.domain();val to=b.domain();val out=Money.parse(debit,from.currency);val into=if(from.currency==to.currency)out else Money.parse(credit,to.currency);val fee=Money.parse(fees,from.currency);val feeAccount=s.accounts.first { it.id=="interest:${a.currency}" }.domain();model.repo.post(Ledger.transfer(UUID.randomUUID().toString(),UUID.randomUUID().toString(),from,to,out,into,Instant.now(),"Transfer · ${a.name} → ${b.name}",fee,feeAccount)) }}) {
+    Editor(tr("Transfer / card repayment","تحويل / سداد بطاقة"),close,{model.execute(onSuccess=close) { require(a!=null&&b!=null);val from=a.domain();val to=b.domain();val out=Money.parse(debit,from.currency);val into=if(from.currency==to.currency)out else Money.parse(credit,to.currency);val fee=Money.parse(fees,from.currency);val feeAccount=s.accounts.first { it.id=="interest:${a.currency}" }.domain();model.repo.post(Ledger.transfer(UUID.randomUUID().toString(),transferKey,from,to,out,into,Instant.now(),"Transfer · ${a.name} → ${b.name}",fee,feeAccount)) }}) {
         Choice(tr("From","من"),source,accountOptions(s)){source=it};Choice(tr("To","إلى"),destination,accountOptions(s)){destination=it};Field(tr("Actual amount debited","المبلغ الفعلي المخصوم")+" · "+a?.currency,debit,{debit=it},numeric=true);if(a?.currency!=b?.currency)Field(tr("Actual amount received","المبلغ الفعلي المستلم")+" · "+b?.currency,credit,{credit=it},numeric=true);Field(tr("Actual fee · source currency","الرسوم الفعلية · بعملة المصدر"),fees,{fees=it},numeric=true);Caption(tr("Own-account transfers do not create income or duplicate expenses.","التحويل بين حساباتك لا يضيف دخلاً أو مصروفاً مكرراً."))
     }
 }
 @Composable fun CaptureEditor(model:VaultModel,close:()->Unit) {
-    var text by remember { mutableStateOf("") }
-    Editor(tr("Tell your day","احكِ يومك"),close,{model.execute(onSuccess=close) { require(text.isNotBlank());CaptureService(model.repo).ingest(text,"manual-text:"+UUID.randomUUID()) }}) { Field(tr("Arabic + English","عربي + English"),text,{text=it},lines=5);Caption(tr("Review the extracted details before posting. Unknown amounts, intent or accounts stay unresolved.","راجع التفاصيل المكتشفة قبل الحفظ. المبلغ أو النية أو الحساب غير الواضح يظل للمراجعة.")) }
+    var text by rememberSaveable { mutableStateOf("") }
+    val captureKey=rememberSaveable { UUID.randomUUID().toString() }
+    Editor(tr("Tell your day","احكِ يومك"),close,{model.execute(onSuccess=close) { require(text.isNotBlank());CaptureService(model.repo).ingest(text,"manual-text:"+captureKey) }}) { Field(tr("Arabic + English","عربي + English"),text,{text=it},lines=5);Caption(tr("Review the extracted details before posting. Unknown amounts, intent or accounts stay unresolved.","راجع التفاصيل المكتشفة قبل الحفظ. المبلغ أو النية أو الحساب غير الواضح يظل للمراجعة.")) }
 }
 @Composable fun CategoryEditor(s:VaultState,model:VaultModel,id:String?,close:()->Unit) {
-    val old=s.categoryRows().firstOrNull { it.id==id };var english by remember { mutableStateOf(old?.english?:"") };var arabic by remember { mutableStateOf(old?.arabic?:"") };var icon by remember { mutableStateOf(old?.icon?:"✈") };var color by remember { mutableStateOf(old?.accent?:"#D9B76A") };var aliases by remember { mutableStateOf(old?.aliases?.joinToString(", ")?:"") }
-    Editor(tr("Category studio","تصميم الفئة"),close,{model.execute(onSuccess=close) { require(s.categoryRows().none { it.id!=id&&CategoryResolver.normalize(it.english)==CategoryResolver.normalize(english) });model.repo.saveCategory(Category(id?:UUID.randomUUID().toString(),english,arabic,icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() })) }}) {
+    val old=s.categoryRows().firstOrNull { it.id==id };var english by rememberSaveable { mutableStateOf(old?.english?:"") };var arabic by rememberSaveable { mutableStateOf(old?.arabic?:"") };var icon by rememberSaveable { mutableStateOf(old?.icon?:"✈") };var color by rememberSaveable { mutableStateOf(old?.accent?:"#D9B76A") };var aliases by rememberSaveable { mutableStateOf(old?.aliases?.joinToString(", ")?:"") }
+    val categoryKey=rememberSaveable { id?:UUID.randomUUID().toString() }
+    Editor(tr("Category studio","تصميم الفئة"),close,{model.execute(onSuccess=close) { require(s.categoryRows().none { it.id!=id&&CategoryResolver.normalize(it.english)==CategoryResolver.normalize(english) });model.repo.saveCategory(Category(categoryKey,english,arabic,icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() })) }}) {
         Field(tr("English name","الاسم بالإنجليزية"),english,{english=it});Field(tr("Arabic name","الاسم بالعربية"),arabic,{arabic=it});Choice(tr("Icon","الأيقونة"),icon,listOf("🍽","☕","🛒","🚗","✈","⌂","♥","🎓","🎁","🐾","🏋","💼","🏦","💎","🤝","👶","⛽","👕","💻","🌳").map { it to it }){icon=it};Field(tr("Accent · #RRGGBB","لون التمييز · #RRGGBB"),color,{color=it});Field(tr("Also understand · comma separated","كلمات بنفس المعنى · مفصولة بفاصلة"),aliases,{aliases=it},lines=2)
     }
 }
 @Composable fun ReviewPage(s:VaultState,model:VaultModel) {
     if(s.docs("candidate").isEmpty())Caption(tr("All caught up. No entries waiting for review.","تمت المراجعة. لا توجد معاملات معلقة."))
-    s.docs("candidate").forEach { row -> key(row.id) {
-        val j=JSONObject(row.payload);val source=s.documents.firstOrNull { it.id==j.getString("evidence") }?.let { JSONObject(it.payload) };var approve by remember { mutableStateOf(false) };var account by remember { mutableStateOf(j.optional("account")?:"") };var category by remember { mutableStateOf(j.optional("category")?.takeIf { it!="income" }?:"food") };var kind by remember { mutableStateOf(j.optional("kind")?:"") };var amount by remember { mutableStateOf(if(j.isNull("minor"))""else BigDecimal.valueOf(j.getLong("minor"),2).toPlainString()) }
+    s.docs("candidate").forEach { row -> key(row.id,row.payload) {
+        val j=JSONObject(row.payload)
+        val source=s.documents.firstOrNull { it.id==j.getString("evidence") }?.let { JSONObject(it.payload) }
+        var approve by rememberSaveable { mutableStateOf(false) }
+        var account by rememberSaveable { mutableStateOf(j.optional("account")?:"") }
+        var category by rememberSaveable { mutableStateOf(j.optional("category")?.takeIf { it!="income" }?:"food") }
+        var kind by rememberSaveable { mutableStateOf(j.optional("kind")?:"") }
+        var amount by rememberSaveable { mutableStateOf(if(j.isNull("minor"))""else BigDecimal.valueOf(j.getLong("minor"),2).toPlainString()) }
+        var date by rememberSaveable { mutableStateOf(Instant.ofEpochMilli(j.optLong("occurredAt",System.currentTimeMillis())).atZone(ZoneId.of("Africa/Cairo")).toLocalDate().toString()) }
+        val at=runCatching { LocalDate.parse(Digits.normalize(date)).atTime(12,0).atZone(ZoneId.of("Africa/Cairo")).toInstant().let { minOf(it,Instant.now()) } }.getOrNull()
+        val value=runCatching { Money.parse(amount,Currency.valueOf(s.accounts.first { it.id==account }.currency)) }.getOrNull()?.takeIf { it.minor>0 }
+        val type=runCatching { EntryKind.valueOf(kind) }.getOrNull()
+        val matches=if(value!=null&&type in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&at!=null)RecordMatcher.possible(s.entries,account,value,type!!,at)else emptyList()
+        var existing by rememberSaveable(account,amount,kind,date) { mutableStateOf("") }
+        var separate by rememberSaveable(account,amount,kind,date) { mutableStateOf(false) }
         SurfaceCard {
-            Text(j.getString("text"));if(j.optBoolean("provisional",false))Caption(tr("Live draft · stop recording to confirm the full diary","مسودة مباشرة · أوقف التسجيل لتأكيد اليومية كاملة"));if(j.getJSONArray("issues").length()>0)Caption(tr("Check the amount, intent, account and category carefully.","راجع المبلغ ونوع المعاملة والحساب والفئة بعناية."))
-            Choice(tr("Type","نوع المعاملة"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"))){kind=it};Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it};Field(tr("Actual amount · account currency","المبلغ الفعلي · بعملة الحساب"),amount,{amount=it},numeric=true);if(kind!="INCOME")Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it}
+            Text(j.getString("text"))
+            if(j.optBoolean("provisional",false))Caption(tr("Live draft · stop recording to confirm the full diary","مسودة مباشرة · أوقف التسجيل لتأكيد اليومية كاملة"))
+            if(j.getJSONArray("issues").length()>0)Caption(tr("Check the amount, date, intent, account and category carefully.","راجع المبلغ والتاريخ ونوع المعاملة والحساب والفئة بعناية."))
+            Choice(tr("Type","نوع المعاملة"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","مبلغ مسترد"))){kind=it}
+            Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it}
+            Field(tr("Actual amount · account currency","المبلغ الفعلي · بعملة الحساب"),amount,{amount=it},numeric=true)
+            Field(tr("Payment date · YYYY-MM-DD","تاريخ المعاملة · سنة-شهر-يوم"),date,{date=it})
+            if(kind!="INCOME")Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it}
+            if(matches.isNotEmpty()) {
+                Notice(tr("A similar payment is already in your ledger. Is this the same payment?","توجد معاملة مشابهة في السجل. هل هذه هي نفس المعاملة؟"))
+                Choice(tr("Link an existing record","ربط بمعاملة موجودة"),existing,listOf("" to tr("Choose a record","اختر معاملة"))+matches.map { it.id to (it.occurredAt.atZone(ZoneId.of("Africa/Cairo")).toLocalDate().toString()+" · "+it.note) }){existing=it;separate=false}
+                Row { Checkbox(checked=separate,onCheckedChange={separate=it;if(it)existing=""});Text(tr("This was a separate payment","هذه معاملة أخرى مستقلة"),modifier=Modifier.weight(1f)) }
+            }
             if(source?.optional("sender")!=null)Row{Checkbox(checked=approve,onCheckedChange={approve=it});Text(tr("Automatically recognize this exact bank template next time","التعرف التلقائي على نفس صيغة رسالة البنك لاحقاً"),modifier=Modifier.weight(1f))}
-            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button(enabled=!j.optBoolean("provisional",false),onClick={model.execute { val a=s.accounts.first { it.id==account };val value=Money.parse(amount,Currency.valueOf(a.currency));require(value.minor>0);require(kind in listOf("EXPENSE","INCOME"));model.repo.db.withTransaction { model.repo.postPayment(account,category,value.minor,EntryKind.valueOf(kind),j.getString("text"),Instant.ofEpochMilli(j.optLong("occurredAt",System.currentTimeMillis())),row.id,j.getString("evidence"));model.repo.dao.deleteDocument(row.id);if(approve&&source?.optional("sender")!=null)CaptureService(model.repo).approveTemplate(source.getString("sender"),j.getString("text"),account,value.currency,EntryKind.valueOf(kind),if(kind=="INCOME")"income"else category);if(kind=="EXPENSE")model.repo.dao.document(DocumentRow("learned:"+FinancialParser.fingerprint(j.getString("text")),"learned",JSONObject().put("phrase",CategoryResolver.normalize(j.getString("text"))).put("category",category).toString())) } }}){Text(tr("Confirm actual entry","تأكيد المعاملة الفعلية"))};TextButton(onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Ignore","تجاهل"))}}
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Button(enabled=!j.optBoolean("provisional",false)&&value!=null&&type!=null&&at!=null&&(matches.isEmpty()||existing.isNotBlank()||separate),onClick={model.execute {
+                    require(LocalDate.parse(Digits.normalize(date))<=LocalDate.now(ZoneId.of("Africa/Cairo")))
+                    CaptureService(model.repo).confirm(row.id,account,category,requireNotNull(value),requireNotNull(type),requireNotNull(at),existing.ifBlank { null },separate,approve)
+                }}){Text(if(existing.isNotBlank())tr("Link without adding money","ربط دون تكرار المبلغ")else tr("Confirm actual entry","تأكيد المعاملة الفعلية"))}
+                TextButton(onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Ignore","تجاهل"))}
+            }
         }
     } }
 }
@@ -61,10 +97,10 @@ import java.util.UUID
     LaunchedEffect(Unit){model.execute { PlanningService(model.repo).sync(Instant.now()) }}
     Button(onClick=onAdd){Text(tr("New recurring expense","مصروف متكرر جديد"))};Notice(tr("Schedules prepare records. Money is not transferred by this app. Confirm actual payments or match their bank evidence.","الجداول تُجهز قيوداً. التطبيق لا يحوّل أموالاً. أكّد السداد الفعلي أو طابق دليل البنك."))
     s.docs("recurring").forEach { row->val j=JSONObject(row.payload);SurfaceCard{Text(j.getString("name"));Row{Switch(checked=j.optBoolean("active",true),onCheckedChange={active->model.execute { model.repo.dao.document(row.copy(payload=j.put("active",active).toString())) } });Text(tr("Prepare future occurrences","تجهيز الاستحقاقات القادمة"))}} }
-    var correction by remember { mutableStateOf<Pair<String,String>?>(null) };var correctionReason by remember { mutableStateOf("") }
-    correction?.let { (occurrence,payment)->Editor(tr("Correct actual payment","تصحيح السداد الفعلي"),{correction=null},{model.execute(onSuccess={correction=null}){PlanningService(model.repo).voidPayment(occurrence,payment,correctionReason)}}){Field(tr("Correction reason","سبب التصحيح"),correctionReason,{correctionReason=it});Caption(tr("The payment is reversed in the ledger; its original details remain visible. The installment becomes unpaid again.","يُعكس السداد في السجل وتظل تفاصيله الأصلية ظاهرة. يصبح القسط غير مسدد مجدداً."))} }
+    var correction by remember { mutableStateOf<Pair<String,String>?>(null) };var correctionReason by rememberSaveable { mutableStateOf("") }
+    correction?.let { (occurrence,payment)->Editor(tr("Correct actual payment","تصحيح السداد الفعلي"),{correction=null},{model.execute(onSuccess={correction=null}){PlanningService(model.repo).voidPayment(occurrence,payment,correctionReason)}}){Field(tr("Correction reason","سبب التصحيح"),correctionReason,{correctionReason=it});Caption(tr("The allocation is reversed and the installment reopens. A matched bank payment stays in the ledger. Original details remain visible.","يُعكس التخصيص ويُفتح القسط مجدداً. تظل المعاملة البنكية المطابقة في السجل وتظل التفاصيل الأصلية ظاهرة."))} }
     val rows=s.docs("occurrence").sortedBy { JSONObject(it.payload).getLong("dueAt") }
-    rows.filter { JSONObject(it.payload).getJSONArray("allocations").length()>0 }.takeLast(12).forEach { row->val j=JSONObject(row.payload);SurfaceCard { Text(j.getString("name")+" · "+tr("Payment history","تاريخ السداد"));j.getJSONArray("allocations").objects().forEach { p->Caption("${p.getLong("principal")} / ${p.getLong("interest")} / ${p.getLong("fees")} · "+tr("minor units: principal / interest / fees","وحدات صغيرة: أصل / فائدة / رسوم"));if(!p.optBoolean("voided",false))TextButton(onClick={correction=row.id to p.getString("id")}){Text(tr("Correct this payment","تصحيح هذا السداد"))}else Caption(tr("Reversed · audit retained","معكوس · محفوظ للمراجعة"))} } }
+    rows.filter { JSONObject(it.payload).getJSONArray("allocations").length()>0 }.takeLast(12).forEach { row->val j=JSONObject(row.payload);SurfaceCard { Text(j.getString("name")+" · "+tr("Payment history","تاريخ السداد"));j.getJSONArray("allocations").objects().forEach { p->Caption(tr("Principal ","الأصل ")+money(p.getLong("principal"),Currency.valueOf(j.getString("currency")))+" · "+tr("Interest ","الفائدة ")+money(p.getLong("interest"),Currency.valueOf(j.getString("currency")))+" · "+tr("Fees ","الرسوم ")+money(p.getLong("fees"),Currency.valueOf(j.getString("currency"))));if(!p.optBoolean("voided",false))TextButton(onClick={correction=row.id to p.getString("id")}){Text(tr("Correct this payment","تصحيح هذا السداد"))}else Caption(tr("Reversed · audit retained","معكوس · محفوظ للمراجعة"))} } }
     rows.filter { PlanCodec.installment(it.id,JSONObject(it.payload)).remaining()>0 }.take(30).forEach { row ->val j=JSONObject(row.payload);val o=PlanCodec.installment(row.id,j);val status=o.status(Instant.now());val account=j.getString("account");val currency=Currency.valueOf(j.getString("currency"));val prior=rows.filter { it.id!=row.id&&JSONObject(it.payload).getString("account")==account&&JSONObject(it.payload).getLong("dueAt")<o.dueAt.toEpochMilli() }.sumOf { PlanCodec.installment(it.id,JSONObject(it.payload)).remaining() };val short=o.shortfall(s.balance(account),prior)
         SurfaceCard { Text(j.getString("name"),fontWeight=androidx.compose.ui.text.font.FontWeight.Bold);Text(money(o.remaining(),currency),color=if(status in listOf(InstallmentStatus.OVERDUE,InstallmentStatus.PARTIAL))MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface);Caption(j.getString("localDate")+" · "+(s.accounts.firstOrNull { it.id==account }?.name?:account));Text(when(status){InstallmentStatus.OVERDUE->tr("Overdue · unpaid","متأخر · غير مسدد");InstallmentStatus.PARTIAL->tr("Partially paid","سداد جزئي");else->tr("Upcoming","قادم")},color=if(status in listOf(InstallmentStatus.OVERDUE,InstallmentStatus.PARTIAL))MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
             if(short>0)Caption(tr("Funding shortfall after earlier commitments: ","العجز بعد الالتزامات السابقة: ")+money(short,currency));Caption(tr("Warning seven days before due, based on tracked account balances.","تنبيه قبل الاستحقاق بسبعة أيام بناءً على الرصيد المسجل."));Button(onClick={onSettle(row.id)}){Text(tr("Record actual payment","تسجيل السداد الفعلي"))}
@@ -72,44 +108,94 @@ import java.util.UUID
     }
 }
 @Composable fun RecurringEditor(s:VaultState,model:VaultModel,close:()->Unit) {
-    var name by remember { mutableStateOf("") };var account by remember { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var category by remember { mutableStateOf("housing") };var amount by remember { mutableStateOf("") };var every by remember { mutableStateOf("1") };var unit by remember { mutableStateOf("MONTHS") };var date by remember { mutableStateOf(LocalDate.now().toString()) };var time by remember { mutableStateOf("09:00") };var lead by remember { mutableStateOf("7") };var nth by remember { mutableStateOf("-1") };var weekday by remember { mutableStateOf("5") };var loan by remember { mutableStateOf("") }
-    Editor(tr("Recurring expense","مصروف متكرر"),close,{model.execute(onSuccess=close) { val a=s.accounts.first { it.id==account };val r=Recurrence(UUID.randomUUID().toString(),LocalDate.parse(date),LocalTime.parse(time),ZoneId.of("Africa/Cairo"),every.toInt(),RepeatUnit.valueOf(unit),DayOfWeek.of(weekday.toInt()),nth.toInt());PlanningService(model.repo).create(name,account,category,Money.parse(amount,Currency.valueOf(a.currency)).minor,r,lead.toInt(),loanAccount=loan.ifBlank { null }) }}) {
+    var name by rememberSaveable { mutableStateOf("") };var account by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var category by rememberSaveable { mutableStateOf("housing") };var amount by rememberSaveable { mutableStateOf("") };var every by rememberSaveable { mutableStateOf("1") };var unit by rememberSaveable { mutableStateOf("MONTHS") };var date by rememberSaveable { mutableStateOf(LocalDate.now(ZoneId.of("Africa/Cairo")).toString()) };var time by rememberSaveable { mutableStateOf("09:00") };var lead by rememberSaveable { mutableStateOf("7") };var nth by rememberSaveable { mutableStateOf("-1") };var weekday by rememberSaveable { mutableStateOf("5") };var loan by rememberSaveable { mutableStateOf("") }
+    val ruleKey=rememberSaveable { UUID.randomUUID().toString() }
+    Editor(tr("Recurring expense","مصروف متكرر"),close,{model.execute(onSuccess=close) { val a=s.accounts.first { it.id==account };val r=Recurrence(ruleKey,LocalDate.parse(date),LocalTime.parse(time),ZoneId.of("Africa/Cairo"),every.toInt(),RepeatUnit.valueOf(unit),DayOfWeek.of(weekday.toInt()),nth.toInt());PlanningService(model.repo).create(name,account,category,Money.parse(amount,Currency.valueOf(a.currency)).minor,r,lead.toInt(),loanAccount=loan.ifBlank { null }) }}) {
         Field(tr("Name","الاسم"),name,{name=it});Choice(tr("Source account","حساب الخصم"),account,accountOptions(s)){account=it};Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it};Field(tr("Amount · account currency","المبلغ · بعملة الحساب"),amount,{amount=it},numeric=true);Field(tr("Every","كل"),every,{every=it},numeric=true);Choice(tr("Period","الفترة"),unit,listOf("DAYS" to tr("Days","أيام"),"WEEKS" to tr("Weeks","أسابيع"),"MONTHS" to tr("Months","أشهر"),"YEARS" to tr("Years","سنوات"),"MONTH_WEEKDAY" to tr("Weekday each month","يوم محدد كل شهر"))){unit=it};if(unit=="MONTH_WEEKDAY"){Choice(tr("Occurrence","ترتيب اليوم"),nth,listOf("1" to "1","2" to "2","3" to "3","4" to "4","-1" to tr("Last","الأخير"))){nth=it};Choice(tr("Weekday · Monday=1","اليوم · الاثنين=١"),weekday,(1..7).map { it.toString() to DayOfWeek.of(it).name }){weekday=it}};Choice(tr("Principal reduces debt · optional","الأصل يقلل ديناً · اختياري"),loan,listOf("" to tr("Record as expense","تسجيل كمصروف"))+s.userAccounts().filter { it.type=="LIABILITY"&&it.id!=account&&it.currency==s.accounts.firstOrNull { a->a.id==account }?.currency }.map { it.id to it.name }){loan=it};Field(tr("First date · YYYY-MM-DD","أول تاريخ · سنة-شهر-يوم"),date,{date=it});Field(tr("Time · HH:mm · Cairo","الوقت · ساعة:دقيقة · القاهرة"),time,{time=it});Field(tr("Warn before · days","التنبيه قبل · أيام"),lead,{lead=it},numeric=true)
     }
 }
 @Composable fun SettleEditor(s:VaultState,model:VaultModel,id:String,close:()->Unit) {
-    val row=s.documents.firstOrNull { it.id==id }?:return;val j=JSONObject(row.payload);val o=PlanCodec.installment(id,j);val currency=Currency.valueOf(j.getString("currency"));val paymentId=remember { UUID.randomUUID().toString() }
-    var principal by remember { mutableStateOf(BigDecimal.valueOf(o.remaining(),2).toPlainString()) };var interest by remember { mutableStateOf("0") };var fees by remember { mutableStateOf("0") };var date by remember { mutableStateOf(LocalDate.now().toString()) }
-    Editor(tr("Actual payment","السداد الفعلي"),close,{model.execute(onSuccess=close) { PlanningService(model.repo).settle(id,paymentId,Money.parse(principal,currency).minor,Money.parse(interest,currency).minor,Money.parse(fees,currency).minor,LocalDate.parse(date).atStartOfDay(ZoneId.of("Africa/Cairo")).toInstant()) }}) {Text(j.getString("name"));Field(tr("Actual installment paid","المبلغ المسدد من القسط")+" · $currency",principal,{principal=it},numeric=true);Field(tr("Actual interest","الفائدة الفعلية"),interest,{interest=it},numeric=true);Field(tr("Actual fees","الرسوم الفعلية"),fees,{fees=it},numeric=true);Field(tr("Payment date","تاريخ السداد"),date,{date=it});Caption(tr("Interest and fees do not reduce the remaining installment. Partial payment stays open.","الفوائد والرسوم لا تقلل المتبقي من القسط. السداد الجزئي يظل مفتوحاً."))}
-}
-@Composable fun PlansPage(s:VaultState,model:VaultModel,kind:String,onAdd:()->Unit) {
-    Button(onClick=onAdd){Text(if(kind=="budgets")tr("New budget","ميزانية جديدة")else tr("New savings goal","هدف ادخار جديد"))}
-    s.docs(kind).forEach { row->val j=JSONObject(row.payload);val currency=Currency.valueOf(j.getString("currency"));val current=if(kind=="goals")j.optLong("allocated")else report(s,s.entries.filter { YearMonth.from(it.occurredAt.atZone(ZoneId.of("Africa/Cairo")))==YearMonth.now() },"EXPENSE",currency).first
-        SurfaceCard{Text(j.getString("name"));Text(money(current,currency)+" / "+money(j.getLong("target"),currency));LinearProgressIndicator(progress={ (current.toDouble()/j.getLong("target")).coerceIn(0.0,1.0).toFloat() },modifier=Modifier.fillMaxWidth());if(kind=="goals")Caption(tr("Allocation labels existing savings; it does not create money.","التخصيص يصف مدخرات موجودة ولا يخلق أموالاً."));TextButton(onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Remove plan","إزالة الخطة"))}}
+    val row=s.documents.firstOrNull { it.id==id }?:return;val j=JSONObject(row.payload);val o=PlanCodec.installment(id,j);val currency=Currency.valueOf(j.getString("currency"));val paymentId=rememberSaveable { UUID.randomUUID().toString() }
+    var principal by rememberSaveable { mutableStateOf(BigDecimal.valueOf(o.remaining(),2).toPlainString()) };var interest by rememberSaveable { mutableStateOf("0") };var fees by rememberSaveable { mutableStateOf("0") };var date by rememberSaveable { mutableStateOf(LocalDate.now(ZoneId.of("Africa/Cairo")).toString()) }
+    val total=runCatching { Allocation(paymentId,Money.parse(principal,currency).minor,Money.parse(interest,currency).minor,Money.parse(fees,currency).minor).total() }.getOrNull()
+    val at=runCatching { LocalDate.parse(Digits.normalize(date)).atTime(12,0).atZone(ZoneId.of("Africa/Cairo")).toInstant().let { minOf(it,Instant.now()) } }.getOrNull()
+    val matches=if(total!=null&&at!=null)RecordMatcher.possible(s.entries,j.getString("account"),Money(total,currency),EntryKind.EXPENSE,at)else emptyList()
+    var existing by rememberSaveable(principal,interest,fees,date) { mutableStateOf("") };var separate by rememberSaveable(principal,interest,fees,date) { mutableStateOf(false) }
+    Editor(tr("Actual payment","السداد الفعلي"),close,{model.execute(onSuccess=close) {
+        require(LocalDate.parse(Digits.normalize(date))<=LocalDate.now(ZoneId.of("Africa/Cairo")))
+        PlanningService(model.repo).settle(id,paymentId,Money.parse(principal,currency).minor,Money.parse(interest,currency).minor,Money.parse(fees,currency).minor,requireNotNull(at),existing.ifBlank { null },separate)
+    }}) {
+        Text(j.getString("name"));Field(tr("Actual installment paid","المبلغ المسدد من القسط")+" · $currency",principal,{principal=it},numeric=true);Field(tr("Actual interest","الفائدة الفعلية"),interest,{interest=it},numeric=true);Field(tr("Actual fees","الرسوم الفعلية"),fees,{fees=it},numeric=true);Field(tr("Payment date","تاريخ السداد"),date,{date=it})
+        if(matches.isNotEmpty()) {
+            Notice(tr("A payment with this total already exists. Matching preserves the bank debit and assigns principal and fees correctly.","توجد معاملة بنفس الإجمالي. المطابقة تحافظ على خصم البنك وتوزع الأصل والرسوم بشكل صحيح."))
+            Choice(tr("Match a bank expense","مطابقة مصروف بنكي"),existing,listOf("" to tr("Choose a record","اختر معاملة"))+matches.filter { it.kind==EntryKind.EXPENSE }.map { it.id to (it.occurredAt.atZone(ZoneId.of("Africa/Cairo")).toLocalDate().toString()+" · "+it.note) }){existing=it;separate=false}
+            Row { Checkbox(checked=separate,onCheckedChange={separate=it;if(it)existing=""});Text(tr("This was a separate payment","هذه معاملة أخرى مستقلة"),modifier=Modifier.weight(1f)) }
+        }
+        Caption(tr("Interest and fees do not reduce the remaining installment. Partial payment stays open.","الفوائد والرسوم لا تقلل المتبقي من القسط. السداد الجزئي يظل مفتوحاً."))
     }
 }
-@Composable fun PlanEditor(s:VaultState,model:VaultModel,kind:String,close:()->Unit) {
-    var name by remember { mutableStateOf("") };var target by remember { mutableStateOf("") };var allocated by remember { mutableStateOf("0") };val currency=Currency.valueOf(s.setting("currency","EGP"))
-    Editor(if(kind=="budgets")tr("Budget","ميزانية")else tr("Savings goal","هدف ادخار"),close,{model.execute(onSuccess=close) { val n=Money.parse(target,currency).minor;val a=Money.parse(allocated,currency).minor;require(n>0&&a in 0..n&&name.isNotBlank());model.repo.dao.document(DocumentRow(UUID.randomUUID().toString(),kind,JSONObject().put("name",name).put("target",n).put("allocated",a).put("currency",currency.name).toString())) }}) {Field(tr("Name","الاسم"),name,{name=it});Field(tr("Target","الهدف")+" · $currency",target,{target=it},numeric=true);if(kind=="goals")Field(tr("Already allocated","المخصص بالفعل"),allocated,{allocated=it},numeric=true)}
+@Composable fun PlansPage(s:VaultState,model:VaultModel,kind:String,onAdd:()->Unit,onEdit:(String)->Unit) {
+    Button(onClick=onAdd){Text(if(kind=="budgets")tr("New budget","ميزانية جديدة")else tr("New savings goal","هدف ادخار جديد"))}
+    val month=YearMonth.now(ZoneId.of("Africa/Cairo"))
+    s.docs(kind).forEach { row->
+        val j=JSONObject(row.payload);val currency=Currency.valueOf(j.getString("currency"));val account=j.optional("account");val category=j.optional("category")
+        val spending=if(kind=="budgets")FinancialReports.total(s.accounts.map { it.domain() },s.entries,s.fxSnapshots(),AccountType.EXPENSE,currency,ReportScope(month.atDay(1),month.atEndOfMonth(),account,category))else null
+        val current=if(kind=="goals")j.optLong("allocated")else requireNotNull(spending).amount.minor
+        SurfaceCard {
+            Text(j.getString("name"));Text(money(current,currency)+" / "+money(j.getLong("target"),currency))
+            LinearProgressIndicator(progress={ (current.toDouble()/j.getLong("target")).coerceIn(0.0,1.0).toFloat() },modifier=Modifier.fillMaxWidth())
+            account?.let { id->Caption(s.accounts.firstOrNull { it.id==id }?.name?:tr("Account unavailable","الحساب غير متاح")) }
+            if(kind=="goals") {
+                Caption(tr("Allocation labels existing savings; it does not create money.","التخصيص يصف مدخرات موجودة ولا يخلق أموالاً."))
+                if(account!=null) {
+                    val reserved=s.docs("goals").map { JSONObject(it.payload) }.filter { it.optional("account")==account }.fold(0L){n,g->Math.addExact(n,g.optLong("allocated",0))}
+                    if(s.balance(account)<reserved)Text(tr("Savings have fallen below your allocations. Review funding.","انخفضت المدخرات عن المخصصات. راجع التمويل."),color=MaterialTheme.colorScheme.error)
+                }
+            }else {
+                Caption(month.toString()+" · "+(category?.let { id->s.categoryRows().firstOrNull { it.id==id }?.let { categoryName(it,LocalArabic.current) } }?:tr("All categories","كل الفئات")))
+                if(spending?.complete==false)Notice(tr("Incomplete: a historical conversion is missing.","غير مكتمل: تحويل تاريخي غير متاح."))
+                if(current>j.getLong("target"))Text(tr("Over budget by ","تجاوز الميزانية بـ ")+money(Math.subtractExact(current,j.getLong("target")),currency),color=MaterialTheme.colorScheme.error)
+            }
+            FlowRow { TextButton(onClick={onEdit(row.id)}){Text(tr("Edit plan","تعديل الخطة"))};TextButton(onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Remove plan","إزالة الخطة"))} }
+        }
+    }
+}
+@Composable fun PlanEditor(s:VaultState,model:VaultModel,kind:String,id:String?,close:()->Unit) {
+    val original=s.documents.firstOrNull { it.id==id&&it.kind==kind }?.let { JSONObject(it.payload) }
+    var name by rememberSaveable { mutableStateOf(original?.getString("name")?:"") };var target by rememberSaveable { mutableStateOf(original?.getLong("target")?.let { BigDecimal.valueOf(it,2).toPlainString() }?:"") };var allocated by rememberSaveable { mutableStateOf(BigDecimal.valueOf(original?.optLong("allocated",0)?:0,2).toPlainString()) }
+    var account by rememberSaveable { mutableStateOf(original?.optional("account")?:if(kind=="goals")s.accounts.firstOrNull { it.type=="ASSET"&&!it.archived }?.id?:""else"") }
+    var category by rememberSaveable { mutableStateOf(original?.optional("category")?:"") };var cur by rememberSaveable { mutableStateOf(original?.getString("currency")?:s.setting("currency","EGP")) }
+    val currency=if(kind=="goals")s.accounts.firstOrNull { it.id==account }?.let { Currency.valueOf(it.currency) }?:Currency.valueOf(cur)else Currency.valueOf(cur)
+    val planKey=rememberSaveable { id?:UUID.randomUUID().toString() }
+    Editor(if(kind=="budgets")tr("Monthly budget","ميزانية شهرية")else tr("Savings goal","هدف ادخار"),close,{model.execute(onSuccess=close) {
+        val money=Money.parse(target,currency)
+        if(kind=="budgets")SavingsPlans(model.repo).budget(planKey,name,money,account.ifBlank { null },category.ifBlank { null })else SavingsPlans(model.repo).goal(planKey,name,money,Money.parse(allocated,currency).minor,account)
+    }}) {
+        Field(tr("Name","الاسم"),name,{name=it})
+        if(kind=="budgets") { Choice(tr("Currency","العملة"),cur,Currency.entries.map { it.name to it.name }){cur=it};Choice(tr("Account scope","نطاق الحساب"),account,listOf("" to tr("All accounts","كل الحسابات"))+accountOptions(s)){account=it};Choice(tr("Category scope","نطاق الفئة"),category,listOf("" to tr("All categories","كل الفئات"))+categoryOptions(s)){category=it};Caption(tr("Resets each calendar month. Spending uses each transaction's saved historical exchange rate.","تتجدد كل شهر ميلادي. تستخدم المصروفات سعر الصرف التاريخي المحفوظ لكل معاملة.")) }
+        else Choice(tr("Savings account","حساب الادخار"),account,s.accounts.filter { it.type=="ASSET"&&!it.archived }.map { it.id to (it.name+" · "+it.currency) }){account=it}
+        Field(tr("Target","الهدف")+" · $currency",target,{target=it},numeric=true)
+        if(kind=="goals")Field(tr("Allocate existing savings","تخصيص مدخرات موجودة")+" · $currency",allocated,{allocated=it},numeric=true)
+    }
 }
 
 @Composable fun SplitEditor(s:VaultState,model:VaultModel,close:()->Unit) {
-    var account by remember { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") }
-    var first by remember { mutableStateOf("food") };var second by remember { mutableStateOf("transport") }
-    var a by remember { mutableStateOf("") };var b by remember { mutableStateOf("") };var note by remember { mutableStateOf("") }
-    val key=remember { UUID.randomUUID().toString() }
+    var account by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") }
+    var first by rememberSaveable { mutableStateOf("food") };var second by rememberSaveable { mutableStateOf("transport") }
+    var a by rememberSaveable { mutableStateOf("") };var b by rememberSaveable { mutableStateOf("") };var note by rememberSaveable { mutableStateOf("") }
+    val key=rememberSaveable { UUID.randomUUID().toString() }
     Editor(tr("Split purchase","تقسيم مصروف"),close,{model.execute(onSuccess=close) { val currency=Currency.valueOf(s.accounts.first { it.id==account }.currency);require(note.isNotBlank());model.repo.split(account,listOf(first to Money.parse(a,currency).minor,second to Money.parse(b,currency).minor),note,Instant.now(),key) }}) {
         Choice(tr("Paid from","تم الدفع من"),account,accountOptions(s)){account=it};Choice(tr("First category","الفئة الأولى"),first,categoryOptions(s)){first=it};Field(tr("First amount","المبلغ الأول"),a,{a=it},numeric=true);Choice(tr("Second category","الفئة الثانية"),second,categoryOptions(s)){second=it};Field(tr("Second amount","المبلغ الثاني"),b,{b=it},numeric=true);Field(tr("Merchant or note","التاجر أو الملاحظة"),note,{note=it});Caption(tr("One account debit, allocated across categories in its native currency.","خصم واحد من الحساب موزع على الفئات بعملته الأصلية."))
     }
 }
 @Composable fun ReconcileEditor(s:VaultState,model:VaultModel,close:()->Unit) {
-    var account by remember { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var actual by remember { mutableStateOf("") };var reason by remember { mutableStateOf("") }
+    var account by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var actual by rememberSaveable { mutableStateOf("") };var reason by rememberSaveable { mutableStateOf("") }
     Editor(tr("Reconcile a statement","مطابقة كشف حساب"),close,{model.execute(onSuccess=close) { val a=s.accounts.first { it.id==account };model.repo.reconcile(account,Money.parse(actual,Currency.valueOf(a.currency)).minor,reason) }}) {
         Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it};Caption(tr("Recorded balance: ","الرصيد المسجل: ")+money(s.balance(account),Currency.valueOf(s.accounts.firstOrNull { it.id==account }?.currency?:"EGP")));Field(tr("Actual signed balance · negative if owed","الرصيد الفعلي · سالب للدين"),actual,{actual=it},numeric=true);Field(tr("Statement reference / reason","مرجع الكشف / السبب"),reason,{reason=it});Caption(tr("A visible adjustment balances the difference. It does not create income or spending.","يُسجل فرق ظاهر للمطابقة ولا ينشئ دخلاً أو مصروفاً."))
     }
 }
 @Composable fun AuditPage(s:VaultState,model:VaultModel) {
-    var selected by remember { mutableStateOf<JournalEntry?>(null) };var reason by remember { mutableStateOf("") }
+    var selected by remember { mutableStateOf<JournalEntry?>(null) };var reason by rememberSaveable { mutableStateOf("") }
     Notice(tr("Corrections preserve originals and post an equal reversal. Re-enter the corrected transaction after reversing. Installment allocations need their own correction workflow.","التصحيح يحفظ الأصل ويضيف قيداً عكسياً مساوياً. أعد إدخال المعاملة الصحيحة بعد العكس. تخصيصات الأقساط تحتاج مسار تصحيح منفصلاً."))
     s.entries.take(100).forEach { e->SurfaceCard { Text(e.note.ifBlank { e.kind.name });Caption(e.occurredAt.toString());if(e.kind!=EntryKind.REVERSAL&&s.entries.none { it.reversesId==e.id })TextButton(onClick={selected=e}){Text(tr("Reverse record","عكس القيد"))}else Caption(tr("Audit history retained","تم الاحتفاظ بتاريخ المراجعة")) } }
     selected?.let { e->Editor(tr("Reverse this record?","عكس هذا القيد؟"),{selected=null},{model.execute { model.repo.reverse(e.id,reason) };selected=null}){Text(e.note);Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it})} }

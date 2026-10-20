@@ -42,6 +42,8 @@ object FinancialParser {
         return parts.flatMap { part ->
             val start=normalized.indexOf(part,offset).coerceAtLeast(offset);offset=start+part.length
             val n=CategoryResolver.normalize(part)
+            val notSettled=Regex("(?i)\\b(?:declined|rejected|failed|pending|preauthori[sz](?:ation|ed)|authori[sz]ation|unsuccessful|cancelled|canceled)\\b|مرفوض|رفض|فشل|قيد الانتظار|معلق|حجز مؤقت|الغاء|إلغاء").containsMatchIn(n)
+            val refund=Regex("(?i)\\b(?:refund(?:ed)?|cashback|reimbursement|reimbursed)\\b|استرداد|مسترد|مرتجع|كاش باك").containsMatchIn(n)
             val negated=Regex("(?i)\\b(?:not paid|didn t pay|do not log|tomorrow|will pay|maybe)\\b|ما دفعتش|لم ادفع|بكره|بكرة|سوف|مش مسجل").containsMatchIn(n)
             val income=Regex("(?i)\\b(?:received|credited|salary|income)\\b|استلمت|تم ايداع|تم إيداع|راتب|مرتب").containsMatchIn(n)
             val outgoing=Regex("(?i)\\b(?:paid|spent|purchase|withdrawal|debited)\\b|دفعت|شراء|خصم|سداد").containsMatchIn(n)
@@ -57,9 +59,10 @@ object FinancialParser {
                 if(explicitAccount!=null) a.id==explicitAccount else when(method) { PaymentMethod.CREDIT -> a.type==AccountType.LIABILITY;PaymentMethod.DEBIT -> a.type==AccountType.ASSET&&instruments.any { it.accountId==a.id&&it.method==method };PaymentMethod.CASH -> instruments.any { it.accountId==a.id&&it.method==method };else -> false }
             }
             val category=CategoryResolver.resolve(part,categories,learned).categoryId
+            val dates=CaptureDates.datePattern.findAll(part).map { it.range }.toList()
             fun excluded(start:Int,value:String):Boolean {
                 val before=part.substring(maxOf(0,start-25),start).lowercase(Locale.ROOT)
-                return suffix!=null&&value==suffix||Regex("(?i)(balance|available|رصيد|المتاح|ending)\\s*[:=]?\\s*$").containsMatchIn(before)
+                return dates.any { start in it }||suffix!=null&&value==suffix||Regex("(?i)(balance|available|رصيد|المتاح|ending|ref(?:erence)?|transaction id|auth code|مرجع|رقم العملية)\\s*[:=#]?\\s*$").containsMatchIn(before)
             }
             val digits=amountPattern.findAll(part).filter { !excluded(it.range.first,it.groupValues[2].replace(",","")) }.map { m->AmountToken(m.groupValues[2].replace(",",""),currency(m.groupValues[1].ifBlank { m.groupValues[3] }),m.range.first,m.range.last+1) }.toList()
             val spoken=NumberWords.find(part).filter { !excluded(it.start,it.value.toPlainString()) }.map { number->
@@ -74,22 +77,26 @@ object FinancialParser {
                 val code=m.code
                 val candidateAccounts=possible.filter { code==null||it.currency==code }
                 val account=candidateAccounts.singleOrNull()
+                val cardCredit=income&&!refund&&account?.type==AccountType.LIABILITY
                 val cur=code?:account?.currency
                 val amount=cur?.let { runCatching { Money.parse(m.value,it) }.getOrNull() }
                 val issues=buildSet {
                     if(negated)add("negation_or_future_intent")
+                    if(notSettled)add("not_a_confirmed_payment")
+                    if(cardCredit)add("card_credit_requires_refund_or_transfer")
                     if(m.uncertain)add("number_phrase_needs_review")
                     if(all.size!=1)add("multiple_amounts_require_review")
                     if(ownTransfer)add("transfer_requires_source_and_destination")
                     if(amount==null||amount.minor<=0)add("amount_or_currency_unknown")
                     if(account==null)add("account_ambiguous")
-                    if(category==null&&!income)add("category_unknown")
-                    if(income==outgoing)add("intent_ambiguous")
-                    if(methods.size>1||matching.map { it.accountId }.distinct().size>1)add("method_conflict")
+                    if(category==null&&(!income||refund))add("category_unknown")
+                    if(!refund&&income==outgoing)add("intent_ambiguous")
+                    if(methods.size>1||matching.map { it.accountId }.distinct().size>1||method!=null&&methods.isNotEmpty()&&method !in methods)add("method_conflict")
+                    if(suffix!=null&&matching.none { it.suffix==suffix })add("unknown_card_suffix")
                 }
                 CaptureCandidate(fingerprint("$start:${m.start}:$part"),part.trim(),amount,
-                    if(ownTransfer)null else if(income&&!outgoing)EntryKind.INCOME else if(outgoing&&!income)EntryKind.EXPENSE else null,
-                    method,account?.id,if(income)"income" else category,issues,start+m.start,start+m.end)
+                    if(notSettled||ownTransfer||cardCredit)null else if(refund)EntryKind.REFUND else if(income&&!outgoing)EntryKind.INCOME else if(outgoing&&!income)EntryKind.EXPENSE else null,
+                    method,account?.id,if(income&&!refund&&!cardCredit)"income" else category,issues,start+m.start,start+m.end)
             }
         }
     }

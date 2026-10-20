@@ -6,7 +6,7 @@ import java.util.UUID
 enum class AccountType { ASSET, LIABILITY, INCOME, EXPENSE, EQUITY, CLEARING }
 data class Account(val id: String, val name: String, val currency: Currency, val type: AccountType, val archived: Boolean = false)
 data class Posting(val accountId: String, val signedMinor: Long, val currency: Currency, val categoryId: String? = null)
-enum class EntryKind { EXPENSE, INCOME, TRANSFER, REFUND, OPENING, ADJUSTMENT, REVERSAL }
+enum class EntryKind { EXPENSE, INCOME, TRANSFER, REFUND, OPENING, ADJUSTMENT, REVERSAL, INSTALLMENT }
 data class JournalEntry(
     val id: String, val idempotencyKey: String, val kind: EntryKind, val occurredAt: Instant,
     val note: String, val postings: List<Posting>, val fxSnapshotId: String? = null,
@@ -31,6 +31,15 @@ data class JournalEntry(
 }
 
 object Ledger {
+    fun installment(id:String,key:String,from:Account,principalAccount:Account,chargesAccount:Account,principal:Long,charges:Long,at:Instant,note:String,fx:String?,evidence:String?=null):JournalEntry {
+        require(from.type in userTypes&&principal>=0&&charges>=0&&Math.addExact(principal,charges)>0)
+        require(principalAccount.id!=from.id&&principalAccount.type in setOf(AccountType.EXPENSE,AccountType.LIABILITY)&&chargesAccount.type==AccountType.EXPENSE)
+        require(listOf(principalAccount,chargesAccount).all { it.currency==from.currency&&!it.archived })
+        val p=mutableListOf(Posting(from.id,Math.negateExact(Math.addExact(principal,charges)),from.currency))
+        if(principal>0)p+=Posting(principalAccount.id,principal,from.currency,principalAccount.id.takeIf { principalAccount.type==AccountType.EXPENSE })
+        if(charges>0)p+=Posting(chargesAccount.id,charges,from.currency,chargesAccount.id)
+        return JournalEntry(id,key,EntryKind.INSTALLMENT,at,note,p,fx,evidence)
+    }
     fun splitPayment(id:String,key:String,account:Account,parts:List<Pair<Account,Money>>,at:Instant,note:String, snapshotId:String?=null):JournalEntry {
         require(account.type in userTypes && parts.isNotEmpty())
         require(parts.all { (category,amount)->category.type==AccountType.EXPENSE&&!category.archived&&category.currency==account.currency&&amount.currency==account.currency&&amount.minor>0 })

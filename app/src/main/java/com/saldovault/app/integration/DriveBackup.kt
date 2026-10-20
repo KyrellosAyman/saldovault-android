@@ -24,15 +24,15 @@ object DriveAccess {
 }
 data class DriveCopy(val id:String,val name:String,val createdAt:String)
 class DriveBackup(private val repo:VaultRepository) {
-    suspend fun encrypted(password:CharArray)=withContext(Dispatchers.IO) { val plain=repo.exportJson();try { BackupCrypto.encrypt(plain,password) }finally{plain.fill(0);password.fill('\u0000')} }
+    suspend fun encrypted(password:CharArray)=withContext(Dispatchers.IO) { var plain:ByteArray?=null;try { plain=repo.exportJson();BackupCrypto.encrypt(plain,password) }finally{plain?.fill(0);password.fill('\u0000')} }
     suspend fun restore(bytes:ByteArray,password:CharArray)=withContext(Dispatchers.IO) {
-        val decoded=BackupCrypto.decrypt(bytes,password)
-        try { repo.db.withTransaction {
-            repo.restoreJson(decoded)
+        var decoded:ByteArray?=null
+        try { decoded=BackupCrypto.decrypt(bytes,password);repo.db.withTransaction {
+            repo.restoreJson(decoded!!)
             // A new phone must explicitly reconnect Drive and establish its own local lock.
             repo.setting("backupEnabled","false");repo.setting("appLock","false")
             repo.setting("backupLastError","Restore complete. Reconnect Drive and re-enable scheduled backup and app lock on this phone.")
-        } } finally { decoded.fill(0);password.fill('\u0000') }
+        } } finally { decoded?.fill(0);password.fill('\u0000') }
     }
     suspend fun upload(token:String,password:CharArray):String=withContext(Dispatchers.IO) {
         val bytes=encrypted(password);val boundary="saldovault-"+UUID.randomUUID().toString()

@@ -12,6 +12,7 @@ import com.saldovault.app.data.*
 import com.saldovault.app.integration.*
 import com.saldovault.app.speech.DiaryService
 import com.saldovault.app.speech.ModelInstaller
+import com.saldovault.app.speech.SpeechModel
 import org.json.JSONObject
 import java.time.*
 
@@ -23,7 +24,7 @@ import java.time.*
     Button(onClick={model.execute { require(sender.isNotBlank());model.repo.dao.document(DocumentRow("sender:"+com.saldovault.core.FinancialParser.fingerprint(sender),"sender",JSONObject().put("sender",sender.trim()).put("enabled",true).toString())) };sender=""}){Text(tr("Enable sender","تفعيل المصدر"))}
     s.docs("sender").forEach { row -> val j=JSONObject(row.payload);SurfaceCard { Text(j.getString("sender"));TextButton(onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Disable sender","إيقاف المصدر"))} } }
     Button(onClick={model.execute { val count=CaptureService(model.repo).importEnabledMessages(activity);model.report("$count message candidates processed from enabled senders in the last 30 days.") }}){Text(tr("Import last 30 days · enabled senders","استيراد آخر ٣٠ يوماً · المصادر المفعلة"))}
-    s.docs("smsTemplate").forEach { row->val j=JSONObject(row.payload);SurfaceCard { Text(j.getString("sender"));Caption(j.getString("signature"));Row { Switch(checked=j.optBoolean("enabled"),onCheckedChange={ enabled->model.execute { model.repo.dao.document(row.copy(payload=j.put("enabled",enabled).toString())) } });Text(tr("Automatic recognition","التعرف التلقائي")) } } }
+    s.docs("smsTemplate").forEach { row->val j=JSONObject(row.payload);SurfaceCard { Text(j.getString("sender"));Caption((s.accounts.firstOrNull { it.id==j.getString("account") }?.name?:tr("Account unavailable","الحساب غير متاح"))+" · "+j.getString("currency"));Row { Switch(checked=j.optBoolean("enabled"),onCheckedChange={ enabled->model.execute { model.repo.dao.document(row.copy(payload=j.put("enabled",enabled).toString())) } });Text(tr("Automatic recognition","التعرف التلقائي")) } } }
     s.documents.firstOrNull { it.id=="setting:captureAttention" }?.let { Notice(it.payload) }
     Caption(tr("Card suffixes and currencies are mapped when creating accounts. Unclear cards, amounts or categories stay in Review.","تُربط أرقام البطاقة والعملات عند إنشاء الحساب. البطاقات أو المبالغ أو الفئات غير الواضحة تظل للمراجعة."))
 }
@@ -52,11 +53,15 @@ import java.time.*
     if(confirmation&&selected!=null)AlertDialog(onDismissRequest={confirmation=false},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Keep a local backup first. This restore replaces the current ledger only after decryption and validation succeed.","احتفظ بنسخة محلية أولاً. تُستبدل البيانات الحالية بعد نجاح فك التشفير والتحقق فقط."))},confirmButton={Button(onClick={val copy=selected!!;confirmation=false;activity.drive { token->model.execute { val bytes=DriveBackup(model.repo).download(token,copy.id);DriveBackup(model.repo).restore(bytes,password.toCharArray()) } }}){Text(tr("Restore","استعادة"))}},dismissButton={TextButton(onClick={confirmation=false}){Text(tr("Cancel","إلغاء"))}})
 }
 @Composable fun VoicePage(s:VaultState,model:VaultModel,activity:MainActivity) {
-    val ready=java.io.File(activity.noBackupFilesDir,"models/ggml-base.bin").exists()
+    val profile=SpeechModel.valueOf(s.setting("speechModel","ACCURATE"))
+    var ready by remember(profile) { mutableStateOf(java.io.File(activity.noBackupFilesDir,"models/${profile.fileName}").exists()) }
+    val active=s.docs("voice").any { org.json.JSONObject(it.payload).optString("status") in listOf("recording","processing") }
+    if(!active&&!LocalBusy.current)Choice(tr("Private speech quality","جودة التفريغ الخاص"),profile.name,listOf("ACCURATE" to tr("Accurate · 574 MB · best Arabic quality","دقيق · ٥٧٤ ميجابايت · أفضل للعربية"),"BALANCED" to tr("Balanced · 488 MB · lighter processing","متوازن · ٤٨٨ ميجابايت · معالجة أخف"))){model.setting("speechModel",it)}
+    Caption(tr("Accuracy and speed depend on your phone. Original audio stays available for corrections. Processing can be accelerated locally on supported phones.","تعتمد الدقة والسرعة على الهاتف. يبقى الصوت الأصلي متاحاً للتصحيح. يمكن تسريع المعالجة محلياً على الهواتف المدعومة."))
     Notice(tr("Arabic and English are transcribed locally with a multilingual model. Install the model before recording. Audio and text are not sent to a speech provider.","يُفرّغ العربي والإنجليزي محلياً بنموذج متعدد اللغات. ثبّت النموذج قبل التسجيل. لا يُرسل الصوت أو النص لخدمة تفريغ."))
-    if(!ready)Button(onClick={model.execute { ModelInstaller(activity).install() }}){Text(tr("Install speech model · about 148 MB","تثبيت نموذج الصوت · نحو ١٤٨ ميجابايت"))}
+    if(!ready)Button(enabled=!LocalBusy.current,onClick={model.execute(onSuccess={ready=true}) { ModelInstaller(activity,profile).install() }}){Text(tr("Install selected speech model","تثبيت نموذج الصوت المختار"))}
     Button(onClick=activity::requestMicrophone){Text(tr("Allow microphone","السماح بالميكروفون"))}
-    Button(onClick={if(activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction("start"))else activity.requestMicrophone()},enabled=ready){Text(tr("Start recording","بدء التسجيل"))}
+    Button(onClick={if(activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction("start"))else activity.requestMicrophone()},enabled=ready&&!active){Text(tr("Start recording","بدء التسجيل"))}
     OutlinedButton(onClick={activity.startService(Intent(activity,DiaryService::class.java).setAction("stop"))}){Text(tr("Stop recording","إيقاف التسجيل"))}
     s.docs("voice").sortedByDescending { it.updatedAt }.take(10).forEach { row->val j=JSONObject(row.payload);SurfaceCard { Caption(j.optString("status"));Text(j.optString("transcript").ifBlank { tr("Waiting for transcript…","في انتظار النص…") });Caption(j.optString("error"));if(j.optString("status")=="interrupted")OutlinedButton(onClick={activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction("resume").putExtra("session",row.id))},enabled=ready){Text(tr("Resume saved audio","استكمال الصوت المحفوظ"))} } }
 }

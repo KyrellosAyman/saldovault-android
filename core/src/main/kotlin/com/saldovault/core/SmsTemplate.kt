@@ -8,6 +8,7 @@ data class SmsTemplate(val sender:String,val signature:String,val accountId:Stri
         return fixed.takeIf { it.canAutoPost(true,true,false) }
     }
     companion object {
-        fun shape(text:String)=CategoryResolver.normalize(Digits.normalize(text).replace(Regex("\\d[\\d,.]*")," number "))
+        // Preserve polarity before punctuation normalization; a -250 debit is not a +250 credit.
+        fun shape(text:String)=CategoryResolver.normalize(Digits.normalize(text).replace("+"," polarityplus ").replace(Regex("[-−](?=\\s*\\d)")," polarityminus ").replace(Regex("\\d[\\d,.]*")," number "))
     }
 }
