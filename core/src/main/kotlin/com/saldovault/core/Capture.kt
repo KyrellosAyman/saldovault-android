@@ -1,0 +1,86 @@
+package com.saldovault.core
+
+import java.security.MessageDigest
+import java.text.Normalizer
+import java.util.Locale
+
+data class Category(val id: String, val english: String, val arabic: String, val icon: String, val accent: String, val aliases: List<String>)
+data class CategoryMatch(val categoryId: String?, val alternatives: List<String>, val evidence: String?)
+object CategoryResolver {
+    fun normalize(s: String): String = Normalizer.normalize(Digits.normalize(s),Normalizer.Form.NFKC).lowercase(Locale.ROOT)
+        .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"),"").replace(Regex("[أإآ]"),"ا").replace(Regex("[^\\p{L}\\p{N}]+")," ").trim()
+    fun resolve(text: String,categories: List<Category>,learned: Map<String,String> = emptyMap()): CategoryMatch {
+        val n=normalize(text)
+        learned[n]?.let { id -> if(categories.any { it.id==id }) return CategoryMatch(id,listOf(id),n) }
+        val matches=categories.mapNotNull { c ->
+            (c.aliases+listOf(c.english,c.arabic)).map(::normalize).filter { it.isNotBlank() }
+                .filter { Regex("(?:^| )${Regex.escape(it)}(?: |$)").containsMatchIn(n) }.maxByOrNull { it.length }?.let { c.id to it }
+        }.sortedByDescending { it.second.length }
+        if(matches.isEmpty()) return CategoryMatch(null,emptyList(),null)
+        val best=matches.filter { it.second.length==matches.first().second.length }
+        return CategoryMatch(if(best.size==1)best[0].first else null,best.map { it.first },matches.first().second)
+    }
+}
+enum class PaymentMethod { CASH, DEBIT, CREDIT }
+data class Instrument(val accountId: String,val method: PaymentMethod,val suffix: String? = null,val aliases: List<String> = emptyList())
+data class CaptureCandidate(
+    val fingerprint: String,val text: String,val amount: Money?,val kind: EntryKind?,val method: PaymentMethod?,
+    val accountId: String?,val categoryId: String?,val issues: Set<String>,val evidenceStart: Int,val evidenceEnd: Int
+) {
+    fun canAutoPost(trustedSource: Boolean,verifiedParser: Boolean,duplicate: Boolean): Boolean =
+        trustedSource && verifiedParser && !duplicate && issues.isEmpty() && amount!=null && amount.minor>0 && kind!=null && accountId!=null && categoryId!=null
+}
+object FinancialParser {
+    private val amountPattern=Regex("(?i)(?:(EGP|EUR|USD|جنيه|يورو|دولار|€|\\$)\\s*)?(\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d+(?:\\.\\d{1,2})?)(?:\\s*(EGP|EUR|USD|جنيه|يورو|دولار|€|\\$))?")
+    fun fingerprint(text: String): String = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+    private fun currency(code: String): Currency? = when(code.lowercase(Locale.ROOT)) { "egp","جنيه" -> Currency.EGP;"eur","يورو","€" -> Currency.EUR;"usd","دولار","$" -> Currency.USD;else->null }
+    fun parse(text: String,accounts: List<Account>,instruments: List<Instrument>,categories: List<Category>,learned: Map<String,String> = emptyMap()): List<CaptureCandidate> {
+        val normalized=Digits.normalize(text)
+        val parts=Regex("(?i)(?<=;)|(?<=؛)|(?<=\\n)|(?=\\b(?:I paid|I spent|I received)\\b)|(?=(?:ودفعت|واستلمت))").split(normalized).filter { it.isNotBlank() }
+        var offset=0
+        return parts.flatMap { part ->
+            val start=normalized.indexOf(part,offset).coerceAtLeast(offset);offset=start+part.length
+            val n=CategoryResolver.normalize(part)
+            val negated=Regex("(?i)\\b(?:not paid|didn t pay|do not log|tomorrow|will pay|maybe)\\b|ما دفعتش|لم ادفع|بكره|بكرة|سوف|مش مسجل").containsMatchIn(n)
+            val income=Regex("(?i)\\b(?:received|credited|salary|income)\\b|استلمت|تم ايداع|تم إيداع|راتب|مرتب").containsMatchIn(n)
+            val outgoing=Regex("(?i)\\b(?:paid|spent|purchase|withdrawal|debited)\\b|دفعت|شراء|خصم|سداد").containsMatchIn(n)
+            val ownTransfer=Regex("(?i)own account|between my accounts|transfer|تحويل").containsMatchIn(n)
+            val methods=buildSet { if(Regex("(?i)\\bcash\\b|كاش|نقدي").containsMatchIn(n))add(PaymentMethod.CASH)
+                if(Regex("(?i)\\bdebit(?: card)?\\b|خصم مباشر").containsMatchIn(n))add(PaymentMethod.DEBIT)
+                if(Regex("(?i)\\bcredit card\\b|بطاقة ائتمان|بالائتمان").containsMatchIn(n))add(PaymentMethod.CREDIT) }
+            val suffix=Regex("(?i)(?:ending|ends|آخر|تنتهي|منتهية|\\*{2,})\\s*(\\d{4})").find(part)?.groupValues?.get(1)
+            val matching=instruments.filter { i -> suffix!=null&&i.suffix==suffix || i.aliases.any { a -> CategoryResolver.normalize(a).isNotBlank()&&(" "+n+" ").contains(" "+CategoryResolver.normalize(a)+" ") } }
+            val explicitAccount=matching.map { it.accountId }.distinct().singleOrNull()
+            val method=matching.map { it.method }.distinct().singleOrNull() ?: methods.singleOrNull()
+            val possible=accounts.filter { it.type in Ledger.userTypes && !it.archived }.filter { a ->
+                if(explicitAccount!=null) a.id==explicitAccount else when(method) { PaymentMethod.CREDIT -> a.type==AccountType.LIABILITY;PaymentMethod.DEBIT -> a.type==AccountType.ASSET&&instruments.any { it.accountId==a.id&&it.method==method };PaymentMethod.CASH -> instruments.any { it.accountId==a.id&&it.method==method };else -> false }
+            }
+            val category=CategoryResolver.resolve(part,categories,learned).categoryId
+            val all=amountPattern.findAll(part).filter { m ->
+                val before=part.substring(maxOf(0,m.range.first-25),m.range.first).lowercase(Locale.ROOT)
+                val value=m.groupValues[2].replace(",","")
+                !(suffix!=null&&value==suffix) && !Regex("(?i)(balance|available|رصيد|المتاح|ending)\\s*[:=]?\\s*$").containsMatchIn(before)
+            }.toList()
+            all.map { m ->
+                val code=currency(m.groupValues[1].ifBlank { m.groupValues[3] })
+                val candidateAccounts=possible.filter { code==null||it.currency==code }
+                val account=candidateAccounts.singleOrNull()
+                val cur=code?:account?.currency
+                val amount=cur?.let { runCatching { Money.parse(m.groupValues[2].replace(",",""),it) }.getOrNull() }
+                val issues=buildSet {
+                    if(negated)add("negation_or_future_intent")
+                    if(all.size!=1)add("multiple_amounts_require_review")
+                    if(ownTransfer)add("transfer_requires_source_and_destination")
+                    if(amount==null||amount.minor<=0)add("amount_or_currency_unknown")
+                    if(account==null)add("account_ambiguous")
+                    if(category==null&&!income)add("category_unknown")
+                    if(income==outgoing)add("intent_ambiguous")
+                    if(methods.size>1||matching.map { it.accountId }.distinct().size>1)add("method_conflict")
+                }
+                CaptureCandidate(fingerprint("$start:${m.range.first}:$part"),part.trim(),amount,
+                    if(ownTransfer)null else if(income&&!outgoing)EntryKind.INCOME else if(outgoing&&!income)EntryKind.EXPENSE else null,
+                    method,account?.id,if(income)"income" else category,issues,start+m.range.first,start+m.range.last+1)
+            }
+        }
+    }
+}
