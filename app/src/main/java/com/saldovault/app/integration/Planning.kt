@@ -1,0 +1,71 @@
+package com.saldovault.app.integration
+
+import androidx.room.withTransaction
+import com.saldovault.app.data.*
+import com.saldovault.core.*
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.*
+import java.util.UUID
+
+object PlanCodec {
+    fun recurrence(id:String,j:JSONObject)=Recurrence(id,LocalDate.parse(j.getString("anchor")),LocalTime.parse(j.getString("time")),ZoneId.of(j.getString("zone")),j.getInt("every"),RepeatUnit.valueOf(j.getString("unit")),DayOfWeek.of(j.optInt("weekday",5)),j.optInt("nth",-1),j.optional("end")?.let(LocalDate::parse))
+    fun installment(id:String,j:JSONObject)=Installment(id,j.getLong("expectedMinor"),Instant.ofEpochMilli(j.getLong("dueAt")),j.getJSONArray("allocations").objects().filter { !it.optBoolean("voided",false) }.map { Allocation(it.getString("id"),it.getLong("principal"),it.getLong("interest"),it.getLong("fees")) })
+}
+class PlanningService(private val repo:VaultRepository) {
+    suspend fun create(name:String,account:String,category:String,amount:Long,r:Recurrence,lead:Int=7,auto:Boolean=true,loanAccount:String?=null) {
+        require(name.isNotBlank()&&amount>0&&lead in 0..90)
+        val a=repo.dao.accounts().first { it.id==account };require(a.type in listOf("ASSET","LIABILITY"))
+        if(loanAccount!=null){val loan=repo.dao.accounts().first { it.id==loanAccount };require(loan.id!=a.id&&loan.currency==a.currency&&loan.type=="LIABILITY"&&!loan.archived)}
+        repo.dao.document(DocumentRow(r.id,"recurring",JSONObject().put("name",name).put("account",account).put("loanAccount",loanAccount).put("category",category).put("minor",amount).put("currency",a.currency).put("anchor",r.anchor.toString()).put("time",r.time.toString()).put("zone",r.zone.id).put("every",r.every).put("unit",r.unit.name).put("weekday",r.weekday.value).put("nth",r.nth).put("end",r.end?.toString()).put("lead",lead).put("auto",auto).put("active",true).toString()))
+        sync(Instant.now())
+    }
+    suspend fun sync(now:Instant)=repo.db.withTransaction {
+        val rules=repo.dao.documents().filter { it.kind=="recurring" }
+        for(row in rules) {
+            val j=JSONObject(row.payload);if(!j.optBoolean("active",true))continue
+            val r=PlanCodec.recurrence(row.id,j);val horizon=now.atZone(r.zone).toLocalDate().plusDays(90)
+            val cursor=repo.dao.document("cursor:${r.id}")?.payload?.let(LocalDate::parse)?:r.anchor.minusDays(1)
+            var start=cursor.plusDays(1);var batches=0
+            while(start<=horizon&&batches++<24) {
+                val stop=minOf(horizon,start.plusDays(89))
+                for(o in r.between(start,stop))if(repo.dao.document(o.key)==null)repo.dao.document(DocumentRow(o.key,"occurrence",JSONObject().put("rule",r.id).put("name",j.getString("name")).put("account",j.getString("account")).put("loanAccount",j.optional("loanAccount")).put("category",j.getString("category")).put("currency",j.getString("currency")).put("expectedMinor",j.getLong("minor")).put("dueAt",o.dueAt.toEpochMilli()).put("localDate",o.date.toString()).put("allocations",JSONArray()).toString()))
+                repo.dao.document(DocumentRow("cursor:${r.id}","cursor",stop.toString()));start=stop.plusDays(1)
+            }
+        }
+    }
+    suspend fun settle(id:String,paymentId:String,principal:Long,interest:Long,fees:Long,paidAt:Instant)=repo.db.withTransaction {
+        require(paidAt<=Instant.now().plusSeconds(60))
+        val row=requireNotNull(repo.dao.document(id));val j=JSONObject(row.payload)
+        require(j.getJSONArray("allocations").objects().none { it.getString("id")==paymentId&&it.optBoolean("voided",false) }){"A voided payment identity cannot be reused"}
+        val previous=PlanCodec.installment(id,j);val allocation=Allocation(paymentId,principal,interest,fees);val next=previous.allocate(allocation)
+        if(next==previous)return@withTransaction
+        val account=j.getString("account");val name=j.getString("name")
+        if(principal>0) {
+            val loanId=j.optional("loanAccount")
+            if(loanId==null)repo.postPayment(account,j.getString("category"),principal,EntryKind.EXPENSE,name,paidAt,"$id:$paymentId:principal")
+            else {
+                val accounts=repo.dao.accounts();val from=accounts.first { it.id==account }.domain();val loan=accounts.first { it.id==loanId }.domain()
+                require(loan.type==AccountType.LIABILITY)
+                val amount=Money(principal,from.currency)
+                repo.post(Ledger.transfer(UUID.randomUUID().toString(),"$id:$paymentId:principal",from,loan,amount,amount,paidAt,name+" · principal"))
+            }
+        }
+        val charges=Math.addExact(interest,fees)
+        if(charges>0)repo.postPayment(account,"interest",charges,EntryKind.EXPENSE,"$name · interest/fees",paidAt,"$id:$paymentId:fees")
+        j.getJSONArray("allocations").put(JSONObject().put("id",paymentId).put("principal",principal).put("interest",interest).put("fees",fees).put("paidAt",paidAt.toEpochMilli()))
+        repo.dao.document(row.copy(payload=j.toString(),updatedAt=System.currentTimeMillis()))
+    }
+    suspend fun voidPayment(id:String,paymentId:String,reason:String)=repo.db.withTransaction {
+        require(reason.isNotBlank())
+        val row=requireNotNull(repo.dao.document(id));val j=JSONObject(row.payload)
+        val allocation=j.getJSONArray("allocations").objects().first { it.getString("id")==paymentId }
+        if(allocation.optBoolean("voided",false))return@withTransaction
+        val original=repo.snapshot().entries.filter { it.idempotencyKey.startsWith("$id:$paymentId:") }
+        require(original.isNotEmpty()){"Original payment journals are missing"}
+        original.forEach { e->repo.post(e.reversal("void-allocation:${e.id}",e.occurredAt).copy(note="Payment correction: $reason")) }
+        allocation.put("voided",true).put("voidReason",reason).put("voidedAt",System.currentTimeMillis())
+        // JSONArray.objects() returns the live JSON objects; retain them for the audit trail.
+        repo.dao.document(row.copy(payload=j.toString(),updatedAt=System.currentTimeMillis()))
+    }
+}

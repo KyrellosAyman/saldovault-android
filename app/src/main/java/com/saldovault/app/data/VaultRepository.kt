@@ -1,0 +1,137 @@
+package com.saldovault.app.data
+
+import androidx.room.withTransaction
+import com.saldovault.core.*
+import kotlinx.coroutines.flow.combine
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.Instant
+import java.util.UUID
+
+data class VaultState(val accounts:List<AccountRow> = emptyList(),val entries:List<JournalEntry> = emptyList(),val documents:List<DocumentRow> = emptyList()) {
+    fun docs(kind:String)=documents.filter { it.kind==kind }
+    fun setting(id:String,default:String)=documents.firstOrNull { it.id=="setting:$id" }?.payload?:default
+    fun fxSnapshots()=docs("fx").mapNotNull { runCatching { JsonCodec.readFx(JSONObject(it.payload)) }.getOrNull() }
+    fun latestFx()=fxSnapshots().maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
+    fun balance(id:String)=Ledger.balance(id,entries)
+    fun currentValuation(target:Currency)=Valuator.total(accounts.filter { it.type in listOf("ASSET","LIABILITY") }.map { Money(balance(it.id),Currency.valueOf(it.currency)) },target,latestFx())
+    fun categoryRows():List<Category> = docs("category").map { val j=JSONObject(it.payload);Category(it.id,j.getString("en"),j.getString("ar"),j.getString("icon"),j.getString("accent"),(0 until j.getJSONArray("aliases").length()).map { n->j.getJSONArray("aliases").getString(n) }) }
+}
+class VaultRepository(val db:VaultDatabase) {
+    val dao=db.dao()
+    val state=combine(dao.observeAccounts(),dao.observeEntries(),dao.observeDocuments()) { a,e,d -> VaultState(a,e.map { it.domain() },d) }
+    suspend fun snapshot()=VaultState(dao.accounts(),dao.entries().map { it.domain() },dao.documents())
+    suspend fun setting(id:String,value:String)=dao.document(DocumentRow("setting:$id","setting",value))
+    suspend fun seed()=db.withTransaction {
+        if(dao.document("setting:initialized")!=null)return@withTransaction
+        for(c in Currency.entries) {
+            dao.account(AccountRow(Ledger.clearingId(c),"FX clearing",c.name,"CLEARING"))
+            dao.account(AccountRow("equity:$c","Opening equity",c.name,"EQUITY"))
+            dao.account(AccountRow("income:$c","Income",c.name,"INCOME"))
+        }
+        val list=listOf(
+            Category("food","Food & dining","الطعام والمطاعم","🍽","#D9B76A",listOf("coffee","dinner","lunch","restaurant","مطعم","قهوة","غداء","عشاء")),
+            Category("groceries","Groceries","البقالة","🛒","#66D0AE",listOf("supermarket","groceries","carrefour","بقالة","سوبر ماركت","كارفور")),
+            Category("transport","Transport","المواصلات","🚗","#8DB7F2",listOf("taxi","uber","fuel","transport","تاكسي","اوبر","بنزين","مواصلات")),
+            Category("utilities","Bills & utilities","الفواتير والخدمات","⚡","#E7A36D",listOf("electricity","internet","water bill","كهرباء","انترنت","إنترنت","فاتورة")),
+            Category("health","Health","الصحة","♥","#E69BB5",listOf("pharmacy","doctor","clinic","صيدلية","دكتور","عيادة")),
+            Category("housing","Housing & mortgage","السكن والقسط العقاري","⌂","#D9B76A",listOf("mortgage","rent","قسط","ايجار","إيجار")),
+            Category("subscriptions","Subscriptions","الاشتراكات","↻","#BAA1E4",listOf("subscription","netflix","اشتراك")),
+            Category("interest","Interest & fees","الفوائد والرسوم","%","#E7A36D",listOf("interest","fee","فوائد","رسوم"))
+        )
+        for(cat in list)saveCategoryInside(cat)
+        dao.document(DocumentRow("setting:initialized","setting","true"))
+    }
+    private suspend fun saveCategoryInside(c:Category) {
+        require(c.id.isNotBlank()&&c.english.isNotBlank()&&c.english.length<=60&&c.arabic.length<=60&&Regex("#[0-9a-fA-F]{6}").matches(c.accent))
+        dao.document(DocumentRow(c.id,"category",JSONObject().put("en",c.english).put("ar",c.arabic.ifBlank { c.english }).put("icon",c.icon).put("accent",c.accent).put("aliases",JSONArray(c.aliases)).toString()))
+        for(cur in Currency.entries)if(dao.accounts().none { it.id=="${c.id}:$cur" })dao.account(AccountRow("${c.id}:$cur",c.english,cur.name,"EXPENSE"))
+    }
+    suspend fun saveCategory(c:Category)=db.withTransaction { saveCategoryInside(c) }
+    suspend fun createAccount(name:String,currency:Currency,type:AccountType,opening:Long,method:PaymentMethod?,suffix:String?)=db.withTransaction {
+        require(name.isNotBlank()&&name.length<=80&&type in Ledger.userTypes)
+        require(suffix.isNullOrBlank()||Regex("\\d{4}").matches(suffix))
+        val id=UUID.randomUUID().toString();val row=AccountRow(id,name.trim(),currency.name,type.name);dao.account(row)
+        if(method!=null)dao.document(DocumentRow("instrument:$id","instrument",JSONObject().put("account",id).put("method",method.name).put("suffix",suffix).toString()))
+        if(opening!=0L) {
+            val at=Instant.now();val e=JournalEntry(UUID.randomUUID().toString(),"opening:$id",EntryKind.OPENING,at,"Opening balance",listOf(Posting(id,opening,currency),Posting("equity:$currency",Math.negateExact(opening),currency)))
+            postInside(e)
+        }
+    }
+    private suspend fun postInside(entry:JournalEntry) {
+        if(dao.countKey(entry.idempotencyKey)>0)return
+        entry.validate(dao.accounts().map { it.domain() }.associateBy { it.id })
+        dao.entry(EntryRow(entry.id,entry.idempotencyKey,entry.kind.name,entry.occurredAt.toEpochMilli(),entry.note,entry.fxSnapshotId,entry.evidenceId,entry.reversesId))
+        dao.postings(entry.postings.mapIndexed { index,p -> PostingRow("${entry.id}:$index",entry.id,p.accountId,p.signedMinor,p.currency.name,p.categoryId) })
+    }
+    suspend fun post(entry:JournalEntry)=db.withTransaction { postInside(entry) }
+    suspend fun split(accountId:String,parts:List<Pair<String,Long>>,note:String,at:Instant,key:String)=db.withTransaction {
+        val s=snapshot();val account=s.accounts.first { it.id==accountId }.domain()
+        val categories=parts.map { (id,n)->s.accounts.first { it.id=="$id:${account.currency}" }.domain() to Money(n,account.currency) }
+        val fx=s.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
+        postInside(Ledger.splitPayment(UUID.randomUUID().toString(),key,account,categories,at,note,fx?.id))
+    }
+    suspend fun reconcile(accountId:String,actual:Long,reason:String)=db.withTransaction {
+        require(reason.isNotBlank()){"A statement reference or reason is required"}
+        val s=snapshot();val a=s.accounts.first { it.id==accountId }.domain();val equity=s.accounts.first { it.id=="equity:${a.currency}" }.domain()
+        Ledger.reconcile(UUID.randomUUID().toString(),UUID.randomUUID().toString(),a,equity,s.balance(accountId),Money(actual,a.currency),Instant.now(),reason)?.let { postInside(it) }
+    }
+    suspend fun reverse(entryId:String,reason:String)=db.withTransaction {
+        require(reason.isNotBlank())
+        val s=snapshot();val e=s.entries.first { it.id==entryId }
+        require(e.kind!=EntryKind.REVERSAL && s.entries.none { it.reversesId==entryId }){"This record has already been reversed"}
+        require(s.docs("occurrence").none { e.idempotencyKey.startsWith(it.id+":") }){"Correct the actual installment allocation before reversing this payment"}
+        postInside(e.reversal("reverse:$entryId",e.occurredAt).copy(note="Reversed: $reason"))
+    }
+    suspend fun archiveAccount(id:String,archived:Boolean)=db.withTransaction {
+        val a=dao.accounts().first { it.id==id };require(a.type in listOf("ASSET","LIABILITY"))
+        require(!archived||snapshot().docs("recurring").none { JSONObject(it.payload).getString("account")==id&&JSONObject(it.payload).optBoolean("active",true) }){"Pause recurring expenses before archiving their account"}
+        dao.updateAccount(a.copy(archived=archived))
+    }
+    suspend fun postPayment(accountId:String,categoryId:String,amount:Long,kind:EntryKind,note:String,at:Instant,key:String=UUID.randomUUID().toString(),evidence:String?=null) = db.withTransaction {
+        val state=snapshot();val a=state.accounts.first { it.id==accountId }.domain();val id=if(kind==EntryKind.INCOME)"income:${a.currency}" else "$categoryId:${a.currency}"
+        val category=state.accounts.first { it.id==id }.domain()
+        val quote=state.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
+        postInside(Ledger.payment(UUID.randomUUID().toString(),key,a,category,Money(amount,a.currency),kind,note,at,quote?.id,evidence))
+    }
+    suspend fun saveFx(f:FxSnapshot)=db.withTransaction {
+        require(f.acceptsAfter(snapshot().latestFx())) { "Older FX snapshot rejected" }
+        val previous=dao.document(f.id)?.let { JsonCodec.readFx(JSONObject(it.payload)) }
+        if(previous?.perUsd==f.perUsd)return@withTransaction
+        // Providers can revise the same effective timestamp. Never rewrite a rate used by history.
+        val stored=if(previous!=null)f.copy(id=f.id+":revision:"+FinancialParser.fingerprint(f.perUsd.entries.sortedBy { it.key.name }.joinToString { "${it.key}:${it.value.toPlainString()}" }).take(16))else f
+        val existing=dao.document(stored.id)
+        if(existing==null)dao.document(DocumentRow(stored.id,"fx",JsonCodec.fx(stored).toString()))
+    }
+    suspend fun exportJson():ByteArray=db.withTransaction { val s=snapshot();JSONObject().put("schema",1).put("package","com.saldovault.app").put("created",System.currentTimeMillis()).put("audioIncluded",false)
+        .put("accounts",JSONArray(s.accounts.map { JSONObject().put("id",it.id).put("name",it.name).put("currency",it.currency).put("type",it.type).put("archived",it.archived) }))
+        .put("entries",JSONArray(s.entries.map(JsonCodec::entry)))
+        .put("documents",JSONArray(s.documents.filter { it.kind!="voicechunk" }.map { row->val payload=if(row.kind=="voice")JSONObject(row.payload).put("status","restored").put("audioIncluded",false).toString()else row.payload;JSONObject().put("id",row.id).put("kind",row.kind).put("payload",payload).put("updatedAt",row.updatedAt) })).toString().toByteArray() }
+    suspend fun restoreJson(bytes:ByteArray)=db.withTransaction {
+        val j=JSONObject(String(bytes,Charsets.UTF_8));require(j.getInt("schema")==1&&j.getString("package")=="com.saldovault.app")
+        val accounts=j.getJSONArray("accounts").objects().map { AccountRow(it.getString("id"),it.getString("name"),Currency.valueOf(it.getString("currency")).name,AccountType.valueOf(it.getString("type")).name,it.getBoolean("archived")) }
+        val entries=j.getJSONArray("entries").objects().map(JsonCodec::readEntry)
+        require(accounts.map { it.id }.distinct().size==accounts.size&&entries.map { it.idempotencyKey }.distinct().size==entries.size&&entries.map { it.id }.distinct().size==entries.size)
+        val map=accounts.map { it.domain() }.associateBy { it.id };entries.forEach { it.validate(map.mapValues { (_,a)->a.copy(archived=false) }) }
+        val docs=j.getJSONArray("documents").objects().map { DocumentRow(it.getString("id"),it.getString("kind"),it.getString("payload"),it.getLong("updatedAt")) }
+        require(docs.map { it.id }.distinct().size==docs.size)
+        val restored=VaultState(accounts,entries,docs)
+        val fxIds=restored.fxSnapshots().map { it.id }.toSet()
+        require(restored.docs("fx").all { it.id==JsonCodec.readFx(JSONObject(it.payload)).id })
+        require(entries.all { it.fxSnapshotId==null||it.fxSnapshotId in fxIds }){"Backup references missing exchange rates"}
+        val categoryIds=restored.categoryRows().onEach { c->require(c.id.isNotBlank()&&c.english.isNotBlank()&&Regex("#[0-9a-fA-F]{6}").matches(c.accent));Currency.entries.forEach { cur->require(map["${c.id}:$cur"]?.type==AccountType.EXPENSE) } }.map { it.id }.toSet()
+        require(restored.setting("currency","EGP") in Currency.entries.map { it.name }&&restored.setting("language","en") in listOf("en","ar")&&restored.setting("theme","dark") in listOf("dark","light","system"))
+        docs.forEach { row->require(row.id.isNotBlank()&&row.kind.isNotBlank());when(row.kind){
+            "fx"->JsonCodec.readFx(JSONObject(row.payload))
+            "instrument"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString("account")]);require(a.type in Ledger.userTypes);PaymentMethod.valueOf(p.getString("method"))}
+            "recurring"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString("account")]);require(a.currency.name==p.getString("currency")&&p.getLong("minor")>0&&p.getString("category") in categoryIds);com.saldovault.app.integration.PlanCodec.recurrence(row.id,p).dateAt(0)}
+            "occurrence"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString("account")]);require(a.currency.name==p.getString("currency")&&p.getString("category") in categoryIds);com.saldovault.app.integration.PlanCodec.installment(row.id,p).remaining()}
+            "voicechunk"->error("Device-specific audio paths are not a portable backup")
+        } }
+        dao.clearPostings();dao.clearEntries();dao.clearAccounts();dao.clearDocuments()
+        accounts.forEach { dao.account(it) }
+        // Validate archived historical entries without altering the restored account archive state.
+        entries.forEach { e -> dao.entry(EntryRow(e.id,e.idempotencyKey,e.kind.name,e.occurredAt.toEpochMilli(),e.note,e.fxSnapshotId,e.evidenceId,e.reversesId));dao.postings(e.postings.mapIndexed { index,p->PostingRow("${e.id}:$index",e.id,p.accountId,p.signedMinor,p.currency.name,p.categoryId) }) }
+        docs.forEach { dao.document(it) }
+    }
+}
