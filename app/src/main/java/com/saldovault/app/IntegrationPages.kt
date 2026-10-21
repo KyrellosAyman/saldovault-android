@@ -53,7 +53,7 @@ import java.time.*
         try { DriveBackup(model.repo).retain(token,id);model.repo.setting("backupRetentionError","") }catch(e:Exception){model.repo.setting("backupRetentionError",e.message?:"Older copies were preserved")}
         model.report(if(arabic)"تم التحقق من النسخة وحفظها في Drive."else"Backup verified and saved to Drive.")
     } }},modifier=Modifier.fillMaxWidth()){Text(tr("Back up now","نسخ الآن"))}
-    OutlinedButton(enabled=!LocalBusy.current,onClick={activity.drive { token->model.execute { copies=DriveBackup(model.repo).list(token) } }},modifier=Modifier.fillMaxWidth()){Text(tr("Find Drive copies","عرض نسخ Drive"))}
+    OutlinedButton(enabled=!LocalBusy.current,onClick={activity.drive { token->model.execute { DriveFolder().ensure(token);model.repo.setting("driveConnected","true");copies=DriveBackup(model.repo).list(token) } }},modifier=Modifier.fillMaxWidth()){Text(tr("Find Drive copies","عرض نسخ Drive"))}
     copies.forEach { copy->MenuRow(copy.name){if(valid())selected=copy} }
     SectionLabel(tr("On this phone","على هذا الهاتف"))
     OutlinedButton(enabled=!LocalBusy.current,onClick={if(valid())model.execute { activity.exportArchive(PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting("backupAudio","false")=="true")) }},modifier=Modifier.fillMaxWidth()){Text(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"))}

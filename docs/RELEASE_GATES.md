@@ -18,7 +18,7 @@ Current development source: **0.1.0-dev.12**, code **12**, stable package **com.
 
 ## Development12 changes under validation
 
-Compact native typography, grouped settings/More, centered navigation, first-run access, localized Google status handling, inline backup-secret checks, app-marked Drive folder and newest-three verified-copy retention are implemented. Build/minified/signature/alignment and162JVM cases pass; lint0errors/21warnings. Android, visual and owner-upgrade checks remain pending. See DEV12_DESIGN.md and DEV12_VALIDATION.md. Native OAuth registration/live Drive and physical Samsung acceptance remain open.
+Compact native typography, grouped settings/More, centered navigation, first-run access, localized Google status handling, inline backup-secret checks, app-marked Drive folder and newest-three verified-copy retention are implemented. The latest handoff build/minified/signature/alignment and162JVM cases pass; lint0errors/22warnings. Seven focused Android cases passed at d4f2002; later follow-up changes are build/JVM checked but not runtime-retested. Full current Android, visual and owner-signed upgrade acceptance remain pending. See DEV12_DESIGN.md and DEV12_VALIDATION.md. Native OAuth registration/live Drive and physical Samsung acceptance remain open.
 
 ## Prior completed build evidence
 

@@ -55,8 +55,8 @@ class DriveBackup(private val repo:VaultRepository,private val transport:DriveJs
         val result=mutableListOf<DriveCopy>();var page:String?=null
         do {
             val suffix=page?.let { "&pageToken="+java.net.URLEncoder.encode(it,"UTF-8") }.orEmpty()
-            val response=JSONObject(String(transport.request("https://www.googleapis.com/drive/v3/files?q=$q&fields=nextPageToken,files(id,name,createdTime,appProperties)&orderBy=createdTime%20desc&pageSize=100$suffix","GET",token,null)))
-            result+=response.getJSONArray("files").objects().map { DriveCopy(it.getString("id"),it.getString("name"),it.getString("createdTime"),it.optJSONObject("appProperties")?.optString("verified")=="true") }
+            val response=JSONObject(String(transport.request("https://www.googleapis.com/drive/v3/files?q=$q&fields=nextPageToken,files(id,name,mimeType,createdTime,appProperties)&orderBy=createdTime%20desc&pageSize=100$suffix","GET",token,null)))
+            result+=response.getJSONArray("files").objects().map { DriveCopy(it.getString("id"),it.getString("name"),it.getString("createdTime"),it.optString("mimeType")=="application/octet-stream"&&it.getString("name").endsWith(".svbackup")&&it.optJSONObject("appProperties")?.let { props->props.optString("verified")=="true"&&props.optString("format") in setOf("1","2") }==true) }
             require(result.size<=10000) { "Too many Drive copies to list safely" };page=response.optional("nextPageToken")
         }while(page!=null)
         result

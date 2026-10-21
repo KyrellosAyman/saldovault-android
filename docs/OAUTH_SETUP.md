@@ -1,6 +1,6 @@
 # Native Google Drive setup — owner action required
 
-The release signer is now generated and privately backed up. No APK is released. This file contains only its public certificate fingerprints; private signing material is kept outside the source repository.
+The release signer is now generated and privately backed up. Development11 was owner-delivered as a labelled test APK under this signer; no final release is approved. Development12 is an unfinished handoff candidate. This file contains only its public certificate fingerprints; private signing material is kept outside the source repository.
 
 | Setting | Exact value |
 | --- | --- |

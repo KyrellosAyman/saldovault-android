@@ -44,7 +44,8 @@ class DriveFolderContractTest {
                 URLDecoder.decode(url,"UTF-8").contains("backup-folder")->"""{"files":[{"id":"folder_test"}]}""".toByteArray()
                 else->{
                     val decoded=URLDecoder.decode(url,"UTF-8");assertTrue(decoded.contains("'folder_test' in parents"));assertTrue(decoded.contains("mimeType !="))
-                    val files=JSONArray();for(day in 1..5)files.put(JSONObject().put("id","backup$day").put("name","test.svbackup").put("createdTime","2026-10-0${day}T12:00:00Z").put("appProperties",JSONObject().put("verified","true")))
+                    val files=JSONArray();for(day in 1..5)files.put(JSONObject().put("id","backup$day").put("name","test.svbackup").put("createdTime","2026-10-0${day}T12:00:00Z").put("mimeType","application/octet-stream").put("appProperties",JSONObject().put("verified","true").put("format","2")))
+                    files.put(JSONObject().put("id","future").put("name","future.svbackup").put("mimeType","application/octet-stream").put("createdTime","2026-10-01T12:00:00Z").put("appProperties",JSONObject().put("verified","true").put("format","99")))
                     files.put(JSONObject().put("id","unknown").put("name","unknown").put("createdTime","2026-10-01T12:00:00Z"))
                     JSONObject().put("files",files).toString().toByteArray()
                 }
@@ -58,7 +59,7 @@ class DriveFolderContractTest {
         val transport=DriveJsonTransport { url,method,_,_->
             if(method=="DELETE"){deleted=true;ByteArray(0)}
             else if(URLDecoder.decode(url,"UTF-8").contains("backup-folder"))"""{"files":[{"id":"folder_test"}]}""".toByteArray()
-            else """{"files":[{"id":"new","name":"test","createdTime":"invalid","appProperties":{"verified":"true"}}]}""".toByteArray()
+            else """{"files":[{"id":"new","name":"test.svbackup","mimeType":"application/octet-stream","createdTime":"invalid","appProperties":{"verified":"true","format":"2"}}]}""".toByteArray()
         }
         try { DriveBackup(repo,transport).retain("synthetic-token","new");fail("Must reject malformed order") }catch(expected:java.time.format.DateTimeParseException){}
         assertFalse(deleted)

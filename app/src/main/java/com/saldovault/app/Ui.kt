@@ -76,7 +76,9 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     LaunchedEffect(dark){activity.enableEdgeToEdge(statusBarStyle=if(dark)SystemBarStyle.dark(0xFF0B0C0F.toInt())else SystemBarStyle.light(0xFFF4F6FA.toInt(),0xFF0B0C0F.toInt()),navigationBarStyle=if(dark)SystemBarStyle.dark(0xFF0B0C0F.toInt())else SystemBarStyle.light(0xFFF4F6FA.toInt(),0xFF0B0C0F.toInt()))}
     val colors=vaultColorScheme(dark)
     var route by rememberSaveable { mutableStateOf("home") };var editor by rememberSaveable { mutableStateOf<String?>(null) };var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
-    androidx.activity.compose.BackHandler(enabled=route!="home") { route=if(route in listOf("stats","accounts","more"))"home"else"more" }
+    var parentRoute by rememberSaveable { mutableStateOf("more") }
+    LaunchedEffect(route){if(route in listOf("home","stats","accounts","more"))parentRoute=route}
+    androidx.activity.compose.BackHandler(enabled=route!="home") { route=if(route in listOf("stats","accounts","more"))"home"else parentRoute }
     val pageScroll=rememberScrollState()
     LaunchedEffect(route){pageScroll.scrollTo(0)}
     CompositionLocalProvider(LocalBusy provides busy,LocalArabic provides ar,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) {
@@ -89,11 +91,11 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
             Scaffold(modifier=Modifier.imePadding(),containerColor=colors.background,
                 snackbarHost={SnackbarHost(snackbar)},
                 topBar={TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.3f)72.dp else 56.dp,
-                    navigationIcon={if(route !in listOf("home","stats","accounts","more"))IconButton(onClick={route="more"}){Icon(Icons.AutoMirrored.Filled.ArrowBack,tr("Back","رجوع"))}},
+                    navigationIcon={if(route !in listOf("home","stats","accounts","more"))IconButton(onClick={route=parentRoute}){Icon(Icons.AutoMirrored.Filled.ArrowBack,tr("Back","رجوع"))}},
                     title={Text(if(route=="home")"SaldoVault"else when(route){"stats"->tr("Statistics","الإحصائيات");"accounts"->tr("Accounts","الحسابات");"more"->tr("More","المزيد");"bills"->tr("Recurring expenses","المصروفات المتكررة");"categories"->tr("Categories","الفئات");"review"->tr("Review inbox","مراجعة المعاملات");"voice"->tr("Voice diary","اليومية الصوتية");"backup"->tr("Backup & restore","النسخ والاستعادة");"settings"->tr("Settings","الإعدادات");"rates"->tr("Currencies & rates","العملات وأسعار الصرف");"rules"->tr("Message rules","قواعد الرسائل");"audit"->tr("Corrections & history","التصحيح والتاريخ");"budgets"->tr("Budgets","الميزانيات");else->tr("Savings goals","أهداف الادخار")},style=MaterialTheme.typography.titleLarge,maxLines=2,overflow=TextOverflow.Ellipsis)},
                     colors=TopAppBarDefaults.topAppBarColors(containerColor=colors.surface),
                     actions={if(route!="settings")IconButton(onClick={route="settings"}){Icon(Icons.Default.Settings,tr("Settings","الإعدادات"),modifier=Modifier.size(21.dp))}})},
-                bottomBar={WalletNavigation(route){route=it}},
+                bottomBar={WalletNavigation(if(route in listOf("home","stats","accounts","more"))route else parentRoute){route=it}},
                 floatingActionButton={if(route=="home")FloatingActionButton(onClick={editor="entry"},containerColor=colors.primary,contentColor=colors.onPrimary,shape=RoundedCornerShape(16.dp)){Icon(Icons.Default.Add,tr("Add entry","إضافة معاملة"))}}
             ) { padding ->
                 Column(Modifier.padding(padding).fillMaxSize().verticalScroll(pageScroll).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -119,7 +121,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                         val uri=androidx.compose.ui.platform.LocalUriHandler.current
                         TextButton(onClick={uri.openUri("https://www.exchangerate-api.com")}){Text("Rates By Exchange Rate API",fontSize=12.sp)}
                     }
-                    Spacer(Modifier.height(72.dp))
+                    Spacer(Modifier.height(if(route=="home")72.dp else 8.dp))
                 }
             }
             FirstRunSetup(activity)
@@ -162,7 +164,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
 
 @Composable internal fun Choice(label:String,value:String,options:List<Pair<String,String>>,onChange:(String)->Unit) {
     var expanded by remember { mutableStateOf(false) }
-    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().clickable { expanded=true }) { Row(Modifier.heightIn(min=52.dp).padding(horizontal=12.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Text(label,modifier=Modifier.weight(1f));Text(options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر"),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f),textAlign=TextAlign.End);Text("⌄",color=MaterialTheme.colorScheme.onSurfaceVariant)} }
+    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().clickable(role=Role.Button) { expanded=true }) { Row(Modifier.heightIn(min=52.dp).padding(horizontal=12.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Text(label,modifier=Modifier.weight(1f));Text(options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر"),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f),textAlign=TextAlign.End);Text("⌄",color=MaterialTheme.colorScheme.onSurfaceVariant)} }
     if(expanded)AlertDialog(onDismissRequest={expanded=false},title={Text(label)},text={Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()){options.forEach { (key,text)->Row(Modifier.fillMaxWidth().selectable(selected=key==value,role=Role.RadioButton,onClick={onChange(key);expanded=false}).padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically){RadioButton(selected=key==value,onClick=null);Text(text,color=MaterialTheme.colorScheme.onSurface,modifier=Modifier.weight(1f))}}}},confirmButton={TextButton(onClick={expanded=false}){Text(tr("Close","إغلاق"))}})
 }
 @Composable internal fun Editor(title:String,onClose:()->Unit,onSave:()->Unit,content:@Composable ColumnScope.()->Unit) { AlertDialog(onDismissRequest=onClose,title={Text(title)},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)},confirmButton={Button(enabled=!LocalBusy.current,onClick=onSave){Text(tr("Save","حفظ"))}},dismissButton={TextButton(onClick=onClose){Text(tr("Cancel","إلغاء"))}}) }

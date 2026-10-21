@@ -55,6 +55,8 @@ class MainActivity:FragmentActivity() {
     private val credential=registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { if(it.resultCode==RESULT_OK){locked=false;lockError=null}else lockError="Unlock cancelled. Try again." }
     private val permissions=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         permissionRevision++
+        val accessPrefs=getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).edit()
+        grants.forEach { (name,allowed)->accessPrefs.putBoolean("denied:$name",!allowed) };accessPrefs.apply()
         if(accessStep>=0){accessStep++;launchNextAccess()}
         else if(grants.values.any { !it })error=trDeviceMessage(arabicAppearance,"Access was not granted. You can change it in Android app settings.","لم يُسمح بالوصول. يمكنك تغييره من إعدادات التطبيق في أندرويد.")
     }
@@ -174,12 +176,12 @@ class MainActivity:FragmentActivity() {
         val missing=names.filter {checkSelfPermission(it)!=PackageManager.PERMISSION_GRANTED}
         if(missing.isEmpty())return
         val preferences=getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE)
-        if(missing.any { preferences.getBoolean("requested:$it",false)&&!shouldShowRequestPermissionRationale(it) })appPermissionSettings()
+        if(missing.any { preferences.getBoolean("denied:$it",false)&&!shouldShowRequestPermissionRationale(it) })appPermissionSettings()
         else {rememberRequested(missing);permissions.launch(missing.toTypedArray())}
     }
     fun requestSms()=requestFeaturePermissions(listOf(Manifest.permission.RECEIVE_SMS,Manifest.permission.READ_SMS))
     fun requestNotifications(){
-        if(!getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled()&&android.os.Build.VERSION.SDK_INT<33)appPermissionSettings()
+        if(!getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled()&&(android.os.Build.VERSION.SDK_INT<33||checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED))appPermissionSettings()
         else if(android.os.Build.VERSION.SDK_INT>=33)requestFeaturePermissions(listOf(Manifest.permission.POST_NOTIFICATIONS))
     }
     fun requestMicrophone()=requestFeaturePermissions(listOf(Manifest.permission.RECORD_AUDIO))

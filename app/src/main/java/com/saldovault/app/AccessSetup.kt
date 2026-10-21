@@ -19,7 +19,7 @@ internal object AccessPlan {
 }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable internal fun FirstRunSetup(activity:MainActivity) {
-    if(activity.needsAccessSetup)ModalBottomSheet(onDismissRequest={if(!activity.accessSetupBusy)activity.finishAccessSetup()},dragHandle=null) {
+    if(activity.needsAccessSetup)ModalBottomSheet(sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),onDismissRequest={if(!activity.accessSetupBusy)activity.finishAccessSetup()},dragHandle=null) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Text(tr("Make entry effortless","إدخال أسهل"),style=MaterialTheme.typography.headlineSmall)
             Caption(tr("Choose access once. You can change it in Settings.","اختر الأذونات مرة واحدة. يمكنك تغييرها من الإعدادات."))

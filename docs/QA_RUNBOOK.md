@@ -23,7 +23,7 @@ PaymentEvidenceTest covers independent source linking, separate-payment confirma
 - Register the owner's Google Android OAuth client for the stable package and owned signing certificate. Verify Drive upload/download/hash, cancellation/revocation, full-storage/offline/rate-limit cases, scheduled background execution and clean-phone restore with a different device key.
 - Verify the owned release certificate, same-signer upgrade, signed/minified release build, future non-destructive schema migrations and recovery-key loss behavior. Keep signer/recovery secrets outside Git.
 
-No APK is released while the mandatory gates in RELEASE_GATES.md remain open.
+No final APK release is approved while mandatory gates in RELEASE_GATES.md remain open. The owner has separately approved clearly labelled test APKs.
 
 ## Current phased emulator checks
 
@@ -72,3 +72,7 @@ Development10 adds `ExternalActivityStateTest` (unlocked external-return page/in
 Development11 adds one keyboard regression to ExternalActivityStateTest. It requires a visible software IME and tests its actual root insets, scrolled action/navigation bounds and Done dismissal in all4theme/language modes. Current focused UI+retention selection is the3-case ExternalActivityStateTest class plus UpgradeAndSpeechTest#verifyUpgradeMarker. The complete normal regression would now be53cases when all prerequisites are prepared. Native password editor flags must also be inspected; a visual bullet mask alone is insufficient evidence that Android received a password input type.
 
 For the owner phone (Samsung S25 Ultra SM-S938B, Android16), use DEVICE_ACCEPTANCE.md to record outstanding acceptance without treating emulator or host results as device evidence. Native authorization registration details remain in OAUTH_SETUP.md.
+
+## Development12 runner and focused checks
+
+The instrumentation component is now com.saldovault.app.test/com.saldovault.app.VaultTestRunner. It marks access setup completed for ordinary regression fixtures; FirstRunAccessTest explicitly resets and tests it. Select DriveFolderContractTest, CompactDesignTest and FirstRunAccessTest for the seven new focused cases. The d4f2002 run passed7/7; latest handoff follow-up changes need a new run. Test Allow/deny/revoke paths separately on appropriate API/installer/device targets; the skip test does not establish native grant behavior. Preserve all phase restrictions above.

@@ -25,8 +25,8 @@ class SetupAndAuthorizationTest {
     }
     @Test fun developerErrorNeedsRegistrationNotRepeatedNetworkRetries() {
         val message=googleAuthorizationMessage(10,false,false)
-        assertTrue(message.contains("signing certificate"));assertTrue(message.contains("code 10"))
-        assertTrue(googleAuthorizationMessage(10,false,true).contains("شهادة"))
+        assertTrue(message.contains("setup"));assertTrue(message.contains("code 10"))
+        assertTrue(googleAuthorizationMessage(10,false,true).contains("غير مكتمل"))
     }
     @Test fun genericRequirementsNeverReachTheUserAsTechnicalMessages(){
         assertEquals("Check the details and try again.",operationFailureMessage("Failed requirement.",false))
