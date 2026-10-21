@@ -15,10 +15,12 @@ if [ "${1:-}" = "--self-test" ]; then
 fi
 folder=/sdcard/saldovault-qa-large-text
 mkdir -p "$folder"
+rm -f "$folder/STOP"
 count=0
 attempt=0
 while [ "$count" -lt 8 ] && [ "$attempt" -lt 900 ]; do
     attempt=$((attempt+1))
+    if [ -f "$folder/STOP" ]; then exit 1; fi
     token=$(run-as "$package" cat files/qa-screenshots/host-capture-request 2>/dev/null)
     if ! printf '%s\n' "$token" | grep -Eq '^[a-f0-9-]{36}_(large-home|large-rates)-(dark|light)-(en|ar)$'; then sleep 1; continue; fi
     if run-as "$package" test -f "files/qa-screenshots/$token.ack"; then sleep 1; continue; fi

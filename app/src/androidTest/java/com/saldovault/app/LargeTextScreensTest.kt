@@ -59,6 +59,10 @@ class LargeTextScreensTest {
         }
     }
     private fun requestHostCapture(mode:String) {
+        // Keep layout assertions independent of a second accessibility client. On the
+        // software API30 emulator that client can coincide with focus dispatch ANRs.
+        // Captures are an explicit separate phase, never implied by a layout pass.
+        if(InstrumentationRegistry.getArguments().getString("hostCapture")!="true")return
         // Shell-side capture avoids initializing screenshot EGL/accessibility inside the target process.
         // The external watcher verifies the actual root-window owner and PNG before acknowledging.
         val folder=File(instrumentation.targetContext.filesDir,"qa-screenshots").apply { mkdirs() }
