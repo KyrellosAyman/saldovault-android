@@ -24,6 +24,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,6 +35,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -79,7 +83,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
         val base=Typography()
         val typography=Typography(displayLarge=base.displayLarge.copy(fontFamily=typeface),displayMedium=base.displayMedium.copy(fontFamily=typeface),displaySmall=base.displaySmall.copy(fontFamily=typeface),headlineLarge=base.headlineLarge.copy(fontFamily=typeface),headlineMedium=base.headlineMedium.copy(fontFamily=typeface),headlineSmall=base.headlineSmall.copy(fontFamily=typeface),titleLarge=base.titleLarge.copy(fontFamily=typeface),titleMedium=base.titleMedium.copy(fontFamily=typeface),titleSmall=base.titleSmall.copy(fontFamily=typeface),bodyLarge=base.bodyLarge.copy(fontFamily=typeface),bodyMedium=base.bodyMedium.copy(fontFamily=typeface),bodySmall=base.bodySmall.copy(fontFamily=typeface),labelLarge=base.labelLarge.copy(fontFamily=typeface),labelMedium=base.labelMedium.copy(fontFamily=typeface),labelSmall=base.labelSmall.copy(fontFamily=typeface))
         MaterialTheme(colorScheme=colors,typography=typography) {
-            Scaffold(topBar={TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.2f)96.dp else 64.dp,title={Text(if(route=="home")"SaldoVault"else when(route){"stats"->tr("Statistics","الإحصائيات");"accounts"->tr("Accounts","الحسابات");"more"->tr("More","المزيد");"bills"->tr("Recurring expenses","المصروفات المتكررة");"categories"->tr("Categories","الفئات");"review"->tr("Review inbox","مراجعة المعاملات");"voice"->tr("Voice diary","اليومية الصوتية");"backup"->tr("Backup & restore","النسخ والاستعادة");"settings"->tr("Settings","الإعدادات");"rates"->tr("Currencies & rates","العملات وأسعار الصرف");"rules"->tr("Message rules","قواعد الرسائل");"audit"->tr("Corrections & history","التصحيح والتاريخ");"budgets"->tr("Budgets","الميزانيات");else->tr("Savings goals","أهداف الادخار")},fontSize=20.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)},actions={TextButton(onClick={model.setting("language",if(ar)"en"else"ar")}){Text(if(ar)"English"else"عربي")};IconButton(onClick={model.setting("theme",if(dark)"light"else"dark")}){Icon(Icons.Default.Settings,tr("Change appearance","تغيير المظهر"))}})},bottomBar={NavigationBar(containerColor=colors.surface){listOf("home","stats","accounts","more").forEachIndexed { i,r -> NavigationBarItem(selected=route==r,onClick={route=r},icon={Icon(listOf(Icons.Default.List,Icons.Default.Star,Icons.Default.AccountCircle,Icons.Default.Menu)[i],null)},label={Text(listOf(tr("Records","السجل"),tr("Statistics","الإحصائيات"),tr("Accounts","الحسابات"),tr("More","المزيد"))[i],fontSize=11.sp,modifier=Modifier.fillMaxWidth())})}}},floatingActionButton={if(route=="home")FloatingActionButton(onClick={editor="entry"},containerColor=colors.primary,contentColor=colors.onPrimary,shape=RoundedCornerShape(20.dp)){Icon(Icons.Default.Add,tr("Add entry","إضافة معاملة"))}}) { padding ->
+            Scaffold(modifier=Modifier.imePadding(),topBar={TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.2f)96.dp else 64.dp,title={Text(if(route=="home")"SaldoVault"else when(route){"stats"->tr("Statistics","الإحصائيات");"accounts"->tr("Accounts","الحسابات");"more"->tr("More","المزيد");"bills"->tr("Recurring expenses","المصروفات المتكررة");"categories"->tr("Categories","الفئات");"review"->tr("Review inbox","مراجعة المعاملات");"voice"->tr("Voice diary","اليومية الصوتية");"backup"->tr("Backup & restore","النسخ والاستعادة");"settings"->tr("Settings","الإعدادات");"rates"->tr("Currencies & rates","العملات وأسعار الصرف");"rules"->tr("Message rules","قواعد الرسائل");"audit"->tr("Corrections & history","التصحيح والتاريخ");"budgets"->tr("Budgets","الميزانيات");else->tr("Savings goals","أهداف الادخار")},fontSize=20.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)},actions={TextButton(onClick={model.setting("language",if(ar)"en"else"ar")}){Text(if(ar)"English"else"عربي")};IconButton(onClick={model.setting("theme",if(dark)"light"else"dark")}){Icon(Icons.Default.Settings,tr("Change appearance","تغيير المظهر"))}})},bottomBar={NavigationBar(containerColor=colors.surface){listOf("home","stats","accounts","more").forEachIndexed { i,r -> NavigationBarItem(selected=route==r,onClick={route=r},icon={Icon(listOf(Icons.Default.List,Icons.Default.Star,Icons.Default.AccountCircle,Icons.Default.Menu)[i],null)},label={Text(listOf(tr("Records","السجل"),tr("Statistics","الإحصائيات"),tr("Accounts","الحسابات"),tr("More","المزيد"))[i],fontSize=11.sp,modifier=Modifier.fillMaxWidth())})}}},floatingActionButton={if(route=="home")FloatingActionButton(onClick={editor="entry"},containerColor=colors.primary,contentColor=colors.onPrimary,shape=RoundedCornerShape(20.dp)){Icon(Icons.Default.Add,tr("Add entry","إضافة معاملة"))}}) { padding ->
                 Column(Modifier.padding(padding).fillMaxSize().verticalScroll(pageScroll).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
                     if(message!=null){Notice(message!!);TextButton(onClick=model::clearMessage){Text(tr("Dismiss","إغلاق"))}}
@@ -130,7 +134,20 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
 @Composable internal fun Caption(text:String)=Text(text,fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
 @Composable internal fun Notice(text:String)=SurfaceCard { Text(text,color=MaterialTheme.colorScheme.onSurface) }
 @Composable internal fun SurfaceCard(content:@Composable ColumnScope.()->Unit)=Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)}
-@Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1)=OutlinedTextField(value=value,onValueChange=onChange,label={Text(label)},singleLine=lines==1,minLines=lines,modifier=Modifier.fillMaxWidth(),keyboardOptions=KeyboardOptions(keyboardType=if(numeric)KeyboardType.Decimal else KeyboardType.Text),visualTransformation=if(password)PasswordVisualTransformation()else androidx.compose.ui.text.input.VisualTransformation.None,colors=OutlinedTextFieldDefaults.colors(focusedTextColor=MaterialTheme.colorScheme.onSurface,unfocusedTextColor=MaterialTheme.colorScheme.onSurface,focusedLabelColor=MaterialTheme.colorScheme.primary,unfocusedLabelColor=MaterialTheme.colorScheme.onSurfaceVariant,cursorColor=MaterialTheme.colorScheme.primary))
+@Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1) {
+    val focus=LocalFocusManager.current
+    val keyboard=LocalSoftwareKeyboardController.current
+    OutlinedTextField(value=value,onValueChange=onChange,label={Text(label)},singleLine=lines==1,minLines=lines,
+        modifier=Modifier.fillMaxWidth(),
+        keyboardOptions=KeyboardOptions(
+            keyboardType=when { password->KeyboardType.Password;numeric->KeyboardType.Decimal;else->KeyboardType.Text },
+            autoCorrectEnabled=if(password)false else null,
+            imeAction=if(lines==1)ImeAction.Done else ImeAction.Default),
+        keyboardActions=KeyboardActions(onDone={focus.clearFocus();keyboard?.hide()}),
+        visualTransformation=if(password)PasswordVisualTransformation()else androidx.compose.ui.text.input.VisualTransformation.None,
+        colors=OutlinedTextFieldDefaults.colors(focusedTextColor=MaterialTheme.colorScheme.onSurface,unfocusedTextColor=MaterialTheme.colorScheme.onSurface,focusedLabelColor=MaterialTheme.colorScheme.primary,unfocusedLabelColor=MaterialTheme.colorScheme.onSurfaceVariant,cursorColor=MaterialTheme.colorScheme.primary))
+}
+
 @Composable internal fun Choice(label:String,value:String,options:List<Pair<String,String>>,onChange:(String)->Unit) {
     var expanded by remember { mutableStateOf(false) }
     OutlinedButton(onClick={expanded=true},modifier=Modifier.fillMaxWidth()){Column(Modifier.weight(1f),horizontalAlignment=Alignment.Start){Caption(label);Text(options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر"),color=MaterialTheme.colorScheme.onSurface)};Text("⌄",color=MaterialTheme.colorScheme.onSurface)}
