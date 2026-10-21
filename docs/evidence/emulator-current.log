@@ -1,27 +1,24 @@
 INFO         | Android emulator version 37.2.12.0 (build_id 16428233) (CL:N/A)
 INFO         | Graphics backend: gfxstream
 INFO         | Found systemPath /workspace/toolchains/android-sdk/system-images/android-30/default/x86_64/
-WARNING: cannnot unmap ptr 0x7fd766801000 as it is in the protected range from 0x7fd6e6800000 to 0x7fd766a00000
 INFO         | Changing default hw.initialOrientation to portrait
 
 WARNING      | Please update the emulator to one that supports the feature(s): Vulkan
 INFO         | Feature 'Vulkan' (21) is overridden to 'disabled'
-INFO         | Increasing RAM size to 2048MB
 INFO         | Guest GLES Driver: Auto (ext controls)
 INFO         | emuglConfig_init: vulkan_mode_selected:swiftshader gles_mode_selected:swiftshader
 INFO         | Checking system compatibility:
 INFO         |   Checking: hasSufficientDiskSpace
-INFO         |      Ok: Disk space requirements to run avd: `qa30` are met
+INFO         |      Ok: Disk space requirements to run avd: `release30` are met
 INFO         |   Checking: hasSufficientHwGpu
 INFO         |      Ok: Hardware GPU compatibility checks are not required
 INFO         |   Checking: hasSufficientSystem
-INFO         |      Ok: System requirements to run avd: `qa30` are met
 WARNING      | Downloaded protobuf file is corrupt.
+INFO         |      Ok: System requirements to run avd: `release30` are met
 WARNING      | File System is not ext4, disable QuickbootFileBacked feature
 WARNING      | x86_64 emulation may not work without hardware acceleration!
 WARNING      | FeatureControl is requesting a non existing feature.
-ERROR        | Unable to connect to adb daemon on port: 5037
-INFO         | Storing crashdata in: /tmp/android-unknown/emu-crash-37.2.12.db, detection is enabled for process: 6
+INFO         | Storing crashdata in: /tmp/android-unknown/emu-crash-37.2.12.db, detection is enabled for process: 5
 INFO         | Initializing gfxstream backend
 INFO         | startOpenglesRendererImpl: gpu info
 INFO         | 
@@ -46,7 +43,7 @@ INFO         |   androidboot.vbmeta.digest=aa516f360594014de86105695b13f1df5e00b
 INFO         |   androidboot.vbmeta.hash_alg=sha256
 INFO         |   androidboot.vbmeta.size=6144
 INFO         |   qemu=1
-INFO         |   qemu.avd_name=qa30
+INFO         |   qemu.avd_name=release30
 INFO         |   qemu.camera_hq_edge_processing=0
 INFO         |   qemu.camera_protocol_ver=1
 INFO         |   qemu.dalvik.vm.heapsize=512m
@@ -67,16 +64,21 @@ TCG doesn't support requested feature: CPUID.01H:ECX.avx [bit 28]
 TCG doesn't support requested feature: CPUID.01H:ECX.f16c [bit 29]
 TCG doesn't support requested feature: CPUID.01H:ECX.avx [bit 28]
 TCG doesn't support requested feature: CPUID.01H:ECX.f16c [bit 29]
+TCG doesn't support requested feature: CPUID.01H:ECX.avx [bit 28]
+TCG doesn't support requested feature: CPUID.01H:ECX.f16c [bit 29]
+TCG doesn't support requested feature: CPUID.01H:ECX.avx [bit 28]
+TCG doesn't support requested feature: CPUID.01H:ECX.f16c [bit 29]
+WARNING: cannnot unmap ptr 0x7fa383e01000 as it is in the protected range from 0x7fa303e00000 to 0x7fa384000000
 INFO         | Monitoring duration of emulator setup.
 WARNING      | Using fallback path for the emulator registration directory.
 WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
 INFO         | Using security allow list from: /workspace/toolchains/android-sdk/emulator/lib/emulator_access.json
-INFO         | The active JSON Web Key Sets can be found here: /workspace/toolchains/qa-emulator-home/avd/running/6/jwks/7d00c2d6-ee9a-4fdf-8ba1-5bdac27853d8/active.jwk
-INFO         | Scanning /workspace/toolchains/qa-emulator-home/avd/running/6/jwks/7d00c2d6-ee9a-4fdf-8ba1-5bdac27853d8 for jwk keys.
+INFO         | The active JSON Web Key Sets can be found here: /workspace/toolchains/qa-emulator-home/avd/running/5/jwks/70f768a3-bc23-4ab8-bc8b-81088991eebe/active.jwk
+INFO         | Scanning /workspace/toolchains/qa-emulator-home/avd/running/5/jwks/70f768a3-bc23-4ab8-bc8b-81088991eebe for jwk keys.
 INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
 WARNING      | Using fallback path for the emulator registration directory.
-WARNING      | Overwriting existing discovery file: /workspace/toolchains/qa-emulator-home/avd/running/pid_6.ini
-INFO         | Advertising in: /workspace/toolchains/qa-emulator-home/avd/running/pid_6.ini
+WARNING      | Overwriting existing discovery file: /workspace/toolchains/qa-emulator-home/avd/running/pid_5.ini
+INFO         | Advertising in: /workspace/toolchains/qa-emulator-home/avd/running/pid_5.ini
 INFO         | Setting display: 0 configuration to: 480x1000, dpi: 200x200 
 INFO         | setDisplayActiveConfig: id:0, 480x1000
 INFO         | emulatorSetupEnvironment: Environment scene is not required
@@ -84,9 +86,3 @@ USER_INFO    | Emulator is performing a full startup. This may take upto two min
 WARNING      | Failed to process .ini file /workspace/toolchains/qa-emulator-home/emu-update-last-check.ini for reading.
 WARNING      | UpdateCheck: Failure: Error
 WARNING      | UpdateCheck: failed to get the latest version, skipping check (current version '37.2.12-16428233')
-INFO         | Boot completed in 236122 ms
-INFO         | Increasing screen off timeout, logcat buffer size to 2M.
-ERROR        | detected a hanging thread 'QEMU2 CPU0 thread'. No response for 16131 ms
-ERROR        | detected a hanging thread 'QEMU2 main loop'. No response for 23991 ms
-ERROR        | detected a hanging thread 'QEMU2 CPU0 thread'. No response for 21868 ms
-[10:10:20261021,120909.773876:ERROR scoped_ptrace_attach.cc:27] ptrace: Operation not permitted (1)
