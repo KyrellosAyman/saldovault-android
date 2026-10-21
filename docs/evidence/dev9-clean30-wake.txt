@@ -1,0 +1,15 @@
+java.lang.IllegalStateException: android.os.ServiceManager$ServiceNotFoundException: No service published for: input
+	at android.hardware.input.InputManager.getInstance(InputManager.java:243)
+	at com.android.commands.input.Input.injectKeyEvent(Input.java:355)
+	at com.android.commands.input.Input.access$100(Input.java:41)
+	at com.android.commands.input.Input$InputKeyEvent.sendKeyEvent(Input.java:203)
+	at com.android.commands.input.Input$InputKeyEvent.run(Input.java:190)
+	at com.android.commands.input.Input.onRun(Input.java:107)
+	at com.android.internal.os.BaseCommand.run(BaseCommand.java:60)
+	at com.android.commands.input.Input.main(Input.java:71)
+	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:399)
+Caused by: android.os.ServiceManager$ServiceNotFoundException: No service published for: input
+	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:153)
+	at android.hardware.input.InputManager.getInstance(InputManager.java:241)
+	... 9 more

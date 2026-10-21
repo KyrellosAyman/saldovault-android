@@ -1,0 +1,21 @@
+# Development10 — external-activity state and recovery errors
+
+Implementation is pending compilation and Android acceptance. No APK is released.
+
+A fresh owner-signed v9 installation reached its empty wallet without a launch crash. The normal Android document picker displayed the synthetic portable fixture, but injected file taps were ignored; switching to list mode, focusing the actual row with DPAD and pressing Enter returned the document. An incorrect recovery secret was rejected, preserving zero native balances. The UI showed a raw OpenSSL BAD_DECRYPT diagnostic and returned to Home instead of its backup page.
+
+MainActivity unconditionally set `locked=true` on every stop, even with appLock disabled. This removed VaultUi and its remembered page/form state during file-picker, permission and authorization activities. V10 caches the actual lock preference, updates it when the user changes the switch, and keeps the composition on stop when locking is disabled. Enabled locking retains the previous private gate. A settings-read revision prevents an older asynchronous snapshot from undoing a just-changed preference. Initial wallet opening shows a loading state rather than an actionable unlock prompt before settings are known.
+
+Framed/legacy portable backup authentication failures now have a dedicated exception mapped to clear English/Arabic recovery-secret/file guidance. Password wiping, staged-file cleanup and atomic replacement remain in the same finally/transaction paths. Ordinary storage/validation failures are not relabeled as authentication failures. Restored financial data and audio are unchanged by this presentation mapping.
+
+If an external import returns after Activity/process recreation has lost its transient callback, the app asks the user to choose the file again and does not create an unowned incoming archive. Recovery secrets are not serialized into saved instance state. Malformed non-UTF-8 CSV produces explicit export-as-UTF-8 guidance while the imported byte buffer is wiped.
+
+ExternalActivityStateTest checks that an unlocked stop/return retains both the backup page and unsaved synthetic recovery input, while an enabled app lock still hides the page. It is first being run against the installed v9 APK. New JVM cases distinguish wrapped authentication failures from ordinary I/O/validation errors; a new Android portable-backup case checks typed failure, secret wiping, native balance and original-audio preservation.
+
+The stable package remains com.saldovault.app, versionCode10/versionName0.1.0-dev.10; schema1 and the pinned owner signer are unchanged. V9's143 JVM and49-case Android results remain version-specific. Current v10 build/test results will be recorded only after completion. Native Drive OAuth, physical Samsung SMS/voice/latency/long-session acceptance and the other open gates remain unverified.
+
+The initial two-case v9 regression run completed1pass/1failure in107.31host seconds. Its enabled-lock case passed. The unlocked case failed before the lifecycle transition because the test compared masked EditableText against the unmasked synthetic phrase; the node showed InputText with the correct23characters. This is a harness failure, not reproduction of the product defect. The assertion now uses InputText. A detached v9 worktree at3e31978 builds that corrected test without compiling the pending v10 implementation.
+
+LockPreferenceState additionally keeps protection enabled during a pending disable, enables it immediately for an enable request, rejects stale settings snapshots and obsolete completion callbacks, and restores the previous preference after a failed write. Six JVM scenarios cover these temporal orderings. No device credential or PIN is saved by this state holder.
+
+The corrected isolated v9 test APK compiled successfully in5m7s. Before it could be installed, the retained API30 QA target disappeared (`adb: no devices/emulators found`). The emulator log ended after QEMU thread-hang diagnostics. This corrected regression run therefore has no result and is not counted as a reproduced test failure or pass. The prior manual picker flow and unconditional onStop source path remain the evidence for the defect. The emulator was stopped before the full v10 build to keep build and guest resource use separate.

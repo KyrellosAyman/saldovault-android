@@ -28,6 +28,8 @@ import kotlinx.coroutines.withContext
 class MainActivity:FragmentActivity() {
     private var onToken:((String)->Unit)?=null
     private var locked by mutableStateOf(true)
+    private var opening by mutableStateOf(true)
+    private val lockPreference=LockPreferenceState()
     private var lockError by mutableStateOf<String?>(null)
     private var error by mutableStateOf<String?>(null)
     private var darkAppearance by mutableStateOf(true)
@@ -53,7 +55,8 @@ class MainActivity:FragmentActivity() {
     }
     private val openArchive=registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri->
         val action=fileHandler;fileHandler=null
-        if(uri!=null)lifecycleScope.launch(Dispatchers.IO) {
+        if(uri!=null&&action==null)error="Import interrupted. Choose the backup again. / توقّف الاستيراد. اختر النسخة من جديد."
+        if(uri!=null&&action!=null)lifecycleScope.launch(Dispatchers.IO) {
             val file=java.io.File.createTempFile("incoming-",".svbackup",cacheDir)
             try {
                 requireNotNull(contentResolver.openInputStream(uri)).use { input->file.outputStream().use { out->
@@ -66,7 +69,7 @@ class MainActivity:FragmentActivity() {
                         out.write(buffer,0,n)
                     }
                 } }
-                withContext(Dispatchers.Main){action?.invoke(file)}
+                withContext(Dispatchers.Main){action.invoke(file)}
             }catch(e:Exception){file.delete();withContext(Dispatchers.Main){error="Backup could not be opened"}}
         }
     }
@@ -80,9 +83,10 @@ class MainActivity:FragmentActivity() {
     }
     private val openBackup=registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val action=inputHandler;inputHandler=null
-        if(uri!=null)lifecycleScope.launch {
+        if(uri!=null&&action==null)error="Import interrupted. Choose the file again. / توقّف الاستيراد. اختر الملف من جديد."
+        if(uri!=null&&action!=null)lifecycleScope.launch {
             runCatching { withContext(Dispatchers.IO){requireNotNull(contentResolver.openInputStream(uri)).use { stream -> val out=java.io.ByteArrayOutputStream();val b=ByteArray(8192);while(true){val n=stream.read(b);if(n<0)break;require(out.size()+n<=inputLimit){"File exceeds supported size"};out.write(b,0,n)};out.toByteArray() }} }
-                .onSuccess { action?.invoke(it) }.onFailure { error="File could not be opened. The local ledger is unchanged." }
+                .onSuccess { action.invoke(it) }.onFailure { error="File could not be opened. The local ledger is unchanged." }
         }
     }
     override fun onCreate(savedInstanceState:Bundle?) {
@@ -90,13 +94,35 @@ class MainActivity:FragmentActivity() {
         // Hide financial content in screenshots, screen sharing and task-switcher previews by default.
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContent { MaterialTheme(colorScheme=vaultColorScheme(darkAppearance)) {
-            if(locked)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){Text("SaldoVault",style=MaterialTheme.typography.headlineLarge);Text("Your private ledger · سجلك المالي الخاص");Spacer(Modifier.height(24.dp));Button(onClick=::unlock){Text("Unlock / فتح")};lockError?.let { Text(it) }}}
+            if(opening)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){CircularProgressIndicator();Spacer(Modifier.height(24.dp));Text("Opening your ledger · جارٍ فتح السجل")}}
+            else if(locked)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){Text("SaldoVault",style=MaterialTheme.typography.headlineLarge);Text("Your private ledger · سجلك المالي الخاص");Spacer(Modifier.height(24.dp));Button(onClick=::unlock){Text("Unlock / فتح")};lockError?.let { Text(it) }}}
             else VaultUi(this)
             error?.let { message->AlertDialog(onDismissRequest={error=null},title={Text("SaldoVault")},text={Text(message)},confirmButton={TextButton(onClick={error=null}){Text("OK / حسناً")}}) }
         } }
     }
-    override fun onStart(){super.onStart();VaultJobs.refreshNow(this);lifecycleScope.launch { val s=withContext(Dispatchers.IO){(application as VaultApp).repository.snapshot()};darkAppearance=s.setting("theme","dark").let { it=="dark"||it=="system"&&(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES };locked=s.setting("appLock","false")=="true";if(s.setting("privacyScreen","true")=="true")window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }}
-    override fun onStop(){locked=true;super.onStop()}
+    override fun onStart() {
+        super.onStart()
+        VaultJobs.refreshNow(this)
+        val revision=lockPreference.revision
+        lifecycleScope.launch {
+            val s=withContext(Dispatchers.IO){(application as VaultApp).repository.snapshot()}
+            darkAppearance=s.setting("theme","dark").let { it=="dark"||it=="system"&&(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES }
+            // A delayed settings read must not undo a preference just changed in the UI.
+            if(lockPreference.applySnapshot(revision,s.setting("appLock","false")=="true"))locked=lockPreference.enabled
+            if(s.setting("privacyScreen","true")=="true")window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            opening=false
+        }
+    }
+    override fun onStop() {
+        // Removing VaultUi also disposes unsaved picker/form state. Keep it when lock is off.
+        if(lockPreference.enabled)locked=true
+        super.onStop()
+    }
+    internal fun beginAppLockPreference(enabled:Boolean)=lockPreference.begin(enabled)
+    internal fun finishAppLockPreference(token:Long,success:Boolean) {
+        val applied=if(success)lockPreference.confirm(token)else lockPreference.reject(token)
+        if(applied&&!lockPreference.enabled)locked=false
+    }
     fun deviceHasLock()=getSystemService(KeyguardManager::class.java).isDeviceSecure
     private fun unlock() {
         val strong=BiometricManager.Authenticators.BIOMETRIC_STRONG
@@ -122,7 +148,7 @@ class MainActivity:FragmentActivity() {
     fun exportFile(bytes:ByteArray,name:String){lifecycleScope.launch { outputBytes=bytes;createBackup.launch(name) }}
     fun exportBackup(bytes:ByteArray)=exportFile(bytes,"SaldoVault-${java.time.LocalDate.now()}.svbackup")
     fun importBackup(action:(ByteArray)->Unit){inputLimit=128*1024*1024+52;inputHandler=action;openBackup.launch(arrayOf("application/octet-stream","*/*"))}
-    fun importCsv(action:(String)->Unit){inputLimit=8*1024*1024;inputHandler={bytes->try { action(java.nio.charset.StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()) }finally{bytes.fill(0)}};openBackup.launch(arrayOf("text/csv","text/comma-separated-values","text/plain","application/csv","*/*"))}
+    fun importCsv(action:(String)->Unit){inputLimit=8*1024*1024;inputHandler={bytes->try { action(java.nio.charset.StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()) }catch(e:java.nio.charset.CharacterCodingException){error="This CSV must use UTF-8 text. Export it as UTF-8 and try again. / يجب حفظ ملف CSV بترميز UTF-8 ثم المحاولة مجددًا."}finally{bytes.fill(0)}};openBackup.launch(arrayOf("text/csv","text/comma-separated-values","text/plain","application/csv","*/*"))}
     fun exportArchive(file:java.io.File){lifecycleScope.launch { outputFile?.delete();outputFile=file;createArchive.launch("SaldoVault-${java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo"))}.svbackup") }}
     fun importArchive(action:(java.io.File)->Unit){fileHandler=action;openArchive.launch(arrayOf("application/octet-stream","*/*"))}
 }

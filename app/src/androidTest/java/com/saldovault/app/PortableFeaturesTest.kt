@@ -59,6 +59,16 @@ class PortableFeaturesTest {
         assertTrue(runCatching { PortableBackup(context,repo).restore(archive,password.toCharArray()) }.isFailure)
         assertEquals(100000L,repo.snapshot().balance("euro"));assertArrayEquals(original,DiaryAudio.read(context,repo.snapshot().docs("voicechunk").single()));assertNotNull(repo.dao.document(session))
     }
+    @Test fun wrongSecretHasSafeFailureAndPreservesLedgerOriginalsAndSecretWiping()=runBlocking {
+        val (session,original)=audio();val archive=PortableBackup(context,repo).create(password.toCharArray(),true).also { files+=it }
+        val wrong="Synthetic incorrect phrase 2026".toCharArray()
+        val failure=runCatching { PortableBackup(context,repo).restore(archive,wrong) }.exceptionOrNull()
+        assertTrue("Expected a safe backup authentication failure, got $failure",failure is BackupUnlockFailure)
+        assertTrue(wrong.all { it=='\u0000' })
+        assertEquals(100000L,repo.snapshot().balance("euro"))
+        assertArrayEquals(original,DiaryAudio.read(context,repo.snapshot().docs("voicechunk").single()))
+        assertNotNull(repo.dao.document(session))
+    }
     @Test fun transcriptOnlyArchiveDoesNotClaimOriginalAudio()=runBlocking {
         val (session,_)=audio();val archive=PortableBackup(context,repo).create(password.toCharArray(),false).also { files+=it }
         PortableBackup(context,repo).restore(archive,password.toCharArray())

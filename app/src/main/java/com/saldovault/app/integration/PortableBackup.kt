@@ -124,6 +124,9 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
                 repo.setting("backupEnabled","false");repo.setting("appLock","false");repo.setting("backupLastError","Restore complete. Reconnect Drive and re-enable scheduled backup and app lock on this phone.")
             }
             payload.fill(0);committed=true
+        }catch(e:Exception) {
+            if(e !is kotlinx.coroutines.CancellationException&&backupAuthenticationFailed(e))throw BackupUnlockFailure(e)
+            throw e
         }finally {
             password.fill('\u0000');root.deleteRecursively();if(!committed)staged.forEach { it.deleteRecursively() }
         }
