@@ -35,6 +35,18 @@ class PaymentEvidenceTest {
     }
     @After fun cleanup(){db.close();context.deleteDatabase(name)}
     private suspend fun candidate()=repo.snapshot().docs("candidate").single().id
+    @Test fun voiceAlwaysRequiresReviewEvenWhenWordsMatchApprovedBankTemplate()=runBlocking {
+        val before=repo.snapshot().entries.size
+        capture.ingest(text,"voice:experimental",replaceDraft=true,provisional=true,occurredAt=at)
+        val provisional=candidate()
+        assertTrue(runCatching { capture.confirm(provisional,"bank","housing",Money(12500,Currency.EGP),EntryKind.EXPENSE,at) }.isFailure)
+        assertEquals(before,repo.snapshot().entries.size)
+        capture.ingest(text,"voice:experimental",replaceDraft=true,provisional=false,occurredAt=at)
+        val review=candidate();assertEquals(before,repo.snapshot().entries.size)
+        assertEquals(100000L,repo.snapshot().balance("bank"))
+        capture.confirm(review,"bank","housing",Money(12500,Currency.EGP),EntryKind.EXPENSE,at)
+        assertEquals(87500L,repo.snapshot().balance("bank"));assertNull(repo.dao.document(review))
+    }
     private suspend fun occurrence():String {
         PlanningService(repo).create("Mortgage","bank","housing",20000,Recurrence("test-mortgage",LocalDate.now(ZoneId.of("Africa/Cairo"))),loanAccount="loan")
         return repo.snapshot().docs("occurrence").minBy { JSONObject(it.payload).getLong("dueAt") }.id

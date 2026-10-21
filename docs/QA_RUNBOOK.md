@@ -4,7 +4,7 @@ Use JDK 17, Gradle 8.13, Android platform 36, NDK 27.0.12077973 and CMake 3.22.1
 
 ```
 ./scripts/build_android.sh :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
-./scripts/build_android.sh :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=com.saldovault.app.UpgradeAndSpeechTest,com.saldovault.app.SmsDeviceFlowTest,com.saldovault.app.LargeTextScreensTest,com.saldovault.app.SecondDeviceRecoveryPhase,com.saldovault.app.PermissionFlowPhase,com.saldovault.app.NativeScreenSurveyPhase,com.saldovault.app.TalkBackKeyboardPhase,com.saldovault.app.SmallSpeechModelPhase
+./scripts/build_android.sh :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=com.saldovault.app.UpgradeAndSpeechTest,com.saldovault.app.SmsDeviceFlowTest,com.saldovault.app.LargeTextScreensTest,com.saldovault.app.SecondDeviceRecoveryPhase,com.saldovault.app.PermissionFlowPhase,com.saldovault.app.NativeScreenSurveyPhase,com.saldovault.app.TalkBackKeyboardPhase,com.saldovault.app.SmallSpeechModelPhase,com.saldovault.app.BundledSpeechPhase
 ```
 
 Never run the complete UpgradeAndSpeechTest class blindly: its installation phases must be selected explicitly. On version 1 install the current test APK and run seedUpgradeMarker. Install version 2 with the same debug certificate and without clearing data, then run verifyUpgradeMarker. The fixture uses synthetic data only. A debug signer upgrade does not establish production-signature custody or a schema migration.

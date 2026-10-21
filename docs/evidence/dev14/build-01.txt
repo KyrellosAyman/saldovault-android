@@ -1,0 +1,82 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.13/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+w: file:///D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/build.gradle.kts:25:21: 'jvmTarget: String' is deprecated. Please migrate to the compilerOptions DSL. More details are here: https://kotl.in/u1r8ln
+e: file:///D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/build.gradle.kts:41:29: Unresolved reference: security
+e: file:///D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/build.gradle.kts:43:67: Unresolved reference: it
+e: file:///D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/build.gradle.kts:47:54: Unresolved reference: io
+e: file:///D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/build.gradle.kts:49:30: Unresolved reference: net
+e: file:///D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/build.gradle.kts:50:61: Unresolved reference: connectTimeout
+e: file:///D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/build.gradle.kts:50:82: Unresolved reference: readTimeout
+e: file:///D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/build.gradle.kts:51:51: Cannot infer a type for this parameter. Please specify it explicitly.
+e: file:///D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/build.gradle.kts:51:84: Cannot infer a type for this parameter. Please specify it explicitly.
+e: file:///D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/build.gradle.kts:53:76: Overload resolution ambiguity: 
+public final operator fun plus(other: Byte): Long defined in kotlin.Long
+public final operator fun plus(other: Double): Double defined in kotlin.Long
+public final operator fun plus(other: Float): Float defined in kotlin.Long
+public final operator fun plus(other: Int): Long defined in kotlin.Long
+public final operator fun plus(other: Long): Long defined in kotlin.Long
+public final operator fun plus(other: Short): Long defined in kotlin.Long
+e: file:///D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/build.gradle.kts:56:22: Unresolved reference: nio
+e: file:///D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/build.gradle.kts:56:77: Unresolved reference: nio
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Build file 'D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\build.gradle.kts' line: 25
+
+* What went wrong:
+Script compilation errors:
+
+  Line 25:     kotlinOptions { jvmTarget = "17" }
+                               ^ 'jvmTarget: String' is deprecated. Please migrate to the compilerOptions DSL. More details are here: https://kotl.in/u1r8ln
+
+  Line 41:             val digest=java.security.MessageDigest.getInstance("SHA-256")
+                                       ^ Unresolved reference: security
+
+  Line 43:             return digest.digest().joinToString(""){"%02x".format(it)}==expected
+                                                                             ^ Unresolved reference: it
+
+  Line 47:             target.parentFile.mkdirs();val part=java.io.File(target.path+".partial")
+                                                                ^ Unresolved reference: io
+
+  Line 49:                 val url=java.net.URI("https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin").toURL()
+                                        ^ Unresolved reference: net
+
+  Line 50:                 val connection=url.openConnection().apply { connectTimeout=15000;readTimeout=45000 }
+                                                                       ^ Unresolved reference: connectTimeout
+
+  Line 50:                 val connection=url.openConnection().apply { connectTimeout=15000;readTimeout=45000 }
+                                                                                            ^ Unresolved reference: readTimeout
+
+  Line 51:                 connection.getInputStream().use { input->part.outputStream().use { out->
+                                                             ^ Cannot infer a type for this parameter. Please specify it explicitly.
+
+  Line 51:                 connection.getInputStream().use { input->part.outputStream().use { out->
+                                                                                              ^ Cannot infer a type for this parameter. Please specify it explicitly.
+
+  Line 53:                     while(true){val n=input.read(buffer);if(n<0)break;count+=n;check(count<=59707625L);out.write(buffer,0,n)}
+                                                                                      ^ Overload resolution ambiguity: 
+                                                                                          public final operator fun plus(other: Byte): Long defined in kotlin.Long
+                                                                                          public final operator fun plus(other: Double): Double defined in kotlin.Long
+                                                                                          public final operator fun plus(other: Float): Float defined in kotlin.Long
+                                                                                          public final operator fun plus(other: Int): Long defined in kotlin.Long
+                                                                                          public final operator fun plus(other: Long): Long defined in kotlin.Long
+                                                                                          public final operator fun plus(other: Short): Long defined in kotlin.Long
+
+  Line 56:                 java.nio.file.Files.move(part.toPath(),target.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                                ^ Unresolved reference: nio
+
+  Line 56:                 java.nio.file.Files.move(part.toPath(),target.toPath(),java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                                                                                       ^ Unresolved reference: nio
+
+12 errors
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 25s

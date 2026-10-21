@@ -6,6 +6,9 @@
 #include <unordered_map>
 #include <cmath>
 #include <android/log.h>
+#include <android/asset_manager_jni.h>
+#include <algorithm>
+#include <climits>
 #include "whisper.h"
 
 static void configure_logging() {
@@ -32,6 +35,14 @@ static std::shared_ptr<SpeechEngine> engine(jlong handle) {
     std::lock_guard<std::mutex> lock(engines_mutex);
     const auto found=engines.find(handle);return found==engines.end()?nullptr:found->second;
 }
+static jlong own_context(whisper_context *ctx) {
+    if(!ctx)return 0;
+    try {
+        auto owner=std::make_shared<SpeechEngine>(ctx);ctx=nullptr;
+        const jlong handle=next_engine.fetch_add(1);
+        std::lock_guard<std::mutex> lock(engines_mutex);engines.emplace(handle,std::move(owner));return handle;
+    }catch(...){if(ctx)whisper_free(ctx);return 0;}
+}
 
 extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_open(JNIEnv *env,jobject,jstring path) {
     if(!path)return 0;
@@ -45,12 +56,31 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_
         if(!ctx){params.use_gpu=false;params.flash_attn=false;ctx=whisper_init_from_file_with_params(p,params);}
     }catch(...){ctx=nullptr;}
     env->ReleaseStringUTFChars(path,p);
-    if(!ctx)return 0;
+    return own_context(ctx);
+}
+
+extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_openAsset(JNIEnv *env,jobject,jobject assets,jstring name) {
+    if(!assets||!name)return 0;
+    auto *manager=AAssetManager_fromJava(env,assets);if(!manager)return 0;
+    const char *path=env->GetStringUTFChars(name,nullptr);if(!path)return 0;
+    configure_logging();whisper_context *ctx=nullptr;
     try {
-        auto owner=std::make_shared<SpeechEngine>(ctx);ctx=nullptr;
-        const jlong handle=next_engine.fetch_add(1);
-        std::lock_guard<std::mutex> lock(engines_mutex);engines.emplace(handle,std::move(owner));return handle;
-    }catch(...){if(ctx)whisper_free(ctx);return 0;}
+        auto params=whisper_context_default_params();params.use_gpu=true;params.flash_attn=true;
+        for(int attempt=0;attempt<2&&!ctx;attempt++) {
+            std::unique_ptr<AAsset,decltype(&AAsset_close)> asset(AAssetManager_open(manager,path,AASSET_MODE_RANDOM),AAsset_close);
+            if(!asset)break;
+            whisper_model_loader loader{};loader.context=asset.get();
+            loader.read=[](void *data,void *out,size_t count)->size_t {
+                const int n=AAsset_read(static_cast<AAsset*>(data),out,std::min(count,static_cast<size_t>(INT_MAX)));
+                return n>0?static_cast<size_t>(n):0;
+            };
+            loader.eof=[](void *data){return AAsset_getRemainingLength64(static_cast<AAsset*>(data))==0;};
+            loader.close=[](void *){}; // The owning asset closes after each load, including CPU fallback.
+            ctx=whisper_init_with_params(&loader,params);
+            params.use_gpu=false;params.flash_attn=false;
+        }
+    }catch(...){ctx=nullptr;}
+    env->ReleaseStringUTFChars(name,path);return own_context(ctx);
 }
 
 extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_vadOpen(JNIEnv *env,jobject,jstring path) {

@@ -19,7 +19,7 @@ On Windows use JDK17 and `gradlew.bat`. Put the SDK's pinned `cmake/3.22.1/bin` 
 
 No cloud inference, telemetry or paid runtime endpoint is permitted. Google authorization requires an Android OAuth registration for this package and its distribution signing certificate. No payment initiation is implemented or promised.
 
-The owner's current speech target is a roughly 100 MB app with recognition bundled and no later model download. That replacement is still pending. The existing 488/574 MB download flow does not meet it; actual small-model results and licensing/accuracy limitations are in [the bundled speech review](docs/SMALL_SPEECH_REVIEW.md). No perfect-recognition claim is made.
+Development14 replaces the 488/574 MB runtime downloads with a bundled 59.7 MB multilingual Base Q5_1 model, read directly from the APK. Gradle fetches and verifies the pinned recognition weights as a build input; users do not download them separately. The owner chose experimental compact speech with mandatory draft review. Actual size/build/runtime results are recorded in [DEV14_VALIDATION.md](docs/DEV14_VALIDATION.md); diagnostic Arabic/code-switch errors and license details are in [the speech review](docs/SMALL_SPEECH_REVIEW.md). No perfect-recognition or low-end speed claim is made.
 
 ## Version and release policy
 

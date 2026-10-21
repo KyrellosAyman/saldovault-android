@@ -1,0 +1,9 @@
+# Development14 bundled experimental speech
+
+Work in progress, not a final release. Package `com.saldovault.app`, versionCode14, versionName `0.1.0-dev.14`, schema1 and pinned owner signer remain the upgrade identity. Current build and runtime results must be recorded here independently of development13.
+
+The owner chose the roughly100 MB bundled experimental option with mandatory draft review. The existing native Whisper engine now reads multilingual Base Q5_1 directly from the APK. No runtime model download, recognition-file extraction, paid service or cloud fallback is used. Legacy model preference values/files are preserved but ignored. The pinned build input is59,707,625 bytes, SHA256 `422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898`, official whisper.cpp model revision `5359861c739e955e79d9a303bcbc70fb988958b1`. Gradle verifies the cached file or fetches that exact revision during development builds. The normal app installation includes it.
+
+Build, finished APK size, signature/alignment, bundled native inference, current UI/permission regressions and owner-signed update checks are pending. Historical model measurements in SMALL_SPEECH_REVIEW.md remain diagnostic evidence of substantial Arabic/code-switch errors, not accuracy acceptance. All voice candidates require explicit confirmation. No arbitrary-speech100% claim or low-end ARM performance acceptance is made.
+
+`BundledSpeechPhase` is excluded from the normal suite. On a dedicated emulator, stage only the pinned public `jfk.wav` in target filesDir, deny microphone, disable networking, and run that class explicitly. Do not stage a recognition model outside the APK. It tests actual asset-backed inference, English markers, missing-asset failure, cancellation/idempotent close and absence of a second model file. Pull `files/qa-dev14-bundled-speech.json` even on failure. This does not establish Arabic financial-field accuracy or real microphone/long-session behavior.

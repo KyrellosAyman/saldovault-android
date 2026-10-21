@@ -136,8 +136,7 @@ class DiaryService:Service() {
         val repo=(application as VaultApp).repository;val secrets=DeviceSecrets(this)
         var handle=0L
         try {
-            val profile=SpeechModel.valueOf(repo.metadata(listOf("setting")).setting("speechModel","ACCURATE"));val model=File(noBackupFilesDir,"models/${profile.fileName}");require(model.exists()){ "Speech model is not installed" }
-            handle=WhisperNative.open(model.absolutePath);activeHandle=handle;require(handle!=0L){"Speech model could not be loaded"};currentCoroutineContext().ensureActive()
+            handle=BundledSpeech.open(this);activeHandle=handle;require(handle!=0L){"Speech model could not be loaded"};currentCoroutineContext().ensureActive()
             var transcript=JSONObject(repo.dao.document(id)?.payload?:"{}").optString("transcript")
             while(true) {
                 currentCoroutineContext().ensureActive();keepAwake()
@@ -167,7 +166,7 @@ class DiaryService:Service() {
                 repo.dao.document(DocumentRow(id,"voice",j.toString()))
             }
         }catch(e:CancellationException){throw e}
-        catch(e:Exception){recording=false;runCatching { audio?.stop() };val j=JSONObject(repo.dao.document(id)?.payload?:"{}");j.put("status","interrupted").put("error",e.message?:"Transcription interrupted");repo.dao.document(DocumentRow(id,"voice",j.toString()))}
+        catch(e:Exception){recording=false;runCatching { audio?.stop() };val j=JSONObject(repo.dao.document(id)?.payload?:"{}");val ar=repo.metadata(listOf("setting")).setting("language","en")=="ar";j.put("status","interrupted").put("error",trDeviceMessage(ar,"Speech processing stopped. Saved audio is retained; try Resume saved audio.","توقفت معالجة الصوت. الصوت المحفوظ متاح؛ حاول استكماله."));repo.dao.document(DocumentRow(id,"voice",j.toString()))}
         finally { activeHandle=0;if(handle!=0L)WhisperNative.close(handle) }
     }
     override fun onDestroy(){recording=false;WhisperNative.cancel(activeHandle);runCatching { audio?.stop() };wake?.takeIf { it.isHeld }?.release();scope.cancel();super.onDestroy()}

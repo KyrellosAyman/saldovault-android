@@ -22,6 +22,16 @@ class CompactDesignTest {
         ui.waitUntil(120000){ui.onAllNodesWithTag("nav-home").fetchSemanticsNodes().isNotEmpty()}
     }
     @After fun close(){if(::scenario.isInitialized)scenario.close()}
+    @Test fun voiceShowsBundledExperimentalSpeechWithoutDownloadSelectors() {
+        ui.onNodeWithTag("nav-more").performClick()
+        ui.onNodeWithText("Voice diary").performScrollTo().performClick()
+        ui.onNodeWithText("On-device speech · experimental").assertIsDisplayed()
+        ui.onNodeWithText("Included in the app. Check the transcript and every draft before saving.").assertIsDisplayed()
+        ui.onNodeWithText("Install selected speech model").assertDoesNotExist()
+        ui.onNodeWithText("Private speech quality").assertDoesNotExist()
+        ui.onNodeWithText("Start recording").assertIsEnabled()
+        ui.onNodeWithText("Stop recording").assertIsNotEnabled()
+    }
     @Test fun settingsSwitchExposesItsNameStateAndWholeRowAction() {
         ui.onNodeWithContentDescription("Settings").performClick()
         val row=ui.onNodeWithText("Hide screenshots").performScrollTo()

@@ -11,8 +11,6 @@ import androidx.compose.ui.unit.dp
 import com.saldovault.app.data.*
 import com.saldovault.app.integration.*
 import com.saldovault.app.speech.DiaryService
-import com.saldovault.app.speech.ModelInstaller
-import com.saldovault.app.speech.SpeechModel
 import org.json.JSONObject
 import java.time.*
 
@@ -96,14 +94,10 @@ import java.time.*
 }
 @Composable fun VoicePage(s:VaultState,model:VaultModel,activity:MainActivity) {
     s.setting("speechAttention","").takeIf { it.isNotBlank() }?.let { Notice(it) }
-    val profile=SpeechModel.valueOf(s.setting("speechModel","ACCURATE"))
-    var ready by remember(profile) { mutableStateOf(java.io.File(activity.noBackupFilesDir,"models/${profile.fileName}").exists()) }
     val active=s.docs("voice").any { org.json.JSONObject(it.payload).optString("status") in listOf("recording","processing") }
-    if(!active&&!LocalBusy.current)Choice(tr("Private speech quality","جودة التفريغ الخاص"),profile.name,listOf("ACCURATE" to tr("Accurate · 574 MB","دقيق · ٥٧٤ ميجابايت"),"BALANCED" to tr("Balanced · 488 MB","متوازن · ٤٨٨ ميجابايت"))){model.setting("speechModel",it)}
-    Caption(tr("Arabic + English · transcribed privately on your phone","عربي + إنجليزي · تفريغ خاص على الهاتف"))
-    if(!ready)Button(enabled=!LocalBusy.current,onClick={model.execute(onSuccess={ready=true}) { ModelInstaller(activity,profile).install() }}){Text(tr("Install selected speech model","تثبيت نموذج الصوت المختار"))}
-    Button(onClick=activity::requestMicrophone){Text(tr("Allow microphone","السماح بالميكروفون"))}
-    Button(onClick={if(activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction("start"))else activity.requestMicrophone()},enabled=ready&&!active,colors=ButtonDefaults.buttonColors(disabledContainerColor=MaterialTheme.colorScheme.surfaceContainerHighest,disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant)){Text(tr("Start recording","بدء التسجيل"))}
+    Caption(tr("On-device speech · experimental","تفريغ على الهاتف · تجريبي"))
+    Caption(tr("Included in the app. Check the transcript and every draft before saving.","مدمج في التطبيق. راجع النص وكل مسودة قبل الحفظ."))
+    Button(onClick={if(activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction("start"))else activity.requestMicrophone()},enabled=!active&&!LocalBusy.current,colors=ButtonDefaults.buttonColors(disabledContainerColor=MaterialTheme.colorScheme.surfaceContainerHighest,disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant)){Text(tr("Start recording","بدء التسجيل"))}
     OutlinedButton(enabled=active,onClick={activity.startService(Intent(activity,DiaryService::class.java).setAction("stop"))},colors=ButtonDefaults.outlinedButtonColors(disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant)){Text(tr("Stop recording","إيقاف التسجيل"))}
-    VoiceSessions(s,model,activity,ready)
+    VoiceSessions(s,model,activity,true)
 }

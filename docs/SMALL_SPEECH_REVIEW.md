@@ -35,7 +35,9 @@ Moonshine Arabic uses the Moonshine AI Community License, not the MIT license us
 
 ## Decision and remaining work
 
-Do not ship the smaller generic Whisper models as an accuracy-equivalent replacement merely to satisfy size. Do not label the Moonshine host screen as Android or bilingual acceptance. No candidate presently satisfies all requested properties, and no 100% accuracy claim is justified.
+After reviewing these results, the owner selected the roughly100 MB bundled experimental option with mandatory draft review. Development14 implements Base Q5_1 using the existing native engine and direct APK assets. This is an explicitly experimental size tradeoff, not an accuracy-equivalent replacement or a waiver of financial correctness. Current build/size/runtime evidence belongs in DEV14_VALIDATION.md; the measurements and failures above remain unchanged.
+
+Do not describe the smaller generic Whisper model as an accuracy-equivalent replacement merely to satisfy size. Do not label the Moonshine host screen as Android or bilingual acceptance. No candidate presently satisfies all originally requested properties, and no 100% accuracy claim is justified.
 
 Continue the roughly 100 MB bundled-app design with a compact bilingual-capable or domain-tuned recognizer only after license, Android inference, English/Arabic/code-switch, exact amount/currency/account/date fields, uncertainty, cancellation, storage, memory and backlog checks. A language-specific Arabic model alone does not establish full English or within-sentence switching; two language models also require a measured switching strategy, not an assumed automatic improvement. Reuse existing encrypted audio/draft/review/ledger code. Preserve legacy settings and data during any model transition. Unknown input remains reviewable and must not silently post wrong money. No cloud fallback or paid API is introduced.
 

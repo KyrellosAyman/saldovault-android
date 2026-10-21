@@ -1,3 +1,9 @@
+import java.io.File
+import java.net.URI
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
     kotlin("android")
@@ -11,8 +17,8 @@ android {
         applicationId = "com.saldovault.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.1.0-dev.13"
+        versionCode = 14
+        versionName = "0.1.0-dev.14"
         testInstrumentationRunner = "com.saldovault.app.VaultTestRunner"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         externalNativeBuild { cmake { cppFlags += "-std=c++17"; targets += "vaultwhisper"; arguments += listOf("-DGGML_OPENMP=OFF", "-DGGML_NATIVE=OFF") } }
@@ -25,8 +31,40 @@ android {
     kotlinOptions { jvmTarget = "17" }
     buildTypes { release { isMinifyEnabled = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") } }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    androidResources { noCompress += "bin" }
+    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/speechAssets"))
     testOptions { unitTests.isReturnDefaultValues = true }
 }
+
+// Recognition is a verified build input, shipped in the APK rather than downloaded by users.
+val prepareBundledSpeech by tasks.registering {
+    val folder=layout.buildDirectory.dir("generated/speechAssets")
+    doLast {
+        val target=folder.get().file("ggml-base-q5_1.bin").asFile
+        val expected="422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898"
+        fun valid(file:File):Boolean {
+            if(!file.isFile||file.length()!=59707625L)return false
+            val digest=MessageDigest.getInstance("SHA-256")
+            file.inputStream().use { input->val buffer=ByteArray(65536);while(true){val n=input.read(buffer);if(n<0)break;digest.update(buffer,0,n)} }
+            return digest.digest().joinToString(""){"%02x".format(it)}==expected
+        }
+        if(!valid(target)) {
+            check(!gradle.startParameter.isOffline){"The pinned speech model must be cached before an offline build"}
+            target.parentFile.mkdirs();val part=File(target.path+".partial")
+            try {
+                val url=URI("https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin").toURL()
+                val connection=url.openConnection().apply { connectTimeout=15000;readTimeout=45000 }
+                connection.getInputStream().use { input->part.outputStream().use { out->
+                    val buffer=ByteArray(65536);var count=0L
+                    while(true){val n=input.read(buffer);if(n<0)break;count+=n;check(count<=59707625L);out.write(buffer,0,n)}
+                } }
+                check(valid(part)){"Pinned bundled speech model failed integrity verification"}
+                Files.move(part.toPath(),target.toPath(),StandardCopyOption.REPLACE_EXISTING)
+            }finally{part.delete()}
+        }
+    }
+}
+tasks.named("preBuild").configure { dependsOn(prepareBundledSpeech) }
 dependencies {
     implementation(project(":core"))
     implementation(platform("androidx.compose:compose-bom:2025.10.01"))

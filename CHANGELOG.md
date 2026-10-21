@@ -1,5 +1,11 @@
 # Change log
 
+## 0.1.0-dev.14 — experimental speech test build
+
+- Include compact multilingual speech in the APK, with pinned checksum verification and direct native asset loading. Remove the large model selector and in-app download step.
+- Keep every voice transaction in Review until explicit confirmation, including words matching an approved SMS template. Preserve existing recordings, wallet data and legacy preferences.
+- Label speech experimental in English and Arabic. Accuracy, speed and hardware limitations remain explicit in DEV14_VALIDATION.md and SMALL_SPEECH_REVIEW.md.
+
 ## 0.1.0-dev.13 — test build
 
 - Keep compact navigation labels centered at enlarged fonts and use matching gold selection colors. Localize picker, backup and lock failure messages. Disable Stop for inactive voice sessions and remove unmeasured model-quality claims.
