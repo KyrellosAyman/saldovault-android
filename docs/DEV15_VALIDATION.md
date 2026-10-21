@@ -35,4 +35,10 @@ The first native inspector incorrectly required `android.widget.Button`; the ret
 
 Finally restored the original encrypted safety copy and observed975 EUR again, then stopped the emulator. This remains a synthetic emulator recovery, not physical-device acceptance. Full original-audio playback/audibility and real owner recovery remain separate gates.
 
+## Test delivery
+
+Published the owner-authorized [private development15 prerelease](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.15), authored by KyrellosAyman. GitHub reports the APK as 97,846,555 bytes with the same SHA256 as the inspected local file; the checksum sidecar's server digest matches too. The tag remains immutable at validation commit 3eda8ed, whose application trees match the compiled source. Publication receipts are added on main without rebuilding or changing the APK/tag. The first API lookup during the still-running upload returned404; after upload completed, the release and both asset digests were read back successfully. No duplicate release was created.
+
+The exact R8 mapping is preserved outside source Git as `artifacts/SaldoVault-0.1.0-dev.15-mapping.txt`, with its identity in evidence/dev15/mapping-archive.json. SDKs, recognition weights, APKs, signing custody and private recovery material are outside source Git. Only the labelled test APK and checksum were uploaded as release assets.
+
 English/Arabic voice recognition remains experimental, with substantial measured errors in the small diagnostic set. Full bilingual financial-field accuracy, low-end ARM/Vulkan/CPU and long-session performance, native OAuth/live Drive, cross-process upload recovery/orphan cleanup, TalkBack and other mandatory RELEASE_GATES remain open. The owner requested emulator-only testing; no physical phone action is performed.

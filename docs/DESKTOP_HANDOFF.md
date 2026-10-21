@@ -1,5 +1,13 @@
 # Continue SaldoVault on Codex Desktop
 
+## Current Desktop checkpoint, 21 October 2026
+
+The restored working clone is `D:\_Personal_Apps\SaldoVault\SaldoVault-Git`, on main, with the original history preserved. The private repository is [KyrellosAyman/saldovault-android](https://github.com/KyrellosAyman/saldovault-android). The verified [development15 experimental test APK](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.15) is owner-signed, version code 15, schema 1, and 97.85 MB including compact recognition. No additional in-app model download. Application source is a6f93f0; the release tag adds validation evidence with identical application trees.
+
+Read DEV15_VALIDATION.md and SMALL_SPEECH_REVIEW.md for exact identities, current emulator results and substantial Arabic/English limitations. The owner chose experimental compact speech with mandatory draft review and requested emulator-only testing. Current checks include 64 normal Android cases, 9 enlarged-font checks, native permission flows, offline JNI/minified inference, signed update and synthetic encrypted recovery. Final release remains withheld: live OAuth/Drive, upload interruption/orphan cleanup, TalkBack, held-out financial accuracy, ARM/long-session performance and other release gates remain open. No phone or billing action was taken. The pinned private signer remains outside Git.
+
+## Original development12 handoff, historical
+
 The project is a native Kotlin/Compose Android app, package com.saldovault.app. Development 11 was distributed only as an explicitly approved test APK. Development 12 implements the owner's screenshot feedback and remains unfinished. The latest build passes162JVM cases and lint0errors/22warnings; seven focused Android cases passed on d4f2002 before the last follow-up edits. Those latest edits need runtime retesting. The BUILD-ONLY dev12 candidate is included for handoff, not final acceptance. The complete continuation prompt is CODEX_DESKTOP_PROMPT.md. Read AGENTS.md, DEV12_DESIGN.md and RELEASE_GATES.md first. Never mistake a build or fake HTTP contract test for live Google/device acceptance.
 
 ## Bring the project forward
