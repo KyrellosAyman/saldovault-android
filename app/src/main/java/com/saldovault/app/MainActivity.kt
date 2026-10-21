@@ -52,7 +52,7 @@ class MainActivity:FragmentActivity() {
         else runCatching { requireNotNull(Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(result.data).accessToken) }
             .onSuccess { action.invoke(it) }.onFailure { authFailure(it as? Exception) }
     }
-    private val credential=registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { if(it.resultCode==RESULT_OK){locked=false;lockError=null}else lockError="Unlock cancelled. Try again." }
+    private val credential=registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { if(it.resultCode==RESULT_OK){locked=false;lockError=null}else lockError=trDeviceMessage(arabicAppearance,"Unlock cancelled. Try again.","أُلغي فتح القفل. حاول مجدداً.") }
     private val permissions=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         permissionRevision++
         val accessPrefs=getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).edit()
@@ -78,13 +78,13 @@ class MainActivity:FragmentActivity() {
         val file=outputFile;outputFile=null
         if(file!=null)lifecycleScope.launch(Dispatchers.IO) {
             try { if(uri!=null)requireNotNull(contentResolver.openOutputStream(uri)).use { out->file.inputStream().use { it.copyTo(out) } } }
-            catch(e:Exception){withContext(Dispatchers.Main){error="Backup file could not be saved"}}
+            catch(e:Exception){withContext(Dispatchers.Main){error=trDeviceMessage(arabicAppearance,"Backup file could not be saved. Try another location.","تعذر حفظ ملف النسخة. جرّب مكاناً آخر.")}}
             finally { file.delete() }
         }
     }
     private val openArchive=registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri->
         val action=fileHandler;fileHandler=null
-        if(uri!=null&&action==null)error="Import interrupted. Choose the backup again. / توقّف الاستيراد. اختر النسخة من جديد."
+        if(uri!=null&&action==null)error=trDeviceMessage(arabicAppearance,"Import interrupted. Choose the backup again.","توقّف الاستيراد. اختر النسخة من جديد.")
         if(uri!=null&&action!=null)lifecycleScope.launch(Dispatchers.IO) {
             val file=java.io.File.createTempFile("incoming-",".svbackup",cacheDir)
             try {
@@ -99,23 +99,23 @@ class MainActivity:FragmentActivity() {
                     }
                 } }
                 withContext(Dispatchers.Main){action.invoke(file)}
-            }catch(e:Exception){file.delete();withContext(Dispatchers.Main){error="Backup could not be opened"}}
+            }catch(e:Exception){file.delete();withContext(Dispatchers.Main){error=trDeviceMessage(arabicAppearance,"Backup could not be opened. The local ledger is unchanged.","تعذر فتح النسخة. لم يتغير السجل المحلي.")}}
         }
     }
     private val createBackup=registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val data=outputBytes;outputBytes=null
         if(uri!=null&&data!=null)lifecycleScope.launch {
             runCatching { withContext(Dispatchers.IO){requireNotNull(contentResolver.openOutputStream(uri)).use { it.write(data) }} }
-                .onFailure { error="File could not be saved. Try another location." }
+                .onFailure { error=trDeviceMessage(arabicAppearance,"File could not be saved. Try another location.","تعذر حفظ الملف. جرّب مكاناً آخر.") }
             data.fill(0)
         } else data?.fill(0)
     }
     private val openBackup=registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val action=inputHandler;inputHandler=null
-        if(uri!=null&&action==null)error="Import interrupted. Choose the file again. / توقّف الاستيراد. اختر الملف من جديد."
+        if(uri!=null&&action==null)error=trDeviceMessage(arabicAppearance,"Import interrupted. Choose the file again.","توقّف الاستيراد. اختر الملف من جديد.")
         if(uri!=null&&action!=null)lifecycleScope.launch {
             runCatching { withContext(Dispatchers.IO){requireNotNull(contentResolver.openInputStream(uri)).use { stream -> val out=java.io.ByteArrayOutputStream();val b=ByteArray(8192);while(true){val n=stream.read(b);if(n<0)break;require(out.size()+n<=inputLimit){"File exceeds supported size"};out.write(b,0,n)};out.toByteArray() }} }
-                .onSuccess { action.invoke(it) }.onFailure { error="File could not be opened. The local ledger is unchanged." }
+                .onSuccess { action.invoke(it) }.onFailure { error=trDeviceMessage(arabicAppearance,"File could not be opened. The local ledger is unchanged.","تعذر فتح الملف. لم يتغير السجل المحلي.") }
         }
     }
     override fun onCreate(savedInstanceState:Bundle?) {
@@ -166,7 +166,7 @@ class MainActivity:FragmentActivity() {
                 .authenticate(BiometricPrompt.PromptInfo.Builder().setTitle("Unlock SaldoVault / فتح").setAllowedAuthenticators(strong or device).build())
         }else {
             @Suppress("DEPRECATION") val intent=getSystemService(KeyguardManager::class.java).createConfirmDeviceCredentialIntent("SaldoVault","Unlock your private ledger / فتح السجل الخاص")
-            if(intent!=null)credential.launch(intent)else lockError="Set a device PIN or biometric lock in Android settings first."
+            if(intent!=null)credential.launch(intent)else lockError=trDeviceMessage(arabicAppearance,"Set a device PIN or biometric lock in Android settings first.","فعّل رمز قفل الهاتف أو البصمة في إعدادات أندرويد أولاً.")
         }
     }
     private fun rememberRequested(names:List<String>){val editor=getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).edit();names.forEach {editor.putBoolean("requested:$it",true)};editor.apply()}

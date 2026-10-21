@@ -22,6 +22,13 @@ class FirstRunAccessTest {
         ui.waitUntil(120000){ui.onAllNodesWithTag("setup-skip").fetchSemanticsNodes().isNotEmpty()}
     }
     @After fun close(){if(::scenario.isInitialized)scenario.close();context.getSharedPreferences(AccessPlan.preferences,0).edit().putInt("completed",AccessPlan.version).commit()}
+    @Test fun firstRunActionsRemainReachableAfterRecreation() {
+        scenario.recreate()
+        ui.waitUntil(120000){ui.onAllNodesWithTag("setup-allow").fetchSemanticsNodes().isNotEmpty()}
+        ui.onNodeWithTag("setup-allow").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithTag("setup-skip").performScrollTo().assertIsDisplayed().performClick()
+        ui.waitUntil(30000){ui.onAllNodesWithTag("nav-home").fetchSemanticsNodes().isNotEmpty()}
+    }
     @Test fun firstRunOffersAllThreeAccessReasonsAndSkipPersistsOnRelaunch() {
         listOf("Bank SMS","Microphone","Notifications").forEach {ui.onNodeWithText(it).assertIsDisplayed()}
         ui.onNodeWithTag("setup-skip").performClick()

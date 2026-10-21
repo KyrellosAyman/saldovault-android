@@ -99,11 +99,11 @@ import java.time.*
     val profile=SpeechModel.valueOf(s.setting("speechModel","ACCURATE"))
     var ready by remember(profile) { mutableStateOf(java.io.File(activity.noBackupFilesDir,"models/${profile.fileName}").exists()) }
     val active=s.docs("voice").any { org.json.JSONObject(it.payload).optString("status") in listOf("recording","processing") }
-    if(!active&&!LocalBusy.current)Choice(tr("Private speech quality","جودة التفريغ الخاص"),profile.name,listOf("ACCURATE" to tr("Accurate · 574 MB · best Arabic quality","دقيق · ٥٧٤ ميجابايت · أفضل للعربية"),"BALANCED" to tr("Balanced · 488 MB · lighter processing","متوازن · ٤٨٨ ميجابايت · معالجة أخف"))){model.setting("speechModel",it)}
+    if(!active&&!LocalBusy.current)Choice(tr("Private speech quality","جودة التفريغ الخاص"),profile.name,listOf("ACCURATE" to tr("Accurate · 574 MB","دقيق · ٥٧٤ ميجابايت"),"BALANCED" to tr("Balanced · 488 MB","متوازن · ٤٨٨ ميجابايت"))){model.setting("speechModel",it)}
     Caption(tr("Arabic + English · transcribed privately on your phone","عربي + إنجليزي · تفريغ خاص على الهاتف"))
     if(!ready)Button(enabled=!LocalBusy.current,onClick={model.execute(onSuccess={ready=true}) { ModelInstaller(activity,profile).install() }}){Text(tr("Install selected speech model","تثبيت نموذج الصوت المختار"))}
     Button(onClick=activity::requestMicrophone){Text(tr("Allow microphone","السماح بالميكروفون"))}
     Button(onClick={if(activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction("start"))else activity.requestMicrophone()},enabled=ready&&!active){Text(tr("Start recording","بدء التسجيل"))}
-    OutlinedButton(onClick={activity.startService(Intent(activity,DiaryService::class.java).setAction("stop"))}){Text(tr("Stop recording","إيقاف التسجيل"))}
+    OutlinedButton(enabled=active,onClick={activity.startService(Intent(activity,DiaryService::class.java).setAction("stop"))}){Text(tr("Stop recording","إيقاف التسجيل"))}
     VoiceSessions(s,model,activity,ready)
 }

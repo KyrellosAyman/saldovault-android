@@ -40,7 +40,7 @@ class LargeTextScreensTest {
             navigation.forEach { label->
                 val node=ui.onNodeWithText(label);node.assertIsDisplayed()
                 val layouts=mutableListOf<TextLayoutResult>();node.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
-                assertTrue(layouts.isNotEmpty());layouts.forEach { result->assertEquals("Wrapped navigation: $label",1,result.lineCount);assertFalse("Clipped navigation: $label size=${result.size} width=${result.didOverflowWidth} height=${result.didOverflowHeight}",result.hasVisualOverflow) }
+                assertTrue(layouts.isNotEmpty());layouts.forEach { result->assertEquals("Wrapped navigation: $label",1,result.lineCount);assertFalse("Clipped navigation: $label size=${result.size} width=${result.didOverflowWidth} height=${result.didOverflowHeight} line=${result.getLineLeft(0)}..${result.getLineRight(0)} intrinsic=${result.multiParagraph.intrinsics.maxIntrinsicWidth}",result.hasVisualOverflow) }
             }
             requestHostCapture("large-home-$theme-$language")
         }

@@ -66,7 +66,7 @@ import androidx.compose.ui.unit.sp
         val labels=listOf(tr("Records","السجل"),tr("Statistics","الإحصائيات"),tr("Accounts","الحسابات"),tr("More","المزيد"))
         val icons=listOf(R.drawable.lc_receipt,R.drawable.lc_chart_no_axes_combined,R.drawable.lc_wallet,R.drawable.lc_receipt)
         listOf("home","stats","accounts","more").forEachIndexed { i,key->
-            NavigationBarItem(selected=route==key||(key=="more"&&route !in listOf("home","stats","accounts")),onClick={open(key)},modifier=Modifier.testTag("nav-$key"),icon={if(i==3)Icon(Icons.Default.Menu,null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))else Icon(painterResource(icons[i]),null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))},label={Text(labels[i],style=MaterialTheme.typography.labelSmall,textAlign=TextAlign.Center,modifier=Modifier.testTag("nav-label-$key"))})
+            NavigationBarItem(selected=route==key||(key=="more"&&route !in listOf("home","stats","accounts")),onClick={open(key)},modifier=Modifier.testTag("nav-$key"),colors=NavigationBarItemDefaults.colors(selectedIconColor=MaterialTheme.colorScheme.primary,selectedTextColor=MaterialTheme.colorScheme.primary),icon={if(i==3)Icon(Icons.Default.Menu,null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))else Icon(painterResource(icons[i]),null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))},label={Text(labels[i],style=MaterialTheme.typography.labelSmall,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().testTag("nav-label-$key"))})
         }
     }
 }

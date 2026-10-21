@@ -15,6 +15,8 @@ Use JDK 17, Android SDK platform 36 and the checked-in Gradle wrapper.
 `./scripts/build_android.sh :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
 Use the selected suites and explicit phases in `docs/QA_RUNBOOK.md` on a connected device/emulator. Do not run the phase-driven upgrade, SMS, large-text or second-device export classes blindly.
 
+On Windows use JDK17 and `gradlew.bat`. Put the SDK's pinned `cmake/3.22.1/bin` before other CMake/Ninja installations on PATH, then a host GCC/G++ supporting C++17 `<filesystem>` (GCC6.3 is insufficient). NDK27.0.12077973 supplies the Android compiler; the host compiler builds only the Vulkan shader generator. Local SDK configuration belongs in ignored `local.properties`. See `docs/DEV13_VALIDATION.md` for the restored Desktop checkout and current evidence.
+
 No cloud inference, telemetry or paid runtime endpoint is permitted. Google authorization requires an Android OAuth registration for this package and its distribution signing certificate. No payment initiation is implemented or promised.
 
 ## Version and release policy

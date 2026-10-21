@@ -22,6 +22,18 @@ class CompactDesignTest {
         ui.waitUntil(120000){ui.onAllNodesWithTag("nav-home").fetchSemanticsNodes().isNotEmpty()}
     }
     @After fun close(){if(::scenario.isInitialized)scenario.close()}
+    @Test fun settingsReturnsToOriginalTabAfterRecreation() {
+        for(tab in listOf("home","stats","accounts","more")) {
+            ui.onNodeWithTag("nav-$tab").performClick()
+            ui.onNodeWithContentDescription("Settings").performClick()
+            ui.onNodeWithText("Appearance").assertIsDisplayed()
+            scenario.recreate()
+            ui.waitUntil(120000){ui.onAllNodesWithText("Appearance").fetchSemanticsNodes().isNotEmpty()}
+            ui.onNodeWithContentDescription("Back").performClick()
+            ui.onNodeWithTag("nav-$tab").assertIsSelected()
+            ui.onNodeWithText("Appearance").assertDoesNotExist()
+        }
+    }
     @Test fun navigationLabelsAreCenteredUnderTheirOwnIconsInFourModes() {
         for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
             runBlocking {repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",theme)}

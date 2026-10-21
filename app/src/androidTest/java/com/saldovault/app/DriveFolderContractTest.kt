@@ -36,6 +36,16 @@ class DriveFolderContractTest {
         assertEquals("folder_new",service.ensure("synthetic-token"));assertEquals(2,count)
     }
     private val repo get()=(InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as VaultApp).repository
+    @Test fun folderLookupUsesCurrentAccountAndNeverCachesAnotherAccountsId()=runBlocking {
+        val tokens=mutableListOf<String>()
+        val service=DriveFolder(DriveJsonTransport { _,method,token,_->
+            assertEquals("GET",method);tokens+=token
+            """{"files":[{"id":"folder_$token"}]}""".toByteArray()
+        })
+        assertEquals("folder_first",service.ensure("first"))
+        assertEquals("folder_second",service.ensure("second"))
+        assertEquals(listOf("first","second"),tokens)
+    }
     @Test fun retentionUsesFolderChildrenAndDeletesOnlyOlderVerifiedCopies()=runBlocking {
         val deleted=mutableListOf<String>()
         val transport=DriveJsonTransport { url,method,_,_->

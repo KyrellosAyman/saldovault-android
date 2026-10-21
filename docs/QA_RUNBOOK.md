@@ -4,7 +4,7 @@ Use JDK 17, Gradle 8.13, Android platform 36, NDK 27.0.12077973 and CMake 3.22.1
 
 ```
 ./scripts/build_android.sh :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
-./scripts/build_android.sh :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=com.saldovault.app.UpgradeAndSpeechTest,com.saldovault.app.SmsDeviceFlowTest,com.saldovault.app.LargeTextScreensTest,com.saldovault.app.SecondDeviceRecoveryPhase
+./scripts/build_android.sh :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=com.saldovault.app.UpgradeAndSpeechTest,com.saldovault.app.SmsDeviceFlowTest,com.saldovault.app.LargeTextScreensTest,com.saldovault.app.SecondDeviceRecoveryPhase,com.saldovault.app.PermissionFlowPhase,com.saldovault.app.NativeScreenSurveyPhase
 ```
 
 Never run the complete UpgradeAndSpeechTest class blindly: its installation phases must be selected explicitly. On version 1 install the current test APK and run seedUpgradeMarker. Install version 2 with the same debug certificate and without clearing data, then run verifyUpgradeMarker. The fixture uses synthetic data only. A debug signer upgrade does not establish production-signature custody or a schema migration.
@@ -76,3 +76,9 @@ For the owner phone (Samsung S25 Ultra SM-S938B, Android16), use DEVICE_ACCEPTAN
 ## Development12 runner and focused checks
 
 The instrumentation component is now com.saldovault.app.test/com.saldovault.app.VaultTestRunner. It marks access setup completed for ordinary regression fixtures; FirstRunAccessTest explicitly resets and tests it. Select DriveFolderContractTest, CompactDesignTest and FirstRunAccessTest for the seven new focused cases. The d4f2002 run passed7/7; latest handoff follow-up changes need a new run. Test Allow/deny/revoke paths separately on appropriate API/installer/device targets; the skip test does not establish native grant behavior. Preserve all phase restrictions above.
+
+## Development13 explicit Desktop phases
+
+`PermissionFlowPhase` and `NativeScreenSurveyPhase` are explicit synthetic-emulator phases, excluded from normal runs. Never add them blindly to `connectedDebugAndroidTest`. Before EACH permission method, stop only the dedicated QA app, revoke READ_SMS/RECEIVE_SMS/RECORD_AUDIO/POST_NOTIFICATIONS and clear `user-set user-fixed` permission flags with the emulator's explicit adb serial. The phase asserts API33+ emulator and denied initial permissions. It drives actual native decisions, including one-time microphone and repeated denial/settings redirect. It does not establish phone installer acceptance. Afterward revoke microphone before `SpeechServicePermissionTest`.
+
+Run the native survey separately at font scales1.0 and1.4. It creates synthetic bilingual accounts/expense and saves actual native top/lower-page and currency-dialog images under target files/qa-dev13. Pull and visually inspect them outside Git. A completed survey establishes only its exercised pages and dialog states, not every editor, TalkBack, physical screen or lock privacy. Existing phased upgrade/SMS/large-text/second-device prerequisites still apply.

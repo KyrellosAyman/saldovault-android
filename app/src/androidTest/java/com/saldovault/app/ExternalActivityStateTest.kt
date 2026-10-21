@@ -75,6 +75,16 @@ class ExternalActivityStateTest {
         }
         return result
     }
+    private fun waitForIme(visible:Boolean) {
+        // Native IME animations run outside the Compose test clock.
+        var previous=-1;var unchangedAt=android.os.SystemClock.uptimeMillis()
+        ui.waitUntil(120000){
+            val bottom=imeGeometry().first;val now=android.os.SystemClock.uptimeMillis()
+            if(bottom!=previous){previous=bottom;unchangedAt=now}
+            (if(visible)bottom>0 else bottom==0)&&now-unchangedAt>=300
+        }
+        ui.waitForIdle()
+    }
     @Test fun keyboardKeepsNavigationAndRestoreActionReachableInAllFourModes() {
         openBackup()
         val synthetic="Synthetic recovery 2026"
@@ -88,17 +98,27 @@ class ExternalActivityStateTest {
             val field=ui.onNodeWithText(label)
             field.performScrollTo().performClick()
             if(language=="en"&&theme=="dark")field.performTextInput(synthetic)
-            ui.waitUntil(120000){imeGeometry().first>0}
-            ui.waitForIdle()
+            waitForIme(true)
             val (keyboard,height)=imeGeometry()
             assertTrue("Software keyboard must be visible",keyboard>0&&height>keyboard)
             val top=(height-keyboard).toFloat()
             val nav=ui.onNodeWithText(navigation).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            if(nav.bottom>top+1f) {
+                val context=InstrumentationRegistry.getInstrumentation().targetContext
+                InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.let { image->
+                    val file=java.io.File(context.filesDir,"qa-keyboard-failure-$language-$theme.png")
+                    file.outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) };image.recycle()
+                }
+                scenario.onActivity { activity->
+                    val insets=ViewCompat.getRootWindowInsets(activity.window.decorView)
+                    android.util.Log.i("SaldoVaultQA","keyboardGeometry nav=$nav top=$top decor=${activity.window.decorView.height} status=${insets?.getInsets(WindowInsetsCompat.Type.statusBars())?.top} ime=${insets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom}")
+                }
+            }
             assertTrue("Navigation is covered by the keyboard in $language/$theme: $nav, top=$top",nav.bottom<=top+1f)
             val action=ui.onNodeWithText(restore).performScrollTo().assertIsDisplayed().fetchSemanticsNode().boundsInRoot
             assertTrue("Restore action is covered by the keyboard in $language/$theme: $action, top=$top",action.bottom<=top+1f)
             field.performScrollTo().assert(expected).performImeAction()
-            ui.waitUntil(120000){imeGeometry().first==0}
+            waitForIme(false)
             field.assert(expected)
         }
     }
