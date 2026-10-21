@@ -37,7 +37,7 @@ class NewScreensTest {
         }
         ui.waitUntil(120000){ui.onAllNodesWithText("Statistics").fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText("Statistics").performClick();ui.onNodeWithText("Account",substring=false).performClick();ui.onNodeWithText("Report Euro · EUR").performClick()
-        ui.onNodeWithText("Expenses after refunds · 1250 EGP").performScrollTo().assertIsDisplayed()
+        ui.onNode(hasVisibleText("Expenses after refunds · 1250 EGP")).performScrollTo().assertIsDisplayed()
         ui.onNodeWithText("Print / save report as PDF").performScrollTo().assertIsDisplayed()
         ui.onNodeWithText("Report dinner").performScrollTo().assertIsDisplayed()
     }

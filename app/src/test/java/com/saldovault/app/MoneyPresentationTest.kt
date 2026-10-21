@@ -1,0 +1,22 @@
+package com.saldovault.app
+
+import com.saldovault.core.Currency
+import org.junit.Assert.*
+import org.junit.Test
+import java.text.Bidi
+
+class MoneyPresentationTest {
+    @Test fun nativeMoneyRetainsExactSignedValuesAndHasDirectionIsolation() {
+        val examples=mapOf(0L to "0",2500L to "25",-2550L to "-25.5",Long.MIN_VALUE to "-92233720368547758.08",Long.MAX_VALUE to "92233720368547758.07")
+        Currency.entries.forEach { currency->examples.forEach { (minor,decimal)->assertEquals("\u2066$decimal ${currency.name}\u2069",money(minor,currency)) } }
+    }
+    @Test fun negativeSignAndCurrencyRemainInAnLtrRunInsideArabic() {
+        Currency.entries.forEach { currency->
+            val text="المصروفات: "+money(-2550,currency)+" اليوم";val bidi=Bidi(text,Bidi.DIRECTION_RIGHT_TO_LEFT)
+            val sign=text.indexOf('-');val code=text.indexOf(currency.name)
+            assertTrue(sign>=0);assertTrue(code>sign)
+            assertEquals("Negative sign must stay with the LTR amount",0,bidi.getLevelAt(sign)%2)
+            assertEquals(bidi.getLevelAt(sign),bidi.getLevelAt(code))
+        }
+    }
+}

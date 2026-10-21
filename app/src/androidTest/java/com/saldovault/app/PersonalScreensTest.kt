@@ -68,8 +68,8 @@ class PersonalScreensTest {
         ui.waitUntil(30000){ui.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText(title).performScrollTo().assertIsDisplayed()
         ui.onNodeWithTag("budget-details:budget:$suffix").performScrollTo().performClick()
-        ui.waitUntil(30000){ui.onAllNodesWithText("Net spending: 1250 EGP").fetchSemanticsNodes().isNotEmpty()}
-        ui.onNode(hasText("Over budget by 250 EGP") and hasAnyAncestor(isDialog())).performScrollTo().assertIsDisplayed();ui.onNodeWithText("Cumulative spending").performScrollTo().assertIsDisplayed()
+        ui.waitUntil(30000){ui.onAllNodes(hasVisibleText("Net spending: 1250 EGP")).fetchSemanticsNodes().isNotEmpty()}
+        ui.onNode(hasVisibleText("Over budget by 250 EGP") and hasAnyAncestor(isDialog())).performScrollTo().assertIsDisplayed();ui.onNodeWithText("Cumulative spending").performScrollTo().assertIsDisplayed()
     }
 
 }
