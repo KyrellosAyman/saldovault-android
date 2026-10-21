@@ -6,6 +6,7 @@ object CategoryRules {
         require(category.id.isNotBlank()&&category.id.length<=160)
         require(category.english.isNotBlank()&&category.english.length<=60&&category.arabic.isNotBlank()&&category.arabic.length<=60)
         require(category.icon.isNotBlank()&&category.icon.length<=160&&category.notes.length<=1000)
+        require(category.revision>=1&&(category.archivedAt==null||category.archivedAt>=0))
         require(Regex("#[0-9a-fA-F]{6}").matches(category.accent))
         require(category.aliases.size<=100&&category.aliases.all { it.isNotBlank()&&it.length<=100 })
         val names=listOf(category.english,category.arabic).map(CategoryResolver::normalize)

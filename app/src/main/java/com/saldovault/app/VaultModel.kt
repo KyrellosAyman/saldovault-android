@@ -13,6 +13,7 @@ import kotlinx.coroutines.CancellationException
 import java.util.concurrent.atomic.AtomicInteger
 
 class VaultModel(application:Application):AndroidViewModel(application) {
+    val diaryEdits=androidx.compose.runtime.mutableStateMapOf<String,String>()
     val repo=(application as VaultApp).repository
     val state=repo.state.stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000),VaultState())
     private val _message=MutableStateFlow<String?>(null);val message=_message.asStateFlow()

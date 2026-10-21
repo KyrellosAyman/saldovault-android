@@ -13,9 +13,10 @@ data class VaultState(val accounts:List<AccountRow> = emptyList(),val entries:Li
     fun setting(id:String,default:String)=documents.firstOrNull { it.id=="setting:$id" }?.payload?:default
     fun fxSnapshots()=docs("fx").mapNotNull { runCatching { JsonCodec.readFx(JSONObject(it.payload)) }.getOrNull() }
     fun latestFx()=fxSnapshots().maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
+    fun tags(id:String):List<String> = documents.firstOrNull { it.id=="entrymeta:$id" }?.let { row->val a=JSONObject(row.payload).getJSONArray("tags");(0 until a.length()).map(a::getString) }?:emptyList()
     fun balance(id:String)=Ledger.balance(id,entries)
     fun currentValuation(target:Currency)=Valuator.total(accounts.filter { it.type in listOf("ASSET","LIABILITY") }.map { Money(balance(it.id),Currency.valueOf(it.currency)) },target,latestFx())
-    fun categoryRows():List<Category> = docs("category").map { val j=JSONObject(it.payload);Category(it.id,j.getString("en"),j.getString("ar"),j.getString("icon"),j.getString("accent"),(0 until j.getJSONArray("aliases").length()).map { n->j.getJSONArray("aliases").getString(n) },j.optional("parent"),j.optString("notes")) }
+    fun categoryRows():List<Category> = docs("category").map { val j=JSONObject(it.payload);Category(it.id,j.getString("en"),j.getString("ar"),j.getString("icon"),j.getString("accent"),(0 until j.getJSONArray("aliases").length()).map { n->j.getJSONArray("aliases").getString(n) },j.optional("parent"),j.optString("notes"),if(j.has("archivedAt")&&!j.isNull("archivedAt"))j.getLong("archivedAt")else null,j.optInt("revision",1)) }
 }
 class VaultRepository(val db:VaultDatabase) {
     val dao=db.dao()
@@ -48,10 +49,18 @@ class VaultRepository(val db:VaultDatabase) {
         val normalized=c.copy(arabic=c.arabic.ifBlank { c.english })
         CategoryRules.validate(normalized,metadata(listOf("category")).categoryRows())
         if(c.icon.startsWith("asset:"))require(dao.document(c.icon)?.kind=="categoryasset") { "Personal icon is missing" }
-        dao.document(DocumentRow(c.id,"category",JSONObject().put("en",c.english).put("ar",c.arabic.ifBlank { c.english }).put("icon",c.icon).put("accent",c.accent).put("aliases",JSONArray(c.aliases)).put("parent",c.parentId).put("notes",c.notes).toString()))
+        dao.document(DocumentRow(c.id,"category",JSONObject().put("en",c.english).put("ar",c.arabic.ifBlank { c.english }).put("icon",c.icon).put("accent",c.accent).put("aliases",JSONArray(c.aliases)).put("parent",c.parentId).put("notes",c.notes).put("archivedAt",c.archivedAt).put("revision",c.revision).toString()))
         for(cur in Currency.entries)if(dao.accounts().none { it.id=="${c.id}:$cur" })dao.account(AccountRow("${c.id}:$cur",c.english,cur.name,"EXPENSE"))
     }
-    suspend fun saveCategory(c:Category)=db.withTransaction { saveCategoryInside(c) }
+    suspend fun saveCategory(c:Category)=db.withTransaction {
+        val old=dao.document(c.id)
+        if(old!=null){val previous=JSONObject(old.payload);val revision=previous.optInt("revision",1);dao.document(DocumentRow("categoryRevision:${c.id}:$revision","categoryRevision",old.payload));saveCategoryInside(c.copy(revision=Math.incrementExact(revision)))}else saveCategoryInside(c)
+    }
+    suspend fun archiveCategory(id:String,archived:Boolean)=db.withTransaction {
+        val s=metadata(listOf("category","recurring"));val category=s.categoryRows().first { it.id==id }
+        require(!archived||s.docs("recurring").none { JSONObject(it.payload).getString("category")==id&&JSONObject(it.payload).optBoolean("active",true) }) { "Pause recurring expenses before archiving their category" }
+        saveCategory(category.copy(archivedAt=if(archived)System.currentTimeMillis()else null))
+    }
     suspend fun createAccount(name:String,currency:Currency,type:AccountType,opening:Long,method:PaymentMethod?,suffix:String?,id:String=UUID.randomUUID().toString())=db.withTransaction {
         require(name.isNotBlank()&&name.length<=80&&type in Ledger.userTypes)
         require(suffix.isNullOrBlank()||Regex("\\d{4}").matches(suffix))
@@ -71,7 +80,8 @@ class VaultRepository(val db:VaultDatabase) {
     }
     suspend fun post(entry:JournalEntry)=db.withTransaction { postInside(entry) }
     suspend fun split(accountId:String,parts:List<Pair<String,Long>>,note:String,at:Instant,key:String)=db.withTransaction {
-        val s=metadata(listOf("fx"));val account=s.accounts.first { it.id==accountId }.domain()
+        val s=metadata(listOf("fx","category"));val account=s.accounts.first { it.id==accountId }.domain()
+        require(parts.all { part->s.categoryRows().any { it.id==part.first&&it.archivedAt==null } }) { "Choose an active category" }
         val categories=parts.map { (id,n)->s.accounts.first { it.id=="$id:${account.currency}" }.domain() to Money(n,account.currency) }
         val fx=s.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
         postInside(Ledger.splitPayment(UUID.randomUUID().toString(),key,account,categories,at,note,fx?.id))
@@ -93,11 +103,12 @@ class VaultRepository(val db:VaultDatabase) {
         require(!archived||snapshot().docs("recurring").none { JSONObject(it.payload).getString("account")==id&&JSONObject(it.payload).optBoolean("active",true) }){"Pause recurring expenses before archiving their account"}
         dao.updateAccount(a.copy(archived=archived))
     }
-    suspend fun postPayment(accountId:String,categoryId:String,amount:Long,kind:EntryKind,note:String,at:Instant,key:String=UUID.randomUUID().toString(),evidence:String?=null) = db.withTransaction {
-        val state=metadata(listOf("fx"));val a=state.accounts.first { it.id==accountId }.domain();val id=if(kind==EntryKind.INCOME)"income:${a.currency}" else "$categoryId:${a.currency}"
+    suspend fun postPayment(accountId:String,categoryId:String,amount:Long,kind:EntryKind,note:String,at:Instant,key:String=UUID.randomUUID().toString(),evidence:String?=null,tags:List<String> = emptyList()) = db.withTransaction {
+        val state=metadata(listOf("fx","category"));if(kind==EntryKind.EXPENSE)require(state.categoryRows().any { it.id==categoryId&&it.archivedAt==null }) { "Choose an active category" };val a=state.accounts.first { it.id==accountId }.domain();val id=if(kind==EntryKind.INCOME)"income:${a.currency}" else "$categoryId:${a.currency}"
         val category=state.accounts.first { it.id==id }.domain()
         val quote=state.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
         postInside(Ledger.payment(UUID.randomUUID().toString(),key,a,category,Money(amount,a.currency),kind,note,at,quote?.id,evidence))
+        if(tags.isNotEmpty())setEntryTags(requireNotNull(dao.entryByKey(key)).id,tags)
     }
     suspend fun saveFx(f:FxSnapshot)=db.withTransaction {
         require(f.acceptsAfter(metadata(listOf("fx")).latestFx())) { "Older FX snapshot rejected" }
@@ -139,8 +150,12 @@ class VaultRepository(val db:VaultDatabase) {
             "occurrence"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString("account")]);require(a.currency.name==p.getString("currency")&&p.getString("category") in categoryIds);com.saldovault.app.integration.PlanCodec.installment(row.id,p).remaining()}
             "budgets","goals"->{val p=JSONObject(row.payload);Currency.valueOf(p.getString("currency"));require(p.getLong("target")>0&&p.getString("name").isNotBlank());p.optional("account")?.let { account->require(map[account]?.type in Ledger.userTypes);if(row.kind=="goals")require(map[account]?.currency?.name==p.getString("currency")&&map[account]?.type==AccountType.ASSET) };p.optional("category")?.let { require(it in categoryIds) };if(row.kind=="goals")require(p.optLong("allocated",0) in 0..p.getLong("target"))}
             "captureLink"->{val p=JSONObject(row.payload);require(entries.any { it.id==p.getString("entry") }&&docs.any { it.id==p.getString("evidence")&&it.kind=="source" })}
+            "entrymeta"->{val p=JSONObject(row.payload);require(p.getString("entry") in entries.map { it.id });val a=p.getJSONArray("tags");EntryTags.validate((0 until a.length()).map(a::getString))}
+            "correction"->{val p=JSONObject(row.payload);require(entries.any { it.id==p.getString("original") }&&entries.any { it.id==p.getString("corrected") })}
             "voicechunk"->error("Device-specific audio paths are not a portable backup")
         } }
+        com.saldovault.app.integration.CardStatements.validate(restored)
+        restored.docs("budgets").forEach { com.saldovault.app.integration.BudgetPlans.validate(it) }
         dao.clearPostings();dao.clearEntries();dao.clearAccounts();dao.clearDocuments()
         accounts.forEach { dao.account(it) }
         // Validate archived historical entries without altering the restored account archive state.

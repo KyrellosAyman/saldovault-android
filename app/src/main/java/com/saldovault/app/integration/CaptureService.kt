@@ -49,7 +49,7 @@ class CaptureService(private val repo:VaultRepository) {
             if(sender!=null)repo.dao.document(DocumentRow(indexId,"sourceIndex",JSONObject().put("seenAt",occurredAt.toEpochMilli()).put("evidence",evidenceId).toString()))
             for((index,c) in candidates.withIndex()) {
                 val key="candidate:$evidenceId:$index"
-                val automatic=if(sender!=null&&!provisional)s.docs("smsTemplate").mapNotNull(::template).mapNotNull { it.trusted(c,sender) }.distinctBy { listOf(it.accountId,it.categoryId,it.kind) }.singleOrNull()else null
+                val automatic=if(sender!=null&&!provisional)s.docs("smsTemplate").mapNotNull(::template).mapNotNull { it.trusted(c,sender) }.filter { it.kind==EntryKind.INCOME||s.categoryRows().any { category->category.id==it.categoryId&&category.archivedAt==null } }.distinctBy { listOf(it.accountId,it.categoryId,it.kind) }.singleOrNull()else null
                 if(automatic!=null) {
                     repo.postPayment(automatic.accountId!!,automatic.categoryId!!,automatic.amount!!.minor,automatic.kind!!,automatic.text,eventAt,key,evidenceId)
                     repo.dao.document(DocumentRow("capture-result:$key","captureResult",JSONObject().put("evidence",evidenceId).put("status","automatically_posted").put("key",key).toString()))

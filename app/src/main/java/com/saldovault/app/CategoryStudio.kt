@@ -55,7 +55,7 @@ import java.util.UUID
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main){icon=asset.id}
     } }
     Editor(tr("Category studio","تصميم الفئة"),close,{model.execute(onSuccess=close) {
-        model.repo.saveCategory(Category(categoryKey,english.trim(),arabic.trim().ifBlank { english.trim() },icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() }.distinct(),parent.ifBlank { null },notes.trim()))
+        model.repo.saveCategory(Category(categoryKey,english.trim(),arabic.trim().ifBlank { english.trim() },icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() }.distinct(),parent.ifBlank { null },notes.trim(),old?.archivedAt,old?.revision?:1))
     }}) {
         Field(tr("English name","الاسم بالإنجليزية"),english,{english=it});Field(tr("Arabic name","الاسم بالعربية"),arabic,{arabic=it})
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {

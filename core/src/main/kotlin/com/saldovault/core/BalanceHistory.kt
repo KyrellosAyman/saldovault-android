@@ -1,0 +1,26 @@
+package com.saldovault.core
+
+import java.math.BigInteger
+import java.time.*
+import java.time.temporal.ChronoUnit
+
+data class BalancePoint(val day:LocalDate,val total:Money,val complete:Boolean,val fxId:String?)
+object BalanceHistory {
+    fun daily(accounts:List<Account>,entries:List<JournalEntry>,quotes:List<FxSnapshot>,target:Currency,from:LocalDate,through:LocalDate,accountId:String?=null,zone:ZoneId=ZoneId.of("Africa/Cairo")):List<BalancePoint> {
+        require(through>=from&&ChronoUnit.DAYS.between(from,through)<=3660)
+        val selected=accounts.filter { it.type in Ledger.userTypes&&(accountId==null||it.id==accountId) }
+        require(accountId==null||selected.isNotEmpty())
+        val ids=selected.map { it.id }.toSet();val balances=selected.associate { it.id to BigInteger.ZERO }.toMutableMap()
+        val ordered=entries.sortedWith(compareBy<JournalEntry> { it.occurredAt }.thenBy { it.id });var cursor=0
+        val fx=quotes.sortedWith(compareBy<FxSnapshot>{it.effectiveAt}.thenBy { it.fetchedAt });var rateCursor=0;var current:FxSnapshot?=null
+        return generateSequence(from){it.plusDays(1)}.takeWhile { it<=through }.map { day->
+            val end=day.plusDays(1).atStartOfDay(zone).toInstant()
+            while(cursor<ordered.size&&ordered[cursor].occurredAt<end) {
+                ordered[cursor++].postings.filter { it.accountId in ids }.forEach { p->balances[p.accountId]=balances.getValue(p.accountId)+BigInteger.valueOf(p.signedMinor) }
+            }
+            while(rateCursor<fx.size&&fx[rateCursor].effectiveAt<end)current=fx[rateCursor++]
+            val result=Valuator.total(selected.map { Money(balances.getValue(it.id).longValueExact(),it.currency) },target,current)
+            BalancePoint(day,result.total,result.complete,current?.id)
+        }.toList()
+    }
+}

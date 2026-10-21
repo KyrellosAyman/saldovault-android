@@ -15,6 +15,7 @@ import java.time.*
 @Composable internal fun VoiceSessions(s:VaultState,model:VaultModel,activity:MainActivity,ready:Boolean) {
     val scope=rememberCoroutineScope();var player by remember { mutableStateOf<Job?>(null) };var playing by remember { mutableStateOf<String?>(null) }
     var visible by rememberSaveable { mutableIntStateOf(10) };var removal by rememberSaveable { mutableStateOf<String?>(null) }
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var retention by rememberSaveable { mutableStateOf(s.setting("audioRetentionDays","0")) }
     DisposableEffect(Unit){onDispose{player?.cancel()}}
     Field(tr("Keep original audio · days · 0 means forever","الاحتفاظ بالصوت الأصلي · أيام · صفر دائماً"),retention,{retention=it},numeric=true)
@@ -33,6 +34,8 @@ import java.time.*
             Caption(when(status){"recording"->tr("Recording","جارٍ التسجيل");"processing"->tr("Processing on this phone","تتم المعالجة على الهاتف");"ready"->tr("Ready for review","جاهز للمراجعة");"interrupted"->tr("Interrupted · saved audio retained","متوقف · الصوت المحفوظ متاح");"restored"->tr("Restored","تمت الاستعادة");else->tr("Partial transcript · check original audio","نص جزئي · راجع الصوت الأصلي")})
             Text(pages[page].ifBlank { tr("Waiting for transcript…","في انتظار النص…") })
             if(pages.size>1)Row { TextButton(enabled=page>0,onClick={page--}){Text(tr("Previous","السابق"))};Text("${page+1} / ${pages.size}");TextButton(enabled=page<pages.lastIndex,onClick={page++}){Text(tr("Next","التالي"))} }
+            if(j.optBoolean("manualEdit",false))Caption(tr("Edited transcript · original and audit preserved","نص مُعدل · الأصل والتاريخ محفوظان"))
+            if(status in setOf("ready","restored","partial"))OutlinedButton(onClick={editing=row.id}){Text(tr("Edit transcript","تعديل النص"))}
             if(j.optString("error").isNotBlank())Caption(j.optString("error"))
             if(hasAudio&&!recording) {
                 if(playing==row.id)OutlinedButton(onClick={player?.cancel()}){Text(tr("Stop playback","إيقاف التشغيل"))}
@@ -45,5 +48,6 @@ import java.time.*
         }
     } }
     if(rows.size>visible)OutlinedButton(onClick={visible+=10}){Text(tr("Show 10 more diaries","عرض ١٠ يوميات أخرى"))}
+    editing?.let { id->DiaryTranscriptEditor(s,model,id){editing=null} }
     removal?.let { id->AlertDialog(onDismissRequest={removal=null},title={Text(tr("Remove original audio?","إزالة الصوت الأصلي؟"))},text={Text(tr("The transcript and financial records will stay. Keep an encrypted audio backup first if you need the recording later.","سيبقى النص والمعاملات المالية. احتفظ بنسخة صوتية مشفرة أولاً إذا احتجت التسجيل لاحقاً."))},confirmButton={Button(onClick={removal=null;player?.cancel();model.execute { DiaryAudio.remove(activity,model.repo,id) }}){Text(tr("Remove audio","إزالة الصوت"))}},dismissButton={TextButton(onClick={removal=null}){Text(tr("Cancel","إلغاء"))}}) }
 }

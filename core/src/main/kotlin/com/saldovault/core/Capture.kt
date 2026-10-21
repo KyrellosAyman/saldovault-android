@@ -4,7 +4,7 @@ import java.security.MessageDigest
 import java.text.Normalizer
 import java.util.Locale
 
-data class Category(val id: String, val english: String, val arabic: String, val icon: String, val accent: String, val aliases: List<String>, val parentId:String?=null, val notes:String="")
+data class Category(val id: String, val english: String, val arabic: String, val icon: String, val accent: String, val aliases: List<String>, val parentId:String?=null, val notes:String="",val archivedAt:Long?=null,val revision:Int=1)
 data class CategoryMatch(val categoryId: String?, val alternatives: List<String>, val evidence: String?)
 object CategoryResolver {
     fun normalize(s: String): String = Normalizer.normalize(Digits.normalize(s),Normalizer.Form.NFKC).lowercase(Locale.ROOT)
@@ -20,9 +20,9 @@ object CategoryResolver {
     }
     fun resolve(text: String,categories: List<Category>,learned: Map<String,String> = emptyMap()): CategoryMatch {
         val n=normalize(text)
-        learned[n]?.let { id -> if(categories.any { it.id==id }) return CategoryMatch(id,listOf(id),n) }
+        learned[n]?.let { id -> if(categories.any { it.id==id&&it.archivedAt==null }) return CategoryMatch(id,listOf(id),n) }
         val search=searchForm(text)
-        val matches=categories.mapNotNull { c ->
+        val matches=categories.filter { it.archivedAt==null }.mapNotNull { c ->
             (c.aliases+listOf(c.english,c.arabic)).map(::searchForm).filter { it.isNotBlank() }
                 .filter { Regex("(?:^| )${Regex.escape(it)}(?: |$)").containsMatchIn(search) }.maxByOrNull { it.length }?.let { c.id to it }
         }.sortedByDescending { it.second.length }
