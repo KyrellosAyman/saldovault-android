@@ -1,6 +1,6 @@
 # Release gates — APK withheld
 
-Current development source: **0.1.0-dev.7**, code **7**, stable package **com.saldovault.app**. V7 compiles and passes 141 JVM tests. The v7 full Android regression completed48/49 passes; its sole failure is the screenshot guard reading null active-window data. All remaining cases passed. An isolated screenshot repeat and large-text validation are pending. This is a native development app. No APK is distributed until mandatory gates pass. Counts are completed checks, not a percentage of product completeness.
+Current development source: **0.1.0-dev.7**, code **7**, stable package **com.saldovault.app**. V7 compiles and passes 141 JVM tests. The v7 full Android regression completed48/49 passes; its sole failure is the screenshot guard reading null active-window data. All remaining cases passed. The isolated screenshot repeat passed1/1 after bounded window-readiness polling. All49 distinct cases now have a passing result across those runs; this is not a single49/49 full run. Four current screenshots were viewed. Large-text and signed/minified Android16 runtime checks are pending. This is a native development app. No APK is distributed until mandatory gates pass. Counts are completed checks, not a percentage of product completeness.
 
 | Area | Implemented and completed evidence | Mandatory work still open |
 | --- | --- | --- |

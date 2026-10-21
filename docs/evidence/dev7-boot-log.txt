@@ -1,0 +1,123 @@
+--------- beginning of main
+10-21 07:40:04.250  1124  1124 I bt_btif : get_profile_interface: id = socket
+10-21 07:40:04.305  1124  1124 D BluetoothKeystoreService: initJni()
+--------- beginning of kernel
+10-21 07:40:20.828     0     0 I init    : processing action (sys.boot_completed=1) from (/system/etc/init/hw/init.rc:993)
+10-21 07:40:20.960     0     0 I init    : starting service 'exec 16 (/bin/rm -rf /data/per_boot)'...
+10-21 07:40:21.288     0     0 I init    : SVC_EXEC service 'exec 16 (/bin/rm -rf /data/per_boot)' pid 1235 (uid 1000 gid 1000+0 context default) started; waiting...
+10-21 07:40:21.289     0     0 I init    : Command 'exec - system system -- /bin/rm -rf /data/per_boot' action=sys.boot_completed=1 (/system/etc/init/hw/init.rc:996) took 459ms and succeeded
+10-21 07:40:21.697     0     0 I init    : Untracked pid 1222 exited with status 0
+10-21 07:40:21.704     0     0 I init    : Untracked pid 1229 exited with status 0
+10-21 07:40:22.411     0     0 I selinux : SELinux: Skipping restorecon on directory(/data/system_ce/0)
+10-21 07:40:22.468     0     0 I selinux :  
+10-21 07:40:22.518     0     0 I selinux : SELinux: Skipping restorecon on directory(/data/vendor_ce/0)
+10-21 07:40:22.518     0     0 I selinux :  
+10-21 07:40:04.306  1124  1124 I bt_btif : get_profile_interface: id = bluetooth_keystore
+10-21 07:40:04.316  1124  1154 E bt_btif_storage: btif_storage_get_adapter_property: Controller not ready! Unable to return Bluetooth Address
+10-21 07:40:04.318  1124  1154 E BluetoothServiceJni: adapter_properties_callback: Status 1 is incorrect
+10-21 07:40:04.359  1124  1124 I bt_btif : get_profile_interface: id = sdp
+10-21 07:40:04.622  1124  1124 D BluetoothActiveDeviceManager: start()
+10-21 07:40:04.766  1124  1155 D BluetoothActiveDeviceManager: onAudioDevicesAdded
+10-21 07:40:04.767  1124  1155 D BluetoothActiveDeviceManager: Audio device added: Android SDK built for x86_64 type: 2
+10-21 07:40:04.767  1124  1155 D BluetoothActiveDeviceManager: Audio device added: Android SDK built for x86_64 type: 18
+10-21 07:40:04.767  1124  1155 D BluetoothActiveDeviceManager: Audio device added: Android SDK built for x86_64 type: 16
+10-21 07:40:04.767  1124  1155 D BluetoothActiveDeviceManager: Audio device added: Android SDK built for x86_64 type: 25
+10-21 07:40:04.768  1124  1155 D BluetoothActiveDeviceManager: Audio device added: Android SDK built for x86_64 type: 18
+10-21 07:40:04.769  1124  1155 D BluetoothActiveDeviceManager: Audio device added: Android SDK built for x86_64 type: 15
+10-21 07:40:04.908  1124  1124 D BluetoothDatabase: start()
+10-21 07:40:04.956  1124  1124 D BluetoothDatabase: Load Database
+10-21 07:40:22.604     0     0 I selinux : SELinux: Skipping restorecon on directory(/data/misc_ce/0)
+10-21 07:40:22.604     0     0 I selinux :  
+10-21 07:40:05.023  1124  1124 D BluetoothAdapterService: setAdapterService() - trying to set service to com.android.bluetooth.btservice.AdapterService@ebc2f6f
+10-21 07:40:05.115  1124  1124 D BluetoothAdapterService: onBind()
+--------- beginning of system
+10-21 07:40:05.141   525   525 D BluetoothManagerService: BluetoothServiceConnection: com.android.bluetooth.btservice.AdapterService
+10-21 07:40:05.142   525   544 D BluetoothManagerService: MESSAGE_BLUETOOTH_SERVICE_CONNECTED: 1
+10-21 07:40:05.160   525   544 D BluetoothManagerService: Broadcasting onBluetoothServiceUp() to 3 receivers.
+10-21 07:40:05.166   525   544 D BluetoothAdapter: onBluetoothServiceUp: android.bluetooth.IBluetooth$Stub$Proxy@92794a3
+10-21 07:40:05.167  1124  1142 D BluetoothAdapter: onBluetoothServiceUp: com.android.bluetooth.btservice.AdapterService$AdapterServiceBinder@a92ee2d
+10-21 07:40:24.033     0     0 I init    : Service 'exec 16 (/bin/rm -rf /data/per_boot)' (pid 1235) exited with status 0 waiting took 3.068000 seconds
+10-21 07:40:24.033     0     0 I init    : Sending signal 9 to service 'exec 16 (/bin/rm -rf /data/per_boot)' (pid 1235) process group...
+10-21 07:40:24.049     0     0 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 1235 in 15ms
+10-21 07:40:05.172  1124  1142 D BluetoothAdapterService: enable() - Enable called with quiet mode status =  false
+10-21 07:40:05.174   697   945 D BluetoothAdapter: onBluetoothServiceUp: android.bluetooth.IBluetooth$Stub$Proxy@75a1950
+10-21 07:40:05.204  1124  1145 I AdapterState: BLE_TURNING_ON : entered 
+10-21 07:40:05.272  1124  1145 D AdapterProperties: Setting state to BLE_TURNING_ON
+10-21 07:40:05.381  1124  1145 D BluetoothAdapterService: updateAdapterState() - Broadcasting state BLE_TURNING_ON to 1 receivers.
+10-21 07:40:24.620     0     0 I init    : Encryption policy of /data/per_boot set to f22c5bf4127b470c5e114fbf255807b4 v2 modes 1/4 flags 0x2
+10-21 07:40:24.621     0     0 I init    : Command 'mkdir /data/per_boot 0700 system system encryption=Require key=per_boot_ref' action=sys.boot_completed=1 (/system/etc/init/hw/init.rc:997) took 569ms and succeeded
+10-21 07:40:24.621     0     0 I init    : processing action (sys.boot_completed=1) from (/vendor/etc/init/hw/init.ranchu.rc:205)
+10-21 07:40:24.689     0     0 I init    : processing action (sys.boot_completed=1 && sys.bootstat.first_boot_completed=0) from (/system/etc/init/bootstat.rc:77)
+10-21 07:40:24.691     0     0 I init    : starting service 'exec 17 (/system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l)'...
+10-21 07:40:24.799     0     0 I init    : Command 'exec_background - system log -- /system/bin/bootstat --record_boot_complete --record_boot_reason --record_time_since_factory_reset -l' action=sys.boot_completed=1 && sys.bootstat.first_boot_completed=0 (/system/etc/init/bootstat.rc:82) took 107ms and succeeded
+10-21 07:40:24.941     0     0 I init    : processing action (sys.boot_completed=1) from (/system/etc/init/flags_health_check.rc:7)
+10-21 07:40:25.132     0     0 I init    : Command 'setprop persist.device_config.attempted_boot_count 0' action=sys.boot_completed=1 (/system/etc/init/flags_health_check.rc:8) took 189ms and succeeded
+10-21 07:40:25.132     0     0 I init    : processing action (sys.boot_completed=1) from (/system/etc/init/logd.rc:33)
+10-21 07:40:25.153     0     0 I init    : starting service 'logd-auditctl'...
+10-21 07:40:25.258     0     0 I init    : Command 'start logd-auditctl' action=sys.boot_completed=1 (/system/etc/init/logd.rc:34) took 124ms and succeeded
+10-21 07:40:25.258     0     0 I init    : processing action (sys.boot_completed=1 && sys.wifitracing.started=0) from (/system/etc/init/wifi.rc:28)
+10-21 07:40:25.339     0     0 I init    : Command 'mkdir /sys/kernel/debug/tracing/instances/wifi 711' action=sys.boot_completed=1 && sys.wifitracing.started=0 (/system/etc/init/wifi.rc:30) took 79ms and succeeded
+10-21 07:40:25.410     0     0 E selinux : SELinux: Could not get canonical path for /sys/kernel/debug/tracing/instances/wifi restorecon: No such file or directory.
+10-21 07:40:25.411     0     0 E selinux :  
+10-21 07:40:05.383   525   544 D BluetoothManagerService: MESSAGE_BLUETOOTH_STATE_CHANGE: OFF > BLE_TURNING_ON
+10-21 07:40:05.383   525   544 D BluetoothManagerService: Sending BLE State Change: OFF > BLE_TURNING_ON
+10-21 07:40:05.406  1042  1042 I app_process: Core platform API reporting enabled, enforcing=false
+10-21 07:40:05.605   697   697 W System  : ClassLoader referenced unknown path: 
+10-21 07:40:05.628  1124  1145 D BluetoothAdapterService: bleOnProcessStart()
+10-21 07:40:05.629  1124  1145 I AdapterProperties: init(), maxConnectedAudioDevices, default=5, propertyOverlayed=5, finalValue=5
+10-21 07:40:05.638   259   259 I tombstoned: received crash request for pid 697
+10-21 07:40:05.639   259   259 I tombstoned: found intercept fd 512 for pid 697 and type kDebuggerdJavaBacktrace
+10-21 07:40:05.649   697   705 I ndroid.systemu: Wrote stack traces to tombstoned
+10-21 07:40:05.659   525  1005 I system_server: libdebuggerd_client: done dumping process 697
+10-21 07:40:05.693   525  1005 I ActivityManager: Collecting stacks for pid 525
+10-21 07:40:05.739  1124  1145 D BluetoothAdapterService: bleOnProcessStart() - Make Bond State Machine
+10-21 07:40:05.777  1124  1145 D BluetoothBondStateMachine: make
+10-21 07:40:05.837  1124  1162 I BluetoothBondStateMachine: StableState(): Entering Off State
+10-21 07:40:05.992   525  1030 W system_server: Long monitor contention with owner batterystats-worker (557) at void com.android.server.am.BatteryExternalStatsWorker.updateExternalStatsLocked(java.lang.String, int, boolean, boolean, boolean)(BatteryExternalStatsWorker.java:508) waiters=0 in void com.android.server.am.BatteryStatsService.noteStartWakelock(int, int, java.lang.String, java.lang.String, int, boolean) for 1.552s
+10-21 07:40:05.995   525   564 W system_server: Long monitor contention with owner Binder:525_B (1030) at void com.android.server.power.PowerManagerService.acquireWakeLockInternal(android.os.IBinder, int, java.lang.String, java.lang.String, android.os.WorkSource, java.lang.String, int, int)(PowerManagerService.java:1329) waiters=0 in void com.android.server.power.PowerManagerService.handleSandman() for 1.555s
+10-21 07:40:05.996   525   539 W system_server: Long monitor contention with owner batterystats-worker (557) at void com.android.server.am.BatteryExternalStatsWorker.updateExternalStatsLocked(java.lang.String, int, boolean, boolean, boolean)(BatteryExternalStatsWorker.java:508) waiters=1 in void com.android.server.am.BatteryStatsService.noteResetBleScan() for 161ms
+10-21 07:40:06.067   525  1005 I system_server: libdebuggerd_client: started dumping process 525
+10-21 07:40:07.454  1124  1124 D BluetoothAdapterService: getAdapterService() - returning com.android.bluetooth.btservice.AdapterService@ebc2f6f
+10-21 07:40:07.517  1124  1124 I bt_btif : get_profile_interface: id = gatt
+10-21 07:40:07.525  1124  1124 D BluetoothAdapterService: getAdapterService() - returning com.android.bluetooth.btservice.AdapterService@ebc2f6f
+10-21 07:40:07.746  1124  1124 D BluetoothAdapterService: getAdapterService() - returning com.android.bluetooth.btservice.AdapterService@ebc2f6f
+10-21 07:40:07.769  1124  1149 I bt_stack_manager: event_start_up_stack is bringing up the stack
+10-21 07:40:07.770  1124  1149 I bt_core_module: module_start_up Starting module "btif_config_module"
+10-21 07:40:07.771  1124  1149 I bt_core_module: module_start_up Started module "btif_config_module"
+10-21 07:40:07.771  1124  1149 I bt_core_module: module_start_up Starting module "btsnoop_module"
+10-21 07:40:07.813  1124  1149 I droid.bluetoot: [1021/074007.813266:INFO:btsnoop.cc(207)] start_up: Snoop Logs disabled
+10-21 07:40:07.814  1124  1149 I droid.bluetoot: [1021/074007.814282:INFO:btsnoop.cc(338)] delete_btsnoop_files: Deleting snoop logs if they exist. filtered = 1
+10-21 07:40:07.815  1124  1149 I droid.bluetoot: [1021/074007.815097:INFO:btsnoop.cc(338)] delete_btsnoop_files: Deleting snoop logs if they exist. filtered = 0
+10-21 07:40:07.815  1124  1149 I bt_core_module: module_start_up Started module "btsnoop_module"
+10-21 07:40:07.816  1124  1149 I bt_core_module: module_start_up Starting module "hci_module"
+10-21 07:40:07.816  1124  1149 I bt_hci  : hci_module_start_up
+10-21 07:40:07.853  1124  1166 I droid.bluetoot: [1021/074007.853217:INFO:message_loop_thread.cc(175)] Run: message loop starting for thread bt_hci_thread
+10-21 07:40:07.882  1124  1166 I bt_hci  : hci_initialize
+10-21 07:40:07.895  1124  1149 D bt_hci  : hci_module_start_up starting async portion
+10-21 07:40:07.899  1124  1166 I bt_hci  : hci_initialize: IBluetoothHci::getService() returned 0x74a78f6942f0 (remote)
+10-21 07:40:07.921   274   274 I bt      : system/bt/vendor_libs/test_vendor_lib/model/devices/device_properties.cc:81 DeviceProperties: Reading controller properties from /etc/bluetooth/controller_properties.json.
+10-21 07:40:07.922   274   274 E bt      : system/bt/vendor_libs/test_vendor_lib/model/devices/device_properties.cc:83 DeviceProperties: Error reading controller properties from file.
+10-21 07:40:07.923   274   274 I bt      : system/bt/vendor_libs/test_vendor_lib/model/setup/test_model.cc:88 StopTimer: StopTimer()
+10-21 07:40:07.924   274   274 I bt      : system/bt/vendor_libs/test_vendor_lib/model/setup/test_model.cc:82 StartTimer: StartTimer()
+10-21 07:40:07.930   274   274 I bt      : system/bt/vendor_libs/test_vendor_lib/model/setup/test_command_handler.cc:118 Add: Add beacon@be:ac:10:00:00:01
+10-21 07:40:07.931   274   274 I bt      : system/bt/vendor_libs/test_vendor_lib/model/setup/test_command_handler.cc:118 Add: Add beacon@be:ac:10:00:00:02
+10-21 07:40:23.789   525   525 W Binder:525_5: type=1400 audit(0.0:19): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+10-21 07:40:07.931   274   274 I bt      : system/bt/vendor_libs/test_vendor_lib/model/devices/scripted_beacon.cc:71 ScriptedBeacon: Scripted_beacon registered true
+10-21 07:40:07.932   274   274 I bt      : system/bt/vendor_libs/test_vendor_lib/model/devices/scripted_beacon.cc:113 set_state: Events file not opened yet, for event: 1
+10-21 07:40:07.936   274   274 I bt      : system/bt/vendor_libs/test_vendor_lib/model/setup/test_command_handler.cc:118 Add: Add scripted_beacon /data/vendor/bluetooth/bluetooth_sim_ble_playback_file
+10-21 07:40:07.951  1124  1166 I bt_hci  : event_finish_startup
+10-21 07:40:07.958  1124  1149 I bt_core_module: module_start_up Started module "hci_module"
+10-21 07:40:07.990  1124  1168 I droid.bluetoot: [1021/074007.990508:INFO:message_loop_thread.cc(175)] Run: message loop starting for thread bt_startup_thread
+10-21 07:40:08.011  1124  1168 I droid.bluetoot: [1021/074008.011380:INFO:btu_task.cc(112)] Bluetooth chip preload is complete
+10-21 07:40:08.015  1124  1168 I droid.bluetoot: [1021/074008.015290:INFO:gatt_api.cc(947)] GATT_Register 81818181-8181-8181-8181-818181818181
+10-21 07:40:08.016  1124  1168 I droid.bluetoot: [1021/074008.016094:INFO:gatt_api.cc(967)] allocated gatt_if=1
+10-21 07:40:08.018  1124  1168 I droid.bluetoot: [1021/074008.018585:INFO:gatt_api.cc(161)] GATTS_AddService
+10-21 07:40:08.019  1124  1168 I droid.bluetoot: [1021/074008.019374:INFO:gatt_api.cc(264)] GATTS_AddService: service parsed correctly, now starting
+10-21 07:40:08.021  1124  1168 I droid.bluetoot: [1021/074008.021425:INFO:gatt_api.cc(947)] GATT_Register 82828282-8282-8282-8282-828282828282
+10-21 07:40:08.021  1124  1168 I droid.bluetoot: [1021/074008.021847:INFO:gatt_api.cc(967)] allocated gatt_if=2
+10-21 07:40:08.022  1124  1168 I droid.bluetoot: [1021/074008.022140:INFO:gatt_api.cc(161)] GATTS_AddService
+10-21 07:40:08.022  1124  1168 I droid.bluetoot: [1021/074008.022494:INFO:gatt_api.cc(264)] GATTS_AddService: service parsed correctly, now starting
+10-21 07:40:08.024  1124  1168 I bt_bte  : BTE_InitTraceLevels -- TRC_HCI : Level 2
+10-21 07:40:08.026  1124  1168 I bt_bte  : BTE_InitTraceLevels -- TRC_L2CAP : Level 2
+10-21 07:40:08.026  1124  1168 I bt_bte  : BTE_InitTraceLevels -- TRC_RFCOMM : Level 2
+10-21 07:40:28.444     0     0 D logd    : logdr: UID=2000 GID=2000 PID=1262 n tail=120 logMask=99 pid=0 start=0ns timeout=0ns
