@@ -1,6 +1,6 @@
 # Development9 — measured text bounds and signed RTL amounts
 
-Implementation/build in progress. APK withheld.
+Debug/test and R8 minified builds succeeded in3m29s. All143 JVM cases pass, with0failures/errors/skips; lint has0errors and17retained warnings. The pinned owner-signed internal candidate passes signature and15 native-library/ZIP16KB alignment checks. Android layout/runtime/recovery acceptance remains pending; APK withheld.
 
 V8's measured Daily label has a57px text box while its centered glyphs extend to101px. V9 gives period and navigation text their full control width. V8's140% Arabic manual screenshot also showed signs after numeric amounts; V9 wraps complete native money strings with Unicode LTR isolation, preserving signed integer values and currency codes even inside Arabic paragraphs. Exported ledger values use the independent financial/CSV core and are unchanged. Unit cases check exact native strings and bidi-run levels.
 
