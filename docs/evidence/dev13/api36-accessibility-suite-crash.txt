@@ -1,0 +1,84 @@
+--------- beginning of crash
+F/libc    (  678): Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 1557 (binder:678_E), pid 678 (system_server)
+F/DEBUG   ( 4721): *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+F/DEBUG   ( 4721): Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys'
+F/DEBUG   ( 4721): Revision: '0'
+F/DEBUG   ( 4721): ABI: 'x86_64'
+F/DEBUG   ( 4721): Timestamp: 2026-10-21 20:34:39.582116368+0300
+F/DEBUG   ( 4721): Process uptime: 799s
+F/DEBUG   ( 4721): Cmdline: system_server
+F/DEBUG   ( 4721): pid: 678, tid: 1557, name: binder:678_E  >>> system_server <<<
+F/DEBUG   ( 4721): uid: 1000
+F/DEBUG   ( 4721): signal 6 (SIGABRT), code -6 (SI_TKILL), fault addr --------
+F/DEBUG   ( 4721): Abort message: 'Caused PowerStatsService failure : SuspendThreadByThreadId timed out: binder:678_E: state&flags: 0x9, Java/native priority: 5/0, barriers: 0x775e470d5700, ours: 0x775e606f4ba0, barrier value: 1, nsusps: 0, ncheckpts: 0, thread_info: Target states: [1557 (binder:678_E) R 461 461 0 0 -1 4194624 1827 0 118 0 132 103 0 0 20 0 245 0 2455 18870845440 7, 1557 (binder:678_E) R 461 461 0 0 -1 4194624 1827 0 118 0 180 150 0 0 20 0 245 0 2455 18870845440 7] Final wait time: 8.276s; appr. total wait time: 33.106s'
+F/DEBUG   ( 4721):     rax 00000000000000ca  rbx 00007760c4928330  rcx 00007762338b6808  rdx 00000000000003e5
+F/DEBUG   ( 4721):     r8  0000000000000000  r9  0000000000000000  r10 0000000000000000  r11 0000000000000246
+F/DEBUG   ( 4721):     r12 00000000000003e5  r13 0000000000000001  r14 0000000000000000  r15 00007760c4928340
+F/DEBUG   ( 4721):     rdi 00007760c4928340  rsi 0000000000000080
+F/DEBUG   ( 4721):     rbp 0000775e424c3a00  rsp 0000775e424c3998  rip 00007762338b6806
+F/DEBUG   ( 4721): 21 total frames
+F/DEBUG   ( 4721): backtrace:
+F/DEBUG   ( 4721):       #00 pc 000000000008f806  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: fcb82240218d1473de1e3d2137c0be35)
+F/DEBUG   ( 4721):       #01 pc 000000000046d6af  /apex/com.android.art/lib64/libart.so (art::ConditionVariable::WaitHoldingLocks(art::Thread*)+111) (BuildId: 108a321dc93c20580e74b855c407e975)
+F/DEBUG   ( 4721):       #02 pc 00000000008ffa75  /apex/com.android.art/lib64/libart.so (art::Thread::FullSuspendCheck(bool)+933) (BuildId: 108a321dc93c20580e74b855c407e975)
+F/DEBUG   ( 4721):       #03 pc 00000000009a74b6  /apex/com.android.art/lib64/libart.so (artTestSuspendFromCode+54) (BuildId: 108a321dc93c20580e74b855c407e975)
+F/DEBUG   ( 4721):       #04 pc 0000000000228b3d  /apex/com.android.art/lib64/libart.so (art_quick_test_suspend+173) (BuildId: 108a321dc93c20580e74b855c407e975)
+F/DEBUG   ( 4721):       #05 pc 00000000000eaf47  /system/framework/x86_64/boot.oat (java.lang.ThreadLocal.get+551) (BuildId: 9083d3c301e7d514bb074e4d021820fc53775ff6)
+F/DEBUG   ( 4721):       #06 pc 00000000004e1fde  /system/framework/x86_64/boot-framework.oat (android.os.Binder.execTransact+238) (BuildId: 593ba0dbad2e0e4d41fe6702f77e468f5f01eae0)
+F/DEBUG   ( 4721):       #07 pc 0000000000211e94  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 108a321dc93c20580e74b855c407e975)
+F/DEBUG   ( 4721):       #08 pc 00000000004621c5  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+181) (BuildId: 108a321dc93c20580e74b855c407e975)
+F/DEBUG   ( 4721):       #09 pc 000000000089d298  /apex/com.android.art/lib64/libart.so (art::JValue art::InvokeVirtualOrInterfaceWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, __va_list_tag*)+584) (BuildId: 108a321dc93c20580e74b855c407e975)
+F/DEBUG   ( 4721):       #10 pc 0000000000699dec  /apex/com.android.art/lib64/libart.so (art::JNI<false>::CallBooleanMethodV(_JNIEnv*, _jobject*, _jmethodID*, __va_list_tag*)+668) (BuildId: 108a321dc93c20580e74b855c407e975)
+F/DEBUG   ( 4721):       #11 pc 0000000000105b2b  /system/lib64/libandroid_runtime.so (_JNIEnv::CallBooleanMethod(_jobject*, _jmethodID*, ...)+139) (BuildId: 88fea1b94cf3198cbd0e8df7e23e9710)
+F/DEBUG   ( 4721):       #12 pc 00000000001c8082  /system/lib64/libandroid_runtime.so (JavaBBinder::onTransact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+162) (BuildId: 88fea1b94cf3198cbd0e8df7e23e9710)
+F/DEBUG   ( 4721):       #13 pc 0000000000044e32  /system/lib64/libbinder.so (android::IPCThreadState::executeCommand(int)+1362) (BuildId: b7589d9934fb8f80f7e724921db0fb7a)
+F/DEBUG   ( 4721):       #14 pc 000000000004ebc3  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+355) (BuildId: b7589d9934fb8f80f7e724921db0fb7a)
+F/DEBUG   ( 4721):       #15 pc 000000000007e07c  /system/lib64/libbinder.so (android::PoolThread::threadLoop()+28) (BuildId: b7589d9934fb8f80f7e724921db0fb7a)
+F/DEBUG   ( 4721):       #16 pc 00000000000196f1  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+161) (BuildId: 5cc628b071d29c54b7d93955e6a5c990)
+F/DEBUG   ( 4721):       #17 pc 000000000011b82e  /system/lib64/libandroid_runtime.so (android::AndroidRuntime::javaThreadShell(void*)+142) (BuildId: 88fea1b94cf3198cbd0e8df7e23e9710)
+F/DEBUG   ( 4721):       #18 pc 000000000001b9af  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+15) (BuildId: 5cc628b071d29c54b7d93955e6a5c990)
+F/DEBUG   ( 4721):       #19 pc 000000000007ac5f  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+63) (BuildId: fcb82240218d1473de1e3d2137c0be35)
+F/DEBUG   ( 4721):       #20 pc 000000000006d94d  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+61) (BuildId: fcb82240218d1473de1e3d2137c0be35)
+E/AndroidRuntime( 1024): FATAL EXCEPTION: main
+E/AndroidRuntime( 1024): Process: com.android.phone, PID: 1024
+E/AndroidRuntime( 1024): DeadSystemException: The system died; earlier logs will point to the root cause
+E/AndroidRuntime( 4844): FATAL EXCEPTION: main
+E/AndroidRuntime( 4844): PID: 4844
+E/AndroidRuntime( 4844): java.lang.NullPointerException: Attempt to invoke interface method 'void android.view.accessibility.IAccessibilityManager.registerUiTestAutomationService(android.os.IBinder, android.accessibilityservice.IAccessibilityServiceClient, android.accessibilityservice.AccessibilityServiceInfo, int, int)' on a null object reference
+E/AndroidRuntime( 4844): 	at android.app.UiAutomationConnection.registerUiTestAutomationServiceLocked(UiAutomationConnection.java:688)
+E/AndroidRuntime( 4844): 	at android.app.UiAutomationConnection.connect(UiAutomationConnection.java:117)
+E/AndroidRuntime( 4844): 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:386)
+E/AndroidRuntime( 4844): 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+E/AndroidRuntime( 4844): 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+E/AndroidRuntime( 4844): 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+E/AndroidRuntime( 4844): 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+E/AndroidRuntime( 4844): 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+E/AndroidRuntime( 4844): 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+E/AndroidRuntime( 4844): Couldn't report crash. Here's the crash:
+E/AndroidRuntime( 4844): java.lang.NullPointerException: Attempt to invoke interface method 'void android.view.accessibility.IAccessibilityManager.registerUiTestAutomationService(android.os.IBinder, android.accessibilityservice.IAccessibilityServiceClient, android.accessibilityservice.AccessibilityServiceInfo, int, int)' on a null object reference
+E/AndroidRuntime( 4844): 	at android.app.UiAutomationConnection.registerUiTestAutomationServiceLocked(UiAutomationConnection.java:688)
+E/AndroidRuntime( 4844): 	at android.app.UiAutomationConnection.connect(UiAutomationConnection.java:117)
+E/AndroidRuntime( 4844): 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:386)
+E/AndroidRuntime( 4844): 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+E/AndroidRuntime( 4844): 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+E/AndroidRuntime( 4844): 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+E/AndroidRuntime( 4844): 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+E/AndroidRuntime( 4844): 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+E/AndroidRuntime( 4844): 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+E/AndroidRuntime( 4844): Error reporting crash. Here's the error:
+E/AndroidRuntime( 4844): java.lang.RuntimeException: Bad file descriptor
+E/AndroidRuntime( 4844): 	at android.os.BinderProxy.transactNative(Native Method)
+E/AndroidRuntime( 4844): 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+E/AndroidRuntime( 4844): 	at android.os.IServiceManager$Stub$Proxy.checkService2(IServiceManager.java:557)
+E/AndroidRuntime( 4844): 	at android.os.ServiceManagerProxy.checkService2(ServiceManagerNative.java:81)
+E/AndroidRuntime( 4844): 	at android.os.ServiceManagerProxy.getService2(ServiceManagerNative.java:70)
+E/AndroidRuntime( 4844): 	at android.os.ServiceManager.rawGetService(ServiceManager.java:430)
+E/AndroidRuntime( 4844): 	at android.os.ServiceManager.getService(ServiceManager.java:175)
+E/AndroidRuntime( 4844): 	at android.app.ActivityManager$4.create(ActivityManager.java:5792)
+E/AndroidRuntime( 4844): 	at android.app.ActivityManager$4.create(ActivityManager.java:5789)
+E/AndroidRuntime( 4844): 	at android.util.Singleton.get(Singleton.java:44)
+E/AndroidRuntime( 4844): 	at android.app.ActivityManager.getService(ActivityManager.java:5780)
+E/AndroidRuntime( 4844): 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+E/AndroidRuntime( 4844): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+E/AndroidRuntime( 4844): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+E/AndroidRuntime( 4844): 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)

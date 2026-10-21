@@ -1,0 +1,71 @@
+{
+  "sourceScope": "Three read-Arabic samples, execution and transcript collection only; no financial-field or conversational code-switch acceptance",
+  "sdk": 36,
+  "abi": "x86_64",
+  "normalization": "Unicode NFKC, casefold, remove combining marks and Arabic tatweel, replace punctuation/symbols with spaces, collapse whitespace. No number-word conversion or Arabic spelling unification.",
+  "scope": "Small public sample comparison only; no held-out financial-field or natural-diary acceptance. WER is not financial accuracy or a confidence score.",
+  "models": {
+    "ggml-tiny-q5_1.bin": {
+      "clips": [
+        {
+          "file": "10019390257075855641.wav",
+          "referenceWords": 15,
+          "wordEdits": 15,
+          "wer": 1.0,
+          "elapsedMs": 7113.531777,
+          "audioSeconds": 8.16
+        },
+        {
+          "file": "10035416633083120372.wav",
+          "referenceWords": 30,
+          "wordEdits": 12,
+          "wer": 0.4,
+          "elapsedMs": 5332.919964,
+          "audioSeconds": 14.16
+        },
+        {
+          "file": "10080665469720750912.wav",
+          "referenceWords": 24,
+          "wordEdits": 14,
+          "wer": 0.5833333333333334,
+          "elapsedMs": 5499.354013,
+          "audioSeconds": 16.02
+        }
+      ],
+      "referenceWords": 69,
+      "wordEdits": 41,
+      "wer": 0.5942028985507246
+    },
+    "ggml-base-q5_1.bin": {
+      "clips": [
+        {
+          "file": "10019390257075855641.wav",
+          "referenceWords": 15,
+          "wordEdits": 8,
+          "wer": 0.5333333333333333,
+          "elapsedMs": 13450.473904,
+          "audioSeconds": 8.16
+        },
+        {
+          "file": "10035416633083120372.wav",
+          "referenceWords": 30,
+          "wordEdits": 13,
+          "wer": 0.43333333333333335,
+          "elapsedMs": 12800.531319,
+          "audioSeconds": 14.16
+        },
+        {
+          "file": "10080665469720750912.wav",
+          "referenceWords": 24,
+          "wordEdits": 3,
+          "wer": 0.125,
+          "elapsedMs": 13230.691496,
+          "audioSeconds": 16.02
+        }
+      ],
+      "referenceWords": 69,
+      "wordEdits": 24,
+      "wer": 0.34782608695652173
+    }
+  }
+}

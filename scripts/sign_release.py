@@ -5,6 +5,7 @@ Keep the signing directory outside Git. Passing this check is not release author
 """
 import argparse,hashlib,json,os,pathlib,subprocess
 p=argparse.ArgumentParser();p.add_argument('--signing-dir',type=pathlib.Path,required=True);p.add_argument('--build-tools',type=pathlib.Path,required=True);p.add_argument('--keytool',type=pathlib.Path,required=True);p.add_argument('--apk',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args()
+if a.out.exists():raise SystemExit('Refusing to overwrite an existing APK output. Choose a new candidate filename.')
 root=pathlib.Path(__file__).resolve().parents[1]
 credential_file=a.signing_dir/'signing-credentials.json';keystore=a.signing_dir/'SaldoVault-Release.p12'
 if not credential_file.is_file() or not keystore.is_file():raise SystemExit('Restore the existing private signing recovery package outside Git. Do not replace the signer for an update.')

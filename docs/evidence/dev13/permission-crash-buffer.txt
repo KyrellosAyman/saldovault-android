@@ -1,0 +1,34 @@
+--------- beginning of crash
+10-21 17:55:07.942  1213  1429 F libc    : Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 1429 (Blocking Thread), pid 1213 (.apps.wellbeing)
+10-21 17:55:15.892  3541  3541 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+10-21 17:55:15.892  3541  3541 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+10-21 17:55:15.892  3541  3541 F DEBUG   : Revision: '0'
+10-21 17:55:15.892  3541  3541 F DEBUG   : ABI: 'x86_64'
+10-21 17:55:15.892  3541  3541 F DEBUG   : Timestamp: 2026-10-21 17:55:09.022454688+0300
+10-21 17:55:15.892  3541  3541 F DEBUG   : Process uptime: 136s
+10-21 17:55:15.892  3541  3541 F DEBUG   : Cmdline: com.google.android.apps.wellbeing
+10-21 17:55:15.892  3541  3541 F DEBUG   : pid: 1213, tid: 1429, name: Blocking Thread  >>> com.google.android.apps.wellbeing <<<
+10-21 17:55:15.892  3541  3541 F DEBUG   : uid: 10142
+10-21 17:55:15.892  3541  3541 F DEBUG   : signal 6 (SIGABRT), code -6 (SI_TKILL), fault addr --------
+10-21 17:55:15.892  3541  3541 F DEBUG   : Abort message: 'Caused Blocking Thread #3 failure : SuspendThreadByThreadId timed out: 1429 (Blocking Thread #1), state&flags: 0x9, priority: 4, barriers: 0x78fc1d638060, ours: 0x78fc1d638060, barrier value: 1, nsusps: 0, ncheckpts: 0, thread_info: Target states: [1429 (Blocking Thread) D 371 371 0 0 -1 4194368 29053 0 3417 0 103 70 0 0 31 11 30 0 2732, 1429 (Blocking Thread) D 371 371 0 0 -1 4194368 29055 0 3419 0 103 70 0 0 31 11 30 0 2732]1@133024220151908 Final wait time: 2.018s'
+10-21 17:55:15.892  3541  3541 F DEBUG   :     rax 000078fc1f22f9f4  rbx 0000000000000050  rcx 000078fc1ede4efc  rdx 000078fe262d1520
+10-21 17:55:15.892  3541  3541 F DEBUG   :     r8  000000b3000087ce  r9  000078fca44000c0  r10 800000b2000087ce  r11 000078fc1da78334
+10-21 17:55:15.892  3541  3541 F DEBUG   :     r12 000078fc1ede4efc  r13 000078fc1da78434  r14 000078fca4400800  r15 000078fc1da78410
+10-21 17:55:15.892  3541  3541 F DEBUG   :     rdi 0000000041558e48  rsi 000078fbc0027d00
+10-21 17:55:15.892  3541  3541 F DEBUG   :     rbp 000000001402cb68  rsp 000078fc1da78388  rip 000078fca440ea28
+10-21 17:55:15.892  3541  3541 F DEBUG   : 14 total frames
+10-21 17:55:15.892  3541  3541 F DEBUG   : backtrace:
+10-21 17:55:15.892  3541  3541 F DEBUG   :       #00 pc 000000000020ea28  /apex/com.android.art/lib64/libart.so (nterp_helper+24760) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+10-21 17:55:15.893  3541  3541 F DEBUG   :       #01 pc 00000000002089a8  /apex/com.android.art/lib64/libart.so (nterp_helper+56) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+10-21 17:55:15.893  3541  3541 F DEBUG   :       #02 pc 00000000001e4efc  /product/priv-app/WellbeingPrebuilt/WellbeingPrebuilt.apk (rr.c+136)
+10-21 17:55:15.893  3541  3541 F DEBUG   :       #03 pc 0000000000209808  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+10-21 17:55:15.893  3541  3541 F DEBUG   :       #04 pc 00000000001e4b44  /product/priv-app/WellbeingPrebuilt/WellbeingPrebuilt.apk (rr.remove+12)
+10-21 17:55:15.893  3541  3541 F DEBUG   :       #05 pc 00000000000028ba  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (hld.run+1354)
+10-21 17:55:15.893  3541  3541 F DEBUG   :       #06 pc 000000000020a5ca  /apex/com.android.art/lib64/libart.so (nterp_helper+7258) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+10-21 17:55:15.893  3541  3541 F DEBUG   :       #07 pc 00000000004c042e  /product/priv-app/WellbeingPrebuilt/WellbeingPrebuilt.apk (hwd.run+150)
+10-21 17:55:15.893  3541  3541 F DEBUG   :       #08 pc 0000000000212154  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+10-21 17:55:15.893  3541  3541 F DEBUG   :       #09 pc 0000000000474bf5  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+181) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+10-21 17:55:15.893  3541  3541 F DEBUG   :       #10 pc 00000000008c5cc3  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1427) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+10-21 17:55:15.893  3541  3541 F DEBUG   :       #11 pc 00000000008c5725  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallbackWithUffdGc(void*)+5) (BuildId: 62338b1c62e3991543c9b8b8bae2b361)
+10-21 17:55:15.893  3541  3541 F DEBUG   :       #12 pc 000000000006d62a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+10-21 17:55:15.893  3541  3541 F DEBUG   :       #13 pc 0000000000060348  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: eb58b4d427279994f00c0e1818477e4f)

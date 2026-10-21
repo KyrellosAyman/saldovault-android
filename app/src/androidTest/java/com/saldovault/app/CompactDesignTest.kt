@@ -22,6 +22,16 @@ class CompactDesignTest {
         ui.waitUntil(120000){ui.onAllNodesWithTag("nav-home").fetchSemanticsNodes().isNotEmpty()}
     }
     @After fun close(){if(::scenario.isInitialized)scenario.close()}
+    @Test fun settingsSwitchExposesItsNameStateAndWholeRowAction() {
+        ui.onNodeWithContentDescription("Settings").performClick()
+        val row=ui.onNodeWithText("Hide screenshots").performScrollTo()
+        row.assertIsToggleable().assertIsOff()
+        try {
+            row.performClick()
+            ui.waitUntil(30000){ui.onAllNodes(hasText("Hide screenshots") and isOn()).fetchSemanticsNodes().isNotEmpty()}
+            row.assertIsOn()
+        }finally{runBlocking { repo.setting("privacyScreen","false") }}
+    }
     @Test fun settingsReturnsToOriginalTabAfterRecreation() {
         for(tab in listOf("home","stats","accounts","more")) {
             ui.onNodeWithTag("nav-$tab").performClick()

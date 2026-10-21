@@ -1,0 +1,147 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :app
+w: file:///D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/build.gradle.kts:25:21: 'jvmTarget: String' is deprecated. Please migrate to the compilerOptions DSL. More details are here: https://kotl.in/u1r8ln
+
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:compileKotlin
+> Task :core:compileJava NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :core:compileTestKotlin
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:processTestResources NO-SOURCE
+> Task :core:testClasses UP-TO-DATE
+> Task :core:test
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:checkDebugAarMetadata
+> Task :app:processDebugNavigationResources
+> Task :app:compileDebugNavigationResources
+> Task :app:generateDebugResValues
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:mergeDebugResources
+> Task :app:packageDebugResources
+> Task :app:parseDebugLocalResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+> Task :app:kaptGenerateStubsDebugKotlin
+> Task :app:kaptDebugKotlin
+
+> Task :app:compileDebugKotlin
+w: file:///D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/src/main/java/com/saldovault/app/integration/Networking.kt:31:64 Condition is always 'true'.
+
+> Task :app:javaPreCompileDebug
+> Task :app:compileDebugJavaWithJavac
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:kaptGenerateStubsDebugUnitTestKotlin
+
+> Task :app:kaptDebugUnitTestKotlin
+warning: The following options were not recognized by any processor: '[room.schemaLocation, kapt.kotlin.generated]'
+
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugJavaRes
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:mergeDebugJavaResource
+> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeExtDexDebug
+> Task :app:mergeLibDexDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:configureCMakeDebug[arm64-v8a]
+> Task :app:buildCMakeDebug[arm64-v8a][vaultwhisper] FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:buildCMakeDebug[arm64-v8a][vaultwhisper]'.
+> com.android.ide.common.process.ProcessException: ninja: Entering directory `D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a'
+  [0/2] Re-checking globbed directories...
+  [1/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o
+  [2/358] Building C object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-alloc.c.o
+  [3/358] Creating directories for 'vulkan-shaders-gen'
+  [4/358] Building C object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o
+  [5/358] No download step for 'vulkan-shaders-gen'
+  [6/358] Building C object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o
+  [7/358] Building C object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/arm/quants.c.o
+  [8/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled-kernel.cpp.o
+  [9/358] No update step for 'vulkan-shaders-gen'
+  [10/358] Building C object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/ggml.c.o
+  [11/358] No patch step for 'vulkan-shaders-gen'
+  [12/358] Performing configure step for 'vulkan-shaders-gen'
+  FAILED: whisper-build/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-stamp/vulkan-shaders-gen-configure D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-stamp/vulkan-shaders-gen-configure 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan\vulkan-shaders-gen-prefix\src\vulkan-shaders-gen-build && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -DCMAKE_INSTALL_PREFIX=D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/Debug -DCMAKE_INSTALL_BINDIR=. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_TOOLCHAIN_FILE=D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/vault-shader-host.cmake -GNinja D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E touch D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-stamp/vulkan-shaders-gen-configure"
+  CMake Error at D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/vault-shader-host.cmake:3 (set):
+    Syntax error in cmake code at
+  
+      D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/vault-shader-host.cmake:3
+  
+    when parsing string
+  
+      C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\ninja.exe
+  
+    Invalid character escape '\U'.
+  Call Stack (most recent call first):
+    C:/Users/User/AppData/Local/Android/Sdk/cmake/3.22.1/share/cmake-3.22/Modules/CMakeDetermineSystem.cmake:124 (include)
+    CMakeLists.txt:2 (project)
+  
+  
+  CMake Error: CMake was unable to find a build program corresponding to "Ninja".  CMAKE_MAKE_PROGRAM is not set.  You probably need to select a different build tool.
+  -- Configuring incomplete, errors occurred!
+  [13/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-threading.cpp.o
+  [14/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/ggml.cpp.o
+  [15/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o
+  [16/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o
+  [17/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled.cpp.o
+  [18/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/arm/repack.cpp.o
+  [19/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o
+  [20/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o
+  [21/358] Building C object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-quants.c.o
+  [22/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o
+  [23/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-opt.cpp.o
+  [24/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o
+  [25/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-backend.cpp.o
+  [26/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o
+  [27/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-backend-meta.cpp.o
+  [28/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o
+  [29/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/gguf.cpp.o
+  [30/358] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o
+  ninja: build stopped: subcommand failed.
+  
+  C++ build system [build] failed while executing:
+      @echo off
+      "C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\cmake\\3.22.1\\bin\\ninja.exe" ^
+        -C ^
+        "D:\\_Personal_Apps\\SaldoVault\\SaldoVault-Git\\app\\.cxx\\Debug\\3k5x2845\\arm64-v8a" ^
+        vaultwhisper
+    from D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+47 actionable tasks: 47 executed
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 8m 7s

@@ -1,0 +1,48 @@
+import json,time,wave,hashlib,platform
+from pathlib import Path
+import numpy as np
+import onnxruntime as ort
+from tokenizers import Tokenizer
+
+root=Path(__file__).resolve().parent.parent
+models=root/'artifacts/speech-fixtures/moonshine-tiny-ar-onnx'
+out=root/'SaldoVault-Git/docs/evidence/dev13/moonshine-onnx-host-02.json'
+if out.exists():raise RuntimeError('Preserve existing evaluation')
+provenance=json.loads((root/'SaldoVault-Git/docs/evidence/dev13/moonshine-onnx-provenance.json').read_text())
+for row in provenance['files']:
+ p=models/Path(row['file']).name
+ if hashlib.sha256(p.read_bytes()).hexdigest()!=row['sha256']:raise RuntimeError('Model integrity mismatch')
+options=ort.SessionOptions();options.intra_op_num_threads=2;options.inter_op_num_threads=1
+begun=time.perf_counter()
+encoder=ort.InferenceSession(str(models/'encoder_model_quantized.onnx'),sess_options=options,providers=['CPUExecutionProvider'])
+decoder=ort.InferenceSession(str(models/'decoder_model_merged_quantized.onnx'),sess_options=options,providers=['CPUExecutionProvider'])
+tokenizer=Tokenizer.from_file(str(models/'tokenizer.json'))
+config=json.loads((models/'generation_config.json').read_text())
+report={'scope':'Windows CPU screening of quantized Arabic Moonshine ONNX, 2 CPU threads; not Android, natural-diary or financial-field acceptance','sdk':None,'abi':platform.machine(),'loadMs':(time.perf_counter()-begun)*1000,'runs':[]}
+try:
+ for folder in ['fleurs-ar-eg','codeswitch-eg']:
+  data=root/'artifacts/speech-fixtures'/folder
+  manifest=json.loads((data/'manifest.json').read_text(encoding='utf-8'))
+  for row in manifest['files']:
+   p=data/row['file']
+   if hashlib.sha256(p.read_bytes()).hexdigest()!=row['sha256']:raise RuntimeError('Fixture integrity mismatch')
+   with wave.open(str(p)) as audio:
+    if (audio.getnchannels(),audio.getframerate(),audio.getsampwidth())!=(1,16000,2):raise RuntimeError('WAV format mismatch')
+    samples=np.frombuffer(audio.readframes(audio.getnframes()),dtype='<i2').astype(np.float32)/32768.0
+   started=time.perf_counter();hidden=encoder.run(None,{'input_values':samples[None,:]})[0]
+   cache={x.name:np.zeros((1,8,0,36),dtype=np.float32) for x in decoder.get_inputs() if x.name.startswith('past_key_values.')}
+   ids=[config['decoder_start_token_id']];eos=False
+   for step in range(max(1,int(len(samples)/16000*13))):
+    feed={'input_ids':np.array([[ids[-1]]],dtype=np.int64),'encoder_hidden_states':hidden,'use_cache_branch':np.array([step>0],dtype=np.bool_),**cache}
+    values=dict(zip([x.name for x in decoder.get_outputs()],decoder.run(None,feed)))
+    token=int(np.argmax(values['logits'][0,-1]));ids.append(token)
+    if token==config['eos_token_id']:eos=True;break
+    for name in cache:
+     if '.encoder.' not in name or step==0:cache[name]=values[name.replace('past_key_values.','present.')]
+   elapsed=(time.perf_counter()-started)*1000
+   text=tokenizer.decode(ids,skip_special_tokens=True)
+   report['runs'].append({'model':'moonshine-tiny-ar-q8-host','dataset':folder,'file':row['file'],'reference':row['reference'],'transcript':text,'elapsedMs':elapsed,'audioSeconds':len(samples)/16000,'reachedEOS':eos})
+   out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+ if not all(r['reachedEOS'] and r['transcript'].strip() for r in report['runs']):raise RuntimeError('At least one incomplete/empty inference; all observations retained, not acceptance')
+ print(json.dumps({'completed':len(report['runs']),'report':str(out)}))
+finally:out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

@@ -1,5 +1,14 @@
 # Change log
 
+## 0.1.0-dev.13 — test build
+
+- Keep compact navigation labels centered at enlarged fonts and use matching gold selection colors. Localize picker, backup and lock failure messages. Disable Stop for inactive voice sessions and remove unmeasured model-quality claims.
+- Support Windows signing/inspection executable names and normalize the generated native Ninja path while retaining the pinned toolchains and owner signer. Package and database schema stay unchanged.
+- Add explicit synthetic-emulator permission, recreation, account-token and native screenshot checks. Retain failed runs and separate native keyboard animation settling from application behavior.
+- Give Settings switches a labelled whole-row action, improve disabled voice-control contrast and group audio retention in expandable help. Refuse signing over an existing APK output.
+- Evaluate smaller speech models against pinned public English, Arabic and mixed-language clips. Their measured limitations and the new bundled-app size target are recorded in docs/SMALL_SPEECH_REVIEW.md; the production recognizer has not been replaced.
+- See docs/DEV13_VALIDATION.md for exact current APK and test identities. Native OAuth/live Drive, recoverable model download, cross-process upload recovery, bilingual/long-session/hardware and other release gates remain open.
+
 ## 0.1.0-dev.11 — unreleased
 
 - Keep forms, navigation and recovery actions above the software keyboard. Request native password input without autocorrection and dismiss single-line keyboards with Done.

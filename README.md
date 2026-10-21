@@ -19,6 +19,8 @@ On Windows use JDK17 and `gradlew.bat`. Put the SDK's pinned `cmake/3.22.1/bin` 
 
 No cloud inference, telemetry or paid runtime endpoint is permitted. Google authorization requires an Android OAuth registration for this package and its distribution signing certificate. No payment initiation is implemented or promised.
 
+The owner's current speech target is a roughly 100 MB app with recognition bundled and no later model download. That replacement is still pending. The existing 488/574 MB download flow does not meet it; actual small-model results and licensing/accuracy limitations are in [the bundled speech review](docs/SMALL_SPEECH_REVIEW.md). No perfect-recognition claim is made.
+
 ## Version and release policy
 
 SemVer version names and monotonically increasing Android version codes. Development builds are not final releases; the owner has approved clearly labelled test APK delivery. Release requires all mandatory requirements and checks in `docs/RELEASE_GATES.md` to pass. Keep the same application ID and signing key for upgrades; never use destructive Room migrations. Signing keys are outside Git.

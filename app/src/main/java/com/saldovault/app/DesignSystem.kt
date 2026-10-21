@@ -2,6 +2,7 @@ package com.saldovault.app
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -28,9 +29,9 @@ import androidx.compose.ui.unit.sp
 
 @Composable internal fun SectionLabel(text:String) { Text(text,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(start=4.dp,top=8.dp,bottom=2.dp)) }
 @Composable internal fun SettingToggle(title:String,subtitle:String?=null,checked:Boolean,onChange:(Boolean)->Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min=56.dp).padding(vertical=4.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.fillMaxWidth().heightIn(min=56.dp).toggleable(value=checked,role=Role.Switch,onValueChange=onChange).padding(vertical=4.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)){Text(title);if(subtitle!=null)Caption(subtitle)}
-        Switch(checked=checked,onCheckedChange=onChange)
+        Switch(checked=checked,onCheckedChange=null)
     }
 }
 @Composable internal fun MenuRow(label:String,icon:Int?=null,value:String?=null,onClick:()->Unit) {

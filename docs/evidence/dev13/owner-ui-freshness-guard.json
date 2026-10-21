@@ -1,0 +1,6 @@
+{
+  "issue": "UIAutomator returned exit0 with ERROR null root and left the previous fixed-name XML intact",
+  "risk": "An earlier one-off helper could read stale XML; no restore success or upgrade was inferred",
+  "correction": "Unique per-dump path plus explicit error/path validation before reading; bounds and failed/stale-reply self-checks pass",
+  "observedCurrentActivity": "DocumentsUI PickActivity; file selection and restore still need verification"
+}

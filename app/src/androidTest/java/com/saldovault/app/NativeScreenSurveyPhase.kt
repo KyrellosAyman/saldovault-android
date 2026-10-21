@@ -70,6 +70,11 @@ class NativeScreenSurveyPhase {
                 capture("$prefix-$key-top")
                 ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)).onFirst()
                     .performTouchInput { swipeUp() };capture("$prefix-$key-lower")
+                if(key=="voice") {
+                    ui.onNodeWithText(if(ar)"تخزين الصوت"else"Audio storage").performScrollTo().performClick()
+                    ui.onNodeWithText(if(ar)"حفظ مدة الاحتفاظ بالصوت"else"Save audio retention").performScrollTo().assertIsDisplayed()
+                    ui.onNodeWithText(if(ar)"إخفاء التفاصيل"else"Hide details").performScrollTo().performClick()
+                }
                 if(key=="rates") {
                     ui.onNodeWithText(if(ar)"العملة الرئيسية"else"Main currency").performScrollTo().performClick()
                     listOf("EGP","EUR","USD").forEach { ui.onNode(hasText(it) and hasAnyAncestor(isDialog())).assertIsDisplayed() }

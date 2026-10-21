@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "D:\_Personal_Apps\SaldoVault\SaldoVault-Git\scripts\sign_release.py", line 16, in <module>
+    subprocess.run([str(a.build_tools/'apksigner'),'sign','--ks',str(keystore),'--ks-key-alias',credentials['alias'],'--ks-pass','env:SALDOVAULT_KEYSTORE_PASSWORD','--key-pass','env:SALDOVAULT_KEYSTORE_PASSWORD','--out',str(a.out),str(a.apk)],env=env,check=True)
+  File "C:\Program Files\Python311\Lib\subprocess.py", line 546, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\subprocess.py", line 1022, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "C:\Program Files\Python311\Lib\subprocess.py", line 1491, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] The system cannot find the file specified

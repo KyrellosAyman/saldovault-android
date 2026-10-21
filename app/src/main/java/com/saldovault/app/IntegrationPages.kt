@@ -103,7 +103,7 @@ import java.time.*
     Caption(tr("Arabic + English · transcribed privately on your phone","عربي + إنجليزي · تفريغ خاص على الهاتف"))
     if(!ready)Button(enabled=!LocalBusy.current,onClick={model.execute(onSuccess={ready=true}) { ModelInstaller(activity,profile).install() }}){Text(tr("Install selected speech model","تثبيت نموذج الصوت المختار"))}
     Button(onClick=activity::requestMicrophone){Text(tr("Allow microphone","السماح بالميكروفون"))}
-    Button(onClick={if(activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction("start"))else activity.requestMicrophone()},enabled=ready&&!active){Text(tr("Start recording","بدء التسجيل"))}
-    OutlinedButton(enabled=active,onClick={activity.startService(Intent(activity,DiaryService::class.java).setAction("stop"))}){Text(tr("Stop recording","إيقاف التسجيل"))}
+    Button(onClick={if(activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction("start"))else activity.requestMicrophone()},enabled=ready&&!active,colors=ButtonDefaults.buttonColors(disabledContainerColor=MaterialTheme.colorScheme.surfaceContainerHighest,disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant)){Text(tr("Start recording","بدء التسجيل"))}
+    OutlinedButton(enabled=active,onClick={activity.startService(Intent(activity,DiaryService::class.java).setAction("stop"))},colors=ButtonDefaults.outlinedButtonColors(disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant)){Text(tr("Stop recording","إيقاف التسجيل"))}
     VoiceSessions(s,model,activity,ready)
 }

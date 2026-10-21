@@ -18,9 +18,11 @@ import java.time.*
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var retention by rememberSaveable { mutableStateOf(s.setting("audioRetentionDays","0")) }
     DisposableEffect(Unit){onDispose{player?.cancel()}}
+    HelpDetails(tr("Audio storage","تخزين الصوت")) {
     Field(tr("Keep original audio · days · 0 means forever","الاحتفاظ بالصوت الأصلي · أيام · صفر دائماً"),retention,{retention=it},numeric=true)
     OutlinedButton(onClick={model.execute { val days=retention.toInt();require(days in 0..3650);model.repo.setting("audioRetentionDays",days.toString());DiaryAudio.prune(activity,model.repo,days) }}){Text(tr("Save audio retention","حفظ مدة الاحتفاظ بالصوت"))}
     Caption(tr("Retention removes only finished original audio. Transcripts and financial records remain. Interrupted audio stays available for recovery.","تزيل مدة الاحتفاظ الصوت المكتمل فقط. تبقى النصوص والمعاملات المالية. يبقى الصوت المتوقف متاحاً للاستكمال."))
+    }
     val recording=s.docs("voice").any { JSONObject(it.payload).optString("status") in setOf("recording","processing") }
     val rows=s.docs("voice").sortedByDescending { JSONObject(it.payload).optLong("startedAt",it.updatedAt) }
     rows.take(visible).forEach { row->key(row.id) {
