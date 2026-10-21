@@ -22,11 +22,17 @@ import java.util.UUID
 
 @Composable internal fun CategoryIcon(c:Category,s:VaultState,modifier:Modifier=Modifier) {
     val builtin=categoryIcons.firstOrNull { it.key==c.icon }
-    val asset=s.documents.firstOrNull { it.id==c.icon&&it.kind=="categoryasset" }
-    val bitmap=remember(asset?.id) { asset?.let { runCatching { val bytes=CategoryAssets.bytes(it);BitmapFactory.decodeByteArray(bytes,0,bytes.size).asImageBitmap() }.getOrNull() } }
+    val context=LocalContext.current
+    val bitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null,c.icon) {
+        if(c.icon.startsWith("asset:"))value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val row=(context.applicationContext as VaultApp).repository.dao.document(c.icon)
+            row?.let { runCatching { val bytes=CategoryAssets.bytes(it);BitmapFactory.decodeByteArray(bytes,0,bytes.size).asImageBitmap() }.getOrNull() }
+        }
+    }
+    val rendered=bitmap
     when {
         builtin!=null->Icon(painterResource(builtin.resource),contentDescription=null,modifier=modifier.size(28.dp),tint=MaterialTheme.colorScheme.onSurface)
-        bitmap!=null->Image(bitmap,contentDescription=null,modifier=modifier.size(28.dp))
+        rendered!=null->Image(rendered,contentDescription=null,modifier=modifier.size(28.dp))
         else->Text(if(c.icon.startsWith("asset:")||c.icon.startsWith("lucide:"))"◇"else c.icon,modifier=modifier,fontSize=24.sp,color=MaterialTheme.colorScheme.onSurface)
     }
 }

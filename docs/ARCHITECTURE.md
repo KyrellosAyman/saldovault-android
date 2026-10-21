@@ -31,7 +31,7 @@ PlanningService materializes recurring occurrences idempotently. A confirmed ins
 
 VaultRepository owns atomic posting, capture confirmation, account/category changes, immutable FX insertion and logical restore validation. Room schema 1 has accounts, journals, postings and typed documents. SQLCipher uses a random database key wrapped by Android Keystore and stored atomically. A missing device key does not trigger a destructive database replacement. Android platform backup is disabled; portable encrypted backups use an independent recovery secret.
 
-Compose screens collect VaultModel state and execute storage work outside the main thread. Stable editor identities and saved input survive routine recomposition/rotation; failed validation leaves the editor open. Privacy screenshots/task previews and device credential/biometric locking are separate controls. Large ledgers, full long transcripts and all recovery/interruption UI paths still require the release-gate tests.
+Compose screens collect VaultModel state and execute storage work outside the main thread. Stable editor identities and saved input survive routine recomposition/rotation; failed validation leaves the editor open. Privacy screenshots/task previews and device credential/biometric locking are separate controls. Personal image payloads are excluded from routine UI state reads and loaded by immutable content identity when needed. Transaction and diary views page their rendered rows/text. Physical large-ledger and recovery/interruption tests remain mandatory.
 
 ## Voice processing
 
@@ -43,6 +43,15 @@ ModelInstaller verifies pinned size/SHA-256 before activation. Accurate uses lar
 
 FxClient fetches public HTTPS reference rates and falls back to a second public provider. Workers refresh on startup/periodically and respect provider update times; native balances remain available offline. No financial records are sent to rate/model download endpoints.
 
-DriveAccess requests drive.file authorization through Google Identity Services. DriveBackup encrypts logical records before upload and verifies downloaded bytes before marking a copy successful. Daily/N-day, weekly and monthly WorkManager chains retain cadence after delays, and generation identifiers prevent stale work from overwriting a newer schedule. Android may defer background execution. The current portable format includes records, categories, settings and transcripts, explicitly excluding original audio.
+DriveAccess requests drive.file authorization through Google Identity Services. DriveBackup encrypts logical records before upload and verifies downloaded bytes before marking a copy successful. Daily/N-day, weekly and monthly WorkManager chains retain cadence after delays, and generation identifiers prevent stale work from overwriting a newer schedule. Android may defer background execution. The new framed portable format includes records, personal category images, settings, transcripts and optional original audio. PCM is sealed with the destination device key during staging; all authentication and logical validation precede atomic ledger replacement. Upload uses resumable requests, server-confirmed offsets, download/hash verification and complete list pagination. Opt-in retention deletes only app-created verified copies after a new verified upload. Legacy transcript-only backups remain readable. See BACKUP_FORMAT.md for limits, security-review requirements and unfinished process-death handling.
 
 Source, runtime integration and empirical evidence are separate. RELEASE_GATES.md records unfinished features and unverified hardware/OAuth behavior; a passing build is never a release authorization.
+
+
+## Categories and reports
+
+Category identity is independent of its display names and parent. Names are normalized across Arabic/English to reject collisions; parent cycles/missing parents are rejected. Personal images are bounded, center cropped, resized and re-encoded as metadata-free PNGs before entering the encrypted database. Bundled Lucide vectors render without a network/icon-service request. Text always uses theme foreground roles; graph accents are adjusted against the current surface to keep at least 3:1 contrast. User accent colors are retained in metadata.
+
+Historical reports filter Cairo dates, accounts and categories while preserving locked transaction FX. Own-account transfers are excluded from income/expenses except fees. Charts, category drill-down, monthly trends and transaction details refer to the same scope. A native print adapter shapes English/Arabic, paginates wrapped lines and writes directly to the Android print destination without retaining a plaintext report file.
+
+Transaction CSV uses an explicit UTF-8 seven-column template rather than guessing arbitrary bank debit signs/currencies. Parsing produces a preview without mutation. The whole import validates before posting, uses stable file/row identities on retries and blocks possible economic duplicates unless the user explicitly acknowledges separate payments. Posting-ledger export is a distinct audit format.

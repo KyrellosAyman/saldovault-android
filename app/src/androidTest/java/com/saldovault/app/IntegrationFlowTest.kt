@@ -43,7 +43,7 @@ class IntegrationFlowTest {
             val label=if(language=="ar")"العملة الرئيسية"else"Main currency"
             ui.waitUntil(20000){ui.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()};ui.waitForIdle()
             ui.onNodeWithText(label).performClick()
-            listOf("EGP","EUR","USD").forEach { ui.onNodeWithText(it).assertIsDisplayed() }
+            listOf("EGP","EUR","USD").forEach { currency->ui.onNode(hasText(currency,substring=false) and hasAnyAncestor(isDialog())).assertIsDisplayed() }
             ui.waitForIdle()
             val shot=InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot();assertNotNull(shot)
             val file=File(repoContext().filesDir,"qa-screenshots/rates-$theme-$language.png");file.parentFile!!.mkdirs();file.outputStream().use { shot.compress(Bitmap.CompressFormat.PNG,100,it) };shot.recycle()

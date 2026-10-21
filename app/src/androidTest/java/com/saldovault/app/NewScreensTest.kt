@@ -24,7 +24,7 @@ class NewScreensTest {
         ui.onNodeWithText("Arabic name").performTextInput("سفر تجريبي")
         ui.onNodeWithText("Choose an icon").performScrollTo().performClick()
         ui.onNodeWithText("Search in Arabic or English").performTextInput("Wallet")
-        ui.onNodeWithText("Wallet").performClick();ui.onNodeWithText("Save",substring=false).performClick()
+        ui.onNode(hasText("Wallet") and hasClickAction() and !hasSetTextAction()).performClick();ui.onNodeWithText("Save",substring=false).performClick()
         ui.waitUntil(20000){runBlocking { repo.snapshot().categoryRows().any { it.english=="Travel test"&&it.arabic=="سفر تجريبي"&&it.icon=="lucide:wallet" } }}
         ui.onNodeWithText("Travel test").performScrollTo().assertIsDisplayed()
     }

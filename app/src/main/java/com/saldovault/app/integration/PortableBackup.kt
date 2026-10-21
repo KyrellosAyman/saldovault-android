@@ -41,6 +41,7 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
                         manifest.put(JSONObject().put("name",name).put("session",session).put("sequence",seq).put("status",j.getString("status")).put("transcript",j.optString("transcript")).put("size",bytes.size).put("sha256",sha(bytes)))
                     }finally{bytes.fill(0)}
                 }
+                AudioManifest.validate(manifest.objects().map { AudioWindow(it.getString("session"),it.getInt("sequence"),it.getInt("size"),it.getString("status"),it.getString("sha256")) })
                 val manifestBytes=JSONObject().put("format",2).put("audio",manifest).toString().toByteArray()
                 require(manifestBytes.size<=16*1024*1024) { "Audio manifest exceeds the supported backup size" }
                 try { put("manifest.json",manifestBytes) }finally{manifestBytes.fill(0)}
@@ -93,7 +94,9 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
                 zip.close()
             } }
             val m=requireNotNull(manifest);require(m.getInt("format")==2)
-            val items=m.getJSONArray("audio").objects();require(items.map { it.getString("name") }.toSet()==audio.keys&&items.map { it.getString("name") }.distinct().size==items.size)
+            val items=m.getJSONArray("audio").objects()
+            AudioManifest.validate(items.map { AudioWindow(it.getString("session"),it.getInt("sequence"),it.getInt("size"),it.getString("status"),it.getString("sha256")) })
+            require(items.map { it.getString("name") }.toSet()==audio.keys&&items.map { it.getString("name") }.distinct().size==items.size)
             val payload=requireNotNull(data);val j=JSONObject(String(payload,Charsets.UTF_8));val voices=j.getJSONArray("documents").objects().filter { it.getString("kind")=="voice" }.map { it.getString("id") }.toSet()
             val chunks=items.map { item->
                 val session=item.getString("session");val seq=item.getInt("sequence");val name="audio/$session/$seq.pcm";require(name==item.getString("name")&&session in voices&&seq in 0..19999)

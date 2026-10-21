@@ -53,7 +53,11 @@ showDeviceFrame=no
    log=(evidence/'emulator-current.log').open('wb')
    process=subprocess.Popen([str(sdk/'emulator/emulator'),'-avd','qa30','-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-accel','off','-no-snapshot','-cores','2','-memory','1536','-feature','-Vulkan','-no-metrics'],env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
    emit({'pid':process.pid,'log':str(evidence/'emulator-current.log')})
-  elif action=='adb':emit(command(req['args'],req.get('output','android-current.txt'),req.get('timeout',120),req.get('binary',False)))
+  elif action=='adb':
+   def run_request(request):emit(command(request['args'],request.get('output','android-current.txt'),request.get('timeout',120),request.get('binary',False)))
+   if req.get('async'):
+    threading.Thread(target=run_request,args=(req,),daemon=True).start();emit({'started':req.get('output','android-current.txt')})
+   else:run_request(req)
   elif action=='pull':emit(command(['pull',req['remote'],str(evidence/req['output'])],req['output']+'.pull.txt',60))
   elif action=='stop':
    emit(command(['emu','kill'],'emulator-stop-current.txt',15))

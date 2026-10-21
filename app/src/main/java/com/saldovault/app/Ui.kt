@@ -20,6 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
@@ -148,6 +149,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
 }
 @Composable internal fun TransactionPage(s:VaultState,onAdd:()->Unit,onCapture:()->Unit,onVoice:()->Unit,onReview:()->Unit) {
     var month by remember { mutableStateOf(YearMonth.now(ZoneId.of("Africa/Cairo"))) };var period by remember { mutableStateOf("daily") };var search by remember { mutableStateOf("") };var day by remember { mutableIntStateOf(LocalDate.now(ZoneId.of("Africa/Cairo")).dayOfMonth) }
+    var visible by rememberSaveable(month.toString(),period,day,search) { mutableIntStateOf(50) }
     LaunchedEffect(month){day=minOf(day,month.lengthOfMonth())}
     val main=Currency.valueOf(s.setting("currency","EGP"));val current=s.entries.filter { YearMonth.from(it.occurredAt.atZone(ZoneId.of("Africa/Cairo")))==month };val income=report(s,current,"INCOME",main);val expense=report(s,current,"EXPENSE",main)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){TextButton(onClick={month=month.minusMonths(1)}){Text("‹")};Text(month.toString(),fontWeight=FontWeight.Bold);TextButton(onClick={month=month.plusMonths(1)}){Text("›")}}
@@ -166,7 +168,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
         if(shown.isEmpty())Caption(tr("No entries for this period.","لا توجد معاملات لهذه الفترة."))
         if(period=="weekly")shown.groupBy { it.occurredAt.atZone(ZoneId.of("Africa/Cairo")).toLocalDate().with(java.time.temporal.TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) }.forEach { (date,rows)->SurfaceCard{Text(date.toString());Text(tr("Expenses: ","المصروفات: ")+money(report(s,rows,"EXPENSE",main).first,main));Caption("${rows.size} "+tr("entries","معاملات"))} }
         else if(period=="monthly")StatisticsPage(s,current)
-        else shown.forEach { EntryCard(s,it) }
+        else { shown.take(visible).forEach { EntryCard(s,it) };if(shown.size>visible)OutlinedButton(onClick={visible+=50}){Text(tr("Show 50 more","عرض ٥٠ أخرى"))} }
     }
     FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onClick=onCapture){Text(tr("Quick entry","إدخال سريع"))};OutlinedButton(onClick=onVoice){Text(tr("Speak","تحدث"))}}
     OutlinedButton(onClick=onReview,modifier=Modifier.fillMaxWidth()){Text(tr("Review inbox","مراجعة المعاملات")+" · "+s.docs("candidate").size)}
@@ -181,7 +183,8 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     if(data.isEmpty())Caption(tr("Your categories appear after your first expense.","تظهر الفئات بعد أول مصروف."))
     if(!report(s,entries,"EXPENSE",main).second)Notice(tr("Some historical conversions are missing; this report is incomplete.","بعض التحويلات التاريخية غير متاحة؛ التقرير غير مكتمل."))
     val sum=data.filter { it.second>0 }.fold(0L) { n,p->Math.addExact(n,p.second) }
-    if(sum>0)Canvas(Modifier.fillMaxWidth().height(190.dp)){var start=-90f;val diameter=minOf(size.width,size.height);val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,0f);data.filter { it.second>0 }.forEach { (c,n)->val sweep=n.toFloat()/sum*360;drawArc(Color(android.graphics.Color.parseColor(c.accent)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(36f));start+=sweep} }
+    val chartSurface=MaterialTheme.colorScheme.surface.toArgb()
+    if(sum>0)Canvas(Modifier.fillMaxWidth().height(190.dp)){var start=-90f;val diameter=minOf(size.width,size.height);val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,0f);data.filter { it.second>0 }.forEach { (c,n)->val sweep=n.toFloat()/sum*360;drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(36f));start+=sweep} }
     data.forEach { (c,n)->SurfaceCard{Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(8.dp)){CategoryIcon(c,s);Text(categoryName(c,ar),modifier=Modifier.weight(1f))};Text(money(n,main))};LinearProgressIndicator(progress={if(sum>0)(n.toFloat()/sum).coerceIn(0f,1f)else 0f},modifier=Modifier.fillMaxWidth());if(n>0&&sum>0)Caption("${BigDecimal.valueOf(n).multiply(BigDecimal(100)).divide(BigDecimal.valueOf(sum),1,RoundingMode.HALF_EVEN)}%")else Caption(tr("Net refund · excluded from positive spending chart","صافي استرداد · خارج رسم المصروفات الموجبة")) } }
 }
 

@@ -22,3 +22,19 @@ Primary references:
 - https://github.com/fawazahmed0/exchange-api
 
 Daily public FX is sufficient for automatic current-value totals at the provider's cadence. It is not an intraday price feed. Credentials and financial records are never sent to these FX/model download endpoints. Drive receives the encrypted backup only after account authorization.
+
+## 21 October implementation review
+
+Resumable Drive requests, Range/308 acknowledgement, complete nextPageToken listing and private appProperties follow the official Drive documentation:
+- https://developers.google.com/workspace/drive/api/guides/manage-uploads
+- https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list
+- https://developers.google.com/workspace/drive/api/guides/properties
+
+Lucide provides an ISC-licensed icon source; 45 pinned 0.468.0 icons are bundled with notices. No icon service or paid icon API is called: https://lucide.dev/license
+
+Speech evaluation now includes Sherpa-ONNX 1.13.8 / Qwen3-ASR 0.6B int8 as a candidate. The Sherpa maintainers document converted ONNX weights, Kotlin and Android support. The model is approximately 940 MB across frontend, encoder, decoder and tokenizer. This removes an earlier uncertainty about the existence of an Android route, but it does not establish code-switch accuracy or phone latency. Host and Android results must be measured separately before changing the production default:
+- https://k2-fsa.github.io/sherpa/onnx/qwen3-asr/index.html
+- https://k2-fsa.github.io/sherpa/onnx/qwen3-asr/pretrained.html
+- https://github.com/QwenLM/Qwen3-ASR (Apache-2.0)
+
+The completed host comparison recovered the previously omitted English transition using Qwen3-ASR 0.6B int8. The same three Arabic samples produced 14/51 normalized word edits versus Whisper Turbo's earlier 3/51, with a changed number. Qwen decoded the 11–13 second samples in roughly 2.8–3.5 host seconds; this is not phone latency. The mixed window also produced an incorrect English rendering of Arabic. This candidate is not promoted to the app default. Evidence: qwen-host-smoke.json and qwen-model-provenance.json. Neither tiny development set is a held-out financial acceptance set.

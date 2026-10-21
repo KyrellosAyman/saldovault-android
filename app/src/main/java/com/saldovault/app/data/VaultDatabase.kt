@@ -26,7 +26,7 @@ data class EntryWithPostings(@Embedded val entry:EntryRow,@Relation(parentColumn
 interface VaultDao {
     @Query("SELECT * FROM accounts ORDER BY name") fun observeAccounts():Flow<List<AccountRow>>
     @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC") fun observeEntries():Flow<List<EntryWithPostings>>
-    @Query("SELECT * FROM documents") fun observeDocuments():Flow<List<DocumentRow>>
+    @Query("SELECT * FROM documents WHERE kind != 'categoryasset'") fun observeDocuments():Flow<List<DocumentRow>>
     @Query("SELECT * FROM accounts") suspend fun accounts():List<AccountRow>
     @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC") suspend fun entries():List<EntryWithPostings>
     @Transaction @Query("SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN :from AND :until AND (e.kind=:kind OR (:kind='EXPENSE' AND e.kind='INSTALLMENT') OR (:kind IN ('EXPENSE','INCOME') AND e.kind='TRANSFER')) AND EXISTS (SELECT 1 FROM postings p WHERE p.entryId=e.id AND p.accountId=:account) AND NOT EXISTS (SELECT 1 FROM entries r WHERE r.reversesId=e.id) ORDER BY e.occurredAt DESC") suspend fun activePayments(account:String,kind:String,from:Long,until:Long):List<EntryWithPostings>
