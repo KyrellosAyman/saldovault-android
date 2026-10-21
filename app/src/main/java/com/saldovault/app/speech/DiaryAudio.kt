@@ -32,11 +32,12 @@ object DiaryAudio {
         require(rows.isNotEmpty()) { "No original audio on this phone" }
         val manager=context.getSystemService(AudioManager::class.java)
         val job=currentCoroutineContext()[Job]!!
-        playback=job
         val focus=AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).setOnAudioFocusChangeListener { if(it<0)job.cancel() }.build()
         require(manager.requestAudioFocus(focus)==AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { "Audio is in use by another app" }
-        val player=AudioTrack.Builder().setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).setAudioFormat(AudioFormat.Builder().setSampleRate(16000).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build()).setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(32000).build()
+        var owned:AudioTrack?=null
         try {
+        val player=AudioTrack.Builder().setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).setAudioFormat(AudioFormat.Builder().setSampleRate(16000).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build()).setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(32000).build()
+        owned=player;playback=job
             player.play()
             rows.forEach { row->
                 ensureActive();val bytes=read(context,row)
@@ -46,7 +47,7 @@ object DiaryAudio {
             }
             // Let the final bounded playback buffer drain before releasing it.
             delay(1000)
-        }finally{playback=null;runCatching{player.stop()};player.release();manager.abandonAudioFocusRequest(focus)}
+        }finally{playback=null;owned?.let { player->runCatching{player.stop()};player.release() };manager.abandonAudioFocusRequest(focus)}
     } }
     suspend fun remove(context:Context,repo:VaultRepository,session:String)=lock.withLock {
         val voice=requireNotNull(repo.dao.document(session));val j=JSONObject(voice.payload)

@@ -9,12 +9,22 @@ data class CategoryMatch(val categoryId: String?, val alternatives: List<String>
 object CategoryResolver {
     fun normalize(s: String): String = Normalizer.normalize(Digits.normalize(s),Normalizer.Form.NFKC).lowercase(Locale.ROOT)
         .replace(Regex("[\\u064B-\\u065F\\u0670\\u0640]"),"").replace(Regex("[أإآ]"),"ا").replace(Regex("[^\\p{L}\\p{N}]+")," ").trim()
+    /** Strip only attached Arabic articles/prepositions for matching; never alter amount parsing. */
+    private fun searchForm(s:String)=normalize(s).split(' ').joinToString(" ") { token->
+        val prefix=listOf("وبال","وفال","وكال","ولل","وال","بال","فال","كال","لل","ال").firstOrNull { token.startsWith(it)&&token.length-it.length>=3 }
+        if(prefix!=null)token.removePrefix(prefix)else token
+    }
+    fun containsPhrase(text:String,phrase:String):Boolean {
+        val part=searchForm(phrase)
+        return part.isNotBlank()&&Regex("(?:^| )${Regex.escape(part)}(?: |$)").containsMatchIn(searchForm(text))
+    }
     fun resolve(text: String,categories: List<Category>,learned: Map<String,String> = emptyMap()): CategoryMatch {
         val n=normalize(text)
         learned[n]?.let { id -> if(categories.any { it.id==id }) return CategoryMatch(id,listOf(id),n) }
+        val search=searchForm(text)
         val matches=categories.mapNotNull { c ->
-            (c.aliases+listOf(c.english,c.arabic)).map(::normalize).filter { it.isNotBlank() }
-                .filter { Regex("(?:^| )${Regex.escape(it)}(?: |$)").containsMatchIn(n) }.maxByOrNull { it.length }?.let { c.id to it }
+            (c.aliases+listOf(c.english,c.arabic)).map(::searchForm).filter { it.isNotBlank() }
+                .filter { Regex("(?:^| )${Regex.escape(it)}(?: |$)").containsMatchIn(search) }.maxByOrNull { it.length }?.let { c.id to it }
         }.sortedByDescending { it.second.length }
         if(matches.isEmpty()) return CategoryMatch(null,emptyList(),null)
         val best=matches.filter { it.second.length==matches.first().second.length }
@@ -52,7 +62,7 @@ object FinancialParser {
                 if(Regex("(?i)\\bdebit(?: card)?\\b|خصم مباشر").containsMatchIn(n))add(PaymentMethod.DEBIT)
                 if(Regex("(?i)\\bcredit card\\b|بطاقة ائتمان|بالائتمان").containsMatchIn(n))add(PaymentMethod.CREDIT) }
             val suffix=Regex("(?i)(?:ending|ends|آخر|تنتهي|منتهية|\\*{2,})\\s*(\\d{4})").find(part)?.groupValues?.get(1)
-            val matching=instruments.filter { i -> suffix!=null&&i.suffix==suffix || i.aliases.any { a -> CategoryResolver.normalize(a).isNotBlank()&&(" "+n+" ").contains(" "+CategoryResolver.normalize(a)+" ") } }
+            val matching=instruments.filter { i -> suffix!=null&&i.suffix==suffix || i.aliases.any { a -> CategoryResolver.containsPhrase(part,a) } }
             val explicitAccount=matching.map { it.accountId }.distinct().singleOrNull()
             val method=matching.map { it.method }.distinct().singleOrNull() ?: methods.singleOrNull()
             val possible=accounts.filter { it.type in Ledger.userTypes && !it.archived }.filter { a ->

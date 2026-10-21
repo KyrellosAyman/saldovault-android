@@ -24,3 +24,13 @@ PaymentEvidenceTest covers independent source linking, separate-payment confirma
 - Verify the owned release certificate, same-signer upgrade, signed/minified release build, future non-destructive schema migrations and recovery-key loss behavior. Keep signer/recovery secrets outside Git.
 
 No APK is released while the mandatory gates in RELEASE_GATES.md remain open.
+
+## Current phased emulator checks
+
+scripts/android_qa.py keeps the emulator and adb in the same host session, writes command output live to separate evidence files, and supports an async flag so a long instrumentation run does not block diagnostic commands. Use stable SDK emulator packages. A stopped emulator can leave a stale AVD lock; only remove that lock after confirming the owned emulator has exited. Never erase userdata to conceal an upgrade failure.
+
+Run UpgradeAndSpeechTest seed and verify methods on opposite sides of the same-signer upgrade. Current development evidence also tests v3→v4. SpeechBoundaryTest validates the bundled VAD through Android JNI. The separate full Whisper fixture test needs the verified public base model and JFK WAV staged into targetContext.filesDir.
+
+SmsDeviceFlowTest is another explicit phase class. Start with READ_SMS denied and run deniedHistoryDoesNotReadOrPost. Grant only the requested read/receive permissions for the synthetic emulator fixture, run prepareReceiverFixture, inject the documented local-console message, verifyFirstPlatformMessageWasCaptured, inject the same message again, then verifyDuplicateAndReadOnlyProviderImport. The emulator command is local synthetic delivery; never send a real message to a person. Do not run this class blindly in a full suite. Emulated provider/receiver evidence does not replace a phone's installer/permission/telephony acceptance.
+
+Exclude both phased classes from automatic connected runs unless their prerequisites are prepared. Current normal regression classes: PersistenceTest, PaymentEvidenceTest, PortableFeaturesTest, IntegrationFlowTest, NewScreensTest and SpeechBoundaryTest.

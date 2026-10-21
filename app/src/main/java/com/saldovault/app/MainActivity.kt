@@ -95,7 +95,7 @@ class MainActivity:FragmentActivity() {
             error?.let { message->AlertDialog(onDismissRequest={error=null},title={Text("SaldoVault")},text={Text(message)},confirmButton={TextButton(onClick={error=null}){Text("OK / حسناً")}}) }
         } }
     }
-    override fun onStart(){super.onStart();lifecycleScope.launch { val s=withContext(Dispatchers.IO){(application as VaultApp).repository.snapshot()};darkAppearance=s.setting("theme","dark").let { it=="dark"||it=="system"&&(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES };locked=s.setting("appLock","false")=="true";if(s.setting("privacyScreen","true")=="true")window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }}
+    override fun onStart(){super.onStart();VaultJobs.refreshNow(this);lifecycleScope.launch { val s=withContext(Dispatchers.IO){(application as VaultApp).repository.snapshot()};darkAppearance=s.setting("theme","dark").let { it=="dark"||it=="system"&&(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES };locked=s.setting("appLock","false")=="true";if(s.setting("privacyScreen","true")=="true")window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }}
     override fun onStop(){locked=true;super.onStop()}
     fun deviceHasLock()=getSystemService(KeyguardManager::class.java).isDeviceSecure
     private fun unlock() {

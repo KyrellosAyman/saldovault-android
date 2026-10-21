@@ -21,4 +21,4 @@ No cloud inference, telemetry or paid runtime endpoint is permitted. Google auth
 
 SemVer version names and monotonically increasing Android version codes. Development builds are not user releases. Release requires all mandatory requirements and checks in `docs/RELEASE_GATES.md` to pass. Keep the same application ID and signing key for upgrades; never use destructive Room migrations. Signing keys are outside Git.
 
-Detailed evidence and device procedures: `docs/RELEASE_GATES.md`, `docs/QA_RUNBOOK.md` and `docs/API_AND_COST_REVIEW.md`. The source checkpoint includes a complete local Git history bundle; it contains no distributed APK, credentials or speech model weights.
+Detailed evidence and device procedures: `docs/RELEASE_GATES.md`, `docs/QA_RUNBOOK.md` and `docs/API_AND_COST_REVIEW.md`. The source checkpoint includes a complete local Git history bundle; it contains no distributed APK, credentials or large ASR recognition weights. A small licensed Silero boundary model is bundled with source and notices.

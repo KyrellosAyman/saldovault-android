@@ -29,7 +29,7 @@ class CaptureService(private val repo:VaultRepository) {
         if(repo.dao.document(evidenceId)!=null&&!replaceDraft)return@withTransaction 0
         val s=repo.metadata(listOf("category","instrument","learned","sender","smsTemplate"))
         if(sender!=null&&s.docs("sender").none { val j=JSONObject(it.payload);j.optString("sender")==sender&&j.optBoolean("enabled") })return@withTransaction 0
-        val instruments=s.docs("instrument").map { val j=JSONObject(it.payload);Instrument(j.getString("account"),PaymentMethod.valueOf(j.getString("method")),j.optional("suffix")) }
+        val instruments=s.docs("instrument").map { val j=JSONObject(it.payload);val account=j.getString("account");Instrument(account,PaymentMethod.valueOf(j.getString("method")),j.optional("suffix"),listOfNotNull(s.accounts.firstOrNull { it.id==account }?.name)+(j.optJSONArray("aliases")?.let { a->(0 until a.length()).map { a.getString(it) } }?:emptyList())) }
         val learned=s.docs("learned").associate { val j=JSONObject(it.payload);j.getString("phrase") to j.getString("category") }
         val indexId="source-index:"+FinancialParser.fingerprint("$sender:$text")
         val indexed=if(sender!=null)repo.dao.document(indexId)?.let { JSONObject(it.payload) }else null

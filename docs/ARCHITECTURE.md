@@ -35,7 +35,7 @@ Compose screens collect VaultModel state and execute storage work outside the ma
 
 ## Voice processing
 
-DiaryService is a user-started microphone foreground service. It writes eight seconds of new 16 kHz PCM at a time, with a one-second overlap after the first window. Audio windows are individually encrypted and durable; processing commits window status, joined transcript and provisional extraction in one database transaction. Interrupted sessions can resume queued encrypted windows. The recording-start timestamp anchors relative dates.
+DiaryService is a user-started microphone foreground service. It retains every 16 kHz PCM sample. A bundled, verified Silero VAD chooses pauses after at least four seconds of new audio, with an eight-second maximum and a one-second overlap after the first window. Boundary detection failure falls back to fixed windows; quiet audio is never dropped. Audio windows are individually encrypted and durable; processing commits window status, joined transcript and provisional extraction in one database transaction. Interrupted sessions can resume queued encrypted windows. The recording-start timestamp anchors relative dates.
 
 ModelInstaller verifies pinned size/SHA-256 before activation. Accurate uses large-v3-turbo-q5_0; Balanced uses multilingual small. Whisper runs locally, with ARM64 Vulkan compiled and CPU fallback support. x86_64 is a development target. The pipeline is implemented, but broad natural code-switch accuracy, physical GPU execution, long-session resource use and low latency have not been established by host or emulator compilation.
 

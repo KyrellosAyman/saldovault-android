@@ -5,4 +5,7 @@ object WhisperNative {
     external fun open(path:String):Long
     external fun transcribe(handle:Long,samples:FloatArray,threads:Int):ByteArray?
     external fun close(handle:Long)
+    external fun vadOpen(path:String):Long
+    external fun speechProbability(handle:Long,frame:FloatArray):Float
+    external fun vadClose(handle:Long)
 }

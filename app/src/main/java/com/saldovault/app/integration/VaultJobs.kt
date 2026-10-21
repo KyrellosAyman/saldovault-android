@@ -26,6 +26,7 @@ object VaultJobs {
         work.enqueueUniquePeriodicWork("financial-due-check",ExistingPeriodicWorkPolicy.KEEP,PeriodicWorkRequestBuilder<DueWorker>(1,TimeUnit.HOURS).build())
         work.enqueueUniqueWork("fx-startup",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<FxWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build())
     }
+    fun refreshNow(context:Context) { WorkManager.getInstance(context).enqueueUniqueWork("fx-foreground",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<FxWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()) }
     fun notice(context:Context,key:String,title:String,message:String) {
         if(Build.VERSION.SDK_INT>=33&&context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return
         val manager=context.getSystemService(NotificationManager::class.java);manager.createNotificationChannel(NotificationChannel("finance","Financial reminders",NotificationManager.IMPORTANCE_DEFAULT))

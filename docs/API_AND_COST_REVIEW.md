@@ -38,3 +38,7 @@ Speech evaluation now includes Sherpa-ONNX 1.13.8 / Qwen3-ASR 0.6B int8 as a can
 - https://github.com/QwenLM/Qwen3-ASR (Apache-2.0)
 
 The completed host comparison recovered the previously omitted English transition using Qwen3-ASR 0.6B int8. The same three Arabic samples produced 14/51 normalized word edits versus Whisper Turbo's earlier 3/51, with a changed number. Qwen decoded the 11–13 second samples in roughly 2.8–3.5 host seconds; this is not phone latency. The mixed window also produced an incorrect English rendering of Arabic. This candidate is not promoted to the app default. Evidence: qwen-host-smoke.json and qwen-model-provenance.json. Neither tiny development set is a held-out financial acceptance set.
+
+Android's own on-device SpeechRecognizer is a possible future low-latency route on newer phones. The platform exposes on-device availability, capability queries, segmented audio-source sessions and language-switch extras. Provider support must be checked: an unsupported external-audio extra can cause the provider to open its own microphone, so it must not be enabled blindly beside this app's recorder. It is not implemented or claimed supported in SaldoVault, and the network-capable generic SpeechRecognizer must not be used as an undeclared fallback. A real-device capability/quality test is required before selecting this route.
+- https://developer.android.com/reference/android/speech/SpeechRecognizer
+- https://developer.android.com/reference/android/speech/RecognizerIntent

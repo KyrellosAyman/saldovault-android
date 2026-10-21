@@ -33,12 +33,16 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
                 fun put(name:String,bytes:ByteArray){zip.putNextEntry(ZipEntry(name));zip.write(bytes);zip.closeEntry()}
                 put("data.json",json);json.fill(0)
                 val manifest=JSONArray()
-                chunks.sortedBy { it.id }.forEach { row->
+                val positions=mutableMapOf<String,Long>()
+                chunks.sortedWith(compareBy<DocumentRow> { JSONObject(it.payload).getString("session") }.thenBy { JSONObject(it.payload).getInt("sequence") }).forEach { row->
                     val j=JSONObject(row.payload);val session=j.getString("session");val seq=j.getInt("sequence");require(seq in 0..19999)
                     val bytes=DiaryAudio.read(context,row)
                     try {
+                        val overlap=if(seq==0)0 else 16000;val fresh=bytes.size/2-overlap
+                        val start=positions.getOrDefault(session,0L)-overlap;require(start>=0&&fresh>0)
+                        positions[session]=positions.getOrDefault(session,0L)+fresh
                         val name="audio/$session/$seq.pcm";put(name,bytes)
-                        manifest.put(JSONObject().put("name",name).put("session",session).put("sequence",seq).put("status",j.getString("status")).put("transcript",j.optString("transcript")).put("size",bytes.size).put("sha256",sha(bytes)))
+                        manifest.put(JSONObject().put("name",name).put("session",session).put("sequence",seq).put("status",j.getString("status")).put("transcript",j.optString("transcript")).put("size",bytes.size).put("sha256",sha(bytes)).put("startSample",start).put("newSamples",fresh).put("overlapSamples",overlap))
                     }finally{bytes.fill(0)}
                 }
                 AudioManifest.validate(manifest.objects().map { AudioWindow(it.getString("session"),it.getInt("sequence"),it.getInt("size"),it.getString("status"),it.getString("sha256")) })
@@ -98,12 +102,18 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
             AudioManifest.validate(items.map { AudioWindow(it.getString("session"),it.getInt("sequence"),it.getInt("size"),it.getString("status"),it.getString("sha256")) })
             require(items.map { it.getString("name") }.toSet()==audio.keys&&items.map { it.getString("name") }.distinct().size==items.size)
             val payload=requireNotNull(data);val j=JSONObject(String(payload,Charsets.UTF_8));val voices=j.getJSONArray("documents").objects().filter { it.getString("kind")=="voice" }.map { it.getString("id") }.toSet()
-            val chunks=items.map { item->
+            val restoredPositions=mutableMapOf<String,Long>()
+            val chunks=items.sortedWith(compareBy<JSONObject> { it.getString("session") }.thenBy { it.getInt("sequence") }).map { item->
                 val session=item.getString("session");val seq=item.getInt("sequence");val name="audio/$session/$seq.pcm";require(name==item.getString("name")&&session in voices&&seq in 0..19999)
+                val overlap=if(seq==0)0 else 16000;val fresh=item.getInt("size")/2-overlap
+                val start=restoredPositions.getOrDefault(session,0L)-overlap
+                restoredPositions[session]=restoredPositions.getOrDefault(session,0L)+fresh
+                val timing=listOf("startSample","newSamples","overlapSamples").count { item.has(it) }
+                require(timing==0||timing==3&&item.getLong("startSample")==start&&item.getInt("newSamples")==fresh&&item.getInt("overlapSamples")==overlap) { "Invalid original-audio timeline" }
                 val (source,hash)=audio.getValue(name);require(hash==item.getString("sha256")&&sizes[name]==item.getInt("size"));require(item.getString("status") in setOf("done","queued"))
                 val folder=File(context.noBackupFilesDir,"voice/$session/restored-${root.name}").apply { check(mkdirs()||isDirectory) };if(folder !in staged)staged+=folder
                 val target=File(folder,"$seq.pcm.aes");check(source.renameTo(target))
-                DocumentRow("chunk:$session:$seq","voicechunk",JSONObject().put("session",session).put("sequence",seq).put("path",target.absolutePath).put("status",item.getString("status")).put("transcript",item.optString("transcript")).toString())
+                DocumentRow("chunk:$session:$seq","voicechunk",JSONObject().put("session",session).put("sequence",seq).put("path",target.absolutePath).put("status",item.getString("status")).put("transcript",item.optString("transcript")).put("startSample",start).put("newSamples",fresh).put("overlapSamples",overlap).toString())
             }
             repo.db.withTransaction {
                 repo.restoreJson(payload)

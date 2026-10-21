@@ -13,6 +13,8 @@ import com.saldovault.app.*
 import com.saldovault.app.data.*
 import com.saldovault.app.integration.CaptureService
 import com.saldovault.core.TranscriptJoiner
+import com.saldovault.core.SpeechWindows
+import com.saldovault.core.AudioSlice
 import kotlinx.coroutines.*
 import org.json.JSONObject
 import java.io.File
@@ -61,8 +63,23 @@ class DiaryService:Service() {
     private suspend fun record(id:String) {
         val repo=(application as VaultApp).repository
         val dir=File(noBackupFilesDir,"voice/$id").apply { check(mkdirs()||isDirectory) }
-        val secrets=DeviceSecrets(this);var sequence=0;var overlap=ShortArray(0)
+        val secrets=DeviceSecrets(this);var sequence=0
+        val windows=SpeechWindows();val frame=ShortArray(512);val floats=FloatArray(512);var pending=0
+        var vad=0L
         repo.dao.document(DocumentRow(id,"voice",JSONObject().put("status","recording").put("startedAt",System.currentTimeMillis()).put("transcript","").toString()))
+        suspend fun save(slice:AudioSlice) {
+            val bytes=ByteBuffer.allocate(slice.samples.size*2).order(ByteOrder.LITTLE_ENDIAN)
+            slice.samples.forEach(bytes::putShort)
+            val file=AtomicFile(File(dir,"${sequence.toString().padStart(8,'0')}.pcm.aes"));val out=file.startWrite()
+            val raw=bytes.array()
+            try { out.write(secrets.seal(raw));file.finishWrite(out) }
+            catch(e:Exception){file.failWrite(out);throw e}
+            finally{raw.fill(0);slice.samples.fill(0)}
+            repo.dao.document(DocumentRow("chunk:$id:$sequence","voicechunk",JSONObject().put("session",id).put("sequence",sequence).put("path",file.baseFile.absolutePath).put("status","queued").put("startSample",slice.startSample).put("newSamples",slice.newSamples).put("overlapSamples",slice.overlapSamples).toString()))
+            sequence++
+        }
+        // Failure of boundary detection falls back to fixed windows; it never discards audio.
+        runCatching { vad=WhisperNative.vadOpen(BoundaryModel.ensure(this).absolutePath) }
         val processing=scope.launch { process(id) }
         try {
             DiaryAudio.stopPlayback()
@@ -71,28 +88,33 @@ class DiaryService:Service() {
             require(min>0)
             val recorder=AudioRecord(MediaRecorder.AudioSource.MIC,16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,maxOf(min,64000))
             audio=recorder;require(recorder.state==AudioRecord.STATE_INITIALIZED);recorder.startRecording()
+            var useVad=vad!=0L
             while(recording) {
                 keepAwake()
-                val chunk=ShortArray(16000*8);var written=0
-                while(recording&&written<chunk.size) {
-                    val n=recorder.read(chunk,written,minOf(8000,chunk.size-written))
+                while(recording&&pending<frame.size) {
+                    val n=recorder.read(frame,pending,frame.size-pending)
                     if(n<0){if(!recording)break else error("Microphone capture interrupted")}
-                    if(n==0)delay(10)else written+=n
+                    if(n==0)delay(10)else pending+=n
                 }
-                if(written>0) {
-                    val samples=overlap+chunk.copyOf(written)
-                    val bytes=ByteBuffer.allocate(samples.size*2).order(ByteOrder.LITTLE_ENDIAN)
-                    samples.forEach(bytes::putShort)
-                    val file=AtomicFile(File(dir,"${sequence.toString().padStart(8,'0')}.pcm.aes"));val out=file.startWrite()
-                    val raw=bytes.array()
-                    try { out.write(secrets.seal(raw));file.finishWrite(out) }catch(e:Exception){file.failWrite(out);throw e}finally{raw.fill(0)}
-                    repo.dao.document(DocumentRow("chunk:$id:$sequence","voicechunk",JSONObject().put("session",id).put("sequence",sequence).put("path",file.baseFile.absolutePath).put("status","queued").toString()))
-                    overlap=chunk.copyOfRange(maxOf(0,written-16000),written);chunk.fill(0);samples.fill(0);sequence++
+                if(pending<frame.size)break
+                var speech=true
+                if(useVad) {
+                    for(i in frame.indices)floats[i]=frame[i]/32768f
+                    val probability=WhisperNative.speechProbability(vad,floats)
+                    if(probability.isFinite()&&probability in 0f..1f)speech=probability>=0.5f else useVad=false
                 }
+                val slice=windows.accept(frame,speech);pending=0
+                if(slice!=null)save(slice)
             }
         }catch(e:CancellationException){throw e}
         catch(e:Exception){val row=requireNotNull(repo.dao.document(id));repo.dao.document(row.copy(payload=JSONObject(row.payload).put("error",e.message?:"Audio capture failed").toString()))}
-        finally { recording=false;audio?.release();audio=null;captureFinished=true;overlap.fill(0);processing.join() }
+        finally {
+            recording=false;audio?.release();audio=null
+            try { windows.finish(frame.copyOf(pending))?.let { save(it) } }
+            catch(e:Exception){val row=repo.dao.document(id);if(row!=null)repo.dao.document(row.copy(payload=JSONObject(row.payload).put("error",e.message?:"Final audio could not be saved").toString()))}
+            finally { frame.fill(0);floats.fill(0f);if(vad!=0L)WhisperNative.vadClose(vad);captureFinished=true }
+            processing.join()
+        }
     }
     private suspend fun process(id:String) {
         val repo=(application as VaultApp).repository;val secrets=DeviceSecrets(this)

@@ -50,7 +50,7 @@ class PortableFeaturesTest {
         val secret=password.toCharArray();PortableBackup(context,repo).restore(archive,secret)
         assertTrue(secret.all { it=='\u0000' });assertEquals(100000L,repo.snapshot().balance("euro"))
         val category=repo.snapshot().categoryRows().first { it.id=="personal" };assertEquals(asset.id,category.icon);assertEquals("food",category.parentId);assertEquals("Keep my icon",category.notes)
-        val chunk=repo.snapshot().docs("voicechunk").single();assertArrayEquals(original,DiaryAudio.read(context,chunk));assertEquals("restored",JSONObject(repo.dao.document(session)!!.payload).getString("status"))
+        val chunk=repo.snapshot().docs("voicechunk").single();assertArrayEquals(original,DiaryAudio.read(context,chunk));assertEquals(0L,JSONObject(chunk.payload).getLong("startSample"));assertEquals(32000,JSONObject(chunk.payload).getInt("newSamples"));assertEquals("restored",JSONObject(repo.dao.document(session)!!.payload).getString("status"))
         CategoryAssets.validate(repo.dao.document(asset.id)!!)
     }
     @Test fun damagedArchiveLeavesLedgerAndAudioUntouched()=runBlocking {
