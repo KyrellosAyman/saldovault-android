@@ -1,0 +1,9 @@
+# Development15 loading-state fix and bundled speech test
+
+Work in progress, not a final release. Package `com.saldovault.app`, versionCode15, versionName `0.1.0-dev.15`, schema1 and the pinned owner signer. Recognition remains the bundled59,707,625-byte multilingual Base Q5_1 asset introduced in the internal development14 checkpoint. No runtime model download, paid service or cloud fallback. Every voice draft requires explicit review.
+
+Development14's actual owner-signed offline Resume flow completed the public11-second English fixture, but retained the Interrupted UI state through the first40.94 seconds observed. Processing appeared only with the first transcript. The complete Ready-for-review transcript was observed at113.55 seconds after the action, including repeated native UI dump overhead and host contention. This is not isolated native inference time or a low-end performance measurement. Evidence remains unchanged under evidence/dev14/release-inference-01.json and its11 native state trees.
+
+Development15 marks the existing diary recording/processing state transactionally before model loading. The ordinary saved-audio service regression now requires Processing before Ready, while microphone is denied and the legacy model preference is preserved. The internal version14 APK and its evidence are retained; no published identity or existing APK is overwritten. Current version15 build, APK identity, runtime and delivery checks are pending and will be recorded independently.
+
+English/Arabic voice recognition remains experimental, with substantial measured errors in the small diagnostic set. Full bilingual financial-field accuracy, low-end ARM/Vulkan/CPU and long-session performance, native OAuth/live Drive, cross-process upload recovery/orphan cleanup, TalkBack and other mandatory RELEASE_GATES remain open. The owner requested emulator-only testing; no physical phone action is performed.

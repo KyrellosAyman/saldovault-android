@@ -1,9 +1,25 @@
-# Development14 bundled experimental speech
+# Development14 internal bundled experimental speech checkpoint
 
 Work in progress, not a final release. Package `com.saldovault.app`, versionCode14, versionName `0.1.0-dev.14`, schema1 and pinned owner signer remain the upgrade identity. Current build and runtime results must be recorded here independently of development13.
 
+This internal checkpoint is superseded for delivery by development15's saved-audio loading-state fix. Its existing APK and evidence remain unchanged.
+
 The owner chose the roughly100 MB bundled experimental option with mandatory draft review. The existing native Whisper engine now reads multilingual Base Q5_1 directly from the APK. No runtime model download, recognition-file extraction, paid service or cloud fallback is used. Legacy model preference values/files are preserved but ignored. The pinned build input is59,707,625 bytes, SHA256 `422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898`, official whisper.cpp model revision `5359861c739e955e79d9a303bcbc70fb988958b1`. Gradle verifies the cached file or fetches that exact revision during development builds. The normal app installation includes it.
 
-Build, finished APK size, signature/alignment, bundled native inference, current UI/permission regressions and owner-signed update checks are pending. Historical model measurements in SMALL_SPEECH_REVIEW.md remain diagnostic evidence of substantial Arabic/code-switch errors, not accuracy acceptance. All voice candidates require explicit confirmation. No arbitrary-speech100% claim or low-end ARM performance acceptance is made.
+Historical model measurements in SMALL_SPEECH_REVIEW.md remain diagnostic evidence of substantial Arabic/code-switch errors, not accuracy acceptance. All voice candidates require explicit confirmation. No arbitrary-speech100% claim or low-end ARM performance acceptance is made.
+
+## Current build and offline inference
+
+Source application commit `bac05a340a01b87994551316fbb1b222e05f6279`. Build02 completed154 tasks in5m27s; build03 completed154 tasks in2m24s after the committed source/explicit release-fixture phase. The20 app JVM cases executed in build02 and were reused in build03;142 unchanged core cases were UP-TO-DATE. All stored results have zero failures/errors/skips. Lint has0 errors and24 warnings. Debug, Android test and R8 release builds compile for ARM64 and x86_64. Build01's Gradle script compilation failure is retained; imports fixed the Gradle `java` extension/name collision before the successful builds.
+
+The owner-signed experimental TEST APK is `SaldoVault-0.1.0-dev.14-experimental-test.apk`,97,846,555 bytes (97.85 MB), SHA256 `036071230ae7b4b04316fdde6aab2cf7a1c06e88ae7c021173151f03a3ff1ddd`. Package/version14 and non-debuggable status were inspected. The signer matches the pinned owner certificate; all15 ELF and ZIP16KB packaging checks pass. These checks do not establish physical16KB runtime. The embedded, uncompressed59,707,625-byte model matches the pinned SHA256. `build-03-identities.json` binds source trees and actual binaries.
+
+`tampered-build-input-01` deliberately changed one byte while preserving model size. The offline Gradle task refused that wrong-hash cache with the expected message and nonzero exit; the exact original model was restored and rehashed. This expected negative test is distinct from a build failure.
+
+On the dedicated API36 x86_64 AVD with Wi-Fi/data disabled and no active default network, `bundled-offline-01` passed1/1. No separate recognition model was installed in app storage. JNI read the APK asset and produced the public English fixture's expected markers; native load plus inference took12,519.84 ms for11 seconds of audio. Missing-asset rejection, cancellation/idempotent close and absence of model extraction passed too. This is neither real-time/low-end ARM acceptance nor Arabic financial accuracy. The exported public queued-audio fixture passed1/1; separate owner-certificate release restore/resume is still pending.
+
+The current normal regression passed64/64. The enlarged-font selection passed9/9 at system font1.4, covering the two large-text, two first-run and five compact cases. Native surveys and permission/update results are recorded separately as they complete; no capture or historical result alone closes a visual/accessibility gate.
 
 `BundledSpeechPhase` is excluded from the normal suite. On a dedicated emulator, stage only the pinned public `jfk.wav` in target filesDir, deny microphone, disable networking, and run that class explicitly. Do not stage a recognition model outside the APK. It tests actual asset-backed inference, English markers, missing-asset failure, cancellation/idempotent close and absence of a second model file. Pull `files/qa-dev14-bundled-speech.json` even on failure. This does not establish Arabic financial-field accuracy or real microphone/long-session behavior.
+
+Its separate `exportPublicEnglishAudioForSeparateMinifiedReleaseResume` method exports only encrypted public JFK audio in two valid overlapping windows from an isolated temporary database. The resulting file is for the separate owner-signed AVD, never the owner's phone. Use the normal restore/Resume flow and observe actual transcript/status; an installer exit code or an old seeded transcript cannot establish release inference. The public synthetic recovery phrase is in the explicit test source. Preserve failed evidence and the pre-update encrypted wallet copy.

@@ -1,5 +1,11 @@
 # Change log
 
+## 0.1.0-dev.15 — experimental speech test build
+
+- Include the compact model in the app, with no extra download and mandatory voice-draft review, as introduced in the internal development14 checkpoint.
+- Mark saved-audio processing busy before loading/transcribing, so recording/playback controls reflect the actual operation from the start.
+- Keep the original wallet format and signer. Current validation and remaining gates are in DEV15_VALIDATION.md.
+
 ## 0.1.0-dev.14 — experimental speech test build
 
 - Include compact multilingual speech in the APK, with pinned checksum verification and direct native asset loading. Remove the large model selector and in-app download step.

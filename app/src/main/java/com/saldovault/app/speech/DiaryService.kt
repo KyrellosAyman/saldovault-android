@@ -136,6 +136,10 @@ class DiaryService:Service() {
         val repo=(application as VaultApp).repository;val secrets=DeviceSecrets(this)
         var handle=0L
         try {
+            repo.db.withTransaction {
+                val row=requireNotNull(repo.dao.document(id))
+                repo.dao.document(row.copy(payload=JSONObject(row.payload).put("status",if(recording)"recording"else"processing").toString()))
+            }
             handle=BundledSpeech.open(this);activeHandle=handle;require(handle!=0L){"Speech model could not be loaded"};currentCoroutineContext().ensureActive()
             var transcript=JSONObject(repo.dao.document(id)?.payload?:"{}").optString("transcript")
             while(true) {

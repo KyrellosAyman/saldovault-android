@@ -29,6 +29,8 @@ class SpeechServicePermissionTest {
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario->
                 scenario.onActivity { it.startForegroundService(Intent(it,DiaryService::class.java).setAction("resume").putExtra("session",id)) }
+                withTimeout(60000){while(JSONObject(repo.dao.document(id)!!.payload).optString("status")=="interrupted")delay(10)}
+                assertEquals("Model loading must expose a busy state before any transcript", "processing",JSONObject(repo.dao.document(id)!!.payload).optString("status"))
                 withTimeout(60000){while(JSONObject(repo.dao.document(id)!!.payload).optString("status")!="ready")delay(250)}
                 assertEquals(before,repo.snapshot().entries.size)
             }
