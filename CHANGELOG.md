@@ -1,5 +1,12 @@
 # Change log
 
+## 0.1.0-dev.11 — unreleased
+
+- Keep forms, navigation and recovery actions above the software keyboard. Request native password input without autocorrection and dismiss single-line keyboards with Done.
+- Preserve unlocked page/input state across file-picker returns while retaining enabled app-lock protection from development 10.
+- Built the minified candidate with the existing owner signer; no package, database schema or signing-key reset.
+- 151 JVM checks pass. All 53 selected Android cases have passing results across runs; the normal 52-case run retains one budget timeout, followed by passing isolated and four-case-sequence repeats with the original timeout. Physical voice/SMS, native Drive and the other mandatory gates remain open. See docs/DEV11_VALIDATION.md and docs/RELEASE_GATES.md.
+
 ## 0.1.0-dev.3 — unreleased
 
 - Added a searchable native Lucide icon catalog, metadata-stripped personal category images, category parents and notes, and portable encrypted image storage.
