@@ -15,7 +15,9 @@ api_level=int(os.environ.get('SALDOVAULT_QA_API','30'))
 if api_level not in (30,36):raise SystemExit('Use a provisioned QA API:30 or36')
 image_tag='google_apis' if api_level==36 else 'default'
 image_dir=sdk/f'system-images/android-{api_level}/{image_tag}/x86_64'
-qa_memory='2048' if api_level==36 else '1536'
+qa_memory=os.environ.get('SALDOVAULT_QA_MEMORY','2048' if api_level==36 else '1536')
+qa_cores=int(os.environ.get('SALDOVAULT_QA_CORES','2'))
+if qa_memory not in ('1536','2048','3072') or qa_cores not in (2,4):raise SystemExit('Use bounded QA memory/cores:1536/2048/3072MiB and2/4 cores')
 pathlib.Path(env['ANDROID_AVD_HOME']).mkdir(exist_ok=True);pathlib.Path(env['ANDROID_EMULATOR_HOME']).mkdir(exist_ok=True)
 def emit(value):print(json.dumps(value),flush=True)
 def command(args,output,timeout=120,binary=False):
@@ -38,7 +40,7 @@ for line in sys.stdin:
 avd.ini.displayname=SaldoVault QA {api_level}
 abi.type=x86_64
 hw.cpu.arch=x86_64
-hw.cpu.ncore=2
+hw.cpu.ncore={qa_cores}
 hw.ramSize={qa_memory}
 hw.lcd.width=480
 hw.lcd.height=1000
@@ -58,7 +60,7 @@ disk.dataPartition.size=2048M
 showDeviceFrame=no
 ''')
    log=(evidence/'emulator-current.log').open('wb')
-   process=subprocess.Popen([str(sdk/'emulator/emulator'),'-avd',avd_name,'-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-accel','off','-no-snapshot','-cores','2','-memory',qa_memory,'-feature','-Vulkan','-no-metrics'],env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
+   process=subprocess.Popen([str(sdk/'emulator/emulator'),'-avd',avd_name,'-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-accel','off','-no-snapshot','-cores',str(qa_cores),'-memory',qa_memory,'-feature','-Vulkan','-no-metrics'],env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
    emit({'pid':process.pid,'log':str(evidence/'emulator-current.log')})
   elif action=='adb':
    def run_request(request):emit(command(request['args'],request.get('output','android-current.txt'),request.get('timeout',120),request.get('binary',False)))
