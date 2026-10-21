@@ -46,6 +46,10 @@ class IntegrationFlowTest {
             ui.onNodeWithText(label).performClick()
             listOf("EGP","EUR","USD").forEach { currency->ui.onNode(hasText(currency,substring=false) and hasAnyAncestor(isDialog())).assertIsDisplayed() }
             ui.waitForIdle()
+            ui.waitUntil(20000) {
+                val active=InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow
+                val own=active?.packageName?.toString()=="com.saldovault.app";active?.recycle();own
+            }
             val root=InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow
             assertEquals("Another Android window obscures the capture","com.saldovault.app",root?.packageName?.toString());root?.recycle()
             val shot=InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot();assertNotNull(shot)
