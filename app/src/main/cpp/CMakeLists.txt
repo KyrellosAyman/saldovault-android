@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(saldovault_speech)
+# Inference needs optimization even in internal debug APKs; retain debug symbols.
+set(CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} -O3")
+set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -O3")
 add_link_options("-Wl,-z,max-page-size=16384")
 set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)

@@ -4,7 +4,7 @@ import java.security.MessageDigest
 import java.text.Normalizer
 import java.util.Locale
 
-data class Category(val id: String, val english: String, val arabic: String, val icon: String, val accent: String, val aliases: List<String>)
+data class Category(val id: String, val english: String, val arabic: String, val icon: String, val accent: String, val aliases: List<String>, val parentId:String?=null, val notes:String="")
 data class CategoryMatch(val categoryId: String?, val alternatives: List<String>, val evidence: String?)
 object CategoryResolver {
     fun normalize(s: String): String = Normalizer.normalize(Digits.normalize(s),Normalizer.Form.NFKC).lowercase(Locale.ROOT)

@@ -1,5 +1,14 @@
 # Change log
 
+## 0.1.0-dev.3 — unreleased
+
+- Added a searchable native Lucide icon catalog, metadata-stripped personal category images, category parents and notes, and portable encrypted image storage.
+- Added explicit transaction CSV templates, preview/validation, atomic import, repeat-file idempotence and duplicate-payment acknowledgement.
+- Added historical report filters, category drill-down, monthly trends and native PDF printing with Arabic shaping and pagination.
+- Added authenticated bounded-memory backup framing, optional portable original audio, immediate destination-key sealing on restore, resumable Drive transfer, full list pagination and opt-in retention tiers.
+- Added encrypted original-audio playback, finished-audio retention and full diary/transcript paging. Debug native inference now retains symbols with optimization enabled.
+- Added core corruption/truncation/retention/import/category checks and Android portable-feature/UI tests. New Android tests remain unverified until their execution completes; check RELEASE_GATES.md for actual results.
+
 ## 0.1.0-dev.2 — unreleased
 
 - Completed the Black Gold/Porcelain native palette, neutral dialog surfaces, visible currency radio selectors, five date tabs and income/expense colors; added contrast regression checks.

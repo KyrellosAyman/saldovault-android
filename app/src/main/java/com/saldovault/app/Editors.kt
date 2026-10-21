@@ -44,13 +44,6 @@ import java.util.UUID
     val captureKey=rememberSaveable { UUID.randomUUID().toString() }
     Editor(tr("Tell your day","احكِ يومك"),close,{model.execute(onSuccess=close) { require(text.isNotBlank());CaptureService(model.repo).ingest(text,"manual-text:"+captureKey) }}) { Field(tr("Arabic + English","عربي + English"),text,{text=it},lines=5);Caption(tr("Review the extracted details before posting. Unknown amounts, intent or accounts stay unresolved.","راجع التفاصيل المكتشفة قبل الحفظ. المبلغ أو النية أو الحساب غير الواضح يظل للمراجعة.")) }
 }
-@Composable fun CategoryEditor(s:VaultState,model:VaultModel,id:String?,close:()->Unit) {
-    val old=s.categoryRows().firstOrNull { it.id==id };var english by rememberSaveable { mutableStateOf(old?.english?:"") };var arabic by rememberSaveable { mutableStateOf(old?.arabic?:"") };var icon by rememberSaveable { mutableStateOf(old?.icon?:"✈") };var color by rememberSaveable { mutableStateOf(old?.accent?:"#D9B76A") };var aliases by rememberSaveable { mutableStateOf(old?.aliases?.joinToString(", ")?:"") }
-    val categoryKey=rememberSaveable { id?:UUID.randomUUID().toString() }
-    Editor(tr("Category studio","تصميم الفئة"),close,{model.execute(onSuccess=close) { require(s.categoryRows().none { it.id!=id&&CategoryResolver.normalize(it.english)==CategoryResolver.normalize(english) });model.repo.saveCategory(Category(categoryKey,english,arabic,icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() })) }}) {
-        Field(tr("English name","الاسم بالإنجليزية"),english,{english=it});Field(tr("Arabic name","الاسم بالعربية"),arabic,{arabic=it});Choice(tr("Icon","الأيقونة"),icon,listOf("🍽","☕","🛒","🚗","✈","⌂","♥","🎓","🎁","🐾","🏋","💼","🏦","💎","🤝","👶","⛽","👕","💻","🌳").map { it to it }){icon=it};Field(tr("Accent · #RRGGBB","لون التمييز · #RRGGBB"),color,{color=it});Field(tr("Also understand · comma separated","كلمات بنفس المعنى · مفصولة بفاصلة"),aliases,{aliases=it},lines=2)
-    }
-}
 @Composable fun ReviewPage(s:VaultState,model:VaultModel) {
     if(s.docs("candidate").isEmpty())Caption(tr("All caught up. No entries waiting for review.","تمت المراجعة. لا توجد معاملات معلقة."))
     s.docs("candidate").forEach { row -> key(row.id,row.payload) {

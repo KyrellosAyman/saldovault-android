@@ -15,7 +15,7 @@ data class VaultState(val accounts:List<AccountRow> = emptyList(),val entries:Li
     fun latestFx()=fxSnapshots().maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
     fun balance(id:String)=Ledger.balance(id,entries)
     fun currentValuation(target:Currency)=Valuator.total(accounts.filter { it.type in listOf("ASSET","LIABILITY") }.map { Money(balance(it.id),Currency.valueOf(it.currency)) },target,latestFx())
-    fun categoryRows():List<Category> = docs("category").map { val j=JSONObject(it.payload);Category(it.id,j.getString("en"),j.getString("ar"),j.getString("icon"),j.getString("accent"),(0 until j.getJSONArray("aliases").length()).map { n->j.getJSONArray("aliases").getString(n) }) }
+    fun categoryRows():List<Category> = docs("category").map { val j=JSONObject(it.payload);Category(it.id,j.getString("en"),j.getString("ar"),j.getString("icon"),j.getString("accent"),(0 until j.getJSONArray("aliases").length()).map { n->j.getJSONArray("aliases").getString(n) },j.optional("parent"),j.optString("notes")) }
 }
 class VaultRepository(val db:VaultDatabase) {
     val dao=db.dao()
@@ -45,8 +45,10 @@ class VaultRepository(val db:VaultDatabase) {
         dao.document(DocumentRow("setting:initialized","setting","true"))
     }
     private suspend fun saveCategoryInside(c:Category) {
-        require(c.id.isNotBlank()&&c.english.isNotBlank()&&c.english.length<=60&&c.arabic.length<=60&&Regex("#[0-9a-fA-F]{6}").matches(c.accent))
-        dao.document(DocumentRow(c.id,"category",JSONObject().put("en",c.english).put("ar",c.arabic.ifBlank { c.english }).put("icon",c.icon).put("accent",c.accent).put("aliases",JSONArray(c.aliases)).toString()))
+        val normalized=c.copy(arabic=c.arabic.ifBlank { c.english })
+        CategoryRules.validate(normalized,metadata(listOf("category")).categoryRows())
+        if(c.icon.startsWith("asset:"))require(dao.document(c.icon)?.kind=="categoryasset") { "Personal icon is missing" }
+        dao.document(DocumentRow(c.id,"category",JSONObject().put("en",c.english).put("ar",c.arabic.ifBlank { c.english }).put("icon",c.icon).put("accent",c.accent).put("aliases",JSONArray(c.aliases)).put("parent",c.parentId).put("notes",c.notes).toString()))
         for(cur in Currency.entries)if(dao.accounts().none { it.id=="${c.id}:$cur" })dao.account(AccountRow("${c.id}:$cur",c.english,cur.name,"EXPENSE"))
     }
     suspend fun saveCategory(c:Category)=db.withTransaction { saveCategoryInside(c) }
@@ -122,7 +124,13 @@ class VaultRepository(val db:VaultDatabase) {
         val fxIds=restored.fxSnapshots().map { it.id }.toSet()
         require(restored.docs("fx").all { it.id==JsonCodec.readFx(JSONObject(it.payload)).id })
         require(entries.all { it.fxSnapshotId==null||it.fxSnapshotId in fxIds }){"Backup references missing exchange rates"}
-        val categoryIds=restored.categoryRows().onEach { c->require(c.id.isNotBlank()&&c.english.isNotBlank()&&Regex("#[0-9a-fA-F]{6}").matches(c.accent));Currency.entries.forEach { cur->require(map["${c.id}:$cur"]?.type==AccountType.EXPENSE) } }.map { it.id }.toSet()
+        val categories=restored.categoryRows();CategoryRules.validateAll(categories)
+        docs.filter { it.kind=="categoryasset" }.forEach { CategoryAssets.validate(it) }
+        val assetIds=docs.filter { it.kind=="categoryasset" }.map { it.id }.toSet()
+        val categoryIds=categories.onEach { c->
+            if(c.icon.startsWith("asset:"))require(c.icon in assetIds) { "Backup references a missing personal icon" }
+            Currency.entries.forEach { cur->require(map["${c.id}:$cur"]?.type==AccountType.EXPENSE) }
+        }.map { it.id }.toSet()
         require(restored.setting("currency","EGP") in Currency.entries.map { it.name }&&restored.setting("language","en") in listOf("en","ar")&&restored.setting("theme","dark") in listOf("dark","light","system"))
         docs.forEach { row->require(row.id.isNotBlank()&&row.kind.isNotBlank());when(row.kind){
             "fx"->JsonCodec.readFx(JSONObject(row.payload))

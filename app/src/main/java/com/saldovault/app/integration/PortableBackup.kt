@@ -1,0 +1,116 @@
+package com.saldovault.app.integration
+
+import android.content.Context
+import android.util.AtomicFile
+import androidx.room.withTransaction
+import com.saldovault.app.data.*
+import com.saldovault.app.speech.DiaryAudio
+import com.saldovault.core.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.*
+import java.security.MessageDigest
+import java.util.UUID
+import java.util.zip.*
+
+/** Private staging stores only encrypted files. Database replacement happens after full authentication. */
+class PortableBackup(private val context:Context,private val repo:VaultRepository) {
+    private fun sha(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
+    suspend fun create(password:CharArray,includeAudio:Boolean):File=withContext(Dispatchers.IO) { DiaryAudio.lock.withLock {
+        val file=File.createTempFile("portable-",".svbackup",context.cacheDir)
+        try {
+            val (json,chunks)=repo.db.withTransaction {
+                val s=repo.metadata(listOf("voice","voicechunk"))
+                if(includeAudio)require(s.docs("voice").none { JSONObject(it.payload).optString("status") in setOf("recording","processing") }) { "Stop recording and processing before backing up original audio" }
+                repo.exportJson() to if(includeAudio)s.docs("voicechunk")else emptyList()
+            }
+            require(chunks.size<=20000)
+            require(json.size<=128*1024*1024) { "Ledger metadata exceeds the supported backup size" }
+            file.outputStream().buffered().use { raw->FramedBackup.encrypt(raw,password).use { encrypted->ZipOutputStream(encrypted).use { zip->
+                fun put(name:String,bytes:ByteArray){zip.putNextEntry(ZipEntry(name));zip.write(bytes);zip.closeEntry()}
+                put("data.json",json);json.fill(0)
+                val manifest=JSONArray()
+                chunks.sortedBy { it.id }.forEach { row->
+                    val j=JSONObject(row.payload);val session=j.getString("session");val seq=j.getInt("sequence");require(seq in 0..19999)
+                    val bytes=DiaryAudio.read(context,row)
+                    try {
+                        val name="audio/$session/$seq.pcm";put(name,bytes)
+                        manifest.put(JSONObject().put("name",name).put("session",session).put("sequence",seq).put("status",j.getString("status")).put("transcript",j.optString("transcript")).put("size",bytes.size).put("sha256",sha(bytes)))
+                    }finally{bytes.fill(0)}
+                }
+                val manifestBytes=JSONObject().put("format",2).put("audio",manifest).toString().toByteArray()
+                require(manifestBytes.size<=16*1024*1024) { "Audio manifest exceeds the supported backup size" }
+                try { put("manifest.json",manifestBytes) }finally{manifestBytes.fill(0)}
+            } } }
+            file
+        }catch(e:Exception){file.delete();throw e}finally{password.fill('\u0000')}
+    } }
+    suspend fun restore(file:File,password:CharArray)=withContext(Dispatchers.IO) { DiaryAudio.lock.withLock {
+        val staged=mutableListOf<File>();val root=File(context.noBackupFilesDir,"restore-${UUID.randomUUID()}").apply { check(mkdirs()) }
+        var committed=false
+        try {
+            require(repo.metadata(listOf("voice")).docs("voice").none { JSONObject(it.payload).optString("status") in setOf("recording","processing") }) { "Stop audio capture and processing before restoring" }
+            val prefix=ByteArray(8);file.inputStream().use { DataInputStream(it).readFully(prefix) }
+            if(!FramedBackup.isFormat(prefix)) {
+                require(file.length()<=128*1024*1024+52);DriveBackup(repo).restore(file.readBytes(),password);return@withLock
+            }
+            var data:ByteArray?=null;var manifest:JSONObject?=null;var total=0L
+            val audio=mutableMapOf<String,Pair<File,String>>();val sizes=mutableMapOf<String,Int>();val seen=mutableSetOf<String>();val secrets=DeviceSecrets(context)
+            file.inputStream().buffered().use { raw->FramedBackup.decrypt(raw,password).use { plain->
+                val zip=ZipInputStream(plain)
+                while(true) {
+                    val entry=zip.nextEntry
+                    if(entry==null) { break }
+                    require(seen.add(entry.name)&&!entry.isDirectory&&seen.size<=20002) { "Invalid or duplicate backup entry" }
+                    val match=Regex("audio/([a-f0-9-]{36})/([0-9]{1,5})\\.pcm").matchEntire(entry.name)
+                    val limit=when(entry.name){"data.json"->128*1024*1024;"manifest.json"->16*1024*1024;else->{require(match!=null);288000}}
+                    val bytes=ByteArrayOutputStream().use { out->
+                        val buffer=ByteArray(8192)
+                        while(true) {
+                            val n=zip.read(buffer)
+                            if(n<0) { break }
+                            require(out.size()+n<=limit)
+                            total+=n
+                            require(total<=FramedBackup.MAX_BYTES)
+                            out.write(buffer,0,n)
+                        }
+                        out.toByteArray()
+                    }
+                    when(entry.name) {
+                        "data.json"->data=bytes
+                        "manifest.json"->{manifest=JSONObject(String(bytes,Charsets.UTF_8));bytes.fill(0)}
+                        else->{require(bytes.size>=2&&bytes.size%2==0);val output=File(root,UUID.randomUUID().toString()+".aes");output.writeBytes(secrets.seal(bytes));audio[entry.name]=output to sha(bytes);sizes[entry.name]=bytes.size;bytes.fill(0)}
+                    }
+                    zip.closeEntry()
+                }
+                // ZIP may finish before the encrypted terminal frame; authenticate the complete stream.
+                val drain=ByteArray(8192)
+                while(plain.read(drain)>=0) { /* Authenticate remaining frames. */ }
+                drain.fill(0)
+                zip.close()
+            } }
+            val m=requireNotNull(manifest);require(m.getInt("format")==2)
+            val items=m.getJSONArray("audio").objects();require(items.map { it.getString("name") }.toSet()==audio.keys&&items.map { it.getString("name") }.distinct().size==items.size)
+            val payload=requireNotNull(data);val j=JSONObject(String(payload,Charsets.UTF_8));val voices=j.getJSONArray("documents").objects().filter { it.getString("kind")=="voice" }.map { it.getString("id") }.toSet()
+            val chunks=items.map { item->
+                val session=item.getString("session");val seq=item.getInt("sequence");val name="audio/$session/$seq.pcm";require(name==item.getString("name")&&session in voices&&seq in 0..19999)
+                val (source,hash)=audio.getValue(name);require(hash==item.getString("sha256")&&sizes[name]==item.getInt("size"));require(item.getString("status") in setOf("done","queued"))
+                val folder=File(context.noBackupFilesDir,"voice/$session/restored-${root.name}").apply { check(mkdirs()||isDirectory) };if(folder !in staged)staged+=folder
+                val target=File(folder,"$seq.pcm.aes");check(source.renameTo(target))
+                DocumentRow("chunk:$session:$seq","voicechunk",JSONObject().put("session",session).put("sequence",seq).put("path",target.absolutePath).put("status",item.getString("status")).put("transcript",item.optString("transcript")).toString())
+            }
+            repo.db.withTransaction {
+                repo.restoreJson(payload)
+                chunks.forEach { repo.dao.document(it) }
+                repo.metadata(listOf("voice")).docs("voice").forEach { row->val voice=JSONObject(row.payload);val own=chunks.filter { JSONObject(it.payload).getString("session")==row.id };val pending=own.any { JSONObject(it.payload).getString("status")!="done" };repo.dao.document(row.copy(payload=voice.put("audioIncluded",own.isNotEmpty()).put("status",if(pending)"interrupted"else"restored").toString())) }
+                repo.setting("backupEnabled","false");repo.setting("appLock","false");repo.setting("backupLastError","Restore complete. Reconnect Drive and re-enable scheduled backup and app lock on this phone.")
+            }
+            payload.fill(0);committed=true
+        }finally {
+            password.fill('\u0000');root.deleteRecursively();if(!committed)staged.forEach { it.deleteRecursively() }
+        }
+    } }
+}

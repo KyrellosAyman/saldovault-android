@@ -47,6 +47,7 @@ class DueWorker(context:Context,params:WorkerParameters):CoroutineWorker(context
     override suspend fun doWork():Result=withContext(Dispatchers.IO) {
         try {
             val repo=(applicationContext as VaultApp).repository;val now=Instant.now();PlanningService(repo).sync(now);val s=repo.snapshot()
+            com.saldovault.app.speech.DiaryAudio.prune(applicationContext,repo,s.setting("audioRetentionDays","0").toInt())
             val items=s.docs("occurrence").sortedBy { JSONObject(it.payload).getLong("dueAt") }
             for(row in items) {
                 val j=JSONObject(row.payload);val occurrence=PlanCodec.installment(row.id,j);if(occurrence.remaining()==0L)continue

@@ -1,0 +1,81 @@
+package com.saldovault.app
+
+import android.graphics.BitmapFactory
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.saldovault.app.data.*
+import com.saldovault.core.*
+import java.util.UUID
+
+@Composable internal fun CategoryIcon(c:Category,s:VaultState,modifier:Modifier=Modifier) {
+    val builtin=categoryIcons.firstOrNull { it.key==c.icon }
+    val asset=s.documents.firstOrNull { it.id==c.icon&&it.kind=="categoryasset" }
+    val bitmap=remember(asset?.id) { asset?.let { runCatching { val bytes=CategoryAssets.bytes(it);BitmapFactory.decodeByteArray(bytes,0,bytes.size).asImageBitmap() }.getOrNull() } }
+    when {
+        builtin!=null->Icon(painterResource(builtin.resource),contentDescription=null,modifier=modifier.size(28.dp),tint=MaterialTheme.colorScheme.onSurface)
+        bitmap!=null->Image(bitmap,contentDescription=null,modifier=modifier.size(28.dp))
+        else->Text(if(c.icon.startsWith("asset:")||c.icon.startsWith("lucide:"))"◇"else c.icon,modifier=modifier,fontSize=24.sp,color=MaterialTheme.colorScheme.onSurface)
+    }
+}
+@Composable fun CategoryEditor(s:VaultState,model:VaultModel,id:String?,close:()->Unit) {
+    val context=LocalContext.current
+    val old=s.categoryRows().firstOrNull { it.id==id }
+    var english by rememberSaveable { mutableStateOf(old?.english?:"") };var arabic by rememberSaveable { mutableStateOf(old?.arabic?:"") }
+    var icon by rememberSaveable { mutableStateOf(old?.icon?:"lucide:wallet") };var color by rememberSaveable { mutableStateOf(old?.accent?:"#D9B76A") }
+    var aliases by rememberSaveable { mutableStateOf(old?.aliases?.joinToString(", ")?:"") };var notes by rememberSaveable { mutableStateOf(old?.notes?:"") }
+    var parent by rememberSaveable { mutableStateOf(old?.parentId?:"") };var query by rememberSaveable { mutableStateOf("") }
+    var choose by rememberSaveable { mutableStateOf(false) }
+    val categoryKey=rememberSaveable { id?:UUID.randomUUID().toString() }
+    val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri->if(uri!=null)model.execute {
+        val input=requireNotNull(context.contentResolver.openInputStream(uri)).use { stream->
+            val out=java.io.ByteArrayOutputStream();val buffer=ByteArray(8192)
+            while(true){val n=stream.read(buffer);if(n<0)break;require(out.size()+n<=CategoryAssets.MAX_INPUT){"Choose an image smaller than 4 MB"};out.write(buffer,0,n)}
+            out.toByteArray()
+        }
+        val asset=CategoryAssets.prepare(input);model.repo.dao.document(asset)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main){icon=asset.id}
+    } }
+    Editor(tr("Category studio","تصميم الفئة"),close,{model.execute(onSuccess=close) {
+        model.repo.saveCategory(Category(categoryKey,english.trim(),arabic.trim().ifBlank { english.trim() },icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() }.distinct(),parent.ifBlank { null },notes.trim()))
+    }}) {
+        Field(tr("English name","الاسم بالإنجليزية"),english,{english=it});Field(tr("Arabic name","الاسم بالعربية"),arabic,{arabic=it})
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            CategoryIcon(Category(categoryKey,english,arabic,icon,color,emptyList()),s)
+            OutlinedButton(onClick={choose=true}){Text(tr("Choose an icon","اختر أيقونة"))}
+        }
+        OutlinedButton(enabled=!LocalBusy.current,onClick={picker.launch(arrayOf("image/png","image/webp","image/jpeg"))}){Text(tr("Use a personal image","استخدام صورة شخصية"))}
+        Caption(tr("PNG, WebP or JPEG · up to 4 MB · center cropped. Personal icons are encrypted and included in backups.","PNG أو WebP أو JPEG · حتى ٤ ميجابايت · قص من المنتصف. الأيقونات الشخصية مشفرة ومشمولة في النسخ."))
+        Choice(tr("Parent category · optional","الفئة الرئيسية · اختياري"),parent,listOf("" to tr("None","بدون"))+s.categoryRows().filter { it.id!=categoryKey }.map { it.id to categoryName(it,LocalArabic.current) }){parent=it}
+        Field(tr("Accent · #RRGGBB","لون التمييز · #RRGGBB"),color,{color=it})
+        Field(tr("Also understand · optional synonyms","كلمات بنفس المعنى · اختياري"),aliases,{aliases=it},lines=2)
+        Field(tr("Personal notes","ملاحظات شخصية"),notes,{notes=it},lines=2)
+    }
+    if(choose)AlertDialog(onDismissRequest={choose=false},title={Text(tr("Category icons","أيقونات الفئات"))},text={
+        Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            Field(tr("Search in Arabic or English","ابحث بالعربية أو الإنجليزية"),query,{query=it})
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max=330.dp)) {
+                val q=CategoryResolver.normalize(query)
+                val found=categoryIcons.filter { q.isBlank()||CategoryResolver.normalize(it.english+" "+it.arabic).contains(q) }
+                items(found.size){i->val item=found[i];Row(Modifier.fillMaxWidth().clickable { icon=item.key;choose=false }.padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Icon(painterResource(item.resource),null,tint=MaterialTheme.colorScheme.onSurface)
+                    Text(if(LocalArabic.current)item.arabic else item.english,color=MaterialTheme.colorScheme.onSurface)
+                } }
+                if(found.isEmpty())item { Caption(tr("No matching icons","لا توجد أيقونات مطابقة")) }
+            }
+            Choice(tr("Or choose an emoji","أو اختر رمزاً تعبيرياً"),icon,listOf("🍽","☕","🛒","🚗","✈","⌂","♥","🎓","🎁","🐾","🏋","💼","🏦","💎","🤝","👶","⛽","👕","💻","🌳").map { it to it }){icon=it;choose=false}
+        }
+    },confirmButton={TextButton(onClick={choose=false}){Text(tr("Close","إغلاق"))}})
+}

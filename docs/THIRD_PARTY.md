@@ -13,3 +13,6 @@ Before release, generate the resolved dependency/license inventory and confirm n
 
 - Vulkan-Headers and SPIRV-Headers are vendored from the official vulkan-sdk-1.4.363.0 tag, with upstream licenses and SALDOVAULT_SOURCE.json archive provenance. Vulkan is compiled for ARM64; physical GPU execution remains unverified.
 - Three Egyptian Arabic development smoke samples use Google FLEURS ar_eg dev, CC BY 4.0, https://huggingface.co/datasets/google/fleurs (Google FLEURS contributors). Normalized transcripts/word-error comparisons are retained for model evaluation, not used as a held-out financial acceptance set.
+
+- Lucide 0.468.0: 45 bundled native vector category icons converted from the official SVGs. Upstream ISC/Feather license notices and archive provenance are retained under third_party/lucide. Original SVGs are retained so the conversion is reviewable.
+- Sherpa-ONNX 1.13.8 / Qwen3-ASR 0.6B int8 is being evaluated outside the shipping app. Official Sherpa documentation now describes Kotlin/Android support. This is an evaluation candidate; it is not yet an accepted Android engine or an accuracy/performance claim. Qwen3-ASR upstream is Apache-2.0; a final integration needs a resolved runtime/model/license inventory.

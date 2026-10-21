@@ -30,6 +30,7 @@ class MainActivity:FragmentActivity() {
     private var locked by mutableStateOf(true)
     private var lockError by mutableStateOf<String?>(null)
     private var error by mutableStateOf<String?>(null)
+    private var darkAppearance by mutableStateOf(true)
     private val authorize=registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         val action=onToken;onToken=null
         runCatching { requireNotNull(Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(result.data).accessToken) }
@@ -39,6 +40,36 @@ class MainActivity:FragmentActivity() {
     private val permissions=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants -> if(grants.values.any { !it })error="Permission was not granted. You can continue entering records manually." }
     private var outputBytes:ByteArray?=null
     private var inputHandler:((ByteArray)->Unit)?=null
+    private var inputLimit=128*1024*1024+52
+    private var outputFile:java.io.File?=null
+    private var fileHandler:((java.io.File)->Unit)?=null
+    private val createArchive=registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri->
+        val file=outputFile;outputFile=null
+        if(file!=null)lifecycleScope.launch(Dispatchers.IO) {
+            try { if(uri!=null)requireNotNull(contentResolver.openOutputStream(uri)).use { out->file.inputStream().use { it.copyTo(out) } } }
+            catch(e:Exception){withContext(Dispatchers.Main){error="Backup file could not be saved"}}
+            finally { file.delete() }
+        }
+    }
+    private val openArchive=registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri->
+        val action=fileHandler;fileHandler=null
+        if(uri!=null)lifecycleScope.launch(Dispatchers.IO) {
+            val file=java.io.File.createTempFile("incoming-",".svbackup",cacheDir)
+            try {
+                requireNotNull(contentResolver.openInputStream(uri)).use { input->file.outputStream().use { out->
+                    val buffer=ByteArray(65536);var total=0L
+                    while(true) {
+                        val n=input.read(buffer)
+                        if(n<0) { break }
+                        total+=n
+                        require(total<=com.saldovault.core.FramedBackup.MAX_BYTES+4*1024*1024)
+                        out.write(buffer,0,n)
+                    }
+                } }
+                withContext(Dispatchers.Main){action?.invoke(file)}
+            }catch(e:Exception){file.delete();withContext(Dispatchers.Main){error="Backup could not be opened"}}
+        }
+    }
     private val createBackup=registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val data=outputBytes;outputBytes=null
         if(uri!=null&&data!=null)lifecycleScope.launch {
@@ -50,21 +81,21 @@ class MainActivity:FragmentActivity() {
     private val openBackup=registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val action=inputHandler;inputHandler=null
         if(uri!=null)lifecycleScope.launch {
-            runCatching { withContext(Dispatchers.IO){requireNotNull(contentResolver.openInputStream(uri)).use { stream -> val out=java.io.ByteArrayOutputStream();val b=ByteArray(8192);while(true){val n=stream.read(b);if(n<0)break;require(out.size()+n<=128*1024*1024+52){"Backup exceeds supported size"};out.write(b,0,n)};out.toByteArray() }} }
-                .onSuccess { action?.invoke(it) }.onFailure { error="Backup could not be opened. The local ledger is unchanged." }
+            runCatching { withContext(Dispatchers.IO){requireNotNull(contentResolver.openInputStream(uri)).use { stream -> val out=java.io.ByteArrayOutputStream();val b=ByteArray(8192);while(true){val n=stream.read(b);if(n<0)break;require(out.size()+n<=inputLimit){"File exceeds supported size"};out.write(b,0,n)};out.toByteArray() }} }
+                .onSuccess { action?.invoke(it) }.onFailure { error="File could not be opened. The local ledger is unchanged." }
         }
     }
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
         // Hide financial content in screenshots, screen sharing and task-switcher previews by default.
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        setContent {
-            if(locked)MaterialTheme { Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){Text("SaldoVault",style=MaterialTheme.typography.headlineLarge);Text("Your private ledger · سجلك المالي الخاص");Spacer(Modifier.height(24.dp));Button(onClick=::unlock){Text("Unlock / فتح")};lockError?.let { Text(it) }}} }
+        setContent { MaterialTheme(colorScheme=vaultColorScheme(darkAppearance)) {
+            if(locked)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){Text("SaldoVault",style=MaterialTheme.typography.headlineLarge);Text("Your private ledger · سجلك المالي الخاص");Spacer(Modifier.height(24.dp));Button(onClick=::unlock){Text("Unlock / فتح")};lockError?.let { Text(it) }}}
             else VaultUi(this)
             error?.let { message->AlertDialog(onDismissRequest={error=null},title={Text("SaldoVault")},text={Text(message)},confirmButton={TextButton(onClick={error=null}){Text("OK / حسناً")}}) }
-        }
+        } }
     }
-    override fun onStart(){super.onStart();lifecycleScope.launch { val s=withContext(Dispatchers.IO){(application as VaultApp).repository.snapshot()};locked=s.setting("appLock","false")=="true";if(s.setting("privacyScreen","true")=="true")window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }}
+    override fun onStart(){super.onStart();lifecycleScope.launch { val s=withContext(Dispatchers.IO){(application as VaultApp).repository.snapshot()};darkAppearance=s.setting("theme","dark").let { it=="dark"||it=="system"&&(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES };locked=s.setting("appLock","false")=="true";if(s.setting("privacyScreen","true")=="true")window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }}
     override fun onStop(){locked=true;super.onStop()}
     fun deviceHasLock()=getSystemService(KeyguardManager::class.java).isDeviceSecure
     private fun unlock() {
@@ -90,5 +121,8 @@ class MainActivity:FragmentActivity() {
     }
     fun exportFile(bytes:ByteArray,name:String){lifecycleScope.launch { outputBytes=bytes;createBackup.launch(name) }}
     fun exportBackup(bytes:ByteArray)=exportFile(bytes,"SaldoVault-${java.time.LocalDate.now()}.svbackup")
-    fun importBackup(action:(ByteArray)->Unit){inputHandler=action;openBackup.launch(arrayOf("application/octet-stream","*/*"))}
+    fun importBackup(action:(ByteArray)->Unit){inputLimit=128*1024*1024+52;inputHandler=action;openBackup.launch(arrayOf("application/octet-stream","*/*"))}
+    fun importCsv(action:(String)->Unit){inputLimit=8*1024*1024;inputHandler={bytes->try { action(java.nio.charset.StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()) }finally{bytes.fill(0)}};openBackup.launch(arrayOf("text/csv","text/comma-separated-values","text/plain","application/csv","*/*"))}
+    fun exportArchive(file:java.io.File){lifecycleScope.launch { outputFile?.delete();outputFile=file;createArchive.launch("SaldoVault-${java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo"))}.svbackup") }}
+    fun importArchive(action:(java.io.File)->Unit){fileHandler=action;openArchive.launch(arrayOf("application/octet-stream","*/*"))}
 }

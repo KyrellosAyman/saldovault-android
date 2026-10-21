@@ -22,7 +22,7 @@ object DriveAccess {
     const val scope="https://www.googleapis.com/auth/drive.file"
     fun request()=AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(scope))).build()
 }
-data class DriveCopy(val id:String,val name:String,val createdAt:String)
+data class DriveCopy(val id:String,val name:String,val createdAt:String,val verified:Boolean=false)
 class DriveBackup(private val repo:VaultRepository) {
     suspend fun encrypted(password:CharArray)=withContext(Dispatchers.IO) { var plain:ByteArray?=null;try { plain=repo.exportJson();BackupCrypto.encrypt(plain,password) }finally{plain?.fill(0);password.fill('\u0000')} }
     suspend fun restore(bytes:ByteArray,password:CharArray)=withContext(Dispatchers.IO) {
@@ -47,8 +47,23 @@ class DriveBackup(private val repo:VaultRepository) {
     }
     suspend fun list(token:String):List<DriveCopy> = withContext(Dispatchers.IO) {
         val q=java.net.URLEncoder.encode("trashed = false and appProperties has { key='app' and value='saldovault' }","UTF-8")
-        JSONObject(String(SafeHttp.request("https://www.googleapis.com/drive/v3/files?q=$q&fields=files(id,name,createdTime)&orderBy=createdTime%20desc&pageSize=100",token=token))).getJSONArray("files").objects().map { DriveCopy(it.getString("id"),it.getString("name"),it.getString("createdTime")) }
+        val result=mutableListOf<DriveCopy>();var page:String?=null
+        do {
+            val suffix=page?.let { "&pageToken="+java.net.URLEncoder.encode(it,"UTF-8") }.orEmpty()
+            val response=JSONObject(String(SafeHttp.request("https://www.googleapis.com/drive/v3/files?q=$q&fields=nextPageToken,files(id,name,createdTime,appProperties)&orderBy=createdTime%20desc&pageSize=100$suffix",token=token)))
+            result+=response.getJSONArray("files").objects().map { DriveCopy(it.getString("id"),it.getString("name"),it.getString("createdTime"),it.optJSONObject("appProperties")?.optString("verified")=="true") }
+            require(result.size<=10000) { "Too many Drive copies to list safely" };page=response.optional("nextPageToken")
+        }while(page!=null)
+        result
     }
+    suspend fun retain(token:String,newId:String) {
+        val settings=repo.metadata(listOf("setting"));if(settings.setting("backupRetention","false")!="true")return
+        val copies=list(token);require(copies.any { it.id==newId&&it.verified }) { "New verified copy is missing; older copies preserved" }
+        val policy=com.saldovault.core.RetentionPolicy(settings.setting("backupDaily","7").toInt(),settings.setting("backupWeekly","4").toInt(),settings.setting("backupMonthly","12").toInt(),settings.setting("backupMaxAge","0").toInt())
+        val remove=com.saldovault.core.BackupRetention.deletions(copies.map { com.saldovault.core.RetentionCopy(it.id,Instant.parse(it.createdAt),it.verified) },policy,Instant.now())-newId
+        remove.forEach { id->require(Regex("[A-Za-z0-9_-]+").matches(id));SafeHttp.request("https://www.googleapis.com/drive/v3/files/$id","DELETE",token) }
+    }
+
     suspend fun download(token:String,id:String)=withContext(Dispatchers.IO) { require(Regex("[A-Za-z0-9_-]+").matches(id));SafeHttp.request("https://www.googleapis.com/drive/v3/files/$id?alt=media",token=token,maxBytes=128*1024*1024+52) }
 }
 object BackupSchedule {
@@ -78,7 +93,10 @@ class BackupWorker(context:Context,params:WorkerParameters):CoroutineWorker(cont
                 VaultJobs.notice(applicationContext,"backup-auth","Backup needs attention","Open SaldoVault to reconnect Google Drive")
                 scheduleNext();return@withContext Result.success()
             }
-            DriveBackup(repo).upload(auth.accessToken!!,password)
+            val id=DriveFiles(applicationContext,repo).upload(auth.accessToken!!,password)
+            try { DriveBackup(repo).retain(auth.accessToken!!,id);repo.setting("backupRetentionError","") }
+            catch(e:kotlinx.coroutines.CancellationException){throw e}
+            catch(e:Exception){repo.setting("backupRetentionError",e.message?:"Older copies were preserved") }
             repo.setting("backupLastError","");scheduleNext();Result.success()
         }catch(e:kotlinx.coroutines.CancellationException){throw e}
         catch(e:Exception) {

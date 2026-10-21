@@ -1,0 +1,43 @@
+package com.saldovault.app
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.saldovault.app.data.*
+import com.saldovault.core.*
+import kotlinx.coroutines.runBlocking
+import org.junit.*
+import org.junit.runner.RunWith
+import java.math.BigDecimal
+import java.time.Instant
+
+@RunWith(AndroidJUnit4::class)
+class NewScreensTest {
+    @get:Rule val ui=createAndroidComposeRule<MainActivity>()
+    private val repo get()=(InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as VaultApp).repository
+    @Before fun prepare()=runBlocking { repo.seed();repo.setting("language","en");repo.setting("theme","dark");repo.setting("currency","EGP");repo.setting("appLock","false");repo.setting("privacyScreen","false") }
+    @Test fun categoryStudioSearchesNativeIconsAndSavesBilingualCategory() {
+        ui.waitUntil(120000){ui.onAllNodesWithText("More").fetchSemanticsNodes().isNotEmpty()}
+        ui.onNodeWithText("More").performClick();ui.onNodeWithText("Categories & icons").performScrollTo().performClick();ui.onNodeWithText("New category").performClick()
+        ui.onNodeWithText("English name").performTextInput("Travel test")
+        ui.onNodeWithText("Arabic name").performTextInput("سفر تجريبي")
+        ui.onNodeWithText("Choose an icon").performScrollTo().performClick()
+        ui.onNodeWithText("Search in Arabic or English").performTextInput("Wallet")
+        ui.onNodeWithText("Wallet").performClick();ui.onNodeWithText("Save",substring=false).performClick()
+        ui.waitUntil(20000){runBlocking { repo.snapshot().categoryRows().any { it.english=="Travel test"&&it.arabic=="سفر تجريبي"&&it.icon=="lucide:wallet" } }}
+        ui.onNodeWithText("Travel test").performScrollTo().assertIsDisplayed()
+    }
+    @Test fun historicalReportConvertsEuroAndShowsAccountFilter() {
+        runBlocking {
+            repo.createAccount("Report Euro",Currency.EUR,AccountType.ASSET,100000,PaymentMethod.DEBIT,null,"report-euro")
+            val now=Instant.now();repo.saveFx(FxSnapshot("report-rate","synthetic",now,now,null,mapOf(Currency.USD to BigDecimal.ONE,Currency.EUR to BigDecimal.ONE,Currency.EGP to BigDecimal("50"))))
+            repo.postPayment("report-euro","food",2500,EntryKind.EXPENSE,"Report dinner",now,"report-dinner")
+        }
+        ui.waitUntil(120000){ui.onAllNodesWithText("Statistics").fetchSemanticsNodes().isNotEmpty()}
+        ui.onNodeWithText("Statistics").performClick();ui.onNodeWithText("Account",substring=false).performClick();ui.onNodeWithText("Report Euro · EUR").performClick()
+        ui.onNodeWithText("Expenses after refunds · 1250 EGP").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Print / save report as PDF").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Report dinner").performScrollTo().assertIsDisplayed()
+    }
+}

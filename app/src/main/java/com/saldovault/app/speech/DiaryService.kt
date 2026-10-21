@@ -65,6 +65,7 @@ class DiaryService:Service() {
         repo.dao.document(DocumentRow(id,"voice",JSONObject().put("status","recording").put("startedAt",System.currentTimeMillis()).put("transcript","").toString()))
         val processing=scope.launch { process(id) }
         try {
+            DiaryAudio.stopPlayback()
             if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)throw SecurityException("Microphone permission was revoked")
             val min=AudioRecord.getMinBufferSize(16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT)
             require(min>0)
