@@ -1,12 +1,13 @@
 INFO         | Android emulator version 37.2.12.0 (build_id 16428233) (CL:N/A)
 INFO         | Graphics backend: gfxstream
 INFO         | Found systemPath /workspace/toolchains/android-sdk/system-images/android-30/default/x86_64/
-WARNING: cannnot unmap ptr 0x7f43f1e01000 as it is in the protected range from 0x7f4371e00000 to 0x7f43f2000000
+WARNING: cannnot unmap ptr 0x7f5708601000 as it is in the protected range from 0x7f5688600000 to 0x7f5708800000
 INFO         | Changing default hw.initialOrientation to portrait
 
 WARNING      | Please update the emulator to one that supports the feature(s): Vulkan
 INFO         | Feature 'Vulkan' (21) is overridden to 'disabled'
 INFO         | Increasing RAM size to 2048MB
+WARNING      | Downloaded protobuf file is corrupt.
 INFO         | Guest GLES Driver: Auto (ext controls)
 INFO         | emuglConfig_init: vulkan_mode_selected:swiftshader gles_mode_selected:swiftshader
 INFO         | Checking system compatibility:
@@ -16,11 +17,11 @@ INFO         |   Checking: hasSufficientHwGpu
 INFO         |      Ok: Hardware GPU compatibility checks are not required
 INFO         |   Checking: hasSufficientSystem
 INFO         |      Ok: System requirements to run avd: `qa30` are met
-WARNING      | Downloaded protobuf file is corrupt.
 WARNING      | File System is not ext4, disable QuickbootFileBacked feature
 WARNING      | x86_64 emulation may not work without hardware acceleration!
 WARNING      | FeatureControl is requesting a non existing feature.
-INFO         | Storing crashdata in: /tmp/android-unknown/emu-crash-37.2.12.db, detection is enabled for process: 27
+ERROR        | Unable to connect to adb daemon on port: 5037
+INFO         | Storing crashdata in: /tmp/android-unknown/emu-crash-37.2.12.db, detection is enabled for process: 5
 INFO         | Initializing gfxstream backend
 INFO         | startOpenglesRendererImpl: gpu info
 INFO         | 
@@ -70,11 +71,11 @@ INFO         | Monitoring duration of emulator setup.
 WARNING      | Using fallback path for the emulator registration directory.
 WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
 INFO         | Using security allow list from: /workspace/toolchains/android-sdk/emulator/lib/emulator_access.json
-INFO         | The active JSON Web Key Sets can be found here: /workspace/toolchains/qa-emulator-home/avd/running/27/jwks/1a9d2955-dd53-4808-a076-8105aa36f01c/active.jwk
-INFO         | Scanning /workspace/toolchains/qa-emulator-home/avd/running/27/jwks/1a9d2955-dd53-4808-a076-8105aa36f01c for jwk keys.
+INFO         | The active JSON Web Key Sets can be found here: /workspace/toolchains/qa-emulator-home/avd/running/5/jwks/3cd5d7a5-1a93-4729-853e-5343fe389477/active.jwk
+INFO         | Scanning /workspace/toolchains/qa-emulator-home/avd/running/5/jwks/3cd5d7a5-1a93-4729-853e-5343fe389477 for jwk keys.
 INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
 WARNING      | Using fallback path for the emulator registration directory.
-INFO         | Advertising in: /workspace/toolchains/qa-emulator-home/avd/running/pid_27.ini
+INFO         | Advertising in: /workspace/toolchains/qa-emulator-home/avd/running/pid_5.ini
 INFO         | Setting display: 0 configuration to: 480x1000, dpi: 200x200 
 INFO         | setDisplayActiveConfig: id:0, 480x1000
 INFO         | emulatorSetupEnvironment: Environment scene is not required
@@ -82,5 +83,3 @@ USER_INFO    | Emulator is performing a full startup. This may take upto two min
 WARNING      | Failed to process .ini file /workspace/toolchains/qa-emulator-home/emu-update-last-check.ini for reading.
 WARNING      | UpdateCheck: Failure: Error
 WARNING      | UpdateCheck: failed to get the latest version, skipping check (current version '37.2.12-16428233')
-INFO         | Boot completed in 258227 ms
-INFO         | Increasing screen off timeout, logcat buffer size to 2M.

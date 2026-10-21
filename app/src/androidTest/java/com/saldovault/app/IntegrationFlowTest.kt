@@ -9,6 +9,7 @@ import com.saldovault.core.*
 import kotlinx.coroutines.runBlocking
 import org.junit.*
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertEquals
 import org.junit.runner.RunWith
 import android.graphics.Bitmap
 import java.io.File
@@ -45,6 +46,8 @@ class IntegrationFlowTest {
             ui.onNodeWithText(label).performClick()
             listOf("EGP","EUR","USD").forEach { currency->ui.onNode(hasText(currency,substring=false) and hasAnyAncestor(isDialog())).assertIsDisplayed() }
             ui.waitForIdle()
+            val root=InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow
+            assertEquals("Another Android window obscures the capture","com.saldovault.app",root?.packageName?.toString());root?.recycle()
             val shot=InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot();assertNotNull(shot)
             val file=File(repoContext().filesDir,"qa-screenshots/rates-$theme-$language.png");file.parentFile!!.mkdirs();file.outputStream().use { shot.compress(Bitmap.CompressFormat.PNG,100,it) };shot.recycle()
             ui.onNodeWithText(if(language=="ar")"إغلاق"else"Close").performClick()

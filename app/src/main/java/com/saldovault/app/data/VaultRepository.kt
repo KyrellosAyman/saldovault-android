@@ -123,7 +123,8 @@ class VaultRepository(val db:VaultDatabase) {
         .put("accounts",JSONArray(s.accounts.map { JSONObject().put("id",it.id).put("name",it.name).put("currency",it.currency).put("type",it.type).put("archived",it.archived) }))
         .put("entries",JSONArray(s.entries.map(JsonCodec::entry)))
         .put("documents",JSONArray(s.documents.filter { it.kind!="voicechunk" }.map { row->val payload=if(row.kind=="voice")JSONObject(row.payload).put("status","restored").put("audioIncluded",false).toString()else row.payload;JSONObject().put("id",row.id).put("kind",row.kind).put("payload",payload).put("updatedAt",row.updatedAt) })).toString().toByteArray() }
-    suspend fun restoreJson(bytes:ByteArray)=db.withTransaction {
+    suspend fun restoreJson(bytes:ByteArray,expectedFingerprint:String?=null)=db.withTransaction {
+        if(expectedFingerprint!=null)require(fingerprint()==expectedFingerprint) { "Your records changed while the backup was being checked. Nothing was replaced. Retry restore." }
         val j=JSONObject(String(bytes,Charsets.UTF_8));require(j.getInt("schema")==1&&j.getString("package")=="com.saldovault.app")
         val accounts=j.getJSONArray("accounts").objects().map { AccountRow(it.getString("id"),it.getString("name"),Currency.valueOf(it.getString("currency")).name,AccountType.valueOf(it.getString("type")).name,it.getBoolean("archived")) }
         val entries=j.getJSONArray("entries").objects().map(JsonCodec::readEntry)

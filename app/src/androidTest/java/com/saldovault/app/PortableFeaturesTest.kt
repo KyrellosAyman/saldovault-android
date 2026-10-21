@@ -73,4 +73,13 @@ class PortableFeaturesTest {
         val invalid=text+"2026-10-20,EXPENSE,10,USD,euro,food,Bad currency\n"
         assertTrue(runCatching { service.commit(invalid,true) }.isFailure);assertEquals(95000L,repo.snapshot().balance("euro"))
     }
+    @Test fun newerLedgerWriteDuringValidatedRestoreIsNeverLost()=runBlocking {
+        val archive=PortableBackup(context,repo).create(password.toCharArray(),false).also { files+=it }
+        repo.postPayment("euro","food",500,EntryKind.EXPENSE,"Before restore",java.time.Instant.now(),"before-restore")
+        val restore=PortableBackup(context,repo) { repo.postPayment("euro","transport",700,EntryKind.EXPENSE,"Arrived during restore",java.time.Instant.now(),"during-restore") }
+        val result=runCatching { restore.restore(archive,password.toCharArray()) }
+        assertTrue(result.isFailure);assertTrue(result.exceptionOrNull()!!.message.orEmpty().contains("records changed"))
+        val s=repo.snapshot();assertEquals(98800L,s.balance("euro"));assertTrue(s.entries.any { it.idempotencyKey=="before-restore" });assertTrue(s.entries.any { it.idempotencyKey=="during-restore" })
+    }
+
 }

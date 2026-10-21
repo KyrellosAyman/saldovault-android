@@ -25,10 +25,10 @@ object DriveAccess {
 data class DriveCopy(val id:String,val name:String,val createdAt:String,val verified:Boolean=false)
 class DriveBackup(private val repo:VaultRepository) {
     suspend fun encrypted(password:CharArray)=withContext(Dispatchers.IO) { var plain:ByteArray?=null;try { plain=repo.exportJson();BackupCrypto.encrypt(plain,password) }finally{plain?.fill(0);password.fill('\u0000')} }
-    suspend fun restore(bytes:ByteArray,password:CharArray)=withContext(Dispatchers.IO) {
+    suspend fun restore(bytes:ByteArray,password:CharArray,expectedFingerprint:String?=null)=withContext(Dispatchers.IO) {
         var decoded:ByteArray?=null
-        try { decoded=BackupCrypto.decrypt(bytes,password);repo.db.withTransaction {
-            repo.restoreJson(decoded!!)
+        try { val expected=expectedFingerprint?:repo.fingerprint();decoded=BackupCrypto.decrypt(bytes,password);repo.db.withTransaction {
+            repo.restoreJson(decoded!!,expected)
             // A new phone must explicitly reconnect Drive and establish its own local lock.
             repo.setting("backupEnabled","false");repo.setting("appLock","false")
             repo.setting("backupLastError","Restore complete. Reconnect Drive and re-enable scheduled backup and app lock on this phone.")

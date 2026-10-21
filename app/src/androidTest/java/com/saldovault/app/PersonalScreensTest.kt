@@ -25,7 +25,7 @@ class PersonalScreensTest {
         runBlocking { repo.postPayment("ui-personal-bank","food",2500,EntryKind.EXPENSE,text,Instant.now()) }
         ui.waitUntil(120000){ui.onAllNodesWithText("Search entries").fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText("Search entries").performScrollTo().performTextInput(text)
-        ui.onNodeWithText(text).performScrollTo().performClick()
+        ui.onNode(hasText(text) and hasClickAction() and !hasSetTextAction()).performScrollTo().performClick()
         ui.onNodeWithText("Correct transaction").performScrollTo().performClick()
         ui.onNodeWithText("Amount in account currency · EGP").performScrollTo().performTextReplacement("30")
         ui.onNodeWithText("Tags · optional · comma separated").performScrollTo().performTextInput("رحلة, VIP")
@@ -44,13 +44,29 @@ class PersonalScreensTest {
         val suffix=java.util.UUID.randomUUID().toString();val text="UI split "+suffix.take(6)
         runBlocking { repo.split("ui-personal-bank",listOf("food" to 1000L,"transport" to 2000L,"groceries" to 3000L),text,Instant.now(),suffix) }
         ui.waitUntil(120000){ui.onAllNodesWithText("Search entries").fetchSemanticsNodes().isNotEmpty()}
-        ui.onNodeWithText("Search entries").performScrollTo().performTextInput(text);ui.onNodeWithText(text).performScrollTo().performClick();ui.onNodeWithText("Correct transaction").performScrollTo().performClick()
+        ui.onNodeWithText("Search entries").performScrollTo().performTextInput(text);ui.onNode(hasText(text) and hasClickAction() and !hasSetTextAction()).performScrollTo().performClick();ui.onNodeWithText("Correct transaction").performScrollTo().performClick()
         ui.onNodeWithText("Correct split purchase").assertIsDisplayed()
         ui.onAllNodesWithText("Amount · EGP")[0].performScrollTo().performTextReplacement("15")
         ui.onNodeWithText("Correction reason").performScrollTo().performTextInput("Three-part receipt")
         ui.onNodeWithText("Save",substring=false).performClick()
         ui.waitUntil(30000){runBlocking { repo.snapshot().entries.any { it.note==text&&it.idempotencyKey.startsWith("correction:") } }}
         runBlocking { val e=repo.snapshot().entries.first { it.note==text&&it.idempotencyKey.startsWith("correction:") };assertEquals(4,e.postings.size);assertEquals(-6500L,e.postings.first { it.accountId=="ui-personal-bank" }.signedMinor) }
+    }
+
+    @Test fun budgetGraphUsesScopedHistoricalEuroSpendingAndShowsOverspend() {
+        val suffix=java.util.UUID.randomUUID().toString().take(8);val account="budget-euro:$suffix";val title="Budget $suffix"
+        runBlocking {
+            repo.createAccount("Budget Euro $suffix",Currency.EUR,AccountType.ASSET,100000,PaymentMethod.DEBIT,null,account)
+            val now=Instant.now();repo.saveFx(FxSnapshot("budget-rate:$suffix","synthetic",now,now,null,mapOf(Currency.USD to java.math.BigDecimal.ONE,Currency.EUR to java.math.BigDecimal.ONE,Currency.EGP to java.math.BigDecimal("50"))))
+            repo.postPayment(account,"food",2500,EntryKind.EXPENSE,"Budget dinner",now,"budget-dinner:$suffix")
+            com.saldovault.app.integration.SavingsPlans(repo).budget("budget:$suffix",title,Money(100000,Currency.EGP),account,"food",BudgetRollover.UNUSED)
+        }
+        ui.waitUntil(120000){ui.onAllNodesWithText("More").fetchSemanticsNodes().isNotEmpty()}
+        ui.onNodeWithText("More").performClick();ui.onNodeWithText("Budgets",substring=false).performScrollTo().performClick()
+        ui.onNodeWithText(title).performScrollTo().assertIsDisplayed()
+        ui.onNodeWithTag("budget-details:budget:$suffix").performScrollTo().performClick()
+        ui.waitUntil(30000){ui.onAllNodesWithText("Net spending: 1250 EGP").fetchSemanticsNodes().isNotEmpty()}
+        ui.onNodeWithText("Over budget by 250 EGP").performScrollTo().assertIsDisplayed();ui.onNodeWithText("Cumulative spending").performScrollTo().assertIsDisplayed()
     }
 
 }

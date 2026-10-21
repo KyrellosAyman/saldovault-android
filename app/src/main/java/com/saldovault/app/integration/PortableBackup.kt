@@ -17,7 +17,7 @@ import java.util.UUID
 import java.util.zip.*
 
 /** Private staging stores only encrypted files. Database replacement happens after full authentication. */
-class PortableBackup(private val context:Context,private val repo:VaultRepository) {
+class PortableBackup(private val context:Context,private val repo:VaultRepository,private val beforeCommit:suspend()->Unit = {}) {
     private fun sha(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
     suspend fun create(password:CharArray,includeAudio:Boolean):File=withContext(Dispatchers.IO) { DiaryAudio.lock.withLock {
         val file=File.createTempFile("portable-",".svbackup",context.cacheDir)
@@ -57,10 +57,11 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
         val staged=mutableListOf<File>();val root=File(context.noBackupFilesDir,"restore-${UUID.randomUUID()}").apply { check(mkdirs()) }
         var committed=false
         try {
+            val expected=repo.fingerprint()
             require(repo.metadata(listOf("voice")).docs("voice").none { JSONObject(it.payload).optString("status") in setOf("recording","processing") }) { "Stop audio capture and processing before restoring" }
             val prefix=ByteArray(8);file.inputStream().use { DataInputStream(it).readFully(prefix) }
             if(!FramedBackup.isFormat(prefix)) {
-                require(file.length()<=128*1024*1024+52);DriveBackup(repo).restore(file.readBytes(),password);return@withLock
+                require(file.length()<=128*1024*1024+52);DriveBackup(repo).restore(file.readBytes(),password,expected);return@withLock
             }
             var data:ByteArray?=null;var manifest:JSONObject?=null;var total=0L
             val audio=mutableMapOf<String,Pair<File,String>>();val sizes=mutableMapOf<String,Int>();val seen=mutableSetOf<String>();val secrets=DeviceSecrets(context)
@@ -115,8 +116,9 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
                 val target=File(folder,"$seq.pcm.aes");check(source.renameTo(target))
                 DocumentRow("chunk:$session:$seq","voicechunk",JSONObject().put("session",session).put("sequence",seq).put("path",target.absolutePath).put("status",item.getString("status")).put("transcript",item.optString("transcript")).put("startSample",start).put("newSamples",fresh).put("overlapSamples",overlap).toString())
             }
+            beforeCommit()
             repo.db.withTransaction {
-                repo.restoreJson(payload)
+                repo.restoreJson(payload,expected)
                 chunks.forEach { repo.dao.document(it) }
                 repo.metadata(listOf("voice")).docs("voice").forEach { row->val voice=JSONObject(row.payload);val own=chunks.filter { JSONObject(it.payload).getString("session")==row.id };val pending=own.any { JSONObject(it.payload).getString("status")!="done" };repo.dao.document(row.copy(payload=voice.put("audioIncluded",own.isNotEmpty()).put("status",if(pending)"interrupted"else"restored").toString())) }
                 repo.setting("backupEnabled","false");repo.setting("appLock","false");repo.setting("backupLastError","Restore complete. Reconnect Drive and re-enable scheduled backup and app lock on this phone.")

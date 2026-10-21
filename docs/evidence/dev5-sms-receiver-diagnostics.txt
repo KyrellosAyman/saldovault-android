@@ -1,0 +1,116 @@
+--------- beginning of kernel
+--------- beginning of main
+--------- beginning of system
+10-21 06:03:10.241   265   265 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+10-21 06:03:10.819   265   265 I AndroidRuntime: Using default boot image
+10-21 06:03:10.820   265   265 I AndroidRuntime: Leaving lock profiling enabled
+10-21 06:03:13.935   266   266 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+10-21 06:03:16.193   266   266 I AndroidRuntime: Using default boot image
+10-21 06:03:16.193   266   266 I AndroidRuntime: Leaving lock profiling enabled
+10-21 06:05:09.464   735   735 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+10-21 06:05:11.246   786   786 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+10-21 06:07:13.517   520   548 W BroadcastQueue: Timeout of broadcast BroadcastRecord{4416a92 u0 android.intent.action.LOCKED_BOOT_COMPLETED} - receiver=android.os.BinderProxy@1e768c1, started 61940ms ago
+10-21 06:07:13.518   520   548 W BroadcastQueue: Receiver during timeout of BroadcastRecord{4416a92 u0 android.intent.action.LOCKED_BOOT_COMPLETED} : ResolveInfo{7b89866 com.android.deskclock/.AlarmInitReceiver m=0x108000}
+10-21 06:07:45.749  1271  1271 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+10-21 06:07:45.806   520   520 D AndroidRuntime: Shutting down VM
+--------- beginning of crash
+10-21 06:07:45.887   520   520 E AndroidRuntime: *** FATAL EXCEPTION IN SYSTEM PROCESS: main
+10-21 06:07:45.887   520   520 E AndroidRuntime: java.lang.IllegalStateException: Lost network stack
+10-21 06:07:45.887   520   520 E AndroidRuntime: 	at android.net.ConnectivityModuleConnector.maybeCrashWithTerribleFailure(ConnectivityModuleConnector.java:335)
+10-21 06:07:45.887   520   520 E AndroidRuntime: 	at android.net.ConnectivityModuleConnector.access$400(ConnectivityModuleConnector.java:51)
+10-21 06:07:45.887   520   520 E AndroidRuntime: 	at android.net.ConnectivityModuleConnector$ModuleServiceConnection.onServiceDisconnected(ConnectivityModuleConnector.java:281)
+10-21 06:07:45.887   520   520 E AndroidRuntime: 	at android.app.LoadedApk$ServiceDispatcher.doDeath(LoadedApk.java:1973)
+10-21 06:07:45.887   520   520 E AndroidRuntime: 	at android.app.LoadedApk$ServiceDispatcher$RunConnection.run(LoadedApk.java:1988)
+10-21 06:07:45.887   520   520 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:938)
+10-21 06:07:45.887   520   520 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+10-21 06:07:45.887   520   520 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
+10-21 06:07:45.887   520   520 E AndroidRuntime: 	at com.android.server.SystemServer.run(SystemServer.java:622)
+10-21 06:07:45.887   520   520 E AndroidRuntime: 	at com.android.server.SystemServer.main(SystemServer.java:408)
+10-21 06:07:45.887   520   520 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+10-21 06:07:45.887   520   520 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+10-21 06:07:45.887   520   520 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:925)
+10-21 06:07:46.653  1271  1271 I AndroidRuntime: Using default boot image
+10-21 06:07:46.654  1271  1271 I AndroidRuntime: Leaving lock profiling enabled
+10-21 06:07:52.982   948   948 D AndroidRuntime: Shutting down VM
+10-21 06:07:53.029  1190  1190 D AndroidRuntime: Shutting down VM
+10-21 06:07:53.037  1310  1310 D AndroidRuntime: Shutting down VM
+10-21 06:07:53.050   948   948 E AndroidRuntime: FATAL EXCEPTION: main
+10-21 06:07:53.050   948   948 E AndroidRuntime: Process: com.android.phone, PID: 948
+10-21 06:07:53.050   948   948 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+10-21 06:07:53.093  1190  1190 E AndroidRuntime: FATAL EXCEPTION: main
+10-21 06:07:53.093  1190  1190 E AndroidRuntime: Process: com.android.bluetooth, PID: 1190
+10-21 06:07:53.093  1190  1190 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+10-21 06:07:53.112  1310  1310 E AndroidRuntime: FATAL EXCEPTION: main
+10-21 06:07:53.112  1310  1310 E AndroidRuntime: PID: 1310
+10-21 06:07:53.112  1310  1310 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+10-21 06:07:58.951  1271  1271 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+10-21 06:07:59.223  1271  1271 D AndroidRuntime: Shutting down VM
+10-21 06:07:59.252  1271  1271 E AndroidRuntime: FATAL EXCEPTION: main
+10-21 06:07:59.252  1271  1271 E AndroidRuntime: PID: 1271
+10-21 06:07:59.252  1271  1271 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke interface method 'void android.view.accessibility.IAccessibilityManager.registerUiTestAutomationService(android.os.IBinder, android.accessibilityservice.IAccessibilityServiceClient, android.accessibilityservice.AccessibilityServiceInfo, int)' on a null object reference
+10-21 06:07:59.252  1271  1271 E AndroidRuntime: 	at android.app.UiAutomationConnection.registerUiTestAutomationServiceLocked(UiAutomationConnection.java:456)
+10-21 06:07:59.252  1271  1271 E AndroidRuntime: 	at android.app.UiAutomationConnection.connect(UiAutomationConnection.java:106)
+10-21 06:07:59.252  1271  1271 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:243)
+10-21 06:07:59.252  1271  1271 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:219)
+10-21 06:07:59.252  1271  1271 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:31)
+10-21 06:07:59.252  1271  1271 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+10-21 06:07:59.252  1271  1271 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+10-21 06:07:59.252  1271  1271 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+10-21 06:07:59.252  1271  1271 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:399)
+10-21 06:07:59.277  1271  1271 E AndroidRuntime: Error reporting crash
+10-21 06:07:59.277  1271  1271 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+10-21 06:07:59.277  1271  1271 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+10-21 06:07:59.277  1271  1271 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:540)
+10-21 06:07:59.277  1271  1271 E AndroidRuntime: 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:348)
+10-21 06:07:59.277  1271  1271 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+10-21 06:07:59.277  1271  1271 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:306)
+10-21 06:07:59.277  1271  1271 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:134)
+10-21 06:07:59.277  1271  1271 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4558)
+10-21 06:07:59.277  1271  1271 E AndroidRuntime: 	at android.app.ActivityManager$1.create(ActivityManager.java:4555)
+10-21 06:07:59.277  1271  1271 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:43)
+10-21 06:07:59.277  1271  1271 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:4546)
+10-21 06:07:59.277  1271  1271 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:158)
+10-21 06:07:59.277  1271  1271 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1073)
+10-21 06:07:59.277  1271  1271 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1068)
+10-21 06:07:59.277  1271  1271 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2203)
+10-21 06:08:01.722  1386  1386 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+10-21 06:08:01.799  1386  1386 I AndroidRuntime: Using default boot image
+10-21 06:08:01.800  1386  1386 I AndroidRuntime: Leaving lock profiling enabled
+10-21 06:08:04.306  1397  1397 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+10-21 06:08:04.364  1397  1397 I AndroidRuntime: Using default boot image
+10-21 06:08:04.364  1397  1397 I AndroidRuntime: Leaving lock profiling enabled
+10-21 06:09:48.501  1725  1725 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+10-21 06:09:49.326  1760  1760 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+10-21 06:10:25.385  1643  1643 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+10-21 06:12:09.481  2203  2203 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+10-21 06:12:38.193  2508  2508 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+10-21 06:13:05.260  2658  2658 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+10-21 06:13:25.101  2978  2978 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+10-21 06:13:25.289  2978  2978 I AndroidRuntime: Using default boot image
+10-21 06:13:25.304  2978  2978 I AndroidRuntime: Leaving lock profiling enabled
+10-21 06:13:31.796  2978  2978 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+10-21 06:13:32.948  2978  2978 D AndroidRuntime: Shutting down VM
+10-21 06:14:08.903  1504  1534 W BroadcastQueue: Timeout of broadcast BroadcastRecord{8a1b61c u0 android.intent.action.BOOT_COMPLETED} - receiver=android.os.BinderProxy@c6d0c8a, started 60005ms ago
+10-21 06:14:08.904  1504  1534 W BroadcastQueue: Receiver during timeout of BroadcastRecord{8a1b61c u0 android.intent.action.BOOT_COMPLETED} : BroadcastFilter{9753f18 1001/u0 ReceiverList{fc92fb 1903 com.android.phone/1001/u0 remote:c6d0c8a}}
+10-21 06:15:06.674  3143  3143 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+10-21 06:15:06.714  3143  3143 I AndroidRuntime: Using default boot image
+10-21 06:15:06.717  3143  3143 I AndroidRuntime: Leaving lock profiling enabled
+10-21 06:15:08.007  3143  3143 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+10-21 06:15:08.908  1504  1534 W BroadcastQueue: Timeout of broadcast BroadcastRecord{8a1b61c u0 android.intent.action.BOOT_COMPLETED} - receiver=android.os.BinderProxy@76bd765, started 60002ms ago
+10-21 06:15:08.909  1504  1534 W BroadcastQueue: Receiver during timeout of BroadcastRecord{8a1b61c u0 android.intent.action.BOOT_COMPLETED} : BroadcastFilter{69430eb 1001/u0 ReceiverList{1a9ac3a 1903 com.android.phone/1001/u0 remote:76bd765}}
+10-21 06:15:51.352  1504  2363 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.saldovault.app flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+10-21 06:15:51.361  1504  1534 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.saldovault.app flg=0x4000010 (has extras) } to com.android.packageinstaller/.PackageInstalledReceiver
+10-21 06:15:51.361  1504  1534 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.saldovault.app flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+10-21 06:15:51.362  1504  1534 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.saldovault.app.test flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+10-21 06:15:51.372  1504  1534 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.saldovault.app.test flg=0x4000010 (has extras) } to com.android.packageinstaller/.PackageInstalledReceiver
+10-21 06:15:51.372  1504  1534 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.saldovault.app.test flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+10-21 06:17:24.041  3143  3143 D AndroidRuntime: Shutting down VM
+10-21 06:17:45.662  3592  3592 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+10-21 06:17:45.707  3592  3592 I AndroidRuntime: Using default boot image
+10-21 06:17:45.717  3592  3592 I AndroidRuntime: Leaving lock profiling enabled
+10-21 06:17:46.900  3592  3592 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+10-21 06:18:03.525  3592  3592 D AndroidRuntime: Shutting down VM
+10-21 06:19:06.684  3722  3722 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+10-21 06:19:06.773  3722  3722 I AndroidRuntime: Using default boot image
+10-21 06:19:06.774  3722  3722 I AndroidRuntime: Leaving lock profiling enabled
+10-21 06:19:09.321  3722  3722 D AndroidRuntime: Calling main entry com.android.commands.am.Am

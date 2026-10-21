@@ -6,6 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.room.withTransaction
 import com.saldovault.app.data.*
@@ -158,6 +159,8 @@ import java.util.UUID
 @Composable fun PlansPage(s:VaultState,model:VaultModel,kind:String,onAdd:()->Unit,onEdit:(String)->Unit) {
     Button(onClick=onAdd){Text(if(kind=="budgets")tr("New budget","ميزانية جديدة")else tr("New savings goal","هدف ادخار جديد"))}
     val month=YearMonth.now(ZoneId.of("Africa/Cairo"))
+    var details by rememberSaveable { mutableStateOf<String?>(null) }
+    details?.let { BudgetDetails(s,it){details=null} }
     var showArchived by rememberSaveable(kind) { mutableStateOf(false) }
     Row { Checkbox(showArchived,{showArchived=it});Text(tr("Show archived plans","عرض الخطط المؤرشفة"),modifier=Modifier.weight(1f)) }
     s.docs(kind).filter { showArchived||!JSONObject(it.payload).optBoolean("archived",false) }.forEach { row->
@@ -181,6 +184,7 @@ import java.util.UUID
                 if(period?.complete==false)Notice(tr("Incomplete: a historical conversion is missing.","غير مكتمل: تحويل تاريخي غير متاح."))
                 if(current>allowance)Text(tr("Over budget by ","تجاوز الميزانية بـ ")+money(Math.subtractExact(current,allowance),currency),color=MaterialTheme.colorScheme.error)
             }
+            if(kind=="budgets")TextButton(onClick={details=row.id},modifier=Modifier.testTag("budget-details:${row.id}")){Text(tr("Budget history & graph","تاريخ الميزانية والرسم"))}
             FlowRow { TextButton(onClick={onEdit(row.id)}){Text(tr("Edit plan","تعديل الخطة"))};TextButton(onClick={model.execute { SavingsPlans(model.repo).archive(row.id,!j.optBoolean("archived",false)) }}){Text(if(j.optBoolean("archived",false))tr("Restore plan","استعادة الخطة")else tr("Archive plan","أرشفة الخطة"))} }
         }
     }

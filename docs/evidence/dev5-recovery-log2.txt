@@ -1,0 +1,83 @@
+--------- beginning of system
+10-21 06:09:25.306  1504  1504 I SystemServiceManager: Starting com.android.server.wifi.WifiService
+10-21 06:09:25.343  1504  1523 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+--------- beginning of main
+10-21 06:09:25.382  1504  1504 V NetworkScoreManager: registerNetworkScoreCallback: callback=com.android.server.wifi.WifiNetworkScoreCache@a63e829, executor=com.android.wifi.x.android.os.HandlerExecutor@5fc87ae
+10-21 06:09:25.850  1504  1504 W system_server: Verification of void com.android.server.wifi.WifiMetrics.dump(java.io.FileDescriptor, java.io.PrintWriter, java.lang.String[]) took 140.671ms (49249.67 bytecodes/s) (108184B approximate peak alloc)
+10-21 06:09:27.315  1504  1504 W system_server: Verification of boolean com.android.server.wifi.p2p.SupplicantP2pIfaceHal.startWpsPinKeypad(java.lang.String, java.lang.String) took 105.012ms (1237.94 bytecodes/s) (4472B approximate peak alloc)
+10-21 06:09:27.356  1504  1504 D WifiCountryCode: mDefaultCountryCode null
+10-21 06:09:27.409  1504  1504 I WifiContext: Found Wifi Resources APK at: com.android.wifi.resources
+10-21 06:09:27.696  1397  1409 I zygote  : Background young concurrent copying GC freed 20899(1371KB) AllocSpace objects, 9(376KB) LOS objects, 36% free, 3583KB/5605KB, paused 8.198ms total 676.738ms
+--------- beginning of kernel
+10-21 06:09:28.365     0     0 I init    : Sending signal 9 to service 'idmap2d' (pid 1564) process group...
+10-21 06:09:25.758  1504  1523 I chatty  : uid=1000(system) android.io identical 4 lines
+10-21 06:09:25.792  1504  1523 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+10-21 06:09:28.358  1504  1518 W OverlayManager: service 'idmap' died
+10-21 06:09:28.385     0     0 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 1564 in 19ms
+10-21 06:09:28.390     0     0 I init    : Control message: Processed ctl.stop for 'idmap2d' from pid: 1504 (system_server)
+10-21 06:09:28.408     0     0 I init    : Service 'idmap2d' (pid 1564) received signal 9
+10-21 06:09:28.470  1504  1504 D WifiOpenNetworkNotifier: Settings toggle enabled=true
+10-21 06:09:28.738  1504  1504 W HalDevMgr: isWifiStarted called but mWifi is null!?
+10-21 06:09:28.738  1504  1504 W HalDevMgr: isWifiStarted called but mWifi is null!?
+10-21 06:09:28.788  1504  1504 D WakeupController: WifiWake enabled
+10-21 06:09:28.793  1504  1504 E HistoricalRegistry: Interaction before persistence initialized
+10-21 06:09:28.811  1504  1504 E WifiClientModeImpl: getWifiLinkLayerStats called without an interface
+10-21 06:09:29.150  1504  1504 I WifiService: Registering wifi
+10-21 06:09:29.165  1504  1504 D SystemServerTiming: StartWifi took to complete: 3885ms
+10-21 06:09:29.166  1504  1504 I SystemServerTiming: StartWifiScanning
+10-21 06:09:29.167  1504  1504 I SystemServiceManager: Starting com.android.server.wifi.scanner.WifiScanningService
+10-21 06:09:29.168  1504  1504 I WifiScanningService: Creating wifiscanner
+10-21 06:09:29.227  1504  1504 I WifiScanningService: Publishing wifiscanner
+10-21 06:09:29.247  1504  1504 D SystemServerTiming: StartWifiScanning took to complete: 80ms
+10-21 06:09:29.248  1504  1504 I SystemServerTiming: StartWifiP2P
+10-21 06:09:29.249  1504  1504 I SystemServiceManager: Starting com.android.server.wifi.p2p.WifiP2pService
+10-21 06:09:29.550  1504  1504 W HalDevMgr: isWifiStarted called but mWifi is null!?
+10-21 06:09:29.563  1504  1504 I WifiP2pService: Registering wifip2p
+10-21 06:09:29.566  1504  1504 D SystemServerTiming: StartWifiP2P took to complete: 319ms
+10-21 06:09:29.567  1504  1504 I SystemServerTiming: StartConnectivityService
+10-21 06:09:29.908  1504  1504 D ConnectivityService: ConnectivityService starting up
+10-21 06:09:29.948  1504  1504 D ConnectivityService: wifiOnly=false
+10-21 06:09:30.004  1504  1504 D CompatibilityChangeReporter: Compat change id reported: 147600208; UID 1000; state: ENABLED
+10-21 06:09:30.180  1504  1504 D SystemServerTiming: StartConnectivityService took to complete: 613ms
+10-21 06:09:30.180  1504  1504 I SystemServerTiming: StartNsdService
+10-21 06:09:30.194  1504  1504 D NsdService: Network service discovery is enabled
+10-21 06:09:30.266  1504  1504 D SystemServerTiming: StartNsdService took to complete: 85ms
+10-21 06:09:30.266  1504  1504 I SystemServerTiming: StartSystemUpdateManagerService
+10-21 06:09:30.269  1504  1504 I SystemUpdateManagerService: No existing info file /data/system/system-update-info.xml
+10-21 06:09:30.276  1504  1504 D SystemServerTiming: StartSystemUpdateManagerService took to complete: 9ms
+10-21 06:09:30.276  1504  1504 I SystemServerTiming: StartUpdateLockService
+10-21 06:09:30.281  1504  1504 D SystemServerTiming: StartUpdateLockService took to complete: 4ms
+10-21 06:09:30.281  1504  1504 I SystemServerTiming: StartNotificationManager
+10-21 06:09:30.281  1504  1504 I SystemServiceManager: Starting com.android.server.notification.NotificationManagerService
+10-21 06:09:30.496   431   431 W livelock: sample 4.420s
+10-21 06:09:30.603  1397  1409 I zygote  : Background young concurrent copying GC freed 42467(1680KB) AllocSpace objects, 1(16KB) LOS objects, 30% free, 3870KB/5605KB, paused 11.035ms total 359.831ms
+10-21 06:09:30.869  1504  1504 D ConditionProviders.SCP: new ScheduleConditionProvider()
+10-21 06:09:31.082  1504  1504 I NotificationAssistants: Read notification assistant permissions from xml
+10-21 06:09:31.097  1504  1504 I ConditionProviders: Read condition provider permissions from xml
+10-21 06:09:31.098  1504  1504 I ConditionProviders: Read condition provider permissions from xml
+10-21 06:09:31.108  1504  1504 D NotificationAssistants: Approving default notification assistant for user 0
+10-21 06:09:31.128  1504  1504 I ConditionProviders:  Allowing condition provider android.ext.services/android.ext.services.notification.Assistant
+10-21 06:09:31.315  1504  1504 W SystemServiceManager: Service com.android.server.notification.NotificationManagerService took 606 ms in onStart
+10-21 06:09:31.381  1504  1504 D SystemServerTiming: StartNotificationManager took to complete: 1100ms
+10-21 06:09:31.381  1504  1504 I SystemServerTiming: StartDeviceMonitor
+10-21 06:09:31.382  1504  1504 I SystemServiceManager: Starting com.android.server.storage.DeviceStorageMonitorService
+10-21 06:09:31.488  1504  1504 D SystemServerTiming: StartDeviceMonitor took to complete: 106ms
+10-21 06:09:31.488  1504  1504 I SystemServerTiming: StartLocationManagerService
+10-21 06:09:31.489  1504  1504 I SystemServiceManager: Starting com.android.server.location.LocationManagerService$Lifecycle
+10-21 06:09:31.557  1504  1504 D SystemServerTiming: StartLocationManagerService took to complete: 69ms
+10-21 06:09:31.558  1504  1504 I SystemServerTiming: StartCountryDetectorService
+10-21 06:09:31.568  1504  1504 D SystemServerTiming: StartCountryDetectorService took to complete: 11ms
+10-21 06:09:31.568  1504  1504 I SystemServerTiming: StartTimeDetectorService
+10-21 06:09:31.569  1504  1504 I SystemServiceManager: Starting com.android.server.timedetector.TimeDetectorService$Lifecycle
+10-21 06:09:31.605  1504  1504 D SystemServerTiming: StartTimeDetectorService took to complete: 36ms
+10-21 06:09:31.605  1504  1504 I SystemServerTiming: StartTimeZoneDetectorService
+10-21 06:09:31.606  1504  1504 I SystemServiceManager: Starting com.android.server.timezonedetector.TimeZoneDetectorService$Lifecycle
+10-21 06:09:31.615  1504  1504 D SystemServerTiming: StartTimeZoneDetectorService took to complete: 9ms
+10-21 06:09:31.615  1504  1504 I SystemServerTiming: StartSearchManagerService
+10-21 06:09:31.615  1504  1504 I SystemServiceManager: Starting com.android.server.search.SearchManagerService$Lifecycle
+10-21 06:09:31.641  1504  1504 D SystemServerTiming: StartSearchManagerService took to complete: 25ms
+10-21 06:09:31.642  1504  1504 I SystemServerTiming: StartWallpaperManagerService
+10-21 06:09:31.642  1504  1504 I SystemServiceManager: Starting com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+10-21 06:09:31.688  1504  1504 D SystemServerTiming: StartWallpaperManagerService took to complete: 46ms
+10-21 06:09:31.688  1504  1504 I SystemServerTiming: StartAudioService
+10-21 06:09:31.689  1504  1504 I SystemServiceManager: Starting com.android.server.audio.AudioService$Lifecycle

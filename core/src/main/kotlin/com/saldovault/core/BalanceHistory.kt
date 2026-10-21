@@ -19,7 +19,7 @@ object BalanceHistory {
                 ordered[cursor++].postings.filter { it.accountId in ids }.forEach { p->balances[p.accountId]=balances.getValue(p.accountId)+BigInteger.valueOf(p.signedMinor) }
             }
             while(rateCursor<fx.size&&fx[rateCursor].effectiveAt<end)current=fx[rateCursor++]
-            val result=Valuator.total(selected.map { Money(balances.getValue(it.id).longValueExact(),it.currency) },target,current)
+            val result=Valuator.total(selected.map { Money(balances.getValue(it.id).let { n->if(n.bitLength()>63)throw ArithmeticException("Balance exceeds supported integer range");n.toLong() },it.currency) },target,current)
             BalancePoint(day,result.total,result.complete,current?.id)
         }.toList()
     }

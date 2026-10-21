@@ -30,4 +30,14 @@ class PersonalFinanceTest {
         val native=BalanceHistory.daily(accounts,entries,emptyList(),Currency.EUR,LocalDate.of(2026,10,20),LocalDate.of(2026,10,20),"eur")
         assertEquals(10000L,native.single().total.minor);assertTrue(native.single().complete)
     }
+    @Test fun historyPreservesMinimumLongAndRejectsOverflowWithoutNewerAndroidApi() {
+        val at=Instant.parse("2026-10-20T09:00:00Z");val day=LocalDate.of(2026,10,20)
+        val accounts=listOf(Account("asset","Asset",Currency.EGP,AccountType.ASSET),Account("equity1","Equity",Currency.EGP,AccountType.EQUITY),Account("equity2","Equity",Currency.EGP,AccountType.EQUITY))
+        val low=JournalEntry("low","low",EntryKind.OPENING,at,"Minimum",listOf(Posting("asset",Long.MIN_VALUE,Currency.EGP),Posting("equity1",Long.MAX_VALUE,Currency.EGP),Posting("equity2",1,Currency.EGP)))
+        low.validate(accounts.associateBy { it.id });assertEquals(Long.MIN_VALUE,BalanceHistory.daily(accounts,listOf(low),emptyList(),Currency.EGP,day,day,"asset").single().total.minor)
+        val high=JournalEntry("high","high",EntryKind.OPENING,at,"Maximum",listOf(Posting("asset",Long.MAX_VALUE,Currency.EGP),Posting("equity1",-Long.MAX_VALUE,Currency.EGP)))
+        val extra=JournalEntry("extra","extra",EntryKind.ADJUSTMENT,at,"Overflow",listOf(Posting("asset",1,Currency.EGP),Posting("equity1",-1,Currency.EGP)))
+        assertTrue(runCatching { BalanceHistory.daily(accounts,listOf(high,extra),emptyList(),Currency.EGP,day,day,"asset") }.isFailure)
+    }
+
 }

@@ -17,4 +17,16 @@ class ColorContrastTest {
     }
     @Test fun blackGoldTextPairsMeetNormalTextContrast(){verify(true)}
     @Test fun porcelainTextPairsMeetNormalTextContrast(){verify(false)}
+    @Test fun allNormalTextRolesRemainReadableAcrossNeutralSurfaces() {
+        for(dark in listOf(false,true)) {
+            val c=vaultColorScheme(dark)
+            val surfaces=listOf(c.background,c.surface,c.surfaceContainerLowest,c.surfaceContainerLow,c.surfaceContainer,c.surfaceContainerHigh,c.surfaceContainerHighest,c.surfaceDim,c.surfaceBright)
+            val text=listOf(c.onSurface,c.onSurfaceVariant,c.primary,c.secondary,c.tertiary,c.error)
+            for((index,background)in surfaces.withIndex())for((role,foreground)in text.withIndex()) {
+                val a=luminance(foreground);val b=luminance(background);val ratio=(maxOf(a,b)+.05)/(minOf(a,b)+.05)
+                assertTrue("Text role $role on neutral surface $index in dark=$dark: $ratio",ratio>=4.5)
+            }
+        }
+    }
+
 }
