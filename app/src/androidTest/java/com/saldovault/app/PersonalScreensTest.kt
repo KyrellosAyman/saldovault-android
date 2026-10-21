@@ -25,6 +25,7 @@ class PersonalScreensTest {
         runBlocking { repo.postPayment("ui-personal-bank","food",2500,EntryKind.EXPENSE,text,Instant.now()) }
         ui.waitUntil(120000){ui.onAllNodesWithText("Search entries").fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText("Search entries").performScrollTo().performTextInput(text)
+        ui.waitUntil(30000){ui.onAllNodes(hasText(text) and hasClickAction() and !hasSetTextAction()).fetchSemanticsNodes().size==1}
         ui.onNode(hasText(text) and hasClickAction() and !hasSetTextAction()).performScrollTo().performClick()
         ui.onNodeWithText("Correct transaction").performScrollTo().performClick()
         ui.onNodeWithText("Amount in account currency · EGP").performScrollTo().performTextReplacement("30")
@@ -44,7 +45,8 @@ class PersonalScreensTest {
         val suffix=java.util.UUID.randomUUID().toString();val text="UI split "+suffix.take(6)
         runBlocking { repo.split("ui-personal-bank",listOf("food" to 1000L,"transport" to 2000L,"groceries" to 3000L),text,Instant.now(),suffix) }
         ui.waitUntil(120000){ui.onAllNodesWithText("Search entries").fetchSemanticsNodes().isNotEmpty()}
-        ui.onNodeWithText("Search entries").performScrollTo().performTextInput(text);ui.onNode(hasText(text) and hasClickAction() and !hasSetTextAction()).performScrollTo().performClick();ui.onNodeWithText("Correct transaction").performScrollTo().performClick()
+        ui.onNodeWithText("Search entries").performScrollTo().performTextInput(text);ui.waitUntil(30000){ui.onAllNodes(hasText(text) and hasClickAction() and !hasSetTextAction()).fetchSemanticsNodes().size==1}
+        ui.onNode(hasText(text) and hasClickAction() and !hasSetTextAction()).performScrollTo().performClick();ui.onNodeWithText("Correct transaction").performScrollTo().performClick()
         ui.onNodeWithText("Correct split purchase").assertIsDisplayed()
         ui.onAllNodesWithText("Amount · EGP")[0].performScrollTo().performTextReplacement("15")
         ui.onNodeWithText("Correction reason").performScrollTo().performTextInput("Three-part receipt")
@@ -63,10 +65,11 @@ class PersonalScreensTest {
         }
         ui.waitUntil(120000){ui.onAllNodesWithText("More").fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText("More").performClick();ui.onNodeWithText("Budgets",substring=false).performScrollTo().performClick()
+        ui.waitUntil(30000){ui.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText(title).performScrollTo().assertIsDisplayed()
         ui.onNodeWithTag("budget-details:budget:$suffix").performScrollTo().performClick()
         ui.waitUntil(30000){ui.onAllNodesWithText("Net spending: 1250 EGP").fetchSemanticsNodes().isNotEmpty()}
-        ui.onNodeWithText("Over budget by 250 EGP").performScrollTo().assertIsDisplayed();ui.onNodeWithText("Cumulative spending").performScrollTo().assertIsDisplayed()
+        ui.onNode(hasText("Over budget by 250 EGP") and hasAnyAncestor(isDialog())).performScrollTo().assertIsDisplayed();ui.onNodeWithText("Cumulative spending").performScrollTo().assertIsDisplayed()
     }
 
 }

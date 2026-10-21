@@ -9,6 +9,8 @@ import os,sys,json,pathlib,subprocess,time,threading
 sdk=pathlib.Path(os.environ['ANDROID_SDK_ROOT']);adb=str(sdk/'platform-tools/adb');process=None
 root=pathlib.Path(__file__).resolve().parents[1];evidence=root/'docs/evidence';evidence.mkdir(exist_ok=True)
 env=os.environ.copy();env['ANDROID_AVD_HOME']=str(sdk.parent/'qa-avd');env['ANDROID_EMULATOR_HOME']=str(sdk.parent/'qa-emulator-home')
+avd_name=os.environ.get('SALDOVAULT_QA_AVD','qa30')
+if not avd_name.replace('_','').replace('-','').isalnum():raise SystemExit('Invalid QA AVD name')
 pathlib.Path(env['ANDROID_AVD_HOME']).mkdir(exist_ok=True);pathlib.Path(env['ANDROID_EMULATOR_HOME']).mkdir(exist_ok=True)
 def emit(value):print(json.dumps(value),flush=True)
 def command(args,output,timeout=120,binary=False):
@@ -25,9 +27,9 @@ for line in sys.stdin:
  try:
   req=json.loads(line);action=req['action']
   if action=='boot':
-   avd=pathlib.Path(env['ANDROID_AVD_HOME']);folder=avd/'qa30.avd';folder.mkdir(exist_ok=True)
-   (avd/'qa30.ini').write_text(f'avd.ini.encoding=UTF-8\npath={folder}\ntarget=android-30\n')
-   (folder/'config.ini').write_text(f'''AvdId=qa30
+   avd=pathlib.Path(env['ANDROID_AVD_HOME']);folder=avd/(avd_name+'.avd');folder.mkdir(exist_ok=True)
+   (avd/(avd_name+'.ini')).write_text(f'avd.ini.encoding=UTF-8\npath={folder}\ntarget=android-30\n')
+   (folder/'config.ini').write_text(f'''AvdId={avd_name}
 avd.ini.displayname=SaldoVault QA 30
 abi.type=x86_64
 hw.cpu.arch=x86_64
@@ -51,7 +53,7 @@ disk.dataPartition.size=2048M
 showDeviceFrame=no
 ''')
    log=(evidence/'emulator-current.log').open('wb')
-   process=subprocess.Popen([str(sdk/'emulator/emulator'),'-avd','qa30','-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-accel','off','-no-snapshot','-cores','2','-memory','1536','-feature','-Vulkan','-no-metrics'],env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
+   process=subprocess.Popen([str(sdk/'emulator/emulator'),'-avd',avd_name,'-no-window','-no-audio','-no-boot-anim','-gpu','swiftshader_indirect','-accel','off','-no-snapshot','-cores','2','-memory','1536','-feature','-Vulkan','-no-metrics'],env=env,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
    emit({'pid':process.pid,'log':str(evidence/'emulator-current.log')})
   elif action=='adb':
    def run_request(request):emit(command(request['args'],request.get('output','android-current.txt'),request.get('timeout',120),request.get('binary',False)))
