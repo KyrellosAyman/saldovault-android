@@ -56,6 +56,7 @@ import java.time.*
     if(confirmation&&selected!=null)AlertDialog(onDismissRequest={confirmation=false},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Keep a local backup first. This restore replaces the current ledger only after decryption and validation succeed.","احتفظ بنسخة محلية أولاً. تُستبدل البيانات الحالية بعد نجاح فك التشفير والتحقق فقط."))},confirmButton={Button(onClick={val copy=selected!!;confirmation=false;activity.drive { token->model.execute { val file=DriveFiles(activity,model.repo).download(token,copy.id);try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Restore","استعادة"))}},dismissButton={TextButton(onClick={confirmation=false}){Text(tr("Cancel","إلغاء"))}})
 }
 @Composable fun VoicePage(s:VaultState,model:VaultModel,activity:MainActivity) {
+    s.setting("speechAttention","").takeIf { it.isNotBlank() }?.let { Notice(it) }
     val profile=SpeechModel.valueOf(s.setting("speechModel","ACCURATE"))
     var ready by remember(profile) { mutableStateOf(java.io.File(activity.noBackupFilesDir,"models/${profile.fileName}").exists()) }
     val active=s.docs("voice").any { org.json.JSONObject(it.payload).optString("status") in listOf("recording","processing") }

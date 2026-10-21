@@ -73,7 +73,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     val pageScroll=rememberScrollState()
     LaunchedEffect(route){pageScroll.scrollTo(0)}
     CompositionLocalProvider(LocalBusy provides busy,LocalArabic provides ar,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) {
-        val typeface=FontFamily(Font(if(ar)R.font.noto_arabic else R.font.manrope))
+        val typeface=remember(ar) { if(ar)FontFamily(Font(R.font.noto_arabic_400,FontWeight.Normal),Font(R.font.noto_arabic_500,FontWeight.Medium),Font(R.font.noto_arabic_600,FontWeight.SemiBold),Font(R.font.noto_arabic_700,FontWeight.Bold))else FontFamily(Font(R.font.manrope_400,FontWeight.Normal),Font(R.font.manrope_500,FontWeight.Medium),Font(R.font.manrope_600,FontWeight.SemiBold),Font(R.font.manrope_700,FontWeight.Bold)) }
         val base=Typography()
         val typography=Typography(displayLarge=base.displayLarge.copy(fontFamily=typeface),displayMedium=base.displayMedium.copy(fontFamily=typeface),displaySmall=base.displaySmall.copy(fontFamily=typeface),headlineLarge=base.headlineLarge.copy(fontFamily=typeface),headlineMedium=base.headlineMedium.copy(fontFamily=typeface),headlineSmall=base.headlineSmall.copy(fontFamily=typeface),titleLarge=base.titleLarge.copy(fontFamily=typeface),titleMedium=base.titleMedium.copy(fontFamily=typeface),titleSmall=base.titleSmall.copy(fontFamily=typeface),bodyLarge=base.bodyLarge.copy(fontFamily=typeface),bodyMedium=base.bodyMedium.copy(fontFamily=typeface),bodySmall=base.bodySmall.copy(fontFamily=typeface),labelLarge=base.labelLarge.copy(fontFamily=typeface),labelMedium=base.labelMedium.copy(fontFamily=typeface),labelSmall=base.labelSmall.copy(fontFamily=typeface))
         MaterialTheme(colorScheme=colors,typography=typography) {
@@ -110,7 +110,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                 "accountDetail"->selectedId?.let { AccountDetails(state,model,it){editor=null} }
                 "entry"->EntryEditor(state,model){editor=null}
                 "detail"->selectedId?.let { EntryDetails(state,model,it,{editor=null},{editor="correct"}) }
-                "correct"->state.entries.firstOrNull { it.id==selectedId }?.let { EntryEditor(state,model,it){editor=null} }
+                "correct"->state.entries.firstOrNull { it.id==selectedId }?.let { e->if(e.kind==EntryKind.EXPENSE&&e.postings.count { p->state.accounts.any { it.id==p.accountId&&it.type=="EXPENSE" } }>1)SplitEditor(state,model,e){editor=null}else EntryEditor(state,model,e){editor=null} }
                 "split"->SplitEditor(state,model){editor=null}
                 "reconcile"->ReconcileEditor(state,model){editor=null}
                 "transfer"->TransferEditor(state,model){editor=null}
@@ -195,7 +195,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     Choice(tr("Main currency","العملة الرئيسية"),s.setting("currency","EGP"),Currency.entries.map { it.name to it.name }){model.setting("currency",it)}
     val q=s.latestFx();val main=Currency.valueOf(s.setting("currency","EGP"))
     if(q==null)Notice(tr("No rate snapshot yet. Native balances are available; combined foreign totals remain incomplete.","لا توجد أسعار صرف بعد. الأرصدة الأصلية متاحة والإجمالي بعملات أخرى غير مكتمل."))
-    else SurfaceCard { Currency.entries.filter { it!=main }.forEach { c->Text("1 $c ≈ "+q.convert(Money(100,c),main).decimal().toPlainString()+" $main") };Caption(q.provider);Caption(q.effectiveAt.toString());if(q.staleAt(Instant.now()))Text(tr("Stale cached rates","أسعار محفوظة قديمة"),color=MaterialTheme.colorScheme.error);Caption("Rates By Exchange Rate API · exchangerate-api.com") }
+    else SurfaceCard { Currency.entries.filter { it!=main }.forEach { c->Text("1 $c ≈ "+q.convert(Money(100,c),main).decimal().toPlainString()+" $main",style=LocalTextStyle.current.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr)) };Caption(q.provider);Caption(q.effectiveAt.toString());if(q.staleAt(Instant.now()))Text(tr("Stale cached rates","أسعار محفوظة قديمة"),color=MaterialTheme.colorScheme.error);Caption("Rates By Exchange Rate API · exchangerate-api.com") }
     Button(onClick={model.execute { model.repo.saveFx(FxClient().latest()) }}){Text(tr("Refresh rates","تحديث الأسعار"))};Caption(tr("Automatic daily reference rates. Your bank may use a different rate and fees.","أسعار مرجعية تُحدّث تلقائياً يومياً. قد يستخدم البنك سعراً ورسومًا مختلفة."))
 }
 @Composable internal fun SettingsPage(s:VaultState,model:VaultModel,activity:MainActivity) {
@@ -204,5 +204,6 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     Choice(tr("Main currency","العملة الرئيسية"),s.setting("currency","EGP"),Currency.entries.map { it.name to it.name }){model.setting("currency",it)}
     Row(verticalAlignment=Alignment.CenterVertically){Switch(checked=s.setting("appLock","false")=="true",onCheckedChange={ enabled->if(!enabled||activity.deviceHasLock())model.setting("appLock",enabled.toString())else model.report("Set a device PIN or biometric lock in Android settings first.") });Text(tr("Lock when leaving the app","قفل عند مغادرة التطبيق"),modifier=Modifier.weight(1f))}
     Row(verticalAlignment=Alignment.CenterVertically){Switch(checked=s.setting("privacyScreen","true")=="true",onCheckedChange={model.setting("privacyScreen",it.toString())});Text(tr("Hide screenshots and recent-app preview","إخفاء لقطات الشاشة ومعاينة التطبيقات"),modifier=Modifier.weight(1f))}
+    LicensesButton()
     Button(onClick=activity::requestNotifications){Text(tr("Enable financial notifications","تفعيل التنبيهات المالية"))};Caption("SaldoVault ${BuildConfig.VERSION_NAME} · ${BuildConfig.VERSION_CODE}");Caption(tr("Encrypted on this device. Keep your recovery secret to restore on another phone.","مشفّر على هذا الجهاز. احتفظ بسر الاستعادة لاسترجاع البيانات على هاتف آخر."))
 }

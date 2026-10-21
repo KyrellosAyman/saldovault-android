@@ -31,7 +31,7 @@ class PersonalScreensTest {
         ui.onNodeWithText("Tags · optional · comma separated").performScrollTo().performTextInput("رحلة, VIP")
         ui.onNodeWithText("Correction reason").performScrollTo().performTextInput("Bank receipt correction")
         ui.onNodeWithText("Save",substring=false).performClick()
-        ui.waitUntil(30000){runBlocking { repo.snapshot().docs("correction").any { org.json.JSONObject(it.payload).getString("reason")=="Bank receipt correction" } }}
+        ui.waitUntil(30000){runBlocking { repo.snapshot().entries.any { it.note==text&&it.kind==EntryKind.EXPENSE&&it.idempotencyKey.startsWith("correction:") } }}
         runBlocking { val s=repo.snapshot();val e=s.entries.first { it.note==text&&it.kind==EntryKind.EXPENSE&&it.idempotencyKey.startsWith("correction:") };assertEquals(listOf("رحلة","VIP"),s.tags(e.id));assertEquals(-3000L,e.postings.first { it.accountId=="ui-personal-bank" }.signedMinor) }
     }
     @Test fun balanceHistoryHasNativeCurrencyChoiceAndDailyValues() {
@@ -40,4 +40,17 @@ class PersonalScreensTest {
         ui.onNodeWithText("Account",substring=false).performClick();ui.onNodeWithText("UI personal bank · EGP").performClick()
         ui.onNodeWithText("Daily closing balances").performScrollTo().assertIsDisplayed()
     }
+    @Test fun splitCorrectionEditorRetainsAllThreeCategoryParts() {
+        val suffix=java.util.UUID.randomUUID().toString();val text="UI split "+suffix.take(6)
+        runBlocking { repo.split("ui-personal-bank",listOf("food" to 1000L,"transport" to 2000L,"groceries" to 3000L),text,Instant.now(),suffix) }
+        ui.waitUntil(120000){ui.onAllNodesWithText("Search entries").fetchSemanticsNodes().isNotEmpty()}
+        ui.onNodeWithText("Search entries").performScrollTo().performTextInput(text);ui.onNodeWithText(text).performScrollTo().performClick();ui.onNodeWithText("Correct transaction").performScrollTo().performClick()
+        ui.onNodeWithText("Correct split purchase").assertIsDisplayed()
+        ui.onAllNodesWithText("Amount · EGP")[0].performScrollTo().performTextReplacement("15")
+        ui.onNodeWithText("Correction reason").performScrollTo().performTextInput("Three-part receipt")
+        ui.onNodeWithText("Save",substring=false).performClick()
+        ui.waitUntil(30000){runBlocking { repo.snapshot().entries.any { it.note==text&&it.idempotencyKey.startsWith("correction:") } }}
+        runBlocking { val e=repo.snapshot().entries.first { it.note==text&&it.idempotencyKey.startsWith("correction:") };assertEquals(4,e.postings.size);assertEquals(-6500L,e.postings.first { it.accountId=="ui-personal-bank" }.signedMinor) }
+    }
+
 }

@@ -67,7 +67,7 @@ object Ledger {
         ), snapshotId, evidenceId)
     }
     fun transfer(id: String, key: String, from: Account, to: Account, debit: Money, credit: Money,
-                 at: Instant, note: String, fee: Money? = null, feeAccount: Account? = null): JournalEntry {
+                 at: Instant, note: String, fee: Money? = null, feeAccount: Account? = null, snapshotId:String?=null): JournalEntry {
         require(from.id != to.id && from.type in userTypes && to.type in userTypes)
         require(debit.currency == from.currency && credit.currency == to.currency && debit.minor > 0 && credit.minor > 0)
         val p = mutableListOf(Posting(from.id, -debit.minor, debit.currency), Posting(to.id, credit.minor, credit.currency))
@@ -77,7 +77,7 @@ object Ledger {
             require(fee.minor > 0 && fee.currency == from.currency && feeAccount?.type == AccountType.EXPENSE && feeAccount.currency == fee.currency)
             p += Posting(from.id, -fee.minor, fee.currency); p += Posting(feeAccount.id, fee.minor, fee.currency, feeAccount.id)
         }
-        return JournalEntry(id,key,EntryKind.TRANSFER,at,note,p)
+        return JournalEntry(id,key,EntryKind.TRANSFER,at,note,p,snapshotId)
     }
     fun balance(accountId: String, entries: List<JournalEntry>): Long = entries.asSequence().flatMap { it.postings.asSequence() }
         .filter { it.accountId == accountId }.fold(0L) { n,p -> Math.addExact(n,p.signedMinor) }

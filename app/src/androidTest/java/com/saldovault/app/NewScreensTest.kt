@@ -20,13 +20,13 @@ class NewScreensTest {
     @Test fun categoryStudioSearchesNativeIconsAndSavesBilingualCategory() {
         ui.waitUntil(120000){ui.onAllNodesWithText("More").fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText("More").performClick();ui.onNodeWithText("Categories & icons").performScrollTo().performClick();ui.onNodeWithText("New category").performClick()
-        val name="Travel test "+java.util.UUID.randomUUID().toString().take(6)
+        val suffix=java.util.UUID.randomUUID().toString().take(6);val name="Travel test "+suffix;val arabic="سفر تجريبي "+suffix
         ui.onNodeWithText("English name").performTextInput(name)
-        ui.onNodeWithText("Arabic name").performTextInput("سفر تجريبي")
+        ui.onNodeWithText("Arabic name").performTextInput(arabic)
         ui.onNodeWithText("Choose an icon").performScrollTo().performClick()
         ui.onNodeWithText("Search in Arabic or English").performTextInput("Wallet")
         ui.onNode(hasText("Wallet") and hasClickAction() and !hasSetTextAction()).performClick();ui.onNodeWithText("Save",substring=false).performClick()
-        ui.waitUntil(20000){runBlocking { repo.snapshot().categoryRows().any { it.english==name&&it.arabic=="سفر تجريبي"&&it.icon=="lucide:wallet" } }}
+        ui.waitUntil(20000){runBlocking { repo.snapshot().categoryRows().any { it.english==name&&it.arabic==arabic&&it.icon=="lucide:wallet" } }}
         ui.onNodeWithText(name).performScrollTo().assertIsDisplayed()
     }
     @Test fun historicalReportConvertsEuroAndShowsAccountFilter() {

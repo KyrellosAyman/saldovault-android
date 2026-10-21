@@ -42,3 +42,9 @@ The completed host comparison recovered the previously omitted English transitio
 Android's own on-device SpeechRecognizer is a possible future low-latency route on newer phones. The platform exposes on-device availability, capability queries, segmented audio-source sessions and language-switch extras. Provider support must be checked: an unsupported external-audio extra can cause the provider to open its own microphone, so it must not be enabled blindly beside this app's recorder. It is not implemented or claimed supported in SaldoVault, and the network-capable generic SpeechRecognizer must not be used as an undeclared fallback. A real-device capability/quality test is required before selecting this route.
 - https://developer.android.com/reference/android/speech/SpeechRecognizer
 - https://developer.android.com/reference/android/speech/RecognizerIntent
+
+### SMS distribution check — 21 October 2026
+
+Android classifies READ_SMS as hard restricted: the installer must allowlist it before a runtime grant can succeed. A successful debug-ADB permission test does not prove a browser-installed APK will obtain it on a Samsung phone. Google's current Play policy explicitly lists SMS-based money management as an exception subject to declaration and review; this is not automatic approval. Play Protect also documents Internet-sideload blocking for SMS-sensitive APKs in select markets. Validate the owner's actual distribution path and phone without weakening its protections; manual text/voice/CSV flows remain usable without SMS. A paid Play developer registration is not silently activated or represented as free.
+
+Sources: https://developer.android.com/reference/android/Manifest.permission#READ_SMS ; https://source.android.com/docs/core/permissions/runtime_perms ; https://support.google.com/googleplay/android-developer/answer/10208820 ; https://developers.google.com/android/play-protect/warning-dev-guidance .

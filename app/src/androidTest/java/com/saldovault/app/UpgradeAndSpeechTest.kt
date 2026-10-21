@@ -45,4 +45,14 @@ class UpgradeAndSpeechTest {
         val handle=WhisperNative.open(model.absolutePath);assertTrue(handle!=0L)
         try { val text=String(requireNotNull(WhisperNative.transcribe(handle,samples,2))).lowercase();assertTrue(text,text.contains("fellow")&&text.contains("country")) }finally{WhisperNative.close(handle);samples.fill(0f);bytes.fill(0)}
     }
+    @Test fun nativeSpeechCancelAndConcurrentCloseAreSafeAndIdempotent() {
+        val model=File(context.filesDir,"ggml-base.bin");assertTrue("Stage verified public base model first",model.exists())
+        val handle=WhisperNative.open(model.absolutePath);assertTrue(handle!=0L)
+        WhisperNative.cancel(handle);assertNull(WhisperNative.transcribe(handle,FloatArray(512),2))
+        val failures=java.util.concurrent.ConcurrentLinkedQueue<Throwable>()
+        val workers=List(8){Thread { try { repeat(20){WhisperNative.cancel(handle);WhisperNative.close(handle)} }catch(e:Throwable){failures.add(e)} }}
+        workers.forEach { it.start() };workers.forEach { it.join() };assertTrue(failures.toString(),failures.isEmpty())
+        assertNull(WhisperNative.transcribe(handle,FloatArray(512),2));WhisperNative.close(handle);WhisperNative.cancel(0);WhisperNative.close(0)
+    }
+
 }

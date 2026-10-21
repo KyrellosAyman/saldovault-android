@@ -4,6 +4,7 @@ object WhisperNative {
     init { System.loadLibrary("vaultwhisper") }
     external fun open(path:String):Long
     external fun transcribe(handle:Long,samples:FloatArray,threads:Int):ByteArray?
+    external fun cancel(handle:Long)
     external fun close(handle:Long)
     external fun vadOpen(path:String):Long
     external fun speechProbability(handle:Long,frame:FloatArray):Float

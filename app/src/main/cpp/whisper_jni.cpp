@@ -1,6 +1,10 @@
 #include <jni.h>
 #include <string>
 #include <mutex>
+#include <atomic>
+#include <memory>
+#include <unordered_map>
+#include <cmath>
 #include <android/log.h>
 #include "whisper.h"
 
@@ -12,6 +16,21 @@ static void configure_logging() {
                 __android_log_write(level==GGML_LOG_LEVEL_ERROR?ANDROID_LOG_ERROR:ANDROID_LOG_WARN,"SaldoVaultSpeech",text);
         },nullptr);
     });
+}
+
+struct SpeechEngine {
+    explicit SpeechEngine(whisper_context * value):ctx(value) {}
+    ~SpeechEngine(){if(ctx)whisper_free(ctx);}
+    whisper_context *ctx;
+    std::atomic<bool> cancelled{false};
+    std::mutex inference;
+};
+static std::mutex engines_mutex;
+static std::unordered_map<jlong,std::shared_ptr<SpeechEngine>> engines;
+static std::atomic<jlong> next_engine{1};
+static std::shared_ptr<SpeechEngine> engine(jlong handle) {
+    std::lock_guard<std::mutex> lock(engines_mutex);
+    const auto found=engines.find(handle);return found==engines.end()?nullptr:found->second;
 }
 
 extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_open(JNIEnv *env,jobject,jstring path) {
@@ -26,7 +45,12 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_
         if(!ctx){params.use_gpu=false;params.flash_attn=false;ctx=whisper_init_from_file_with_params(p,params);}
     }catch(...){ctx=nullptr;}
     env->ReleaseStringUTFChars(path,p);
-    return reinterpret_cast<jlong>(ctx);
+    if(!ctx)return 0;
+    try {
+        auto owner=std::make_shared<SpeechEngine>(ctx);ctx=nullptr;
+        const jlong handle=next_engine.fetch_add(1);
+        std::lock_guard<std::mutex> lock(engines_mutex);engines.emplace(handle,std::move(owner));return handle;
+    }catch(...){if(ctx)whisper_free(ctx);return 0;}
 }
 
 extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_vadOpen(JNIEnv *env,jobject,jstring path) {
@@ -49,20 +73,30 @@ extern "C" JNIEXPORT void JNICALL Java_com_saldovault_app_speech_WhisperNative_v
     if(handle)whisper_vad_free(reinterpret_cast<whisper_vad_context*>(handle));
 }
 extern "C" JNIEXPORT void JNICALL Java_com_saldovault_app_speech_WhisperNative_close(JNIEnv *,jobject,jlong handle) {
-    if(handle)whisper_free(reinterpret_cast<whisper_context*>(handle));
+    std::shared_ptr<SpeechEngine> owner;
+    { std::lock_guard<std::mutex> lock(engines_mutex);auto found=engines.find(handle);if(found==engines.end())return;owner=std::move(found->second);engines.erase(found); }
+    owner->cancelled.store(true);
+}
+extern "C" JNIEXPORT void JNICALL Java_com_saldovault_app_speech_WhisperNative_cancel(JNIEnv *,jobject,jlong handle) {
+    auto owner=engine(handle);if(owner)owner->cancelled.store(true);
 }
 extern "C" JNIEXPORT jbyteArray JNICALL Java_com_saldovault_app_speech_WhisperNative_transcribe(JNIEnv *env,jobject,jlong handle,jfloatArray samples,jint threads) {
-    auto *ctx=reinterpret_cast<whisper_context*>(handle);if(!ctx||!samples)return nullptr;
+    auto owner=engine(handle);if(!owner||!samples||owner->cancelled.load())return nullptr;
+    std::lock_guard<std::mutex> lock(owner->inference);if(owner->cancelled.load())return nullptr;
+    auto *ctx=owner->ctx;
     auto params=whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
     params.language="auto";params.translate=false;params.no_context=true;
     params.print_realtime=false;params.print_progress=false;params.print_timestamps=false;
+    params.abort_callback=[](void *data){return static_cast<SpeechEngine*>(data)->cancelled.load();};
+    params.abort_callback_user_data=owner.get();
     params.n_threads=threads<1?1:(threads>8?8:threads);params.suppress_blank=true;
-    const auto length=env->GetArrayLength(samples);jfloat *data=env->GetFloatArrayElements(samples,nullptr);
+    const auto length=env->GetArrayLength(samples);if(length<=0||length>16000*120)return nullptr;jfloat *data=env->GetFloatArrayElements(samples,nullptr);
     if(!data)return nullptr;
+    for(jsize i=0;i<length;i++)if(!std::isfinite(data[i])){env->ReleaseFloatArrayElements(samples,data,JNI_ABORT);return nullptr;}
     int status=-1;
     try { status=whisper_full(ctx,params,data,length); }catch(...){status=-1;}
     env->ReleaseFloatArrayElements(samples,data,JNI_ABORT);
-    if(status!=0)return nullptr;
+    if(status!=0||owner->cancelled.load())return nullptr;
     std::string text;for(int i=0;i<whisper_full_n_segments(ctx);i++)text+=whisper_full_get_segment_text(ctx,i);
-    auto output=env->NewByteArray(static_cast<jsize>(text.size()));env->SetByteArrayRegion(output,0,static_cast<jsize>(text.size()),reinterpret_cast<const jbyte*>(text.data()));return output;
+    auto output=env->NewByteArray(static_cast<jsize>(text.size()));if(!output)return nullptr;env->SetByteArrayRegion(output,0,static_cast<jsize>(text.size()),reinterpret_cast<const jbyte*>(text.data()));return output;
 }

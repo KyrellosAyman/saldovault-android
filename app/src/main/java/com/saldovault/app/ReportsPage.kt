@@ -31,7 +31,7 @@ import java.time.*
     val scope=runCatching { ReportScope(LocalDate.parse(Digits.normalize(from)),LocalDate.parse(Digits.normalize(through)),account.ifBlank { null },category.ifBlank { null }).also { require(java.time.temporal.ChronoUnit.DAYS.between(it.from,it.through)<=3660) } }.getOrNull()
     if(scope==null){Notice(tr("Enter a valid date range of up to ten years.","أدخل فترة تاريخ صحيحة لا تتجاوز عشر سنوات."));return}
     if(reportKind=="balances"){BalanceHistorySection(s,scope.from,scope.through,account);return}
-    val reportEntries=if(tag.isBlank())s.entries else s.entries.filter { e->s.tags(e.id).any { EntryTags.key(it)==EntryTags.key(tag) } }
+    val reportEntries=EntryTags.select(s.entries,s::tags,tag)
     val accounts=s.accounts.map { it.domain() };val snapshots=s.fxSnapshots()
     val selected=reportEntries.filter { e->val day=e.occurredAt.atZone(ZoneId.of("Africa/Cairo")).toLocalDate();day in scope.from..scope.through&&(scope.accountId==null||e.postings.any { it.accountId==scope.accountId })&&(scope.categoryId==null||e.postings.any { it.categoryId==scope.categoryId||it.accountId=="${scope.categoryId}:${it.currency}" }) }
     val income=FinancialReports.total(accounts,reportEntries,snapshots,AccountType.INCOME,currency,scope)

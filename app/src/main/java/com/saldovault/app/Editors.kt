@@ -11,6 +11,8 @@ import androidx.room.withTransaction
 import com.saldovault.app.data.*
 import com.saldovault.app.integration.*
 import com.saldovault.core.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
@@ -61,7 +63,7 @@ import java.util.UUID
     var source by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var destination by rememberSaveable { mutableStateOf(s.userAccounts().getOrNull(1)?.id?:"") };var debit by rememberSaveable { mutableStateOf("") };var credit by rememberSaveable { mutableStateOf("") };var fees by rememberSaveable { mutableStateOf("0") }
     val transferKey=rememberSaveable { UUID.randomUUID().toString() }
     val a=s.accounts.firstOrNull { it.id==source };val b=s.accounts.firstOrNull { it.id==destination }
-    Editor(tr("Transfer / card repayment","تحويل / سداد بطاقة"),close,{model.execute(onSuccess=close) { require(a!=null&&b!=null);val from=a.domain();val to=b.domain();val total=Money.parse(debit,from.currency);val fee=Money.parse(fees,from.currency);val amounts=TransferAmounts.fromTotal(total,fee,to.currency,if(from.currency==to.currency)null else Money.parse(credit,to.currency));val out=amounts.principal;val into=amounts.received;val feeAccount=s.accounts.first { it.id=="interest:${a.currency}" }.domain();model.repo.post(Ledger.transfer(UUID.randomUUID().toString(),transferKey,from,to,out,into,Instant.now(),"Transfer · ${a.name} → ${b.name}",fee,feeAccount)) }}) {
+    Editor(tr("Transfer / card repayment","تحويل / سداد بطاقة"),close,{model.execute(onSuccess=close) { require(a!=null&&b!=null);val from=a.domain();val to=b.domain();val total=Money.parse(debit,from.currency);val fee=Money.parse(fees,from.currency);val amounts=TransferAmounts.fromTotal(total,fee,to.currency,if(from.currency==to.currency)null else Money.parse(credit,to.currency));val out=amounts.principal;val into=amounts.received;val feeAccount=s.accounts.first { it.id=="interest:${a.currency}" }.domain();val at=Instant.now();val quote=s.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot>{it.effectiveAt}.thenBy{it.fetchedAt});model.repo.post(Ledger.transfer(UUID.randomUUID().toString(),transferKey,from,to,out,into,at,"Transfer · ${a.name} → ${b.name}",fee,feeAccount,quote?.id)) }}) {
         Choice(tr("From","من"),source,accountOptions(s)){source=it};Choice(tr("To","إلى"),destination,accountOptions(s)){destination=it};Field(tr("Total debited · including the fee","إجمالي الخصم · شاملاً الرسوم")+" · "+a?.currency,debit,{debit=it},numeric=true);if(a?.currency!=b?.currency)Field(tr("Actual amount received","المبلغ الفعلي المستلم")+" · "+b?.currency,credit,{credit=it},numeric=true);Field(tr("Fee included in the total · source currency","الرسوم ضمن الإجمالي · بعملة المصدر"),fees,{fees=it},numeric=true);Caption(tr("Own-account transfers do not create income or duplicate expenses.","التحويل بين حساباتك لا يضيف دخلاً أو مصروفاً مكرراً."))
     }
 }
@@ -74,7 +76,7 @@ import java.util.UUID
     if(s.docs("candidate").isEmpty())Caption(tr("All caught up. No entries waiting for review.","تمت المراجعة. لا توجد معاملات معلقة."))
     s.docs("candidate").forEach { row -> key(row.id,row.payload) {
         val j=JSONObject(row.payload)
-        val source=s.documents.firstOrNull { it.id==j.getString("evidence") }?.let { JSONObject(it.payload) }
+        val source by produceState<JSONObject?>(null,j.getString("evidence")) { value=withContext(Dispatchers.IO){model.repo.dao.document(j.getString("evidence"))?.let { JSONObject(it.payload) }} }
         var approve by rememberSaveable { mutableStateOf(false) }
         var account by rememberSaveable { mutableStateOf(j.optional("account")?:"") }
         var category by rememberSaveable { mutableStateOf(j.optional("category")?.takeIf { it!="income" }?:"food") }
@@ -88,7 +90,7 @@ import java.util.UUID
         var existing by rememberSaveable(account,amount,kind,date) { mutableStateOf("") }
         var separate by rememberSaveable(account,amount,kind,date) { mutableStateOf(false) }
         SurfaceCard {
-            Text(j.getString("text"))
+            PagedEvidence(j.getString("text"),row.id)
             if(j.optBoolean("provisional",false))Caption(tr("Live draft · stop recording to confirm the full diary","مسودة مباشرة · أوقف التسجيل لتأكيد اليومية كاملة"))
             if(j.getJSONArray("issues").length()>0)Caption(tr("Check the amount, date, intent, account and category carefully.","راجع المبلغ والتاريخ ونوع المعاملة والحساب والفئة بعناية."))
             Choice(tr("Type","نوع المعاملة"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","مبلغ مسترد"))){kind=it}
@@ -204,15 +206,6 @@ import java.util.UUID
     }
 }
 
-@Composable fun SplitEditor(s:VaultState,model:VaultModel,close:()->Unit) {
-    var account by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") }
-    var first by rememberSaveable { mutableStateOf("food") };var second by rememberSaveable { mutableStateOf("transport") }
-    var a by rememberSaveable { mutableStateOf("") };var b by rememberSaveable { mutableStateOf("") };var note by rememberSaveable { mutableStateOf("") }
-    val key=rememberSaveable { UUID.randomUUID().toString() }
-    Editor(tr("Split purchase","تقسيم مصروف"),close,{model.execute(onSuccess=close) { val currency=Currency.valueOf(s.accounts.first { it.id==account }.currency);require(note.isNotBlank());model.repo.split(account,listOf(first to Money.parse(a,currency).minor,second to Money.parse(b,currency).minor),note,Instant.now(),key) }}) {
-        Choice(tr("Paid from","تم الدفع من"),account,accountOptions(s)){account=it};Choice(tr("First category","الفئة الأولى"),first,categoryOptions(s)){first=it};Field(tr("First amount","المبلغ الأول"),a,{a=it},numeric=true);Choice(tr("Second category","الفئة الثانية"),second,categoryOptions(s)){second=it};Field(tr("Second amount","المبلغ الثاني"),b,{b=it},numeric=true);Field(tr("Merchant or note","التاجر أو الملاحظة"),note,{note=it});Caption(tr("One account debit, allocated across categories in its native currency.","خصم واحد من الحساب موزع على الفئات بعملته الأصلية."))
-    }
-}
 @Composable fun ReconcileEditor(s:VaultState,model:VaultModel,close:()->Unit) {
     var account by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var actual by rememberSaveable { mutableStateOf("") };var reason by rememberSaveable { mutableStateOf("") }
     Editor(tr("Reconcile a statement","مطابقة كشف حساب"),close,{model.execute(onSuccess=close) { val a=s.accounts.first { it.id==account };model.repo.reconcile(account,Money.parse(actual,Currency.valueOf(a.currency)).minor,reason) }}) {

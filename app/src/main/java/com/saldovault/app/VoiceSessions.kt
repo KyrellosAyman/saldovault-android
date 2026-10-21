@@ -24,16 +24,14 @@ import java.time.*
     val recording=s.docs("voice").any { JSONObject(it.payload).optString("status") in setOf("recording","processing") }
     val rows=s.docs("voice").sortedByDescending { JSONObject(it.payload).optLong("startedAt",it.updatedAt) }
     rows.take(visible).forEach { row->key(row.id) {
-        val j=JSONObject(row.payload);val transcript=j.optString("transcript");var page by rememberSaveable { mutableIntStateOf(0) }
-        val pages=remember(transcript) { transcript.chunked(2000).ifEmpty { listOf("") } }
-        if(page>=pages.size)page=pages.lastIndex
-        val hasAudio=s.docs("voicechunk").any { JSONObject(it.payload).optString("session")==row.id }
+        val j=JSONObject(row.payload);val transcript=j.optString("transcript")
+        val audioFlow=remember(row.id) { model.repo.dao.observeAudioExists("chunk:${row.id}:%") }
+        val hasAudio by audioFlow.collectAsState(initial=false)
         SurfaceCard {
             val status=j.optString("status")
             Text(Instant.ofEpochMilli(j.optLong("startedAt",row.updatedAt)).atZone(ZoneId.of("Africa/Cairo")).toLocalDate().toString())
             Caption(when(status){"recording"->tr("Recording","جارٍ التسجيل");"processing"->tr("Processing on this phone","تتم المعالجة على الهاتف");"ready"->tr("Ready for review","جاهز للمراجعة");"interrupted"->tr("Interrupted · saved audio retained","متوقف · الصوت المحفوظ متاح");"restored"->tr("Restored","تمت الاستعادة");else->tr("Partial transcript · check original audio","نص جزئي · راجع الصوت الأصلي")})
-            Text(pages[page].ifBlank { tr("Waiting for transcript…","في انتظار النص…") })
-            if(pages.size>1)Row { TextButton(enabled=page>0,onClick={page--}){Text(tr("Previous","السابق"))};Text("${page+1} / ${pages.size}");TextButton(enabled=page<pages.lastIndex,onClick={page++}){Text(tr("Next","التالي"))} }
+            PagedEvidence(transcript.ifBlank { tr("Waiting for transcript…","في انتظار النص…") },row.id)
             if(j.optBoolean("manualEdit",false))Caption(tr("Edited transcript · original and audit preserved","نص مُعدل · الأصل والتاريخ محفوظان"))
             if(status in setOf("ready","restored","partial"))OutlinedButton(onClick={editing=row.id}){Text(tr("Edit transcript","تعديل النص"))}
             if(j.optString("error").isNotBlank())Caption(j.optString("error"))
@@ -44,7 +42,7 @@ import java.time.*
                 }}){Text(tr("Play original audio","تشغيل الصوت الأصلي"))}
                 if(status!="interrupted")TextButton(onClick={removal=row.id}){Text(tr("Remove original audio","إزالة الصوت الأصلي"))}
             }
-            if(status=="interrupted"&&hasAudio)OutlinedButton(onClick={scope.launch { player?.cancelAndJoin();activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction("resume").putExtra("session",row.id)) }},enabled=ready&&!recording){Text(tr("Resume saved audio","استكمال الصوت المحفوظ"))}
+            if(status=="interrupted"&&hasAudio)OutlinedButton(onClick={scope.launch { player?.cancelAndJoin();try { activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction("resume").putExtra("session",row.id)) }catch(e:Exception){model.report(e.message?:"Saved audio could not resume")} }},enabled=ready&&!recording){Text(tr("Resume saved audio","استكمال الصوت المحفوظ"))}
         }
     } }
     if(rows.size>visible)OutlinedButton(onClick={visible+=10}){Text(tr("Show 10 more diaries","عرض ١٠ يوميات أخرى"))}

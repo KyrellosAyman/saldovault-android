@@ -7,6 +7,7 @@ import com.saldovault.app.data.*
 import com.saldovault.app.integration.*
 import com.saldovault.core.*
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import org.json.JSONObject
 import org.junit.*
@@ -90,6 +91,42 @@ class PersonalFinanceIntegrationTest {
         val evidence=repo.snapshot().entries.first { it.kind==EntryKind.EXPENSE }.evidenceId
         service.editDiary(repo,"posted","Paid EGP 250 for taxi","Corrected wording","two")
         val s=repo.snapshot();assertEquals(97500L,s.balance("bank"));assertEquals(1,s.entries.count { it.kind==EntryKind.EXPENSE });assertTrue(s.docs("candidate").isEmpty());assertTrue(JSONObject(repo.dao.document("posted")!!.payload).getBoolean("postedEvidence"));assertEquals("Paid EGP 25 for coffee",JSONObject(repo.dao.document(evidence!!)!!.payload).getString("text"))
+    }
+
+    @Test fun uiProjectionExcludesBulkyEvidenceButCompleteBackupStateRetainsIt()=runBlocking {
+        repo.dao.document(DocumentRow("test-source","source",JSONObject().put("text","Synthetic ".repeat(1000)).toString()))
+        repo.dao.document(DocumentRow("test-revision","transcriptRevision",JSONObject().put("before","Synthetic old").put("after","Synthetic new").toString()))
+        val view=repo.state.first();assertFalse(view.documents.any { it.id in listOf("test-source","test-revision") });assertNotNull(repo.dao.document("test-source"));assertTrue(repo.snapshot().documents.any { it.id=="test-revision" })
+    }
+
+    @Test fun splitCorrectionKeepsEveryPartAndRollsBackInvalidReplacement()=runBlocking {
+        val at=Instant.now();repo.split("bank",listOf("food" to 1000L,"transport" to 2000L,"groceries" to 3000L),"Three parts",at,"split-old")
+        val old=repo.snapshot().entries.first { it.idempotencyKey=="split-old" }
+        assertTrue(runCatching { repo.correctPayment(old.id,"bank","food",6000,EntryKind.EXPENSE,"Collapse",at,"Wrong workflow","collapse",emptyList()) }.isFailure)
+        assertEquals(94000L,repo.snapshot().balance("bank"));assertFalse(repo.snapshot().entries.any { it.reversesId==old.id })
+        repo.correctSplit(old.id,"bank",listOf("food" to 1500L,"transport" to 2000L,"groceries" to 3000L),"Correct split",at,"Receipt","split-fixed",listOf("Work"))
+        repo.correctSplit(old.id,"bank",listOf("food" to 1500L,"transport" to 2000L,"groceries" to 3000L),"Correct split",at,"Receipt","split-fixed",listOf("Work"))
+        val s=repo.snapshot();assertEquals(93500L,s.balance("bank"));val fixed=s.entries.first { it.idempotencyKey=="correction:split-fixed" };assertEquals(4,fixed.postings.size);assertEquals(listOf("Work"),s.tags(fixed.id))
+        assertTrue(runCatching { repo.correctSplit(fixed.id,"bank",listOf("food" to -500L),"Invalid",at,"Invalid amount","invalid-split",emptyList()) }.isFailure);assertEquals(93500L,repo.snapshot().balance("bank"))
+    }
+
+    @Test fun newMetadataRestoresIntoDatabaseWithDifferentEncryptionKeyAndInvalidStatementIsAtomic()=runBlocking {
+        val at=Instant.now();val day=LocalDate.now(ZoneId.of("Africa/Cairo"));val statements=CardStatements(repo)
+        statements.configure("card",CardCycle(31,15,100000));statements.save("roundtrip-statement","card",day,day.plusDays(20),30000,1000);repay("roundtrip-repayment")
+        statements.link("roundtrip-statement",repo.snapshot().entries.first { it.idempotencyKey=="roundtrip-repayment" }.id)
+        repo.postPayment("bank","food",2500,EntryKind.EXPENSE,"Tagged",at,"roundtrip-tagged",tags=listOf("رحلة"))
+        SavingsPlans(repo).budget("roundtrip-budget","Dining",Money(10000,Currency.EGP),null,"food",BudgetRollover.UNUSED)
+        diary("roundtrip-voice","Paid EGP 25 for coffee").editDiary(repo,"roundtrip-voice","Paid EGP 40 for taxi","Review","revision")
+        repo.archiveCategory("food",true)
+        val bytes=repo.exportJson();val destName="restored-${UUID.randomUUID()}.db"
+        val dest=Room.databaseBuilder(context,VaultDatabase::class.java,destName).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){83})).build()
+        try {
+            val restored=VaultRepository(dest);restored.restoreJson(bytes);val s=restored.snapshot()
+            assertEquals(repo.snapshot().balance("bank"),s.balance("bank"));assertEquals(10000L,CardStatements.paid(s,JSONObject(restored.dao.document("roundtrip-statement")!!.payload)))
+            assertNotNull(s.categoryRows().first { it.id=="food" }.archivedAt);assertEquals(listOf("رحلة"),s.tags(s.entries.first { it.idempotencyKey=="roundtrip-tagged" }.id));assertEquals(1,s.docs("transcriptRevision").size)
+            val broken=JSONObject(String(bytes));broken.getJSONArray("documents").objects().first { it.getString("id")=="roundtrip-statement" }.let { doc->val value=JSONObject(doc.getString("payload"));value.getJSONArray("allocations").getJSONObject(0).put("minor",999999);doc.put("payload",value.toString()) }
+            assertTrue(runCatching { restored.restoreJson(broken.toString().toByteArray()) }.isFailure);assertEquals(s.balance("bank"),restored.snapshot().balance("bank"));assertEquals(10000L,CardStatements.paid(restored.snapshot(),JSONObject(restored.dao.document("roundtrip-statement")!!.payload)))
+        }finally{dest.close();context.deleteDatabase(destName);bytes.fill(0)}
     }
 
 }
