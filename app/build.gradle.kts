@@ -11,9 +11,9 @@ android {
         applicationId = "com.saldovault.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.1.0-dev.11"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        versionCode = 12
+        versionName = "0.1.0-dev.12"
+        testInstrumentationRunner = "com.saldovault.app.VaultTestRunner"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         externalNativeBuild { cmake { cppFlags += "-std=c++17"; targets += "vaultwhisper"; arguments += listOf("-DGGML_OPENMP=OFF", "-DGGML_NATIVE=OFF") } }
         kapt { arguments { arg("room.schemaLocation", "$projectDir/schemas") } }

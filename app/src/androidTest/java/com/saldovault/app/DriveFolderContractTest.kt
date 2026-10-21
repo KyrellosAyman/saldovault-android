@@ -1,0 +1,66 @@
+package com.saldovault.app
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.saldovault.app.integration.*
+import kotlinx.coroutines.runBlocking
+import org.json.*
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import java.net.URLDecoder
+
+/** Fake HTTP contract checks. These deliberately do not claim live Google authorization. */
+@RunWith(AndroidJUnit4::class)
+class DriveFolderContractTest {
+    @Test fun existingAppFolderIsReusedWithoutCreation()=runBlocking {
+        var count=0
+        val service=DriveFolder(DriveJsonTransport { url,method,token,body->
+            count++;assertEquals("GET",method);assertEquals("synthetic-token",token);assertNull(body)
+            assertTrue(URLDecoder.decode(url,"UTF-8").contains("backup-folder"))
+            """{"files":[{"id":"folder_test"}]}""".toByteArray()
+        })
+        assertEquals("folder_test",service.ensure("synthetic-token"));assertEquals(1,count)
+    }
+    @Test fun missingFolderCreatesMarkedRootFolderWithExpectedName()=runBlocking {
+        var count=0
+        val service=DriveFolder(DriveJsonTransport { _,method,_,body->
+            count++
+            if(method=="GET")"""{"files":[]}""".toByteArray()else {
+                assertEquals("POST",method);val j=JSONObject(String(body!!))
+                assertEquals("SaldoVault",j.getString("name"));assertEquals(DriveFolder.mime,j.getString("mimeType"))
+                assertEquals("root",j.getJSONArray("parents").getString(0));assertEquals("backup-folder",j.getJSONObject("appProperties").getString("role"))
+                """{"id":"folder_new"}""".toByteArray()
+            }
+        })
+        assertEquals("folder_new",service.ensure("synthetic-token"));assertEquals(2,count)
+    }
+    private val repo get()=(InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as VaultApp).repository
+    @Test fun retentionUsesFolderChildrenAndDeletesOnlyOlderVerifiedCopies()=runBlocking {
+        val deleted=mutableListOf<String>()
+        val transport=DriveJsonTransport { url,method,_,_->
+            when {
+                method=="DELETE"->{deleted+=url.substringAfterLast('/');ByteArray(0)}
+                URLDecoder.decode(url,"UTF-8").contains("backup-folder")->"""{"files":[{"id":"folder_test"}]}""".toByteArray()
+                else->{
+                    val decoded=URLDecoder.decode(url,"UTF-8");assertTrue(decoded.contains("'folder_test' in parents"));assertTrue(decoded.contains("mimeType !="))
+                    val files=JSONArray();for(day in 1..5)files.put(JSONObject().put("id","backup$day").put("name","test.svbackup").put("createdTime","2026-10-0${day}T12:00:00Z").put("appProperties",JSONObject().put("verified","true")))
+                    files.put(JSONObject().put("id","unknown").put("name","unknown").put("createdTime","2026-10-01T12:00:00Z"))
+                    JSONObject().put("files",files).toString().toByteArray()
+                }
+            }
+        }
+        DriveBackup(repo,transport).retain("synthetic-token","backup5")
+        assertEquals(setOf("backup1","backup2"),deleted.toSet())
+    }
+    @Test fun invalidServerTimestampAbortsBeforeAnyRemoteDelete()=runBlocking {
+        var deleted=false
+        val transport=DriveJsonTransport { url,method,_,_->
+            if(method=="DELETE"){deleted=true;ByteArray(0)}
+            else if(URLDecoder.decode(url,"UTF-8").contains("backup-folder"))"""{"files":[{"id":"folder_test"}]}""".toByteArray()
+            else """{"files":[{"id":"new","name":"test","createdTime":"invalid","appProperties":{"verified":"true"}}]}""".toByteArray()
+        }
+        try { DriveBackup(repo,transport).retain("synthetic-token","new");fail("Must reject malformed order") }catch(expected:java.time.format.DateTimeParseException){}
+        assertFalse(deleted)
+    }
+}

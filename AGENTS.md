@@ -7,5 +7,5 @@
 - Preserve overdue/partial installment history, native account currencies, originals/evidence, and backup portability to a clean device.
 - No paid API, cloud speech/NLU fallback, raw financial-data telemetry or bank payment initiation.
 - Every meaningful change needs appropriate tests. Record implemented, tested and blocked independently in docs/RELEASE_GATES.md. Unverified real-device/OAuth/audio results remain unverified.
-- Do not distribute an APK until all mandatory release gates pass. Development commits and internal test APKs are permitted.
+- Final release requires all mandatory gates to pass. On 21 October 2026 the owner explicitly approved labelled test APK delivery for their own phone testing; keep its limitations clear and never call it a completed release. Development commits and internal test APKs are permitted.
 - Signing/recovery secrets and real financial data never enter Git or test fixtures.

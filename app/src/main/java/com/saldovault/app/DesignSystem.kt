@@ -1,0 +1,71 @@
+package com.saldovault.app
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.*
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@Composable internal fun compactTypography(arabic:Boolean):Typography {
+    val font=remember(arabic) { if(arabic)FontFamily(Font(R.font.noto_arabic_400),Font(R.font.noto_arabic_500,FontWeight.Medium),Font(R.font.noto_arabic_600,FontWeight.SemiBold),Font(R.font.noto_arabic_700,FontWeight.Bold))else FontFamily(Font(R.font.manrope_400),Font(R.font.manrope_500,FontWeight.Medium),Font(R.font.manrope_600,FontWeight.SemiBold),Font(R.font.manrope_700,FontWeight.Bold)) }
+    fun style(size:Int,line:Int,weight:FontWeight=FontWeight.Normal)=TextStyle(fontFamily=font,fontSize=size.sp,lineHeight=line.sp,fontWeight=weight)
+    return Typography(displayLarge=style(32,40,FontWeight.Bold),displayMedium=style(28,36,FontWeight.Bold),displaySmall=style(24,32,FontWeight.Bold),headlineLarge=style(24,32,FontWeight.Bold),headlineMedium=style(22,30,FontWeight.Bold),headlineSmall=style(20,28,FontWeight.SemiBold),titleLarge=style(18,26,FontWeight.Bold),titleMedium=style(15,23,FontWeight.SemiBold),titleSmall=style(14,22,FontWeight.SemiBold),bodyLarge=style(14,22),bodyMedium=style(13,21),bodySmall=style(12,20),labelLarge=style(13,21,FontWeight.SemiBold),labelMedium=style(12,20,FontWeight.Medium),labelSmall=style(11,18,FontWeight.Medium))
+}
+
+@Composable internal fun SectionLabel(text:String) { Text(text,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(start=4.dp,top=8.dp,bottom=2.dp)) }
+@Composable internal fun SettingToggle(title:String,subtitle:String?=null,checked:Boolean,onChange:(Boolean)->Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min=56.dp).padding(vertical=4.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)){Text(title);if(subtitle!=null)Caption(subtitle)}
+        Switch(checked=checked,onCheckedChange=onChange)
+    }
+}
+@Composable internal fun MenuRow(label:String,icon:Int?=null,value:String?=null,onClick:()->Unit) {
+    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().clickable(onClick=onClick)) {
+        Row(Modifier.heightIn(min=52.dp).padding(horizontal=12.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            if(icon!=null)Icon(painterResource(icon),contentDescription=null,tint=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.size(20.dp))
+            Text(label,modifier=Modifier.weight(1f))
+            if(value!=null)Text(value,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(if(LocalArabic.current)"‹"else"›",color=MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+@Composable internal fun HelpDetails(title:String=tr("Details","التفاصيل"),content:@Composable ColumnScope.()->Unit) {
+    var open by remember { mutableStateOf(false) }
+    TextButton(onClick={open=!open},contentPadding=PaddingValues(horizontal=4.dp)){Text(if(open)tr("Hide details","إخفاء التفاصيل")else title)}
+    if(open)Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(8.dp),content=content)
+}
+@Composable internal fun MorePage(open:(String)->Unit) {
+    SectionLabel(tr("Capture","الإدخال"))
+    MenuRow(tr("Voice diary","اليومية الصوتية"),R.drawable.lc_smartphone){open("voice")}
+    MenuRow(tr("Review inbox","مراجعة المعاملات"),R.drawable.lc_receipt){open("review")}
+    MenuRow(tr("Read-only bank messages","رسائل البنك للقراءة فقط"),R.drawable.lc_credit_card){open("rules")}
+    SectionLabel(tr("Plan & organize","التخطيط والتنظيم"))
+    listOf(Triple("bills",tr("Recurring expenses","المصروفات المتكررة"),R.drawable.lc_receipt),Triple("categories",tr("Categories & icons","الفئات والأيقونات"),R.drawable.lc_shopping_cart),Triple("budgets",tr("Budgets","الميزانيات"),R.drawable.lc_wallet),Triple("goals",tr("Savings goals","أهداف الادخار"),R.drawable.lc_piggy_bank)).forEach { (route,label,icon)->MenuRow(label,icon){open(route)} }
+    SectionLabel(tr("Manage","الإدارة"))
+    MenuRow(tr("Currencies & rates","العملات وأسعار الصرف"),R.drawable.lc_coins){open("rates")}
+    MenuRow(tr("Backup & restore","النسخ والاستعادة"),R.drawable.lc_shield_check){open("backup")}
+    MenuRow(tr("Corrections & history","التصحيح والتاريخ"),R.drawable.lc_receipt){open("audit")}
+    MenuRow(tr("Settings","الإعدادات"),R.drawable.lc_wrench){open("settings")}
+}
+@Composable internal fun WalletNavigation(route:String,open:(String)->Unit) {
+    NavigationBar(containerColor=MaterialTheme.colorScheme.surface,tonalElevation=0.dp) {
+        val labels=listOf(tr("Records","السجل"),tr("Statistics","الإحصائيات"),tr("Accounts","الحسابات"),tr("More","المزيد"))
+        val icons=listOf(R.drawable.lc_receipt,R.drawable.lc_chart_no_axes_combined,R.drawable.lc_wallet,R.drawable.lc_receipt)
+        listOf("home","stats","accounts","more").forEachIndexed { i,key->
+            NavigationBarItem(selected=route==key||(key=="more"&&route !in listOf("home","stats","accounts")),onClick={open(key)},modifier=Modifier.testTag("nav-$key"),icon={if(i==3)Icon(Icons.Default.Menu,null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))else Icon(painterResource(icons[i]),null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))},label={Text(labels[i],style=MaterialTheme.typography.labelSmall,textAlign=TextAlign.Center,modifier=Modifier.testTag("nav-label-$key"))})
+        }
+    }
+}

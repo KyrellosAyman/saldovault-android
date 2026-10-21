@@ -1,0 +1,17 @@
+package com.saldovault.app
+
+/** Numeric Google status only; never surface tokens, account data or raw exception bodies. */
+internal fun googleAuthorizationMessage(code:Int?,cancelled:Boolean,arabic:Boolean):String {
+    fun text(en:String,ar:String)=if(arabic)ar else en
+    if(cancelled||code==16||code==12501)return text("Google connection cancelled. Try Connect again when ready.","أُلغي الاتصال بجوجل. اضغط ربط عندما تكون مستعداً.")
+    return when(code) {
+        10->text("Google connection needs app setup (code 10). The developer must register this APK's package and signing certificate in Google Cloud.","يحتاج ربط جوجل إلى إعداد التطبيق (رمز 10). يجب تسجيل حزمة التطبيق وشهادة توقيعه في Google Cloud.")
+        7,15,22->text("Google could not connect${code?.let { " (code $it)" }.orEmpty()}. Check your connection and try again.","تعذر الاتصال بجوجل (رمز $code). تحقق من الإنترنت وحاول مجدداً.")
+        4,5->text("Choose a Google account on this phone, then try Connect again (code $code).","اختر حساب جوجل على الهاتف ثم حاول الربط مجدداً (رمز $code).")
+        2,3,17->text("Google Play services is unavailable (code $code). Enable or update it, then try again.","خدمات Google Play غير متاحة (رمز $code). فعّلها أو حدّثها ثم حاول مجدداً.")
+        else->text("Google connection failed${code?.let { " (code $it)" }.orEmpty()}. Retry; if it continues, send this code to the developer.","تعذر ربط جوجل${code?.let { " (رمز $it)" }.orEmpty()}. حاول مجدداً، وأرسل الرمز للمطور إذا تكرر الخطأ.")
+    }
+}
+internal fun recoverySecretError(secret:String,arabic:Boolean):String? = if(secret.length>=12)null else if(arabic)"اكتب سر استعادة من ١٢ حرفاً على الأقل."else"Enter a recovery secret of at least 12 characters."
+
+internal fun operationFailureMessage(raw:String?,arabic:Boolean):String = if(raw.isNullOrBlank()||raw=="Failed requirement.")trDeviceMessage(arabic,"Check the details and try again.","تحقق من البيانات وحاول مجدداً.")else raw

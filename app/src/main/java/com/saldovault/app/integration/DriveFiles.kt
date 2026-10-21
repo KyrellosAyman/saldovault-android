@@ -21,7 +21,8 @@ class DriveFiles(private val context:Context,private val repo:VaultRepository) {
         val file=PortableBackup(context,repo).create(password,include)
         var remote:File?=null
         try {
-            val metadata=JSONObject().put("name","SaldoVault-${Instant.now()}.svbackup").put("mimeType","application/octet-stream").put("appProperties",JSONObject().put("app","saldovault").put("format","2").put("verified","false"))
+            val folder=DriveFolder().ensure(token)
+            val metadata=JSONObject().put("parents",org.json.JSONArray().put(folder)).put("name","SaldoVault-${Instant.now()}.svbackup").put("mimeType","application/octet-stream").put("appProperties",JSONObject().put("app","saldovault").put("format","2").put("verified","false"))
             val json=metadata.toString().toByteArray()
             val start=SafeHttp.stream("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id","POST",token,mapOf("Content-Type" to "application/json; charset=UTF-8","X-Upload-Content-Type" to "application/octet-stream","X-Upload-Content-Length" to file.length().toString()),json.size.toLong(),{it.write(json)})
             val location=requireNotNull(start.header("Location"));val url=URL(location);require(url.protocol=="https"&&url.host=="www.googleapis.com"&&url.path=="/upload/drive/v3/files") { "Unexpected Drive upload endpoint" }

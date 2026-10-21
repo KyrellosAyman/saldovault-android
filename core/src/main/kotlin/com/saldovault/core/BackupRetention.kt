@@ -22,3 +22,16 @@ object BackupRetention {
         return verified.filter { it.id!=verified.first().id&&(it.id !in kept||oldest!=null&&it.createdAt<oldest) }.map { it.id }.toSet()
     }
 }
+
+/** Prune only after the caller has verified the new upload and scoped these copies to its folder. */
+object LatestBackupRetention {
+    fun deletions(copies:List<RetentionCopy>,newlyVerifiedId:String,keep:Int=3):Set<String> {
+        require(keep>=1)
+        require(copies.map { it.id }.distinct().size==copies.size){"Duplicate backup IDs; existing copies preserved"}
+        val verified=copies.filter { it.verified }.sortedWith(compareByDescending<RetentionCopy> { it.createdAt }.thenBy { it.id })
+        require(verified.any { it.id==newlyVerifiedId }){"New verified backup is missing; existing copies preserved"}
+        val newest=verified.take(keep).map { it.id }.toSet()
+        require(newlyVerifiedId in newest){"New backup order changed; existing copies preserved"}
+        return verified.filter { it.id !in newest }.map { it.id }.toSet()
+    }
+}

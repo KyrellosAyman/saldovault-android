@@ -20,6 +20,8 @@ import androidx.biometric.BiometricManager
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.ApiException
+import android.content.pm.PackageManager
 import com.saldovault.app.integration.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -33,13 +35,38 @@ class MainActivity:FragmentActivity() {
     private var lockError by mutableStateOf<String?>(null)
     private var error by mutableStateOf<String?>(null)
     private var darkAppearance by mutableStateOf(true)
+    private var arabicAppearance by mutableStateOf(false)
+    internal var needsAccessSetup by mutableStateOf(false);private set
+    internal var accessSetupBusy by mutableStateOf(false);private set
+    internal var permissionRevision by mutableIntStateOf(0);private set
+    private var accessStep=-1
+    internal fun updateUiAppearance(dark:Boolean,arabic:Boolean){darkAppearance=dark;arabicAppearance=arabic}
+    private fun authFailure(e:Exception?=null,cancelled:Boolean=false) { onToken=null;error=googleAuthorizationMessage((e as? ApiException)?.statusCode,cancelled,arabicAppearance) }
     private val authorize=registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         val action=onToken;onToken=null
-        runCatching { requireNotNull(Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(result.data).accessToken) }
-            .onSuccess { action?.invoke(it) }.onFailure { error="Google Drive authorization was cancelled or failed. Your existing copies are unchanged." }
+        if(result.resultCode!=RESULT_OK) {
+            val failure=result.data?.let { runCatching { Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(it) }.exceptionOrNull() } as? ApiException
+            authFailure(failure,cancelled=failure==null)
+        }
+        else if(action==null)error=trDeviceMessage(arabicAppearance,"Connection was interrupted. Tap Connect again.","توقف الاتصال. اضغط ربط مجدداً.")
+        else runCatching { requireNotNull(Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(result.data).accessToken) }
+            .onSuccess { action.invoke(it) }.onFailure { authFailure(it as? Exception) }
     }
     private val credential=registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { if(it.resultCode==RESULT_OK){locked=false;lockError=null}else lockError="Unlock cancelled. Try again." }
-    private val permissions=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants -> if(grants.values.any { !it })error="Permission was not granted. You can continue entering records manually." }
+    private val permissions=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+        permissionRevision++
+        if(accessStep>=0){accessStep++;launchNextAccess()}
+        else if(grants.values.any { !it })error=trDeviceMessage(arabicAppearance,"Access was not granted. You can change it in Android app settings.","لم يُسمح بالوصول. يمكنك تغييره من إعدادات التطبيق في أندرويد.")
+    }
+    internal fun finishAccessSetup(){getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).edit().putInt("completed",AccessPlan.version).apply();needsAccessSetup=false;accessSetupBusy=false;accessStep=-1}
+    internal fun beginAccessSetup(){if(accessSetupBusy)return;accessSetupBusy=true;accessStep=0;launchNextAccess()}
+    private fun launchNextAccess() {
+        val groups=AccessPlan.groups(android.os.Build.VERSION.SDK_INT)
+        while(accessStep<groups.size&&groups[accessStep].all { checkSelfPermission(it)==PackageManager.PERMISSION_GRANTED })accessStep++
+        if(accessStep>=groups.size){finishAccessSetup();return}
+        rememberRequested(groups[accessStep])
+        permissions.launch(groups[accessStep].toTypedArray())
+    }
     private var outputBytes:ByteArray?=null
     private var inputHandler:((ByteArray)->Unit)?=null
     private var inputLimit=128*1024*1024+52
@@ -91,21 +118,26 @@ class MainActivity:FragmentActivity() {
     }
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
+        needsAccessSetup=getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).getInt("completed",0)<AccessPlan.version
+        accessStep=savedInstanceState?.getInt("accessStep",-1)?:-1;accessSetupBusy=accessStep>=0
         // Hide financial content in screenshots, screen sharing and task-switcher previews by default.
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        setContent { MaterialTheme(colorScheme=vaultColorScheme(darkAppearance)) {
+        setContent { MaterialTheme(colorScheme=vaultColorScheme(darkAppearance),typography=compactTypography(arabicAppearance)) {
             if(opening)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){CircularProgressIndicator();Spacer(Modifier.height(24.dp));Text("Opening your ledger · جارٍ فتح السجل")}}
             else if(locked)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){Text("SaldoVault",style=MaterialTheme.typography.headlineLarge);Text("Your private ledger · سجلك المالي الخاص");Spacer(Modifier.height(24.dp));Button(onClick=::unlock){Text("Unlock / فتح")};lockError?.let { Text(it) }}}
             else VaultUi(this)
-            error?.let { message->AlertDialog(onDismissRequest={error=null},title={Text("SaldoVault")},text={Text(message)},confirmButton={TextButton(onClick={error=null}){Text("OK / حسناً")}}) }
+            error?.let { message->AlertDialog(onDismissRequest={error=null},title={Text("SaldoVault")},text={Text(message)},confirmButton={TextButton(onClick={error=null}){Text(if(arabicAppearance)"حسناً"else"OK")}}) }
         } }
     }
+    override fun onSaveInstanceState(outState:Bundle){outState.putInt("accessStep",accessStep);super.onSaveInstanceState(outState)}
+    override fun onResume(){super.onResume();permissionRevision++}
     override fun onStart() {
         super.onStart()
         VaultJobs.refreshNow(this)
         val revision=lockPreference.revision
         lifecycleScope.launch {
             val s=withContext(Dispatchers.IO){(application as VaultApp).repository.snapshot()}
+            arabicAppearance=s.setting("language","en")=="ar"
             darkAppearance=s.setting("theme","dark").let { it=="dark"||it=="system"&&(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES }
             // A delayed settings read must not undo a preference just changed in the UI.
             if(lockPreference.applySnapshot(revision,s.setting("appLock","false")=="true"))locked=lockPreference.enabled
@@ -135,15 +167,38 @@ class MainActivity:FragmentActivity() {
             if(intent!=null)credential.launch(intent)else lockError="Set a device PIN or biometric lock in Android settings first."
         }
     }
-    fun requestSms(){permissions.launch(arrayOf(Manifest.permission.RECEIVE_SMS,Manifest.permission.READ_SMS))}
-    fun requestNotifications(){if(android.os.Build.VERSION.SDK_INT>=33)permissions.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))}
-    fun requestMicrophone(){permissions.launch(arrayOf(Manifest.permission.RECORD_AUDIO))}
+    private fun rememberRequested(names:List<String>){val editor=getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).edit();names.forEach {editor.putBoolean("requested:$it",true)};editor.apply()}
+    private fun appPermissionSettings(){startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:$packageName")))}
+    private fun requestFeaturePermissions(names:List<String>) {
+        if(accessSetupBusy)return
+        val missing=names.filter {checkSelfPermission(it)!=PackageManager.PERMISSION_GRANTED}
+        if(missing.isEmpty())return
+        val preferences=getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE)
+        if(missing.any { preferences.getBoolean("requested:$it",false)&&!shouldShowRequestPermissionRationale(it) })appPermissionSettings()
+        else {rememberRequested(missing);permissions.launch(missing.toTypedArray())}
+    }
+    fun requestSms()=requestFeaturePermissions(listOf(Manifest.permission.RECEIVE_SMS,Manifest.permission.READ_SMS))
+    fun requestNotifications(){
+        if(!getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled()&&android.os.Build.VERSION.SDK_INT<33)appPermissionSettings()
+        else if(android.os.Build.VERSION.SDK_INT>=33)requestFeaturePermissions(listOf(Manifest.permission.POST_NOTIFICATIONS))
+    }
+    fun requestMicrophone()=requestFeaturePermissions(listOf(Manifest.permission.RECORD_AUDIO))
     fun drive(action:(String)->Unit) {
+        if(onToken!=null)return
         onToken=action
-        Identity.getAuthorizationClient(this).authorize(DriveAccess.request()).addOnSuccessListener { result ->
-            if(result.hasResolution())authorize.launch(IntentSenderRequest.Builder(result.pendingIntent!!.intentSender).build())
-            else { val token=result.accessToken;onToken=null;if(token!=null)action(token)else error="Google Drive did not grant an access token." }
-        }.addOnFailureListener { onToken=null;error="Google Drive could not connect. Check the app OAuth registration, connection and Google account." }
+        try {
+            Identity.getAuthorizationClient(this).authorize(DriveAccess.request()).addOnSuccessListener { result ->
+                try {
+                    if(result.hasResolution()) {
+                        val pending=result.pendingIntent
+                        if(pending==null)authFailure()else authorize.launch(IntentSenderRequest.Builder(pending.intentSender).build())
+                    }else {
+                        val token=result.accessToken;val continuation=onToken;onToken=null
+                        if(token.isNullOrBlank())authFailure()else continuation?.invoke(token)
+                    }
+                }catch(e:Exception){authFailure(e)}
+            }.addOnFailureListener { authFailure(it) }
+        }catch(e:Exception){authFailure(e)}
     }
     fun exportFile(bytes:ByteArray,name:String){lifecycleScope.launch { outputBytes=bytes;createBackup.launch(name) }}
     fun exportBackup(bytes:ByteArray)=exportFile(bytes,"SaldoVault-${java.time.LocalDate.now()}.svbackup")

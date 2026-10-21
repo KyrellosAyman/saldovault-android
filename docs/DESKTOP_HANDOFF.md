@@ -1,0 +1,25 @@
+# Continue SaldoVault on Codex Desktop
+
+The project is a native Kotlin/Compose Android app, package com.saldovault.app. Development 11 was distributed only as an explicitly approved test APK. Development 12 implements the owner's screenshot feedback and is a work-in-progress until its current build/runtime evidence is recorded. Read AGENTS.md, DEV12_DESIGN.md and RELEASE_GATES.md first. Never mistake a build or fake HTTP contract test for live Google/device acceptance.
+
+## Bring the project forward
+
+The delivered source archive contains the complete source plus SaldoVault-history.bundle. Extract source into a project folder. To recover full Git metadata, clone the included bundle into a separate empty folder and select main; do not initialize a replacement history over the extracted tree. New checkpoint commits may follow development tags; inspect HEAD and the evidence register. Existing wrappers/toolchain requirements are in README.md and QA_RUNBOOK.md. The /workspace/toolchains path is specific to this cloud host; use a locally installed JDK17, Android SDK36, NDK27.0.12077973 and CMake3.22.1 with the checked-in Gradle wrapper on Desktop. Do not copy local.properties from the cloud host.
+
+The source archive deliberately excludes signing credentials and large speech weights. Preserve the existing owner signing key from its separate private recovery bundle, store it outside Git, and keep its password private. Do not generate a replacement key. Public certificate and native OAuth registration details are in SIGNING_CUSTODY.md and OAUTH_SETUP.md. Same package + owner key + increasing versionCode are required to update the owner's installed test APK without losing its encrypted data. The private signing bundle should be transferred separately by the owner when moving, not embedded in source or printed in a chat.
+
+## Connect the intended phone
+
+Use the owner's Samsung S25 Ultra SM-S938B running Android16. Install Android SDK platform-tools; the owner enables USB debugging and approves this PC's fingerprint. Verify the selected adb serial belongs to that phone before any install/input. Build and verify an owner-signed minified APK, then install with adb install -r. Never uninstall or clear the owner's data as a workaround. Use a dedicated emulator/QA installation for instrumentation: the debug signer is different and cannot update the owner-signed phone app. Do not run destructive fixtures or recovery replacement tests on a real wallet. Use synthetic data for permission, backup, screen and voice checks first.
+
+Local hardware access can improve emulator acceleration and enable actual ARM64/microphone/GPU/SMS/thermal/background testing. It does not guarantee model accuracy, perfect design or permission to read private data. Read the current device QA skill and obtain/observe actual UI trees before using adb tap coordinates.
+
+## Immediate next work
+
+1. Complete development12's exact build, lint and selected Android regression. Preserve initial failures and incomplete runs. Review actual native screenshots in English/Arabic, dark/light and large text; center navigation labels and avoid blocked SystemUI images.
+2. Exercise first-run Allow & continue through native SMS/microphone/notification prompts, denied/revoked access and the app-settings retry path. SMS is hard restricted by installer and still needs actual phone/distribution acceptance.
+3. Register the existing owner package/SHA-1 in an owner-controlled Google Cloud project, enable Drive API and configure consent accurately. No billing or paid storage is required/activated by this project. Do not claim ChatGPT's connected Drive is the app's native OAuth registration.
+4. Verify Connect creates/reuses the app-marked SaldoVault folder, uploads use it, backup bytes are downloaded/hash-checked before success, and only the newest three verified app backups remain after pruning. Preserve unrelated/unverified files, old root-level legacy copies and all copies after failed upload/validation. Test cancellation, revocation, account switching, full storage, connection loss, all backup cadences and independent-device encrypted restore.
+5. Execute DEVICE_ACCEPTANCE.md for natural Egyptian Arabic/English within-sentence voice, exact financial fields, 5/30/60/120-minute sessions, background/lock/calls, p50/p95 latency, memory/thermal/battery and original evidence. No cloud/paid speech fallback.
+
+Continue from the current repository. Do not restart the app, discard evidence, reset the signer or call an unfinished test candidate a final release. The owner has approved labelled test APKs and will report problems with screenshots.

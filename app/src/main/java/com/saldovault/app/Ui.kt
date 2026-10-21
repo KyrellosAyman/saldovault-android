@@ -13,6 +13,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -79,20 +80,30 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     val pageScroll=rememberScrollState()
     LaunchedEffect(route){pageScroll.scrollTo(0)}
     CompositionLocalProvider(LocalBusy provides busy,LocalArabic provides ar,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) {
-        val typeface=remember(ar) { if(ar)FontFamily(Font(R.font.noto_arabic_400,FontWeight.Normal),Font(R.font.noto_arabic_500,FontWeight.Medium),Font(R.font.noto_arabic_600,FontWeight.SemiBold),Font(R.font.noto_arabic_700,FontWeight.Bold))else FontFamily(Font(R.font.manrope_400,FontWeight.Normal),Font(R.font.manrope_500,FontWeight.Medium),Font(R.font.manrope_600,FontWeight.SemiBold),Font(R.font.manrope_700,FontWeight.Bold)) }
-        val base=Typography()
-        val typography=Typography(displayLarge=base.displayLarge.copy(fontFamily=typeface),displayMedium=base.displayMedium.copy(fontFamily=typeface),displaySmall=base.displaySmall.copy(fontFamily=typeface),headlineLarge=base.headlineLarge.copy(fontFamily=typeface),headlineMedium=base.headlineMedium.copy(fontFamily=typeface),headlineSmall=base.headlineSmall.copy(fontFamily=typeface),titleLarge=base.titleLarge.copy(fontFamily=typeface),titleMedium=base.titleMedium.copy(fontFamily=typeface),titleSmall=base.titleSmall.copy(fontFamily=typeface),bodyLarge=base.bodyLarge.copy(fontFamily=typeface),bodyMedium=base.bodyMedium.copy(fontFamily=typeface),bodySmall=base.bodySmall.copy(fontFamily=typeface),labelLarge=base.labelLarge.copy(fontFamily=typeface),labelMedium=base.labelMedium.copy(fontFamily=typeface),labelSmall=base.labelSmall.copy(fontFamily=typeface))
+        val typography=compactTypography(ar)
         MaterialTheme(colorScheme=colors,typography=typography) {
-            Scaffold(modifier=Modifier.imePadding(),topBar={TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.2f)96.dp else 64.dp,title={Text(if(route=="home")"SaldoVault"else when(route){"stats"->tr("Statistics","الإحصائيات");"accounts"->tr("Accounts","الحسابات");"more"->tr("More","المزيد");"bills"->tr("Recurring expenses","المصروفات المتكررة");"categories"->tr("Categories","الفئات");"review"->tr("Review inbox","مراجعة المعاملات");"voice"->tr("Voice diary","اليومية الصوتية");"backup"->tr("Backup & restore","النسخ والاستعادة");"settings"->tr("Settings","الإعدادات");"rates"->tr("Currencies & rates","العملات وأسعار الصرف");"rules"->tr("Message rules","قواعد الرسائل");"audit"->tr("Corrections & history","التصحيح والتاريخ");"budgets"->tr("Budgets","الميزانيات");else->tr("Savings goals","أهداف الادخار")},fontSize=20.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)},actions={TextButton(onClick={model.setting("language",if(ar)"en"else"ar")}){Text(if(ar)"English"else"عربي")};IconButton(onClick={model.setting("theme",if(dark)"light"else"dark")}){Icon(Icons.Default.Settings,tr("Change appearance","تغيير المظهر"))}})},bottomBar={NavigationBar(containerColor=colors.surface){listOf("home","stats","accounts","more").forEachIndexed { i,r -> NavigationBarItem(selected=route==r,onClick={route=r},icon={Icon(listOf(Icons.Default.List,Icons.Default.Star,Icons.Default.AccountCircle,Icons.Default.Menu)[i],null)},label={Text(listOf(tr("Records","السجل"),tr("Statistics","الإحصائيات"),tr("Accounts","الحسابات"),tr("More","المزيد"))[i],fontSize=11.sp,modifier=Modifier.fillMaxWidth())})}}},floatingActionButton={if(route=="home")FloatingActionButton(onClick={editor="entry"},containerColor=colors.primary,contentColor=colors.onPrimary,shape=RoundedCornerShape(20.dp)){Icon(Icons.Default.Add,tr("Add entry","إضافة معاملة"))}}) { padding ->
-                Column(Modifier.padding(padding).fillMaxSize().verticalScroll(pageScroll).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            val snackbar=remember { SnackbarHostState() }
+            LaunchedEffect(message){message?.let { snackbar.showSnackbar(it,actionLabel=if(ar)"إغلاق"else"Dismiss",withDismissAction=true,duration=SnackbarDuration.Long);model.clearMessage() }}
+            LaunchedEffect(route){model.clearMessage()}
+            LaunchedEffect(dark,ar){activity.updateUiAppearance(dark,ar)}
+            Scaffold(modifier=Modifier.imePadding(),containerColor=colors.background,
+                snackbarHost={SnackbarHost(snackbar)},
+                topBar={TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.3f)72.dp else 56.dp,
+                    navigationIcon={if(route !in listOf("home","stats","accounts","more"))IconButton(onClick={route="more"}){Icon(Icons.AutoMirrored.Filled.ArrowBack,tr("Back","رجوع"))}},
+                    title={Text(if(route=="home")"SaldoVault"else when(route){"stats"->tr("Statistics","الإحصائيات");"accounts"->tr("Accounts","الحسابات");"more"->tr("More","المزيد");"bills"->tr("Recurring expenses","المصروفات المتكررة");"categories"->tr("Categories","الفئات");"review"->tr("Review inbox","مراجعة المعاملات");"voice"->tr("Voice diary","اليومية الصوتية");"backup"->tr("Backup & restore","النسخ والاستعادة");"settings"->tr("Settings","الإعدادات");"rates"->tr("Currencies & rates","العملات وأسعار الصرف");"rules"->tr("Message rules","قواعد الرسائل");"audit"->tr("Corrections & history","التصحيح والتاريخ");"budgets"->tr("Budgets","الميزانيات");else->tr("Savings goals","أهداف الادخار")},style=MaterialTheme.typography.titleLarge,maxLines=2,overflow=TextOverflow.Ellipsis)},
+                    colors=TopAppBarDefaults.topAppBarColors(containerColor=colors.surface),
+                    actions={if(route!="settings")IconButton(onClick={route="settings"}){Icon(Icons.Default.Settings,tr("Settings","الإعدادات"),modifier=Modifier.size(21.dp))}})},
+                bottomBar={WalletNavigation(route){route=it}},
+                floatingActionButton={if(route=="home")FloatingActionButton(onClick={editor="entry"},containerColor=colors.primary,contentColor=colors.onPrimary,shape=RoundedCornerShape(16.dp)){Icon(Icons.Default.Add,tr("Add entry","إضافة معاملة"))}}
+            ) { padding ->
+                Column(Modifier.padding(padding).fillMaxSize().verticalScroll(pageScroll).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
-                    if(message!=null){Notice(message!!);TextButton(onClick=model::clearMessage){Text(tr("Dismiss","إغلاق"))}}
                     if(state.userAccounts().isEmpty()&&route in listOf("home","accounts")){Title(tr("Your money, in balance.","أموالك، في توازن."));Text(tr("Create your first account. Your records stay on this device.","أنشئ حسابك الأول. بياناتك تبقى على هذا الجهاز."));Button(onClick={editor="account"}){Text(tr("Create account","إنشاء حساب"))}}
                     when(route) {
                         "home"->TransactionPage(state,{editor="entry"},{editor="capture"},{route="voice"},{route="review"}){selectedId=it;editor="detail"}
                         "stats"->ReportsPage(state,activity){selectedId=it;editor="detail"}
                         "accounts"->{AccountsPage(state,{editor="account"},{route="rates"},{editor="transfer"}){selectedId=it;editor="accountDetail"};OutlinedButton(onClick={editor="reconcile"}){Text(tr("Reconcile a statement","مطابقة كشف حساب"))};OutlinedButton(onClick={editor="split"}){Text(tr("Split purchase","تقسيم مصروف"))}}
-                        "more"->listOf("voice" to tr("Voice diary","اليومية الصوتية"),"review" to tr("Review inbox","مراجعة المعاملات"),"bills" to tr("Recurring expenses","المصروفات المتكررة"),"categories" to tr("Categories & icons","الفئات والأيقونات"),"budgets" to tr("Budgets","الميزانيات"),"goals" to tr("Savings goals","أهداف الادخار"),"rules" to tr("Read-only bank messages","رسائل البنك للقراءة فقط"),"rates" to tr("Currencies & rates","العملات وأسعار الصرف"),"backup" to tr("Backup & restore","النسخ والاستعادة"),"audit" to tr("Corrections & history","التصحيح والتاريخ"),"settings" to tr("Settings","الإعدادات")).forEach { (r,label)->OutlinedButton(onClick={route=r},modifier=Modifier.fillMaxWidth()){Text(label)} }
+                        "more"->MorePage { route=it }
                         "rates"->RatesPage(state,model)
                         "settings"->SettingsPage(state,model,activity)
                         "categories"->CategoriesPage(state,model){selectedId=it;editor="category"}
@@ -111,6 +122,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                     Spacer(Modifier.height(72.dp))
                 }
             }
+            FirstRunSetup(activity)
             when(editor) {
                 "account"->AccountEditor(model){editor=null}
                 "accountDetail"->selectedId?.let { AccountDetails(state,model,it){editor=null} }
@@ -130,15 +142,15 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     }
 }
 
-@Composable internal fun Title(text:String)=Text(text,fontSize=23.sp,fontWeight=FontWeight.Bold)
+@Composable internal fun Title(text:String)=Text(text,fontSize=18.sp,fontWeight=FontWeight.Bold)
 @Composable internal fun Caption(text:String)=Text(text,fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
-@Composable internal fun Notice(text:String)=SurfaceCard { Text(text,color=MaterialTheme.colorScheme.onSurface) }
-@Composable internal fun SurfaceCard(content:@Composable ColumnScope.()->Unit)=Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)}
-@Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1) {
+@Composable internal fun Notice(text:String)=SurfaceCard { Text(text,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant) }
+@Composable internal fun SurfaceCard(content:@Composable ColumnScope.()->Unit)=Card(shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)}
+@Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1,error:String?=null) {
     val focus=LocalFocusManager.current
     val keyboard=LocalSoftwareKeyboardController.current
     OutlinedTextField(value=value,onValueChange=onChange,label={Text(label)},singleLine=lines==1,minLines=lines,
-        modifier=Modifier.fillMaxWidth(),
+        modifier=Modifier.fillMaxWidth(),textStyle=MaterialTheme.typography.bodyLarge,shape=RoundedCornerShape(10.dp),isError=error!=null,supportingText=if(error!=null)({Text(error)})else null,
         keyboardOptions=KeyboardOptions(
             keyboardType=when { password->KeyboardType.Password;numeric->KeyboardType.Decimal;else->KeyboardType.Text },
             autoCorrectEnabled=if(password)false else null,
@@ -150,7 +162,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
 
 @Composable internal fun Choice(label:String,value:String,options:List<Pair<String,String>>,onChange:(String)->Unit) {
     var expanded by remember { mutableStateOf(false) }
-    OutlinedButton(onClick={expanded=true},modifier=Modifier.fillMaxWidth()){Column(Modifier.weight(1f),horizontalAlignment=Alignment.Start){Caption(label);Text(options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر"),color=MaterialTheme.colorScheme.onSurface)};Text("⌄",color=MaterialTheme.colorScheme.onSurface)}
+    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().clickable { expanded=true }) { Row(Modifier.heightIn(min=52.dp).padding(horizontal=12.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Text(label,modifier=Modifier.weight(1f));Text(options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر"),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f),textAlign=TextAlign.End);Text("⌄",color=MaterialTheme.colorScheme.onSurfaceVariant)} }
     if(expanded)AlertDialog(onDismissRequest={expanded=false},title={Text(label)},text={Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()){options.forEach { (key,text)->Row(Modifier.fillMaxWidth().selectable(selected=key==value,role=Role.RadioButton,onClick={onChange(key);expanded=false}).padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically){RadioButton(selected=key==value,onClick=null);Text(text,color=MaterialTheme.colorScheme.onSurface,modifier=Modifier.weight(1f))}}}},confirmButton={TextButton(onClick={expanded=false}){Text(tr("Close","إغلاق"))}})
 }
 @Composable internal fun Editor(title:String,onClose:()->Unit,onSave:()->Unit,content:@Composable ColumnScope.()->Unit) { AlertDialog(onDismissRequest=onClose,title={Text(title)},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)},confirmButton={Button(enabled=!LocalBusy.current,onClick=onSave){Text(tr("Save","حفظ"))}},dismissButton={TextButton(onClick=onClose){Text(tr("Cancel","إلغاء"))}}) }
@@ -159,9 +171,9 @@ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { !it.archived
 
 @Composable internal fun AccountsPage(s:VaultState,onAdd:()->Unit,onRates:()->Unit,onTransfer:()->Unit,onAccount:(String)->Unit = {}) {
     val main=Currency.valueOf(s.setting("currency","EGP"));val valuation=s.currentValuation(main)
-    SurfaceCard { Caption(tr("Total net worth · current rates","صافي الثروة · بالأسعار الحالية"));Text(money(valuation.total.minor,main),fontSize=28.sp,fontWeight=FontWeight.Bold);if(!valuation.complete)Text(tr("Incomplete: rates missing for ","الإجمالي غير مكتمل: أسعار مفقودة لـ ")+valuation.missingCurrencies.joinToString(),color=MaterialTheme.colorScheme.error);TextButton(onClick=onRates){Text(tr("Currencies & rates","العملات وأسعار الصرف"))} }
+    SurfaceCard { Caption(tr("Total net worth · current rates","صافي الثروة · بالأسعار الحالية"));Text(money(valuation.total.minor,main),fontSize=24.sp,fontWeight=FontWeight.Bold);if(!valuation.complete)Text(tr("Incomplete: rates missing for ","الإجمالي غير مكتمل: أسعار مفقودة لـ ")+valuation.missingCurrencies.joinToString(),color=MaterialTheme.colorScheme.error);TextButton(onClick=onRates){Text(tr("Currencies & rates","العملات وأسعار الصرف"))} }
     s.latestFx()?.let { q->Caption(q.provider+" · "+q.effectiveAt.toString());if(q.staleAt(Instant.now()))Text(tr("Cached rates are stale · totals may be out of date","الأسعار المحفوظة قديمة · قد يكون الإجمالي غير محدث"),color=MaterialTheme.colorScheme.error) }
-    s.userAccounts().forEach { a ->SurfaceCard { TextButton(onClick={onAccount(a.id)}){Text(a.name,fontWeight=FontWeight.Bold)};Text(money(s.balance(a.id),Currency.valueOf(a.currency)),fontSize=25.sp);if(a.currency!=main.name)s.latestFx()?.let { Caption("≈ "+money(it.convert(Money(s.balance(a.id),Currency.valueOf(a.currency)),main).minor,main)) };Caption(if(a.type=="LIABILITY")tr("Liability · reduces total","التزام · يُخصم من الإجمالي")else tr("Native balance","الرصيد بالعملة الأصلية")) } }
+    s.userAccounts().forEach { a ->SurfaceCard { TextButton(onClick={onAccount(a.id)}){Text(a.name,fontWeight=FontWeight.Bold)};Text(money(s.balance(a.id),Currency.valueOf(a.currency)),fontSize=21.sp);if(a.currency!=main.name)s.latestFx()?.let { Caption("≈ "+money(it.convert(Money(s.balance(a.id),Currency.valueOf(a.currency)),main).minor,main)) };Caption(if(a.type=="LIABILITY")tr("Liability · reduces total","التزام · يُخصم من الإجمالي")else tr("Native balance","الرصيد بالعملة الأصلية")) } }
     Button(onClick=onAdd){Text(tr("Add account","إضافة حساب"))};OutlinedButton(onClick=onTransfer,enabled=s.userAccounts().size>=2){Text(tr("Transfer between accounts","تحويل بين الحسابات"))}
 }
 
@@ -184,7 +196,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
         val first=(month.atDay(1).dayOfWeek.value-1);val cells=(0 until first).map { 0 }+(1..month.lengthOfMonth()).toList()
         cells.chunked(7).forEach { week->Row(Modifier.fillMaxWidth()){week.forEach { n->TextButton(onClick={if(n>0)day=n},enabled=n>0,modifier=Modifier.weight(1f)){Text(if(n==0)""else n.toString(),fontWeight=if(n==day)FontWeight.Bold else FontWeight.Normal)}};repeat(7-week.size){Spacer(Modifier.weight(1f))}} }
     }
-    if(period=="total")SurfaceCard { Caption(tr("Net worth · current rates","صافي الثروة · بالأسعار الحالية"));val value=s.currentValuation(main);Text(money(value.total.minor,main),fontSize=28.sp);if(!value.complete)Text(tr("Incomplete · exchange rates unavailable","غير مكتمل · أسعار الصرف غير متاحة"),color=MaterialTheme.colorScheme.error);s.latestFx()?.let { Caption(it.provider+" · "+it.effectiveAt.toString()) } }
+    if(period=="total")SurfaceCard { Caption(tr("Net worth · current rates","صافي الثروة · بالأسعار الحالية"));val value=s.currentValuation(main);Text(money(value.total.minor,main),fontSize=24.sp);if(!value.complete)Text(tr("Incomplete · exchange rates unavailable","غير مكتمل · أسعار الصرف غير متاحة"),color=MaterialTheme.colorScheme.error);s.latestFx()?.let { Caption(it.provider+" · "+it.effectiveAt.toString()) } }
     else {
         val shown=current.filter { (period!="calendar"||it.occurredAt.atZone(ZoneId.of("Africa/Cairo")).dayOfMonth==day)&&(it.note.contains(search,ignoreCase=true)||s.tags(it.id).any { tag->tag.contains(search,ignoreCase=true) }) }
         if(shown.isEmpty())Caption(tr("No entries for this period.","لا توجد معاملات لهذه الفترة."))
@@ -196,7 +208,22 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     OutlinedButton(onClick=onReview,modifier=Modifier.fillMaxWidth()){Text(tr("Review inbox","مراجعة المعاملات")+" · "+s.docs("candidate").size)}
 }
 @Composable internal fun EntryCard(s:VaultState,e:JournalEntry,onSelect:(()->Unit)?=null) {
-    val ids=s.userAccounts().map { it.id }.toSet();SurfaceCard { Column(if(onSelect!=null)Modifier.fillMaxWidth().clickable(onClick=onSelect)else Modifier.fillMaxWidth()) { Text(e.note.ifBlank { e.kind.name },fontWeight=FontWeight.SemiBold);e.postings.filter { it.accountId in ids }.forEach { p->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){Text(s.accounts.first { it.id==p.accountId }.name,modifier=Modifier.weight(1f));Text(money(p.signedMinor,p.currency))} };Caption("${e.occurredAt.atZone(ZoneId.of("Africa/Cairo")).toLocalDate()} · ${e.kind}");if(s.tags(e.id).isNotEmpty())Caption(s.tags(e.id).joinToString(" · "){"#$it"}) } }
+    val ids=s.userAccounts().map { it.id }.toSet()
+    val category=s.categoryRows().firstOrNull { c->e.postings.any { it.accountId.startsWith("${c.id}:") } }
+    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().then(if(onSelect!=null)Modifier.clickable(onClick=onSelect)else Modifier)) {
+        Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            if(category!=null)CategoryIcon(category,s,Modifier.size(24.dp))
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                Text(e.note.ifBlank { e.kind.name },style=MaterialTheme.typography.titleSmall)
+                Caption(e.postings.filter { it.accountId in ids }.joinToString(" · "){p->s.accounts.first { it.id==p.accountId }.name})
+                if(s.tags(e.id).isNotEmpty())Caption(s.tags(e.id).joinToString(" · "){"#$it"})
+            }
+            Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                e.postings.filter { it.accountId in ids }.forEach { p->Text(money(p.signedMinor,p.currency),style=MaterialTheme.typography.titleSmall,color=when(e.kind){EntryKind.EXPENSE->MaterialTheme.colorScheme.error;EntryKind.INCOME->MaterialTheme.colorScheme.secondary;else->MaterialTheme.colorScheme.onSurface}) }
+                Caption(e.occurredAt.atZone(ZoneId.of("Africa/Cairo")).toLocalDate().toString())
+            }
+        }
+    }
 }
 @Composable internal fun StatisticsPage(s:VaultState,entries:List<JournalEntry> = s.entries) {
     val main=Currency.valueOf(s.setting("currency","EGP"));val ar=LocalArabic.current
@@ -218,11 +245,20 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     Button(onClick={model.execute { model.repo.saveFx(FxClient().latest()) }}){Text(tr("Refresh rates","تحديث الأسعار"))};Caption(tr("Automatic daily reference rates. Your bank may use a different rate and fees.","أسعار مرجعية تُحدّث تلقائياً يومياً. قد يستخدم البنك سعراً ورسومًا مختلفة."))
 }
 @Composable internal fun SettingsPage(s:VaultState,model:VaultModel,activity:MainActivity) {
+    SectionLabel(tr("Preferences","التفضيلات"))
     Choice(tr("Language","اللغة"),s.setting("language","en"),listOf("en" to "English","ar" to "العربية")){model.setting("language",it)}
     Choice(tr("Appearance","المظهر"),s.setting("theme","dark"),listOf("dark" to tr("Black Gold","أسود وذهبي"),"light" to tr("Porcelain","أبيض لؤلؤي"),"system" to tr("Follow system","حسب النظام"))){model.setting("theme",it)}
     Choice(tr("Main currency","العملة الرئيسية"),s.setting("currency","EGP"),Currency.entries.map { it.name to it.name }){model.setting("currency",it)}
-    Row(verticalAlignment=Alignment.CenterVertically){Switch(checked=s.setting("appLock","false")=="true",onCheckedChange={ enabled->if(!enabled||activity.deviceHasLock()){val token=activity.beginAppLockPreference(enabled);model.execute(onSuccess={activity.finishAppLockPreference(token,true)},onFailure={activity.finishAppLockPreference(token,false)}){model.repo.setting("appLock",enabled.toString())}}else model.report("Set a device PIN or biometric lock in Android settings first.") });Text(tr("Lock when leaving the app","قفل عند مغادرة التطبيق"),modifier=Modifier.weight(1f))}
-    Row(verticalAlignment=Alignment.CenterVertically){Switch(checked=s.setting("privacyScreen","true")=="true",onCheckedChange={model.setting("privacyScreen",it.toString())});Text(tr("Hide screenshots and recent-app preview","إخفاء لقطات الشاشة ومعاينة التطبيقات"),modifier=Modifier.weight(1f))}
+    SectionLabel(tr("Privacy","الخصوصية"))
+    SurfaceCard {
+        SettingToggle(tr("App lock","قفل التطبيق"),tr("Lock when leaving the app","قفل عند مغادرة التطبيق"),s.setting("appLock","false")=="true") { enabled->if(!enabled||activity.deviceHasLock()){val token=activity.beginAppLockPreference(enabled);model.execute(onSuccess={activity.finishAppLockPreference(token,true)},onFailure={activity.finishAppLockPreference(token,false)}){model.repo.setting("appLock",enabled.toString())}}else model.report(trDeviceMessage(s.setting("language","en")=="ar","Set a device PIN or biometric lock first.","فعّل رمز قفل الهاتف أو البصمة أولاً.")) }
+        HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant.copy(alpha=0.3f))
+        SettingToggle(tr("Hide screenshots","إخفاء لقطات الشاشة"),tr("Also hides the recent-app preview","ومعاينة التطبيقات الأخيرة"),s.setting("privacyScreen","true")=="true"){model.setting("privacyScreen",it.toString())}
+    }
+    SectionLabel(tr("Access","الأذونات"))
+    PermissionSettings(activity)
+    SectionLabel(tr("About","حول التطبيق"))
     LicensesButton()
-    Button(onClick=activity::requestNotifications){Text(tr("Enable financial notifications","تفعيل التنبيهات المالية"))};Caption("SaldoVault ${BuildConfig.VERSION_NAME} · ${BuildConfig.VERSION_CODE}");Caption(tr("Encrypted on this device. Keep your recovery secret to restore on another phone.","مشفّر على هذا الجهاز. احتفظ بسر الاستعادة لاسترجاع البيانات على هاتف آخر."))
+    Caption("SaldoVault ${BuildConfig.VERSION_NAME} · ${BuildConfig.VERSION_CODE}")
 }
+internal fun trDeviceMessage(ar:Boolean,en:String,arabic:String)=if(ar)arabic else en

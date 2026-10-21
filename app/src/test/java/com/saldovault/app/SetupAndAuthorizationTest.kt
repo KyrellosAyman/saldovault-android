@@ -1,0 +1,43 @@
+package com.saldovault.app
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class SetupAndAuthorizationTest {
+    @Test fun setupRequestsOnlyRequiredAccessInExplicitGroups() {
+        assertEquals(listOf(listOf("android.permission.READ_SMS","android.permission.RECEIVE_SMS"),listOf("android.permission.RECORD_AUDIO")),AccessPlan.groups(28))
+        assertEquals(2,AccessPlan.groups(32).size)
+        assertEquals(listOf("android.permission.POST_NOTIFICATIONS"),AccessPlan.groups(33).last())
+        assertEquals(3,AccessPlan.groups(36).size)
+        assertFalse(AccessPlan.groups(36).flatten().any { "SEND_SMS" in it||"WRITE_SMS" in it })
+    }
+    @Test fun backupSecretBoundaryHasSpecificLocalizedGuidance() {
+        assertNotNull(recoverySecretError("",false));assertNotNull(recoverySecretError("12345678901",true))
+        assertNull(recoverySecretError("123456789012",false))
+        assertTrue(recoverySecretError("",false)!!.contains("12"))
+        assertTrue(recoverySecretError("",true)!!.contains("١٢"))
+    }
+    @Test fun oauthCancellationIsNotMisrepresentedAsConfigurationFailure() {
+        assertTrue(googleAuthorizationMessage(null,true,false).contains("cancelled"))
+        assertTrue(googleAuthorizationMessage(16,false,false).contains("cancelled"))
+        assertTrue(googleAuthorizationMessage(12501,false,false).contains("cancelled"))
+        assertFalse(googleAuthorizationMessage(10,false,false).contains("cancelled"))
+    }
+    @Test fun developerErrorNeedsRegistrationNotRepeatedNetworkRetries() {
+        val message=googleAuthorizationMessage(10,false,false)
+        assertTrue(message.contains("signing certificate"));assertTrue(message.contains("code 10"))
+        assertTrue(googleAuthorizationMessage(10,false,true).contains("شهادة"))
+    }
+    @Test fun genericRequirementsNeverReachTheUserAsTechnicalMessages(){
+        assertEquals("Check the details and try again.",operationFailureMessage("Failed requirement.",false))
+        assertEquals("تحقق من البيانات وحاول مجدداً.",operationFailureMessage(null,true))
+        assertEquals("Choose an account",operationFailureMessage("Choose an account",false))
+    }
+    @Test fun otherAuthFailuresHaveNonSecretDiagnosticCodesAndActions() {
+        assertTrue(googleAuthorizationMessage(7,false,false).contains("connection"))
+        assertTrue(googleAuthorizationMessage(4,false,false).contains("account"))
+        assertTrue(googleAuthorizationMessage(17,false,false).contains("Play services"))
+        assertTrue(googleAuthorizationMessage(99,false,false).contains("99"))
+        assertTrue(googleAuthorizationMessage(null,false,false).contains("Retry"))
+    }
+}

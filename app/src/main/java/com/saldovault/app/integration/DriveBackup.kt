@@ -23,7 +23,7 @@ object DriveAccess {
     fun request()=AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(scope))).build()
 }
 data class DriveCopy(val id:String,val name:String,val createdAt:String,val verified:Boolean=false)
-class DriveBackup(private val repo:VaultRepository) {
+class DriveBackup(private val repo:VaultRepository,private val transport:DriveJsonTransport=nativeDriveTransport) {
     suspend fun encrypted(password:CharArray)=withContext(Dispatchers.IO) { var plain:ByteArray?=null;try { plain=repo.exportJson();BackupCrypto.encrypt(plain,password) }finally{plain?.fill(0);password.fill('\u0000')} }
     suspend fun restore(bytes:ByteArray,password:CharArray,expectedFingerprint:String?=null)=withContext(Dispatchers.IO) {
         var decoded:ByteArray?=null
@@ -36,32 +36,37 @@ class DriveBackup(private val repo:VaultRepository) {
     }
     suspend fun upload(token:String,password:CharArray):String=withContext(Dispatchers.IO) {
         val bytes=encrypted(password);val boundary="saldovault-"+UUID.randomUUID().toString()
-        val metadata=JSONObject().put("name","SaldoVault-${Instant.now()}.svbackup").put("mimeType","application/octet-stream").put("appProperties",JSONObject().put("app","saldovault").put("format","1"))
+        val folder=DriveFolder().ensure(token)
+        val metadata=JSONObject().put("parents",org.json.JSONArray().put(folder)).put("name","SaldoVault-${Instant.now()}.svbackup").put("mimeType","application/octet-stream").put("appProperties",JSONObject().put("app","saldovault").put("format","1"))
         val head=("--$boundary\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n$metadata\r\n--$boundary\r\nContent-Type: application/octet-stream\r\n\r\n").toByteArray()
         val body=head+bytes+"\r\n--$boundary--\r\n".toByteArray()
         val id=JSONObject(String(SafeHttp.request("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id","POST",token,"multipart/related; boundary=$boundary",body))).getString("id")
         // Verify bytes returned by Drive before recording the upload as a verified backup.
         val remote=SafeHttp.request("https://www.googleapis.com/drive/v3/files/$id?alt=media",token=token,maxBytes=128*1024*1024+52)
         require(java.security.MessageDigest.isEqual(java.security.MessageDigest.getInstance("SHA-256").digest(bytes),java.security.MessageDigest.getInstance("SHA-256").digest(remote))) { "Uploaded backup verification failed" }
+        val mark=JSONObject().put("appProperties",JSONObject().put("app","saldovault").put("format","1").put("verified","true")).toString().toByteArray()
+        SafeHttp.request("https://www.googleapis.com/drive/v3/files/$id","PATCH",token,"application/json",mark)
         repo.setting("backupLastSuccess",Instant.now().toString());id
     }
-    suspend fun list(token:String):List<DriveCopy> = withContext(Dispatchers.IO) {
-        val q=java.net.URLEncoder.encode("trashed = false and appProperties has { key='app' and value='saldovault' }","UTF-8")
+    suspend fun list(token:String,folderOnly:Boolean=false):List<DriveCopy> = withContext(Dispatchers.IO) {
+        val folder=if(folderOnly)DriveFolder(transport).find(token)?:return@withContext emptyList()else null
+        val parent=folder?.let { " and '$it' in parents" }.orEmpty()
+        val q=java.net.URLEncoder.encode("trashed = false and mimeType != '${DriveFolder.mime}' and appProperties has { key='app' and value='saldovault' }"+parent,"UTF-8")
         val result=mutableListOf<DriveCopy>();var page:String?=null
         do {
             val suffix=page?.let { "&pageToken="+java.net.URLEncoder.encode(it,"UTF-8") }.orEmpty()
-            val response=JSONObject(String(SafeHttp.request("https://www.googleapis.com/drive/v3/files?q=$q&fields=nextPageToken,files(id,name,createdTime,appProperties)&orderBy=createdTime%20desc&pageSize=100$suffix",token=token)))
+            val response=JSONObject(String(transport.request("https://www.googleapis.com/drive/v3/files?q=$q&fields=nextPageToken,files(id,name,createdTime,appProperties)&orderBy=createdTime%20desc&pageSize=100$suffix","GET",token,null)))
             result+=response.getJSONArray("files").objects().map { DriveCopy(it.getString("id"),it.getString("name"),it.getString("createdTime"),it.optJSONObject("appProperties")?.optString("verified")=="true") }
             require(result.size<=10000) { "Too many Drive copies to list safely" };page=response.optional("nextPageToken")
         }while(page!=null)
         result
     }
     suspend fun retain(token:String,newId:String) {
-        val settings=repo.metadata(listOf("setting"));if(settings.setting("backupRetention","false")!="true")return
-        val copies=list(token);require(copies.any { it.id==newId&&it.verified }) { "New verified copy is missing; older copies preserved" }
-        val policy=com.saldovault.core.RetentionPolicy(settings.setting("backupDaily","7").toInt(),settings.setting("backupWeekly","4").toInt(),settings.setting("backupMonthly","12").toInt(),settings.setting("backupMaxAge","0").toInt())
-        val remove=com.saldovault.core.BackupRetention.deletions(copies.map { com.saldovault.core.RetentionCopy(it.id,Instant.parse(it.createdAt),it.verified) },policy,Instant.now())-newId
-        remove.forEach { id->require(Regex("[A-Za-z0-9_-]+").matches(id));SafeHttp.request("https://www.googleapis.com/drive/v3/files/$id","DELETE",token) }
+        val copies=list(token,folderOnly=true)
+        val remove=com.saldovault.core.LatestBackupRetention.deletions(copies.map { com.saldovault.core.RetentionCopy(it.id,Instant.parse(it.createdAt),it.verified) },newId)
+        // Validate the entire deletion plan before making the first remote mutation.
+        require(remove.all { Regex("[A-Za-z0-9_-]+").matches(it) }){"Invalid backup ID; existing copies preserved"}
+        remove.forEach { id->transport.request("https://www.googleapis.com/drive/v3/files/$id","DELETE",token,null) }
     }
 
     suspend fun download(token:String,id:String)=withContext(Dispatchers.IO) { require(Regex("[A-Za-z0-9_-]+").matches(id));SafeHttp.request("https://www.googleapis.com/drive/v3/files/$id?alt=media",token=token,maxBytes=128*1024*1024+52) }
