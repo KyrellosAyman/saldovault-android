@@ -1,0 +1,56 @@
+"""One-off native UI driver for the isolated synthetic owner-signed AVD."""
+import argparse, pathlib, re, subprocess, sys, uuid, xml.etree.ElementTree as ET
+
+ADB=r'C:\Users\User\AppData\Local\Android\Sdk\platform-tools\adb.exe'
+SERIAL='emulator-18558'
+AVD='SaldoVault_Owner_QA_API36'
+
+def center(bounds):
+    values=[int(x) for x in re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',bounds).groups()]
+    x,y,right,bottom=values
+    if right<=x or bottom<=y:raise ValueError('Empty UI bounds')
+    return str((x+right)//2),str((y+bottom)//2)
+
+def adb(*args):
+    identity=subprocess.check_output([ADB,'-s',SERIAL,'emu','avd','name'],text=True)
+    if AVD not in identity.splitlines():raise RuntimeError('Refusing unverified QA emulator')
+    return subprocess.check_output([ADB,'-s',SERIAL,*args])
+
+def validate_dump(reply,path):
+    if b'ERROR' in reply or path.encode() not in reply:
+        raise RuntimeError('Fresh native UI dump failed; no saved tree may be reused')
+
+def tree():
+    path='/data/local/tmp/saldovault-ui-'+uuid.uuid4().hex+'.xml'
+    validate_dump(adb('shell','uiautomator','dump',path),path)
+    return ET.fromstring(adb('exec-out','cat',path))
+
+p=argparse.ArgumentParser();p.add_argument('action',choices=['self-test','tree','tap','text','back','scroll','screenshot']);p.add_argument('value',nargs='?');a=p.parse_args()
+if a.action=='self-test':
+    if center('[10,20][50,80]')!=('30','50'):raise RuntimeError('Bounds self-check failed')
+    try:center('[10,20][10,80]')
+    except ValueError:pass
+    else:raise RuntimeError('Empty bounds accepted')
+    validate_dump(b'UI hierchary dumped to: /fresh.xml', '/fresh.xml')
+    for message in [b'ERROR: null root node returned by UiTestAutomationBridge.',b'UI hierchary dumped to: /old.xml']:
+        try:validate_dump(message,'/fresh.xml')
+        except RuntimeError:pass
+        else:raise RuntimeError('Failed/stale native tree accepted')
+    print('Bounds checks passed');sys.exit()
+if a.action=='tree':
+    for n in tree().iter('node'):
+        if n.get('text') or n.get('content-desc') or n.get('class','').endswith('EditText') or n.get('checkable')=='true':
+            print({k:n.get(k) for k in ('text','content-desc','class','enabled','checkable','checked','bounds','resource-id')})
+elif a.action=='tap':
+    nodes=[n for n in tree().iter('node') if a.value in (n.get('text'),n.get('content-desc'),n.get('resource-id'),n.get('bounds'))]
+    if len(nodes)!=1:raise RuntimeError(f'Expected one exact UI match, got {len(nodes)}')
+    if nodes[0].get('enabled')!='true':raise RuntimeError('Target disabled')
+    print(adb('shell','input','tap',*center(nodes[0].get('bounds'))).decode())
+elif a.action=='text':print(adb('shell','input','text',a.value.replace(' ','%s')).decode())
+elif a.action=='back':print(adb('shell','input','keyevent','4').decode())
+elif a.action=='scroll':
+    nodes=[n for n in tree().iter('node') if n.get('scrollable')=='true']
+    if not nodes:raise RuntimeError('No native scroll area')
+    n=nodes[0];x,y=center(n.get('bounds'));v=[int(x) for x in re.findall(r'\d+',n.get('bounds'))];delta=(v[3]-v[1])//3
+    print(adb('shell','input','swipe',x,str(int(y)+delta),x,str(int(y)-delta),'400').decode())
+elif a.action=='screenshot':pathlib.Path(a.value).write_bytes(adb('exec-out','screencap','-p'))

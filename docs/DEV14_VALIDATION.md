@@ -4,6 +4,8 @@ Work in progress, not a final release. Package `com.saldovault.app`, versionCode
 
 This internal checkpoint is superseded for delivery by development15's saved-audio loading-state fix. Its existing APK and evidence remain unchanged.
 
+Subsequent checkpoint evidence: the owner-certificate13-to14 update retained the synthetic975 EUR wallet, records/tags and seeded transcript before restore. The separate minified offline public-audio resume completed a real English transcript; `release-inference-01.json` also records the initial Interrupted/loading gap that triggered development15. These results do not establish bilingual financial accuracy or physical performance. Earlier pending statements below describe the preceding chronological checkpoint.
+
 The owner chose the roughly100 MB bundled experimental option with mandatory draft review. The existing native Whisper engine now reads multilingual Base Q5_1 directly from the APK. No runtime model download, recognition-file extraction, paid service or cloud fallback is used. Legacy model preference values/files are preserved but ignored. The pinned build input is59,707,625 bytes, SHA256 `422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898`, official whisper.cpp model revision `5359861c739e955e79d9a303bcbc70fb988958b1`. Gradle verifies the cached file or fetches that exact revision during development builds. The normal app installation includes it.
 
 Historical model measurements in SMALL_SPEECH_REVIEW.md remain diagnostic evidence of substantial Arabic/code-switch errors, not accuracy acceptance. All voice candidates require explicit confirmation. No arbitrary-speech100% claim or low-end ARM performance acceptance is made.
