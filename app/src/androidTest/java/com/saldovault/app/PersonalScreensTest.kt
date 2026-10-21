@@ -1,6 +1,8 @@
 package com.saldovault.app
 
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -68,7 +70,20 @@ class PersonalScreensTest {
         ui.waitUntil(30000){ui.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText(title).performScrollTo().assertIsDisplayed()
         ui.onNodeWithTag("budget-details:budget:$suffix").performScrollTo().performClick()
-        ui.waitUntil(30000){ui.onAllNodes(hasVisibleText("Net spending: 1250 EGP")).fetchSemanticsNodes().isNotEmpty()}
+        val graphStarted=android.os.SystemClock.elapsedRealtime()
+        try {
+            ui.waitUntil(30000){ui.onAllNodes(hasVisibleText("Net spending: 1250 EGP")).fetchSemanticsNodes().isNotEmpty()}
+        }catch(failure:ComposeTimeoutException) {
+            val texts=ui.onAllNodes(hasAnyAncestor(isDialog()),useUnmergedTree=true).fetchSemanticsNodes()
+                .mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.joinToString(""){part->part.text} }.distinct()
+            val snapshot=runBlocking { repo.snapshot() }
+            val month=java.time.YearMonth.now(java.time.ZoneId.of("Africa/Cairo"))
+            val entry=snapshot.entries.firstOrNull { it.idempotencyKey=="budget-dinner:$suffix" }
+            val calculationStarted=android.os.SystemClock.elapsedRealtime()
+            val total=FinancialReports.total(snapshot.accounts.map { it.domain() },snapshot.entries,snapshot.fxSnapshots(),AccountType.EXPENSE,Currency.EGP,ReportScope(month.atDay(1),java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")),account,"food"))
+            throw AssertionError("Budget graph did not show1250EGP. Dialog text=$texts; journals=${snapshot.entries.size}; scopedTotal=$total; queryMs=${android.os.SystemClock.elapsedRealtime()-calculationStarted}; fixture=$entry",failure)
+        }
+        println("Budget graph loaded in ${android.os.SystemClock.elapsedRealtime()-graphStarted}ms on this test target")
         ui.onNode(hasVisibleText("Over budget by 250 EGP") and hasAnyAncestor(isDialog())).performScrollTo().assertIsDisplayed();ui.onNodeWithText("Cumulative spending").performScrollTo().assertIsDisplayed()
     }
 

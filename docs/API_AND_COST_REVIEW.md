@@ -48,3 +48,9 @@ Android's own on-device SpeechRecognizer is a possible future low-latency route 
 Android classifies READ_SMS as hard restricted: the installer must allowlist it before a runtime grant can succeed. A successful debug-ADB permission test does not prove a browser-installed APK will obtain it on a Samsung phone. Google's current Play policy explicitly lists SMS-based money management as an exception subject to declaration and review; this is not automatic approval. Play Protect also documents Internet-sideload blocking for SMS-sensitive APKs in select markets. Validate the owner's actual distribution path and phone without weakening its protections; manual text/voice/CSV flows remain usable without SMS. A paid Play developer registration is not silently activated or represented as free.
 
 Sources: https://developer.android.com/reference/android/Manifest.permission#READ_SMS ; https://source.android.com/docs/core/permissions/runtime_perms ; https://support.google.com/googleplay/android-developer/answer/10208820 ; https://developers.google.com/android/play-protect/warning-dev-guidance .
+
+### Current primary-source recheck — 21 October 2026
+
+Google's current Drive limits apply the new quota model to projects created from1May2026. It lists a1TB daily project egress limit and a400million-unit daily billing threshold; below the threshold there is no extra charge. Future billing details still require at least90days' notice. This remains quota-bound free use, not an unlimited or permanent zero-cost guarantee. No billing account or paid storage plan has been activated. Source: https://developers.google.com/workspace/drive/api/guides/limits .
+
+The FX provider still documents a keyless, rate-limited daily open endpoint with caching allowed and attribution required. The app retains its provider link and cached reference-rate design; it does not expose a redistribution service. Source: https://www.exchangerate-api.com/docs/free .
