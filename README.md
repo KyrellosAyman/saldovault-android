@@ -1,7 +1,7 @@
 # SaldoVault Android
 
 Native implementation of the approved Black Gold / Porcelain money manager.
-Package identity: `com.saldovault.app`. Minimum Android 9; target Android 16. ARM64 phones are supported; x86_64 is included for development.
+Package identity: `com.saldovault.app`. Minimum Android 9; target Android 16. ARM64 and x86_64 binaries compile; ARM64 phone acceptance remains pending.
 
 ## Project structure
 
@@ -13,7 +13,7 @@ Package identity: `com.saldovault.app`. Minimum Android 9; target Android 16. AR
 
 Use JDK 17, Android SDK platform 36 and the checked-in Gradle wrapper.
 `./scripts/build_android.sh :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`
-Run `./gradlew :app:connectedDebugAndroidTest` with a connected Android device or emulator.
+Use the selected suites and explicit phases in `docs/QA_RUNBOOK.md` on a connected device/emulator. Do not run the phase-driven upgrade, SMS, large-text or second-device export classes blindly.
 
 No cloud inference, telemetry or paid runtime endpoint is permitted. Google authorization requires an Android OAuth registration for this package and its distribution signing certificate. No payment initiation is implemented or promised.
 

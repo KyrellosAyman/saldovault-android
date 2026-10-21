@@ -4,7 +4,7 @@ Use JDK 17, Gradle 8.13, Android platform 36, NDK 27.0.12077973 and CMake 3.22.1
 
 ```
 ./scripts/build_android.sh :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
-./scripts/build_android.sh :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=com.saldovault.app.UpgradeAndSpeechTest
+./scripts/build_android.sh :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=com.saldovault.app.UpgradeAndSpeechTest,com.saldovault.app.SmsDeviceFlowTest,com.saldovault.app.LargeTextScreensTest,com.saldovault.app.SecondDeviceRecoveryPhase
 ```
 
 Never run the complete UpgradeAndSpeechTest class blindly: its installation phases must be selected explicitly. On version 1 install the current test APK and run seedUpgradeMarker. Install version 2 with the same debug certificate and without clearing data, then run verifyUpgradeMarker. The fixture uses synthetic data only. A debug signer upgrade does not establish production-signature custody or a schema migration.
@@ -56,3 +56,7 @@ Development7 adds the actual concurrent-restore guard test `PortableFeaturesTest
 For a separate release-certificate installation without changing the existing upgrade-test userdata, run the QA host with `SALDOVAULT_QA_AVD=release36` and `SALDOVAULT_QA_API=36` after provisioning the official Google APIs API36 x86_64 image. Stop the current emulator cleanly first. Default variables keep the existing API30 upgrade installation. Images and host software emulation do not establish ARM64/GPU, physical telephony or real16KB-page acceptance. The native release signer must remain the pinned one; never clear/uninstall the upgrade installation just to bypass a certificate mismatch.
 
 `scripts/summarize_android.py` reads normal runner summaries and per-case status codes. It deliberately refuses to interpret adb exit0 or an incomplete log as a passing run; preserve failed/incomplete logs alongside targeted repeats.
+
+Development8 large text: set system `font_scale=1.4`, let configuration changes settle, then explicitly run `LargeTextScreensTest`. It fails if the font scale prerequisite is missing; this is not part of the normal suite. Repeat the four-mode currency screenshot case at that scale and restore system font scale afterward. Preserve any ANR/incomplete attempt rather than overwriting it.
+
+SecondDeviceRecoveryPhase exports an isolated synthetic portable fixture into target files/qa-second-device/second-device.svbackup. It uses a synthetic recovery password and64000 bytes of synthetic PCM solely for clean-install recovery QA. It must never export an owner wallet or run as part of a default regression suite. The expected fixture is a Recovery Euro account with975EUR, a custom bilingual books category/emoji, VIP/رحلة tags, a saved transcript and original audio. Copy the archive through the system file picker into a separate release-signed installation with a different Keystore; verify native balance, original records, categories, tags and decrypted playback. This supplements, rather than proves, live Drive or physical-phone recovery.
