@@ -29,8 +29,8 @@ internal object AccessPlan {
             Caption(tr("Record Arabic and English voice entries.","سجّل معاملات بالعربية والإنجليزية."))
             Text(tr("Notifications","التنبيهات"),style=MaterialTheme.typography.titleSmall)
             Caption(tr("Bills, backup status and recording progress.","مواعيد الفواتير وحالة النسخ والتسجيل."))
-            Button(enabled=!activity.accessSetupBusy,onClick=activity::beginAccessSetup,modifier=Modifier.fillMaxWidth().testTag("setup-allow")){Text(tr("Allow & continue","السماح والمتابعة"))}
-            TextButton(enabled=!activity.accessSetupBusy,onClick=activity::finishAccessSetup,modifier=Modifier.fillMaxWidth().testTag("setup-skip")){Text(tr("Not now","ليس الآن"))}
+            Button(colors=readableButtonColors(),enabled=!activity.accessSetupBusy,onClick=activity::beginAccessSetup,modifier=Modifier.fillMaxWidth().testTag("setup-allow")){Text(tr("Allow & continue","السماح والمتابعة"))}
+            TextButton(colors=readableTextButtonColors(),enabled=!activity.accessSetupBusy,onClick=activity::finishAccessSetup,modifier=Modifier.fillMaxWidth().testTag("setup-skip")){Text(tr("Not now","ليس الآن"))}
         }
     }
 }

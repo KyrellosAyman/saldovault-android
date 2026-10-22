@@ -36,7 +36,10 @@ class NewScreensTest {
             repo.postPayment("report-euro","food",2500,EntryKind.EXPENSE,"Report dinner",now,"report-dinner")
         }
         ui.waitUntil(120000){ui.onAllNodesWithText("Statistics").fetchSemanticsNodes().isNotEmpty()}
-        ui.onNodeWithText("Statistics").performClick();ui.onNodeWithText("Account",substring=false).performClick();ui.onNodeWithText("Report Euro · EUR").performClick()
+        ui.onNodeWithText("Statistics").performClick();ui.onNodeWithText("Account",substring=false).performClick()
+        ui.onNodeWithText("Report Euro · EUR").performScrollTo().assertIsDisplayed().performClick()
+        ui.waitUntil(30000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
+        ui.onNodeWithText("Report Euro · EUR").assertIsDisplayed()
         ui.onNode(hasVisibleText("Expenses after refunds · 1250 EGP")).performScrollTo().assertIsDisplayed()
         ui.onNodeWithText("Print / save report as PDF").performScrollTo().assertIsDisplayed()
         ui.onNodeWithText("Report dinner").performScrollTo().assertIsDisplayed()

@@ -1,0 +1,35 @@
+--------- beginning of crash
+10-22 03:51:17.733  7605  7605 E AndroidRuntime: FATAL EXCEPTION: main
+10-22 03:51:17.733  7605  7605 E AndroidRuntime: PID: 7605
+10-22 03:51:17.733  7605  7605 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@95ee00f[id=-1, displayId=0, flags=0]
+10-22 03:51:17.733  7605  7605 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+10-22 03:51:17.733  7605  7605 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+10-22 03:51:17.733  7605  7605 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+10-22 03:51:17.733  7605  7605 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+10-22 03:51:17.733  7605  7605 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+10-22 03:51:17.733  7605  7605 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+10-22 03:51:17.733  7605  7605 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@95ee00f[id=-1, displayId=0, flags=0]
+10-22 03:51:17.733  7605  7605 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+10-22 03:51:17.733  7605  7605 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+10-22 03:51:17.733  7605  7605 E AndroidRuntime: 	... 5 more
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: Couldn't report crash. Here's the crash:
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: java.lang.RuntimeException: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@95ee00f[id=-1, displayId=0, flags=0]
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:333)
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: Caused by: java.util.concurrent.TimeoutException: Timeout while connecting UiAutomation@95ee00f[id=-1, displayId=0, flags=0]
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:410)
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: 	... 5 more
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: Error reporting crash. Here's the error:
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: 	at android.app.IActivityManager$Stub$Proxy.handleApplicationCrash(IActivityManager.java:6016)
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+10-22 03:51:17.734  7605  7605 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)

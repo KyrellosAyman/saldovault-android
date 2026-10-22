@@ -1,0 +1,62 @@
+# Emulator QA tickets
+
+Work one ticket at a time. Finish its stated acceptance checks before starting the next. Record new unrelated findings here rather than expanding the active fix. Data-loss/security failures block delivery. No physical-phone action or paid service is authorized.
+
+The working APK is development16, package com.saldovault.app, schema1, existing owner signer. Candidates01–06 are internal and superseded. Candidate07 builds and passes APK inspection; QA-01 and QA-02 runtime checks pass; private test publication is pending. Exact identities, original failures and historical results remain in DEV16_VALIDATION.md and evidence/dev16.
+
+## QA-01: Readable disabled controls
+
+Status: accepted on candidate07/test14. Scope is disabled colors only, using the existing Material components. Enabled appearance, validation and action conditions stay unchanged.
+
+Acceptance:
+- Debug/test/minified build and relevant JVM/contrast checks succeed.
+- Actual disabled Review confirmation is visible in English/Arabic, dark/light, at normal and140% fonts. Inspect eight targeted native images, without repeating the entire screen survey.
+- Physical taps cannot post a provisional entry: entry count, account balance and provisional draft remain unchanged.
+- Review the updated button callers and record the current application/test APK hashes.
+
+Result: focused normal02 and enlarged01 each complete1/1 across four modes. All eight native images inspected; physical disabled taps preserve entry count, account balance and provisional state. Application/test hashes, build, caller review and original failed setup are recorded under evidence/dev16.
+
+## QA-02: Signed APK smoke and test delivery
+
+Status: runtime acceptance passed; private TEST publication pending. Production scope is frozen for this delivery.
+
+Acceptance:
+- Inspect package/version, pinned owner signer, bundled model hashes and native/ZIP alignment on the exact delivery APK.
+- Run the selected current regression and visible financial journeys, checking exact balances and retained evidence. Keep failed/incomplete logs.
+- On an isolated owner-signed emulator, update without uninstalling/clearing data, verify the synthetic975EUR wallet, and exercise supported encrypted restore. State same-install versus independent-key recovery separately.
+- Exercise bundled offline speech on the current APK; do not treat English transcription as bilingual accuracy acceptance.
+- Deliver the labelled TEST APK, SHA256, concise changes and exact test scope through the private repository/release. No final-release claim and no unrelated fixes added mid-ticket.
+
+## QA-03: TalkBack keyboard input
+
+Status: queued. Current shortcut automation bypasses Android's accessibility input filter and is not accepted evidence.
+
+Acceptance:
+- Qualify actual emulator kernel input and its keylayout before using it.
+- Observe genuine accessibility-focus movement to a named control, then keyboard on/off activation in both languages/themes.
+- Preserve failures and distinguish keyboard behavior from spoken pronunciation/full accessibility acceptance.
+
+## QA-04: One measured mixed-speech improvement
+
+Status: queued. Keep bundled recognition, no runtime download/paid service, APK around150MB or less. Emulator graphics already use the host NVIDIA GPU; x86_64 speech is currently CPU-only. ARM64 Vulkan compilation is not runtime acceptance. GPU VRAM does not replace the Gradle JVM heap or Windows kernel RAM.
+
+Acceptance:
+- Select pinned Arabic/English within-sentence samples before the experiment and preserve raw outputs.
+- Compare one bounded change against the same baseline; report word errors, financial-field accuracy where references exist, and timing separately.
+- Promote only a measured improvement without regressions; retain the current default if the experiment fails. Draft review stays mandatory. No100% or low-end-hardware performance promise.
+- Natural financial accuracy and long-session/hardware gates remain open until their own evidence exists.
+
+## QA-05: Live Google Drive acceptance
+
+Status: queued; owner-controlled OAuth registration/account access is an external prerequisite. No billing activation is authorized.
+
+Acceptance:
+- Register the stable Android package and pinned owner SHA1, with Drive API/consent configured and drive.file scope.
+- Native Connect/account switch works, with useful localized failures.
+- Create/reuse the app-marked SaldoVault folder; upload, download/hash-verify and restore the encrypted portable format.
+- Keep only the newest three verified supported app backups after verification. Never delete unrelated, unknown-format, unverified or legacy-root files.
+- Test interruption/revocation/failure paths; cross-process upload recovery and encrypted orphan cleanup remain blocked until implemented and tested.
+
+## Other findings and release gates
+
+The full product backlog remains in RELEASE_GATES.md and DEVICE_ACCEPTANCE.md. These tickets do not waive any mandatory final-release gate or claim every screen/state works. One known follow-up is the English-only CSV import success message in ImportPage.kt; include it in a localized import-flow ticket after this APK delivery. Arabic OS permission dialogs, print providers/large reports, realistic long recordings and physical ARM behavior are not closed by the current emulator surveys.

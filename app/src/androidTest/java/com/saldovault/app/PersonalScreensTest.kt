@@ -40,8 +40,76 @@ class PersonalScreensTest {
     @Test fun balanceHistoryHasNativeCurrencyChoiceAndDailyValues() {
         ui.waitUntil(120000){ui.onAllNodesWithText("Statistics").fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText("Statistics").performClick();ui.onNodeWithText("Report",substring=false).performClick();ui.onNodeWithText("Balance history").performClick()
-        ui.onNodeWithText("Account",substring=false).performClick();ui.onNodeWithText("UI personal bank · EGP").performClick()
+        ui.onNodeWithText("Account",substring=false).performClick();ui.onNodeWithText("UI personal bank · EGP").performScrollTo().assertIsDisplayed().performClick()
+        ui.waitUntil(30000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
+        ui.onNodeWithText("UI personal bank · EGP").assertIsDisplayed()
         ui.onNodeWithText("Daily closing balances").performScrollTo().assertIsDisplayed()
+    }
+    @Test fun correctionDialogKeepsNativeSaveAboveTheKeyboardInFourModes() {
+        val instrumentation=InstrumentationRegistry.getInstrumentation()
+        val automation=instrumentation.uiAutomation
+        automation.serviceInfo=automation.serviceInfo.apply { flags=flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
+        fun find(node:android.view.accessibility.AccessibilityNodeInfo?,label:String):android.view.accessibility.AccessibilityNodeInfo? {
+            if(node==null)return null
+            if(node.text?.toString()==label)return node
+            for(i in 0 until node.childCount)find(node.getChild(i),label)?.let { return it }
+            return null
+        }
+        val report=org.json.JSONArray()
+        ui.waitUntil(120000){ui.onAllNodesWithTag("nav-home").fetchSemanticsNodes().isNotEmpty()}
+        for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
+            val ar=language=="ar";val suffix=java.util.UUID.randomUUID().toString().take(8);val note="Keyboard QA $suffix"
+            runBlocking { repo.setting("language",language);repo.setting("theme",theme);repo.postPayment("ui-personal-bank","food",2500,EntryKind.EXPENSE,note,Instant.now()) }
+            val original=runBlocking { repo.snapshot().entries.single { it.note==note }.id }
+            ui.onNodeWithTag("nav-home").performClick()
+            val search=if(ar)"البحث في المعاملات"else"Search entries"
+            ui.waitUntil(30000){ui.onAllNodesWithText(search).fetchSemanticsNodes().isNotEmpty()}
+            ui.onNodeWithText(search).performScrollTo().performTextReplacement(note)
+            ui.onNode(hasText(note) and hasClickAction() and !hasSetTextAction()).performScrollTo().performClick()
+            ui.onNodeWithText(if(ar)"تصحيح المعاملة"else"Correct transaction").performScrollTo().performClick()
+            val reasonLabel=if(ar)"سبب التصحيح"else"Correction reason"
+            ui.onNodeWithText(reasonLabel).performScrollTo()
+            ui.waitForIdle()
+            val frame=ui.stableNativeScreenshot(automation)
+            val screenHeight=frame.height;frame.recycle()
+            val nativeReason=find(automation.rootInActiveWindow,reasonLabel)
+            assertNotNull("Native correction reason missing",nativeReason)
+            val reasonBounds=android.graphics.Rect();nativeReason!!.getBoundsInScreen(reasonBounds)
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input tap ${reasonBounds.centerX()} ${reasonBounds.centerY()}")).use { it.readBytes() }
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input text Synthetic%skeyboard%scorrection")).use { it.readBytes() }
+            var ime=android.graphics.Rect();var previous=-1;var unchangedAt=android.os.SystemClock.uptimeMillis()
+            try { ui.waitUntil(30000){
+                val window=automation.windows.firstOrNull { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+                window?.getBoundsInScreen(ime)
+                val now=android.os.SystemClock.uptimeMillis()
+                if(ime.top!=previous){previous=ime.top;unchangedAt=now}
+                window!=null&&ime.height()>0&&ime.top>=0&&ime.bottom<=screenHeight&&now-unchangedAt>=300
+            } }catch(error:ComposeTimeoutException) {
+                runCatching {
+                    val windows=org.json.JSONArray()
+                    automation.windows.forEach { window->val rect=android.graphics.Rect();window.getBoundsInScreen(rect);windows.put(org.json.JSONObject().put("type",window.type).put("bounds",rect.toShortString()).put("package",window.root?.packageName).put("active",window.isActive).put("focused",window.isFocused).put("inputFocus",window.root?.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT)?.toString())) }
+                    java.io.File(instrumentation.targetContext.filesDir,"qa-editor-keyboard-windows-$language-$theme.json").writeText(org.json.JSONObject().put("language",language).put("theme",theme).put("serviceFlags",automation.serviceInfo.flags).put("windows",windows).toString(2))
+                    automation.takeScreenshot()?.let { image->java.io.File(instrumentation.targetContext.filesDir,"qa-editor-keyboard-failure-$language-$theme.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) };image.recycle() }
+                }
+                throw error
+            }
+            ui.onNodeWithText("Synthetic keyboard correction").assertExists()
+            val label=if(ar)"حفظ"else"Save"
+            var save=find(automation.rootInActiveWindow,label)
+            while(save!=null&&!save.isClickable)save=save.parent
+            assertNotNull("Native Save action missing",save)
+            val bounds=android.graphics.Rect();save!!.getBoundsInScreen(bounds)
+            val usable=save.isEnabled&&save.isVisibleToUser&&bounds.height()>0&&bounds.bottom<=ime.top
+            if(!usable)automation.takeScreenshot()?.let { image->
+                java.io.File(instrumentation.targetContext.filesDir,"qa-editor-keyboard-failure-$language-$theme.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) };image.recycle()
+            }
+            assertTrue("Native Save is covered in $language/$theme: $bounds, keyboard=$ime",usable)
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input tap ${bounds.centerX()} ${bounds.centerY()}")).use { it.readBytes() }
+            ui.waitUntil(30000){runBlocking { repo.snapshot().entries.any { it.reversesId==original } }}
+            ui.waitUntil(30000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
+            report.put(org.json.JSONObject().put("language",language).put("theme",theme).put("saveBounds",bounds.toShortString()).put("keyboardBounds",ime.toShortString()).put("physicalTapCommitted",true))
+            java.io.File(instrumentation.targetContext.filesDir,"qa-dev16-editor-keyboard-${instrumentation.targetContext.resources.configuration.fontScale}.json").writeText(report.toString(2))
+        }
     }
     @Test fun splitCorrectionEditorRetainsAllThreeCategoryParts() {
         val suffix=java.util.UUID.randomUUID().toString();val text="UI split "+suffix.take(6)

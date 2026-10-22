@@ -32,9 +32,13 @@ class DiaryService:Service() {
     private var session:String?=null
     private var wake:PowerManager.WakeLock?=null
     @Volatile private var activeHandle=0L
+    private var latestStartId=0
+    private var arabic=false
     override fun onBind(intent:Intent?):IBinder?=null
     override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
+        latestStartId=startId
         if(intent?.action=="stop") {
+            arabic=intent.getBooleanExtra("arabic",arabic)
             val wasRecording=recording;recording=false;runCatching { audio?.stop() }
             if(!wasRecording)pauseProcessing("Processing paused. Saved audio can be resumed.")
             return START_NOT_STICKY
@@ -42,6 +46,7 @@ class DiaryService:Service() {
         if(session!=null)return START_NOT_STICKY
         if(intent?.action !in listOf("start","resume")){stopSelf();return START_NOT_STICKY}
         val resume=intent?.action=="resume"
+        arabic=intent?.getBooleanExtra("arabic",false)==true
         if(!resume&&checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){stopSelf();return START_NOT_STICKY}
         val id=if(resume)intent?.getStringExtra("session")?:run { stopSelf();return START_NOT_STICKY }else UUID.randomUUID().toString()
         if(!Regex("[a-f0-9-]{36}").matches(id)){stopSelf();return START_NOT_STICKY}
@@ -51,16 +56,16 @@ class DiaryService:Service() {
         keepAwake()
         scope.launch {
             try { (application as VaultApp).repository.setting("speechAttention","");if(resume)process(id)else record(id) }
-            finally { wake?.takeIf { it.isHeld }?.release();wake=null;withContext(Dispatchers.Main){session=null;stopForeground(STOP_FOREGROUND_REMOVE);stopSelf(startId)} }
+            finally { wake?.takeIf { it.isHeld }?.release();wake=null;withContext(Dispatchers.Main){session=null;stopForeground(STOP_FOREGROUND_REMOVE);stopSelf(latestStartId)} }
         }
         return START_NOT_STICKY
     }
     private fun showForeground(processing:Boolean) {
         val manager=getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(NotificationChannel("voice","Voice diary / اليومية الصوتية",NotificationManager.IMPORTANCE_LOW))
+        manager.createNotificationChannel(NotificationChannel("voice",trDeviceMessage(arabic,"Voice diary","اليومية الصوتية"),NotificationManager.IMPORTANCE_LOW))
         val pending=PendingIntent.getActivity(this,1,Intent(this,MainActivity::class.java),PendingIntent.FLAG_IMMUTABLE)
         val stop=PendingIntent.getService(this,2,Intent(this,DiaryService::class.java).setAction("stop"),PendingIntent.FLAG_IMMUTABLE)
-        val notification=NotificationCompat.Builder(this,"voice").setSmallIcon(R.drawable.ic_vault).setContentTitle("SaldoVault · local voice diary").setContentText(if(processing)"Processing saved audio on this phone"else"Recording on this phone · tap Stop when finished").setContentIntent(pending).addAction(0,if(processing)"Pause / إيقاف مؤقت"else"Stop / إيقاف",stop).setOngoing(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).build()
+        val notification=NotificationCompat.Builder(this,"voice").setSmallIcon(R.drawable.ic_vault).setContentTitle(trDeviceMessage(arabic,"Voice diary","اليومية الصوتية")).setContentText(if(processing)trDeviceMessage(arabic,"Processing saved audio","جارٍ تفريغ الصوت المحفوظ")else trDeviceMessage(arabic,"Recording on this phone","جارٍ التسجيل على هذا الهاتف")).setContentIntent(pending).addAction(0,if(processing)trDeviceMessage(arabic,"Pause","إيقاف مؤقت")else trDeviceMessage(arabic,"Stop","إيقاف"),stop).setOngoing(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).build()
         if(android.os.Build.VERSION.SDK_INT>=29)startForeground(500,notification,SpeechForeground.type(processing))else startForeground(500,notification)
     }
     private fun pauseProcessing(reason:String) {
@@ -127,7 +132,17 @@ class DiaryService:Service() {
             recording=false;audio?.release();audio=null
             try { windows.finish(frame.copyOf(pending))?.let { save(it) } }
             catch(e:Exception){val row=repo.dao.document(id);if(row!=null)repo.dao.document(row.copy(payload=JSONObject(row.payload).put("error",e.message?:"Final audio could not be saved").toString()))}
-            finally { frame.fill(0);floats.fill(0f);if(vad!=0L)WhisperNative.vadClose(vad);captureFinished=true }
+            finally {
+                frame.fill(0);floats.fill(0f);if(vad!=0L)WhisperNative.vadClose(vad)
+                try {
+                    if(currentCoroutineContext().isActive)repo.db.withTransaction {
+                        repo.dao.document(id)?.let { row->
+                            val payload=JSONObject(row.payload)
+                            if(payload.optString("status")=="recording")repo.dao.document(row.copy(payload=payload.put("status","processing").toString()))
+                        }
+                    }
+                }finally { captureFinished=true }
+            }
             if(currentCoroutineContext().isActive)withContext(Dispatchers.Main){runCatching { showForeground(true) }.onFailure { pauseProcessing("Android paused processing. Saved audio can be resumed from the app.") }}
             processing.join()
         }

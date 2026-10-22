@@ -47,6 +47,7 @@ class SmsDeviceFlowTest {
             context.contentResolver.query(Telephony.Sms.Inbox.CONTENT_URI,arrayOf("body"),"address = ?",arrayOf(sender),"date ASC")!!.use { c->while(c.moveToNext())result+=c.getString(0) }
             return result
         }
+        withTimeout(90000){while(originals().size<2)delay(100)}
         val before=originals();assertTrue(before.size>=2)
         CaptureService(repo).importEnabledMessages(context)
         assertEquals(before,originals());assertEquals(75000L,repo.snapshot().balance("qa-sms-bank"));assertEquals(1,repo.snapshot().entries.count { it.note==body&&it.kind==EntryKind.EXPENSE })

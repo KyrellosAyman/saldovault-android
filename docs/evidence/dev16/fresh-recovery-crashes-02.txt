@@ -1,0 +1,31 @@
+--------- beginning of crash
+10-22 04:33:00.413  3120  3160 F libc    : Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 3160 (DefaultDispatch), pid 3120 (gs.intelligence)
+10-22 04:33:18.638  3714  3714 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+10-22 04:33:18.638  3714  3714 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys'
+10-22 04:33:18.638  3714  3714 F DEBUG   : Revision: '0'
+10-22 04:33:18.638  3714  3714 F DEBUG   : ABI: 'x86_64'
+10-22 04:33:18.638  3714  3714 F DEBUG   : Timestamp: 2026-10-22 04:33:15.569015366+0300
+10-22 04:33:18.638  3714  3714 F DEBUG   : Process uptime: 96s
+10-22 04:33:18.638  3714  3714 F DEBUG   : Cmdline: com.google.android.settings.intelligence
+10-22 04:33:18.638  3714  3714 F DEBUG   : pid: 3120, tid: 3160, name: DefaultDispatch  >>> com.google.android.settings.intelligence <<<
+10-22 04:33:18.638  3714  3714 F DEBUG   : uid: 10135
+10-22 04:33:18.638  3714  3714 F DEBUG   : signal 6 (SIGABRT), code -6 (SI_TKILL), fault addr --------
+10-22 04:33:18.638  3714  3714 F DEBUG   : Abort message: 'Caused DefaultDispatcher-worker-1 failure : SuspendThreadByThreadId timed out: DefaultDispatcher-worker-2: state&flags: 0x9, Java/native priority: 5/0, barriers: 0x7ce6bb6f0e80, ours: 0x7ce6bb6f0e80, barrier value: 1, nsusps: 0, ncheckpts: 0, thread_info: Target states: [3160 (DefaultDispatch) D 452 452 0 0 -1 4194368 2 0 0 0 0 0 0 0 20 0 48 0 4985 16954404864 45683 18, 3160 (DefaultDispatch) D 452 452 0 0 -1 4194368 2 0 0 0 0 0 0 0 20 0 48 0 4985 16954404864 45683 18] Final wait time: 1.011s; appr. total wait time: 4.047s'
+10-22 04:33:18.638  3714  3714 F DEBUG   :     rax 00007ce6bc072de4  rbx 00007ce9112107f0  rcx 0000000000000011  rdx 000000080000abe1
+10-22 04:33:18.638  3714  3714 F DEBUG   :     r8  0000000000000000  r9  00007ce7d123ea10  r10 000000006fae3b28  r11 000000000000006d
+10-22 04:33:18.638  3714  3714 F DEBUG   :     r12 00007ce640041d60  r13 0000000000000002  r14 00007ce640024020  r15 00007ce640041d60
+10-22 04:33:18.638  3714  3714 F DEBUG   :     rdi 00000000000093e1  rsi 00007ce64004d3d8
+10-22 04:33:18.638  3714  3714 F DEBUG   :     rbp 00007ce6bb5e1310  rsp 00007ce6bb5e1280  rip 00007ce73d5b983c
+10-22 04:33:18.638  3714  3714 F DEBUG   : 10 total frames
+10-22 04:33:18.638  3714  3714 F DEBUG   : backtrace:
+10-22 04:33:18.638  3714  3714 F DEBUG   :       #00 pc 00000000009b983c  /apex/com.android.art/lib64/libart.so (NterpGetMethod+652) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 04:33:18.638  3714  3714 F DEBUG   :       #01 pc 000000000020f5b9  /apex/com.android.art/lib64/libart.so (nterp_get_method+73) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 04:33:18.638  3714  3714 F DEBUG   :       #02 pc 0000000000203ee1  /apex/com.android.art/lib64/libart.so (nterp_op_invoke_virtual+97) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 04:33:18.638  3714  3714 F DEBUG   :       #03 pc 0000000000423262  /product/priv-app/SettingsIntelligenceGooglePrebuilt/SettingsIntelligenceGooglePrebuilt.apk (ihb.run+498)
+10-22 04:33:18.638  3714  3714 F DEBUG   :       #04 pc 0000000000211e94  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 04:33:18.638  3714  3714 F DEBUG   :       #05 pc 00000000004621c5  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+181) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 04:33:18.638  3714  3714 F DEBUG   :       #06 pc 00000000008f42ec  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1388) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 04:33:18.638  3714  3714 F DEBUG   :       #07 pc 00000000008f3d78  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallbackWithUffdGc(void*)+8) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 04:33:18.638  3714  3714 F DEBUG   :       #08 pc 000000000007ac5f  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+63) (BuildId: fcb82240218d1473de1e3d2137c0be35)
+10-22 04:33:18.638  3714  3714 F DEBUG   :       #09 pc 000000000006d94d  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+61) (BuildId: fcb82240218d1473de1e3d2137c0be35)
+10-22 04:33:20.896   245   245 F libc    : Unwind request: crash_dump helper failed to exec, or was killed

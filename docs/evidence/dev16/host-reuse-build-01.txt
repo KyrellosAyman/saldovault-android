@@ -1,0 +1,18 @@
+[1/3] Building CXX object src/CMakeFiles/whisper.dir/whisper.cpp.obj
+D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/src/whisper.cpp: In function 'whisper_state* whisper_init_state(whisper_context*)':
+D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/src/whisper.cpp:3517:26: warning: format '%ld' expects argument of type 'long int', but argument 4 has type 'long long unsigned int' [-Wformat=]
+ 3517 |         WHISPER_LOG_INFO("%s: alignment heads masks size = %ld B\n", __func__, memory_size);
+      |                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            ~~~~~~~~~~~
+      |                                                                                |
+      |                                                                                long long unsigned int
+D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/src/whisper.cpp:129:75: note: in definition of macro 'WHISPER_LOG_INFO'
+  129 | #define WHISPER_LOG_INFO(...)  whisper_log_internal(GGML_LOG_LEVEL_INFO , __VA_ARGS__)
+      |                                                                           ^~~~~~~~~~~
+D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/src/whisper.cpp:3517:62: note: format string is defined here
+ 3517 |         WHISPER_LOG_INFO("%s: alignment heads masks size = %ld B\n", __func__, memory_size);
+      |                                                            ~~^
+      |                                                              |
+      |                                                              long int
+      |                                                            %lld
+[2/3] Linking CXX static library src\libwhisper.a
+[3/3] Linking CXX executable bin\whisper-cli.exe

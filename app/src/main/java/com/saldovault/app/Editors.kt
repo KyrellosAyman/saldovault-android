@@ -106,7 +106,7 @@ import java.util.UUID
             }
             if(source?.optional("sender")!=null)Row{Checkbox(checked=approve,onCheckedChange={approve=it});Text(tr("Automatically recognize this exact bank template next time","التعرف التلقائي على نفس صيغة رسالة البنك لاحقاً"),modifier=Modifier.weight(1f))}
             FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                Button(enabled=!j.optBoolean("provisional",false)&&value!=null&&type!=null&&at!=null&&(matches.isEmpty()||existing.isNotBlank()||separate),onClick={model.execute {
+                Button(colors=readableButtonColors(),enabled=!j.optBoolean("provisional",false)&&value!=null&&type!=null&&at!=null&&(matches.isEmpty()||existing.isNotBlank()||separate),onClick={model.execute {
                     require(LocalDate.parse(Digits.normalize(date))<=LocalDate.now(ZoneId.of("Africa/Cairo")))
                     CaptureService(model.repo).confirm(row.id,account,category,requireNotNull(value),requireNotNull(type),requireNotNull(at),existing.ifBlank { null },separate,approve)
                 }}){Text(if(existing.isNotBlank())tr("Link without adding money","ربط دون تكرار المبلغ")else tr("Confirm actual entry","تأكيد المعاملة الفعلية"))}

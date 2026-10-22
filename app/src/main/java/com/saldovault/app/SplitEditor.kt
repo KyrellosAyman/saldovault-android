@@ -37,7 +37,7 @@ import java.util.UUID
             Field(tr("Amount","المبلغ")+" · $currency",part.getString("amount"),{change(index,"amount",it)},numeric=true)
             if(parts.size>1)TextButton(onClick={val rows=JSONArray(encoded);rows.remove(index);encoded=rows.toString()}){Text(tr("Remove part","حذف الجزء"))}
         } }
-        OutlinedButton(enabled=parts.size<100,onClick={val rows=JSONArray(encoded);rows.put(JSONObject().put("id",UUID.randomUUID().toString()).put("category",s.categoryRows().firstOrNull { it.archivedAt==null }?.id?:"food").put("amount",""));encoded=rows.toString()}){Text(tr("Add category part","إضافة جزء لفئة"))}
+        OutlinedButton(colors=readableOutlinedButtonColors(),enabled=parts.size<100,onClick={val rows=JSONArray(encoded);rows.put(JSONObject().put("id",UUID.randomUUID().toString()).put("category",s.categoryRows().firstOrNull { it.archivedAt==null }?.id?:"food").put("amount",""));encoded=rows.toString()}){Text(tr("Add category part","إضافة جزء لفئة"))}
         runCatching { parts.fold(0L){n,p->Math.addExact(n,Money.parse(p.getString("amount"),currency).minor)} }.getOrNull()?.let { Text(tr("One total debit: ","إجمالي خصم واحد: ")+money(it,currency)) }
         Field(tr("Merchant or note","التاجر أو ملاحظة"),note,{note=it});Field(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it});Field(tr("Tags · optional · comma separated","وسوم · اختياري · مفصولة بفاصلة"),tags,{tags=it})
         if(original!=null)Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it})

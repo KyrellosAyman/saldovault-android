@@ -12,8 +12,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
     if(page>=count)page=count-1
     Text(text.substring(page*2000,minOf(text.length,(page+1)*2000)))
     if(count>1)Row {
-        TextButton(enabled=page>0,onClick={page--}){Text(tr("Previous","السابق"))}
+        TextButton(colors=readableTextButtonColors(),enabled=page>0,onClick={page--}){Text(tr("Previous","السابق"))}
         Text("${page+1} / $count")
-        TextButton(enabled=page<count-1,onClick={page++}){Text(tr("Next","التالي"))}
+        TextButton(colors=readableTextButtonColors(),enabled=page<count-1,onClick={page++}){Text(tr("Next","التالي"))}
     }
 }

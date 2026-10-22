@@ -4,14 +4,17 @@ import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -33,7 +36,7 @@ import java.util.UUID
     when {
         builtin!=null->Icon(painterResource(builtin.resource),contentDescription=null,modifier=modifier.size(28.dp),tint=MaterialTheme.colorScheme.onSurface)
         rendered!=null->Image(rendered,contentDescription=null,modifier=modifier.size(28.dp))
-        else->Text(if(c.icon.startsWith("asset:")||c.icon.startsWith("lucide:"))"◇"else c.icon,modifier=modifier,fontSize=24.sp,color=MaterialTheme.colorScheme.onSurface)
+        else->Text(if(c.icon.startsWith("asset:")||c.icon.startsWith("lucide:"))"◇"else c.icon,modifier=modifier.background(Color(0xFF2D3440),RoundedCornerShape(4.dp)),fontSize=24.sp,color=Color.White)
     }
 }
 @Composable fun CategoryEditor(s:VaultState,model:VaultModel,id:String?,close:()->Unit) {
@@ -62,14 +65,14 @@ import java.util.UUID
             CategoryIcon(Category(categoryKey,english,arabic,icon,color,emptyList()),s)
             OutlinedButton(onClick={choose=true}){Text(tr("Choose an icon","اختر أيقونة"))}
         }
-        OutlinedButton(enabled=!LocalBusy.current,onClick={picker.launch(arrayOf("image/png","image/webp","image/jpeg"))}){Text(tr("Use a personal image","استخدام صورة شخصية"))}
+        OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={picker.launch(arrayOf("image/png","image/webp","image/jpeg"))}){Text(tr("Use a personal image","استخدام صورة شخصية"))}
         Caption(tr("PNG, WebP or JPEG · up to 4 MB · center cropped. Personal icons are encrypted and included in backups.","PNG أو WebP أو JPEG · حتى ٤ ميجابايت · قص من المنتصف. الأيقونات الشخصية مشفرة ومشمولة في النسخ."))
         Choice(tr("Parent category · optional","الفئة الرئيسية · اختياري"),parent,listOf("" to tr("None","بدون"))+s.categoryRows().filter { it.id!=categoryKey }.map { it.id to categoryName(it,LocalArabic.current) }){parent=it}
         Field(tr("Accent · #RRGGBB","لون التمييز · #RRGGBB"),color,{color=it})
         Field(tr("Also understand · optional synonyms","كلمات بنفس المعنى · اختياري"),aliases,{aliases=it},lines=2)
         Field(tr("Personal notes","ملاحظات شخصية"),notes,{notes=it},lines=2)
     }
-    if(choose)AlertDialog(onDismissRequest={choose=false},title={Text(tr("Category icons","أيقونات الفئات"))},text={
+    if(choose)AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest={choose=false},title={Text(tr("Category icons","أيقونات الفئات"))},text={
         Column(Modifier.heightIn(max=480.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Field(tr("Search in Arabic or English","ابحث بالعربية أو الإنجليزية"),query,{query=it})
             androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f,fill=false).heightIn(max=330.dp)) {

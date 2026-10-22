@@ -1,6 +1,7 @@
 # Third-party source and runtime choices
 
 - whisper.cpp v1.9.5, source vendored from the official ggml-org release tag. MIT, including bundled ggml notices under third_party/whisper.cpp.
+- Development16 reuses the first encoder result from automatic language detection only at offset zero with the default audio context and without encoder/progress callbacks, token timestamps or DTW. Other paths retain their previous encoding behavior. Public-fixture exact-output, encoder-count, offset/context/explicit-language and abort comparisons are recorded under evidence/dev16; this is a local source patch, not a new upstream version.
 - Development14 bundles multilingual Base Q5_1 (59,707,625 bytes, SHA-256 `422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898`) from official whisper.cpp model revision `5359861c739e955e79d9a303bcbc70fb988958b1`. Whisper's MIT model notice and exact provenance are retained in the APK. Every financial draft requires review. The earlier488/574 MB download profiles are historical and no longer selected.
 - Test-only Whisper multilingual base GGML model: 147,951,465 bytes; SHA-256 `60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe`. Optional local download validated before activation. Official ggerganov/whisper.cpp model manifest; Whisper MIT license.
 - SQLCipher Android Community 4.19.1, exact Maven dependency. BSD-style terms; no commercial or trial binaries.

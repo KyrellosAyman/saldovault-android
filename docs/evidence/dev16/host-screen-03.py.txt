@@ -1,0 +1,54 @@
+"""Diagnostic host CLI comparison, not Android or financial-field acceptance."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+import sys
+
+repo = Path(__file__).resolve().parents[3]
+fixtures = repo.parent / "artifacts/speech-fixtures"
+cli = repo.parent / "toolchains/whisper-host/bin/whisper-cli.exe"
+output = repo.parent / "artifacts/dev16-host-screen-03"
+output.mkdir(exist_ok=False)
+os.environ["PATH"] = str(repo.parent / "toolchains/winlibs14/mingw64/bin") + os.pathsep + os.environ["PATH"]
+sys.path.insert(0, str(repo / "scripts"))
+from score_speech_comparison import score, self_test
+self_test()
+
+variants = [
+    ("base-q5-beam3", "ggml-base-q5_1.bin", ["-bs", "3"]),
+    ("base-q5-language-prompt", "ggml-base-q5_1.bin", ["--prompt", "العربية والإنجليزية. Arabic and English."]),
+    ("base-q5-beam3-prompt", "ggml-base-q5_1.bin", ["-bs", "3", "--prompt", "العربية والإنجليزية. Arabic and English."]),
+    ("base-q5-dynamic-context", "ggml-base-q5_1.bin", ["DYNAMIC"]),
+    ("base-fp16-greedy", "ggml-base.bin", []),
+]
+report = {"scope": __doc__, "sdk": "Windows host", "abi": "x86_64 CPU, two threads", "runs": []}
+for label, model, extra in variants:
+    for folder in ("codeswitch-eg", "fleurs-ar-eg"):
+        manifest = json.loads((fixtures / folder / "manifest.json").read_text(encoding="utf-8"))
+        for i, fixture in enumerate(manifest["files"]):
+            wav = fixtures / folder / fixture["file"]
+            if hashlib.sha256(wav.read_bytes()).hexdigest() != fixture["sha256"]:
+                raise RuntimeError("Fixture hash mismatch")
+            stem = output / f"{label}-{folder}-{i}"
+            options = extra if extra != ["DYNAMIC"] else ["-ac", str(min(1500, max(500, (fixture["audio"]["frames"] + 319) // 320 + 100)))]
+            command = [str(cli), "-m", str(fixtures / model), "-f", str(wav), "-t", "2",
+                       "-l", "auto", "-bs", "1", "-bo", "5", "-fa", "-ng", "-oj", "-of", str(stem)] + options
+            begun = time.perf_counter()
+            with stem.with_suffix(".log").open("xb") as log:
+                subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=180)
+            elapsed = (time.perf_counter() - begun) * 1000
+            native = json.loads(stem.with_suffix(".json").read_text(encoding="utf-8"))
+            text = "".join(s["text"] for s in native["transcription"])
+            if not text.strip():
+                raise RuntimeError("Empty transcript")
+            report["runs"].append({"model": label, "weights": model, "file": fixture["file"],
+                "reference": fixture["reference"], "transcript": text, "elapsedMs": elapsed,
+                "audioSeconds": fixture["audio"]["frames"] / 16000, "command": command})
+            (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+            print(label, folder, i, round(elapsed), flush=True)
+for folder in ("codeswitch-eg", "fleurs-ar-eg"):
+    subset = dict(report, runs=[r for r in report["runs"] if any(r["file"] == f["file"] for f in json.loads((fixtures / folder / "manifest.json").read_text(encoding="utf-8"))["files"])])
+    (output / f"{folder}-score.json").write_text(json.dumps(score(subset), ensure_ascii=False, indent=2), encoding="utf-8")

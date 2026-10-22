@@ -36,15 +36,7 @@ class NativeScreenSurveyPhase {
     private fun capture(name:String) {
         ui.waitForIdle()
         ui.waitUntil(30000){instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString()==context.packageName}
-        // Native window animations can continue after Compose becomes idle.
-        var image=instrumentation.uiAutomation.takeScreenshot()
-        assertNotNull("Native screenshot missing",image)
-        ui.waitUntil(10000) {
-            android.os.SystemClock.sleep(150)
-            val next=instrumentation.uiAutomation.takeScreenshot()
-            assertNotNull("Native screenshot missing",next)
-            val settled=image.sameAs(next);image.recycle();image=next;settled
-        }
+        val image=ui.stableNativeScreenshot(instrumentation.uiAutomation)
         val scale=context.resources.configuration.fontScale.toString()
         val file=File(context.filesDir,"qa-dev13/$scale/$name.png");file.parentFile!!.mkdirs()
         file.outputStream().use { assertTrue(image.compress(Bitmap.CompressFormat.PNG,100,it)) };image.recycle()

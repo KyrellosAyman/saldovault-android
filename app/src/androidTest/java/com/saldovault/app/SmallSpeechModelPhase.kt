@@ -27,6 +27,10 @@ class SmallSpeechModelPhase {
         recordComparison("codeswitch-eg","1cc5950241e02500c43e39e8f37cce93c2dca5fb","codeswitch",
             "Three public labelled Egyptian/English clips; no financial-field, spontaneous-diary or low-end hardware acceptance")
     }
+    @Test fun recordsAdditionalEgyptianEnglishSamplesForAccuracyEvaluation() {
+        recordComparison("codeswitch-validation","1cc5950241e02500c43e39e8f37cce93c2dca5fb","codeswitch-validation",
+            "Three additional public Egyptian/English clips selected before inference; training exclusion and financial-field acceptance unknown")
+    }
     private fun recordComparison(folder:String,revision:String,label:String,scope:String) {
         assertTrue("Dedicated emulator only",Build.HARDWARE in listOf("ranchu","goldfish"))
         val context=InstrumentationRegistry.getInstrumentation().targetContext
@@ -35,9 +39,22 @@ class SmallSpeechModelPhase {
         assertEquals(revision,manifest.getString("revision"))
         val report=JSONObject().put("scope",scope)
             .put("sdk",Build.VERSION.SDK_INT).put("abi",Build.SUPPORTED_ABIS.first()).put("runs",JSONArray())
-        val result=File(context.filesDir,"qa-dev13-small-speech-$label.json")
+        val arguments=InstrumentationRegistry.getArguments()
+        val evaluation=arguments.getString("evaluationLabel")?:"dev13"
+        require(Regex("[a-z0-9-]{1,40}").matches(evaluation))
+        val names=arguments.getString("evaluationModels")?.split(',')?:listOf("ggml-tiny-q5_1.bin","ggml-base-q5_1.bin")
+        val hashes=mapOf(
+            "ggml-tiny-q5_1.bin" to "818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7",
+            "ggml-base-q5_1.bin" to "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898",
+            "ggml-base-q8_0.bin" to "c577b9a86e7e048a0b7eada054f4dd79a56bbfa911fbdacf900ac5b567cbb7d9",
+            "ggml-small-q3_k.bin" to "bbca38a3114b8420c0383783d56ef840e8dd3a69ef7a0de1698ab5aa45a2da1f")
+        require(names.isNotEmpty()&&names.distinct().size==names.size&&names.all { it in hashes })
+        val result=File(context.filesDir,"qa-$evaluation-small-speech-$label.json")
         try {
-            for(name in listOf("ggml-tiny-q5_1.bin","ggml-base-q5_1.bin")) {
+            for(name in names) {
+                val digest=MessageDigest.getInstance("SHA-256")
+                File(context.filesDir,name).inputStream().use { input->val chunk=ByteArray(65536);while(true){val count=input.read(chunk);if(count<0)break;digest.update(chunk,0,count)} }
+                assertEquals("Pinned evaluation model",hashes.getValue(name),digest.digest().joinToString(""){"%02x".format(it)})
                 val handle=WhisperNative.open(File(context.filesDir,name).absolutePath)
                 assertTrue("Native model load failed: $name",handle!=0L)
                 try {

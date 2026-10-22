@@ -37,7 +37,7 @@ import java.time.*
     SurfaceCard {
         Text("Google Drive",style=MaterialTheme.typography.titleMedium)
         Caption(tr("SaldoVault folder · newest 3 verified backups","مجلد SaldoVault · أحدث ٣ نسخ موثقة"))
-        Button(enabled=!LocalBusy.current,onClick={activity.drive { token->model.execute {
+        Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={activity.drive { token->model.execute {
             DriveFolder().ensure(token);model.repo.setting("driveConnected","true")
         } }}){Text(if(s.setting("driveConnected","false")=="true")tr("Reconnect Google Drive","إعادة ربط Google Drive")else tr("Connect Google Drive","ربط Google Drive"))}
         Caption(tr("Last backup: ","آخر نسخة: ")+s.setting("backupLastSuccess",tr("None","لا يوجد")))
@@ -45,17 +45,17 @@ import java.time.*
     SectionLabel(tr("Protect your backups","حماية النسخ"))
     Field(tr("Recovery secret · 12+ characters","سر الاستعادة · ١٢ حرفاً أو أكثر"),password,{password=it;if(secretError!=null)secretError=recoverySecretError(it,arabic)},password=true,error=secretError)
     Caption(tr("Keep this secret. You need it to restore on another phone.","احتفظ بالسر لاستعادة النسخة على هاتف آخر."))
-    Button(enabled=!LocalBusy.current,onClick={if(valid())activity.drive { token->model.execute {
+    Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())activity.drive { token->model.execute {
         val id=DriveFiles(activity,model.repo).upload(token,password.toCharArray())
         model.repo.setting("driveConnected","true")
         try { DriveBackup(model.repo).retain(token,id);model.repo.setting("backupRetentionError","") }catch(e:Exception){model.repo.setting("backupRetentionError",e.message?:"Older copies were preserved")}
         model.report(if(arabic)"تم التحقق من النسخة وحفظها في Drive."else"Backup verified and saved to Drive.")
     } }},modifier=Modifier.fillMaxWidth()){Text(tr("Back up now","نسخ الآن"))}
-    OutlinedButton(enabled=!LocalBusy.current,onClick={activity.drive { token->model.execute { DriveFolder().ensure(token);model.repo.setting("driveConnected","true");copies=DriveBackup(model.repo).list(token) } }},modifier=Modifier.fillMaxWidth()){Text(tr("Find Drive copies","عرض نسخ Drive"))}
+    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={activity.drive { token->model.execute { DriveFolder().ensure(token);model.repo.setting("driveConnected","true");copies=DriveBackup(model.repo).list(token) } }},modifier=Modifier.fillMaxWidth()){Text(tr("Find Drive copies","عرض نسخ Drive"))}
     copies.forEach { copy->MenuRow(copy.name){if(valid())selected=copy} }
     SectionLabel(tr("On this phone","على هذا الهاتف"))
-    OutlinedButton(enabled=!LocalBusy.current,onClick={if(valid())model.execute { activity.exportArchive(PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting("backupAudio","false")=="true")) }},modifier=Modifier.fillMaxWidth()){Text(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"))}
-    OutlinedButton(enabled=!LocalBusy.current,onClick={if(valid())localConfirmation=true},modifier=Modifier.fillMaxWidth()){Text(tr("Restore local copy · replaces records","استعادة نسخة محلية · تستبدل البيانات"))}
+    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())model.execute { activity.exportArchive(PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting("backupAudio","false")=="true")) }},modifier=Modifier.fillMaxWidth()){Text(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"))}
+    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())localConfirmation=true},modifier=Modifier.fillMaxWidth()){Text(tr("Restore local copy · replaces records","استعادة نسخة محلية · تستبدل البيانات"))}
     if(localConfirmation)AlertDialog(onDismissRequest={localConfirmation=false},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a backup first. The chosen file must decrypt and validate before replacing your ledger.","احفظ نسخة أولاً. يجب فك تشفير الملف والتحقق منه قبل استبدال السجل."))},confirmButton={Button(onClick={localConfirmation=false;if(valid())activity.importArchive { file->model.execute { try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Choose backup","اختيار النسخة"))}},dismissButton={TextButton(onClick={localConfirmation=false}){Text(tr("Cancel","إلغاء"))}})
     if(selected!=null)AlertDialog(onDismissRequest={selected=null},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a local backup before restoring.","احفظ نسخة محلية قبل الاستعادة."))},confirmButton={Button(onClick={val copy=selected!!;selected=null;if(valid())activity.drive { token->model.execute { val file=DriveFiles(activity,model.repo).download(token,copy.id);try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Restore","استعادة"))}},dismissButton={TextButton(onClick={selected=null}){Text(tr("Cancel","إلغاء"))}})
     HelpDetails(tr("Automatic backup & options","النسخ التلقائي والخيارات")) {
@@ -93,11 +93,14 @@ import java.time.*
     }
 }
 @Composable fun VoicePage(s:VaultState,model:VaultModel,activity:MainActivity) {
-    s.setting("speechAttention","").takeIf { it.isNotBlank() }?.let { Notice(it) }
-    val active=s.docs("voice").any { org.json.JSONObject(it.payload).optString("status") in listOf("recording","processing") }
+    val ar=LocalArabic.current
+    s.setting("speechAttention","").takeIf { it.isNotBlank() }?.let { Notice(voiceFailureMessage(it,ar)) }
+    val recording=s.docs("voice").any { org.json.JSONObject(it.payload).optString("status")=="recording" }
+    val processing=s.docs("voice").any { org.json.JSONObject(it.payload).optString("status")=="processing" }
+    val active=recording||processing
     Caption(tr("On-device speech · experimental","تفريغ على الهاتف · تجريبي"))
     Caption(tr("Included in the app. Check the transcript and every draft before saving.","مدمج في التطبيق. راجع النص وكل مسودة قبل الحفظ."))
-    Button(onClick={if(activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction("start"))else activity.requestMicrophone()},enabled=!active&&!LocalBusy.current,colors=ButtonDefaults.buttonColors(disabledContainerColor=MaterialTheme.colorScheme.surfaceContainerHighest,disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant)){Text(tr("Start recording","بدء التسجيل"))}
-    OutlinedButton(enabled=active,onClick={activity.startService(Intent(activity,DiaryService::class.java).setAction("stop"))},colors=ButtonDefaults.outlinedButtonColors(disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant)){Text(tr("Stop recording","إيقاف التسجيل"))}
+    Button(onClick={if(activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction("start").putExtra("arabic",ar))else activity.requestMicrophone()},enabled=!active&&!LocalBusy.current,colors=readableButtonColors()){Text(tr("Start recording","بدء التسجيل"))}
+    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=active,onClick={activity.startService(Intent(activity,DiaryService::class.java).setAction("stop").putExtra("arabic",ar))}){Text(if(processing&&!recording)tr("Pause processing","إيقاف التفريغ مؤقتاً")else tr("Stop recording","إيقاف التسجيل"))}
     VoiceSessions(s,model,activity,true)
 }

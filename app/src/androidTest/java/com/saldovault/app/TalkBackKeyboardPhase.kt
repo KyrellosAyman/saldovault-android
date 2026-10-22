@@ -82,7 +82,22 @@ class TalkBackKeyboardPhase {
                 var attempts=0
                 val focusTrace=org.json.JSONArray()
                 while(!namedSwitch(focus(),label)&&attempts++<40){
-                    automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)}, {it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED},3000)
+                    try {
+                        automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)}, {it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED},3000)
+                    }catch(e:java.util.concurrent.TimeoutException) {
+                        val nodes=org.json.JSONArray()
+                        fun record(node:AccessibilityNodeInfo?) {
+                            if(node==null)return
+                            nodes.put(org.json.JSONObject().put("node",node.toString()))
+                            for(i in 0 until node.childCount)record(node.getChild(i))
+                        }
+                        record(automation.rootInActiveWindow)
+                        java.io.File(context.filesDir,"qa-dev16-talkback-focus-timeout.json").writeText(org.json.JSONObject()
+                            .put("capturedAt",System.currentTimeMillis()).put("language",language).put("theme",theme)
+                            .put("attempt",attempts).put("serviceFlags",automation.serviceInfo.flags)
+                            .put("accessibilityFocus",focus()?.toString()).put("nodes",nodes).toString(2))
+                        throw e
+                    }
                     focus()?.let { focusTrace.put(org.json.JSONObject().put("text",it.text).put("description",it.contentDescription).put("checkable",it.isCheckable).put("namedSwitch",namedSwitch(it,label))) }
                     java.io.File(context.filesDir,"qa-dev13-talkback-keyboard-focus.json").writeText(focusTrace.toString(2))
                 }

@@ -1,0 +1,44 @@
+{
+  "sourceScope": "Three read-Arabic samples, execution and transcript collection only; no financial-field or conversational code-switch acceptance",
+  "sdk": 36,
+  "abi": "x86_64",
+  "normalization": "Unicode NFKC, casefold, remove combining marks and Arabic tatweel, replace punctuation/symbols with spaces, collapse whitespace. No number-word conversion or Arabic spelling unification.",
+  "scope": "Small public sample comparison only; no held-out financial-field or natural-diary acceptance. WER is not financial accuracy or a confidence score.",
+  "models": {
+    "ggml-base-q5_1.bin": {
+      "clips": [
+        {
+          "file": "10019390257075855641.wav",
+          "referenceWords": 15,
+          "wordEdits": 8,
+          "wer": 0.5333333333333333,
+          "elapsedMs": 8329.876374,
+          "audioSeconds": 8.16,
+          "complete": true
+        },
+        {
+          "file": "10035416633083120372.wav",
+          "referenceWords": 30,
+          "wordEdits": 13,
+          "wer": 0.43333333333333335,
+          "elapsedMs": 8419.415381,
+          "audioSeconds": 14.16,
+          "complete": true
+        },
+        {
+          "file": "10080665469720750912.wav",
+          "referenceWords": 24,
+          "wordEdits": 3,
+          "wer": 0.125,
+          "elapsedMs": 6828.553854,
+          "audioSeconds": 16.02,
+          "complete": true
+        }
+      ],
+      "referenceWords": 69,
+      "wordEdits": 24,
+      "incompleteClips": 0,
+      "wer": 0.34782608695652173
+    }
+  }
+}

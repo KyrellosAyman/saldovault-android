@@ -1,0 +1,167 @@
+--------- beginning of crash
+10-22 02:05:15.878  1573  2217 F libc    : Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 2217 (.BOOT_COMPLETED), pid 1573 (gle.android.gms)
+10-22 02:05:16.366  1245  2092 F libc    : Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 2092 (netscheduler-qu), pid 1245 (.gms.persistent)
+10-22 02:05:39.254  1370  1380 F libc    : Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 1380 (FinalizerWatchd), pid 1370 (rs.media.module)
+10-22 02:05:46.876  2604  2604 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+10-22 02:05:46.876  2604  2604 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys'
+10-22 02:05:46.876  2604  2604 F DEBUG   : Revision: '0'
+10-22 02:05:46.876  2604  2604 F DEBUG   : ABI: 'x86_64'
+10-22 02:05:46.876  2604  2604 F DEBUG   : Timestamp: 2026-10-22 02:05:41.285810153+0300
+10-22 02:05:46.876  2604  2604 F DEBUG   : Process uptime: 76s
+10-22 02:05:46.876  2604  2604 F DEBUG   : Cmdline: com.google.android.providers.media.module
+10-22 02:05:46.876  2604  2604 F DEBUG   : pid: 1370, tid: 1380, name: FinalizerWatchd  >>> com.google.android.providers.media.module <<<
+10-22 02:05:46.876  2604  2604 F DEBUG   : uid: 10213
+10-22 02:05:46.876  2604  2604 F DEBUG   : signal 6 (SIGABRT), code -6 (SI_TKILL), fault addr --------
+10-22 02:05:46.876  2604  2604 F DEBUG   : Abort message: 'Caused FinalizerDaemon failure : SuspendThreadByThreadId timed out: FinalizerWatchdogDaemon: state&flags: 0x9, Java/native priority: 5/4, barriers: 0x771dee5e7eb0, ours: 0x771dee5e7eb0, barrier value: 1, nsusps: 0, ncheckpts: 0, thread_info: Target states: [1380 (FinalizerWatchd) D 471 471 0 0 -1 4194368 7 0 2 0 0 0 0 0 24 4 29 0 2284 16530874368 25544 18, 1380 (FinalizerWatchd) D 471 471 0 0 -1 4194368 7 0 2 0 0 0 0 0 24 4 29 0 2284 16530874368 25544 18] Final wait time: 5.020s; appr. total wait time: 12.048s'
+10-22 02:05:46.876  2604  2604 F DEBUG   :     rax 0000771e697b0d08  rbx 0000771dee4d8108  rcx 00000000006f295e  rdx 0000000000005af6
+10-22 02:05:46.876  2604  2604 F DEBUG   :     r8  0000000000000001  r9  0000771dee4d7f68  r10 0000000000030000  r11 000000000000003c
+10-22 02:05:46.876  2604  2604 F DEBUG   :     r12 00000000ffffffff  r13 00007721327d5401  r14 00000000fffffffe  r15 0000000071d94e38
+10-22 02:05:46.876  2604  2604 F DEBUG   :     rdi 0000000071261008  rsi 0000771f5d667650
+10-22 02:05:46.876  2604  2604 F DEBUG   :     rbp 0000771dee4d8030  rsp 0000771dee4d7fb8  rip 0000771e6b977480
+10-22 02:05:46.876  2604  2604 F DEBUG   : 20 total frames
+10-22 02:05:46.876  2604  2604 F DEBUG   : backtrace:
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #00 pc 0000000000777480  /apex/com.android.art/lib64/libart.so (art::mirror::Class::GetSourceFile()+64) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #01 pc 000000000090796f  /apex/com.android.art/lib64/libart.so (art::CreateStackTraceElement(art::ScopedObjectAccessAlreadyRunnable const&, art::ArtMethod*, unsigned int) (.__uniq.112444171608964125319761912539055931073)+511) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #02 pc 0000000000907370  /apex/com.android.art/lib64/libart.so (art::Thread::InternalStackTraceToStackTraceElementArray(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobjectArray*, int*)+288) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #03 pc 00000000007bedf8  /apex/com.android.art/lib64/libart.so (art::VMStack_getThreadStackTrace(_JNIEnv*, _jclass*, _jobject*) (.__uniq.36185888915071653614432501778602167979)+2424) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #04 pc 00000000000492e7  /system/framework/x86_64/boot-core-libart.oat (art_jni_trampoline+103) (BuildId: 1a40cee9461e76251b9a5f8019c71ae76e2955f7)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #05 pc 00000000000a9a2e  /system/framework/x86_64/boot.oat (java.lang.Thread.getStackTrace+46) (BuildId: 9083d3c301e7d514bb074e4d021820fc53775ff6)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #06 pc 00000000002097ed  /apex/com.android.art/lib64/libart.so (nterp_helper+3837) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #07 pc 000000000002fc62  /apex/com.android.art/javalib/core-libart.jar (java.lang.Daemons$Daemon.getStackTrace+14)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #08 pc 0000000000209788  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #09 pc 00000000000304a4  /apex/com.android.art/javalib/core-libart.jar (java.lang.Daemons$FinalizerWatchdogDaemon.finalizerTimeoutException+188)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #10 pc 0000000000022df8  /system/framework/x86_64/boot-core-libart.oat (java.lang.Daemons$FinalizerWatchdogDaemon.waitForProgress+1608) (BuildId: 1a40cee9461e76251b9a5f8019c71ae76e2955f7)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #11 pc 0000000000023185  /system/framework/x86_64/boot-core-libart.oat (java.lang.Daemons$FinalizerWatchdogDaemon.runInternal+261) (BuildId: 1a40cee9461e76251b9a5f8019c71ae76e2955f7)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #12 pc 0000000000021798  /system/framework/x86_64/boot-core-libart.oat (java.lang.Daemons$Daemon.run+120) (BuildId: 1a40cee9461e76251b9a5f8019c71ae76e2955f7)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #13 pc 00000000000a9f57  /system/framework/x86_64/boot.oat (java.lang.Thread.run+71) (BuildId: 9083d3c301e7d514bb074e4d021820fc53775ff6)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #14 pc 0000000000211e94  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #15 pc 00000000004621c5  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+181) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #16 pc 00000000008f42ec  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1388) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #17 pc 00000000008f3d78  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallbackWithUffdGc(void*)+8) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #18 pc 000000000007ac5f  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+63) (BuildId: fcb82240218d1473de1e3d2137c0be35)
+10-22 02:05:46.876  2604  2604 F DEBUG   :       #19 pc 000000000006d94d  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+61) (BuildId: fcb82240218d1473de1e3d2137c0be35)
+10-22 02:05:48.420  2605  2605 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+10-22 02:05:48.420  2605  2605 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys'
+10-22 02:05:48.420  2605  2605 F DEBUG   : Revision: '0'
+10-22 02:05:48.420  2605  2605 F DEBUG   : ABI: 'x86_64'
+10-22 02:05:48.420  2605  2605 F DEBUG   : Timestamp: 2026-10-22 02:05:46.918919973+0300
+10-22 02:05:48.420  2605  2605 F DEBUG   : Process uptime: 80s
+10-22 02:05:48.420  2605  2605 F DEBUG   : Cmdline: com.google.android.gms
+10-22 02:05:48.420  2605  2605 F DEBUG   : pid: 1573, tid: 2217, name: .BOOT_COMPLETED  >>> com.google.android.gms <<<
+10-22 02:05:48.420  2605  2605 F DEBUG   : uid: 10144
+10-22 02:05:48.420  2605  2605 F DEBUG   : signal 6 (SIGABRT), code -6 (SI_TKILL), fault addr --------
+10-22 02:05:48.420  2605  2605 F DEBUG   : Abort message: 'Caused HeapTaskDaemon failure : SuspendAll timeout; remaining threads: Thread[47,tid=2217,Runnable,Thread*=0x771ead6af0a0,peer=0x238b850,"[com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] processing com.google.android.gms.enterprise.loader.service.operation.EnterpriseLoaderModuleInitIntentOperation for action android.intent.action.BOOT_COMPLETED"], Info for [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] processing com.google.android.gms.enterprise.loader.service.operation.EnterpriseLoaderModuleInitIntentOperation for action android.intent.action.BOOT_COMPLETED: state&flags: 0x9, Java/native priority: 5/0, barrier value: 1, Target states: [2217 (.BOOT_COMPLETED) D 471 471 0 0 -1 4194368 59 0 2 0 0 0 0 0 20 0 60 0 3317 16899588096 50810 1, 2217 (.BOOT_COMPLETED) D 471 471 0 0 -1 4194368 59 0 2 0 0 0 0 0 20 0 60 0 3317 16899588096 50810 1] Final wait time: 5.022s; appr. total wait time: 12.054s'
+10-22 02:05:48.420  2605  2605 F DEBUG   :     rax 0000771de797ff5c  rbx 0000771ead6af0a0  rcx 0000000000000017  rdx 0000771de74f2618
+10-22 02:05:48.420  2605  2605 F DEBUG   :     r8  0000000000003abe  r9  0000000000000010  r10 000000007114fb48  r11 0000000000000005
+10-22 02:05:48.420  2605  2605 F DEBUG   :     r12 0000771d80448ad0  r13 000077205d651d00  r14 0000771fbd6965f0  r15 0000000000000008
+10-22 02:05:48.420  2605  2605 F DEBUG   :     rdi 000077205d651d00  rsi 0000000000008f11
+10-22 02:05:48.420  2605  2605 F DEBUG   :     rbp 0000771ddd9aaee0  rsp 0000771ddd9aadf0  rip 0000771e6bba877c
+10-22 02:05:48.420  2605  2605 F DEBUG   : 22 total frames
+10-22 02:05:48.420  2605  2605 F DEBUG   : backtrace:
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #00 pc 00000000009a877c  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+1260) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #01 pc 000000000022ca5c  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #02 pc 0000000000208995  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #03 pc 0000000000334af6  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (offset 0x12b5000) (com.google.android.gms.enterprise.loader.service.operation.EnterpriseLoaderModuleInitIntentOperation.onHandleIntent+766)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #04 pc 0000000000209788  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #05 pc 0000000000325b6c  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (offset 0x12b5000) (com.google.android.chimera.IntentOperation.onHandleIntent+0)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #06 pc 0000000000209788  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #07 pc 00000000001e9c40  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (offset 0x12b5000) (aumo.onHandleIntent+28)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #08 pc 0000000000023a6f  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (vzd.run+575)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #09 pc 00000000002097ed  /apex/com.android.art/lib64/libart.so (nterp_helper+3837) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #10 pc 00000000003daa22  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (offset 0x12b5000) (vzc.run+262)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #11 pc 000000000020a4e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #12 pc 0000000000307184  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (offset 0x3881000) (fyac.run+40)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #13 pc 000000000021d5f3  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor.runWorker+707) (BuildId: 9083d3c301e7d514bb074e4d021820fc53775ff6)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #14 pc 00000000002215fa  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor$Worker.run+58) (BuildId: 9083d3c301e7d514bb074e4d021820fc53775ff6)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #15 pc 00000000000a9f57  /system/framework/x86_64/boot.oat (java.lang.Thread.run+71) (BuildId: 9083d3c301e7d514bb074e4d021820fc53775ff6)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #16 pc 0000000000211e94  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #17 pc 00000000004621c5  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+181) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #18 pc 00000000008f42ec  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1388) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #19 pc 00000000008f3d78  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallbackWithUffdGc(void*)+8) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #20 pc 000000000007ac5f  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+63) (BuildId: fcb82240218d1473de1e3d2137c0be35)
+10-22 02:05:48.420  2605  2605 F DEBUG   :       #21 pc 000000000006d94d  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+61) (BuildId: fcb82240218d1473de1e3d2137c0be35)
+10-22 02:05:48.878  2606  2606 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+10-22 02:05:48.879  2606  2606 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys'
+10-22 02:05:48.879  2606  2606 F DEBUG   : Revision: '0'
+10-22 02:05:48.879  2606  2606 F DEBUG   : ABI: 'x86_64'
+10-22 02:05:48.879  2606  2606 F DEBUG   : Timestamp: 2026-10-22 02:05:48.448122607+0300
+10-22 02:05:48.879  2606  2606 F DEBUG   : Process uptime: 84s
+10-22 02:05:48.879  2606  2606 F DEBUG   : Cmdline: com.google.android.gms.persistent
+10-22 02:05:48.879  2606  2606 F DEBUG   : pid: 1245, tid: 2092, name: netscheduler-qu  >>> com.google.android.gms.persistent <<<
+10-22 02:05:48.879  2606  2606 F DEBUG   : uid: 10144
+10-22 02:05:48.879  2606  2606 F DEBUG   : signal 6 (SIGABRT), code -6 (SI_TKILL), fault addr --------
+10-22 02:05:48.879  2606  2606 F DEBUG   : Abort message: 'Caused lowpool[5] failure : SuspendThreadByThreadId timed out: netscheduler-queue-handler: state&flags: 0x9, Java/native priority: 4/10, barriers: 0x771de01ecbd0, ours: 0x771de01ecbd0, barrier value: 1, nsusps: 0, ncheckpts: 0, thread_info: Target states: [2092 (netscheduler-qu) D 471 471 0 0 -1 4194368 7 0 0 0 0 0 0 0 30 10 59 0 3016 16722010112 50858 1, 2092 (netscheduler-qu) D 471 471 0 0 -1 4194368 7 0 0 0 0 0 0 0 30 10 56 0 3016 16718520320 50825 1] Final wait time: 5.022s; appr. total wait time: 12.054s'
+10-22 02:05:48.879  2606  2606 F DEBUG   :     rax 0000000000000010  rbx 0000771ddd80ce60  rcx 0000000000000017  rdx fffffffffffffff8
+10-22 02:05:48.879  2606  2606 F DEBUG   :     r8  0000000000000000  r9  800000320000595e  r10 000077201d6ef320  r11 00007721284fe948
+10-22 02:05:48.879  2606  2606 F DEBUG   :     r12 000077205d651d00  r13 0000771d80666760  r14 0000771deccbaa10  r15 0000771fbd6957f0
+10-22 02:05:48.879  2606  2606 F DEBUG   :     rdi 000077205d651d00  rsi 0000771d806667c0
+10-22 02:05:48.879  2606  2606 F DEBUG   :     rbp 0000771ddd80cc20  rsp 0000771ddd80cb20  rip 0000771e6b697b55
+10-22 02:05:48.879  2606  2606 F DEBUG   : 22 total frames
+10-22 02:05:48.879  2606  2606 F DEBUG   : backtrace:
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #00 pc 0000000000497b55  /apex/com.android.art/lib64/libart.so (art::ClassLinker::VerifyClass(art::Thread*, art::verifier::VerifierDeps*, art::Handle<art::mirror::Class>, art::verifier::HardFailLogMode)+2261) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #01 pc 000000000049b1fe  /apex/com.android.art/lib64/libart.so (art::ClassLinker::InitializeClass(art::Thread*, art::Handle<art::mirror::Class>, bool, bool)+798) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #02 pc 00000000004745cc  /apex/com.android.art/lib64/libart.so (art::ClassLinker::EnsureInitialized(art::Thread*, art::Handle<art::mirror::Class>, bool, bool)+76) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #03 pc 00000000009badf4  /apex/com.android.art/lib64/libart.so (NterpGetStaticField+804) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #04 pc 000000000020f259  /apex/com.android.art/lib64/libart.so (nterp_get_static_field+73) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #05 pc 000000000020db1c  /apex/com.android.art/lib64/libart.so (nterp_helper+21036) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #06 pc 00000000003aa6de  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (offset 0x12b5000) (egim.l+718)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #07 pc 0000000000209788  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #08 pc 00000000003a98be  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (offset 0x12b5000) (egia.handleMessage+346)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #09 pc 00000000004e45f8  /system/framework/x86_64/boot-framework.oat (android.os.Handler.dispatchMessage+152) (BuildId: 593ba0dbad2e0e4d41fe6702f77e468f5f01eae0)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #10 pc 00000000002097ed  /apex/com.android.art/lib64/libart.so (nterp_helper+3837) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #11 pc 000000000030c974  /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk (offset 0x12b5000) (cirt.mw+0)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #12 pc 000000000001f66e  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (cirt.dispatchMessage+1150)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #13 pc 000000000051abe5  /system/framework/x86_64/boot-framework.oat (android.os.Looper.loopOnce+1109) (BuildId: 593ba0dbad2e0e4d41fe6702f77e468f5f01eae0)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #14 pc 000000000051a6db  /system/framework/x86_64/boot-framework.oat (android.os.Looper.loop+235) (BuildId: 593ba0dbad2e0e4d41fe6702f77e468f5f01eae0)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #15 pc 000000000050e6c7  /system/framework/x86_64/boot-framework.oat (android.os.HandlerThread.run+439) (BuildId: 593ba0dbad2e0e4d41fe6702f77e468f5f01eae0)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #16 pc 0000000000211e94  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #17 pc 00000000004621c5  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+181) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #18 pc 00000000008f42ec  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1388) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #19 pc 00000000008f3d78  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallbackWithUffdGc(void*)+8) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #20 pc 000000000007ac5f  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+63) (BuildId: fcb82240218d1473de1e3d2137c0be35)
+10-22 02:05:48.879  2606  2606 F DEBUG   :       #21 pc 000000000006d94d  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+61) (BuildId: fcb82240218d1473de1e3d2137c0be35)
+10-22 02:05:56.507   267   267 F libc    : Unwind request: crash_dump helper failed to exec, or was killed
+10-22 02:11:01.070   267   267 F libc    : Unwind request: crash_dump helper failed to exec, or was killed
+10-22 02:12:12.067   267   267 F libc    : Unwind request: crash_dump helper failed to exec, or was killed
+10-22 02:12:19.199  4830  4830 E AndroidRuntime: FATAL EXCEPTION: main
+10-22 02:12:19.199  4830  4830 E AndroidRuntime: PID: 4830
+10-22 02:12:19.199  4830  4830 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke interface method 'void android.view.accessibility.IAccessibilityManager.unregisterUiTestAutomationService(android.accessibilityservice.IAccessibilityServiceClient)' on a null object reference
+10-22 02:12:19.199  4830  4830 E AndroidRuntime: 	at android.app.UiAutomationConnection.unregisterUiTestAutomationServiceLocked(UiAutomationConnection.java:702)
+10-22 02:12:19.199  4830  4830 E AndroidRuntime: 	at android.app.UiAutomationConnection.disconnect(UiAutomationConnection.java:132)
+10-22 02:12:19.199  4830  4830 E AndroidRuntime: 	at android.app.UiAutomation.disconnect(UiAutomation.java:454)
+10-22 02:12:19.199  4830  4830 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.disconnect(UiAutomationShellWrapper.java:70)
+10-22 02:12:19.199  4830  4830 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:118)
+10-22 02:12:19.199  4830  4830 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+10-22 02:12:19.199  4830  4830 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+10-22 02:12:19.199  4830  4830 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+10-22 02:12:19.200  4830  4830 E AndroidRuntime: Couldn't report crash. Here's the crash:
+10-22 02:12:19.200  4830  4830 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke interface method 'void android.view.accessibility.IAccessibilityManager.unregisterUiTestAutomationService(android.accessibilityservice.IAccessibilityServiceClient)' on a null object reference
+10-22 02:12:19.200  4830  4830 E AndroidRuntime: 	at android.app.UiAutomationConnection.unregisterUiTestAutomationServiceLocked(UiAutomationConnection.java:702)
+10-22 02:12:19.200  4830  4830 E AndroidRuntime: 	at android.app.UiAutomationConnection.disconnect(UiAutomationConnection.java:132)
+10-22 02:12:19.200  4830  4830 E AndroidRuntime: 	at android.app.UiAutomation.disconnect(UiAutomation.java:454)
+10-22 02:12:19.200  4830  4830 E AndroidRuntime: 	at com.android.uiautomator.core.UiAutomationShellWrapper.disconnect(UiAutomationShellWrapper.java:70)
+10-22 02:12:19.200  4830  4830 E AndroidRuntime: 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:118)
+10-22 02:12:19.200  4830  4830 E AndroidRuntime: 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+10-22 02:12:19.200  4830  4830 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+10-22 02:12:19.200  4830  4830 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: Error reporting crash. Here's the error:
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: 	at android.os.IServiceManager$Stub$Proxy.checkService2(IServiceManager.java:557)
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: 	at android.os.ServiceManagerProxy.checkService2(ServiceManagerNative.java:81)
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: 	at android.os.ServiceManagerProxy.getService2(ServiceManagerNative.java:70)
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: 	at android.os.ServiceManager.rawGetService(ServiceManager.java:430)
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: 	at android.os.ServiceManager.getService(ServiceManager.java:175)
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: 	at android.app.ActivityManager$4.create(ActivityManager.java:5792)
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: 	at android.app.ActivityManager$4.create(ActivityManager.java:5789)
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: 	at android.util.Singleton.get(Singleton.java:44)
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: 	at android.app.ActivityManager.getService(ActivityManager.java:5780)
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+10-22 02:12:19.216  4830  4830 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)
+10-22 02:13:45.351  5447  6260 F libc    : Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 6260 (NearbyDiscovery), pid 5447 (.gms.persistent)
+10-22 02:14:03.411  5863  5872 F libc    : Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 5872 (Jit thread pool), pid 5863 (.android.dialer)
+10-22 02:14:09.781  5754  6091 F libc    : Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 6091 (Primes-2), pid 5754 (hbox:interactor)
+10-22 02:14:09.981  5861  6079 F libc    : Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 6079 (Primes-1), pid 5861 (earchbox:search)

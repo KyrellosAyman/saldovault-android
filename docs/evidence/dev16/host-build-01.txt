@@ -1,0 +1,55 @@
+[1/40] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml-alloc.c.obj
+[2/40] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml.cpp.obj
+[3/40] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml.c.obj
+[4/40] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-backend.cpp.obj
+[5/40] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-opt.cpp.obj
+[6/40] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-threading.cpp.obj
+[7/40] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-backend-meta.cpp.obj
+[8/40] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml-quants.c.obj
+[9/40] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/gguf.cpp.obj
+[10/40] Linking CXX static library ggml\src\ggml-base.a
+[11/40] Building CXX object ggml/src/CMakeFiles/ggml.dir/ggml-backend-reg.cpp.obj
+[12/40] Building CXX object ggml/src/CMakeFiles/ggml.dir/ggml-backend-dl.cpp.obj
+[13/40] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.obj
+[14/40] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.obj
+[15/40] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.obj
+[16/40] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.obj
+[17/40] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.obj
+[18/40] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.obj
+[19/40] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.obj
+[20/40] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled-kernel.cpp.obj
+[21/40] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.obj
+[22/40] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.obj
+[23/40] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.obj
+[24/40] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.obj
+[25/40] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/x86/quants.c.obj
+[26/40] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled.cpp.obj
+[27/40] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/x86/repack.cpp.obj
+[28/40] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.obj
+[29/40] Linking CXX static library ggml\src\ggml-cpu.a
+[30/40] Linking CXX static library ggml\src\ggml.a
+[31/40] Building CXX object examples/CMakeFiles/common.dir/common.cpp.obj
+[32/40] Building CXX object src/CMakeFiles/whisper.dir/whisper.cpp.obj
+D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/src/whisper.cpp: In function 'whisper_state* whisper_init_state(whisper_context*)':
+D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/src/whisper.cpp:3517:26: warning: format '%ld' expects argument of type 'long int', but argument 4 has type 'long long unsigned int' [-Wformat=]
+ 3517 |         WHISPER_LOG_INFO("%s: alignment heads masks size = %ld B\n", __func__, memory_size);
+      |                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~            ~~~~~~~~~~~
+      |                                                                                |
+      |                                                                                long long unsigned int
+D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/src/whisper.cpp:129:75: note: in definition of macro 'WHISPER_LOG_INFO'
+  129 | #define WHISPER_LOG_INFO(...)  whisper_log_internal(GGML_LOG_LEVEL_INFO , __VA_ARGS__)
+      |                                                                           ^~~~~~~~~~~
+D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/src/whisper.cpp:3517:62: note: format string is defined here
+ 3517 |         WHISPER_LOG_INFO("%s: alignment heads masks size = %ld B\n", __func__, memory_size);
+      |                                                            ~~^
+      |                                                              |
+      |                                                              long int
+      |                                                            %lld
+[33/40] Building CXX object examples/CMakeFiles/common.dir/common-ggml.cpp.obj
+[34/40] Building CXX object src/CMakeFiles/whisper.dir/aneforge/whisper-aneforge.cpp.obj
+[35/40] Linking CXX static library src\libwhisper.a
+[36/40] Building CXX object examples/CMakeFiles/common.dir/grammar-parser.cpp.obj
+[37/40] Building CXX object examples/cli/CMakeFiles/whisper-cli.dir/cli.cpp.obj
+[38/40] Building CXX object examples/CMakeFiles/common.dir/common-whisper.cpp.obj
+[39/40] Linking CXX static library examples\libcommon.a
+[40/40] Linking CXX executable bin\whisper-cli.exe

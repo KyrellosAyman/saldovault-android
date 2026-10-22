@@ -1,0 +1,184 @@
+{
+  "sourceScope": "Diagnostic host CLI comparison, not Android or financial-field acceptance.",
+  "sdk": "Windows host",
+  "abi": "x86_64 CPU, two threads",
+  "normalization": "Unicode NFKC, casefold, remove combining marks and Arabic tatweel, replace punctuation/symbols with spaces, collapse whitespace. No number-word conversion or Arabic spelling unification.",
+  "scope": "Small public sample comparison only; no held-out financial-field or natural-diary acceptance. WER is not financial accuracy or a confidence score.",
+  "models": {
+    "base-q5-beam3": {
+      "clips": [
+        {
+          "file": "10019390257075855641.wav",
+          "referenceWords": 15,
+          "wordEdits": 8,
+          "wer": 0.5333333333333333,
+          "elapsedMs": 2991.4959999732673,
+          "audioSeconds": 8.16,
+          "complete": true
+        },
+        {
+          "file": "10035416633083120372.wav",
+          "referenceWords": 30,
+          "wordEdits": 14,
+          "wer": 0.4666666666666667,
+          "elapsedMs": 3012.939399923198,
+          "audioSeconds": 14.16,
+          "complete": true
+        },
+        {
+          "file": "10080665469720750912.wav",
+          "referenceWords": 24,
+          "wordEdits": 4,
+          "wer": 0.16666666666666666,
+          "elapsedMs": 2855.0205000210553,
+          "audioSeconds": 16.02,
+          "complete": true
+        }
+      ],
+      "referenceWords": 69,
+      "wordEdits": 26,
+      "incompleteClips": 0,
+      "wer": 0.37681159420289856
+    },
+    "base-q5-language-prompt": {
+      "clips": [
+        {
+          "file": "10019390257075855641.wav",
+          "referenceWords": 15,
+          "wordEdits": 9,
+          "wer": 0.6,
+          "elapsedMs": 2549.140500021167,
+          "audioSeconds": 8.16,
+          "complete": true
+        },
+        {
+          "file": "10035416633083120372.wav",
+          "referenceWords": 30,
+          "wordEdits": 15,
+          "wer": 0.5,
+          "elapsedMs": 2879.1275001131,
+          "audioSeconds": 14.16,
+          "complete": true
+        },
+        {
+          "file": "10080665469720750912.wav",
+          "referenceWords": 24,
+          "wordEdits": 4,
+          "wer": 0.16666666666666666,
+          "elapsedMs": 2644.031699979678,
+          "audioSeconds": 16.02,
+          "complete": true
+        }
+      ],
+      "referenceWords": 69,
+      "wordEdits": 28,
+      "incompleteClips": 0,
+      "wer": 0.4057971014492754
+    },
+    "base-q5-beam3-prompt": {
+      "clips": [
+        {
+          "file": "10019390257075855641.wav",
+          "referenceWords": 15,
+          "wordEdits": 8,
+          "wer": 0.5333333333333333,
+          "elapsedMs": 2704.0579000022262,
+          "audioSeconds": 8.16,
+          "complete": true
+        },
+        {
+          "file": "10035416633083120372.wav",
+          "referenceWords": 30,
+          "wordEdits": 15,
+          "wer": 0.5,
+          "elapsedMs": 3017.017100006342,
+          "audioSeconds": 14.16,
+          "complete": true
+        },
+        {
+          "file": "10080665469720750912.wav",
+          "referenceWords": 24,
+          "wordEdits": 4,
+          "wer": 0.16666666666666666,
+          "elapsedMs": 3099.0724000148475,
+          "audioSeconds": 16.02,
+          "complete": true
+        }
+      ],
+      "referenceWords": 69,
+      "wordEdits": 27,
+      "incompleteClips": 0,
+      "wer": 0.391304347826087
+    },
+    "base-q5-dynamic-context": {
+      "clips": [
+        {
+          "file": "10019390257075855641.wav",
+          "referenceWords": 15,
+          "wordEdits": 8,
+          "wer": 0.5333333333333333,
+          "elapsedMs": 1614.7484000539407,
+          "audioSeconds": 8.16,
+          "complete": true
+        },
+        {
+          "file": "10035416633083120372.wav",
+          "referenceWords": 30,
+          "wordEdits": 13,
+          "wer": 0.43333333333333335,
+          "elapsedMs": 12521.10100002028,
+          "audioSeconds": 14.16,
+          "complete": true
+        },
+        {
+          "file": "10080665469720750912.wav",
+          "referenceWords": 24,
+          "wordEdits": 7,
+          "wer": 0.2916666666666667,
+          "elapsedMs": 2198.712500045076,
+          "audioSeconds": 16.02,
+          "complete": true
+        }
+      ],
+      "referenceWords": 69,
+      "wordEdits": 28,
+      "incompleteClips": 0,
+      "wer": 0.4057971014492754
+    },
+    "base-fp16-greedy": {
+      "clips": [
+        {
+          "file": "10019390257075855641.wav",
+          "referenceWords": 15,
+          "wordEdits": 8,
+          "wer": 0.5333333333333333,
+          "elapsedMs": 2475.0386000378057,
+          "audioSeconds": 8.16,
+          "complete": true
+        },
+        {
+          "file": "10035416633083120372.wav",
+          "referenceWords": 30,
+          "wordEdits": 14,
+          "wer": 0.4666666666666667,
+          "elapsedMs": 2761.648999992758,
+          "audioSeconds": 14.16,
+          "complete": true
+        },
+        {
+          "file": "10080665469720750912.wav",
+          "referenceWords": 24,
+          "wordEdits": 4,
+          "wer": 0.16666666666666666,
+          "elapsedMs": 2693.3320000534877,
+          "audioSeconds": 16.02,
+          "complete": true
+        }
+      ],
+      "referenceWords": 69,
+      "wordEdits": 26,
+      "incompleteClips": 0,
+      "wer": 0.37681159420289856
+    }
+  }
+}

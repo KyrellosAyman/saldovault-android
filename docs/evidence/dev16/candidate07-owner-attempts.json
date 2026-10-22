@@ -1,0 +1,59 @@
+{
+  "scope": "Synthetic emulator only; retain unsuccessful harness attempts independently",
+  "attempts": [
+    {
+      "attempt": "preupdate-safety-01",
+      "passed": false,
+      "scope": "Pre-update fixture state check; no update performed",
+      "observed": "Empty ledger with Ready public-English fixture transcript, contrary to earlier final-safety prose",
+      "evidence": [
+        "candidate07-owner-before-accounts.txt",
+        "candidate07-owner-preupdate-voice.txt"
+      ],
+      "followup": "Restore known encrypted975EUR safety archive; verify restart, update, restore and cold-boot separately. No app data-loss cause inferred."
+    },
+    {
+      "attempt": "postupdate-early-accounts-tap",
+      "passed": false,
+      "scope": "Driver readiness",
+      "observed": "Accounts selector absent immediately after launch; fresh later tree exposed correct ledger. Update command succeeded; early tap is not a pass."
+    },
+    {
+      "attempt": "sentinel-01",
+      "passed": false,
+      "scope": "Driver field focus",
+      "observed": "Clipped Opening balance caption tap retained Account name focus; entered12.34 became account name with zero opening balance. Expected name/amount assertions failed.",
+      "evidence": [
+        "candidate07-owner-sentinel.txt"
+      ]
+    },
+    {
+      "attempt": "sentinel-02",
+      "passed": false,
+      "scope": "Driver field focus",
+      "observed": "Partly visible opening editor tap also retained previous input focus; second zero account named12.34 created. Expected assertions failed.",
+      "evidence": [
+        "candidate07-owner-sentinel-editor-02.txt",
+        "candidate07-owner-sentinel-02.txt"
+      ]
+    },
+    {
+      "attempt": "visible-opening-field-03",
+      "passed": true,
+      "scope": "Exact current R8 native field-value check, cancelled without posting",
+      "observed": "Hide keyboard to expose complete Opening balance editor; tap actual0 editor; name C7 focus probe stays unchanged and opening balance receives12.34.",
+      "evidence": [
+        "candidate07-owner-focus-probe.txt"
+      ]
+    },
+    {
+      "attempt": "current-saf-restore",
+      "passed": true,
+      "scope": "Current R8 same-install encrypted recovery",
+      "observed": "Both added zero accounts removed;975EUR account recovered from hash-verified archive",
+      "evidence": [
+        "candidate07-owner-restored-accounts.txt"
+      ]
+    }
+  ]
+}

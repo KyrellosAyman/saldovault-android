@@ -1,0 +1,11 @@
+import java.util.regex.Pattern;
+public class VoicePreviewProbe {
+    public static void main(String[] args) {
+        for (int count : new int[]{10, 1800, 10000}) {
+            String input="[BLANK_AUDIO] ".repeat(count);
+            try { System.out.println(count+" regex="+Pattern.matches("(?:\\s*\\[BLANK_AUDIO\\]\\s*)+",input)); }
+            catch(Throwable error) { System.out.println(count+" regex="+error.getClass().getSimpleName()); }
+            System.out.println(count+" literal="+input.replace("[BLANK_AUDIO]","").isBlank());
+        }
+    }
+}

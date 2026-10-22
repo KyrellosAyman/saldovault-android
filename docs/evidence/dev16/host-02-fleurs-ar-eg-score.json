@@ -1,0 +1,149 @@
+{
+  "sourceScope": "Diagnostic host CLI comparison, not Android or financial-field acceptance.",
+  "sdk": "Windows host",
+  "abi": "x86_64 CPU, two threads",
+  "normalization": "Unicode NFKC, casefold, remove combining marks and Arabic tatweel, replace punctuation/symbols with spaces, collapse whitespace. No number-word conversion or Arabic spelling unification.",
+  "scope": "Small public sample comparison only; no held-out financial-field or natural-diary acceptance. WER is not financial accuracy or a confidence score.",
+  "models": {
+    "base-q5-no-fallback": {
+      "clips": [
+        {
+          "file": "10019390257075855641.wav",
+          "referenceWords": 15,
+          "wordEdits": 8,
+          "wer": 0.5333333333333333,
+          "elapsedMs": 2601.4872000087053,
+          "audioSeconds": 8.16,
+          "complete": true
+        },
+        {
+          "file": "10035416633083120372.wav",
+          "referenceWords": 30,
+          "wordEdits": 13,
+          "wer": 0.43333333333333335,
+          "elapsedMs": 2696.2327000219375,
+          "audioSeconds": 14.16,
+          "complete": true
+        },
+        {
+          "file": "10080665469720750912.wav",
+          "referenceWords": 24,
+          "wordEdits": 3,
+          "wer": 0.125,
+          "elapsedMs": 2502.2299999836832,
+          "audioSeconds": 16.02,
+          "complete": true
+        }
+      ],
+      "referenceWords": 69,
+      "wordEdits": 24,
+      "incompleteClips": 0,
+      "wer": 0.34782608695652173
+    },
+    "small-q2-greedy": {
+      "clips": [
+        {
+          "file": "10019390257075855641.wav",
+          "referenceWords": 15,
+          "wordEdits": 15,
+          "wer": 1.0,
+          "elapsedMs": 28995.69460004568,
+          "audioSeconds": 8.16,
+          "complete": true
+        },
+        {
+          "file": "10035416633083120372.wav",
+          "referenceWords": 30,
+          "wordEdits": 30,
+          "wer": 1.0,
+          "elapsedMs": 47813.577899942175,
+          "audioSeconds": 14.16,
+          "complete": true
+        },
+        {
+          "file": "10080665469720750912.wav",
+          "referenceWords": 24,
+          "wordEdits": 24,
+          "wer": 1.0,
+          "elapsedMs": 29702.678800094873,
+          "audioSeconds": 16.02,
+          "complete": true
+        }
+      ],
+      "referenceWords": 69,
+      "wordEdits": 69,
+      "incompleteClips": 0,
+      "wer": 1.0
+    },
+    "small-q3-greedy": {
+      "clips": [
+        {
+          "file": "10019390257075855641.wav",
+          "referenceWords": 15,
+          "wordEdits": 10,
+          "wer": 0.6666666666666666,
+          "elapsedMs": 9586.71930001583,
+          "audioSeconds": 8.16,
+          "complete": true
+        },
+        {
+          "file": "10035416633083120372.wav",
+          "referenceWords": 30,
+          "wordEdits": 16,
+          "wer": 0.5333333333333333,
+          "elapsedMs": 5260.060400003567,
+          "audioSeconds": 14.16,
+          "complete": true
+        },
+        {
+          "file": "10080665469720750912.wav",
+          "referenceWords": 24,
+          "wordEdits": 5,
+          "wer": 0.20833333333333334,
+          "elapsedMs": 5612.035099999048,
+          "audioSeconds": 16.02,
+          "complete": true
+        }
+      ],
+      "referenceWords": 69,
+      "wordEdits": 31,
+      "incompleteClips": 0,
+      "wer": 0.4492753623188406
+    },
+    "small-q3-no-fallback": {
+      "clips": [
+        {
+          "file": "10019390257075855641.wav",
+          "referenceWords": 15,
+          "wordEdits": 47,
+          "wer": 3.1333333333333333,
+          "elapsedMs": 6202.2673999890685,
+          "audioSeconds": 8.16,
+          "complete": true
+        },
+        {
+          "file": "10035416633083120372.wav",
+          "referenceWords": 30,
+          "wordEdits": 16,
+          "wer": 0.5333333333333333,
+          "elapsedMs": 4781.702099950053,
+          "audioSeconds": 14.16,
+          "complete": true
+        },
+        {
+          "file": "10080665469720750912.wav",
+          "referenceWords": 24,
+          "wordEdits": 5,
+          "wer": 0.20833333333333334,
+          "elapsedMs": 5012.04990001861,
+          "audioSeconds": 16.02,
+          "complete": true
+        }
+      ],
+      "referenceWords": 69,
+      "wordEdits": 68,
+      "incompleteClips": 0,
+      "wer": 0.9855072463768116
+    }
+  }
+}

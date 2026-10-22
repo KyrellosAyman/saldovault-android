@@ -1,0 +1,37 @@
+#include "whisper.h"
+#include <fstream>
+#include <iostream>
+#include <vector>
+#include <string>
+#include <cmath>
+#include <chrono>
+
+// Public-fixture host probe; the callback mode retains the original encoder path.
+int main(int argc,char **argv) {
+    if(argc!=4)return 2;
+    std::ifstream input(argv[2],std::ios::binary|std::ios::ate);
+    const auto bytes=input.tellg();
+    if(!input||bytes<=0||bytes>16000*120*4||bytes%4)return 3;
+    std::vector<float> pcm(static_cast<size_t>(bytes)/4);
+    input.seekg(0);input.read(reinterpret_cast<char*>(pcm.data()),bytes);
+    if(!input)return 4;
+    for(float sample:pcm)if(!std::isfinite(sample))return 5;
+    auto cparams=whisper_context_default_params();cparams.use_gpu=false;cparams.flash_attn=true;
+    auto *ctx=whisper_init_from_file_with_params(argv[1],cparams);if(!ctx)return 6;
+    auto params=whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
+    params.language="auto";params.translate=false;params.no_context=true;params.n_threads=2;
+    params.print_realtime=false;params.print_progress=false;params.print_timestamps=false;
+    const std::string mode=argv[3];
+    if(mode=="callback")params.encoder_begin_callback=[](whisper_context*,whisper_state*,void*){return true;};
+    else if(mode=="offset")params.offset_ms=1000;
+    else if(mode=="context")params.audio_ctx=750;
+    else if(mode=="english")params.language="en";
+    else if(mode=="abort")params.abort_callback=[](void*){return true;};
+    else if(mode!="auto"){whisper_free(ctx);return 7;}
+    const auto began=std::chrono::steady_clock::now();
+    const int status=whisper_full(ctx,params,pcm.data(),static_cast<int>(pcm.size()));
+    std::cerr<<"PROBE status="<<status<<" inferenceMs="<<std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-began).count()<<"\n";
+    if(status==0)for(int i=0;i<whisper_full_n_segments(ctx);i++)std::cout<<whisper_full_get_segment_text(ctx,i);
+    whisper_print_timings(ctx);whisper_free(ctx);
+    return mode=="abort"?(status==0?8:0):(status==0?0:9);
+}

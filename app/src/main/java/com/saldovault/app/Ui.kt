@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -68,9 +69,24 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     return scheme.copy(surfaceTint=scheme.primary,outlineVariant=if(dark)Color(0xFF707887)else Color(0xFF929BAA),inverseSurface=if(dark)Color(0xFFF4F3EF)else Color(0xFF191C24),inverseOnSurface=if(dark)Color(0xFF191C24)else Color(0xFFF4F3EF),inversePrimary=if(dark)Color(0xFF7E5D1C)else Color(0xFFD9B76A),surfaceDim=if(dark)Color(0xFF0B0C0F)else Color(0xFFDDE2EA),surfaceBright=if(dark)Color(0xFF30343D)else Color.White,surfaceContainerLowest=if(dark)Color(0xFF090A0D)else Color.White,surfaceContainerLow=if(dark)Color(0xFF111319)else Color(0xFFF7F8FB),surfaceContainer=if(dark)Color(0xFF191C23)else Color(0xFFF0F2F7),surfaceContainerHigh=if(dark)Color(0xFF232730)else Color(0xFFE9EDF4),surfaceContainerHighest=if(dark)Color(0xFF30343D)else Color(0xFFE1E5EC),errorContainer=if(dark)Color(0xFF4A211D)else Color(0xFFFBE5E1),onErrorContainer=if(dark)Color(0xFFFFDAD4)else Color(0xFF6B211B))
 }
 
+// Disabled actions retain readable labels without changing their enabled state.
+@Composable internal fun readableButtonColors()=ButtonDefaults.buttonColors(disabledContainerColor=MaterialTheme.colorScheme.surfaceContainerHighest,disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant)
+@Composable internal fun readableOutlinedButtonColors()=ButtonDefaults.outlinedButtonColors(disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant)
+@Composable internal fun readableTextButtonColors()=ButtonDefaults.textButtonColors(disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun VaultUi(activity:MainActivity,model:VaultModel=viewModel()) {
-    val state by model.state.collectAsStateWithLifecycle();val message by model.message.collectAsStateWithLifecycle();val busy by model.busy.collectAsStateWithLifecycle()
+    val loadedState by model.state.collectAsStateWithLifecycle()
+    if(loadedState==null) {
+        SideEffect { activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) }
+        MaterialTheme(colorScheme=vaultColorScheme(true)) {
+            Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background) {
+                Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) { CircularProgressIndicator(Modifier.size(32.dp).testTag("vault-loading")) }
+            }
+        }
+        return
+    }
+    val state=requireNotNull(loadedState);val message by model.message.collectAsStateWithLifecycle();val busy by model.busy.collectAsStateWithLifecycle()
     val ar=state.setting("language","en")=="ar";val appearance=state.setting("theme","dark");val dark=appearance=="dark"||appearance=="system"&&isSystemInDarkTheme()
     LaunchedEffect(state.setting("privacyScreen","true")){if(state.setting("privacyScreen","true")=="true")activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)else activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)}
     LaunchedEffect(dark){activity.enableEdgeToEdge(statusBarStyle=if(dark)SystemBarStyle.dark(0xFF0B0C0F.toInt())else SystemBarStyle.light(0xFFF4F6FA.toInt(),0xFF0B0C0F.toInt()),navigationBarStyle=if(dark)SystemBarStyle.dark(0xFF0B0C0F.toInt())else SystemBarStyle.light(0xFFF4F6FA.toInt(),0xFF0B0C0F.toInt()))}
@@ -147,7 +163,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
 @Composable internal fun Title(text:String)=Text(text,fontSize=18.sp,fontWeight=FontWeight.Bold)
 @Composable internal fun Caption(text:String)=Text(text,fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
 @Composable internal fun Notice(text:String)=SurfaceCard { Text(text,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant) }
-@Composable internal fun SurfaceCard(content:@Composable ColumnScope.()->Unit)=Card(shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)}
+@Composable internal fun SurfaceCard(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit)=Card(shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)}
 @Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1,error:String?=null) {
     val focus=LocalFocusManager.current
     val keyboard=LocalSoftwareKeyboardController.current
@@ -167,7 +183,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().clickable(role=Role.Button) { expanded=true }) { Row(Modifier.heightIn(min=52.dp).padding(horizontal=12.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Text(label,modifier=Modifier.weight(1f));Text(options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر"),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f),textAlign=TextAlign.End);Text("⌄",color=MaterialTheme.colorScheme.onSurfaceVariant)} }
     if(expanded)AlertDialog(onDismissRequest={expanded=false},title={Text(label)},text={Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()){options.forEach { (key,text)->Row(Modifier.fillMaxWidth().selectable(selected=key==value,role=Role.RadioButton,onClick={onChange(key);expanded=false}).padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically){RadioButton(selected=key==value,onClick=null);Text(text,color=MaterialTheme.colorScheme.onSurface,modifier=Modifier.weight(1f))}}}},confirmButton={TextButton(onClick={expanded=false}){Text(tr("Close","إغلاق"))}})
 }
-@Composable internal fun Editor(title:String,onClose:()->Unit,onSave:()->Unit,content:@Composable ColumnScope.()->Unit) { AlertDialog(onDismissRequest=onClose,title={Text(title)},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)},confirmButton={Button(enabled=!LocalBusy.current,onClick=onSave){Text(tr("Save","حفظ"))}},dismissButton={TextButton(onClick=onClose){Text(tr("Cancel","إلغاء"))}}) }
+@Composable internal fun Editor(title:String,onClose:()->Unit,onSave:()->Unit,content:@Composable ColumnScope.()->Unit) { AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest=onClose,title={Text(title)},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)},confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick=onSave){Text(tr("Save","حفظ"))}},dismissButton={TextButton(onClick=onClose){Text(tr("Cancel","إلغاء"))}}) }
 internal fun accountOptions(s:VaultState)=s.userAccounts().filter { !it.archived }.map { it.id to "${it.name} · ${it.currency}" }
 @Composable internal fun categoryOptions(s:VaultState,includeArchived:Boolean=false)=s.categoryRows().filter { includeArchived||it.archivedAt==null }.map { it.id to categoryName(it,LocalArabic.current) }
 
@@ -175,8 +191,13 @@ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { !it.archived
     val main=Currency.valueOf(s.setting("currency","EGP"));val valuation=s.currentValuation(main)
     SurfaceCard { Caption(tr("Total net worth · current rates","صافي الثروة · بالأسعار الحالية"));Text(money(valuation.total.minor,main),fontSize=24.sp,fontWeight=FontWeight.Bold);if(!valuation.complete)Text(tr("Incomplete: rates missing for ","الإجمالي غير مكتمل: أسعار مفقودة لـ ")+valuation.missingCurrencies.joinToString(),color=MaterialTheme.colorScheme.error);TextButton(onClick=onRates){Text(tr("Currencies & rates","العملات وأسعار الصرف"))} }
     s.latestFx()?.let { q->Caption(q.provider+" · "+q.effectiveAt.toString());if(q.staleAt(Instant.now()))Text(tr("Cached rates are stale · totals may be out of date","الأسعار المحفوظة قديمة · قد يكون الإجمالي غير محدث"),color=MaterialTheme.colorScheme.error) }
-    s.userAccounts().forEach { a ->SurfaceCard { TextButton(onClick={onAccount(a.id)}){Text(a.name,fontWeight=FontWeight.Bold)};Text(money(s.balance(a.id),Currency.valueOf(a.currency)),fontSize=21.sp);if(a.currency!=main.name)s.latestFx()?.let { Caption("≈ "+money(it.convert(Money(s.balance(a.id),Currency.valueOf(a.currency)),main).minor,main)) };Caption(if(a.type=="LIABILITY")tr("Liability · reduces total","التزام · يُخصم من الإجمالي")else tr("Native balance","الرصيد بالعملة الأصلية")) } }
-    Button(onClick=onAdd){Text(tr("Add account","إضافة حساب"))};OutlinedButton(onClick=onTransfer,enabled=s.userAccounts().size>=2){Text(tr("Transfer between accounts","تحويل بين الحسابات"))}
+    s.userAccounts().forEach { a ->SurfaceCard(Modifier.heightIn(min=48.dp).clickable(role=Role.Button){onAccount(a.id)}) {
+        Text(a.name,style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.Bold)
+        Text(money(s.balance(a.id),Currency.valueOf(a.currency)),style=MaterialTheme.typography.titleMedium)
+        if(a.currency!=main.name)s.latestFx()?.let { Caption("≈ "+money(it.convert(Money(s.balance(a.id),Currency.valueOf(a.currency)),main).minor,main)) }
+        if(a.type=="LIABILITY")Caption(tr("Liability · reduces total","التزام · يُخصم من الإجمالي"))
+    } }
+    Button(onClick=onAdd){Text(tr("Add account","إضافة حساب"))};OutlinedButton(onClick=onTransfer,enabled=s.userAccounts().size>=2,colors=readableOutlinedButtonColors()){Text(tr("Transfer between accounts","تحويل بين الحسابات"))}
 }
 
 internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:Currency):Pair<Long,Boolean> {
@@ -196,7 +217,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     Field(tr("Search entries","البحث في المعاملات"),search,{search=it})
     if(period=="calendar") {
         val first=(month.atDay(1).dayOfWeek.value-1);val cells=(0 until first).map { 0 }+(1..month.lengthOfMonth()).toList()
-        cells.chunked(7).forEach { week->Row(Modifier.fillMaxWidth()){week.forEach { n->TextButton(onClick={if(n>0)day=n},enabled=n>0,modifier=Modifier.weight(1f)){Text(if(n==0)""else n.toString(),fontWeight=if(n==day)FontWeight.Bold else FontWeight.Normal)}};repeat(7-week.size){Spacer(Modifier.weight(1f))}} }
+        cells.chunked(7).forEach { week->Row(Modifier.fillMaxWidth()){week.forEach { n->TextButton(colors=readableTextButtonColors(),onClick={if(n>0)day=n},enabled=n>0,modifier=Modifier.weight(1f)){Text(if(n==0)""else n.toString(),fontWeight=if(n==day)FontWeight.Bold else FontWeight.Normal)}};repeat(7-week.size){Spacer(Modifier.weight(1f))}} }
     }
     if(period=="total")SurfaceCard { Caption(tr("Net worth · current rates","صافي الثروة · بالأسعار الحالية"));val value=s.currentValuation(main);Text(money(value.total.minor,main),fontSize=24.sp);if(!value.complete)Text(tr("Incomplete · exchange rates unavailable","غير مكتمل · أسعار الصرف غير متاحة"),color=MaterialTheme.colorScheme.error);s.latestFx()?.let { Caption(it.provider+" · "+it.effectiveAt.toString()) } }
     else {

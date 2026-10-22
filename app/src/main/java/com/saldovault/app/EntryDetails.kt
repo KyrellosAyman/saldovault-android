@@ -19,13 +19,13 @@ import kotlinx.coroutines.withContext
     var tags by rememberSaveable(id) { mutableStateOf(s.tags(id).joinToString(", ")) }
     val evidence by produceState<JSONObject?>(null,entry.evidenceId) { value=withContext(Dispatchers.IO){entry.evidenceId?.let { model.repo.dao.document(it) }?.let { JSONObject(it.payload) }} }
     val reversed=s.entries.any { it.reversesId==id }
-    AlertDialog(onDismissRequest=close,title={Text(tr("Transaction details","تفاصيل المعاملة"))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest=close,title={Text(tr("Transaction details","تفاصيل المعاملة"))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Text(entry.note);Caption(entry.occurredAt.atZone(java.time.ZoneId.of("Africa/Cairo")).toString())
         if(reversed)Notice(tr("Reversed · original retained in history","معكوس · الأصل محفوظ في التاريخ"))
         entry.postings.forEach { p->Text((s.accounts.firstOrNull { it.id==p.accountId }?.name?:p.accountId)+" · "+money(p.signedMinor,p.currency)) }
         entry.fxSnapshotId?.let { rate->s.fxSnapshots().firstOrNull { it.id==rate }?.let { Caption(tr("Saved rate: ","السعر المحفوظ: ")+it.provider+" · "+it.effectiveAt) } }
         Field(tr("Tags · comma separated","وسوم · مفصولة بفاصلة"),tags,{tags=it})
-        OutlinedButton(enabled=!LocalBusy.current,onClick={model.execute { model.repo.setEntryTags(id,tags.split(',', '،').map(String::trim).filter(String::isNotBlank)) }}){Text(tr("Save tags","حفظ الوسوم"))}
+        OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={model.execute { model.repo.setEntryTags(id,tags.split(',', '،').map(String::trim).filter(String::isNotBlank)) }}){Text(tr("Save tags","حفظ الوسوم"))}
         if(!reversed&&entry.kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))OutlinedButton(onClick=correct){Text(tr("Correct transaction","تصحيح المعاملة"))}
         s.docs("correction").map { JSONObject(it.payload) }.filter { it.optString("original")==id||it.optString("corrected")==id }.forEach { Caption(tr("Correction: ","التصحيح: ")+it.getString("reason")) }
         evidence?.let { source->Text(tr("Original evidence","الدليل الأصلي"));PagedEvidence(source.optString("text"),"evidence:$id") }

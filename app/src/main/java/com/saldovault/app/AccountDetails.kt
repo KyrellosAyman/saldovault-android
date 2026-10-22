@@ -24,7 +24,7 @@ import java.util.UUID
     var limit by rememberSaveable(id) { mutableStateOf(card?.takeUnless { it.isNull("limit") }?.getLong("limit")?.let { java.math.BigDecimal.valueOf(it,2).toPlainString() }?:"") }
     var statementEditor by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedPayment by rememberSaveable { mutableStateOf("") };var selectedStatement by rememberSaveable { mutableStateOf("") }
-    AlertDialog(onDismissRequest=close,title={Text(a.name)},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest=close,title={Text(a.name)},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Text(money(s.balance(id),currency));Field(tr("Account name","اسم الحساب"),name,{name=it})
         OutlinedButton(onClick={model.execute { require(name.isNotBlank()&&name.length<=80);model.repo.dao.updateAccount(a.copy(name=name.trim())) }}){Text(tr("Save name","حفظ الاسم"))}
         if(a.type=="LIABILITY") {
@@ -46,7 +46,7 @@ import java.util.UUID
                 val payments=s.entries.filter { CardStatements.paymentCredit(s,id,it.id)>0 }.map { it.id to (it.occurredAt.atZone(ZoneId.of("Africa/Cairo")).toLocalDate().toString()+" · "+it.note+" · "+money(CardStatements.paymentCredit(s,id,it.id),currency)) }
                 if(remaining>0&&payments.isNotEmpty()) {
                     Choice(tr("Match an already recorded repayment","مطابقة سداد مسجل بالفعل"),if(selectedStatement==row.id)selectedPayment else"",listOf("" to tr("Choose repayment","اختر السداد"))+payments){selectedStatement=row.id;selectedPayment=it}
-                    OutlinedButton(enabled=selectedStatement==row.id&&selectedPayment.isNotBlank()&&!LocalBusy.current,onClick={model.execute { CardStatements(model.repo).link(row.id,selectedPayment) }}){Text(tr("Allocate recorded payment","تخصيص السداد المسجل"))}
+                    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=selectedStatement==row.id&&selectedPayment.isNotBlank()&&!LocalBusy.current,onClick={model.execute { CardStatements(model.repo).link(row.id,selectedPayment) }}){Text(tr("Allocate recorded payment","تخصيص السداد المسجل"))}
                 }
                 j.getJSONArray("allocations").objects().forEach { allocation->Caption(tr("Allocated: ","المخصص: ")+money(allocation.getLong("minor"),currency));if(!allocation.optBoolean("voided"))TextButton(onClick={model.execute { CardStatements(model.repo).unlink(row.id,allocation.getString("id")) }}){Text(tr("Undo allocation · keep actual payment","إلغاء التخصيص · إبقاء السداد الفعلي"))} }
             }

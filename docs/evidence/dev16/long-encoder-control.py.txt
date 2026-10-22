@@ -1,0 +1,48 @@
+"""A derived 33-second English control exercises later encoder windows, not a long diary."""
+import array
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import wave
+
+repo=Path(__file__).resolve().parents[3]
+sys.path.insert(0,str(repo/'scripts'))
+from check_encoder_reuse import check
+root=repo.parent/'artifacts/speech-fixtures'
+wav=root/'jfk.wav'
+if hashlib.sha256(wav.read_bytes()).hexdigest()!='e970188761c259e25ecbdaff084ceed899aad022e021fd33b8e228982c73aeb5':raise RuntimeError('Fixture changed')
+output=repo.parent/'artifacts/dev16-long-encoder-control-01';output.mkdir(exist_ok=False)
+with wave.open(str(wav)) as f:
+    if (f.getframerate(),f.getnchannels(),f.getsampwidth())!=(16000,1,2):raise RuntimeError('Wrong PCM')
+    raw=f.readframes(f.getnframes())
+shorts=array.array('h');shorts.frombytes(raw*3)
+if sys.byteorder!='little':shorts.byteswap()
+pcm=array.array('f',(v/32768 for v in shorts))
+if sys.byteorder!='little':pcm.byteswap()
+audio=output/'jfk-repeat3.f32';audio.write_bytes(pcm.tobytes())
+os.environ['PATH']=str(repo.parent/'toolchains/winlibs14/mingw64/bin')+os.pathsep+os.environ['PATH']
+reports={'baseline':{'runs':[]},'candidate':{'runs':[]}}
+for variant,mode in [('baseline','auto'),('candidate','auto'),('candidate','callback')]:
+    binary=repo.parent/'toolchains'/('encoder-probe-baseline.exe' if variant=='baseline' else 'encoder-probe-reuse.exe')
+    result=subprocess.run([str(binary),str(root/'ggml-base-q5_1.bin'),str(audio),mode],capture_output=True,timeout=180)
+    stem=f'{variant}-{mode}'
+    (output/f'{stem}.stdout').write_bytes(result.stdout);(output/f'{stem}.stderr').write_bytes(result.stderr)
+    if result.returncode:raise RuntimeError('Native long control failed')
+    log=result.stderr.decode('utf-8');status=re.search(r'PROBE status=(-?\d+) inferenceMs=([\d.]+)',log)
+    count=re.search(r'encode time\s*=.*?/\s*(\d+) runs',log)
+    if not status or not count:raise RuntimeError('No native completion')
+    reports[variant]['runs'].append({'folder':'derived-english','file':'jfk-repeat3','mode':mode,
+        'nativeStatus':int(status[1]),'encoderRuns':int(count[1]),'elapsedMs':float(status[2]),
+        'transcript':result.stdout.decode('utf-8'),'audioSeconds':len(shorts)/16000})
+for name,report in reports.items():
+    (output/f'{name}.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+verification=check(reports['baseline'],reports['candidate'])
+verification['derivedPcmSha256']=hashlib.sha256(audio.read_bytes()).hexdigest()
+verification['scope']=__doc__+' Exact text and all later encoder windows must retain their previous behavior.'
+with (repo/'docs/evidence/dev16/long-encoder-control-01.json').open('x',encoding='utf-8') as f:
+    json.dump({'verification':verification,'reports':reports},f,indent=2)
+print(json.dumps(verification,indent=2))

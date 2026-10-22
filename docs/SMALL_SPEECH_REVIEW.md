@@ -1,5 +1,7 @@
 # Bundled speech size and accuracy review
 
+Current continuation: the owner raised the package budget to roughly150 MB while retaining bundled recognition, no runtime downloads and no paid services. See DEV16_VALIDATION.md for the new comparisons and encoder-reuse work. The earlier100 MB decision and measurements below are historical; more space alone did not establish an accuracy improvement.
+
 Owner requirement, 21 October 2026: target roughly 100 MB for the whole app, recognition included in the installation, no later model download, no paid speech service, fast operation on modest devices, and reliable Egyptian Arabic mixed with English. This supersedes the previous 488/574 MB download design. A recognizer cannot guarantee perfect recognition of arbitrary speech. Financial-field accuracy and safe posting remain separate from transcript word accuracy.
 
 ## Current implementation and packaging
@@ -56,3 +58,5 @@ The original 5/30/60/120-minute, p50/p95, process/background interruption and ph
 - [Public code-switch dataset](https://huggingface.co/datasets/Perle-ai/ASR_Code_Switch), [benchmark paper](https://arxiv.org/abs/2605.19069).
 - [Moonshine Arabic model card](https://huggingface.co/moonshine-ai/moonshine-tiny-ar), [ONNX conversion](https://huggingface.co/onnx-community/moonshine-tiny-ar-ONNX), [actual Arabic model license](https://huggingface.co/moonshine-ai/moonshine-tiny-ar/blob/main/LICENSE.txt).
 - [Official Vosk model list](https://alphacephei.com/vosk/models): the listed Arabic options exceed the weight budget here; the small Tunisian model is158 MB and does not establish Egyptian/English recognition.
+
+Development16 candidate05 current Android collection(22October2026) retains the same nine raw transcripts as candidate03:34.8% read-Arabic WER and77.4%/93.3% on the two small Egyptian/English subsets. No accuracy improvement is claimed from initial encoder reuse. The universal owner-signed APK is97.86MB, below the latest around150MB target, with both speech assets bundled and no runtime model download. Actual timing observations and failed attempts are recorded in DEV16_VALIDATION.md; host contention prevents treating this run as a calibrated hardware speed comparison.

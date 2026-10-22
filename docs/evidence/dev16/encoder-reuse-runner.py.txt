@@ -1,0 +1,54 @@
+"""Compare exact native output and encoder counts; this does not certify transcript accuracy."""
+import array
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import wave
+
+repo=Path(__file__).resolve().parents[3]
+fixtures=repo.parent/'artifacts/speech-fixtures'
+binary=Path(sys.argv[1]).resolve()
+output=Path(sys.argv[2]).resolve();output.mkdir(exist_ok=False)
+os.environ['PATH']=str(repo.parent/'toolchains/winlibs14/mingw64/bin')+os.pathsep+os.environ['PATH']
+model=fixtures/'ggml-base-q5_1.bin'
+if hashlib.sha256(model.read_bytes()).hexdigest()!='422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898':raise RuntimeError('Model changed')
+cases=[]
+for folder in ['codeswitch-eg','fleurs-ar-eg','codeswitch-validation']:
+    manifest=json.loads((fixtures/folder/'manifest.json').read_text(encoding='utf-8'))
+    for row in manifest['files']:cases.append((folder,row,fixtures/folder/row['file']))
+cases.append(('english',{'file':'jfk.wav','sha256':'e970188761c259e25ecbdaff084ceed899aad022e021fd33b8e228982c73aeb5','reference':None},fixtures/'jfk.wav'))
+report={'scope':__doc__,'platform':'Windows x86_64 CPU, two threads; not Android/ARM performance','binarySha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'runs':[]}
+for i,(folder,fixture,wav) in enumerate(cases):
+    if hashlib.sha256(wav.read_bytes()).hexdigest()!=fixture['sha256']:raise RuntimeError('Fixture changed')
+    with wave.open(str(wav)) as source:
+        if (source.getframerate(),source.getnchannels(),source.getsampwidth())!=(16000,1,2):raise RuntimeError('Unexpected PCM format')
+        raw=source.readframes(source.getnframes())
+    shorts=array.array('h');shorts.frombytes(raw)
+    if sys.byteorder!='little':shorts.byteswap()
+    pcm=array.array('f',(value/32768 for value in shorts))
+    if sys.byteorder!='little':pcm.byteswap()
+    audio=output/f'{i}.f32';audio.write_bytes(pcm.tobytes())
+    modes=['auto','callback'] if len(sys.argv)>3 else ['auto']
+    if folder=='english':modes+=['offset','context','english','abort']
+    for mode in modes:
+        result=subprocess.run([str(binary),str(model),str(audio),mode],capture_output=True,timeout=180)
+        (output/f'{i}-{mode}.stdout').write_bytes(result.stdout)
+        (output/f'{i}-{mode}.stderr').write_bytes(result.stderr)
+        log=result.stderr.decode('utf-8',errors='strict')
+        if result.returncode:raise RuntimeError(f'Native process failed: {i} {mode} {result.returncode}')
+        status=re.search(r'PROBE status=(-?\d+) inferenceMs=([\d.]+)',log)
+        encodes=re.search(r'encode time\s*=.*?/\s*(\d+) runs',log)
+        if not status or not encodes:raise RuntimeError('Missing native completion/timing')
+        row={'model':'base-q5-'+mode,'folder':folder,'file':fixture['file'],'reference':fixture['reference'],
+             'transcript':result.stdout.decode('utf-8',errors='strict'),'audioSeconds':len(shorts)/16000,
+             'elapsedMs':float(status[2]),'nativeStatus':int(status[1]),'encoderRuns':int(encodes[1]),'mode':mode}
+        if mode=='abort':
+            if row['nativeStatus']==0 or row['transcript']:raise RuntimeError('Abort was ignored')
+        elif row['nativeStatus']!=0 or not row['transcript'].strip():raise RuntimeError('Missing native transcript')
+        report['runs'].append(row)
+        (output/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+        print(folder,i,mode,round(row['elapsedMs']),row['encoderRuns'],flush=True)
