@@ -1,0 +1,24 @@
+# QA-04C3: compact Arabic/English routing experiment
+
+Compare one fixed two-model CPU candidate with the existing Whisper Base Q5_1 on the dedicated API36 emulator. Keep production unchanged until measured acceptance. No user audio, runtime downloads, paid services or third language-classification model.
+
+Use the official32,349,411-byte Moonshine Streaming Tiny Arabic package and runtime pinned in QA04_MOONSHINE.md, plus the already cached32,152,673-byte Whisper Tiny multilingual Q5_1 asset, SHA256 `818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7`. Tiny is used as the small English recognizer and a conservative script-based routing hint. It is multilingual so it can decline English when it produces Arabic; an English-only recognizer would produce Latin hallucinations over Arabic without a separate language detector. This heuristic is not calibrated acoustic language identification.
+
+Design alternatives considered: a second English-only Moonshine has the same runtime but needs an additional reliable selector; word-confidence fusion needs English attention weights, unavailable matching Arabic word alignment and calibration. Reuse the cached Tiny model and existing JNI, with no new production API or third model, for this bounded test. The user's explicit autonomous experiment request authorizes this reviewable test design; do not add another approval round.
+
+Fixed candidate algorithm, before any candidate inference:
+
+- Partition all16kHz PCM into consecutive segments. If at most2.5s remains, keep it together. Otherwise choose the quietest20ms energy frame starting between1.5s and2.5s after the last cut, in20ms steps, and cut at its midpoint. Merge a final tail shorter than1s into that segment. Earliest frame wins an energy tie. No samples are dropped, overlapped or reordered. These analysis windows do not limit recording length.
+- Transcribe each identical segment sequentially with Tiny via the existing two-thread automatic-language JNI call, and with Moonshine Arabic via the CPU-only supported memory loader and `max_tokens_per_second=13`.
+- If Tiny has at least one letter and every letter is Unicode Latin, choose its exact transcript; otherwise choose Moonshine's exact transcript. Concatenate selected segment texts with spaces, with no reference lookup, glossary, manual correction, transliteration, alternative search or reference-based selection. Record both raw alternatives and each routing decision.
+- Pure-language control clips receive the exact same routing; no filename/group/reference may affect it. A sentence can switch engines at segment boundaries. Short English insertions may remain inside Arabic segments; this is a limitation to measure, not a claim of solved code switching.
+
+Fixed acceptance:
+
+- Fresh paired ten-clip runs on the same two-core x86_64 guest: six previously pinned Egyptian/English within-sentence clips, three read-Arabic controls and the English JFK control. Validate original revisions, file hashes, PCM and unchanged normalization. Capture actual native completion, raw transcripts, wall time including both engines/segmentation, loading separately, and PSS snapshots.
+- All outputs recorded/nonempty; no crash or reported unfinished selected Moonshine line. EOS is not exposed and must not be inferred from line completion. Preserve warnings and failures.
+- At least three fewer combined mixed word edits than the fresh current recognizer; neither mixed group worse. Read-Arabic and English word edits must not increase. Also retain the previous Arabic-only benefit: mixed edits no worse than a fresh Moonshine-only run and read-Arabic no worse than that run. The English control must remain0 edits if the fresh baseline reproduces0.
+- Total candidate ten-clip inference, including Tiny, routing and Moonshine, no more than125% of the fresh current-model total. These are diagnostics, not p50/p95, streaming-partial, peak-memory or ARM measurements.
+- Repeat the six mixed clips only if first-run gates pass. Require the improvement again before any adoption. Keep mandatory draft review.
+- Bundle both candidate assets locally in the experimental test APK and inspect their exact hashes/size, requiring test APK under150,000,000 bytes. A test harness alongside the old app is not a consumer size proof. Any promoted application must replace the previous Base asset, be measured under150,000,000 bytes, pass native lifecycle/regression checks and use a new versionCode17+ for delivery.
+- Reject this variant on any first-run failure, retain reproducible source/patch/raw evidence, remove trial build/test changes and restore/verify original installation without wallet clearing. No default model, signer, version, database, original audio or published tag changes on rejection. Physical ARM, financial-field accuracy, long sessions, live partials and upstream Moonshine JNI lifecycle audit remain separate open gates.

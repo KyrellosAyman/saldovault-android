@@ -44,6 +44,8 @@ CPU ticket QA-04C1 is also complete and rejected: disabling flash attention leav
 
 QA-04C2 compares the official MIT streaming Arabic32.35MB package with the current recognizer, using the same ten pinned offline emulator clips. Both runners complete1/1. Moonshine improves mixed word edits83→58/98 and read Arabic24→11/69, with total inference74.46→2.38s, but English regresses0→20/22. Reject it as the default replacement under the criteria fixed before inference. Trial dependency/test source removed; reproducible source/patch, raw results and build failures remain in QA04_MOONSHINE.md and evidence/qa04-moonshine. The existing97.86MB owner APK remains unchanged. No live streaming, financial-field or ARM acceptance is claimed.
 
+QA-04C3 tests Moonshine Arabic plus32.15MB Whisper Tiny as an English recognizer/script-routing hint, on quiet-cut segments around2s. All three native runners complete1/1 with ten outputs each. Reject this fixed variant: mixed edits86/98 versus current83/98 and Moonshine58/98; read Arabic45/69 versus24/69 and11/69; English2/22 versus current0/22. Combined inference123.22s versus current76.97s also fails the ceiling. The101.21MB test harness bundles both models and runs offline, but no consumer size or accuracy acceptance follows. Trial build/test changes removed; current97.86MB owner APK unchanged. Exact results and limits: QA04_DUAL_SPEECH.md and evidence/qa04-dual. This does not rule out other measured two-model approaches.
+
 Acceptance:
 - Select pinned Arabic/English within-sentence samples before the experiment and preserve raw outputs.
 - Compare one bounded change against the same baseline; report word errors, financial-field accuracy where references exist, and timing separately.
