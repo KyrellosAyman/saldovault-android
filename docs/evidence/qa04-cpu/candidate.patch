@@ -1,0 +1,22 @@
+diff --git a/app/src/main/cpp/whisper_jni.cpp b/app/src/main/cpp/whisper_jni.cpp
+index 46cd780..15dcf7c 100644
+--- a/app/src/main/cpp/whisper_jni.cpp
++++ b/app/src/main/cpp/whisper_jni.cpp
+@@ -51,7 +51,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_
+     if(!p)return 0;
+     whisper_context *ctx=nullptr;
+     try {
+-        auto params=whisper_context_default_params();params.use_gpu=true;params.flash_attn=true;
++        auto params=whisper_context_default_params();params.use_gpu=true;params.flash_attn=false;
+         ctx=whisper_init_from_file_with_params(p,params);
+         if(!ctx){params.use_gpu=false;params.flash_attn=false;ctx=whisper_init_from_file_with_params(p,params);}
+     }catch(...){ctx=nullptr;}
+@@ -65,7 +65,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_
+     const char *path=env->GetStringUTFChars(name,nullptr);if(!path)return 0;
+     configure_logging();whisper_context *ctx=nullptr;
+     try {
+-        auto params=whisper_context_default_params();params.use_gpu=true;params.flash_attn=true;
++        auto params=whisper_context_default_params();params.use_gpu=true;params.flash_attn=false;
+         for(int attempt=0;attempt<2&&!ctx;attempt++) {
+             std::unique_ptr<AAsset,decltype(&AAsset_close)> asset(AAssetManager_open(manager,path,AASSET_MODE_RANDOM),AAsset_close);
+             if(!asset)break;

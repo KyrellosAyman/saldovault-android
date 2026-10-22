@@ -1,0 +1,24 @@
+{
+  "label": "QA-04C1 internal debug CPU attention candidate; no release",
+  "bytes": 136866374,
+  "sha256": "d3683af1279dc039da239d63a8acc90807e3165dafdf08a3ed30b61d2daac281",
+  "sourceApk": "app/build/outputs/apk/debug/app-debug.apk",
+  "x86VulkanAbsent": true,
+  "modelSha256": "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898",
+  "changedNativeLibraries": [
+    "lib/arm64-v8a/libggml-base.so",
+    "lib/arm64-v8a/libvaultwhisper.so",
+    "lib/x86_64/libggml-base.so",
+    "lib/x86_64/libvaultwhisper.so"
+  ],
+  "nativeLibraryCount": 15,
+  "ggmlEmbeddedCommitStrings": {
+    "baseline": [
+      "64c3e23"
+    ],
+    "candidate": [
+      "ecfaf3a"
+    ]
+  },
+  "inspectionCorrection": "Initial exact two-library assertion rejected ggml-base rebuilds; unchanged ggml source embeds current repository revision through CMake GGML_BUILD_COMMIT. No other source/config changes."
+}

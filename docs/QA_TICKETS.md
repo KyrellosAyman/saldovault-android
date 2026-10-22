@@ -40,6 +40,8 @@ Acceptance:
 
 Status: bounded experiment completed and rejected; no improvement accepted. Current CPU six-clip baseline and byte-identical restoration each complete2/2 methods. Vulkan compiles but fails device creation with ErrorExtensionNotPresent, uses CPU fallback, then crashes before the second method completes. Experimental source reverted; published owner APK unchanged. Restored bundled English1/1 and Maestro four-mode settings1/1 pass. Exact evidence and limitations: QA04_EXPERIMENT.md and evidence/qa04. Recognition remains bundled, with no runtime download/paid service and published APK97.86MB. ARM64 Vulkan runtime remains unverified. GPU VRAM does not replace the Gradle JVM heap or Windows kernel RAM.
 
+CPU ticket QA-04C1 is also complete and rejected: disabling flash attention leaves mixed word edits83/98 and read-Arabic24/69 unchanged, while nine-clip inference is1.349 times baseline. Both configurations collect nine outputs3/3 methods and bundled English1/1; original APK is restored and separately verified with another bundled English1/1. No production change retained. Fixed acceptance criteria, exact measurements and limitations: QA04_CPU.md and evidence/qa04-cpu. Overall mixed accuracy improvement remains open.
+
 Acceptance:
 - Select pinned Arabic/English within-sentence samples before the experiment and preserve raw outputs.
 - Compare one bounded change against the same baseline; report word errors, financial-field accuracy where references exist, and timing separately.
