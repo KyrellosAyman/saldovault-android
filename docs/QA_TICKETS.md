@@ -2,7 +2,7 @@
 
 Work one ticket at a time. Finish its stated acceptance checks before starting the next. Record new unrelated findings here rather than expanding the active fix. Data-loss/security failures block delivery. No physical-phone action or paid service is authorized.
 
-The working APK is development16, package com.saldovault.app, schema1, existing owner signer. Candidates01–06 are internal and superseded. Candidate07 builds and passes APK inspection; QA-01 and QA-02 runtime checks pass; private test publication is pending. Exact identities, original failures and historical results remain in DEV16_VALIDATION.md and evidence/dev16.
+The working APK is development16, package com.saldovault.app, schema1, existing owner signer. Candidates01–06 are internal and superseded. Candidate07 builds and passes APK inspection; QA-01 and QA-02 accepted. Candidate07 is published as a private experimental TEST prerelease, with server asset hashes verified. Exact identities, original failures and historical results remain in DEV16_VALIDATION.md and evidence/dev16.
 
 ## QA-01: Readable disabled controls
 
@@ -18,7 +18,7 @@ Result: focused normal02 and enlarged01 each complete1/1 across four modes. All 
 
 ## QA-02: Signed APK smoke and test delivery
 
-Status: runtime acceptance passed; private TEST publication pending. Production scope is frozen for this delivery.
+Status: accepted. Private TEST prerelease v0.1.0-dev.16 published and asset sizes/server SHA256 verified. Source tag8c19bc4dda67a9edaafc54a63066747ed6390a06; source and original failed evidence preserved.
 
 Acceptance:
 - Inspect package/version, pinned owner signer, bundled model hashes and native/ZIP alignment on the exact delivery APK.

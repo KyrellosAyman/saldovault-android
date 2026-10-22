@@ -21,6 +21,8 @@ No cloud inference, telemetry or paid runtime endpoint is permitted. Google auth
 
 Development16 retains the bundled 59.7 MB multilingual Base Q5_1 model, read directly from the APK, and removes a redundant initial speech encoder pass. It also fixes recording cleanup, compact account actions, keyboard-safe editors and localized speech guidance. Gradle fetches and verifies the pinned recognition weights as a build input; users do not download them separately. The owner chose experimental compact speech with mandatory draft review. Current identities, emulator results, failed attempts and remaining gates are in [DEV16_VALIDATION.md](docs/DEV16_VALIDATION.md); diagnostic Arabic/code-switch errors and licenses are in [the speech review](docs/SMALL_SPEECH_REVIEW.md). No perfect-recognition or low-end speed claim is made.
 
+Latest private test APK: [development16](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.16),97.86MB with recognition bundled. Its exact emulator checks and remaining limitations are in DEV16_VALIDATION.md. Sequential acceptance tickets are in [QA_TICKETS.md](docs/QA_TICKETS.md).
+
 ## Version and release policy
 
 SemVer version names and monotonically increasing Android version codes. Development builds are not final releases; the owner has approved clearly labelled test APK delivery. Release requires all mandatory requirements and checks in `docs/RELEASE_GATES.md` to pass. Keep the same application ID and signing key for upgrades; never use destructive Room migrations. Signing keys are outside Git.
