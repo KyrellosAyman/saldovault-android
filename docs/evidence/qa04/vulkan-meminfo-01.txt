@@ -1,0 +1,64 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 102701 Realtime: 102701
+
+** MEMINFO in pid 3203 [com.saldovault.app] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   252079   252064        0       51   252956   787008   779664     1889
+  Dalvik Heap     4060     4012        4      151     4944     4593     3445     1148
+ Dalvik Other     5142     2512        0       17     8144                           
+        Stack      984      984        0        0      992                           
+       Ashmem       10        0        0        0      580                           
+    Other dev       19        8        8        0      296                           
+     .so mmap     4347      308     3032       26    25336                           
+    .jar mmap     3316        0     1108        0    40388                           
+    .apk mmap    41549      172     4648        0    79224                           
+    .dex mmap       54        0       32        0      960                           
+    .oat mmap      152        0        0        0     2072                           
+    .art mmap    10904     8636     1828      129    24388                           
+   Other mmap     1427       60       32        0     3672                           
+      Unknown     1073     1060        8        2     1552                           
+        TOTAL   325492   269816    10700      376   445504   791601   783109     3037
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    14476                          29332
+         Native Heap:   252064                         252956
+                Code:     9420                         153356
+               Stack:      984                            992
+            Graphics:        0                              0
+       Private Other:     3572
+              System:    44976
+             Unknown:                                    8868
+ 
+           TOTAL PSS:   325492            TOTAL RSS:   445504       TOTAL SWAP PSS:      376
+ 
+ Objects
+               Views:        0         ViewRootImpl:        0
+         AppContexts:        5           Activities:        0
+              Assets:       21        AssetManagers:        0
+       Local Binders:        6        Proxy Binders:       34
+       Parcel memory:        6         Parcel count:       22
+    Death Recipients:        0             WebViews:        0
+ 
+ Native Allocations
+                         Count                       Total(kB)
+                        ------                         ------
+    Other (malloced):      313                             28
+ Other (nonmalloced):       48                             39
+ 
+ SQL
+         MEMORY_USED:      271
+  PAGECACHE_OVERFLOW:      101          MALLOC_SIZE:       46
+ 
+ DATABASES
+      pgsz     dbsz   Lookaside(b) cache hits cache misses cache size  Dbname
+PER CONNECTION STATS
+         4      104            114    12    51     7  /data/user/0/com.saldovault.app/no_backup/androidx.work.workdb
+         4        8                    0     0     0    (attached) temp
+         4      104             57     7    24     6  /data/user/0/com.saldovault.app/no_backup/androidx.work.workdb (1)
+POOL STATS
+     cache hits  cache misses    cache size  Dbname
+             19            79            98  /data/user/0/com.saldovault.app/no_backup/androidx.work.workdb

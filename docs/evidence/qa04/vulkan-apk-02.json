@@ -1,0 +1,25 @@
+{
+  "label": "Internal emulator Vulkan experiment; testOnly debug APK; no release",
+  "sourceApk": "app/build/intermediates/apk/debug/app-debug.apk",
+  "sha256": "ed7b2ff6dcfeee80dbbdf6cfd8491441f7941d83c089a7badce98c9d0207a24a",
+  "bytes": 133671045,
+  "nativeLibraries": [
+    "lib/arm64-v8a/libandroidx.graphics.path.so",
+    "lib/arm64-v8a/libsqlcipher.so",
+    "lib/x86_64/libandroidx.graphics.path.so",
+    "lib/x86_64/libggml-base.so",
+    "lib/x86_64/libggml-cpu.so",
+    "lib/x86_64/libggml-vulkan.so",
+    "lib/x86_64/libggml.so",
+    "lib/x86_64/libsqlcipher.so",
+    "lib/x86_64/libvaultwhisper.so",
+    "lib/x86_64/libwhisper.so"
+  ],
+  "modelSha256": "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898",
+  "rejectedStaleApkSha256": "cb35597b577a005d063d77f548ebb3827de182b1dcb65d148858a9a1e21c12b2",
+  "preInstallFailures": [
+    "Usual outputs/apk/debug APK was historical, rejected missing x86 Vulkan library",
+    "Over-strict assertion expected ABI-only packaging; injected ABI changes native build but retains ARM64 libraries",
+    "Android refused first install without -t because injected build is testOnly; no install occurred"
+  ]
+}

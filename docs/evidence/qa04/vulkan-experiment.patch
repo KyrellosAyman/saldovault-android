@@ -1,0 +1,43 @@
+diff --git a/app/src/main/cpp/CMakeLists.txt b/app/src/main/cpp/CMakeLists.txt
+index 161ac44..07b6a73 100644
+--- a/app/src/main/cpp/CMakeLists.txt
++++ b/app/src/main/cpp/CMakeLists.txt
+@@ -9,7 +9,7 @@ set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+ set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+ set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+ get_filename_component(VAULT_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../.." ABSOLUTE)
+-if(ANDROID_ABI STREQUAL "arm64-v8a")
++if(ANDROID_ABI STREQUAL "arm64-v8a" OR ANDROID_ABI STREQUAL "x86_64")
+     set(GGML_VULKAN ON CACHE BOOL "" FORCE)
+     find_program(VAULT_HOST_C NAMES cc gcc clang NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+     find_program(VAULT_HOST_CXX NAMES c++ g++ clang++ NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+@@ -32,6 +32,8 @@ if(ANDROID_ABI STREQUAL "arm64-v8a")
+     set(SPIRV-Headers_DIR "${CMAKE_CURRENT_SOURCE_DIR}/cmake/spirv" CACHE PATH "" FORCE)
+ else()
+     set(GGML_VULKAN OFF CACHE BOOL "" FORCE)
++endif()
++if(ANDROID_ABI STREQUAL "x86_64")
+     set(GGML_AVX OFF CACHE BOOL "" FORCE)
+     set(GGML_AVX2 OFF CACHE BOOL "" FORCE)
+     set(GGML_F16C OFF CACHE BOOL "" FORCE)
+diff --git a/app/src/main/cpp/whisper_jni.cpp b/app/src/main/cpp/whisper_jni.cpp
+index 46cd780..3b49096 100644
+--- a/app/src/main/cpp/whisper_jni.cpp
++++ b/app/src/main/cpp/whisper_jni.cpp
+@@ -9,13 +9,15 @@
+ #include <android/asset_manager_jni.h>
+ #include <algorithm>
+ #include <climits>
++#include <cstring>
+ #include "whisper.h"
+ 
+ static void configure_logging() {
+     static std::once_flag configured;
+     std::call_once(configured, [] {
+         whisper_log_set([](enum ggml_log_level level,const char * text,void *) {
+-            if(level==GGML_LOG_LEVEL_WARN||level==GGML_LOG_LEVEL_ERROR)
++            if(level==GGML_LOG_LEVEL_WARN||level==GGML_LOG_LEVEL_ERROR||
++                std::strncmp(text,"whisper_backend_init_gpu:",25)==0)
+                 __android_log_write(level==GGML_LOG_LEVEL_ERROR?ANDROID_LOG_ERROR:ANDROID_LOG_WARN,"SaldoVaultSpeech",text);
+         },nullptr);
+     });

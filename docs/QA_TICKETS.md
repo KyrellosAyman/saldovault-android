@@ -38,7 +38,7 @@ Acceptance:
 
 ## QA-04: One measured mixed-speech improvement
 
-Status: queued. Keep bundled recognition, no runtime download/paid service, APK around150MB or less. Emulator graphics already use the host NVIDIA GPU; x86_64 speech is currently CPU-only. ARM64 Vulkan compilation is not runtime acceptance. GPU VRAM does not replace the Gradle JVM heap or Windows kernel RAM.
+Status: bounded experiment completed and rejected; no improvement accepted. Current CPU six-clip baseline and byte-identical restoration each complete2/2 methods. Vulkan compiles but fails device creation with ErrorExtensionNotPresent, uses CPU fallback, then crashes before the second method completes. Experimental source reverted; published owner APK unchanged. Restored bundled English1/1 and Maestro four-mode settings1/1 pass. Exact evidence and limitations: QA04_EXPERIMENT.md and evidence/qa04. Recognition remains bundled, with no runtime download/paid service and published APK97.86MB. ARM64 Vulkan runtime remains unverified. GPU VRAM does not replace the Gradle JVM heap or Windows kernel RAM.
 
 Acceptance:
 - Select pinned Arabic/English within-sentence samples before the experiment and preserve raw outputs.
@@ -60,3 +60,5 @@ Acceptance:
 ## Other findings and release gates
 
 The full product backlog remains in RELEASE_GATES.md and DEVICE_ACCEPTANCE.md. These tickets do not waive any mandatory final-release gate or claim every screen/state works. One known follow-up is the English-only CSV import success message in ImportPage.kt; include it in a localized import-flow ticket after this APK delivery. Arabic OS permission dialogs, print providers/large reports, realistic long recordings and physical ARM behavior are not closed by the current emulator surveys.
+
+QA-04 found a separate Vulkan failure/reopen safety issue: the experimental x86 GPU initialization fails, CPU fallback completes one group, then a later model open/inference crashes. Diagnose the exact native cause and require unsupported-GPU refusal, repeated CPU inference and safe close without process death before promoting that path. ARM impact is unknown and must be tested independently. No unsupported GPU change was retained. Mixed financial recognition accuracy remains open.
