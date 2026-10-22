@@ -1,0 +1,17 @@
+Independent read-only review: /root/review_dev16, 2026-10-22.
+Base:68acda071fb571f4065ef2959b17c19837a292c4.
+
+No actionable findings. Reviewer independently recomputed mixed83->58/98,
+read Arabic24->11/69, English0->20/22 and total inference
+74,458.196->2,376.645ms. Paired fixtures and pinned plan hash match.
+English regression rejects replacement under the criteria fixed before inference;
+no candidate repeat is required. Production source/Gradle have no textual delta.
+
+Reviewer identified an upstream-source PCM release concern for future lifecycle
+qualification. Maven native-binary correspondence and a runtime leak were not
+established. No candidate production change is being retained.
+
+Restoration was pending at review time. Root subsequently completed the normal
+test APK rebuild, installation and original-app hash checks plus bundled English,
+cancellation and idempotent-close1/1; see restoration.json and restored runner logs.
+Reviewer ran no builds, inference or device actions.

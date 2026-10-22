@@ -42,6 +42,8 @@ Status: bounded experiment completed and rejected; no improvement accepted. Curr
 
 CPU ticket QA-04C1 is also complete and rejected: disabling flash attention leaves mixed word edits83/98 and read-Arabic24/69 unchanged, while nine-clip inference is1.349 times baseline. Both configurations collect nine outputs3/3 methods and bundled English1/1; original APK is restored and separately verified with another bundled English1/1. No production change retained. Fixed acceptance criteria, exact measurements and limitations: QA04_CPU.md and evidence/qa04-cpu. Overall mixed accuracy improvement remains open.
 
+QA-04C2 compares the official MIT streaming Arabic32.35MB package with the current recognizer, using the same ten pinned offline emulator clips. Both runners complete1/1. Moonshine improves mixed word edits83→58/98 and read Arabic24→11/69, with total inference74.46→2.38s, but English regresses0→20/22. Reject it as the default replacement under the criteria fixed before inference. Trial dependency/test source removed; reproducible source/patch, raw results and build failures remain in QA04_MOONSHINE.md and evidence/qa04-moonshine. The existing97.86MB owner APK remains unchanged. No live streaming, financial-field or ARM acceptance is claimed.
+
 Acceptance:
 - Select pinned Arabic/English within-sentence samples before the experiment and preserve raw outputs.
 - Compare one bounded change against the same baseline; report word errors, financial-field accuracy where references exist, and timing separately.
