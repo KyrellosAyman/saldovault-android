@@ -29,7 +29,7 @@ Acceptance:
 
 ## QA-03: TalkBack keyboard input
 
-Status: queued. Current shortcut automation bypasses Android's accessibility input filter and is not accepted evidence.
+Status: accepted for named-switch keyboard scope. Actual qwerty2 kernel input qualified; TalkBack03/04 each pass1/1 with eight genuine app-owned focus moves per mode and keyboard on/off in English/Arabic, dark/light. Maestro local settings journey passes1/1; four native images inspected. Production app unchanged. Exact identities, failures and limits: QA03_VALIDATION.md and evidence/qa03. Spoken pronunciation and full accessibility remain open.
 
 Acceptance:
 - Qualify actual emulator kernel input and its keylayout before using it.

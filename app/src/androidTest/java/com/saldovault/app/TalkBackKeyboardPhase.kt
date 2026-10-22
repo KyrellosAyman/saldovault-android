@@ -4,8 +4,6 @@ import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.UiAutomation
 import android.os.Build
 import android.os.SystemClock
-import android.view.InputDevice
-import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityEvent
@@ -25,6 +23,8 @@ class TalkBackKeyboardPhase {
     private val context get()=instrumentation.targetContext
     private val repo get()=(context.applicationContext as VaultApp).repository
     private lateinit var automation:UiAutomation
+    private val runId=InstrumentationRegistry.getArguments().getString("qaRunId")?:java.util.UUID.randomUUID().toString()
+    private var keySequence=0
     private fun waitFor(message:String,condition:()->Boolean) {
         val deadline=SystemClock.uptimeMillis()+30000
         while(SystemClock.uptimeMillis()<deadline){if(condition())return;SystemClock.sleep(100)}
@@ -35,7 +35,7 @@ class TalkBackKeyboardPhase {
             for(i in 0 until node.childCount)record(node.getChild(i))
         }
         record(automation.rootInActiveWindow)
-        java.io.File(context.filesDir,"qa-dev13-talkback-failure.json").writeText(nodes.toString(2))
+        java.io.File(context.filesDir,"qa03-$runId-failure.json").writeText(nodes.toString(2))
         fail("$message; active package=${automation.rootInActiveWindow?.packageName}")
     }
     private fun find(node:AccessibilityNodeInfo?,predicate:(AccessibilityNodeInfo)->Boolean):AccessibilityNodeInfo? {
@@ -47,13 +47,20 @@ class TalkBackKeyboardPhase {
     private fun focus()=automation.rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
     private fun namedSwitch(node:AccessibilityNodeInfo?,label:String)=node?.let { it.isCheckable&&find(it){child->child.text?.contains(label)==true}!=null }==true
     private fun alt(key:Int) {
-        val time=SystemClock.uptimeMillis();val meta=KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON
-        for((action,code,state) in listOf(Triple(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_ALT_LEFT,meta),Triple(KeyEvent.ACTION_DOWN,key,meta),Triple(KeyEvent.ACTION_UP,key,meta),Triple(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_ALT_LEFT,0))) {
-            assertTrue("Native keyboard injection rejected",automation.injectInputEvent(KeyEvent(time,SystemClock.uptimeMillis(),action,code,0,state,KeyCharacterMap.VIRTUAL_KEYBOARD,0,0,InputDevice.SOURCE_KEYBOARD),true))
+        val sequence=++keySequence
+        val request=org.json.JSONObject().put("runId",runId).put("sequence",sequence).put("key",key)
+        java.io.File(context.filesDir,"qa03-key-request.json").writeText(request.toString())
+        // Android's UiAutomation key injection bypasses TalkBack's input filter; the host uses evdev.
+        waitFor("Host keyboard acknowledgement missing: $sequence") {
+            runCatching {
+                val ack=org.json.JSONObject(java.io.File(context.filesDir,"qa03-key-ack.json").readText())
+                ack.getString("runId")==runId&&ack.getInt("sequence")==sequence&&ack.getInt("key")==key
+            }.getOrDefault(false)
         }
     }
     @Test fun talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes() {
         assertTrue("Dedicated emulator only",Build.HARDWARE in listOf("ranchu","goldfish"))
+        assertTrue("Debug QA only",context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         automation=instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
         val manager=context.getSystemService(AccessibilityManager::class.java)
         waitFor("Enable installed TalkBack before this explicit phase") {
@@ -69,6 +76,7 @@ class TalkBackKeyboardPhase {
         }
         runBlocking { repo.seed();repo.setting("language","en");repo.setting("theme","dark");repo.setting("appLock","false");repo.setting("privacyScreen","false") }
         val scenario=ActivityScenario.launch(MainActivity::class.java)
+        val results=org.json.JSONArray()
         try {
             waitFor("Settings action unavailable") {
                 var node=find(automation.rootInActiveWindow){it.contentDescription?.toString()=="Settings"}
@@ -77,13 +85,28 @@ class TalkBackKeyboardPhase {
             }
             for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
                 runBlocking { repo.setting("language",language);repo.setting("theme",theme) }
+                waitFor("Requested language/theme not observed") {
+                    var ready=false
+                    scenario.onActivity { val s=androidx.lifecycle.ViewModelProvider(it)[VaultModel::class.java].state.value;ready=s?.setting("language","en")==language&&s.setting("theme","dark")==theme }
+                    ready
+                }
                 val label=if(language=="ar")"إخفاء لقطات الشاشة"else"Hide screenshots"
                 waitFor("Localized settings switch unavailable: $language/$theme") { find(automation.rootInActiveWindow){namedSwitch(it,label)}!=null }
+                val back=if(language=="ar")"رجوع"else"Back"
+                waitFor("Initial accessibility focus unavailable") {
+                    var start=find(automation.rootInActiveWindow){it.contentDescription?.toString()==back}
+                    while(start!=null&&!start.isClickable)start=start.parent
+                    start?.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)==true&&focus()==start
+                }
                 var attempts=0
                 val focusTrace=org.json.JSONArray()
-                while(!namedSwitch(focus(),label)&&attempts++<40){
+                while((attempts==0||!namedSwitch(focus(),label))&&attempts++<40){
+                    val previous=focus()
                     try {
-                        automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)}, {it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED},3000)
+                        automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)}, {
+                            it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.packageName?.toString()==context.packageName&&
+                                it.source?.let { source->source!=previous&&source==focus() }==true
+                        },3000)
                     }catch(e:java.util.concurrent.TimeoutException) {
                         val nodes=org.json.JSONArray()
                         fun record(node:AccessibilityNodeInfo?) {
@@ -92,14 +115,14 @@ class TalkBackKeyboardPhase {
                             for(i in 0 until node.childCount)record(node.getChild(i))
                         }
                         record(automation.rootInActiveWindow)
-                        java.io.File(context.filesDir,"qa-dev16-talkback-focus-timeout.json").writeText(org.json.JSONObject()
+                        java.io.File(context.filesDir,"qa03-$runId-focus-timeout.json").writeText(org.json.JSONObject()
                             .put("capturedAt",System.currentTimeMillis()).put("language",language).put("theme",theme)
                             .put("attempt",attempts).put("serviceFlags",automation.serviceInfo.flags)
                             .put("accessibilityFocus",focus()?.toString()).put("nodes",nodes).toString(2))
                         throw e
                     }
-                    focus()?.let { focusTrace.put(org.json.JSONObject().put("text",it.text).put("description",it.contentDescription).put("checkable",it.isCheckable).put("namedSwitch",namedSwitch(it,label))) }
-                    java.io.File(context.filesDir,"qa-dev13-talkback-keyboard-focus.json").writeText(focusTrace.toString(2))
+                    focus()?.let { focusTrace.put(org.json.JSONObject().put("text",it.text).put("description",it.contentDescription).put("checkable",it.isCheckable).put("movedFromPrevious",it!=previous).put("namedSwitch",namedSwitch(it,label))) }
+                    java.io.File(context.filesDir,"qa03-$runId-focus.json").writeText(focusTrace.toString(2))
                 }
                 val selected=focus();assertNotNull("TalkBack did not focus the named switch: $language/$theme",selected)
                 assertTrue("Wrong TalkBack focus",namedSwitch(selected,label))
@@ -108,6 +131,8 @@ class TalkBackKeyboardPhase {
                 waitFor("TalkBack keyboard did not enable the setting: $language/$theme") { focus()?.let { namedSwitch(it,label)&&it.isChecked }==true }
                 alt(KeyEvent.KEYCODE_ENTER)
                 waitFor("TalkBack keyboard did not disable the setting: $language/$theme") { focus()?.let { namedSwitch(it,label)&&!it.isChecked }==true }
+                results.put(org.json.JSONObject().put("language",language).put("theme",theme).put("label",label).put("keyboardFocusedNamedSwitch",true).put("focusMoves",attempts).put("focusTrace",focusTrace).put("keyboardEnabledThenDisabled",true))
+                java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
             }
         }finally { runBlocking { repo.setting("privacyScreen","false") };scenario.close() }
     }

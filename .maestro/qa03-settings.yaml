@@ -1,0 +1,29 @@
+appId: com.saldovault.app
+name: Settings in English and Arabic, dark and light
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Settings
+- assertVisible: Black Gold
+- assertVisible: Hide screenshots
+- takeScreenshot: ${ARTIFACT_DIR}/en-dark
+- tapOn: Appearance
+- tapOn: Porcelain
+- assertVisible: Hide screenshots
+- takeScreenshot: ${ARTIFACT_DIR}/en-light
+- tapOn: Language
+- tapOn: العربية
+- assertVisible: أبيض لؤلؤي
+- assertVisible: إخفاء لقطات الشاشة
+- takeScreenshot: ${ARTIFACT_DIR}/ar-light
+- tapOn: المظهر
+- tapOn: أسود وذهبي
+- assertVisible: إخفاء لقطات الشاشة
+- takeScreenshot: ${ARTIFACT_DIR}/ar-dark
+- tapOn: اللغة
+- tapOn: English
+- assertVisible: Black Gold
+- back
+- assertVisible: SaldoVault
