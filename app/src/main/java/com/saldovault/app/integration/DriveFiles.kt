@@ -30,14 +30,16 @@ class DriveFiles(private val context:Context,private val repo:VaultRepository,pr
         if(account(token)!=expected.account)throw PendingDriveBackupChanged()
         kotlinx.coroutines.currentCoroutineContext().ensureActive();DriveUploadCheckpoint(context).discard(expected)
     } }
-    suspend fun upload(token:String,password:CharArray,resumePending:Boolean=false,expectedPending:PendingDriveBackup?=null):String {
+    suspend fun upload(token:String,password:CharArray,resumePending:Boolean=false,expectedPending:PendingDriveBackup?=null,generation:String?=null):String {
         try { return withContext(Dispatchers.IO) { uploads.withLock {
+            repo.guardBackupSchedule(generation)
             val store=DriveUploadCheckpoint(context)
             val account=account(token)
+            repo.guardBackupSchedule(generation)
             if(expectedPending!=null&&(!resumePending||expectedPending.account!=account||store.pending(account)!=expectedPending))throw PendingDriveBackupChanged()
             val audio=repo.metadata(listOf("setting")).setting("backupAudio","false")=="true";val epoch=repo.restoreEpoch()
             suspend fun guard() {
-                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                repo.guardBackupSchedule(generation)
                 require(repo.restoreEpoch()==epoch&&(repo.metadata(listOf("setting")).setting("backupAudio","false")=="true")==audio) { "Backup choices or local records changed. Review the unfinished backup." }
             }
             var row=store.load(account)

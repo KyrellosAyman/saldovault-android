@@ -23,6 +23,13 @@ object DriveAccess {
     const val scope="https://www.googleapis.com/auth/drive.file"
     fun request()=AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(scope))).build()
 }
+internal suspend fun VaultRepository.guardBackupSchedule(generation:String?) {
+    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+    if(generation!=null) {
+        val settings=metadata(listOf("setting"))
+        if(settings.setting("backupEnabled","false")!="true"||settings.setting("backupGeneration","")!=generation)throw kotlinx.coroutines.CancellationException("Backup schedule was disabled or replaced")
+    }
+}
 data class DriveCopy(val id:String,val name:String,val createdAt:String,val verified:Boolean=false)
 class DriveBackup(private val repo:VaultRepository,private val transport:DriveJsonTransport=nativeDriveTransport) {
     suspend fun encrypted(password:CharArray)=withContext(Dispatchers.IO) { var plain:ByteArray?=null;try { plain=repo.exportJson();BackupCrypto.encrypt(plain,password) }finally{plain?.fill(0);password.fill('\u0000')} }
@@ -62,13 +69,15 @@ class DriveBackup(private val repo:VaultRepository,private val transport:DriveJs
         }while(page!=null)
         result
     }
-    suspend fun retain(token:String,newId:String) {
+    suspend fun retain(token:String,newId:String,generation:String?=null) {
+        repo.guardBackupSchedule(generation)
         val copies=list(token,folderOnly=true)
+        repo.guardBackupSchedule(generation)
         val remove=com.saldovault.core.LatestBackupRetention.deletions(copies.map { com.saldovault.core.RetentionCopy(it.id,Instant.parse(it.createdAt),it.verified) },newId)
         // Validate the entire deletion plan before making the first remote mutation.
         require(remove.all { Regex("[A-Za-z0-9_-]+").matches(it) }){"Invalid backup ID; existing copies preserved"}
-        remove.forEach { id->kotlinx.coroutines.currentCoroutineContext().ensureActive();transport.request("https://www.googleapis.com/drive/v3/files/$id","DELETE",token,null) }
-        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        remove.forEach { id->repo.guardBackupSchedule(generation);transport.request("https://www.googleapis.com/drive/v3/files/$id","DELETE",token,null) }
+        repo.guardBackupSchedule(generation)
     }
 
     suspend fun download(token:String,id:String)=withContext(Dispatchers.IO) { require(Regex("[A-Za-z0-9_-]+").matches(id));SafeHttp.request("https://www.googleapis.com/drive/v3/files/$id?alt=media",token=token,maxBytes=128*1024*1024+52) }
@@ -88,9 +97,10 @@ object BackupSchedule {
 }
 class BackupWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params) {
     override suspend fun doWork():Result=withContext(Dispatchers.IO) {
-        val repo=(applicationContext as VaultApp).repository;val s=repo.snapshot()
-        if(s.setting("backupEnabled","false")!="true"||inputData.getString("generation").orEmpty()!=s.setting("backupGeneration",""))return@withContext Result.success()
-        fun scheduleNext() {
+        val repo=(applicationContext as VaultApp).repository;val s=repo.metadata(listOf("setting"));val generation=inputData.getString("generation").orEmpty()
+        if(s.setting("backupEnabled","false")!="true"||generation!=s.setting("backupGeneration",""))return@withContext Result.success()
+        suspend fun scheduleNext() {
+            repo.guardBackupSchedule(generation)
             val scheduled=Instant.ofEpochMilli(inputData.getLong("scheduledAt",System.currentTimeMillis()))
             val next=BackupCadence.following(scheduled,Instant.now(),ZoneId.of("Africa/Cairo"),LocalTime.parse(s.setting("backupTime","02:00")),s.setting("backupUnit","daily"),s.setting("backupEvery","1").toInt(),s.setting("backupDay","1").toInt())
             BackupSchedule.enqueue(applicationContext,next,s.setting("backupWifi","true")=="true",replace=false,generation=s.setting("backupGeneration",""))
@@ -98,21 +108,25 @@ class BackupWorker(context:Context,params:WorkerParameters):CoroutineWorker(cont
         val password=DeviceSecrets(applicationContext).recoverySecret()
         try {
             requireNotNull(password){"Recovery secret is missing"}
+            repo.guardBackupSchedule(generation)
             val auth=Identity.getAuthorizationClient(applicationContext).authorize(DriveAccess.request()).await()
+            repo.guardBackupSchedule(generation)
             if(auth.hasResolution()||auth.accessToken==null){
-                repo.setting("backupLastError","Reconnect Google Drive in Backup & restore")
+                repo.db.withTransaction { repo.guardBackupSchedule(generation);repo.setting("backupLastError","Reconnect Google Drive in Backup & restore") }
+                repo.guardBackupSchedule(generation)
                 VaultJobs.notice(applicationContext,"backup-auth","Backup needs attention","Open SaldoVault to reconnect Google Drive")
                 scheduleNext();return@withContext Result.success()
             }
-            val id=DriveFiles(applicationContext,repo).upload(auth.accessToken!!,password)
-            try { DriveBackup(repo).retain(auth.accessToken!!,id);repo.setting("backupRetentionError","") }
+            val id=DriveFiles(applicationContext,repo).upload(auth.accessToken!!,password,generation=generation)
+            try { DriveBackup(repo).retain(auth.accessToken!!,id,generation=generation);repo.db.withTransaction { repo.guardBackupSchedule(generation);repo.setting("backupRetentionError","") } }
             catch(e:kotlinx.coroutines.CancellationException){throw e}
-            catch(e:Exception){repo.setting("backupRetentionError",e.message?:"Older copies were preserved") }
-            repo.setting("backupLastError","");scheduleNext();Result.success()
+            catch(e:Exception){repo.db.withTransaction { repo.guardBackupSchedule(generation);repo.setting("backupRetentionError",e.message?:"Older copies were preserved") } }
+            repo.db.withTransaction { repo.guardBackupSchedule(generation);repo.setting("backupLastError","") };scheduleNext();Result.success()
         }catch(e:kotlinx.coroutines.CancellationException){throw e}
         catch(e:Exception) {
-            repo.setting("backupLastError",e.message?:"The latest copy was not verified")
+            repo.db.withTransaction { repo.guardBackupSchedule(generation);repo.setting("backupLastError",e.message?:"The latest copy was not verified") }
             if(runAttemptCount<5)Result.retry()else {
+                repo.guardBackupSchedule(generation)
                 VaultJobs.notice(applicationContext,"backup-failed","Backup needs attention","The latest copy was not verified. Open SaldoVault to retry.")
                 scheduleNext();Result.success()
             }

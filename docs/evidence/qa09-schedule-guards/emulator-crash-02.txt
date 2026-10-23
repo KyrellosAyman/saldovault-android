@@ -1,0 +1,159 @@
+--------- beginning of crash
+10-23 23:38:30.756  8371  8386 E AndroidRuntime: FATAL EXCEPTION: Instr: com.saldovault.app.VaultTestRunner
+10-23 23:38:30.756  8371  8386 E AndroidRuntime: Process: com.saldovault.app, PID: 8371
+10-23 23:38:30.756  8371  8386 E AndroidRuntime: java.lang.RuntimeException: Error while disconnecting UiAutomation@19666f6[id=-1, displayId=0, flags=0]
+10-23 23:38:30.756  8371  8386 E AndroidRuntime: 	at android.app.UiAutomation.disconnect(UiAutomation.java:456)
+10-23 23:38:30.756  8371  8386 E AndroidRuntime: 	at android.app.Instrumentation.finish(Instrumentation.java:296)
+10-23 23:38:30.756  8371  8386 E AndroidRuntime: 	at androidx.test.runner.MonitoringInstrumentation.finish(MonitoringInstrumentation.java:409)
+10-23 23:38:30.756  8371  8386 E AndroidRuntime: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:476)
+10-23 23:38:30.756  8371  8386 E AndroidRuntime: 	at com.saldovault.app.VaultTestRunner.onStart(VaultTestRunner.kt:9)
+10-23 23:38:30.756  8371  8386 E AndroidRuntime: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2597)
+10-23 23:38:30.756  8371  8386 E AndroidRuntime: Caused by: android.os.DeadObjectException
+10-23 23:38:30.756  8371  8386 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+10-23 23:38:30.756  8371  8386 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+10-23 23:38:30.756  8371  8386 E AndroidRuntime: 	at android.app.IUiAutomationConnection$Stub$Proxy.disconnect(IUiAutomationConnection.java:568)
+10-23 23:38:30.756  8371  8386 E AndroidRuntime: 	at android.app.UiAutomation.disconnect(UiAutomation.java:454)
+10-23 23:38:30.756  8371  8386 E AndroidRuntime: 	... 5 more
+10-23 23:39:48.587   241   241 F libc    : Unwind request: crash_dump helper failed to exec, or was killed
+10-23 23:40:36.456   241   241 F libc    : Unwind request: crash_dump helper failed to exec, or was killed
+10-23 23:40:48.330  8412  8412 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 8412 (ovault.app.test), pid 8412 (ovault.app.test)
+10-23 23:40:48.829   893   951 E AndroidRuntime: FATAL EXCEPTION: wmshell.main
+10-23 23:40:48.829   893   951 E AndroidRuntime: Process: com.android.systemui, PID: 893
+10-23 23:40:48.829   893   951 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+10-23 23:40:48.865   893  1132 E AndroidRuntime: FATAL EXCEPTION: pool-9-thread-1
+10-23 23:40:48.865   893  1132 E AndroidRuntime: Process: com.android.systemui, PID: 893
+10-23 23:40:48.865   893  1132 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+10-23 23:40:48.876   995   995 E AndroidRuntime: FATAL EXCEPTION: main
+10-23 23:40:48.876   995   995 E AndroidRuntime: Process: com.android.phone, PID: 995
+10-23 23:40:48.876   995   995 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+10-23 23:40:50.024  9306  9306 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+10-23 23:40:50.024  9306  9306 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys'
+10-23 23:40:50.024  9306  9306 F DEBUG   : Revision: '0'
+10-23 23:40:50.024  9306  9306 F DEBUG   : ABI: 'x86_64'
+10-23 23:40:50.024  9306  9306 F DEBUG   : Timestamp: 2026-10-23 23:40:48.494759927+0300
+10-23 23:40:50.024  9306  9306 F DEBUG   : Process uptime: 415s
+10-23 23:40:50.024  9306  9306 F DEBUG   : Cmdline: com.saldovault.app.test
+10-23 23:40:50.024  9306  9306 F DEBUG   : pid: 8412, tid: 8412, name: ovault.app.test  >>> com.saldovault.app.test <<<
+10-23 23:40:50.024  9306  9306 F DEBUG   : uid: 10217
+10-23 23:40:50.024  9306  9306 F DEBUG   : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+10-23 23:40:50.024  9306  9306 F DEBUG   : Abort message: 'JNI DETECTED ERROR IN APPLICATION: JNI NewStringUTF called with pending exception android.os.DeadSystemRuntimeException: android.os.DeadSystemException
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.ActivityThread$3.onTransactionError(int, int, int, int) (ActivityThread.java:7888)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.os.Binder.transactionCallback(int, int, int, int) (Binder.java:706)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at boolean android.os.BinderProxy.transactNative(int, android.os.Parcel, android.os.Parcel, int) (BinderProxy.java:-2)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at boolean android.os.BinderProxy.transact(int, android.os.Parcel, android.os.Parcel, int) (BinderProxy.java:592)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at int android.view.IWindowSession$Stub$Proxy.addToDisplayAsUser(android.view.IWindow, android.view.WindowManager$LayoutParams, int, int, int, int, android.view.InputChannel, android.view.InsetsState, android.view.InsetsSourceControl$Array, android.graphics.Rect, float[]) (IWindowSession.java:1274)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.view.ViewRootImpl.setView(android.view.View, android.view.WindowManager$LayoutParams, android.view.View, int) (ViewRootImpl.java:1633)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.view.WindowManagerGlobal.addView(android.view.View, android.view.ViewGroup$LayoutParams, android.view.Display, android.view.Window, int) (WindowManagerGlobal.java:490)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.view.WindowManagerImpl.addView(android.view.View, android.view.ViewGroup$LayoutParams) (WindowManagerImpl.java:158)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.ActivityThread.handleResumeActivity(android.app.ActivityThread$ActivityClientRecord, boolean, boolean, boolean, java.lang.String) (ActivityThread.java:5701)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.servertransaction.ResumeActivityItem.execute(android.app.ClientTransactionHandler, android.app.ActivityThread$ActivityClientRecord, android.app.servertransaction.PendingTransactionActions) (ResumeActivityItem.java:73)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.servertransaction.ActivityTransactionItem.execute(android.app.ClientTransactionHandler, android.app.servertransaction.PendingTransactionActions) (ActivityTransactionItem.java:63)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.servertransaction.TransactionExecutor.executeLifecycleItem(android.app.servertransaction.ClientTransaction, android.app.servertransaction.ActivityLifecycleItem) (TransactionExecutor.java:169)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.servertransaction.TransactionExecutor.executeTransactionItems(android.app.servertransaction.ClientTransaction) (TransactionExecutor.java:101)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.servertransaction.TransactionExecutor.execute(android.app.servertransaction.ClientTransaction) (TransactionExecutor.java:80)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.ActivityThread$H.handleMessage(android.os.Message) (ActivityThread.java:2823)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:110)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at boolean android.os.Looper.loopOnce(android.os.Looper, long, int) (Looper.java:248)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.os.Looper.loop() (Looper.java:338)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:9067)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:593)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:932)
+10-23 23:40:50.024  9306  9306 F DEBUG   : Caused by: android.os.DeadSystemException: 
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.ActivityThread$3.onTransactionError(int, int, int, int) (ActivityThread.java:7888)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.os.Binder.transactionCallback(int, int, int, int) (Binder.java:706)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at boolean android.os.BinderProxy.transactNative(int, android.os.Parcel, android.os.Parcel, int) (BinderProxy.java:-2)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at boolean android.os.BinderProxy.transact(int, android.os.Parcel, android.os.Parcel, int) (BinderProxy.java:592)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at int android.view.IWindowSession$Stub$Proxy.addToDisplayAsUser(android.view.IWindow, android.view.WindowManager$LayoutParams, int, int, int, int, android.view.InputChannel, android.view.InsetsState, android.view.InsetsSourceControl$Array, android.graphics.Rect, float[]) (IWindowSession.java:1274)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.view.ViewRootImpl.setView(android.view.View, android.view.WindowManager$LayoutParams, android.view.View, int) (ViewRootImpl.java:1633)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.view.WindowManagerGlobal.addView(android.view.View, android.view.ViewGroup$LayoutParams, android.view.Display, android.view.Window, int) (WindowManagerGlobal.java:490)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.view.WindowManagerImpl.addView(android.view.View, android.view.ViewGroup$LayoutParams) (WindowManagerImpl.java:158)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.ActivityThread.handleResumeActivity(android.app.ActivityThread$ActivityClientRecord, boolean, boolean, boolean, java.lang.String) (ActivityThread.java:5701)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.servertransaction.ResumeActivityItem.execute(android.app.ClientTransactionHandler, android.app.ActivityThread$ActivityClientRecord, android.app.servertransaction.PendingTransactionActions) (ResumeActivityItem.java:73)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.servertransaction.ActivityTransactionItem.execute(android.app.ClientTransactionHandler, android.app.servertransaction.PendingTransactionActions) (ActivityTransactionItem.java:63)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.servertransaction.TransactionExecutor.executeLifecycleItem(android.app.servertransaction.ClientTransaction, android.app.servertransaction.ActivityLifecycleItem) (TransactionExecutor.java:169)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.servertransaction.TransactionExecutor.executeTransactionItems(android.app.servertransaction.ClientTransaction) (TransactionExecutor.java:101)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.servertransaction.TransactionExecutor.execute(android.app.servertransaction.ClientTransaction) (TransactionExecutor.java:80)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.ActivityThread$H.handleMessage(android.os.Message) (ActivityThread.java:2823)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:110)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at boolean android.os.Looper.loopOnce(android.os.Looper, long, int) (Looper.java:248)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.os.Looper.loop() (Looper.java:338)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:9067)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:593)
+10-23 23:40:50.024  9306  9306 F DEBUG   :   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:932)
+10-23 23:40:50.024  9306  9306 F DEBUG   : 
+10-23 23:40:50.024  9306  9306 F DEBUG   :     in call to NewStringUTF
+10-23 23:40:50.024  9306  9306 F DEBUG   :     from boolean android.os.BinderProxy.transactNative(int, android.os.Parcel, android.os.Parcel, int)'
+10-23 23:40:50.024  9306  9306 F DEBUG   :     rax 0000000000000000  rbx 00000000000020dc  rcx 000071855d30b424  rdx 0000000000000006
+10-23 23:40:50.024  9306  9306 F DEBUG   :     r8  00007ffc2493edf0  r9  00007ffc2493edf0  r10 00007ffc2493edb0  r11 0000000000000207
+10-23 23:40:50.024  9306  9306 F DEBUG   :     r12 0000718358c19d10  r13 000000000000000b  r14 00000000000020dc  r15 00007ffc2493ee80
+10-23 23:40:50.024  9306  9306 F DEBUG   :     rdi 00000000000020dc  rsi 00000000000020dc
+10-23 23:40:50.024  9306  9306 F DEBUG   :     rbp 00007ffc2493ee50  rsp 00007ffc2493edb0  rip 000071855d30b424
+10-23 23:40:50.024  9306  9306 F DEBUG   : 65 total frames
+10-23 23:40:50.024  9306  9306 F DEBUG   : backtrace:
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #00 pc 000000000006a424  /apex/com.android.runtime/lib64/bionic/libc.so (abort+196) (BuildId: fcb82240218d1473de1e3d2137c0be35)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #01 pc 00000000008a60c9  /apex/com.android.art/lib64/libart.so (art::Runtime::Abort(char const*)+1609) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #02 pc 000000000001644e  /apex/com.android.art/lib64/libbase.so (android::base::SetAborter(std::__1::function<void (char const*)>&&)::$_0::__invoke(char const*)+62) (BuildId: c4bb892a3d26e3710ae5096df0da1dee)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #03 pc 000000000001592e  /apex/com.android.art/lib64/libbase.so (android::base::LogMessage::~LogMessage()+526) (BuildId: c4bb892a3d26e3710ae5096df0da1dee)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #04 pc 000000000067df26  /apex/com.android.art/lib64/libart.so (art::JavaVMExt::JniAbort(char const*, char const*)+2854) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #05 pc 000000000067df96  /apex/com.android.art/lib64/libart.so (art::JavaVMExt::JniAbortV(char const*, char const*, __va_list_tag*)+86) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #06 pc 0000000000670db8  /apex/com.android.art/lib64/libart.so (art::(anonymous namespace)::ScopedCheck::AbortF(char const*, ...) (.__uniq.99033978352804627313491551960229047428)+168) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #07 pc 000000000066ec9b  /apex/com.android.art/lib64/libart.so (art::(anonymous namespace)::ScopedCheck::CheckPossibleHeapValue(art::ScopedObjectAccess&, char, art::(anonymous namespace)::JniValueType) (.__uniq.99033978352804627313491551960229047428)+1147) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #08 pc 000000000066df58  /apex/com.android.art/lib64/libart.so (art::(anonymous namespace)::ScopedCheck::Check(art::ScopedObjectAccess&, bool, char const*, art::(anonymous namespace)::JniValueType*) (.__uniq.99033978352804627313491551960229047428)+968) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #09 pc 00000000006652c6  /apex/com.android.art/lib64/libart.so (art::(anonymous namespace)::CheckJNI::NewStringUTF(_JNIEnv*, char const*) (.__uniq.99033978352804627313491551960229047428.llvm.6262425906947437964)+614) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #10 pc 00000000001c6b02  /system/lib64/libandroid_runtime.so (android::signalExceptionForError(_JNIEnv*, _jobject*, int, bool, int)+338) (BuildId: 88fea1b94cf3198cbd0e8df7e23e9710)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #11 pc 00000000001c93d2  /system/lib64/libandroid_runtime.so (android_os_BinderProxy_transact(_JNIEnv*, _jobject*, int, _jobject*, _jobject*, int)+322) (BuildId: 88fea1b94cf3198cbd0e8df7e23e9710)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #12 pc 0000000000051e92  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (art_jni_trampoline+194)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #13 pc 000000000004c6c6  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.os.BinderProxy.transact+1078)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #14 pc 0000000000249893  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.view.IWindowSession$Stub$Proxy.addToDisplayAsUser+707)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #15 pc 0000000000232d4a  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.view.ViewRootImpl.setView+2298)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #16 pc 0000000000206b17  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.view.WindowManagerGlobal.addView+1879)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #17 pc 0000000000205bf0  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.view.WindowManagerImpl.addView+240)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #18 pc 00000000001f4a41  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.app.ActivityThread.handleResumeActivity+881)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #19 pc 00000000001f45e0  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.app.servertransaction.ResumeActivityItem.execute+224)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #20 pc 00000000001f3f98  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.app.servertransaction.ActivityTransactionItem.execute+184)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #21 pc 00000000001eb956  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.app.servertransaction.TransactionExecutor.executeLifecycleItem+470)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #22 pc 00000000001465aa  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.app.servertransaction.TransactionExecutor.executeTransactionItems+378)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #23 pc 0000000000146270  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.app.servertransaction.TransactionExecutor.execute+192)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #24 pc 00000000000659f0  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.app.ActivityThread$H.handleMessage+1584)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #25 pc 00000000000652d8  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.os.Handler.dispatchMessage+344)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #26 pc 00000000000627e5  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.os.Looper.loopOnce+1349)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #27 pc 00000000002121f6  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #28 pc 000000000046220c  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+252) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #29 pc 00000000005fa142  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2402) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #30 pc 0000000000234b05  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+15989) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #31 pc 0000000000210915  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #32 pc 000000000027d360  /system/framework/framework.jar (offset 0x1286000) (android.os.Looper.loop+0)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #33 pc 00000000005f2082  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+466) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #34 pc 00000000005f9396  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #35 pc 00000000005fa128  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2376) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #36 pc 0000000000234b05  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+15989) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #37 pc 0000000000210915  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #38 pc 00000000001f2a4c  /system/framework/framework.jar (offset 0x7000) (android.app.ActivityThread.main+0)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #39 pc 00000000005f2082  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+466) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #40 pc 00000000009a861b  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+907) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #41 pc 000000000022ca5c  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #42 pc 00000000002121f6  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #43 pc 000000000046220c  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+252) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #44 pc 000000000089ba20  /apex/com.android.art/lib64/libart.so (_jobject* art::InvokeMethod<(art::PointerSize)8>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned long)+2240) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #45 pc 00000000007e3a5a  /apex/com.android.art/lib64/libart.so (art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (.__uniq.165753521025965369065708152063621506277)+42) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #46 pc 000000000022c8cb  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.024  9306  9306 F DEBUG   :       #47 pc 0000000000211e94  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #48 pc 00000000004621c5  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+181) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #49 pc 00000000005fa142  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2402) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #50 pc 0000000000233611  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10625) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #51 pc 0000000000210915  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #52 pc 0000000000288864  /system/framework/framework.jar (offset 0x2454000) (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+0)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #53 pc 00000000005f2082  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+466) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #54 pc 00000000009a861b  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+907) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #55 pc 000000000022ca5c  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #56 pc 0000000000806db5  /system/framework/x86_64/boot-framework.oat (com.android.internal.os.ZygoteInit.main+2693) (BuildId: 593ba0dbad2e0e4d41fe6702f77e468f5f01eae0)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #57 pc 00000000002121f6  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #58 pc 000000000046220c  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+252) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #59 pc 000000000089c536  /apex/com.android.art/lib64/libart.so (art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, __va_list_tag*)+518) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #60 pc 0000000000731ffa  /apex/com.android.art/lib64/libart.so (art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, __va_list_tag*)+602) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #61 pc 00000000000eefae  /system/lib64/libandroid_runtime.so (_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+126) (BuildId: 88fea1b94cf3198cbd0e8df7e23e9710)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #62 pc 000000000011b4c6  /system/lib64/libandroid_runtime.so (android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+950) (BuildId: 88fea1b94cf3198cbd0e8df7e23e9710)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #63 pc 0000000000004708  /system/bin/app_process64 (main+1640) (BuildId: 0dc2ff8469d0080ebed240535acf84b4)
+10-23 23:40:50.025  9306  9306 F DEBUG   :       #64 pc 0000000000064dc5  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+117) (BuildId: fcb82240218d1473de1e3d2137c0be35)

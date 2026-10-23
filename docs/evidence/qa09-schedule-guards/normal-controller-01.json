@@ -1,0 +1,9 @@
+{
+  "time": "2026-10-23T20:34:45.429089+00:00",
+  "result": "unqualified controller failure",
+  "cause": "The short-command adb helper has a fixed30-second subprocess timeout and was mistakenly used for98-method instrumentation. The Android runner was still active after the client timeout. No pass is claimed; allow its cleanup to finish and rerun through the identity-checking PowerShell wrapper without that timeout.",
+  "nativeState": "ActiveInstrumentation 835ebd, mFinished=false; appPID8371/testPID8412; font1.0",
+  "followup": "normal-02.txt",
+  "selection": "normal-selection-01.json",
+  "nativeFinding": "Native TestRunner also records a10-second stableNativeScreenshot timeout in the snackbar case. Its relation to the timed-out adb client is not established; a complete retry is required, not a claim that this app/test finding is fixed."
+}

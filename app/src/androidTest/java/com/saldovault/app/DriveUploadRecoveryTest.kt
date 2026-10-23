@@ -51,6 +51,7 @@ class DriveUploadRecoveryTest {
         var allowedStarts=1
         var puts=0
         var afterComplete:(()->Unit)?=null
+        var afterMark:(()->Unit)?=null
         val bytes=File(root,"remote.part")
         val session="https://www.googleapis.com/upload/drive/v3/files?upload_id=qa09_test"
         val json=DriveJsonTransport { url,method,_,_->
@@ -91,7 +92,7 @@ class DriveUploadRecoveryTest {
             }
             assertEquals("PATCH",method)
             val mark=JSONObject(ByteArrayOutputStream().also { write!!(it) }.toString("UTF-8"))
-            assertEquals("true",mark.getJSONObject("appProperties").getString("verified"));verified=true
+            assertEquals("true",mark.getJSONObject("appProperties").getString("verified"));verified=true;afterMark?.invoke()
             return response(200)
         }
     }
@@ -178,6 +179,32 @@ class DriveUploadRecoveryTest {
     private suspend fun source(id:String) {
         val noise=ByteArray(2*1024*1024).also { java.util.Random(1909).nextBytes(it) }
         repo.dao.document(DocumentRow(id,"source",JSONObject().put("raw",android.util.Base64.encodeToString(noise,android.util.Base64.NO_WRAP)).toString()));noise.fill(0)
+    }
+    @Test fun supersededScheduleCannotStartAnyUploadRequest()=runBlocking {
+        repo.seed();val prior=repo.metadata(listOf("setting"));var requests=0;val password="Synthetic recovery 2026".toCharArray();var refused=false
+        try {
+            repo.setting("backupEnabled","true");repo.setting("backupGeneration",UUID.randomUUID().toString())
+            val json=DriveJsonTransport { _,_,_,_->requests++;error("Synthetic unexpected request") }
+            try { DriveFiles(context,repo,jsonTransport=json).upload("synthetic-token",password,generation="superseded") }
+            catch(expected:CancellationException){refused=true}catch(expected:IllegalStateException){}
+            assertEquals("A superseded schedule must stop before authentication or upload",0,requests);assertTrue(refused);assertTrue(password.all { it=='\u0000' })
+        }finally { repo.setting("backupEnabled",prior.setting("backupEnabled","false"));repo.setting("backupGeneration",prior.setting("backupGeneration","")) }
+    }
+    @Test fun disabledOrReplacedScheduleCannotVerifyItsCompletedUpload()=runBlocking {
+        repo.seed();val prior=repo.metadata(listOf("setting"));val before=entriesHash();val store=DriveUploadCheckpoint(context)
+        for(change in listOf("disabled","replaced","marked")) {
+            val id="qa09-source-"+UUID.randomUUID();val root=File(context.noBackupFilesDir,"qa09-fake-"+UUID.randomUUID()).apply { check(mkdir()) };val server=Server(root).apply { interrupt=false };val account=DriveUploadCheckpoint.account(server.permissionId);val generation=UUID.randomUUID().toString()
+            try {
+                source(id);repo.setting("backupAudio","false");repo.setting("backupEnabled","true");repo.setting("backupGeneration",generation)
+                val supersede:()->Unit={ runBlocking { if(change=="disabled")repo.setting("backupEnabled","false")else repo.setting("backupGeneration",UUID.randomUUID().toString()) } }
+                if(change=="marked")server.afterMark=supersede else server.afterComplete=supersede
+                var refused=false
+                try { DriveFiles(context,repo,server,server.json).upload("synthetic-token","Synthetic recovery 2026".toCharArray(),generation=generation) }catch(expected:CancellationException){refused=true}
+                assertTrue("A superseded scheduled upload must stop before local success",refused);assertEquals(change=="marked",server.verified)
+                assertEquals("qa09_uploaded",requireNotNull(store.load(account)).remoteId)
+                assertEquals(prior.setting("backupLastSuccess",""),repo.metadata(listOf("setting")).setting("backupLastSuccess",""));assertEquals(before,entriesHash())
+            }finally { store.load(account)?.let(store::clear);repo.dao.deleteDocument(id);repo.setting("backupAudio",prior.setting("backupAudio","false"));repo.setting("backupEnabled",prior.setting("backupEnabled","false"));repo.setting("backupGeneration",prior.setting("backupGeneration",""));repo.setting("backupLastSuccess",prior.setting("backupLastSuccess",""));check(root.deleteRecursively()) }
+        }
     }
     private suspend fun interrupt(server:Server) {
         try { DriveFiles(context,repo,server,server.json).upload("synthetic-token","Synthetic recovery 2026".toCharArray());fail("Expected interruption") }catch(expected:CancellationException){}

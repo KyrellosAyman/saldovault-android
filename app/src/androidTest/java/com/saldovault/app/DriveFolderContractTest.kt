@@ -81,6 +81,22 @@ class DriveFolderContractTest {
         job.start();job.join()
         assertTrue(job.isCancelled);assertEquals("Cancellation must prevent the next remote deletion",1,deleted.size)
     }
+    @Test fun changedScheduleStopsBeforeSecondRetentionDelete()=runBlocking {
+        repo.seed();val prior=repo.metadata(listOf("setting"));val generation=java.util.UUID.randomUUID().toString();val deleted=mutableListOf<String>()
+        val transport=DriveJsonTransport { url,method,_,_->
+            if(method=="DELETE") { deleted+=url.substringAfterLast('/');runBlocking { repo.setting("backupGeneration",java.util.UUID.randomUUID().toString()) };ByteArray(0) }
+            else if(URLDecoder.decode(url,"UTF-8").contains("backup-folder"))"""{"files":[{"id":"folder_test"}]}""".toByteArray()
+            else {
+                val files=JSONArray();for(day in 1..5)files.put(JSONObject().put("id","backup$day").put("name","test.svbackup").put("createdTime","2026-10-0${day}T12:00:00Z").put("mimeType","application/octet-stream").put("appProperties",JSONObject().put("verified","true").put("format","2")))
+                JSONObject().put("files",files).toString().toByteArray()
+            }
+        }
+        try {
+            repo.setting("backupEnabled","true");repo.setting("backupGeneration",generation);var refused=false
+            try { DriveBackup(repo,transport).retain("synthetic-token","backup5",generation=generation) }catch(expected:kotlinx.coroutines.CancellationException){refused=true}
+            assertEquals("A changed schedule must prevent the next deletion",1,deleted.size);assertTrue(refused)
+        }finally { repo.setting("backupEnabled",prior.setting("backupEnabled","false"));repo.setting("backupGeneration",prior.setting("backupGeneration","")) }
+    }
     @Test fun invalidServerTimestampAbortsBeforeAnyRemoteDelete()=runBlocking {
         var deleted=false
         val transport=DriveJsonTransport { url,method,_,_->
