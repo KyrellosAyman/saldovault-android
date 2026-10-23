@@ -27,15 +27,16 @@ class BackupScheduleTest {
     private suspend fun isolated(block:suspend ()->Unit) {
         assertTrue(android.os.Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         assertTrue("Requires an isolated emulator without an active Drive schedule",jobs().none { !it.state.isFinished })
-        val keys=listOf("backupGeneration","backupEnabled","backupUnit","backupEvery","backupDay","backupWeekday","backupTime","backupWifi")
+        val keys=listOf("backupGeneration","backupEnabled","backupUnit","backupEvery","backupDay","backupWeekday","backupTime","backupWifi","driveConnected")
         val prior=keys.associateWith { repo.dao.document("setting:$it") };val before=repo.snapshot().entries
+        val account=repo.dao.document("device:driveAccount")
         val initial=jobs().map { it.id }.toSet()
         val secret=android.util.AtomicFile(java.io.File(context.noBackupFilesDir,"backup-secret.v1"))
         val priorSecret=if(secret.baseFile.exists())secret.openRead().use { it.readBytes() }else null
         try { block();assertEquals(before,repo.snapshot().entries) }
         finally { withContext(NonCancellable) {
             jobs().filter { it.id !in initial }.forEach { work.cancelWorkById(it.id).result.get(10,TimeUnit.SECONDS) }
-            repo.db.withTransaction { prior.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) } }
+            repo.db.withTransaction { prior.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) };if(account==null)repo.dao.deleteDocument("device:driveAccount")else repo.dao.document(account) }
             if(priorSecret==null)secret.delete()else {
                 val out=secret.startWrite();try { out.write(priorSecret);secret.finishWrite(out) }catch(e:Exception){secret.failWrite(out);throw e}
             }
@@ -54,6 +55,35 @@ class BackupScheduleTest {
                 assertTrue("An old generation must not append work after replacement or Disable",rejected)
                 assertEquals(listOf(current),jobs().filter { !it.state.isFinished }.map { it.id })
             }
+        }
+    }
+    @Test fun accountReconnectReusesItsBindingAndSwitchingDisablesOldScheduledWork()=runBlocking {
+        isolated {
+            var permission="synthetic_account_a"
+            val transport=DriveJsonTransport { url,method,_,_->assertTrue(url.endsWith("about?fields=user(permissionId)"));assertEquals("GET",method);org.json.JSONObject().put("user",org.json.JSONObject().put("permissionId",permission)).toString().toByteArray() }
+            val files=DriveFiles(context.applicationContext,repo,jsonTransport=transport)
+            val first=files.connect("synthetic-token");assertEquals(DriveUploadCheckpoint.account(permission),driveBindingAccount(first.driveAccount))
+            enable();val original=jobs().single { !it.state.isFinished }.id;val originalGeneration=generation()
+            val again=files.connect("synthetic-token");assertEquals(first.driveAccount,again.driveAccount);assertTrue(enabled());assertEquals(originalGeneration,generation());assertEquals(listOf(original),jobs().filter { !it.state.isFinished }.map { it.id })
+            permission="synthetic_account_b";val second=files.connect("synthetic-token")
+            assertNotEquals(first.driveAccount,second.driveAccount);assertFalse(enabled());assertNotEquals(originalGeneration,generation());assertEquals(WorkInfo.State.CANCELLED,work.getWorkInfoById(original).get(10,TimeUnit.SECONDS)?.state)
+            try { repo.guardBackupPrivacy(first);fail("Old account operation survived switching") }catch(expected:DriveAccountChanged){}
+            permission="synthetic_account_a";val returned=files.connect("synthetic-token")
+            assertEquals(driveBindingAccount(first.driveAccount),driveBindingAccount(returned.driveAccount));assertNotEquals(first.driveAccount,returned.driveAccount)
+            try { repo.guardBackupPrivacy(first);fail("Returning to an account revived an old operation") }catch(expected:DriveAccountChanged){}
+            val exported=org.json.JSONObject(String(repo.exportJson(),Charsets.UTF_8)).getJSONArray("documents")
+            for(i in 0 until exported.length())assertFalse(exported.getJSONObject(i).getString("id").startsWith("device:"))
+        }
+    }
+    @Test fun changedWalletDuringAccountLookupCannotPublishASelection()=runBlocking {
+        isolated {
+            repo.restoreEpoch();val epoch=requireNotNull(repo.dao.document("device:restoreEpoch"));val before=repo.dao.document("device:driveAccount")
+            val transport=DriveJsonTransport { _,_,_,_->runBlocking { repo.dao.document(epoch.copy(payload=UUID.randomUUID().toString())) };"""{"user":{"permissionId":"synthetic_account_a"}}""".toByteArray() }
+            try {
+                enable();val current=generation();val original=jobs().single { !it.state.isFinished }.id
+                try { DriveFiles(context.applicationContext,repo,jsonTransport=transport).connect("synthetic-token");fail("Changed wallet accepted an old Connect result") }catch(expected:BackupPrivacyChanged){}
+                assertEquals(before,repo.dao.document("device:driveAccount"));assertTrue(enabled());assertEquals(current,generation());assertEquals(listOf(original),jobs().filter { !it.state.isFinished }.map { it.id })
+            }finally { repo.dao.document(epoch) }
         }
     }
     @android.annotation.SuppressLint("RestrictedApi")

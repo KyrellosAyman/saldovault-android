@@ -25,10 +25,18 @@ internal val nativeDriveStream=object:DriveStreamTransport {
 class DriveFiles(private val context:Context,private val repo:VaultRepository,private val transport:DriveStreamTransport=nativeDriveStream,private val jsonTransport:DriveJsonTransport=nativeDriveTransport) {
     companion object { private val uploads=Mutex() }
     private fun account(token:String)=DriveUploadCheckpoint.account(JSONObject(String(jsonTransport.request("https://www.googleapis.com/drive/v3/about?fields=user(permissionId)","GET",token,null),Charsets.UTF_8)).getJSONObject("user").getString("permissionId"))
-    suspend fun pending(token:String):PendingDriveBackup?=withContext(Dispatchers.IO) { uploads.withLock { DriveUploadCheckpoint(context).pending(account(token)) } }
+    suspend fun connect(token:String):BackupPrivacy=withContext(Dispatchers.IO) {
+        val expected=repo.backupPrivacy();val account=account(token)
+        BackupSchedule.selectDriveAccount(context,repo,account,expected)
+    }
+    suspend fun pending(token:String):PendingDriveBackup?=withContext(Dispatchers.IO) { uploads.withLock {
+        val privacy=repo.backupPrivacy();val account=account(token);privacy.guardDriveAccount(account);repo.guardBackupPrivacy(privacy)
+        DriveUploadCheckpoint(context).pending(account).also { repo.guardBackupPrivacy(privacy) }
+    } }
     suspend fun discard(token:String,expected:PendingDriveBackup,privacy:BackupPrivacy?=null)=withContext(Dispatchers.IO) { uploads.withLock {
         val choices=privacy?:repo.backupPrivacy();repo.guardBackupPrivacy(choices)
-        if(account(token)!=expected.account)throw PendingDriveBackupChanged()
+        val account=account(token);choices.guardDriveAccount(account)
+        if(account!=expected.account)throw PendingDriveBackupChanged()
         repo.guardBackupPrivacy(choices);DriveUploadCheckpoint(context).discard(expected)
     } }
     suspend fun upload(token:String,password:CharArray,resumePending:Boolean=false,expectedPending:PendingDriveBackup?=null,generation:String?=null,privacy:BackupPrivacy?=null):String {
@@ -39,6 +47,7 @@ class DriveFiles(private val context:Context,private val repo:VaultRepository,pr
             val store=DriveUploadCheckpoint(context)
             val account=account(token)
             guard()
+            choices.guardDriveAccount(account)
             if(expectedPending!=null&&(!resumePending||expectedPending.account!=account||store.pending(account)!=expectedPending))throw PendingDriveBackupChanged()
             var row=store.load(account)
             require(!resumePending||row!=null) { "No unfinished backup remains. Start a new backup explicitly." }

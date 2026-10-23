@@ -180,6 +180,54 @@ class DriveUploadRecoveryTest {
         val noise=ByteArray(2*1024*1024).also { java.util.Random(1909).nextBytes(it) }
         repo.dao.document(DocumentRow(id,"source",JSONObject().put("raw",android.util.Base64.encodeToString(noise,android.util.Base64.NO_WRAP)).toString()));noise.fill(0)
     }
+    @Test fun accountSelectionChangeAfterUploadCompletionStopsVerification()=runBlocking {
+        repo.seed();val prior=repo.metadata(listOf("setting"));val binding=repo.dao.document("device:driveAccount");val before=entriesHash();val store=DriveUploadCheckpoint(context)
+        val id="qa09-source-"+UUID.randomUUID();val root=File(context.noBackupFilesDir,"qa09-fake-"+UUID.randomUUID()).apply { check(mkdir()) };val server=Server(root).apply { interrupt=false };val account=DriveUploadCheckpoint.account(server.permissionId)
+        try {
+            source(id);repo.setting("backupAudio","false");repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account",account).put("revision",UUID.randomUUID().toString()).toString()))
+            server.afterComplete={runBlocking { repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account","b".repeat(64)).put("revision",UUID.randomUUID().toString()).toString())) }}
+            try { DriveFiles(context,repo,server,server.json).upload("synthetic-token","Synthetic recovery 2026".toCharArray());fail("Old account finalized after selection changed") }catch(expected:IllegalArgumentException){}
+            assertFalse(server.verified);val row=requireNotNull(store.load(account));assertEquals("qa09_uploaded",row.remoteId);assertTrue(store.payload(row).isFile);assertEquals(before,entriesHash());assertEquals(prior.setting("backupLastSuccess",""),repo.metadata(listOf("setting")).setting("backupLastSuccess",""))
+        }finally { store.load(account)?.let(store::clear);repo.dao.deleteDocument(id);if(binding==null)repo.dao.deleteDocument("device:driveAccount")else repo.dao.document(binding);repo.setting("backupAudio",prior.setting("backupAudio","false"));repo.setting("backupLastSuccess",prior.setting("backupLastSuccess",""));check(root.deleteRecursively()) }
+    }
+    @Test fun authenticatedTokenForAnotherAccountCannotStartUpload()=runBlocking {
+        repo.seed();val prior=repo.metadata(listOf("setting"));val binding=repo.dao.document("device:driveAccount");val store=DriveUploadCheckpoint(context)
+        val root=File(context.noBackupFilesDir,"qa09-fake-"+UUID.randomUUID()).apply { check(mkdir()) };val server=Server(root).apply { interrupt=false };val account=DriveUploadCheckpoint.account(server.permissionId)
+        try {
+            repo.setting("backupAudio","false");repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account","a".repeat(64)).put("revision",UUID.randomUUID().toString()).toString()))
+            try { DriveFiles(context,repo,server,server.json).upload("synthetic-token","Synthetic recovery 2026".toCharArray());fail("An unselected account received a backup") }catch(expected:IllegalArgumentException){}
+            assertEquals(0,server.starts);assertFalse(server.verified);assertNull(store.load(account));assertEquals(prior.setting("backupLastSuccess",""),repo.metadata(listOf("setting")).setting("backupLastSuccess",""))
+        }finally { store.load(account)?.let(store::clear);if(binding==null)repo.dao.deleteDocument("device:driveAccount")else repo.dao.document(binding);repo.setting("backupAudio",prior.setting("backupAudio","false"));repo.setting("backupLastSuccess",prior.setting("backupLastSuccess",""));check(root.deleteRecursively()) }
+    }
+    @Test fun accountSelectionDuringVerificationAndMarkNeverFinalizesLocally()=runBlocking {
+        repo.seed();val prior=repo.metadata(listOf("setting"));val binding=repo.dao.document("device:driveAccount");val before=entriesHash();val store=DriveUploadCheckpoint(context)
+        for(stage in listOf("GET","PATCH")) {
+            val id="qa09-source-"+UUID.randomUUID();val root=File(context.noBackupFilesDir,"qa09-fake-"+UUID.randomUUID()).apply { check(mkdir()) };val server=Server(root).apply { interrupt=false };val account=DriveUploadCheckpoint.account(server.permissionId)
+            val transport=object:DriveStreamTransport {
+                override fun request(url:String,method:String,token:String?,headers:Map<String,String>,length:Long,write:((OutputStream)->Unit)?,read:((InputStream)->Unit)?):SafeHttp.Response {
+                    val response=server.request(url,method,token,headers,length,write,read)
+                    if(method==stage)runBlocking { repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account","b".repeat(64)).put("revision",UUID.randomUUID().toString()).toString())) }
+                    return response
+                }
+            }
+            try {
+                source(id);repo.setting("backupAudio","false");repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account",account).put("revision",UUID.randomUUID().toString()).toString()))
+                try { DriveFiles(context,repo,transport,server.json).upload("synthetic-token","Synthetic recovery 2026".toCharArray());fail("Old account finalized during $stage") }catch(expected:DriveAccountChanged){}
+                assertEquals(stage=="PATCH",server.verified);val row=requireNotNull(store.load(account));assertEquals("qa09_uploaded",row.remoteId);assertTrue(store.payload(row).isFile);assertEquals(before,entriesHash());assertEquals(prior.setting("backupLastSuccess",""),repo.metadata(listOf("setting")).setting("backupLastSuccess",""))
+            }finally { store.load(account)?.let(store::clear);repo.dao.deleteDocument(id);if(binding==null)repo.dao.deleteDocument("device:driveAccount")else repo.dao.document(binding);repo.setting("backupAudio",prior.setting("backupAudio","false"));repo.setting("backupLastSuccess",prior.setting("backupLastSuccess",""));check(root.deleteRecursively()) }
+        }
+    }
+    @Test fun anotherSelectedAccountCannotReviewOrDiscardAnOldAccountsCheckpoint()=runBlocking {
+        repo.seed();val prior=repo.metadata(listOf("setting"));val binding=repo.dao.document("device:driveAccount");val id="qa09-source-"+UUID.randomUUID();val root=File(context.noBackupFilesDir,"qa09-fake-"+UUID.randomUUID()).apply { check(mkdir()) };val server=Server(root);val store=DriveUploadCheckpoint(context);val account=DriveUploadCheckpoint.account(server.permissionId)
+        try {
+            source(id);repo.setting("backupAudio","false");repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account",account).put("revision",UUID.randomUUID().toString()).toString()));interrupt(server)
+            val files=DriveFiles(context,repo,server,server.json);val reviewed=requireNotNull(files.pending("synthetic-token"));val row=requireNotNull(store.load(account));val hash=DriveUploadCheckpoint.hash(store.payload(row))
+            repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account","b".repeat(64)).put("revision",UUID.randomUUID().toString()).toString()))
+            try { files.pending("synthetic-token");fail("Reviewed another account's unfinished copy") }catch(expected:DriveAccountChanged){}
+            try { files.discard("synthetic-token",reviewed);fail("Discarded another account's unfinished copy") }catch(expected:DriveAccountChanged){}
+            assertEquals(row,store.load(account));assertEquals(hash,DriveUploadCheckpoint.hash(store.payload(row)));assertFalse(server.verified)
+        }finally { store.load(account)?.let(store::clear);repo.dao.deleteDocument(id);if(binding==null)repo.dao.deleteDocument("device:driveAccount")else repo.dao.document(binding);repo.setting("backupAudio",prior.setting("backupAudio","false"));repo.setting("backupLastSuccess",prior.setting("backupLastSuccess",""));check(root.deleteRecursively()) }
+    }
     @Test fun stalePrivacyBeforeUploadMakesNoRequestAndWipesTheSecret()=runBlocking {
         repo.seed();repo.restoreEpoch();val epoch=requireNotNull(repo.dao.document("device:restoreEpoch"));val prior=repo.metadata(listOf("setting"));var requests=0
         try {

@@ -59,8 +59,9 @@ import java.time.*
     SurfaceCard {
         Text("Google Drive",style=MaterialTheme.typography.titleMedium)
         Caption(tr("SaldoVault folder · newest 3 verified backups","مجلد SaldoVault · أحدث ٣ نسخ موثقة"))
-        Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={activity.drive { token->model.execute {
-            DriveFolder().ensure(token);model.repo.setting("driveConnected","true");model.reviewBackup(DriveFiles(activity.applicationContext,model.repo).pending(token))
+        Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={copies=emptyList();selected=null;model.reviewBackup(null);activity.drive { token->model.execute {
+            val files=DriveFiles(activity.applicationContext,model.repo);val privacy=files.connect(token)
+            DriveFolder().ensure(token);model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("driveConnected","true") };model.reviewBackup(files.pending(token))
         } }}){Text(if(s.setting("driveConnected","false")=="true")tr("Reconnect Google Drive","إعادة ربط Google Drive")else tr("Connect Google Drive","ربط Google Drive"))}
         Caption(tr("Last backup: ","آخر نسخة: ")+s.setting("backupLastSuccess","").takeIf { it.isNotBlank() }.orEmpty().ifEmpty { tr("None","لا يوجد") })
     }

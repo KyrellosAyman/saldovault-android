@@ -1,0 +1,19 @@
+{
+  "scope": "QA-09C3a source-green-02 including shared ViewModel thread correction, eight pinned files",
+  "p1p2Findings": [],
+  "observations": [
+    "Selected-account changes serialize with schedule changes and atomically invalidate old generations. WorkManager cancellation is outside Room.",
+    "Each account selection has a revision; returning from B to A cannot revive an older A operation.",
+    "Authenticated permissionId hash is checked before ciphertext upload. Pending review/discard and postrequest finalization preserve checkpoints on refusal.",
+    "Device-only binding is excluded from portable exports. All seven source pins match.",
+    "Work stays on IO; busy/error publication and callbacks return to Main. Cancellation retains the real job and publishes busy cleanup on Main after task cleanup.",
+    "Current clearMessage callers already execute on Main. The deterministic native test covers success, failure, cancellation and emission threads. All eight source-green-02 pins match."
+  ],
+  "runtimeAtReview": "Corrected runtime acceptance pending",
+  "excluded": [
+    "C3b explicit Connect enforcement",
+    "restore/list account context",
+    "JOB-01 durable reconciliation",
+    "live Google authorization/Drive"
+  ]
+}

@@ -33,14 +33,28 @@ internal suspend fun VaultRepository.guardBackupSchedule(generation:String?) {
         if(settings.setting("backupEnabled","false")!="true"||settings.setting("backupGeneration","")!=generation)throw kotlinx.coroutines.CancellationException("Backup schedule was disabled or replaced")
     }
 }
-data class BackupPrivacy(val epoch:String,val audio:Boolean)
+data class BackupPrivacy(val epoch:String,val audio:Boolean,val driveAccount:String?=null)
 class BackupPrivacyChanged:IllegalArgumentException("Backup choices or local records changed")
+class DriveAccountChanged:IllegalArgumentException("Google account changed. Reconnect Google Drive.")
+internal fun driveBindingAccount(payload:String?):String? {
+    if(payload==null)return null
+    try {
+        require(payload.length<=256);val j=JSONObject(payload);val account=j.getString("account");val revision=j.getString("revision")
+        require(Regex("[a-f0-9]{64}").matches(account)&&UUID.fromString(revision).toString()==revision);return account
+    }catch(e:Exception){throw DriveAccountChanged()}
+}
+internal fun BackupPrivacy.guardDriveAccount(account:String) {
+    // shortcut: C3b must enforce explicit Connect for legacy operations without a binding.
+    if(driveAccount!=null&&driveBindingAccount(driveAccount)!=account)throw DriveAccountChanged()
+}
 suspend fun VaultRepository.backupPrivacy():BackupPrivacy=db.withTransaction {
-    BackupPrivacy(restoreEpoch(),metadata(listOf("setting")).setting("backupAudio","false")=="true")
+    BackupPrivacy(restoreEpoch(),metadata(listOf("setting")).setting("backupAudio","false")=="true",dao.document("device:driveAccount")?.payload)
 }
 internal suspend fun VaultRepository.guardBackupPrivacy(expected:BackupPrivacy) {
     kotlinx.coroutines.currentCoroutineContext().ensureActive()
-    if(backupPrivacy()!=expected)throw BackupPrivacyChanged()
+    val current=backupPrivacy()
+    if(current.driveAccount!=expected.driveAccount)throw DriveAccountChanged()
+    if(current!=expected)throw BackupPrivacyChanged()
 }
 data class DriveCopy(val id:String,val name:String,val createdAt:String,val verified:Boolean=false,val snapshotAt:String?=null)
 class DriveBackup(private val repo:VaultRepository,private val transport:DriveJsonTransport=nativeDriveTransport) {
@@ -103,6 +117,21 @@ class DriveBackup(private val repo:VaultRepository,private val transport:DriveJs
 object BackupSchedule {
     // shortcut: in-process ordering only; add durable reconciliation for JOB-01.
     private val changes=Mutex()
+    suspend fun selectDriveAccount(context:Context,repo:VaultRepository,account:String,expected:BackupPrivacy):BackupPrivacy=changes.withLock {
+        require(Regex("[a-f0-9]{64}").matches(account))
+        val (privacy,changed)=repo.db.withTransaction {
+            repo.guardBackupPrivacy(expected)
+            val changed=runCatching { driveBindingAccount(expected.driveAccount) }.getOrNull()!=account
+            if(changed) {
+                val payload=JSONObject().put("account",account).put("revision",UUID.randomUUID().toString()).toString()
+                repo.dao.document(DocumentRow("device:driveAccount","device",payload))
+                repo.setting("backupGeneration",UUID.randomUUID().toString());repo.setting("backupEnabled","false");repo.setting("driveConnected","false")
+            }
+            repo.backupPrivacy() to changed
+        }
+        if(changed)WorkManager.getInstance(context).cancelUniqueWork("drive-backup").await()
+        repo.guardBackupPrivacy(privacy);privacy
+    }
     suspend fun disable(context:Context,repo:VaultRepository) {
         changes.withLock {
             repo.db.withTransaction { repo.setting("backupGeneration",UUID.randomUUID().toString());repo.setting("backupEnabled","false") }

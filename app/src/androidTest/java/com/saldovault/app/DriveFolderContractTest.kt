@@ -139,17 +139,22 @@ class DriveFolderContractTest {
             assertTrue(deleted.isEmpty())
         }
     }
-    private suspend fun retentionPrivacyChange(audio:Boolean) {
-        repo.seed();repo.restoreEpoch();val epoch=requireNotNull(repo.dao.document("device:restoreEpoch"));val prior=repo.metadata(listOf("setting"));val before=repo.snapshot().entries
+    private suspend fun retentionPrivacyChange(change:String) {
+        repo.seed();repo.restoreEpoch();val epoch=requireNotNull(repo.dao.document("device:restoreEpoch"));val prior=repo.metadata(listOf("setting"));val before=repo.snapshot().entries;val account=repo.dao.document("device:driveAccount")
         try {
             for(stage in listOf("list","delete")) {
                 repo.dao.document(epoch);repo.setting("backupAudio","false")
+                if(change=="account")repo.dao.document(com.saldovault.app.data.DocumentRow("device:driveAccount","device",JSONObject().put("account","a".repeat(64)).put("revision",java.util.UUID.randomUUID().toString()).toString()))
                 val copies=JSONArray();for(day in 1..5)copies.put(retentionCopy("backup$day","2026-10-0${day}T12:00:00Z"))
                 val deleted=mutableListOf<String>();val delegate=retentionTransport(copies,deleted)
                 val transport=DriveJsonTransport { url,method,token,body->
                     val bytes=delegate.request(url,method,token,body)
                     if((stage=="list"&&method=="GET"&&!URLDecoder.decode(url,"UTF-8").contains("backup-folder"))||(stage=="delete"&&method=="DELETE"&&deleted.size==1))runBlocking {
-                        if(audio)repo.setting("backupAudio","true")else repo.dao.document(epoch.copy(payload=java.util.UUID.randomUUID().toString()))
+                        when(change) {
+                            "audio"->repo.setting("backupAudio","true")
+                            "account"->repo.dao.document(com.saldovault.app.data.DocumentRow("device:driveAccount","device",JSONObject().put("account","b".repeat(64)).put("revision",java.util.UUID.randomUUID().toString()).toString()))
+                            else->repo.dao.document(epoch.copy(payload=java.util.UUID.randomUUID().toString()))
+                        }
                     }
                     bytes
                 }
@@ -157,10 +162,11 @@ class DriveFolderContractTest {
                 assertEquals("No subsequent DELETE after privacy changes",if(stage=="list")0 else 1,deleted.size)
                 assertEquals(before,repo.snapshot().entries)
             }
-        }finally { repo.dao.document(epoch);repo.setting("backupAudio",prior.setting("backupAudio","false")) }
+        }finally { repo.dao.document(epoch);repo.setting("backupAudio",prior.setting("backupAudio","false"));if(account==null)repo.dao.deleteDocument("device:driveAccount")else repo.dao.document(account) }
     }
-    @Test fun changedWalletBindingStopsRetentionAfterBlockingRequests()=runBlocking { retentionPrivacyChange(audio=false) }
-    @Test fun changedAudioChoiceStopsRetentionAfterBlockingRequests()=runBlocking { retentionPrivacyChange(audio=true) }
+    @Test fun changedWalletBindingStopsRetentionAfterBlockingRequests()=runBlocking { retentionPrivacyChange("wallet") }
+    @Test fun changedAudioChoiceStopsRetentionAfterBlockingRequests()=runBlocking { retentionPrivacyChange("audio") }
+    @Test fun changedAccountSelectionStopsRetentionAfterBlockingRequests()=runBlocking { retentionPrivacyChange("account") }
     @Test fun staleUploadPrivacyCannotAuthorizeRetentionOrTouchTheServer()=runBlocking {
         val prior=repo.metadata(listOf("setting"));var requests=0
         try {
