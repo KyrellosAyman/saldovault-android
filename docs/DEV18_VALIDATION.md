@@ -1,6 +1,6 @@
 # Development18 validation
 
-Status: experimental TEST update, final release withheld. Package com.saldovault.app, versionCode18, versionName0.1.0-dev.18, schema1. The owner requested emulator-only testing. Source/build pins and exact results are under evidence/qa04-process-recovery/. Development17 remains an immutable historical publication.
+Status: [privately published experimental TEST update](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.18), final release withheld. Package com.saldovault.app, versionCode18, versionName0.1.0-dev.18, schema1. The owner requested emulator-only testing. Source/build pins and exact results are under evidence/qa04-process-recovery/. Development17 remains an immutable historical publication.
 
 ## Change
 
@@ -30,3 +30,5 @@ On the isolated owner-signed AVD, a new native encrypted safety export is3376byt
 The budget-loading failure remains unexplained. Before the production change, its unchanged focused suite passed5/5 three times and the full context passed71/71; current18 normal also passes. No budget fix or root-cause claim follows. Original budget failures remain in the prior evidence; QA04_BUDGET_LOADING.md records the bounded non-reproduction.
 
 No new accuracy or speed improvement is claimed: the models/routing are unchanged from development17. The small public diagnostics historically measured58/98 mixed word edits,11/69 read-Arabic edits and0/22 English edits, not held-out natural financial accuracy. Draft review remains mandatory. Live capture/process death, realistic5/30/60/120-minute recordings, partial-transcript targets, thermal/battery/low-end/ARM execution, full accessibility/screen/font acceptance, native OAuth/live Drive and cross-process upload/orphan cleanup remain open. No billing or paid service was enabled. The previous candidate's original wallet-loss mechanism remains unproven. See RELEASE_GATES.md for the complete unfinished product scope.
+
+Publication: immutable source tag61f0f576d41ef41ee747c396ebf6df5ab23873a3. Private repository, intended release author/uploader, published prerelease state, remote source/tag, all four server asset sizes/digests and all four actual authenticated download hashes are verified in evidence/qa04-process-recovery/publication-01.json. This is TEST publication only, not final-release acceptance.
