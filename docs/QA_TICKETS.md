@@ -52,6 +52,8 @@ Acceptance:
 - Promote only a measured improvement without regressions; retain the current default if the experiment fails. Draft review stays mandatory. No100% or low-end-hardware performance promise.
 - Natural financial accuracy and long-session/hardware gates remain open until their own evidence exists.
 
+QA-04G1 is complete for initializer safety: the actual extension-refusal path now survives three CPU fallback/reopen cycles. Vulkan speech executes, but two repeated GPU comparisons increase mixed edits83→84/98; disabling flash attention increases them to87/98. Both variants are rejected despite faster execution. Only cached-device initialization/destruction safety is retained. Original debug APK restored with exact hash and three completed reopen cycles. Retained source debug/test/R8 release builds pass; unchanged JVM task reports total165 cases and lint has zero errors/24 warnings. See QA04_GPU_RECOVERY.md; no ARM, natural financial accuracy or production acceptance follows.
+
 ## QA-05: Live Google Drive acceptance
 
 Status: queued; owner-controlled OAuth registration/account access is an external prerequisite. No billing activation is authorized.

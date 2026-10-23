@@ -1,0 +1,89 @@
+diff --git a/app/src/main/cpp/CMakeLists.txt b/app/src/main/cpp/CMakeLists.txt
+index 161ac44..dacbd62 100644
+--- a/app/src/main/cpp/CMakeLists.txt
++++ b/app/src/main/cpp/CMakeLists.txt
+@@ -9,7 +9,7 @@ set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+ set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+ set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+ get_filename_component(VAULT_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../.." ABSOLUTE)
+-if(ANDROID_ABI STREQUAL "arm64-v8a")
++if(ANDROID_ABI STREQUAL "arm64-v8a" OR (ANDROID_ABI STREQUAL "x86_64" AND CMAKE_BUILD_TYPE STREQUAL "Debug"))
+     set(GGML_VULKAN ON CACHE BOOL "" FORCE)
+     find_program(VAULT_HOST_C NAMES cc gcc clang NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+     find_program(VAULT_HOST_CXX NAMES c++ g++ clang++ NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+diff --git a/app/src/main/cpp/whisper_jni.cpp b/app/src/main/cpp/whisper_jni.cpp
+index 46cd780..5fa1acd 100644
+--- a/app/src/main/cpp/whisper_jni.cpp
++++ b/app/src/main/cpp/whisper_jni.cpp
+@@ -9,6 +9,7 @@
+ #include <android/asset_manager_jni.h>
+ #include <algorithm>
+ #include <climits>
++#include <cstring>
+ #include "whisper.h"
+ 
+ static void configure_logging() {
+@@ -17,6 +18,8 @@ static void configure_logging() {
+         whisper_log_set([](enum ggml_log_level level,const char * text,void *) {
+             if(level==GGML_LOG_LEVEL_WARN||level==GGML_LOG_LEVEL_ERROR)
+                 __android_log_write(level==GGML_LOG_LEVEL_ERROR?ANDROID_LOG_ERROR:ANDROID_LOG_WARN,"SaldoVaultSpeech",text);
++            else if(level==GGML_LOG_LEVEL_INFO&&(std::strncmp(text,"whisper_backend_init_gpu:",25)==0||std::strncmp(text,"ggml_backend_vk_graph_compute:",30)==0))
++                __android_log_write(ANDROID_LOG_INFO,"SaldoVaultSpeech",text);
+         },nullptr);
+     });
+ }
+diff --git a/third_party/whisper.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/third_party/whisper.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 5587dfc..290ab53 100644
+--- a/third_party/whisper.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/third_party/whisper.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -3991,11 +3991,12 @@ void ggml_vk_load_shaders(vk_device& device, vk_pipeline requested) {
+ 
+ vk_device ggml_vk_get_device(size_t idx) {
+     VK_LOG_DEBUG("ggml_vk_get_device(" << idx << ")");
++    static std::mutex device_init_mutex;
++    std::lock_guard<std::mutex> device_init_lock(device_init_mutex);
+ 
+     if (vk_instance.devices[idx] == nullptr) {
+         VK_LOG_DEBUG("Initializing new vk_device");
+         vk_device device = std::make_shared<vk_device_struct>();
+-        vk_instance.devices[idx] = device;
+ 
+         device->memory_logger = std::unique_ptr<vk_memory_logger>(new vk_memory_logger());
+ 
+@@ -4644,7 +4645,8 @@ vk_device ggml_vk_get_device(size_t idx) {
+             throw std::runtime_error("Unsupported device");
+         }
+ 
+-        device_extensions.push_back("VK_KHR_16bit_storage");
++        // Vulkan 1.2+ may expose the core feature without the promoted extension name.
++        if (fp16_storage) device_extensions.push_back("VK_KHR_16bit_storage");
+ 
+ #ifdef GGML_VULKAN_VALIDATE
+         device_extensions.push_back("VK_KHR_shader_non_semantic_info");
+@@ -4922,6 +4924,8 @@ vk_device ggml_vk_get_device(size_t idx) {
+             device->mmvq_mode = 1;
+         }
+ 
++        // Failed initialization must never publish a partially constructed device.
++        vk_instance.devices[idx] = device;
+         return device;
+     }
+ 
+@@ -14679,6 +14683,9 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+         ggml_vk_synchronize(ctx);
+     }
+ 
++#ifndef NDEBUG
++    GGML_LOG_INFO("%s: accepted %d nodes on %s\n", __func__, cgraph->n_nodes, ctx->device->name.c_str());
++#endif
+     return GGML_STATUS_SUCCESS;
+ 
+     UNUSED(backend);
+@@ -16371,6 +16378,7 @@ void vk_queue_handle_unsynchronized::submit(vk::ArrayProxy<const vk::SubmitInfo>
+ 
+ vk_device_struct::~vk_device_struct() {
+     VK_LOG_DEBUG("destroy device " << name);
++    if (!device) return;
+ 
+     device.destroyFence(fence);
+ 

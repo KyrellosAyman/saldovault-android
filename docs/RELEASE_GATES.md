@@ -42,6 +42,8 @@ Compact native typography, grouped settings/More, centered navigation, first-run
 
 ## External prerequisites
 
+QA-04G1,23 October2026: a minimal Vulkan cached-device safety change survives three actual failed GPU initializations and CPU fallback transcriptions without the prior reopen crash. Emulator GPU execution is independently observed, but the measured variants fail the predeclared mixed-language accuracy gate and are reverted. Published owner APK remains unchanged. Retained safety source debug/test/R8 release builds pass; unchanged JVM task reports contain165 cases and lint has zero errors/24 warnings. Exact current evidence and scope are in QA04_GPU_RECOVERY.md. GPU availability does not close speech quality, live partials, long sessions or ARM hardware gates.
+
 The owner must register native Google OAuth for the stable package/owned certificate and provide a signed-in test Drive account. A durable production signer has been generated once, pinned by public fingerprint, and privately backed up separately from source. Owner custody and physical-device signed-release verification remain required. Representative ARM64 hardware (including the intended Samsung Android16 phone), consented natural Egyptian Arabic/English recordings and sanitized bank messages are required to validate delivery, recognition, latency, thermal behavior, background execution and recovery. No paid/cloud speech or language-model fallback conceals these gaps.
 
 The previous ephemeral debug signer was lost during an earlier environment reset; no production signer or released APK was ever replaced. The current debug signer is consistent across v3–v9 testing. Historical v1→v2 signer evidence does not establish v2→v3 continuity.

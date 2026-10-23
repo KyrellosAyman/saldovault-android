@@ -1,0 +1,96 @@
+package com.saldovault.app
+
+import android.os.Build
+import android.os.Debug
+import android.os.SystemClock
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.saldovault.app.speech.BundledSpeech
+import com.saldovault.app.speech.WhisperNative
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.security.MessageDigest
+
+/** Explicit synthetic backend qualification; backend identity is verified from native logs. */
+@RunWith(AndroidJUnit4::class)
+class GpuInitializationPhase {
+    private val context get()=InstrumentationRegistry.getInstrumentation().targetContext
+    private fun result(suffix:String):File {
+        assertTrue(Build.HARDWARE in listOf("ranchu","goldfish"))
+        val label=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
+        require(Regex("[a-z0-9-]{1,40}").matches(label))
+        return File(context.filesDir,"qa-$label-$suffix.json").also { assertFalse("Use a fresh label",it.exists()) }
+    }
+    private fun pcm(path:String,expected:String):FloatArray {
+        val wav=File(context.filesDir,path).readBytes()
+        assertEquals(expected,MessageDigest.getInstance("SHA-256").digest(wav).joinToString(""){"%02x".format(it)})
+        val b=ByteBuffer.wrap(wav).order(ByteOrder.LITTLE_ENDIAN)
+        require(String(wav,0,4)=="RIFF"&&String(wav,8,4)=="WAVE")
+        var offset=12;var format=false
+        while(offset+8<=wav.size) {
+            val n=b.getInt(offset+4);require(n>=0&&offset+8L+n<=wav.size)
+            when(String(wav,offset,4)) {
+                "fmt "->{require(n>=16&&b.getShort(offset+8).toInt()==1&&b.getShort(offset+10).toInt()==1&&b.getInt(offset+12)==16000&&b.getShort(offset+22).toInt()==16);format=true}
+                "data"->{require(format&&n%2==0);b.position(offset+8);return FloatArray(n/2){b.short/32768f}}
+            }
+            offset+=8+n+n%2
+        }
+        error("Missing pinned PCM")
+    }
+    private val jfk="e970188761c259e25ecbdaff084ceed899aad022e021fd33b8e228982c73aeb5"
+    @Test fun reopensBundledInferenceAndClosesSafely() {
+        val output=result("reopen");val rows=JSONArray();val report=JSONObject().put("runs",rows)
+        val samples=pcm("jfk.wav",jfk)
+        try {
+            repeat(3) { index->
+                val begun=SystemClock.elapsedRealtimeNanos();val handle=BundledSpeech.open(context);assertTrue(handle!=0L)
+                try {
+                    val text=String(requireNotNull(WhisperNative.transcribe(handle,samples,2)))
+                    rows.put(JSONObject().put("cycle",index).put("transcript",text).put("loadAndInferenceMs",(SystemClock.elapsedRealtimeNanos()-begun)/1e6))
+                    output.writeText(report.toString(2))
+                    assertTrue(text,text.contains("fellow",true)&&text.contains("country",true))
+                    WhisperNative.cancel(handle);assertNull(WhisperNative.transcribe(handle,samples,2))
+                }finally { WhisperNative.close(handle);WhisperNative.close(handle) }
+            }
+        }catch(e:Throwable){report.put("failure",e.javaClass.name+": "+e.message);throw e}
+        finally { samples.fill(0f);output.writeText(report.toString(2)) }
+    }
+    @Test fun collectsPinnedClips() {
+        val output=result("comparison");val fixtures=JSONArray();val rows=JSONArray()
+        for((folder,revision,group) in listOf(
+            Triple("codeswitch-eg","1cc5950241e02500c43e39e8f37cce93c2dca5fb","codeswitch"),
+            Triple("codeswitch-validation","1cc5950241e02500c43e39e8f37cce93c2dca5fb","codeswitch-validation"),
+            Triple("fleurs-ar-eg","70bb2e84b976b7e960aa89f1c648e09c59f894dd","arabic"))) {
+            val manifest=JSONObject(File(context.filesDir,"$folder/manifest.json").readText());assertEquals(revision,manifest.getString("revision"))
+            val files=manifest.getJSONArray("files");assertEquals(3,files.length())
+            for(i in 0 until files.length())fixtures.put(JSONObject(files.getJSONObject(i).toString()).put("folder",folder).put("group",group))
+        }
+        fixtures.put(JSONObject().put("folder","").put("group","english").put("file","jfk.wav").put("sha256",jfk)
+            .put("reference","And so my fellow Americans ask not what your country can do for you ask what you can do for your country"))
+        val report=JSONObject().put("scope","Public diagnostic clips; not held-out financial or ARM acceptance")
+            .put("sdk",Build.VERSION.SDK_INT).put("abi",Build.SUPPORTED_ABIS.first()).put("runs",rows)
+        val loaded=SystemClock.elapsedRealtimeNanos();val handle=BundledSpeech.open(context);assertTrue(handle!=0L)
+        report.put("loadMs",(SystemClock.elapsedRealtimeNanos()-loaded)/1e6).put("pssAfterLoadKb",Debug.getPss())
+        try {
+            for(i in 0 until fixtures.length()) {
+                val f=fixtures.getJSONObject(i);val path=listOf(f.getString("folder"),f.getString("file")).filter { it.isNotEmpty() }.joinToString("/")
+                val samples=pcm(path,f.getString("sha256"))
+                try {
+                    val begun=SystemClock.elapsedRealtimeNanos();val text=String(requireNotNull(WhisperNative.transcribe(handle,samples,2)))
+                    rows.put(JSONObject().put("model","bundled").put("file",f.getString("file")).put("group",f.getString("group"))
+                        .put("reference",f.getString("reference")).put("transcript",text).put("audioSeconds",samples.size/16000.0)
+                        .put("elapsedMs",(SystemClock.elapsedRealtimeNanos()-begun)/1e6).put("pssKb",Debug.getPss()))
+                    output.writeText(report.toString(2));assertTrue("Empty native output",text.isNotBlank())
+                }finally { samples.fill(0f) }
+            }
+            assertEquals(10,rows.length())
+        }catch(e:Throwable){report.put("failure",e.javaClass.name+": "+e.message);throw e}
+        finally { try { WhisperNative.close(handle) } finally { output.writeText(report.toString(2)) } }
+    }
+}
