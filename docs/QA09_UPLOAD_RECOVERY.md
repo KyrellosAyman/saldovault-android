@@ -1,0 +1,29 @@
+# QA-09: Resume an encrypted Drive upload after restart
+
+Status: design and tests pending. This ticket does not establish live OAuth or Drive acceptance.
+
+The current uploader retains its session, offset and remote ID only in memory and deletes its encrypted source in finally. A retry after process death creates another archive/session. Preserve the existing1MB chunks, Drive folder policy, independent recovery secret, hash verification and newest-three retention. Do not add a library or store tokens, passwords or upload state in exported Room documents.
+
+## QA-09A: Durable upload checkpoint
+
+Reuse DeviceSecrets.seal/unseal, AtomicFile, noBackupFilesDir and a shared coroutine mutex. Keep one sealed journal per authenticated Drive account, keyed by a hash of about.user.permissionId. Each journal binds the original encrypted payload filename, size/hash, creation time, account/folder, includeAudio choice, local restore epoch, session URL and completed remote ID. Publish the completed encrypted payload durably before its journal and persist the session before sending file bytes. Validate all names, bounds and HTTPS endpoints on load. Do not infer an account from a token string, connected setting or folder alone.
+
+The local restore epoch belongs to a reserved device document, excluded from export and rejected in imported documents. Successful restore changes it within the existing ledger transaction. Initial creation is transactional. Reject a pending snapshot after restore or an includeAudio setting change, and check these guards before and after blocking requests. QA-09B shows the pending snapshot date/audio before an explicit resume or confirmed replacement. No previous wallet/audio snapshot may silently resume under new privacy choices.
+
+On retry, authenticate a frame with the supplied recovery secret without persisting a password/verifier, check the complete encrypted payload hash, and ask the server for its current offset. Keep that decrypt read bounded and close it to wipe its buffer/key. Resume from its acknowledged Range, accept a completed response, and restart an expired session with the same bytes. A lost final response followed by expiry can create an additional unverified remote copy; preserve it rather than guess or delete. Preserve unrelated, unverified, unknown-format and legacy remote files. Download/hash-verify before marking the uploaded file verified or recording success; retain the original snapshot time in Last backup. Persist a received completion ID before verification. Do not claim this can persist a response never received.
+
+New uploads include their original snapshot timestamp in appProperties. Retention must order these by snapshot time, with legacy supported copies retaining their original createdTime fallback; a malformed supplied snapshot time is not deletion-eligible. Skip retention immediately after recovered checkpoints so an old snapshot cannot prune newer copies. The next fresh verified backup uses snapshot-aware ordering, including any recovered copy, so it cannot later mistake the recovered copy's new server-createdTime for fresh data.
+
+Keep pending encrypted data on transient failure and cancellation. Fail closed on corrupt/missing journal/payload, wrong secret, unknown endpoints, malformed ranges and revoked access. Never run retention or record success for those failures. Clear only the matching completed local checkpoint after verified success. Serialize manual and scheduled calls, and check cancellation/schedule generation before finalization. Add only the streaming transport seam necessary for actual filesystem/Keystore/Room Android tests.
+
+Acceptance: an owning old-algorithm failure, fresh-process continuation with a different PID and identical encrypted payload hash, server-confirmed partial/complete offsets, lost final response plus expiry, verification/mark failure, corrupt state, wrong secret, account switching, cancellation and concurrent calls. Change restore epoch/audio preferences or cancel/change generation while verification/marking is blocked; recheck after return before success and each retention deletion. Verify snapshot-aware retention on the next fresh backup too. Use a persistent synthetic transport fixture across the explicit restart phases. Never turn a killed or incomplete instrumentation run into a pass.
+
+## QA-09B: User recovery and cancellation
+
+Expose cancellation for the active manual backup through its existing ViewModel job, including after returning to the page. Disabling scheduled backup cancels its unique work; a generation check prevents an old job finalizing after a changed schedule. Provide a confirmed restart action for unfinished local upload data so wrong-secret or damaged checkpoints are recoverable without clearing the wallet or deleting Drive copies. Keep messages/actions localized and test their actual native behavior. Complete this before consumer delivery of the checkpoint feature.
+
+## Separate local cleanup ticket
+
+Clean only recognized abandoned encrypted staging after checking live upload/SAF ownership and current voicechunk references. Preserve pending payloads, committed restored audio, unknown files, secrets and SAF destinations. Use the existing audio-lock then database order and never hold the audio lock across network work. Remote orphan deletion is excluded because unverified remote copies must be preserved.
+
+Official protocol checked23October2026: [resumable upload status, Range and expiry](https://developers.google.com/workspace/drive/api/guides/manage-uploads#resume-upload), [authenticated about resource](https://developers.google.com/workspace/drive/api/reference/rest/v3/about/get), [Drive user permissionId](https://developers.google.com/workspace/drive/api/reference/rest/v3/User). The current scope remains drive.file. Native Console registration and real account/service behavior require independent live acceptance.

@@ -1,0 +1,36 @@
+appId: com.saldovault.app
+name: English CSV error dismisses without changing records
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: الإعدادات
+- tapOn: المظهر
+- tapOn: أسود وذهبي
+- tapOn: اللغة
+- tapOn: English
+- back
+- tapOn: More
+- scrollUntilVisible:
+    element: Backup & restore
+    direction: DOWN
+- tapOn: Backup & restore
+- scrollUntilVisible:
+    element: Import & export
+    direction: DOWN
+- tapOn: Import & export
+- scrollUntilVisible:
+    element: Import transaction CSV · preview first
+    direction: DOWN
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: Import transaction CSV · preview first
+      CSV_FILE: ${HEADER_FILE}
+- assertVisible: 'Use columns: date, type, amount, currency, account, category, note'
+- assertVisible: Dismiss
+- takeScreenshot: ${ARTIFACT_DIR}/en-error
+- tapOn: Dismiss
+- assertNotVisible: 'Use columns: date, type, amount, currency, account, category, note'
+- takeScreenshot: ${ARTIFACT_DIR}/en-dismissed

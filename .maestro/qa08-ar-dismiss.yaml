@@ -1,0 +1,14 @@
+appId: com.saldovault.app
+name: Arabic CSV error has one localized dismissal
+---
+- runFlow:
+    file: qa06-ar-open.yaml
+    env:
+      VALID_FILE: ${HEADER_FILE}
+- assertVisible: '(?s).*استخدم الأعمدة: date, type, amount, currency, account, category, note.*'
+- assertVisible: إغلاق
+- assertNotVisible: Dismiss
+- takeScreenshot: ${ARTIFACT_DIR}/ar-error
+- tapOn: إغلاق
+- assertNotVisible: '(?s).*استخدم الأعمدة: date, type, amount, currency, account, category, note.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-dismissed

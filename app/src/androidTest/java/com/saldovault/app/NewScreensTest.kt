@@ -2,6 +2,7 @@ package com.saldovault.app
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.semantics.getOrNull
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.saldovault.app.data.*
@@ -22,11 +23,24 @@ class NewScreensTest {
         ui.onNodeWithText("More").performClick();ui.onNodeWithText("Categories & icons").performScrollTo().performClick();ui.onNodeWithText("New category").performClick()
         val suffix=java.util.UUID.randomUUID().toString().take(6);val name="Travel test "+suffix;val arabic="سفر تجريبي "+suffix
         ui.onNodeWithText("English name").performTextInput(name)
+        ui.onNodeWithText("English name").assertTextContains(name)
         ui.onNodeWithText("Arabic name").performTextInput(arabic)
+        ui.onNodeWithText("Arabic name").assertTextContains(arabic)
         ui.onNodeWithText("Choose an icon").performScrollTo().performClick()
         ui.onNodeWithText("Search in Arabic or English").performTextInput("Wallet")
         ui.onNode(hasText("Wallet") and hasClickAction() and !hasSetTextAction()).performClick();ui.onNodeWithText("Save",substring=false).performClick()
-        ui.waitUntil(20000){runBlocking { repo.snapshot().categoryRows().any { it.english==name&&it.arabic==arabic&&it.icon=="lucide:wallet" } }}
+        try {
+            ui.waitUntil(20000){runBlocking { repo.snapshot().categoryRows().any { it.english==name&&it.arabic==arabic&&it.icon=="lucide:wallet" } }}
+        }catch(failure:androidx.compose.ui.test.ComposeTimeoutException) {
+            val diagnostic=runCatching {
+                val actual=runBlocking { repo.snapshot().categoryRows().filter { it.english.contains(suffix)||it.arabic.contains(suffix) }.map { Triple(it.english,it.arabic,it.icon) } }
+                val fields=ui.onAllNodes(hasSetTextAction(),useUnmergedTree=true).fetchSemanticsNodes().map { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.EditableText)?.text }
+                var message:String?=null
+                ui.runOnUiThread { message=androidx.lifecycle.ViewModelProvider(ui.activity)[VaultModel::class.java].message.value }
+                "matching=$actual; fields=$fields; message=$message"
+            }.getOrElse { "Diagnostic failed: ${it.javaClass.simpleName}" }
+            throw AssertionError("Category save timed out: expected=$name/$arabic/lucide:wallet; $diagnostic",failure)
+        }
         ui.onNodeWithText(name).performScrollTo().assertIsDisplayed()
     }
     @Test fun historicalReportConvertsEuroAndShowsAccountFilter() {

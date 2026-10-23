@@ -23,6 +23,42 @@ class CompactDesignTest {
         ui.waitUntil(120000){ui.onAllNodesWithTag("nav-home").fetchSemanticsNodes().isNotEmpty()}
     }
     @After fun close(){if(::scenario.isInitialized)scenario.close()}
+    @Test fun snackbarHasOneLocalizedDismissActionInFourModes() {
+        val suffix=java.util.UUID.randomUUID().toString().take(8)
+        for(ar in listOf(true,false))for(theme in listOf("light","dark")) {
+            runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",theme) }
+            ui.waitUntil(30000){
+                var ready=false
+                scenario.onActivity {
+                    val state=androidx.lifecycle.ViewModelProvider(it)[VaultModel::class.java].state.value
+                    ready=state?.setting("language","en")==if(ar)"ar"else"en"
+                    ready=ready&&state?.setting("theme","dark")==theme
+                }
+                ready
+            }
+            ui.waitForIdle()
+            val message=csvImportFeedback("No transactions to import",ar)
+            val label=if(ar)"إغلاق"else"Dismiss"
+            scenario.onActivity { androidx.lifecycle.ViewModelProvider(it)[VaultModel::class.java].report(message) }
+            ui.waitUntil(10000){ui.onAllNodesWithText(message).fetchSemanticsNodes().isNotEmpty()}
+            val context=InstrumentationRegistry.getInstrumentation().targetContext
+            val out=java.io.File(context.filesDir,"qa08-snackbar/$suffix-${context.resources.configuration.fontScale}-${if(ar)"ar"else"en"}-$theme.png")
+            out.parentFile!!.mkdirs()
+            ui.stableNativeScreenshot(InstrumentationRegistry.getInstrumentation().uiAutomation).let { bitmap->try { out.outputStream().use { check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { bitmap.recycle() } }
+            ui.onAllNodesWithContentDescription("Dismiss",useUnmergedTree=true).assertCountEquals(0)
+            ui.onAllNodes(hasText(label) and hasClickAction()).assertCountEquals(1)
+            val action=ui.onNode(hasText(label) and hasClickAction()).assertIsDisplayed()
+            val touch=action.fetchSemanticsNode().touchBoundsInRoot
+            assertTrue("Dismiss touch target is smaller than48dp: $touch",touch.height+0.5f>=48*context.resources.displayMetrics.density)
+            action.performClick()
+            ui.waitUntil(10000){
+                var cleared=false
+                scenario.onActivity { cleared=androidx.lifecycle.ViewModelProvider(it)[VaultModel::class.java].message.value==null }
+                cleared
+            }
+            ui.onNodeWithText(message).assertDoesNotExist()
+        }
+    }
     @Test fun disabledReviewConfirmationCannotPostAndIsCapturedInFourModes() {
         assertTrue("Synthetic debug emulator only",android.os.Build.HARDWARE in listOf("ranchu","goldfish")&&InstrumentationRegistry.getInstrumentation().targetContext.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         val suffix=java.util.UUID.randomUUID().toString().take(8)

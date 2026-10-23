@@ -2,7 +2,7 @@
 
 Work one ticket at a time. Finish its stated acceptance checks before starting the next. Record new unrelated findings here rather than expanding the active fix. Data-loss/security failures block delivery. No physical-phone action or paid service is authorized.
 
-The working source is development17, package com.saldovault.app, schema1, existing owner signer. Its ABI-specific candidate02 passes the current emulator regression and signed x86 restore/restart checks and is published as a private TEST prerelease; ARM is build/inspection only. Server asset sizes/SHA256s and source tag are verified. DEV17_VALIDATION.md records exact identities and unresolved gates. Development16 candidate07 remains the preceding private TEST update, with its version-specific evidence in DEV16_VALIDATION.md. No final release is claimed.
+The working source is development20, package com.saldovault.app, schema1, existing owner signer. DEV20_VALIDATION.md records the current clean debug checks, pinned signed x86 update/recovery and remaining gates. ARM64 remains build/inspection only. Publication follows exact source/asset verification. All earlier ticket results retain their original version-specific scope. No final release is claimed.
 
 ## QA-01: Readable disabled controls
 
@@ -91,6 +91,10 @@ Status: accepted for the bounded debug-emulator ticket. Final19 Arabic/light and
 
 Status: accepted for the bounded signed x86 emulator check. Fresh native encrypted safety archive, verified pinned18→19 install-r with UID10216/first-install retention and exact installed APK hash, native EN/AR header rejection, supported recovery and cold-launch975EUR/two original records/tags pass independently. No uninstall, data clear, real phone, billing or live-account action. ARM64 remains BUILD-ONLY. See QA07_SIGNED_UPDATE.md and DEV19_VALIDATION.md. This does not close independent-device recovery or the full production gates.
 
-## QA-08: Localize Snackbar close-icon accessibility text
+## QA-08: Keep one localized message dismissal action
 
-Status: queued. The Arabic app's text close action is localized, but Material's default close-icon content-description stays English Dismiss on the English emulator OS. Preserve qa07-signed-update/csv-ar-01.txt as owning evidence. Small acceptance: localize that icon label using the existing UI mechanism, test English/Arabic accessibility selectors and visible actions on the emulator, preserve existing feedback/close behavior and require a newer delivered version after19. No error-system rewrite or new dependency.
+Status: accepted for its bounded development20 emulator scope. Remove the redundant English-described icon and retain one localized48dp touch action with actual clearing. Clean normal72/72, explicit140%15/15 and offline bundled-English smoke1/1 pass. Both signed Maestro journeys and same-install recovery pass separately; ARM64 is BUILD-ONLY. Original category-save and intermittent budget failures remain findings. See QA08_SNACKBAR.md and DEV20_VALIDATION.md.
+
+## QA-09: Recover interrupted Drive uploads
+
+Status: design complete, implementation/tests pending. Small stages and acceptance are in QA09_UPLOAD_RECOVERY.md. Preserve encrypted upload bytes and sealed account-bound checkpoint across process restarts, validate the recovery secret before resume, use server-confirmed offsets and hash verification, and provide localized cancellation/restart controls. Test the actual restart/failure/privacy guards on synthetic emulators. This does not establish live OAuth/Drive acceptance.

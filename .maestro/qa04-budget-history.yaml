@@ -1,0 +1,37 @@
+appId: com.saldovault.app
+name: Historical EUR budget shows exact EGP spending and overspend
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: 'Settings|الإعدادات'
+- tapOn: 'Language|اللغة'
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- tapOn: More
+- scrollUntilVisible:
+    element: Budgets
+    direction: DOWN
+- tapOn: Budgets
+- scrollUntilVisible:
+    element: ${BUDGET_NAME}
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- tapOn:
+    text: Budget history & graph
+    below: ${BUDGET_NAME}
+    index: 0
+- assertVisible: ${BUDGET_NAME}
+- assertVisible: 'Net spending: [\u2066-\u2069]*1250 EGP[\u2066-\u2069]*'
+- assertVisible: 'Over budget by [\u2066-\u2069]*250 EGP[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/budget-amounts
+- scrollUntilVisible:
+    element: Cumulative spending
+    direction: DOWN
+- assertVisible: Cumulative spending
+- takeScreenshot: ${ARTIFACT_DIR}/budget-graph
+- tapOn: Done

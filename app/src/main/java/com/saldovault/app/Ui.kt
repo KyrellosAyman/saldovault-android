@@ -101,7 +101,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
         val typography=compactTypography(ar)
         MaterialTheme(colorScheme=colors,typography=typography) {
             val snackbar=remember { SnackbarHostState() }
-            LaunchedEffect(message){message?.let { snackbar.showSnackbar(it,actionLabel=if(ar)"إغلاق"else"Dismiss",withDismissAction=true,duration=SnackbarDuration.Long);model.clearMessage() }}
+            LaunchedEffect(message){message?.let { snackbar.showSnackbar(it,actionLabel=if(ar)"إغلاق"else"Dismiss",duration=SnackbarDuration.Long);model.clearMessage() }}
             LaunchedEffect(route){model.clearMessage()}
             LaunchedEffect(dark,ar){activity.updateUiAppearance(dark,ar)}
             Scaffold(modifier=Modifier.imePadding(),containerColor=colors.background,

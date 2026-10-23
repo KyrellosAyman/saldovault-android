@@ -21,8 +21,8 @@ android {
         applicationId = "com.saldovault.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 19
-        versionName = "0.1.0-dev.19"
+        versionCode = 20
+        versionName = "0.1.0-dev.20"
         testInstrumentationRunner = "com.saldovault.app.VaultTestRunner"
         externalNativeBuild { cmake { cppFlags += "-std=c++17"; targets += listOf("vaultwhisper","moonshine-jni"); arguments += listOf("-DGGML_OPENMP=OFF", "-DGGML_NATIVE=OFF") } }
         kapt { arguments { arg("room.schemaLocation", "$projectDir/schemas") } }
