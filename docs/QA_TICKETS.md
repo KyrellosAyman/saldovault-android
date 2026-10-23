@@ -54,6 +54,8 @@ Acceptance:
 
 QA-04G1 is complete for initializer safety: the actual extension-refusal path now survives three CPU fallback/reopen cycles. Vulkan speech executes, but two repeated GPU comparisons increase mixed edits83→84/98; disabling flash attention increases them to87/98. Both variants are rejected despite faster execution. Only cached-device initialization/destruction safety is retained. Original debug APK restored with exact hash and three completed reopen cycles. Retained source debug/test/R8 release builds pass; unchanged JVM task reports total165 cases and lint has zero errors/24 warnings. See QA04_GPU_RECOVERY.md; no ARM, natural financial accuracy or production acceptance follows.
 
+QA-04C4 completes and rejects the pinned Egyptian Arabic/English fine-tuned Small Q2_K variant. Both ten-clip collectors complete1/1. GPU mixed edits87/98, Arabic107/69 and English1/22 all regress versus current83/98,24/69,0/22; CPU also regresses and takes584.38s. GPU takes35.57s with actual graph receipts but fails quality. Original app/normal test package restored and bundled offline smoke passes1/1. No default model or consumer identity changes. Exact conversion, failures, results and limits: QA04_FINETUNED_SMALL.md.
+
 ## QA-05: Live Google Drive acceptance
 
 Status: queued; owner-controlled OAuth registration/account access is an external prerequisite. No billing activation is authorized.
