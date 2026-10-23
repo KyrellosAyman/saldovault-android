@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.saldovault.app.integration.*
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 import org.json.*
 import org.junit.*
 import org.junit.Assert.*
@@ -63,6 +64,22 @@ class DriveFolderContractTest {
         }
         DriveBackup(repo,transport).retain("synthetic-token","backup5")
         assertEquals(setOf("backup1","backup2"),deleted.toSet())
+    }
+    @Test fun cancellationStopsBeforeSecondRetentionDelete()=runBlocking {
+        val deleted=mutableListOf<String>()
+        lateinit var job:kotlinx.coroutines.Job
+        val transport=DriveJsonTransport { url,method,_,_->
+            if(method=="DELETE") { deleted+=url.substringAfterLast('/');job.cancel();ByteArray(0) }
+            else if(URLDecoder.decode(url,"UTF-8").contains("backup-folder"))"""{"files":[{"id":"folder_test"}]}""".toByteArray()
+            else {
+                val files=JSONArray()
+                for(day in 1..5)files.put(JSONObject().put("id","backup$day").put("name","test.svbackup").put("createdTime","2026-10-0${day}T12:00:00Z").put("mimeType","application/octet-stream").put("appProperties",JSONObject().put("verified","true").put("format","2")))
+                JSONObject().put("files",files).toString().toByteArray()
+            }
+        }
+        job=launch(kotlinx.coroutines.Dispatchers.IO,start=kotlinx.coroutines.CoroutineStart.LAZY) { DriveBackup(repo,transport).retain("synthetic-token","backup5") }
+        job.start();job.join()
+        assertTrue(job.isCancelled);assertEquals("Cancellation must prevent the next remote deletion",1,deleted.size)
     }
     @Test fun invalidServerTimestampAbortsBeforeAnyRemoteDelete()=runBlocking {
         var deleted=false

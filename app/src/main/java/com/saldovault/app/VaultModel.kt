@@ -10,7 +10,10 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import java.util.concurrent.atomic.AtomicInteger
+
+enum class BackupRun { IDLE, RUNNING, STOPPING }
 
 class VaultModel(application:Application):AndroidViewModel(application) {
     val diaryEdits=androidx.compose.runtime.mutableStateMapOf<String,String>()
@@ -19,11 +22,23 @@ class VaultModel(application:Application):AndroidViewModel(application) {
     private val _message=MutableStateFlow<String?>(null);val message=_message.asStateFlow()
     private val _busy=MutableStateFlow(false);val busy=_busy.asStateFlow()
     private val active=AtomicInteger()
+    private var backupJob:Job?=null
+    private val _backupRun=MutableStateFlow(BackupRun.IDLE);val backupRun=_backupRun.asStateFlow()
     fun report(message:String){_message.value=message}
-    fun execute(onSuccess:(()->Unit)?=null,onFailure:((Exception)->Unit)?=null,failureMessage:((Exception)->String)?=null,task:suspend ()->Unit) { viewModelScope.launch(Dispatchers.IO) {
+    fun execute(onSuccess:(()->Unit)?=null,onFailure:((Exception)->Unit)?=null,failureMessage:((Exception)->String)?=null,task:suspend ()->Unit):Job = viewModelScope.launch(Dispatchers.IO) {
         active.incrementAndGet();_busy.value=true
         try { task();if(onSuccess!=null)withContext(Dispatchers.Main){onSuccess()} } catch(e:CancellationException){throw e} catch(e:Exception) { _message.value=failureMessage?.invoke(e)?:if(e is BackupUnlockFailure)backupUnlockMessage(state.value?.setting("language","en")=="ar")else operationFailureMessage(e.message,state.value?.setting("language","en")=="ar");if(onFailure!=null)withContext(Dispatchers.Main){onFailure(e)} } finally { _busy.value=active.decrementAndGet()>0 }
-    } }
+    }
+    @androidx.annotation.MainThread fun startBackup(task:suspend ()->Unit) {
+        if(backupJob?.isCompleted==false)return
+        _backupRun.value=BackupRun.RUNNING
+        val job=execute(task=task);backupJob=job
+        job.invokeOnCompletion { viewModelScope.launch(Dispatchers.Main.immediate) { if(backupJob===job)_backupRun.value=BackupRun.IDLE } }
+    }
+    @androidx.annotation.MainThread fun cancelBackup() {
+        val job=backupJob?:return
+        if(!job.isCompleted){_backupRun.value=BackupRun.STOPPING;job.cancel()}
+    }
     fun clearMessage(){_message.value=null}
-    fun setting(id:String,value:String)=execute { repo.setting(id,value) }
+    fun setting(id:String,value:String) { execute { repo.setting(id,value) } }
 }

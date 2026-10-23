@@ -1,0 +1,100 @@
+package com.saldovault.app
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.*
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+
+/** Dedicated synthetic emulator; no Google authorization or network claim. */
+@RunWith(AndroidJUnit4::class)
+class BackupControlsTest {
+    @get:Rule val ui=createEmptyComposeRule()
+    private lateinit var scenario:ActivityScenario<MainActivity>
+    private lateinit var model:VaultModel
+    private val started=CompletableDeferred<Unit>()
+    private val finished=CompletableDeferred<Unit>()
+    private val repo get()=(InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as VaultApp).repository
+    @Before fun prepare() {
+        runBlocking { repo.seed();repo.setting("language","en");repo.setting("theme","dark");repo.setting("appLock","false");repo.setting("privacyScreen","false") }
+        scenario=ActivityScenario.launch(MainActivity::class.java)
+        ui.waitUntil(120000){ui.onAllNodesWithTag("nav-home").fetchSemanticsNodes().isNotEmpty()}
+        scenario.onActivity { model=ViewModelProvider(it)[VaultModel::class.java] }
+    }
+    @After fun close() {
+        if(::scenario.isInitialized)scenario.close()
+        if(started.isCompleted)runBlocking { withTimeout(10000){finished.await()} }
+    }
+    private fun openBackup() {
+        ui.onNodeWithTag("nav-more").performClick()
+        ui.onNodeWithText("Backup & restore").performScrollTo().performClick()
+    }
+    @Test fun activeManualBackupCanBeCancelledAfterNavigationAndRecreation() {
+        val before=runBlocking { repo.snapshot().entries }
+        scenario.onActivity { model.startBackup {
+            started.complete(Unit)
+            try { awaitCancellation() }finally { finished.complete(Unit) }
+        } }
+        ui.waitUntil(10000){started.isCompleted&&model.busy.value}
+        openBackup()
+        ui.onNodeWithText("Cancel backup").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithTag("nav-home").performClick();assertFalse(finished.isCompleted)
+        openBackup();scenario.recreate()
+        scenario.onActivity { assertSame(model,ViewModelProvider(it)[VaultModel::class.java]) }
+        try { ui.waitUntil(10000){ui.onAllNodesWithText("Cancel backup").fetchSemanticsNodes().size==1} }
+        catch(e:Exception){throw AssertionError("Cancel missing after recreation: "+ui.onRoot().printToString()+"\nUnmerged: "+ui.onRoot(useUnmergedTree=true).printToString(),e)}
+        ui.onNodeWithText("Cancel backup").performScrollTo().assertIsDisplayed().performTouchInput { click() }
+        ui.waitUntil(10000){finished.isCompleted&&!model.busy.value&&model.backupRun.value==BackupRun.IDLE}
+        ui.onNodeWithText("Cancel backup").assertDoesNotExist()
+        assertEquals(before,runBlocking { repo.snapshot().entries })
+    }
+    @Test fun stoppingStaysVisibleUntilBlockedWorkExitsInFourModes() {
+        openBackup()
+        val suffix=java.util.UUID.randomUUID().toString().take(8)
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        val before=runBlocking { repo.snapshot().entries }
+        fun capture(name:String) {
+            val bitmap=requireNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+            try {
+                val out=java.io.File(context.filesDir,"qa09-controls/$suffix-${context.resources.configuration.fontScale}-$name.png")
+                out.parentFile!!.mkdirs();out.outputStream().use { check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) }
+            }finally { bitmap.recycle() }
+        }
+        for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
+            val gate=java.util.concurrent.CountDownLatch(1)
+            val entered=CompletableDeferred<Unit>();val done=CompletableDeferred<Unit>()
+            val label=if(ar)"إلغاء النسخ"else"Cancel backup"
+            val stopping=if(ar)"جارٍ إيقاف النسخ…"else"Stopping backup…"
+            try {
+                runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",theme) }
+                ui.waitUntil(30000){model.state.value?.setting("language","en")== (if(ar)"ar"else"en")&&model.state.value?.setting("theme","dark")==theme}
+                ui.waitForIdle()
+                scenario.onActivity { model.startBackup {
+                    entered.complete(Unit)
+                    try { check(gate.await(60,java.util.concurrent.TimeUnit.SECONDS));currentCoroutineContext().ensureActive() }finally { done.complete(Unit) }
+                } }
+                ui.waitUntil(10000){entered.isCompleted&&ui.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()}
+                val button=ui.onNodeWithText(label).performScrollTo().assertIsDisplayed().assertIsEnabled()
+                val bounds=button.fetchSemanticsNode().touchBoundsInRoot
+                assertTrue("Cancel touch target below48dp",bounds.height+0.5f>=48*context.resources.displayMetrics.density)
+                capture("${if(ar)"ar"else"en"}-$theme-running")
+                button.performTouchInput { click() }
+                ui.waitUntil(10000){ui.onAllNodesWithText(stopping).fetchSemanticsNodes().isNotEmpty()}
+                ui.onNodeWithText(label).assertIsNotEnabled();assertFalse(done.isCompleted);assertTrue(model.busy.value)
+                capture("${if(ar)"ar"else"en"}-$theme-stopping")
+                gate.countDown()
+                ui.waitUntil(10000){done.isCompleted&&!model.busy.value&&model.backupRun.value==BackupRun.IDLE}
+                ui.onNodeWithText(label).assertDoesNotExist()
+            }finally {
+                gate.countDown();scenario.onActivity { model.cancelBackup() }
+                if(entered.isCompleted)runBlocking { withTimeout(10000){done.await()} }
+            }
+        }
+        assertEquals(before,runBlocking { repo.snapshot().entries })
+    }
+}

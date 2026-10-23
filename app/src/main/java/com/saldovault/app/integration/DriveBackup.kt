@@ -11,6 +11,7 @@ import com.saldovault.app.data.*
 import com.saldovault.core.BackupCrypto
 import com.saldovault.core.BackupCadence
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -66,7 +67,8 @@ class DriveBackup(private val repo:VaultRepository,private val transport:DriveJs
         val remove=com.saldovault.core.LatestBackupRetention.deletions(copies.map { com.saldovault.core.RetentionCopy(it.id,Instant.parse(it.createdAt),it.verified) },newId)
         // Validate the entire deletion plan before making the first remote mutation.
         require(remove.all { Regex("[A-Za-z0-9_-]+").matches(it) }){"Invalid backup ID; existing copies preserved"}
-        remove.forEach { id->transport.request("https://www.googleapis.com/drive/v3/files/$id","DELETE",token,null) }
+        remove.forEach { id->kotlinx.coroutines.currentCoroutineContext().ensureActive();transport.request("https://www.googleapis.com/drive/v3/files/$id","DELETE",token,null) }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
     }
 
     suspend fun download(token:String,id:String)=withContext(Dispatchers.IO) { require(Regex("[A-Za-z0-9_-]+").matches(id));SafeHttp.request("https://www.googleapis.com/drive/v3/files/$id?alt=media",token=token,maxBytes=128*1024*1024+52) }

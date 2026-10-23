@@ -13,3 +13,8 @@ Current normal regression completes72/72 in169.765s on the exact corrected build
 QA-09B native Resume/Cancel/confirmed Restart, in-flight account/schedule guards, snapshot-aware retention and separate staging cleanup remain unfinished and block delivery. Speech models, dependencies, recognition behavior, ledger schema and owner signer are unchanged. Substantial mixed-speech errors, held-out accuracy/long sessions, low-end/ARM execution, independent-device recovery, full accessibility and live Google acceptance remain open. No production readiness, paid service, extra runtime recognition download or physical-phone test is claimed.
 
 Evidence: evidence/qa09-upload-recovery; detailed acceptance and stage design: QA09_UPLOAD_RECOVERY.md.
+
+
+## QA-09B1 manual cancellation
+
+Accepted only for bounded debug emulator job/control scope. Current build-green-02 succeeds2m12s,27 app JVM tests execute/142 core reports reused, lint0errors/24warnings and debug/test compile. Current normal89/89 in174.659s includes the original72, one retention cancellation guard,14 checkpoint contracts and two native control methods. Explicit140% controls1/1 in6.709s, sixteen native control images reviewed; local Maestro settings1/1 in29s with four more reviewed images. Installed hashes match artifacts-green-02.json. Both owning failures and the recreation harness failure are retained. See QA09_BACKUP_CONTROLS.md. The preceding A-stage R8 result remains scoped to its source; B2/B3/C and next minified/signed qualification still block delivery. No speech improvement or full feature acceptance follows.
