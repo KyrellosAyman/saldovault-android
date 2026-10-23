@@ -40,6 +40,10 @@ Compact native typography, grouped settings/More, centered navigation, first-run
 - Historical results remain version-specific. V6 completed44/47 Android cases; v7 fixes its real balance-history crash and updates ambiguous UI selectors. The targeted first v7 run passed4/6 (including split correction, balance history, restore conflict and retained upgrade marker); two harness assertion failures are being repeated. Earlier passes are not automatically v7 passes. V5's seven personal-finance checks, upgrade marker and four explicit SMS phases are retained separately.
 - Emulator OS failure before the first v5 install (`Lost network stack`), the host inference timeout and memory-exhausted concurrent-build attempt are retained as incomplete/environment failures. They are never counted as application passes. Heavy build and inference checks now run separately.
 
+## Acoustic-routing diagnostic,23 October2026
+
+QA-04C5 improves fixed public mixed/read-Arabic diagnostics without the English regression:58/98,11/69,0/22 versus83/98,24/69,0/22. Vulkan and real-refusal CPU fallback timing gates pass after preserving the normal CPU flash-attention setting during retry. Only that two-line retry correction is retained; no default-model or published APK change. Current retained debug/test/R8 compile, unchanged JVM165 reports and lint0errors/24warnings pass, plus actual bundled offline smoke1/1. Merged consumer size, exact Moonshine runtime array ownership, active cancellation/lifecycle, natural financial accuracy, long sessions and ARM execution remain adoption gates. See QA04_ACOUSTIC_ROUTING.md and its raw evidence.
+
 ## External prerequisites
 
 QA-04C4 rejects one pinned fine-tuned Small Q2_K candidate after complete CPU and Vulkan ten-clip comparisons. Both regress mixed/read-Arabic/English accuracy; GPU speed does not waive that gate. Original app is restored with verified hash and bundled offline smoke1/1. No consumer change or broader checkpoint-quality claim. See QA04_FINETUNED_SMALL.md.

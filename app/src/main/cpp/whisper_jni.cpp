@@ -53,7 +53,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_
     try {
         auto params=whisper_context_default_params();params.use_gpu=true;params.flash_attn=true;
         ctx=whisper_init_from_file_with_params(p,params);
-        if(!ctx){params.use_gpu=false;params.flash_attn=false;ctx=whisper_init_from_file_with_params(p,params);}
+        if(!ctx){params.use_gpu=false;ctx=whisper_init_from_file_with_params(p,params);}
     }catch(...){ctx=nullptr;}
     env->ReleaseStringUTFChars(path,p);
     return own_context(ctx);
@@ -77,7 +77,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_
             loader.eof=[](void *data){return AAsset_getRemainingLength64(static_cast<AAsset*>(data))==0;};
             loader.close=[](void *){}; // The owning asset closes after each load, including CPU fallback.
             ctx=whisper_init_with_params(&loader,params);
-            params.use_gpu=false;params.flash_attn=false;
+            params.use_gpu=false;
         }
     }catch(...){ctx=nullptr;}
     env->ReleaseStringUTFChars(name,path);return own_context(ctx);

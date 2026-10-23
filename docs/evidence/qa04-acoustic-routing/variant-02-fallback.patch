@@ -1,0 +1,130 @@
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index a467890..8c1ee25 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -33,6 +33,7 @@ android {
+     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+     androidResources { noCompress += "bin" }
+     sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/speechAssets"))
++    sourceSets.getByName("androidTest").assets.srcDir(layout.buildDirectory.dir("generated/acousticSpeechQaAssets"))
+     testOptions { unitTests.isReturnDefaultValues = true }
+ }
+ 
+@@ -65,7 +66,16 @@ val prepareBundledSpeech by tasks.registering {
+     }
+ }
+ tasks.named("preBuild").configure { dependsOn(prepareBundledSpeech) }
++
++val prepareAcousticSpeechQa by tasks.registering(Copy::class) {
++    from(rootDir.parentFile.resolve("artifacts/moonshine-streaming-tiny-ar-26-08-24")) { into("moonshine") }
++    into(layout.buildDirectory.dir("generated/acousticSpeechQaAssets"))
++}
++tasks.matching { it.name=="mergeDebugAndroidTestAssets" }.configureEach { dependsOn(prepareAcousticSpeechQa) }
+ dependencies {
++    androidTestImplementation("ai.moonshine:moonshine-voice:0.1.5") {
++        exclude(group="com.google.android.material",module="material")
++    }
+     implementation(project(":core"))
+     implementation(platform("androidx.compose:compose-bom:2025.10.01"))
+     implementation("androidx.activity:activity-compose:1.11.0")
+diff --git a/app/src/main/cpp/CMakeLists.txt b/app/src/main/cpp/CMakeLists.txt
+index 161ac44..dacbd62 100644
+--- a/app/src/main/cpp/CMakeLists.txt
++++ b/app/src/main/cpp/CMakeLists.txt
+@@ -9,7 +9,7 @@ set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+ set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+ set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+ get_filename_component(VAULT_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../.." ABSOLUTE)
+-if(ANDROID_ABI STREQUAL "arm64-v8a")
++if(ANDROID_ABI STREQUAL "arm64-v8a" OR (ANDROID_ABI STREQUAL "x86_64" AND CMAKE_BUILD_TYPE STREQUAL "Debug"))
+     set(GGML_VULKAN ON CACHE BOOL "" FORCE)
+     find_program(VAULT_HOST_C NAMES cc gcc clang NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+     find_program(VAULT_HOST_CXX NAMES c++ g++ clang++ NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+diff --git a/app/src/main/cpp/whisper_jni.cpp b/app/src/main/cpp/whisper_jni.cpp
+index 46cd780..80cabb4 100644
+--- a/app/src/main/cpp/whisper_jni.cpp
++++ b/app/src/main/cpp/whisper_jni.cpp
+@@ -9,6 +9,7 @@
+ #include <android/asset_manager_jni.h>
+ #include <algorithm>
+ #include <climits>
++#include <cstring>
+ #include "whisper.h"
+ 
+ static void configure_logging() {
+@@ -17,6 +18,8 @@ static void configure_logging() {
+         whisper_log_set([](enum ggml_log_level level,const char * text,void *) {
+             if(level==GGML_LOG_LEVEL_WARN||level==GGML_LOG_LEVEL_ERROR)
+                 __android_log_write(level==GGML_LOG_LEVEL_ERROR?ANDROID_LOG_ERROR:ANDROID_LOG_WARN,"SaldoVaultSpeech",text);
++            else if(level==GGML_LOG_LEVEL_INFO&&(std::strncmp(text,"whisper_backend_init_gpu:",25)==0||std::strncmp(text,"ggml_backend_vk_graph_compute:",30)==0||std::strncmp(text,"whisper_init_with_params_no_state: flash attn =",sizeof("whisper_init_with_params_no_state: flash attn =")-1)==0))
++                __android_log_write(ANDROID_LOG_INFO,"SaldoVaultSpeech",text);
+         },nullptr);
+     });
+ }
+@@ -53,7 +56,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_
+     try {
+         auto params=whisper_context_default_params();params.use_gpu=true;params.flash_attn=true;
+         ctx=whisper_init_from_file_with_params(p,params);
+-        if(!ctx){params.use_gpu=false;params.flash_attn=false;ctx=whisper_init_from_file_with_params(p,params);}
++        if(!ctx){params.use_gpu=false;ctx=whisper_init_from_file_with_params(p,params);}
+     }catch(...){ctx=nullptr;}
+     env->ReleaseStringUTFChars(path,p);
+     return own_context(ctx);
+@@ -77,7 +80,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_
+             loader.eof=[](void *data){return AAsset_getRemainingLength64(static_cast<AAsset*>(data))==0;};
+             loader.close=[](void *){}; // The owning asset closes after each load, including CPU fallback.
+             ctx=whisper_init_with_params(&loader,params);
+-            params.use_gpu=false;params.flash_attn=false;
++            params.use_gpu=false;
+         }
+     }catch(...){ctx=nullptr;}
+     env->ReleaseStringUTFChars(name,path);return own_context(ctx);
+@@ -130,3 +133,22 @@ extern "C" JNIEXPORT jbyteArray JNICALL Java_com_saldovault_app_speech_WhisperNa
+     std::string text;for(int i=0;i<whisper_full_n_segments(ctx);i++)text+=whisper_full_get_segment_text(ctx,i);
+     auto output=env->NewByteArray(static_cast<jsize>(text.size()));if(!output)return nullptr;env->SetByteArrayRegion(output,0,static_cast<jsize>(text.size()),reinterpret_cast<const jbyte*>(text.data()));return output;
+ }
++
++extern "C" JNIEXPORT jstring JNICALL Java_com_saldovault_app_speech_WhisperNative_detectLanguage(JNIEnv *env,jobject,jlong handle,jfloatArray samples,jint threads) {
++    auto owner=engine(handle);if(!owner||!samples||owner->cancelled.load())return nullptr;
++    std::lock_guard<std::mutex> lock(owner->inference);if(owner->cancelled.load())return nullptr;
++    auto params=whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
++    params.language="auto";params.detect_language=true;params.translate=false;params.no_context=true;
++    params.print_realtime=false;params.print_progress=false;params.print_timestamps=false;
++    params.abort_callback=[](void *data){return static_cast<SpeechEngine*>(data)->cancelled.load();};
++    params.abort_callback_user_data=owner.get();params.n_threads=threads<1?1:(threads>8?8:threads);
++    const auto length=env->GetArrayLength(samples);if(length<=0||length>16000*120)return nullptr;
++    jfloat *data=env->GetFloatArrayElements(samples,nullptr);if(!data)return nullptr;
++    for(jsize i=0;i<length;i++)if(!std::isfinite(data[i])){env->ReleaseFloatArrayElements(samples,data,JNI_ABORT);return nullptr;}
++    int status=-1;
++    try { status=whisper_full(owner->ctx,params,data,length); }catch(...){status=-1;}
++    env->ReleaseFloatArrayElements(samples,data,JNI_ABORT);
++    if(status!=0||owner->cancelled.load())return nullptr;
++    const auto *language=whisper_lang_str(whisper_full_lang_id(owner->ctx));
++    return language?env->NewStringUTF(language):nullptr;
++}
+diff --git a/app/src/main/java/com/saldovault/app/speech/WhisperNative.kt b/app/src/main/java/com/saldovault/app/speech/WhisperNative.kt
+index 350d1bb..162b30b 100644
+--- a/app/src/main/java/com/saldovault/app/speech/WhisperNative.kt
++++ b/app/src/main/java/com/saldovault/app/speech/WhisperNative.kt
+@@ -5,6 +5,7 @@ object WhisperNative {
+     external fun open(path:String):Long
+     external fun openAsset(assets:android.content.res.AssetManager,name:String):Long
+     external fun transcribe(handle:Long,samples:FloatArray,threads:Int):ByteArray?
++    external fun detectLanguage(handle:Long,samples:FloatArray,threads:Int):String?
+     external fun cancel(handle:Long)
+     external fun close(handle:Long)
+     external fun vadOpen(path:String):Long
+diff --git a/third_party/whisper.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/third_party/whisper.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index 764c348..ff8d05e 100644
+--- a/third_party/whisper.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/third_party/whisper.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -14682,6 +14682,9 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
+         ggml_vk_synchronize(ctx);
+     }
+ 
++#ifndef NDEBUG
++    GGML_LOG_INFO("%s: accepted %d nodes on %s\n", __func__, cgraph->n_nodes, ctx->device->name.c_str());
++#endif
+     return GGML_STATUS_SUCCESS;
+ 
+     UNUSED(backend);

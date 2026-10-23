@@ -56,6 +56,8 @@ QA-04G1 is complete for initializer safety: the actual extension-refusal path no
 
 QA-04C4 completes and rejects the pinned Egyptian Arabic/English fine-tuned Small Q2_K variant. Both ten-clip collectors complete1/1. GPU mixed edits87/98, Arabic107/69 and English1/22 all regress versus current83/98,24/69,0/22; CPU also regresses and takes584.38s. GPU takes35.57s with actual graph receipts but fails quality. Original app/normal test package restored and bundled offline smoke passes1/1. No default model or consumer identity changes. Exact conversion, failures, results and limits: QA04_FINETUNED_SMALL.md.
 
+QA-04C5 qualifies one whole-clip acoustic selector diagnostically: Base language detection routes Arabic to Moonshine and English to Base. Mixed edits83→58/98, read Arabic24→11/69 and English stays0/22. Final Vulkan trial takes2.591s versus fresh Base CPU81.266s; revised real-refusal CPU fallback repeats67.646/66.608s with identical outputs. Both file/asset reopen paths pass six cycles each on GPU and fallback. Retain only two CPU retry lines preserving the existing flash-attention setting; archive/remove the routing prototype pending a merged sub150MB consumer, exact-runtime array ownership correction and lifecycle tests. Retained debug/test/R8 build passes, unchanged JVM reports165 cases, lint0errors/24warnings, current bundled offline smoke1/1. See QA04_ACOUSTIC_ROUTING.md. No new owner APK or broader accuracy acceptance.
+
 ## QA-05: Live Google Drive acceptance
 
 Status: queued; owner-controlled OAuth registration/account access is an external prerequisite. No billing activation is authorized.
