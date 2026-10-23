@@ -36,6 +36,9 @@ internal suspend fun VaultRepository.guardBackupSchedule(generation:String?) {
 data class BackupPrivacy(val epoch:String,val audio:Boolean,val driveAccount:String?=null)
 class BackupPrivacyChanged:IllegalArgumentException("Backup choices or local records changed")
 class DriveAccountChanged:IllegalArgumentException("Google account changed. Reconnect Google Drive.")
+class DriveConnectionRequired:IllegalStateException("Connect Google Drive first")
+internal fun driveConnectionMessage(arabic:Boolean)=if(arabic)"اربط Google Drive أولاً لاستخدام النسخ السحابية."else"Connect Google Drive before using cloud backups."
+internal fun driveAccountChangedMessage(arabic:Boolean)=if(arabic)"تغير حساب جوجل. اضغط ربط لمراجعة نسخ هذا الحساب."else"Google account changed. Tap Connect to review this account's backups."
 internal fun driveBindingAccount(payload:String?):String? {
     if(payload==null)return null
     try {
@@ -43,6 +46,7 @@ internal fun driveBindingAccount(payload:String?):String? {
         require(Regex("[a-f0-9]{64}").matches(account)&&UUID.fromString(revision).toString()==revision);return account
     }catch(e:Exception){throw DriveAccountChanged()}
 }
+internal fun BackupPrivacy.requireDriveConnection() { if(driveBindingAccount(driveAccount)==null)throw DriveConnectionRequired() }
 internal fun BackupPrivacy.guardDriveAccount(account:String) {
     // shortcut: C3b must enforce explicit Connect for legacy operations without a binding.
     if(driveAccount!=null&&driveBindingAccount(driveAccount)!=account)throw DriveAccountChanged()
@@ -190,6 +194,7 @@ open class BackupWorker(context:Context,params:WorkerParameters):CoroutineWorker
         val privacy=repo.backupPrivacy();val password=DeviceSecrets(applicationContext).recoverySecret()
         suspend fun guard() { repo.guardBackupSchedule(generation);repo.guardBackupPrivacy(privacy) }
         try { try {
+            privacy.requireDriveConnection()
             requireNotNull(password){"Recovery secret is missing"}
             guard()
             val token=accessToken()
@@ -209,15 +214,24 @@ open class BackupWorker(context:Context,params:WorkerParameters):CoroutineWorker
         }catch(e:kotlinx.coroutines.CancellationException){throw e}
         catch(e:BackupPrivacyChanged){throw e}
         catch(e:Exception) {
+            if(e is DriveConnectionRequired||e is DriveAccountChanged)throw e
             repo.db.withTransaction { guard();repo.setting("backupLastError",e.message?:"The latest copy was not verified") }
             if(runAttemptCount<5)Result.retry()else {
                 guard()
                 VaultJobs.notice(applicationContext,"backup-failed","Backup needs attention","The latest copy was not verified. Open SaldoVault to retry.")
                 scheduleNext();Result.success()
             }
-        } }catch(e:BackupPrivacyChanged) {
-            repo.guardBackupSchedule(generation)
-            if(repo.restoreEpoch()==privacy.epoch)scheduleNext()
+        } }catch(e:Exception) {
+            when(e) {
+                is BackupPrivacyChanged->{repo.guardBackupSchedule(generation);if(repo.restoreEpoch()==privacy.epoch)scheduleNext()}
+                is DriveConnectionRequired,is DriveAccountChanged->repo.db.withTransaction {
+                    guard()
+                    repo.setting("backupGeneration",UUID.randomUUID().toString());repo.setting("backupEnabled","false");repo.setting("driveConnected","false")
+                    val ar=s.setting("language","en")=="ar"
+                    repo.setting("backupLastError",if(e is DriveConnectionRequired)driveConnectionMessage(ar)else driveAccountChangedMessage(ar))
+                }
+                else->throw e
+            }
             Result.success()
         }finally { password?.fill('\u0000') }
     }

@@ -13,6 +13,8 @@ import com.saldovault.app.integration.*
 import com.saldovault.app.speech.DiaryService
 import org.json.JSONObject
 import java.time.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable fun RulesPage(s:VaultState,model:VaultModel,activity:MainActivity) {
     var sender by remember { mutableStateOf("") }
@@ -37,6 +39,13 @@ import java.time.*
     var restart by remember { mutableStateOf<PendingDriveBackup?>(null) }
     val arabic=LocalArabic.current
     fun valid():Boolean { secretError=recoverySecretError(password,arabic);return secretError==null }
+    fun connectedDrive(action:(String)->Unit) { model.execute {
+        val privacy=model.repo.backupPrivacy();privacy.requireDriveConnection()
+        withContext(Dispatchers.Main) { activity.drive { token->model.execute {
+            model.repo.guardBackupPrivacy(privacy)
+            withContext(Dispatchers.Main){action(token)}
+        } } }
+    } }
     fun upload(token:String,reviewed:PendingDriveBackup?=null,replace:Boolean=false) {
         val secret=password
         model.startBackup {
@@ -78,18 +87,18 @@ import java.time.*
         copy.audio?.let { Caption(if(it)tr("Original audio included","يتضمن الصوت الأصلي")else tr("Without original audio","بدون الصوت الأصلي")) }
         if(copy.damaged)Caption(tr("This copy cannot resume. Start a new backup.","لا يمكن استكمال هذه النسخة. ابدأ نسخة جديدة."))
         else Caption(tr("Resume saves this earlier snapshot.","الاستكمال يحفظ هذه النسخة السابقة."))
-        Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&!copy.damaged,onClick={if(valid())activity.drive { token->upload(token,copy) }},modifier=Modifier.fillMaxWidth()){Text(tr("Resume backup","استكمال النسخة"))}
+        Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&!copy.damaged,onClick={if(valid())connectedDrive { token->upload(token,copy) }},modifier=Modifier.fillMaxWidth()){Text(tr("Resume backup","استكمال النسخة"))}
         OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())restart=copy},modifier=Modifier.fillMaxWidth()){Text(tr("Start a new backup","بدء نسخة جديدة"))}
     } }
-    if(restart!=null)AlertDialog(onDismissRequest={restart=null},title={Text(tr("Start a new backup?","بدء نسخة جديدة؟"))},text={Text(tr("Replace the unfinished copy on this phone with your current records. Your ledger stays unchanged. A verified new backup keeps the newest three Drive copies.","استبدل النسخة غير المكتملة على الهاتف ببياناتك الحالية دون تغيير سجلك. بعد التحقق من النسخة الجديدة تُحفظ أحدث ثلاث نسخ على Drive."))},confirmButton={Button(onClick={val copy=requireNotNull(restart);restart=null;if(valid())activity.drive { token->upload(token,copy,replace=true) }}){Text(tr("Start new backup","بدء نسخة جديدة الآن"))}},dismissButton={TextButton(onClick={restart=null}){Text(tr("Cancel","إلغاء"))}})
-    Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())activity.drive { token->upload(token) }},modifier=Modifier.fillMaxWidth()){Text(tr("Back up now","نسخ الآن"))}
-    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={activity.drive { token->model.execute { DriveFolder().ensure(token);model.repo.setting("driveConnected","true");model.reviewBackup(DriveFiles(activity.applicationContext,model.repo).pending(token));copies=DriveBackup(model.repo).list(token) } }},modifier=Modifier.fillMaxWidth()){Text(tr("Find Drive copies","عرض نسخ Drive"))}
+    if(restart!=null)AlertDialog(onDismissRequest={restart=null},title={Text(tr("Start a new backup?","بدء نسخة جديدة؟"))},text={Text(tr("Replace the unfinished copy on this phone with your current records. Your ledger stays unchanged. A verified new backup keeps the newest three Drive copies.","استبدل النسخة غير المكتملة على الهاتف ببياناتك الحالية دون تغيير سجلك. بعد التحقق من النسخة الجديدة تُحفظ أحدث ثلاث نسخ على Drive."))},confirmButton={Button(onClick={val copy=requireNotNull(restart);restart=null;if(valid())connectedDrive { token->upload(token,copy,replace=true) }}){Text(tr("Start new backup","بدء نسخة جديدة الآن"))}},dismissButton={TextButton(onClick={restart=null}){Text(tr("Cancel","إلغاء"))}})
+    Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())connectedDrive { token->upload(token) }},modifier=Modifier.fillMaxWidth()){Text(tr("Back up now","نسخ الآن"))}
+    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={connectedDrive { token->model.execute { DriveFolder().ensure(token);model.repo.setting("driveConnected","true");model.reviewBackup(DriveFiles(activity.applicationContext,model.repo).pending(token));copies=DriveBackup(model.repo).list(token) } }},modifier=Modifier.fillMaxWidth()){Text(tr("Find Drive copies","عرض نسخ Drive"))}
     copies.forEach { copy->MenuRow(copy.name){if(valid())selected=copy} }
     SectionLabel(tr("On this phone","على هذا الهاتف"))
     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())model.execute { activity.exportArchive(PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting("backupAudio","false")=="true")) }},modifier=Modifier.fillMaxWidth()){Text(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"))}
     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())localConfirmation=true},modifier=Modifier.fillMaxWidth()){Text(tr("Restore local copy · replaces records","استعادة نسخة محلية · تستبدل البيانات"))}
     if(localConfirmation)AlertDialog(onDismissRequest={localConfirmation=false},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a backup first. The chosen file must decrypt and validate before replacing your ledger.","احفظ نسخة أولاً. يجب فك تشفير الملف والتحقق منه قبل استبدال السجل."))},confirmButton={Button(onClick={localConfirmation=false;if(valid())activity.importArchive { file->model.execute { try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Choose backup","اختيار النسخة"))}},dismissButton={TextButton(onClick={localConfirmation=false}){Text(tr("Cancel","إلغاء"))}})
-    if(selected!=null)AlertDialog(onDismissRequest={selected=null},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a local backup before restoring.","احفظ نسخة محلية قبل الاستعادة."))},confirmButton={Button(onClick={val copy=selected!!;selected=null;if(valid())activity.drive { token->model.execute { val file=DriveFiles(activity,model.repo).download(token,copy.id);try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Restore","استعادة"))}},dismissButton={TextButton(onClick={selected=null}){Text(tr("Cancel","إلغاء"))}})
+    if(selected!=null)AlertDialog(onDismissRequest={selected=null},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a local backup before restoring.","احفظ نسخة محلية قبل الاستعادة."))},confirmButton={Button(onClick={val copy=selected!!;selected=null;if(valid())connectedDrive { token->model.execute { val file=DriveFiles(activity,model.repo).download(token,copy.id);try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Restore","استعادة"))}},dismissButton={TextButton(onClick={selected=null}){Text(tr("Cancel","إلغاء"))}})
     HelpDetails(tr("Automatic backup & options","النسخ التلقائي والخيارات")) {
         SettingToggle(tr("Include original audio","تضمين الصوت الأصلي"),checked=s.setting("backupAudio","false")=="true"){model.setting("backupAudio",it.toString())}
         Caption(tr("Records, icons, transcripts and settings are included. Audio makes backups larger.","تشمل النسخ المعاملات والأيقونات والنصوص والإعدادات. يزيد الصوت حجم النسخة."))
@@ -106,7 +115,7 @@ import java.time.*
         if(frequency=="monthly")Field(tr("Day of month","اليوم من الشهر"),day,{day=it},numeric=true)
         if(frequency=="weekly")Choice(tr("Weekday · Monday=1","اليوم · الاثنين=١"),weekday,(1..7).map { it.toString() to DayOfWeek.of(it).name }){weekday=it}
         SettingToggle(tr("Wi-Fi only","واي فاي فقط"),checked=wifi){wifi=it}
-        Button(onClick={if(valid())activity.drive { token->model.execute {
+        Button(onClick={if(valid())connectedDrive { token->model.execute {
             DriveFolder().ensure(token)
             val n=every.toIntOrNull()?:throw IllegalArgumentException(if(arabic)"اكتب عدداً صحيحاً للفترات."else"Enter a whole number of periods.")
             try { BackupSchedule.enable(activity.applicationContext,model.repo,time=time,unit=frequency,every=n,weekday=weekday.toInt(),day=day.toInt(),wifi=wifi,password=password.toCharArray()) }

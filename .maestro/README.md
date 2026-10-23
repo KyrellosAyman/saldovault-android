@@ -1,5 +1,7 @@
 # Local emulator journeys
 
+`qa09-connect-required.yaml` requires the initialized synthetic debug app at English/dark Home, font100%, screenshot protection and TalkBack off, and no device-selected Google account or active schedule. It preserves data, denies permissions, taps Find Drive copies and requires native localized Connect guidance before authorization in English/Arabic. Inspect both images and the actual JUnit result. It returns to English Home. Worker zero-authorization and the other cloud buttons are separate native contracts; this flow does not establish live Google behavior.
+
 `qa09-backup-validation.yaml` requires the initialized synthetic debug app at Home in English/dark, font100%, screenshot protection and TalkBack off, no Last backup value and a fresh page without a pending-review ViewModel fixture. It preserves app data, denies permissions and tests actual English/Arabic Back up now taps with an empty secret, requiring localized inline guidance before Google. It captures two native images and returns to English Home. Read the JUnit result and inspect both images. Pending-copy touch/confirmation/cancellation and140% text are separate native instrumentation checks; this flow does not establish live OAuth.
 
 Use the existing native Windows Maestro CLI, with analytics disabled. No cloud run, account or paid service is needed. Only use the synthetic debug AVD `SaldoVault_QA_API36` / `emulator-18556`; verify its identity before each run. Do not use an owner-signed installation.

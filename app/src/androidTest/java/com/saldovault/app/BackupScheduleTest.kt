@@ -24,6 +24,11 @@ class BackupScheduleTest {
     private suspend fun enabled()=repo.metadata(listOf("setting")).setting("backupEnabled","false")=="true"
     private suspend fun generation()=repo.metadata(listOf("setting")).setting("backupGeneration","")
     private suspend fun enable()=BackupSchedule.enable(context,repo,time="07:15",unit="weekly",every=2,weekday=3,day=31,wifi=true,password="Synthetic schedule ${UUID.randomUUID()}".toCharArray())
+    @android.annotation.SuppressLint("RestrictedApi")
+    private fun parameters(generation:String,scheduled:Instant):WorkerParameters {
+        val manager=work as androidx.work.impl.WorkManagerImpl
+        return WorkerParameters(UUID.randomUUID(),workDataOf("generation" to generation,"scheduledAt" to scheduled.toEpochMilli()),emptyList(),WorkerParameters.RuntimeExtras(),0,0,manager.configuration.executor,Dispatchers.Default,manager.workTaskExecutor,manager.configuration.workerFactory,ProgressUpdater { _,_,_->error("Unexpected progress update") },ForegroundUpdater { _,_,_->error("Unexpected foreground update") })
+    }
     private suspend fun isolated(block:suspend ()->Unit) {
         assertTrue(android.os.Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         assertTrue("Requires an isolated emulator without an active Drive schedule",jobs().none { !it.state.isFinished })
@@ -86,17 +91,40 @@ class BackupScheduleTest {
             }finally { repo.dao.document(epoch) }
         }
     }
-    @android.annotation.SuppressLint("RestrictedApi")
+    @Test fun missingSelectedAccountNeverAuthorizesScheduledWork()=runBlocking { rejectsUnconnectedWork(null) }
+    @Test fun malformedSelectedAccountNeverAuthorizesScheduledWork()=runBlocking { rejectsUnconnectedWork("{invalid synthetic binding") }
+    private suspend fun rejectsUnconnectedWork(payload:String?)=isolated {
+        val keys=listOf("language","backupLastError","backupLastSuccess","backupRetentionError")
+        val prior=keys.associateWith { repo.dao.document("setting:$it") }
+        try {
+            if(payload==null)repo.dao.deleteDocument("device:driveAccount")else repo.dao.document(DocumentRow("device:driveAccount","device",payload))
+            for(ar in listOf(false,true)) {
+                repo.setting("language",if(ar)"ar"else"en");repo.setting("driveConnected","true")
+                enable();val old=generation();val initial=jobs().map { it.id }.toSet();var authorizations=0
+                val worker=object:BackupWorker(context.applicationContext,parameters(old,Instant.now().plusSeconds(3*86400))) {
+                    override suspend fun accessToken():String? { authorizations++;return null }
+                }
+                assertEquals(ListenableWorker.Result.success(),worker.doWork())
+                assertEquals("Unconnected work must stop before Google authorization",0,authorizations)
+                assertFalse(enabled());assertNotEquals(old,generation())
+                assertEquals("false",repo.metadata(listOf("setting")).setting("driveConnected","true"))
+                assertTrue("No following work may be created before Connect",jobs().none { it.id !in initial })
+                val guidance=repo.metadata(listOf("setting")).setting("backupLastError","")
+                assertTrue("Missing localized Connect guidance",if(ar)guidance.contains("اربط")||guidance.contains("ربط")else guidance.contains("Connect"))
+                for(key in keys.drop(2))assertEquals(prior[key],repo.dao.document("setting:$key"))
+            }
+        }finally { repo.db.withTransaction { prior.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) } } }
+    }
     @Test fun failedRequestWithChangedAudioKeepsFollowingWorkWithoutStaleStatus()=runBlocking {
         isolated {
             val keys=listOf("backupAudio","backupLastError","backupLastSuccess","backupRetentionError")
             val prior=keys.associateWith { repo.dao.document("setting:$it") }
             try {
-                repo.setting("backupAudio","false");enable();val current=generation();val initial=jobs().map { it.id }.toSet();val anchor=Instant.now().plusSeconds(3*86400)
-                val manager=work as androidx.work.impl.WorkManagerImpl
-                val parameters=WorkerParameters(UUID.randomUUID(),workDataOf("generation" to current,"scheduledAt" to anchor.toEpochMilli()),emptyList(),WorkerParameters.RuntimeExtras(),0,0,manager.configuration.executor,Dispatchers.Default,manager.workTaskExecutor,manager.configuration.workerFactory,ProgressUpdater { _,_,_->error("Unexpected progress update") },ForegroundUpdater { _,_,_->error("Unexpected foreground update") })
+                repo.setting("backupAudio","false")
+                DriveFiles(context.applicationContext,repo,jsonTransport=DriveJsonTransport { _,_,_,_->"""{"user":{"permissionId":"synthetic_connected_schedule"}}""".toByteArray() }).connect("synthetic-token")
+                enable();val current=generation();val initial=jobs().map { it.id }.toSet();val anchor=Instant.now().plusSeconds(3*86400)
                 assertTrue(context.applicationContext is VaultApp)
-                val worker=object:BackupWorker(context.applicationContext,parameters) {
+                val worker=object:BackupWorker(context.applicationContext,parameters(current,anchor)) {
                     override suspend fun accessToken():String? { repo.setting("backupAudio","true");throw java.io.IOException("Synthetic authorization transport failure") }
                 }
                 val result=runCatching { worker.doWork() }

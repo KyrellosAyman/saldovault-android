@@ -186,6 +186,54 @@ class BackupControlsTest {
         }
         assertEquals(before,runBlocking { repo.snapshot().entries })
     }
+    @Test fun missingConnectionKeepsCloudActionsOnNativePageInFourModes() {
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        val account=runBlocking { repo.dao.document("device:driveAccount") };val connected=runBlocking { repo.dao.document("setting:driveConnected") }
+        val prior=runBlocking { repo.metadata(listOf("setting")) };val before=runBlocking { repo.snapshot().entries }
+        val suffix=java.util.UUID.randomUUID().toString().take(8)
+        try {
+            runBlocking { repo.dao.deleteDocument("device:driveAccount");repo.setting("driveConnected","true") }
+            scenario.recreate()
+            ui.waitUntil(30000){ui.onAllNodesWithTag("nav-more").fetchSemanticsNodes().isNotEmpty()}
+            openBackup()
+            for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
+                runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",theme) }
+                ui.waitUntil(30000){model.state.value?.setting("language","en")== (if(ar)"ar"else"en")&&model.state.value?.setting("theme","dark")==theme};ui.waitForIdle()
+                val secret=if(ar)"سر الاستعادة · ١٢ حرفاً أو أكثر"else"Recovery secret · 12+ characters"
+                ui.onNodeWithText(secret).performScrollTo().performTextReplacement("Synthetic recovery 2026");ui.onNodeWithText(secret).performImeAction();waitForKeyboard(false)
+                val message=if(ar)"اربط Google Drive أولاً لاستخدام النسخ السحابية."else"Connect Google Drive before using cloud backups."
+                fun checkGuidance(label:String,capture:Boolean=false,dialog:Boolean=false) {
+                    val action=ui.onNodeWithText(label)
+                    (if(dialog)action else action.performScrollTo()).assertIsEnabled().performTouchInput { click() }
+                    ui.waitUntil(10000){ui.onAllNodesWithText(message).fetchSemanticsNodes().isNotEmpty()&&!model.busy.value}
+                    ui.onNodeWithText(message).assertIsDisplayed();assertEquals(BackupRun.IDLE,model.backupRun.value)
+                    if(capture) {
+                        val bitmap=ui.stableNativeScreenshot(InstrumentationRegistry.getInstrumentation().uiAutomation)
+                        try { val file=java.io.File(context.filesDir,"qa09-connect/$suffix-${context.resources.configuration.fontScale}-${if(ar)"ar"else"en"}-$theme.png");file.parentFile!!.mkdirs();file.outputStream().use { check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { bitmap.recycle() }
+                    }
+                    ui.onNodeWithText(if(ar)"إغلاق"else"Dismiss").performTouchInput { click() };ui.waitUntil(10000){model.message.value==null}
+                }
+                checkGuidance(if(ar)"نسخ الآن"else"Back up now")
+                checkGuidance(if(ar)"عرض نسخ Drive"else"Find Drive copies",capture=true)
+                scenario.onActivity { model.reviewBackup(com.saldovault.app.integration.PendingDriveBackup(null,null,false,"synthetic","revision")) }
+                checkGuidance(if(ar)"استكمال النسخة"else"Resume backup")
+                ui.onNodeWithText(if(ar)"بدء نسخة جديدة"else"Start a new backup").performScrollTo().performTouchInput { click() }
+                checkGuidance(if(ar)"بدء نسخة جديدة الآن"else"Start new backup",dialog=true)
+                scenario.onActivity { model.reviewBackup(null) }
+                val enable=if(ar)"تفعيل النسخ المجدول"else"Enable scheduled backup"
+                if(ui.onAllNodesWithText(enable).fetchSemanticsNodes().isEmpty())ui.onNodeWithText(if(ar)"النسخ التلقائي والخيارات"else"Automatic backup & options").performScrollTo().performClick()
+                checkGuidance(enable)
+            }
+            assertEquals(before,runBlocking { repo.snapshot().entries })
+        }finally {
+            scenario.onActivity { model.reviewBackup(null) }
+            runBlocking { repo.db.withTransaction {
+                if(account==null)repo.dao.deleteDocument("device:driveAccount")else repo.dao.document(account)
+                if(connected==null)repo.dao.deleteDocument("setting:driveConnected")else repo.dao.document(connected)
+                repo.setting("language",prior.setting("language","en"));repo.setting("theme",prior.setting("theme","dark"))
+            } }
+        }
+    }
     @Test fun changedBackupChoicesShowLocalizedReviewGuidanceInFourModes() {
         val before=runBlocking { repo.snapshot().entries };val prior=runBlocking { repo.metadata(listOf("setting")) }
         val context=InstrumentationRegistry.getInstrumentation().targetContext;val suffix=java.util.UUID.randomUUID().toString().take(8)
