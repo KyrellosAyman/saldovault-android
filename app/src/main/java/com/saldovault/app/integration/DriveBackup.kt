@@ -33,7 +33,7 @@ internal suspend fun VaultRepository.guardBackupSchedule(generation:String?) {
         if(settings.setting("backupEnabled","false")!="true"||settings.setting("backupGeneration","")!=generation)throw kotlinx.coroutines.CancellationException("Backup schedule was disabled or replaced")
     }
 }
-data class DriveCopy(val id:String,val name:String,val createdAt:String,val verified:Boolean=false)
+data class DriveCopy(val id:String,val name:String,val createdAt:String,val verified:Boolean=false,val snapshotAt:String?=null)
 class DriveBackup(private val repo:VaultRepository,private val transport:DriveJsonTransport=nativeDriveTransport) {
     suspend fun encrypted(password:CharArray)=withContext(Dispatchers.IO) { var plain:ByteArray?=null;try { plain=repo.exportJson();BackupCrypto.encrypt(plain,password) }finally{plain?.fill(0);password.fill('\u0000')} }
     suspend fun restore(bytes:ByteArray,password:CharArray,expectedFingerprint:String?=null)=withContext(Dispatchers.IO) {
@@ -67,7 +67,10 @@ class DriveBackup(private val repo:VaultRepository,private val transport:DriveJs
         do {
             val suffix=page?.let { "&pageToken="+java.net.URLEncoder.encode(it,"UTF-8") }.orEmpty()
             val response=JSONObject(String(transport.request("https://www.googleapis.com/drive/v3/files?q=$q&fields=nextPageToken,files(id,name,mimeType,createdTime,appProperties)&orderBy=createdTime%20desc&pageSize=100$suffix","GET",token,null)))
-            result+=response.getJSONArray("files").objects().map { DriveCopy(it.getString("id"),it.getString("name"),it.getString("createdTime"),it.optString("mimeType")=="application/octet-stream"&&it.getString("name").endsWith(".svbackup")&&it.optJSONObject("appProperties")?.let { props->props.optString("verified")=="true"&&props.optString("format") in setOf("1","2") }==true) }
+            result+=response.getJSONArray("files").objects().map {
+                val props=it.optJSONObject("appProperties")
+                DriveCopy(it.getString("id"),it.getString("name"),it.getString("createdTime"),it.optString("mimeType")=="application/octet-stream"&&it.getString("name").endsWith(".svbackup")&&props?.let { p->p.optString("verified")=="true"&&p.optString("format") in setOf("1","2") }==true,props?.let { p->if(p.has("snapshotAt"))p.optString("snapshotAt")else null })
+            }
             require(result.size<=10000) { "Too many Drive copies to list safely" };page=response.optional("nextPageToken")
         }while(page!=null)
         result
@@ -76,7 +79,8 @@ class DriveBackup(private val repo:VaultRepository,private val transport:DriveJs
         repo.guardBackupSchedule(generation)
         val copies=list(token,folderOnly=true)
         repo.guardBackupSchedule(generation)
-        val remove=com.saldovault.core.LatestBackupRetention.deletions(copies.map { com.saldovault.core.RetentionCopy(it.id,Instant.parse(it.createdAt),it.verified) },newId)
+        // Resumed uploads keep their original snapshot age; malformed supplied dates abort all pruning.
+        val remove=com.saldovault.core.LatestBackupRetention.deletions(copies.map { com.saldovault.core.RetentionCopy(it.id,Instant.parse(it.snapshotAt?:it.createdAt),it.verified) },newId)
         // Validate the entire deletion plan before making the first remote mutation.
         require(remove.all { Regex("[A-Za-z0-9_-]+").matches(it) }){"Invalid backup ID; existing copies preserved"}
         remove.forEach { id->repo.guardBackupSchedule(generation);transport.request("https://www.googleapis.com/drive/v3/files/$id","DELETE",token,null) }

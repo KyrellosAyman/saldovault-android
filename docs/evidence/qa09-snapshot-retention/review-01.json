@@ -1,0 +1,13 @@
+{
+  "scope": "QA-09C1 source-green-01; DriveBackup.kt, DriveFolderContractTest.kt and affected callers/core policy",
+  "p1p2Findings": [],
+  "observations": [
+    "Snapshot ordering uses snapshotAt with createdTime fallback only when absent.",
+    "Every date is parsed before DELETE; malformed supplied metadata aborts pruning.",
+    "Folder, supported-format, verification, duplicate-ID, deterministic tie and cancellation guards remain intact.",
+    "Both current retention callers share the corrected path; explicit Resume skips immediate pruning.",
+    "Reviewed files match source-green-01 pins."
+  ],
+  "runtimeAcceptance": "pending",
+  "excluded": ["live OAuth/Drive", "active-account binding", "signed/minified execution"]
+}

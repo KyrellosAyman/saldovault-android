@@ -38,3 +38,8 @@ Accepted only for bounded development21 debug emulator scope. Source-green-02 bu
 Current focused tests pass 7/7 in 2.510 seconds; the backup/restore selection passes 44/44 in 127.038 seconds. Four-mode 140% controls pass 1/1 in 18.474 seconds, Maestro settings 1/1 in 37 seconds, and backup validation 1/1 in 48 seconds. All 14 current native images are inspected. Installed app/test hashes match artifacts-green-02.json. The stale-enqueue 0/1 and postcommit/validation 0/2 failures are retained; review02 closes both P2 findings.
 
 QA-09B native controls are accepted within this scope. C account/snapshot retention, CLEAN-01, JOB-01 durability/idempotence, signed execution and live Google remain open. See QA09_SCHEDULE_ORDER.md and evidence/qa09-schedule-order.
+
+
+## QA-09C1 snapshot retention,24 October2026
+
+QA-09C1 is accepted only for source-green-01 debug scope: owning snapshot-order/malformed-date failures0/3 become3/3; current backup/restore47/47 in129.161s, native Maestro backup validation1/1 in49s and both EN/AR dark images inspected. Build4m49s executes27 app JVM tests, reuses142 core reports, lint0errors/24warnings and debug/test/R8 compile. Unsigned ARM/x86 sizes137,693,357/138,877,756bytes remain below150MB; installed hashes match. Original snapshot time now ranks resumed copies; malformed supplied dates abort all pruning. Remaining privacy/account guards, CLEAN-01, JOB-01, signed execution and live Google remain open. See QA09_SNAPSHOT_RETENTION.md and evidence/qa09-snapshot-retention.

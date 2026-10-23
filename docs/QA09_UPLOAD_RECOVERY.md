@@ -54,3 +54,8 @@ B2 is accepted only for its bounded development21 debug scope:94/94 normal,140% 
 B3a queued-work disable passes current native controls4/4 and four-mode140%1/1. It rotates the generation, awaits unique-work cancellation and shows a localized Off state, with eight images inspected. B3b running-worker/order guards remain unfinished. See QA09_SCHEDULE_STOP.md.
 
 Current, 24 October 2026: QA-09B controls are accepted only in the bounded source-green-02 debug scope: 7/7 schedule contracts, 44/44 selected backup/restore checks, 140% controls 1/1, both native Maestro journeys 1/1 and 14 inspected images. B3c protects transaction completion/cancellation and serializes native schedule changes with awaited platform operations. See QA09_SCHEDULE_ORDER.md. C/CLEAN, JOB-01, signed execution and live Google remain open.
+
+
+## QA-09C1 snapshot retention,24 October2026
+
+QA-09C1 is accepted only for source-green-01 debug scope: owning snapshot-order/malformed-date failures0/3 become3/3; current backup/restore47/47 in129.161s, native Maestro backup validation1/1 in49s and both EN/AR dark images inspected. Build4m49s executes27 app JVM tests, reuses142 core reports, lint0errors/24warnings and debug/test/R8 compile. Unsigned ARM/x86 sizes137,693,357/138,877,756bytes remain below150MB; installed hashes match. Original snapshot time now ranks resumed copies; malformed supplied dates abort all pruning. Remaining privacy/account guards, CLEAN-01, JOB-01, signed execution and live Google remain open. See QA09_SNAPSHOT_RETENTION.md and evidence/qa09-snapshot-retention.

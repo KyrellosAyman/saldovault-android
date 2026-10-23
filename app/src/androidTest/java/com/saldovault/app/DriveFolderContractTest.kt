@@ -107,4 +107,36 @@ class DriveFolderContractTest {
         try { DriveBackup(repo,transport).retain("synthetic-token","new");fail("Must reject malformed order") }catch(expected:java.time.format.DateTimeParseException){}
         assertFalse(deleted)
     }
+    private fun retentionCopy(id:String,created:String,snapshot:Any?=null)=JSONObject().put("id",id).put("name","$id.svbackup").put("mimeType","application/octet-stream").put("createdTime",created).put("appProperties",JSONObject().put("verified","true").put("format","2").also { if(snapshot!=null)it.put("snapshotAt",snapshot) })
+    private fun retentionTransport(copies:JSONArray,deleted:MutableList<String>)=DriveJsonTransport { url,method,_,_->
+        when {
+            method=="DELETE"->{deleted+=url.substringAfterLast('/');ByteArray(0)}
+            URLDecoder.decode(url,"UTF-8").contains("backup-folder")->"""{"files":[{"id":"folder_test"}]}""".toByteArray()
+            else->JSONObject().put("files",copies).toString().toByteArray()
+        }
+    }
+    @Test fun freshBackupRetentionRanksResumedCopyByOriginalSnapshot()=runBlocking {
+        val copies=JSONArray();val deleted=mutableListOf<String>()
+        for(day in 1..3)copies.put(retentionCopy("backup$day","2026-10-0${day}T12:00:00Z"))
+        copies.put(retentionCopy("resumed","2026-10-05T12:00:00Z","2026-09-30T12:00:00Z"))
+        copies.put(retentionCopy("fresh","2026-10-06T12:00:00Z","2026-10-04T12:00:00Z"))
+        DriveBackup(repo,retentionTransport(copies,deleted)).retain("synthetic-token","fresh")
+        assertEquals(setOf("backup1","resumed"),deleted.toSet())
+    }
+    @Test fun oldResumedSnapshotCannotTriggerPruningOfNewerSnapshots()=runBlocking {
+        val copies=JSONArray();val deleted=mutableListOf<String>()
+        for(day in 1..3)copies.put(retentionCopy("backup$day","2026-10-0${day}T12:00:00Z"))
+        copies.put(retentionCopy("resumed","2026-10-05T12:00:00Z","2026-09-30T12:00:00Z"))
+        try { DriveBackup(repo,retentionTransport(copies,deleted)).retain("synthetic-token","resumed");fail("Old snapshot must not authorize retention") }catch(expected:IllegalArgumentException){}
+        assertTrue(deleted.isEmpty())
+    }
+    @Test fun malformedSnapshotMetadataPreservesEveryRemoteCopy()=runBlocking {
+        for(snapshot in listOf("invalid","",JSONObject.NULL)) {
+            val copies=JSONArray();val deleted=mutableListOf<String>()
+            for(day in 1..4)copies.put(retentionCopy("backup$day","2026-10-0${day}T12:00:00Z"))
+            copies.put(retentionCopy("malformed","2026-10-01T12:00:00Z",snapshot))
+            try { DriveBackup(repo,retentionTransport(copies,deleted)).retain("synthetic-token","backup4");fail("Supplied malformed snapshot must not fall back to upload time") }catch(expected:java.time.format.DateTimeParseException){}
+            assertTrue(deleted.isEmpty())
+        }
+    }
 }
