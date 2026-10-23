@@ -1,6 +1,6 @@
 # Development17 validation
 
-Current status: experimental TEST candidates eligible for test delivery, not a final release. Package com.saldovault.app, versionCode17, versionName0.1.0-dev.17, database schema1. Candidate01 is superseded by candidate02's database durability change. Publication still requires the tag, private release and server asset verification. Emulator-only authorization remains in force.
+Current status: [privately published experimental TEST update](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.17), not a final release. Package com.saldovault.app, versionCode17, versionName0.1.0-dev.17, database schema1. Candidate01 is superseded by candidate02's database durability change. Source tag c777372b8c22bff524e2951449ec3876478ed2e5, repository privacy, intended owner, published prerelease state and all four server asset sizes/SHA256s are verified in publication-01.json. Emulator-only authorization remains in force.
 
 ## Current owner-signed candidates
 

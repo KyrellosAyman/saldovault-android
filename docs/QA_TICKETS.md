@@ -2,7 +2,7 @@
 
 Work one ticket at a time. Finish its stated acceptance checks before starting the next. Record new unrelated findings here rather than expanding the active fix. Data-loss/security failures block delivery. No physical-phone action or paid service is authorized.
 
-The working source is development17, package com.saldovault.app, schema1, existing owner signer. Its ABI-specific candidate02 passes the current emulator regression and signed x86 restore/restart checks and is eligible for labelled test delivery; ARM is build/inspection only. DEV17_VALIDATION.md records exact identities and unresolved gates. Development16 candidate07 remains the preceding published private TEST update, with its version-specific evidence in DEV16_VALIDATION.md. No final release is claimed.
+The working source is development17, package com.saldovault.app, schema1, existing owner signer. Its ABI-specific candidate02 passes the current emulator regression and signed x86 restore/restart checks and is published as a private TEST prerelease; ARM is build/inspection only. Server asset sizes/SHA256s and source tag are verified. DEV17_VALIDATION.md records exact identities and unresolved gates. Development16 candidate07 remains the preceding private TEST update, with its version-specific evidence in DEV16_VALIDATION.md. No final release is claimed.
 
 ## QA-01: Readable disabled controls
 

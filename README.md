@@ -21,7 +21,7 @@ No cloud inference, telemetry or paid runtime endpoint is permitted. Google auth
 
 Development17 bundles Base Q5_1 plus Streaming Tiny Arabic, selecting a recognizer from the audio language. The measured mixed/Arabic diagnostic improves while preserving the English control; errors remain substantial and draft review is mandatory. Base uses Vulkan where supported; Arabic uses its supported CPU runtime and Base retains tested CPU fallback. The ledger now requests durable transaction syncing. Gradle verifies weights as build inputs; users have no additional recognition download or paid speech service. Exact identities, emulator results, failed attempts and remaining gates are in [DEV17_VALIDATION.md](docs/DEV17_VALIDATION.md) and [the hybrid ticket](docs/QA04_HYBRID_BUNDLED.md). No perfect-recognition or low-end speed claim is made.
 
-Development17 test-delivery candidates are137.71MB ARM64 and138.89MB x86, both below150MB. ARM is compiled/inspected only; x86 has current emulator runtime checks. Publication and final acceptance are separate. Sequential acceptance tickets are in [QA_TICKETS.md](docs/QA_TICKETS.md); the prior published private test update is [development16](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.16).
+Latest private test update: [development17](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.17),137.71MB ARM64 and138.89MB x86, both below150MB. ARM is compiled/inspected only; x86 has current emulator runtime checks. Server APK sizes/SHA256s are verified; final release remains withheld. Sequential acceptance tickets are in [QA_TICKETS.md](docs/QA_TICKETS.md).
 
 ## Version and release policy
 
