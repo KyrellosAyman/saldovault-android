@@ -56,7 +56,7 @@ class DriveFiles(private val context:Context,private val repo:VaultRepository,pr
                 require(row.audio==audio&&row.epoch==epoch) { "Unfinished backup no longer matches this wallet or audio choice" }
                 store.verify(row,password);guard()
             }else {
-                val folder=DriveFolder(jsonTransport).ensure(token);guard();val snapshotAt=Instant.now().toString()
+                val folder=DriveFolder(jsonTransport).ensure(token,::guard);guard();val snapshotAt=Instant.now().toString()
                 val file=PortableBackup(context,repo).create(password.copyOf(),audio)
                 try { guard();row=store.create(file,account,audio,epoch,folder,snapshotAt) }finally { file.delete() }
             }

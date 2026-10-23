@@ -190,6 +190,26 @@ class DriveUploadRecoveryTest {
             assertFalse(server.verified);val row=requireNotNull(store.load(account));assertEquals("qa09_uploaded",row.remoteId);assertTrue(store.payload(row).isFile);assertEquals(before,entriesHash());assertEquals(prior.setting("backupLastSuccess",""),repo.metadata(listOf("setting")).setting("backupLastSuccess",""))
         }finally { store.load(account)?.let(store::clear);repo.dao.deleteDocument(id);if(binding==null)repo.dao.deleteDocument("device:driveAccount")else repo.dao.document(binding);repo.setting("backupAudio",prior.setting("backupAudio","false"));repo.setting("backupLastSuccess",prior.setting("backupLastSuccess",""));check(root.deleteRecursively()) }
     }
+    @Test fun accountSelectionDuringFolderLookupCannotCreateOrUploadIntoOldAccount()=runBlocking {
+        repo.seed();val binding=repo.dao.document("device:driveAccount");val before=entriesHash()
+        val permissionId="qa09-folder-"+UUID.randomUUID();val account=DriveUploadCheckpoint.account(permissionId);val store=DriveUploadCheckpoint(context)
+        var folderCreates=0;var streamRequests=0;val password="Synthetic recovery 2026".toCharArray()
+        val json=DriveJsonTransport { url,method,_,_->
+            when {
+                URL(url).path.endsWith("/about")->JSONObject().put("user",JSONObject().put("permissionId",permissionId)).toString().toByteArray()
+                method=="GET"->{runBlocking { repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account","b".repeat(64)).put("revision",UUID.randomUUID().toString()).toString())) };"""{"files":[]}""".toByteArray()}
+                else->{assertEquals("POST",method);folderCreates++;"""{"id":"qa09_stale_folder"}""".toByteArray()}
+            }
+        }
+        val stream=object:DriveStreamTransport {
+            override fun request(url:String,method:String,token:String?,headers:Map<String,String>,length:Long,write:((OutputStream)->Unit)?,read:((InputStream)->Unit)?):SafeHttp.Response { streamRequests++;error("Stale account started a backup stream") }
+        }
+        try {
+            repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account",account).put("revision",UUID.randomUUID().toString()).toString()))
+            try { DriveFiles(context,repo,stream,json).upload("synthetic-token",password);fail("Old account continued after folder lookup") }catch(expected:DriveAccountChanged){}
+            assertEquals("Account switch during lookup must stop folder creation",0,folderCreates);assertEquals(0,streamRequests);assertNull(store.load(account));assertEquals(before,entriesHash());assertTrue(password.all { it=='\u0000' })
+        }finally { password.fill('\u0000');store.load(account)?.let(store::clear);if(binding==null)repo.dao.deleteDocument("device:driveAccount")else repo.dao.document(binding) }
+    }
     @Test fun authenticatedTokenForAnotherAccountCannotStartUpload()=runBlocking {
         repo.seed();val prior=repo.metadata(listOf("setting"));val binding=repo.dao.document("device:driveAccount");val store=DriveUploadCheckpoint(context)
         val root=File(context.noBackupFilesDir,"qa09-fake-"+UUID.randomUUID()).apply { check(mkdir()) };val server=Server(root).apply { interrupt=false };val account=DriveUploadCheckpoint.account(server.permissionId)
