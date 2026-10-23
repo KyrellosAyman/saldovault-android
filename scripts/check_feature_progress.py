@@ -1,0 +1,51 @@
+"""Check the dashboard's embedded ticket register without browser dependencies."""
+import json
+import re
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+
+
+def check():
+    root = Path(__file__).resolve().parents[1]
+    html = (root / "features_progress.html").read_text(encoding="utf8")
+    match = re.search(r'<script type="application/json" id="feature-data">(.*?)</script>', html, re.S)
+    if not match:
+        raise ValueError("Missing embedded feature register")
+    data = json.loads(match[1])
+    if data["schema"] != 1 or datetime.fromisoformat(data["updatedAt"]).tzinfo is None:
+        raise ValueError("Invalid schema or timestamp")
+    features = data["features"]
+    tickets = [ticket for feature in features for ticket in feature["tickets"]]
+    identities = [row["id"] for row in features + tickets]
+    if len(identities) != len(set(identities)):
+        raise ValueError("Duplicate feature or ticket ID")
+    statuses = {"verified", "active", "review", "queued", "blocked", "finding", "rejected"}
+    ticket_ids = {ticket["id"] for ticket in tickets}
+    paths = list(data["sources"])
+    for feature in features:
+        if not feature["tickets"] or not feature["name"] or not feature["summary"]:
+            raise ValueError(f"Incomplete feature {feature['id']}")
+        if feature.get("code"):
+            paths.append(feature["code"])
+    for ticket in tickets:
+        if ticket["status"] not in statuses or not ticket["title"] or not ticket["accept"]:
+            raise ValueError(f"Incomplete ticket {ticket['id']}")
+        if any(not isinstance(item, str) or not item.strip() for item in ticket["accept"]):
+            raise ValueError(f"Empty acceptance criterion in {ticket['id']}")
+        if ticket["status"] == "verified" and not (ticket.get("scope") and ticket.get("evidence")):
+            raise ValueError(f"Verified ticket lacks scope/evidence: {ticket['id']}")
+        if not set(ticket.get("depends", [])) <= ticket_ids or ticket["id"] in ticket.get("depends", []):
+            raise ValueError(f"Invalid dependency in {ticket['id']}")
+        paths.extend(ticket.get("evidence", []))
+    for path in paths:
+        target = (root / path).resolve()
+        if not target.is_relative_to(root) or not target.is_file():
+            raise ValueError(f"Invalid or missing reference: {path}")
+    print(json.dumps({"features": len(features), "tickets": len(tickets),
+                      "statuses": dict(Counter(t["status"] for t in tickets)),
+                      "references": len(set(paths))}, indent=2))
+
+
+if __name__ == "__main__":
+    check()

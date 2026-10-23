@@ -9,3 +9,4 @@
 - Every meaningful change needs appropriate tests. Record implemented, tested and blocked independently in docs/RELEASE_GATES.md. Unverified real-device/OAuth/audio results remain unverified.
 - Final release requires all mandatory gates to pass. On 21 October 2026 the owner explicitly approved labelled test APK delivery for their own phone testing; keep its limitations clear and never call it a completed release. Development commits and internal test APKs are permitted.
 - Signing/recovery secrets and real financial data never enter Git or test fixtures.
+- Keep `features_progress.html` synchronized when ticket evidence or blockers change. Follow `docs/FEATURE_PROGRESS.md`; scoped historical passes must retain their build identities.

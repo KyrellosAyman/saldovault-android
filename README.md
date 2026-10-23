@@ -3,6 +3,7 @@ Current development19 TEST candidate: [validation and exact APK identities](docs
 # SaldoVault Android
 
 Native implementation of the approved Black Gold / Porcelain money manager.
+Feature scope and acceptance tickets: [progress dashboard](features_progress.html), with [maintenance notes](docs/FEATURE_PROGRESS.md).
 Package identity: `com.saldovault.app`. Minimum Android 9; target Android 16. ARM64 and x86_64 binaries compile; ARM64 phone acceptance remains pending.
 
 ## Project structure
