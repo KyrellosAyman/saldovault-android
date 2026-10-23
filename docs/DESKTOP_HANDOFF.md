@@ -1,6 +1,10 @@
 # Continue SaldoVault on Codex Desktop
 
-## Current Desktop checkpoint,23 October2026
+## Current Desktop checkpoint, 23 October 2026: development18
+
+The next private TEST update is0.1.0-dev.18/code18/schema1, with the same owner signer and stable package. QA-04C8 fixes false capture errors on transcription restart and preserves earlier genuine capture warnings. Exact candidate01 sizes, hashes, builds, new-process RED/GREEN,71-case regression, Maestro/native screenshots, signed update and native offline mixed/safety recovery results are in DEV18_VALIDATION.md. ARM64 remains BUILD-ONLY; all device actions use isolated synthetic emulators. Models are unchanged and inaccurate cases still require review. Budget loading remains unresolved after bounded non-reproduction; live OAuth/Drive, long/ARM speech and the full mandatory release gates remain open. Development17 and its published identity are immutable history.
+
+## Historical development17 checkpoint, 23 October 2026
 
 The existing restored clone remains on main with its full history and verified private KyrellosAyman/saldovault-android remote. [Development17/schema1 candidate02](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.17) is published as a private TEST prerelease, with source tag c777372b8c22bff524e2951449ec3876478ed2e5 and server asset sizes/SHA256s verified. It integrates bundled Base/Streaming Tiny Arabic recognition under150MB per ABI, with no extra recognition download or paid service. ARM64 is build/inspection only; x86 has current emulator and owner-signed minified execution. GPU is used where supported; the pinned Arabic runtime remains CPU. Read DEV17_VALIDATION.md and QA04_HYBRID_BUNDLED.md for exact identities, measured quality/latency, failed attempts and test-delivery status. Never overwrite existing candidate/tag identities.
 

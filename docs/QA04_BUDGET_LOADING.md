@@ -1,0 +1,11 @@
+# Budget loading follow-up
+
+Start at655944b722968bafc416f0476d1d248fde01f95c, after the verified development17 TEST publication. The prior budget assertion intermittently times out with only title/Month/Done in its dialog; the independently calculated historical scoped total is correct. Current normal05 passes71/71, so neither arithmetic nor the earlier loading failure is assumed fixed.
+
+Scope: reproduce the existing budget case with its unchanged30-second money assertion and current failure-only clock diagnostic. Run the five PersonalScreensTest methods up to three times, stopping on the first budget failure. If they do not reproduce, run the existing71-case normal selection once to retain its matched preceding context. Preserve each complete result. Add only the smallest observation needed at the demonstrated failing boundary; no production change without a supported cause.
+
+Acceptance: native budget detail shows1250EGP spending and250EGP overspend for the25EUR/category/account fixture at its saved historical50EGP rate. Retain exact financial, graph, original-entry and conversion checks. A fix needs an owning failure followed by the same case passing, relevant regression and a visible native check. No timeout increase, result substitution, data reset, dependency or new architecture is planned. If the failure remains unreproduced after the bounded runs, record that limit and continue another feasible release gap rather than claim a fix.
+
+Use the existing debug AVD with host GPU graphics, synthetic data and version17 debug/test identities from test-identities-15.json. Do not touch the owner-signed installation or published tag/APKs. The settled owner-emulator shutdown log appended after publication is retained separately from this budget investigation.
+
+Bounded result,23 October2026: unchanged installed app/test passed focused5/5 in34.877s,5/5 in33.105s and5/5 in43.735s, then the full existing selection71/71 in145.523s. The budget assertion passed in each run. Failure-only clock diagnostics were not triggered. No budget production/test change was made. This does not explain or close the historical intermittent loading failure; it remains an open follow-up with original failures preserved. Continue the independently identified speech startup classification gap rather than repeat an unreproduced case indefinitely.

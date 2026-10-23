@@ -1,3 +1,5 @@
+Current development18 experimental TEST update: [validation and exact APK identities](docs/DEV18_VALIDATION.md), [private test release](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.18). Startup speech recovery is corrected; models and measured quality are unchanged. ARM64 is BUILD-ONLY and final release remains withheld. Earlier checkpoint notes below retain their version-specific evidence.
+
 # SaldoVault Android
 
 Native implementation of the approved Black Gold / Porcelain money manager.
