@@ -1,0 +1,48 @@
+{
+  "runtime": "ai.moonshine:moonshine-voice:0.1.5",
+  "aarSha256": "ee2d95c21150683c743db8f3aef66281fd5408bcefc94be3ca1d2545ada1f571",
+  "sourcePin": "234f60faa0eb388b01cdf7e60aca232af37aefda",
+  "jniSourceSha256": "5d21e752ecb54af057a1837a7180fe440ac7fbc0a9e59373021f42b8dc84ee8f",
+  "ndk": "27.0.12077973",
+  "jni64BitFunctionOffsets": {
+    "GetArrayLength": "0x558",
+    "GetFloatArrayElements": "0x5e8",
+    "ReleaseFloatArrayElements": "0x628"
+  },
+  "symbols": [
+    {
+      "abi": "arm64-v8a",
+      "binarySha256": "08f81c6f173df3929a5a4977db7fa8488358038dafdadd3ac0b17df233f2d357",
+      "symbol": "Java_ai_moonshine_voice_JNI_moonshineTranscribeWithoutStreaming",
+      "address": "0xaed0",
+      "size": 320,
+      "disassembly": "arm64-v8a-moonshineTranscribeWithoutStreaming.asm.txt"
+    },
+    {
+      "abi": "arm64-v8a",
+      "binarySha256": "08f81c6f173df3929a5a4977db7fa8488358038dafdadd3ac0b17df233f2d357",
+      "symbol": "Java_ai_moonshine_voice_JNI_moonshineAddAudioToStream",
+      "address": "0xc1c8",
+      "size": 252,
+      "disassembly": "arm64-v8a-moonshineAddAudioToStream.asm.txt"
+    },
+    {
+      "abi": "x86_64",
+      "binarySha256": "ed5f999e08b69fe89ab80873420778f82c7f854713c9fca78ea5dbe6c5703688",
+      "symbol": "Java_ai_moonshine_voice_JNI_moonshineTranscribeWithoutStreaming",
+      "address": "0xafa0",
+      "size": 270,
+      "disassembly": "x86_64-moonshineTranscribeWithoutStreaming.asm.txt"
+    },
+    {
+      "abi": "x86_64",
+      "binarySha256": "ed5f999e08b69fe89ab80873420778f82c7f854713c9fca78ea5dbe6c5703688",
+      "symbol": "Java_ai_moonshine_voice_JNI_moonshineAddAudioToStream",
+      "address": "0xc240",
+      "size": 206,
+      "disassembly": "x86_64-moonshineAddAudioToStream.asm.txt"
+    }
+  ],
+  "interpretation": "Both inspected native entry points call GetFloatArrayElements and have no corresponding ReleaseFloatArrayElements on their visible normal/error returns. Helper on successful batch conversion receives transcript only, not original array/pointer. This matches pinned source. JNI contract requires release even when isCopy is false.",
+  "scope": "Static ownership audit only; no runtime growth or long-session qualification yet."
+}

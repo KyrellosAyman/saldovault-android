@@ -1,0 +1,136 @@
+package com.saldovault.app
+
+import android.os.Build
+import android.os.Debug
+import android.os.SystemClock
+import ai.moonshine.voice.JNI
+import ai.moonshine.voice.Transcriber
+import ai.moonshine.voice.TranscriberOption
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.saldovault.app.speech.BundledSpeech
+import com.saldovault.app.speech.WhisperNative
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.security.MessageDigest
+
+/** Explicit synthetic emulator comparison; never included in ordinary regressions. */
+@RunWith(AndroidJUnit4::class)
+class MoonshineComparisonPhase {
+    private fun hash(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
+    private fun pcm(wav:ByteArray):FloatArray {
+        val b=ByteBuffer.wrap(wav).order(ByteOrder.LITTLE_ENDIAN)
+        require(String(wav,0,4)=="RIFF"&&String(wav,8,4)=="WAVE")
+        var offset=12;var format=false
+        while(offset+8<=wav.size) {
+            val n=b.getInt(offset+4);require(n>=0&&offset+8L+n<=wav.size)
+            when(String(wav,offset,4)) {
+                "fmt "->{require(n>=16&&b.getShort(offset+8).toInt()==1&&b.getShort(offset+10).toInt()==1&&b.getInt(offset+12)==16000&&b.getShort(offset+22).toInt()==16);format=true}
+                "data"->{require(format&&n%2==0);b.position(offset+8);return FloatArray(n/2){b.short/32768f}}
+            }
+            offset+=8+n+n%2
+        }
+        error("Missing pinned PCM")
+    }
+    @Test fun comparesPinnedPublicClipsOffline() {
+        val instrumentation=InstrumentationRegistry.getInstrumentation()
+        val context=instrumentation.targetContext
+        val args=InstrumentationRegistry.getArguments()
+        val engine=requireNotNull(args.getString("evaluationEngine"));require(engine in listOf("whisper","moonshine"))
+        val label=requireNotNull(args.getString("evaluationLabel"));require(Regex("[a-z0-9-]{1,40}").matches(label))
+        assertTrue(Build.HARDWARE in listOf("ranchu","goldfish"))
+        assertTrue(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        val fixtures=JSONArray()
+        for((folder,revision,group) in listOf(
+            Triple("codeswitch-eg","1cc5950241e02500c43e39e8f37cce93c2dca5fb","codeswitch"),
+            Triple("codeswitch-validation","1cc5950241e02500c43e39e8f37cce93c2dca5fb","codeswitch-validation"),
+            Triple("fleurs-ar-eg","70bb2e84b976b7e960aa89f1c648e09c59f894dd","arabic"))) {
+            val manifest=JSONObject(File(context.filesDir,"$folder/manifest.json").readText());assertEquals(revision,manifest.getString("revision"))
+            val files=manifest.getJSONArray("files");assertEquals(3,files.length())
+            for(i in 0 until files.length())fixtures.put(JSONObject(files.getJSONObject(i).toString()).put("folder",folder).put("group",group))
+        }
+        fixtures.put(JSONObject().put("folder","").put("group","english").put("file","jfk.wav")
+            .put("sha256","e970188761c259e25ecbdaff084ceed899aad022e021fd33b8e228982c73aeb5")
+            .put("reference","And so my fellow Americans ask not what your country can do for you ask what you can do for your country"))
+        val rows=JSONArray();val result=File(context.filesDir,"qa-$label-comparison.json")
+        assertFalse("Use a fresh evaluation label",result.exists())
+        val report=JSONObject().put("scope","Public diagnostic clips, not held-out financial accuracy or hardware performance")
+            .put("sdk",Build.VERSION.SDK_INT).put("abi",Build.SUPPORTED_ABIS.first()).put("engine",engine).put("runs",rows)
+        var whisper=0L;var moonshine:Transcriber?=null
+        try {
+            val loaded=SystemClock.elapsedRealtimeNanos()
+            if(engine=="whisper")whisper=BundledSpeech.open(context) else {
+                val assets=instrumentation.context.assets
+                val pins=JSONObject(assets.open("moonshine/model-provenance.json").bufferedReader().use { it.readText() }).getJSONArray("files")
+                assertEquals(8,pins.length())
+                val models=linkedMapOf<String,ByteArray>()
+                for(i in 0 until pins.length()) {
+                    val pin=pins.getJSONObject(i);val name=pin.getString("file");require(Regex("[a-z_.]+").matches(name))
+                    val data=assets.open("moonshine/$name").use { it.readBytes() }
+                    assertEquals(pin.getLong("bytes"),data.size.toLong());assertEquals(pin.getString("sha256"),hash(data));models[name]=data
+                }
+                moonshine=Transcriber(listOf(TranscriberOption("max_tokens_per_second","13.0"),TranscriberOption("ort_providers","cpu")))
+                moonshine.loadFromMemory(models,JNI.MOONSHINE_MODEL_ARCH_TINY_STREAMING)
+                assertTrue(moonshine.isLoaded)
+            }
+            if(engine=="whisper")assertTrue(whisper!=0L)
+            report.put("loadMs",(SystemClock.elapsedRealtimeNanos()-loaded)/1e6).put("pssAfterLoadKb",Debug.getPss())
+            for(i in 0 until fixtures.length()) {
+                val f=fixtures.getJSONObject(i);val path=listOf(f.getString("folder"),f.getString("file")).filter { it.isNotEmpty() }.joinToString("/")
+                val bytes=File(context.filesDir,path).readBytes();assertEquals(f.getString("sha256"),hash(bytes));val samples=pcm(bytes)
+                try {
+                    val begun=SystemClock.elapsedRealtimeNanos();var complete:Boolean?=null
+                    val text=if(engine=="whisper")String(requireNotNull(WhisperNative.transcribe(whisper,samples,2))) else {
+                        val transcript=requireNotNull(moonshine!!.transcribeWithoutStreaming(samples,16000))
+                        complete=transcript.lines.isNotEmpty()&&transcript.lines.all { it.isComplete }
+                        transcript.text()
+                    }
+                    rows.put(JSONObject().put("model",engine).put("file",f.getString("file")).put("group",f.getString("group"))
+                        .put("reference",f.getString("reference")).put("transcript",text).put("audioSeconds",samples.size/16000.0)
+                        .put("elapsedMs",(SystemClock.elapsedRealtimeNanos()-begun)/1e6).put("reportedLineComplete",complete?:JSONObject.NULL)
+                        .put("reachedEOS",JSONObject.NULL).put("pssKb",Debug.getPss()))
+                    result.writeText(report.toString(2))
+                }finally { bytes.fill(0);samples.fill(0f) }
+            }
+            assertEquals(10,rows.length())
+            for(i in 0 until rows.length()) {
+                val row=rows.getJSONObject(i);assertTrue("Empty ${row.getString("file")}",row.getString("transcript").isNotBlank())
+                if(engine=="moonshine")assertTrue("Unfinished ${row.getString("file")}",row.getBoolean("reportedLineComplete"))
+            }
+        }catch(e:Throwable) { report.put("failure",e.javaClass.name+": "+e.message);throw e }
+        finally { if(whisper!=0L)WhisperNative.close(whisper);moonshine?.close();result.writeText(report.toString(2)) }
+    }
+
+    @Test fun checksInvalidHandlePcmOwnership() {
+        assertTrue(Build.HARDWARE in listOf("ranchu","goldfish"))
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        val label=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
+        require(Regex("[a-z0-9-]{1,40}").matches(label))
+        val result=File(context.filesDir,"qa-$label-ownership.json");assertFalse(result.exists())
+        val rows=JSONArray();val report=JSONObject().put("groups",rows)
+        val manifest=JSONObject(File(context.filesDir,"codeswitch-eg/manifest.json").readText())
+        assertEquals("1cc5950241e02500c43e39e8f37cce93c2dca5fb",manifest.getString("revision"))
+        val fixture=manifest.getJSONArray("files").getJSONObject(0)
+        val wav=File(context.filesDir,"codeswitch-eg/"+fixture.getString("file")).readBytes()
+        assertEquals(fixture.getString("sha256"),hash(wav));val samples=pcm(wav)
+        try {
+            assertTrue(JNI.moonshineGetVersion()>0)
+            for(mode in listOf("batch-error","stream-error")) {
+                fun call() { if(mode=="batch-error")assertNull(JNI.moonshineTranscribeWithoutStreaming(-1,samples,16000,0)) else assertEquals(JNI.MOONSHINE_ERROR_INVALID_HANDLE,JNI.moonshineAddAudioToStream(-1,-1,samples,16000,0)) }
+                repeat(4){call()};System.gc();System.runFinalization();SystemClock.sleep(150)
+                val before=Debug.getNativeHeapAllocatedSize();val beforePss=Debug.getPss();val observations=JSONArray()
+                repeat(64){i->call();if((i+1)%8==0)observations.put(JSONObject().put("calls",i+1).put("nativeBytes",Debug.getNativeHeapAllocatedSize()))}
+                System.gc();System.runFinalization();SystemClock.sleep(150)
+                rows.put(JSONObject().put("mode",mode).put("calls",64).put("pcmBytesPerCall",samples.size*4).put("nativeBefore",before).put("nativeAfter",Debug.getNativeHeapAllocatedSize()).put("pssBeforeKb",beforePss).put("pssAfterKb",Debug.getPss()).put("observations",observations))
+                result.writeText(report.toString(2))
+            }
+        }catch(e:Throwable){report.put("failure",e.javaClass.name+": "+e.message);throw e}
+        finally {samples.fill(0f);wav.fill(0);result.writeText(report.toString(2))}
+    }
+}

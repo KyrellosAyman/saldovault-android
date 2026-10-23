@@ -1,0 +1,48 @@
+[
+  {
+    "abi": "x86_64",
+    "command": [
+      "C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\ndk\\27.0.12077973\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\clang++.exe",
+      "--target=x86_64-linux-android28",
+      "--sysroot=C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\ndk\\27.0.12077973\\toolchains\\llvm\\prebuilt\\windows-x86_64\\sysroot",
+      "-std=c++17",
+      "-O2",
+      "-fPIC",
+      "-shared",
+      "-static-libstdc++",
+      "-Wl,-soname,libmoonshine-jni.so,-z,max-page-size=16384,--no-undefined",
+      "-I..\\artifacts\\moonshine-runtime-audit\\patched-wrapper\\include",
+      "..\\artifacts\\moonshine-runtime-audit\\patched-wrapper\\moonshine-jni.cpp",
+      "-L..\\artifacts\\moonshine-runtime-audit\\patched-wrapper\\lib\\x86_64",
+      "-lmoonshine",
+      "-llog",
+      "-o",
+      "..\\artifacts\\moonshine-runtime-audit\\patched-wrapper\\lib\\x86_64\\libmoonshine-jni.so"
+    ],
+    "bytes": 135696,
+    "sha256": "cc8f8948a524d6021df38861405fbacea9533c8699d7e5b4de17f5618ad903df"
+  },
+  {
+    "abi": "arm64-v8a",
+    "command": [
+      "C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\ndk\\27.0.12077973\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\clang++.exe",
+      "--target=aarch64-linux-android28",
+      "--sysroot=C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\ndk\\27.0.12077973\\toolchains\\llvm\\prebuilt\\windows-x86_64\\sysroot",
+      "-std=c++17",
+      "-O2",
+      "-fPIC",
+      "-shared",
+      "-static-libstdc++",
+      "-Wl,-soname,libmoonshine-jni.so,-z,max-page-size=16384,--no-undefined",
+      "-I..\\artifacts\\moonshine-runtime-audit\\patched-wrapper\\include",
+      "..\\artifacts\\moonshine-runtime-audit\\patched-wrapper\\moonshine-jni.cpp",
+      "-L..\\artifacts\\moonshine-runtime-audit\\patched-wrapper\\lib\\arm64-v8a",
+      "-lmoonshine",
+      "-llog",
+      "-o",
+      "..\\artifacts\\moonshine-runtime-audit\\patched-wrapper\\lib\\arm64-v8a\\libmoonshine-jni.so"
+    ],
+    "bytes": 137000,
+    "sha256": "02ccd58f20de7f37d227740e1c452bf283cceae6cea2c46e61d0bd86f45d51a0"
+  }
+]

@@ -1,0 +1,27 @@
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index a467890..60a534a 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -33,6 +33,7 @@ android {
+     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+     androidResources { noCompress += "bin" }
+     sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/speechAssets"))
++    sourceSets.getByName("androidTest").assets.srcDir(layout.buildDirectory.dir("generated/acousticSpeechQaAssets"))
+     testOptions { unitTests.isReturnDefaultValues = true }
+ }
+ 
+@@ -65,7 +66,14 @@ val prepareBundledSpeech by tasks.registering {
+     }
+ }
+ tasks.named("preBuild").configure { dependsOn(prepareBundledSpeech) }
++
++val prepareAcousticSpeechQa by tasks.registering(Copy::class) {
++    from(rootDir.parentFile.resolve("artifacts/moonshine-streaming-tiny-ar-26-08-24")) { into("moonshine") }
++    into(layout.buildDirectory.dir("generated/acousticSpeechQaAssets"))
++}
++tasks.matching { it.name=="mergeDebugAndroidTestAssets" }.configureEach { dependsOn(prepareAcousticSpeechQa) }
+ dependencies {
++    androidTestImplementation(files(rootDir.parentFile.resolve("artifacts/moonshine-runtime-audit/moonshine-voice-0.1.5-pcm-owned-03.aar")))
+     implementation(project(":core"))
+     implementation(platform("androidx.compose:compose-bom:2025.10.01"))
+     implementation("androidx.activity:activity-compose:1.11.0")

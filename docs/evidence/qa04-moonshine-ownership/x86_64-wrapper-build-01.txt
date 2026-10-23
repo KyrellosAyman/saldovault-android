@@ -1,0 +1,9 @@
+..\artifacts\moonshine-runtime-audit\patched-wrapper\moonshine-jni.cpp:542:31: error: no matching function for call to 'moonshine_transcribe_without_streaming'
+  542 |     int transcription_error = moonshine_transcribe_without_streaming(
+      |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+..\artifacts\moonshine-runtime-audit\patched-wrapper\include/moonshine-c-api.h:597:26: note: candidate function not viable: 2nd argument ('const float *') would lose const qualifier
+  597 | MOONSHINE_EXPORT int32_t moonshine_transcribe_without_streaming(
+      |                          ^
+  598 |     int32_t transcriber_handle, float *audio_data, uint64_t audio_length,
+      |                                 ~~~~~~~~~~~~~~~~~
+1 error generated.

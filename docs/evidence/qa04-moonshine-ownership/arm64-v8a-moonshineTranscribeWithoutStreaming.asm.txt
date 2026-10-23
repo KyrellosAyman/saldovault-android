@@ -1,0 +1,86 @@
+
+..\artifacts\moonshine-runtime-audit\arm64-v8a-libmoonshine-jni.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+000000000000aed0 <Java_ai_moonshine_voice_JNI_moonshineTranscribeWithoutStreaming>:
+    aed0: d10183ff     	sub	sp, sp, #0x60
+    aed4: a9017bfd     	stp	x29, x30, [sp, #0x10]
+    aed8: f90013f9     	str	x25, [sp, #0x20]
+    aedc: a9035ff8     	stp	x24, x23, [sp, #0x30]
+    aee0: a90457f6     	stp	x22, x21, [sp, #0x40]
+    aee4: a9054ff4     	stp	x20, x19, [sp, #0x50]
+    aee8: 910043fd     	add	x29, sp, #0x10
+    aeec: d53bd059     	mrs	x25, TPIDR_EL0
+    aef0: 2a0503f4     	mov	w20, w5
+    aef4: 2a0403f5     	mov	w21, w4
+    aef8: f9401728     	ldr	x8, [x25, #0x28]
+    aefc: aa0303f8     	mov	x24, x3
+    af00: aa0003f3     	mov	x19, x0
+    af04: 2a0203f6     	mov	w22, w2
+    af08: f90007e8     	str	x8, [sp, #0x8]
+    af0c: f9400008     	ldr	x8, [x0]
+    af10: f942f508     	ldr	x8, [x8, #0x5e8]
+    af14: aa0303e1     	mov	x1, x3
+    af18: aa1f03e2     	mov	x2, xzr
+    af1c: d63f0100     	blr	x8
+    af20: f9400268     	ldr	x8, [x19]
+    af24: aa0003f7     	mov	x23, x0
+    af28: f942ad08     	ldr	x8, [x8, #0x558]
+    af2c: aa1303e0     	mov	x0, x19
+    af30: aa1803e1     	mov	x1, x24
+    af34: d63f0100     	blr	x8
+    af38: 93407c02     	sxtw	x2, w0
+    af3c: f90003ff     	str	xzr, [sp]
+    af40: 910003e5     	mov	x5, sp
+    af44: 2a1603e0     	mov	w0, w22
+    af48: aa1703e1     	mov	x1, x23
+    af4c: 2a1503e3     	mov	w3, w21
+    af50: 2a1403e4     	mov	w4, w20
+    af54: 94003537     	bl	0x18430 <moonshine_transcribe_without_streaming@plt>
+    af58: 34000060     	cbz	w0, 0xaf64 <Java_ai_moonshine_voice_JNI_moonshineTranscribeWithoutStreaming+0x94>
+    af5c: aa1f03e0     	mov	x0, xzr
+    af60: 14000004     	b	0xaf70 <Java_ai_moonshine_voice_JNI_moonshineTranscribeWithoutStreaming+0xa0>
+    af64: f94003e1     	ldr	x1, [sp]
+    af68: aa1303e0     	mov	x0, x19
+    af6c: 94000029     	bl	0xb010 <Java_ai_moonshine_voice_JNI_moonshineTranscribeWithoutStreaming+0x140>
+    af70: f9401728     	ldr	x8, [x25, #0x28]
+    af74: f94007e9     	ldr	x9, [sp, #0x8]
+    af78: eb09011f     	cmp	x8, x9
+    af7c: 54000461     	b.ne	0xb008 <Java_ai_moonshine_voice_JNI_moonshineTranscribeWithoutStreaming+0x138>
+    af80: a9454ff4     	ldp	x20, x19, [sp, #0x50]
+    af84: f94013f9     	ldr	x25, [sp, #0x20]
+    af88: a94457f6     	ldp	x22, x21, [sp, #0x40]
+    af8c: a9435ff8     	ldp	x24, x23, [sp, #0x30]
+    af90: a9417bfd     	ldp	x29, x30, [sp, #0x10]
+    af94: 910183ff     	add	sp, sp, #0x60
+    af98: d65f03c0     	ret
+    af9c: 14000002     	b	0xafa4 <Java_ai_moonshine_voice_JNI_moonshineTranscribeWithoutStreaming+0xd4>
+    afa0: 14000001     	b	0xafa4 <Java_ai_moonshine_voice_JNI_moonshineTranscribeWithoutStreaming+0xd4>
+    afa4: aa0003f3     	mov	x19, x0
+    afa8: 7100043f     	cmp	w1, #0x1
+    afac: 54000221     	b.ne	0xaff0 <Java_ai_moonshine_voice_JNI_moonshineTranscribeWithoutStreaming+0x120>
+    afb0: aa1303e0     	mov	x0, x19
+    afb4: 940034cb     	bl	0x182e0 <__cxa_begin_catch@plt>
+    afb8: f9400008     	ldr	x8, [x0]
+    afbc: f9400908     	ldr	x8, [x8, #0x10]
+    afc0: d63f0100     	blr	x8
+    afc4: aa0003e3     	mov	x3, x0
+    afc8: 90ffffe1     	adrp	x1, 0x6000
+    afcc: 9101c021     	add	x1, x1, #0x70
+    afd0: f0ffffc2     	adrp	x2, 0x5000
+    afd4: 912c4842     	add	x2, x2, #0xb12
+    afd8: 528000c0     	mov	w0, #0x6                // =6
+    afdc: 940034c5     	bl	0x182f0 <__android_log_print@plt>
+    afe0: 940034c8     	bl	0x18300 <__cxa_end_catch@plt>
+    afe4: 17ffffde     	b	0xaf5c <Java_ai_moonshine_voice_JNI_moonshineTranscribeWithoutStreaming+0x8c>
+    afe8: aa0003f3     	mov	x19, x0
+    afec: 940034c5     	bl	0x18300 <__cxa_end_catch@plt>
+    aff0: f9401728     	ldr	x8, [x25, #0x28]
+    aff4: f94007e9     	ldr	x9, [sp, #0x8]
+    aff8: eb09011f     	cmp	x8, x9
+    affc: 54000061     	b.ne	0xb008 <Java_ai_moonshine_voice_JNI_moonshineTranscribeWithoutStreaming+0x138>
+    b000: aa1303e0     	mov	x0, x19
+    b004: 94002583     	bl	0x14610 <_ZNSt6__ndk112__hash_tableINS_17__hash_value_typeIiNS_6vectorINS2_IhNS_9allocatorIhEEEENS3_IS5_EEEEEENS_22__unordered_map_hasherIiS8_NS_4hashIiEENS_8equal_toIiEELb1EEENS_21__unordered_map_equalIiS8_SD_SB_Lb1EEENS3_IS8_EEE11__do_rehashILb1EEEvm+0x560>
+    b008: 940034c2     	bl	0x18310 <__stack_chk_fail@plt>
+    b00c: 97fff92e     	bl	0x94c4 <Java_ai_moonshine_voice_JNI_moonshineLoadTranscriberFromFiles+0x640>

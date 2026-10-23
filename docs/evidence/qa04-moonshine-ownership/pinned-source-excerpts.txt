@@ -1,0 +1,36 @@
+531: Java_ai_moonshine_voice_JNI_moonshineTranscribeWithoutStreaming(
+532:     JNIEnv *env, jobject /* this */, jint transcriber_handle,
+533:     jfloatArray audio_data, jint sample_rate, jint flags) {
+534:   try {
+535:     float *audio_data_ptr = env->GetFloatArrayElements(audio_data, nullptr);
+536:     size_t audio_data_size = env->GetArrayLength(audio_data);
+537:     struct transcript_t *transcript = nullptr;
+538:     int transcription_error = moonshine_transcribe_without_streaming(
+539:         transcriber_handle, audio_data_ptr, audio_data_size, sample_rate, flags,
+540:         &transcript);
+541:     if (transcription_error != 0) {
+542:       return nullptr;
+543:     }
+544:     return c_transcript_to_jobject(env, transcript);
+545:   } catch (const std::exception &e) {
+546:     ALOGE("moonshineTranscribeWithoutStreaming: %s\n", e.what());
+547:     return nullptr;
+548:   }
+549: }
+643: Java_ai_moonshine_voice_JNI_moonshineAddAudioToStream(
+644:     JNIEnv *env, jobject /* this */, jint transcriber_handle,
+645:     jint stream_handle, jfloatArray audio_data, jint sample_rate, jint flags) {
+646:   try {
+647:     if (audio_data == nullptr) {
+648:       return MOONSHINE_ERROR_INVALID_ARGUMENT;
+649:     }
+650:     float *audio_data_ptr = env->GetFloatArrayElements(audio_data, nullptr);
+651:     size_t audio_data_size = env->GetArrayLength(audio_data);
+652:     return moonshine_transcribe_add_audio_to_stream(
+653:         transcriber_handle, stream_handle, audio_data_ptr, audio_data_size,
+654:         sample_rate, flags);
+655:   } catch (const std::exception &e) {
+656:     ALOGE("moonshineAddAudioToStream: %s\n", e.what());
+657:     return MOONSHINE_ERROR_UNKNOWN;
+658:   }
+659: }

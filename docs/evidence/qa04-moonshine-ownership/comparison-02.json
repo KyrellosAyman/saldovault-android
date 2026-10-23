@@ -1,0 +1,26 @@
+{
+  "exactTranscripts": true,
+  "allTenCompleteNonempty": true,
+  "baselineMs": 2892.9965540000003,
+  "candidateMs": 2855.3979419999996,
+  "inferenceRatio": 0.9870035752555547,
+  "speedGate": true,
+  "growth": [
+    {
+      "mode": "batch-error",
+      "originalNativeGrowthBytes": -1888,
+      "candidateNativeGrowthBytes": -1408,
+      "candidatePssGrowthKb": 594
+    },
+    {
+      "mode": "stream-error",
+      "originalNativeGrowthBytes": 112,
+      "candidateNativeGrowthBytes": 269104,
+      "candidatePssGrowthKb": -2141
+    }
+  ],
+  "candidateGrowthGate": true,
+  "measuredLeakReduction": "inconclusive; original native heap growth did not reach frozen8MB threshold",
+  "staticOwnershipCorrection": "Both altered entry points use scoped owned copies instead of unreleased borrowed arrays.",
+  "candidateEdgeChecksPassed": true
+}

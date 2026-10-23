@@ -58,6 +58,8 @@ QA-04C4 completes and rejects the pinned Egyptian Arabic/English fine-tuned Smal
 
 QA-04C5 qualifies one whole-clip acoustic selector diagnostically: Base language detection routes Arabic to Moonshine and English to Base. Mixed edits83→58/98, read Arabic24→11/69 and English stays0/22. Final Vulkan trial takes2.591s versus fresh Base CPU81.266s; revised real-refusal CPU fallback repeats67.646/66.608s with identical outputs. Both file/asset reopen paths pass six cycles each on GPU and fallback. Retain only two CPU retry lines preserving the existing flash-attention setting; archive/remove the routing prototype pending a merged sub150MB consumer, exact-runtime array ownership correction and lifecycle tests. Retained debug/test/R8 build passes, unchanged JVM reports165 cases, lint0errors/24warnings, current bundled offline smoke1/1. See QA04_ACOUSTIC_ROUTING.md. No new owner APK or broader accuracy acceptance.
 
+QA-04C6 confirms the actual0.1.5 JNI borrowed-PCM ownership defect on both packaged ABIs, and qualifies a narrow scoped-copy wrapper correction. Original common harness2/2 and candidate3/3 pass; all ten transcripts match exactly,2.855s versus2.893s, null/empty boundaries pass and128 measured invalid-handle calls stay below the fixed native-growth ceiling. Measured leak reduction is inconclusive because the original does not exhibit the predeclared growth. No production dependency/model change. Normal test restored, current bundled offline smoke1/1. See QA04_MOONSHINE_OWNERSHIP.md. Merged consumer size, lifecycle and long-session gates remain open.
+
 ## QA-05: Live Google Drive acceptance
 
 Status: queued; owner-controlled OAuth registration/account access is an external prerequisite. No billing activation is authorized.

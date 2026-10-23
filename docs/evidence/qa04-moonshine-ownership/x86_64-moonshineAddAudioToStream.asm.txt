@@ -1,0 +1,71 @@
+
+..\artifacts\moonshine-runtime-audit\x86_64-libmoonshine-jni.so:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+000000000000c240 <Java_ai_moonshine_voice_JNI_moonshineAddAudioToStream>:
+    c240: 55                           	pushq	%rbp
+    c241: 48 89 e5                     	movq	%rsp, %rbp
+    c244: 41 57                        	pushq	%r15
+    c246: 41 56                        	pushq	%r14
+    c248: 41 55                        	pushq	%r13
+    c24a: 41 54                        	pushq	%r12
+    c24c: 53                           	pushq	%rbx
+    c24d: 50                           	pushq	%rax
+    c24e: 4d 85 c0                     	testq	%r8, %r8
+    c251: 74 4b                        	je	0xc29e <Java_ai_moonshine_voice_JNI_moonshineAddAudioToStream+0x5e>
+    c253: 4d 89 c4                     	movq	%r8, %r12
+    c256: 41 89 ce                     	movl	%ecx, %r14d
+    c259: 41 89 d7                     	movl	%edx, %r15d
+    c25c: 48 89 fb                     	movq	%rdi, %rbx
+    c25f: 44 89 4d d4                  	movl	%r9d, -0x2c(%rbp)
+    c263: 48 8b 07                     	movq	(%rdi), %rax
+    c266: 4c 89 c6                     	movq	%r8, %rsi
+    c269: 31 d2                        	xorl	%edx, %edx
+    c26b: ff 90 e8 05 00 00            	callq	*0x5e8(%rax)
+    c271: 49 89 c5                     	movq	%rax, %r13
+    c274: 48 8b 03                     	movq	(%rbx), %rax
+    c277: 48 89 df                     	movq	%rbx, %rdi
+    c27a: 4c 89 e6                     	movq	%r12, %rsi
+    c27d: ff 90 58 05 00 00            	callq	*0x558(%rax)
+    c283: 44 8b 4d 10                  	movl	0x10(%rbp), %r9d
+    c287: 48 63 c8                     	movslq	%eax, %rcx
+    c28a: 44 89 ff                     	movl	%r15d, %edi
+    c28d: 44 89 f6                     	movl	%r14d, %esi
+    c290: 4c 89 ea                     	movq	%r13, %rdx
+    c293: 44 8b 45 d4                  	movl	-0x2c(%rbp), %r8d
+    c297: e8 94 cd 00 00               	callq	0x19030 <moonshine_transcribe_add_audio_to_stream@plt>
+    c29c: eb 05                        	jmp	0xc2a3 <Java_ai_moonshine_voice_JNI_moonshineAddAudioToStream+0x63>
+    c29e: b8 fd ff ff ff               	movl	$0xfffffffd, %eax       # imm = 0xFFFFFFFD
+    c2a3: 48 83 c4 08                  	addq	$0x8, %rsp
+    c2a7: 5b                           	popq	%rbx
+    c2a8: 41 5c                        	popq	%r12
+    c2aa: 41 5d                        	popq	%r13
+    c2ac: 41 5e                        	popq	%r14
+    c2ae: 41 5f                        	popq	%r15
+    c2b0: 5d                           	popq	%rbp
+    c2b1: c3                           	retq
+    c2b2: eb 00                        	jmp	0xc2b4 <Java_ai_moonshine_voice_JNI_moonshineAddAudioToStream+0x74>
+    c2b4: 48 89 c3                     	movq	%rax, %rbx
+    c2b7: 83 fa 01                     	cmpl	$0x1, %edx
+    c2ba: 75 42                        	jne	0xc2fe <Java_ai_moonshine_voice_JNI_moonshineAddAudioToStream+0xbe>
+    c2bc: 48 89 df                     	movq	%rbx, %rdi
+    c2bf: e8 5c cb 00 00               	callq	0x18e20 <__cxa_begin_catch@plt>
+    c2c4: 48 8b 08                     	movq	(%rax), %rcx
+    c2c7: 48 89 c7                     	movq	%rax, %rdi
+    c2ca: ff 51 10                     	callq	*0x10(%rcx)
+    c2cd: 48 8d 35 39 9c ff ff         	leaq	-0x63c7(%rip), %rsi     # 0x5f0d
+    c2d4: 48 8d 15 fa 97 ff ff         	leaq	-0x6806(%rip), %rdx     # 0x5ad5
+    c2db: bf 06 00 00 00               	movl	$0x6, %edi
+    c2e0: 48 89 c1                     	movq	%rax, %rcx
+    c2e3: 31 c0                        	xorl	%eax, %eax
+    c2e5: e8 46 cb 00 00               	callq	0x18e30 <__android_log_print@plt>
+    c2ea: e8 51 cb 00 00               	callq	0x18e40 <__cxa_end_catch@plt>
+    c2ef: b8 ff ff ff ff               	movl	$0xffffffff, %eax       # imm = 0xFFFFFFFF
+    c2f4: eb ad                        	jmp	0xc2a3 <Java_ai_moonshine_voice_JNI_moonshineAddAudioToStream+0x63>
+    c2f6: 48 89 c3                     	movq	%rax, %rbx
+    c2f9: e8 42 cb 00 00               	callq	0x18e40 <__cxa_end_catch@plt>
+    c2fe: 48 89 df                     	movq	%rbx, %rdi
+    c301: e8 8a 90 00 00               	callq	0x15390 <_ZNSt6__ndk112__hash_tableINS_17__hash_value_typeIiNS_6vectorINS2_IhNS_9allocatorIhEEEENS3_IS5_EEEEEENS_22__unordered_map_hasherIiS8_NS_4hashIiEENS_8equal_toIiEELb1EEENS_21__unordered_map_equalIiS8_SD_SB_Lb1EEENS3_IS8_EEE11__do_rehashILb1EEEvm+0x680>
+    c306: 48 89 c7                     	movq	%rax, %rdi
+    c309: e8 82 cf ff ff               	callq	0x9290 <Java_ai_moonshine_voice_JNI_moonshineLoadTranscriberFromFiles+0x5f0>

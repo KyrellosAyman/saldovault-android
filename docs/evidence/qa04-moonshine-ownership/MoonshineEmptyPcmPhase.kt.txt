@@ -1,0 +1,16 @@
+package com.saldovault.app
+
+import ai.moonshine.voice.JNI
+import org.junit.Assert.*
+import org.junit.Test
+
+/** Explicit candidate JNI boundary checks, separate from the unchanged comparison. */
+class MoonshineEmptyPcmPhase {
+    @Test fun emptyAndNullPcmPreserveSafeFailure() {
+        JNI.ensureLibraryLoaded()
+        assertNull(JNI.moonshineTranscribeWithoutStreaming(-1,floatArrayOf(),16000,0))
+        assertEquals(JNI.MOONSHINE_ERROR_INVALID_HANDLE,JNI.moonshineAddAudioToStream(-1,-1,floatArrayOf(),16000,0))
+        assertNull(JNI.moonshineTranscribeWithoutStreaming(-1,null,16000,0))
+        assertEquals(JNI.MOONSHINE_ERROR_INVALID_ARGUMENT,JNI.moonshineAddAudioToStream(-1,-1,null,16000,0))
+    }
+}
