@@ -167,6 +167,23 @@ class DriveFolderContractTest {
     @Test fun changedWalletBindingStopsRetentionAfterBlockingRequests()=runBlocking { retentionPrivacyChange("wallet") }
     @Test fun changedAudioChoiceStopsRetentionAfterBlockingRequests()=runBlocking { retentionPrivacyChange("audio") }
     @Test fun changedAccountSelectionStopsRetentionAfterBlockingRequests()=runBlocking { retentionPrivacyChange("account") }
+    private suspend fun accountChangeDuringListing(stage:String) {
+        repo.seed();val binding=repo.dao.document("device:driveAccount");val before=repo.snapshot().entries;var requests=0
+        val transport=DriveJsonTransport { url,method,_,_->
+            assertEquals("GET",method);requests++
+            runBlocking { repo.dao.document(com.saldovault.app.data.DocumentRow("device:driveAccount","device",JSONObject().put("account","b".repeat(64)).put("revision",java.util.UUID.randomUUID().toString()).toString())) }
+            if(URLDecoder.decode(url,"UTF-8").contains("backup-folder"))"""{"files":[{"id":"qa09_folder"}]}""".toByteArray()
+            else JSONObject().put("files",JSONArray().put(retentionCopy("old_copy","2026-10-01T12:00:00Z"))).apply { if(stage=="page"&&requests==1)put("nextPageToken","qa09_next") }.toString().toByteArray()
+        }
+        try {
+            repo.dao.document(com.saldovault.app.data.DocumentRow("device:driveAccount","device",JSONObject().put("account","a".repeat(64)).put("revision",java.util.UUID.randomUUID().toString()).toString()))
+            try { DriveBackup(repo,transport).list("synthetic-token",folderOnly=stage=="folder");fail("Old account's copies reached review after $stage") }catch(expected:DriveAccountChanged){}
+            assertEquals("No next request after selection changes",1,requests);assertEquals(before,repo.snapshot().entries)
+        }finally { if(binding==null)repo.dao.deleteDocument("device:driveAccount")else repo.dao.document(binding) }
+    }
+    @Test fun accountChangeDuringFolderLookupStopsCopyListing()=runBlocking { accountChangeDuringListing("folder") }
+    @Test fun accountChangeDuringPageStopsCopyPagination()=runBlocking { accountChangeDuringListing("page") }
+    @Test fun accountChangeDuringLastPageCannotPublishOldCopies()=runBlocking { accountChangeDuringListing("last") }
     @Test fun staleUploadPrivacyCannotAuthorizeRetentionOrTouchTheServer()=runBlocking {
         val prior=repo.metadata(listOf("setting"));var requests=0
         try {

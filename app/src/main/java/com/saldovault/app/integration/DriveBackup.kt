@@ -86,27 +86,32 @@ class DriveBackup(private val repo:VaultRepository,private val transport:DriveJs
         SafeHttp.request("https://www.googleapis.com/drive/v3/files/$id","PATCH",token,"application/json",mark)
         repo.setting("backupLastSuccess",Instant.now().toString());id
     }
-    suspend fun list(token:String,folderOnly:Boolean=false):List<DriveCopy> = withContext(Dispatchers.IO) {
-        val folder=if(folderOnly)DriveFolder(transport).find(token)?:return@withContext emptyList()else null
+    suspend fun list(token:String,folderOnly:Boolean=false,privacy:BackupPrivacy?=null):List<DriveCopy> = withContext(Dispatchers.IO) {
+        val expected=privacy?:repo.backupPrivacy()
+        suspend fun guard() { repo.guardBackupPrivacy(expected) }
+        guard()
+        val folder=if(folderOnly)DriveFolder(transport).find(token,::guard)?:return@withContext emptyList()else null
         val parent=folder?.let { " and '$it' in parents" }.orEmpty()
         val q=java.net.URLEncoder.encode("trashed = false and mimeType != '${DriveFolder.mime}' and appProperties has { key='app' and value='saldovault' }"+parent,"UTF-8")
         val result=mutableListOf<DriveCopy>();var page:String?=null
         do {
             val suffix=page?.let { "&pageToken="+java.net.URLEncoder.encode(it,"UTF-8") }.orEmpty()
+            guard()
             val response=JSONObject(String(transport.request("https://www.googleapis.com/drive/v3/files?q=$q&fields=nextPageToken,files(id,name,mimeType,createdTime,appProperties)&orderBy=createdTime%20desc&pageSize=100$suffix","GET",token,null)))
+            guard()
             result+=response.getJSONArray("files").objects().map {
                 val props=it.optJSONObject("appProperties")
                 DriveCopy(it.getString("id"),it.getString("name"),it.getString("createdTime"),it.optString("mimeType")=="application/octet-stream"&&it.getString("name").endsWith(".svbackup")&&props?.let { p->p.optString("verified")=="true"&&p.optString("format") in setOf("1","2") }==true,props?.let { p->if(p.has("snapshotAt"))p.optString("snapshotAt")else null })
             }
             require(result.size<=10000) { "Too many Drive copies to list safely" };page=response.optional("nextPageToken")
         }while(page!=null)
-        result
+        guard();result
     }
     suspend fun retain(token:String,newId:String,generation:String?=null,privacy:BackupPrivacy?=null) {
         val expected=privacy?:repo.backupPrivacy()
         suspend fun guard() { repo.guardBackupSchedule(generation);repo.guardBackupPrivacy(expected) }
         guard()
-        val copies=list(token,folderOnly=true)
+        val copies=list(token,folderOnly=true,privacy=expected)
         guard()
         // Resumed uploads keep their original snapshot age; malformed supplied dates abort all pruning.
         val remove=com.saldovault.core.LatestBackupRetention.deletions(copies.map { com.saldovault.core.RetentionCopy(it.id,Instant.parse(it.snapshotAt?:it.createdAt),it.verified) },newId)
