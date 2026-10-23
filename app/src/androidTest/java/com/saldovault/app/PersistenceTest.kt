@@ -1,6 +1,7 @@
 package com.saldovault.app
 
 import androidx.room.Room
+import androidx.room.withTransaction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.saldovault.app.data.*
@@ -23,6 +24,19 @@ class PersistenceTest {
     private fun open():VaultDatabase { System.loadLibrary("sqlcipher");return Room.databaseBuilder(context,VaultDatabase::class.java,name).openHelperFactory(SupportOpenHelperFactory(secret.copyOf())).build() }
     @Before fun setup() { db=open() }
     @After fun cleanup() { db.close();context.deleteDatabase(name);secret.fill(0) }
+    @Test fun productionLedgerRequestsDurableCommits()=runBlocking {
+        repeat(2) { attempt->
+            val database=if(attempt==0)(context.applicationContext as VaultApp).repository.db else VaultDatabase.open(context)
+            try { database.withTransaction {
+                // A read can use another pooled connection; durability belongs to the transaction writer.
+                val ledger=database.openHelper.writableDatabase
+                val journal=ledger.query("PRAGMA journal_mode").use { check(it.moveToFirst());it.getString(0) }
+                val sync=ledger.query("PRAGMA synchronous").use { check(it.moveToFirst());it.getInt(0) }
+                println("Production SQLCipher open=$attempt writer journal=$journal synchronous=$sync")
+                assertTrue("Committed money must request durable sync, journal=$journal synchronous=$sync",sync>=2)
+            } }finally { if(attempt>0)database.close() }
+        }
+    }
     @Test fun nativeEuroSurvivesDatabaseRestart()=runBlocking {
         var repo=VaultRepository(db);repo.seed();repo.createAccount("Euro bank",Currency.EUR,AccountType.ASSET,100000,PaymentMethod.DEBIT,"4821")
         val id=repo.snapshot().userAccountId();repo.postPayment(id,"food",25000,EntryKind.EXPENSE,"Dinner",Instant.now(),"test-dinner")

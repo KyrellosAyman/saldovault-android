@@ -4645,7 +4645,7 @@ vk_device ggml_vk_get_device(size_t idx) {
             throw std::runtime_error("Unsupported device");
         }
 
-        device_extensions.push_back("VK_KHR_16bit_storage");
+        if (fp16_storage) device_extensions.push_back("VK_KHR_16bit_storage");
 
 #ifdef GGML_VULKAN_VALIDATE
         device_extensions.push_back("VK_KHR_shader_non_semantic_info");
@@ -14682,6 +14682,10 @@ static ggml_status ggml_backend_vk_graph_compute(ggml_backend_t backend, ggml_cg
         ggml_vk_synchronize(ctx);
     }
 
+    static std::once_flag accepted_graph;
+    std::call_once(accepted_graph, [&] {
+        GGML_LOG_INFO("ggml_backend_vk_graph_compute: accepted graph on %s\n", ctx->device->name.c_str());
+    });
     return GGML_STATUS_SUCCESS;
 
     UNUSED(backend);

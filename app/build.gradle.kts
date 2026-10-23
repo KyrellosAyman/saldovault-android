@@ -3,6 +3,10 @@ import java.net.URI
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
+import java.util.zip.ZipFile
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import groovy.json.JsonSlurper
 
 plugins {
     id("com.android.application")
@@ -17,19 +21,21 @@ android {
         applicationId = "com.saldovault.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.1.0-dev.16"
+        versionCode = 17
+        versionName = "0.1.0-dev.17"
         testInstrumentationRunner = "com.saldovault.app.VaultTestRunner"
-        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
-        externalNativeBuild { cmake { cppFlags += "-std=c++17"; targets += "vaultwhisper"; arguments += listOf("-DGGML_OPENMP=OFF", "-DGGML_NATIVE=OFF") } }
+        externalNativeBuild { cmake { cppFlags += "-std=c++17"; targets += listOf("vaultwhisper","moonshine-jni"); arguments += listOf("-DGGML_OPENMP=OFF", "-DGGML_NATIVE=OFF") } }
         kapt { arguments { arg("room.schemaLocation", "$projectDir/schemas") } }
     }
     buildFeatures { compose = true; buildConfig = true }
+    splits { abi { isEnable=true;reset();include("arm64-v8a","x86_64");isUniversalApk=false } }
     ndkVersion = "27.0.12077973"
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
-    buildTypes { release { isMinifyEnabled = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") } }
+    buildTypes {
+        release { isMinifyEnabled=true;proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"),"proguard-rules.pro") }
+    }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     androidResources { noCompress += "bin" }
     sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/speechAssets"))
@@ -65,7 +71,65 @@ val prepareBundledSpeech by tasks.registering {
     }
 }
 tasks.named("preBuild").configure { dependsOn(prepareBundledSpeech) }
+fun verifiedInput(file:File,bytes:Long,sha:String):Boolean {
+    if(!file.isFile||file.length()!=bytes)return false
+    val digest=MessageDigest.getInstance("SHA-256")
+    file.inputStream().use { input->val buffer=ByteArray(65536);while(true){val n=input.read(buffer);if(n<0)break;digest.update(buffer,0,n)} }
+    return digest.digest().joinToString(""){"%02x".format(it)}==sha
+}
+val prepareArabicSpeech by tasks.registering {
+    doLast {
+        val manifest=JsonSlurper().parse(file("src/main/assets/speech-ar/manifest.json")) as Map<*,*>
+        val models=manifest["files"] as List<*>;check(models.size==8)
+        for(item in models) {
+            val row=item as Map<*,*>;val name=row["file"] as String
+            check(Regex("[a-z_.]+").matches(name))
+            val target=layout.buildDirectory.file("generated/speechAssets/speech-ar/$name").get().asFile
+            val bytes=(row["bytes"] as Number).toLong();val sha=row["sha256"] as String
+            if(verifiedInput(target,bytes,sha))continue
+            check(!gradle.startParameter.isOffline){"Cache the pinned Arabic speech files before an offline build"}
+            target.parentFile.mkdirs();val part=File(target.path+".partial")
+            try {
+                val connection=URI(row["url"] as String).toURL().openConnection().apply { connectTimeout=15000;readTimeout=45000 }
+                connection.getInputStream().use { input->part.outputStream().use { out->
+                    val buffer=ByteArray(65536);var count=0L
+                    while(true){val n=input.read(buffer);if(n<0)break;count+=n;check(count<=bytes);out.write(buffer,0,n)}
+                } }
+                check(verifiedInput(part,bytes,sha)){"Pinned Arabic speech input failed validation"}
+                Files.move(part.toPath(),target.toPath(),StandardCopyOption.REPLACE_EXISTING)
+            }finally{part.delete()}
+        }
+    }
+}
+val moonshineArchive by configurations.creating { isCanBeConsumed=false;isTransitive=false }
+val moonshineInputs=layout.buildDirectory.dir("generated/moonshineRuntime")
+val prepareMoonshineRuntime by tasks.registering {
+    inputs.files(moonshineArchive);outputs.dir(moonshineInputs)
+    doLast {
+        val archive=moonshineArchive.singleFile
+        check(verifiedInput(archive,24321396L,"ee2d95c21150683c743db8f3aef66281fd5408bcefc94be3ca1d2545ada1f571")){"Pinned Moonshine runtime failed validation"}
+        val root=moonshineInputs.get().asFile;root.mkdirs()
+        ZipFile(archive).use { zip->
+            ZipOutputStream(File(root,"moonshine-java.aar").outputStream()).use { out->
+                for(entry in zip.entries()) {
+                    if(entry.name.startsWith("jni/"))continue
+                    out.putNextEntry(ZipEntry(entry.name).apply { time=0L })
+                    if(!entry.isDirectory)zip.getInputStream(entry).use { it.copyTo(out) }
+                    out.closeEntry()
+                }
+            }
+            for(abi in listOf("arm64-v8a","x86_64"))for(name in listOf("libmoonshine.so","libonnxruntime.so")) {
+                val target=File(root,"$abi/$name");target.parentFile.mkdirs()
+                zip.getInputStream(requireNotNull(zip.getEntry("jni/$abi/$name"))).use { input->target.outputStream().use { input.copyTo(it) } }
+            }
+        }
+    }
+}
+tasks.named("preBuild").configure { dependsOn(prepareArabicSpeech,prepareMoonshineRuntime) }
+
 dependencies {
+    add(moonshineArchive.name,"ai.moonshine:moonshine-voice:0.1.5@aar")
+    implementation(files(moonshineInputs.map { it.file("moonshine-java.aar") }).builtBy(prepareMoonshineRuntime))
     implementation(project(":core"))
     implementation(platform("androidx.compose:compose-bom:2025.10.01"))
     implementation("androidx.activity:activity-compose:1.11.0")

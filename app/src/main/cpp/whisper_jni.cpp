@@ -9,6 +9,7 @@
 #include <android/asset_manager_jni.h>
 #include <algorithm>
 #include <climits>
+#include <cstring>
 #include "whisper.h"
 
 static void configure_logging() {
@@ -17,6 +18,8 @@ static void configure_logging() {
         whisper_log_set([](enum ggml_log_level level,const char * text,void *) {
             if(level==GGML_LOG_LEVEL_WARN||level==GGML_LOG_LEVEL_ERROR)
                 __android_log_write(level==GGML_LOG_LEVEL_ERROR?ANDROID_LOG_ERROR:ANDROID_LOG_WARN,"SaldoVaultSpeech",text);
+            else if(level==GGML_LOG_LEVEL_INFO&&(std::strncmp(text,"whisper_backend_init_gpu:",sizeof("whisper_backend_init_gpu:")-1)==0||std::strncmp(text,"ggml_backend_vk_graph_compute:",sizeof("ggml_backend_vk_graph_compute:")-1)==0))
+                __android_log_write(ANDROID_LOG_INFO,"SaldoVaultSpeech",text);
         },nullptr);
     });
 }
@@ -129,4 +132,23 @@ extern "C" JNIEXPORT jbyteArray JNICALL Java_com_saldovault_app_speech_WhisperNa
     if(status!=0||owner->cancelled.load())return nullptr;
     std::string text;for(int i=0;i<whisper_full_n_segments(ctx);i++)text+=whisper_full_get_segment_text(ctx,i);
     auto output=env->NewByteArray(static_cast<jsize>(text.size()));if(!output)return nullptr;env->SetByteArrayRegion(output,0,static_cast<jsize>(text.size()),reinterpret_cast<const jbyte*>(text.data()));return output;
+}
+
+extern "C" JNIEXPORT jstring JNICALL Java_com_saldovault_app_speech_WhisperNative_detectLanguage(JNIEnv *env,jobject,jlong handle,jfloatArray samples,jint threads) {
+    auto owner=engine(handle);if(!owner||!samples||owner->cancelled.load())return nullptr;
+    std::lock_guard<std::mutex> lock(owner->inference);if(owner->cancelled.load())return nullptr;
+    auto params=whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
+    params.language="auto";params.detect_language=true;params.translate=false;params.no_context=true;
+    params.print_realtime=false;params.print_progress=false;params.print_timestamps=false;
+    params.abort_callback=[](void *data){return static_cast<SpeechEngine*>(data)->cancelled.load();};
+    params.abort_callback_user_data=owner.get();params.n_threads=threads<1?1:(threads>8?8:threads);
+    const auto length=env->GetArrayLength(samples);if(length<=0||length>16000*120)return nullptr;
+    jfloat *data=env->GetFloatArrayElements(samples,nullptr);if(!data)return nullptr;
+    for(jsize i=0;i<length;i++)if(!std::isfinite(data[i])){env->ReleaseFloatArrayElements(samples,data,JNI_ABORT);return nullptr;}
+    int status=-1;
+    try { status=whisper_full(owner->ctx,params,data,length); }catch(...){status=-1;}
+    env->ReleaseFloatArrayElements(samples,data,JNI_ABORT);
+    if(status!=0||owner->cancelled.load())return nullptr;
+    const auto *language=whisper_lang_str(whisper_full_lang_id(owner->ctx));
+    return language?env->NewStringUTF(language):nullptr;
 }

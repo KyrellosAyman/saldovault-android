@@ -37,7 +37,7 @@ import java.time.*
             PagedEvidence(voiceTranscriptPreview(transcript,status in setOf("recording","processing"),ar),row.id)
             if(j.optBoolean("manualEdit",false))Caption(tr("Edited transcript · original and audit preserved","نص مُعدل · الأصل والتاريخ محفوظان"))
             if(status in setOf("ready","restored","partial"))OutlinedButton(onClick={editing=row.id}){Text(tr("Edit transcript","تعديل النص"))}
-            if(j.optString("error").isNotBlank())Caption(voiceFailureMessage(j.optString("error"),ar))
+            listOf(j.optString("error"),j.optString("processingError")).filter { it.isNotBlank() }.distinct().forEach { Caption(voiceFailureMessage(it,ar)) }
             if(hasAudio&&!recording) {
                 if(playing==row.id)OutlinedButton(onClick={player?.cancel()}){Text(tr("Stop playback","إيقاف التشغيل"))}
                 else OutlinedButton(onClick={player?.cancel();playing=row.id;player=scope.launch {

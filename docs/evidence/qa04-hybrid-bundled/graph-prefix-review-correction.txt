@@ -1,0 +1,1 @@
+Build01 compiled before runtime. Independent review found __func__ inside the call_once lambda names operator(), which the exact JNI INFO allowlist would discard. Replace only that receipt prefix with the literal owning function name. Preserve build01 identities; all qualifying runtime must use the corrected build. No graph-execution claim is assigned to build01.

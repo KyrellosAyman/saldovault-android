@@ -5,6 +5,7 @@ object WhisperNative {
     external fun open(path:String):Long
     external fun openAsset(assets:android.content.res.AssetManager,name:String):Long
     external fun transcribe(handle:Long,samples:FloatArray,threads:Int):ByteArray?
+    external fun detectLanguage(handle:Long,samples:FloatArray,threads:Int):String?
     external fun cancel(handle:Long)
     external fun close(handle:Long)
     external fun vadOpen(path:String):Long

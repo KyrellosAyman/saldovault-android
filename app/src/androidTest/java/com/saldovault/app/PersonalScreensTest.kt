@@ -76,7 +76,6 @@ class PersonalScreensTest {
             assertNotNull("Native correction reason missing",nativeReason)
             val reasonBounds=android.graphics.Rect();nativeReason!!.getBoundsInScreen(reasonBounds)
             android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input tap ${reasonBounds.centerX()} ${reasonBounds.centerY()}")).use { it.readBytes() }
-            android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input text Synthetic%skeyboard%scorrection")).use { it.readBytes() }
             var ime=android.graphics.Rect();var previous=-1;var unchangedAt=android.os.SystemClock.uptimeMillis()
             try { ui.waitUntil(30000){
                 val window=automation.windows.firstOrNull { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }
@@ -93,7 +92,18 @@ class PersonalScreensTest {
                 }
                 throw error
             }
-            ui.onNodeWithText("Synthetic keyboard correction").assertExists()
+            val focusBeforeType=automation.rootInActiveWindow?.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT)?.toString()
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input text Synthetic%skeyboard%scorrection")).use { it.readBytes() }
+            try { ui.onNodeWithText("Synthetic keyboard correction").assertExists() }
+            catch(failure:AssertionError) {
+                val root=automation.rootInActiveWindow
+                java.io.File(instrumentation.targetContext.filesDir,"qa-c7-keyboard-input-$language-$theme.json").writeText(org.json.JSONObject()
+                    .put("language",language).put("theme",theme).put("reasonBeforeTap",nativeReason.toString()).put("tapBounds",reasonBounds.toShortString())
+                    .put("focusBeforeType",focusBeforeType).put("focusAfterType",root?.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT)?.toString())
+                    .put("reasonAfterType",find(root,reasonLabel)?.toString()).toString(2))
+                automation.takeScreenshot()?.let { image->java.io.File(instrumentation.targetContext.filesDir,"qa-c7-keyboard-input-$language-$theme.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) };image.recycle() }
+                throw failure
+            }
             val label=if(ar)"حفظ"else"Save"
             var save=find(automation.rootInActiveWindow,label)
             while(save!=null&&!save.isClickable)save=save.parent
@@ -144,12 +154,17 @@ class PersonalScreensTest {
         }catch(failure:ComposeTimeoutException) {
             val texts=ui.onAllNodes(hasAnyAncestor(isDialog()),useUnmergedTree=true).fetchSemanticsNodes()
                 .mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.joinToString(""){part->part.text} }.distinct()
+            val clockBefore=ui.mainClock.currentTime
+            ui.mainClock.advanceTimeBy(1000)
+            ui.waitForIdle()
+            val afterClock=ui.onAllNodes(hasAnyAncestor(isDialog()),useUnmergedTree=true).fetchSemanticsNodes()
+                .mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.joinToString(""){part->part.text} }.distinct()
             val snapshot=runBlocking { repo.snapshot() }
             val month=java.time.YearMonth.now(java.time.ZoneId.of("Africa/Cairo"))
             val entry=snapshot.entries.firstOrNull { it.idempotencyKey=="budget-dinner:$suffix" }
             val calculationStarted=android.os.SystemClock.elapsedRealtime()
             val total=FinancialReports.total(snapshot.accounts.map { it.domain() },snapshot.entries,snapshot.fxSnapshots(),AccountType.EXPENSE,Currency.EGP,ReportScope(month.atDay(1),java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")),account,"food"))
-            throw AssertionError("Budget graph did not show1250EGP. Dialog text=$texts; journals=${snapshot.entries.size}; scopedTotal=$total; queryMs=${android.os.SystemClock.elapsedRealtime()-calculationStarted}; fixture=$entry",failure)
+            throw AssertionError("Budget graph did not show1250EGP. Dialog text=$texts; clockBefore=$clockBefore; afterClock=$afterClock; journals=${snapshot.entries.size}; scopedTotal=$total; queryMs=${android.os.SystemClock.elapsedRealtime()-calculationStarted}; fixture=$entry",failure)
         }
         println("Budget graph loaded in ${android.os.SystemClock.elapsedRealtime()-graphStarted}ms on this test target")
         ui.onNode(hasVisibleText("Over budget by 250 EGP") and hasAnyAncestor(isDialog())).performScrollTo().assertIsDisplayed();ui.onNodeWithText("Cumulative spending").performScrollTo().assertIsDisplayed()

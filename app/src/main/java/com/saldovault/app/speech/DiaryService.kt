@@ -31,7 +31,7 @@ class DiaryService:Service() {
     private var audio:AudioRecord?=null
     private var session:String?=null
     private var wake:PowerManager.WakeLock?=null
-    @Volatile private var activeHandle=0L
+    @Volatile private var activeRecognizer:DiaryRecognizer?=null
     private var latestStartId=0
     private var arabic=false
     override fun onBind(intent:Intent?):IBinder?=null
@@ -69,12 +69,12 @@ class DiaryService:Service() {
         if(android.os.Build.VERSION.SDK_INT>=29)startForeground(500,notification,SpeechForeground.type(processing))else startForeground(500,notification)
     }
     private fun pauseProcessing(reason:String) {
-        recording=false;captureFinished=true;runCatching { audio?.stop() };WhisperNative.cancel(activeHandle)
+        recording=false;captureFinished=true;runCatching { audio?.stop() };activeRecognizer?.cancel()
         val id=session
         (application as VaultApp).scope.launch {
             val repo=(application as VaultApp).repository
             repo.setting("speechAttention",reason)
-            if(id!=null)repo.db.withTransaction { repo.dao.document(id)?.let { row->repo.dao.document(row.copy(payload=JSONObject(row.payload).put("status","interrupted").put("error",reason).toString())) } }
+            if(id!=null)repo.db.withTransaction { repo.dao.document(id)?.let { row->repo.dao.document(row.copy(payload=JSONObject(row.payload).put("status","interrupted").put("processingError",reason).toString())) } }
         }
         scope.cancel();stopForeground(STOP_FOREGROUND_REMOVE);stopSelf()
     }
@@ -149,13 +149,15 @@ class DiaryService:Service() {
     }
     private suspend fun process(id:String) {
         val repo=(application as VaultApp).repository;val secrets=DeviceSecrets(this)
-        var handle=0L
+        var recognizer:DiaryRecognizer?=null
         try {
             repo.db.withTransaction {
                 val row=requireNotNull(repo.dao.document(id))
-                repo.dao.document(row.copy(payload=JSONObject(row.payload).put("status",if(recording)"recording"else"processing").toString()))
+                val payload=JSONObject(row.payload).put("status",if(recording)"recording"else"processing")
+                payload.remove("processingError")
+                repo.dao.document(row.copy(payload=payload.toString()))
             }
-            handle=BundledSpeech.open(this);activeHandle=handle;require(handle!=0L){"Speech model could not be loaded"};currentCoroutineContext().ensureActive()
+            recognizer=DiaryRecognizer(this);activeRecognizer=recognizer;currentCoroutineContext().ensureActive()
             var transcript=JSONObject(repo.dao.document(id)?.payload?:"{}").optString("transcript")
             while(true) {
                 currentCoroutineContext().ensureActive();keepAwake()
@@ -167,8 +169,8 @@ class DiaryService:Service() {
                 val bytes=secrets.unseal(AtomicFile(file).readFully())
                 val buffer=ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
                 val pcm=FloatArray(bytes.size/2){buffer.short/32768f}
-                val result=try { requireNotNull(WhisperNative.transcribe(handle,pcm,minOf(4,Runtime.getRuntime().availableProcessors()))){"Local transcription failed"} }finally { bytes.fill(0);pcm.fill(0f) }
-                val text=String(result,Charsets.UTF_8).trim();result.fill(0)
+                val result=try { requireNotNull(recognizer.transcribe(pcm,minOf(4,Runtime.getRuntime().availableProcessors()))){"Local transcription failed"} }finally { bytes.fill(0);pcm.fill(0f) }
+                val text=try { currentCoroutineContext().ensureActive();String(result,Charsets.UTF_8).trim() }finally{result.fill(0)}
                 transcript=TranscriptJoiner.append(transcript,text)
                 // A crash can commit the chunk, transcript and extracted draft only together.
                 repo.db.withTransaction {
@@ -185,8 +187,8 @@ class DiaryService:Service() {
                 repo.dao.document(DocumentRow(id,"voice",j.toString()))
             }
         }catch(e:CancellationException){throw e}
-        catch(e:Exception){recording=false;runCatching { audio?.stop() };val j=JSONObject(repo.dao.document(id)?.payload?:"{}");val ar=repo.metadata(listOf("setting")).setting("language","en")=="ar";j.put("status","interrupted").put("error",trDeviceMessage(ar,"Speech processing stopped. Saved audio is retained; try Resume saved audio.","توقفت معالجة الصوت. الصوت المحفوظ متاح؛ حاول استكماله."));repo.dao.document(DocumentRow(id,"voice",j.toString()))}
-        finally { activeHandle=0;if(handle!=0L)WhisperNative.close(handle) }
+        catch(e:Exception){recording=false;runCatching { audio?.stop() };val j=JSONObject(repo.dao.document(id)?.payload?:"{}");val ar=repo.metadata(listOf("setting")).setting("language","en")=="ar";j.put("status","interrupted").put("processingError",trDeviceMessage(ar,"Speech processing stopped. Saved audio is retained; try Resume saved audio.","توقفت معالجة الصوت. الصوت المحفوظ متاح؛ حاول استكماله."));repo.dao.document(DocumentRow(id,"voice",j.toString()))}
+        finally { activeRecognizer=null;recognizer?.close() }
     }
-    override fun onDestroy(){recording=false;WhisperNative.cancel(activeHandle);runCatching { audio?.stop() };wake?.takeIf { it.isHeld }?.release();scope.cancel();super.onDestroy()}
+    override fun onDestroy(){recording=false;activeRecognizer?.cancel();runCatching { audio?.stop() };wake?.takeIf { it.isHeld }?.release();scope.cancel();super.onDestroy()}
 }

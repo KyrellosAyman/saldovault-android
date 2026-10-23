@@ -57,7 +57,13 @@ abstract class VaultDatabase:RoomDatabase() {
             System.loadLibrary("sqlcipher")
             val secret=DeviceSecrets(context).databaseKey()
             return Room.databaseBuilder(context,VaultDatabase::class.java,"saldovault.db")
-                .openHelperFactory(SupportOpenHelperFactory(secret)).build()
+                .openHelperFactory(SupportOpenHelperFactory(secret))
+                .addCallback(object:Callback() {
+                    override fun onOpen(db:androidx.sqlite.db.SupportSQLiteDatabase) {
+                        // SQLCipher defaults to NORMAL, which can lose committed money on power loss.
+                        db.execSQL("PRAGMA synchronous=FULL")
+                    }
+                }).build()
         }
     }
 }

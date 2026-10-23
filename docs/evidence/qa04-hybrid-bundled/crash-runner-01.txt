@@ -1,0 +1,23 @@
+--------- beginning of crash
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: FATAL EXCEPTION: main
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: Process: com.saldovault.app, PID: 2402
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: java.lang.NoClassDefFoundError: Failed resolution of: Lkotlin/LazyKt;
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at androidx.test.platform.io.TestDirCalculator.<init>(TestDirCalculator.kt:30)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at androidx.test.platform.io.FileTestStorage.<init>(FileTestStorage.java:54)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at androidx.test.runner.AndroidJUnitRunner.registerTestStorage(AndroidJUnitRunner.java:686)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at androidx.test.runner.AndroidJUnitRunner.onCreate(AndroidJUnitRunner.java:321)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:7821)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2546)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:248)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:338)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:9067)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: Caused by: java.lang.ClassNotFoundException: Didn't find class "kotlin.LazyKt" on path: DexPathList[[zip file "/system/framework/android.test.runner.jar", zip file "/system/framework/android.test.mock.jar", zip file "/system/framework/android.test.base.jar", zip file "/data/app/~~2sVZ8smh-KU3Ct2J-eaB0Q==/com.saldovault.app.test-AMPgatV_WOVwSYgqf97LHA==/base.apk", zip file "/data/app/~~thuSsUXVB4BPPyLzyXFX1w==/com.saldovault.app-166RmS-h0BdyWWVo-bADkA==/base.apk"],nativeLibraryDirectories=[/data/app/~~2sVZ8smh-KU3Ct2J-eaB0Q==/com.saldovault.app.test-AMPgatV_WOVwSYgqf97LHA==/lib/x86_64, /data/app/~~thuSsUXVB4BPPyLzyXFX1w==/com.saldovault.app-166RmS-h0BdyWWVo-bADkA==/lib/x86_64, /data/app/~~2sVZ8smh-KU3Ct2J-eaB0Q==/com.saldovault.app.test-AMPgatV_WOVwSYgqf97LHA==/base.apk!/lib/x86_64, /data/app/~~thuSsUXVB4BPPyLzyXFX1w==/com.saldovault.app-166RmS-h0BdyWWVo-bADkA==/base.apk!/lib/x86_64, /system/lib64, /system_ext/lib64]]
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at dalvik.system.BaseDexClassLoader.findClass(BaseDexClassLoader.java:259)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at java.lang.ClassLoader.loadClass(ClassLoader.java:637)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	at java.lang.ClassLoader.loadClass(ClassLoader.java:573)
+10-23 07:26:57.670  2402  2402 E AndroidRuntime: 	... 14 more
