@@ -89,4 +89,8 @@ Status: accepted for the bounded debug-emulator ticket. Final19 Arabic/light and
 
 ## QA-07: Signed emulator update and recovery
 
-Status: next bounded check, synthetic owner-signed emulator only. Take a fresh supported encrypted safety backup before updating18→19; verify pinned package/version/signer and install -r, retained UID/first-install identity,975EUR/two original records/tags, native localized CSV rejection without posting and current same-install encrypted recovery. No uninstall, data clear, real phone, billing or live-account action. ARM64 remains BUILD-ONLY. See QA07_SIGNED_UPDATE.md.
+Status: accepted for the bounded signed x86 emulator check. Fresh native encrypted safety archive, verified pinned18→19 install-r with UID10216/first-install retention and exact installed APK hash, native EN/AR header rejection, supported recovery and cold-launch975EUR/two original records/tags pass independently. No uninstall, data clear, real phone, billing or live-account action. ARM64 remains BUILD-ONLY. See QA07_SIGNED_UPDATE.md and DEV19_VALIDATION.md. This does not close independent-device recovery or the full production gates.
+
+## QA-08: Localize Snackbar close-icon accessibility text
+
+Status: queued. The Arabic app's text close action is localized, but Material's default close-icon content-description stays English Dismiss on the English emulator OS. Preserve qa07-signed-update/csv-ar-01.txt as owning evidence. Small acceptance: localize that icon label using the existing UI mechanism, test English/Arabic accessibility selectors and visible actions on the emulator, preserve existing feedback/close behavior and require a newer delivered version after19. No error-system rewrite or new dependency.
