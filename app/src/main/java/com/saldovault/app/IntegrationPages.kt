@@ -111,7 +111,8 @@ import java.time.*
             model.repo.db.withTransaction { model.repo.setting("backupGeneration",generation);model.repo.setting("backupUnit",frequency);model.repo.setting("backupEvery",every);model.repo.setting("backupDay",day);model.repo.setting("backupWeekday",weekday);model.repo.setting("backupTime",time);model.repo.setting("backupWifi",wifi.toString());model.repo.setting("backupEnabled","true") }
             BackupSchedule.enqueue(activity,next,wifi,generation=generation)
         } }}){Text(tr("Enable scheduled backup","تفعيل النسخ المجدول"))}
-        TextButton(onClick={model.setting("backupEnabled","false")}){Text(tr("Disable scheduled backup","إيقاف النسخ المجدول"))}
+        val scheduled=s.setting("backupEnabled","false")=="true"
+        TextButton(colors=readableTextButtonColors(),enabled=scheduled&&!LocalBusy.current,onClick={model.execute(failureMessage={if(arabic)"تعذر إيقاف النسخ المجدول. حاول مجدداً."else"Could not disable scheduled backup. Try again."}) { BackupSchedule.disable(activity.applicationContext,model.repo) }}){Text(if(scheduled)tr("Disable scheduled backup","إيقاف النسخ المجدول")else tr("Scheduled backup is off","النسخ المجدول متوقف"))}
         Caption(tr("Android may delay background work. Failed uploads preserve existing copies.","قد يؤخر أندرويد النسخ بالخلفية. لا تحذف المحاولات الفاشلة النسخ المحفوظة."))
         s.setting("backupLastError","").takeIf { it.isNotBlank() }?.let { Caption(it) }
         s.setting("backupRetentionError","").takeIf { it.isNotBlank() }?.let { Caption(it) }

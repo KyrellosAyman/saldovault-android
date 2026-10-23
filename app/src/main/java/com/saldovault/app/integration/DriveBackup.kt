@@ -74,6 +74,10 @@ class DriveBackup(private val repo:VaultRepository,private val transport:DriveJs
     suspend fun download(token:String,id:String)=withContext(Dispatchers.IO) { require(Regex("[A-Za-z0-9_-]+").matches(id));SafeHttp.request("https://www.googleapis.com/drive/v3/files/$id?alt=media",token=token,maxBytes=128*1024*1024+52) }
 }
 object BackupSchedule {
+    suspend fun disable(context:Context,repo:VaultRepository) {
+        repo.db.withTransaction { repo.setting("backupGeneration",UUID.randomUUID().toString());repo.setting("backupEnabled","false") }
+        WorkManager.getInstance(context).cancelUniqueWork("drive-backup").await()
+    }
     fun next(after:Instant,zone:ZoneId,time:LocalTime,unit:String,every:Int,weekday:DayOfWeek=DayOfWeek.MONDAY,day:Int=1):Instant {
         return BackupCadence.initial(after,zone,time,unit,every,weekday,day)
     }

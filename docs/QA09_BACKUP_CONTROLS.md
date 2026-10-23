@@ -21,3 +21,5 @@ Raw logs, source/artifact/installed pins, failures, native images and visual rev
 B2 must also fix the existing blank Last backup caption when its stored value is empty, observed in the actual current images. Keep a pending copy's original date/audio choice visible and require explicit Resume or confirmed local replacement. B3 must invalidate/cancel superseded schedules before success or retention. Whole B stays open until all three checks pass.
 
 B2 bounded acceptance is recorded in [QA09_PENDING_COPY.md](QA09_PENDING_COPY.md):94/94 normal,140% controls1/1, native Maestro1/1 and18 inspected images. The empty Last backup caption is corrected. B3/C/CLEAN and live acceptance remain open.
+
+B3a queued-work disable is accepted only for current bounded debug scope: controls4/4, four-mode140%1/1 and eight inspected Off images. It awaits real queued cancellation and rotates the generation. B3b in-flight guards and rescheduling order remain open. See QA09_SCHEDULE_STOP.md.

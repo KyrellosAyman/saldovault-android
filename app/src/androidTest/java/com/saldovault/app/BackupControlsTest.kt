@@ -3,6 +3,7 @@ package com.saldovault.app
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.lifecycle.ViewModelProvider
+import androidx.room.withTransaction
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -44,6 +45,36 @@ class BackupControlsTest {
             (if(visible)bottom>0 else bottom==0)&&now-unchangedAt>=300
         }
         ui.waitForIdle()
+    }
+    @Test fun disablingScheduledBackupRotatesGenerationAndCancelsQueuedWork() {
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        val work=androidx.work.WorkManager.getInstance(context)
+        fun queued()=work.getWorkInfosForUniqueWork("drive-backup").get(10,java.util.concurrent.TimeUnit.SECONDS).filter { !it.state.isFinished }
+        assertTrue("Requires an isolated emulator without another active Drive schedule",queued().isEmpty())
+        val prior=runBlocking { repo.metadata(listOf("setting")) };val before=runBlocking { repo.snapshot().entries }
+        val owned=mutableListOf<java.util.UUID>();val suffix=java.util.UUID.randomUUID().toString().take(8)
+        try {
+            openBackup();ui.onNodeWithText("Automatic backup & options").performScrollTo().performClick()
+            for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
+                val generation=java.util.UUID.randomUUID().toString()
+                runBlocking { repo.db.withTransaction { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",theme);repo.setting("backupGeneration",generation);repo.setting("backupEnabled","true") } }
+                val request=androidx.work.OneTimeWorkRequestBuilder<com.saldovault.app.integration.BackupWorker>().setInputData(androidx.work.workDataOf("generation" to generation)).setInitialDelay(3,java.util.concurrent.TimeUnit.DAYS).build()
+                owned+=request.id;work.enqueueUniqueWork("drive-backup",androidx.work.ExistingWorkPolicy.REPLACE,request).result.get(10,java.util.concurrent.TimeUnit.SECONDS)
+                assertEquals(request.id,queued().single().id)
+                ui.waitUntil(10000){model.state.value?.setting("language","en")== (if(ar)"ar"else"en")&&model.state.value?.setting("theme","dark")==theme&&model.state.value?.setting("backupEnabled","false")=="true"};ui.waitForIdle()
+                ui.onNodeWithText(if(ar)"إيقاف النسخ المجدول"else"Disable scheduled backup").performScrollTo().assertIsEnabled().performTouchInput { click() }
+                ui.waitUntil(10000){model.state.value?.setting("backupEnabled","true")=="false"&&!model.busy.value}
+                assertNotEquals("Disable must invalidate the old scheduled generation",generation,runBlocking { repo.metadata(listOf("setting")).setting("backupGeneration","") })
+                assertEquals("Disable must await the queued cancellation",androidx.work.WorkInfo.State.CANCELLED,work.getWorkInfoById(request.id).get(10,java.util.concurrent.TimeUnit.SECONDS)?.state)
+                ui.onNodeWithText(if(ar)"النسخ المجدول متوقف"else"Scheduled backup is off").performScrollTo().assertIsDisplayed().assertIsNotEnabled()
+                val image=ui.stableNativeScreenshot(InstrumentationRegistry.getInstrumentation().uiAutomation)
+                try { val file=java.io.File(context.filesDir,"qa09-schedule/$suffix-${context.resources.configuration.fontScale}-${if(ar)"ar"else"en"}-$theme-off.png");file.parentFile!!.mkdirs();file.outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
+            }
+            assertEquals(before,runBlocking { repo.snapshot().entries })
+        }finally {
+            owned.forEach { work.cancelWorkById(it).result.get(10,java.util.concurrent.TimeUnit.SECONDS) }
+            runBlocking { repo.db.withTransaction { repo.setting("backupEnabled",prior.setting("backupEnabled","false"));repo.setting("backupGeneration",prior.setting("backupGeneration","")) } }
+        }
     }
     @Test fun pendingCopyReviewAndRestartCancellationInFourModes() {
         val before=runBlocking { repo.snapshot().entries };val prior=runBlocking { repo.metadata(listOf("setting")) }

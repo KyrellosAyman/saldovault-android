@@ -50,3 +50,5 @@ B1 current evidence: red-01 fails0/1 because no Cancel action exists. The first 
 B1 final bounded acceptance:89/89 current normal,140% controls1/1, all16 new control screenshots reviewed and local Maestro four-mode settings1/1 in29s. The shared retention cancellation owning failure is fixed; Main-thread completion identity and truthful Stopping behavior pass. B2/B3/C remain open. QA09_BACKUP_CONTROLS.md binds the exact sources, hashes, failures and scope.
 
 B2 is accepted only for its bounded development21 debug scope:94/94 normal,140% controls1/1, local Maestro backup validation1/1 and18 current images reviewed. Pending review binds account/journal revision, Resume skips retention, local Restart is confirmed and cancellation checked before deletion. See QA09_PENDING_COPY.md. B3/C/CLEAN and live Google remain required before delivery.
+
+B3a queued-work disable passes current native controls4/4 and four-mode140%1/1. It rotates the generation, awaits unique-work cancellation and shows a localized Off state, with eight images inspected. B3b running-worker/order guards remain unfinished. See QA09_SCHEDULE_STOP.md.
