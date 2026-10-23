@@ -1,0 +1,52 @@
+appId: com.saldovault.app
+name: Arabic CSV import preserves repeat and separate-payment consent
+---
+- runFlow:
+    file: qa06-ar-open.yaml
+    env:
+      VALID_FILE: ${INVALID_FILE}
+- assertVisible: '(?s).*يجب أن يكون المبلغ أكبر من الصفر.*'
+- assertVisible: '(?s).*يجب أن يطابق الحساب حساباً نشطاً واحداً بهذه العملة.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-invalid
+- tapOn: إلغاء
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: استيراد CSV للمعاملات · معاينة أولاً
+      CSV_FILE: ${HEADER_FILE}
+- assertVisible: '(?s).*استخدم الأعمدة: date, type, amount, currency, account, category, note.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-header
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: استيراد CSV للمعاملات · معاينة أولاً
+      CSV_FILE: ${VALID_FILE}
+- assertVisible: '(?s).* · مصروف\n.*'
+- assertVisible: '(?s).* · دخل\n.*'
+- assertVisible: '(?s).* · استرداد\n.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-preview
+- tapOn: استيراد الصفوف المراجعة
+- assertVisible: 'المعاملات المستوردة: 3. تم تخطي الصفوف المستوردة سابقاً.'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-imported
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: استيراد CSV للمعاملات · معاينة أولاً
+      CSV_FILE: ${VALID_FILE}
+- assertVisible: مراجعة استيراد CSV
+- tapOn: استيراد الصفوف المراجعة
+- assertVisible: 'المعاملات المستوردة: 0. تم تخطي الصفوف المستوردة سابقاً.'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-repeat
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: استيراد CSV للمعاملات · معاينة أولاً
+      CSV_FILE: ${SEPARATE_FILE}
+- assertVisible: مراجعة استيراد CSV
+- tapOn: استيراد الصفوف المراجعة
+- assertVisible: '(?s).*الصف 2 يشبه معاملة مسجلة.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-duplicate-blocked
+- tapOn: راجعت الصفوف؛ القيود المشابهة مدفوعات مستقلة
+- tapOn: استيراد الصفوف المراجعة
+- assertVisible: 'المعاملات المستوردة: 3. تم تخطي الصفوف المستوردة سابقاً.'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-separate-imported

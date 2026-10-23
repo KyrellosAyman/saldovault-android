@@ -1,4 +1,4 @@
-Current development18 experimental TEST update: [validation and exact APK identities](docs/DEV18_VALIDATION.md), [private test release](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.18). Startup speech recovery is corrected; models and measured quality are unchanged. ARM64 is BUILD-ONLY and final release remains withheld. Earlier checkpoint notes below retain their version-specific evidence.
+Current development19 internal TEST candidate: [validation and exact APK identities](docs/DEV19_VALIDATION.md). CSV import feedback is localized, duplicate errors stay visible, and enlarged-font consent remains reachable. Current runtime checks use the debug emulator; both owner-signed R8 candidates remain BUILD-ONLY. The last privately published update is [development18](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.18). Models and measured quality are unchanged, and final release remains withheld. Earlier checkpoint notes retain their version-specific evidence.
 
 # SaldoVault Android
 

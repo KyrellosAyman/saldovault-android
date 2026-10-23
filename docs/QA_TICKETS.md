@@ -75,10 +75,18 @@ Acceptance:
 
 ## Other findings and release gates
 
-The full product backlog remains in RELEASE_GATES.md and DEVICE_ACCEPTANCE.md. These tickets do not waive any mandatory final-release gate or claim every screen/state works. One known follow-up is the English-only CSV import success message in ImportPage.kt; include it in a localized import-flow ticket after this APK delivery. Arabic OS permission dialogs, print providers/large reports, realistic long recordings and physical ARM behavior are not closed by the current emulator surveys.
+The full product backlog remains in RELEASE_GATES.md and DEVICE_ACCEPTANCE.md. These tickets do not waive any mandatory final-release gate or claim every screen/state works. QA-06 below addresses the previously identified English-only CSV feedback. Arabic OS permission dialogs, print providers/large reports, realistic long recordings and physical ARM behavior are not closed by the current emulator surveys.
 
 QA-04 found a separate Vulkan failure/reopen safety issue: the experimental x86 GPU initialization fails, CPU fallback completes one group, then a later model open/inference crashes. Diagnose the exact native cause and require unsupported-GPU refusal, repeated CPU inference and safe close without process death before promoting that path. ARM impact is unknown and must be tested independently. No unsupported GPU change was retained. Mixed financial recognition accuracy remains open.
 
 ## QA-04C8: Preserve speech interruption meaning across process restart
 
 Status: accepted for the bounded startup classification fix. New-process RED/GREEN across four recording/processing and capture-warning fixtures preserves completed chunks, original encrypted audio, transcript prefix and exact ledger. Current18 normal71/71, Maestro/native UI and signed x86 update/offline diagnostic/safety restore pass independently. See QA04_PROCESS_RECOVERY.md and DEV18_VALIDATION.md. Models and recognition quality are unchanged; live-microphone process death, long sessions and ARM acceptance remain open.
+
+## QA-06: Localized CSV feedback and reachable consent
+
+Status: accepted for the bounded debug-emulator ticket. Final19 Arabic/light and English/dark native Maestro journeys pass1/1 each, with exact six-entry/balanced-account/source-key verifiers1/1. Both140% dialog checks pass; native labelled checked-state/bounds and English Tab/Space actions pass. Current normal71/71 and app JVM27/27 pass. Retained core142 reports are unchanged; lint0errors/24warnings, debug/test/R8 compile, owner certificate/model/native-payload and16KB checks pass independently. All owning/intermediate failures remain in evidence. See QA06_CSV.md and DEV19_VALIDATION.md. Owner-signed R8 execution is a separate QA-07 ticket; no natural speech-quality, full accessibility, live Drive or final-release acceptance follows.
+
+## QA-07: Signed emulator update and recovery
+
+Status: next bounded check, synthetic owner-signed emulator only. Take a fresh supported encrypted safety backup before updating18→19; verify pinned package/version/signer and install -r, retained UID/first-install identity,975EUR/two original records/tags, native localized CSV rejection without posting and current same-install encrypted recovery. No uninstall, data clear, real phone, billing or live-account action. ARM64 remains BUILD-ONLY. See QA07_SIGNED_UPDATE.md.

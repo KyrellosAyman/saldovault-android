@@ -1,0 +1,6 @@
+appId: com.saldovault.app
+name: Arabic CSV header error describes the required format
+---
+- runFlow: qa06-ar-open.yaml
+- assertVisible: '(?s).*استخدم الأعمدة: date, type, amount, currency, account, category, note.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-header

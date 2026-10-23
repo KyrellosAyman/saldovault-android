@@ -1,0 +1,72 @@
+appId: com.saldovault.app
+name: English dark CSV import preserves repeat and separate-payment consent
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: الإعدادات
+- tapOn: المظهر
+- tapOn: أسود وذهبي
+- tapOn: اللغة
+- tapOn: English
+- back
+- tapOn: More
+- scrollUntilVisible:
+    element: Backup & restore
+    direction: DOWN
+- tapOn: Backup & restore
+- scrollUntilVisible:
+    element: Import & export
+    direction: DOWN
+- tapOn: Import & export
+- scrollUntilVisible:
+    element: Import transaction CSV · preview first
+    direction: DOWN
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: Import transaction CSV · preview first
+      CSV_FILE: ${INVALID_FILE}
+- assertVisible: 'Row 2: Amount must be positive'
+- assertVisible: 'Row 3: Account must match one active account in this currency'
+- takeScreenshot: ${ARTIFACT_DIR}/en-invalid
+- tapOn: Cancel
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: Import transaction CSV · preview first
+      CSV_FILE: ${HEADER_FILE}
+- assertVisible: 'Use columns: date, type, amount, currency, account, category, note'
+- takeScreenshot: ${ARTIFACT_DIR}/en-header
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: Import transaction CSV · preview first
+      CSV_FILE: ${VALID_FILE}
+- assertVisible: '(?s).* · Expense\n.*'
+- assertVisible: '(?s).* · Income\n.*'
+- assertVisible: '(?s).* · Refund\n.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-preview
+- tapOn: Import reviewed rows
+- assertVisible: 'Transactions imported: 3. Previously imported rows were skipped.'
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: Import transaction CSV · preview first
+      CSV_FILE: ${VALID_FILE}
+- tapOn: Import reviewed rows
+- assertVisible: 'Transactions imported: 0. Previously imported rows were skipped.'
+- takeScreenshot: ${ARTIFACT_DIR}/en-repeat
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: Import transaction CSV · preview first
+      CSV_FILE: ${SEPARATE_FILE}
+- tapOn: Import reviewed rows
+- assertVisible: '(?s).*Row 2 resembles an existing payment.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-duplicate-blocked
+- tapOn: I reviewed the rows; similar records are separate payments
+- tapOn: Import reviewed rows
+- assertVisible: 'Transactions imported: 3. Previously imported rows were skipped.'
+- takeScreenshot: ${ARTIFACT_DIR}/en-separate-imported

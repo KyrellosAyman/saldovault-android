@@ -1,6 +1,10 @@
 # Continue SaldoVault on Codex Desktop
 
-## Current Desktop checkpoint, 23 October 2026: development18
+## Current Desktop checkpoint, 23 October 2026: development19 internal candidate
+
+Source is0.1.0-dev.19/code19/schema1. QA-06 fixes localized CSV preview/validation/success feedback, hidden duplicate errors, consent-label actions and enlarged-font dialog reachability. DEV19_VALIDATION.md binds the final debug-emulator, source/model/native-payload and signed candidate evidence. The owner-signed R8 candidates are137709564bytes ARM64 and138893275bytes x86, both BUILD-ONLY until separately executed. No owner installation or phone was changed in this ticket. Development18 remains the last privately published TEST update. Preserve its tags/artifacts and every failed/intermediate QA-06 result. Natural speech, live OAuth/Drive, realistic long/ARM execution, the unexplained historical budget/wallet failures and all remaining release gates stay open.
+
+## Historical development18 checkpoint, 23 October 2026
 
 The verified privately published TEST update is0.1.0-dev.18/code18/schema1, with the same owner signer and stable package. QA-04C8 fixes false capture errors on transcription restart and preserves earlier genuine capture warnings. Exact candidate01 sizes, hashes, builds, new-process RED/GREEN,71-case regression, Maestro/native screenshots, signed update and native offline mixed/safety recovery results are in DEV18_VALIDATION.md. ARM64 remains BUILD-ONLY; all device actions use isolated synthetic emulators. Models are unchanged and inaccurate cases still require review. Budget loading remains unresolved after bounded non-reproduction; live OAuth/Drive, long/ARM speech and the full mandatory release gates remain open. Development17 and its published identity are immutable history. Development18 source tag61f0f576d41ef41ee747c396ebf6df5ab23873a3 and all four actual release downloads are verified in evidence/qa04-process-recovery/publication-01.json.
 

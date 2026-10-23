@@ -1,0 +1,23 @@
+appId: com.saldovault.app
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: النسخ والاستعادة
+    direction: DOWN
+- tapOn: النسخ والاستعادة
+- scrollUntilVisible:
+    element: الاستيراد والتصدير
+    direction: DOWN
+- tapOn: الاستيراد والتصدير
+- scrollUntilVisible:
+    element: استيراد CSV للمعاملات · معاينة أولاً
+    direction: DOWN
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: استيراد CSV للمعاملات · معاينة أولاً
+      CSV_FILE: ${VALID_FILE}

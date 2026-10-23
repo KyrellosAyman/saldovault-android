@@ -1,0 +1,8 @@
+appId: com.saldovault.app
+name: Arabic CSV row errors are actionable
+---
+- runFlow: qa06-ar-open.yaml
+- assertVisible: مراجعة استيراد CSV
+- takeScreenshot: ${ARTIFACT_DIR}/ar-invalid
+- assertVisible: '(?s).*يجب أن يكون المبلغ أكبر من الصفر.*'
+- assertVisible: '(?s).*يجب أن يطابق الحساب حساباً نشطاً واحداً بهذه العملة.*'

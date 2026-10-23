@@ -1,0 +1,23 @@
+appId: com.saldovault.app
+name: Enlarged CSV duplicate review
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: ${MORE}
+- scrollUntilVisible:
+    element: ${BACKUP}
+    direction: DOWN
+- tapOn: ${BACKUP}
+- scrollUntilVisible:
+    element: ${DETAILS}
+    direction: DOWN
+- tapOn: ${DETAILS}
+- scrollUntilVisible:
+    element: ${IMPORT_BUTTON}
+    direction: DOWN
+- runFlow:
+    file: qa06-open-file.yaml
+- tapOn: ${CONFIRM}
+- runFlow: qa06-large-dialog.yaml

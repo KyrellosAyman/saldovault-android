@@ -1,0 +1,11 @@
+appId: com.saldovault.app
+name: Enlarged CSV review keeps consent and error reachable
+---
+- scrollUntilVisible:
+    element: ${CONSENT}
+    direction: DOWN
+    timeout: 10000
+- assertVisible: ${DUPLICATE_ERROR}
+- takeScreenshot: ${ARTIFACT_DIR}/${IMAGE_NAME}-error
+- tapOn: ${CONSENT}
+- takeScreenshot: ${ARTIFACT_DIR}/${IMAGE_NAME}

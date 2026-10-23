@@ -1,0 +1,9 @@
+appId: com.saldovault.app
+name: Arabic CSV preview uses transaction labels
+---
+- runFlow: qa06-ar-open.yaml
+- assertVisible: مراجعة استيراد CSV
+- takeScreenshot: ${ARTIFACT_DIR}/ar-preview
+- assertVisible: '(?s).* · مصروف\n.*'
+- assertVisible: '(?s).* · دخل\n.*'
+- assertVisible: '(?s).* · استرداد\n.*'
