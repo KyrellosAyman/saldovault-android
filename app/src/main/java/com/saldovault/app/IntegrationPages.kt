@@ -106,10 +106,8 @@ import java.time.*
         Button(onClick={if(valid())activity.drive { token->model.execute {
             DriveFolder().ensure(token)
             val n=every.toIntOrNull()?:throw IllegalArgumentException(if(arabic)"اكتب عدداً صحيحاً للفترات."else"Enter a whole number of periods.")
-            val next=try { BackupSchedule.next(Instant.now(),ZoneId.of("Africa/Cairo"),LocalTime.parse(time),frequency,n,DayOfWeek.of(weekday.toInt()),day.toInt()) }catch(e:Exception){throw IllegalArgumentException(if(arabic)"تحقق من وقت النسخ والتكرار واليوم."else"Check the backup time, interval and day.")}
-            DeviceSecrets(activity).rememberRecoverySecret(password.toCharArray());val generation=java.util.UUID.randomUUID().toString()
-            model.repo.db.withTransaction { model.repo.setting("backupGeneration",generation);model.repo.setting("backupUnit",frequency);model.repo.setting("backupEvery",every);model.repo.setting("backupDay",day);model.repo.setting("backupWeekday",weekday);model.repo.setting("backupTime",time);model.repo.setting("backupWifi",wifi.toString());model.repo.setting("backupEnabled","true") }
-            BackupSchedule.enqueue(activity,next,wifi,generation=generation)
+            try { BackupSchedule.enable(activity.applicationContext,model.repo,time=time,unit=frequency,every=n,weekday=weekday.toInt(),day=day.toInt(),wifi=wifi,password=password.toCharArray()) }
+            catch(e:IllegalArgumentException){throw IllegalArgumentException(if(arabic)"تحقق من وقت النسخ والتكرار واليوم."else"Check the backup time, interval and day.",e)}
         } }}){Text(tr("Enable scheduled backup","تفعيل النسخ المجدول"))}
         val scheduled=s.setting("backupEnabled","false")=="true"
         TextButton(colors=readableTextButtonColors(),enabled=scheduled&&!LocalBusy.current,onClick={model.execute(failureMessage={if(arabic)"تعذر إيقاف النسخ المجدول. حاول مجدداً."else"Could not disable scheduled backup. Try again."}) { BackupSchedule.disable(activity.applicationContext,model.repo) }}){Text(if(scheduled)tr("Disable scheduled backup","إيقاف النسخ المجدول")else tr("Scheduled backup is off","النسخ المجدول متوقف"))}

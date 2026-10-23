@@ -1,0 +1,18 @@
+{
+  "source": "source-green-01.json",
+  "findings": [
+    {
+      "priority": "P2",
+      "issue": "Cleanup begins after the settings transaction, leaving a postcommit cancellation window.",
+      "required": "Protect the transaction and clean only the persisted attempt generation. Preserve previous work if no commit occurs."
+    },
+    {
+      "priority": "P2",
+      "issue": "DateTimeException can escape the localized IllegalArgumentException validation class.",
+      "required": "Normalize schedule validation while preserving separate IO and platform failures."
+    }
+  ],
+  "priorNativeScope": "The first five tests pass5/5 in1.59s; neither finding is closed by that result.",
+  "primaryCancellationReference": "https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/suspend-cancellable-coroutine.html",
+  "testDesign": "Start Enable on a queued dispatcher, establish committed state outside a transaction, and drain through cancellation and cleanup before joining."
+}

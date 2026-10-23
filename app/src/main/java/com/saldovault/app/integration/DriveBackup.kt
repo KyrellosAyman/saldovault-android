@@ -11,7 +11,10 @@ import com.saldovault.app.data.*
 import com.saldovault.core.BackupCrypto
 import com.saldovault.core.BackupCadence
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -83,16 +86,49 @@ class DriveBackup(private val repo:VaultRepository,private val transport:DriveJs
     suspend fun download(token:String,id:String)=withContext(Dispatchers.IO) { require(Regex("[A-Za-z0-9_-]+").matches(id));SafeHttp.request("https://www.googleapis.com/drive/v3/files/$id?alt=media",token=token,maxBytes=128*1024*1024+52) }
 }
 object BackupSchedule {
+    // shortcut: in-process ordering only; add durable reconciliation for JOB-01.
+    private val changes=Mutex()
     suspend fun disable(context:Context,repo:VaultRepository) {
-        repo.db.withTransaction { repo.setting("backupGeneration",UUID.randomUUID().toString());repo.setting("backupEnabled","false") }
-        WorkManager.getInstance(context).cancelUniqueWork("drive-backup").await()
+        changes.withLock {
+            repo.db.withTransaction { repo.setting("backupGeneration",UUID.randomUUID().toString());repo.setting("backupEnabled","false") }
+            WorkManager.getInstance(context).cancelUniqueWork("drive-backup").await()
+        }
     }
-    fun next(after:Instant,zone:ZoneId,time:LocalTime,unit:String,every:Int,weekday:DayOfWeek=DayOfWeek.MONDAY,day:Int=1):Instant {
-        return BackupCadence.initial(after,zone,time,unit,every,weekday,day)
+    suspend fun enable(context:Context,repo:VaultRepository,time:String,unit:String,every:Int,weekday:Int,day:Int,wifi:Boolean,password:CharArray) {
+        try {
+            require(password.size>=12)
+            changes.withLock {
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                val next=try { BackupCadence.initial(Instant.now(),ZoneId.of("Africa/Cairo"),LocalTime.parse(time),unit,every,DayOfWeek.of(weekday),day) }
+                catch(e:DateTimeException){throw IllegalArgumentException("Invalid backup schedule",e)}
+                val generation=UUID.randomUUID().toString()
+                try {
+                    // Room may commit before a cancelled caller resumes.
+                    repo.db.withTransaction {
+                        repo.setting("backupGeneration",generation);repo.setting("backupUnit",unit);repo.setting("backupEvery",every.toString());repo.setting("backupDay",day.toString());repo.setting("backupWeekday",weekday.toString());repo.setting("backupTime",time);repo.setting("backupWifi",wifi.toString());repo.setting("backupEnabled","true")
+                    }
+                    DeviceSecrets(context.applicationContext).rememberRecoverySecret(password)
+                    enqueue(context,next,wifi,replace=true,generation=generation)
+                }catch(e:Exception) {
+                    withContext(NonCancellable) {
+                        val ownsAttempt=try { repo.db.withTransaction {
+                            if(repo.metadata(listOf("setting")).setting("backupGeneration","")==generation){repo.setting("backupEnabled","false");true}else false
+                        } }catch(cleanup:Exception){e.addSuppressed(cleanup);false}
+                        if(ownsAttempt)try { WorkManager.getInstance(context).cancelUniqueWork("drive-backup").await() }catch(cleanup:Exception){e.addSuppressed(cleanup)}
+                    }
+                    throw e
+                }
+            }
+        }finally { password.fill('\u0000') }
     }
-
-    fun enqueue(context:Context,next:Instant,wifi:Boolean,replace:Boolean=true,generation:String="") {
-        WorkManager.getInstance(context).enqueueUniqueWork("drive-backup",if(replace)ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.APPEND_OR_REPLACE,OneTimeWorkRequestBuilder<BackupWorker>().setInputData(workDataOf("scheduledAt" to next.toEpochMilli(),"generation" to generation)).setInitialDelay(maxOf(0,Duration.between(Instant.now(),next).toMillis()),TimeUnit.MILLISECONDS).setConstraints(Constraints.Builder().setRequiredNetworkType(if(wifi)NetworkType.UNMETERED else NetworkType.CONNECTED).build()).setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.MINUTES).build())
+    suspend fun following(context:Context,repo:VaultRepository,generation:String,scheduled:Instant)=changes.withLock {
+        repo.guardBackupSchedule(generation)
+        val s=repo.metadata(listOf("setting"))
+        val next=BackupCadence.following(scheduled,Instant.now(),ZoneId.of("Africa/Cairo"),LocalTime.parse(s.setting("backupTime","02:00")),s.setting("backupUnit","daily"),s.setting("backupEvery","1").toInt(),s.setting("backupDay","1").toInt())
+        enqueue(context,next,s.setting("backupWifi","true")=="true",replace=false,generation=generation)
+    }
+    private suspend fun enqueue(context:Context,next:Instant,wifi:Boolean,replace:Boolean,generation:String) {
+        WorkManager.getInstance(context).enqueueUniqueWork("drive-backup",if(replace)ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.APPEND_OR_REPLACE,OneTimeWorkRequestBuilder<BackupWorker>().setInputData(workDataOf("scheduledAt" to next.toEpochMilli(),"generation" to generation)).setInitialDelay(maxOf(0,Duration.between(Instant.now(),next).toMillis()),TimeUnit.MILLISECONDS).setConstraints(Constraints.Builder().setRequiredNetworkType(if(wifi)NetworkType.UNMETERED else NetworkType.CONNECTED).build()).setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.MINUTES).build()).await()
     }
 }
 class BackupWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params) {
@@ -100,10 +136,8 @@ class BackupWorker(context:Context,params:WorkerParameters):CoroutineWorker(cont
         val repo=(applicationContext as VaultApp).repository;val s=repo.metadata(listOf("setting"));val generation=inputData.getString("generation").orEmpty()
         if(s.setting("backupEnabled","false")!="true"||generation!=s.setting("backupGeneration",""))return@withContext Result.success()
         suspend fun scheduleNext() {
-            repo.guardBackupSchedule(generation)
             val scheduled=Instant.ofEpochMilli(inputData.getLong("scheduledAt",System.currentTimeMillis()))
-            val next=BackupCadence.following(scheduled,Instant.now(),ZoneId.of("Africa/Cairo"),LocalTime.parse(s.setting("backupTime","02:00")),s.setting("backupUnit","daily"),s.setting("backupEvery","1").toInt(),s.setting("backupDay","1").toInt())
-            BackupSchedule.enqueue(applicationContext,next,s.setting("backupWifi","true")=="true",replace=false,generation=s.setting("backupGeneration",""))
+            BackupSchedule.following(applicationContext,repo,generation,scheduled)
         }
         val password=DeviceSecrets(applicationContext).recoverySecret()
         try {

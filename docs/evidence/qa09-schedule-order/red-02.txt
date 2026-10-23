@@ -1,0 +1,137 @@
+INSTRUMENTATION_STATUS: class=com.saldovault.app.BackupScheduleTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+com.saldovault.app.BackupScheduleTest:
+INSTRUMENTATION_STATUS: test=cancellationAcrossSettingsCommitCannotLeaveAnEnabledUnqueuedGeneration
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.BackupScheduleTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Committed but cancelled Enable must turn its generation off
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at com.saldovault.app.BackupScheduleTest$cancellationAcrossSettingsCommitCannotLeaveAnEnabledUnqueuedGeneration$1$1.invokeSuspend(BackupScheduleTest.kt:181)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.BackupScheduleTest.cancellationAcrossSettingsCommitCannotLeaveAnEnabledUnqueuedGeneration(BackupScheduleTest.kt:152)
+
+INSTRUMENTATION_STATUS: stream=
+Error in cancellationAcrossSettingsCommitCannotLeaveAnEnabledUnqueuedGeneration(com.saldovault.app.BackupScheduleTest):
+java.lang.AssertionError: Committed but cancelled Enable must turn its generation off
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at com.saldovault.app.BackupScheduleTest$cancellationAcrossSettingsCommitCannotLeaveAnEnabledUnqueuedGeneration$1$1.invokeSuspend(BackupScheduleTest.kt:181)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.BackupScheduleTest.cancellationAcrossSettingsCommitCannotLeaveAnEnabledUnqueuedGeneration(BackupScheduleTest.kt:152)
+
+INSTRUMENTATION_STATUS: test=cancellationAcrossSettingsCommitCannotLeaveAnEnabledUnqueuedGeneration
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.BackupScheduleTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=invalidScheduleFieldsStayInTheLocalizedValidationClass
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.BackupScheduleTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.time.format.DateTimeParseException: Text 'not-a-time' could not be parsed at index 0
+	at java.time.format.DateTimeFormatter.parseResolved0(DateTimeFormatter.java:2050)
+	at java.time.format.DateTimeFormatter.parse(DateTimeFormatter.java:1952)
+	at java.time.LocalTime.parse(LocalTime.java:459)
+	at java.time.LocalTime.parse(LocalTime.java:444)
+	at com.saldovault.app.integration.BackupSchedule.enable(DriveBackup.kt:102)
+	at com.saldovault.app.BackupScheduleTest$invalidScheduleFieldsStayInTheLocalizedValidationClass$1$1.invokeSuspend(BackupScheduleTest.kt:143)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.BackupScheduleTest.invalidScheduleFieldsStayInTheLocalizedValidationClass(BackupScheduleTest.kt:138)
+
+INSTRUMENTATION_STATUS: stream=
+Error in invalidScheduleFieldsStayInTheLocalizedValidationClass(com.saldovault.app.BackupScheduleTest):
+java.time.format.DateTimeParseException: Text 'not-a-time' could not be parsed at index 0
+	at java.time.format.DateTimeFormatter.parseResolved0(DateTimeFormatter.java:2050)
+	at java.time.format.DateTimeFormatter.parse(DateTimeFormatter.java:1952)
+	at java.time.LocalTime.parse(LocalTime.java:459)
+	at java.time.LocalTime.parse(LocalTime.java:444)
+	at com.saldovault.app.integration.BackupSchedule.enable(DriveBackup.kt:102)
+	at com.saldovault.app.BackupScheduleTest$invalidScheduleFieldsStayInTheLocalizedValidationClass$1$1.invokeSuspend(BackupScheduleTest.kt:143)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.BackupScheduleTest.invalidScheduleFieldsStayInTheLocalizedValidationClass(BackupScheduleTest.kt:138)
+
+INSTRUMENTATION_STATUS: test=invalidScheduleFieldsStayInTheLocalizedValidationClass
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 1.349
+There were 2 failures:
+1) cancellationAcrossSettingsCommitCannotLeaveAnEnabledUnqueuedGeneration(com.saldovault.app.BackupScheduleTest)
+java.lang.AssertionError: Committed but cancelled Enable must turn its generation off
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at com.saldovault.app.BackupScheduleTest$cancellationAcrossSettingsCommitCannotLeaveAnEnabledUnqueuedGeneration$1$1.invokeSuspend(BackupScheduleTest.kt:181)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.BackupScheduleTest.cancellationAcrossSettingsCommitCannotLeaveAnEnabledUnqueuedGeneration(BackupScheduleTest.kt:152)
+2) invalidScheduleFieldsStayInTheLocalizedValidationClass(com.saldovault.app.BackupScheduleTest)
+java.time.format.DateTimeParseException: Text 'not-a-time' could not be parsed at index 0
+	at java.time.format.DateTimeFormatter.parseResolved0(DateTimeFormatter.java:2050)
+	at java.time.format.DateTimeFormatter.parse(DateTimeFormatter.java:1952)
+	at java.time.LocalTime.parse(LocalTime.java:459)
+	at java.time.LocalTime.parse(LocalTime.java:444)
+	at com.saldovault.app.integration.BackupSchedule.enable(DriveBackup.kt:102)
+	at com.saldovault.app.BackupScheduleTest$invalidScheduleFieldsStayInTheLocalizedValidationClass$1$1.invokeSuspend(BackupScheduleTest.kt:143)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.BackupScheduleTest.invalidScheduleFieldsStayInTheLocalizedValidationClass(BackupScheduleTest.kt:138)
+
+FAILURES!!!
+Tests run: 2,  Failures: 2
+
+
+INSTRUMENTATION_CODE: -1

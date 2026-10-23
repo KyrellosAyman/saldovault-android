@@ -30,3 +30,11 @@ Accepted only for bounded development21 debug emulator scope. Owning red01 compl
 ## QA-09B3b running-work guards
 
 Accepted only for bounded development21 debug emulator scope. The owning baseline fails all three focused methods; corrected focused green01 passes 3/3 in 4.933 seconds and complete normal03 passes 98/98 in 554.364 seconds. Build-green01 succeeds with 27 app JVM tests executed, 142 unchanged core reports reused, lint zero errors/24 warnings, and debug/test compilation. Installed hashes match artifacts-green-01.json. A controller timeout and Android graphics-watchdog abort are retained; recovered-guest health passes 2/2 before the complete retry. Source review finds no bounded P1/P2. B3c enqueue/configuration ordering, C account/snapshot retention, CLEAN-01, current minified/signed qualification and live Google remain open. See QA09_SCHEDULE_GUARDS.md and evidence/qa09-schedule-guards.
+
+## QA-09B3c schedule ordering
+
+Accepted only for bounded development21 debug emulator scope. Source-green-02 builds in 4 minutes 40 seconds: 27 app JVM tests executed, 142 unchanged core reports reused, lint zero errors/24 warnings, and debug/test/R8 compilation. Unsigned ARM/x86 sizes are 137,693,357/138,877,756 bytes, both below 150,000,000.
+
+Current focused tests pass 7/7 in 2.510 seconds; the backup/restore selection passes 44/44 in 127.038 seconds. Four-mode 140% controls pass 1/1 in 18.474 seconds, Maestro settings 1/1 in 37 seconds, and backup validation 1/1 in 48 seconds. All 14 current native images are inspected. Installed app/test hashes match artifacts-green-02.json. The stale-enqueue 0/1 and postcommit/validation 0/2 failures are retained; review02 closes both P2 findings.
+
+QA-09B native controls are accepted within this scope. C account/snapshot retention, CLEAN-01, JOB-01 durability/idempotence, signed execution and live Google remain open. See QA09_SCHEDULE_ORDER.md and evidence/qa09-schedule-order.

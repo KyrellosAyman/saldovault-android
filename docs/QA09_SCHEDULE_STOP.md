@@ -1,6 +1,6 @@
 # QA-09B3: Stop superseded scheduled backups
 
-B3a queued-work cancellation is accepted only for its bounded development21 debug emulator scope. B3b running-worker guards are separately accepted in QA09_SCHEDULE_GUARDS.md. B3c rescheduling order remains unfinished and blocks delivery. This is not live Google acceptance.
+B3a queued-work cancellation is accepted only for its bounded development21 debug emulator scope. B3b running-worker guards are separately accepted in QA09_SCHEDULE_GUARDS.md. B3c in-process ordering is separately accepted in QA09_SCHEDULE_ORDER.md; JOB-01 durable reconciliation and the other release gates remain open. This is not live Google acceptance.
 
 The owning native test completes0/1 on the B2 application: tapping Disable leaves the old generation unchanged. The correction rotates the generation and sets backupEnabled=false in one existing Room transaction, then cancels the unique drive-backup work. The UI shows a localized disabled Off action using the existing readable colors. No ledger, audio, secret, model or schema change is involved.
 
