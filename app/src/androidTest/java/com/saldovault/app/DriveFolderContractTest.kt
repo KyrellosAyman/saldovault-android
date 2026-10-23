@@ -184,6 +184,31 @@ class DriveFolderContractTest {
     @Test fun accountChangeDuringFolderLookupStopsCopyListing()=runBlocking { accountChangeDuringListing("folder") }
     @Test fun accountChangeDuringPageStopsCopyPagination()=runBlocking { accountChangeDuringListing("page") }
     @Test fun accountChangeDuringLastPageCannotPublishOldCopies()=runBlocking { accountChangeDuringListing("last") }
+    private suspend fun returnedAccountCheck(stage:String) {
+        repo.seed();val binding=repo.dao.document("device:driveAccount");val before=repo.snapshot().entries;var lookups=0;var folders=0
+        val permission="qa09-returned-"+java.util.UUID.randomUUID();val account=DriveUploadCheckpoint.account(permission)
+        val transport=DriveJsonTransport { url,method,_,_->
+            assertEquals("GET",method)
+            if(java.net.URL(url).path.endsWith("/about")) {
+                lookups++
+                if(stage=="changed")runBlocking { repo.dao.document(com.saldovault.app.data.DocumentRow("device:driveAccount","device",JSONObject().put("account","b".repeat(64)).put("revision",java.util.UUID.randomUUID().toString()).toString())) }
+                JSONObject().put("user",JSONObject().put("permissionId",if(stage=="wrong")permission+"-other"else permission)).toString().toByteArray()
+            }else { folders++;"""{"files":[{"id":"qa09_folder"}]}""".toByteArray() }
+        }
+        try {
+            if(stage=="missing")repo.dao.deleteDocument("device:driveAccount")else repo.dao.document(com.saldovault.app.data.DocumentRow("device:driveAccount","device",JSONObject().put("account",account).put("revision",java.util.UUID.randomUUID().toString()).toString()))
+            val privacy=repo.backupPrivacy();val files=DriveFiles(InstrumentationRegistry.getInstrumentation().targetContext,repo,jsonTransport=transport)
+            if(stage=="stale")repo.dao.document(com.saldovault.app.data.DocumentRow("device:driveAccount","device",JSONObject().put("account","b".repeat(64)).put("revision",java.util.UUID.randomUUID().toString()).toString()))
+            val error=runCatching { files.verifyAccount("synthetic-token",privacy);DriveFolder(transport).ensure("synthetic-token") }.exceptionOrNull()
+            if(stage=="same")assertNull(error)else assertTrue("Returned account must stop cloud action: $error",if(stage=="missing")error is DriveConnectionRequired else error is DriveAccountChanged)
+            assertEquals(if(stage=="same")1 else 0,folders);assertEquals(if(stage in setOf("missing","stale"))0 else 1,lookups);assertEquals(before,repo.snapshot().entries)
+        }finally { if(binding==null)repo.dao.deleteDocument("device:driveAccount")else repo.dao.document(binding) }
+    }
+    @Test fun returnedTokenForAnotherAccountCannotReachFolderLookup()=runBlocking { returnedAccountCheck("wrong") }
+    @Test fun selectedAccountChangeDuringIdentityCheckCannotReachFolderLookup()=runBlocking { returnedAccountCheck("changed") }
+    @Test fun missingSelectionCannotAuthorizeCloudAction()=runBlocking { returnedAccountCheck("missing") }
+    @Test fun matchingReturnedAccountCanReachFolderLookup()=runBlocking { returnedAccountCheck("same") }
+    @Test fun staleSelectionCannotMakeAnIdentityRequest()=runBlocking { returnedAccountCheck("stale") }
     @Test fun staleUploadPrivacyCannotAuthorizeRetentionOrTouchTheServer()=runBlocking {
         val prior=repo.metadata(listOf("setting"));var requests=0
         try {

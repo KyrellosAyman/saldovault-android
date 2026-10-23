@@ -29,6 +29,12 @@ class DriveFiles(private val context:Context,private val repo:VaultRepository,pr
         val expected=repo.backupPrivacy();val account=account(token)
         BackupSchedule.selectDriveAccount(context,repo,account,expected)
     }
+    suspend fun verifyAccount(token:String,privacy:BackupPrivacy)=withContext(Dispatchers.IO) {
+        privacy.requireDriveConnection()
+        repo.guardBackupPrivacy(privacy)
+        val account=account(token)
+        repo.guardBackupPrivacy(privacy);privacy.guardDriveAccount(account)
+    }
     suspend fun pending(token:String):PendingDriveBackup?=withContext(Dispatchers.IO) { uploads.withLock {
         val privacy=repo.backupPrivacy();val account=account(token);privacy.guardDriveAccount(account);repo.guardBackupPrivacy(privacy)
         DriveUploadCheckpoint(context).pending(account).also { repo.guardBackupPrivacy(privacy) }

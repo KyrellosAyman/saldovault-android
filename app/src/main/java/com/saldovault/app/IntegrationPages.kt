@@ -42,7 +42,7 @@ import kotlinx.coroutines.withContext
     fun connectedDrive(action:(String)->Unit) { model.execute {
         val privacy=model.repo.backupPrivacy();privacy.requireDriveConnection()
         withContext(Dispatchers.Main) { activity.drive { token->model.execute {
-            model.repo.guardBackupPrivacy(privacy)
+            DriveFiles(activity.applicationContext,model.repo).verifyAccount(token,privacy)
             withContext(Dispatchers.Main){action(token)}
         } } }
     } }
