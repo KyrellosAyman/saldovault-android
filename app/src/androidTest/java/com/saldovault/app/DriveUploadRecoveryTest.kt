@@ -180,6 +180,53 @@ class DriveUploadRecoveryTest {
         val noise=ByteArray(2*1024*1024).also { java.util.Random(1909).nextBytes(it) }
         repo.dao.document(DocumentRow(id,"source",JSONObject().put("raw",android.util.Base64.encodeToString(noise,android.util.Base64.NO_WRAP)).toString()));noise.fill(0)
     }
+    @Test fun stalePrivacyBeforeUploadMakesNoRequestAndWipesTheSecret()=runBlocking {
+        repo.seed();repo.restoreEpoch();val epoch=requireNotNull(repo.dao.document("device:restoreEpoch"));val prior=repo.metadata(listOf("setting"));var requests=0
+        try {
+            for(audio in listOf(false,true)) {
+                repo.dao.document(epoch);repo.setting("backupAudio","false");val privacy=repo.backupPrivacy()
+                if(audio)repo.setting("backupAudio","true")else repo.dao.document(epoch.copy(payload=UUID.randomUUID().toString()))
+                val secret="Synthetic recovery 2026".toCharArray();val json=DriveJsonTransport { _,_,_,_->requests++;error("Stale upload contacted Drive") }
+                try { DriveFiles(context,repo,jsonTransport=json).upload("synthetic-token",secret,privacy=privacy);fail("Stale choices started upload") }catch(expected:BackupPrivacyChanged){}
+                assertEquals(0,requests);assertTrue(secret.all { it=='\u0000' })
+            }
+        }finally { repo.dao.document(epoch);repo.setting("backupAudio",prior.setting("backupAudio","false")) }
+    }
+    @Test fun walletOrAudioChangesDuringVerificationAndMarkNeverFinalizeLocally()=runBlocking {
+        repo.seed();repo.restoreEpoch();val epoch=requireNotNull(repo.dao.document("device:restoreEpoch"));val prior=repo.metadata(listOf("setting"));val before=entriesHash();val store=DriveUploadCheckpoint(context)
+        for(audio in listOf(false,true))for(stage in listOf("GET","PATCH")) {
+            val id="qa09-source-"+UUID.randomUUID();val root=File(context.noBackupFilesDir,"qa09-fake-"+UUID.randomUUID()).apply { check(mkdir()) };val server=Server(root).apply { interrupt=false };val account=DriveUploadCheckpoint.account(server.permissionId)
+            val transport=object:DriveStreamTransport {
+                override fun request(url:String,method:String,token:String?,headers:Map<String,String>,length:Long,write:((OutputStream)->Unit)?,read:((InputStream)->Unit)?):SafeHttp.Response {
+                    val response=server.request(url,method,token,headers,length,write,read)
+                    if(method==stage)runBlocking { if(audio)repo.setting("backupAudio","true")else repo.dao.document(epoch.copy(payload=UUID.randomUUID().toString())) }
+                    return response
+                }
+            }
+            try {
+                repo.dao.document(epoch);repo.setting("backupAudio","false");source(id)
+                try { DriveFiles(context,repo,transport,server.json).upload("synthetic-token","Synthetic recovery 2026".toCharArray());fail("Privacy change finalized old backup") }catch(expected:BackupPrivacyChanged){}
+                val row=requireNotNull(store.load(account));assertEquals("qa09_uploaded",row.remoteId);assertTrue(store.payload(row).isFile)
+                assertEquals(stage=="PATCH",server.verified);assertEquals(prior.setting("backupLastSuccess",""),repo.metadata(listOf("setting")).setting("backupLastSuccess",""));assertEquals(before,entriesHash())
+            }finally { store.load(account)?.let(store::clear);repo.dao.deleteDocument(id);repo.dao.document(epoch);repo.setting("backupAudio",prior.setting("backupAudio","false"));repo.setting("backupLastSuccess",prior.setting("backupLastSuccess",""));check(root.deleteRecursively()) }
+        }
+    }
+    @Test fun privacyChangeDuringDiscardAccountLookupPreservesTheReviewedCopy()=runBlocking {
+        repo.seed();repo.restoreEpoch();val epoch=requireNotNull(repo.dao.document("device:restoreEpoch"));val prior=repo.metadata(listOf("setting"));val id="qa09-source-"+UUID.randomUUID();val root=File(context.noBackupFilesDir,"qa09-fake-"+UUID.randomUUID()).apply { check(mkdir()) };val server=Server(root);val store=DriveUploadCheckpoint(context);val account=DriveUploadCheckpoint.account(server.permissionId)
+        try {
+            source(id);repo.setting("backupAudio","false");interrupt(server);val row=requireNotNull(store.load(account));val reviewed=requireNotNull(store.pending(account));val hash=DriveUploadCheckpoint.hash(store.payload(row))
+            for(audio in listOf(false,true)) {
+                repo.dao.document(epoch);repo.setting("backupAudio","false")
+                val json=DriveJsonTransport { url,method,token,body->
+                    val bytes=server.json.request(url,method,token,body)
+                    if(URL(url).path.endsWith("/about"))runBlocking { if(audio)repo.setting("backupAudio","true")else repo.dao.document(epoch.copy(payload=UUID.randomUUID().toString())) }
+                    bytes
+                }
+                try { DriveFiles(context,repo,server,json).discard("synthetic-token",reviewed);fail("Privacy changed while checking account") }catch(expected:BackupPrivacyChanged){}
+                assertEquals(row,store.load(account));assertEquals(hash,DriveUploadCheckpoint.hash(store.payload(row)));assertFalse(server.verified)
+            }
+        }finally { store.load(account)?.let(store::clear);repo.dao.deleteDocument(id);repo.dao.document(epoch);repo.setting("backupAudio",prior.setting("backupAudio","false"));repo.setting("backupLastSuccess",prior.setting("backupLastSuccess",""));check(root.deleteRecursively()) }
+    }
     @Test fun supersededScheduleCannotStartAnyUploadRequest()=runBlocking {
         repo.seed();val prior=repo.metadata(listOf("setting"));var requests=0;val password="Synthetic recovery 2026".toCharArray();var refused=false
         try {

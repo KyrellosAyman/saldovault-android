@@ -1,0 +1,13 @@
+{
+  "scope": "QA-09C2 initial privacy guards, source-green-01",
+  "findings": [
+    {
+      "priority": "P2",
+      "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+      "issue": "A failed request combined with changed audio preferences throws BackupPrivacyChanged from the generic catch guard. Its sibling privacy catch cannot handle that throw, so the following schedule is lost for the unchanged wallet/generation.",
+      "required": "Catch privacy changes raised during failure handling through the same guarded scheduling path; verify no stale status write and accepted following work.",
+      "status": "source finding; owning native check pending"
+    }
+  ],
+  "releaseAuthorized": false
+}

@@ -139,4 +139,35 @@ class DriveFolderContractTest {
             assertTrue(deleted.isEmpty())
         }
     }
+    private suspend fun retentionPrivacyChange(audio:Boolean) {
+        repo.seed();repo.restoreEpoch();val epoch=requireNotNull(repo.dao.document("device:restoreEpoch"));val prior=repo.metadata(listOf("setting"));val before=repo.snapshot().entries
+        try {
+            for(stage in listOf("list","delete")) {
+                repo.dao.document(epoch);repo.setting("backupAudio","false")
+                val copies=JSONArray();for(day in 1..5)copies.put(retentionCopy("backup$day","2026-10-0${day}T12:00:00Z"))
+                val deleted=mutableListOf<String>();val delegate=retentionTransport(copies,deleted)
+                val transport=DriveJsonTransport { url,method,token,body->
+                    val bytes=delegate.request(url,method,token,body)
+                    if((stage=="list"&&method=="GET"&&!URLDecoder.decode(url,"UTF-8").contains("backup-folder"))||(stage=="delete"&&method=="DELETE"&&deleted.size==1))runBlocking {
+                        if(audio)repo.setting("backupAudio","true")else repo.dao.document(epoch.copy(payload=java.util.UUID.randomUUID().toString()))
+                    }
+                    bytes
+                }
+                try { DriveBackup(repo,transport).retain("synthetic-token","backup5");fail("Changed wallet/audio choice must stop retention after $stage") }catch(expected:IllegalArgumentException){}
+                assertEquals("No subsequent DELETE after privacy changes",if(stage=="list")0 else 1,deleted.size)
+                assertEquals(before,repo.snapshot().entries)
+            }
+        }finally { repo.dao.document(epoch);repo.setting("backupAudio",prior.setting("backupAudio","false")) }
+    }
+    @Test fun changedWalletBindingStopsRetentionAfterBlockingRequests()=runBlocking { retentionPrivacyChange(audio=false) }
+    @Test fun changedAudioChoiceStopsRetentionAfterBlockingRequests()=runBlocking { retentionPrivacyChange(audio=true) }
+    @Test fun staleUploadPrivacyCannotAuthorizeRetentionOrTouchTheServer()=runBlocking {
+        val prior=repo.metadata(listOf("setting"));var requests=0
+        try {
+            repo.setting("backupAudio","false");val privacy=repo.backupPrivacy();repo.setting("backupAudio","true")
+            val transport=DriveJsonTransport { _,_,_,_->requests++;error("Stale retention contacted Drive") }
+            try { DriveBackup(repo,transport).retain("synthetic-token","new",privacy=privacy);fail("Old upload choices authorized pruning") }catch(expected:BackupPrivacyChanged){}
+            assertEquals(0,requests)
+        }finally { repo.setting("backupAudio",prior.setting("backupAudio","false")) }
+    }
 }

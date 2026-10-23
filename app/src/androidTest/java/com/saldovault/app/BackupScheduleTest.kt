@@ -56,6 +56,28 @@ class BackupScheduleTest {
             }
         }
     }
+    @android.annotation.SuppressLint("RestrictedApi")
+    @Test fun failedRequestWithChangedAudioKeepsFollowingWorkWithoutStaleStatus()=runBlocking {
+        isolated {
+            val keys=listOf("backupAudio","backupLastError","backupLastSuccess","backupRetentionError")
+            val prior=keys.associateWith { repo.dao.document("setting:$it") }
+            try {
+                repo.setting("backupAudio","false");enable();val current=generation();val initial=jobs().map { it.id }.toSet();val anchor=Instant.now().plusSeconds(3*86400)
+                val manager=work as androidx.work.impl.WorkManagerImpl
+                val parameters=WorkerParameters(UUID.randomUUID(),workDataOf("generation" to current,"scheduledAt" to anchor.toEpochMilli()),emptyList(),WorkerParameters.RuntimeExtras(),0,0,manager.configuration.executor,Dispatchers.Default,manager.workTaskExecutor,manager.configuration.workerFactory,ProgressUpdater { _,_,_->error("Unexpected progress update") },ForegroundUpdater { _,_,_->error("Unexpected foreground update") })
+                assertTrue(context.applicationContext is VaultApp)
+                val worker=object:BackupWorker(context.applicationContext,parameters) {
+                    override suspend fun accessToken():String? { repo.setting("backupAudio","true");throw java.io.IOException("Synthetic authorization transport failure") }
+                }
+                val result=runCatching { worker.doWork() }
+                if(result.isFailure)throw AssertionError("Failed request plus changed audio must keep following work",result.exceptionOrNull())
+                assertEquals(ListenableWorker.Result.success(),result.getOrThrow())
+                val following=jobs().filter { it.id !in initial };assertEquals(1,following.size);assertFalse(following.single().state.isFinished);assertTrue(following.single().initialDelayMillis>86400_000)
+                assertTrue(enabled());assertEquals(current,generation())
+                for(key in keys.drop(1))assertEquals("Stale status write: $key",prior[key],repo.dao.document("setting:$key"))
+            }finally { repo.db.withTransaction { prior.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) } } }
+        }
+    }
 
     @Test fun orderedEnableDisableAndFollowingChangesMatchAcceptedWork()=runBlocking {
         isolated {

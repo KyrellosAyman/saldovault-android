@@ -186,4 +186,24 @@ class BackupControlsTest {
         }
         assertEquals(before,runBlocking { repo.snapshot().entries })
     }
+    @Test fun changedBackupChoicesShowLocalizedReviewGuidanceInFourModes() {
+        val before=runBlocking { repo.snapshot().entries };val prior=runBlocking { repo.metadata(listOf("setting")) }
+        val context=InstrumentationRegistry.getInstrumentation().targetContext;val suffix=java.util.UUID.randomUUID().toString().take(8)
+        try {
+            openBackup()
+            for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
+                runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",theme) }
+                ui.waitUntil(30000){model.state.value?.setting("language","en")== (if(ar)"ar"else"en")&&model.state.value?.setting("theme","dark")==theme};ui.waitForIdle()
+                val message=if(ar)"تغيرت البيانات أو خيارات النسخ. راجع النسخة قبل المحاولة مجدداً."else"Records or backup choices changed. Review the backup before trying again."
+                scenario.onActivity { model.execute { throw com.saldovault.app.integration.BackupPrivacyChanged() } }
+                ui.waitUntil(10000){ui.onAllNodesWithText(message).fetchSemanticsNodes().isNotEmpty()}
+                ui.onNodeWithText(message).assertIsDisplayed()
+                val bitmap=ui.stableNativeScreenshot(InstrumentationRegistry.getInstrumentation().uiAutomation)
+                try { val file=java.io.File(context.filesDir,"qa09-privacy/$suffix-${context.resources.configuration.fontScale}-${if(ar)"ar"else"en"}-$theme.png");file.parentFile!!.mkdirs();file.outputStream().use { check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { bitmap.recycle() }
+                ui.onNodeWithText(if(ar)"إغلاق"else"Dismiss").performClick()
+                ui.waitUntil(10000){model.message.value==null&&!model.busy.value}
+            }
+            assertEquals(before,runBlocking { repo.snapshot().entries })
+        }finally { runBlocking { repo.setting("language",prior.setting("language","en"));repo.setting("theme",prior.setting("theme","dark")) } }
+    }
 }

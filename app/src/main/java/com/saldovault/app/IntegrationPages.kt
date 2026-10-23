@@ -40,17 +40,19 @@ import java.time.*
     fun upload(token:String,reviewed:PendingDriveBackup?=null,replace:Boolean=false) {
         val secret=password
         model.startBackup {
+            val privacy=model.repo.backupPrivacy()
             val files=DriveFiles(activity.applicationContext,model.repo)
             if(reviewed==null) {
                 val unfinished=files.pending(token)
                 model.reviewBackup(unfinished)
                 if(unfinished!=null)return@startBackup
             }
-            if(replace) { files.discard(token,requireNotNull(reviewed));model.reviewBackup(null) }
+            if(replace) { files.discard(token,requireNotNull(reviewed),privacy=privacy);model.reviewBackup(null) }
             val resumed=reviewed!=null&&!replace
-            val id=files.upload(token,secret.toCharArray(),resumePending=resumed,expectedPending=reviewed.takeIf { resumed })
-            model.reviewBackup(null);model.repo.setting("driveConnected","true")
-            if(!resumed)try { DriveBackup(model.repo).retain(token,id);model.repo.setting("backupRetentionError","") }catch(e:kotlinx.coroutines.CancellationException){throw e}catch(e:Exception){model.repo.setting("backupRetentionError",e.message?:"Older copies were preserved")}
+            val id=files.upload(token,secret.toCharArray(),resumePending=resumed,expectedPending=reviewed.takeIf { resumed },privacy=privacy)
+            model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("driveConnected","true") };model.reviewBackup(null)
+            if(!resumed)try { DriveBackup(model.repo).retain(token,id,privacy=privacy);model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("backupRetentionError","") } }catch(e:kotlinx.coroutines.CancellationException){throw e}catch(e:BackupPrivacyChanged){throw e}catch(e:Exception){model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("backupRetentionError",e.message?:"Older copies were preserved") } }
+            model.repo.guardBackupPrivacy(privacy)
             model.report(if(arabic)"تم التحقق من النسخة وحفظها في Drive."else"Backup verified and saved to Drive.")
         }
     }

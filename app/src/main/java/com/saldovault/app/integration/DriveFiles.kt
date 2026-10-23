@@ -26,22 +26,20 @@ class DriveFiles(private val context:Context,private val repo:VaultRepository,pr
     companion object { private val uploads=Mutex() }
     private fun account(token:String)=DriveUploadCheckpoint.account(JSONObject(String(jsonTransport.request("https://www.googleapis.com/drive/v3/about?fields=user(permissionId)","GET",token,null),Charsets.UTF_8)).getJSONObject("user").getString("permissionId"))
     suspend fun pending(token:String):PendingDriveBackup?=withContext(Dispatchers.IO) { uploads.withLock { DriveUploadCheckpoint(context).pending(account(token)) } }
-    suspend fun discard(token:String,expected:PendingDriveBackup)=withContext(Dispatchers.IO) { uploads.withLock {
+    suspend fun discard(token:String,expected:PendingDriveBackup,privacy:BackupPrivacy?=null)=withContext(Dispatchers.IO) { uploads.withLock {
+        val choices=privacy?:repo.backupPrivacy();repo.guardBackupPrivacy(choices)
         if(account(token)!=expected.account)throw PendingDriveBackupChanged()
-        kotlinx.coroutines.currentCoroutineContext().ensureActive();DriveUploadCheckpoint(context).discard(expected)
+        repo.guardBackupPrivacy(choices);DriveUploadCheckpoint(context).discard(expected)
     } }
-    suspend fun upload(token:String,password:CharArray,resumePending:Boolean=false,expectedPending:PendingDriveBackup?=null,generation:String?=null):String {
+    suspend fun upload(token:String,password:CharArray,resumePending:Boolean=false,expectedPending:PendingDriveBackup?=null,generation:String?=null,privacy:BackupPrivacy?=null):String {
         try { return withContext(Dispatchers.IO) { uploads.withLock {
-            repo.guardBackupSchedule(generation)
+            val choices=privacy?:repo.backupPrivacy();val audio=choices.audio;val epoch=choices.epoch
+            suspend fun guard() { repo.guardBackupSchedule(generation);repo.guardBackupPrivacy(choices) }
+            guard()
             val store=DriveUploadCheckpoint(context)
             val account=account(token)
-            repo.guardBackupSchedule(generation)
+            guard()
             if(expectedPending!=null&&(!resumePending||expectedPending.account!=account||store.pending(account)!=expectedPending))throw PendingDriveBackupChanged()
-            val audio=repo.metadata(listOf("setting")).setting("backupAudio","false")=="true";val epoch=repo.restoreEpoch()
-            suspend fun guard() {
-                repo.guardBackupSchedule(generation)
-                require(repo.restoreEpoch()==epoch&&(repo.metadata(listOf("setting")).setting("backupAudio","false")=="true")==audio) { "Backup choices or local records changed. Review the unfinished backup." }
-            }
             var row=store.load(account)
             require(!resumePending||row!=null) { "No unfinished backup remains. Start a new backup explicitly." }
             if(row!=null) {

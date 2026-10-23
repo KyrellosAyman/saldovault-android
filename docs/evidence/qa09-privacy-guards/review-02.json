@@ -1,0 +1,13 @@
+{
+  "scope": "QA-09C2 source-green-02, eight recorded source files and affected callers",
+  "p1p2Findings": [],
+  "closedFinding": "Review01 failed-request/privacy scheduling path; owning corrected-fixture red04 completes0/1 before the source correction",
+  "observations": [
+    "Outer privacy catch covers ordinary work and generic failure handling.",
+    "Cancellation propagates and secret wiping remains outermost.",
+    "Manual/scheduled callers carry captured privacy through upload and retention; discard rechecks after account lookup.",
+    "All eight source files match source-green-02 pins."
+  ],
+  "runtimeAtReview": "Corrected native acceptance pending",
+  "excluded": ["live Google authorization/Drive", "C3 active-account binding", "JOB-01 durable reconciliation", "WorkerWrapper cancellation"]
+}
