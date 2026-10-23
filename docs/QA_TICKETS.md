@@ -2,7 +2,7 @@
 
 Work one ticket at a time. Finish its stated acceptance checks before starting the next. Record new unrelated findings here rather than expanding the active fix. Data-loss/security failures block delivery. No physical-phone action or paid service is authorized.
 
-The working source is development20, package com.saldovault.app, schema1, existing owner signer. DEV20_VALIDATION.md records the current clean debug checks, pinned signed x86 update/recovery and remaining gates. ARM64 remains build/inspection only. Publication follows exact source/asset verification. All earlier ticket results retain their original version-specific scope. No final release is claimed.
+The working source is unpublished development21, package com.saldovault.app, schema1, existing owner signer. DEV21_VALIDATION.md records checkpoint work; consumer recovery controls and retention remain unfinished. Latest published TEST is development20. DEV20_VALIDATION.md records the current clean debug checks, pinned signed x86 update/recovery and remaining gates. ARM64 remains build/inspection only. Publication follows exact source/asset verification. All earlier ticket results retain their original version-specific scope. No final release is claimed.
 
 ## QA-01: Readable disabled controls
 
@@ -97,4 +97,4 @@ Status: accepted for its bounded development20 emulator scope. Remove the redund
 
 ## QA-09: Recover interrupted Drive uploads
 
-Status: design complete, implementation/tests pending. Small stages and acceptance are in QA09_UPLOAD_RECOVERY.md. Preserve encrypted upload bytes and sealed account-bound checkpoint across process restarts, validate the recovery secret before resume, use server-confirmed offsets and hash verification, and provide localized cancellation/restart controls. Test the actual restart/failure/privacy guards on synthetic emulators. This does not establish live OAuth/Drive acceptance.
+Status: QA-09A accepted for bounded development21 emulator checkpoint scope:14/14 focused, both deliberate restart phases1/1 and72/72 normal pass. JVM/lint/debug/test/R8 checks pass; DEV21_VALIDATION.md records exact identities. QA-09B/C and separate staging cleanup remain unfinished. Small stages and acceptance are in QA09_UPLOAD_RECOVERY.md. Preserve encrypted upload bytes and sealed account-bound checkpoint across process restarts, validate the recovery secret before resume, use server-confirmed offsets and hash verification, and provide localized cancellation/restart controls. Test the actual restart/failure/privacy guards on synthetic emulators. This does not establish live OAuth/Drive acceptance.

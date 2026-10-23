@@ -1,0 +1,128 @@
+INSTRUMENTATION_STATUS: class=com.saldovault.app.DriveUploadRecoveryTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+com.saldovault.app.DriveUploadRecoveryTest:
+INSTRUMENTATION_STATUS: test=explicitResumeWithoutCheckpointNeverCreatesANewSnapshot
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.DriveUploadRecoveryTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Resume without its checkpoint must not start a fresh backup expected:<0> but was:<1>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.DriveUploadRecoveryTest$explicitResumeWithoutCheckpointNeverCreatesANewSnapshot$1.invokeSuspend(DriveUploadRecoveryTest.kt:261)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.DriveUploadRecoveryTest.explicitResumeWithoutCheckpointNeverCreatesANewSnapshot(DriveUploadRecoveryTest.kt:256)
+
+INSTRUMENTATION_STATUS: stream=
+Error in explicitResumeWithoutCheckpointNeverCreatesANewSnapshot(com.saldovault.app.DriveUploadRecoveryTest):
+java.lang.AssertionError: Resume without its checkpoint must not start a fresh backup expected:<0> but was:<1>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.DriveUploadRecoveryTest$explicitResumeWithoutCheckpointNeverCreatesANewSnapshot$1.invokeSuspend(DriveUploadRecoveryTest.kt:261)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.DriveUploadRecoveryTest.explicitResumeWithoutCheckpointNeverCreatesANewSnapshot(DriveUploadRecoveryTest.kt:256)
+
+INSTRUMENTATION_STATUS: test=explicitResumeWithoutCheckpointNeverCreatesANewSnapshot
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.DriveUploadRecoveryTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=concurrentResumeCallsCannotCreateASecondBackup
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.DriveUploadRecoveryTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: The second Resume must refuse a now-completed checkpoint
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.saldovault.app.DriveUploadRecoveryTest$concurrentResumeCallsCannotCreateASecondBackup$1.invokeSuspend(DriveUploadRecoveryTest.kt:281)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.DriveUploadRecoveryTest.concurrentResumeCallsCannotCreateASecondBackup(DriveUploadRecoveryTest.kt:264)
+
+INSTRUMENTATION_STATUS: stream=
+Error in concurrentResumeCallsCannotCreateASecondBackup(com.saldovault.app.DriveUploadRecoveryTest):
+java.lang.AssertionError: The second Resume must refuse a now-completed checkpoint
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.saldovault.app.DriveUploadRecoveryTest$concurrentResumeCallsCannotCreateASecondBackup$1.invokeSuspend(DriveUploadRecoveryTest.kt:281)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.DriveUploadRecoveryTest.concurrentResumeCallsCannotCreateASecondBackup(DriveUploadRecoveryTest.kt:264)
+
+INSTRUMENTATION_STATUS: test=concurrentResumeCallsCannotCreateASecondBackup
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 4.328
+There were 2 failures:
+1) explicitResumeWithoutCheckpointNeverCreatesANewSnapshot(com.saldovault.app.DriveUploadRecoveryTest)
+java.lang.AssertionError: Resume without its checkpoint must not start a fresh backup expected:<0> but was:<1>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.DriveUploadRecoveryTest$explicitResumeWithoutCheckpointNeverCreatesANewSnapshot$1.invokeSuspend(DriveUploadRecoveryTest.kt:261)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.DriveUploadRecoveryTest.explicitResumeWithoutCheckpointNeverCreatesANewSnapshot(DriveUploadRecoveryTest.kt:256)
+2) concurrentResumeCallsCannotCreateASecondBackup(com.saldovault.app.DriveUploadRecoveryTest)
+java.lang.AssertionError: The second Resume must refuse a now-completed checkpoint
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.saldovault.app.DriveUploadRecoveryTest$concurrentResumeCallsCannotCreateASecondBackup$1.invokeSuspend(DriveUploadRecoveryTest.kt:281)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.DriveUploadRecoveryTest.concurrentResumeCallsCannotCreateASecondBackup(DriveUploadRecoveryTest.kt:264)
+
+FAILURES!!!
+Tests run: 2,  Failures: 2
+
+
+INSTRUMENTATION_CODE: -1

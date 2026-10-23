@@ -119,10 +119,13 @@ class VaultRepository(val db:VaultDatabase) {
         val existing=dao.document(stored.id)
         if(existing==null)dao.document(DocumentRow(stored.id,"fx",JsonCodec.fx(stored).toString()))
     }
+    suspend fun restoreEpoch():String=db.withTransaction {
+        dao.document("device:restoreEpoch")?.payload?:UUID.randomUUID().toString().also { dao.document(DocumentRow("device:restoreEpoch","device",it)) }
+    }
     suspend fun exportJson():ByteArray=db.withTransaction { val s=snapshot();JSONObject().put("schema",1).put("package","com.saldovault.app").put("created",System.currentTimeMillis()).put("audioIncluded",false)
         .put("accounts",JSONArray(s.accounts.map { JSONObject().put("id",it.id).put("name",it.name).put("currency",it.currency).put("type",it.type).put("archived",it.archived) }))
         .put("entries",JSONArray(s.entries.map(JsonCodec::entry)))
-        .put("documents",JSONArray(s.documents.filter { it.kind!="voicechunk" }.map { row->val payload=if(row.kind=="voice")JSONObject(row.payload).put("status","restored").put("audioIncluded",false).toString()else row.payload;JSONObject().put("id",row.id).put("kind",row.kind).put("payload",payload).put("updatedAt",row.updatedAt) })).toString().toByteArray() }
+        .put("documents",JSONArray(s.documents.filter { it.kind!="voicechunk"&&it.kind!="device"&& !it.id.startsWith("device:") }.map { row->val payload=if(row.kind=="voice")JSONObject(row.payload).put("status","restored").put("audioIncluded",false).toString()else row.payload;JSONObject().put("id",row.id).put("kind",row.kind).put("payload",payload).put("updatedAt",row.updatedAt) })).toString().toByteArray() }
     suspend fun restoreJson(bytes:ByteArray,expectedFingerprint:String?=null)=db.withTransaction {
         if(expectedFingerprint!=null)require(fingerprint()==expectedFingerprint) { "Your records changed while the backup was being checked. Nothing was replaced. Retry restore." }
         val j=JSONObject(String(bytes,Charsets.UTF_8));require(j.getInt("schema")==1&&j.getString("package")=="com.saldovault.app")
@@ -131,7 +134,7 @@ class VaultRepository(val db:VaultDatabase) {
         require(accounts.map { it.id }.distinct().size==accounts.size&&entries.map { it.idempotencyKey }.distinct().size==entries.size&&entries.map { it.id }.distinct().size==entries.size)
         val map=accounts.map { it.domain() }.associateBy { it.id };entries.forEach { it.validate(map.mapValues { (_,a)->a.copy(archived=false) }) }
         val docs=j.getJSONArray("documents").objects().map { DocumentRow(it.getString("id"),it.getString("kind"),it.getString("payload"),it.getLong("updatedAt")) }
-        require(docs.map { it.id }.distinct().size==docs.size)
+        require(docs.map { it.id }.distinct().size==docs.size&&docs.none { it.kind=="device"||it.id.startsWith("device:") })
         val restored=VaultState(accounts,entries,docs)
         val fxIds=restored.fxSnapshots().map { it.id }.toSet()
         require(restored.docs("fx").all { it.id==JsonCodec.readFx(JSONObject(it.payload)).id })
@@ -162,5 +165,6 @@ class VaultRepository(val db:VaultDatabase) {
         // Validate archived historical entries without altering the restored account archive state.
         entries.forEach { e -> dao.entry(EntryRow(e.id,e.idempotencyKey,e.kind.name,e.occurredAt.toEpochMilli(),e.note,e.fxSnapshotId,e.evidenceId,e.reversesId));dao.postings(e.postings.mapIndexed { index,p->PostingRow("${e.id}:$index",e.id,p.accountId,p.signedMinor,p.currency.name,p.categoryId) }) }
         docs.forEach { dao.document(it) }
+        dao.document(DocumentRow("device:restoreEpoch","device",UUID.randomUUID().toString()))
     }
 }

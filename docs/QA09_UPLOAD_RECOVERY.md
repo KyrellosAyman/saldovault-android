@@ -1,8 +1,8 @@
 # QA-09: Resume an encrypted Drive upload after restart
 
-Status: design and tests pending. This ticket does not establish live OAuth or Drive acceptance.
+Status: QA-09A accepted for its bounded development21 emulator checkpoint scope; QA-09B/C remain required before delivery. This ticket does not establish live OAuth or Drive acceptance.
 
-The current uploader retains its session, offset and remote ID only in memory and deletes its encrypted source in finally. A retry after process death creates another archive/session. Preserve the existing1MB chunks, Drive folder policy, independent recovery secret, hash verification and newest-three retention. Do not add a library or store tokens, passwords or upload state in exported Room documents.
+The development20 uploader retains its session, offset and remote ID only in memory and deletes its encrypted source in finally. A retry after process death creates another archive/session. Preserve the existing1MB chunks, Drive folder policy, independent recovery secret, hash verification and newest-three retention. Do not add a library or store tokens, passwords or upload state in exported Room documents.
 
 ## QA-09A: Durable upload checkpoint
 
@@ -27,3 +27,17 @@ Expose cancellation for the active manual backup through its existing ViewModel 
 Clean only recognized abandoned encrypted staging after checking live upload/SAF ownership and current voicechunk references. Preserve pending payloads, committed restored audio, unknown files, secrets and SAF destinations. Use the existing audio-lock then database order and never hold the audio lock across network work. Remote orphan deletion is excluded because unverified remote copies must be preserved.
 
 Official protocol checked23October2026: [resumable upload status, Range and expiry](https://developers.google.com/workspace/drive/api/guides/manage-uploads#resume-upload), [authenticated about resource](https://developers.google.com/workspace/drive/api/reference/rest/v3/about/get), [Drive user permissionId](https://developers.google.com/workspace/drive/api/reference/rest/v3/User). The current scope remains drive.file. Native Console registration and real account/service behavior require independent live acceptance.
+
+
+## Development21 checkpoint work,23 October2026
+
+Implementation and acceptance are in progress; no development21 APK is approved or published. The owning old-algorithm RED completes0/1 because retry starts session2 instead of resuming session1. The initial checkpoint implementation changes that exact test to1/1. Additional owning failures preserve the received-completion cancellation bug, oversized unreadable journal publication and duplicate concurrent Resume behavior. Corrections persist a received remote ID before observing cancellation, check privacy again after hashing, transact the final guard/success write, enforce complete serialization bounds before publishing and require an existing checkpoint for explicit Resume.
+
+The preceding selected13 contracts complete13/13 in24.259s on API36 x86_64. They cover interrupted retry, wrong secret/account/audio, nonportable restore epoch, post-restore refusal, verification failure with a retained remote ID, session expiry, corrupt/missing payload/journal, endpoint and protocol bounds, cancellation, lost final response and concurrent Resume. Concurrent fixture cleanup cancels and joins owned jobs before deleting active files. The preceding process-02 phases each pass1/1: native PID4635 resumes under4685, one session, identical ciphertext SHA2560bb6ffb3afdf95047f9a7c8cdf20c85b276e1c3b31d29eeaffc64b6884104408, unchanged ledger entries and original snapshot time2026-10-23T18:21:16.904440Z. Installed app/test APK hashes match artifacts-contract-final-02.json. All results use synthetic local HTTP transports with actual Keystore, encrypted filesystem and Room behavior; they do not establish real Google service behavior.
+
+The unchanged normal selection completes72/72 in142.458s; earlier category and budget findings do not reproduce and remain unexplained. That result predates the final secret-cleanup correction; current final acceptance follows below. Native resume/restart/cancel controls, in-flight account/schedule guards, snapshot-aware retention and separate abandoned-local-staging cleanup still block consumer delivery. Preserve all original failed logs in evidence/qa09-upload-recovery. Earlier process-01 and contract revisions remain independently scoped historical checks.
+
+
+Final QA-09A acceptance,23 October2026: a separate pre-dispatch cancellation test correctly fails0/1 because the supplied recovery-secret buffer is retained before the IO body starts. Moving the ownership finally outside withContext corrects it. Current build-secret-green-01 succeeds4m36s with27 executed app JVM tests,142 unchanged core reports reused, zero failures/errors/skips, lint0errors/24warnings and debug/test/R8 compile. The selected current14 contracts pass14/14 in23.414s, and normal regression passes72/72 in169.765s. Both unsigned release APKs remain below150MB; neither is a delivery candidate.
+
+The current process-03 phases each complete1/1, with PID5446→5494, same ciphertext57124cf0e4213a55c52797f17aa3f47e93f579df28fbdca29e301fdc072c2f4f, one session, unchanged ledger and original snapshot2026-10-23T18:36:19.804398Z. Source/artifact and installed-package hashes are pinned separately. Independent review finds no further P1/P2 in this bounded stage. Earlier14/13/10/8/6/3-case producer revisions and process-01/02 are historical. All owning failures are retained. QA-09B/C and local staging cleanup still block consumer delivery and whole-ticket acceptance.

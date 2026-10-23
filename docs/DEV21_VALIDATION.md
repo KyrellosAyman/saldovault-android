@@ -1,0 +1,15 @@
+# Development21 checkpoint validation
+
+Unpublished development source, package com.saldovault.app, version0.1.0-dev.21/code21, schema1. No development21 APK is approved or distributed. Latest published experimental TEST is development20; its immutable artifacts and validation remain separate.
+
+QA-09A preserves recovery-encrypted upload bytes and a device-sealed account-bound journal outside portable exports. Resume authenticates the supplied recovery secret, validates ciphertext and server offsets, retains a received completion ID through cancellation/verification failure and records the original snapshot date only after verification. Restore changes the nonportable device binding. Explicit Resume requires an existing checkpoint, including under concurrent calls. Recovery-secret cleanup surrounds cancellable dispatch.
+
+Current build-secret-green-01 succeeds in4m36s:27 app JVM tests executed,142 unchanged core reports reused, no failures/errors/skips; lint0errors/24warnings. Debug, test and R8 release compile. Both unsigned release APKs remain below150,000,000bytes; these are not signed delivery candidates. Source and artifact pins are artifacts-secret-green-01.json.
+
+The current focused selection completes14/14 in23.414s. Explicit process-03 prepare/resume each complete1/1: PID5446 changes to5494, one server session, same ciphertext SHA25657124cf0e4213a55c52797f17aa3f47e93f579df28fbdca29e301fdc072c2f4f, unchanged ledger and original snapshot2026-10-23T18:36:19.804398Z. Installed application/test SHA256 match the pinned outputs. These are synthetic local service contracts with actual Android Keystore, encrypted filesystem and Room; they do not establish OAuth/live Drive.
+
+Current normal regression completes72/72 in169.765s on the exact corrected build. QA-09A is accepted only within this bounded emulator checkpoint scope. The preceding producer revision passes72/72 in142.458s and13/13 focused contracts, but those passes retain that revision's scope. Owning failures for new-session retry, dropped completion ID, unreadable oversize journal, duplicate Resume and pre-dispatch secret cleanup are preserved. Independent source review found no remaining P1/P2 in the bounded checkpoint/test changes.
+
+QA-09B native Resume/Cancel/confirmed Restart, in-flight account/schedule guards, snapshot-aware retention and separate staging cleanup remain unfinished and block delivery. Speech models, dependencies, recognition behavior, ledger schema and owner signer are unchanged. Substantial mixed-speech errors, held-out accuracy/long sessions, low-end/ARM execution, independent-device recovery, full accessibility and live Google acceptance remain open. No production readiness, paid service, extra runtime recognition download or physical-phone test is claimed.
+
+Evidence: evidence/qa09-upload-recovery; detailed acceptance and stage design: QA09_UPLOAD_RECOVERY.md.

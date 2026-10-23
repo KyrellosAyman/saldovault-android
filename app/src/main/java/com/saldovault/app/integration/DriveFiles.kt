@@ -1,6 +1,7 @@
 package com.saldovault.app.integration
 
 import android.content.Context
+import androidx.room.withTransaction
 import com.saldovault.app.data.VaultRepository
 import com.saldovault.core.FramedBackup
 import kotlinx.coroutines.ensureActive
@@ -9,52 +10,99 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
 import java.io.RandomAccessFile
-import java.net.URL
-import java.security.MessageDigest
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.Instant
 
+interface DriveStreamTransport {
+    fun request(url:String,method:String,token:String?,headers:Map<String,String> = emptyMap(),length:Long=0,write:((java.io.OutputStream)->Unit)?=null,read:((java.io.InputStream)->Unit)?=null):SafeHttp.Response
+}
+internal val nativeDriveStream=object:DriveStreamTransport {
+    override fun request(url:String,method:String,token:String?,headers:Map<String,String>,length:Long,write:((java.io.OutputStream)->Unit)?,read:((java.io.InputStream)->Unit)?)=SafeHttp.stream(url,method,token,headers,length,write,read)
+}
+
 /** Resumable 1 MB requests, server-confirmed offsets, download/hash verification before success. */
-class DriveFiles(private val context:Context,private val repo:VaultRepository) {
-    private fun digest(file:File):ByteArray=MessageDigest.getInstance("SHA-256").run { file.inputStream().use { input->val b=ByteArray(65536);while(true){val n=input.read(b);if(n<0)break;update(b,0,n)} };digest() }
-    suspend fun upload(token:String,password:CharArray):String=withContext(Dispatchers.IO) {
-        val include=repo.metadata(listOf("setting")).setting("backupAudio","false")=="true"
-        val file=PortableBackup(context,repo).create(password,include)
-        var remote:File?=null
-        try {
-            val folder=DriveFolder().ensure(token)
-            val metadata=JSONObject().put("parents",org.json.JSONArray().put(folder)).put("name","SaldoVault-${Instant.now()}.svbackup").put("mimeType","application/octet-stream").put("appProperties",JSONObject().put("app","saldovault").put("format","2").put("verified","false"))
-            val json=metadata.toString().toByteArray()
-            val start=SafeHttp.stream("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id","POST",token,mapOf("Content-Type" to "application/json; charset=UTF-8","X-Upload-Content-Type" to "application/octet-stream","X-Upload-Content-Length" to file.length().toString()),json.size.toLong(),{it.write(json)})
-            val location=requireNotNull(start.header("Location"));val url=URL(location);require(url.protocol=="https"&&url.host=="www.googleapis.com"&&url.path=="/upload/drive/v3/files") { "Unexpected Drive upload endpoint" }
-            var offset=0L;var id:String?=null;var attempts=0
-            RandomAccessFile(file,"r").use { input->while(offset<file.length()) {
+class DriveFiles(private val context:Context,private val repo:VaultRepository,private val transport:DriveStreamTransport=nativeDriveStream,private val jsonTransport:DriveJsonTransport=nativeDriveTransport) {
+    companion object { private val uploads=Mutex() }
+    suspend fun upload(token:String,password:CharArray,resumePending:Boolean=false):String {
+        try { return withContext(Dispatchers.IO) { uploads.withLock {
+            val store=DriveUploadCheckpoint(context)
+            val account=DriveUploadCheckpoint.account(JSONObject(String(jsonTransport.request("https://www.googleapis.com/drive/v3/about?fields=user(permissionId)","GET",token,null),Charsets.UTF_8)).getJSONObject("user").getString("permissionId"))
+            val audio=repo.metadata(listOf("setting")).setting("backupAudio","false")=="true";val epoch=repo.restoreEpoch()
+            suspend fun guard() {
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                val size=minOf(1024*1024L,file.length()-offset).toInt();val chunk=ByteArray(size);input.seek(offset);input.readFully(chunk)
-                val result=try { SafeHttp.stream(location,"PUT",token,mapOf("Content-Type" to "application/octet-stream","Content-Range" to "bytes $offset-${offset+size-1}/${file.length()}"),size.toLong(),{it.write(chunk)}) }
+                require(repo.restoreEpoch()==epoch&&(repo.metadata(listOf("setting")).setting("backupAudio","false")=="true")==audio) { "Backup choices or local records changed. Review the unfinished backup." }
+            }
+            var row=store.load(account)
+            require(!resumePending||row!=null) { "No unfinished backup remains. Start a new backup explicitly." }
+            if(row!=null) {
+                require(resumePending) { "An unfinished backup needs review before it can resume" }
+                require(row.audio==audio&&row.epoch==epoch) { "Unfinished backup no longer matches this wallet or audio choice" }
+                store.verify(row,password);guard()
+            }else {
+                val folder=DriveFolder(jsonTransport).ensure(token);guard();val snapshotAt=Instant.now().toString()
+                val file=PortableBackup(context,repo).create(password.copyOf(),audio)
+                try { guard();row=store.create(file,account,audio,epoch,folder,snapshotAt) }finally { file.delete() }
+            }
+            var checkpoint=requireNotNull(row);val file=store.payload(checkpoint)
+            fun save(next:UploadCheckpoint) { store.save(next);checkpoint=next }
+            fun completed(result:SafeHttp.Response) {
+                require(result.status==200||result.status==201)
+                val id=JSONObject(String(result.bytes,Charsets.UTF_8)).getString("id");require(Regex("[A-Za-z0-9_-]+").matches(id))
+                save(checkpoint.copy(remoteId=id))
+            }
+            fun offset(result:SafeHttp.Response):Long {
+                require(result.status==308) { "Unexpected upload status" }
+                val range=result.header("Range")?:return 0
+                val end=requireNotNull(Regex("bytes=0-([0-9]+)").matchEntire(range)).groupValues[1].toLong()
+                require(end>=0&&end<checkpoint.size);return end+1
+            }
+            var at=0L
+            if(checkpoint.remoteId==null&&checkpoint.session!=null) {
+                guard()
+                try {
+                    val status=transport.request(checkpoint.session!!,"PUT",token,mapOf("Content-Range" to "bytes */${checkpoint.size}"),0,{})
+                    if(status.status in listOf(200,201))completed(status)else at=offset(status);guard()
+                }catch(e:RemoteFailure) { if(e.status!=404)throw e;guard();save(checkpoint.copy(session=null)) }
+            }
+            if(checkpoint.remoteId==null&&checkpoint.session==null) {
+                guard()
+                val metadata=JSONObject().put("parents",org.json.JSONArray().put(checkpoint.folder)).put("name","SaldoVault-${checkpoint.snapshotAt}.svbackup").put("mimeType","application/octet-stream").put("appProperties",JSONObject().put("app","saldovault").put("format","2").put("verified","false").put("snapshotAt",checkpoint.snapshotAt))
+                val body=metadata.toString().toByteArray(Charsets.UTF_8)
+                val start=transport.request("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id","POST",token,mapOf("Content-Type" to "application/json; charset=UTF-8","X-Upload-Content-Type" to "application/octet-stream","X-Upload-Content-Length" to checkpoint.size.toString()),body.size.toLong(),{it.write(body)})
+                guard();require(start.status in 200..299);val session=requireNotNull(start.header("Location"));DriveUploadCheckpoint.checkSession(session);save(checkpoint.copy(session=session));at=0
+            }
+            var attempts=0
+            RandomAccessFile(file,"r").use { input->while(checkpoint.remoteId==null&&at<checkpoint.size) {
+                guard();val size=minOf(1024*1024L,checkpoint.size-at).toInt();val chunk=ByteArray(size);input.seek(at);input.readFully(chunk)
+                val result=try { transport.request(checkpoint.session!!,"PUT",token,mapOf("Content-Type" to "application/octet-stream","Content-Range" to "bytes $at-${at+size-1}/${checkpoint.size}"),size.toLong(),{it.write(chunk)}) }
                 catch(e:Exception) {
                     if(e is kotlinx.coroutines.CancellationException)throw e
-                    require(++attempts<=5) { "Drive upload interrupted. Retry when connected." }
-                    SafeHttp.stream(location,"PUT",token,mapOf("Content-Range" to "bytes */${file.length()}"),0,{})
+                    require(++attempts<=5) { "Drive upload interrupted. Retry when connected." };guard()
+                    transport.request(checkpoint.session!!,"PUT",token,mapOf("Content-Range" to "bytes */${checkpoint.size}"),0,{})
                 }finally { chunk.fill(0) }
-                if(result.status in 200..299){id=JSONObject(String(result.bytes)).getString("id");offset=file.length()}
-                else {
-                    val range=result.header("Range")
-                    val next=if(range==null)0L else requireNotNull(Regex("bytes=0-([0-9]+)").matchEntire(range)).groupValues[1].toLong()+1
-                    require(next in offset..minOf(offset+size,file.length())) { "Invalid upload acknowledgement" }
-                    if(next==offset)require(++attempts<=5){"Drive upload made no progress"}else attempts=0
-                    offset=next
+                if(result.status in listOf(200,201)){completed(result);guard()}else {
+                    guard()
+                    val next=offset(result);require(next in at..minOf(at+size,checkpoint.size)) { "Invalid upload acknowledgement" }
+                    if(next==at)require(++attempts<=5) { "Drive upload made no progress" }else attempts=0
+                    at=next
                 }
             } }
-            val uploaded=requireNotNull(id);remote=download(token,uploaded)
-            require(MessageDigest.isEqual(digest(file),digest(remote!!))) { "Uploaded backup verification failed" }
-            val properties=JSONObject().put("appProperties",JSONObject().put("app","saldovault").put("format","2").put("verified","true")).toString().toByteArray()
-            SafeHttp.stream("https://www.googleapis.com/drive/v3/files/$uploaded","PATCH",token,mapOf("Content-Type" to "application/json"),properties.size.toLong(),{it.write(properties)})
-            repo.setting("backupLastSuccess",Instant.now().toString());uploaded
-        }finally { file.delete();remote?.delete();password.fill('\u0000') }
+            val id=requireNotNull(checkpoint.remoteId);guard();val remote=download(token,id)
+            try {
+                guard();require(DriveUploadCheckpoint.hash(remote)==checkpoint.sha256) { "Uploaded backup verification failed" }
+                guard()
+                val mark=JSONObject().put("appProperties",JSONObject().put("app","saldovault").put("format","2").put("verified","true").put("snapshotAt",checkpoint.snapshotAt)).toString().toByteArray(Charsets.UTF_8)
+                transport.request("https://www.googleapis.com/drive/v3/files/$id","PATCH",token,mapOf("Content-Type" to "application/json"),mark.size.toLong(),{it.write(mark)})
+                repo.db.withTransaction { guard();repo.setting("backupLastSuccess",checkpoint.snapshotAt) };store.clear(checkpoint)
+                // Recovered snapshots must not prune newer backups; caller retention is gated in QA-09C.
+                id
+            }finally { remote.delete() }
+        } } }finally { password.fill('\u0000') }
     }
     suspend fun download(token:String,id:String):File=withContext(Dispatchers.IO) {
         require(Regex("[A-Za-z0-9_-]+").matches(id));val file=File.createTempFile("drive-",".svbackup",context.cacheDir)
-        try { SafeHttp.stream("https://www.googleapis.com/drive/v3/files/$id?alt=media","GET",token,read={input->file.outputStream().use { out->
+        try { transport.request("https://www.googleapis.com/drive/v3/files/$id?alt=media","GET",token,read={input->file.outputStream().use { out->
             val buffer=ByteArray(65536);var size=0L;while(true){val n=input.read(buffer);if(n<0)break;size+=n;require(size<=FramedBackup.MAX_BYTES+4*1024*1024){"Backup exceeds limit"};out.write(buffer,0,n)}
         } });file }catch(e:Exception){file.delete();throw e}
     }
