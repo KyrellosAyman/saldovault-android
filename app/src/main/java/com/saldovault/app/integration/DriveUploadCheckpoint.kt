@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.AtomicFile
 import com.saldovault.app.data.DeviceSecrets
 import com.saldovault.core.FramedBackup
+import kotlinx.coroutines.ensureActive
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -13,6 +14,10 @@ import java.time.Instant
 import java.util.UUID
 
 internal data class UploadCheckpoint(val account:String,val payload:String,val size:Long,val sha256:String,val snapshotAt:String,val audio:Boolean,val epoch:String,val folder:String,val session:String?=null,val remoteId:String?=null)
+
+@ConsistentCopyVisibility
+data class PendingDriveBackup internal constructor(val snapshotAt:String?,val audio:Boolean?,val damaged:Boolean,internal val account:String,internal val revision:String)
+class PendingDriveBackupChanged:IllegalArgumentException("Unfinished backup changed. Review it again.")
 
 /** Device-bound sealed metadata; recovery-encrypted payloads never enter exported ledger documents. */
 internal class DriveUploadCheckpoint(private val context:Context) {
@@ -69,6 +74,27 @@ internal class DriveUploadCheckpoint(private val context:Context) {
     fun clear(row:UploadCheckpoint) {
         require(load(row.account)==row) { "Unfinished backup changed" }
         journal(row.account).delete();payload(row).delete()
+    }
+    fun pending(account:String):PendingDriveBackup? {
+        val file=journal(account)
+        if(!file.baseFile.exists()&&!File(file.baseFile.path+".bak").exists())return null
+        val row=try { load(account) }catch(e:Exception){null}
+        val damaged=row==null||!payload(row).isFile||payload(row).length()!=row.size||hash(payload(row))!=row.sha256
+        return PendingDriveBackup(row?.snapshotAt,row?.audio,damaged,account,revision(account))
+    }
+    private fun revision(account:String):String {
+        val file=journal(account).baseFile
+        val parts=listOf(file,File(file.path+".bak")).map { if(it.exists())hash(it)else "absent" }
+        return DriveUploadCheckpoint.account(parts.joinToString(":"))
+    }
+    suspend fun discard(expected:PendingDriveBackup) {
+        val row=try { load(expected.account) }catch(e:Exception){null}
+        if(revision(expected.account)!=expected.revision)throw PendingDriveBackupChanged()
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        val file=journal(expected.account);file.delete()
+        check(!file.baseFile.exists()&&!File(file.baseFile.path+".bak").exists()) { "Unfinished backup could not be cleared" }
+        // Damaged metadata cannot safely identify an orphan payload; cleanup is a separate ticket.
+        row?.let { val payload=payload(it);check(!payload.exists()||payload.delete()) { "Unfinished backup could not be cleared" } }
     }
     companion object {
         fun hash(file:File):String=MessageDigest.getInstance("SHA-256").run { file.inputStream().use { input->val buffer=ByteArray(65536);while(true){val n=input.read(buffer);if(n<0)break;update(buffer,0,n)} };digest().joinToString(""){"%02x".format(it)} }

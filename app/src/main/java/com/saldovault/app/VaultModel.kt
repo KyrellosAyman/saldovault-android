@@ -24,10 +24,12 @@ class VaultModel(application:Application):AndroidViewModel(application) {
     private val active=AtomicInteger()
     private var backupJob:Job?=null
     private val _backupRun=MutableStateFlow(BackupRun.IDLE);val backupRun=_backupRun.asStateFlow()
+    private val _pendingBackup=MutableStateFlow<PendingDriveBackup?>(null);val pendingBackup=_pendingBackup.asStateFlow()
+    fun reviewBackup(pending:PendingDriveBackup?) { _pendingBackup.value=pending }
     fun report(message:String){_message.value=message}
     fun execute(onSuccess:(()->Unit)?=null,onFailure:((Exception)->Unit)?=null,failureMessage:((Exception)->String)?=null,task:suspend ()->Unit):Job = viewModelScope.launch(Dispatchers.IO) {
         active.incrementAndGet();_busy.value=true
-        try { task();if(onSuccess!=null)withContext(Dispatchers.Main){onSuccess()} } catch(e:CancellationException){throw e} catch(e:Exception) { _message.value=failureMessage?.invoke(e)?:if(e is BackupUnlockFailure)backupUnlockMessage(state.value?.setting("language","en")=="ar")else operationFailureMessage(e.message,state.value?.setting("language","en")=="ar");if(onFailure!=null)withContext(Dispatchers.Main){onFailure(e)} } finally { _busy.value=active.decrementAndGet()>0 }
+        try { task();if(onSuccess!=null)withContext(Dispatchers.Main){onSuccess()} } catch(e:CancellationException){throw e} catch(e:Exception) { val ar=state.value?.setting("language","en")=="ar";_message.value=failureMessage?.invoke(e)?:when(e){is BackupUnlockFailure->backupUnlockMessage(ar);is PendingDriveBackupChanged->if(ar)"تغيرت النسخة غير المكتملة أو حساب جوجل. اضغط نسخ الآن لمراجعتها مجدداً."else"The unfinished copy or Google account changed. Tap Back up now to review it again.";else->operationFailureMessage(e.message,ar)};if(onFailure!=null)withContext(Dispatchers.Main){onFailure(e)} } finally { _busy.value=active.decrementAndGet()>0 }
     }
     @androidx.annotation.MainThread fun startBackup(task:suspend ()->Unit) {
         if(backupJob?.isCompleted==false)return

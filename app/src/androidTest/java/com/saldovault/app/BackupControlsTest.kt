@@ -34,6 +34,64 @@ class BackupControlsTest {
         ui.onNodeWithTag("nav-more").performClick()
         ui.onNodeWithText("Backup & restore").performScrollTo().performClick()
     }
+    private fun waitForKeyboard(visible:Boolean) {
+        var previous=-1;var unchangedAt=android.os.SystemClock.uptimeMillis()
+        ui.waitUntil(15000) {
+            var bottom=0
+            scenario.onActivity { bottom=androidx.core.view.ViewCompat.getRootWindowInsets(it.window.decorView)?.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime())?.bottom?:0 }
+            val now=android.os.SystemClock.uptimeMillis()
+            if(bottom!=previous){previous=bottom;unchangedAt=now}
+            (if(visible)bottom>0 else bottom==0)&&now-unchangedAt>=300
+        }
+        ui.waitForIdle()
+    }
+    @Test fun pendingCopyReviewAndRestartCancellationInFourModes() {
+        val before=runBlocking { repo.snapshot().entries };val prior=runBlocking { repo.metadata(listOf("setting")) }
+        val copy=com.saldovault.app.integration.PendingDriveBackup("2026-10-23T10:30:00Z",false,false,"a".repeat(64),"b".repeat(64))
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        val suffix=java.util.UUID.randomUUID().toString().take(8)
+        fun capture(name:String) {
+            val bitmap=ui.stableNativeScreenshot(InstrumentationRegistry.getInstrumentation().uiAutomation)
+            try { val out=java.io.File(context.filesDir,"qa09-pending/$suffix-${context.resources.configuration.fontScale}-$name.png");out.parentFile!!.mkdirs();out.outputStream().use { check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { bitmap.recycle() }
+        }
+        try {
+            runBlocking { repo.setting("backupLastSuccess","") }
+            scenario.onActivity { model.reviewBackup(copy) };openBackup()
+            scenario.recreate()
+            ui.waitUntil(10000){ui.onAllNodesWithText("Unfinished backup").fetchSemanticsNodes().size==1}
+            for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
+                runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",theme) }
+                ui.waitUntil(30000){model.state.value?.setting("language","en")== (if(ar)"ar"else"en")&&model.state.value?.setting("theme","dark")==theme};ui.waitForIdle()
+                val resume=if(ar)"استكمال النسخة"else"Resume backup"
+                val restart=if(ar)"بدء نسخة جديدة"else"Start a new backup"
+                val secret=if(ar)"سر الاستعادة · ١٢ حرفاً أو أكثر"else"Recovery secret · 12+ characters"
+                val error=if(ar)"اكتب سر استعادة من ١٢ حرفاً على الأقل."else"Enter a recovery secret of at least 12 characters."
+                ui.onNodeWithText(if(ar)"آخر نسخة: لا يوجد"else"Last backup: None").performScrollTo().assertIsDisplayed()
+                ui.onNodeWithText(secret).performScrollTo().performTextClearance()
+                assertEquals("",ui.onNodeWithText(secret).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text)
+                waitForKeyboard(true)
+                ui.onNodeWithText(resume).performScrollTo().assertIsEnabled().performTouchInput { click() }
+                try { ui.waitUntil(5000){ui.onAllNodesWithText(error).fetchSemanticsNodes().size==1} }
+                catch(e:Throwable){capture("${if(ar)"ar"else"en"}-$theme-validation-failure");throw AssertionError("Missing inline error: "+ui.onRoot().printToString(),e)}
+                ui.onNodeWithText(error).performScrollTo().assertIsDisplayed();assertEquals(BackupRun.IDLE,model.backupRun.value)
+                ui.onNodeWithText(secret).performScrollTo().performTextInput("Synthetic recovery 2026");ui.onNodeWithText(secret).performImeAction()
+                waitForKeyboard(false)
+                ui.onNodeWithText(error).assertDoesNotExist()
+                val button=ui.onNodeWithText(restart).performScrollTo().assertIsDisplayed()
+                assertTrue(button.fetchSemanticsNode().touchBoundsInRoot.height+0.5f>=48*context.resources.displayMetrics.density)
+                capture("${if(ar)"ar"else"en"}-$theme-review")
+                button.performTouchInput { click() }
+                ui.onNodeWithText(if(ar)"بدء نسخة جديدة؟"else"Start a new backup?").assertIsDisplayed()
+                capture("${if(ar)"ar"else"en"}-$theme-confirm")
+                ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performTouchInput { click() }
+                assertEquals(copy,model.pendingBackup.value);assertFalse(model.busy.value)
+                scenario.onActivity { model.reviewBackup(copy.copy(damaged=true)) }
+                ui.onNodeWithText(resume).performScrollTo().assertIsNotEnabled()
+                scenario.onActivity { model.reviewBackup(copy) }
+            }
+            assertEquals(before,runBlocking { repo.snapshot().entries })
+        }finally { scenario.onActivity { model.reviewBackup(null) };runBlocking { repo.setting("backupLastSuccess",prior.setting("backupLastSuccess","")) } }
+    }
     @Test fun activeManualBackupCanBeCancelledAfterNavigationAndRecreation() {
         val before=runBlocking { repo.snapshot().entries }
         scenario.onActivity { model.startBackup {

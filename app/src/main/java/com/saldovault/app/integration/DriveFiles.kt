@@ -24,10 +24,17 @@ internal val nativeDriveStream=object:DriveStreamTransport {
 /** Resumable 1 MB requests, server-confirmed offsets, download/hash verification before success. */
 class DriveFiles(private val context:Context,private val repo:VaultRepository,private val transport:DriveStreamTransport=nativeDriveStream,private val jsonTransport:DriveJsonTransport=nativeDriveTransport) {
     companion object { private val uploads=Mutex() }
-    suspend fun upload(token:String,password:CharArray,resumePending:Boolean=false):String {
+    private fun account(token:String)=DriveUploadCheckpoint.account(JSONObject(String(jsonTransport.request("https://www.googleapis.com/drive/v3/about?fields=user(permissionId)","GET",token,null),Charsets.UTF_8)).getJSONObject("user").getString("permissionId"))
+    suspend fun pending(token:String):PendingDriveBackup?=withContext(Dispatchers.IO) { uploads.withLock { DriveUploadCheckpoint(context).pending(account(token)) } }
+    suspend fun discard(token:String,expected:PendingDriveBackup)=withContext(Dispatchers.IO) { uploads.withLock {
+        if(account(token)!=expected.account)throw PendingDriveBackupChanged()
+        kotlinx.coroutines.currentCoroutineContext().ensureActive();DriveUploadCheckpoint(context).discard(expected)
+    } }
+    suspend fun upload(token:String,password:CharArray,resumePending:Boolean=false,expectedPending:PendingDriveBackup?=null):String {
         try { return withContext(Dispatchers.IO) { uploads.withLock {
             val store=DriveUploadCheckpoint(context)
-            val account=DriveUploadCheckpoint.account(JSONObject(String(jsonTransport.request("https://www.googleapis.com/drive/v3/about?fields=user(permissionId)","GET",token,null),Charsets.UTF_8)).getJSONObject("user").getString("permissionId"))
+            val account=account(token)
+            if(expectedPending!=null&&(!resumePending||expectedPending.account!=account||store.pending(account)!=expectedPending))throw PendingDriveBackupChanged()
             val audio=repo.metadata(listOf("setting")).setting("backupAudio","false")=="true";val epoch=repo.restoreEpoch()
             suspend fun guard() {
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()

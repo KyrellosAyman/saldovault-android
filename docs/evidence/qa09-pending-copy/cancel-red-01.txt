@@ -1,0 +1,102 @@
+INSTRUMENTATION_STATUS: class=com.saldovault.app.DriveUploadRecoveryTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+com.saldovault.app.DriveUploadRecoveryTest:
+INSTRUMENTATION_STATUS: test=cancelledDiscardKeepsTheReviewedJournalAndCiphertext
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.DriveUploadRecoveryTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Cancellation must preserve the reviewed journal expected:<UploadCheckpoint(account=337ffdc64679ed7105be5c555108296e77e0fe45bde59c5f1b933e592c487a42, payload=fdd469f8-09e8-4caa-847e-7117a1bb4290.svbackup, size=128, sha256=471fb943aa23c511f6f72f8d1652d9c880cfa392ad80503120547703e56a2be5, snapshotAt=2026-10-23T19:34:50.959872Z, audio=false, epoch=d6f7cca5-efee-4ee4-81a0-d15e70fcf805, folder=qa09_folder, session=null, remoteId=null)> but was:<null>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.DriveUploadRecoveryTest$cancelledDiscardKeepsTheReviewedJournalAndCiphertext$1.invokeSuspend(DriveUploadRecoveryTest.kt:175)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.DriveUploadRecoveryTest.cancelledDiscardKeepsTheReviewedJournalAndCiphertext(DriveUploadRecoveryTest.kt:169)
+
+INSTRUMENTATION_STATUS: stream=
+Error in cancelledDiscardKeepsTheReviewedJournalAndCiphertext(com.saldovault.app.DriveUploadRecoveryTest):
+java.lang.AssertionError: Cancellation must preserve the reviewed journal expected:<UploadCheckpoint(account=337ffdc64679ed7105be5c555108296e77e0fe45bde59c5f1b933e592c487a42, payload=fdd469f8-09e8-4caa-847e-7117a1bb4290.svbackup, size=128, sha256=471fb943aa23c511f6f72f8d1652d9c880cfa392ad80503120547703e56a2be5, snapshotAt=2026-10-23T19:34:50.959872Z, audio=false, epoch=d6f7cca5-efee-4ee4-81a0-d15e70fcf805, folder=qa09_folder, session=null, remoteId=null)> but was:<null>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.DriveUploadRecoveryTest$cancelledDiscardKeepsTheReviewedJournalAndCiphertext$1.invokeSuspend(DriveUploadRecoveryTest.kt:175)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.DriveUploadRecoveryTest.cancelledDiscardKeepsTheReviewedJournalAndCiphertext(DriveUploadRecoveryTest.kt:169)
+
+INSTRUMENTATION_STATUS: test=cancelledDiscardKeepsTheReviewedJournalAndCiphertext
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.BackupControlsTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+com.saldovault.app.BackupControlsTest:
+INSTRUMENTATION_STATUS: test=pendingCopyReviewAndRestartCancellationInFourModes
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.BackupControlsTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 5000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:755)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:362)
+	at com.saldovault.app.BackupControlsTest.pendingCopyReviewAndRestartCancellationInFourModes(BackupControlsTest.kt:61)
+
+INSTRUMENTATION_STATUS: stream=
+Error in pendingCopyReviewAndRestartCancellationInFourModes(com.saldovault.app.BackupControlsTest):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 5000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:755)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:362)
+	at com.saldovault.app.BackupControlsTest.pendingCopyReviewAndRestartCancellationInFourModes(BackupControlsTest.kt:61)
+
+INSTRUMENTATION_STATUS: test=pendingCopyReviewAndRestartCancellationInFourModes
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 14.148
+There were 2 failures:
+1) cancelledDiscardKeepsTheReviewedJournalAndCiphertext(com.saldovault.app.DriveUploadRecoveryTest)
+java.lang.AssertionError: Cancellation must preserve the reviewed journal expected:<UploadCheckpoint(account=337ffdc64679ed7105be5c555108296e77e0fe45bde59c5f1b933e592c487a42, payload=fdd469f8-09e8-4caa-847e-7117a1bb4290.svbackup, size=128, sha256=471fb943aa23c511f6f72f8d1652d9c880cfa392ad80503120547703e56a2be5, snapshotAt=2026-10-23T19:34:50.959872Z, audio=false, epoch=d6f7cca5-efee-4ee4-81a0-d15e70fcf805, folder=qa09_folder, session=null, remoteId=null)> but was:<null>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.DriveUploadRecoveryTest$cancelledDiscardKeepsTheReviewedJournalAndCiphertext$1.invokeSuspend(DriveUploadRecoveryTest.kt:175)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.DriveUploadRecoveryTest.cancelledDiscardKeepsTheReviewedJournalAndCiphertext(DriveUploadRecoveryTest.kt:169)
+2) pendingCopyReviewAndRestartCancellationInFourModes(com.saldovault.app.BackupControlsTest)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 5000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:755)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:362)
+	at com.saldovault.app.BackupControlsTest.pendingCopyReviewAndRestartCancellationInFourModes(BackupControlsTest.kt:61)
+
+FAILURES!!!
+Tests run: 2,  Failures: 2
+
+
+INSTRUMENTATION_CODE: -1

@@ -28,20 +28,39 @@ import java.time.*
 }
 @Composable fun BackupPage(s:VaultState,model:VaultModel,activity:MainActivity) {
     val backupRun by model.backupRun.collectAsState()
+    val pending by model.pendingBackup.collectAsState()
     var password by remember { mutableStateOf("") }
     var secretError by remember { mutableStateOf<String?>(null) }
     var copies by remember { mutableStateOf<List<DriveCopy>>(emptyList()) }
     var selected by remember { mutableStateOf<DriveCopy?>(null) }
     var localConfirmation by remember { mutableStateOf(false) }
+    var restart by remember { mutableStateOf<PendingDriveBackup?>(null) }
     val arabic=LocalArabic.current
     fun valid():Boolean { secretError=recoverySecretError(password,arabic);return secretError==null }
+    fun upload(token:String,reviewed:PendingDriveBackup?=null,replace:Boolean=false) {
+        val secret=password
+        model.startBackup {
+            val files=DriveFiles(activity.applicationContext,model.repo)
+            if(reviewed==null) {
+                val unfinished=files.pending(token)
+                model.reviewBackup(unfinished)
+                if(unfinished!=null)return@startBackup
+            }
+            if(replace) { files.discard(token,requireNotNull(reviewed));model.reviewBackup(null) }
+            val resumed=reviewed!=null&&!replace
+            val id=files.upload(token,secret.toCharArray(),resumePending=resumed,expectedPending=reviewed.takeIf { resumed })
+            model.reviewBackup(null);model.repo.setting("driveConnected","true")
+            if(!resumed)try { DriveBackup(model.repo).retain(token,id);model.repo.setting("backupRetentionError","") }catch(e:kotlinx.coroutines.CancellationException){throw e}catch(e:Exception){model.repo.setting("backupRetentionError",e.message?:"Older copies were preserved")}
+            model.report(if(arabic)"تم التحقق من النسخة وحفظها في Drive."else"Backup verified and saved to Drive.")
+        }
+    }
     SurfaceCard {
         Text("Google Drive",style=MaterialTheme.typography.titleMedium)
         Caption(tr("SaldoVault folder · newest 3 verified backups","مجلد SaldoVault · أحدث ٣ نسخ موثقة"))
         Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={activity.drive { token->model.execute {
-            DriveFolder().ensure(token);model.repo.setting("driveConnected","true")
+            DriveFolder().ensure(token);model.repo.setting("driveConnected","true");model.reviewBackup(DriveFiles(activity.applicationContext,model.repo).pending(token))
         } }}){Text(if(s.setting("driveConnected","false")=="true")tr("Reconnect Google Drive","إعادة ربط Google Drive")else tr("Connect Google Drive","ربط Google Drive"))}
-        Caption(tr("Last backup: ","آخر نسخة: ")+s.setting("backupLastSuccess",tr("None","لا يوجد")))
+        Caption(tr("Last backup: ","آخر نسخة: ")+s.setting("backupLastSuccess","").takeIf { it.isNotBlank() }.orEmpty().ifEmpty { tr("None","لا يوجد") })
     }
     if(backupRun!=BackupRun.IDLE) {
         Caption(if(backupRun==BackupRun.STOPPING)tr("Stopping backup…","جارٍ إيقاف النسخ…")else tr("Backing up…","جارٍ النسخ…"))
@@ -50,13 +69,18 @@ import java.time.*
     SectionLabel(tr("Protect your backups","حماية النسخ"))
     Field(tr("Recovery secret · 12+ characters","سر الاستعادة · ١٢ حرفاً أو أكثر"),password,{password=it;if(secretError!=null)secretError=recoverySecretError(it,arabic)},password=true,error=secretError)
     Caption(tr("Keep this secret. You need it to restore on another phone.","احتفظ بالسر لاستعادة النسخة على هاتف آخر."))
-    Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())activity.drive { token->model.startBackup {
-        val id=DriveFiles(activity.applicationContext,model.repo).upload(token,password.toCharArray())
-        model.repo.setting("driveConnected","true")
-        try { DriveBackup(model.repo).retain(token,id);model.repo.setting("backupRetentionError","") }catch(e:kotlinx.coroutines.CancellationException){throw e}catch(e:Exception){model.repo.setting("backupRetentionError",e.message?:"Older copies were preserved")}
-        model.report(if(arabic)"تم التحقق من النسخة وحفظها في Drive."else"Backup verified and saved to Drive.")
-    } }},modifier=Modifier.fillMaxWidth()){Text(tr("Back up now","نسخ الآن"))}
-    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={activity.drive { token->model.execute { DriveFolder().ensure(token);model.repo.setting("driveConnected","true");copies=DriveBackup(model.repo).list(token) } }},modifier=Modifier.fillMaxWidth()){Text(tr("Find Drive copies","عرض نسخ Drive"))}
+    pending?.let { copy->SurfaceCard {
+        Text(tr("Unfinished backup","نسخة غير مكتملة"),style=MaterialTheme.typography.titleMedium)
+        copy.snapshotAt?.let { Caption(java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM,java.time.format.FormatStyle.SHORT).withLocale(java.util.Locale.forLanguageTag(if(arabic)"ar"else"en")).withZone(ZoneId.systemDefault()).format(Instant.parse(it))) }
+        copy.audio?.let { Caption(if(it)tr("Original audio included","يتضمن الصوت الأصلي")else tr("Without original audio","بدون الصوت الأصلي")) }
+        if(copy.damaged)Caption(tr("This copy cannot resume. Start a new backup.","لا يمكن استكمال هذه النسخة. ابدأ نسخة جديدة."))
+        else Caption(tr("Resume saves this earlier snapshot.","الاستكمال يحفظ هذه النسخة السابقة."))
+        Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&!copy.damaged,onClick={if(valid())activity.drive { token->upload(token,copy) }},modifier=Modifier.fillMaxWidth()){Text(tr("Resume backup","استكمال النسخة"))}
+        OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())restart=copy},modifier=Modifier.fillMaxWidth()){Text(tr("Start a new backup","بدء نسخة جديدة"))}
+    } }
+    if(restart!=null)AlertDialog(onDismissRequest={restart=null},title={Text(tr("Start a new backup?","بدء نسخة جديدة؟"))},text={Text(tr("Replace the unfinished copy on this phone with your current records. Your ledger stays unchanged. A verified new backup keeps the newest three Drive copies.","استبدل النسخة غير المكتملة على الهاتف ببياناتك الحالية دون تغيير سجلك. بعد التحقق من النسخة الجديدة تُحفظ أحدث ثلاث نسخ على Drive."))},confirmButton={Button(onClick={val copy=requireNotNull(restart);restart=null;if(valid())activity.drive { token->upload(token,copy,replace=true) }}){Text(tr("Start new backup","بدء نسخة جديدة الآن"))}},dismissButton={TextButton(onClick={restart=null}){Text(tr("Cancel","إلغاء"))}})
+    Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())activity.drive { token->upload(token) }},modifier=Modifier.fillMaxWidth()){Text(tr("Back up now","نسخ الآن"))}
+    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={activity.drive { token->model.execute { DriveFolder().ensure(token);model.repo.setting("driveConnected","true");model.reviewBackup(DriveFiles(activity.applicationContext,model.repo).pending(token));copies=DriveBackup(model.repo).list(token) } }},modifier=Modifier.fillMaxWidth()){Text(tr("Find Drive copies","عرض نسخ Drive"))}
     copies.forEach { copy->MenuRow(copy.name){if(valid())selected=copy} }
     SectionLabel(tr("On this phone","على هذا الهاتف"))
     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())model.execute { activity.exportArchive(PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting("backupAudio","false")=="true")) }},modifier=Modifier.fillMaxWidth()){Text(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"))}

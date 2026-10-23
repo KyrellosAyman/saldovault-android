@@ -1,0 +1,36 @@
+appId: com.saldovault.app
+name: Backup secret validation before Google in English and Arabic
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: More
+- scrollUntilVisible:
+    element: Backup & restore
+    direction: DOWN
+- tapOn: Backup & restore
+- assertVisible: 'Last backup: None'
+- tapOn: Back up now
+- assertVisible: Enter a recovery secret of at least 12 characters.
+- takeScreenshot: ${ARTIFACT_DIR}/en-validation
+- tapOn: Records
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- back
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: النسخ والاستعادة
+    direction: DOWN
+- tapOn: النسخ والاستعادة
+- assertVisible: 'آخر نسخة: لا يوجد'
+- tapOn: نسخ الآن
+- assertVisible: اكتب سر استعادة من ١٢ حرفاً على الأقل.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-validation
+- tapOn: السجل
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- back
+- assertVisible: SaldoVault

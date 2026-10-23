@@ -1,5 +1,7 @@
 # Local emulator journeys
 
+`qa09-backup-validation.yaml` requires the initialized synthetic debug app at Home in English/dark, font100%, screenshot protection and TalkBack off, no Last backup value and a fresh page without a pending-review ViewModel fixture. It preserves app data, denies permissions and tests actual English/Arabic Back up now taps with an empty secret, requiring localized inline guidance before Google. It captures two native images and returns to English Home. Read the JUnit result and inspect both images. Pending-copy touch/confirmation/cancellation and140% text are separate native instrumentation checks; this flow does not establish live OAuth.
+
 Use the existing native Windows Maestro CLI, with analytics disabled. No cloud run, account or paid service is needed. Only use the synthetic debug AVD `SaldoVault_QA_API36` / `emulator-18556`; verify its identity before each run. Do not use an owner-signed installation.
 
 `qa03-settings.yaml` starts with the initialized, unlocked app at Home, English/dark, screenshot protection off, and TalkBack disabled. It keeps app data, denies runtime permissions, visits English/Arabic and dark/light settings, and returns to Home in English/dark. Set `ARTIFACT_DIR` to an existing absolute output directory. It asserts visible labels and captures four native screenshots. It does not assert switch state or TalkBack behavior.

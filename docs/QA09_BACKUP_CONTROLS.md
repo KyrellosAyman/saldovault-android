@@ -1,6 +1,6 @@
 # QA-09B: Native backup recovery controls
 
-B1 is accepted for its bounded development21 debug emulator scope. B2 pending-copy Resume/confirmed Restart, B3 superseded schedules and QA-09C account/privacy/snapshot retention remain unfinished. No development21 delivery or live Google acceptance is established.
+B1 and B2 are accepted for their separately recorded bounded development21 debug emulator scopes. B3 superseded schedules and QA-09C account/privacy/snapshot retention remain unfinished. No development21 delivery or live Google acceptance is established.
 
 The manual upload and retention now run in an owned ViewModel job. Its localized Cancel remains available after navigating away/back and activity recreation. Stopping stays visible and Cancel disabled until blocked work actually exits. Completion updates run on Main and check job identity. Shared retention checks cancellation before every DELETE and after the loop; the manual caller rethrows cancellation. The job uses application context during upload. No dependency, model, schema or signer changes.
 
@@ -19,3 +19,5 @@ The manual upload and retention now run in an owned ViewModel job. Its localized
 Raw logs, source/artifact/installed pins, failures, native images and visual review are under evidence/qa09-backup-controls. The preceding A-stage minified pass retains its own source scope; current minified and owner-signed qualification remain required before delivery. The B1 tests use synthetic cancellable/blocked tasks and fake Drive contracts, without live OAuth or remote deletion.
 
 B2 must also fix the existing blank Last backup caption when its stored value is empty, observed in the actual current images. Keep a pending copy's original date/audio choice visible and require explicit Resume or confirmed local replacement. B3 must invalidate/cancel superseded schedules before success or retention. Whole B stays open until all three checks pass.
+
+B2 bounded acceptance is recorded in [QA09_PENDING_COPY.md](QA09_PENDING_COPY.md):94/94 normal,140% controls1/1, native Maestro1/1 and18 inspected images. The empty Last backup caption is corrected. B3/C/CLEAN and live acceptance remain open.

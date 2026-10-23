@@ -1,0 +1,19 @@
+{
+  "base": "cc111f8b3dc0baee175c27edd72737173a9a648c",
+  "source": "source-green-04.json",
+  "scope": "pending-review/revision/discard/native controls; B3/C/CLEAN remain delivery blockers",
+  "findings": [
+    {
+      "priority": "P2",
+      "issue": "Cancellation during revalidation could still delete local pending bytes",
+      "resolution": "Revalidate small sealed revision, then ensureActive immediately before first delete. Owning cancel-red-01 fails; normal01 includes corrected passing test."
+    },
+    {
+      "priority": "P2",
+      "issue": "Confirmation promised unchanged Drive copies although fresh backup invokes retention",
+      "resolution": "Disclose newest-three policy for the subsequently verified fresh backup."
+    }
+  ],
+  "remainingP1P2": 0,
+  "runtime": "Normal94/94, four-mode140%1/1 and Maestro1/1; Android fake transports do not establish OAuth"
+}

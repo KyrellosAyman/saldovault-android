@@ -115,6 +115,66 @@ class DriveUploadRecoveryTest {
             check(root.parentFile==context.noBackupFilesDir&&root.name.startsWith("qa09-fake-"));root.deleteRecursively()
         }
     }
+    @Test fun pendingReviewAndConfirmedDiscardPreserveLedgerAndRemoteBytes()=runBlocking {
+        repo.seed();val id="qa09-source-"+UUID.randomUUID();val root=File(context.noBackupFilesDir,"qa09-fake-"+UUID.randomUUID()).apply { check(mkdir()) };val server=Server(root)
+        val prior=repo.metadata(listOf("setting"));val before=entriesHash();val store=DriveUploadCheckpoint(context);val account=DriveUploadCheckpoint.account(server.permissionId)
+        var owned:File?=null
+        try {
+            source(id);repo.setting("backupAudio","false");interrupt(server)
+            val row=requireNotNull(store.load(account));owned=store.payload(row);val remoteHash=DriveUploadCheckpoint.hash(server.bytes)
+            val files=DriveFiles(context,repo,server,server.json);val found=files.pending("synthetic-token")
+            assertNotNull("An interrupted snapshot must be exposed for review",found);val pending=requireNotNull(found)
+            assertEquals(row.snapshotAt,pending.snapshotAt);assertEquals(false,pending.audio);assertFalse(pending.damaged)
+            assertEquals(pending,files.pending("synthetic-token"))
+            files.discard("synthetic-token",pending)
+            assertNull(store.load(account));assertFalse(owned.exists());assertEquals(remoteHash,DriveUploadCheckpoint.hash(server.bytes));assertEquals(1,server.starts);assertFalse(server.verified);assertEquals(before,entriesHash())
+        }finally {
+            store.load(account)?.let(store::clear);owned?.delete();repo.dao.deleteDocument(id);repo.setting("backupAudio",prior.setting("backupAudio","false"));repo.setting("backupLastSuccess",prior.setting("backupLastSuccess",""));check(root.deleteRecursively())
+        }
+    }
+    @Test fun staleReviewAndAccountSwitchCannotResumeOrDiscardAnotherCopy()=runBlocking {
+        repo.seed();val id="qa09-source-"+UUID.randomUUID();val root=File(context.noBackupFilesDir,"qa09-fake-"+UUID.randomUUID()).apply { check(mkdir()) };val server=Server(root)
+        val prior=repo.metadata(listOf("setting"));val store=DriveUploadCheckpoint(context);val account=DriveUploadCheckpoint.account(server.permissionId)
+        try {
+            source(id);repo.setting("backupAudio","false");interrupt(server)
+            val files=DriveFiles(context,repo,server,server.json);val old=requireNotNull(files.pending("synthetic-token"));val row=requireNotNull(store.load(account))
+            store.save(row.copy(snapshotAt=java.time.Instant.parse(row.snapshotAt).plusSeconds(1).toString()))
+            val fresh=requireNotNull(files.pending("synthetic-token"));assertNotEquals(old,fresh)
+            val password="Synthetic recovery 2026".toCharArray()
+            try { files.upload("synthetic-token",password,resumePending=true,expectedPending=old);fail("Stale review resumed a newer copy") }catch(expected:PendingDriveBackupChanged){}
+            assertTrue(password.all { it=='\u0000' })
+            try { files.discard("synthetic-token",old);fail("Stale confirmation discarded a newer copy") }catch(expected:PendingDriveBackupChanged){}
+            val other=DriveJsonTransport { _,_,_,_->"""{"user":{"permissionId":"qa09_other_account"}}""".toByteArray() }
+            assertNull(DriveFiles(context,repo,server,other).pending("synthetic-token"))
+            try { DriveFiles(context,repo,server,other).discard("synthetic-token",fresh);fail("Another account discarded this copy") }catch(expected:PendingDriveBackupChanged){}
+            assertEquals(fresh,files.pending("synthetic-token"));assertEquals(1,server.starts);assertEquals(2,server.puts)
+        }finally { store.load(account)?.let(store::clear);repo.dao.deleteDocument(id);repo.setting("backupAudio",prior.setting("backupAudio","false"));repo.setting("backupLastSuccess",prior.setting("backupLastSuccess",""));check(root.deleteRecursively()) }
+    }
+    @Test fun damagedPendingCopiesRequireReplacementAndPreserveUnknownPayloads()=runBlocking {
+        repo.seed();val root=File(context.noBackupFilesDir,"qa09-fake-"+UUID.randomUUID()).apply { check(mkdir()) };val server=Server(root);val store=DriveUploadCheckpoint(context);val account=DriveUploadCheckpoint.account(server.permissionId)
+        val before=entriesHash();val source=File(root,"copy.svbackup").apply { writeBytes(ByteArray(128){it.toByte()}) }
+        val row=store.create(source,account,false,repo.restoreEpoch(),"qa09_folder",java.time.Instant.now().toString());val payload=store.payload(row)
+        val journal=File(context.noBackupFilesDir,"drive-upload/$account.journal")
+        try {
+            val files=DriveFiles(context,repo,server,server.json)
+            assertFalse(requireNotNull(files.pending("synthetic-token")).damaged)
+            java.io.RandomAccessFile(payload,"rw").use { it.seek(42);it.write(255) }
+            assertTrue(requireNotNull(files.pending("synthetic-token")).damaged)
+            journal.writeBytes(ByteArray(50){7})
+            val broken=requireNotNull(files.pending("synthetic-token"));assertTrue(broken.damaged);assertNull(broken.snapshotAt);assertNull(broken.audio)
+            files.discard("synthetic-token",broken)
+            assertNull(files.pending("synthetic-token"));assertTrue("Unknown orphan must remain for guarded cleanup",payload.isFile);assertEquals(before,entriesHash());assertEquals(0,server.starts)
+        }finally { journal.delete();File(journal.path+".bak").delete();payload.delete();check(root.deleteRecursively()) }
+    }
+    @Test fun cancelledDiscardKeepsTheReviewedJournalAndCiphertext()=runBlocking {
+        repo.seed();val root=File(context.noBackupFilesDir,"qa09-fake-"+UUID.randomUUID()).apply { check(mkdir()) };val store=DriveUploadCheckpoint(context);val account=DriveUploadCheckpoint.account(root.name)
+        val source=File(root,"copy.svbackup").apply { writeBytes(ByteArray(128){it.toByte()}) }
+        val row=store.create(source,account,false,repo.restoreEpoch(),"qa09_folder",java.time.Instant.now().toString());val payload=store.payload(row);val pending=requireNotNull(store.pending(account))
+        try {
+            launch(start=kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { kotlinx.coroutines.currentCoroutineContext()[Job]!!.cancel();store.discard(pending) }.join()
+            assertEquals("Cancellation must preserve the reviewed journal",row,store.load(account));assertTrue(payload.isFile)
+        }finally { store.load(account)?.let(store::clear);payload.delete();check(root.deleteRecursively()) }
+    }
     private suspend fun source(id:String) {
         val noise=ByteArray(2*1024*1024).also { java.util.Random(1909).nextBytes(it) }
         repo.dao.document(DocumentRow(id,"source",JSONObject().put("raw",android.util.Base64.encodeToString(noise,android.util.Base64.NO_WRAP)).toString()));noise.fill(0)
