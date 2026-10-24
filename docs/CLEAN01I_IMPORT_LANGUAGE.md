@@ -1,0 +1,13 @@
+# CLEAN-01I: localized import interruption
+
+On the unchanged published owner-signed development 23 emulator, the actual Arabic import-picker journey opens successfully in 35 seconds. After background process death, its return fails in 21 seconds: the native tree contains English import guidance and Arabic confirmation. Separately, the new callback regression fails 0/1 in 11.563 seconds because guidance disappears on activity recreation. Both failures are retained.
+
+The import callback translated its message before the saved appearance loaded. Later Arabic appearance updates could relabel the confirmation but could not translate that stored English string. Development 24 reuses the existing export pattern: each interrupted action stores a private status marker and translates it when displayed. Saved state accepts only the three recognized markers, with compatibility for the previous export boolean. No payload, handler, path or recovery secret is added to saved state.
+
+The current debug regression passes 6/6 in 72.168 seconds, with zero failures or skips and the original full wallet fingerprint restored after every case. It covers archive and byte import interruptions across both languages and themes, repeated recreation and dismissal, ordinary success/cancellation and the existing export controls. All 16 current original dialog images are inspected. This is captured native dialog acceptance, not the complete font, accessibility or screen matrix.
+
+The full build succeeds in 2m52s. The 144 unchanged core JVM reports are reused, 29 app cases execute, and lint reports zero errors and 24 warnings. Debug, test and minified release compile. Consumer unsigned ARM/x86 packages are 137726125/138910524 bytes, both version 24, with 11 aligned ELF libraries each, 16KB ZIP packaging and 37 native/model entries unchanged per ABI. ARM is build-only. Source, artifact and installed identities remain separate evidence.
+
+Owner-signed development 24 update and the actual Arabic DocumentsUI process-death return remain pending at this code checkpoint. The ticket stays active. The published TEST is still 23; no final release is authorized. Parent cleanup/security, protected-provider-dialog capture, long speech, live Google and all independent release gates remain open.
+
+Evidence: [actual Arabic failure](evidence/clean01i-import-language/red-result-01.json), [native baseline](evidence/clean01i-import-language/native-red-01.json), [source pins](evidence/clean01i-import-language/source-green-01.json), [build](evidence/clean01i-import-language/build-summary-green01.json), [six native cases](evidence/clean01i-import-language/native-green01.json), [dialog originals](evidence/clean01i-import-language/native-visual-review-01.json).

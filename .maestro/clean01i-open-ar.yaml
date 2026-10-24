@@ -1,0 +1,34 @@
+appId: com.saldovault.app
+name: Open encrypted import in Arabic before background process death
+---
+- assertVisible: Recovery euro salary
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- back
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: النسخ والاستعادة
+    direction: DOWN
+- tapOn: النسخ والاستعادة
+- tapOn: سر الاستعادة · ١٢ حرفاً أو أكثر
+- inputText: Owner recovery QA 2026
+- hideKeyboard
+- scrollUntilVisible:
+    element: استعادة نسخة محلية · تستبدل البيانات
+    direction: DOWN
+- tapOn: استعادة نسخة محلية · تستبدل البيانات
+- tapOn: اختيار النسخة
+- tapOn: Show roots
+- tapOn:
+    id: android:id/title
+    text: Downloads
+- assertVisible:
+    id: com.google.android.documentsui:id/header_title
+    text: Files in Downloads
+- scrollUntilVisible:
+    element:
+      id: android:id/title
+      text: owner23-safety-20261024.svbackup
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/arabic-picker-before-kill

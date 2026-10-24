@@ -1,0 +1,13 @@
+appId: com.saldovault.app
+name: Interrupted import follows the selected Arabic language
+---
+- tapOn:
+    id: android:id/title
+    text: owner23-safety-20261024.svbackup
+- assertVisible: توقّف الاستيراد. اختر النسخة من جديد.
+- assertVisible: حسناً
+- takeScreenshot: ${ARTIFACT_DIR}/arabic-interruption
+- tapOn: حسناً
+- tapOn: السجل
+- assertVisible: Recovery euro salary
+- assertVisible: Recovery book purchase

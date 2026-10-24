@@ -28,6 +28,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val EXPORT_INTERRUPTED="export-interrupted"
+private const val IMPORT_INTERRUPTED="import-interrupted"
+private const val FILE_IMPORT_INTERRUPTED="file-import-interrupted"
 
 class MainActivity:FragmentActivity() {
     private var onToken:((String)->Unit)?=null
@@ -87,7 +89,7 @@ class MainActivity:FragmentActivity() {
     }
     private val openArchive=registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri->
         val action=fileHandler;fileHandler=null
-        if(uri!=null&&action==null)error=trDeviceMessage(arabicAppearance,"Import interrupted. Choose the backup again.","توقّف الاستيراد. اختر النسخة من جديد.")
+        if(uri!=null&&action==null)error=IMPORT_INTERRUPTED
         if(uri!=null&&action!=null)lifecycleScope.launch(Dispatchers.IO) {
             val file=java.io.File.createTempFile("incoming-",".svbackup",cacheDir)
             try {
@@ -116,7 +118,7 @@ class MainActivity:FragmentActivity() {
     }
     private val openBackup=registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val action=inputHandler;inputHandler=null
-        if(uri!=null&&action==null)error=trDeviceMessage(arabicAppearance,"Import interrupted. Choose the file again.","توقّف الاستيراد. اختر الملف من جديد.")
+        if(uri!=null&&action==null)error=FILE_IMPORT_INTERRUPTED
         if(uri!=null&&action!=null)lifecycleScope.launch {
             runCatching { withContext(Dispatchers.IO){requireNotNull(contentResolver.openInputStream(uri)).use { stream -> val out=java.io.ByteArrayOutputStream();val b=ByteArray(8192);while(true){val n=stream.read(b);if(n<0)break;require(out.size()+n<=inputLimit){"File exceeds supported size"};out.write(b,0,n)};out.toByteArray() }} }
                 .onSuccess { action.invoke(it) }.onFailure { error=trDeviceMessage(arabicAppearance,"File could not be opened. The local ledger is unchanged.","تعذر فتح الملف. لم يتغير السجل المحلي.") }
@@ -124,7 +126,10 @@ class MainActivity:FragmentActivity() {
     }
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
-        if(savedInstanceState?.getBoolean("exportInterrupted")==true)error=EXPORT_INTERRUPTED
+        when(val saved=savedInstanceState?.getString("interruptedAction")) {
+            EXPORT_INTERRUPTED,IMPORT_INTERRUPTED,FILE_IMPORT_INTERRUPTED->error=saved
+            else->if(savedInstanceState?.getBoolean("exportInterrupted")==true)error=EXPORT_INTERRUPTED
+        }
         needsAccessSetup=getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).getInt("completed",0)<AccessPlan.version
         accessStep=savedInstanceState?.getInt("accessStep",-1)?:-1;accessSetupBusy=accessStep>=0
         // Hide financial content in screenshots, screen sharing and task-switcher previews by default.
@@ -133,10 +138,15 @@ class MainActivity:FragmentActivity() {
             if(opening)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){CircularProgressIndicator();Spacer(Modifier.height(24.dp));Text("Opening your ledger · جارٍ فتح السجل")}}
             else if(locked)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){Text("SaldoVault",style=MaterialTheme.typography.headlineLarge);Text("Your private ledger · سجلك المالي الخاص");Spacer(Modifier.height(24.dp));Button(onClick=::unlock){Text("Unlock / فتح")};lockError?.let { Text(it) }}}
             else VaultUi(this)
-            error?.let { message->AlertDialog(onDismissRequest={error=null},title={Text("SaldoVault")},text={Text(if(message==EXPORT_INTERRUPTED)trDeviceMessage(arabicAppearance,"Export interrupted. Export again.","توقّف التصدير. صدّر الملف من جديد.")else message)},confirmButton={TextButton(onClick={error=null}){Text(if(arabicAppearance)"حسناً"else"OK")}}) }
+            error?.let { message->AlertDialog(onDismissRequest={error=null},title={Text("SaldoVault")},text={Text(when(message) {
+                EXPORT_INTERRUPTED->trDeviceMessage(arabicAppearance,"Export interrupted. Export again.","توقّف التصدير. صدّر الملف من جديد.")
+                IMPORT_INTERRUPTED->trDeviceMessage(arabicAppearance,"Import interrupted. Choose the backup again.","توقّف الاستيراد. اختر النسخة من جديد.")
+                FILE_IMPORT_INTERRUPTED->trDeviceMessage(arabicAppearance,"Import interrupted. Choose the file again.","توقّف الاستيراد. اختر الملف من جديد.")
+                else->message
+            })},confirmButton={TextButton(onClick={error=null}){Text(if(arabicAppearance)"حسناً"else"OK")}}) }
         } }
     }
-    override fun onSaveInstanceState(outState:Bundle){outState.putInt("accessStep",accessStep);outState.putBoolean("exportInterrupted",error==EXPORT_INTERRUPTED);super.onSaveInstanceState(outState)}
+    override fun onSaveInstanceState(outState:Bundle){outState.putInt("accessStep",accessStep);outState.putString("interruptedAction",error?.takeIf { it==EXPORT_INTERRUPTED||it==IMPORT_INTERRUPTED||it==FILE_IMPORT_INTERRUPTED });super.onSaveInstanceState(outState)}
     override fun onResume(){super.onResume();permissionRevision++}
     override fun onStart() {
         super.onStart()

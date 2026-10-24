@@ -1,0 +1,12 @@
+{
+  "ticket": "CLEAN-01I",
+  "passed": 0,
+  "expected": 1,
+  "seconds": 21,
+  "actualNativeMessage": "Import interrupted. Choose the backup again.",
+  "actualNativeConfirm": "حسناً",
+  "expectedNativeMessage": "توقّف الاستيراد. اختر النسخة من جديد.",
+  "owningAPKUnchanged": true,
+  "cause": "Import callback chooses a translated String before onStart asynchronously loads saved Arabic. Later appearance updates only relabel OK; stored error text stays English. Export already uses a render-time status marker.",
+  "fixPending": true
+}

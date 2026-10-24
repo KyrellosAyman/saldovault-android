@@ -66,16 +66,29 @@ class ExportResultTest {
         try {
             scenario.onActivity { if(archive)it.exportArchive(source)else it.exportFile(bytes,"synthetic.svbackup") }
             ui.waitUntil(10000){monitor.hits==1}
-            var code:Int?=null
-            scenario.onActivity { activity->
-                val state=Bundle();activity.activityResultRegistry.onSaveInstanceState(state)
-                // Pinned Activity1.11 saves aligned keys/codes; infer the launched key, never field order.
-                val launched=requireNotNull(state.getStringArrayList("KEY_COMPONENT_ACTIVITY_LAUNCHED_KEYS")).single()
-                val keys=requireNotNull(state.getStringArrayList("KEY_COMPONENT_ACTIVITY_REGISTERED_KEYS"))
-                val codes=requireNotNull(state.getIntegerArrayList("KEY_COMPONENT_ACTIVITY_REGISTERED_RCS"))
-                check(keys.size==codes.size&&launched in keys);code=codes[keys.indexOf(launched)]
-            }
-            return requireNotNull(code)
+            return launchedCode()
+        }finally { instrumentation.removeMonitor(monitor) }
+    }
+    private fun launchedCode():Int {
+        var code:Int?=null
+        scenario.onActivity { activity->
+            val state=Bundle();activity.activityResultRegistry.onSaveInstanceState(state)
+            // Pinned Activity1.11 saves aligned keys/codes; infer the launched key, never field order.
+            val launched=requireNotNull(state.getStringArrayList("KEY_COMPONENT_ACTIVITY_LAUNCHED_KEYS")).single()
+            val keys=requireNotNull(state.getStringArrayList("KEY_COMPONENT_ACTIVITY_REGISTERED_KEYS"))
+            val codes=requireNotNull(state.getIntegerArrayList("KEY_COMPONENT_ACTIVITY_REGISTERED_RCS"))
+            check(keys.size==codes.size&&launched in keys);code=codes[keys.indexOf(launched)]
+        }
+        return requireNotNull(code)
+    }
+    private fun launchImport(archive:Boolean,received:(ByteArray)->Unit):Int {
+        val intent=ActivityResultContracts.OpenDocument().createIntent(context,arrayOf("application/octet-stream","*/*"))
+        val filter=IntentFilter(requireNotNull(intent.action)).apply { addDataType(requireNotNull(intent.type));intent.categories?.forEach { addCategory(it) } }
+        val monitor=instrumentation.addMonitor(filter,null,true)
+        try {
+            scenario.onActivity { if(archive)it.importArchive { file->try { received(file.readBytes()) }finally { file.delete() } }else it.importBackup { bytes->try { received(bytes) }finally { bytes.fill(0) } } }
+            ui.waitUntil(10000){monitor.hits==1}
+            return launchedCode()
         }finally { instrumentation.removeMonitor(monitor) }
     }
     private fun deliver(code:Int,destination:File?,ar:Boolean=false,theme:String="dark") {
@@ -107,6 +120,48 @@ class ExportResultTest {
     }
     @Test fun recreatedArchiveExportShowsPersistentLocalizedInterruption()=interrupted(true)
     @Test fun recreatedByteExportShowsPersistentLocalizedInterruption()=interrupted(false)
+    private fun interruptedImport(archive:Boolean) {
+        val suffix=UUID.randomUUID().toString().take(8)
+        for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
+            fresh(ar,theme)
+            val source=File(root,"import-$archive-$ar-$theme.svbackup").apply { writeBytes(payload) }
+            var received=0
+            val code=launchImport(archive){received++}
+            scenario.recreate();deliver(code,source,ar,theme)
+            val message=if(archive)if(ar)"توقّف الاستيراد. اختر النسخة من جديد."else"Import interrupted. Choose the backup again."
+                else if(ar)"توقّف الاستيراد. اختر الملف من جديد."else"Import interrupted. Choose the file again."
+            ui.onNodeWithText(message).assertIsDisplayed()
+            scenario.recreate();ready();ui.onNodeWithText(message).assertIsDisplayed()
+            assertEquals("A lost import action must never run",0,received)
+            assertArrayEquals(payload,source.readBytes())
+            val image=ui.stableNativeScreenshot(instrumentation.uiAutomation)
+            try { val file=File(context.filesDir,"qa-clean01-import/$suffix-${if(archive)"archive"else"bytes"}-${if(ar)"ar"else"en"}-$theme.png");file.parentFile!!.mkdirs();file.outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
+            ui.onNodeWithText(if(ar)"حسناً"else"OK").performClick()
+            scenario.recreate();ready();ui.onAllNodesWithText(message).assertCountEquals(0)
+        }
+        complete=true
+    }
+    @Test fun recreatedArchiveImportShowsPersistentLocalizedInterruption()=interruptedImport(true)
+    @Test fun recreatedByteImportShowsPersistentLocalizedInterruption()=interruptedImport(false)
+    @Test fun ordinaryImportsAndCancelledResultsRetainExistingBehavior() {
+        for(archive in listOf(false,true))for(mode in listOf("success","cancel","recreated-cancel")) {
+            fresh(false,"dark")
+            val source=File(root,"import-$archive-$mode.svbackup").apply { writeBytes(payload) }
+            val received=java.util.concurrent.atomic.AtomicReference<ByteArray?>()
+            val code=launchImport(archive){received.set(it.copyOf())}
+            if(mode=="recreated-cancel")scenario.recreate()
+            deliver(code,if(mode=="success")source else null)
+            if(mode=="success") {
+                ui.waitUntil(10000){received.get()!=null}
+                assertArrayEquals(payload,received.get())
+                received.getAndSet(null)?.fill(0)
+            }else { ui.waitForIdle();assertNull(received.get()) }
+            assertArrayEquals(payload,source.readBytes())
+            ui.onAllNodesWithText("Import interrupted. Choose the backup again.").assertCountEquals(0)
+            ui.onAllNodesWithText("Import interrupted. Choose the file again.").assertCountEquals(0)
+        }
+        complete=true
+    }
     @Test fun ordinaryExportsAndCancelledResultsRetainExistingBehavior() {
         for(archive in listOf(false,true))for(mode in listOf("success","cancel","recreated-cancel")) {
             fresh(false,"dark")
