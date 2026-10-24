@@ -95,3 +95,8 @@ CLEAN-01F is QA-only on the exact FX03A green02 outputs: real DocumentsUI cancel
 Development23 UX-01D additionally accepts only the bounded debug normal-font Quick entry Cancel/Back/Save contracts and176s Maestro journey, with exact wallet preservation. See [UX01D_QUICK_CANCEL.md](UX01D_QUICK_CANCEL.md). UX-01C, owner-signed23 and all broader mandatory gates remain open; no final-release authorization.
 
 Development23 UX-01C adds bounded debug navigation acceptance at actual100/140/200percent fonts:192 rows, full labels/centering/containment/48dp/selection, normal4/4 regression and55s Maestro1/1. Exact preservation and25 selected originals are separate evidence; the first SystemUI interruption stays failed. See [UX01C_NAVIGATION.md](UX01C_NAVIGATION.md). Current owner-signed/minified23, spoken accessibility, ARM and all other mandatory gates remain open.
+
+
+## QA-09B-IME1A: Explicit keyboard interaction,24 October2026
+
+Bounded debug23 test correction: controlled retained-focus clearance exercises existing failure capture1/1, physical tap recovery passes; owning/focused2/2 in50.171s, explicit context40/40 in365.050s, native bilingual Maestro1/1 in70s and guarded full-wallet verifier1/1.16 selected originals inspected, finalfont1.0. Production source/APKs unchanged; test-only build1m7s. Original39/40 cause remains unknown and parentQA-09B-IME1 remains open, separately fromUX-02. See [QA09B_IME_CONTROL.md](QA09B_IME_CONTROL.md) and exact evidence/qa09b-ime-control/acceptance-01.json. No signed23 or final-release acceptance.

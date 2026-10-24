@@ -142,3 +142,8 @@ Accepted only for debug23 bounded scope. Corrected owning baseline31.041s1/2 iso
 ## UX-01C: Keep large-font navigation labels readable
 
 Accepted for bounded debug23 navigation scope. Same owning baseline0/1 with24 isolated-letter failures becomes1/1 at200% and1/1 at140%, plus normal4/4 regression. All192 full-label rows fit one line, centered and contained,48dp and selected correctly. Maestro fresh02 passes1/1 in55s at200%, all four tabs via ENdark/ARlight, with native prepare/verifier1/1 and exact full wallet preservation. Failed119s SystemUI ANR run retained; supported reboot preserves the wallet, underlying system cause unestablished.25 selected originals inspected, finalfont1.0. See UX01C_NAVIGATION.md. Spoken TalkBack/keyboard, owner-signed23/ARM and broader gates remain open.
+
+
+## QA-09B-IME1A: Explicit keyboard interaction,24 October2026
+
+Bounded debug23 test correction: controlled retained-focus clearance exercises existing failure capture1/1, physical tap recovery passes; owning/focused2/2 in50.171s, explicit context40/40 in365.050s, native bilingual Maestro1/1 in70s and guarded full-wallet verifier1/1.16 selected originals inspected, finalfont1.0. Production source/APKs unchanged; test-only build1m7s. Original39/40 cause remains unknown and parentQA-09B-IME1 remains open, separately fromUX-02. See [QA09B_IME_CONTROL.md](QA09B_IME_CONTROL.md) and exact evidence/qa09b-ime-control/acceptance-01.json. No signed23 or final-release acceptance.

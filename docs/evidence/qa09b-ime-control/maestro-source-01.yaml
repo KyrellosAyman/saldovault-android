@@ -1,0 +1,48 @@
+appId: com.saldovault.app
+name: Backup keyboard and restore action in English and Arabic
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: More
+- scrollUntilVisible:
+    element: Backup & restore
+    direction: DOWN
+- tapOn: Backup & restore
+- tapOn: Recovery secret · 12+ characters
+- inputText: Synthetic keyboard QA 2026
+- takeScreenshot: ${ARTIFACT_DIR}/en-keyboard
+- scrollUntilVisible:
+    element: Restore local copy · replaces records
+    direction: DOWN
+- assertVisible: More
+- takeScreenshot: ${ARTIFACT_DIR}/en-restore-keyboard
+- hideKeyboard
+- takeScreenshot: ${ARTIFACT_DIR}/en-dismissed
+- tapOn: Records
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- back
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: النسخ والاستعادة
+    direction: DOWN
+- tapOn: النسخ والاستعادة
+- tapOn: سر الاستعادة · ١٢ حرفاً أو أكثر
+- inputText: Synthetic keyboard QA 2026
+- takeScreenshot: ${ARTIFACT_DIR}/ar-keyboard
+- scrollUntilVisible:
+    element: استعادة نسخة محلية · تستبدل البيانات
+    direction: DOWN
+- assertVisible: المزيد
+- takeScreenshot: ${ARTIFACT_DIR}/ar-restore-keyboard
+- hideKeyboard
+- takeScreenshot: ${ARTIFACT_DIR}/ar-dismissed
+- tapOn: السجل
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- back
+- assertVisible: SaldoVault

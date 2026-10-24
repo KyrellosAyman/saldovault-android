@@ -1,0 +1,314 @@
+Compiled from "TextActions.kt"
+public final class androidx.compose.ui.test.TextActionsKt {
+  public static final void performTextClearance(androidx.compose.ui.test.SemanticsNodeInteraction);
+    Code:
+       0: aload_0
+       1: ldc           #9                  // String
+       3: invokestatic  #13                 // Method performTextReplacement:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Ljava/lang/String;)V
+       6: return
+
+  public static final void performTextInput(androidx.compose.ui.test.SemanticsNodeInteraction, java.lang.String);
+    Code:
+       0: aload_0
+       1: invokestatic  #22                 // Method androidx/compose/ui/test/AndroidActions.tryPerformAccessibilityChecks:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+       4: pop
+       5: aload_0
+       6: aconst_null
+       7: iconst_0
+       8: iconst_3
+       9: aconst_null
+      10: invokestatic  #26                 // Method getNodeAndFocus$default:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Ljava/lang/String;ZILjava/lang/Object;)Landroidx/compose/ui/semantics/SemanticsNode;
+      13: pop
+      14: aload_0
+      15: getstatic     #32                 // Field androidx/compose/ui/semantics/SemanticsActions.INSTANCE:Landroidx/compose/ui/semantics/SemanticsActions;
+      18: invokevirtual #36                 // Method androidx/compose/ui/semantics/SemanticsActions.getInsertTextAtCursor:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      21: aload_1
+      22: invokedynamic #56,  0             // InvokeDynamic #0:invoke:(Ljava/lang/String;)Lkotlin/jvm/functions/Function1;
+      27: invokestatic  #62                 // Method androidx/compose/ui/test/ActionsKt.performSemanticsAction:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/semantics/SemanticsPropertyKey;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      30: pop
+      31: return
+
+  public static final void performTextInputSelection-FDrldGo(androidx.compose.ui.test.SemanticsNodeInteraction, long);
+    Code:
+       0: aload_0
+       1: lload_1
+       2: iconst_1
+       3: invokestatic  #77                 // Method "performTextInputSelection-Sb-Bc2M":(Landroidx/compose/ui/test/SemanticsNodeInteraction;JZ)V
+       6: return
+
+  public static final void performTextInputSelection-Sb-Bc2M(androidx.compose.ui.test.SemanticsNodeInteraction, long, boolean);
+    Code:
+       0: aload_0
+       1: ldc           #82                 // String Failed to perform text input selection.
+       3: iconst_0
+       4: invokestatic  #86                 // Method getNodeAndFocus:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Ljava/lang/String;Z)Landroidx/compose/ui/semantics/SemanticsNode;
+       7: pop
+       8: aload_0
+       9: getstatic     #32                 // Field androidx/compose/ui/semantics/SemanticsActions.INSTANCE:Landroidx/compose/ui/semantics/SemanticsActions;
+      12: invokevirtual #89                 // Method androidx/compose/ui/semantics/SemanticsActions.getSetSelection:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      15: lload_1
+      16: iload_3
+      17: invokedynamic #99,  0             // InvokeDynamic #1:invoke:(JZ)Lkotlin/jvm/functions/Function1;
+      22: invokestatic  #62                 // Method androidx/compose/ui/test/ActionsKt.performSemanticsAction:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/semantics/SemanticsPropertyKey;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      25: pop
+      26: return
+
+  public static void performTextInputSelection-Sb-Bc2M$default(androidx.compose.ui.test.SemanticsNodeInteraction, long, boolean, int, java.lang.Object);
+    Code:
+       0: iload         4
+       2: iconst_2
+       3: iand
+       4: ifeq          9
+       7: iconst_1
+       8: istore_3
+       9: aload_0
+      10: lload_1
+      11: iload_3
+      12: invokestatic  #77                 // Method "performTextInputSelection-Sb-Bc2M":(Landroidx/compose/ui/test/SemanticsNodeInteraction;JZ)V
+      15: return
+
+  public static final void performTextReplacement(androidx.compose.ui.test.SemanticsNodeInteraction, java.lang.String);
+    Code:
+       0: aload_0
+       1: aconst_null
+       2: iconst_0
+       3: iconst_3
+       4: aconst_null
+       5: invokestatic  #26                 // Method getNodeAndFocus$default:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Ljava/lang/String;ZILjava/lang/Object;)Landroidx/compose/ui/semantics/SemanticsNode;
+       8: pop
+       9: aload_0
+      10: getstatic     #32                 // Field androidx/compose/ui/semantics/SemanticsActions.INSTANCE:Landroidx/compose/ui/semantics/SemanticsActions;
+      13: invokevirtual #107                // Method androidx/compose/ui/semantics/SemanticsActions.getSetText:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      16: aload_1
+      17: invokedynamic #112,  0            // InvokeDynamic #2:invoke:(Ljava/lang/String;)Lkotlin/jvm/functions/Function1;
+      22: invokestatic  #62                 // Method androidx/compose/ui/test/ActionsKt.performSemanticsAction:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/semantics/SemanticsPropertyKey;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      25: pop
+      26: return
+
+  public static final void performImeAction(androidx.compose.ui.test.SemanticsNodeInteraction);
+    Code:
+       0: ldc           #118                // String Failed to perform IME action.
+       2: astore_1
+       3: aload_0
+       4: invokestatic  #124                // Method androidx/compose/ui/test/FiltersKt.hasPerformImeAction:()Landroidx/compose/ui/test/SemanticsMatcher;
+       7: aload_1
+       8: invokedynamic #136,  0            // InvokeDynamic #3:invoke:(Ljava/lang/String;)Lkotlin/jvm/functions/Function0;
+      13: invokestatic  #142                // Method androidx/compose/ui/test/AssertionsKt.assert:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/test/SemanticsMatcher;Lkotlin/jvm/functions/Function0;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      16: pop
+      17: aload_0
+      18: getstatic     #148                // Field androidx/compose/ui/text/input/ImeAction.Companion:Landroidx/compose/ui/text/input/ImeAction$Companion;
+      21: invokevirtual #154                // Method androidx/compose/ui/text/input/ImeAction$Companion."getDefault-eUduSuo":()I
+      24: invokestatic  #158                // Method androidx/compose/ui/test/FiltersKt."hasImeAction-KlQnJC8":(I)Landroidx/compose/ui/test/SemanticsMatcher;
+      27: invokevirtual #163                // Method androidx/compose/ui/test/SemanticsMatcher.not:()Landroidx/compose/ui/test/SemanticsMatcher;
+      30: aload_1
+      31: invokedynamic #168,  0            // InvokeDynamic #4:invoke:(Ljava/lang/String;)Lkotlin/jvm/functions/Function0;
+      36: invokestatic  #142                // Method androidx/compose/ui/test/AssertionsKt.assert:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/test/SemanticsMatcher;Lkotlin/jvm/functions/Function0;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      39: pop
+      40: aload_0
+      41: invokestatic  #22                 // Method androidx/compose/ui/test/AndroidActions.tryPerformAccessibilityChecks:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      44: pop
+      45: aload_0
+      46: aload_1
+      47: iconst_0
+      48: invokestatic  #86                 // Method getNodeAndFocus:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Ljava/lang/String;Z)Landroidx/compose/ui/semantics/SemanticsNode;
+      51: astore_2
+      52: aload_0
+      53: invokevirtual #174                // Method androidx/compose/ui/test/SemanticsNodeInteraction.getSelector$ui_test_release:()Landroidx/compose/ui/test/SemanticsSelector;
+      56: astore_3
+      57: iconst_0
+      58: istore        4
+      60: nop
+      61: iconst_0
+      62: istore        5
+      64: aload_0
+      65: getstatic     #32                 // Field androidx/compose/ui/semantics/SemanticsActions.INSTANCE:Landroidx/compose/ui/semantics/SemanticsActions;
+      68: invokevirtual #177                // Method androidx/compose/ui/semantics/SemanticsActions.getOnImeAction:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      71: aload_0
+      72: aload_2
+      73: invokedynamic #187,  0            // InvokeDynamic #5:invoke:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/semantics/SemanticsNode;)Lkotlin/jvm/functions/Function1;
+      78: invokestatic  #62                 // Method androidx/compose/ui/test/ActionsKt.performSemanticsAction:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/semantics/SemanticsPropertyKey;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      81: nop
+      82: goto          114
+      85: astore        6
+      87: new           #189                // class androidx/compose/ui/test/ProxyAssertionError
+      90: dup
+      91: aload         6
+      93: invokevirtual #192                // Method java/lang/AssertionError.getMessage:()Ljava/lang/String;
+      96: dup
+      97: ifnonnull     103
+     100: pop
+     101: ldc           #9                  // String
+     103: aload_3
+     104: aload_2
+     105: aload         6
+     107: checkcast     #194                // class java/lang/Throwable
+     110: invokespecial #198                // Method androidx/compose/ui/test/ProxyAssertionError."<init>":(Ljava/lang/String;Landroidx/compose/ui/test/SemanticsSelector;Landroidx/compose/ui/semantics/SemanticsNode;Ljava/lang/Throwable;)V
+     113: athrow
+     114: pop
+     115: return
+    Exception table:
+       from    to  target type
+          60    85    85   Class java/lang/AssertionError
+
+  private static final androidx.compose.ui.semantics.SemanticsNode getNodeAndFocus(androidx.compose.ui.test.SemanticsNodeInteraction, java.lang.String, boolean);
+    Code:
+       0: aload_0
+       1: invokestatic  #22                 // Method androidx/compose/ui/test/AndroidActions.tryPerformAccessibilityChecks:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+       4: pop
+       5: aload_0
+       6: aload_1
+       7: invokevirtual #219                // Method androidx/compose/ui/test/SemanticsNodeInteraction.fetchSemanticsNode:(Ljava/lang/String;)Landroidx/compose/ui/semantics/SemanticsNode;
+      10: astore_3
+      11: aload_0
+      12: invokestatic  #222                // Method androidx/compose/ui/test/FiltersKt.isEnabled:()Landroidx/compose/ui/test/SemanticsMatcher;
+      15: aload_1
+      16: invokedynamic #227,  0            // InvokeDynamic #6:invoke:(Ljava/lang/String;)Lkotlin/jvm/functions/Function0;
+      21: invokestatic  #142                // Method androidx/compose/ui/test/AssertionsKt.assert:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/test/SemanticsMatcher;Lkotlin/jvm/functions/Function0;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      24: pop
+      25: aload_0
+      26: invokestatic  #230                // Method androidx/compose/ui/test/FiltersKt.hasRequestFocusAction:()Landroidx/compose/ui/test/SemanticsMatcher;
+      29: aload_1
+      30: invokedynamic #235,  0            // InvokeDynamic #7:invoke:(Ljava/lang/String;)Lkotlin/jvm/functions/Function0;
+      35: invokestatic  #142                // Method androidx/compose/ui/test/AssertionsKt.assert:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/test/SemanticsMatcher;Lkotlin/jvm/functions/Function0;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      38: pop
+      39: iload_2
+      40: ifeq          71
+      43: aload_0
+      44: invokestatic  #238                // Method androidx/compose/ui/test/FiltersKt.hasSetTextAction:()Landroidx/compose/ui/test/SemanticsMatcher;
+      47: aload_1
+      48: invokedynamic #243,  0            // InvokeDynamic #8:invoke:(Ljava/lang/String;)Lkotlin/jvm/functions/Function0;
+      53: invokestatic  #142                // Method androidx/compose/ui/test/AssertionsKt.assert:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/test/SemanticsMatcher;Lkotlin/jvm/functions/Function0;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      56: pop
+      57: aload_0
+      58: invokestatic  #246                // Method androidx/compose/ui/test/FiltersKt.hasInsertTextAtCursorAction:()Landroidx/compose/ui/test/SemanticsMatcher;
+      61: aload_1
+      62: invokedynamic #251,  0            // InvokeDynamic #9:invoke:(Ljava/lang/String;)Lkotlin/jvm/functions/Function0;
+      67: invokestatic  #142                // Method androidx/compose/ui/test/AssertionsKt.assert:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/test/SemanticsMatcher;Lkotlin/jvm/functions/Function0;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      70: pop
+      71: invokestatic  #254                // Method androidx/compose/ui/test/FiltersKt.isFocused:()Landroidx/compose/ui/test/SemanticsMatcher;
+      74: aload_3
+      75: invokevirtual #258                // Method androidx/compose/ui/test/SemanticsMatcher.matches:(Landroidx/compose/ui/semantics/SemanticsNode;)Z
+      78: ifne          92
+      81: aload_0
+      82: getstatic     #32                 // Field androidx/compose/ui/semantics/SemanticsActions.INSTANCE:Landroidx/compose/ui/semantics/SemanticsActions;
+      85: invokevirtual #261                // Method androidx/compose/ui/semantics/SemanticsActions.getRequestFocus:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      88: invokestatic  #264                // Method androidx/compose/ui/test/ActionsKt.performSemanticsAction:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      91: pop
+      92: aload_3
+      93: areturn
+
+  static androidx.compose.ui.semantics.SemanticsNode getNodeAndFocus$default(androidx.compose.ui.test.SemanticsNodeInteraction, java.lang.String, boolean, int, java.lang.Object);
+    Code:
+       0: iload_3
+       1: iconst_1
+       2: iand
+       3: ifeq          10
+       6: ldc_w         #268                // String Failed to perform text input.
+       9: astore_1
+      10: iload_3
+      11: iconst_2
+      12: iand
+      13: ifeq          18
+      16: iconst_1
+      17: istore_2
+      18: aload_0
+      19: aload_1
+      20: iload_2
+      21: invokestatic  #86                 // Method getNodeAndFocus:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Ljava/lang/String;Z)Landroidx/compose/ui/semantics/SemanticsNode;
+      24: areturn
+
+  private static final kotlin.Unit performTextInput$lambda$0(java.lang.String, kotlin.jvm.functions.Function1);
+    Code:
+       0: aload_1
+       1: new           #270                // class androidx/compose/ui/text/AnnotatedString
+       4: dup
+       5: aload_0
+       6: aconst_null
+       7: iconst_2
+       8: aconst_null
+       9: invokespecial #273                // Method androidx/compose/ui/text/AnnotatedString."<init>":(Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+      12: invokeinterface #277,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+      17: pop
+      18: getstatic     #282                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+      21: areturn
+
+  private static final kotlin.Unit performTextInputSelection_Sb_Bc2M$lambda$1(long, boolean, kotlin.jvm.functions.Function3);
+    Code:
+       0: aload_3
+       1: lload_0
+       2: invokestatic  #291                // Method androidx/compose/ui/text/TextRange."getMin-impl":(J)I
+       5: invokestatic  #297                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+       8: lload_0
+       9: invokestatic  #300                // Method androidx/compose/ui/text/TextRange."getMax-impl":(J)I
+      12: invokestatic  #297                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      15: iload_2
+      16: invokestatic  #305                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+      19: invokeinterface #310,  4          // InterfaceMethod kotlin/jvm/functions/Function3.invoke:(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      24: pop
+      25: getstatic     #282                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+      28: areturn
+
+  private static final kotlin.Unit performTextReplacement$lambda$2(java.lang.String, kotlin.jvm.functions.Function1);
+    Code:
+       0: aload_1
+       1: new           #270                // class androidx/compose/ui/text/AnnotatedString
+       4: dup
+       5: aload_0
+       6: aconst_null
+       7: iconst_2
+       8: aconst_null
+       9: invokespecial #273                // Method androidx/compose/ui/text/AnnotatedString."<init>":(Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+      12: invokeinterface #277,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+      17: pop
+      18: getstatic     #282                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+      21: areturn
+
+  private static final java.lang.String performImeAction$lambda$3(java.lang.String);
+    Code:
+       0: aload_0
+       1: areturn
+
+  private static final java.lang.String performImeAction$lambda$4(java.lang.String);
+    Code:
+       0: aload_0
+       1: areturn
+
+  private static final kotlin.Unit performImeAction$lambda$6$lambda$5(androidx.compose.ui.test.SemanticsNodeInteraction, androidx.compose.ui.semantics.SemanticsNode, kotlin.jvm.functions.Function0);
+    Code:
+       0: aload_2
+       1: invokeinterface #318,  1          // InterfaceMethod kotlin/jvm/functions/Function0.invoke:()Ljava/lang/Object;
+       6: checkcast     #302                // class java/lang/Boolean
+       9: invokevirtual #322                // Method java/lang/Boolean.booleanValue:()Z
+      12: ifne          34
+      15: new           #116                // class java/lang/AssertionError
+      18: dup
+      19: ldc_w         #324                // String Failed to perform IME action, handler returned false.
+      22: aload_0
+      23: invokevirtual #174                // Method androidx/compose/ui/test/SemanticsNodeInteraction.getSelector$ui_test_release:()Landroidx/compose/ui/test/SemanticsSelector;
+      26: aload_1
+      27: invokestatic  #330                // Method androidx/compose/ui/test/ErrorMessagesKt.buildGeneralErrorMessage:(Ljava/lang/String;Landroidx/compose/ui/test/SemanticsSelector;Landroidx/compose/ui/semantics/SemanticsNode;)Ljava/lang/String;
+      30: invokespecial #333                // Method java/lang/AssertionError."<init>":(Ljava/lang/Object;)V
+      33: athrow
+      34: getstatic     #282                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+      37: areturn
+
+  private static final java.lang.String getNodeAndFocus$lambda$7(java.lang.String);
+    Code:
+       0: aload_0
+       1: areturn
+
+  private static final java.lang.String getNodeAndFocus$lambda$8(java.lang.String);
+    Code:
+       0: aload_0
+       1: areturn
+
+  private static final java.lang.String getNodeAndFocus$lambda$9(java.lang.String);
+    Code:
+       0: aload_0
+       1: areturn
+
+  private static final java.lang.String getNodeAndFocus$lambda$10(java.lang.String);
+    Code:
+       0: aload_0
+       1: areturn
+}

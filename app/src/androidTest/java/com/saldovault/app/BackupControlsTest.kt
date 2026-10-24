@@ -200,6 +200,34 @@ class BackupControlsTest {
             runBlocking { repo.db.withTransaction { repo.setting("backupEnabled",prior.setting("backupEnabled","false"));repo.setting("backupGeneration",prior.setting("backupGeneration","")) } }
         }
     }
+    @Test fun hiddenFocusedClearanceExercisesKeyboardFailureDiagnostic() {
+        val instrumentation=InstrumentationRegistry.getInstrumentation();val context=instrumentation.targetContext
+        check(android.os.Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        val before=runBlocking { repo.fingerprint() }
+        val secret="Recovery secret · 12+ characters"
+        val existing=context.filesDir.listFiles { file->file.name.startsWith("qa09-ime-")&&file.extension=="json" }!!.map { it.name }.toSet()
+        try {
+            openBackup()
+            val field=ui.onNodeWithText(secret).performScrollTo()
+            field.performTouchInput { click() };waitForKeyboard(true);field.assertIsFocused()
+            field.performTextInput("Synthetic recovery 2026")
+            instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);waitForKeyboard(false)
+            field.assertIsFocused();ui.onNodeWithText("Backup & restore").assertIsDisplayed()
+            scenario.onActivity { assertTrue("Control requires a focused app window",it.hasWindowFocus()) }
+            field.performScrollTo().performTextClearance()
+            assertEquals("",field.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text)
+            var timeout:ComposeTimeoutException?=null
+            try { waitForKeyboard(true) }catch(expected:ComposeTimeoutException) { timeout=expected }
+            assertNotNull("Retained-focus semantic clearance unexpectedly requested the keyboard",timeout)
+            val reportFile=context.filesDir.listFiles { file->file.name.startsWith("qa09-ime-")&&file.extension=="json"&&file.name !in existing }!!.single()
+            val report=org.json.JSONObject(reportFile.readText())
+            assertTrue(report.getBoolean("expectedVisible"));assertTrue(report.getBoolean("windowFocus"))
+            assertEquals(0,report.getInt("imeBottom"));assertFalse(report.getBoolean("imeVisible"));assertEquals(1,report.getInt("focusedEditableCount"))
+            check(java.io.File(context.filesDir,reportFile.nameWithoutExtension+".png").length()>0)
+            field.assertIsFocused();field.performTouchInput { click() };waitForKeyboard(true)
+            java.io.File(context.filesDir,reportFile.nameWithoutExtension+"-control.json").writeText(org.json.JSONObject().put("kind","controlled-hidden-focused-clearance").put("expected_timeout",timeout.toString()).put("physical_tap_restored_keyboard",true).put("database_fingerprint_unchanged_after_standard_setup",runBlocking { repo.fingerprint() }==before).toString(2))
+        }finally { assertEquals("Keyboard control changed persisted data after standard setup",before,runBlocking { repo.fingerprint() }) }
+    }
     @Test fun pendingCopyReviewAndRestartCancellationInFourModes() {
         val before=runBlocking { repo.snapshot().entries };val prior=runBlocking { repo.metadata(listOf("setting")) }
         val copy=com.saldovault.app.integration.PendingDriveBackup("2026-10-23T10:30:00Z",false,false,"a".repeat(64),"b".repeat(64))
@@ -222,7 +250,7 @@ class BackupControlsTest {
                 val secret=if(ar)"سر الاستعادة · ١٢ حرفاً أو أكثر"else"Recovery secret · 12+ characters"
                 val error=if(ar)"اكتب سر استعادة من ١٢ حرفاً على الأقل."else"Enter a recovery secret of at least 12 characters."
                 ui.onNodeWithText(if(ar)"آخر نسخة: لا يوجد"else"Last backup: None").performScrollTo().assertIsDisplayed()
-                ui.onNodeWithText(secret).performScrollTo().performTextClearance()
+                ui.onNodeWithText(secret).performScrollTo().performTouchInput { click() }.performTextClearance()
                 assertEquals("",ui.onNodeWithText(secret).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text)
                 waitForKeyboard(true)
                 ui.onNodeWithText(resume).performScrollTo().assertIsEnabled().performTouchInput { click() }
