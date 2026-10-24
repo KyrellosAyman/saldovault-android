@@ -64,6 +64,9 @@ internal class DriveUploadCheckpoint(private val context:Context) {
         try {
             source.inputStream().use { input->FileOutputStream(target).use { output->input.copyTo(output,65536);output.fd.sync() } }
             return UploadCheckpoint(account,name,target.length(),hash(target),snapshotAt,audio,epoch,folder).also(::save)
+        }catch(e:Exception) {
+            if(!target.delete()&&target.exists())e.addSuppressed(java.io.IOException("Unfinished backup staging could not be cleared"))
+            throw e
         }finally { source.delete() }
     }
     fun verify(row:UploadCheckpoint,password:CharArray) {

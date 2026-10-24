@@ -1,0 +1,48 @@
+{
+  "ticket": "CLEAN-01J",
+  "scope": "Development25 source patch against49ed2b8, exact debug API36x86/4KB GPU-rendered emulator; no signed25/ARM/release acceptance",
+  "productionChange": "Only failed current checkpoint creation removes its new UUID payload; preserve original exception/source consumption and pre-existing files",
+  "baseline": {
+    "passed": 0,
+    "failed": 1,
+    "reason": "New orphan payload after folder validation failure"
+  },
+  "native": {
+    "native-green01": {
+      "passed": 1,
+      "expected": 1,
+      "seconds": 1.026,
+      "skips": 0
+    },
+    "upload-regression-green01": {
+      "passed": 30,
+      "expected": 30,
+      "seconds": 44.266,
+      "skips": 0
+    }
+  },
+  "failureInputsInGreen": [
+    "folder",
+    "epoch",
+    "date"
+  ],
+  "fullWalletFingerprintPreservedInOwningCase": true,
+  "existingPendingAndUnknownFilesHashPreserved": true,
+  "maestro": {
+    "passed": 1,
+    "expected": 1,
+    "seconds": 42
+  },
+  "originalImagesViewed": 2,
+  "build": "build-identities-green01.json",
+  "sourceDiffSha256": "6664c314c31781b8020adef6373a0c88317b9208c76902955e86cbb354084748",
+  "installedSha256": "a3bf225cb677e162c623d1e6139417a07500f88adf830eb144b4bc1b224206a4",
+  "gpu": "RTX5060Ti graphics only; no speech inference tested",
+  "review": "Independent read-only final review: no scoped P1/P2; hashes and terminal counts checked",
+  "limits": [
+    "Disk-full and process-kill creation windows not exercised",
+    "Historical uncertain orphans and hard-link runtime remain open",
+    "No signed25, ARM, 16KB-kernel, full UI/font/TalkBack, speech benchmark, live Drive or final-release acceptance"
+  ],
+  "finalReleaseAuthorized": false
+}

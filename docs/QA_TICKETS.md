@@ -2,7 +2,7 @@
 
 Work one ticket at a time. Finish its stated acceptance checks before starting the next. Record new unrelated findings here rather than expanding the active fix. Data-loss/security failures block delivery. No physical-phone action or paid service is authorized.
 
-The working source is development25/code25, schema1, pinned owner signer. Latest published TEST is development24, with all four actual download hashes verified. CLEAN-01I has bounded debug and signed24 emulator acceptance in DEV24_VALIDATION.md; CLEAN-01J tests failed-checkpoint creation in the separate25 candidate. All earlier results retain their exact version/source scope; final release is withheld.
+The working source is development25/code25, schema1, pinned owner signer. Latest published TEST is development24, with all four actual download hashes verified. CLEAN-01I has bounded debug and signed24 emulator acceptance in DEV24_VALIDATION.md. CLEAN-01J has bounded debug25 failed-checkpoint cleanup acceptance, including30/30 upload contracts and native Maestro1/1; see DEV25_VALIDATION.md. All earlier results retain their exact version/source scope; final release is withheld.
 
 ## QA-01: Readable disabled controls
 

@@ -13,6 +13,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import java.security.MessageDigest
 import org.junit.Assert.*
@@ -30,6 +31,40 @@ import java.util.UUID
 class DriveUploadRecoveryTest {
     private val context get()=InstrumentationRegistry.getInstrumentation().targetContext
     private val repo get()=(context.applicationContext as VaultApp).repository
+
+    @Test fun failedCheckpointCreationRemovesOnlyItsNewPayload()=runBlocking { DriveFiles.uploads.withLock {
+        val before=repo.fingerprint();val store=DriveUploadCheckpoint(context)
+        val root=File(context.noBackupFilesDir,"drive-upload")
+        val originalNames=root.listFiles()!!.map { it.name }.toSet()
+        val account=DriveUploadCheckpoint.account("clean01j-"+UUID.randomUUID())
+        val scratch=File(context.cacheDir,"clean01j-"+UUID.randomUUID()).apply { check(mkdir()) }
+        val unknown=File(root,"clean01j-"+UUID.randomUUID()).apply { writeBytes(ByteArray(128){71}) }
+        var pending:UploadCheckpoint?=null
+        try {
+            val source=File(scratch,"good.svbackup").apply { writeBytes(ByteArray(128){19}) }
+            pending=store.create(source,account,false,UUID.randomUUID().toString(),"qa09_folder",java.time.Instant.now().toString())
+            fun inventory()=root.listFiles()!!.associate { it.name to DriveUploadCheckpoint.hash(it) }
+            val preserved=inventory()
+            listOf("folder","epoch","date").forEach { invalid->
+                val copy=File(scratch,"$invalid.svbackup").apply { writeBytes(ByteArray(128){37}) }
+                val other=DriveUploadCheckpoint.account("clean01j-"+UUID.randomUUID())
+                try {
+                    store.create(copy,other,false,if(invalid=="epoch")"invalid" else UUID.randomUUID().toString(),if(invalid=="folder")"bad/folder" else "qa09_folder",if(invalid=="date")"invalid" else java.time.Instant.now().toString())
+                    fail("Invalid $invalid returned a checkpoint")
+                }catch(expected:IllegalArgumentException){}
+                catch(expected:java.time.format.DateTimeParseException){ assertEquals("date",invalid) }
+                assertFalse("Source ownership must finish on failure",copy.exists())
+                assertNull(store.load(other))
+                assertEquals("Failed $invalid creation left a payload or changed existing files",preserved,inventory())
+                assertEquals(pending,store.load(account));assertEquals(before,repo.fingerprint())
+            }
+        }finally {
+            pending?.let(store::clear)
+            // The upload lock excludes other producers; remove only this fixture's new names.
+            root.listFiles()!!.filter { it.name !in originalNames }.forEach { check(it.delete()) }
+            check(scratch.deleteRecursively());assertEquals(before,repo.fingerprint())
+        }
+    } }
 
     @Test fun alreadyCancelledUploadWipesSecretWithoutStartingAnyRequest()=runBlocking {
         val password="Synthetic recovery 2026".toCharArray();var requests=0

@@ -1,0 +1,163 @@
+{
+  "log": "docs\\evidence\\clean01j-checkpoint-create\\upload-regression-green01.txt",
+  "expected": 30,
+  "completed_cases": 30,
+  "passed": 30,
+  "failed": 0,
+  "skipped": 0,
+  "runner_completed": true,
+  "all_passed": true,
+  "cases": [
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#explicitResumeWithoutCheckpointNeverCreatesANewSnapshot",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#wrongSecretAndChangedAudioNeverResumeOrMarkSuccess",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#disabledOrReplacedScheduleCannotVerifyItsCompletedUpload",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#alreadyCancelledUploadWipesSecretWithoutStartingAnyRequest",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#staleReviewAndAccountSwitchCannotResumeOrDiscardAnotherCopy",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#accountSelectionDuringVerificationAndMarkNeverFinalizesLocally",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#anotherSelectedAccountCannotReviewOrDiscardAnOldAccountsCheckpoint",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#cancellationAfterFinalResponseKeepsTheReceivedRemoteId",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#lostFinalResponseUsesServerStatusWithoutAnotherSession",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#stalePrivacyBeforeUploadMakesNoRequestAndWipesTheSecret",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#restoreRotatesDeviceBindingAndRejectsImportedDeviceDocuments",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#corruptCheckpointOrPayloadCannotSendMoreBytes",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#authenticatedTokenForAnotherAccountCannotStartUpload",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#oversizedCheckpointIsRejectedBeforeReplacingTheReadableJournal",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#failedCheckpointCreationRemovesOnlyItsNewPayload",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#damagedPendingCopiesRequireReplacementAndPreserveUnknownPayloads",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#pendingReviewAndConfirmedDiscardPreserveLedgerAndRemoteBytes",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#supersededScheduleCannotStartAnyUploadRequest",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#completedRemoteIdSurvivesVerificationFailureWithoutAnotherUpload",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#restoredWalletCannotResumeItsPreRestoreSnapshot",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#missingPayloadAndInvalidServerOffsetsNeverUploadOrVerify",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#expiredSessionRestartsWithTheSameEncryptedBytes",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#retryAfterInterruptionKeepsTheExactEncryptedSnapshot",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#startupCacheRecoveryWaitsForAnActiveUploadVerification",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#walletOrAudioChangesDuringVerificationAndMarkNeverFinalizeLocally",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#cancelledDiscardKeepsTheReviewedJournalAndCiphertext",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#accountSelectionDuringFolderLookupCannotCreateOrUploadIntoOldAccount",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#privacyChangeDuringDiscardAccountLookupPreservesTheReviewedCopy",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#accountSelectionChangeAfterUploadCompletionStopsVerification",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DriveUploadRecoveryTest#concurrentResumeCallsCannotCreateASecondBackup",
+      "status_code": 0,
+      "passed": true
+    }
+  ],
+  "release_authorized": false
+}

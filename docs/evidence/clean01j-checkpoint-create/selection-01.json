@@ -1,0 +1,40 @@
+{
+  "class": "com.saldovault.app.DriveUploadRecoveryTest",
+  "methods": [
+    "failedCheckpointCreationRemovesOnlyItsNewPayload",
+    "alreadyCancelledUploadWipesSecretWithoutStartingAnyRequest",
+    "startupCacheRecoveryWaitsForAnActiveUploadVerification",
+    "retryAfterInterruptionKeepsTheExactEncryptedSnapshot",
+    "pendingReviewAndConfirmedDiscardPreserveLedgerAndRemoteBytes",
+    "staleReviewAndAccountSwitchCannotResumeOrDiscardAnotherCopy",
+    "damagedPendingCopiesRequireReplacementAndPreserveUnknownPayloads",
+    "cancelledDiscardKeepsTheReviewedJournalAndCiphertext",
+    "accountSelectionChangeAfterUploadCompletionStopsVerification",
+    "accountSelectionDuringFolderLookupCannotCreateOrUploadIntoOldAccount",
+    "authenticatedTokenForAnotherAccountCannotStartUpload",
+    "accountSelectionDuringVerificationAndMarkNeverFinalizesLocally",
+    "anotherSelectedAccountCannotReviewOrDiscardAnOldAccountsCheckpoint",
+    "stalePrivacyBeforeUploadMakesNoRequestAndWipesTheSecret",
+    "walletOrAudioChangesDuringVerificationAndMarkNeverFinalizeLocally",
+    "privacyChangeDuringDiscardAccountLookupPreservesTheReviewedCopy",
+    "supersededScheduleCannotStartAnyUploadRequest",
+    "disabledOrReplacedScheduleCannotVerifyItsCompletedUpload",
+    "wrongSecretAndChangedAudioNeverResumeOrMarkSuccess",
+    "restoreRotatesDeviceBindingAndRejectsImportedDeviceDocuments",
+    "completedRemoteIdSurvivesVerificationFailureWithoutAnotherUpload",
+    "expiredSessionRestartsWithTheSameEncryptedBytes",
+    "corruptCheckpointOrPayloadCannotSendMoreBytes",
+    "cancellationAfterFinalResponseKeepsTheReceivedRemoteId",
+    "oversizedCheckpointIsRejectedBeforeReplacingTheReadableJournal",
+    "explicitResumeWithoutCheckpointNeverCreatesANewSnapshot",
+    "concurrentResumeCallsCannotCreateASecondBackup",
+    "lostFinalResponseUsesServerStatusWithoutAnotherSession",
+    "restoredWalletCannotResumeItsPreRestoreSnapshot",
+    "missingPayloadAndInvalidServerOffsetsNeverUploadOrVerify"
+  ],
+  "excluded": [
+    "prepareInterruptedUploadForProcessRestart",
+    "resumeInterruptedUploadInANewProcess"
+  ],
+  "expected": 30
+}
