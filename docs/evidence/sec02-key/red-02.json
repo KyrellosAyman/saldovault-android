@@ -1,0 +1,38 @@
+{
+  "log": "docs\\evidence\\sec02-key\\red-02.txt",
+  "expected": 5,
+  "completed_cases": 5,
+  "passed": 2,
+  "failed": 3,
+  "skipped": 0,
+  "runner_completed": true,
+  "all_passed": false,
+  "cases": [
+    {
+      "test": "com.saldovault.app.DatabaseKeyRecoveryTest#missingAndCorruptKeysNeverGenerateReplacementOverWallet",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DatabaseKeyRecoveryTest#validBackupRecoversTheExactKeyOverMissingAndDamagedBases",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DatabaseKeyRecoveryTest#corruptBackupRefusalPreservesBothKeyFiles",
+      "status_code": -2,
+      "passed": false
+    },
+    {
+      "test": "com.saldovault.app.DatabaseKeyRecoveryTest#authenticatedWrongLengthBaseRefusesWithoutMutation",
+      "status_code": -2,
+      "passed": false
+    },
+    {
+      "test": "com.saldovault.app.DatabaseKeyRecoveryTest#authenticatedWrongLengthBackupCannotReplaceKey",
+      "status_code": -2,
+      "passed": false
+    }
+  ],
+  "release_authorized": false
+}

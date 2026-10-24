@@ -25,7 +25,20 @@ class DeviceSecrets(private val context:Context) {
     fun unseal(bytes:ByteArray):ByteArray { require(bytes.size>=28);return Cipher.getInstance("AES/GCM/NoPadding").run { init(Cipher.DECRYPT_MODE,wrappingKey(),GCMParameterSpec(128,bytes.copyOfRange(0,12)));doFinal(bytes,12,bytes.size-12) } }
     fun databaseKey():ByteArray = synchronized(keyLock) {
         val file=AtomicFile(File(context.noBackupFilesDir,"database-key.v1"))
-        if(file.baseFile.exists()||File(file.baseFile.path+".bak").exists())return@synchronized unseal(file.readFully())
+        val backup=File(file.baseFile.path+".bak")
+        fun readKey(sealed:ByteArray):ByteArray {
+            val raw=unseal(sealed)
+            if(raw.size==32)return raw
+            raw.fill(0)
+            throw IllegalArgumentException("Database key format is invalid")
+        }
+        if(file.baseFile.exists()||backup.exists()) {
+            // Authenticate and validate rollback before AtomicFile can replace the base.
+            if(backup.exists())readKey(backup.readBytes()).fill(0)
+            val sealed=file.readFully()
+            check(!backup.exists()) { "Database key recovery could not finish" }
+            return@synchronized readKey(sealed)
+        }
         require(!context.getDatabasePath("saldovault.db").exists()) { "Database key is missing. Restore an encrypted backup; never replace the key over an existing database." }
         val raw=ByteArray(32).also(SecureRandom()::nextBytes);val out=file.startWrite()
         try { out.write(seal(raw));file.finishWrite(out) } catch(e:Exception) { file.failWrite(out);throw e }

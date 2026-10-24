@@ -1,0 +1,19 @@
+{
+  "ticket": "SEC-02A",
+  "decision": "Accept bounded helper-level database-key rollback refusal/recovery on synthetic debug emulator; parent SEC-02 remains a finding.",
+  "red": "Original2/4 in2.515s; extended2/5 in1.423s on unchanged production. Corrupt .bak discards base before refusal; authenticated31-byte base/backup accepted.",
+  "focused": "Current5/5 in1.932s. Exact key/ciphertext recovery, invalid backup/base preservation and missing-key-over-wallet refusal.",
+  "regression": "Current explicit107/107 in145.198s, no failure/error/skip. Prior102 whitelist plus five named tests, no paired process phases.",
+  "maestro": "Unchanged native backup validation1/1 in79s, EN/AR dark. Six current screenshots reviewed including four Disable modes.",
+  "build": "SUCCESS2m52s,28 app JVM executed/142 unchanged core reports reused; lint0errors24warnings; debug/test/R8 compile.",
+  "packaging": "Unsigned ARM137726125/x86138910524bytes; package/version21/debug signature/installed hashes/11ELF perABI/16KB ZIP verified.37 native/non-dexopt asset payloads perABI unchanged. Internal debug exceeds150MB; no consumer delivery.",
+  "review": "No remaining scoped P1/P2 source or native evidence findings; Maestro reviewed separately after that evidence review.",
+  "remaining": [
+    "Actual Keystore invalidation/key loss and encrypted-database reopening after recovery",
+    "Process/power-loss durability and historical wallet-loss cause",
+    "JOB-01B2 worker errors/cross-store schedule reconciliation",
+    "Remaining CLEAN-01/original UX/performance/full accessibility",
+    "Live Google/speech/hardware and owner-signed/minified/update/recovery"
+  ],
+  "release_authorized": false
+}
