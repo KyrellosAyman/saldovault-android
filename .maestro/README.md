@@ -10,6 +10,8 @@ Use the existing native Windows Maestro CLI, with analytics disabled. No cloud r
 
 `qa03-settings.yaml` starts with the initialized, unlocked app at Home, English/dark, screenshot protection off, and TalkBack disabled. It keeps app data, denies runtime permissions, visits English/Arabic and dark/light settings, and returns to Home in English/dark. Set `ARTIFACT_DIR` to an existing absolute output directory. It asserts visible labels and captures four native screenshots. It does not assert switch state or TalkBack behavior.
 
+`cat02-ledger-icons.yaml` requires the same synthetic debug AVD, unlocked Home, normal font, screenshot protection and TalkBack off, and existing synthetic food records with the plate emoji. It selects English/dark before the first capture, visits the ledger in all four language/theme modes and returns to English/dark Home. It changes only appearance settings. Inspect all four actual ledger screenshots and the completed JUnit result. The separate CategoryIconLayoutTest owns exact clipping measurements at100/140/200%; this journey does not establish cold startup, full font coverage or spoken accessibility.
+
 ```powershell
 $env:MAESTRO_CLI_NO_ANALYTICS='true'
 $env:MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED='true'

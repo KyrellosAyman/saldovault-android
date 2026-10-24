@@ -235,7 +235,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     val category=s.categoryRows().firstOrNull { c->e.postings.any { it.accountId.startsWith("${c.id}:") } }
     Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().then(if(onSelect!=null)Modifier.clickable(onClick=onSelect)else Modifier)) {
         Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            if(category!=null)CategoryIcon(category,s,Modifier.size(24.dp))
+            if(category!=null)CategoryIcon(category,s)
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 Text(e.note.ifBlank { e.kind.name },style=MaterialTheme.typography.titleSmall)
                 Caption(e.postings.filter { it.accountId in ids }.joinToString(" · "){p->s.accounts.first { it.id==p.accountId }.name})

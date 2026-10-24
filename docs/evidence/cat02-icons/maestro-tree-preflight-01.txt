@@ -1,0 +1,10 @@
+ERROR: null root node returned by UiTestAutomationBridge.
+Traceback (most recent call last):
+  File "D:\_Personal_Apps\SaldoVault\toolchains\qa_ui36.py", line 41, in <module>
+    for n in tree().iter('node'):
+             ^^^^^^
+  File "D:\_Personal_Apps\SaldoVault\toolchains\qa_ui36.py", line 25, in tree
+    validate_dump(adb('shell','uiautomator','dump',path),path)
+  File "D:\_Personal_Apps\SaldoVault\toolchains\qa_ui36.py", line 21, in validate_dump
+    raise RuntimeError('Fresh native UI dump failed; no saved tree may be reused')
+RuntimeError: Fresh native UI dump failed; no saved tree may be reused
