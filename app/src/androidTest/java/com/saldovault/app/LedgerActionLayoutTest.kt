@@ -60,7 +60,7 @@ class LedgerActionLayoutTest {
                     val before=runBlocking { repo.fingerprint() }
                     ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").performClick()
                     val english=if(ar)"الاسم بالإنجليزية"else"English name"
-                    val accent=if(ar)"لون التمييز · #RRGGBB"else"Accent · #RRGGBB"
+                    val accent=if(ar)"لون التمييز · \u2066#RRGGBB\u2069"else"Accent · #RRGGBB"
                     val name=when(kind){"duplicate"->duplicate.english;"color","arabic-duplicate"->controlName;else->""}
                     if(name.isNotEmpty())ui.onNodeWithText(english).performTextInput(name)
                     if(kind=="arabic-duplicate")ui.onNodeWithText(if(ar)"الاسم بالعربية"else"Arabic name").performTextInput(duplicate.arabic)
@@ -85,7 +85,7 @@ class LedgerActionLayoutTest {
                     val expected=when(kind){
                         "empty"->if(ar)"اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً."else"Enter an English name of 1 to 60 characters."
                         "duplicate","arabic-duplicate"->if(ar)"توجد فئة بهذا الاسم بالفعل. اختر اسماً آخر."else"A category with this name already exists"
-                        else->if(ar)"اكتب لوناً بصيغة #RRGGBB، مثل #D9B76A."else"Enter a colour as #RRGGBB, for example #D9B76A."
+                        else->if(ar)"اكتب لوناً بصيغة \u2066#RRGGBB\u2069، مثل \u2066#D9B76A\u2069."else"Enter a colour as #RRGGBB, for example #D9B76A."
                     }
                     val geometry=JSONObject()
                     val visible=runCatching {
@@ -114,6 +114,51 @@ class LedgerActionLayoutTest {
             }
         }finally { File(folder,"$suffix-result.json").writeText(rows.toString(2)) }
         assertTrue("Category validation is hidden, untranslated or writes data: ${failures.joinToString()}",failures.isEmpty())
+    }
+
+    @Test fun categoryColourTokensRemainLeftToRightInFourModes() {
+        val folder=File(context.filesDir,"qa-cat01b").apply { mkdirs() };val suffix=UUID.randomUUID().toString().take(8)
+        val rows=JSONArray();val failures=mutableListOf<String>()
+        val controlName="Colour direction control"
+        check(runBlocking { repo.metadata(listOf("category")).categoryRows() }.flatMap { listOf(it.english,it.arabic) }.none { com.saldovault.core.CategoryResolver.normalize(it)==com.saldovault.core.CategoryResolver.normalize(controlName) })
+        fun inspect(node:SemanticsNodeInteraction,token:String,mode:String,part:String) {
+            node.assertIsDisplayed()
+            val layouts=mutableListOf<TextLayoutResult>();node.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
+            val text=layouts.single();val value=text.layoutInput.text.text;val start=value.indexOf(token);check(start>=0)
+            val boxes=(token.indices).map { text.getBoundingBox(start+it) }
+            val ordered=boxes.zipWithNext().all { (a,b)->a.center.x<b.center.x }&&text.getBidiRunDirection(start)==androidx.compose.ui.text.style.ResolvedTextDirection.Ltr
+            rows.put(JSONObject().put("mode",mode).put("part",part).put("token",token).put("text",value).put("fontScale",context.resources.configuration.fontScale).put("leftToRight",ordered).put("centres",JSONArray(boxes.map { it.center.x })))
+            if(!ordered)failures+="$mode/$part/$token"
+        }
+        fun capture(name:String) {
+            val image=ui.stableNativeScreenshot(instrumentation.uiAutomation)
+            try { File(folder,"$suffix-$name.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
+        }
+        try {
+            for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
+                val language=if(ar)"ar"else"en";val mode="$language-$theme"
+                runBlocking { repo.setting("language",language);repo.setting("theme",theme) }
+                ui.waitUntil(30000){var ready=false;scenario.onActivity { val s=ViewModelProvider(it)[VaultModel::class.java].state.value;ready=s?.setting("language","en")==language&&s.setting("theme","dark")==theme };ready}
+                ui.onNodeWithTag("nav-more").performClick();ui.onNodeWithText(if(ar)"الفئات والأيقونات"else"Categories & icons").performScrollTo().performClick()
+                val before=runBlocking { repo.fingerprint() }
+                ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").performClick()
+                val prefix=if(ar)"لون التمييز"else"Accent"
+                val field=ui.onNode(hasText(prefix,substring=true) and hasSetTextAction()).performScrollTo()
+                inspect(ui.onNode(hasText(prefix,substring=true) and !hasSetTextAction(),useUnmergedTree=true),"#RRGGBB",mode,"label")
+                inspect(field,"#D9B76A",mode,"initial-value");capture("$mode-initial")
+                field.performTextReplacement("#12AB34");field.assertTextContains("#12AB34")
+                inspect(field,"#12AB34",mode,"edited-value");capture("$mode-edited")
+                ui.onNodeWithText(if(ar)"الاسم بالإنجليزية"else"English name").performScrollTo().performTextInput(controlName)
+                field.performScrollTo().performTextReplacement("invalid")
+                ui.onNodeWithText(if(ar)"حفظ"else"Save",substring=false).performClick()
+                ui.waitUntil(10000){var finished=false;scenario.onActivity { val m=ViewModelProvider(it)[VaultModel::class.java];finished=m.message.value!=null&&!m.busy.value };finished}
+                val error=ui.onNode(hasText(if(ar)"اكتب لوناً بصيغة"else"Enter a colour as",substring=true) and hasAnyAncestor(isDialog()),useUnmergedTree=true)
+                inspect(error,"#RRGGBB",mode,"error-format");inspect(error,"#D9B76A",mode,"error-example");capture("$mode-error")
+                assertEquals("Colour rendering must not write data",before,runBlocking { repo.fingerprint() })
+                ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();ui.onNodeWithTag("nav-home").performClick()
+            }
+        }finally { File(folder,"$suffix-result.json").writeText(rows.toString(2)) }
+        assertTrue("Colour tokens reverse in the native editor: ${failures.joinToString()}",failures.isEmpty())
     }
 
     @Test fun addNeverCoversReviewInFourModes() {

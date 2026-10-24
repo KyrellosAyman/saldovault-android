@@ -74,7 +74,7 @@ import java.util.UUID
         OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={picker.launch(arrayOf("image/png","image/webp","image/jpeg"))}){Text(tr("Use a personal image","استخدام صورة شخصية"))}
         Caption(tr("PNG, WebP or JPEG · up to 4 MB · center cropped. Personal icons are encrypted and included in backups.","PNG أو WebP أو JPEG · حتى ٤ ميجابايت · قص من المنتصف. الأيقونات الشخصية مشفرة ومشمولة في النسخ."))
         Choice(tr("Parent category · optional","الفئة الرئيسية · اختياري"),parent,listOf("" to tr("None","بدون"))+s.categoryRows().filter { it.id!=categoryKey }.map { it.id to categoryName(it,LocalArabic.current) }){parent=it}
-        Field(tr("Accent · #RRGGBB","لون التمييز · #RRGGBB"),color,{color=it;saveError=null},error=accentError)
+        Field(tr("Accent · #RRGGBB","لون التمييز · \u2066#RRGGBB\u2069"),color,{color=it;saveError=null},error=accentError,leftToRight=true)
         Field(tr("Also understand · optional synonyms","كلمات بنفس المعنى · اختياري"),aliases,{aliases=it},lines=2)
         Field(tr("Personal notes","ملاحظات شخصية"),notes,{notes=it},lines=2)
     }

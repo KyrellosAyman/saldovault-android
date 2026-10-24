@@ -26,11 +26,12 @@ class NewScreensTest {
         ui.onNodeWithText("English name").assertTextContains(name)
         ui.onNodeWithText("Arabic name").performTextInput(arabic)
         ui.onNodeWithText("Arabic name").assertTextContains(arabic)
+        ui.onNodeWithText("Accent · #RRGGBB").performScrollTo().performTextReplacement("#12AB34")
         ui.onNodeWithText("Choose an icon").performScrollTo().performClick()
         ui.onNodeWithText("Search in Arabic or English").performTextInput("Wallet")
         ui.onNode(hasText("Wallet") and hasClickAction() and !hasSetTextAction()).performClick();ui.onNodeWithText("Save",substring=false).performClick()
         try {
-            ui.waitUntil(20000){runBlocking { repo.snapshot().categoryRows().any { it.english==name&&it.arabic==arabic&&it.icon=="lucide:wallet" } }}
+            ui.waitUntil(20000){runBlocking { repo.snapshot().categoryRows().any { it.english==name&&it.arabic==arabic&&it.icon=="lucide:wallet"&&it.accent=="#12AB34" } }}
         }catch(failure:androidx.compose.ui.test.ComposeTimeoutException) {
             val diagnostic=runCatching {
                 val actual=runBlocking { repo.snapshot().categoryRows().filter { it.english.contains(suffix)||it.arabic.contains(suffix) }.map { Triple(it.english,it.arabic,it.icon) } }
