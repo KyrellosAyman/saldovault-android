@@ -1,0 +1,29 @@
+{
+  "commit": "20b485ef14dc647abdc8d1be4fd8fb8635b4bf19",
+  "trigger": "Precommit strict allfile byte check failed at .gitattributes; native exit was not promoted to a PowerShell exception and commit/push continued.",
+  "scope": "Postcommit audit; no APK producer edit or retest claim.",
+  "raw_evidence_files_byte_exact": 45,
+  "authored_files_equal_after_CRLF_normalization": 13,
+  "authored_files_with_Git_line_ending_normalization": [
+    ".gitattributes",
+    "app/src/main/java/com/saldovault/app/integration/VaultJobs.kt",
+    "core/src/main/kotlin/com/saldovault/core/Money.kt",
+    "core/src/test/kotlin/com/saldovault/core/FinanceTest.kt",
+    "docs/API_AND_COST_REVIEW.md",
+    "docs/DEV22_VALIDATION.md",
+    "docs/FX03_CACHE.md",
+    "docs/QA_RUNBOOK.md",
+    "docs/QA_TICKETS.md",
+    "docs/RELEASE_GATES.md",
+    "features_progress.html"
+  ],
+  "all6working_source_pins_unchanged": true,
+  "all6committed_source_text_equal": true,
+  "all4APKhashes_unchanged": true,
+  "correction": "PowerShell Stop plus PSNativeCommandUseErrorActionPreference true; distinguish raw evidence byte equality from authored text normalization; guard audit before commit.",
+  "fail_closed_harmless_probe": {
+    "native_exit": 7,
+    "shell_exit": 1,
+    "following_action_not_reached": true
+  }
+}
