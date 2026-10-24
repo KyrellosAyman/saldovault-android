@@ -1,0 +1,21 @@
+appId: com.saldovault.app
+name: Interrupted schedule is off after app process restart
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: More
+- scrollUntilVisible:
+    element: Backup & restore
+    direction: DOWN
+- tapOn: Backup & restore
+- assertVisible: Scheduled backup was interrupted. Review the schedule and enable it again.
+- takeScreenshot: ${ARTIFACT_DIR}/interrupted-schedule
+- tapOn: Automatic backup & options
+- scrollUntilVisible:
+    element: Scheduled backup is off
+    direction: DOWN
+- assertVisible: Scheduled backup is off
+- takeScreenshot: ${ARTIFACT_DIR}/schedule-off
+- tapOn: Records
