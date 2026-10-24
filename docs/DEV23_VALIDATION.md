@@ -1,6 +1,6 @@
 # Development23 validation
 
-Working code23/version0.1.0-dev.23, schema1, unchanged package/signer policy. No signed23 or published23 acceptance. Latest published TEST is22, verified separately in DEV22_OWNER_TEST.md and its publication receipt.
+Working code23/version0.1.0-dev.23, schema1, unchanged package/signer policy. Current owner-signed23 qualification is recorded in [DEV23_OWNER_TEST.md](DEV23_OWNER_TEST.md): preserved-wallet22to23 update, selected four-mode wallet/category/recovery, fresh offline local recovery/audio re-export and both cold launches pass in their stated x86 scopes. ARM is BUILD-ONLY. Publication is pending; latest published TEST remains22 until a23 publication receipt exists. Older pending signed-runtime statements below describe their earlier debug checkpoints and are superseded only by the bounded signed results.
 
 UX-01B moves Add into the existing toolbar to prevent it covering Review. Same native owning regression fails0/1 on unchanged22, then passes1/1 at each actual100/140/200percent Android font on23, all12 language/theme rows zero overlap/48dp touch. All12 originals inspected, normal font restored. Full build3m8s executes28 app JVM cases and reuses143 unchanged core reports; zero failures/errors/skips, lint0errors24warnings/debug/test/R8. Consumer unsigned ARM137726125/x86138910524bytes, package23/11ELF-perABI/ZIP16KB and37identical bundled/native assets perABI checked. Speech unchanged and experimental. Exact source/APK pins are in evidence/ux01b-overlap/green-identities-01.json.
 

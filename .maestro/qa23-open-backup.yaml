@@ -1,0 +1,13 @@
+appId: com.saldovault.app
+---
+- tapOn: ${IMPORT_BUTTON}
+- tapOn: Show roots
+- tapOn:
+    id: android:id/title
+    text: Downloads
+- assertVisible:
+    id: com.google.android.documentsui:id/header_title
+    text: Files in Downloads
+- tapOn:
+    id: android:id/title
+    text: ${CSV_FILE}

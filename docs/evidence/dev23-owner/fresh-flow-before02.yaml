@@ -1,0 +1,89 @@
+appId: com.saldovault.app
+name: Recover the synthetic wallet on a fresh version23 installation
+---
+- launchApp:
+    clearState: false
+- assertVisible: Create your first account. Your records stay on this device.
+- assertVisible: No entries for this period.
+- assertNotVisible: Recovery euro salary
+- takeScreenshot: ${ARTIFACT_DIR}/fresh-empty
+- tapOn: More
+- scrollUntilVisible:
+    element: Backup & restore
+    direction: DOWN
+- tapOn: Backup & restore
+- tapOn: Recovery secret · 12+ characters
+- inputText: Wrong recovery QA 2026
+- hideKeyboard
+- scrollUntilVisible:
+    element: Restore local copy · replaces records
+    direction: DOWN
+- tapOn: Restore local copy · replaces records
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: Choose backup
+      CSV_FILE: owner23-safety-20261024.svbackup
+- assertVisible: The backup could not be unlocked. Check the recovery secret and file. Your current records were not replaced.
+- takeScreenshot: ${ARTIFACT_DIR}/wrong-secret
+- tapOn: Dismiss
+- tapOn: Records
+- assertVisible: Create your first account. Your records stay on this device.
+- assertVisible: No entries for this period.
+- assertNotVisible: Recovery euro salary
+- tapOn: More
+- scrollUntilVisible:
+    element: Backup & restore
+    direction: DOWN
+- tapOn: Backup & restore
+- tapOn: Recovery secret · 12+ characters
+- inputText: Owner recovery QA 2026
+- hideKeyboard
+- scrollUntilVisible:
+    element: Restore local copy · replaces records
+    direction: DOWN
+- tapOn: Restore local copy · replaces records
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: Choose backup
+      CSV_FILE: dev23-corrupt-owner.svbackup
+- assertVisible: The backup could not be unlocked. Check the recovery secret and file. Your current records were not replaced.
+- takeScreenshot: ${ARTIFACT_DIR}/corrupt-file
+- tapOn: Dismiss
+- tapOn: Records
+- assertVisible: Create your first account. Your records stay on this device.
+- assertVisible: No entries for this period.
+- assertNotVisible: Recovery euro salary
+- tapOn: More
+- scrollUntilVisible:
+    element: Backup & restore
+    direction: DOWN
+- tapOn: Backup & restore
+- tapOn: Recovery secret · 12+ characters
+- inputText: Owner recovery QA 2026
+- hideKeyboard
+- scrollUntilVisible:
+    element: Restore local copy · replaces records
+    direction: DOWN
+- tapOn: Restore local copy · replaces records
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: Choose backup
+      CSV_FILE: owner23-safety-20261024.svbackup
+- assertVisible: Backup & restore
+- tapOn: Records
+- assertVisible: Recovery euro salary
+- assertVisible: Recovery book purchase
+- assertVisible: '.*1000 EUR.*'
+- assertVisible: '.*-25 EUR.*'
+- assertVisible: '.*VIP.*رحلة.*'
+- assertVisible: 📚
+- takeScreenshot: ${ARTIFACT_DIR}/restored-records
+- tapOn: Accounts
+- assertVisible: Recovery Euro
+- assertVisible: '.*975 EUR.*'
+- assertVisible: '.*48750 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/restored-account
+- tapOn: Records

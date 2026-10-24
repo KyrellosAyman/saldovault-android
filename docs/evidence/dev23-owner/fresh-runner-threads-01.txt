@@ -1,0 +1,378 @@
+25924:
+2026-10-24 21:05:49
+Full thread dump OpenJDK 64-Bit Server VM (17.0.20.1+1 mixed mode, sharing):
+
+Threads class SMR info:
+_java_thread_list=0x000001f65d515d50, length=27, elements={
+0x000001f677e18d40, 0x000001f67eb53b00, 0x000001f67eb55140, 0x000001f67eb74100,
+0x000001f67eb749d0, 0x000001f67eb76420, 0x000001f67eb76cf0, 0x000001f67eb82ff0,
+0x000001f67eb85eb0, 0x000001f616c2a3b0, 0x000001f616e8f8e0, 0x000001f616e8f3d0,
+0x000001f616e8df90, 0x000001f616e90d20, 0x000001f616e90300, 0x000001f616e90810,
+0x000001f65e86dec0, 0x000001f65e86e3d0, 0x000001f65e86f300, 0x000001f65e86e8e0,
+0x000001f65e86d9b0, 0x000001f65e86c060, 0x000001f65e86cf90, 0x000001f65e86f810,
+0x000001f65e86c570, 0x000001f65e870230, 0x000001f65e870740
+}
+
+"main" #1 prio=5 os_prio=0 cpu=1343.75ms elapsed=123.53s tid=0x000001f677e18d40 nid=0x79a4 waiting on condition  [0x000000ca79dfe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@17.0.20.1/Native Method)
+	- parking to wait for  <0x00000000e1000000> (a kotlinx.coroutines.BlockingCoroutine)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@17.0.20.1/LockSupport.java:252)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:98)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+	at maestro.cli.command.TestCommand.handleSessions(TestCommand.kt:355)
+	at maestro.cli.command.TestCommand.call(TestCommand.kt:294)
+	at maestro.cli.command.TestCommand.call(TestCommand.kt:80)
+	at picocli.CommandLine.executeUserObject(CommandLine.java:1953)
+	at picocli.CommandLine.access$1300(CommandLine.java:145)
+	at picocli.CommandLine$RunLast.executeUserObjectOfLastSubcommandWithSameParent(CommandLine.java:2358)
+	at picocli.CommandLine$RunLast.handle(CommandLine.java:2352)
+	at picocli.CommandLine$RunLast.handle(CommandLine.java:2314)
+	at picocli.CommandLine$AbstractParseResultHandler.execute(CommandLine.java:2179)
+	at picocli.CommandLine$RunLast.execute(CommandLine.java:2316)
+	at maestro.cli.DisableAnsiMixin$Companion.executionStrategy(DisableAnsiMixin.kt:22)
+	at maestro.cli.AppKt$$Lambda$187/0x000001f61822a6a0.execute(Unknown Source)
+	at picocli.CommandLine.execute(CommandLine.java:2078)
+	at maestro.cli.AppKt.main(App.kt:158)
+
+"Reference Handler" #2 daemon prio=10 os_prio=2 cpu=0.00ms elapsed=123.52s tid=0x000001f67eb53b00 nid=0xc050 waiting on condition  [0x000000ca7a4ff000]
+   java.lang.Thread.State: RUNNABLE
+	at java.lang.ref.Reference.waitForReferencePendingList(java.base@17.0.20.1/Native Method)
+	at java.lang.ref.Reference.processPendingReferences(java.base@17.0.20.1/Reference.java:253)
+	at java.lang.ref.Reference$ReferenceHandler.run(java.base@17.0.20.1/Reference.java:215)
+
+"Finalizer" #3 daemon prio=8 os_prio=1 cpu=0.00ms elapsed=123.52s tid=0x000001f67eb55140 nid=0xce2c in Object.wait()  [0x000000ca7a5ff000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@17.0.20.1/Native Method)
+	- waiting on <0x00000000e06058c0> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(java.base@17.0.20.1/ReferenceQueue.java:155)
+	- locked <0x00000000e06058c0> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(java.base@17.0.20.1/ReferenceQueue.java:176)
+	at java.lang.ref.Finalizer$FinalizerThread.run(java.base@17.0.20.1/Finalizer.java:172)
+
+"Signal Dispatcher" #4 daemon prio=9 os_prio=2 cpu=0.00ms elapsed=123.51s tid=0x000001f67eb74100 nid=0xd168 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Attach Listener" #5 daemon prio=5 os_prio=2 cpu=0.00ms elapsed=123.51s tid=0x000001f67eb749d0 nid=0x867c waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Service Thread" #6 daemon prio=9 os_prio=0 cpu=0.00ms elapsed=123.51s tid=0x000001f67eb76420 nid=0xb7a0 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Monitor Deflation Thread" #7 daemon prio=9 os_prio=0 cpu=0.00ms elapsed=123.51s tid=0x000001f67eb76cf0 nid=0xc6d8 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C2 CompilerThread0" #8 daemon prio=9 os_prio=2 cpu=953.12ms elapsed=123.51s tid=0x000001f67eb82ff0 nid=0x71c4 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+   No compile task
+
+"C1 CompilerThread0" #16 daemon prio=9 os_prio=2 cpu=359.38ms elapsed=123.51s tid=0x000001f67eb85eb0 nid=0xad48 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+   No compile task
+
+"Sweeper thread" #20 daemon prio=9 os_prio=2 cpu=15.62ms elapsed=123.51s tid=0x000001f616c2a3b0 nid=0x7f24 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Notification Thread" #21 daemon prio=9 os_prio=0 cpu=0.00ms elapsed=123.47s tid=0x000001f616e8f8e0 nid=0xbe68 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Common-Cleaner" #22 daemon prio=8 os_prio=1 cpu=0.00ms elapsed=123.46s tid=0x000001f616e8f3d0 nid=0xbb7c in Object.wait()  [0x000000ca7b0ff000]
+   java.lang.Thread.State: TIMED_WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@17.0.20.1/Native Method)
+	- waiting on <0x00000000e0615e98> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(java.base@17.0.20.1/ReferenceQueue.java:155)
+	- locked <0x00000000e0615e98> (a java.lang.ref.ReferenceQueue$Lock)
+	at jdk.internal.ref.CleanerImpl.run(java.base@17.0.20.1/CleanerImpl.java:140)
+	at java.lang.Thread.run(java.base@17.0.20.1/Thread.java:840)
+	at jdk.internal.misc.InnocuousThread.run(java.base@17.0.20.1/InnocuousThread.java:162)
+
+"PostHogQueueThread" #24 daemon prio=5 os_prio=0 cpu=15.62ms elapsed=123.00s tid=0x000001f616e8df90 nid=0x37cc waiting on condition  [0x000000ca7c0ff000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@17.0.20.1/Native Method)
+	- parking to wait for  <0x00000000e0501a90> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.20.1/LockSupport.java:341)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(java.base@17.0.20.1/AbstractQueuedSynchronizer.java:506)
+	at java.util.concurrent.ForkJoinPool.unmanagedBlock(java.base@17.0.20.1/ForkJoinPool.java:3465)
+	at java.util.concurrent.ForkJoinPool.managedBlock(java.base@17.0.20.1/ForkJoinPool.java:3436)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(java.base@17.0.20.1/AbstractQueuedSynchronizer.java:1630)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.20.1/ScheduledThreadPoolExecutor.java:1170)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.20.1/ScheduledThreadPoolExecutor.java:899)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@17.0.20.1/ThreadPoolExecutor.java:1062)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@17.0.20.1/ThreadPoolExecutor.java:1122)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@17.0.20.1/ThreadPoolExecutor.java:635)
+	at java.lang.Thread.run(java.base@17.0.20.1/Thread.java:840)
+
+"Timer-0" #25 prio=5 os_prio=0 cpu=0.00ms elapsed=123.00s tid=0x000001f616e90d20 nid=0x8adc in Object.wait()  [0x000000ca7c1ff000]
+   java.lang.Thread.State: TIMED_WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@17.0.20.1/Native Method)
+	- waiting on <0x00000000e0500f50> (a java.util.TaskQueue)
+	at java.util.TimerThread.mainLoop(java.base@17.0.20.1/Timer.java:563)
+	- locked <0x00000000e0500f50> (a java.util.TaskQueue)
+	at java.util.TimerThread.run(java.base@17.0.20.1/Timer.java:516)
+
+"JNA Cleaner" #31 daemon prio=5 os_prio=0 cpu=0.00ms elapsed=122.47s tid=0x000001f616e90300 nid=0x5c1c in Object.wait()  [0x000000ca7c6fe000]
+   java.lang.Thread.State: TIMED_WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@17.0.20.1/Native Method)
+	- waiting on <0x00000000e0501188> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(java.base@17.0.20.1/ReferenceQueue.java:155)
+	- locked <0x00000000e0501188> (a java.lang.ref.ReferenceQueue$Lock)
+	at com.sun.jna.internal.Cleaner$CleanerThread.run(Cleaner.java:154)
+
+"OkHttp TaskRunner" #32 daemon prio=5 os_prio=0 cpu=0.00ms elapsed=121.91s tid=0x000001f616e90810 nid=0x22b4 in Object.wait()  [0x000000ca7cefe000]
+   java.lang.Thread.State: TIMED_WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@17.0.20.1/Native Method)
+	- waiting on <0x00000000e05f66e0> (a okhttp3.internal.concurrent.TaskRunner)
+	at java.lang.Object.wait(java.base@17.0.20.1/Object.java:472)
+	at okhttp3.internal.concurrent.TaskRunner$RealBackend.coordinatorWait(TaskRunner.kt:294)
+	at okhttp3.internal.concurrent.TaskRunner.awaitTaskToRun(TaskRunner.kt:218)
+	at okhttp3.internal.concurrent.TaskRunner$runnable$1.run(TaskRunner.kt:59)
+	- locked <0x00000000e05f66e0> (a okhttp3.internal.concurrent.TaskRunner)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@17.0.20.1/ThreadPoolExecutor.java:1136)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@17.0.20.1/ThreadPoolExecutor.java:635)
+	at java.lang.Thread.run(java.base@17.0.20.1/Thread.java:840)
+
+"DefaultDispatcher-worker-1" #33 daemon prio=5 os_prio=0 cpu=500.00ms elapsed=121.89s tid=0x000001f65e86dec0 nid=0x73fc waiting on condition  [0x000000ca7cffd000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@17.0.20.1/Native Method)
+	- parking to wait for  <0x00000000e2e29d88> (a io.grpc.stub.ClientCalls$ThreadlessExecutor)
+	at java.util.concurrent.locks.LockSupport.park(java.base@17.0.20.1/LockSupport.java:211)
+	at io.grpc.stub.ClientCalls$ThreadlessExecutor.waitAndDrain(ClientCalls.java:752)
+	at io.grpc.stub.ClientCalls.blockingUnaryCall(ClientCalls.java:161)
+	at maestro_android.MaestroDriverGrpc$MaestroDriverBlockingStub.screenshot(MaestroDriverGrpc.java:754)
+	at maestro.drivers.AndroidDriver.takeScreenshot$lambda$29$lambda$28(AndroidDriver.kt:539)
+	at maestro.drivers.AndroidDriver$$Lambda$346/0x000001f6185ada38.invoke(Unknown Source)
+	at maestro.drivers.AndroidDriver.runDeviceCall(AndroidDriver.kt:1263)
+	at maestro.drivers.AndroidDriver.takeScreenshot$lambda$29(AndroidDriver.kt:538)
+	at maestro.drivers.AndroidDriver$$Lambda$345/0x000001f6185ad818.invoke(Unknown Source)
+	at maestro.utils.Metrics.measured(Metrics.kt:48)
+	at maestro.drivers.AndroidDriver.takeScreenshot(AndroidDriver.kt:537)
+	at maestro.utils.ScreenshotUtils$Companion.takeScreenshot(ScreenshotUtils.kt:19)
+	at maestro.Maestro.takeScreenshot(Maestro.kt:515)
+	at maestro.Maestro.takeScreenshot$default(Maestro.kt:509)
+	at maestro.cli.util.ScreenshotUtils.takeDebugScreenshot(ScreenshotUtils.kt:24)
+	at maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$9(TestSuiteInteractor.kt:210)
+	at maestro.cli.runner.TestSuiteInteractor$$Lambda$302/0x000001f6184d72e0.invoke(Unknown Source)
+	at maestro.orchestra.Orchestra.executeCommands(Orchestra.kt:282)
+	at maestro.orchestra.Orchestra.runFlow(Orchestra.kt:181)
+	at maestro.cli.runner.TestSuiteInteractor.runFlow(TestSuiteInteractor.kt:243)
+	at maestro.cli.runner.TestSuiteInteractor.runTestSuite(TestSuiteInteractor.kt:98)
+	at maestro.cli.command.TestCommand.runMultipleFlows(TestCommand.kt:619)
+	at maestro.cli.command.TestCommand.access$runMultipleFlows(TestCommand.kt:80)
+	at maestro.cli.command.TestCommand$runShardSuite$1$1.invokeSuspend(TestCommand.kt:502)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:104)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:277)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+	at maestro.cli.command.TestCommand.runShardSuite$lambda$10(TestCommand.kt:501)
+	at maestro.cli.command.TestCommand$$Lambda$270/0x000001f6184011b0.invoke(Unknown Source)
+	at maestro.cli.session.MaestroSessionManager.newSession(MaestroSessionManager.kt:132)
+	at maestro.cli.session.MaestroSessionManager.newSession$default(MaestroSessionManager.kt:66)
+	at maestro.cli.command.TestCommand.runShardSuite(TestCommand.kt:476)
+	at maestro.cli.command.TestCommand.access$runShardSuite(TestCommand.kt:80)
+	at maestro.cli.command.TestCommand$handleSessions$1$results$1$1.invokeSuspend(TestCommand.kt:435)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:104)
+	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:111)
+	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:99)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:585)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:802)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:706)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:693)
+
+"DefaultDispatcher-worker-2" #34 daemon prio=5 os_prio=0 cpu=0.00ms elapsed=121.89s tid=0x000001f65e86e3d0 nid=0x2b54 waiting on condition  [0x000000ca7d0ff000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@17.0.20.1/Native Method)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@17.0.20.1/LockSupport.java:376)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:847)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:792)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:740)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:693)
+
+"DefaultDispatcher-worker-3" #35 daemon prio=5 os_prio=0 cpu=0.00ms elapsed=121.89s tid=0x000001f65e86f300 nid=0x8698 waiting on condition  [0x000000ca7d1ff000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@17.0.20.1/Native Method)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@17.0.20.1/LockSupport.java:376)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.park(CoroutineScheduler.kt:847)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.tryPark(CoroutineScheduler.kt:792)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:740)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:693)
+
+"pool-4-thread-1" #36 prio=5 os_prio=0 cpu=31.25ms elapsed=121.72s tid=0x000001f65e86e8e0 nid=0x88e4 waiting on condition  [0x000000ca7d2fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@17.0.20.1/Native Method)
+	- parking to wait for  <0x00000000e1025d30> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@17.0.20.1/LockSupport.java:252)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@17.0.20.1/AbstractQueuedSynchronizer.java:1679)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.20.1/ScheduledThreadPoolExecutor.java:1182)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@17.0.20.1/ScheduledThreadPoolExecutor.java:899)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@17.0.20.1/ThreadPoolExecutor.java:1062)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@17.0.20.1/ThreadPoolExecutor.java:1122)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@17.0.20.1/ThreadPoolExecutor.java:635)
+	at java.lang.Thread.run(java.base@17.0.20.1/Thread.java:840)
+
+"Thread-5" #37 daemon prio=5 os_prio=0 cpu=0.00ms elapsed=121.53s tid=0x000001f65e86d9b0 nid=0xc1d8 runnable  [0x000000ca7d3fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.Net.accept(java.base@17.0.20.1/Native Method)
+	at sun.nio.ch.NioSocketImpl.accept(java.base@17.0.20.1/NioSocketImpl.java:760)
+	at java.net.ServerSocket.implAccept(java.base@17.0.20.1/ServerSocket.java:675)
+	at java.net.ServerSocket.platformImplAccept(java.base@17.0.20.1/ServerSocket.java:641)
+	at java.net.ServerSocket.implAccept(java.base@17.0.20.1/ServerSocket.java:617)
+	at java.net.ServerSocket.implAccept(java.base@17.0.20.1/ServerSocket.java:574)
+	at java.net.ServerSocket.accept(java.base@17.0.20.1/ServerSocket.java:532)
+	at dadb.forwarding.TcpForwarder.handleForwarding(TcpForwarder.kt:61)
+	at dadb.forwarding.TcpForwarder.access$handleForwarding(TcpForwarder.kt:20)
+	at dadb.forwarding.TcpForwarder$start$2.invoke(TcpForwarder.kt:39)
+	at dadb.forwarding.TcpForwarder$start$2.invoke(TcpForwarder.kt:37)
+	at kotlin.concurrent.ThreadsKt$thread$thread$1.run(Thread.kt:30)
+
+"grpc-nio-worker-ELG-1-1" #39 daemon prio=5 os_prio=0 cpu=0.00ms elapsed=119.19s tid=0x000001f65e86c060 nid=0x8a4c runnable  [0x000000ca7d4fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.WEPoll.wait(java.base@17.0.20.1/Native Method)
+	at sun.nio.ch.WEPollSelectorImpl.doSelect(java.base@17.0.20.1/WEPollSelectorImpl.java:111)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(java.base@17.0.20.1/SelectorImpl.java:129)
+	- locked <0x00000000e102f568> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000e102f508> (a sun.nio.ch.WEPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(java.base@17.0.20.1/SelectorImpl.java:141)
+	at io.netty.channel.nio.SelectedSelectionKeySetSelector.select(SelectedSelectionKeySetSelector.java:62)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:883)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:526)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(java.base@17.0.20.1/Thread.java:840)
+
+"grpc-nio-worker-ELG-1-2" #41 daemon prio=5 os_prio=0 cpu=0.00ms elapsed=119.18s tid=0x000001f65e86cf90 nid=0x8654 runnable  [0x000000ca7d6fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.WEPoll.wait(java.base@17.0.20.1/Native Method)
+	at sun.nio.ch.WEPollSelectorImpl.doSelect(java.base@17.0.20.1/WEPollSelectorImpl.java:111)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(java.base@17.0.20.1/SelectorImpl.java:129)
+	- locked <0x00000000e1009b80> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000e1009b20> (a sun.nio.ch.WEPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(java.base@17.0.20.1/SelectorImpl.java:141)
+	at io.netty.channel.nio.SelectedSelectionKeySetSelector.select(SelectedSelectionKeySetSelector.java:62)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:883)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:526)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(java.base@17.0.20.1/Thread.java:840)
+
+"grpc-nio-worker-ELG-1-3" #42 daemon prio=5 os_prio=0 cpu=0.00ms elapsed=119.16s tid=0x000001f65e86f810 nid=0x568c runnable  [0x000000ca7d7fe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.WEPoll.wait(java.base@17.0.20.1/Native Method)
+	at sun.nio.ch.WEPollSelectorImpl.doSelect(java.base@17.0.20.1/WEPollSelectorImpl.java:111)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(java.base@17.0.20.1/SelectorImpl.java:129)
+	- locked <0x00000000e1132260> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000e1132278> (a sun.nio.ch.WEPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(java.base@17.0.20.1/SelectorImpl.java:141)
+	at io.netty.channel.nio.SelectedSelectionKeySetSelector.select(SelectedSelectionKeySetSelector.java:62)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:883)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:526)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(java.base@17.0.20.1/Thread.java:840)
+
+"grpc-nio-worker-ELG-1-4" #43 daemon prio=5 os_prio=0 cpu=62.50ms elapsed=119.01s tid=0x000001f65e86c570 nid=0xb088 runnable  [0x000000ca7d8ff000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.WEPoll.wait(java.base@17.0.20.1/Native Method)
+	at sun.nio.ch.WEPollSelectorImpl.doSelect(java.base@17.0.20.1/WEPollSelectorImpl.java:111)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(java.base@17.0.20.1/SelectorImpl.java:129)
+	- locked <0x00000000e112f498> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000e11304c0> (a sun.nio.ch.WEPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(java.base@17.0.20.1/SelectorImpl.java:146)
+	at io.netty.channel.nio.SelectedSelectionKeySetSelector.select(SelectedSelectionKeySetSelector.java:68)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:879)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:526)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(java.base@17.0.20.1/Thread.java:840)
+
+"grpc-nio-worker-ELG-1-5" #46 daemon prio=5 os_prio=0 cpu=0.00ms elapsed=118.72s tid=0x000001f65e870230 nid=0xb2f4 runnable  [0x000000ca7dafe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.WEPoll.wait(java.base@17.0.20.1/Native Method)
+	at sun.nio.ch.WEPollSelectorImpl.doSelect(java.base@17.0.20.1/WEPollSelectorImpl.java:111)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(java.base@17.0.20.1/SelectorImpl.java:129)
+	- locked <0x00000000e112b6b8> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000e112c6e0> (a sun.nio.ch.WEPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(java.base@17.0.20.1/SelectorImpl.java:141)
+	at io.netty.channel.nio.SelectedSelectionKeySetSelector.select(SelectedSelectionKeySetSelector.java:62)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:883)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:526)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(java.base@17.0.20.1/Thread.java:840)
+
+"grpc-nio-worker-ELG-1-6" #47 daemon prio=5 os_prio=0 cpu=0.00ms elapsed=118.72s tid=0x000001f65e870740 nid=0x4994 runnable  [0x000000ca7dbfe000]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.WEPoll.wait(java.base@17.0.20.1/Native Method)
+	at sun.nio.ch.WEPollSelectorImpl.doSelect(java.base@17.0.20.1/WEPollSelectorImpl.java:111)
+	at sun.nio.ch.SelectorImpl.lockAndDoSelect(java.base@17.0.20.1/SelectorImpl.java:129)
+	- locked <0x00000000e110a3d8> (a io.netty.channel.nio.SelectedSelectionKeySet)
+	- locked <0x00000000e110a3f0> (a sun.nio.ch.WEPollSelectorImpl)
+	at sun.nio.ch.SelectorImpl.select(java.base@17.0.20.1/SelectorImpl.java:141)
+	at io.netty.channel.nio.SelectedSelectionKeySetSelector.select(SelectedSelectionKeySetSelector.java:62)
+	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:883)
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:526)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(java.base@17.0.20.1/Thread.java:840)
+
+"G1 Conc#3" os_prio=2 cpu=0.00ms elapsed=122.58s tid=0x000001f65d1e9700 nid=0x7af8 runnable  
+
+"G1 Conc#2" os_prio=2 cpu=0.00ms elapsed=122.58s tid=0x000001f65d1e78c0 nid=0xc5e0 runnable  
+
+"G1 Conc#1" os_prio=2 cpu=0.00ms elapsed=122.58s tid=0x000001f65d1ea200 nid=0x7180 runnable  
+
+"GC Thread#13" os_prio=2 cpu=0.00ms elapsed=122.58s tid=0x000001f65d1e9f40 nid=0x7390 runnable  
+
+"GC Thread#14" os_prio=2 cpu=0.00ms elapsed=122.58s tid=0x000001f65d1e99c0 nid=0x9464 runnable  
+
+"GC Thread#12" os_prio=2 cpu=0.00ms elapsed=122.58s tid=0x000001f65d1e83c0 nid=0xa180 runnable  
+
+"GC Thread#11" os_prio=2 cpu=15.62ms elapsed=123.26s tid=0x000001f65c906f00 nid=0x7330 runnable  
+
+"GC Thread#10" os_prio=2 cpu=15.62ms elapsed=123.26s tid=0x000001f65c905e80 nid=0x4b74 runnable  
+
+"GC Thread#2" os_prio=2 cpu=15.62ms elapsed=123.26s tid=0x000001f65c755840 nid=0xa560 runnable  
+
+"GC Thread#8" os_prio=2 cpu=15.62ms elapsed=123.26s tid=0x000001f65c906400 nid=0x9ea4 runnable  
+
+"GC Thread#6" os_prio=2 cpu=15.62ms elapsed=123.26s tid=0x000001f65c9071c0 nid=0x6f80 runnable  
+
+"GC Thread#7" os_prio=2 cpu=15.62ms elapsed=123.26s tid=0x000001f65c905900 nid=0x4728 runnable  
+
+"GC Thread#3" os_prio=2 cpu=15.62ms elapsed=123.26s tid=0x000001f65c755b00 nid=0x984 runnable  
+
+"GC Thread#4" os_prio=2 cpu=15.62ms elapsed=123.26s tid=0x000001f65c7565d0 nid=0x5314 runnable  
+
+"GC Thread#9" os_prio=2 cpu=15.62ms elapsed=123.26s tid=0x000001f65c906980 nid=0x96c4 runnable  
+
+"GC Thread#5" os_prio=2 cpu=15.62ms elapsed=123.26s tid=0x000001f65c905640 nid=0x379c runnable  
+
+"GC Thread#1" os_prio=2 cpu=15.62ms elapsed=123.26s tid=0x000001f65c8c3e70 nid=0x90f0 runnable  
+
+"VM Periodic Task Thread" os_prio=2 cpu=15.62ms elapsed=123.47s tid=0x000001f616e93950 nid=0x2b3c waiting on condition  
+
+"VM Thread" os_prio=2 cpu=15.62ms elapsed=123.52s tid=0x000001f616c1e010 nid=0x82f4 runnable  
+
+"G1 Service" os_prio=2 cpu=0.00ms elapsed=123.53s tid=0x000001f67eaeca90 nid=0xcb34 runnable  
+
+"G1 Refine#0" os_prio=2 cpu=0.00ms elapsed=123.53s tid=0x000001f67eaec3b0 nid=0x5c84 runnable  
+
+"G1 Main Marker" os_prio=2 cpu=0.00ms elapsed=123.53s tid=0x000001f677e4d7a0 nid=0x8b48 runnable  
+
+"G1 Conc#0" os_prio=2 cpu=0.00ms elapsed=123.53s tid=0x000001f677e4eda0 nid=0xb620 runnable  
+
+"GC Thread#0" os_prio=2 cpu=15.62ms elapsed=123.53s tid=0x000001f677e4a960 nid=0x1058 runnable  
+
+JNI global refs: 29, weak refs: 45
+

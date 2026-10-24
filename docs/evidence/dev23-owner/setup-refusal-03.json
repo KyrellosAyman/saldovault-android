@@ -1,0 +1,7 @@
+{
+  "phase": "backup authentication pre-update",
+  "result": "Guard stopped before install; actual decoder had authenticated the archive",
+  "cause": "Full core jar changed with CAT01A despite unchanged FramedBackup and helpers; prior whole-jar digest is not current provenance",
+  "correction": "Pin actual current core jar, require unchanged FramedBackup/helper hashes and repeat actual decryptor controls",
+  "ancillary_output": "Corrupt synthetic fixture written outside Git before provenance refusal; retained and byte-checked, not overwritten"
+}

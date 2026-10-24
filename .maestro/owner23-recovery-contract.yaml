@@ -1,0 +1,100 @@
+appId: com.saldovault.app
+name: Signed23 recovery retains the synthetic wallet
+---
+- launchApp:
+    clearState: false
+- tapOn: More
+- scrollUntilVisible:
+    element: Backup & restore
+    direction: DOWN
+- tapOn: Backup & restore
+- tapOn: Recovery secret · 12+ characters
+- inputText: Wrong recovery QA 2026
+- hideKeyboard
+- scrollUntilVisible:
+    element: Restore local copy · replaces records
+    direction: DOWN
+- tapOn: Restore local copy · replaces records
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: Choose backup
+      CSV_FILE: owner23-safety-20261024.svbackup
+- assertVisible: The backup could not be unlocked. Check the recovery secret and file. Your current records were not replaced.
+- takeScreenshot: ${ARTIFACT_DIR}/wrong-secret-en
+- tapOn: Dismiss
+- tapOn: Records
+- assertVisible: Recovery euro salary
+- assertVisible: Recovery book purchase
+- assertVisible: '.*1000 EUR.*'
+- assertVisible: '.*-25 EUR.*'
+- assertVisible: '.*VIP.*رحلة.*'
+- tapOn: Accounts
+- assertVisible: '.*975 EUR.*'
+- takeScreenshot: ${ARTIFACT_DIR}/wrong-secret-preserved
+- tapOn: Records
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- back
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: النسخ والاستعادة
+    direction: DOWN
+- tapOn: النسخ والاستعادة
+- assertVisible: تمت الاستعادة. أعد ربط Drive وفعّل النسخ المجدول وقفل التطبيق على هذا الهاتف.
+- tapOn: سر الاستعادة · ١٢ حرفاً أو أكثر
+- inputText: Owner recovery QA 2026
+- hideKeyboard
+- scrollUntilVisible:
+    element: استعادة نسخة محلية · تستبدل البيانات
+    direction: DOWN
+- tapOn: استعادة نسخة محلية · تستبدل البيانات
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: اختيار النسخة
+      CSV_FILE: dev23-corrupt-owner.svbackup
+- assertVisible: تعذّر فتح النسخة. تحقّق من سر الاستعادة والملف. لم تُستبدل بياناتك الحالية.
+- takeScreenshot: ${ARTIFACT_DIR}/corruption-ar
+- tapOn: إغلاق
+- tapOn: السجل
+- assertVisible: Recovery euro salary
+- assertVisible: Recovery book purchase
+- assertVisible: '.*1000 EUR.*'
+- assertVisible: '.*-25 EUR.*'
+- assertVisible: '.*VIP.*رحلة.*'
+- tapOn: الحسابات
+- assertVisible: '.*975 EUR.*'
+- takeScreenshot: ${ARTIFACT_DIR}/corruption-preserved
+- tapOn: السجل
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: النسخ والاستعادة
+    direction: DOWN
+- tapOn: النسخ والاستعادة
+- tapOn: سر الاستعادة · ١٢ حرفاً أو أكثر
+- inputText: Owner recovery QA 2026
+- hideKeyboard
+- scrollUntilVisible:
+    element: استعادة نسخة محلية · تستبدل البيانات
+    direction: DOWN
+- tapOn: استعادة نسخة محلية · تستبدل البيانات
+- runFlow:
+    file: qa06-open-file.yaml
+    env:
+      IMPORT_BUTTON: اختيار النسخة
+      CSV_FILE: owner23-safety-20261024.svbackup
+- assertVisible: Backup & restore
+- tapOn: Records
+- assertVisible: Recovery euro salary
+- assertVisible: Recovery book purchase
+- assertVisible: '.*1000 EUR.*'
+- assertVisible: '.*-25 EUR.*'
+- assertVisible: '.*VIP.*رحلة.*'
+- assertVisible: 📚
+- takeScreenshot: ${ARTIFACT_DIR}/restored-records
+- tapOn: Accounts
+- assertVisible: '.*975 EUR.*'
+- takeScreenshot: ${ARTIFACT_DIR}/restored-account
+- tapOn: Records

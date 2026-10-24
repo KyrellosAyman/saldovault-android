@@ -1,0 +1,78 @@
+appId: com.saldovault.app
+name: Signed23 category errors preserve the existing synthetic wallet
+---
+- launchApp:
+    clearState: false
+- tapOn: Settings
+- tapOn: Language
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- tapOn: More
+- scrollUntilVisible:
+    element: Categories & icons
+    direction: DOWN
+- tapOn: Categories & icons
+- tapOn: New category
+- tapOn: Save
+- assertVisible: Enter an English name of 1 to 60 characters.
+- takeScreenshot: ${ARTIFACT_DIR}/en-empty
+- tapOn: English name
+- inputText: Category validation control
+- hideKeyboard
+- scrollUntilVisible:
+    element: 'Accent · #RRGGBB'
+    direction: DOWN
+- tapOn: 'Accent · #RRGGBB'
+- eraseText
+- inputText: invalid
+- hideKeyboard
+- tapOn: Save
+- assertVisible: 'Enter a colour as #RRGGBB, for example #D9B76A.'
+- takeScreenshot: ${ARTIFACT_DIR}/en-color
+- tapOn: Cancel
+- tapOn: Settings
+- tapOn: Appearance
+- tapOn: Porcelain
+- tapOn: Language
+- tapOn: العربية
+- back
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: الفئات والأيقونات
+    direction: DOWN
+- tapOn: الفئات والأيقونات
+- tapOn: فئة جديدة
+- tapOn: حفظ
+- assertVisible: اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-empty
+- tapOn: الاسم بالإنجليزية
+- inputText: Category validation control
+- hideKeyboard
+- scrollUntilVisible:
+    element: 'لون التمييز · ⁦#RRGGBB⁩'
+    direction: DOWN
+- tapOn: 'لون التمييز · ⁦#RRGGBB⁩'
+- eraseText
+- inputText: invalid
+- hideKeyboard
+- tapOn: حفظ
+- assertVisible: 'اكتب لوناً بصيغة ⁦#RRGGBB⁩، مثل ⁦#D9B76A⁩.'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-color
+- tapOn: إلغاء
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- tapOn: Records
+- assertVisible: Recovery euro salary
+- assertVisible: Recovery book purchase
+- assertVisible: ".*1000 EUR.*"
+- assertVisible: ".*-25 EUR.*"
+- assertVisible: ".*VIP.*رحلة.*"
+- tapOn: Accounts
+- assertVisible: ".*975 EUR.*"
+- tapOn: Records
