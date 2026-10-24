@@ -1,0 +1,13 @@
+# Category-save follow-up
+
+QA-08R1 remains an open finding. The original development20 normal02 run failed 71/72 at the 20-second category persistence assertion. Its window was not captured. Later diagnostic runs passed without establishing a cause.
+
+At development22 checkpoint f9524ac1aac0f49557ea4698312dc2d5879627b9, the unchanged owning method passes 1/1 in 8.236 seconds. It asserts the English name, actual Arabic name and lucide:wallet persisted together. The exact original 72-method context also passes 72/72 in 183.758 seconds. This includes the existing budget case with its unchanged 30-second assertion for 1250 EGP spending, 250 EGP overspend and cumulative graph. No category, budget or keyboard production fix follows from these passes.
+
+The new small Maestro journey enters an English category name, searches and selects the Wallet icon, saves, then navigates away and back to the saved category. Arabic name is left blank to exercise the existing fallback; this journey does not claim Arabic typing coverage. The original owning native test covers actual bilingual persistence separately. The synthetic category remains on the dedicated debug emulator. No wallet reset, import, deletion or owner-device action occurred.
+
+The first journey failed before opening Categories because the preceding suite left Arabic/light settings. The second failed before Save because the unqualified Wallet selector tapped the search editor instead of the result. Both raw results, command trees, source flow snapshots and original failure images are retained. The corrections reuse existing native language/theme setup and constrain the icon result between the search label and emoji row. A fresh native tree was used to close the icon picker and cancel only the unsaved synthetic draft before the third run. No committed category was removed or retried.
+
+Journey03 passes 1/1 in 111 seconds. All three current original screenshots were inspected: selected native icon, saved category and the same card after returning. Its 60-second scroll allowance navigates the accumulated synthetic category list; the original 20-second persistence assertion is unchanged. These are visible navigation checks, not process-death or large-wallet performance acceptance.
+
+All six category producer/source pins and all four APK output hashes remain unchanged from the C1 diagnostic02 producer. There was no APK build, recognizer/dependency change or network enable. Evidence is under evidence/qa08r1-category. The original category and budget failure causes remain unknown. Preserve the existing failure-only diagnostics and continue independent feasible work after this bounded replay. Final release remains withheld.

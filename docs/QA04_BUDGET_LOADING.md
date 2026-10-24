@@ -1,5 +1,7 @@
 # Budget loading follow-up
 
+Current development22 checkpoint f9524ac: the exact original category-failure context passes 72/72 in 183.758 seconds, including the unchanged budget 30-second assertion for 1250 EGP spending, 250 EGP overspend and the cumulative graph. No budget source or APK change was made, and no failure diagnostic fired. This is an additional bounded current replay, not a cause or fix for the earlier budget loading failure. Evidence: evidence/qa08r1-category/context-01.json and selection-01.json. The original finding remains open.
+
 Start at655944b722968bafc416f0476d1d248fde01f95c, after the verified development17 TEST publication. The prior budget assertion intermittently times out with only title/Month/Done in its dialog; the independently calculated historical scoped total is correct. Current normal05 passes71/71, so neither arithmetic nor the earlier loading failure is assumed fixed.
 
 Scope: reproduce the existing budget case with its unchanged30-second money assertion and current failure-only clock diagnostic. Run the five PersonalScreensTest methods up to three times, stopping on the first budget failure. If they do not reproduce, run the existing71-case normal selection once to retain its matched preceding context. Preserve each complete result. Add only the smallest observation needed at the demonstrated failing boundary; no production change without a supported cause.
