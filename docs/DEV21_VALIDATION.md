@@ -147,3 +147,14 @@ Current explicit normal109/109 in680.103s includes all29 portable methods plus u
 Build-green01 succeeds2m35s:28 app JVM execute/142 unchanged core reports reused, lint0errors/24warnings, debug/test/R8 compile. Unsigned ARM137709741bytes SHA2560c73b657b18bcb94b8421e7317f3e974af63c268d159e051409e668a47f4fdbf; x86138894140bytes SHA256e97cfdee6ba0d6365665cfccc62d784bd313b908e312ca91af16b18b9e8aaf42. Fresh11-ELF per ABI/16KB ZIP/package/debug signature checks pass. Models and native/non-dexopt assets are unchanged. See CLEAN01_CACHE.md and evidence/clean01-cache/acceptance-03.json.
 
 Parent CLEAN-01 remains active for SAF callbacks, uncertain noBackup upload orphans and power-loss durability. JOB-01, original category/budget/keyboard/performance findings, full UX/accessibility, live Google and owner-signed/minified/update/recovery/speech/hardware gates remain open. No dependency/model/schema/signer/published identity change or production release.
+
+
+## JOB-01A following-run retries,24 October2026
+
+Accepted only for bounded synthetic development21 debug emulator scope. Owning baseline0/2 in3.102s reproduces duplicate following requests from sequential/concurrent retries. Focused2/2 in2.468s passes, including distinct source occurrence and replacement-generation controls. A stable generation/source-occurrence WorkManager tag is checked under the existing scheduling mutex before append; no dependency/schema/model change. Source review finds no scoped P1/P2.
+
+Original broad attempt remains68/70 in92.258s: annotation discovery accidentally selected the paired restart phases, both of which refuse in phaseRoot before fixture creation without qa09Run. Corrected explicit selection reuses accepted ordinary cases plus the two new tests and completes68/68 in93.079s on unchanged source. No timeout/assertion/selector relaxation. Standalone native Maestro backup validation1/1 in77s and10 named current images inspected. Both final installed hashes and source/artifact pins match.
+
+Build-green01 succeeds2m48s:28 app JVM executed/142 unchanged core reports reused, lint0errors/24warnings, debug/test/R8 compile. Unsigned ARM137726125bytes SHA256047cebc5482714be6c91332fbba978ae33b6a20e38e865f39f840b4959a1619a; x86138910524bytes SHA2569408bc2afd5419f0835631e4a9ad395a1396f22a8d04dd27c17528cfeae8108b. Fresh11-ELF perABI/16KB ZIP/package/debug signature checks pass;37 native/non-dexopt assets perABI unchanged. Internal debug harness exceeds150MB; no consumer APK delivered. See JOB01_FOLLOWING.md and evidence/job01-following/acceptance-02.json.
+
+JOB-01 remains active for actual process/startup/cross-store reconciliation, cancelled/pruned work, reboot/restore and missed occurrences. Remaining CLEAN-01 staging, original category/budget/keyboard/performance findings, full UX/accessibility, live Google and owner-signed/minified/update/recovery/speech/hardware gates remain open. No new published identity or production release.

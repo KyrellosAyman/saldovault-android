@@ -182,6 +182,38 @@ class BackupScheduleTest {
         }
     }
 
+    @Test fun repeatedFollowingKeepsOneRequestPerSourceOccurrenceAndGeneration()=runBlocking {
+        isolated {
+            enable();val current=generation();val anchor=Instant.now().plusSeconds(3*86400)
+            BackupSchedule.following(context,repo,current,anchor)
+            val accepted=jobs().filter { !it.state.isFinished }.map { it.id }.toSet()
+            assertEquals(2,accepted.size)
+            BackupSchedule.following(context,repo,current,anchor)
+            assertEquals("Retry appended a duplicate following request",accepted,jobs().filter { !it.state.isFinished }.map { it.id }.toSet())
+            BackupSchedule.following(context,repo,current,anchor.plusSeconds(7*86400))
+            assertEquals("A different source occurrence must still schedule",3,jobs().count { !it.state.isFinished })
+            enable();val replacement=generation();assertNotEquals(current,replacement)
+            BackupSchedule.following(context,repo,replacement,anchor)
+            assertEquals("Replacement generation needs its own following request",2,jobs().count { !it.state.isFinished })
+            assertTrue(jobs().filter { !it.state.isFinished }.none { it.id in accepted })
+        }
+    }
+
+    @Test fun concurrentFollowingRetriesCannotAppendDuplicateRequests()=runBlocking {
+        isolated {
+            enable();val current=generation();val original=jobs().single { !it.state.isFinished }.id
+            val anchor=Instant.now().plusSeconds(3*86400)
+            coroutineScope {
+                val first=async(start=CoroutineStart.UNDISPATCHED){BackupSchedule.following(context,repo,current,anchor)}
+                val retry=async(start=CoroutineStart.UNDISPATCHED){BackupSchedule.following(context,repo,current,anchor)}
+                first.await();retry.await()
+            }
+            val accepted=jobs().filter { !it.state.isFinished }.map { it.id }.toSet()
+            assertTrue(original in accepted)
+            assertEquals("Concurrent retries appended duplicate following work",2,accepted.size)
+        }
+    }
+
     @Test fun followingUsesFreshCadenceAndNetworkSettings()=runBlocking {
         isolated {
             enable();val generation=generation();val original=jobs().single { !it.state.isFinished }.id

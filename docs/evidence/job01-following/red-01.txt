@@ -1,0 +1,140 @@
+INSTRUMENTATION_STATUS: class=com.saldovault.app.BackupScheduleTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+com.saldovault.app.BackupScheduleTest:
+INSTRUMENTATION_STATUS: test=concurrentFollowingRetriesCannotAppendDuplicateRequests
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.BackupScheduleTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Concurrent retries appended duplicate following work expected:<2> but was:<3>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.BackupScheduleTest$concurrentFollowingRetriesCannotAppendDuplicateRequests$1$1.invokeSuspend(BackupScheduleTest.kt:213)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.internal.ScopeCoroutine.afterResume(Scopes.kt:35)
+	at kotlinx.coroutines.AbstractCoroutine.resumeWith(AbstractCoroutine.kt:101)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:47)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.BackupScheduleTest.concurrentFollowingRetriesCannotAppendDuplicateRequests(BackupScheduleTest.kt:202)
+
+INSTRUMENTATION_STATUS: stream=
+Error in concurrentFollowingRetriesCannotAppendDuplicateRequests(com.saldovault.app.BackupScheduleTest):
+java.lang.AssertionError: Concurrent retries appended duplicate following work expected:<2> but was:<3>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.BackupScheduleTest$concurrentFollowingRetriesCannotAppendDuplicateRequests$1$1.invokeSuspend(BackupScheduleTest.kt:213)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.internal.ScopeCoroutine.afterResume(Scopes.kt:35)
+	at kotlinx.coroutines.AbstractCoroutine.resumeWith(AbstractCoroutine.kt:101)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:47)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.BackupScheduleTest.concurrentFollowingRetriesCannotAppendDuplicateRequests(BackupScheduleTest.kt:202)
+
+INSTRUMENTATION_STATUS: test=concurrentFollowingRetriesCannotAppendDuplicateRequests
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.BackupScheduleTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=repeatedFollowingKeepsOneRequestPerSourceOccurrenceAndGeneration
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.BackupScheduleTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Retry appended a duplicate following request expected:<[1f2e7951-67fe-4408-b0aa-c6e66a4e26fb, 213bfb7c-10e6-45a2-9256-91cfe1b30c31]> but was:<[1f2e7951-67fe-4408-b0aa-c6e66a4e26fb, 213bfb7c-10e6-45a2-9256-91cfe1b30c31, 4a555db5-4027-4b26-9146-eed347bb99e2]>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.BackupScheduleTest$repeatedFollowingKeepsOneRequestPerSourceOccurrenceAndGeneration$1$1.invokeSuspend(BackupScheduleTest.kt:192)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.BackupScheduleTest.repeatedFollowingKeepsOneRequestPerSourceOccurrenceAndGeneration(BackupScheduleTest.kt:185)
+
+INSTRUMENTATION_STATUS: stream=
+Error in repeatedFollowingKeepsOneRequestPerSourceOccurrenceAndGeneration(com.saldovault.app.BackupScheduleTest):
+java.lang.AssertionError: Retry appended a duplicate following request expected:<[1f2e7951-67fe-4408-b0aa-c6e66a4e26fb, 213bfb7c-10e6-45a2-9256-91cfe1b30c31]> but was:<[1f2e7951-67fe-4408-b0aa-c6e66a4e26fb, 213bfb7c-10e6-45a2-9256-91cfe1b30c31, 4a555db5-4027-4b26-9146-eed347bb99e2]>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.BackupScheduleTest$repeatedFollowingKeepsOneRequestPerSourceOccurrenceAndGeneration$1$1.invokeSuspend(BackupScheduleTest.kt:192)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.BackupScheduleTest.repeatedFollowingKeepsOneRequestPerSourceOccurrenceAndGeneration(BackupScheduleTest.kt:185)
+
+INSTRUMENTATION_STATUS: test=repeatedFollowingKeepsOneRequestPerSourceOccurrenceAndGeneration
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 3.102
+There were 2 failures:
+1) concurrentFollowingRetriesCannotAppendDuplicateRequests(com.saldovault.app.BackupScheduleTest)
+java.lang.AssertionError: Concurrent retries appended duplicate following work expected:<2> but was:<3>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.BackupScheduleTest$concurrentFollowingRetriesCannotAppendDuplicateRequests$1$1.invokeSuspend(BackupScheduleTest.kt:213)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.internal.ScopeCoroutine.afterResume(Scopes.kt:35)
+	at kotlinx.coroutines.AbstractCoroutine.resumeWith(AbstractCoroutine.kt:101)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:47)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.BackupScheduleTest.concurrentFollowingRetriesCannotAppendDuplicateRequests(BackupScheduleTest.kt:202)
+2) repeatedFollowingKeepsOneRequestPerSourceOccurrenceAndGeneration(com.saldovault.app.BackupScheduleTest)
+java.lang.AssertionError: Retry appended a duplicate following request expected:<[1f2e7951-67fe-4408-b0aa-c6e66a4e26fb, 213bfb7c-10e6-45a2-9256-91cfe1b30c31]> but was:<[1f2e7951-67fe-4408-b0aa-c6e66a4e26fb, 213bfb7c-10e6-45a2-9256-91cfe1b30c31, 4a555db5-4027-4b26-9146-eed347bb99e2]>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.BackupScheduleTest$repeatedFollowingKeepsOneRequestPerSourceOccurrenceAndGeneration$1$1.invokeSuspend(BackupScheduleTest.kt:192)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.BackupScheduleTest.repeatedFollowingKeepsOneRequestPerSourceOccurrenceAndGeneration(BackupScheduleTest.kt:185)
+
+FAILURES!!!
+Tests run: 2,  Failures: 2
+
+
+INSTRUMENTATION_CODE: -1

@@ -1,0 +1,11 @@
+{
+  "result": "Original70-case run remains68pass/2failed, not a pass.",
+  "cause": "Test discovery selected all annotations in a mixed normal/phase class instead of reusing the accepted explicit selection.",
+  "refused": [
+    "com.saldovault.app.DriveUploadRecoveryTest#prepareInterruptedUploadForProcessRestart",
+    "com.saldovault.app.DriveUploadRecoveryTest#resumeInterruptedUploadInANewProcess"
+  ],
+  "guard": "Both fail in phaseRoot before mkdir/source/upload/checkpoint; no qa09Run supplied.",
+  "correction": "Reuse accepted explicit nonphased cases plus the two named new tests; no selector/assertion/timeout or product change.",
+  "source": "source-green-01.json"
+}

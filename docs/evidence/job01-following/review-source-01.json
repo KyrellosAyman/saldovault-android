@@ -1,0 +1,16 @@
+{
+  "base": "271bc14945c81c6738407f21098ecd9667c11069",
+  "source": "source-green-01.json",
+  "scope": "Read-only source review, no reviewer runtime or mutations.",
+  "remaining_p1_p2": 0,
+  "findings": [
+    "Stable generation/source-occurrence identity checked under existing mutex; no established new deadlock/cancellation/collision defect.",
+    "Owning tests inspect actual WorkManager IDs, concurrent retries, distinct occurrences and replacement generations."
+  ],
+  "remaining": [
+    "Cancelled/pruned requests",
+    "Cross-process and cross-store reconciliation",
+    "Broader release gates"
+  ],
+  "release_authorized": false
+}
