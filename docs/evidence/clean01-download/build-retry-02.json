@@ -1,0 +1,10 @@
+{
+  "scope": "One diagnostic build change: disable Kotlin incremental compilation, same source/tasks/toolchain/worker limit",
+  "failed_log": "build-green-01.log",
+  "observed": "Release Kotlin cannot resolve existing top-level fingerprint/backupPrivacy/nativeDriveTransport extensions; debug Kotlin compile succeeds. Those definitions and imports are still present. No source workaround or cache deletion.",
+  "retry_option": "-Pkotlin.incremental=false",
+  "source": "source-green-01.json",
+  "acceptance": "Only a complete successful retry can establish build acceptance; does not prove the internal compiler-cache cause.",
+  "retry02_result": "Rejected before compilation: unquoted PowerShell dotted property became a separate .incremental=false task. Original log preserved.",
+  "retry03": "Quote the exact -Pkotlin.incremental=false argument; same source and build tasks."
+}

@@ -6,6 +6,7 @@ import com.saldovault.app.data.VaultRepository
 import com.saldovault.app.data.fingerprint
 import com.saldovault.core.FramedBackup
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -137,10 +138,15 @@ class DriveFiles(private val context:Context,private val repo:VaultRepository,pr
             try { repo.guardBackupPrivacy(privacy);PortableBackup(context,repo).restore(file,password,expected,privacy) }finally { file.delete() }
         }finally { password.fill('\u0000') }
     }
-    private suspend fun download(token:String,id:String):File=withContext(Dispatchers.IO) {
-        require(Regex("[A-Za-z0-9_-]+").matches(id));val file=File.createTempFile("drive-",".svbackup",context.cacheDir)
-        try { transport.request("https://www.googleapis.com/drive/v3/files/$id?alt=media","GET",token,read={input->file.outputStream().use { out->
-            val buffer=ByteArray(65536);var size=0L;while(true){val n=input.read(buffer);if(n<0)break;size+=n;require(size<=FramedBackup.MAX_BYTES+4*1024*1024){"Backup exceeds limit"};out.write(buffer,0,n)}
-        } });file }catch(e:Exception){file.delete();throw e}
+    private suspend fun download(token:String,id:String):File {
+        var owned:File?=null
+        // Cancellation can be delivered as IO returns, before the caller owns the file.
+        try { return withContext(Dispatchers.IO) {
+            require(Regex("[A-Za-z0-9_-]+").matches(id));val file=File.createTempFile("drive-",".svbackup",context.cacheDir).also { owned=it }
+            val execution=currentCoroutineContext()
+            transport.request("https://www.googleapis.com/drive/v3/files/$id?alt=media","GET",token,read={input->file.outputStream().use { out->
+                val buffer=ByteArray(65536);var size=0L;while(true){execution.ensureActive();val n=input.read(buffer);if(n<0)break;size+=n;require(size<=FramedBackup.MAX_BYTES+4*1024*1024){"Backup exceeds limit"};out.write(buffer,0,n)}
+            } });file
+        } }catch(e:Exception){owned?.delete();throw e}
     }
 }

@@ -145,6 +145,46 @@ class PortableFeaturesTest {
     @Test fun ledgerWriteDuringCloudDownloadSurvivesLegacyRestore()=runBlocking { cloudRestoreGuard("write",true) }
     @Test fun ledgerChangedAfterCopyConfirmationMakesNoDriveRequest()=runBlocking { cloudRestoreGuard("confirm") }
     @Test fun ledgerWriteDuringIdentityLookupIsNeverOverwritten()=runBlocking { cloudRestoreGuard("identity") }
+    private suspend fun cancelledCloudDownload(duringRead:Boolean)=coroutineScope {
+        val directory=File(context.cacheDir,"clean01-${UUID.randomUUID()}").apply { check(mkdir()) }
+        val isolated=object:android.content.ContextWrapper(context) { override fun getCacheDir()=directory }
+        val unrelated=File(directory,"keep.unknown").apply { writeText("Synthetic unrelated file") }
+        val permission="clean01-${UUID.randomUUID()}"
+        repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account",DriveUploadCheckpoint.account(permission)).put("revision",UUID.randomUUID().toString()).toString()))
+        val privacy=repo.backupPrivacy();val fingerprint=repo.fingerprint();val binding=repo.dao.document("device:driveAccount")
+        val archive=PortableBackup(context,repo).create(password.toCharArray(),false).also { files+=it }
+        val bytes=archive.readBytes();val owner=AtomicReference<Job?>();var reads=0
+        val stream=object:DriveStreamTransport {
+            override fun request(url:String,method:String,token:String?,headers:Map<String,String>,length:Long,write:((java.io.OutputStream)->Unit)?,read:((java.io.InputStream)->Unit)?):SafeHttp.Response {
+                assertEquals("GET",method)
+                val input=object:java.io.ByteArrayInputStream(bytes) {
+                    override fun read(buffer:ByteArray,offset:Int,length:Int):Int {
+                        reads++;val count=super.read(buffer,offset,if(duringRead)minOf(length,8)else length)
+                        if(duringRead&&count>0)requireNotNull(owner.get()).cancel()
+                        return count
+                    }
+                }
+                input.use { requireNotNull(read).invoke(it) }
+                if(!duringRead)requireNotNull(owner.get()).cancel()
+                return SafeHttp.Response(200,emptyMap(),ByteArray(0))
+            }
+        }
+        val json=DriveJsonTransport { _,_,_,_->JSONObject().put("user",JSONObject().put("permissionId",permission)).toString().toByteArray() }
+        val secret=password.toCharArray()
+        val attempt=async(Dispatchers.Default) {
+            owner.set(currentCoroutineContext()[Job])
+            DriveFiles(isolated,repo,stream,json).restore("synthetic-token",ReviewedDriveCopy(DriveCopy("clean01_copy","Synthetic.svbackup","2026-10-24T00:00:00Z",true),privacy),secret)
+        }
+        try {
+            try { attempt.await();fail("Expected download cancellation") }catch(_:CancellationException){}
+            assertTrue(secret.all { it=='\u0000' });assertEquals(fingerprint,repo.fingerprint());assertEquals(binding,repo.dao.document("device:driveAccount"))
+            assertEquals("Cancelled download left encrypted staging",setOf(unrelated.name),directory.listFiles()!!.map { it.name }.toSet())
+            assertEquals("Synthetic unrelated file",unrelated.readText())
+            if(duringRead)assertEquals("Cancelled stream kept consuming bytes",1,reads)
+        }finally { withContext(NonCancellable){attempt.cancelAndJoin()};directory.deleteRecursively();bytes.fill(0) }
+    }
+    @Test fun cancelledCloudDownloadDeletesItsOwnPartialFile()=runBlocking { cancelledCloudDownload(true) }
+    @Test fun cancelledCloudDownloadDeletesItsFileBeforeCallerCanOwnIt()=runBlocking { cancelledCloudDownload(false) }
     @Test fun successfulCloudRestoreDisconnectsImportedConsentInBothFormatsAndLanguages()=runBlocking {
         for(legacy in listOf(false,true))for(ar in listOf(false,true)) {
             val permission="qa09-accepted-"+UUID.randomUUID();val account=DriveUploadCheckpoint.account(permission)
