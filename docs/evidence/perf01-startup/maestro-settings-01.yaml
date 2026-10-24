@@ -1,0 +1,16 @@
+appId: com.saldovault.app
+name: Startup preference query native settings regression
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Records|السجل
+- tapOn: Settings|الإعدادات
+- tapOn: Language|اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- runFlow:
+    file: ../../../.maestro/qa03-settings.yaml

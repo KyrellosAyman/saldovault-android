@@ -1,0 +1,27 @@
+{
+  "ticket": "PERF-01A",
+  "decision": "Keep exactly the one-line onStart preference-read change; parent PERF-01 remains a finding.",
+  "scope": "Synthetic API36 debug emulator,3 cold starts per build; sampled Home readiness only.",
+  "source": "source-candidate-01.json",
+  "baseline": "baseline-01.json",
+  "candidate": "candidate-01.json",
+  "comparison": {
+    "baseline_median_seconds": 16.516,
+    "candidate_median_seconds": 12.657,
+    "median_improvement_percent": 23.36522160329376,
+    "accepted": true
+  },
+  "native": "13/13 in226.345s:8 lifecycle/settings/first-run/navigation plus5 restore-staging methods.",
+  "maestro": "Standalone unchanged existing settings flow02 passes1/1 in73s,4 native images inspected.",
+  "failure_preserved": "Wrapper01 fails0/1 in79s at Settings despite matching accessibilityText and clickable parent in its own hierarchy. Wrapper prep/redundant relaunch omitted on02; child journey selectors/assertions/timeouts unchanged. Cause remains unproved.",
+  "build": "SUCCESS2m28s,28 app JVM executed/142 unchanged core reports reused, lint0errors/24warnings, debug/test/R8 compile.",
+  "packaging": "Unsigned ARM137709741/x86138894140bytes.11 native libraries per ABI and all non-dexopt assets are byte-identical to B baseline; native ELF alignment derives from that identical payload, ZIP16KB/package checked fresh. Debug signature and installed hashes match.",
+  "remaining": [
+    "Exact TTFD/CPU/lock root cause and large-wallet benchmarking",
+    "Original cold-loading/other UX findings",
+    "Full current financial/backup regression; B95 retains its own source scope",
+    "Full OS/ABI/accessibility/speech/hardware matrix",
+    "Current owner signing/minified runtime/update/recovery and live Google"
+  ],
+  "release_authorized": false
+}

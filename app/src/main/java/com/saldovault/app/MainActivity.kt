@@ -138,7 +138,7 @@ class MainActivity:FragmentActivity() {
         VaultJobs.refreshNow(this)
         val revision=lockPreference.revision
         lifecycleScope.launch {
-            val s=withContext(Dispatchers.IO){(application as VaultApp).repository.snapshot()}
+            val s=withContext(Dispatchers.IO){(application as VaultApp).repository.metadata(listOf("setting"))}
             arabicAppearance=s.setting("language","en")=="ar"
             darkAppearance=s.setting("theme","dark").let { it=="dark"||it=="system"&&(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES }
             // A delayed settings read must not undo a preference just changed in the UI.
