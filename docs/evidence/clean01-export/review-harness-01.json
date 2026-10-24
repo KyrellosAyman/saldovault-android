@@ -1,0 +1,6 @@
+{
+  "severity": "P2",
+  "finding": "Second/post-dismiss ActivityScenario.recreate does not await onStart IOappearance loading; Arabic assertion can fail or dismissedstate check pass before propernativeUIready.",
+  "runtime_scope": "Source finding. Baseline1/3 in113.772s fails both firstENdark guidance assertions before the later affectedArabic branch; normal/cancellation controlpasses. No producer edited duringruntime.",
+  "correction": "Reuse120second nav-home readiness+idle after later recreations, preserve initialcontrolledcallback-timeappearance update and all assertions/timeouts. Corrected test-only baseline must still reproduce."
+}

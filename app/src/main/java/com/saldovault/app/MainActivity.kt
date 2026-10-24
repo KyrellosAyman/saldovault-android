@@ -27,6 +27,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private const val EXPORT_INTERRUPTED="export-interrupted"
+
 class MainActivity:FragmentActivity() {
     private var onToken:((String)->Unit)?=null
     private var locked by mutableStateOf(true)
@@ -76,6 +78,7 @@ class MainActivity:FragmentActivity() {
     private var fileHandler:((java.io.File)->Unit)?=null
     private val createArchive=registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri->
         val file=outputFile;outputFile=null
+        if(uri!=null&&file==null)error=EXPORT_INTERRUPTED
         if(file!=null)lifecycleScope.launch(Dispatchers.IO) {
             try { if(uri!=null)requireNotNull(contentResolver.openOutputStream(uri)).use { out->file.inputStream().use { it.copyTo(out) } } }
             catch(e:Exception){withContext(Dispatchers.Main){error=trDeviceMessage(arabicAppearance,"Backup file could not be saved. Try another location.","تعذر حفظ ملف النسخة. جرّب مكاناً آخر.")}}
@@ -104,6 +107,7 @@ class MainActivity:FragmentActivity() {
     }
     private val createBackup=registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val data=outputBytes;outputBytes=null
+        if(uri!=null&&data==null)error=EXPORT_INTERRUPTED
         if(uri!=null&&data!=null)lifecycleScope.launch {
             runCatching { withContext(Dispatchers.IO){requireNotNull(contentResolver.openOutputStream(uri)).use { it.write(data) }} }
                 .onFailure { error=trDeviceMessage(arabicAppearance,"File could not be saved. Try another location.","تعذر حفظ الملف. جرّب مكاناً آخر.") }
@@ -120,6 +124,7 @@ class MainActivity:FragmentActivity() {
     }
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
+        if(savedInstanceState?.getBoolean("exportInterrupted")==true)error=EXPORT_INTERRUPTED
         needsAccessSetup=getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).getInt("completed",0)<AccessPlan.version
         accessStep=savedInstanceState?.getInt("accessStep",-1)?:-1;accessSetupBusy=accessStep>=0
         // Hide financial content in screenshots, screen sharing and task-switcher previews by default.
@@ -128,10 +133,10 @@ class MainActivity:FragmentActivity() {
             if(opening)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){CircularProgressIndicator();Spacer(Modifier.height(24.dp));Text("Opening your ledger · جارٍ فتح السجل")}}
             else if(locked)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){Text("SaldoVault",style=MaterialTheme.typography.headlineLarge);Text("Your private ledger · سجلك المالي الخاص");Spacer(Modifier.height(24.dp));Button(onClick=::unlock){Text("Unlock / فتح")};lockError?.let { Text(it) }}}
             else VaultUi(this)
-            error?.let { message->AlertDialog(onDismissRequest={error=null},title={Text("SaldoVault")},text={Text(message)},confirmButton={TextButton(onClick={error=null}){Text(if(arabicAppearance)"حسناً"else"OK")}}) }
+            error?.let { message->AlertDialog(onDismissRequest={error=null},title={Text("SaldoVault")},text={Text(if(message==EXPORT_INTERRUPTED)trDeviceMessage(arabicAppearance,"Export interrupted. Export again.","توقّف التصدير. صدّر الملف من جديد.")else message)},confirmButton={TextButton(onClick={error=null}){Text(if(arabicAppearance)"حسناً"else"OK")}}) }
         } }
     }
-    override fun onSaveInstanceState(outState:Bundle){outState.putInt("accessStep",accessStep);super.onSaveInstanceState(outState)}
+    override fun onSaveInstanceState(outState:Bundle){outState.putInt("accessStep",accessStep);outState.putBoolean("exportInterrupted",error==EXPORT_INTERRUPTED);super.onSaveInstanceState(outState)}
     override fun onResume(){super.onResume();permissionRevision++}
     override fun onStart() {
         super.onStart()
