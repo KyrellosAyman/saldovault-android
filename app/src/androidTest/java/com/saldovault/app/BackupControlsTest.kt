@@ -25,7 +25,7 @@ class BackupControlsTest {
     private val finished=CompletableDeferred<Unit>()
     private val repo get()=(InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as VaultApp).repository
     @Before fun prepare() {
-        runBlocking { repo.seed();repo.setting("language","en");repo.setting("theme","dark");repo.setting("appLock","false");repo.setting("privacyScreen","false") }
+        runBlocking { withTimeout(20000){(InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as VaultApp).scope.coroutineContext[Job]!!.children.toList().forEach { it.join() }};repo.seed();repo.setting("language","en");repo.setting("theme","dark");repo.setting("appLock","false");repo.setting("privacyScreen","false") }
         scenario=ActivityScenario.launch(MainActivity::class.java)
         ui.waitUntil(120000){ui.onAllNodesWithTag("nav-home").fetchSemanticsNodes().isNotEmpty()}
         scenario.onActivity { model=ViewModelProvider(it)[VaultModel::class.java] }
@@ -40,12 +40,29 @@ class BackupControlsTest {
     }
     private fun waitForKeyboard(visible:Boolean) {
         var previous=-1;var unchangedAt=android.os.SystemClock.uptimeMillis()
-        ui.waitUntil(15000) {
+        try { ui.waitUntil(15000) {
             var bottom=0
             scenario.onActivity { bottom=androidx.core.view.ViewCompat.getRootWindowInsets(it.window.decorView)?.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime())?.bottom?:0 }
             val now=android.os.SystemClock.uptimeMillis()
             if(bottom!=previous){previous=bottom;unchangedAt=now}
             (if(visible)bottom>0 else bottom==0)&&now-unchangedAt>=300
+        } }catch(failure:ComposeTimeoutException) {
+            runCatching {
+                val instrumentation=InstrumentationRegistry.getInstrumentation();val automation=instrumentation.uiAutomation
+                val name="qa09-ime-${java.util.UUID.randomUUID()}";val context=instrumentation.targetContext
+                val report=org.json.JSONObject().put("expectedVisible",visible).put("language",model.state.value?.setting("language","en")).put("theme",model.state.value?.setting("theme","dark"))
+                scenario.onActivity { activity->
+                    val decor=activity.window.decorView;val insets=androidx.core.view.ViewCompat.getRootWindowInsets(decor)
+                    report.put("windowFocus",activity.hasWindowFocus()).put("decorHeight",decor.height).put("imeBottom",insets?.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime())?.bottom).put("imeVisible",insets?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())).put("focusedViewClass",activity.currentFocus?.javaClass?.name).put("softInputMode",activity.window.attributes.softInputMode)
+                }
+                val focus=automation.rootInActiveWindow?.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT);val bounds=android.graphics.Rect();focus?.getBoundsInScreen(bounds)
+                report.put("nativeFocusClass",focus?.className?.toString()).put("nativeFocusBounds",bounds.toShortString())
+                automation.takeScreenshot()?.let { image->try { java.io.File(context.filesDir,"$name.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) } }finally { image.recycle() } }
+                java.io.File(context.filesDir,"$name.json").writeText(report.toString(2))
+                report.put("editableCount",ui.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().size).put("focusedEditableCount",ui.onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes().size)
+                java.io.File(context.filesDir,"$name.json").writeText(report.toString(2))
+            }.onFailure { android.util.Log.w("SaldoVaultQA","Keyboard diagnostic failed",it) }
+            throw failure
         }
         ui.waitForIdle()
     }
@@ -101,6 +118,26 @@ class BackupControlsTest {
             if(original==null)atomic.delete()else { val output=atomic.startWrite();try { output.write(original);atomic.finishWrite(output) }catch(e:Exception){atomic.failWrite(output);throw e} }
             original?.fill(0);secret.fill('\u0000')
             assertEquals(before,repo.fingerprint())
+        } } }
+    }
+    @Test fun interruptedScheduleGuidanceIsVisibleInFourModes() {
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        val keys=listOf("language","theme","backupEnabled","backupLastError")
+        val prior=runBlocking { keys.associateWith { repo.dao.document("setting:$it") } };val before=runBlocking { repo.fingerprint() }
+        val folder=java.io.File(context.filesDir,"qa-job01-reconcile").apply { mkdirs() };val suffix=java.util.UUID.randomUUID().toString().take(8)
+        try {
+            openBackup()
+            for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
+                runBlocking { repo.db.withTransaction { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",theme);repo.setting("backupEnabled","false");repo.setting("backupLastError","backup-schedule-interrupted") } }
+                ui.waitUntil(10000){model.state.value?.let { it.setting("language","en")== (if(ar)"ar"else"en")&&it.setting("theme","dark")==theme&&it.setting("backupLastError","")=="backup-schedule-interrupted" }==true}
+                val guidance=if(ar)"توقف النسخ المجدول. راجع الجدول وفعّله من جديد."else"Scheduled backup was interrupted. Review the schedule and enable it again."
+                ui.onNodeWithText(guidance).performScrollTo().assertIsDisplayed()
+                assertEquals("backup-schedule-interrupted",runBlocking { repo.metadata(listOf("setting")).setting("backupLastError","") })
+                val image=ui.stableNativeScreenshot(InstrumentationRegistry.getInstrumentation().uiAutomation)
+                try { java.io.File(folder,"$suffix-${if(ar)"ar"else"en"}-$theme.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
+            }
+        }finally { runBlocking { withContext(NonCancellable) {
+            repo.db.withTransaction { prior.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) } };assertEquals(before,repo.fingerprint())
         } } }
     }
     @Test fun savedRestoreGuidanceFollowsCurrentLanguageWithoutRewritingStatus() {

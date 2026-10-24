@@ -1,5 +1,9 @@
 # Development22 validation
 
+JOB-01C1 now has bounded helper/guidance acceptance on the later source pinned in evidence/job01-reconcile/source-green-01.json and evidence/qa09b-ime/source-diagnostic-02.json. Four real WorkManager contracts fail1/4 on the explicitly scaffolded no-op baseline, then focused repair/guidance5/5 passes. A first40-case regression fails39/40 on a15-second keyboard appearance timeout; that original failure remains open as QA-09B-IME1. Failure-only diagnostics preserve unchanged test behavior. The isolated case1/1 in19.183s and same full selection40/40 in133.071s pass without reproducing it. New guidance140%1/1 in6.042s and unchanged native Maestro keyboard1/1 in59s pass;14 current originals reviewed. No keyboard cause/fix claim. See JOB01_RECONCILE.md and QA09B_KEYBOARD.md.
+
+The C1 production build2m35s executes28 app JVM cases and reuses142 unchanged core reports, with zero failures/errors/skips; lint0errors/24warnings, debug/test/R8 compile. Current unsigned ARM137726125bytes SHA2564c76b7ae17227d8c944668bd9eab520b452d6139283442710150ba945616e4ba and x86138910524bytes SHA256eabdc502a8e9f57b6998280f1df13fc1f759f62e9faf7ddef163f8d28b9cfcfb remain below150MB. Package/signature/11ELF/ZIP16KB,37 unchanged native/assets per ABI and final installed debug/test hashes pass. Actual interrupted-process startup, pruning/reboot/powerloss and parent JOB-01 remain separate. No signed22 or publication acceptance.
+
 Unpublished0.1.0-dev.22/code22, packagecom.saldovault.app, schema1. Latest private TEST is21; its source/tag/assets remain immutable.
 
 L10N-01A fixes the native mismatch observed in signed21: an older English restore-completion status stayed English after switching the page to Arabic, and the converse also failed. The working identity is0.1.0-dev.22/code22/schema1. Published21 stays immutable and excludes this change.

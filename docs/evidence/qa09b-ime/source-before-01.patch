@@ -1,0 +1,40 @@
+diff --git a/app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt b/app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt
+index 58ae6b7..f70f07e 100644
+--- a/app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt
+@@ -25,7 +25,7 @@ class BackupControlsTest {
+     private val finished=CompletableDeferred<Unit>()
+     private val repo get()=(InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as VaultApp).repository
+     @Before fun prepare() {
+-        runBlocking { repo.seed();repo.setting("language","en");repo.setting("theme","dark");repo.setting("appLock","false");repo.setting("privacyScreen","false") }
++        runBlocking { withTimeout(20000){(InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as VaultApp).scope.coroutineContext[Job]!!.children.toList().forEach { it.join() }};repo.seed();repo.setting("language","en");repo.setting("theme","dark");repo.setting("appLock","false");repo.setting("privacyScreen","false") }
+         scenario=ActivityScenario.launch(MainActivity::class.java)
+         ui.waitUntil(120000){ui.onAllNodesWithTag("nav-home").fetchSemanticsNodes().isNotEmpty()}
+         scenario.onActivity { model=ViewModelProvider(it)[VaultModel::class.java] }
+@@ -103,6 +103,26 @@ class BackupControlsTest {
+             assertEquals(before,repo.fingerprint())
+         } } }
+     }
++    @Test fun interruptedScheduleGuidanceIsVisibleInFourModes() {
++        val context=InstrumentationRegistry.getInstrumentation().targetContext
++        val keys=listOf("language","theme","backupEnabled","backupLastError")
++        val prior=runBlocking { keys.associateWith { repo.dao.document("setting:$it") } };val before=runBlocking { repo.fingerprint() }
++        val folder=java.io.File(context.filesDir,"qa-job01-reconcile").apply { mkdirs() };val suffix=java.util.UUID.randomUUID().toString().take(8)
++        try {
++            openBackup()
++            for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
++                runBlocking { repo.db.withTransaction { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",theme);repo.setting("backupEnabled","false");repo.setting("backupLastError","backup-schedule-interrupted") } }
++                ui.waitUntil(10000){model.state.value?.let { it.setting("language","en")== (if(ar)"ar"else"en")&&it.setting("theme","dark")==theme&&it.setting("backupLastError","")=="backup-schedule-interrupted" }==true}
++                val guidance=if(ar)"توقف النسخ المجدول. راجع الجدول وفعّله من جديد."else"Scheduled backup was interrupted. Review the schedule and enable it again."
++                ui.onNodeWithText(guidance).performScrollTo().assertIsDisplayed()
++                assertEquals("backup-schedule-interrupted",runBlocking { repo.metadata(listOf("setting")).setting("backupLastError","") })
++                val image=ui.stableNativeScreenshot(InstrumentationRegistry.getInstrumentation().uiAutomation)
++                try { java.io.File(folder,"$suffix-${if(ar)"ar"else"en"}-$theme.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
++            }
++        }finally { runBlocking { withContext(NonCancellable) {
++            repo.db.withTransaction { prior.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) } };assertEquals(before,repo.fingerprint())
++        } } }
++    }
+     @Test fun savedRestoreGuidanceFollowsCurrentLanguageWithoutRewritingStatus() {
+         val context=InstrumentationRegistry.getInstrumentation().targetContext
+         check(android.os.Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)

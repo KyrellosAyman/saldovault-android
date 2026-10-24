@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.room.withTransaction
 import com.saldovault.app.data.*
 import com.saldovault.app.integration.VaultJobs
+import com.saldovault.app.integration.BackupSchedule
 import com.saldovault.app.integration.PortableBackup
 import kotlinx.coroutines.*
 
@@ -29,6 +30,10 @@ class VaultApp:Application() {
                     repository.dao.document(row.copy(payload=j.put("status","interrupted").toString()))
                 }
             }
+        }
+        runCatching { BackupSchedule.reconcile(this@VaultApp,repository) }.onFailure {
+            if(it is CancellationException)throw it
+            android.util.Log.w("SaldoVault","Backup schedule recovery deferred")
         }
         VaultJobs.install(this@VaultApp)
     } }

@@ -40,6 +40,7 @@ class DriveAccountChanged:IllegalArgumentException("Google account changed. Reco
 class DriveConnectionRequired:IllegalStateException("Connect Google Drive first")
 private class BackupSecretUnavailable:IllegalStateException("Recovery secret is unavailable")
 internal const val BACKUP_SECRET_UNAVAILABLE="backup-secret-unavailable"
+internal const val BACKUP_SCHEDULE_INTERRUPTED="backup-schedule-interrupted"
 internal fun driveConnectionMessage(arabic:Boolean)=if(arabic)"اربط Google Drive أولاً لاستخدام النسخ السحابية."else"Connect Google Drive before using cloud backups."
 internal fun driveAccountChangedMessage(arabic:Boolean)=if(arabic)"تغير حساب جوجل. اضغط ربط لمراجعة نسخ هذا الحساب."else"Google account changed. Tap Connect to review this account's backups."
 internal fun restoreCompleteMessage(arabic:Boolean)=if(arabic)"تمت الاستعادة. أعد ربط Drive وفعّل النسخ المجدول وقفل التطبيق على هذا الهاتف."else"Restore complete. Reconnect Drive and re-enable scheduled backup and app lock on this phone."
@@ -146,6 +147,27 @@ object BackupSchedule {
         }
         if(changed)WorkManager.getInstance(context).cancelUniqueWork("drive-backup").await()
         repo.guardBackupPrivacy(privacy);privacy
+    }
+    suspend fun reconcile(context:Context,repo:VaultRepository)=changes.withLock {
+        val privacy=repo.backupPrivacy();val settings=repo.metadata(listOf("setting"))
+        val generation=settings.setting("backupGeneration","");val enabled=settings.setting("backupEnabled","false")=="true"
+        val work=WorkManager.getInstance(context)
+        val active=work.getWorkInfosForUniqueWorkFlow("drive-backup").first().filter { !it.state.isFinished }
+        if(enabled&&generation.isNotBlank()&&active.any { info->info.tags.any { it=="drive-start:$generation"||it.startsWith("drive-following:$generation:") } })return@withLock
+        if(!enabled&&active.isEmpty())return@withLock
+        val owns=repo.db.withTransaction {
+            repo.guardBackupPrivacy(privacy)
+            val current=repo.metadata(listOf("setting"))
+            if(current.setting("backupGeneration","")!=generation||current.setting("backupEnabled","false")!=settings.setting("backupEnabled","false"))false
+            else {
+                if(enabled) {
+                    repo.setting("backupGeneration",UUID.randomUUID().toString());repo.setting("backupEnabled","false")
+                    repo.setting("backupLastError",BACKUP_SCHEDULE_INTERRUPTED)
+                }
+                true
+            }
+        }
+        if(owns)work.cancelUniqueWork("drive-backup").await()
     }
     suspend fun disable(context:Context,repo:VaultRepository) {
         changes.withLock {

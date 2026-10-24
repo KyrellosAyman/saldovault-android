@@ -20,6 +20,9 @@ class BackupScheduleTest {
     private val context get()=InstrumentationRegistry.getInstrumentation().targetContext
     private val repo get()=(context.applicationContext as VaultApp).repository
     private val work get()=WorkManager.getInstance(context)
+    @Before fun awaitStartup():Unit=runBlocking {
+        withTimeout(20000){(context.applicationContext as VaultApp).scope.coroutineContext[Job]!!.children.toList().forEach { it.join() }}
+    }
     private fun jobs()=work.getWorkInfosForUniqueWork("drive-backup").get(10,TimeUnit.SECONDS)
     private suspend fun enabled()=repo.metadata(listOf("setting")).setting("backupEnabled","false")=="true"
     private suspend fun generation()=repo.metadata(listOf("setting")).setting("backupGeneration","")
@@ -32,7 +35,7 @@ class BackupScheduleTest {
     private suspend fun isolated(block:suspend ()->Unit) {
         assertTrue(android.os.Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         assertTrue("Requires an isolated emulator without an active Drive schedule",jobs().none { !it.state.isFinished })
-        val keys=listOf("backupGeneration","backupEnabled","backupUnit","backupEvery","backupDay","backupWeekday","backupTime","backupWifi","driveConnected")
+        val keys=listOf("backupGeneration","backupEnabled","backupUnit","backupEvery","backupDay","backupWeekday","backupTime","backupWifi","driveConnected","backupLastError","backupLastSuccess","backupRetentionError")
         val prior=keys.associateWith { repo.dao.document("setting:$it") };val before=repo.snapshot().entries
         val account=repo.dao.document("device:driveAccount")
         val initial=jobs().map { it.id }.toSet()
@@ -49,6 +52,37 @@ class BackupScheduleTest {
         } }
     }
 
+    private suspend fun startupReconciliation(mode:String) {
+        repo.restoreEpoch();val original=repo.fingerprint()
+        isolated {
+            enable()
+            if(mode=="cancelled")work.cancelUniqueWork("drive-backup").await()
+            if(mode=="old")repo.setting("backupGeneration",UUID.randomUUID().toString())
+            if(mode=="disabled")repo.setting("backupEnabled","false")
+            val current=generation();val settings=repo.metadata(listOf("setting"));val before=repo.fingerprint()
+            val active=jobs().filter { !it.state.isFinished }.map { it.id };val account=repo.dao.document("device:driveAccount")
+            val file=java.io.File(context.noBackupFilesDir,"backup-secret.v1");val sealed=file.readBytes()
+            try {
+                BackupSchedule.reconcile(context,repo)
+                if(mode=="current") {
+                    assertTrue(enabled());assertEquals(current,generation());assertEquals(active,jobs().filter { !it.state.isFinished }.map { it.id });assertEquals(before,repo.fingerprint())
+                }else if(mode=="disabled") {
+                    assertFalse(enabled());assertEquals(current,generation());assertTrue("Disabled schedule retained active work",jobs().none { !it.state.isFinished });assertEquals(before,repo.fingerprint())
+                }else {
+                    assertFalse("Interrupted schedule must not still claim to be enabled",enabled());assertNotEquals(current,generation());assertTrue(jobs().none { !it.state.isFinished })
+                    assertEquals("backup-schedule-interrupted",repo.metadata(listOf("setting")).setting("backupLastError",""))
+                }
+                assertEquals(account,repo.dao.document("device:driveAccount"));assertArrayEquals("Startup must not read or replace the sealed secret",sealed,file.readBytes())
+                for(key in listOf("backupUnit","backupEvery","backupDay","backupWeekday","backupTime","backupWifi","backupLastSuccess","backupRetentionError"))assertEquals("Changed unrelated $key",settings.setting(key,""),repo.metadata(listOf("setting")).setting(key,""))
+                val after=repo.fingerprint();BackupSchedule.reconcile(context,repo);assertEquals("Reconciliation must be idempotent",after,repo.fingerprint())
+            }finally { sealed.fill(0) }
+        }
+        assertEquals("Startup reconciliation fixture changed the wallet",original,repo.fingerprint())
+    }
+    @Test fun startupKeepsCurrentScheduledWork()=runBlocking { startupReconciliation("current") }
+    @Test fun startupStopsCancelledEnabledGeneration()=runBlocking { startupReconciliation("cancelled") }
+    @Test fun startupStopsGenerationWithOnlyOldActiveWork()=runBlocking { startupReconciliation("old") }
+    @Test fun startupCancelsWorkLeftAfterDisableCommit()=runBlocking { startupReconciliation("disabled") }
     @Test fun staleCloudCallbackCannotEnableANewScheduleOrReplaceItsSecret()=runBlocking {
         isolated {
             repo.dao.document(DocumentRow("device:driveAccount","device",org.json.JSONObject().put("account","a".repeat(64)).put("revision",UUID.randomUUID().toString()).toString()))

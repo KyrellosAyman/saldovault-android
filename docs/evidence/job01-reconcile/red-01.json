@@ -1,0 +1,33 @@
+{
+  "log": "docs\\evidence\\job01-reconcile\\red-01.txt",
+  "expected": 4,
+  "completed_cases": 4,
+  "passed": 1,
+  "failed": 3,
+  "skipped": 0,
+  "runner_completed": true,
+  "all_passed": false,
+  "cases": [
+    {
+      "test": "com.saldovault.app.BackupScheduleTest#startupStopsGenerationWithOnlyOldActiveWork",
+      "status_code": -2,
+      "passed": false
+    },
+    {
+      "test": "com.saldovault.app.BackupScheduleTest#startupKeepsCurrentScheduledWork",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.BackupScheduleTest#startupCancelsWorkLeftAfterDisableCommit",
+      "status_code": -2,
+      "passed": false
+    },
+    {
+      "test": "com.saldovault.app.BackupScheduleTest#startupStopsCancelledEnabledGeneration",
+      "status_code": -2,
+      "passed": false
+    }
+  ],
+  "release_authorized": false
+}
