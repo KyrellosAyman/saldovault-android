@@ -1,0 +1,15 @@
+{
+  "ticket": "SEC-02B",
+  "decision": "Accept bounded real isolatedSQLCipher reopening on synthetic debug emulator; parentSEC-02 remains a finding.",
+  "source": "source-01.json",
+  "native": "8/8 in6.829s, completeOK8/nofailures/errors/skips:3 new real-reopen and5 existing helper cases.",
+  "behavior": "Actual encrypted wallet opens without reseeding after normal and validbackup recovery over missing/damagedbase, preserving exact fingerprint/two records/87500minorEGP/keyciphertext. Corruptbackup/missingkey refusal preserves every closedDB/keyfile; original wallet reopens after scoped fault removal. App fingerprint unchanged and successfulUUIDroots removed; failed fixtures would remain.",
+  "build": "Test-only APK compile47s; debug and both unsignedconsumerAPKs byte-identical acceptedB2. Consumer sizes137726125/138910524bytes and prior production JVM/lint/package/Maestro evidence keep B2 scope. No unnecessary repeated broad/UI tests or new production checks claimed.",
+  "review": "Independent source/evidence review no scopedP1/P2. Exact installed app/newtest hashes verified.",
+  "remaining": [
+    "ActualKeystoreloss/invalidation",
+    "Process/power-loss durability and historical wallet-loss cause",
+    "Independent-device recovery, all remaining UX/integration/speech/liveGoogle/signed-minified-ARM gates"
+  ],
+  "release_authorized": false
+}

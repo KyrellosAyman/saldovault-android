@@ -1,0 +1,53 @@
+{
+  "log": "docs\\evidence\\sec02-reopen\\native-01.txt",
+  "expected": 8,
+  "completed_cases": 8,
+  "passed": 8,
+  "failed": 0,
+  "skipped": 0,
+  "runner_completed": true,
+  "all_passed": true,
+  "cases": [
+    {
+      "test": "com.saldovault.app.DatabaseReopenTest#corruptBackupRefusesWithoutChangingEncryptedDatabaseOrKeys",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DatabaseReopenTest#missingKeyRefusesReplacementOverRealEncryptedDatabase",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DatabaseReopenTest#normalAndRecoveredKeysReopenTheExactEncryptedLedger",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DatabaseKeyRecoveryTest#missingAndCorruptKeysNeverGenerateReplacementOverWallet",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DatabaseKeyRecoveryTest#validBackupRecoversTheExactKeyOverMissingAndDamagedBases",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DatabaseKeyRecoveryTest#corruptBackupRefusalPreservesBothKeyFiles",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DatabaseKeyRecoveryTest#authenticatedWrongLengthBaseRefusesWithoutMutation",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.DatabaseKeyRecoveryTest#authenticatedWrongLengthBackupCannotReplaceKey",
+      "status_code": 0,
+      "passed": true
+    }
+  ],
+  "release_authorized": false
+}

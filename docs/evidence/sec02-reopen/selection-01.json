@@ -1,0 +1,13 @@
+{
+  "cases": [
+    "com.saldovault.app.DatabaseReopenTest#normalAndRecoveredKeysReopenTheExactEncryptedLedger",
+    "com.saldovault.app.DatabaseReopenTest#corruptBackupRefusesWithoutChangingEncryptedDatabaseOrKeys",
+    "com.saldovault.app.DatabaseReopenTest#missingKeyRefusesReplacementOverRealEncryptedDatabase",
+    "com.saldovault.app.DatabaseKeyRecoveryTest#corruptBackupRefusalPreservesBothKeyFiles",
+    "com.saldovault.app.DatabaseKeyRecoveryTest#authenticatedWrongLengthBackupCannotReplaceKey",
+    "com.saldovault.app.DatabaseKeyRecoveryTest#authenticatedWrongLengthBaseRefusesWithoutMutation",
+    "com.saldovault.app.DatabaseKeyRecoveryTest#validBackupRecoversTheExactKeyOverMissingAndDamagedBases",
+    "com.saldovault.app.DatabaseKeyRecoveryTest#missingAndCorruptKeysNeverGenerateReplacementOverWallet"
+  ],
+  "scope": "Three explicit real-reopen cases and five accepted helper cases; no phase discovery"
+}
