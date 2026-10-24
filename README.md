@@ -1,4 +1,4 @@
-Current development22 TEST: [signed emulator qualification](docs/DEV22_OWNER_TEST.md) and [fresh local recovery](docs/DEV22_FRESH_RECOVERY.md), publication pending. Latest published TEST is [development21](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.21). Both22 candidates stay below150MB, speech is unchanged/experimental, ARM remains BUILD-ONLY and final release is withheld.
+Current private update: [Development22 experimental TEST](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.22). Both owner-signed APKs and both metadata files were actually downloaded and their hashes match. Signed x86 emulator update/fresh local recovery are qualified in [DEV22_OWNER_TEST.md](docs/DEV22_OWNER_TEST.md); ARM is BUILD-ONLY. Bundled speech remains experimental, and final release is withheld.
 
 # SaldoVault Android
 
@@ -24,7 +24,7 @@ No cloud inference, telemetry or paid runtime endpoint is permitted. Google auth
 
 Development17 bundles Base Q5_1 plus Streaming Tiny Arabic, selecting a recognizer from the audio language. The measured mixed/Arabic diagnostic improves while preserving the English control; errors remain substantial and draft review is mandatory. Base uses Vulkan where supported; Arabic uses its supported CPU runtime and Base retains tested CPU fallback. The ledger now requests durable transaction syncing. Gradle verifies weights as build inputs; users have no additional recognition download or paid speech service. Exact identities, emulator results, failed attempts and remaining gates are in [DEV17_VALIDATION.md](docs/DEV17_VALIDATION.md) and [the hybrid ticket](docs/QA04_HYBRID_BUNDLED.md). No perfect-recognition or low-end speed claim is made.
 
-Latest private test update: [development21](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.21), with all four actual download hashes verified. Development22 has current signed emulator qualification; its publication is pending. Consumer candidates137.79MB ARM64/138.98MB x86 stay below150MB. Sequential acceptance tickets are in [QA_TICKETS.md](docs/QA_TICKETS.md).
+Latest private test update: [development22](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.22), qualification commit cae27dfff6a369181b87ed85cfb9afa176dd546e, APK code source20b485e. ARM137.79MB/x86138.98MB stay below150MB; all four actual download hashes are verified. Exact signed runtime scopes and remaining gates are in [DEV22_VALIDATION.md](docs/DEV22_VALIDATION.md). Sequential tickets are in [QA_TICKETS.md](docs/QA_TICKETS.md).
 
 ## Version and release policy
 

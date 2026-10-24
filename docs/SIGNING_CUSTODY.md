@@ -1,8 +1,10 @@
 # Release signing custody
 
+Current Desktop status,24October2026: development22 is published privately as an owner-signed experimental TEST at cae27dfff6a369181b87ed85cfb9afa176dd546e. The pinned certificate is unchanged. Both actual APK downloads and both metadata downloads match exact sizes/SHA256. Bounded signed x86 update, same-install and fresh local recovery are separately recorded in DEV22_OWNER_TEST.md and DEV22_FRESH_RECOVERY.md; ARM64 is BUILD-ONLY. See evidence/dev22-owner/publication-01.json. No final release is approved.
+
 A dedicated RSA4096/SHA256withRSA release signer was generated once and privately backed up in `SaldoVault-Signing-Recovery.zip`. That package contains the encrypted PKCS12 key, password, public certificate and recovery instructions. Keep it confidential, store an independent secure copy, and never extract private material inside the source repository. The wallet recovery secret is unrelated to this signing password. Public certificate fingerprints are in `evidence/release-certificate.json` and `OAUTH_SETUP.md`.
 
-Current Desktop status,24October2026: development21 is published privately as an experimental owner-signed TEST, using the same pinned certificate. Both actual APK downloads match their published hashes. The x86 signed20to21 emulator update and same-install recovery are bounded acceptance only; ARM64 remains BUILD-ONLY. See DEV21_OWNER_TEST.md and evidence/dev21-owner/publication-01.json. No final release is approved.
+Historical Desktop status,24October2026: development21 is published privately as an experimental owner-signed TEST, using the same pinned certificate. Both actual APK downloads match their published hashes. The x86 signed20to21 emulator update and same-install recovery are bounded acceptance only; ARM64 remains BUILD-ONLY. See DEV21_OWNER_TEST.md and evidence/dev21-owner/publication-01.json. No final release is approved.
 
 Historical Desktop status,22October2026: development16 was published privately as an owner-signed experimental test APK. Development16 candidate07 has the same pinned signer and passed package/alignment inspection; its signed runtime update/recovery is tracked separately in DEV16_VALIDATION.md. No final release is approved.
 

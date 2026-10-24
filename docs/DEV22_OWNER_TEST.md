@@ -1,6 +1,6 @@
 # Development22 signed TEST qualification
 
-Package com.saldovault.app, version0.1.0-dev.22/code22, schema1. APK code source is 20b485ef14dc647abdc8d1be4fd8fb8635b4bf19. Later qualification work changes only QA flows, documentation and evidence. Publication is pending. This is an experimental TEST, with final release withheld.
+Package com.saldovault.app, version0.1.0-dev.22/code22, schema1. APK code source is 20b485ef14dc647abdc8d1be4fd8fb8635b4bf19. Later qualification work changes only QA flows, documentation and evidence. Published privately as [v0.1.0-dev.22](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.22) at qualification commit cae27dfff6a369181b87ed85cfb9afa176dd546e. Both APKs and both metadata files were actually downloaded, with sizes/hashes, release author/uploader, prerelease status and remote tag verified. See [publication-01.json](evidence/dev22-owner/publication-01.json). This is an experimental TEST, with final release withheld.
 
 Both APKs use the existing pinned owner certificate. ARM64 is137791484 bytes, SHA256 b2583edbb07f076158eaa9fef7533d63529c68644ce778dc1dcdf700326c7184. It is BUILD-ONLY. x86_64 is138975195 bytes, SHA256 1f426126893c596c1157627695793db749155bb3e99d2a3c94fe15711c2086fc. Both pass the150000000-byte limit, package/version, signature,11 ELF alignments per ABI and ZIP16KB packaging. All37 native/non-dexopt assets per ABI match the preceding signed build, including bundled recognition weights. No model or accuracy change is claimed.
 

@@ -2,7 +2,7 @@
 
 Work one ticket at a time. Finish its stated acceptance checks before starting the next. Record new unrelated findings here rather than expanding the active fix. Data-loss/security failures block delivery. No physical-phone action or paid service is authorized.
 
-The working source is development22/code22, schema1, pinned owner signer. Latest published TEST is development21. Current22 signed emulator qualification and fresh local recovery are recorded in DEV22_OWNER_TEST.md and DEV22_FRESH_RECOVERY.md; publication is pending. All earlier ticket results retain their original exact scope. ARM64 remains BUILD-ONLY and final gates remain open.
+The working source is development22/code22, schema1, pinned owner signer. Latest published TEST is development22, with all four actual download hashes verified. Current22 signed emulator qualification and fresh local recovery are recorded in DEV22_OWNER_TEST.md and DEV22_FRESH_RECOVERY.md. All earlier ticket results retain their original exact scope. ARM64 remains BUILD-ONLY and final gates remain open.
 
 ## QA-01: Readable disabled controls
 
@@ -129,3 +129,10 @@ CLEAN-01F is QA-only on the exact FX03A green02 outputs: real DocumentsUI cancel
 ## BKP-03A: Fresh local recovery and original PCM roundtrip
 
 Accepted only for signed22 x86/API36/4KB English/dark/normal-font scope. A genuinely fresh offline AVD has no prior package; only APK and encrypted archives are transferred. Wrong secret/corruption preserve the empty destination; native restore recovers the known records/tags/icon/balance. Native re-export and actual core comparison require identical audio names/sizes/SHA256, one64000-byte PCM entry. Maestro103s/39s and actual cold restart pass. Three protected frames are excluded from content review. Parent BKP-03 remains open for Drive reauthorization, meaningful lock/schedule reset and broader image metadata. Actual playback and full ledger fingerprint are unverified. See DEV22_FRESH_RECOVERY.md.
+
+
+## UX-01B: Separate Add from ledger actions
+
+Active, no production correction yet. Actual signed22 native pixels show Add covering the Review outline. The owning full-Compose regression on unchanged debug22 completes0/1 in9.237s, with overlap2368pixels in English and2738pixels in Arabic, both themes. All Add touch targets remain at least48dp. The initial UIAutomator rectangle hypothesis was refused because accessibility clips the covered area; it is not accepted geometry proof.
+
+Acceptance: keep Add permanently reachable using the existing toolbar icon action, with no overlay on Review or other ledger controls. Keep existing entry-editor and localized accessibility labels. The same owning regression must pass four language/theme modes at actual100/140/200percent Android fonts, with original images reviewed and full wallet fingerprint restored. Native Maestro must open/cancel Add, Quick entry, Speak and Review without posting a record. Use a new development23 identity before production edits; do not change the published22 artifacts or tag.
