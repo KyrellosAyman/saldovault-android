@@ -147,7 +147,7 @@ object BackupSchedule {
             WorkManager.getInstance(context).cancelUniqueWork("drive-backup").await()
         }
     }
-    suspend fun enable(context:Context,repo:VaultRepository,time:String,unit:String,every:Int,weekday:Int,day:Int,wifi:Boolean,password:CharArray) {
+    suspend fun enable(context:Context,repo:VaultRepository,time:String,unit:String,every:Int,weekday:Int,day:Int,wifi:Boolean,password:CharArray,privacy:BackupPrivacy?=null) {
         try {
             require(password.size>=12)
             changes.withLock {
@@ -158,6 +158,7 @@ object BackupSchedule {
                 try {
                     // Room may commit before a cancelled caller resumes.
                     repo.db.withTransaction {
+                        if(privacy!=null) { privacy.requireDriveConnection();repo.guardBackupPrivacy(privacy) }
                         repo.setting("backupGeneration",generation);repo.setting("backupUnit",unit);repo.setting("backupEvery",every.toString());repo.setting("backupDay",day.toString());repo.setting("backupWeekday",weekday.toString());repo.setting("backupTime",time);repo.setting("backupWifi",wifi.toString());repo.setting("backupEnabled","true")
                     }
                     DeviceSecrets(context.applicationContext).rememberRecoverySecret(password)

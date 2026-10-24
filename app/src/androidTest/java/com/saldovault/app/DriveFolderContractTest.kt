@@ -209,6 +209,18 @@ class DriveFolderContractTest {
     @Test fun missingSelectionCannotAuthorizeCloudAction()=runBlocking { returnedAccountCheck("missing") }
     @Test fun matchingReturnedAccountCanReachFolderLookup()=runBlocking { returnedAccountCheck("same") }
     @Test fun staleSelectionCannotMakeAnIdentityRequest()=runBlocking { returnedAccountCheck("stale") }
+    @Test fun callbackFolderLookupCannotCreateAfterItsReviewedAccountChanges()=runBlocking {
+        repo.seed();val binding=repo.dao.document("device:driveAccount");val before=repo.snapshot().entries;var creates=0
+        val transport=DriveJsonTransport { _,method,_,_->
+            if(method=="GET") { runBlocking { repo.dao.document(com.saldovault.app.data.DocumentRow("device:driveAccount","device",JSONObject().put("account","b".repeat(64)).put("revision",java.util.UUID.randomUUID().toString()).toString())) };"""{"files":[]}""".toByteArray() }
+            else { assertEquals("POST",method);creates++;"""{"id":"qa09_stale_callback"}""".toByteArray() }
+        }
+        try {
+            repo.dao.document(com.saldovault.app.data.DocumentRow("device:driveAccount","device",JSONObject().put("account","a".repeat(64)).put("revision",java.util.UUID.randomUUID().toString()).toString()))
+            val privacy=repo.backupPrivacy();val error=runCatching { DriveFiles(InstrumentationRegistry.getInstrumentation().targetContext,repo,jsonTransport=transport).folder("synthetic-token",privacy) }.exceptionOrNull()
+            assertTrue("Callback must retain its original account: $error",error is DriveAccountChanged);assertEquals(0,creates);assertEquals(before,repo.snapshot().entries)
+        }finally { if(binding==null)repo.dao.deleteDocument("device:driveAccount")else repo.dao.document(binding) }
+    }
     @Test fun staleUploadPrivacyCannotAuthorizeRetentionOrTouchTheServer()=runBlocking {
         val prior=repo.metadata(listOf("setting"));var requests=0
         try {

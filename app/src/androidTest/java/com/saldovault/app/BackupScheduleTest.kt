@@ -49,6 +49,20 @@ class BackupScheduleTest {
         } }
     }
 
+    @Test fun staleCloudCallbackCannotEnableANewScheduleOrReplaceItsSecret()=runBlocking {
+        isolated {
+            repo.dao.document(DocumentRow("device:driveAccount","device",org.json.JSONObject().put("account","a".repeat(64)).put("revision",UUID.randomUUID().toString()).toString()))
+            val privacy=repo.backupPrivacy()
+            repo.dao.document(DocumentRow("device:driveAccount","device",org.json.JSONObject().put("account","b".repeat(64)).put("revision",UUID.randomUUID().toString()).toString()))
+            val prior=repo.metadata(listOf("setting"));val initial=jobs().map { it.id };val secretFile=java.io.File(context.noBackupFilesDir,"backup-secret.v1");val priorSecret=secretFile.takeIf { it.isFile }?.readBytes();val password="Synthetic stale schedule 2026".toCharArray()
+            try {
+                val error=runCatching { BackupSchedule.enable(context,repo,time="07:15",unit="weekly",every=2,weekday=3,day=31,wifi=true,password=password,privacy=privacy) }.exceptionOrNull()
+                assertTrue(password.all { it=='\u0000' });assertTrue("Stale callback must reject schedule enable: $error",error is DriveAccountChanged)
+                assertEquals(prior.docs("setting"),repo.metadata(listOf("setting")).docs("setting"));assertEquals(initial,jobs().map { it.id });assertEquals(priorSecret!=null,secretFile.isFile)
+                if(priorSecret!=null)assertTrue("Existing sealed secret must remain unchanged",priorSecret.contentEquals(secretFile.readBytes()))
+            }finally { password.fill('\u0000');priorSecret?.fill(0) }
+        }
+    }
     @Test fun staleScheduleCannotAppendAfterReplacementOrDisable()=runBlocking {
         isolated {
             enable();val current=jobs().single { !it.state.isFinished }.id
