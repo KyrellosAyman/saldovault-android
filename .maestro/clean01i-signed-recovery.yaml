@@ -1,0 +1,60 @@
+appId: com.saldovault.app
+name: Signed24 wallet, explicit local recovery and original-audio re-export
+---
+- assertVisible: Recovery euro salary
+- assertVisible: Recovery book purchase
+- assertVisible: '.*1000 EUR.*'
+- assertVisible: '.*-25 EUR.*'
+- assertVisible: '.*VIP.*رحلة.*'
+- assertVisible: 📚
+- tapOn: الحسابات
+- assertVisible: Recovery Euro
+- assertVisible: '.*975 EUR.*'
+- takeScreenshot: ${ARTIFACT_DIR}/account-after-update
+- tapOn: السجل
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- assertVisible: Black Gold
+- tapOn: Appearance
+- tapOn: Porcelain
+- assertVisible: Porcelain
+- assertNotVisible: Black Gold
+- takeScreenshot: ${ARTIFACT_DIR}/marker-before-recovery
+- back
+- tapOn: More
+- scrollUntilVisible:
+    element: Backup & restore
+    direction: DOWN
+- tapOn: Backup & restore
+- tapOn: Recovery secret · 12+ characters
+- inputText: Owner recovery QA 2026
+- hideKeyboard
+- scrollUntilVisible:
+    element: Restore local copy · replaces records
+    direction: DOWN
+- tapOn: Restore local copy · replaces records
+- runFlow:
+    file: qa23-open-backup.yaml
+    env:
+      IMPORT_BUTTON: Choose backup
+      CSV_FILE: owner24-safety-before-update-01.svbackup
+- assertVisible: Backup & restore
+- tapOn: Records
+- assertVisible: Recovery euro salary
+- assertVisible: Recovery book purchase
+- assertVisible: '.*1000 EUR.*'
+- assertVisible: '.*-25 EUR.*'
+- assertVisible: '.*VIP.*رحلة.*'
+- assertVisible: 📚
+- takeScreenshot: ${ARTIFACT_DIR}/records-after-recovery
+- tapOn: Settings
+- assertVisible: Black Gold
+- assertNotVisible: Porcelain
+- takeScreenshot: ${ARTIFACT_DIR}/marker-after-recovery
+- back
+- runFlow:
+    file: dev23-fresh-audio-export.yaml
+    env:
+      DEFAULT_FILE: ${DEFAULT_FILE}
+      OUTPUT_FILE: clean01i-recovered-24-01.svbackup

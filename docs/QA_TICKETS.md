@@ -2,7 +2,7 @@
 
 Work one ticket at a time. Finish its stated acceptance checks before starting the next. Record new unrelated findings here rather than expanding the active fix. Data-loss/security failures block delivery. No physical-phone action or paid service is authorized.
 
-The working source is development23/code23, schema1, pinned owner signer. Latest published TEST is development22, with all four actual download hashes verified. UX-01B has bounded debug-emulator acceptance in DEV23_VALIDATION.md; owner-signed23/minified runtime remain unverified. All earlier results retain their exact version/source scope; final release is withheld.
+The working source is development24/code24, schema1, pinned owner signer. Latest published TEST is development23, with all four actual download hashes verified. CLEAN-01I has bounded debug and signed24 emulator acceptance in DEV24_VALIDATION.md; publication is pending. All earlier results retain their exact version/source scope; final release is withheld.
 
 ## QA-01: Readable disabled controls
 
