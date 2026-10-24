@@ -25,7 +25,7 @@ internal val nativeDriveStream=object:DriveStreamTransport {
 
 /** Resumable 1 MB requests, server-confirmed offsets, download/hash verification before success. */
 class DriveFiles(private val context:Context,private val repo:VaultRepository,private val transport:DriveStreamTransport=nativeDriveStream,private val jsonTransport:DriveJsonTransport=nativeDriveTransport) {
-    companion object { private val uploads=Mutex() }
+    companion object { internal val uploads=Mutex() }
     private fun account(token:String)=DriveUploadCheckpoint.account(JSONObject(String(jsonTransport.request("https://www.googleapis.com/drive/v3/about?fields=user(permissionId)","GET",token,null),Charsets.UTF_8)).getJSONObject("user").getString("permissionId"))
     suspend fun connect(token:String):BackupPrivacy=withContext(Dispatchers.IO) {
         val expected=repo.backupPrivacy();val account=account(token)

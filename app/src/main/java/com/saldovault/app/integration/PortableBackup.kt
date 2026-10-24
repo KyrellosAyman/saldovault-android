@@ -1,6 +1,9 @@
 package com.saldovault.app.integration
 
 import android.content.Context
+import android.system.Os
+import android.system.OsConstants
+import android.system.StructStat
 import android.util.AtomicFile
 import androidx.room.withTransaction
 import com.saldovault.app.data.*
@@ -21,11 +24,29 @@ import java.util.zip.*
 
 /** Private staging stores only encrypted files. Database replacement happens after full authentication. */
 class PortableBackup(private val context:Context,private val repo:VaultRepository,private val beforeCommit:suspend()->Unit = {}) {
-    suspend fun recoverStaging()=withContext(Dispatchers.IO) { DiaryAudio.lock.withLock { repo.db.withTransaction {
+    suspend fun recoverStaging(cache:Map<File,StructStat> = emptyMap())=withContext(Dispatchers.IO) { DriveFiles.uploads.withLock { DiaryAudio.lock.withLock { repo.db.withTransaction {
         val base=context.noBackupFilesDir.canonicalFile
         val uuid="[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"
         val references=repo.dao.documentsOfKinds(listOf("voicechunk")).map { File(JSONObject(it.payload).getString("path")).canonicalPath }.toSet()
         val secrets=DeviceSecrets(context);val execution=currentCoroutineContext()
+        if(cache.isNotEmpty()) {
+            val cacheRoot=context.cacheDir.canonicalFile;val names=Regex("(?:portable|incoming|drive)-[0-9]{1,20}\\.svbackup")
+            fun unchanged(file:File,before:StructStat)=runCatching {
+                val now=Os.lstat(file.path)
+                OsConstants.S_ISREG(before.st_mode)&&OsConstants.S_ISREG(now.st_mode)&&before.st_nlink==1L&&now.st_nlink==1L&&
+                    before.st_dev==now.st_dev&&before.st_ino==now.st_ino&&before.st_size==now.st_size&&
+                    before.st_mtim.tv_sec==now.st_mtim.tv_sec&&before.st_mtim.tv_nsec==now.st_mtim.tv_nsec
+            }.getOrDefault(false)
+            cache.forEach { (file,before)->
+                execution.ensureActive()
+                if(names.matches(file.name)&&file.absoluteFile.parentFile?.canonicalFile==cacheRoot&&before.st_size in 52L..FramedBackup.MAX_BYTES+4*1024*1024&&unchanged(file,before)) {
+                    val prefix=runCatching { ByteArray(8).also { bytes->file.inputStream().use { DataInputStream(it).readFully(bytes) } } }.getOrNull()?:return@forEach
+                    val minimum=when { FramedBackup.isFormat(prefix)->57L;prefix.contentEquals("SVBK0001".toByteArray(Charsets.US_ASCII))->52L;else->Long.MAX_VALUE }
+                    // A recognized temporary envelope is not an authenticated or user-owned backup.
+                    if(before.st_size>=minimum&&unchanged(file,before)) { execution.ensureActive();check(file.delete()) { "Backup staging cleanup could not finish" } }
+                }
+            }
+        }
         fun directory(file:File)=file.isDirectory&&!java.nio.file.Files.isSymbolicLink(file.toPath())
         fun remove(folder:File,pattern:Regex) {
             execution.ensureActive()
@@ -49,7 +70,7 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
         if(directory(voice))voice.listFiles()?.filter { Regex(uuid).matches(it.name)&&directory(it) }?.forEach { session->
             session.listFiles()?.filter { Regex("restored-restore-$uuid").matches(it.name) }?.forEach { remove(it,Regex("(?:0|[1-9][0-9]{0,3}|1[0-9]{4})\\.pcm\\.aes")) }
         }
-    } } }
+    } } } }
     private fun sha(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
     suspend fun create(password:CharArray,includeAudio:Boolean):File {
         var owned:File?=null

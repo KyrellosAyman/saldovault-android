@@ -52,6 +52,7 @@ class DriveUploadRecoveryTest {
         var puts=0
         var afterComplete:(()->Unit)?=null
         var afterMark:(()->Unit)?=null
+        var afterDownload:(()->Unit)?=null
         val bytes=File(root,"remote.part")
         val session="https://www.googleapis.com/upload/drive/v3/files?upload_id=qa09_test"
         val json=DriveJsonTransport { url,method,_,_->
@@ -88,12 +89,41 @@ class DriveUploadRecoveryTest {
             }
             if(method=="GET") {
                 if(failDownload)throw RemoteFailure(503)
-                assertTrue(url.endsWith("qa09_uploaded?alt=media"));bytes.inputStream().use { read!!(it) };return response(200)
+                assertTrue(url.endsWith("qa09_uploaded?alt=media"));bytes.inputStream().use { read!!(it) };afterDownload?.invoke();return response(200)
             }
             assertEquals("PATCH",method)
             val mark=JSONObject(ByteArrayOutputStream().also { write!!(it) }.toString("UTF-8"))
             assertEquals("true",mark.getJSONObject("appProperties").getString("verified"));verified=true;afterMark?.invoke()
             return response(200)
+        }
+    }
+    @Test fun startupCacheRecoveryWaitsForAnActiveUploadVerification()=runBlocking {
+        repo.seed();val prior=repo.metadata(listOf("setting"));val binding=repo.dao.document("device:driveAccount");val before=entriesHash()
+        val root=File(context.noBackupFilesDir,"qa09-fake-"+UUID.randomUUID()).apply { check(mkdir()) };val server=Server(root).apply { interrupt=false }
+        val cache=File(context.cacheDir,"clean01-upload-"+UUID.randomUUID()).apply { check(mkdir()) }
+        val isolated=object:android.content.ContextWrapper(context) { override fun getCacheDir()=cache }
+        val store=DriveUploadCheckpoint(context);val account=DriveUploadCheckpoint.account(server.permissionId)
+        val entered=kotlinx.coroutines.CompletableDeferred<Unit>();val release=java.util.concurrent.CountDownLatch(1);val jobs=mutableListOf<Job>()
+        try {
+            repo.setting("backupAudio","false");repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account",account).put("revision",UUID.randomUUID().toString()).toString()))
+            server.afterDownload={entered.complete(Unit);check(release.await(10,java.util.concurrent.TimeUnit.SECONDS))}
+            val upload=async(Dispatchers.IO) { DriveFiles(isolated,repo,server,server.json).upload("synthetic-token","Synthetic recovery 2026".toCharArray()) }.also { jobs+=it }
+            kotlinx.coroutines.withTimeout(10000){entered.await()}
+            val active=cache.listFiles()!!.single();assertTrue(active.name.startsWith("drive-"));val hash=DriveUploadCheckpoint.hash(active)
+            val snapshot=cache.listFiles()!!.associateWith { android.system.Os.lstat(it.path) }
+            val recovery=async(Dispatchers.IO) { PortableBackup(isolated,repo).recoverStaging(snapshot) }.also { jobs+=it }
+            assertNull("Cache recovery must wait for the active upload",kotlinx.coroutines.withTimeoutOrNull(250){recovery.await();true})
+            assertEquals(hash,DriveUploadCheckpoint.hash(active))
+            release.countDown();assertEquals("qa09_uploaded",upload.await());recovery.await()
+            assertTrue(server.verified);assertEquals(0,cache.listFiles()!!.size);assertNull(store.load(account));assertEquals(before,entriesHash())
+        }finally {
+            withContext(NonCancellable) {
+                release.countDown();jobs.forEach { it.cancel() };jobs.forEach { it.join() }
+                store.load(account)?.let(store::clear);if(binding==null)repo.dao.deleteDocument("device:driveAccount")else repo.dao.document(binding)
+                repo.setting("backupAudio",prior.setting("backupAudio","false"));repo.setting("backupLastSuccess",prior.setting("backupLastSuccess",""))
+                check(root.parentFile==context.noBackupFilesDir&&root.name.startsWith("qa09-fake-"));root.deleteRecursively()
+                check(cache.parentFile==context.cacheDir&&cache.name.startsWith("clean01-upload-"));cache.deleteRecursively()
+            }
         }
     }
     @Test fun retryAfterInterruptionKeepsTheExactEncryptedSnapshot()=runBlocking {

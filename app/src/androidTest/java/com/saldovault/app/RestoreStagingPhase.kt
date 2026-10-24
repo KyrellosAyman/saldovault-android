@@ -11,6 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.saldovault.app.data.*
 import com.saldovault.app.integration.PortableBackup
+import com.saldovault.app.integration.DriveUploadCheckpoint
 import com.saldovault.app.speech.DiaryAudio
 import com.saldovault.core.*
 import kotlinx.coroutines.*
@@ -115,6 +116,48 @@ class RestoreStagingPhase {
                 check(root.canonicalFile.parentFile==context.noBackupFilesDir.canonicalFile);root.deleteRecursively()
             }
         }
+    }
+    @Test fun prepareCacheForStartup():Unit=runBlocking {
+        assertFalse("Use a fresh phase label",report.exists());assertFalse(root.exists());assertFalse(context.getDatabasePath(name).exists())
+        check(root.mkdir());val db=open();val repo=VaultRepository(db)
+        try {
+            repo.seed();repo.createAccount("Synthetic cache euro",Currency.EUR,AccountType.ASSET,100000,PaymentMethod.DEBIT,null,"clean01-euro")
+            val source=PortableBackup(context,repo).create("Synthetic staging recovery 2026".toCharArray(),false)
+            val copy=File.createTempFile("incoming-",".svbackup",context.cacheDir);source.copyTo(copy,overwrite=true)
+            val unknown=File.createTempFile("drive-",".svbackup",context.cacheDir).apply { writeBytes("SVBK0009".toByteArray()+ByteArray(120){7}) }
+            val prepared=JSONObject().put("kind","cache-startup").put("preparePid",Process.myPid()).put("known",JSONArray(listOf(source.path,copy.path)))
+                .put("unknown",unknown.path).put("unknownHash",DriveUploadCheckpoint.hash(unknown)).put("fingerprint",repo.fingerprint())
+            report.writeText(prepared.toString())
+            ready.writeText(JSONObject().put("kind","cache-startup").put("pid",Process.myPid()).toString())
+            withTimeout(120000){awaitCancellation()}
+        }finally { db.close() }
+    }
+    @Test fun verifyAutomaticCacheRecoveryInNewProcess():Unit=runBlocking {
+        val before=JSONObject(report.readText());val boundary=JSONObject(ready.readText())
+        assertEquals("cache-startup",before.getString("kind"));assertEquals("cache-startup",boundary.getString("kind"))
+        assertEquals(before.getInt("preparePid"),boundary.getInt("pid"));assertNotEquals(before.getInt("preparePid"),Process.myPid())
+        fun cacheFile(path:String)=File(path).also {
+            check(it.absoluteFile.parentFile?.canonicalFile==context.cacheDir.canonicalFile)
+            check(Regex("(?:portable|incoming|drive)-[0-9]{1,20}\\.svbackup").matches(it.name))
+            check(!java.nio.file.Files.isSymbolicLink(it.toPath()))
+        }
+        val known=before.getJSONArray("known").objectsOfStrings().map(::cacheFile);assertEquals(2,known.distinct().size)
+        val unknown=cacheFile(before.getString("unknown"));check(unknown !in known)
+        val db=open();val repo=VaultRepository(db);var verified=false
+        try {
+            // Only VaultApp startup invokes recovery; this verifier never calls the helper.
+            withTimeout(30000){while(known.any { it.exists() })delay(50)}
+            assertEquals(before.getString("unknownHash"),DriveUploadCheckpoint.hash(unknown))
+            assertEquals(before.getString("fingerprint"),repo.fingerprint());assertEquals(100000L,repo.snapshot().balance("clean01-euro"))
+            verified=true
+        }finally {
+            db.close()
+            if(verified) {
+                check(unknown.delete());check(context.deleteDatabase(name))
+                check(root.canonicalFile.parentFile==context.noBackupFilesDir.canonicalFile);check(root.delete())
+            }
+        }
+        report.writeText(before.put("verifyPid",Process.myPid()).put("verified",true).put("automaticStartup",true).put("ledgerUnchanged",true).toString())
     }
     private fun JSONArray.objectsOfStrings()=(0 until length()).map { getString(it) }
 }

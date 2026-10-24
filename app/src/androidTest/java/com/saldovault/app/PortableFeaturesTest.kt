@@ -187,7 +187,10 @@ class PortableFeaturesTest {
     @Test fun cancelledCloudDownloadDeletesItsFileBeforeCallerCanOwnIt()=runBlocking { cancelledCloudDownload(false) }
     private suspend fun recoveredStaging(block:suspend (android.content.Context,File)->Unit) {
         val directory=File(context.noBackupFilesDir,"clean01-${UUID.randomUUID()}").apply { check(mkdir()) }
-        val isolated=object:android.content.ContextWrapper(context) { override fun getNoBackupFilesDir()=directory }
+        val isolated=object:android.content.ContextWrapper(context) {
+            override fun getNoBackupFilesDir()=directory
+            override fun getCacheDir()=File(directory,"cache").apply { check(isDirectory||mkdir()) }
+        }
         try { block(isolated,directory) }finally { directory.deleteRecursively() }
     }
     @Test fun abandonedRestoreWorkingDirectoryIsRecovered()=runBlocking { recoveredStaging { isolated,directory->
@@ -197,6 +200,46 @@ class PortableFeaturesTest {
         PortableBackup(isolated,repo).recoverStaging()
         assertEquals(fingerprint,repo.fingerprint())
         assertFalse("Abandoned restore working directory remains",root.exists())
+    } }
+    @Test fun abandonedCacheRecoveryPreservesFilesCreatedAfterItsSnapshot()=runBlocking { recoveredStaging { isolated,_->
+        val source=PortableBackup(context,repo).create(password.toCharArray(),false).also { files+=it };val current=source.readBytes()
+        val legacy=DriveBackup(repo).encrypted(password.toCharArray());val targets=mutableListOf<File>();val cache=isolated.cacheDir
+        for(prefix in listOf("portable-","incoming-","drive-"))for(bytes in listOf(current,legacy))targets+=File.createTempFile(prefix,".svbackup",cache).apply { writeBytes(bytes) }
+        val snapshot=cache.listFiles()!!.associateWith { android.system.Os.lstat(it.path) };val before=repo.fingerprint()
+        val later=File.createTempFile("portable-",".svbackup",cache).apply { writeBytes(current) }
+        PortableBackup(isolated,repo).recoverStaging(snapshot)
+        assertTrue("Recognized abandoned cache files remain",targets.none { it.exists() })
+        assertArrayEquals(current,later.readBytes());assertEquals(before,repo.fingerprint())
+    } }
+    @Test fun cacheRecoveryPreservesUnknownFormatsLinksAndExternalFiles()=runBlocking { recoveredStaging { isolated,directory->
+        val source=PortableBackup(context,repo).create(password.toCharArray(),false).also { files+=it };val bytes=source.readBytes();val cache=isolated.cacheDir
+        val unknown=File(cache,"portable-123.svbackup").apply { writeBytes("SVBK0003".toByteArray()+ByteArray(120)) }
+        val framed=File(cache,"incoming-123.svbackup").apply { writeBytes("SVBK0002".toByteArray()+ByteArray(48)) }
+        val legacy=File(cache,"drive-123.svbackup").apply { writeBytes("SVBK0001".toByteArray()+ByteArray(43)) }
+        val named=File(cache,"user-copy.svbackup").apply { writeBytes(bytes) }
+        val outside=File(directory,"portable-456.svbackup").apply { writeBytes(bytes) }
+        val pending=File(directory,"drive-upload/pending.svbackup").apply { parentFile!!.mkdir();writeBytes(bytes) }
+        val secret=File(directory,"backup-secret.v1").apply { writeBytes(byteArrayOf(7,8,9)) }
+        val link=File(cache,"portable-789.svbackup");java.nio.file.Files.createSymbolicLink(link.toPath(),outside.toPath())
+        val folder=File(cache,"drive-789.svbackup").apply { check(mkdir()) }
+        val protected=listOf(unknown,framed,legacy,named,outside,pending,secret,link).associateWith { it.readBytes() }
+        val snapshot=(cache.listFiles()!!.toList()+listOf(outside,pending,secret)).associateWith { android.system.Os.lstat(it.path) };val before=repo.fingerprint()
+        PortableBackup(isolated,repo).recoverStaging(snapshot)
+        protected.forEach { (file,original)->assertArrayEquals(file.name,original,file.readBytes()) }
+        assertTrue(folder.isDirectory);assertTrue(java.nio.file.Files.isSymbolicLink(link.toPath()));assertEquals(before,repo.fingerprint())
+    } }
+    @Test fun cacheRecoveryPreservesReplacedAndModifiedPaths()=runBlocking { recoveredStaging { isolated,directory->
+        val source=PortableBackup(context,repo).create(password.toCharArray(),false).also { files+=it };val bytes=source.readBytes();val cache=isolated.cacheDir
+        val replaced=File.createTempFile("portable-",".svbackup",cache).apply { writeBytes(bytes) }
+        val modified=File.createTempFile("incoming-",".svbackup",cache).apply { writeBytes(bytes) }
+        val abandoned=File.createTempFile("drive-",".svbackup",cache).apply { writeBytes(bytes) }
+        val snapshot=cache.listFiles()!!.associateWith { android.system.Os.lstat(it.path) };val before=repo.fingerprint()
+        val moved=File(directory,"original.unknown");check(replaced.renameTo(moved));replaced.writeBytes(bytes)
+        assertNotEquals(snapshot.getValue(replaced).st_ino,android.system.Os.lstat(replaced.path).st_ino)
+        modified.appendBytes(byteArrayOf(7))
+        PortableBackup(isolated,repo).recoverStaging(snapshot)
+        assertArrayEquals(bytes,replaced.readBytes());assertArrayEquals(bytes,moved.readBytes());assertArrayEquals(bytes+byteArrayOf(7),modified.readBytes())
+        assertFalse("Unchanged abandoned file must still be recovered",abandoned.exists());assertEquals(before,repo.fingerprint())
     } }
     @Test fun uncommittedRestoredOriginalsAreRecovered()=runBlocking { recoveredStaging { isolated,directory->
         val session=UUID.randomUUID().toString()

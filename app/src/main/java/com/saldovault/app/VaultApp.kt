@@ -11,11 +11,14 @@ class VaultApp:Application() {
     val scope=CoroutineScope(SupervisorJob()+Dispatchers.IO)
     val database by lazy { VaultDatabase.open(this) }
     val repository by lazy { VaultRepository(database) }
-    override fun onCreate() { super.onCreate();scope.launch {
+    override fun onCreate() { super.onCreate()
+        // Capture before activities; delayed recovery must preserve newly created exports.
+        val cache=runCatching { cacheDir.listFiles()?.mapNotNull { file->runCatching { file to android.system.Os.lstat(file.path) }.getOrNull() }?.toMap().orEmpty() }.getOrDefault(emptyMap())
+        scope.launch {
         repository.seed()
-        runCatching { PortableBackup(this@VaultApp,repository).recoverStaging() }.onFailure {
+        runCatching { PortableBackup(this@VaultApp,repository).recoverStaging(cache) }.onFailure {
             if(it is CancellationException)throw it
-            android.util.Log.w("SaldoVault","Restore staging recovery deferred")
+            android.util.Log.w("SaldoVault","Backup staging recovery deferred")
         }
         database.withTransaction {
             repository.dao.documentsOfKinds(listOf("voice")).forEach { row->
