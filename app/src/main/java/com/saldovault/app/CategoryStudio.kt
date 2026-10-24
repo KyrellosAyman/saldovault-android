@@ -47,6 +47,11 @@ import java.util.UUID
     var aliases by rememberSaveable { mutableStateOf(old?.aliases?.joinToString(", ")?:"") };var notes by rememberSaveable { mutableStateOf(old?.notes?:"") }
     var parent by rememberSaveable { mutableStateOf(old?.parentId?:"") };var query by rememberSaveable { mutableStateOf("") }
     var choose by rememberSaveable { mutableStateOf(false) }
+    var saveError by rememberSaveable { mutableStateOf<String?>(null) }
+    val englishError=saveError?.takeIf { it=="Enter an English name of 1 to 60 characters." }?.let { operationFailureMessage(it,LocalArabic.current) }
+    val duplicateError=saveError?.takeIf { it=="A category with this name already exists" }?.let { operationFailureMessage(it,LocalArabic.current) }
+    val arabicError=saveError?.takeIf { it=="Enter an Arabic name of 1 to 60 characters." }?.let { operationFailureMessage(it,LocalArabic.current) }
+    val accentError=saveError?.takeIf { it=="Enter a colour as #RRGGBB, for example #D9B76A." }?.let { operationFailureMessage(it,LocalArabic.current) }
     val categoryKey=rememberSaveable { id?:UUID.randomUUID().toString() }
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri->if(uri!=null)model.execute {
         val input=requireNotNull(context.contentResolver.openInputStream(uri)).use { stream->
@@ -57,10 +62,11 @@ import java.util.UUID
         val asset=CategoryAssets.prepare(input);model.repo.dao.document(asset)
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main){icon=asset.id}
     } }
-    Editor(tr("Category studio","تصميم الفئة"),close,{model.execute(onSuccess=close) {
+    Editor(tr("Category studio","تصميم الفئة"),close,{saveError=null;model.clearMessage();model.execute(onSuccess=close,onFailure={saveError=it.message}) {
         model.repo.saveCategory(Category(categoryKey,english.trim(),arabic.trim().ifBlank { english.trim() },icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() }.distinct(),parent.ifBlank { null },notes.trim(),old?.archivedAt,old?.revision?:1))
     }}) {
-        Field(tr("English name","الاسم بالإنجليزية"),english,{english=it});Field(tr("Arabic name","الاسم بالعربية"),arabic,{arabic=it})
+        Field(tr("English name","الاسم بالإنجليزية"),english,{english=it;saveError=null},error=englishError);Field(tr("Arabic name","الاسم بالعربية"),arabic,{arabic=it;saveError=null},error=arabicError)
+        if(duplicateError!=null)Text(duplicateError,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             CategoryIcon(Category(categoryKey,english,arabic,icon,color,emptyList()),s)
             OutlinedButton(onClick={choose=true}){Text(tr("Choose an icon","اختر أيقونة"))}
@@ -68,7 +74,7 @@ import java.util.UUID
         OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={picker.launch(arrayOf("image/png","image/webp","image/jpeg"))}){Text(tr("Use a personal image","استخدام صورة شخصية"))}
         Caption(tr("PNG, WebP or JPEG · up to 4 MB · center cropped. Personal icons are encrypted and included in backups.","PNG أو WebP أو JPEG · حتى ٤ ميجابايت · قص من المنتصف. الأيقونات الشخصية مشفرة ومشمولة في النسخ."))
         Choice(tr("Parent category · optional","الفئة الرئيسية · اختياري"),parent,listOf("" to tr("None","بدون"))+s.categoryRows().filter { it.id!=categoryKey }.map { it.id to categoryName(it,LocalArabic.current) }){parent=it}
-        Field(tr("Accent · #RRGGBB","لون التمييز · #RRGGBB"),color,{color=it})
+        Field(tr("Accent · #RRGGBB","لون التمييز · #RRGGBB"),color,{color=it;saveError=null},error=accentError)
         Field(tr("Also understand · optional synonyms","كلمات بنفس المعنى · اختياري"),aliases,{aliases=it},lines=2)
         Field(tr("Personal notes","ملاحظات شخصية"),notes,{notes=it},lines=2)
     }

@@ -1,0 +1,62 @@
+--------- beginning of crash
+10-24 18:28:44.020   262   262 F libc    : Unwind request: crash_dump helper failed to exec, or was killed
+10-24 18:31:34.043   262   262 F libc    : Unwind request: crash_dump helper failed to exec, or was killed
+10-24 18:56:27.125  1594  1911 F libc    : Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 1911 (EventBus0), pid 1594 (earchbox:search)
+10-24 18:56:29.005  6091  6091 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+10-24 18:56:29.005  6091  6091 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys'
+10-24 18:56:29.005  6091  6091 F DEBUG   : Revision: '0'
+10-24 18:56:29.005  6091  6091 F DEBUG   : ABI: 'x86_64'
+10-24 18:56:29.005  6091  6091 F DEBUG   : Timestamp: 2026-10-24 18:56:27.302986240+0300
+10-24 18:56:29.005  6091  6091 F DEBUG   : Process uptime: 3491s
+10-24 18:56:29.005  6091  6091 F DEBUG   : Cmdline: com.google.android.googlequicksearchbox:search
+10-24 18:56:29.005  6091  6091 F DEBUG   : pid: 1594, tid: 1911, name: EventBus0  >>> com.google.android.googlequicksearchbox:search <<<
+10-24 18:56:29.005  6091  6091 F DEBUG   : uid: 10147
+10-24 18:56:29.005  6091  6091 F DEBUG   : signal 6 (SIGABRT), code -6 (SI_TKILL), fault addr --------
+10-24 18:56:29.005  6091  6091 F DEBUG   : Abort message: 'Caused HeapTaskDaemon failure : SuspendAll timeout; remaining threads: Thread[26,tid=1769,Runnable,Thread*=0x731bcf430520,peer=0x2090a00,"BG Thread #2"], Thread[30,tid=1911,Runnable,Thread*=0x731bcf43ff70,peer=0x2113090,"EventBus0"], Info for EventBus0: state&flags: 0x9, Java/native priority: 6/-2, barrier value: 2, Target states: [1911 (EventBus0) D 472 472 0 0 -1 4194368 792 0 1659 0 9 2 0 0 18 -2 80 0 2721 35338760192 48296 18, 1911 (EventBus0) D 472 472 0 0 -1 4194368 792 0 1659 0 9 2 0 0 18 -2 80 0 2721 35338760192 48296 18] Final wait time: 5.016s; appr. total wait time: 12.039s'
+10-24 18:56:29.005  6091  6091 F DEBUG   :     rax 000073194e8bd15c  rbx 0000000000000040  rcx 0000731bcf43ff70  rdx 000000a10000fecf
+10-24 18:56:29.005  6091  6091 F DEBUG   :     r8  000000000000fecf  r9  00007319dba000c0  r10 000073194e49f940  r11 0000000000000001
+10-24 18:56:29.005  6091  6091 F DEBUG   :     r12 000073194dbceb76  r13 00007319424c095c  r14 00007319dba00780  r15 00007319424c0948
+10-24 18:56:29.005  6091  6091 F DEBUG   :     rdi 00007319001094d0  rsi 0000000002be7418
+10-24 18:56:29.005  6091  6091 F DEBUG   :     rbp 0000000000000000  rsp 00007319424c08c8  rip 00007319dba0ec84
+10-24 18:56:29.005  6091  6091 F DEBUG   : 39 total frames
+10-24 18:56:29.005  6091  6091 F DEBUG   : backtrace:
+10-24 18:56:29.005  6091  6091 F DEBUG   :       #00 pc 000000000020ec84  /apex/com.android.art/lib64/libart.so (nterp_helper+25492) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.005  6091  6091 F DEBUG   :       #01 pc 0000000000209788  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.005  6091  6091 F DEBUG   :       #02 pc 0000000000229b76  /product/priv-app/Velvet/Velvet.apk (offset 0x1fa5000) (avsv.a+38)
+10-24 18:56:29.005  6091  6091 F DEBUG   :       #03 pc 000000000020a4e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.005  6091  6091 F DEBUG   :       #04 pc 0000000000221cec  /product/priv-app/Velvet/Velvet.apk (offset 0x2000) (achz.b+100)
+10-24 18:56:29.005  6091  6091 F DEBUG   :       #05 pc 0000000000209788  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.005  6091  6091 F DEBUG   :       #06 pc 00000000002210dc  /product/priv-app/Velvet/Velvet.apk (offset 0x2000) (achh.j+376)
+10-24 18:56:29.005  6091  6091 F DEBUG   :       #07 pc 0000000000209788  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.005  6091  6091 F DEBUG   :       #08 pc 000000000021f36c  /product/priv-app/Velvet/Velvet.apk (offset 0x2000) (acgo.f+64)
+10-24 18:56:29.005  6091  6091 F DEBUG   :       #09 pc 0000000000209788  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.005  6091  6091 F DEBUG   :       #10 pc 000000000021ff58  /product/priv-app/Velvet/Velvet.apk (offset 0x2000) (acgt.run+24)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #11 pc 000000000020a4e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #12 pc 00000000004f0028  /product/priv-app/Velvet/Velvet.apk (offset 0x1fa5000) (dnqr.run+16)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #13 pc 000000000020a4e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #14 pc 0000000000274cf8  /product/priv-app/Velvet/Velvet.apk (offset 0x2000) (agie.b+4)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #15 pc 0000000000209788  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #16 pc 0000000000274d88  /product/priv-app/Velvet/Velvet.apk (offset 0x2000) (agih.run+0)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #17 pc 000000000020a4e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #18 pc 0000000000273718  /product/priv-app/Velvet/Velvet.apk (offset 0x2000) (aggv.run+108)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #19 pc 000000000020a4e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #20 pc 0000000000274a20  /product/priv-app/Velvet/Velvet.apk (offset 0x2000) (aghw.c+0)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #21 pc 0000000000208928  /apex/com.android.art/lib64/libart.so (nterp_helper+56) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #22 pc 0000000000273c28  /product/priv-app/Velvet/Velvet.apk (offset 0x2000) (agha.run+448)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #23 pc 000000000020a4e5  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #24 pc 00000000002736d2  /product/priv-app/Velvet/Velvet.apk (offset 0x2000) (aggv.run+38)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #25 pc 000000000021320f  /system/framework/x86_64/boot.oat (java.util.concurrent.Executors$RunnableAdapter.call+63) (BuildId: 9083d3c301e7d514bb074e4d021820fc53775ff6)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #26 pc 000000000021220d  /system/framework/x86_64/boot.oat (java.util.concurrent.FutureTask.run+173) (BuildId: 9083d3c301e7d514bb074e4d021820fc53775ff6)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #27 pc 000000000021b26e  /system/framework/x86_64/boot.oat (java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run+126) (BuildId: 9083d3c301e7d514bb074e4d021820fc53775ff6)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #28 pc 000000000021d5f3  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor.runWorker+707) (BuildId: 9083d3c301e7d514bb074e4d021820fc53775ff6)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #29 pc 00000000002215fa  /system/framework/x86_64/boot.oat (java.util.concurrent.ThreadPoolExecutor$Worker.run+58) (BuildId: 9083d3c301e7d514bb074e4d021820fc53775ff6)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #30 pc 00000000000a9f57  /system/framework/x86_64/boot.oat (java.lang.Thread.run+71) (BuildId: 9083d3c301e7d514bb074e4d021820fc53775ff6)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #31 pc 00000000002097ed  /apex/com.android.art/lib64/libart.so (nterp_helper+3837) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #32 pc 0000000000273092  /product/priv-app/Velvet/Velvet.apk (offset 0x2000) (aggj.run+82)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #33 pc 0000000000211e94  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #34 pc 00000000004621c5  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+181) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #35 pc 00000000008f42ec  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1388) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #36 pc 00000000008f3d78  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallbackWithUffdGc(void*)+8) (BuildId: 108a321dc93c20580e74b855c407e975)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #37 pc 000000000007ac5f  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+63) (BuildId: fcb82240218d1473de1e3d2137c0be35)
+10-24 18:56:29.006  6091  6091 F DEBUG   :       #38 pc 000000000006d94d  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+61) (BuildId: fcb82240218d1473de1e3d2137c0be35)
+10-24 18:58:51.022   262   262 F libc    : Unwind request: crash_dump helper failed to exec, or was killed

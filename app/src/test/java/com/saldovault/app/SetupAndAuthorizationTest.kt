@@ -45,4 +45,13 @@ class SetupAndAuthorizationTest {
         assertEquals(message,operationFailureMessage(message,false))
         assertEquals("تغيرت بياناتك أثناء التحقق من النسخة. لم تُستبدل أي بيانات. أعد محاولة الاستعادة.",operationFailureMessage(message,true))
     }
+    @Test fun categoryValidationHasArabicActionsWithoutChangingEnglish() {
+        for((en,ar) in listOf(
+            "Enter an English name of 1 to 60 characters." to "اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً.",
+            "Enter an Arabic name of 1 to 60 characters." to "اكتب اسماً بالعربية من حرف إلى ٦٠ حرفاً.",
+            "Enter a colour as #RRGGBB, for example #D9B76A." to "اكتب لوناً بصيغة #RRGGBB، مثل #D9B76A.",
+            "A category with this name already exists" to "توجد فئة بهذا الاسم بالفعل. اختر اسماً آخر."
+        )) { assertEquals(en,operationFailureMessage(en,false));assertEquals(ar,operationFailureMessage(en,true)) }
+    }
+
 }

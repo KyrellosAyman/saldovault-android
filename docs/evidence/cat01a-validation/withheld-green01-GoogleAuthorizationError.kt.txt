@@ -1,0 +1,25 @@
+package com.saldovault.app
+
+/** Numeric Google status only; never surface tokens, account data or raw exception bodies. */
+internal fun googleAuthorizationMessage(code:Int?,cancelled:Boolean,arabic:Boolean):String {
+    fun text(en:String,ar:String)=if(arabic)ar else en
+    if(cancelled||code==16||code==12501)return text("Google connection cancelled. Try Connect again when ready.","أُلغي الاتصال بجوجل. اضغط ربط عندما تكون مستعداً.")
+    return when(code) {
+        10->text("Google Drive setup is incomplete (code 10). Please contact support.","إعداد Google Drive غير مكتمل (رمز 10). تواصل مع الدعم.")
+        7,15,22->text("Google could not connect${code?.let { " (code $it)" }.orEmpty()}. Check your connection and try again.","تعذر الاتصال بجوجل (رمز $code). تحقق من الإنترنت وحاول مجدداً.")
+        4,5->text("Choose a Google account on this phone, then try Connect again (code $code).","اختر حساب جوجل على الهاتف ثم حاول الربط مجدداً (رمز $code).")
+        2,3,17->text("Google Play services is unavailable (code $code). Enable or update it, then try again.","خدمات Google Play غير متاحة (رمز $code). فعّلها أو حدّثها ثم حاول مجدداً.")
+        else->text("Google connection failed${code?.let { " (code $it)" }.orEmpty()}. Retry; if it continues, send this code to the developer.","تعذر ربط جوجل${code?.let { " (رمز $it)" }.orEmpty()}. حاول مجدداً، وأرسل الرمز للمطور إذا تكرر الخطأ.")
+    }
+}
+internal fun recoverySecretError(secret:String,arabic:Boolean):String? = if(secret.length>=12)null else if(arabic)"اكتب سر استعادة من ١٢ حرفاً على الأقل."else"Enter a recovery secret of at least 12 characters."
+
+internal fun operationFailureMessage(raw:String?,arabic:Boolean):String = when {
+    raw.isNullOrBlank()||raw=="Failed requirement."->trDeviceMessage(arabic,"Check the details and try again.","تحقق من البيانات وحاول مجدداً.")
+    arabic&&raw=="Enter an English name of 1 to 60 characters."->"اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً."
+    arabic&&raw=="Enter an Arabic name of 1 to 60 characters."->"اكتب اسماً بالعربية من حرف إلى ٦٠ حرفاً."
+    arabic&&raw=="Enter a colour as #RRGGBB, for example #D9B76A."->"اكتب لوناً بصيغة #RRGGBB، مثل #D9B76A."
+    arabic&&raw=="A category with this name already exists"->"توجد فئة بهذا الاسم بالفعل. اختر اسماً آخر."
+    arabic&&raw=="Your records changed while the backup was being checked. Nothing was replaced. Retry restore."->"تغيرت بياناتك أثناء التحقق من النسخة. لم تُستبدل أي بيانات. أعد محاولة الاستعادة."
+    else->raw
+}
