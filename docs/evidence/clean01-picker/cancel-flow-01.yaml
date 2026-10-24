@@ -1,0 +1,27 @@
+appId: com.saldovault.app
+name: Cancel a real native encrypted-backup file picker
+---
+- launchApp:
+    clearState: false
+- tapOn: More
+- scrollUntilVisible:
+    element: Backup & restore
+    direction: DOWN
+- tapOn: Backup & restore
+- tapOn: Recovery secret · 12+ characters
+- inputText: Owner recovery QA 2026
+- hideKeyboard
+- scrollUntilVisible:
+    element: Export encrypted local backup
+    direction: DOWN
+- tapOn: Export encrypted local backup
+- assertVisible: Save
+- takeScreenshot: ${ARTIFACT_DIR}/picker-before-cancel
+- hideKeyboard
+- back
+- assertVisible: Export encrypted local backup
+- assertNotVisible: Export interrupted. Export again.
+- assertNotVisible: Backup file could not be saved. Try another location.
+- takeScreenshot: ${ARTIFACT_DIR}/cancelled-return
+- tapOn: Records
+- assertVisible: SaldoVault

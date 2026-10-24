@@ -1,0 +1,35 @@
+appId: com.saldovault.app
+name: Retry a cancelled local backup through the real Downloads provider
+---
+- launchApp:
+    clearState: false
+- tapOn: More
+- scrollUntilVisible:
+    element: Backup & restore
+    direction: DOWN
+- tapOn: Backup & restore
+- tapOn: Recovery secret · 12+ characters
+- inputText: Owner recovery QA 2026
+- hideKeyboard
+- scrollUntilVisible:
+    element: Export encrypted local backup
+    direction: DOWN
+- tapOn: Export encrypted local backup
+- assertVisible: Save
+- tapOn:
+    id: android:id/title
+    text: ${DEFAULT_FILE}
+- eraseText
+- inputText: ${OUTPUT_FILE}
+- takeScreenshot: ${ARTIFACT_DIR}/named-before-save
+- tapOn:
+    id: android:id/button1
+- scrollUntilVisible:
+    element: Export encrypted local backup
+    direction: DOWN
+- assertVisible: Export encrypted local backup
+- assertNotVisible: Export interrupted. Export again.
+- assertNotVisible: Backup file could not be saved. Try another location.
+- takeScreenshot: ${ARTIFACT_DIR}/saved-return
+- tapOn: Records
+- assertVisible: SaldoVault

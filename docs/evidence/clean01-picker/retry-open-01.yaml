@@ -1,0 +1,19 @@
+appId: com.saldovault.app
+name: Open the actual retry picker for native selector inspection
+---
+- launchApp:
+    clearState: false
+- tapOn: More
+- scrollUntilVisible:
+    element: Backup & restore
+    direction: DOWN
+- tapOn: Backup & restore
+- tapOn: Recovery secret · 12+ characters
+- inputText: Owner recovery QA 2026
+- hideKeyboard
+- scrollUntilVisible:
+    element: Export encrypted local backup
+    direction: DOWN
+- tapOn: Export encrypted local backup
+- assertVisible: Save
+- takeScreenshot: ${ARTIFACT_DIR}/retry-picker

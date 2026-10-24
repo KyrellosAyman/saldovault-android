@@ -121,3 +121,6 @@ Accepted only for source-green-02 debug emulator scope, with production APKs ide
 
 
 FX-03A, daily fallback cache: bounded verified on unpublished22 green02. Old worker2/3 becomes same native3/3; nine fixed UTC assertions, current75/75 and native Maestro1/1/four reviewed images pass. See FX03_CACHE.md and evidence/fx03-cache/acceptance-02.json. ParentFX-03 and all independent gates remain open; no liveprovider/reconnect claim.
+
+
+CLEAN-01F is QA-only on the exact FX03A green02 outputs: real DocumentsUI cancellation1/1 in30s and complete fresh Downloads retry1/1 in46s. Both encrypted files authenticate with actual core and reject wrongsecret/corruption; first saved01 matches its active source, fresh02 preserves01. Five original cachefile hashes including4failed fixtures remain unchanged, with no portable staging BEFORE any newstartup. Current ordinarycallback sixcontrols1/1 in20.303s;4currentoriginals inspected. Initial extraBack cancellation failure47s and committed-output navigation failure35s remain failed. No app/test/APK change or rebuild. Independent source/evidence review no scopedP1/P2. CLEAN01_PICKER.md/acceptance-02.json pin EN/dark normalfont scope; fullactualjourney fingerprint/restore/AR/light/processdeath/storagefull/powerloss and parentCLEAN/final gates remain open.
