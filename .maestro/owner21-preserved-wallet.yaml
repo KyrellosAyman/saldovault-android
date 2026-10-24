@@ -1,0 +1,54 @@
+appId: com.saldovault.app
+name: Signed update retains the synthetic EUR wallet across both languages and themes
+---
+- launchApp:
+    clearState: false
+- tapOn: 'Settings|الإعدادات'
+- tapOn: 'Language|اللغة'
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- tapOn: Records
+- assertVisible: Recovery euro salary
+- assertVisible: Recovery book purchase
+- assertVisible: '.*1000 EUR.*'
+- assertVisible: '.*-25 EUR.*'
+- assertVisible: '.*VIP.*رحلة.*'
+- assertVisible: 📚
+- takeScreenshot: ${ARTIFACT_DIR}/en-dark
+- tapOn: Settings
+- tapOn: Appearance
+- tapOn: Porcelain
+- back
+- assertVisible: Recovery euro salary
+- assertVisible: Recovery book purchase
+- assertVisible: 📚
+- takeScreenshot: ${ARTIFACT_DIR}/en-light
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- back
+- assertVisible: البحث في المعاملات
+- assertVisible: Recovery book purchase
+- assertVisible: 📚
+- takeScreenshot: ${ARTIFACT_DIR}/ar-light
+- tapOn: الإعدادات
+- tapOn: المظهر
+- tapOn: أسود وذهبي
+- back
+- assertVisible: البحث في المعاملات
+- assertVisible: Recovery euro salary
+- assertVisible: Recovery book purchase
+- assertVisible: 📚
+- takeScreenshot: ${ARTIFACT_DIR}/ar-dark
+- tapOn: الحسابات
+- assertVisible: Recovery Euro
+- assertVisible: '.*975 EUR.*'
+- takeScreenshot: ${ARTIFACT_DIR}/accounts-ar-dark
+- tapOn: السجل
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- back
+- assertVisible: Search entries

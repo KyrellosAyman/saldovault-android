@@ -1,0 +1,17 @@
+{
+  "raw_evidence": "Initial and CR-aware global checks retain native tool trailing spaces in boot/ps/aapt/package receipts. Preserve original tool bytes; not authored source defects.",
+  "authored_paths_command": [
+    "git",
+    "-c",
+    "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+    "diff",
+    "--cached",
+    "--check",
+    "--",
+    ".",
+    ":(exclude)docs/evidence/dev21-owner/**"
+  ],
+  "exit_code": 0,
+  "output": "",
+  "raw_validation": "Every staged owner-evidence blob is checked byte-for-byte against its original file, independently of style."
+}
