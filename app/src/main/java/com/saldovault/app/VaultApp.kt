@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.room.withTransaction
 import com.saldovault.app.data.*
 import com.saldovault.app.integration.VaultJobs
+import com.saldovault.app.integration.PortableBackup
 import kotlinx.coroutines.*
 
 class VaultApp:Application() {
@@ -12,6 +13,10 @@ class VaultApp:Application() {
     val repository by lazy { VaultRepository(database) }
     override fun onCreate() { super.onCreate();scope.launch {
         repository.seed()
+        runCatching { PortableBackup(this@VaultApp,repository).recoverStaging() }.onFailure {
+            if(it is CancellationException)throw it
+            android.util.Log.w("SaldoVault","Restore staging recovery deferred")
+        }
         database.withTransaction {
             repository.dao.documentsOfKinds(listOf("voice")).forEach { row->
                 val j=org.json.JSONObject(row.payload);val status=j.optString("status")

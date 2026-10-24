@@ -1,0 +1,22 @@
+# CLEAN-01B: Restore staging recovery
+
+Status: accepted only for bounded development21 synthetic debug emulator scope. General CLEAN-01 cache/SAF ownership and release gates remain open. CLEAN-01A retains its documented scope.
+
+This ticket covers abandoned restore working directories and restored-original folders after interruption. Reuse the existing audio lock before the Room transaction. Recognize only exact app-owned directory/file names and authenticated device-encrypted audio. Preserve every committed voicechunk reference, unknown contents, links, pending Drive payloads, secrets and external destinations. Do not sweep the cache or delete remote files.
+
+Acceptance:
+
+1. Native regressions must demonstrate removal of abandoned working audio and uncommitted restored originals without ledger writes.
+2. Committed original audio must remain readable byte for byte. Unknown or linked files and unrelated private data must remain untouched.
+3. Wire recovery into application startup under the existing lock order and qualify interruption before and after the real database commit with deliberate process phases. Keep those results separate from constructed fixture tests.
+4. Run focused and selected backup regressions, appropriate builds and native UI regression. Record exact build scope and remaining cache/SAF cleanup independently.
+
+Baseline disposal assertions fail2/4 in2.329s, while committed-audio and unknown/link preservation pass. Corrected focused5/5 in3.794s includes recovery waiting for a real active restore, then preserving its committed PCM. Recovery uses the existing audio lock before Room; only exact recognized directory/file patterns containing authenticated device-encrypted audio are disposable. A folder with a committed reference, unknown contents or a link is preserved. Malformed metadata/errors defer cleanup without logging financial contents. No cache, Drive payload/journal, secret, external destination or remote object is deleted.
+
+Actual host force-stops bracket the real SQLCipher commit. Before-commit verification passes1/1 in1.26s with PID9299→9394; after-commit verification passes1/1 in0.471s with PID9437→9506. Both require unchanged ledger during cleanup and exact original PCM. The stopped prepare logs are deliberately incomplete, not passes. A separate actual VaultApp startup removes a top-level recognized encrypted working directory and preserves the unknown sentinel hash; the isolated process phases invoke the same helper themselves. The original verifier unconditionally erased failed fixtures; review caught this before verification, and test02 retains them until every assertion and success report completes. Successful fixture cleanup is independently read back.
+
+Selected backup95/95 in465.25s includes all24 portable methods. Full nonincremental build succeeds2m42s:28 app JVM tests execute,142 unchanged core reports reused, lint0errors/24warnings, debug/test/R8 compile. Test-only rebuild succeeds1m11s with all3 production APK hashes unchanged. Unsigned ARM/x86 outputs are137709741/138894140bytes,11 ELF libraries per ABI and16KB ZIP checks pass. Debug signature and both installed APK hashes match. No model, dependency, schema, signer or published consumer identity changes.
+
+All30 named normal-font native images are inspected: instrumentation English/Arabic dark/light and Maestro English/Arabic dark. Maestro02 fails0/1 at27s before navigation with Opening your ledger in its native hierarchy. The unchanged03 retry passes1/1 in124s; no assertion/timeout is relaxed. Three unchanged-APK cold starts sample Home readiness at14.453/15.454/18.015s. PERF-01 retains this loading finding and original failure; neither root cause nor regression attribution is established. The passive runtime observation is diagnostic, excluded from accepted images. Full app/large-text/TalkBack, signed/minified execution, ARM, live Google and speech acceptance are separate.
+
+Exact evidence is in [clean01-restore-staging](evidence/clean01-restore-staging), including acceptance-03.json, source/build/APK identities, stopped prepare logs, ready/stop/result receipts, failed controllers, backup selection, image hashes and review. Read failure diagnostics carefully: pidof returns1 for absence, exec-out cat can return0 with missing-file text, and native ls defaults to columns. Corrected successful ps/find/ls-1 queries verify actual state without repeating the stop or altering product code.

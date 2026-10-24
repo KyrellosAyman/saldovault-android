@@ -21,6 +21,35 @@ import java.util.zip.*
 
 /** Private staging stores only encrypted files. Database replacement happens after full authentication. */
 class PortableBackup(private val context:Context,private val repo:VaultRepository,private val beforeCommit:suspend()->Unit = {}) {
+    suspend fun recoverStaging()=withContext(Dispatchers.IO) { DiaryAudio.lock.withLock { repo.db.withTransaction {
+        val base=context.noBackupFilesDir.canonicalFile
+        val uuid="[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}"
+        val references=repo.dao.documentsOfKinds(listOf("voicechunk")).map { File(JSONObject(it.payload).getString("path")).canonicalPath }.toSet()
+        val secrets=DeviceSecrets(context);val execution=currentCoroutineContext()
+        fun directory(file:File)=file.isDirectory&&!java.nio.file.Files.isSymbolicLink(file.toPath())
+        fun remove(folder:File,pattern:Regex) {
+            execution.ensureActive()
+            if(!directory(folder))return
+            val files=folder.listFiles()?:return
+            if(files.size>20000||files.any { it.canonicalPath in references })return
+            // Unknown contents and links are never evidence of disposable restore staging.
+            if(!files.all { file->
+                execution.ensureActive()
+                if(!file.isFile||java.nio.file.Files.isSymbolicLink(file.toPath())||!pattern.matches(file.name)||file.length() !in 30L..288028L)false
+                else runCatching {
+                    val bytes=secrets.unseal(file.readBytes())
+                    try { bytes.size in 2..288000&&bytes.size%2==0 }finally { bytes.fill(0) }
+                }.getOrDefault(false)
+            })return
+            files.forEach { execution.ensureActive();it.delete() }
+            folder.delete()
+        }
+        base.listFiles()?.filter { Regex("restore-$uuid").matches(it.name) }?.forEach { remove(it,Regex("$uuid\\.aes")) }
+        val voice=File(base,"voice")
+        if(directory(voice))voice.listFiles()?.filter { Regex(uuid).matches(it.name)&&directory(it) }?.forEach { session->
+            session.listFiles()?.filter { Regex("restored-restore-$uuid").matches(it.name) }?.forEach { remove(it,Regex("(?:0|[1-9][0-9]{0,3}|1[0-9]{4})\\.pcm\\.aes")) }
+        }
+    } } }
     private fun sha(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
     suspend fun create(password:CharArray,includeAudio:Boolean):File=withContext(Dispatchers.IO) { DiaryAudio.lock.withLock {
         val file=File.createTempFile("portable-",".svbackup",context.cacheDir)

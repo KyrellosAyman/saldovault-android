@@ -1,0 +1,32 @@
+{
+  "native": "backup-green-02.json",
+  "expected": 24,
+  "passed": 24,
+  "methods": [
+    "personalImageAndOriginalAudioSurvivePortableRestore",
+    "damagedArchiveLeavesLedgerAndAudioUntouched",
+    "cancellationAfterRestoreCommitPreservesCommittedOriginalAudio",
+    "wrongSecretHasSafeFailureAndPreservesLedgerOriginalsAndSecretWiping",
+    "transcriptOnlyArchiveDoesNotClaimOriginalAudio",
+    "csvCommitIsAtomicIdempotentAndRequiresSeparatePaymentAcknowledgement",
+    "staleReviewedAccountCannotDownloadOrReplaceLocalRecords",
+    "ledgerWriteDuringCloudDownloadSurvivesFramedRestore",
+    "ledgerWriteDuringCloudDownloadSurvivesLegacyRestore",
+    "ledgerChangedAfterCopyConfirmationMakesNoDriveRequest",
+    "ledgerWriteDuringIdentityLookupIsNeverOverwritten",
+    "cancelledCloudDownloadDeletesItsOwnPartialFile",
+    "cancelledCloudDownloadDeletesItsFileBeforeCallerCanOwnIt",
+    "abandonedRestoreWorkingDirectoryIsRecovered",
+    "uncommittedRestoredOriginalsAreRecovered",
+    "committedRestoredOriginalsSurviveStagingRecovery",
+    "unknownAndLinkedRestoreFilesSurviveStagingRecovery",
+    "recoveryWaitsForActiveRestoreAndPreservesItsCommit",
+    "successfulCloudRestoreDisconnectsImportedConsentInBothFormatsAndLanguages",
+    "accountChangeAfterFramedValidationIsGuardedInsideRestoreCommit",
+    "staleAccountCannotCommitAFramedRestore",
+    "staleAccountCannotCommitALegacyRestore",
+    "alreadyCancelledRestoreWipesItsSecretBeforeFileAccess",
+    "newerLedgerWriteDuringValidatedRestoreIsNeverLost"
+  ],
+  "all_current_methods_covered": true
+}

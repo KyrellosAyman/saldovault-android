@@ -1,0 +1,29 @@
+{
+  "ticket": "CLEAN-01B",
+  "scope": "Development21 synthetic API36 debug emulator, fake Drive and isolated real SQLCipher fixtures only.",
+  "source": "source-test-02.json",
+  "owning_red": "2/4 in2.329s; both disposal assertions fail, both preservation checks pass.",
+  "focused": "5/5 in3.794s, including active-restore lock overlap.",
+  "process_phases": {
+    "before": "1/1 in1.26s; PID9299 to9394",
+    "after": "1/1 in0.471s; PID9437 to9506",
+    "prepare_logs": "Deliberately stopped at ready boundary; not passing tests. Before prepare uses green01 testAPK, both verification and after prepare use test02."
+  },
+  "startup": "Actual VaultApp startup removes separate known encrypted working directory and preserves unknown sentinel hash. No primary database fixture edits.",
+  "backup": "95/95 in465.25s, all24 portable methods.",
+  "maestro": "Retry03 1/1 in124s; earlier0/1 launch-loading failure retained as PERF-01.",
+  "images": "30 inspected named images, not full matrix.",
+  "build": "Green01 SUCCESS2m42s:28 app JVM executed,142 unchanged core reports reused, lint0errors/24warnings, debug/test/R8 compile. Test02 rebuild1m11s preserves all3 production APK hashes.",
+  "packaging": "Unsigned ARM137709741/x86138894140 bytes;11 ELF libraries per ABI and16KB ZIP. Debug signature and installed hashes verified.",
+  "review": "No remaining P1/P2; original failed-fixture deletion finding fixed.",
+  "remaining": [
+    "General cache/SAF staging ownership",
+    "Power-loss durability",
+    "PERF-01 cold ledger loading",
+    "JOB-01",
+    "Current owner signing/minified runtime/update/recovery",
+    "Live Google",
+    "Full UX/accessibility/speech/hardware acceptance"
+  ],
+  "release_authorized": false
+}

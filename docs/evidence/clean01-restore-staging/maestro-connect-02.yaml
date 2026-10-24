@@ -1,0 +1,16 @@
+appId: com.saldovault.app
+name: Current cleanup APK native Connect guidance
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Records|السجل
+- tapOn: Settings|الإعدادات
+- tapOn: Language|اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- runFlow:
+    file: ../../../.maestro/qa09-connect-required.yaml

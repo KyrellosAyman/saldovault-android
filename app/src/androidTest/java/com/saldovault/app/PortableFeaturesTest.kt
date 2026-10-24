@@ -185,6 +185,66 @@ class PortableFeaturesTest {
     }
     @Test fun cancelledCloudDownloadDeletesItsOwnPartialFile()=runBlocking { cancelledCloudDownload(true) }
     @Test fun cancelledCloudDownloadDeletesItsFileBeforeCallerCanOwnIt()=runBlocking { cancelledCloudDownload(false) }
+    private suspend fun recoveredStaging(block:suspend (android.content.Context,File)->Unit) {
+        val directory=File(context.noBackupFilesDir,"clean01-${UUID.randomUUID()}").apply { check(mkdir()) }
+        val isolated=object:android.content.ContextWrapper(context) { override fun getNoBackupFilesDir()=directory }
+        try { block(isolated,directory) }finally { directory.deleteRecursively() }
+    }
+    @Test fun abandonedRestoreWorkingDirectoryIsRecovered()=runBlocking { recoveredStaging { isolated,directory->
+        val root=File(directory,"restore-${UUID.randomUUID()}").apply { check(mkdir()) }
+        File(root,"${UUID.randomUUID()}.aes").writeBytes(DeviceSecrets(context).seal(ByteArray(64000){7}))
+        val fingerprint=repo.fingerprint()
+        PortableBackup(isolated,repo).recoverStaging()
+        assertEquals(fingerprint,repo.fingerprint())
+        assertFalse("Abandoned restore working directory remains",root.exists())
+    } }
+    @Test fun uncommittedRestoredOriginalsAreRecovered()=runBlocking { recoveredStaging { isolated,directory->
+        val session=UUID.randomUUID().toString()
+        val folder=File(directory,"voice/$session/restored-restore-${UUID.randomUUID()}").apply { check(mkdirs()) }
+        File(folder,"0.pcm.aes").writeBytes(DeviceSecrets(context).seal(ByteArray(64000){9}))
+        val fingerprint=repo.fingerprint()
+        PortableBackup(isolated,repo).recoverStaging()
+        assertEquals(fingerprint,repo.fingerprint())
+        assertFalse("Uncommitted restored originals remain",folder.exists())
+    } }
+    @Test fun committedRestoredOriginalsSurviveStagingRecovery()=runBlocking { recoveredStaging { isolated,directory->
+        val session=UUID.randomUUID().toString()
+        val folder=File(directory,"voice/$session/restored-restore-${UUID.randomUUID()}").apply { check(mkdirs()) }
+        val original=ByteArray(64000){(it%251).toByte()}
+        val file=File(folder,"0.pcm.aes").apply { writeBytes(DeviceSecrets(context).seal(original)) }
+        val chunk=DocumentRow("chunk:$session:0","voicechunk",JSONObject().put("session",session).put("sequence",0).put("path",file.absolutePath).put("status","done").toString())
+        repo.dao.document(chunk);val fingerprint=repo.fingerprint()
+        PortableBackup(isolated,repo).recoverStaging()
+        assertEquals(fingerprint,repo.fingerprint());assertArrayEquals(original,DiaryAudio.read(isolated,chunk))
+    } }
+    @Test fun unknownAndLinkedRestoreFilesSurviveStagingRecovery()=runBlocking { recoveredStaging { isolated,directory->
+        val unknown=File(directory,"restore-${UUID.randomUUID()}").apply { check(mkdir()) }
+        val bytes="Synthetic unknown format".toByteArray()
+        val file=File(unknown,"${UUID.randomUUID()}.aes").apply { writeBytes(bytes) }
+        val outside=File(directory,"keep.aes").apply { writeBytes(DeviceSecrets(context).seal(ByteArray(64000){3})) }
+        val linked=File(directory,"restore-${UUID.randomUUID()}").apply { check(mkdir()) }
+        java.nio.file.Files.createSymbolicLink(File(linked,"${UUID.randomUUID()}.aes").toPath(),outside.toPath())
+        val pending=File(directory,"drive-upload/pending.svbackup").apply { parentFile!!.mkdirs();writeBytes(bytes) }
+        val secret=File(directory,"backup-secret.v1").apply { writeBytes(bytes) }
+        PortableBackup(isolated,repo).recoverStaging()
+        assertArrayEquals(bytes,file.readBytes());assertTrue(linked.exists());assertTrue(outside.isFile)
+        assertArrayEquals(bytes,pending.readBytes());assertArrayEquals(bytes,secret.readBytes())
+    } }
+    @Test fun recoveryWaitsForActiveRestoreAndPreservesItsCommit()=runBlocking {
+        val (_,original)=audio();val archive=PortableBackup(context,repo).create(password.toCharArray(),true).also { files+=it }
+        recoveredStaging { isolated,_->
+            val entered=CompletableDeferred<Unit>();val release=CompletableDeferred<Unit>()
+            val restore=async(Dispatchers.IO) { PortableBackup(isolated,repo,beforeCommit={entered.complete(Unit);release.await()}).restore(archive,password.toCharArray()) }
+            var recovery:Deferred<Unit>?=null
+            try {
+                withTimeout(10000){entered.await()}
+                recovery=async(Dispatchers.IO) { PortableBackup(isolated,repo).recoverStaging() }
+                assertNull("Recovery must wait for the active restore audio lock",withTimeoutOrNull(250){recovery.await();true})
+                release.complete(Unit);restore.await();recovery.await()
+                assertArrayEquals(original,DiaryAudio.read(isolated,repo.snapshot().docs("voicechunk").single()))
+            }finally { withContext(NonCancellable) { release.complete(Unit);restore.cancelAndJoin();recovery?.cancelAndJoin() } }
+        }
+    }
     @Test fun successfulCloudRestoreDisconnectsImportedConsentInBothFormatsAndLanguages()=runBlocking {
         for(legacy in listOf(false,true))for(ar in listOf(false,true)) {
             val permission="qa09-accepted-"+UUID.randomUUID();val account=DriveUploadCheckpoint.account(permission)

@@ -1,0 +1,25 @@
+{
+  "base": "fd39e9f861d6971423bda86af10be593fb09d6fa",
+  "source": "source-test-02.json",
+  "review": "Independent read-only source and evidence review",
+  "p1": 0,
+  "p2_remaining": 0,
+  "corrected_finding": "Process verifier previously deleted isolated fixtures unconditionally; now always closes DB but deletes only after all assertions and success report.",
+  "added_coverage": "Real restore paused at beforeCommit; cleanup must wait for audio lock, then preserve committed PCM.",
+  "verified_scope": [
+    "5/5 focused native tests",
+    "1/1 before real commit and process-stop recovery with distinct PID",
+    "1/1 after real commit and process-stop recovery with distinct PID",
+    "Actual application startup removes only recognized top-level fixture and preserves unknown sentinel",
+    "4 source pins and all3 unchanged production APKs after test02 rebuild"
+  ],
+  "pending": [
+    "95-case backup regression",
+    "Native Maestro and image review",
+    "General cache/SAF cleanup",
+    "Power-loss durability",
+    "Live Google",
+    "Signed runtime"
+  ],
+  "release_authorized": false
+}
