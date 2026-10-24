@@ -1,0 +1,10 @@
+{
+  "source": "C:\\Users\\User\\.gradle\\caches\\modules-2\\files-2.1\\androidx.compose.ui\\ui-test-android\\1.9.4\\59853dc7bd12c222f3d4e6dbb6a3a3a2e8e0a192\\ui-test-release.aar",
+  "aar_sha256": "6d4d9e161fb017250e37018d252a52c07f6603ba824711a8be80ee2f29af7e02",
+  "version": "1.9.4",
+  "finding": "performClick delegates to AndroidActions.performClickImpl which already delegates to performTouchInput. Replacing it with another Compose click would not establish a native-tap difference.",
+  "bytecode": [
+    "  public static final androidx.compose.ui.test.SemanticsNodeInteraction performClick(androidx.compose.ui.test.SemanticsNodeInteraction);\r\n    Code:\r\n       0: aload_0\r\n       1: invokestatic  #12                 // Method androidx/compose/ui/test/AndroidActions.performClickImpl:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;\r\n       4: areturn\r\n\r",
+    "  public static final androidx.compose.ui.test.SemanticsNodeInteraction performClickImpl(androidx.compose.ui.test.SemanticsNodeInteraction);\r\n    Code:\r\n       0: aload_0\r\n       1: invokedynamic #26,  0             // InvokeDynamic #0:invoke:()Lkotlin/jvm/functions/Function1;\r\n       6: invokestatic  #32                 // Method androidx/compose/ui/test/ActionsKt.performTouchInput:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/test/SemanticsNodeInteraction;\r\n       9: areturn\r\n\r"
+  ]
+}
