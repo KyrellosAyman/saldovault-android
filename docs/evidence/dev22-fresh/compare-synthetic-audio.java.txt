@@ -1,0 +1,54 @@
+import java.io.*;
+import java.nio.file.*;
+import java.security.MessageDigest;
+import java.util.*;
+import java.util.zip.*;
+class CompareSyntheticAudio {
+ static SortedMap<String,String> audio(byte[] zipBytes)throws Exception {
+  SortedMap<String,String> result=new TreeMap<>();
+  try(ZipInputStream zip=new ZipInputStream(new ByteArrayInputStream(zipBytes))) {
+   for(ZipEntry entry;(entry=zip.getNextEntry())!=null;) {
+    byte[] bytes=zip.readNBytes(1048577);
+    try {
+     if(bytes.length>1048576)throw new IllegalArgumentException("Synthetic entry limit");
+     if(entry.getName().startsWith("audio/")) {
+      if(result.put(entry.getName(),bytes.length+":"+HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)))!=null)throw new IllegalArgumentException("Duplicate audio");
+     }
+    }finally{Arrays.fill(bytes,(byte)0);}
+   }
+  }
+  return result;
+ }
+ static void same(SortedMap<String,String> first,SortedMap<String,String> second) {
+  if(first.isEmpty()||!first.equals(second))throw new IllegalStateException("Original audio differs or is absent");
+ }
+ static SortedMap<String,String> archive(Path path)throws Exception {
+  if(Files.size(path)>1048576)throw new IllegalArgumentException("Synthetic archive limit");
+  byte[] encrypted=Files.readAllBytes(path);char[] password="Owner recovery QA 2026".toCharArray();byte[] plain=null;
+  try {plain=InspectSyntheticArchive.read(encrypted,password);return audio(plain);}
+  finally{Arrays.fill(password,'\0');Arrays.fill(encrypted,(byte)0);if(plain!=null)Arrays.fill(plain,(byte)0);}
+ }
+ static byte[] fixture(byte[] pcm,String metadata)throws Exception {
+  ByteArrayOutputStream out=new ByteArrayOutputStream();
+  try(ZipOutputStream zip=new ZipOutputStream(out)) {
+   zip.putNextEntry(new ZipEntry("data.json"));zip.write(metadata.getBytes(java.nio.charset.StandardCharsets.UTF_8));zip.closeEntry();
+   zip.putNextEntry(new ZipEntry("audio/fixture/0.pcm"));zip.write(pcm);zip.closeEntry();
+  }
+  return out.toByteArray();
+ }
+ public static void main(String[] args)throws Exception {
+  if(args.length==1&&args[0].equals("--self-test")) {
+   SortedMap<String,String> a=audio(fixture(new byte[]{1,2,3,4},"first"));
+   same(a,audio(fixture(new byte[]{1,2,3,4},"different metadata")));
+   boolean changed=false,empty=false;
+   try{same(a,audio(fixture(new byte[]{1,2,3,5},"first")));}catch(IllegalStateException expected){changed=true;}
+   try{same(new TreeMap<>(),new TreeMap<>());}catch(IllegalStateException expected){empty=true;}
+   if(!changed||!empty)throw new AssertionError("Comparison controls failed");
+   System.out.println("{\"same_pcm_different_metadata\":true,\"one_byte_change_rejected\":true,\"empty_audio_rejected\":true}");return;
+  }
+  if(args.length!=2)throw new IllegalArgumentException("Expected original and restored native archives");
+  SortedMap<String,String> original=archive(Path.of(args[0]));same(original,archive(Path.of(args[1])));
+  long bytes=original.values().stream().mapToLong(value->Long.parseLong(value.split(":",2)[0])).sum();
+  System.out.println("{\"audio_files\":"+original.size()+",\"pcm_bytes\":"+bytes+",\"exact_names_sizes_sha256_match\":true}");
+ }
+}

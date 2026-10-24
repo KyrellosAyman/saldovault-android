@@ -1,0 +1,21 @@
+appId: com.saldovault.app
+name: Verify the version21 wallet after its already saved safety export
+---
+- assertVisible: Backup & restore
+- assertVisible: Export encrypted local backup
+- assertNotVisible: Export interrupted. Export again.
+- assertNotVisible: Backup file could not be saved. Try another location.
+- takeScreenshot: ${ARTIFACT_DIR}/export-reachable-with-ime
+- tapOn: Records
+- assertVisible: Recovery euro salary
+- assertVisible: Recovery book purchase
+- assertVisible: '.*1000 EUR.*'
+- assertVisible: '.*-25 EUR.*'
+- assertVisible: '.*VIP.*رحلة.*'
+- assertVisible: 📚
+- takeScreenshot: ${ARTIFACT_DIR}/before-update-records
+- tapOn: Accounts
+- assertVisible: Recovery Euro
+- assertVisible: '.*975 EUR.*'
+- takeScreenshot: ${ARTIFACT_DIR}/before-update-account
+- tapOn: Records

@@ -1,0 +1,66 @@
+{
+  "utc": "2026-10-24T13:03:43.216062+00:00",
+  "package": "com.saldovault.app",
+  "versionCode": 22,
+  "versionName": "0.1.0-dev.22",
+  "schema": 1,
+  "code_source": "20b485ef14dc647abdc8d1be4fd8fb8635b4bf19",
+  "signed_x86_sha256": "1f426126893c596c1157627695793db749155bb3e99d2a3c94fe15711c2086fc",
+  "final_release_authorized": false,
+  "ticket": "BKP-03A",
+  "parent": "BKP-03 remains open",
+  "scope": "Fresh independent emulator local secret-only recovery and original PCM roundtrip; English/dark/normal font, API36 x86/4KB",
+  "results": {
+    "fresh_recovery": {
+      "result": "docs/evidence/dev22-fresh/recovery-01.xml",
+      "passed": 1,
+      "expected": 1,
+      "seconds": 103,
+      "sha256": "e34c1f02d5033ebd5eaef80e85d5955693c0a9d61c1ad3cdfdff155953cec259"
+    },
+    "native_reexport": {
+      "result": "docs/evidence/dev22-fresh/audio-export-01.xml",
+      "passed": 1,
+      "expected": 1,
+      "seconds": 39,
+      "sha256": "9801e1347e1380859441a3ef43067bba0bf915a6e6ce4a80bb2e5f7c6bb12d0d"
+    }
+  },
+  "fresh_conditions": {
+    "avd": "SaldoVault_Recovery_DEV22_API36",
+    "serial": "emulator-18562",
+    "newly_created_userdata": true,
+    "app_package_absent": true,
+    "active_default_network": "none",
+    "WiFi_and_data_disabled": true,
+    "retained_setup_refusals": [
+      "phone service not ready before firstsvcdata",
+      "legacy protectedairplane broadcast denied",
+      "connectivity help emits usablehelp butexit255",
+      "empty pm output pipeline createdno file; explicit bytes capture corrects controller precondition"
+    ],
+    "no_APP_install_before_this_guard": true,
+    "scope": "No userdata reset/root/bypass; standard svccommands after service readiness."
+  },
+  "audio_comparison": {
+    "audio_files": 1,
+    "pcm_bytes": 64000,
+    "exact_names_sizes_sha256_match": true
+  },
+  "cold_restart": {
+    "before_pid": 7764,
+    "after_pid": 8002,
+    "known_synthetic_records_retained": true,
+    "permission_sheet_not_repeated": true,
+    "scope": "Actual fresh22 app force-stop/relaunch, no full ledgerfingerprint/powerloss claim"
+  },
+  "visual": "3 protected black pre-restore frames excluded from app-content review;4 visible journey/export frames and cold frame inspected",
+  "limits": [
+    "No actual PCM playback",
+    "No Drive reauthorization",
+    "No positive enabled lock/schedule reset case or full personal-image metadata audit",
+    "No full journey ledger fingerprint",
+    "No key loss, power loss, ARM or speech acceptance"
+  ],
+  "independent_review": "No scoped P1/P2 in proof/source; helper/core provenance and original image hashes verified"
+}

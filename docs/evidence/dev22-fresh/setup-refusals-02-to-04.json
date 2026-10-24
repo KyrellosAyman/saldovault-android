@@ -1,0 +1,21 @@
+{
+  "before_any_app_install": true,
+  "events": [
+    {
+      "action": "Legacy AIRPLANE_MODE broadcast",
+      "error": "SecurityException: Permission Denial: not allowed to send broadcast android.intent.action.AIRPLANE_MODE from pid=6054, uid=2000",
+      "exit": 255
+    },
+    {
+      "action": "cmd connectivity help",
+      "exit": 255,
+      "stdout": "Actual help retained in connectivity-help-03.txt; no mutating command ran in that stopped script."
+    },
+    {
+      "action": "Check empty pm output through a pipeline Set-Content file",
+      "error": "FileNotFoundError: packages-before-04.txt",
+      "correction": "Capture subprocess bytes and explicitly write emptyfile, assert no package; packages-before-05.txt/fresh-preinstall-05.json."
+    }
+  ],
+  "resolution": "Original svcdata/wifi commands succeed after phone service is found; dumpsys Active default network:none before install. No root/security bypass/reset."
+}

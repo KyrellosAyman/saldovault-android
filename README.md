@@ -1,4 +1,4 @@
-Current development19 TEST candidate: [validation and exact APK identities](docs/DEV19_VALIDATION.md). CSV import feedback is localized, duplicate errors stay visible, and enlarged-font consent remains reachable. Debug-emulator regression and separate owner-signed x86 update/recovery checks pass; ARM64 remains BUILD-ONLY. The privately published update is [development19](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.19); all four authenticated download hashes are verified. Models and measured quality are unchanged, and final release remains withheld. Earlier checkpoint notes retain their version-specific evidence.
+Current development22 TEST: [signed emulator qualification](docs/DEV22_OWNER_TEST.md) and [fresh local recovery](docs/DEV22_FRESH_RECOVERY.md), publication pending. Latest published TEST is [development21](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.21). Both22 candidates stay below150MB, speech is unchanged/experimental, ARM remains BUILD-ONLY and final release is withheld.
 
 # SaldoVault Android
 
@@ -24,7 +24,7 @@ No cloud inference, telemetry or paid runtime endpoint is permitted. Google auth
 
 Development17 bundles Base Q5_1 plus Streaming Tiny Arabic, selecting a recognizer from the audio language. The measured mixed/Arabic diagnostic improves while preserving the English control; errors remain substantial and draft review is mandatory. Base uses Vulkan where supported; Arabic uses its supported CPU runtime and Base retains tested CPU fallback. The ledger now requests durable transaction syncing. Gradle verifies weights as build inputs; users have no additional recognition download or paid speech service. Exact identities, emulator results, failed attempts and remaining gates are in [DEV17_VALIDATION.md](docs/DEV17_VALIDATION.md) and [the hybrid ticket](docs/QA04_HYBRID_BUNDLED.md). No perfect-recognition or low-end speed claim is made.
 
-Latest private test update: [development19](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.19),137.71MB ARM64 and138.89MB x86, both below150MB. ARM is compiled/inspected only; the exact signed x86 APK has emulator update/CSV-header/recovery checks, separately from debug regression. All four actual release download hashes are verified; final release remains withheld. Sequential acceptance tickets are in [QA_TICKETS.md](docs/QA_TICKETS.md).
+Latest private test update: [development21](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.21), with all four actual download hashes verified. Development22 has current signed emulator qualification; its publication is pending. Consumer candidates137.79MB ARM64/138.98MB x86 stay below150MB. Sequential acceptance tickets are in [QA_TICKETS.md](docs/QA_TICKETS.md).
 
 ## Version and release policy
 

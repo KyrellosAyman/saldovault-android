@@ -1,0 +1,19 @@
+# Development22 signed TEST qualification
+
+Package com.saldovault.app, version0.1.0-dev.22/code22, schema1. APK code source is 20b485ef14dc647abdc8d1be4fd8fb8635b4bf19. Later qualification work changes only QA flows, documentation and evidence. Publication is pending. This is an experimental TEST, with final release withheld.
+
+Both APKs use the existing pinned owner certificate. ARM64 is137791484 bytes, SHA256 b2583edbb07f076158eaa9fef7533d63529c68644ce778dc1dcdf700326c7184. It is BUILD-ONLY. x86_64 is138975195 bytes, SHA256 1f426126893c596c1157627695793db749155bb3e99d2a3c94fe15711c2086fc. Both pass the150000000-byte limit, package/version, signature,11 ELF alignments per ABI and ZIP16KB packaging. All37 native/non-dexopt assets per ABI match the preceding signed build, including bundled recognition weights. No model or accuracy change is claimed.
+
+All runtime actions use the dedicated synthetic owner emulator SaldoVault_Owner_QA_API36/emulator-18558. It starts with the verified published21 x86 APK. Before updating, the native21 app exports a fresh3386-byte SVBK0002 safety archive through DocumentsUI. Its SHA256 is dc46ad456da661d4378b907768d33789bae5506bb5ccd84b68a04bb7c2827540. An encrypted copy stays outside Git. The actual core decryptor authenticates three ZIP entries including one original audio file and rejects wrong-secret/corruption controls. No device keys or plaintext are exported.
+
+The initial safety Maestro run remains failed at53 seconds: Save commits the file, then generic scrolling cannot reveal the export button in the540x960 viewport with the restored keyboard. Save is not repeated. Two existing native bounds-aware swipes expose the control. A separate fresh continuation passes1/1 in10 seconds, verifies a quiet return and the exact original records, tags, emoji and balance. This is a controller limitation, not a claimed product correction or explanation of earlier keyboard findings.
+
+The21-to22 install-r preserves appId10216 and firstInstallTime2026-10-21 20:44:20. Installed bytes match the signed x86 candidate. The current signed wallet Maestro journey passes1/1 in86 seconds across English/Arabic dark/light, retaining1000EUR salary,25EUR book expense, VIP/رحلة tags, book emoji and975EUR account balance.
+
+The current signed recovery journey passes1/1 in112 seconds. Wrong secret in English and corruption in Arabic preserve the wallet; valid restore recovers it and the archived English preference. A new assertion also verifies that the older stored English restore message renders in Arabic. Actual force-stop/relaunch changes PID5097 to5364 and the fresh native tree retains the original records and tags.
+
+Fifteen selected visible originals were inspected: three native21 safety-return images, five22 wallet modes, six22 recovery images and one22 cold image. Two selected failed-safety originals were also inspected and remain separate. Normal font only. The actual graphics renderer reports the host NVIDIA RTX5060Ti through the Android emulator OpenGL translator; this is graphics evidence, not GPU speech acceptance. The kernel is4KB, so16KB packaging does not prove16KB runtime.
+
+[runtime-result-01.json](evidence/dev22-owner/runtime-result-01.json) and [upgrade-01.json](evidence/dev22-owner/upgrade-01.json) retain their creation-time pending fields. Final qualification receipts explicitly supersede those fields rather than rewriting earlier evidence. Fresh recovery is recorded separately in [DEV22_FRESH_RECOVERY.md](DEV22_FRESH_RECOVERY.md).
+
+ARM execution, speech accuracy/long sessions/latency, actual PCM playback, full font/TalkBack/keyboard/state coverage, original intermittent findings, remaining CLEAN/JOB/SEC checks and live Google remain open. No phone, Google account action, billing, paid API, signing-key reset or wallet reset occurred. Neither these scoped passes nor source review establish production readiness.

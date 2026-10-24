@@ -1,0 +1,21 @@
+# Development22 fresh local recovery
+
+This is the local subset BKP-03A. Parent BKP-03 remains open for live Drive reauthorization, meaningful enabled lock/schedule reset cases and broader custom-image metadata. It is not final release acceptance.
+
+A new SaldoVault_Recovery_DEV22_API36 AVD is created without force, reuse or userdata reset. The app package is absent before installation. Standard network controls leave Active default network:none before installing the same owner-signed22 x86 APK. First-install time is2026-10-24 15:18:43, distinct from the preserved owner installation. Only the APK, encrypted3386-byte21 safety archive and synthetic corrupt archive are transferred. No device keys or app-private data are copied.
+
+The actual first-run sheet offers all three access explanations and Not now. Choosing Not now reaches the native empty wallet. The fresh recovery Maestro journey passes1/1 in103 seconds: wrong secret and corrupted file both preserve the empty destination, then the valid recovery secret restores1000/-25EUR records,975EUR account balance, VIP/رحلة tags, the book emoji and48750EGP under the explicitly synthetic cached reference rate. These are known test values, not live financial quotes.
+
+The fresh22 app then re-exports original evidence through its real native Downloads picker, passing1/1 in39 seconds. The actual core decoder authenticates the new archive and its three entries, with one audio file, and rejects wrong-secret/corruption controls. A bounded host comparator verifies exact audio names, sizes and SHA256 values against the21 archive: one original PCM entry totaling64000 bytes. Thus native restore writes evidence under the new device's storage, and native re-export reads it back correctly. Actual player/audio-output behavior remains unverified.
+
+The comparator reuses the existing actual core decryptor and emits only aggregate checks. Its self-test rejects a one-byte PCM change and empty audio, while accepting identical PCM in different ZIP metadata. Sources, compiled-helper hashes and core hashes are pinned in [decryptor-provenance-01.json](evidence/dev22-fresh/decryptor-provenance-01.json). No plaintext ledger, manifest or audio is written to Git or chat.
+
+Seven original journey/export captures were inspected. Three pre-restore captures are protected black frames, consistent with the fresh default FLAG_SECURE/privacyScreen setting. Their app contents are not visually reviewed; native tree and Maestro assertions are separate evidence. Four post-restore/export frames are visible because the archived synthetic fixture disables screenshot hiding. The post-restore cold screenshot is also visible. This does not establish fresh error-screen contrast or all accessibility states.
+
+The actual cold restart retains the restored native records and does not repeat the permission sheet; exact PIDs are in [cold-result-01.json](evidence/dev22-fresh/cold-result-01.json). Installed APK hash, normal font1.0, TalkBack off and no default network are read back. The current device is x86 API36 with a4KB kernel, not ARM hardware.
+
+Initial setup refusals are preserved separately from app tests: phone service was not found at the first data-disable attempt, a legacy airplane broadcast was denied, connectivity help returned255 after emitting help, and an empty native output pipeline created no file. Fail-closed guards stopped before installation. Explicit byte capture, service readiness and ordinary Wi-Fi/data controls establish the preinstall conditions without root, security bypass or reset. The SDK XML-version warning remains in the AVD creation log.
+
+Evidence: [runtime-result-01.json](evidence/dev22-fresh/runtime-result-01.json), [recovery result](evidence/dev22-fresh/recovery-01.xml), [native re-export](evidence/dev22-fresh/audio-export-01.xml), [PCM comparison](evidence/dev22-fresh/audio-comparison-01.json), [visual limits](evidence/dev22-fresh/visual-review-01.json).
+
+Drive reauthorization, positive lock/schedule reset cases, full archive metadata/personal-image coverage, actual playback, key loss, power loss, ARM/phone, speech and complete localization/font/TalkBack matrices remain open. No Google action or paid service is used.

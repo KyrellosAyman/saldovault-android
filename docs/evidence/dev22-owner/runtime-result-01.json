@@ -1,0 +1,36 @@
+{
+  "package": "com.saldovault.app",
+  "versionCode": 22,
+  "signed_apk_sha256": "1f426126893c596c1157627695793db749155bb3e99d2a3c94fe15711c2086fc",
+  "same_signer_update": "21to22 appId10216/firstInstallTime preserved",
+  "wallet_maestro": {
+    "passed": 1,
+    "expected": 1,
+    "seconds": 86,
+    "modes": "EN/AR dark/light",
+    "images": 5
+  },
+  "restore_maestro": {
+    "passed": 1,
+    "expected": 1,
+    "seconds": 112,
+    "checks": [
+      "wrongsecretEN no mutation",
+      "corruptAR no mutation",
+      "Englishstoredstatus rendersArabic",
+      "validarchive restoresEnglish/records/tags/icon/975EUR"
+    ],
+    "images": 6
+  },
+  "cold_start": {
+    "before_pid": 5097,
+    "after_pid": 5364,
+    "exact_synthetic_records_in_fresh_native_tree": true
+  },
+  "limits": [
+    "x86 API36,4KBkernel,normalfont",
+    "No ARM/speech/hardware/liveGoogle acceptance",
+    "Fresh install recovery is still pending"
+  ],
+  "release_authorized": false
+}

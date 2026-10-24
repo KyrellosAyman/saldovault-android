@@ -2,7 +2,7 @@
 
 Work one ticket at a time. Finish its stated acceptance checks before starting the next. Record new unrelated findings here rather than expanding the active fix. Data-loss/security failures block delivery. No physical-phone action or paid service is authorized.
 
-The working source is unpublished development21, package com.saldovault.app, schema1, existing owner signer. DEV21_VALIDATION.md records checkpoint work; native recovery controls have bounded debug acceptance; retention and durable job reconciliation remain unfinished. Latest published TEST is development20. DEV20_VALIDATION.md records the current clean debug checks, pinned signed x86 update/recovery and remaining gates. ARM64 remains build/inspection only. Publication follows exact source/asset verification. All earlier ticket results retain their original version-specific scope. No final release is claimed.
+The working source is development22/code22, schema1, pinned owner signer. Latest published TEST is development21. Current22 signed emulator qualification and fresh local recovery are recorded in DEV22_OWNER_TEST.md and DEV22_FRESH_RECOVERY.md; publication is pending. All earlier ticket results retain their original exact scope. ARM64 remains BUILD-ONLY and final gates remain open.
 
 ## QA-01: Readable disabled controls
 
@@ -124,3 +124,8 @@ FX-03A, daily fallback cache: bounded verified on unpublished22 green02. Old wor
 
 
 CLEAN-01F is QA-only on the exact FX03A green02 outputs: real DocumentsUI cancellation1/1 in30s and complete fresh Downloads retry1/1 in46s. Both encrypted files authenticate with actual core and reject wrongsecret/corruption; first saved01 matches its active source, fresh02 preserves01. Five original cachefile hashes including4failed fixtures remain unchanged, with no portable staging BEFORE any newstartup. Current ordinarycallback sixcontrols1/1 in20.303s;4currentoriginals inspected. Initial extraBack cancellation failure47s and committed-output navigation failure35s remain failed. No app/test/APK change or rebuild. Independent source/evidence review no scopedP1/P2. CLEAN01_PICKER.md/acceptance-02.json pin EN/dark normalfont scope; fullactualjourney fingerprint/restore/AR/light/processdeath/storagefull/powerloss and parentCLEAN/final gates remain open.
+
+
+## BKP-03A: Fresh local recovery and original PCM roundtrip
+
+Accepted only for signed22 x86/API36/4KB English/dark/normal-font scope. A genuinely fresh offline AVD has no prior package; only APK and encrypted archives are transferred. Wrong secret/corruption preserve the empty destination; native restore recovers the known records/tags/icon/balance. Native re-export and actual core comparison require identical audio names/sizes/SHA256, one64000-byte PCM entry. Maestro103s/39s and actual cold restart pass. Three protected frames are excluded from content review. Parent BKP-03 remains open for Drive reauthorization, meaningful lock/schedule reset and broader image metadata. Actual playback and full ledger fingerprint are unverified. See DEV22_FRESH_RECOVERY.md.
