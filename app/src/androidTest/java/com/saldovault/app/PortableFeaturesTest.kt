@@ -2,13 +2,15 @@ package com.saldovault.app
 
 import android.graphics.Bitmap
 import androidx.room.Room
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.saldovault.app.data.*
 import com.saldovault.app.integration.*
 import com.saldovault.app.speech.DiaryAudio
 import com.saldovault.core.*
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.*
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import org.json.JSONObject
 import org.junit.*
@@ -17,6 +19,7 @@ import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(AndroidJUnit4::class)
 class PortableFeaturesTest {
@@ -27,9 +30,23 @@ class PortableFeaturesTest {
     private val sessions=mutableListOf<String>()
     private val files=mutableListOf<File>()
     private val password="Synthetic recovery 1234"
+    private val cancelAfterCommit=AtomicReference<Job?>()
     @Before fun setup()=runBlocking {
         System.loadLibrary("sqlcipher")
-        db=Room.databaseBuilder(context,VaultDatabase::class.java,name).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){42})).build();repo=VaultRepository(db);repo.seed()
+        val factory=SupportOpenHelperFactory(ByteArray(32){42})
+        db=Room.databaseBuilder(context,VaultDatabase::class.java,name).openHelperFactory { config->
+            val helper=factory.create(config)
+            fun wrapped(database:SupportSQLiteDatabase)=object:SupportSQLiteDatabase by database {
+                override fun endTransaction() {
+                    database.endTransaction()
+                    if(!database.inTransaction())cancelAfterCommit.getAndSet(null)?.cancel()
+                }
+            }
+            object:SupportSQLiteOpenHelper by helper {
+                override val writableDatabase get()=wrapped(helper.writableDatabase)
+                override val readableDatabase get()=wrapped(helper.readableDatabase)
+            }
+        }.build();repo=VaultRepository(db);repo.seed()
         repo.createAccount("Euro bank",Currency.EUR,AccountType.ASSET,100000,PaymentMethod.DEBIT,null,"euro")
     }
     @After fun cleanup(){db.close();context.deleteDatabase(name);files.forEach { it.delete() };sessions.forEach { File(context.noBackupFilesDir,"voice/$it").deleteRecursively() }}
@@ -59,6 +76,21 @@ class PortableFeaturesTest {
         assertTrue(runCatching { PortableBackup(context,repo).restore(archive,password.toCharArray()) }.isFailure)
         assertEquals(100000L,repo.snapshot().balance("euro"));assertArrayEquals(original,DiaryAudio.read(context,repo.snapshot().docs("voicechunk").single()));assertNotNull(repo.dao.document(session))
     }
+    @Test fun cancellationAfterRestoreCommitPreservesCommittedOriginalAudio()=runBlocking {
+        val (_,original)=audio();val archive=PortableBackup(context,repo).create(password.toCharArray(),true).also { files+=it }
+        val oldChunk=repo.snapshot().docs("voicechunk").single()
+        val secret=password.toCharArray()
+        val attempt=async(Dispatchers.IO) {
+            PortableBackup(context,repo,beforeCommit={cancelAfterCommit.set(currentCoroutineContext()[Job])}).restore(archive,secret)
+        }
+        try { attempt.await();fail("Expected cancellation at the real database commit") }catch(_:CancellationException){}
+        assertTrue(secret.all { it=='\u0000' });assertNull("Commit hook must have fired",cancelAfterCommit.get())
+        val restored=repo.snapshot().docs("voicechunk").single()
+        assertNotEquals("Requires a committed restored chunk",oldChunk.payload,restored.payload)
+        val path=JSONObject(restored.payload).getString("path")
+        assertTrue("Committed original audio was deleted after cancellation",File(path).isFile)
+        assertArrayEquals(original,DiaryAudio.read(context,restored))
+    }
     @Test fun wrongSecretHasSafeFailureAndPreservesLedgerOriginalsAndSecretWiping()=runBlocking {
         val (session,original)=audio();val archive=PortableBackup(context,repo).create(password.toCharArray(),true).also { files+=it }
         val wrong="Synthetic incorrect phrase 2026".toCharArray()
@@ -82,6 +114,81 @@ class PortableFeaturesTest {
         assertEquals(1,service.commit(changed,true));assertEquals(95000L,repo.snapshot().balance("euro"))
         val invalid=text+"2026-10-20,EXPENSE,10,USD,euro,food,Bad currency\n"
         assertTrue(runCatching { service.commit(invalid,true) }.isFailure);assertEquals(95000L,repo.snapshot().balance("euro"))
+    }
+    private suspend fun cloudRestoreGuard(stage:String,legacy:Boolean=false) {
+        val permission="qa09-restore-"+UUID.randomUUID();val account=DriveUploadCheckpoint.account(permission)
+        repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account",account).put("revision",UUID.randomUUID().toString()).toString()))
+        val privacy=repo.backupPrivacy()
+        val fingerprint=repo.fingerprint()
+        val archive=if(legacy)File.createTempFile("qa09-legacy-",".svbackup",context.cacheDir).apply { writeBytes(DriveBackup(repo).encrypted(password.toCharArray())) }else PortableBackup(context,repo).create(password.toCharArray(),false)
+        files+=archive;repo.postPayment("euro","food",500,EntryKind.EXPENSE,"Before cloud restore",java.time.Instant.now(),"before-cloud-restore")
+        if(stage=="review")repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account","b".repeat(64)).put("revision",UUID.randomUUID().toString()).toString()))
+        val binding=repo.dao.document("device:driveAccount");var downloads=0;var identities=0
+        val stream=object:DriveStreamTransport {
+            override fun request(url:String,method:String,token:String?,headers:Map<String,String>,length:Long,write:((java.io.OutputStream)->Unit)?,read:((java.io.InputStream)->Unit)?):SafeHttp.Response {
+                assertEquals("GET",method);downloads++;archive.inputStream().use { requireNotNull(read).invoke(it) }
+                if(stage=="write")runBlocking { repo.postPayment("euro","transport",700,EntryKind.EXPENSE,"During cloud download",java.time.Instant.now(),"during-cloud-download") }
+                return SafeHttp.Response(200,emptyMap(),ByteArray(0))
+            }
+        }
+        val json=DriveJsonTransport { _,method,_,_->assertEquals("GET",method);identities++;if(stage=="identity")runBlocking { repo.postPayment("euro","transport",700,EntryKind.EXPENSE,"During identity lookup",java.time.Instant.now(),"during-cloud-identity") };JSONObject().put("user",JSONObject().put("permissionId",permission)).toString().toByteArray() }
+        val secret=password.toCharArray();val reviewed=ReviewedDriveCopy(DriveCopy("qa09_cloud","Synthetic.svbackup","2026-10-24T00:00:00Z",true),privacy)
+        val error=runCatching { DriveFiles(context,repo,stream,json).restore("synthetic-token",reviewed,secret,expectedFingerprint=fingerprint.takeIf { stage=="confirm" }) }.exceptionOrNull()
+        assertTrue(secret.all { it=='\u0000' })
+        if(stage=="review") { assertTrue("Stale reviewed account must reject restore: $error",error is DriveAccountChanged);assertEquals(0,downloads) }
+        else { assertTrue("Download-time ledger write must reject restore: $error",error is IllegalArgumentException&&error.message.orEmpty().contains("records changed"));assertEquals(if(stage=="confirm")0 else 1,downloads) }
+        assertEquals(if(stage in setOf("review","confirm"))0 else 1,identities)
+        assertEquals(if(stage in setOf("write","identity"))98800L else 99500L,repo.snapshot().balance("euro"));assertEquals(binding,repo.dao.document("device:driveAccount"))
+    }
+    @Test fun staleReviewedAccountCannotDownloadOrReplaceLocalRecords()=runBlocking { cloudRestoreGuard("review") }
+    @Test fun ledgerWriteDuringCloudDownloadSurvivesFramedRestore()=runBlocking { cloudRestoreGuard("write") }
+    @Test fun ledgerWriteDuringCloudDownloadSurvivesLegacyRestore()=runBlocking { cloudRestoreGuard("write",true) }
+    @Test fun ledgerChangedAfterCopyConfirmationMakesNoDriveRequest()=runBlocking { cloudRestoreGuard("confirm") }
+    @Test fun ledgerWriteDuringIdentityLookupIsNeverOverwritten()=runBlocking { cloudRestoreGuard("identity") }
+    @Test fun successfulCloudRestoreDisconnectsImportedConsentInBothFormatsAndLanguages()=runBlocking {
+        for(legacy in listOf(false,true))for(ar in listOf(false,true)) {
+            val permission="qa09-accepted-"+UUID.randomUUID();val account=DriveUploadCheckpoint.account(permission)
+            repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account",account).put("revision",UUID.randomUUID().toString()).toString()))
+            repo.setting("language",if(ar)"ar"else"en");for(key in listOf("driveConnected","backupEnabled","appLock"))repo.setting(key,"true")
+            val privacy=repo.backupPrivacy();val balance=repo.snapshot().balance("euro")
+            val archive=if(legacy)File.createTempFile("qa09-accepted-",".svbackup",context.cacheDir).apply { writeBytes(DriveBackup(repo).encrypted(password.toCharArray())) }else PortableBackup(context,repo).create(password.toCharArray(),false)
+            files+=archive;repo.postPayment("euro","food",500,EntryKind.EXPENSE,"After accepted backup",java.time.Instant.now())
+            var downloads=0;var identities=0
+            val stream=object:DriveStreamTransport {
+                override fun request(url:String,method:String,token:String?,headers:Map<String,String>,length:Long,write:((java.io.OutputStream)->Unit)?,read:((java.io.InputStream)->Unit)?):SafeHttp.Response {
+                    assertEquals("GET",method);downloads++;archive.inputStream().use { requireNotNull(read).invoke(it) };return SafeHttp.Response(200,emptyMap(),ByteArray(0))
+                }
+            }
+            val json=DriveJsonTransport { _,method,_,_->assertEquals("GET",method);identities++;JSONObject().put("user",JSONObject().put("permissionId",permission)).toString().toByteArray() }
+            val secret=password.toCharArray();DriveFiles(context,repo,stream,json).restore("synthetic-token",ReviewedDriveCopy(DriveCopy("qa09_accepted","Accepted.svbackup","2026-10-24T00:00:00Z",true),privacy),secret)
+            assertEquals(1,downloads);assertEquals(1,identities);assertTrue(secret.all { it=='\u0000' });assertEquals(balance,repo.snapshot().balance("euro"));assertNull(repo.dao.document("device:driveAccount"));assertNotEquals(privacy.epoch,repo.restoreEpoch())
+            val settings=repo.metadata(listOf("setting"));for(key in listOf("driveConnected","backupEnabled","appLock"))assertEquals("false",settings.setting(key,""))
+            assertTrue(settings.setting("backupLastError","").startsWith(if(ar)"تمت الاستعادة."else"Restore complete."))
+        }
+    }
+    @Test fun accountChangeAfterFramedValidationIsGuardedInsideRestoreCommit()=runBlocking {
+        repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account","a".repeat(64)).put("revision",UUID.randomUUID().toString()).toString()));val privacy=repo.backupPrivacy()
+        val archive=PortableBackup(context,repo).create(password.toCharArray(),false).also { files+=it };repo.postPayment("euro","food",500,EntryKind.EXPENSE,"Before validation",java.time.Instant.now())
+        val changed=DocumentRow("device:driveAccount","device",JSONObject().put("account","b".repeat(64)).put("revision",UUID.randomUUID().toString()).toString())
+        val restore=PortableBackup(context,repo) { repo.dao.document(changed) };val secret=password.toCharArray();val error=runCatching { restore.restore(archive,secret,privacy=privacy) }.exceptionOrNull()
+        assertTrue("Commit guard must keep the later account change outside its transaction: $error",error is DriveAccountChanged);assertEquals(changed,repo.dao.document("device:driveAccount"));assertEquals(99500L,repo.snapshot().balance("euro"));assertTrue(secret.all { it=='\u0000' })
+    }
+    private suspend fun staleRestoreContext(legacy:Boolean) {
+        repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account","a".repeat(64)).put("revision",UUID.randomUUID().toString()).toString()))
+        val privacy=repo.backupPrivacy()
+        val archive=if(legacy)File.createTempFile("qa09-legacy-",".svbackup",context.cacheDir).apply { writeBytes(DriveBackup(repo).encrypted(password.toCharArray())) }else PortableBackup(context,repo).create(password.toCharArray(),false)
+        files+=archive;repo.postPayment("euro","food",500,EntryKind.EXPENSE,"Preserve newer wallet",java.time.Instant.now())
+        repo.dao.document(DocumentRow("device:driveAccount","device",JSONObject().put("account","b".repeat(64)).put("revision",UUID.randomUUID().toString()).toString()))
+        val binding=repo.dao.document("device:driveAccount");val secret=password.toCharArray()
+        val error=runCatching { PortableBackup(context,repo).restore(archive,secret,privacy=privacy) }.exceptionOrNull()
+        assertTrue("Restore commit must reject its stale account: $error",error is DriveAccountChanged);assertEquals(99500L,repo.snapshot().balance("euro"));assertEquals(binding,repo.dao.document("device:driveAccount"));assertTrue(secret.all { it=='\u0000' })
+    }
+    @Test fun staleAccountCannotCommitAFramedRestore()=runBlocking { staleRestoreContext(false) }
+    @Test fun staleAccountCannotCommitALegacyRestore()=runBlocking { staleRestoreContext(true) }
+    @Test fun alreadyCancelledRestoreWipesItsSecretBeforeFileAccess()=runBlocking {
+        val secret=password.toCharArray();val absent=File(context.cacheDir,"qa09-absent-"+UUID.randomUUID())
+        launch(start=CoroutineStart.UNDISPATCHED) { currentCoroutineContext()[Job]!!.cancel();try { PortableBackup(context,repo).restore(absent,secret);fail("Cancelled restore succeeded") }catch(expected:CancellationException){} }.join()
+        assertTrue("Cancelled restore retained its secret",secret.all { it=='\u0000' });assertFalse(absent.exists())
     }
     @Test fun newerLedgerWriteDuringValidatedRestoreIsNeverLost()=runBlocking {
         val archive=PortableBackup(context,repo).create(password.toCharArray(),false).also { files+=it }

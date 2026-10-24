@@ -33,14 +33,14 @@ import kotlinx.coroutines.withContext
     val pending by model.pendingBackup.collectAsState()
     var password by remember { mutableStateOf("") }
     var secretError by remember { mutableStateOf<String?>(null) }
-    var copies by remember { mutableStateOf<List<DriveCopy>>(emptyList()) }
-    var selected by remember { mutableStateOf<DriveCopy?>(null) }
+    var copies by remember { mutableStateOf<List<ReviewedDriveCopy>>(emptyList()) }
+    var selected by remember { mutableStateOf<Pair<ReviewedDriveCopy,String>?>(null) }
     var localConfirmation by remember { mutableStateOf(false) }
     var restart by remember { mutableStateOf<PendingDriveBackup?>(null) }
     val arabic=LocalArabic.current
     fun valid():Boolean { secretError=recoverySecretError(password,arabic);return secretError==null }
-    fun connectedDrive(action:(String,BackupPrivacy)->Unit) { model.execute {
-        val privacy=model.repo.backupPrivacy();privacy.requireDriveConnection()
+    fun connectedDrive(expected:BackupPrivacy?=null,action:(String,BackupPrivacy)->Unit) { model.execute {
+        val privacy=expected?:model.repo.backupPrivacy();privacy.requireDriveConnection();model.repo.guardBackupPrivacy(privacy)
         withContext(Dispatchers.Main) { activity.drive { token->model.execute {
             DriveFiles(activity.applicationContext,model.repo).verifyAccount(token,privacy)
             withContext(Dispatchers.Main){action(token,privacy)}
@@ -96,14 +96,20 @@ import kotlinx.coroutines.withContext
         val files=DriveFiles(activity.applicationContext,model.repo);files.folder(token,privacy)
         model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("driveConnected","true") }
         model.reviewBackup(files.pending(token));val found=DriveBackup(model.repo).list(token,privacy=privacy)
-        model.repo.guardBackupPrivacy(privacy);withContext(Dispatchers.Main){copies=found}
+        model.repo.guardBackupPrivacy(privacy);withContext(Dispatchers.Main){copies=found.map { ReviewedDriveCopy(it,privacy) }}
     } }},modifier=Modifier.fillMaxWidth()){Text(tr("Find Drive copies","عرض نسخ Drive"))}
-    copies.forEach { copy->MenuRow(copy.name){if(valid())selected=copy} }
+    copies.forEach { copy->MenuRow(copy.backup.name){if(!model.busy.value&&valid())model.execute {
+        model.repo.guardBackupPrivacy(copy.privacy);val fingerprint=model.repo.fingerprint()
+        withContext(Dispatchers.Main){selected=copy to fingerprint}
+    }} }
     SectionLabel(tr("On this phone","على هذا الهاتف"))
     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())model.execute { activity.exportArchive(PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting("backupAudio","false")=="true")) }},modifier=Modifier.fillMaxWidth()){Text(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"))}
     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())localConfirmation=true},modifier=Modifier.fillMaxWidth()){Text(tr("Restore local copy · replaces records","استعادة نسخة محلية · تستبدل البيانات"))}
     if(localConfirmation)AlertDialog(onDismissRequest={localConfirmation=false},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a backup first. The chosen file must decrypt and validate before replacing your ledger.","احفظ نسخة أولاً. يجب فك تشفير الملف والتحقق منه قبل استبدال السجل."))},confirmButton={Button(onClick={localConfirmation=false;if(valid())activity.importArchive { file->model.execute { try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Choose backup","اختيار النسخة"))}},dismissButton={TextButton(onClick={localConfirmation=false}){Text(tr("Cancel","إلغاء"))}})
-    if(selected!=null)AlertDialog(onDismissRequest={selected=null},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a local backup before restoring.","احفظ نسخة محلية قبل الاستعادة."))},confirmButton={Button(onClick={val copy=selected!!;selected=null;if(valid())connectedDrive { token,privacy->model.execute { model.repo.guardBackupPrivacy(privacy);val file=DriveFiles(activity,model.repo).download(token,copy.id);try { model.repo.guardBackupPrivacy(privacy);PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Restore","استعادة"))}},dismissButton={TextButton(onClick={selected=null}){Text(tr("Cancel","إلغاء"))}})
+    if(selected!=null)AlertDialog(onDismissRequest={selected=null},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a local backup before restoring.","احفظ نسخة محلية قبل الاستعادة."))},confirmButton={Button(onClick={val (copy,fingerprint)=requireNotNull(selected);selected=null;if(valid())connectedDrive(expected=copy.privacy) { token,_->model.execute {
+        DriveFiles(activity,model.repo).restore(token,copy,password.toCharArray(),expectedFingerprint=fingerprint)
+        withContext(Dispatchers.Main){copies=emptyList();model.reviewBackup(null)}
+    } }}){Text(tr("Restore","استعادة"))}},dismissButton={TextButton(onClick={selected=null}){Text(tr("Cancel","إلغاء"))}})
     HelpDetails(tr("Automatic backup & options","النسخ التلقائي والخيارات")) {
         SettingToggle(tr("Include original audio","تضمين الصوت الأصلي"),checked=s.setting("backupAudio","false")=="true"){model.setting("backupAudio",it.toString())}
         Caption(tr("Records, icons, transcripts and settings are included. Audio makes backups larger.","تشمل النسخ المعاملات والأيقونات والنصوص والإعدادات. يزيد الصوت حجم النسخة."))

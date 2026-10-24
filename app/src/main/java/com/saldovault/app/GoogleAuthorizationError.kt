@@ -14,4 +14,8 @@ internal fun googleAuthorizationMessage(code:Int?,cancelled:Boolean,arabic:Boole
 }
 internal fun recoverySecretError(secret:String,arabic:Boolean):String? = if(secret.length>=12)null else if(arabic)"اكتب سر استعادة من ١٢ حرفاً على الأقل."else"Enter a recovery secret of at least 12 characters."
 
-internal fun operationFailureMessage(raw:String?,arabic:Boolean):String = if(raw.isNullOrBlank()||raw=="Failed requirement.")trDeviceMessage(arabic,"Check the details and try again.","تحقق من البيانات وحاول مجدداً.")else raw
+internal fun operationFailureMessage(raw:String?,arabic:Boolean):String = when {
+    raw.isNullOrBlank()||raw=="Failed requirement."->trDeviceMessage(arabic,"Check the details and try again.","تحقق من البيانات وحاول مجدداً.")
+    arabic&&raw=="Your records changed while the backup was being checked. Nothing was replaced. Retry restore."->"تغيرت بياناتك أثناء التحقق من النسخة. لم تُستبدل أي بيانات. أعد محاولة الاستعادة."
+    else->raw
+}

@@ -39,6 +39,7 @@ class DriveAccountChanged:IllegalArgumentException("Google account changed. Reco
 class DriveConnectionRequired:IllegalStateException("Connect Google Drive first")
 internal fun driveConnectionMessage(arabic:Boolean)=if(arabic)"اربط Google Drive أولاً لاستخدام النسخ السحابية."else"Connect Google Drive before using cloud backups."
 internal fun driveAccountChangedMessage(arabic:Boolean)=if(arabic)"تغير حساب جوجل. اضغط ربط لمراجعة نسخ هذا الحساب."else"Google account changed. Tap Connect to review this account's backups."
+internal fun restoreCompleteMessage(arabic:Boolean)=if(arabic)"تمت الاستعادة. أعد ربط Drive وفعّل النسخ المجدول وقفل التطبيق على هذا الهاتف."else"Restore complete. Reconnect Drive and re-enable scheduled backup and app lock on this phone."
 internal fun driveBindingAccount(payload:String?):String? {
     if(payload==null)return null
     try {
@@ -61,15 +62,17 @@ internal suspend fun VaultRepository.guardBackupPrivacy(expected:BackupPrivacy) 
     if(current!=expected)throw BackupPrivacyChanged()
 }
 data class DriveCopy(val id:String,val name:String,val createdAt:String,val verified:Boolean=false,val snapshotAt:String?=null)
+data class ReviewedDriveCopy(val backup:DriveCopy,val privacy:BackupPrivacy)
 class DriveBackup(private val repo:VaultRepository,private val transport:DriveJsonTransport=nativeDriveTransport) {
     suspend fun encrypted(password:CharArray)=withContext(Dispatchers.IO) { var plain:ByteArray?=null;try { plain=repo.exportJson();BackupCrypto.encrypt(plain,password) }finally{plain?.fill(0);password.fill('\u0000')} }
-    suspend fun restore(bytes:ByteArray,password:CharArray,expectedFingerprint:String?=null)=withContext(Dispatchers.IO) {
+    suspend fun restore(bytes:ByteArray,password:CharArray,expectedFingerprint:String?=null,privacy:BackupPrivacy?=null)=withContext(Dispatchers.IO) {
         var decoded:ByteArray?=null
         try { val expected=expectedFingerprint?:repo.fingerprint();decoded=BackupCrypto.decrypt(bytes,password);repo.db.withTransaction {
+            if(privacy!=null)repo.guardBackupPrivacy(privacy)
             repo.restoreJson(decoded!!,expected)
             // A new phone must explicitly reconnect Drive and establish its own local lock.
-            repo.setting("backupEnabled","false");repo.setting("appLock","false")
-            repo.setting("backupLastError","Restore complete. Reconnect Drive and re-enable scheduled backup and app lock on this phone.")
+            repo.setting("backupEnabled","false");repo.setting("driveConnected","false");repo.setting("appLock","false")
+            repo.setting("backupLastError",restoreCompleteMessage(repo.metadata(listOf("setting")).setting("language","en")=="ar"))
         } } finally { decoded?.fill(0);password.fill('\u0000') }
     }
     suspend fun upload(token:String,password:CharArray):String=withContext(Dispatchers.IO) {

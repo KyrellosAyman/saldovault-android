@@ -148,11 +148,17 @@ class BackupControlsTest {
         val context=InstrumentationRegistry.getInstrumentation().targetContext
         val before=runBlocking { repo.snapshot().entries }
         fun capture(name:String) {
-            val bitmap=requireNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+            ui.waitForIdle()
+            val automatic=ui.mainClock.autoAdvance
             try {
+                // Freeze only the progress animation while waiting for the native frame to settle.
+                ui.mainClock.autoAdvance=false;ui.mainClock.advanceTimeByFrame();ui.waitForIdle()
+                val bitmap=ui.stableNativeScreenshot(InstrumentationRegistry.getInstrumentation().uiAutomation)
+                try {
                 val out=java.io.File(context.filesDir,"qa09-controls/$suffix-${context.resources.configuration.fontScale}-$name.png")
                 out.parentFile!!.mkdirs();out.outputStream().use { check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) }
-            }finally { bitmap.recycle() }
+                }finally { bitmap.recycle() }
+            }finally { ui.mainClock.autoAdvance=automatic }
         }
         for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
             val gate=java.util.concurrent.CountDownLatch(1)

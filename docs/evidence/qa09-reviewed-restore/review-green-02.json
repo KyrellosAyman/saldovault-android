@@ -1,0 +1,13 @@
+{
+  "reviewer": "review_dev16",
+  "scope": "Read-only source-green-02 review; no corrected native or R8 acceptance inferred",
+  "p1": 0,
+  "p2": 0,
+  "pins_matched": 7,
+  "closed_finding": "Owning native 0/1 demonstrates cancellation after SQLCipher commit deleting original audio. Final transaction and committed flag are now one NonCancellable section with an active-caller check before entry. Regression requires changed committed chunk path and exact original PCM readback.",
+  "limits": [
+    "Once final commit begins it may finish despite cancellation.",
+    "Process/power-loss recovery remains CLEAN-01.",
+    "Live Google, signed/minified execution and other release gates remain separate."
+  ]
+}

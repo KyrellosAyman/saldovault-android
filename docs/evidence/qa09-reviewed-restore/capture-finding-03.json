@@ -1,0 +1,11 @@
+{
+  "scope": "Visual proof failure; no app behavior fix established",
+  "observed": "All four raw running images precede the asserted Cancel state; Arabic dark additionally has a white header with white text. Original files retained unchanged.",
+  "originals": [
+    "docs/evidence/qa09-reviewed-restore/images-normal-03/qa09-controls/e45d0b7c-1.0-ar-dark-running.png",
+    "docs/evidence/qa09-reviewed-restore/images-normal-03/qa09-controls/e45d0b7c-1.0-ar-light-running.png",
+    "docs/evidence/qa09-reviewed-restore/images-normal-03/qa09-controls/e45d0b7c-1.0-en-dark-running.png",
+    "docs/evidence/qa09-reviewed-restore/images-normal-03/qa09-controls/e45d0b7c-1.0-en-light-running.png"
+  ],
+  "correction": "Test-only capture freezes only the progress animation after state assertions, uses existing stableNativeScreenshot and restores the original clock mode in finally. Corrected1/1 in48.079s; all8 new frames inspected. Three production APKs are byte-identical. See visual-review-04.json. Original four premature running frames remain rejected; no production contrast fix is claimed."
+}

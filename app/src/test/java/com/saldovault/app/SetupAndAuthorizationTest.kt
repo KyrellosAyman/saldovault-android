@@ -40,4 +40,9 @@ class SetupAndAuthorizationTest {
         assertTrue(googleAuthorizationMessage(99,false,false).contains("99"))
         assertTrue(googleAuthorizationMessage(null,false,false).contains("Retry"))
     }
+    @Test fun concurrentRestoreWriteHasLocalizedRecoveryGuidance() {
+        val message="Your records changed while the backup was being checked. Nothing was replaced. Retry restore."
+        assertEquals(message,operationFailureMessage(message,false))
+        assertEquals("تغيرت بياناتك أثناء التحقق من النسخة. لم تُستبدل أي بيانات. أعد محاولة الاستعادة.",operationFailureMessage(message,true))
+    }
 }

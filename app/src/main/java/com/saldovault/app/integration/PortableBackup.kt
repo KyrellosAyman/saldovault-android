@@ -7,6 +7,9 @@ import com.saldovault.app.data.*
 import com.saldovault.app.speech.DiaryAudio
 import com.saldovault.core.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -53,15 +56,18 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
             file
         }catch(e:Exception){file.delete();throw e}finally{password.fill('\u0000')}
     } }
-    suspend fun restore(file:File,password:CharArray)=withContext(Dispatchers.IO) { DiaryAudio.lock.withLock {
-        val staged=mutableListOf<File>();val root=File(context.noBackupFilesDir,"restore-${UUID.randomUUID()}").apply { check(mkdirs()) }
+    suspend fun restore(file:File,password:CharArray,expectedFingerprint:String?=null,privacy:BackupPrivacy?=null) {
+        try { withContext(Dispatchers.IO) { DiaryAudio.lock.withLock {
+        val staged=mutableListOf<File>();val root=File(context.noBackupFilesDir,"restore-${UUID.randomUUID()}")
         var committed=false
         try {
-            val expected=repo.fingerprint()
+            check(root.mkdirs())
+            val expected=expectedFingerprint?:repo.fingerprint()
+            if(privacy!=null)repo.guardBackupPrivacy(privacy)
             require(repo.metadata(listOf("voice")).docs("voice").none { JSONObject(it.payload).optString("status") in setOf("recording","processing") }) { "Stop audio capture and processing before restoring" }
             val prefix=ByteArray(8);file.inputStream().use { DataInputStream(it).readFully(prefix) }
             if(!FramedBackup.isFormat(prefix)) {
-                require(file.length()<=128*1024*1024+52);DriveBackup(repo).restore(file.readBytes(),password,expected);return@withLock
+                require(file.length()<=128*1024*1024+52);DriveBackup(repo).restore(file.readBytes(),password,expected,privacy);return@withLock
             }
             var data:ByteArray?=null;var manifest:JSONObject?=null;var total=0L
             val audio=mutableMapOf<String,Pair<File,String>>();val sizes=mutableMapOf<String,Int>();val seen=mutableSetOf<String>();val secrets=DeviceSecrets(context)
@@ -117,18 +123,22 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
                 DocumentRow("chunk:$session:$seq","voicechunk",JSONObject().put("session",session).put("sequence",seq).put("path",target.absolutePath).put("status",item.getString("status")).put("transcript",item.optString("transcript")).put("startSample",start).put("newSamples",fresh).put("overlapSamples",overlap).toString())
             }
             beforeCommit()
-            repo.db.withTransaction {
+            currentCoroutineContext().ensureActive()
+            // Commit and audio ownership must complete together before cancellation can resume cleanup.
+            withContext(NonCancellable) { repo.db.withTransaction {
+                if(privacy!=null)repo.guardBackupPrivacy(privacy)
                 repo.restoreJson(payload,expected)
                 chunks.forEach { repo.dao.document(it) }
                 repo.metadata(listOf("voice")).docs("voice").forEach { row->val voice=JSONObject(row.payload);val own=chunks.filter { JSONObject(it.payload).getString("session")==row.id };val pending=own.any { JSONObject(it.payload).getString("status")!="done" };repo.dao.document(row.copy(payload=voice.put("audioIncluded",own.isNotEmpty()).put("status",if(pending)"interrupted"else"restored").toString())) }
-                repo.setting("backupEnabled","false");repo.setting("appLock","false");repo.setting("backupLastError","Restore complete. Reconnect Drive and re-enable scheduled backup and app lock on this phone.")
-            }
-            payload.fill(0);committed=true
+                repo.setting("backupEnabled","false");repo.setting("driveConnected","false");repo.setting("appLock","false");repo.setting("backupLastError",restoreCompleteMessage(repo.metadata(listOf("setting")).setting("language","en")=="ar"))
+            };committed=true }
+            payload.fill(0)
         }catch(e:Exception) {
             if(e !is kotlinx.coroutines.CancellationException&&backupAuthenticationFailed(e))throw BackupUnlockFailure(e)
             throw e
         }finally {
             password.fill('\u0000');root.deleteRecursively();if(!committed)staged.forEach { it.deleteRecursively() }
         }
-    } }
+        } } }finally { password.fill('\u0000') }
+    }
 }
