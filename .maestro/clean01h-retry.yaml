@@ -1,0 +1,49 @@
+appId: com.saldovault.app
+name: Retry encrypted import explicitly after an interrupted picker
+---
+- assertVisible: Recovery euro salary
+- tapOn: Settings
+- assertVisible: Black Gold
+- tapOn: Appearance
+- tapOn: Porcelain
+- assertVisible: Porcelain
+- assertNotVisible: Black Gold
+- takeScreenshot: ${ARTIFACT_DIR}/marker-before-restore
+- back
+- tapOn: More
+- scrollUntilVisible:
+    element: Backup & restore
+    direction: DOWN
+- tapOn: Backup & restore
+- tapOn: Recovery secret · 12+ characters
+- inputText: Owner recovery QA 2026
+- hideKeyboard
+- scrollUntilVisible:
+    element: Restore local copy · replaces records
+    direction: DOWN
+- tapOn: Restore local copy · replaces records
+- runFlow:
+    file: qa23-open-backup.yaml
+    env:
+      IMPORT_BUTTON: Choose backup
+      CSV_FILE: owner23-safety-20261024.svbackup
+- assertVisible: Backup & restore
+- assertNotVisible: Import interrupted. Choose the backup again.
+- tapOn: Records
+- assertVisible: Recovery euro salary
+- assertVisible: Recovery book purchase
+- assertVisible: '.*1000 EUR.*'
+- assertVisible: '.*-25 EUR.*'
+- assertVisible: '.*VIP.*رحلة.*'
+- assertVisible: 📚
+- takeScreenshot: ${ARTIFACT_DIR}/restored-records
+- tapOn: Accounts
+- assertVisible: Recovery Euro
+- assertVisible: '.*975 EUR.*'
+- takeScreenshot: ${ARTIFACT_DIR}/restored-account
+- tapOn: Records
+- tapOn: Settings
+- assertVisible: Black Gold
+- assertNotVisible: Porcelain
+- takeScreenshot: ${ARTIFACT_DIR}/marker-after-restore
+- back

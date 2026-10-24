@@ -1,0 +1,25 @@
+{
+  "ticket": "CLEAN-01H",
+  "created": "2026-10-24T21:54:45.250852+00:00",
+  "scope": "QA-only published owner-signed development23, preserved synthetic API36 x86_64 emulator, English dark normal font, local Downloads provider",
+  "accept": [
+    "Authenticate an existing supported encrypted safety archive and verify installed APK identity before testing.",
+    "Open the real encrypted import picker, confirm stopped background app process, am kill only that app, and prove PID absent while picker remains open.",
+    "Select valid backup, assert useful interruption message and dismiss, verify known wallet retained.",
+    "Retry through explicit confirmation, authenticate native re-export and compare original PCM, then verify cold persistence."
+  ],
+  "notAccepted": [
+    "Whole-wallet fingerprint, actual PCM playback, visual content of protected dialogs, orphan ownership, power loss/full storage, other providers, Arabic/light/large font, ARM, speech, live Drive, production release"
+  ],
+  "expectedAPK": "aafbc67ad1abd49e56ceeae4a887be1e54b7a04d633347267d73dfb8928e0098",
+  "sourcePins": {
+    "app/src/main/java/com/saldovault/app/MainActivity.kt": "18322991968511c33cd9aaced849077413d1767f24890a9b3d75ab0726756ddb",
+    "app/src/main/java/com/saldovault/app/IntegrationPages.kt": "b0836d72fdb5ddec11660d7bc29d7b33e24f3c65fdcf5cc25c438066ba284e17",
+    ".maestro/clean01h-open-picker.yaml": "0836a002b5beb284127a88cd21e44ec83295e8b1cb61bdc1d33d63c65d137bb6",
+    ".maestro/clean01h-return-picker.yaml": "e82b8326db630c2a755550b77f6b676b5b324f99c0bbeb283a446b497a738a9f",
+    ".maestro/clean01h-retry.yaml": "e93a332c4ba3bb24de0814204dd8beb5696cb12e13d8b4893bcce08ef92a74c8",
+    ".maestro/qa23-open-backup.yaml": "62d1aa1e897ad749e47e0ea6fda4067d1620ba4986a719e6dcf134a048f1390e",
+    ".maestro/dev23-fresh-audio-export.yaml": "40285e0c2655ed17cd7bec94dbaa64d6f1678fdae9c9763facfdc1b0aa7f507f"
+  },
+  "productionChanged": false
+}

@@ -6,6 +6,8 @@ The single source of dashboard data is the JSON block named `feature-data` insid
 
 Run `python scripts/check_feature_progress.py` after editing. Browser verification should cover search, filters, expansion, theme, narrow layout and saved-update refresh. The local HTTP preview checks the saved register every 15 seconds while visible; opening the file directly remains usable offline but requires a reload for updates. The preview does not write acceptance changes or upload data.
 
+The whole-feature summary distinguishes “Working now”, “Completely done” and “Not done”. A feature is completely done only when every ticket is verified. Findings, queued work, verification, blockers and rejected experiments prevent that label. `currentTicket` names the one selected active ticket; broader active parents remain unfinished. Run `node scripts/check_feature_progress.mjs` to check the actual renderer rule. Its eight controls cover complete, selected and every unfinished ticket state; the Python validator also rejects a missing or inactive selected ticket.
+
 The dashboard is a tracking companion. Detailed QA tickets, validation notes and release gates remain the canonical test evidence and release requirements. A final release is withheld until all mandatory gates pass.
 
 ## Initial validation, 23 October 2026

@@ -1,0 +1,33 @@
+appId: com.saldovault.app
+name: Open the real encrypted import picker before background process death
+---
+- assertVisible: Recovery euro salary
+- assertVisible: Recovery book purchase
+- assertVisible: '.*1000 EUR.*'
+- assertVisible: '.*-25 EUR.*'
+- tapOn: More
+- scrollUntilVisible:
+    element: Backup & restore
+    direction: DOWN
+- tapOn: Backup & restore
+- tapOn: Recovery secret · 12+ characters
+- inputText: Owner recovery QA 2026
+- hideKeyboard
+- scrollUntilVisible:
+    element: Restore local copy · replaces records
+    direction: DOWN
+- tapOn: Restore local copy · replaces records
+- tapOn: Choose backup
+- tapOn: Show roots
+- tapOn:
+    id: android:id/title
+    text: Downloads
+- assertVisible:
+    id: com.google.android.documentsui:id/header_title
+    text: Files in Downloads
+- scrollUntilVisible:
+    element:
+      id: android:id/title
+      text: owner23-safety-20261024.svbackup
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/picker-before-kill

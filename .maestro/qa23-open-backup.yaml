@@ -8,6 +8,11 @@ appId: com.saldovault.app
 - assertVisible:
     id: com.google.android.documentsui:id/header_title
     text: Files in Downloads
+- scrollUntilVisible:
+    element:
+      id: android:id/title
+      text: ${CSV_FILE}
+    direction: DOWN
 - tapOn:
     id: android:id/title
     text: ${CSV_FILE}

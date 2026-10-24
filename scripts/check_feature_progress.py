@@ -22,6 +22,10 @@ def check():
         raise ValueError("Duplicate feature or ticket ID")
     statuses = {"verified", "active", "review", "queued", "blocked", "finding", "rejected"}
     ticket_ids = {ticket["id"] for ticket in tickets}
+    current_ticket = data.get("currentTicket")
+    if current_ticket is not None and not any(
+            ticket["id"] == current_ticket and ticket["status"] == "active" for ticket in tickets):
+        raise ValueError("Current ticket must name an active ticket")
     paths = list(data["sources"])
     for feature in features:
         if not feature["tickets"] or not feature["name"] or not feature["summary"]:
