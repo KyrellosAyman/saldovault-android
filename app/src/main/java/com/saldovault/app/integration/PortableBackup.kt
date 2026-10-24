@@ -51,9 +51,11 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
         }
     } } }
     private fun sha(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
-    suspend fun create(password:CharArray,includeAudio:Boolean):File=withContext(Dispatchers.IO) { DiaryAudio.lock.withLock {
-        val file=File.createTempFile("portable-",".svbackup",context.cacheDir)
-        try {
+    suspend fun create(password:CharArray,includeAudio:Boolean):File {
+        var owned:File?=null
+        // The caller owns the archive only after the IO dispatcher returns successfully.
+        try { return withContext(Dispatchers.IO) { DiaryAudio.lock.withLock {
+        val file=File.createTempFile("portable-",".svbackup",context.cacheDir).also { owned=it }
             val (json,chunks)=repo.db.withTransaction {
                 val s=repo.metadata(listOf("voice","voicechunk"))
                 if(includeAudio)require(s.docs("voice").none { JSONObject(it.payload).optString("status") in setOf("recording","processing") }) { "Stop recording and processing before backing up original audio" }
@@ -82,9 +84,9 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
                 require(manifestBytes.size<=16*1024*1024) { "Audio manifest exceeds the supported backup size" }
                 try { put("manifest.json",manifestBytes) }finally{manifestBytes.fill(0)}
             } } }
-            file
-        }catch(e:Exception){file.delete();throw e}finally{password.fill('\u0000')}
-    } }
+            currentCoroutineContext().ensureActive();file
+        } } }catch(e:Exception){owned?.delete();throw e}finally{password.fill('\u0000')}
+    }
     suspend fun restore(file:File,password:CharArray,expectedFingerprint:String?=null,privacy:BackupPrivacy?=null) {
         try { withContext(Dispatchers.IO) { DiaryAudio.lock.withLock {
         val staged=mutableListOf<File>();val root=File(context.noBackupFilesDir,"restore-${UUID.randomUUID()}")

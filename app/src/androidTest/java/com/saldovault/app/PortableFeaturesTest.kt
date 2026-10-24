@@ -290,6 +290,38 @@ class PortableFeaturesTest {
         launch(start=CoroutineStart.UNDISPATCHED) { currentCoroutineContext()[Job]!!.cancel();try { PortableBackup(context,repo).restore(absent,secret);fail("Cancelled restore succeeded") }catch(expected:CancellationException){} }.join()
         assertTrue("Cancelled restore retained its secret",secret.all { it=='\u0000' });assertFalse(absent.exists())
     }
+    @Test fun alreadyCancelledArchiveCreationWipesItsSecret()=runBlocking {
+        val secret=password.toCharArray();val fingerprint=repo.fingerprint()
+        launch(start=CoroutineStart.UNDISPATCHED) {
+            currentCoroutineContext()[Job]!!.cancel()
+            try { PortableBackup(context,repo).create(secret,false).also { files+=it };fail("Cancelled creation succeeded") }catch(_:CancellationException){}
+        }.join()
+        assertEquals(fingerprint,repo.fingerprint())
+        assertTrue("Cancelled archive creation retained its secret",secret.all { it=='\u0000' })
+    }
+    @Test fun cancelledArchiveReturnDeletesItsFileBeforeCallerCanOwnIt()=runBlocking {
+        val directory=File(context.cacheDir,"clean01-create-${UUID.randomUUID()}").apply { check(mkdir()) }
+        val isolated=object:android.content.ContextWrapper(context) { override fun getCacheDir()=directory }
+        val unrelated=File(directory,"keep.unknown").apply { writeText("Synthetic unrelated file") }
+        val fingerprint=repo.fingerprint();val secret=password.toCharArray();val returned=CompletableDeferred<Unit>()
+        val returning=object:CoroutineDispatcher() {
+            override fun dispatch(context:kotlin.coroutines.CoroutineContext,block:Runnable) {
+                context[Job]!!.cancel();returned.complete(Unit);Dispatchers.Default.dispatch(context,block)
+            }
+        }
+        val attempt=async(returning,start=CoroutineStart.UNDISPATCHED) {
+            PortableBackup(isolated,repo).create(secret,false).also { files+=it }
+            fail("Cancelled return handed its file to the caller")
+        }
+        try {
+            try { withTimeout(10000){attempt.await()};fail("Expected return cancellation") }
+            catch(timeout:TimeoutCancellationException){throw timeout}catch(_:CancellationException){}
+            assertTrue("Return dispatcher must have delivered cancellation",returned.isCompleted)
+            assertTrue(secret.all { it=='\u0000' });assertEquals(fingerprint,repo.fingerprint())
+            assertEquals("Cancelled creation left encrypted staging",setOf(unrelated.name),directory.listFiles()!!.map { it.name }.toSet())
+            assertEquals("Synthetic unrelated file",unrelated.readText())
+        }finally { withContext(NonCancellable){attempt.cancelAndJoin()};directory.deleteRecursively() }
+    }
     @Test fun newerLedgerWriteDuringValidatedRestoreIsNeverLost()=runBlocking {
         val archive=PortableBackup(context,repo).create(password.toCharArray(),false).also { files+=it }
         repo.postPayment("euro","food",500,EntryKind.EXPENSE,"Before restore",java.time.Instant.now(),"before-restore")
