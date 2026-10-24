@@ -1,0 +1,15 @@
+# CLEAN-01G: background process death during native export
+
+This QA-only ticket reuses the independently recovered synthetic development 23 owner-signed x86 emulator. Production source2d1734f and the published APK are unchanged. English dark, normal font, API36 and the local Downloads provider define the scope. Parent CLEAN-01 and final-release acceptance remain open.
+
+Before testing, the supported encrypted safety archive authenticates and contains the original audio. The installed APK hash, relevant source/flow hashes, known records and two unused output names are checked. No reinstall, data clearing, root access, real account or Google action occurs.
+
+Maestro opens and names the actual DocumentsUI Save picker, passing1/1 in26 seconds. MainActivity is stopped in the background with ready PID2648. Android am kill targets only com.saldovault.app on the verified emulator. PID lookup returns absent while the same named Save picker remains open. This is a real background process death, not Activity recreation or force-stop.
+
+Returning Save starts PID3688. The app explains Export interrupted. Export again.; Maestro finds the full message and OK, dismisses it and verifies the original1000/-25EUR records, tags, book icon and975EUR account balance. This continuation passes1/1 in14 seconds. The provider-created interrupted document is0bytes; it is retained for diagnosis and never represented as a valid backup. Cache/orphan ownership is not inspected in this signed journey.
+
+The user flow re-enters the synthetic recovery secret and exports to a different filename, passing1/1 in34 seconds. The actual core decoder authenticates the3383-byte native archive and its three entries, rejects wrong-secret/corruption controls, and matches one original64000-byte PCM entry by name, size and SHA256. A later actual cold launch changes PID3688 to4223 and retains the known records and tags. These checks do not measure a whole-wallet fingerprint or actual audio playback.
+
+Eight original images are inspected. Seven show the two native pickers, preserved records/account, retry return and cold records. The interruption image contains a black dialog region, so its text/contrast is excluded from visual-content acceptance; native text/dismissal assertions are separate. Complete dialog capture/privacy-preference behavior, Arabic/light/enlarged fonts, TalkBack and broader visual acceptance remain open.
+
+No app fix, rebuild, new JVM/lint result, model change, paid service, new dependency, signer/schema change or replacement APK is needed for this bounded pass. Other providers, full storage, power loss and complete staging/orphan security remain separate gates. Evidence: [plan](evidence/clean01-process-picker/plan-01.json), [source pins](evidence/clean01-process-picker/source-01.json), [actual kill](evidence/clean01-process-picker/kill-01.json), [returned process](evidence/clean01-process-picker/return-result-01.json), [final result](evidence/clean01-process-picker/acceptance-01.json).

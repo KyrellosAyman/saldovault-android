@@ -1,0 +1,28 @@
+appId: com.saldovault.app
+name: Open the real encrypted export picker before background process death
+---
+- assertVisible: Recovery euro salary
+- assertVisible: Recovery book purchase
+- assertVisible: '.*1000 EUR.*'
+- assertVisible: '.*-25 EUR.*'
+- assertVisible: '.*VIP.*رحلة.*'
+- tapOn: More
+- scrollUntilVisible:
+    element: Backup & restore
+    direction: DOWN
+- tapOn: Backup & restore
+- tapOn: Recovery secret · 12+ characters
+- inputText: Owner recovery QA 2026
+- hideKeyboard
+- scrollUntilVisible:
+    element: Export encrypted local backup
+    direction: DOWN
+- tapOn: Export encrypted local backup
+- assertVisible: Save
+- tapOn:
+    id: android:id/title
+    text: ${DEFAULT_FILE}
+- eraseText
+- inputText: ${OUTPUT_FILE}
+- assertVisible: ${OUTPUT_FILE}
+- takeScreenshot: ${ARTIFACT_DIR}/picker-before-kill
