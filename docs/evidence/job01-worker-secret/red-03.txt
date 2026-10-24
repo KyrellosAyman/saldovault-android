@@ -1,0 +1,146 @@
+INSTRUMENTATION_STATUS: class=com.saldovault.app.BackupControlsTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+com.saldovault.app.BackupControlsTest:
+INSTRUMENTATION_STATUS: test=missingScheduledSecretShowsRecoveryGuidanceInFourModes
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.BackupControlsTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Secret failure must become a handled stopped schedule expected:<Success {mOutputData=Data {}}> but was:<Retry>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.BackupControlsTest.unavailableScheduledSecret(BackupControlsTest.kt:80)
+	at com.saldovault.app.BackupControlsTest.missingScheduledSecretShowsRecoveryGuidanceInFourModes(BackupControlsTest.kt:103)
+
+INSTRUMENTATION_STATUS: stream=
+Error in missingScheduledSecretShowsRecoveryGuidanceInFourModes(com.saldovault.app.BackupControlsTest):
+java.lang.AssertionError: Secret failure must become a handled stopped schedule expected:<Success {mOutputData=Data {}}> but was:<Retry>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.BackupControlsTest.unavailableScheduledSecret(BackupControlsTest.kt:80)
+	at com.saldovault.app.BackupControlsTest.missingScheduledSecretShowsRecoveryGuidanceInFourModes(BackupControlsTest.kt:103)
+
+INSTRUMENTATION_STATUS: test=missingScheduledSecretShowsRecoveryGuidanceInFourModes
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.BackupControlsTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=corruptScheduledSecretShowsRecoveryGuidanceInFourModes
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.BackupControlsTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=javax.crypto.AEADBadTagException
+	at android.security.keystore2.AndroidKeyStoreCipherSpiBase.engineDoFinal(AndroidKeyStoreCipherSpiBase.java:632)
+	at javax.crypto.Cipher.doFinal(Cipher.java:2132)
+	at com.saldovault.app.data.DeviceSecrets.unseal(DeviceSecrets.kt:25)
+	at com.saldovault.app.data.DeviceSecrets.recoverySecret(DeviceSecrets.kt:59)
+	at com.saldovault.app.integration.BackupWorker$doWork$2.invokeSuspend(DriveBackup.kt:207)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+Caused by: android.security.KeyStoreException: Signature/MAC verification failed (internal Keystore code: -30 message: system/security/keystore2/src/operation.rs:852: KeystoreOperation::finish
+
+Caused by:
+    0: system/security/keystore2/src/operation.rs:433: Finish failed for uid 10216
+    1: Error::Km(r#VERIFICATION_FAILED)) (public error code: 10 internal Keystore code: -30)
+	at android.security.KeyStore2.getKeyStoreException(KeyStore2.java:428)
+	at android.security.KeyStoreOperation.handleExceptions(KeyStoreOperation.java:79)
+	at android.security.KeyStoreOperation.finish(KeyStoreOperation.java:132)
+	at android.security.keystore2.KeyStoreCryptoOperationChunkedStreamer$MainDataStream.finish(KeyStoreCryptoOperationChunkedStreamer.java:228)
+	at android.security.keystore2.KeyStoreCryptoOperationChunkedStreamer.doFinal(KeyStoreCryptoOperationChunkedStreamer.java:181)
+	at android.security.keystore2.AndroidKeyStoreAuthenticatedAESCipherSpi$BufferAllOutputUntilDoFinalStreamer.doFinal(AndroidKeyStoreAuthenticatedAESCipherSpi.java:396)
+	at android.security.keystore2.AndroidKeyStoreCipherSpiBase.engineDoFinal(AndroidKeyStoreCipherSpiBase.java:624)
+	... 12 more
+
+INSTRUMENTATION_STATUS: stream=
+Error in corruptScheduledSecretShowsRecoveryGuidanceInFourModes(com.saldovault.app.BackupControlsTest):
+javax.crypto.AEADBadTagException
+	at android.security.keystore2.AndroidKeyStoreCipherSpiBase.engineDoFinal(AndroidKeyStoreCipherSpiBase.java:632)
+	at javax.crypto.Cipher.doFinal(Cipher.java:2132)
+	at com.saldovault.app.data.DeviceSecrets.unseal(DeviceSecrets.kt:25)
+	at com.saldovault.app.data.DeviceSecrets.recoverySecret(DeviceSecrets.kt:59)
+	at com.saldovault.app.integration.BackupWorker$doWork$2.invokeSuspend(DriveBackup.kt:207)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+Caused by: android.security.KeyStoreException: Signature/MAC verification failed (internal Keystore code: -30 message: system/security/keystore2/src/operation.rs:852: KeystoreOperation::finish
+
+Caused by:
+    0: system/security/keystore2/src/operation.rs:433: Finish failed for uid 10216
+    1: Error::Km(r#VERIFICATION_FAILED)) (public error code: 10 internal Keystore code: -30)
+	at android.security.KeyStore2.getKeyStoreException(KeyStore2.java:428)
+	at android.security.KeyStoreOperation.handleExceptions(KeyStoreOperation.java:79)
+	at android.security.KeyStoreOperation.finish(KeyStoreOperation.java:132)
+	at android.security.keystore2.KeyStoreCryptoOperationChunkedStreamer$MainDataStream.finish(KeyStoreCryptoOperationChunkedStreamer.java:228)
+	at android.security.keystore2.KeyStoreCryptoOperationChunkedStreamer.doFinal(KeyStoreCryptoOperationChunkedStreamer.java:181)
+	at android.security.keystore2.AndroidKeyStoreAuthenticatedAESCipherSpi$BufferAllOutputUntilDoFinalStreamer.doFinal(AndroidKeyStoreAuthenticatedAESCipherSpi.java:396)
+	at android.security.keystore2.AndroidKeyStoreCipherSpiBase.engineDoFinal(AndroidKeyStoreCipherSpiBase.java:624)
+	... 12 more
+
+INSTRUMENTATION_STATUS: test=corruptScheduledSecretShowsRecoveryGuidanceInFourModes
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 34.618
+There were 2 failures:
+1) missingScheduledSecretShowsRecoveryGuidanceInFourModes(com.saldovault.app.BackupControlsTest)
+java.lang.AssertionError: Secret failure must become a handled stopped schedule expected:<Success {mOutputData=Data {}}> but was:<Retry>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.BackupControlsTest.unavailableScheduledSecret(BackupControlsTest.kt:80)
+	at com.saldovault.app.BackupControlsTest.missingScheduledSecretShowsRecoveryGuidanceInFourModes(BackupControlsTest.kt:103)
+2) corruptScheduledSecretShowsRecoveryGuidanceInFourModes(com.saldovault.app.BackupControlsTest)
+javax.crypto.AEADBadTagException
+	at android.security.keystore2.AndroidKeyStoreCipherSpiBase.engineDoFinal(AndroidKeyStoreCipherSpiBase.java:632)
+	at javax.crypto.Cipher.doFinal(Cipher.java:2132)
+	at com.saldovault.app.data.DeviceSecrets.unseal(DeviceSecrets.kt:25)
+	at com.saldovault.app.data.DeviceSecrets.recoverySecret(DeviceSecrets.kt:59)
+	at com.saldovault.app.integration.BackupWorker$doWork$2.invokeSuspend(DriveBackup.kt:207)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:124)
+	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:820)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+Caused by: android.security.KeyStoreException: Signature/MAC verification failed (internal Keystore code: -30 message: system/security/keystore2/src/operation.rs:852: KeystoreOperation::finish
+
+Caused by:
+    0: system/security/keystore2/src/operation.rs:433: Finish failed for uid 10216
+    1: Error::Km(r#VERIFICATION_FAILED)) (public error code: 10 internal Keystore code: -30)
+	at android.security.KeyStore2.getKeyStoreException(KeyStore2.java:428)
+	at android.security.KeyStoreOperation.handleExceptions(KeyStoreOperation.java:79)
+	at android.security.KeyStoreOperation.finish(KeyStoreOperation.java:132)
+	at android.security.keystore2.KeyStoreCryptoOperationChunkedStreamer$MainDataStream.finish(KeyStoreCryptoOperationChunkedStreamer.java:228)
+	at android.security.keystore2.KeyStoreCryptoOperationChunkedStreamer.doFinal(KeyStoreCryptoOperationChunkedStreamer.java:181)
+	at android.security.keystore2.AndroidKeyStoreAuthenticatedAESCipherSpi$BufferAllOutputUntilDoFinalStreamer.doFinal(AndroidKeyStoreAuthenticatedAESCipherSpi.java:396)
+	at android.security.keystore2.AndroidKeyStoreCipherSpiBase.engineDoFinal(AndroidKeyStoreCipherSpiBase.java:624)
+	... 12 more
+
+FAILURES!!!
+Tests run: 2,  Failures: 2
+
+
+INSTRUMENTATION_CODE: -1

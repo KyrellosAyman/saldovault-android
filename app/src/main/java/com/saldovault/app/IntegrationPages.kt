@@ -73,6 +73,7 @@ import kotlinx.coroutines.withContext
             files.folder(token,privacy);model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("driveConnected","true") };model.reviewBackup(files.pending(token))
         } }}){Text(if(s.setting("driveConnected","false")=="true")tr("Reconnect Google Drive","إعادة ربط Google Drive")else tr("Connect Google Drive","ربط Google Drive"))}
         Caption(tr("Last backup: ","آخر نسخة: ")+s.setting("backupLastSuccess","").takeIf { it.isNotBlank() }.orEmpty().ifEmpty { tr("None","لا يوجد") })
+        s.setting("backupLastError","").takeIf { it.isNotBlank() }?.let { Caption(if(it==BACKUP_SECRET_UNAVAILABLE)tr("Scheduled backup is off. Enter your recovery secret and enable it again.","النسخ المجدول متوقف. اكتب سر الاستعادة وفعّله من جديد.")else it) }
     }
     if(backupRun!=BackupRun.IDLE) {
         Caption(if(backupRun==BackupRun.STOPPING)tr("Stopping backup…","جارٍ إيقاف النسخ…")else tr("Backing up…","جارٍ النسخ…"))
@@ -135,7 +136,6 @@ import kotlinx.coroutines.withContext
         val scheduled=s.setting("backupEnabled","false")=="true"
         TextButton(colors=readableTextButtonColors(),enabled=scheduled&&!LocalBusy.current,onClick={model.execute(failureMessage={if(arabic)"تعذر إيقاف النسخ المجدول. حاول مجدداً."else"Could not disable scheduled backup. Try again."}) { BackupSchedule.disable(activity.applicationContext,model.repo) }}){Text(if(scheduled)tr("Disable scheduled backup","إيقاف النسخ المجدول")else tr("Scheduled backup is off","النسخ المجدول متوقف"))}
         Caption(tr("Android may delay background work. Failed uploads preserve existing copies.","قد يؤخر أندرويد النسخ بالخلفية. لا تحذف المحاولات الفاشلة النسخ المحفوظة."))
-        s.setting("backupLastError","").takeIf { it.isNotBlank() }?.let { Caption(it) }
         s.setting("backupRetentionError","").takeIf { it.isNotBlank() }?.let { Caption(it) }
     }
     HelpDetails(tr("Import & export","الاستيراد والتصدير")) {

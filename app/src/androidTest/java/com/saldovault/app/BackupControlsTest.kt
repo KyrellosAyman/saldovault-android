@@ -7,6 +7,9 @@ import androidx.room.withTransaction
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.work.*
+import com.saldovault.app.data.*
+import com.saldovault.app.integration.BackupWorker
 import kotlinx.coroutines.*
 import org.junit.*
 import org.junit.Assert.*
@@ -46,6 +49,62 @@ class BackupControlsTest {
         }
         ui.waitForIdle()
     }
+    @android.annotation.SuppressLint("RestrictedApi")
+    private fun unavailableScheduledSecret(corrupt:Boolean) {
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        assertTrue(android.os.Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        val work=WorkManager.getInstance(context) as androidx.work.impl.WorkManagerImpl
+        fun jobs()=work.getWorkInfosForUniqueWork("drive-backup").get(10,java.util.concurrent.TimeUnit.SECONDS)
+        assertTrue("Requires no active Drive schedule",jobs().none { !it.state.isFinished })
+        val initial=jobs().map { it.id }.toSet()
+        val keys=listOf("language","theme","backupEnabled","backupGeneration","backupLastError","backupLastSuccess","backupRetentionError","driveConnected")
+        val prior=runBlocking { keys.associateWith { repo.dao.document("setting:$it") } }
+        val account=runBlocking { repo.dao.document("device:driveAccount") };val before=runBlocking { repo.fingerprint() }
+        val base=java.io.File(context.noBackupFilesDir,"backup-secret.v1");val atomic=android.util.AtomicFile(base)
+        assertFalse(java.io.File(base.path+".bak").exists());assertFalse(java.io.File(base.path+".new").exists())
+        val original=base.takeIf { it.exists() }?.readBytes();val secret="Synthetic worker secret 2026".toCharArray()
+        val suffix=java.util.UUID.randomUUID().toString().take(8)
+        try {
+            openBackup()
+            DeviceSecrets(context).rememberRecoverySecret(secret)
+            val damaged=if(corrupt)base.readBytes().also { it[it.lastIndex]=(it.last().toInt() xor 1).toByte();base.writeBytes(it) }else null
+            if(!corrupt)assertTrue(base.delete())
+            val generation=java.util.UUID.randomUUID().toString()
+            val binding=DocumentRow("device:driveAccount","device",org.json.JSONObject().put("account","a".repeat(64)).put("revision",java.util.UUID.randomUUID().toString()).toString())
+            runBlocking { repo.db.withTransaction { repo.setting("backupEnabled","true");repo.setting("backupGeneration",generation);repo.setting("driveConnected","true");repo.setting("backupLastError","");repo.dao.document(binding) } }
+            val parameters=WorkerParameters(java.util.UUID.randomUUID(),workDataOf("generation" to generation,"scheduledAt" to java.time.Instant.now().plusSeconds(3*86400).toEpochMilli()),emptyList(),WorkerParameters.RuntimeExtras(),0,0,work.configuration.executor,Dispatchers.Default,work.workTaskExecutor,work.configuration.workerFactory,ProgressUpdater { _,_,_->error("Unexpected progress") },ForegroundUpdater { _,_,_->error("Unexpected foreground") })
+            var authorizations=0
+            val worker=object:BackupWorker(context.applicationContext,parameters) {
+                override suspend fun accessToken():String? { authorizations++;error("Secret failure must stop before Google") }
+            }
+            assertEquals("Secret failure must become a handled stopped schedule",ListenableWorker.Result.success(),runBlocking { worker.doWork() })
+            for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
+                runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",theme) }
+                val guidance=if(ar)"النسخ المجدول متوقف. اكتب سر الاستعادة وفعّله من جديد."else"Scheduled backup is off. Enter your recovery secret and enable it again."
+                val state=runBlocking { repo.metadata(listOf("setting")) }
+                assertEquals(0,authorizations);assertEquals("false",state.setting("backupEnabled","true"));assertNotEquals(generation,state.setting("backupGeneration",""));assertEquals("backup-secret-unavailable",state.setting("backupLastError",""));assertEquals("true",state.setting("driveConnected","false"))
+                assertEquals(binding,runBlocking { repo.dao.document("device:driveAccount") });assertEquals(initial,jobs().map { it.id }.toSet())
+                for(key in listOf("backupLastSuccess","backupRetentionError"))assertEquals(prior[key],runBlocking { repo.dao.document("setting:$key") })
+                if(damaged==null)assertFalse(base.exists())else assertArrayEquals(damaged,base.readBytes())
+                ui.waitUntil(10000){model.state.value?.setting("language","en")== (if(ar)"ar"else"en")&&model.state.value?.setting("theme","dark")==theme&&model.state.value?.setting("backupEnabled","true")=="false"&&model.state.value?.setting("backupLastError","")=="backup-secret-unavailable"}
+                if(!ar&&theme=="dark")ui.onNodeWithText(guidance).assertIsDisplayed()
+                else ui.onNodeWithText(guidance).performScrollTo().assertIsDisplayed()
+                val image=ui.stableNativeScreenshot(InstrumentationRegistry.getInstrumentation().uiAutomation)
+                try { val out=java.io.File(context.filesDir,"qa-job01-worker/$suffix-${if(corrupt)"corrupt"else"missing"}-${if(ar)"ar"else"en"}-$theme.png");out.parentFile!!.mkdirs();out.outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
+                ui.onNodeWithText(if(ar)"النسخ التلقائي والخيارات"else"Automatic backup & options").performScrollTo().performClick()
+                ui.onNodeWithText(if(ar)"النسخ المجدول متوقف"else"Scheduled backup is off").performScrollTo().assertIsDisplayed().assertIsNotEnabled()
+                ui.onNodeWithText(if(ar)"إخفاء التفاصيل"else"Hide details").performScrollTo().performClick()
+            }
+        }finally { runBlocking { withContext(NonCancellable) {
+            jobs().filter { it.id !in initial }.forEach { work.cancelWorkById(it.id).result.get(10,java.util.concurrent.TimeUnit.SECONDS) }
+            repo.db.withTransaction { prior.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) };if(account==null)repo.dao.deleteDocument("device:driveAccount")else repo.dao.document(account) }
+            if(original==null)atomic.delete()else { val output=atomic.startWrite();try { output.write(original);atomic.finishWrite(output) }catch(e:Exception){atomic.failWrite(output);throw e} }
+            original?.fill(0);secret.fill('\u0000')
+            assertEquals(before,repo.fingerprint())
+        } } }
+    }
+    @Test fun missingScheduledSecretShowsRecoveryGuidanceInFourModes()=unavailableScheduledSecret(false)
+    @Test fun corruptScheduledSecretShowsRecoveryGuidanceInFourModes()=unavailableScheduledSecret(true)
     @Test fun disablingScheduledBackupRotatesGenerationAndCancelsQueuedWork() {
         val context=InstrumentationRegistry.getInstrumentation().targetContext
         val work=androidx.work.WorkManager.getInstance(context)

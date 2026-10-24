@@ -38,6 +38,8 @@ data class BackupPrivacy(val epoch:String,val audio:Boolean,val driveAccount:Str
 class BackupPrivacyChanged:IllegalArgumentException("Backup choices or local records changed")
 class DriveAccountChanged:IllegalArgumentException("Google account changed. Reconnect Google Drive.")
 class DriveConnectionRequired:IllegalStateException("Connect Google Drive first")
+private class BackupSecretUnavailable:IllegalStateException("Recovery secret is unavailable")
+internal const val BACKUP_SECRET_UNAVAILABLE="backup-secret-unavailable"
 internal fun driveConnectionMessage(arabic:Boolean)=if(arabic)"اربط Google Drive أولاً لاستخدام النسخ السحابية."else"Connect Google Drive before using cloud backups."
 internal fun driveAccountChangedMessage(arabic:Boolean)=if(arabic)"تغير حساب جوجل. اضغط ربط لمراجعة نسخ هذا الحساب."else"Google account changed. Tap Connect to review this account's backups."
 internal fun restoreCompleteMessage(arabic:Boolean)=if(arabic)"تمت الاستعادة. أعد ربط Drive وفعّل النسخ المجدول وقفل التطبيق على هذا الهاتف."else"Restore complete. Reconnect Drive and re-enable scheduled backup and app lock on this phone."
@@ -204,11 +206,14 @@ open class BackupWorker(context:Context,params:WorkerParameters):CoroutineWorker
             val scheduled=Instant.ofEpochMilli(inputData.getLong("scheduledAt",System.currentTimeMillis()))
             BackupSchedule.following(applicationContext,repo,generation,scheduled)
         }
-        val privacy=repo.backupPrivacy();val password=DeviceSecrets(applicationContext).recoverySecret()
+        val privacy=repo.backupPrivacy();var password:CharArray?=null
         suspend fun guard() { repo.guardBackupSchedule(generation);repo.guardBackupPrivacy(privacy) }
         try { try {
             privacy.requireDriveConnection()
-            requireNotNull(password){"Recovery secret is missing"}
+            val backupSecret=try { requireNotNull(DeviceSecrets(applicationContext).recoverySecret()) }
+            catch(e:kotlinx.coroutines.CancellationException){throw e}
+            catch(_:Exception){throw BackupSecretUnavailable()}
+            password=backupSecret
             guard()
             val token=accessToken()
             guard()
@@ -218,7 +223,7 @@ open class BackupWorker(context:Context,params:WorkerParameters):CoroutineWorker
                 VaultJobs.notice(applicationContext,"backup-auth","Backup needs attention","Open SaldoVault to reconnect Google Drive")
                 scheduleNext();return@withContext Result.success()
             }
-            val id=DriveFiles(applicationContext,repo).upload(token,password,generation=generation,privacy=privacy)
+            val id=DriveFiles(applicationContext,repo).upload(token,backupSecret,generation=generation,privacy=privacy)
             try { DriveBackup(repo).retain(token,id,generation=generation,privacy=privacy);repo.db.withTransaction { guard();repo.setting("backupRetentionError","") } }
             catch(e:kotlinx.coroutines.CancellationException){throw e}
             catch(e:BackupPrivacyChanged){throw e}
@@ -228,6 +233,14 @@ open class BackupWorker(context:Context,params:WorkerParameters):CoroutineWorker
         catch(e:BackupPrivacyChanged){throw e}
         catch(e:Exception) {
             if(e is DriveConnectionRequired||e is DriveAccountChanged)throw e
+            if(e is BackupSecretUnavailable) {
+                repo.db.withTransaction {
+                    guard()
+                    repo.setting("backupGeneration",UUID.randomUUID().toString());repo.setting("backupEnabled","false")
+                    repo.setting("backupLastError",BACKUP_SECRET_UNAVAILABLE)
+                }
+                return@withContext Result.success()
+            }
             repo.db.withTransaction { guard();repo.setting("backupLastError",e.message?:"The latest copy was not verified") }
             if(runAttemptCount<5)Result.retry()else {
                 guard()

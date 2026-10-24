@@ -1,0 +1,6 @@
+{
+  "severity": "P2",
+  "finding": "A changed backupAudio choice after privacy capture but before secret-read failure makes guard throw BackupPrivacyChanged inside the outer catch; its sibling privacy handler cannot catch that failure. Generation can remain enabled without guidance/following work.",
+  "runtime": "Not yet reproduced",
+  "correction_proposed": "Handle the secret failure in the inner catch, allowing guard exceptions to reach existing outer privacy handling."
+}

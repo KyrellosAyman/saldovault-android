@@ -151,6 +151,51 @@ class BackupScheduleTest {
         }
     }
 
+    @Test fun failedSecretReadWithChangedAudioKeepsFollowingWorkWithoutStaleStatus()=runBlocking {
+        isolated {
+            val keys=listOf("backupAudio","backupLastError","backupLastSuccess","backupRetentionError")
+            val prior=keys.associateWith { repo.dao.document("setting:$it") }
+            val root=java.io.File(context.noBackupFilesDir,"qa-job01-secret-guard-${UUID.randomUUID()}");check(root.mkdir())
+            val entered=java.util.concurrent.CountDownLatch(1);val release=java.util.concurrent.CountDownLatch(1)
+            val scoped=object:android.content.ContextWrapper(context) {
+                override fun getNoBackupFilesDir():java.io.File {
+                    entered.countDown();check(release.await(10,TimeUnit.SECONDS));return root
+                }
+            }
+            var blocker:Deferred<Unit>?=null;var attempt:Deferred<kotlin.Result<ListenableWorker.Result>>?=null
+            try {
+                repo.setting("backupAudio","false")
+                DriveFiles(context.applicationContext,repo,jsonTransport=DriveJsonTransport { _,_,_,_->"""{"user":{"permissionId":"synthetic_secret_guard"}}""".toByteArray() }).connect("synthetic-token")
+                enable();val current=generation();val initial=jobs().map { it.id }.toSet();val anchor=Instant.now().plusSeconds(3*86400)
+                val base=java.io.File(context.noBackupFilesDir,"backup-secret.v1")
+                val damaged=base.readBytes().also { it[it.lastIndex]=(it.last().toInt() xor 1).toByte();base.writeBytes(it) }
+                var authorizations=0
+                val worker=object:BackupWorker(context.applicationContext,parameters(current,anchor)) {
+                    override suspend fun accessToken():String? { authorizations++;error("Failed secret must stop before Google") }
+                }
+                val held=DeviceSecrets(scoped)
+                // Hold the existing device-key lock without changing the worker or reading its secret.
+                blocker=async(Dispatchers.IO) { held.recoverySecret()?.fill('\u0000');Unit }
+                assertTrue("Secret lock barrier was not entered",entered.await(10,TimeUnit.SECONDS))
+                attempt=async(Dispatchers.IO) { runCatching { worker.doWork() } }
+                withTimeout(5000) {
+                    while(Thread.getAllStackTraces().none { (thread,stack)->thread.state==Thread.State.BLOCKED&&stack.any { it.className==DeviceSecrets::class.java.name&&it.methodName=="recoverySecret" }&&stack.any { it.className.contains("BackupWorker") } })delay(10)
+                }
+                repo.setting("backupAudio","true");release.countDown();blocker.await()
+                val result=attempt.await()
+                if(result.isFailure)throw AssertionError("Failed secret plus changed audio escaped privacy recovery",result.exceptionOrNull())
+                assertEquals(ListenableWorker.Result.success(),result.getOrThrow());assertEquals(0,authorizations)
+                val following=jobs().filter { it.id !in initial };assertEquals(1,following.size);assertFalse(following.single().state.isFinished);assertTrue(following.single().initialDelayMillis>86400_000)
+                assertTrue(enabled());assertEquals(current,generation());assertArrayEquals(damaged,base.readBytes())
+                for(key in keys.drop(1))assertEquals("Stale failure state: $key",prior[key],repo.dao.document("setting:$key"))
+            }finally { withContext(NonCancellable) {
+                release.countDown();attempt?.cancelAndJoin();blocker?.cancelAndJoin()
+                repo.db.withTransaction { prior.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) } }
+                check(root.parentFile==context.noBackupFilesDir&&root.deleteRecursively())
+            } }
+        }
+    }
+
     @Test fun orderedEnableDisableAndFollowingChangesMatchAcceptedWork()=runBlocking {
         isolated {
             coroutineScope {
