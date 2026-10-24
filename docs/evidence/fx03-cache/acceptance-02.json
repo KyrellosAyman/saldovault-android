@@ -1,0 +1,49 @@
+{
+  "ticket": "FX-03A",
+  "source": "source-green-02.json",
+  "artifacts": "artifacts-green-02.json",
+  "build": "build-summary-02.json",
+  "baseline": {
+    "expected": 3,
+    "passed": 2,
+    "scope": "actual old production, same native3"
+  },
+  "focused": {
+    "expected": 3,
+    "passed": 3,
+    "seconds": 1.845
+  },
+  "regression": {
+    "expected": 75,
+    "passed": 75,
+    "seconds": 252.799
+  },
+  "maestro": {
+    "expected": 1,
+    "passed": 1,
+    "seconds": 105,
+    "original_images": 4
+  },
+  "source_and_all4outputs_unchanged_through_runtime": true,
+  "installed_debug_and_test_match_outputs": true,
+  "postflight": {
+    "font_scale": 1.0,
+    "TalkBack": "off",
+    "airplane": 0,
+    "wifi": 0,
+    "mobile_data": 0
+  },
+  "package": "com.saldovault.app",
+  "versionName": "0.1.0-dev.22",
+  "versionCode": 22,
+  "schema": 1,
+  "release_authorized": false,
+  "limits": [
+    "No live provider request",
+    "Direct offline worker bypasses CONNECTED dispatch",
+    "No reconnect/deviceclock/providerpublication test",
+    "No enlarged/TalkBack ratepage acceptance",
+    "Unsigned22; no minified/ARM/owner signer current runtime"
+  ],
+  "review": "Independent final source/evidence review: no scoped P1/P2 or material mismatch; review-evidence-02.json"
+}

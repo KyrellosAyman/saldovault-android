@@ -50,6 +50,7 @@ data class FxSnapshot(
     fun convert(money: Money, target: Currency): Money = Money(
         convertUnrounded(money, target).movePointRight(2).setScale(0, RoundingMode.HALF_EVEN).longValueExact(), target
     )
+    fun refreshDueAt(now: Instant): Boolean = now >= (nextUpdateAt ?: effectiveAt.plusSeconds(86400))
     fun staleAt(now: Instant): Boolean = now > (nextUpdateAt?.plusSeconds(6 * 3600) ?: effectiveAt.plusSeconds(36 * 3600))
     fun acceptsAfter(previous: FxSnapshot?): Boolean = previous == null || effectiveAt >= previous.effectiveAt
 }

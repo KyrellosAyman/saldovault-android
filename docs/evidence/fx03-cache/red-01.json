@@ -1,0 +1,28 @@
+{
+  "log": "docs\\evidence\\fx03-cache\\red-01.txt",
+  "expected": 3,
+  "completed_cases": 3,
+  "passed": 2,
+  "failed": 1,
+  "skipped": 0,
+  "runner_completed": true,
+  "all_passed": false,
+  "cases": [
+    {
+      "test": "com.saldovault.app.FxOfflinePhase#freshDeclaredNextUpdateKeepsCachedRatesOffline",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.FxOfflinePhase#expiredDeclaredNextUpdateStillRetriesOffline",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.FxOfflinePhase#freshFallbackWithoutNextUpdateUsesItsDailyCache",
+      "status_code": -2,
+      "passed": false
+    }
+  ],
+  "release_authorized": false
+}

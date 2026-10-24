@@ -79,3 +79,6 @@ The owner must register native Google OAuth for the stable package/owned certifi
 The previous ephemeral debug signer was lost during an earlier environment reset; no production signer or released APK was ever replaced. The current debug signer is consistent across v3–v9 testing. Historical v1→v2 signer evidence does not establish v2→v3 continuity.
 
 Bulk arbitrary bank-import mapping and receipt OCR are later approved additions. The current CSV importer has an explicit seven-column template. General local LLM inference is optional in the approved design; the rule/alias resolver must nevertheless satisfy held-out financial extraction gates before release.
+
+
+FX-03A has scoped green02 acceptance: actual offline3/3, nine fixed UTC expiry/precedence assertions, current75/75 regression and four-mode cached-rate Maestro1/1 with4 originals reviewed. Build171JVM/lint0errors24warnings/debug/test/R8, unsigned137.73/138.91MB,11ELF/ZIP16KB/native asset and installed hash checks pass. FX03_CACHE.md and evidence/fx03-cache/acceptance-02.json pin the exact source/outputs. ParentFX-03 remains open for actual CONNECTED dispatch/reconnect/provider rollover/deviceclock. Original intermittent findings, owner-signed22/minified/ARM/recovery, accessibility/speech and liveGoogle gates remain independent; final release withheld.

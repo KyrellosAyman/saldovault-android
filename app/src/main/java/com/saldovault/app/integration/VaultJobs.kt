@@ -38,7 +38,7 @@ class FxWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,
     override suspend fun doWork():Result=withContext(Dispatchers.IO) {
         try {
             val repo=(applicationContext as VaultApp).repository;val old=repo.snapshot().latestFx()
-            if(old?.nextUpdateAt?.isAfter(Instant.now())==true)return@withContext Result.success()
+            if(old?.refreshDueAt(Instant.now())==false)return@withContext Result.success()
             val fresh=FxClient().latest();if(fresh.acceptsAfter(old))repo.saveFx(fresh)
             Result.success()
         }catch(e:Exception){if(runAttemptCount<5)Result.retry()else Result.failure()}

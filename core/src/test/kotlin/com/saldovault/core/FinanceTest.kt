@@ -17,6 +17,15 @@ class FinanceTest {
     @Test fun liabilitiesReduceNetWorth() { assertEquals(140000L,Valuator.total(listOf(Money(100000,Currency.EGP),Money(1000,Currency.EUR),Money(-10000,Currency.EGP)),Currency.EGP,fx("50")).total.minor) }
     @Test fun missingRatesAreNotZeroSilently() { val x=Valuator.total(listOf(Money(500,Currency.EGP),Money(100,Currency.EUR)),Currency.EGP,null);assertFalse(x.complete);assertEquals(setOf(Currency.EUR),x.missingCurrencies);assertEquals(500L,x.total.minor) }
     @Test fun snapshotFreshnessAndRegression() { val q=fx("50");assertFalse(q.staleAt(now));assertTrue(q.staleAt(now.plusSeconds(31*3600)));assertFalse(q.copy(effectiveAt=now.minusSeconds(1)).acceptsAfter(q)) }
+    @Test fun dailyRefreshBoundaryAndDeclaredProviderDeadline() {
+        val fallback=fx("50").copy(effectiveAt=Instant.parse("2026-10-20T00:00:00Z"),nextUpdateAt=null)
+        val midnight=Instant.parse("2026-10-21T00:00:00Z")
+        assertFalse(fallback.refreshDueAt(midnight.minusNanos(1)));assertTrue(fallback.refreshDueAt(midnight));assertTrue(fallback.refreshDueAt(midnight.plusNanos(1)))
+        for(deadline in listOf(Instant.parse("2026-10-20T21:00:00Z"),Instant.parse("2026-10-21T03:00:00Z"))) {
+            val declared=fallback.copy(nextUpdateAt=deadline)
+            assertFalse(declared.refreshDueAt(deadline.minusNanos(1)));assertTrue(declared.refreshDueAt(deadline));assertTrue(declared.refreshDueAt(deadline.plusNanos(1)))
+        }
+    }
     @Test fun halfEvenRounding() { val q=FxSnapshot("q","fixture",now,now,null,mapOf(Currency.USD to BigDecimal.ONE,Currency.EUR to BigDecimal("2"),Currency.EGP to BigDecimal.ONE));assertEquals(0L,q.convert(Money(1,Currency.EUR),Currency.EGP).minor);assertEquals(2L,q.convert(Money(3,Currency.EUR),Currency.EGP).minor) }
     @Test fun totalsRoundOnce() { val q=FxSnapshot("q","fixture",now,now,null,mapOf(Currency.USD to BigDecimal.ONE,Currency.EUR to BigDecimal("2"),Currency.EGP to BigDecimal.ONE));assertEquals(1L,Valuator.total(listOf(Money(1,Currency.EUR),Money(1,Currency.EUR)),Currency.EGP,q).total.minor) }
     @Test fun creditPurchaseAndRepaymentAreNotDoubleExpense() {

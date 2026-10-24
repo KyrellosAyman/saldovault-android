@@ -1,0 +1,6 @@
+{
+  "reviewer": "Existing independent /root/review_dev16",
+  "finding": "Native3cases alone would accept indefinite fallback caching; add fallback expiry boundary.",
+  "resolution": "Reuse existing FxSnapshot temporal policy methods, with fixed UTC before/equal/after and earlier/later declared deadlines; preserve staleAt warning grace. No new clock/dependency/historical-fixture replacement.",
+  "scope": "Cache-policy acceptance only; direct doWork bypasses CONNECTED dispatch constraints."
+}

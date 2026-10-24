@@ -1,0 +1,23 @@
+{
+  "ticket": "FX-03A",
+  "finding": "Actual worker skips only future nextUpdateAt. Fawaz parser storesnull, so even fresh daily fallback cache takes fetch/retry path on every worker invocation.",
+  "acceptance": [
+    "Own a current offline native failure for a fresh fallback snapshot with no nextUpdateAt, retaining unchanged actual worker and3 controls/expectations.",
+    "Use the provider nextUpdateAt when present; otherwise reuse the daily effective snapshot until effectiveAt+24h. Keep declared expired-cache offline retry and fresh declared-cache success.",
+    "Restore only a UUID-owned synthetic FX document with guarded full wallet fingerprint; no real quote/network enable or old history rewrite. Build/JVM/lint/debug/test/R8 and appropriate current native/visual checks, sub150MB and bundled payloads."
+  ],
+  "policy": "Fallback provider documents daily updates, parsed date is UTC midnight.24h UTC deadline is local cache policy, not a guarantee of exact publication time. Parentworker/reconnection/rollover/liveprovider gates remain separate.",
+  "primary_sources": [
+    {
+      "url": "https://github.com/fawazahmed0/exchange-api",
+      "checked": "2026-10-24",
+      "supports": "Daily updated fallback, latest/date formats."
+    },
+    {
+      "url": "https://www.exchangerate-api.com/docs/free",
+      "checked": "2026-10-24",
+      "supports": "Primary updatesdaily, providesnextupdate, cachingpermitted/attributionrequired/rate-limited; no billing account/APIkey required for Open endpoint."
+    }
+  ],
+  "scope": "Dedicated offline debug emulator only; no recognition/network/service dependency change."
+}
