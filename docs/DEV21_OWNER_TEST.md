@@ -17,3 +17,8 @@ Changes since20 include recoverable encrypted upload checkpoints and native cont
 Remaining gates include live Google OAuth/Drive, cross-store/process/power-loss reconciliation, real SAF failures/source ownership, actual Keystore invalidation/loss, independent-device recovery, full screen/font/TalkBack and OS/ABI matrix, original intermittent findings, ARM/low-end runtime and realistic long speech. Mixed Arabic/English speech remains experimental with substantial errors and mandatory review. No new speech quality or speed result is claimed. GPU graphics are used; Arabic recognition remains CPU.
 
 Evidence: `evidence/dev21-owner/acceptance-01.json`, `cold-result-01.json`, `visual-review-01.json`, the completed Maestro JUnit files and pinned inspection receipts. Private publication and actual download hashes are recorded separately after upload; no production approval follows.
+
+
+## Private TEST publication,24 October2026
+
+[v0.1.0-dev.21](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.21) is published privately as a prerelease. Author and all asset uploaders are KyrellosAyman. Immutable qualification tag82fcd601f77fe456df2dfcbb97cb902483c52cef includes code sourced fromdcf51c04b509cf02d8b711540ce520fcc86cc3b0 plus QA flows/docs/evidence. All four actual authenticated downloads match their exact sizes/SHA256: both APKs, SHA256SUMS.txt and build-identity.json. Release notes match committed text after normalizing only CRLF/LF; the initial text-comparison refusal and raw hashes remain preserved. No APK/asset bytes were changed. Publication evidence is evidence/dev21-owner/publication-01.json. Later development22 work is excluded. All listed unverified gates and the TEST limits remain in force.
