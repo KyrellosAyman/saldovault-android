@@ -2,7 +2,7 @@
 
 Work one ticket at a time. Finish its stated acceptance checks before starting the next. Record new unrelated findings here rather than expanding the active fix. Data-loss/security failures block delivery. No physical-phone action or paid service is authorized.
 
-The working source is development22/code22, schema1, pinned owner signer. Latest published TEST is development22, with all four actual download hashes verified. Current22 signed emulator qualification and fresh local recovery are recorded in DEV22_OWNER_TEST.md and DEV22_FRESH_RECOVERY.md. All earlier ticket results retain their original exact scope. ARM64 remains BUILD-ONLY and final gates remain open.
+The working source is development23/code23, schema1, pinned owner signer. Latest published TEST is development22, with all four actual download hashes verified. UX-01B has bounded debug-emulator acceptance in DEV23_VALIDATION.md; owner-signed23/minified runtime remain unverified. All earlier results retain their exact version/source scope; final release is withheld.
 
 ## QA-01: Readable disabled controls
 
@@ -133,6 +133,12 @@ Accepted only for signed22 x86/API36/4KB English/dark/normal-font scope. A genui
 
 ## UX-01B: Separate Add from ledger actions
 
-Active, no production correction yet. Actual signed22 native pixels show Add covering the Review outline. The owning full-Compose regression on unchanged debug22 completes0/1 in9.237s, with overlap2368pixels in English and2738pixels in Arabic, both themes. All Add touch targets remain at least48dp. The initial UIAutomator rectangle hypothesis was refused because accessibility clips the covered area; it is not accepted geometry proof.
+Accepted only for current debug23 scope. The existing toolbar Add replaces its floating overlay, preserving callback/localization/touch target. Same owning baseline0/1 in9.237s becomes1/1 at each actual100/140/200percent Android font:12mode rows zero overlap and48dp targets. Native action Maestro1/1 in244s covers English/dark and Arabic/light, with prepare/verifier1/1 and full wallet fingerprint preserved after exact owned appearance-row restoration. Settings-return after recreation passes1/1 across four tabs. All26 selected originals inspected. Source/APK hashes unchanged. Both initial Maestro/preservation fixture failures remain failed and source retained. See UX01B_LEDGER_ACTIONS.md. No signed23/ARM/full-accessibility acceptance.
 
-Acceptance: keep Add permanently reachable using the existing toolbar icon action, with no overlay on Review or other ledger controls. Keep existing entry-editor and localized accessibility labels. The same owning regression must pass four language/theme modes at actual100/140/200percent Android fonts, with original images reviewed and full wallet fingerprint restored. Native Maestro must open/cancel Add, Quick entry, Speak and Review without posting a record. Use a new development23 identity before production edits; do not change the published22 artifacts or tag.
+## UX-01D: Return Quick entry Cancel to its original screen
+
+Open finding, selected next. Existing CaptureEditor close callback routes both Cancel and successful extraction to Review. Cancel and system Back should return to the initiating ledger without extracting/posting; successful capture must still open Review. Verify English/Arabic, both themes, recreation, valid supported capture, uncertainty/review and exact wallet preservation. Preserve the original69second UX01B Maestro failure; do not relabel it.
+
+## UX-01C: Keep large-font navigation labels readable
+
+Open finding. Current200percent originals show isolated trailing letters in English Statistics/Accounts and Arabic Statistics. Preserve scaling, centered labels,48dp targets, full accessibility names and correct selection; require actual native text bounds and original images in both languages/themes before acceptance. See UX01B green200percent images.

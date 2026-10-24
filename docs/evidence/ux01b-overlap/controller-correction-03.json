@@ -1,0 +1,9 @@
+{
+  "first_maestro": "0/1 in69s; existing Quick-entry Cancel routes to Review, so Speak is absent",
+  "first_preservation": "0/1 in2.961s; full fingerprint mismatch. No full preservation pass claimed for01. No subsequent retry ran.",
+  "fixture_cause": "VaultRepository.setting creates DocumentRow with a new updatedAt even for identical values; fingerprint includes updatedAt. Original phase failed to restore owned language/theme rows.",
+  "phase_fix": "Newv2 preparation records only original language/theme rows; verification requires final English/dark, restores their exact payload/timestamp in a transaction and requires the full original fingerprint. Any non-fixture mismatch rolls back this restoration. No app/financial row reset.",
+  "flow_fix": "Assert existing Review return after Quick Cancel, use native Back, scroll to Speak. UX-01D remains an independent open navigation finding.",
+  "phase_sha256": "f68e280823547bc17e8a13ba7d472b3228d939be3db1b31f1ce32300d8a1a5da",
+  "flow_sha256": "86693b7bd2d94119d28206e8ddca2dbaf756d7cba05d2b48021cc378c81e9bc1"
+}

@@ -1,0 +1,97 @@
+appId: com.saldovault.app
+name: Reach ledger actions without covering Review or posting money
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Settings
+- tapOn: Language
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- tapOn: Records
+- tapOn: Add entry
+- assertVisible: Add transaction
+- takeScreenshot: ${ARTIFACT_DIR}/en-add
+- tapOn: Cancel
+- scrollUntilVisible:
+    element:
+      text: Quick entry
+    direction: DOWN
+    timeout: 30000
+- tapOn: Quick entry
+- assertVisible: Tell your day
+- takeScreenshot: ${ARTIFACT_DIR}/en-quick
+- tapOn: Cancel
+- assertVisible: Review inbox
+- tapOn: Back
+- scrollUntilVisible:
+    element:
+      text: Speak
+    direction: DOWN
+    timeout: 30000
+- tapOn: Speak
+- assertVisible: Voice diary
+- assertVisible: Start recording
+- takeScreenshot: ${ARTIFACT_DIR}/en-voice
+- tapOn: Back
+- scrollUntilVisible:
+    element:
+      text: Review inbox.*
+    direction: DOWN
+    timeout: 30000
+- tapOn: Review inbox.*
+- assertVisible: Review inbox
+- assertVisible: Back
+- takeScreenshot: ${ARTIFACT_DIR}/en-review
+- tapOn: Back
+- tapOn: Settings
+- tapOn: Appearance
+- tapOn: Porcelain
+- tapOn: Language
+- tapOn: العربية
+- back
+- tapOn: إضافة معاملة
+- assertVisible: إضافة معاملة
+- takeScreenshot: ${ARTIFACT_DIR}/ar-add
+- tapOn: إلغاء
+- scrollUntilVisible:
+    element:
+      text: إدخال سريع
+    direction: DOWN
+    timeout: 30000
+- tapOn: إدخال سريع
+- assertVisible: احكِ يومك
+- takeScreenshot: ${ARTIFACT_DIR}/ar-quick
+- tapOn: إلغاء
+- assertVisible: مراجعة المعاملات
+- tapOn: رجوع
+- scrollUntilVisible:
+    element:
+      text: تحدث
+    direction: DOWN
+    timeout: 30000
+- tapOn: تحدث
+- assertVisible: اليومية الصوتية
+- assertVisible: بدء التسجيل
+- takeScreenshot: ${ARTIFACT_DIR}/ar-voice
+- tapOn: رجوع
+- scrollUntilVisible:
+    element:
+      text: مراجعة المعاملات.*
+    direction: DOWN
+    timeout: 30000
+- tapOn: مراجعة المعاملات.*
+- assertVisible: مراجعة المعاملات
+- assertVisible: رجوع
+- takeScreenshot: ${ARTIFACT_DIR}/ar-review
+- tapOn: رجوع
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- assertVisible: Add entry

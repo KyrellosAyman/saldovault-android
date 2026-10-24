@@ -1,0 +1,33 @@
+package com.saldovault.app
+
+import androidx.test.platform.app.InstrumentationRegistry
+import com.saldovault.app.data.*
+import kotlinx.coroutines.*
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+
+/** Ordered prepare/Maestro/verify phases, never an unordered whole-class suite. */
+class LedgerActionPhase {
+    private val context get()=InstrumentationRegistry.getInstrumentation().targetContext
+    private val repo get()=(context.applicationContext as VaultApp).repository
+    private fun label():String {
+        check(android.os.Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        check(context.packageManager.getPackageInfo(context.packageName,0).longVersionCode==23L)
+        return requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel")).also { require(Regex("[a-z0-9-]{1,24}").matches(it)) }
+    }
+    @Test fun prepareNativeActions():Unit=runBlocking {
+        val file=File(context.filesDir,"qa-ux01b-actions-${label()}.json");check(!file.exists()) { "Use a fresh evaluation label" }
+        withTimeout(20000){(context.applicationContext as VaultApp).scope.coroutineContext[Job]!!.children.toList().forEach { it.join() }}
+        val s=repo.snapshot();check(s.setting("language","en")=="en"&&s.setting("theme","dark")=="dark"&&s.setting("appLock","false")=="false"&&s.setting("privacyScreen","true")=="false")
+        file.writeText(JSONObject().put("kind","ledger-actions/v1").put("fingerprint",repo.fingerprint()).toString())
+    }
+    @Test fun verifyNativeActions():Unit=runBlocking {
+        val id=label();val file=File(context.filesDir,"qa-ux01b-actions-$id.json");check(file.isFile)
+        val result=File(context.filesDir,"qa-ux01b-actions-$id-verified.json");check(!result.exists())
+        val before=JSONObject(file.readText());check(before.getString("kind")=="ledger-actions/v1")
+        assertEquals("Native action journey changed the wallet or settings",before.getString("fingerprint"),repo.fingerprint())
+        result.writeText(JSONObject().put("verified",true).put("full_wallet_fingerprint_unchanged",true).toString())
+    }
+}

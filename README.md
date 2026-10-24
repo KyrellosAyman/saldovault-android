@@ -1,4 +1,5 @@
 Current private update: [Development22 experimental TEST](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.22). Both owner-signed APKs and both metadata files were actually downloaded and their hashes match. Signed x86 emulator update/fresh local recovery are qualified in [DEV22_OWNER_TEST.md](docs/DEV22_OWNER_TEST.md); ARM is BUILD-ONLY. Bundled speech remains experimental, and final release is withheld.
+Working development23 moves Add clear of ledger actions, with scoped debug-emulator/font/Maestro acceptance in [DEV23_VALIDATION.md](docs/DEV23_VALIDATION.md). It is not yet an owner-signed update; Quick entry Cancel and large-font navigation remain separate open tickets in the dashboard.
 
 # SaldoVault Android
 
