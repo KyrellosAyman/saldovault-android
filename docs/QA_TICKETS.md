@@ -141,4 +141,4 @@ Accepted only for debug23 bounded scope. Corrected owning baseline31.041s1/2 iso
 
 ## UX-01C: Keep large-font navigation labels readable
 
-Open finding. Current200percent originals show isolated trailing letters in English Statistics/Accounts and Arabic Statistics. Preserve scaling, centered labels,48dp targets, full accessibility names and correct selection; require actual native text bounds and original images in both languages/themes before acceptance. See UX01B green200percent images.
+Accepted for bounded debug23 navigation scope. Same owning baseline0/1 with24 isolated-letter failures becomes1/1 at200% and1/1 at140%, plus normal4/4 regression. All192 full-label rows fit one line, centered and contained,48dp and selected correctly. Maestro fresh02 passes1/1 in55s at200%, all four tabs via ENdark/ARlight, with native prepare/verifier1/1 and exact full wallet preservation. Failed119s SystemUI ANR run retained; supported reboot preserves the wallet, underlying system cause unestablished.25 selected originals inspected, finalfont1.0. See UX01C_NAVIGATION.md. Spoken TalkBack/keyboard, owner-signed23/ARM and broader gates remain open.

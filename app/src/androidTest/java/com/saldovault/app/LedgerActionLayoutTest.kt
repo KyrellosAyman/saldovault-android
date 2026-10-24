@@ -1,6 +1,9 @@
 package com.saldovault.app
 
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.lifecycle.ViewModelProvider
 import androidx.room.withTransaction
@@ -127,5 +130,40 @@ class LedgerActionLayoutTest {
                 } } } }
             }
         }finally { File(context.filesDir,"qa-ux01d").apply { mkdirs() }.resolve("$suffix-save-result.json").writeText(rows.toString(2)) }
+    }
+
+    @Test fun navigationLabelsRemainReadableInFourModes() {
+        val folder=File(context.filesDir,"qa-ux01c").apply { mkdirs() };val suffix=UUID.randomUUID().toString().take(8)
+        val rows=JSONArray();val failures=mutableListOf<String>();val keys=listOf("home","stats","accounts","more")
+        try {
+            for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
+                val language=if(ar)"ar"else"en"
+                runBlocking { repo.setting("language",language);repo.setting("theme",theme) }
+                ui.waitUntil(30000){var ready=false;scenario.onActivity { val state=ViewModelProvider(it)[VaultModel::class.java].state.value;ready=state?.setting("language","en")==language&&state.setting("theme","dark")==theme };ready}
+                val names=if(ar)listOf("السجل","الإحصائيات","الحسابات","المزيد")else listOf("Records","Statistics","Accounts","More")
+                for(selected in keys) {
+                    ui.onNodeWithTag("nav-$selected").performClick();ui.waitForIdle()
+                    for((index,key) in keys.withIndex()) {
+                        val item=ui.onNodeWithTag("nav-$key");val node=item.fetchSemanticsNode();val touch=node.touchBoundsInRoot
+                        val label=ui.onNodeWithTag("nav-label-$key",useUnmergedTree=true).assertIsDisplayed()
+                        label.assertTextEquals(names[index])
+                        val layouts=mutableListOf<TextLayoutResult>();label.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
+                        val r=layouts.single();val icon=ui.onNodeWithTag("nav-icon-$key",useUnmergedTree=true).fetchSemanticsNode().boundsInRoot;val box=label.fetchSemanticsNode().boundsInRoot
+                        val counts=(0 until r.lineCount).map { line->r.layoutInput.text.text.substring(r.getLineStart(line),r.getLineEnd(line,visibleEnd=true)).count { it.isLetterOrDigit() } }
+                        val fits=!r.didOverflowHeight&&(0 until r.lineCount).all { line->r.getLineBottom(line)<=r.size.height+0.5f&&r.getLineRight(line)<=r.size.width+0.5f&&r.getLineLeft(line)>=-0.5f&&!r.isLineEllipsized(line) }
+                        val centered=(0 until r.lineCount).all { line->kotlin.math.abs(icon.center.x-(box.left+(r.getLineLeft(line)+r.getLineRight(line))/2f))<=1f }
+                        val itemBounds=node.boundsInRoot;val contained=box.left>=itemBounds.left-0.5f&&box.right<=itemBounds.right+0.5f&&box.top>=itemBounds.top-0.5f&&box.bottom<=itemBounds.bottom+0.5f
+                        val touch48=touch.width+0.5f>=48*context.resources.displayMetrics.density&&touch.height+0.5f>=48*context.resources.displayMetrics.density
+                        val selectedCorrect=node.config[SemanticsProperties.Selected]==(key==selected)
+                        val readable=fits&&counts.all { it>=2 }&&centered&&contained&&touch48&&selectedCorrect
+                        rows.put(JSONObject().put("language",language).put("theme",theme).put("fontScale",context.resources.configuration.fontScale).put("selected",selected).put("key",key).put("label",r.layoutInput.text.text).put("lines",r.lineCount).put("lineLetters",JSONArray(counts)).put("width",r.size.width).put("intrinsicWidth",r.multiParagraph.intrinsics.maxIntrinsicWidth).put("fits",fits).put("centered",centered).put("contained",contained).put("touch48dp",touch48).put("selectedCorrect",selectedCorrect).put("readable",readable))
+                        if(!readable)failures+="$language/$theme/$selected/$key letters=$counts width=${r.size.width} intrinsic=${r.multiParagraph.intrinsics.maxIntrinsicWidth} fits=$fits centered=$centered contained=$contained touch48=$touch48 selected=$selectedCorrect"
+                    }
+                    val image=ui.stableNativeScreenshot(instrumentation.uiAutomation)
+                    try { File(folder,"$suffix-$language-$theme-$selected.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
+                }
+            }
+        }finally { File(folder,"$suffix-result.json").writeText(rows.toString(2)) }
+        assertTrue("Navigation labels lose readability or access: ${failures.joinToString()}",failures.isEmpty())
     }
 }
