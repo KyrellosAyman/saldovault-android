@@ -31,9 +31,18 @@ class DeviceSecrets(private val context:Context) {
         try { out.write(seal(raw));file.finishWrite(out) } catch(e:Exception) { file.failWrite(out);throw e }
         raw
     }
-    fun rememberRecoverySecret(password:CharArray) {
+    fun rememberRecoverySecret(password:CharArray)=synchronized(keyLock) {
         val file=AtomicFile(File(context.noBackupFilesDir,"backup-secret.v1"));val out=file.startWrite()
         try { out.write(seal(String(password).toByteArray()));file.finishWrite(out) } catch(e:Exception) { file.failWrite(out);throw e }
     }
-    fun recoverySecret():CharArray?=File(context.noBackupFilesDir,"backup-secret.v1").takeIf { it.exists() }?.let { String(unseal(it.readBytes())).toCharArray() }
+    fun recoverySecret():CharArray?=synchronized(keyLock) {
+        val file=AtomicFile(File(context.noBackupFilesDir,"backup-secret.v1"))
+        val backup=File(file.baseFile.path+".bak")
+        if(!file.baseFile.exists()&&!backup.exists())return@synchronized null
+        // Authenticate rollback before AtomicFile can replace the base.
+        if(backup.exists())unseal(backup.readBytes()).fill(0)
+        val sealed=file.readFully()
+        check(!backup.exists()) { "Recovery secret recovery could not finish" }
+        String(unseal(sealed)).toCharArray()
+    }
 }
