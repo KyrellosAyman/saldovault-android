@@ -63,4 +63,69 @@ class LedgerActionLayoutTest {
         }finally { File(folder,"$suffix-result.json").writeText(rows.toString(2)) }
         assertTrue("Ledger actions collide or lose touch target: ${failures.joinToString()}",failures.isEmpty())
     }
+
+    @Test fun quickEntryDismissalReturnsHomeAfterRecreation() {
+        val folder=File(context.filesDir,"qa-ux01d").apply { mkdirs() };val suffix=UUID.randomUUID().toString().take(8)
+        val rows=JSONArray();val failures=mutableListOf<String>()
+        try {
+            for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
+                val language=if(ar)"ar"else"en"
+                runBlocking { repo.setting("language",language);repo.setting("theme",theme) }
+                ui.waitUntil(30000){var ready=false;scenario.onActivity { val state=ViewModelProvider(it)[VaultModel::class.java].state.value;ready=state?.setting("language","en")==language&&state.setting("theme","dark")==theme };ready}
+                for(cancel in listOf(true,false)) {
+                    ui.onNodeWithText(if(ar)"إدخال سريع"else"Quick entry").performScrollTo().performClick()
+                    val title=if(ar)"احكِ يومك"else"Tell your day"
+                    ui.onNodeWithText(title).assertIsDisplayed()
+                    scenario.recreate()
+                    ui.waitUntil(30000){ui.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()}
+                    if(cancel)ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
+                    else instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+                    ui.waitUntil(10000){ui.onAllNodesWithText(title).fetchSemanticsNodes().isEmpty()};ui.waitForIdle()
+                    val home=ui.onAllNodesWithContentDescription(if(ar)"إضافة معاملة"else"Add entry").fetchSemanticsNodes().isNotEmpty()
+                    val action=if(cancel)"cancel"else"back"
+                    rows.put(JSONObject().put("language",language).put("theme",theme).put("action",action).put("recreated",true).put("returnedHome",home))
+                    if(!home)failures+="$language/$theme/$action"
+                    val image=ui.stableNativeScreenshot(instrumentation.uiAutomation)
+                    try { File(folder,"$suffix-$language-$theme-$action.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
+                    if(!home)ui.onNodeWithContentDescription(if(ar)"رجوع"else"Back").performClick()
+                    ui.onNodeWithContentDescription(if(ar)"إضافة معاملة"else"Add entry").assertIsDisplayed()
+                }
+            }
+        }finally { File(folder,"$suffix-result.json").writeText(rows.toString(2)) }
+        assertTrue("Quick entry dismissal navigated away from ledger: ${failures.joinToString()}",failures.isEmpty())
+    }
+    @Test fun savedQuickEntryStillOpensReviewAndRetainsEvidence() {
+        // Keep fixture identity out of the amount parser's numeric tokens.
+        val suffix=UUID.randomUUID().toString().take(8).map { if(it in '0'..'9')('g'.code+(it-'0')).toChar()else it }.joinToString("")
+        val rows=JSONArray()
+        try {
+            for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
+                val language=if(ar)"ar"else"en"
+                runBlocking { repo.setting("language",language);repo.setting("theme",theme) }
+                ui.waitUntil(30000){var ready=false;scenario.onActivity { val state=ViewModelProvider(it)[VaultModel::class.java].state.value;ready=state?.setting("language","en")==language&&state.setting("theme","dark")==theme };ready}
+                val text="Paid EGP 25 for lunch at QuickCaptureQA $suffix $language $theme"
+                val beforeEntries=runBlocking { repo.snapshot().entries };var owned=emptyList<DocumentRow>()
+                try {
+                    ui.onNodeWithText(if(ar)"إدخال سريع"else"Quick entry").performScrollTo().performClick()
+                    ui.onNodeWithText(if(ar)"عربي + English"else"Arabic + English").performTextInput(text)
+                    ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
+                    ui.waitUntil(30000){runBlocking { repo.metadata(listOf("source")).docs("source").any { JSONObject(it.payload).optString("text")==text } }}
+                    val snapshot=runBlocking { repo.snapshot() }
+                    val source=snapshot.docs("source").single { JSONObject(it.payload).optString("text")==text }
+                    check(JSONObject(source.payload).getString("sourceId").startsWith("manual-text:"))
+                    val drafts=snapshot.docs("candidate").filter { JSONObject(it.payload).getString("evidence")==source.id }
+                    owned=listOf(source)+drafts;assertEquals(beforeEntries,snapshot.entries);assertEquals(1,drafts.size)
+                    val draft=JSONObject(drafts.single().payload);assertEquals(2500,draft.getLong("minor"));assertEquals("EGP",draft.getString("currency"))
+                    ui.waitUntil(10000){ui.onAllNodesWithText(if(ar)"مراجعة المعاملات"else"Review inbox").fetchSemanticsNodes().isNotEmpty()}
+                    ui.onNodeWithText(if(ar)"مراجعة المعاملات"else"Review inbox").assertIsDisplayed()
+                    ui.onNodeWithContentDescription(if(ar)"إضافة معاملة"else"Add entry").assertDoesNotExist()
+                    rows.put(JSONObject().put("language",language).put("theme",theme).put("review",true).put("entriesUnchanged",true).put("draftMinor",2500).put("originalTextRetained",true))
+                    ui.onNodeWithContentDescription(if(ar)"رجوع"else"Back").performClick()
+                }finally { runBlocking { withContext(NonCancellable) { repo.db.withTransaction {
+                    check(owned.all { repo.dao.document(it.id)==it }) { "Owned capture fixture changed before cleanup" }
+                    owned.forEach { repo.dao.deleteDocument(it.id) }
+                } } } }
+            }
+        }finally { File(context.filesDir,"qa-ux01d").apply { mkdirs() }.resolve("$suffix-save-result.json").writeText(rows.toString(2)) }
+    }
 }

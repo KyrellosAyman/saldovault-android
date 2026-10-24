@@ -149,7 +149,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                 "split"->SplitEditor(state,model){editor=null}
                 "reconcile"->ReconcileEditor(state,model){editor=null}
                 "transfer"->TransferEditor(state,model){editor=null}
-                "capture"->CaptureEditor(model){editor=null;route="review"}
+                "capture"->CaptureEditor(model,onSaved={editor=null;route="review"}){editor=null}
                 "category"->CategoryEditor(state,model,selectedId){editor=null}
                 "recurring"->RecurringEditor(state,model){editor=null}
                 "settle"->selectedId?.let { SettleEditor(state,model,it){editor=null} }

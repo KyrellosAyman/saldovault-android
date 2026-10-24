@@ -68,10 +68,10 @@ import java.util.UUID
         Choice(tr("From","من"),source,accountOptions(s)){source=it};Choice(tr("To","إلى"),destination,accountOptions(s)){destination=it};Field(tr("Total debited · including the fee","إجمالي الخصم · شاملاً الرسوم")+" · "+a?.currency,debit,{debit=it},numeric=true);if(a?.currency!=b?.currency)Field(tr("Actual amount received","المبلغ الفعلي المستلم")+" · "+b?.currency,credit,{credit=it},numeric=true);Field(tr("Fee included in the total · source currency","الرسوم ضمن الإجمالي · بعملة المصدر"),fees,{fees=it},numeric=true);Caption(tr("Own-account transfers do not create income or duplicate expenses.","التحويل بين حساباتك لا يضيف دخلاً أو مصروفاً مكرراً."))
     }
 }
-@Composable fun CaptureEditor(model:VaultModel,close:()->Unit) {
+@Composable fun CaptureEditor(model:VaultModel,onSaved:()->Unit,close:()->Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     val captureKey=rememberSaveable { UUID.randomUUID().toString() }
-    Editor(tr("Tell your day","احكِ يومك"),close,{model.execute(onSuccess=close) { require(text.isNotBlank());CaptureService(model.repo).ingest(text,"manual-text:"+captureKey) }}) { Field(tr("Arabic + English","عربي + English"),text,{text=it},lines=5);Caption(tr("Review the extracted details before posting. Unknown amounts, intent or accounts stay unresolved.","راجع التفاصيل المكتشفة قبل الحفظ. المبلغ أو النية أو الحساب غير الواضح يظل للمراجعة.")) }
+    Editor(tr("Tell your day","احكِ يومك"),close,{model.execute(onSuccess=onSaved) { require(text.isNotBlank());CaptureService(model.repo).ingest(text,"manual-text:"+captureKey) }}) { Field(tr("Arabic + English","عربي + English"),text,{text=it},lines=5);Caption(tr("Review the extracted details before posting. Unknown amounts, intent or accounts stay unresolved.","راجع التفاصيل المكتشفة قبل الحفظ. المبلغ أو النية أو الحساب غير الواضح يظل للمراجعة.")) }
 }
 @Composable fun ReviewPage(s:VaultState,model:VaultModel) {
     if(s.docs("candidate").isEmpty())Caption(tr("All caught up. No entries waiting for review.","تمت المراجعة. لا توجد معاملات معلقة."))

@@ -50,4 +50,24 @@ class LedgerActionPhase {
         } }
         result.writeText(JSONObject().put("verified",true).put("full_wallet_fingerprint_unchanged",true).toString())
     }
+    @Test fun recoverFailedManualControl():Unit=runBlocking {
+        val id=label();val args=InstrumentationRegistry.getArguments()
+        val suffix=requireNotNull(args.getString("fixtureSuffix"));require(Regex("[0-9a-f]{8}").matches(suffix))
+        val expected=requireNotNull(args.getString("expectedFingerprint"));require(Regex("[0-9a-f]{64}").matches(expected))
+        val file=File(context.filesDir,"qa-ux01d-recovery-$id.json");check(!file.exists())
+        val text="Paid EGP 25 for lunch at QuickCaptureQA $suffix en dark"
+        val result=withContext(NonCancellable) { repo.db.withTransaction {
+            val snapshot=repo.snapshot();val source=snapshot.docs("source").single { JSONObject(it.payload).optString("text")==text }
+            check(JSONObject(source.payload).getString("sourceId").startsWith("manual-text:"))
+            check(snapshot.entries.none { it.evidenceId==source.id }) { "Cannot remove evidence of a posted entry" }
+            val candidates=snapshot.docs("candidate").filter { JSONObject(it.payload).getString("evidence")==source.id }
+            check(candidates.all { it.id.startsWith("candidate:${source.id}:") })
+            val owned=listOf(source)+candidates
+            check(owned.all { repo.dao.document(it.id)==it })
+            owned.forEach { repo.dao.deleteDocument(it.id) }
+            assertEquals("Owned-fixture recovery must restore the original full wallet",expected,repo.fingerprint())
+            JSONObject().put("verified",true).put("original_full_fingerprint_restored",true).put("owned_source_removed",1).put("owned_candidates_removed",candidates.size)
+        } }
+        file.writeText(result.toString())
+    }
 }

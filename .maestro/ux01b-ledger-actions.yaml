@@ -25,8 +25,12 @@ name: Reach ledger actions without covering Review or posting money
 - assertVisible: Tell your day
 - takeScreenshot: ${ARTIFACT_DIR}/en-quick
 - tapOn: Cancel
-- assertVisible: Review inbox
-- tapOn: Back
+- assertVisible: Add entry
+- takeScreenshot: ${ARTIFACT_DIR}/en-cancel-home
+- tapOn: Quick entry
+- assertVisible: Tell your day
+- back
+- assertVisible: Add entry
 - scrollUntilVisible:
     element:
       text: Speak
@@ -66,8 +70,12 @@ name: Reach ledger actions without covering Review or posting money
 - assertVisible: احكِ يومك
 - takeScreenshot: ${ARTIFACT_DIR}/ar-quick
 - tapOn: إلغاء
-- assertVisible: مراجعة المعاملات
-- tapOn: رجوع
+- assertVisible: إضافة معاملة
+- takeScreenshot: ${ARTIFACT_DIR}/ar-cancel-home
+- tapOn: إدخال سريع
+- assertVisible: احكِ يومك
+- back
+- assertVisible: إضافة معاملة
 - scrollUntilVisible:
     element:
       text: تحدث

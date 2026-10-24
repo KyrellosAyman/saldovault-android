@@ -1,0 +1,15 @@
+# UX-01D Quick entry dismissal
+
+Development23 separates CaptureEditor successful Save from dismissal. Cancel, outside dismissal and system Back clear the editor; only successful ingestion opens Review. The sole caller and callback are changed; parsing, ledger, models and schema are unchanged.
+
+The unchanged-production corrected baseline completes31.041seconds,1/2. Successful Save passes all four English/Arabic and dark/light modes with one2500minor-EGP draft, original source text retained and no posted journal entry. All eight Cancel/Back cases after Activity recreation fail by opening Review. Exact fixture cleanup and the full wallet comparison pass. The same test bytes on the fix pass2/2 in33.364seconds, all12 controls. All eight current dismissal originals show the ledger.
+
+Maestro current journey passes1/1 in176seconds, English/dark and Arabic/light at normal font: Add cancellation, Quick Cancel/nativeBack, Voice and Review navigation. It never saves/posts money or starts recording. Prepare and verification each pass1/1; the verifier restores only the exact owned appearance rows inside its guard and requires the original full wallet fingerprint. All ten Maestro originals and two selected corrected-baseline originals were inspected. Twenty selected images total are hash-pinned in evidence/ux01d-cancel/acceptance-01.json.
+
+Full build passes3m12seconds: app28 JVM executed,143 unchanged core reports/task reused, no failures/errors/skips; lint zero errors and24 warnings, debug/test/R8 compile. Unsigned ARM137726125bytes and x86138910524bytes remain below150000000. Both packages report23, eleven native libraries pass ELF/ZIP16KB packaging checks, and37 native/bundled assets perABI match published22. Debug signature remains the previous QA signature. Exact source/APK hashes are in green-identities-01.json. Owner-signed23 and minified runtime are not accepted.
+
+Red01 remains failed: its Save fixture polled a UI projection that excludes source evidence, and digits in its identity became extra amounts. Exact recovery of the known synthetic source and two linked candidates passes1/1, guarded by no posted evidence and the original full fingerprint inside one transaction. Red02 polls the repository, uses a letters-only identity and waits separately for Review. Independent review before recovery/red02 and after the three-line product change found no scoped P1/P2. Recovery does not convert red01 into a pass.
+
+Initial evidence readbacks used a column-formatted ls and contain invalid cat results. They remain retained, excluded from content claims. baseline-fixture-readback-03 uses ls -1, safe complete filenames and validates each actual PNG/JSON; its four reports distinguish the two failed eight-case dismissal runs, empty red01 Save and four successful red02 Save modes. See fixture-readback-correction-03.json.
+
+Scope is the synthetic debug API36x86_64 emulator,4KBkernel,540x1200,100percent font, TalkBackoff. Large-text navigation UX-01C, spoken accessibility, owner-signed23, ARM/16KB runtime, speech, all other feature/release gates and liveGoogle remain separate. No phone, billing, download or new dependency.

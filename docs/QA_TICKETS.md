@@ -137,7 +137,7 @@ Accepted only for current debug23 scope. The existing toolbar Add replaces its f
 
 ## UX-01D: Return Quick entry Cancel to its original screen
 
-Open finding, selected next. Existing CaptureEditor close callback routes both Cancel and successful extraction to Review. Cancel and system Back should return to the initiating ledger without extracting/posting; successful capture must still open Review. Verify English/Arabic, both themes, recreation, valid supported capture, uncertainty/review and exact wallet preservation. Preserve the original69second UX01B Maestro failure; do not relabel it.
+Accepted only for debug23 bounded scope. Corrected owning baseline31.041s1/2 isolates eight failing recreated dismissals from four passing Save/source/minor-unit/no-entry controls. The same test bytes pass2/2 in33.364s after distinct callbacks. Maestro1/1 in176s, native prepare/verifier1/1 and full wallet fingerprint preserved after owned appearance-row restoration. Twenty selected originals inspected. Red01 fixture failures and both invalid initial evidence readbacks remain excluded; exact recovery1/1 and validated readback03 documented. See UX01D_QUICK_CANCEL.md. Owner-signed23/large-font/TalkBack/ARM and broader gates remain open.
 
 ## UX-01C: Keep large-font navigation labels readable
 
