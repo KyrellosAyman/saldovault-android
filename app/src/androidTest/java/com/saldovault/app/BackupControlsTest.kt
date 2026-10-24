@@ -103,6 +103,34 @@ class BackupControlsTest {
             assertEquals(before,repo.fingerprint())
         } } }
     }
+    @Test fun savedRestoreGuidanceFollowsCurrentLanguageWithoutRewritingStatus() {
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        check(android.os.Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        val keys=listOf("language","theme","backupLastError")
+        val prior=runBlocking { keys.associateWith { repo.dao.document("setting:$it") } };val before=runBlocking { repo.fingerprint() }
+        val folder=java.io.File(context.filesDir,"qa-l10n-status").apply { mkdirs() };val suffix=java.util.UUID.randomUUID().toString().take(8)
+        val results=org.json.JSONArray();val failures=mutableListOf<String>()
+        val messages=listOf(com.saldovault.app.integration.restoreCompleteMessage(false),com.saldovault.app.integration.restoreCompleteMessage(true),"Synthetic backup status unchanged")
+        try {
+            openBackup()
+            for((index,stored)in messages.withIndex())for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
+                runBlocking { repo.db.withTransaction { repo.setting("backupLastError",stored);repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",theme) } }
+                ui.waitUntil(10000) { model.state.value?.let { it.setting("language","en")== (if(ar)"ar"else"en")&&it.setting("theme","dark")==theme&&it.setting("backupLastError","")==stored }==true };ui.waitForIdle()
+                val expected=if(index<2)com.saldovault.app.integration.restoreCompleteMessage(ar)else stored
+                val displayed=ui.onAllNodesWithText(expected).fetchSemanticsNodes().size==1
+                ui.onNodeWithText(if(displayed)expected else stored).performScrollTo().assertIsDisplayed()
+                if(!displayed)failures+="stored$index/${if(ar)"ar"else"en"}/$theme"
+                assertEquals("Rendering must not rewrite stored status",stored,runBlocking { repo.metadata(listOf("setting")).setting("backupLastError","") })
+                results.put(org.json.JSONObject().put("stored",index).put("language",if(ar)"ar"else"en").put("theme",theme).put("expectedVisible",displayed).put("storedPreserved",true))
+                val image=ui.stableNativeScreenshot(InstrumentationRegistry.getInstrumentation().uiAutomation)
+                try { java.io.File(folder,"$suffix-$index-${if(ar)"ar"else"en"}-$theme.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
+            }
+        }finally { runBlocking { withContext(NonCancellable) {
+            repo.db.withTransaction { prior.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) } }
+            assertEquals("Status appearance fixture changed the wallet",before,repo.fingerprint())
+        } };java.io.File(folder,"$suffix-result.json").writeText(results.toString(2)) }
+        assertTrue("Saved restore guidance ignored current language: ${failures.joinToString()}",failures.isEmpty())
+    }
     @Test fun missingScheduledSecretShowsRecoveryGuidanceInFourModes()=unavailableScheduledSecret(false)
     @Test fun corruptScheduledSecretShowsRecoveryGuidanceInFourModes()=unavailableScheduledSecret(true)
     @Test fun disablingScheduledBackupRotatesGenerationAndCancelsQueuedWork() {

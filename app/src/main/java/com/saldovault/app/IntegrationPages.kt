@@ -73,7 +73,7 @@ import kotlinx.coroutines.withContext
             files.folder(token,privacy);model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("driveConnected","true") };model.reviewBackup(files.pending(token))
         } }}){Text(if(s.setting("driveConnected","false")=="true")tr("Reconnect Google Drive","إعادة ربط Google Drive")else tr("Connect Google Drive","ربط Google Drive"))}
         Caption(tr("Last backup: ","آخر نسخة: ")+s.setting("backupLastSuccess","").takeIf { it.isNotBlank() }.orEmpty().ifEmpty { tr("None","لا يوجد") })
-        s.setting("backupLastError","").takeIf { it.isNotBlank() }?.let { Caption(if(it==BACKUP_SECRET_UNAVAILABLE)tr("Scheduled backup is off. Enter your recovery secret and enable it again.","النسخ المجدول متوقف. اكتب سر الاستعادة وفعّله من جديد.")else it) }
+        s.setting("backupLastError","").takeIf { it.isNotBlank() }?.let { Caption(when(it) { BACKUP_SECRET_UNAVAILABLE->tr("Scheduled backup is off. Enter your recovery secret and enable it again.","النسخ المجدول متوقف. اكتب سر الاستعادة وفعّله من جديد.");restoreCompleteMessage(false),restoreCompleteMessage(true)->restoreCompleteMessage(arabic);else->it }) }
     }
     if(backupRun!=BackupRun.IDLE) {
         Caption(if(backupRun==BackupRun.STOPPING)tr("Stopping backup…","جارٍ إيقاف النسخ…")else tr("Backing up…","جارٍ النسخ…"))
