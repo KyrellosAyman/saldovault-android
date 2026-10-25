@@ -224,6 +224,6 @@ import java.util.UUID
 @Composable fun AuditPage(s:VaultState,model:VaultModel) {
     var selected by remember { mutableStateOf<JournalEntry?>(null) };var reason by rememberSaveable { mutableStateOf("") }
     Notice(tr("Open a transaction to correct it atomically. Originals and reversals remain here. Installment allocations have their own correction workflow.","افتح المعاملة لتصحيحها كوحدة واحدة. تبقى الأصول والقيود العكسية هنا. تخصيصات الأقساط لها مسار تصحيح منفصل."))
-    s.entries.take(100).forEach { e->SurfaceCard { Text(e.note.ifBlank { e.kind.name });Caption(e.occurredAt.toString());if(e.kind!=EntryKind.REVERSAL&&s.entries.none { it.reversesId==e.id })TextButton(onClick={selected=e}){Text(tr("Reverse record","عكس القيد"))}else Caption(tr("Audit history retained","تم الاحتفاظ بتاريخ المراجعة")) } }
+    s.entries.take(100).forEach { e->SurfaceCard { Text(e.note.ifBlank { e.kind.name });Caption(displayDateTime(e.occurredAt,s.homeZone(),LocalArabic.current));if(e.kind!=EntryKind.REVERSAL&&s.entries.none { it.reversesId==e.id })TextButton(onClick={selected=e}){Text(tr("Reverse record","عكس القيد"))}else Caption(tr("Audit history retained","تم الاحتفاظ بتاريخ المراجعة")) } }
     selected?.let { e->Editor(tr("Reverse this record?","عكس هذا القيد؟"),{selected=null},{model.execute { model.repo.reverse(e.id,reason) };selected=null}){Text(e.note);Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it})} }
 }

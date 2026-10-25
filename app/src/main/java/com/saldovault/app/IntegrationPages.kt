@@ -84,7 +84,7 @@ import kotlinx.coroutines.withContext
     Caption(tr("Keep this secret. You need it to restore on another phone.","احتفظ بالسر لاستعادة النسخة على هاتف آخر."))
     pending?.let { copy->SurfaceCard {
         Text(tr("Unfinished backup","نسخة غير مكتملة"),style=MaterialTheme.typography.titleMedium)
-        copy.snapshotAt?.let { Caption(java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM,java.time.format.FormatStyle.SHORT).withLocale(java.util.Locale.forLanguageTag(if(arabic)"ar"else"en")).withZone(s.homeZone()).format(Instant.parse(it))) }
+        copy.snapshotAt?.let { Caption(displayDateTime(Instant.parse(it),s.homeZone(),arabic)) }
         copy.audio?.let { Caption(if(it)tr("Original audio included","يتضمن الصوت الأصلي")else tr("Without original audio","بدون الصوت الأصلي")) }
         if(copy.damaged)Caption(tr("This copy cannot resume. Start a new backup.","لا يمكن استكمال هذه النسخة. ابدأ نسخة جديدة."))
         else Caption(tr("Resume saves this earlier snapshot.","الاستكمال يحفظ هذه النسخة السابقة."))

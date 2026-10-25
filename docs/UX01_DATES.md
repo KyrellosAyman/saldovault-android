@@ -1,0 +1,11 @@
+# UX-01: readable record dates
+
+History and transaction details now show a localized date and time in the saved home timezone. The change reuses the standard formatter already used by backup previews. Stored instants, money, schema and backup format are unchanged.
+
+The unchanged native oracle fails against the preceding APK because the expected previous-day New York date is absent. The initial run was instead a JUnit setup-signature failure; both remain retained. Current normal and 200% font runs pass 1/1 each in 7.421/7.603 seconds, covering both pages in English/Arabic and dark/light. The midnight fixture is a presentation-only copy, with full wallet fingerprints unchanged. All 16 original screenshots were inspected. A separate actual-app Maestro journey passes in 20 seconds, showing the original Cairo dates on both routes; its two originals were inspected. This is bounded date acceptance, not complete UX-01 acceptance.
+
+BUILD04 passes in 163 seconds. Its unit tasks are up to date: 40 app cases executed in green03 and 155 unchanged core reports, with zero failures/errors/skips. Lint has zero errors and 23 warnings; debug, test and R8 release compile. Unsigned consumer APKs are 137775277/138959676 bytes. All 37 bundled/native inputs per ABI match survey BUILD07; 11 ELF libraries per ABI and ZIP 16 KB checks pass. Installed debug/test hashes match the tested candidate. All four optional permissions remain denied, font 1.0 is restored, connectivity is absent and the crash buffer is empty.
+
+Independent source review found no scoped P1/P2 issue. Actual editors, other timestamp captions, contrast, accessibility and every independent release gate remain open. No owner-signed development25, tag or release is created; published TEST24 is unchanged.
+
+Exact identities and scope: [acceptance](evidence/ux01-dates/acceptance-01.json), [build](evidence/ux01-dates/pins-build-04.json), [visual review](evidence/ux01-dates/visual-review-01.json), [Maestro](evidence/ux01-dates/maestro-main-04/result.xml). The preceding main-route capture review is [visual-review05](evidence/ux01-survey/visual-review-05.json): 249 distinct inspected current originals cover 348 captures by exact hash. That survey does not cover every editor, state or intermediate viewport.

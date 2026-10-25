@@ -65,6 +65,9 @@ internal val LocalArabic=staticCompositionLocalOf { false }
 // Isolate the complete native amount so signs/currency stay LTR inside Arabic paragraphs.
 internal fun money(minor:Long,c:Currency)="\u2066${BigDecimal.valueOf(minor,2).stripTrailingZeros().toPlainString()} ${c.name}\u2069"
 internal fun money(minor:java.math.BigInteger,c:Currency)="\u2066${BigDecimal(minor,2).stripTrailingZeros().toPlainString()} ${c.name}\u2069"
+internal fun displayDateTime(at:Instant,zone:ZoneId,arabic:Boolean):String =
+    DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM,java.time.format.FormatStyle.SHORT)
+        .withLocale(java.util.Locale.forLanguageTag(if(arabic)"ar"else"en")).withZone(zone).format(at)
 internal fun VaultState.userAccounts()=accounts.filter { it.type in listOf("ASSET","LIABILITY") }
 internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
 
