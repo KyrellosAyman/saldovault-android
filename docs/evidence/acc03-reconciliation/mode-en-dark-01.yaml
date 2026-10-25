@@ -1,0 +1,16 @@
+appId: com.saldovault.app
+name: Account rows in en-dark with reporting USD
+---
+- tapOn: Settings
+- tapOn: Language
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- tapOn: Main currency
+- tapOn: USD
+- back
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- assertVisible: ACC01 Euro

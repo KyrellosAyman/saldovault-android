@@ -1,0 +1,16 @@
+appId: com.saldovault.app
+name: Account rows in ar-light with reporting USD
+---
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- tapOn: العملة الرئيسية
+- tapOn: USD
+- back
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- assertVisible: ACC01 Euro

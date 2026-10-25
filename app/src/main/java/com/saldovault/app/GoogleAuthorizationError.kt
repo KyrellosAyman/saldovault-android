@@ -25,6 +25,7 @@ internal fun operationFailureMessage(raw:String?,arabic:Boolean):String = when {
     arabic&&raw=="Use only the last four card digits."->"اكتب آخر أربعة أرقام للبطاقة فقط."
     arabic&&raw=="Use short nicknames, without card numbers, PINs or passwords."->"استخدم أسماء مختصرة، دون أرقام بطاقات أو رموز سرية أو كلمات مرور."
     arabic&&raw=="Restore the account before editing its payment methods."->"استعد الحساب قبل تعديل طرق الدفع الخاصة به."
+    arabic&&raw=="A statement reference or reason is required"->"اكتب مرجع كشف الحساب أو سبب المطابقة."
     arabic&&raw=="Your records changed while the backup was being checked. Nothing was replaced. Retry restore."->"تغيرت بياناتك أثناء التحقق من النسخة. لم تُستبدل أي بيانات. أعد محاولة الاستعادة."
     else->raw
 }

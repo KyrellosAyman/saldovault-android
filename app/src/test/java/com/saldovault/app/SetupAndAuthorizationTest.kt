@@ -50,6 +50,11 @@ class SetupAndAuthorizationTest {
         assertTrue(googleAuthorizationMessage(99,false,false).contains("99"))
         assertTrue(googleAuthorizationMessage(null,false,false).contains("Retry"))
     }
+    @Test fun reconciliationReasonHasLocalizedActionableGuidance() {
+        val message="A statement reference or reason is required"
+        assertEquals(message,operationFailureMessage(message,false))
+        assertEquals("اكتب مرجع كشف الحساب أو سبب المطابقة.",operationFailureMessage(message,true))
+    }
     @Test fun concurrentRestoreWriteHasLocalizedRecoveryGuidance() {
         val message="Your records changed while the backup was being checked. Nothing was replaced. Retry restore."
         assertEquals(message,operationFailureMessage(message,false))

@@ -1,0 +1,20 @@
+appId: com.saldovault.app
+name: Reconciliation requires a visible statement reason
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: Reconcile a statement
+    direction: DOWN
+- tapOn: Reconcile a statement
+- tapOn: Account
+- tapOn: ACC01 Cash · EGP
+- tapOn: Actual signed balance · negative if owed
+- inputText: '120'
+- pressKey: enter
+- tapOn: Save
+- assertVisible: A statement reference or reason is required
+- takeScreenshot: ${ARTIFACT_DIR}/en-required-reason

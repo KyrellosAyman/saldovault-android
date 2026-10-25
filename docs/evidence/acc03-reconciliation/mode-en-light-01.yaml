@@ -1,0 +1,16 @@
+appId: com.saldovault.app
+name: Account rows in en-light with reporting EUR
+---
+- tapOn: Settings
+- tapOn: Language
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Porcelain
+- tapOn: Main currency
+- tapOn: EUR
+- back
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- assertVisible: ACC01 Euro

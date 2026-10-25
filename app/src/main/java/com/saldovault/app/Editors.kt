@@ -214,8 +214,10 @@ import java.util.UUID
 
 @Composable fun ReconcileEditor(s:VaultState,model:VaultModel,close:()->Unit) {
     var account by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var actual by rememberSaveable { mutableStateOf("") };var reason by rememberSaveable { mutableStateOf("") }
-    Editor(tr("Reconcile a statement","مطابقة كشف حساب"),close,{model.execute(onSuccess=close) { val a=s.accounts.first { it.id==account };model.repo.reconcile(account,Money.parse(actual,Currency.valueOf(a.currency)).minor,reason) }}) {
-        Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it};Caption(tr("Recorded balance: ","الرصيد المسجل: ")+money(s.balance(account),Currency.valueOf(s.accounts.firstOrNull { it.id==account }?.currency?:"EGP")));Field(tr("Actual signed balance · negative if owed","الرصيد الفعلي · سالب للدين"),actual,{actual=it},numeric=true);Field(tr("Statement reference / reason","مرجع الكشف / السبب"),reason,{reason=it});Caption(tr("A visible adjustment balances the difference. It does not create income or spending.","يُسجل فرق ظاهر للمطابقة ولا ينشئ دخلاً أو مصروفاً."))
+    var saveError by rememberSaveable { mutableStateOf<String?>(null) };val arabic=LocalArabic.current
+    Editor(tr("Reconcile a statement","مطابقة كشف حساب"),close,{saveError=null;model.clearMessage();model.execute(onSuccess=close,onFailure={saveError=operationFailureMessage(it.message,arabic)}) { val a=s.accounts.first { it.id==account };model.repo.reconcile(account,Money.parse(actual,Currency.valueOf(a.currency)).minor,reason) }}) {
+        saveError?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall) }
+        Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it;saveError=null};Caption(tr("Recorded balance: ","الرصيد المسجل: ")+money(s.balance(account),Currency.valueOf(s.accounts.firstOrNull { it.id==account }?.currency?:"EGP")));Field(tr("Actual signed balance · negative if owed","الرصيد الفعلي · سالب للدين"),actual,{actual=it;saveError=null},numeric=true);Field(tr("Statement reference / reason","مرجع الكشف / السبب"),reason,{reason=it;saveError=null});Caption(tr("A visible adjustment balances the difference. It does not create income or spending.","يُسجل فرق ظاهر للمطابقة ولا ينشئ دخلاً أو مصروفاً."))
     }
 }
 @Composable fun AuditPage(s:VaultState,model:VaultModel) {

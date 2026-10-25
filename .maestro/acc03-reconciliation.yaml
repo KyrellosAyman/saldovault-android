@@ -1,0 +1,91 @@
+appId: com.saldovault.app
+name: Reconcile and reverse without changing original account history
+---
+- scrollUntilVisible:
+    element: مطابقة كشف حساب
+    direction: DOWN
+- tapOn: مطابقة كشف حساب
+- tapOn: الحساب
+- tapOn: ACC01 Cash · EGP
+- tapOn: الرصيد الفعلي · سالب للدين
+- inputText: '120'
+- pressKey: enter
+- tapOn: حفظ
+- assertVisible: اكتب مرجع كشف الحساب أو سبب المطابقة.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-required-reason
+- tapOn: مرجع الكشف / السبب
+- inputText: ACC03 statement
+- pressKey: enter
+- tapOn: حفظ
+- waitForAnimationToEnd
+- assertNotVisible: مرجع الكشف / السبب
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- assertVisible: '.*120 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-adjusted-account
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: التصحيح والتاريخ
+    direction: DOWN
+- tapOn: التصحيح والتاريخ
+- assertVisible: ACC03 statement
+- tapOn:
+    text: عكس القيد
+    below: ACC03 statement
+    index: 0
+- assertVisible: عكس هذا القيد؟
+- tapOn: سبب التصحيح
+- inputText: ACC03 wrong balance
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/ar-reversal-editor
+- tapOn: حفظ
+- waitForAnimationToEnd
+- assertNotVisible: عكس هذا القيد؟
+- assertVisible: 'Reversed: ACC03 wrong balance'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-audit-retained
+- tapOn: الإحصائيات
+- tapOn: التقرير
+- tapOn: تاريخ الأرصدة
+- tapOn: الحساب
+- tapOn: ACC01 Cash · EGP
+- scrollUntilVisible:
+    element: عملة التاريخ
+    direction: DOWN
+- assertVisible: EGP
+- takeScreenshot: ${ARTIFACT_DIR}/ar-history-currency
+- scrollUntilVisible:
+    element: 'آخر رصيد معلوم: .*123\.45 EGP.*'
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/ar-history-values
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- tapOn: Main currency
+- tapOn: EGP
+- back
+- tapOn: Statistics
+- tapOn: Report
+- tapOn: Balance history
+- tapOn: Account
+- tapOn: ACC01 Cash · EGP
+- scrollUntilVisible:
+    element: 'Last known: .*123\.45 EGP.*'
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/en-cash-history
+- scrollUntilVisible:
+    element: Account
+    direction: UP
+- tapOn: Account
+- tapOn: ACC01 Euro · EUR
+- scrollUntilVisible:
+    element: History currency
+    direction: DOWN
+- assertVisible: EUR
+- takeScreenshot: ${ARTIFACT_DIR}/en-euro-history-currency
+- scrollUntilVisible:
+    element: 'Last known: .*100\.25 EUR.*'
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/en-euro-history-values

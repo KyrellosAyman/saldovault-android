@@ -1,0 +1,16 @@
+appId: com.saldovault.app
+name: Account rows in ar-dark with reporting EGP
+---
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أسود وذهبي
+- tapOn: العملة الرئيسية
+- tapOn: EGP
+- back
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- assertVisible: ACC01 Euro

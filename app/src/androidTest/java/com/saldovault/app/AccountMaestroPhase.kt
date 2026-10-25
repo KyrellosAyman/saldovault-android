@@ -92,4 +92,48 @@ class AccountMaestroPhase {
         }
         result.writeText(JSONObject().put("verified",true).put("addedDebitInstruments",2).put("nativeMinorBalance",repo.snapshot().balance(account)).put("sharedAccountRecognized",true).put("ledgerAndOtherRowsUnchanged",true).toString())
     }
+    @Test fun prepareReconciliationJourney():Unit=runBlocking {
+        marker();check(File(context.filesDir,"qa-acc02-maestro-verified.json").isFile)
+        val file=File(context.filesDir,"qa-acc03-maestro.json");check(!file.exists())
+        val state=repo.snapshot();check(state.setting("language","en")=="en"&&state.setting("theme","dark")=="dark"&&state.setting("currency","EGP")=="EGP")
+        val cash=state.userAccounts().single { it.name=="ACC01 Cash" };check(state.balance(cash.id)==12345L&&!cash.archived)
+        val bytes=repo.exportJson();val before=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
+        before.put("allDocuments",JSONArray(state.documents.map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt) }))
+        before.put("account",cash.id).put("fingerprint",repo.fingerprint());file.writeText(before.toString())
+    }
+    @Test fun verifyRejectedReconciliationPreservesWallet():Unit=runBlocking {
+        marker();val before=JSONObject(File(context.filesDir,"qa-acc03-maestro.json").readText())
+        assertEquals(before.getString("fingerprint"),repo.fingerprint())
+        val result=File(context.filesDir,"qa-acc03-rejected-verified.json");check(!result.exists())
+        result.writeText(JSONObject().put("verified",true).put("fullWalletUnchanged",true).toString())
+    }
+    @Test fun verifyReconciliationJourney():Unit=runBlocking {
+        marker();val before=JSONObject(File(context.filesDir,"qa-acc03-maestro.json").readText())
+        val result=File(context.filesDir,"qa-acc03-maestro-verified.json");check(!result.exists())
+        val initialDocs=before.getJSONArray("allDocuments").objects();val initialEntries=before.getJSONArray("entries").objects()
+        val account=before.getString("account")
+        repo.db.withTransaction {
+            val state=repo.snapshot();assertEquals("en",state.setting("language","en"));assertEquals("dark",state.setting("theme","dark"));assertEquals("EGP",state.setting("currency","EGP"))
+            val added=state.entries.filter { it.id !in initialEntries.map { row->row.getString("id") } };assertEquals(2,added.size)
+            val adjustment=added.single { it.kind==EntryKind.ADJUSTMENT };assertEquals("ACC03 statement",adjustment.note)
+            val expected=listOf(Posting(account,-345L,Currency.EGP),Posting("equity:EGP",345L,Currency.EGP))
+            assertEquals(expected.sortedBy { it.accountId },adjustment.postings.sortedBy { it.accountId })
+            val reversal=added.single { it.kind==EntryKind.REVERSAL };assertEquals(adjustment.id,reversal.reversesId);assertEquals("Reversed: ACC03 wrong balance",reversal.note)
+            assertEquals(expected.map { it.copy(signedMinor=-it.signedMinor) }.sortedBy { it.accountId },reversal.postings.sortedBy { it.accountId })
+            assertEquals(12345L,state.balance(account))
+            val previousEntries=initialEntries.map(JsonCodec::readEntry)
+            for(row in state.accounts)assertEquals("Native balance changed for ${row.id}",Ledger.balance(row.id,previousEntries),state.balance(row.id))
+            for(id in listOf("setting:language","setting:theme","setting:currency")) {
+                check(repo.dao.document(id)==state.documents.singleOrNull { it.id==id })
+                val old=initialDocs.singleOrNull { it.getString("id")==id }
+                if(old==null)repo.dao.deleteDocument(id)else repo.dao.document(DocumentRow(id,old.getString("kind"),old.getString("payload"),old.getLong("updatedAt")))
+            }
+            val bytes=repo.exportJson();val current=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
+            assertEquals(before.getJSONArray("accounts").toString(),current.getJSONArray("accounts").toString())
+            assertEquals(initialEntries.map { it.toString() }.sorted(),current.getJSONArray("entries").objects().filter { it.getString("id") !in added.map { e->e.id } }.map { it.toString() }.sorted())
+            val docs=repo.dao.documents().map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt).toString() }.sorted()
+            assertEquals(initialDocs.map { it.toString() }.sorted(),docs)
+        }
+        result.writeText(JSONObject().put("verified",true).put("auditedAdjustmentMinor",-345).put("reversed",true).put("nativeBalanceMinor",12345).put("priorAccountsEntriesAndDocumentsUnchanged",true).toString())
+    }
 }
