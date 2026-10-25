@@ -1,0 +1,83 @@
+package com.saldovault.app
+
+import android.graphics.Bitmap
+import android.os.Build
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import com.saldovault.app.data.*
+import kotlinx.coroutines.runBlocking
+import org.junit.*
+import org.junit.Assert.*
+import java.io.File
+
+/** Actual transaction editor on the existing synthetic wallet; only invalid Save is attempted. */
+class EntryEditorSurveyPhase {
+    @get:Rule val ui=createEmptyComposeRule()
+    private val instrumentation get()=InstrumentationRegistry.getInstrumentation()
+    private val context get()=instrumentation.targetContext
+    private val repo get()=(context.applicationContext as VaultApp).repository
+    private lateinit var scenario:ActivityScenario<ComponentActivity>
+    private lateinit var model:VaultModel
+    private lateinit var original:String
+    private lateinit var folder:File
+    private var arabic by mutableStateOf(false)
+    private var dark by mutableStateOf(true)
+    @Before fun setup():Unit=runBlocking {
+        check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        val label=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
+        require(Regex("[a-z0-9-]{1,24}").matches(label))
+        folder=File(context.filesDir,"qa-ux01-editors/$label/${context.resources.configuration.fontScale}")
+        check(!folder.exists());check(folder.mkdirs())
+        original=repo.fingerprint();val state=repo.snapshot()
+        check(state.userAccounts().map { it.id }.toSet()==setOf("survey-egp","survey-eur")&&state.entries.size==3)
+        scenario=ActivityScenario.launch(ComponentActivity::class.java)
+        scenario.onActivity { activity->
+            model=ViewModelProvider(activity)[VaultModel::class.java]
+            activity.setContent {
+                CompositionLocalProvider(LocalArabic provides arabic,LocalLayoutDirection provides if(arabic)LayoutDirection.Rtl else LayoutDirection.Ltr,LocalBusy provides model.busy.collectAsState().value) {
+                    MaterialTheme(colorScheme=vaultColorScheme(dark),typography=compactTypography(arabic)) {
+                        key(arabic,dark) {
+                            var open by remember { mutableStateOf(true) }
+                            if(open)EntryEditor(state,model,close={open=false})else Text("Draft closed")
+                        }
+                    }
+                }
+            }
+        }
+    }
+    @After fun close():Unit=runBlocking {
+        if(::scenario.isInitialized)scenario.close()
+        if(::original.isInitialized)assertEquals("Editor survey changed the wallet",original,repo.fingerprint())
+    }
+    private fun capture(name:String) {
+        ui.waitForIdle();val bitmap=ui.stableNativeScreenshot(instrumentation.uiAutomation)
+        val prefix="${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}"
+        try { File(folder,"$prefix-$name.png").outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG,100,it)) } }finally { bitmap.recycle() }
+    }
+    @Test fun invalidAmountIsLocalizedAndDraftCanBeEditedAndCancelled() {
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            ui.runOnUiThread { arabic=ar;dark=theme };ui.waitForIdle()
+            val save=if(ar)"حفظ"else"Save"
+            val amount=(if(ar)"المبلغ بعملة الحساب"else"Amount in account currency")+" · EGP"
+            val error=if(ar)"استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر."else"Use an exact amount with at most two decimal places"
+            ui.onNodeWithText(if(ar)"إضافة معاملة"else"Add transaction").assertIsDisplayed();capture("empty")
+            ui.onNodeWithText(save).performClick()
+            ui.waitUntil(10000){model.message.value!=null&&!model.busy.value};capture("amount-error")
+            ui.onNodeWithText(error).assertIsDisplayed();ui.onNodeWithText(save).assertIsEnabled()
+            ui.onNodeWithText(amount).performScrollTo().performTouchInput { click() }.performTextReplacement("12.34")
+            ui.onNodeWithText(error).assertDoesNotExist();ui.onNodeWithText("12.34").assertIsDisplayed();capture("draft-keyboard")
+            ui.onNodeWithText(amount).performImeAction()
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
+            ui.onNodeWithText("Draft closed").assertIsDisplayed()
+        }
+    }
+}

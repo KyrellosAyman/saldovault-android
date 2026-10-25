@@ -4,6 +4,11 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SetupAndAuthorizationTest {
+    @Test fun amountValidationUsesTheExistingArabicGuidance() {
+        val raw="Use an exact amount with at most two decimal places"
+        assertEquals(raw,operationFailureMessage(raw,false))
+        assertEquals("استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر.",operationFailureMessage(raw,true))
+    }
     @Test fun instrumentValidationHasLocalizedGuidance() {
         for(raw in listOf("Use cash or debit with an asset account, and credit with a liability.","Use only the last four card digits.","Use short nicknames, without card numbers, PINs or passwords.","Restore the account before editing its payment methods.")) {
             assertEquals(raw,operationFailureMessage(raw,false));assertNotEquals(raw,operationFailureMessage(raw,true))
