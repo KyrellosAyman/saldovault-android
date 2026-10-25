@@ -1,0 +1,159 @@
+{
+  "ticket": "PERM-02",
+  "criteriaAcceptedWithinScope": true,
+  "base": "3cab687680665c63cd46e6e905fd7353f1671317",
+  "build": "Unchanged LINK03green01 development25/schema1/API36x86_64/debug/4KB;retained synthetic permission AVDs;hostGPU rendering",
+  "artifacts": {
+    "app-x86_64-debug.apk": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\link03-green01\\app-x86_64-debug.apk",
+      "bytes": 179771310,
+      "sha256": "bc2e94b9600b255673477767d9494fa23f74a7a74b4f28885062e6a3b42fda8c"
+    },
+    "app-debug-androidTest.apk": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\link03-green01\\app-debug-androidTest.apk",
+      "bytes": 6379102,
+      "sha256": "a22775e6cc7d1b06b40ad439dbd311495d5fd788aff648529b62467a53fc9833"
+    },
+    "app-arm64-v8a-release-unsigned.apk": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\link03-green01\\app-arm64-v8a-release-unsigned.apk",
+      "bytes": 137758893,
+      "sha256": "570b6a94afc2afc9bec60b8090092defafebf7abe19a446496a53edc2e1c3695"
+    },
+    "app-x86_64-release-unsigned.apk": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\link03-green01\\app-x86_64-release-unsigned.apk",
+      "bytes": 138943292,
+      "sha256": "594ea232610f023ca205f86e09910a4854195035fcb129c9358134897386bebf"
+    }
+  },
+  "sourceHashes": {
+    "app/src/main/java/com/saldovault/app/MainActivity.kt": "d3f56465e5d823a60c88c9c280129dbc6dc1faea3a6263b1d27e2500265edac0",
+    "app/src/main/java/com/saldovault/app/AccessSetup.kt": "20d7c52739444e8b719dd5a497ee014abdc82b01d1325fdfa201ceac8c63b144",
+    "app/src/main/java/com/saldovault/app/Ui.kt": "fa1969fd1d870de0013f426ae9bd206caaa53d81f54fb65d4ff27ca1d81e0efb",
+    "app/src/androidTest/java/com/saldovault/app/PermissionFlowPhase.kt": "ea007d32e34a301de77f35bb677e2db5677abe7b7ec68c5b1b77fd1534f4e8ac",
+    "app/src/androidTest/java/com/saldovault/app/CompactDesignTest.kt": "6f7165bd00a536d50c8bf518cbf133cc4b78b754c2b00554393cde05d7987b0e"
+  },
+  "native": {
+    "native-denial-01": {
+      "method": "com.saldovault.app.PermissionFlowPhase#denialAndOneTimeMicrophoneCompleteSetupAndPermanentDenialOpensSettings",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 10.621
+    },
+    "native-origin-tabs-01": {
+      "method": "com.saldovault.app.CompactDesignTest#settingsReturnsToOriginalTabAfterRecreation",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 5.4
+    }
+  },
+  "maestro": {
+    "maestro-denial-en-02": {
+      "status": "SUCCESS",
+      "seconds": 29.0,
+      "device": "SaldoVault_PERM01_Allow_API36",
+      "failure": null
+    },
+    "maestro-settings-return-en-01": {
+      "status": "SUCCESS",
+      "seconds": 13.0,
+      "device": "SaldoVault_PERM01_Skip_API36",
+      "failure": null
+    },
+    "maestro-regrant-en-01": {
+      "status": "SUCCESS",
+      "seconds": 10.0,
+      "device": "SaldoVault_PERM01_Skip_API36",
+      "failure": null
+    },
+    "maestro-offline-finance-en-01": {
+      "status": "SUCCESS",
+      "seconds": 59.0,
+      "device": "SaldoVault_PERM01_Skip_API36",
+      "failure": null
+    },
+    "maestro-notifications-ar-02": {
+      "status": "SUCCESS",
+      "seconds": 32.0,
+      "device": "SaldoVault_PERM01_Allow_API36",
+      "failure": null
+    },
+    "maestro-fixture-restore-01": {
+      "status": "SUCCESS",
+      "seconds": 18.0,
+      "device": "SaldoVault_PERM01_Allow_API36",
+      "failure": null
+    },
+    "maestro-denial-en-01": {
+      "status": "ERROR",
+      "seconds": 34.0,
+      "device": "SaldoVault_PERM01_Skip_API36",
+      "failure": "Element not found: Id matching regex: com.android.permissioncontroller:id/permission_deny_button"
+    },
+    "maestro-permanent-en-01": {
+      "status": "ERROR",
+      "seconds": 29.0,
+      "device": "SaldoVault_PERM01_Skip_API36",
+      "failure": "Assertion is false: \"Microphone, Not allowed\" is visible"
+    },
+    "maestro-notifications-ar-01": {
+      "status": "ERROR",
+      "seconds": 17.0,
+      "device": "SaldoVault_PERM01_Allow_API36",
+      "failure": "Assertion is false: \"Records\" is visible"
+    }
+  },
+  "acceptedJourneyCount": 5,
+  "fixtureRestoreCount": 1,
+  "retainedFailedCount": 3,
+  "visualReview": {
+    "inspectedOriginals": 14,
+    "blackPrivacyProtectedAppCapture": "maestro-denial-en-02/first-refusal-guidance.png",
+    "readableExpectedOriginals": 13,
+    "paths": [
+      "maestro-denial-en-02/first-refusal-guidance.png",
+      "maestro-denial-en-02/permanent-refusal-settings.png",
+      "maestro-denial-en-02/second-request.png",
+      "maestro-settings-return-en-01/android-permission-list.png",
+      "maestro-settings-return-en-01/originating-accounts.png",
+      "maestro-settings-return-en-01/return-still-denied.png",
+      "maestro-regrant-en-01/accounts-after-grant.png",
+      "maestro-regrant-en-01/app-state-refreshed.png",
+      "maestro-regrant-en-01/native-microphone-granted.png",
+      "maestro-offline-finance-en-01/manual-finance-denied.png",
+      "maestro-notifications-ar-02/arabic-app-native-notifications.png",
+      "maestro-notifications-ar-02/arabic-denied-state.png",
+      "maestro-notifications-ar-02/arabic-refusal-guidance.png",
+      "maestro-notifications-ar-02/originating-statistics-ar.png"
+    ],
+    "extraRetainedFailedOriginalsInspected": [
+      "maestro-denial-en-01/first-refusal-guidance.png",
+      "maestro-denial-en-01/second-request.png"
+    ],
+    "fullContrastAccessibilityAcceptance": false
+  },
+  "observations": {
+    "allFourOriginTabsAfterActivityRecreation": true,
+    "actualAndroidSettingsReturnDeniedAndGranted": true,
+    "arabicLightRefusalAndStatisticsOrigin": true,
+    "airplaneMode": 1,
+    "wifi": "disabled",
+    "manualOpeningMinor": 200,
+    "manualExpenseMinor": 25,
+    "visibleRemainingMinor": 175,
+    "smsAndNotificationsDeniedDuringFinance": true,
+    "fullFinancialFingerprintReadback": false,
+    "retainedFinanceWalletStarted": false,
+    "restoredAllowFixture": "English/Black Gold/screenshot privacy enabled via real UI",
+    "crashBuffersEmpty": true
+  },
+  "limits": [
+    "No production or APK changes;consumer packaging retained exact LINK03 scope",
+    "No new signed/minified runtime/update/independent recovery qualification",
+    "One-time expiry/revocation during capture is PERM-03",
+    "No full language/theme/font/TalkBack/keyboard/contrast matrix",
+    "No phone/installer/minAPI/ARM/speech/liveGoogle qualification;owner TEST24 unchanged"
+  ],
+  "releaseAuthorized": false
+}

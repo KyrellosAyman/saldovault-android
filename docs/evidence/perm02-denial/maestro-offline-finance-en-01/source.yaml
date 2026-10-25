@@ -1,0 +1,37 @@
+appId: com.saldovault.app
+name: Manual finance works with SMS and notifications refused
+---
+- assertVisible: Add account
+- tapOn: Add account
+- tapOn: Account name
+- inputText: PERM02 Cash
+- pressKey: enter
+- tapOn: Account type
+- tapOn: Cash
+- tapOn: Opening balance
+- longPressOn: '0'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '2'
+- pressKey: enter
+- tapOn: Save
+- assertVisible: PERM02 Cash
+- assertVisible: '.*2 EGP.*'
+- tapOn: Records
+- tapOn: Add entry
+- tapOn: Amount in account currency · EGP
+- inputText: '0.25'
+- pressKey: enter
+- tapOn: Merchant or note
+- inputText: PERM02 offline meal
+- pressKey: enter
+- tapOn: Save
+- assertVisible: PERM02 offline meal
+- tapOn: Accounts
+- assertVisible: PERM02 Cash
+- assertVisible: '.*1\.75 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/manual-finance-denied

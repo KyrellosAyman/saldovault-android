@@ -1,0 +1,28 @@
+appId: com.saldovault.app
+name: Complete the observed second refusal and return without changing access
+---
+- assertVisible: 'Allow SaldoVault to record audio\?'
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_deny_and_dont_ask_again_button
+- assertVisible: Access was not granted. You can change it in Android app settings.
+- tapOn: OK
+- tapOn: Microphone
+- assertVisible: App info
+- assertVisible: Permissions
+- assertNotVisible: 'Allow SaldoVault to record audio\?'
+- takeScreenshot: ${ARTIFACT_DIR}/permanent-refusal-settings
+- back
+- assertVisible: Microphone
+- assertVisible: Microphone, Not allowed
+- assertNotVisible: 'Allow SaldoVault to record audio\?'
+- takeScreenshot: ${ARTIFACT_DIR}/return-still-denied
+- tapOn: Back
+- assertVisible: Add account
+- assertNotVisible: Appearance
+- takeScreenshot: ${ARTIFACT_DIR}/originating-accounts
+- tapOn: Settings
+- tapOn: Microphone
+- assertVisible: App info
+- tapOn: Permissions
+- assertVisible: App permissions
+- takeScreenshot: ${ARTIFACT_DIR}/android-permission-list

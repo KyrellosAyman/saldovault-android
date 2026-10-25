@@ -1,0 +1,29 @@
+appId: com.saldovault.app
+name: Arabic refusal guidance and return to Statistics remain usable
+---
+- runFlow:
+    when:
+      visible: App info
+    commands:
+      - tapOn: Open
+- assertVisible: Statistics
+- tapOn: Statistics
+- tapOn: Settings
+- tapOn: Hide screenshots
+- tapOn: Appearance
+- tapOn: Porcelain
+- tapOn: Language
+- tapOn: العربية
+- tapOn: التنبيهات
+- assertVisible: 'Allow SaldoVault to send you notifications\?'
+- takeScreenshot: ${ARTIFACT_DIR}/arabic-app-native-notifications
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_deny_button
+- assertVisible: لم يُسمح بالوصول. يمكنك تغييره من إعدادات التطبيق في أندرويد.
+- takeScreenshot: ${ARTIFACT_DIR}/arabic-refusal-guidance
+- tapOn: حسناً
+- assertVisible: التنبيهات
+- takeScreenshot: ${ARTIFACT_DIR}/arabic-denied-state
+- tapOn: رجوع
+- assertNotVisible: المظهر
+- takeScreenshot: ${ARTIFACT_DIR}/originating-statistics-ar

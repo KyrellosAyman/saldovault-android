@@ -1,0 +1,26 @@
+appId: com.saldovault.app
+name: Microphone refusal retries once then offers Android Settings
+---
+- assertVisible: Records
+- tapOn: Accounts
+- tapOn: Settings
+- tapOn: Microphone
+- assertVisible: 'Allow SaldoVault to record audio\?'
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_deny_button
+- assertVisible: Access was not granted. You can change it in Android app settings.
+- takeScreenshot: ${ARTIFACT_DIR}/first-refusal-guidance
+- tapOn: OK
+- assertVisible: Microphone
+- tapOn: Microphone
+- assertVisible: 'Allow SaldoVault to record audio\?'
+- takeScreenshot: ${ARTIFACT_DIR}/second-request
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_deny_button
+- assertVisible: Access was not granted. You can change it in Android app settings.
+- tapOn: OK
+- tapOn: Microphone
+- assertVisible: App info
+- assertVisible: Permissions
+- assertNotVisible: 'Allow SaldoVault to record audio\?'
+- takeScreenshot: ${ARTIFACT_DIR}/permanent-refusal-settings

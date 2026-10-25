@@ -1,0 +1,21 @@
+appId: com.saldovault.app
+name: Native Settings grant refreshes app state and returns to Accounts
+---
+- assertVisible: Microphone access for this app
+- assertVisible: Don’t allow
+- tapOn: Allow only while using the app
+- takeScreenshot: ${ARTIFACT_DIR}/native-microphone-granted
+- back
+- assertVisible: App permissions
+- back
+- assertVisible: App info
+- back
+- assertVisible: Appearance
+- assertVisible: Microphone
+- assertVisible: Allowed
+- takeScreenshot: ${ARTIFACT_DIR}/app-state-refreshed
+- tapOn: Back
+- assertVisible: Add account
+- assertNotVisible: Appearance
+- assertNotVisible: Make entry effortless
+- takeScreenshot: ${ARTIFACT_DIR}/accounts-after-grant

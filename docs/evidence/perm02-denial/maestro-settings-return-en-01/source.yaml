@@ -1,0 +1,21 @@
+appId: com.saldovault.app
+name: Denied settings return preserves Accounts and permits later retry
+---
+- assertVisible: Appearance
+- assertVisible: Microphone
+- assertVisible:
+    text: Not allowed
+    index: 1
+- assertNotVisible: 'Allow SaldoVault to record audio\?'
+- takeScreenshot: ${ARTIFACT_DIR}/return-still-denied
+- tapOn: Back
+- assertVisible: Add account
+- assertNotVisible: Appearance
+- takeScreenshot: ${ARTIFACT_DIR}/originating-accounts
+- tapOn: Settings
+- tapOn: Microphone
+- assertVisible: App info
+- assertNotVisible: 'Allow SaldoVault to record audio\?'
+- tapOn: Permissions
+- assertVisible: App permissions
+- takeScreenshot: ${ARTIFACT_DIR}/android-permission-list
