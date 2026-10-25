@@ -13,7 +13,7 @@ name: Recover from an empty amount without posting money
     text: Use an exact amount with at most two decimal places
     index: 1
 - takeScreenshot: ${ARTIFACT_DIR}/en-error
-- tapOn: 'Amount in account currency.*'
+- tapOn: 'Amount.*'
 - inputText: '12.34'
 - pressKey: enter
 - assertNotVisible: Use an exact amount with at most two decimal places
@@ -31,7 +31,7 @@ name: Recover from an empty amount without posting money
     text: استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر.
     index: 1
 - takeScreenshot: ${ARTIFACT_DIR}/ar-error
-- tapOn: 'المبلغ بعملة الحساب.*'
+- tapOn: 'المبلغ.*'
 - inputText: '12.34'
 - pressKey: enter
 - assertNotVisible: استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر.

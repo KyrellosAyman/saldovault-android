@@ -69,7 +69,7 @@ class NativeUserJourneyPhase {
             ui.onNodeWithContentDescription(text("Add entry","إضافة معاملة")).performClick()
             if(kind!="Expense"){tap(text("Type","النوع"));option(text(kind,arKind))}
             tap(text("Account","الحساب"));option("$bank · EGP")
-            field(text("Amount in account currency","المبلغ بعملة الحساب")+" · EGP",amount)
+            field(text("Amount","المبلغ")+" · EGP",amount)
             field(text("Merchant or note","التاجر أو ملاحظة"),note)
             field(text("Tags · optional · comma separated","وسوم · اختياري · مفصولة بفاصلة"),"QA, رحلة")
             save();waitFor { repo.snapshot().entries.any { it.note==note } }
@@ -91,7 +91,7 @@ class NativeUserJourneyPhase {
         field(text("Search entries","البحث في المعاملات"),suffix)
         ui.onNode(hasText(expense) and hasClickAction() and !hasSetTextAction()).performScrollTo().performClick()
         tap(text("Correct transaction","تصحيح المعاملة"))
-        field(text("Amount in account currency","المبلغ بعملة الحساب")+" · EGP","30")
+        field(text("Amount","المبلغ")+" · EGP","30")
         field(text("Correction reason","سبب التصحيح"),"Receipt correction تصحيح الإيصال")
         capture("04-correction-editor");save()
         waitFor { repo.snapshot().balance(bankId)==97300L }

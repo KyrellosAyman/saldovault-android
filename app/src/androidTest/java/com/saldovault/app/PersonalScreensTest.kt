@@ -30,7 +30,7 @@ class PersonalScreensTest {
         ui.waitUntil(30000){ui.onAllNodes(hasText(text) and hasClickAction() and !hasSetTextAction()).fetchSemanticsNodes().size==1}
         ui.onNode(hasText(text) and hasClickAction() and !hasSetTextAction()).performScrollTo().performClick()
         ui.onNodeWithText("Correct transaction").performScrollTo().performClick()
-        ui.onNodeWithText("Amount in account currency · EGP").performScrollTo().performTextReplacement("30")
+        ui.onNodeWithText("Amount · EGP").performScrollTo().performTextReplacement("30")
         ui.onNodeWithText("Tags · optional · comma separated").performScrollTo().performTextInput("رحلة, VIP")
         ui.onNodeWithText("Correction reason").performScrollTo().performTextInput("Bank receipt correction")
         ui.onNodeWithText("Save",substring=false).performClick()

@@ -76,7 +76,7 @@ class EntryEditorSurveyPhase {
         for(ar in listOf(false,true))for(theme in listOf(true,false)) {
             ui.runOnUiThread { arabic=ar;dark=theme };ui.waitForIdle()
             val save=if(ar)"حفظ"else"Save"
-            val amount=(if(ar)"المبلغ بعملة الحساب"else"Amount in account currency")+" · EGP"
+            val amount=(if(ar)"المبلغ"else"Amount")+" · EGP"
             val error=if(ar)"استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر."else"Use an exact amount with at most two decimal places"
             ui.onNodeWithText(if(ar)"إضافة معاملة"else"Add transaction").assertIsDisplayed();capture("empty")
             ui.onNodeWithText(save).performClick()
@@ -86,6 +86,15 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(amount).performScrollTo().performTouchInput { click() }.performTextReplacement("12.34")
             ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
             ui.onNodeWithText(error).assertDoesNotExist();ui.onNodeWithText("12.34").assertIsDisplayed();capture("draft-keyboard")
+            val label=ui.onNode(hasText(amount) and !hasSetTextAction(),useUnmergedTree=true).fetchSemanticsNode()
+            val layouts=mutableListOf<TextLayoutResult>()
+            check(label.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts))
+            val text=layouts.single()
+            File(context.filesDir,"qa-ux01-amount-label-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: lines=${text.lineCount},overflow=${text.hasVisualOverflow},size=${text.size},paragraph=${text.multiParagraph.width}/${text.multiParagraph.height},line=${text.getLineLeft(0)}/${text.getLineTop(0)}/${text.getLineRight(0)}/${text.getLineBottom(0)},end=${text.getLineEnd(0,visibleEnd=true)},length=${amount.length},ellipsized=${text.isLineEllipsized(0)},bounds=${label.boundsInRoot}\n")
+            assertEquals("Floating amount label must fit on one line",1,text.lineCount)
+            assertTrue("Floating amount label must remain complete",text.getLineEnd(0,visibleEnd=true)==amount.length&&!text.isLineEllipsized(0))
+            assertTrue("Floating amount label glyphs must fit",text.getLineRight(0)-text.getLineLeft(0)<=text.size.width+0.5f&&text.getLineTop(0)>=-0.5f&&text.getLineBottom(0)<=text.size.height+0.5f)
+            assertTrue("Floating amount label must stay visible",label.boundsInRoot.width+0.5f>=text.size.width&&label.boundsInRoot.height+0.5f>=text.size.height)
             ui.onNodeWithText(amount).performImeAction()
             ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()

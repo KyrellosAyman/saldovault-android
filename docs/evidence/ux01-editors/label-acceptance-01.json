@@ -1,0 +1,104 @@
+{
+  "ticket": "UX-01",
+  "subcheck": "UX-E04",
+  "status": "accepted in bounded amount-label scope",
+  "product": {
+    "path": "docs/evidence/ux01-editors/label-pins-build-26.json",
+    "sha256": "f01208e32297ca0ccfde75a0d3ab9787a14a7941fcebe0da17f1f5aac9238dd1"
+  },
+  "finalTest": {
+    "path": "docs/evidence/ux01-editors/label-pins-test-27.json",
+    "sha256": "3203c769c35c0d2f993e9930ce17f3f8538f7a4aff7a5a68779b54dcccd5cd5a"
+  },
+  "native": [
+    {
+      "result": {
+        "path": "docs/evidence/ux01-editors/native-label-normal-27.json",
+        "sha256": "4f781530bcc466bc3bdcd4836acc2490d7e22610f0ad0f2846fa061db3ff1cee"
+      },
+      "log": {
+        "path": "docs/evidence/ux01-editors/native-label-normal-27.log",
+        "sha256": "c86837ca1d25364c1fd73f3a91736720502b7f58c5f6dfdc0457206e4807ac9c"
+      },
+      "tests": 1,
+      "seconds": 44.236
+    },
+    {
+      "result": {
+        "path": "docs/evidence/ux01-editors/native-label-200-27.json",
+        "sha256": "0cab2e996e05525a3eb8cacf7bd281cf202743cad3bfe5491d1c7c6488af3bef"
+      },
+      "log": {
+        "path": "docs/evidence/ux01-editors/native-label-200-27.log",
+        "sha256": "71db75a2fddebfce885288cce307425b5d5fc9f17243ca3de5f555ce04485c53"
+      },
+      "tests": 1,
+      "seconds": 34.2
+    }
+  ],
+  "maestro": {
+    "result": {
+      "path": "docs/evidence/ux01-editors/maestro-label-final-27/result.xml",
+      "sha256": "104b825e0f0821d0f470d1ceffc699f31eca74bf35118d695d3ebca5285c4186"
+    },
+    "seconds": 78,
+    "scope": "Actual English/dark and Arabic/light invalid Save,single error,edit/clear/Cancel;35EGP remains"
+  },
+  "visual": {
+    "path": "docs/evidence/ux01-editors/label-visual-review-01.json",
+    "sha256": "6f7a9f9915bbfe018c44920830a200b4e2a2ff42c62176a3c0160975d310b9b4"
+  },
+  "measuredChange": {
+    "EnglishFocusedLabelAt200Percent": "2lines/106px →1line/53px",
+    "ArabicFocusedLabelAt200Percent": "1line/67px,complete12characters,noellipsis",
+    "oracle": "Keep one-line requirement;measure rendered glyph extent,not unused paragraph width or absolute RTL paragraph origin. Broad overflow flag remains true and is recorded."
+  },
+  "retainedFailures": [
+    {
+      "path": "docs/evidence/ux01-editors/native-label-red-23.json",
+      "sha256": "cb9aec36adbdac5d3955c814fb073ada2caacf6e832e232fcb6edbc8f90e6cf2"
+    },
+    {
+      "path": "docs/evidence/ux01-editors/native-label-normal-24.json",
+      "sha256": "6725eeeaab6338ca80fdaa3dc3f218b495b13c58802666409c8dd10fa56a288b"
+    },
+    {
+      "path": "docs/evidence/ux01-editors/native-label-metrics-25.json",
+      "sha256": "99cb594ae47c0a442ceff7de66fe3abd87946004529064b22e9dfd2acf786173"
+    },
+    {
+      "path": "docs/evidence/ux01-editors/native-label-normal-26.json",
+      "sha256": "169de48dec49442562cb486644a1804b0757b0449de99c6900738ddb868f5625"
+    }
+  ],
+  "notRun": [
+    "200%candidate24",
+    "200%candidate26"
+  ],
+  "postflight": {
+    "path": "docs/evidence/ux01-editors/label-postflight-27.txt",
+    "sha256": "ab4c09065a45ba11c2d245baf1c9279011a8f29e0154c82bd13202c78eb326bd"
+  },
+  "installedHashes": {
+    "path": "docs/evidence/ux01-editors/label-installed-hashes-27.txt",
+    "sha256": "67f421c300f54ae8275263721aeaa10fa6ef6fb3813128df32988e123e0b9256"
+  },
+  "crash": {
+    "raw": {
+      "path": "docs/evidence/ux01-editors/label-crash-27.txt",
+      "sha256": "36b713dcf20e241e642859ebb280afa55d92cf78cd50996667acb7028109b3c5"
+    },
+    "exits": {
+      "path": "docs/evidence/ux01-editors/label-exits-27.txt",
+      "sha256": "5e7c289e08343e5ad20ee381cc06651a508d4809564be7148296561f23da4586"
+    },
+    "processes": {
+      "path": "docs/evidence/ux01-editors/label-processes-27.txt",
+      "sha256": "66bf3659f5f3641461a71144469c8dc642d5d7076591d66ce7eabe5684b6477f"
+    },
+    "status": "Retained keystore2 PID282 entry;15 available app exits USER REQUESTED and1PACKAGE UPDATED,no observed app crash/ANR;buffer not empty"
+  },
+  "wallet": "Complete native fingerprint unchanged;no valid draft saved",
+  "releaseAuthorized": false,
+  "remaining": "Whole UX-01,other editors/states,TalkBack/keyboard/contrast,ARM/speech/liveGoogle and independent release gates remain open;no signed25/tag/release"
+}

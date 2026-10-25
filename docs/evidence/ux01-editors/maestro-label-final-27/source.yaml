@@ -1,0 +1,46 @@
+appId: com.saldovault.app
+name: Recover from an empty amount without posting money
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Records
+- tapOn: Add entry
+- tapOn: Save
+- assertVisible: Use an exact amount with at most two decimal places
+- assertNotVisible:
+    text: Use an exact amount with at most two decimal places
+    index: 1
+- takeScreenshot: ${ARTIFACT_DIR}/en-error
+- tapOn: 'Amount.*'
+- inputText: '12.34'
+- pressKey: enter
+- assertNotVisible: Use an exact amount with at most two decimal places
+- tapOn: Cancel
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: إضافة معاملة
+- tapOn: حفظ
+- assertVisible: استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر.
+- assertNotVisible:
+    text: استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر.
+    index: 1
+- takeScreenshot: ${ARTIFACT_DIR}/ar-error
+- tapOn: 'المبلغ.*'
+- inputText: '12.34'
+- pressKey: enter
+- assertNotVisible: استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-draft
+- tapOn: إلغاء
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- assertVisible: '.*35 EGP.*'

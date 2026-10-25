@@ -61,7 +61,7 @@ import java.util.UUID
     }},error=saveError) {
         Choice(tr("Type","النوع"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","استرداد"))){kind=it;saveError=null}
         Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it;saveError=null}
-        Field(tr("Amount in account currency","المبلغ بعملة الحساب")+" · "+(s.accounts.firstOrNull { it.id==account }?.currency?:""),amount,{amount=it;saveError=null},numeric=true)
+        Field(tr("Amount","المبلغ")+" · "+(s.accounts.firstOrNull { it.id==account }?.currency?:""),amount,{amount=it;saveError=null},numeric=true)
         Field(tr("Merchant or note","التاجر أو ملاحظة"),note,{note=it;saveError=null})
         if(kind!="INCOME")Choice(tr("Category","الفئة"),category,categoryOptions(s,original!=null||kind=="REFUND")){category=it;saveError=null}
         Field(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it;saveError=null})
