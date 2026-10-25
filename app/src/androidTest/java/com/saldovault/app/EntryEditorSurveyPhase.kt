@@ -2,14 +2,19 @@ package com.saldovault.app
 
 import android.graphics.Bitmap
 import android.os.Build
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
@@ -29,6 +34,7 @@ class EntryEditorSurveyPhase {
     private lateinit var model:VaultModel
     private lateinit var original:String
     private lateinit var folder:File
+    private lateinit var transportLabels:List<String>
     private var arabic by mutableStateOf(false)
     private var dark by mutableStateOf(true)
     @Before fun setup():Unit=runBlocking {
@@ -39,6 +45,9 @@ class EntryEditorSurveyPhase {
         check(!folder.exists());check(folder.mkdirs())
         original=repo.fingerprint();val state=repo.snapshot()
         check(state.userAccounts().map { it.id }.toSet()==setOf("survey-egp","survey-eur")&&state.entries.size==3)
+        val transport=state.categoryRows().single { it.id=="transport" }
+        transportLabels=listOf(categoryName(transport,false),categoryName(transport,true))
+        instrumentation.uiAutomation.serviceInfo=instrumentation.uiAutomation.serviceInfo.apply { flags=flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
         scenario=ActivityScenario.launch(ComponentActivity::class.java)
         scenario.onActivity { activity->
             model=ViewModelProvider(activity)[VaultModel::class.java]
@@ -74,8 +83,30 @@ class EntryEditorSurveyPhase {
             ui.waitUntil(10000){model.message.value!=null&&!model.busy.value};capture("amount-error")
             ui.onNodeWithText(error).assertIsDisplayed();ui.onNodeWithText(save).assertIsEnabled()
             ui.onNodeWithText(amount).performScrollTo().performTouchInput { click() }.performTextReplacement("12.34")
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
             ui.onNodeWithText(error).assertDoesNotExist();ui.onNodeWithText("12.34").assertIsDisplayed();capture("draft-keyboard")
             ui.onNodeWithText(amount).performImeAction()
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
+            ui.onNodeWithText("Draft closed").assertIsDisplayed()
+        }
+    }
+    @Test fun categoryChoiceFitsAndStillSelects() {
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            ui.runOnUiThread { arabic=ar;dark=theme };ui.waitForIdle()
+            val category=if(ar)"الفئة"else"Category"
+            val node=ui.onNodeWithText(category,useUnmergedTree=true).performScrollTo().fetchSemanticsNode()
+            capture("category-choice")
+            val layouts=mutableListOf<TextLayoutResult>()
+            check(node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts))
+            val text=layouts.single()
+            File(context.filesDir,"qa-ux01-choice-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: size=${text.size},paragraph=${text.multiParagraph.width}/${text.multiParagraph.height},lines=${text.lineCount},widthOverflow=${text.didOverflowWidth},heightOverflow=${text.didOverflowHeight},line=${text.getLineLeft(0)}/${text.getLineTop(0)}/${text.getLineRight(0)}/${text.getLineBottom(0)}\n")
+            assertEquals("Short category label must remain a whole word",1,text.lineCount)
+            assertFalse(text.didOverflowWidth||text.didOverflowHeight)
+            ui.onNode(hasText(category) and hasClickAction()).assertHeightIsAtLeast(48.dp).performClick()
+            val transport=transportLabels[if(ar)1 else 0]
+            ui.onNodeWithText(transport,useUnmergedTree=true).performClick()
+            ui.onNodeWithText(transport).assertIsDisplayed();capture("category-selected")
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
             ui.onNodeWithText("Draft closed").assertIsDisplayed()
         }

@@ -1,0 +1,54 @@
+appId: com.saldovault.app
+name: Change a category in a draft and cancel it
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Records
+- tapOn: Add entry
+- scrollUntilVisible:
+    element: Category
+    direction: DOWN
+- tapOn: Category
+- tapOn: Transport
+- assertVisible: Transport
+- takeScreenshot: ${ARTIFACT_DIR}/en-selected
+- tapOn: Cancel
+- tapOn: Settings
+- scrollUntilVisible:
+    element: Language
+    direction: UP
+- tapOn: Language
+- tapOn: العربية
+- scrollUntilVisible:
+    element: المظهر
+    direction: DOWN
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: إضافة معاملة
+- scrollUntilVisible:
+    element: الفئة
+    direction: DOWN
+- tapOn: الفئة
+- tapOn: المواصلات
+- assertVisible: المواصلات
+- takeScreenshot: ${ARTIFACT_DIR}/ar-selected
+- tapOn: إلغاء
+- tapOn: الإعدادات
+- scrollUntilVisible:
+    element: اللغة
+    direction: UP
+- tapOn: اللغة
+- tapOn: English
+- scrollUntilVisible:
+    element: Appearance
+    direction: DOWN
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- scrollUntilVisible:
+    element: '.*35 EGP.*'
+    direction: DOWN
+- assertVisible: '.*35 EGP.*'
