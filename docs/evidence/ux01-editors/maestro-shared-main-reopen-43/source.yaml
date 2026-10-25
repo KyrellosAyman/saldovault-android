@@ -1,0 +1,26 @@
+appId: com.saldovault.app
+name: Inspect the real transfer Received field with its keyboard
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: Transfer between accounts
+    direction: DOWN
+- tapOn: Transfer between accounts
+- tapOn: Total debited · EGP
+- inputText: '12.34'
+- hideKeyboard
+- tapOn: Received · EUR
+- inputText: '0.25'
+- assertVisible: '0.25'
+- takeScreenshot: ${ARTIFACT_DIR}/en-received-keyboard
+- tapOn: Cancel
+- assertNotVisible: Transfer / card repayment
+- scrollUntilVisible:
+    element:
+      text: '.*965 EGP.*'
+    direction: UP
+- assertVisible: '.*965 EGP.*'

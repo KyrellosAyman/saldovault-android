@@ -1,0 +1,92 @@
+{
+  "ticket": "UX-01 / UX-E08",
+  "boundedAcceptance": true,
+  "parentTicketComplete": false,
+  "productPins": "shared-actions-pins-build-46.json",
+  "finalTestPins": "shared-actions-pins-test-49.json",
+  "native": [
+    {
+      "result": "native-shared-main-transfer-normal-49.json",
+      "tests": 1,
+      "seconds": 233.881,
+      "resultSha256": "3f3d6466c78beb94e79dc32db746d38b9e398bd44020c37ce309288b2fff3454",
+      "logSha256": "0bc96930d10a6fbd5782d3db210d42021a041d414142de1f9f3205210d111dc9"
+    },
+    {
+      "result": "native-shared-main-transfer-200-49.json",
+      "tests": 1,
+      "seconds": 216.969,
+      "resultSha256": "9d1ce751b55995164ab0e500a7f9467e14d20bb19e969f6a2ce135382f6694ef",
+      "logSha256": "b9ad82ea825b6a0d59b26e9abce6e192fb41ada0692a9f0a3e9d8131d0698519"
+    },
+    {
+      "result": "native-shared-main-diary-200-49.json",
+      "tests": 1,
+      "seconds": 149.158,
+      "resultSha256": "e756e4d1074505af056c8f514714d9c6611e2dfce1058c070b642dd4a0136bb6",
+      "logSha256": "240410ddd3dfb23406ac7fd768a6057c0cf55a23032b51558f23402d610c7f4e"
+    },
+    {
+      "result": "native-shared-main-amount-200-49.json",
+      "tests": 1,
+      "seconds": 131.825,
+      "resultSha256": "c57411e26387ce8d5883c4220b1832142696bf5d4a4081ec28c7dc885218ed38",
+      "logSha256": "6adeab1bb774ac3de8fb86ff02d4e20d651c71ef994fd0fb396c06c34d8ca6d7"
+    },
+    {
+      "result": "native-shared-main-choice-200-49.json",
+      "tests": 1,
+      "seconds": 113.551,
+      "resultSha256": "c673477ace755c0852ed64ba5a3775a8058878c3b9edf7866009d5e0f5ff5273",
+      "logSha256": "048e7355312ac4ff59003d724cd02298cf08568c83d72c978d86dca01b120982"
+    },
+    {
+      "result": "native-shared-focus-normal-46.json",
+      "tests": 5,
+      "seconds": 392.889,
+      "resultSha256": "2fae4240b355f6af0c72774936a59d38c6b5a95661ed21b37be00be335b2c9e2",
+      "logSha256": "c55a4ab298073f530fe0818443e869e195a2c586349e43a76bbcfba1858ed29b"
+    },
+    {
+      "result": "native-shared-focus-200-49.json",
+      "tests": 5,
+      "seconds": 512.266,
+      "resultSha256": "1a400d9033082a19d6bcf568b7473c76ee040c8a8f6a8f8fe49c6e16e99205ff",
+      "logSha256": "fe5f5098dac63398fb3d8104cadd7e27d024932398be9a323fe2eefcaad694e4"
+    }
+  ],
+  "nativePassed": 15,
+  "maestro": [
+    {
+      "result": "maestro-shared-main-transfer-200-49/result.xml",
+      "seconds": 234.0,
+      "sha256": "55b2fd4a3374d30cf3dd3290307d812ee3e0307068311f6e4af984a658f33337"
+    },
+    {
+      "result": "maestro-shared-main-reopen-49/result.xml",
+      "seconds": 61.0,
+      "sha256": "63b01cf8c70bc354764eeb0b78063f1ec2b957370fadced1096013b3cf15f129"
+    }
+  ],
+  "reviewedOriginals": 117,
+  "geometry": "shared-actions-geometry49.json",
+  "sourceReview": "shared-actions-review49.json",
+  "postflight": "shared-actions-postflight49.json",
+  "retainedFailures": "shared-actions-retained-failures46.json",
+  "additionalRetainedFailure": {
+    "result": "native-shared-main-transfer-200-46.json",
+    "seconds": 84.924,
+    "passed": 0,
+    "failed": 1,
+    "scope": "Stable screenshot timeout before first keyboard check;no failed-frame diagnostic;cause remains unknown and open UX-01/finalQA"
+  },
+  "limitations": [
+    "No validSave in these draft flows",
+    "Category popup and other editor states remain open",
+    "No broad TalkBack/contrast/rotation acceptance",
+    "Typed bilingual text is not ASR acceptance",
+    "No owner-signed25 or minified/ARM execution",
+    "Independent final gates and liveGoogle remain open"
+  ],
+  "releaseAuthorized": false
+}
