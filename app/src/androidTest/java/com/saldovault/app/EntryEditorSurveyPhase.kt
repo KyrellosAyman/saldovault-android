@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.os.Build
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.*
@@ -77,6 +78,12 @@ class EntryEditorSurveyPhase {
         try { File(folder,"$prefix-$name.png").outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG,100,it)) } }finally { bitmap.recycle() }
     }
     @Test fun diaryDraftCanBeReadEditedAndCancelledInFourModes() {
+        fun find(node:AccessibilityNodeInfo?,label:String):AccessibilityNodeInfo? {
+            if(node==null)return null
+            if(node.text?.toString()==label)return node
+            for(i in 0 until node.childCount)find(node.getChild(i),label)?.let { return it }
+            return null
+        }
         ui.runOnUiThread { diary=true };ui.waitForIdle()
         val draft="دفعت 35 جنيه for lunch\nand 12 EUR للمواصلات"
         for(ar in listOf(false,true))for(theme in listOf(true,false)) {
@@ -85,13 +92,32 @@ class EntryEditorSurveyPhase {
             val field=ui.onNodeWithText(if(ar)"عربي + English"else"Arabic + English")
             field.performScrollTo().performTouchInput { click() }.performTextReplacement(draft)
             ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
-            ui.onNodeWithText(draft).assertIsDisplayed();ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").assertIsDisplayed();capture("draft-keyboard")
+            instrumentation.uiAutomation.waitForIdle(500,5000)
+            ui.onNodeWithText(draft).assertIsDisplayed();ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").assertIsDisplayed()
             val caption=ui.onNode(hasText(if(ar)"راجع التفاصيل"else"before posting.",substring=true) and !hasSetTextAction()).fetchSemanticsNode()
             val layouts=mutableListOf<TextLayoutResult>()
             check(caption.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts))
             val text=layouts.single()
             File(context.filesDir,"qa-ux01-diary-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: field=${field.fetchSemanticsNode().boundsInRoot},captionLines=${text.lineCount},captionSize=${text.size},captionBounds=${caption.boundsInRoot}\n")
             assertTrue("Diary guidance must remain fully visible above the keyboard",caption.boundsInRoot.height+0.5f>=text.size.height)
+            val windows=instrumentation.uiAutomation.windows
+            val keyboard=android.graphics.Rect().also { rect->windows.single { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }.getBoundsInScreen(rect) }
+            val actionBounds=mutableListOf<Pair<AccessibilityNodeInfo,android.graphics.Rect>>()
+            for(label in listOf(if(ar)"حفظ"else"Save",if(ar)"إلغاء"else"Cancel")) {
+                val nodes=windows.filter { it.type==AccessibilityWindowInfo.TYPE_APPLICATION&&it.root?.packageName?.toString()==context.packageName }
+                    .mapNotNull { find(it.root,label) }
+                var action=nodes.single()
+                while(!action.isClickable)action=requireNotNull(action.parent)
+                val bounds=android.graphics.Rect().also(action::getBoundsInScreen)
+                File(context.filesDir,"qa-ux01-diary-actions-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: label=$label,bounds=$bounds,keyboard=$keyboard\n")
+                assertTrue("Diary action must remain fully above the keyboard: $label",bounds.bottom<=keyboard.top)
+                actionBounds.add(action to bounds)
+            }
+            capture("draft-keyboard")
+            for((action,bounds) in actionBounds) {
+                assertTrue(action.refresh())
+                assertEquals("Action moved during its screenshot",bounds,android.graphics.Rect().also(action::getBoundsInScreen))
+            }
             android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("input keyevent 4")).use { it.readBytes() }
             ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
             ui.onNodeWithText(draft).assertIsDisplayed();capture("draft")

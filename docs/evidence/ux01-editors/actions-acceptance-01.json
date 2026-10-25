@@ -1,0 +1,127 @@
+{
+  "ticket": "UX-01",
+  "subcheck": "UX-E06",
+  "status": "accepted in bounded diary action/IME scope",
+  "productUnchanged": {
+    "path": "docs/evidence/ux01-editors/diary-pins-build-30.json",
+    "sha256": "911e6da773291eb7ca7695258af35ddc02c95f54658219c0d92acc41b492a9bb"
+  },
+  "test": {
+    "path": "docs/evidence/ux01-editors/actions-pins-test-33.json",
+    "sha256": "5a85d86302f713c60486578b90134ef77c726c63fbd80a8ddf069c1d179a4161"
+  },
+  "native": [
+    {
+      "result": {
+        "path": "docs/evidence/ux01-editors/native-actions-normal-33.json",
+        "sha256": "bf19a4f12e4ad4fa2314f792a5f690c75d60b35c05d2c849b0e579bf05fe10e4"
+      },
+      "log": {
+        "path": "docs/evidence/ux01-editors/native-actions-normal-33.log",
+        "sha256": "a7ff075a52a6b02b133ec2e4b0cbc26b98cde2d24291cd3dd8a39503593927e4"
+      },
+      "seconds": 43.598,
+      "tests": 1
+    },
+    {
+      "result": {
+        "path": "docs/evidence/ux01-editors/native-actions-200-33.json",
+        "sha256": "4c1e5f679958e12b45964ee7bcc941119d188242c6d22ece429a2284acc4e947"
+      },
+      "log": {
+        "path": "docs/evidence/ux01-editors/native-actions-200-33.log",
+        "sha256": "a47135933f387b8058cce46061dc4bb0b79e774bc7050d237850a090c7a610da"
+      },
+      "seconds": 48.912,
+      "tests": 1
+    }
+  ],
+  "maestro": {
+    "result": {
+      "path": "docs/evidence/ux01-editors/maestro-actions-font200-32/result.xml",
+      "sha256": "a9db1d4cca29d58d98310aeb94fa02cd5b381c2634e4ac69fdbf590239d77dd9"
+    },
+    "seconds": 95,
+    "scope": "ActualMainActivity,200% font,English/dark andArabic/light diary typing/keyboard/Cancel;35EGP remains"
+  },
+  "nativeMeasurements": {
+    "normal": {
+      "path": "docs/evidence/ux01-editors/actions-layout33-1.0.txt",
+      "sha256": "0ff9a98ef45c2001593bb094a5bcdeb649d486aff587619fc55d00fa9b9f1e59"
+    },
+    "large": {
+      "path": "docs/evidence/ux01-editors/actions-layout33-2.0.txt",
+      "sha256": "43d8e5957523d1246b40be0e2f639f3b4c0448fd3d94c8354ed39cfff36d5ca6"
+    },
+    "scope": "16full clickable action bounds across8mode/scale cells;all above actual IME;bounds identical before/after screenshot",
+    "observedGapsPixels": {
+      "normal": [
+        27,
+        32
+      ],
+      "large": [
+        8,
+        18
+      ]
+    }
+  },
+  "visual": {
+    "path": "docs/evidence/ux01-editors/actions-visual-review-01.json",
+    "sha256": "71d0e64364c561df447706a26249c9e51583db39243557eeaf6ff4e5a8b2cd5a"
+  },
+  "retained": {
+    "lookup31": {
+      "path": "docs/evidence/ux01-editors/native-actions-200-31.json",
+      "sha256": "114ea1b3154bdfabf9cfb0f85f3e04ac6ab5f04288523bf74681f2df8c4ad323"
+    },
+    "native32normal": {
+      "path": "docs/evidence/ux01-editors/native-actions-normal-32.json",
+      "sha256": "25944b2e5770ca74bc7a7f02770760ae8d9d5c296cc666fba94cb69be024e3f9"
+    },
+    "native32large": {
+      "path": "docs/evidence/ux01-editors/native-actions-200-32.json",
+      "sha256": "da676972cfee4cf8980c70c7f949af49c69a384a4feadce58a05dc5b3d106c53"
+    },
+    "source32": {
+      "path": "docs/evidence/ux01-editors/actions-source32.kt",
+      "sha256": "d0070f7c339a1ee1430d0b706aa0073c77cbc89f94d1eb2736ecc595bd841bad"
+    },
+    "classification": "31lookup fails before bounds;32native bounds pass but screenshots precede geometry and show clipping,not full visual acceptance"
+  },
+  "testBuildSeconds": 23,
+  "lintDebug": {
+    "seconds": 51,
+    "report": {
+      "path": "docs/evidence/ux01-editors/actions-lint-debug-33.xml",
+      "sha256": "be59e6099b01f57965af1b79c75abeb46951387c5a1876babe4af37a2c642e3a"
+    },
+    "counts": {
+      "Error": 0,
+      "Warning": 23,
+      "Fatal": 0
+    },
+    "scope": "Unchanged lintDebug report;test33 compiled separately,no product changes"
+  },
+  "postflight": {
+    "path": "docs/evidence/ux01-editors/actions-postflight-33.txt",
+    "sha256": "6336710982c9205a957c4bfd786db915034b542a02145ea755c1c71ed2c0264d"
+  },
+  "installedHashes": {
+    "path": "docs/evidence/ux01-editors/actions-installed-hashes-33.txt",
+    "sha256": "a168229c719dc90d1d0545f86d48c1759274a1aa22cd9230afbbd547b047ae37"
+  },
+  "crash": {
+    "raw": {
+      "path": "docs/evidence/ux01-editors/actions-crash-33.txt",
+      "sha256": "36b713dcf20e241e642859ebb280afa55d92cf78cd50996667acb7028109b3c5"
+    },
+    "exits": {
+      "path": "docs/evidence/ux01-editors/actions-exits-33.txt",
+      "sha256": "5f86bce3f0a03d002d2ade7bbf6d214bd4ba2ab60ff8146709d8a8b30122d6cf"
+    },
+    "status": "Old keystore2PID282 entry remains;16available app exits USER REQUESTED,no observed app crash/ANR;not empty-buffer acceptance"
+  },
+  "wallet": "Full native fingerprints unchanged;no valid Save attempted",
+  "releaseAuthorized": false,
+  "remaining": "Other dialogs/states,all accessibility/speech/ARM/liveGoogle and independent release gates;no signed25/tag/release"
+}

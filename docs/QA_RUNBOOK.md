@@ -290,3 +290,6 @@ UX-E04 extends only the explicit amount method with floating-label geometry. Kee
 
 
 UX-E05 selects only EntryEditorSurveyPhase#diaryDraftCanBeReadEditedAndCancelledInFourModes on the same declared two-account/three-journal UX fixture. Use a fresh evaluationLabel per scale;run100/200% separately and restore1.0. No Save is attempted. Require exact mixed draft,keyboard presence then absence,Cancel,complete caption bounds and full unchanged wallet fingerprint. Inspect originals independently,including action/keyboard edges. ux01-diary-draft.yaml types ASCII in English/dark andArabic/light with explicit all:deny;it is a UI journey,not mixed-speech accuracy. See [UX-E05](UX01_DIARY.md).
+
+
+UX-E06 extends the explicit diary method with native action clearance. Walk the target package accessibility tree;do not infer missing UI from an empty find-by-text result. Wait for native idle,read full clickable action/IME bounds before the screenshot and require refreshed bounds unchanged afterward. Inspect selected originals independently;later geometry alone does not qualify earlier frames. Test32 mismatch remains retained. Actual200% Maestro is separate from lab ComponentActivity/native tests. Restore font1.0. See [UX-E06](UX01_ACTIONS.md).

@@ -1,0 +1,49 @@
+appId: com.saldovault.app
+name: Edit and cancel a diary draft without creating records
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Records
+- scrollUntilVisible:
+    element:
+      text: Quick entry
+    direction: DOWN
+    timeout: 30000
+- tapOn: Quick entry
+- assertVisible: Tell your day
+- tapOn: Arabic.*English
+- inputText: Lunch 35 EGP and Metro 12 EUR
+- assertVisible: Lunch 35 EGP and Metro 12 EUR
+- takeScreenshot: ${ARTIFACT_DIR}/en-draft-keyboard
+- hideKeyboard
+- tapOn: Cancel
+- assertVisible: Add entry
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- scrollUntilVisible:
+    element:
+      text: إدخال سريع
+    direction: DOWN
+    timeout: 30000
+- tapOn: إدخال سريع
+- assertVisible: احكِ يومك
+- tapOn: عربي.*English
+- inputText: Lunch 35 EGP and Metro 12 EUR
+- assertVisible: Lunch 35 EGP and Metro 12 EUR
+- takeScreenshot: ${ARTIFACT_DIR}/ar-draft-keyboard
+- hideKeyboard
+- tapOn: إلغاء
+- assertVisible: إضافة معاملة
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- assertVisible: '.*35 EGP.*'

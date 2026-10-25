@@ -1,0 +1,168 @@
+package com.saldovault.app
+
+import android.graphics.Bitmap
+import android.os.Build
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import com.saldovault.app.data.*
+import kotlinx.coroutines.runBlocking
+import org.junit.*
+import org.junit.Assert.*
+import java.io.File
+
+/** Actual transaction editor on the existing synthetic wallet; only invalid Save is attempted. */
+class EntryEditorSurveyPhase {
+    @get:Rule val ui=createEmptyComposeRule()
+    private val instrumentation get()=InstrumentationRegistry.getInstrumentation()
+    private val context get()=instrumentation.targetContext
+    private val repo get()=(context.applicationContext as VaultApp).repository
+    private lateinit var scenario:ActivityScenario<ComponentActivity>
+    private lateinit var model:VaultModel
+    private lateinit var original:String
+    private lateinit var folder:File
+    private lateinit var transportLabels:List<String>
+    private var arabic by mutableStateOf(false)
+    private var dark by mutableStateOf(true)
+    private var diary by mutableStateOf(false)
+    @Before fun setup():Unit=runBlocking {
+        check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        val label=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
+        require(Regex("[a-z0-9-]{1,24}").matches(label))
+        folder=File(context.filesDir,"qa-ux01-editors/$label/${context.resources.configuration.fontScale}")
+        check(!folder.exists());check(folder.mkdirs())
+        original=repo.fingerprint();val state=repo.snapshot()
+        check(state.userAccounts().map { it.id }.toSet()==setOf("survey-egp","survey-eur")&&state.entries.size==3)
+        val transport=state.categoryRows().single { it.id=="transport" }
+        transportLabels=listOf(categoryName(transport,false),categoryName(transport,true))
+        instrumentation.uiAutomation.serviceInfo=instrumentation.uiAutomation.serviceInfo.apply { flags=flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
+        scenario=ActivityScenario.launch(ComponentActivity::class.java)
+        scenario.onActivity { activity->
+            model=ViewModelProvider(activity)[VaultModel::class.java]
+            activity.setContent {
+                CompositionLocalProvider(LocalArabic provides arabic,LocalLayoutDirection provides if(arabic)LayoutDirection.Rtl else LayoutDirection.Ltr,LocalBusy provides model.busy.collectAsState().value) {
+                    MaterialTheme(colorScheme=vaultColorScheme(dark),typography=compactTypography(arabic)) {
+                        key(arabic,dark) {
+                            var open by remember { mutableStateOf(true) }
+                            if(open) {
+                                if(diary)CaptureEditor(model,onSaved={error("Diary survey must not save")},close={open=false})
+                                else EntryEditor(state,model,close={open=false})
+                            }else Text("Draft closed")
+                        }
+                    }
+                }
+            }
+        }
+    }
+    @After fun close():Unit=runBlocking {
+        if(::scenario.isInitialized)scenario.close()
+        if(::original.isInitialized)assertEquals("Editor survey changed the wallet",original,repo.fingerprint())
+    }
+    private fun capture(name:String) {
+        ui.waitForIdle();val bitmap=ui.stableNativeScreenshot(instrumentation.uiAutomation)
+        val prefix="${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}"
+        try { File(folder,"$prefix-$name.png").outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG,100,it)) } }finally { bitmap.recycle() }
+    }
+    @Test fun diaryDraftCanBeReadEditedAndCancelledInFourModes() {
+        fun find(node:AccessibilityNodeInfo?,label:String):AccessibilityNodeInfo? {
+            if(node==null)return null
+            if(node.text?.toString()==label)return node
+            for(i in 0 until node.childCount)find(node.getChild(i),label)?.let { return it }
+            return null
+        }
+        ui.runOnUiThread { diary=true };ui.waitForIdle()
+        val draft="دفعت 35 جنيه for lunch\nand 12 EUR للمواصلات"
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            ui.runOnUiThread { arabic=ar;dark=theme };ui.waitForIdle()
+            ui.onNodeWithText(if(ar)"احكِ يومك"else"Tell your day").assertIsDisplayed();capture("empty")
+            val field=ui.onNodeWithText(if(ar)"عربي + English"else"Arabic + English")
+            field.performScrollTo().performTouchInput { click() }.performTextReplacement(draft)
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            ui.onNodeWithText(draft).assertIsDisplayed();ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").assertIsDisplayed();capture("draft-keyboard")
+            val caption=ui.onNode(hasText(if(ar)"راجع التفاصيل"else"before posting.",substring=true) and !hasSetTextAction()).fetchSemanticsNode()
+            val layouts=mutableListOf<TextLayoutResult>()
+            check(caption.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts))
+            val text=layouts.single()
+            File(context.filesDir,"qa-ux01-diary-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: field=${field.fetchSemanticsNode().boundsInRoot},captionLines=${text.lineCount},captionSize=${text.size},captionBounds=${caption.boundsInRoot}\n")
+            assertTrue("Diary guidance must remain fully visible above the keyboard",caption.boundsInRoot.height+0.5f>=text.size.height)
+            val windows=instrumentation.uiAutomation.windows
+            val keyboard=android.graphics.Rect().also { rect->windows.single { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }.getBoundsInScreen(rect) }
+            for(label in listOf(if(ar)"حفظ"else"Save",if(ar)"إلغاء"else"Cancel")) {
+                val nodes=windows.filter { it.type==AccessibilityWindowInfo.TYPE_APPLICATION&&it.root?.packageName?.toString()==context.packageName }
+                    .mapNotNull { find(it.root,label) }
+                var action=nodes.single()
+                while(!action.isClickable)action=requireNotNull(action.parent)
+                val bounds=android.graphics.Rect().also(action::getBoundsInScreen)
+                File(context.filesDir,"qa-ux01-diary-actions-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: label=$label,bounds=$bounds,keyboard=$keyboard\n")
+                assertTrue("Diary action must remain fully above the keyboard: $label",bounds.bottom<=keyboard.top)
+            }
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("input keyevent 4")).use { it.readBytes() }
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            ui.onNodeWithText(draft).assertIsDisplayed();capture("draft")
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();ui.onNodeWithText("Draft closed").assertIsDisplayed()
+        }
+    }
+    @Test fun invalidAmountIsLocalizedAndDraftCanBeEditedAndCancelled() {
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            ui.runOnUiThread { arabic=ar;dark=theme };ui.waitForIdle()
+            val save=if(ar)"حفظ"else"Save"
+            val amount=(if(ar)"المبلغ"else"Amount")+" · EGP"
+            val error=if(ar)"استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر."else"Use an exact amount with at most two decimal places"
+            ui.onNodeWithText(if(ar)"إضافة معاملة"else"Add transaction").assertIsDisplayed();capture("empty")
+            ui.onNodeWithText(save).performClick()
+            ui.waitUntil(10000){!model.busy.value&&ui.onAllNodesWithText(error).fetchSemanticsNodes().isNotEmpty()};capture("amount-error")
+            assertNull("Inline validation must not also enqueue a snackbar",model.message.value)
+            ui.onNodeWithText(error).assertIsDisplayed();ui.onNodeWithText(save).assertIsEnabled()
+            ui.onNodeWithText(amount).performScrollTo().performTouchInput { click() }.performTextReplacement("12.34")
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            ui.onNodeWithText(error).assertDoesNotExist();ui.onNodeWithText("12.34").assertIsDisplayed();capture("draft-keyboard")
+            val label=ui.onNode(hasText(amount) and !hasSetTextAction(),useUnmergedTree=true).fetchSemanticsNode()
+            val layouts=mutableListOf<TextLayoutResult>()
+            check(label.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts))
+            val text=layouts.single()
+            File(context.filesDir,"qa-ux01-amount-label-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: lines=${text.lineCount},overflow=${text.hasVisualOverflow},size=${text.size},paragraph=${text.multiParagraph.width}/${text.multiParagraph.height},line=${text.getLineLeft(0)}/${text.getLineTop(0)}/${text.getLineRight(0)}/${text.getLineBottom(0)},end=${text.getLineEnd(0,visibleEnd=true)},length=${amount.length},ellipsized=${text.isLineEllipsized(0)},bounds=${label.boundsInRoot}\n")
+            assertEquals("Floating amount label must fit on one line",1,text.lineCount)
+            assertTrue("Floating amount label must remain complete",text.getLineEnd(0,visibleEnd=true)==amount.length&&!text.isLineEllipsized(0))
+            assertTrue("Floating amount label glyphs must fit",text.getLineRight(0)-text.getLineLeft(0)<=text.size.width+0.5f&&text.getLineTop(0)>=-0.5f&&text.getLineBottom(0)<=text.size.height+0.5f)
+            assertTrue("Floating amount label must stay visible",label.boundsInRoot.width+0.5f>=text.size.width&&label.boundsInRoot.height+0.5f>=text.size.height)
+            ui.onNodeWithText(amount).performImeAction()
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
+            ui.onNodeWithText("Draft closed").assertIsDisplayed()
+        }
+    }
+    @Test fun categoryChoiceFitsAndStillSelects() {
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            ui.runOnUiThread { arabic=ar;dark=theme };ui.waitForIdle()
+            val category=if(ar)"الفئة"else"Category"
+            val node=ui.onNodeWithText(category,useUnmergedTree=true).performScrollTo().fetchSemanticsNode()
+            capture("category-choice")
+            val layouts=mutableListOf<TextLayoutResult>()
+            check(node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts))
+            val text=layouts.single()
+            File(context.filesDir,"qa-ux01-choice-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: size=${text.size},paragraph=${text.multiParagraph.width}/${text.multiParagraph.height},lines=${text.lineCount},widthOverflow=${text.didOverflowWidth},heightOverflow=${text.didOverflowHeight},line=${text.getLineLeft(0)}/${text.getLineTop(0)}/${text.getLineRight(0)}/${text.getLineBottom(0)}\n")
+            assertEquals("Short category label must remain a whole word",1,text.lineCount)
+            assertFalse(text.didOverflowWidth||text.didOverflowHeight)
+            ui.onNode(hasText(category) and hasClickAction()).assertHeightIsAtLeast(48.dp).performClick()
+            val transport=transportLabels[if(ar)1 else 0]
+            ui.onNodeWithText(transport,useUnmergedTree=true).performClick()
+            ui.onNodeWithText(transport).assertIsDisplayed();capture("category-selected")
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
+            ui.onNodeWithText("Draft closed").assertIsDisplayed()
+        }
+    }
+}
