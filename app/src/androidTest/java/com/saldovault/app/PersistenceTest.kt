@@ -237,6 +237,54 @@ class PersistenceTest {
         assertTrue(runCatching { repo.saveInstrument("instrument:acc02-edit",instrument) }.isFailure)
         assertEquals(archived,repo.fingerprint());assertEquals(history,repo.snapshot().entries)
     }
+    @Test fun reconciliationMatrixKeepsNativeHistoryAndReportingCurrencyIndependent()=runBlocking {
+        var repo=VaultRepository(db);repo.seed()
+        val expected=mutableMapOf<String,Long>()
+        for(currency in Currency.entries)for(type in listOf(AccountType.ASSET,AccountType.LIABILITY)) {
+            val id="acc03-${currency.name}-${type.name}";val opening=if(type==AccountType.ASSET)12345L else -2500L
+            val actual=if(type==AccountType.ASSET)12000L else -2750L
+            repo.createAccount("ACC03 $currency $type",currency,type,opening,if(type==AccountType.ASSET)PaymentMethod.CASH else PaymentMethod.CREDIT,null,id)
+            val prior=repo.snapshot().entries;repo.reconcile(id,actual,"ACC03 statement $id")
+            val state=repo.snapshot();val adjustment=state.entries.single { it.id !in prior.map { e->e.id } }
+            assertEquals(EntryKind.ADJUSTMENT,adjustment.kind);assertEquals("ACC03 statement $id",adjustment.note)
+            assertEquals(actual-opening,adjustment.postings.single { it.accountId==id }.signedMinor)
+            assertEquals(opening-actual,adjustment.postings.single { it.accountId=="equity:$currency" }.signedMinor)
+            assertEquals(actual,state.balance(id));assertTrue(state.entries.containsAll(prior))
+            val saved=repo.fingerprint();repo.reconcile(id,actual,"ACC03 repeated statement");assertEquals(saved,repo.fingerprint())
+            expected[id]=actual
+        }
+        val original=repo.snapshot()
+        for(reporting in Currency.entries) {
+            repo.setting("currency",reporting.name);val state=repo.snapshot()
+            assertEquals(original.accounts,state.accounts);assertEquals(original.entries,state.entries)
+            for((id,amount)in expected) {
+                val account=state.accounts.single { it.id==id };assertEquals(amount,state.balance(id))
+                val day=Instant.now().atZone(java.time.ZoneId.of("Africa/Cairo")).toLocalDate()
+                val point=BalanceHistory.daily(state.accounts.map { it.domain() },state.entries,state.fxSnapshots(),Currency.valueOf(account.currency),day,day,id).single()
+                assertEquals(amount,point.total.minor);assertEquals(account.currency,point.total.currency.name);assertTrue(point.complete)
+            }
+        }
+        db.close();db=open();repo=VaultRepository(db)
+        assertEquals(original.accounts,repo.snapshot().accounts);assertEquals(original.entries,repo.snapshot().entries)
+        assertTrue(repo.snapshot().accounts.filter { it.type in listOf("INCOME","EXPENSE") }.all { repo.snapshot().balance(it.id)==0L })
+    }
+    @Test fun reconciliationCorrectionPreservesOriginalPaymentAndRejectsInvalidWrites()=runBlocking {
+        val repo=VaultRepository(db);repo.seed();val id="acc03-euro"
+        repo.createAccount("ACC03 Euro",Currency.EUR,AccountType.ASSET,12345,PaymentMethod.DEBIT,null,id)
+        repo.postPayment(id,"food",2500,EntryKind.EXPENSE,"Original ACC03 payment",Instant.now(),"acc03-original","acc03-evidence")
+        val original=repo.snapshot().entries;val before=repo.fingerprint()
+        for((account,amount,reason)in listOf(Triple(id,11000L," "),Triple("missing",11000L,"Missing account"),Triple("income:EUR",11000L,"Wrong account type"),Triple(id,Long.MIN_VALUE,"Overflow"))) {
+            assertTrue(runCatching { repo.reconcile(account,amount,reason) }.isFailure);assertEquals(before,repo.fingerprint())
+        }
+        repo.reconcile(id,11000,"ACC03 bank reference");val adjustment=repo.snapshot().entries.single { it.kind==EntryKind.ADJUSTMENT }
+        assertEquals(11000L,repo.snapshot().balance(id));assertTrue(repo.snapshot().entries.containsAll(original))
+        repo.reverse(adjustment.id,"ACC03 wrong statement date")
+        val state=repo.snapshot();assertEquals(9845L,state.balance(id));assertTrue(state.entries.containsAll(original));assertTrue(state.entries.contains(adjustment))
+        val reversal=state.entries.single { it.reversesId==adjustment.id };assertEquals(EntryKind.REVERSAL,reversal.kind);assertTrue(reversal.note.contains("ACC03 wrong statement date"))
+        assertEquals("acc03-evidence",state.entries.single { it.idempotencyKey=="acc03-original" }.evidenceId)
+        val saved=repo.fingerprint();assertTrue(runCatching { repo.reverse(adjustment.id,"Again") }.isFailure);assertEquals(saved,repo.fingerprint())
+        repo.archiveAccount(id,true);val archived=repo.fingerprint();assertTrue(runCatching { repo.reconcile(id,9999,"Archived account") }.isFailure);assertEquals(archived,repo.fingerprint())
+    }
     @Test fun growingDiaryReplacesProvisionalDraftWithoutPostingMoney()=runBlocking {
         val repo=VaultRepository(db);repo.seed();repo.createAccount("Cash",Currency.EGP,AccountType.ASSET,100000,PaymentMethod.CASH,null);val capture=com.saldovault.app.integration.CaptureService(repo)
         capture.ingest("I paid 50 EGP cash for coffee","voice:test",replaceDraft=true,provisional=true)

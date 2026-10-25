@@ -1,0 +1,18 @@
+# ACC-03: Reconciliation and native account history
+
+Status: active. No current acceptance claimed. Base source is e38675d, following bounded ACC-02 acceptance. Keep the original criteria: an audited adjustment against an actual balance, reversible correction, whole-row details navigation and native amounts unchanged by reporting-currency selection.
+
+- [x] Verify encrypted repository reconciliation for EGP/EUR/USD assets and liabilities, exact adjustment/equity postings, repeated equal-balance no-op, history/reopen and reporting-currency independence.
+- [x] Verify correction retains the original payment/evidence, prevents double reversal and rejects invalid/archived/overflow writes without changing the wallet.
+- [ ] Exercise the actual native reconciliation, audit reversal, account-row navigation and balance-history UI with independent expected values. Inspect English/Arabic originals and retained-wallet readback.
+- [ ] Record current build/test identities and limits, update the tracker, and select LED-01 only after the criteria pass.
+
+Source inspection finds existing `VaultRepository.reconcile`, `Ledger.reconcile`, `AuditPage`, `AccountsPage` and `BalanceHistory`; reuse them. Two new isolated PersistenceTest cases test the unchanged implementation before any production edits. Current core history/reconciliation tests are historical evidence until run in this scope. `PersonalScreensTest` writes its own main-wallet fixture in setup, so do not blindly run that entire class on the retained feature wallet. First inspect and choose an explicit phase. Nested instrument-editor IME refocus remains the separately recorded UX-01 item.
+
+## Native baseline01
+
+The test-only build succeeds in54s. Both new native cases pass2/2 in3.643s, zero failures/skips, on the retained dedicated API36 x86 feature emulator. The matrix includes all six EGP/EUR/USD asset/liability combinations, exact native/equity postings, no-op retry, history in each reporting currency and database reopening. The correction case retains the original expense and evidence, reverses only the adjustment, prevents double reversal and proves invalid references/types/overflow/archived writes leave the full fingerprint unchanged. Each uses its own random encrypted database and cleans only that named fixture. No production change was needed for these contracts.
+
+[baseline-pins-01.json](evidence/acc03-reconciliation/baseline-pins-01.json) records exact source/test APK hashes and [native-baseline-01.json](evidence/acc03-reconciliation/native-baseline-01.json) binds structured per-case completion to the raw terminal OK. The installed target is pulled and matches ACC-02 green01 debug SHA256201cc0fb38a6d429e4b47da8a1cc62df5b19fd651b16dbb9bdef8c6e89443693. Core148 reports are unchanged/reused, not newly executed. Both consumer release APKs and all speech payloads are unchanged. The emulator is stopped without clearing its wallet.
+
+The ticket stays active: actual reconciliation/audit reversal, visible validation and Arabic messages, whole-row account activation and balance-history screens still need current native UI checks and independent readback. Existing `CompactDesignTest#wholeAccountRowOpensDetailsAndKeepsItsOriginalCurrencyInFourModes` is reusable but creates a named975.25EUR main-wallet fixture and changes settings; inspect its prerequisites and preservation before selecting it. `ReconcileEditor` currently delivers failures through the shared global route, and the statement-reference error has no explicit Arabic mapping; confirm actual behavior before editing. No full feature or final release acceptance is claimed.
