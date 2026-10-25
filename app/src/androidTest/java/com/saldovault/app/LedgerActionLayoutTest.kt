@@ -66,10 +66,15 @@ class LedgerActionLayoutTest {
                     if(kind=="arabic-duplicate")ui.onNodeWithText(if(ar)"الاسم بالعربية"else"Arabic name").performTextInput(duplicate.arabic)
                     if(kind=="color")ui.onNodeWithText(accent).performScrollTo().performTextReplacement("invalid")
                     scenario.onActivity { ViewModelProvider(it)[VaultModel::class.java].clearMessage() }
+                    val expected=when(kind){
+                        "empty"->if(ar)"اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً."else"Enter an English name of 1 to 60 characters."
+                        "duplicate","arabic-duplicate"->if(ar)"توجد فئة بهذا الاسم بالفعل. اختر اسماً آخر."else"A category with this name already exists"
+                        else->if(ar)"اكتب لوناً بصيغة \u2066#RRGGBB\u2069، مثل \u2066#D9B76A\u2069."else"Enter a colour as #RRGGBB, for example #D9B76A."
+                    }
                     val save=ui.onNodeWithText(if(ar)"حفظ"else"Save",substring=false);val beforeSave=save.fetchSemanticsNode().boundsInRoot.toString()
                     try {
                         save.assertIsEnabled().performClick()
-                        ui.waitUntil(10000){var finished=false;scenario.onActivity { val m=ViewModelProvider(it)[VaultModel::class.java];finished=m.message.value!=null&&!m.busy.value };finished}
+                        ui.waitUntil(10000){var finished=false;scenario.onActivity { val m=ViewModelProvider(it)[VaultModel::class.java];finished=!m.busy.value };finished&&ui.onAllNodes(hasText(expected) and hasAnyAncestor(isDialog()),useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()}
                     }catch(failure:Throwable) {
                         val key="$suffix-$language-$theme-$kind-wait-failure"
                         runCatching {
@@ -81,11 +86,6 @@ class LedgerActionLayoutTest {
                             File(folder,"$key.txt").writeText(ui.onRoot(useUnmergedTree=true).printToString())
                         }.onFailure { diagnostic->runCatching { File(folder,"$key-capture-error.txt").writeText(diagnostic.toString()) } }
                         throw failure
-                    }
-                    val expected=when(kind){
-                        "empty"->if(ar)"اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً."else"Enter an English name of 1 to 60 characters."
-                        "duplicate","arabic-duplicate"->if(ar)"توجد فئة بهذا الاسم بالفعل. اختر اسماً آخر."else"A category with this name already exists"
-                        else->if(ar)"اكتب لوناً بصيغة \u2066#RRGGBB\u2069، مثل \u2066#D9B76A\u2069."else"Enter a colour as #RRGGBB, for example #D9B76A."
                     }
                     val geometry=JSONObject()
                     val visible=runCatching {
@@ -103,6 +103,7 @@ class LedgerActionLayoutTest {
                         listOf(english,if(ar)"الاسم بالعربية"else"Arabic name").all { label->!ui.onNodeWithText(label).fetchSemanticsNode().config.contains(SemanticsProperties.Error) })
                     val persisted=runBlocking { repo.fingerprint() }==before
                     var actual:String?=null;scenario.onActivity { actual=ViewModelProvider(it)[VaultModel::class.java].message.value }
+                    assertNull("Visible category errors must remain inline",actual)
                     rows.put(JSONObject().put("language",language).put("theme",theme).put("case",kind).put("expected",expected).put("actualMessage",actual).put("insideEditor",visible).put("errorGeometry",geometry).put("fontScale",context.resources.configuration.fontScale).put("correctlyAttributed",correctlyAttributed).put("persistedDataUnchanged",persisted))
                     if(!visible||!correctlyAttributed||!persisted)failures+="$language/$theme/$kind insideEditor=$visible attributed=$correctlyAttributed unchanged=$persisted"
                     val image=ui.stableNativeScreenshot(instrumentation.uiAutomation)
@@ -151,7 +152,7 @@ class LedgerActionLayoutTest {
                 ui.onNodeWithText(if(ar)"الاسم بالإنجليزية"else"English name").performScrollTo().performTextInput(controlName)
                 field.performScrollTo().performTextReplacement("invalid")
                 ui.onNodeWithText(if(ar)"حفظ"else"Save",substring=false).performClick()
-                ui.waitUntil(10000){var finished=false;scenario.onActivity { val m=ViewModelProvider(it)[VaultModel::class.java];finished=m.message.value!=null&&!m.busy.value };finished}
+                ui.waitUntil(10000){var finished=false;scenario.onActivity { val m=ViewModelProvider(it)[VaultModel::class.java];finished=!m.busy.value };finished&&ui.onAllNodes(hasText(if(ar)"اكتب لوناً بصيغة"else"Enter a colour as",substring=true) and hasAnyAncestor(isDialog()),useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()}
                 val error=ui.onNode(hasText(if(ar)"اكتب لوناً بصيغة"else"Enter a colour as",substring=true) and hasAnyAncestor(isDialog()),useUnmergedTree=true)
                 inspect(error,"#RRGGBB",mode,"error-format");inspect(error,"#D9B76A",mode,"error-example");capture("$mode-error")
                 assertEquals("Colour rendering must not write data",before,runBlocking { repo.fingerprint() })
@@ -184,7 +185,9 @@ class LedgerActionLayoutTest {
         assertTrue("Ledger actions collide or lose touch target: ${failures.joinToString()}",failures.isEmpty())
     }
 
-    @Test fun dismissedAccountSaveStillShowsItsDelayedFailure() {
+    @Test fun dismissedAccountSaveStillShowsItsDelayedFailure()=delayedAccountFailure(false)
+    @Test fun cancelledAccountSaveReportsBeforeCompositionDisposal()=delayedAccountFailure(true)
+    private fun delayedAccountFailure(beforeApply:Boolean) {
         ui.onNodeWithTag("nav-accounts").performClick()
         ui.onNodeWithText("Add account").performScrollTo().performClick()
         val locked=CompletableDeferred<Unit>();val release=CompletableDeferred<Unit>()
@@ -195,9 +198,18 @@ class LedgerActionLayoutTest {
             runBlocking { withTimeout(10000){locked.await()} }
             ui.onNodeWithText("Save").performClick()
             ui.waitUntil(10000){var saving=false;scenario.onActivity { saving=ViewModelProvider(it)[VaultModel::class.java].busy.value };saving}
-            ui.onNodeWithText("Cancel").performClick()
+            try {
+                if(beforeApply)ui.mainClock.autoAdvance=false
+                ui.onNodeWithText("Cancel").performClick()
+                if(!beforeApply)ui.onNodeWithText("New account").assertDoesNotExist()
+                release.complete(Unit)
+                if(beforeApply)ui.waitUntil(10000) {
+                    var reported=false
+                    scenario.onActivity { val m=ViewModelProvider(it)[VaultModel::class.java];reported=m.message.value!=null&&!m.busy.value }
+                    reported
+                }
+            }finally { ui.mainClock.autoAdvance=true }
             ui.onNodeWithText("New account").assertDoesNotExist()
-            release.complete(Unit)
             ui.waitUntil(10000){ui.onAllNodesWithText("Check the details and try again.").fetchSemanticsNodes().isNotEmpty()}
             ui.onNodeWithText("Check the details and try again.").assertIsDisplayed()
             ui.onNodeWithText("Dismiss").performClick()

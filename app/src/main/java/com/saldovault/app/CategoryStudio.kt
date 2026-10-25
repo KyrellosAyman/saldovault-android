@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.cancel
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +42,8 @@ import java.util.UUID
     }
 }
 @Composable fun CategoryEditor(s:VaultState,model:VaultModel,id:String?,close:()->Unit) {
+    val editorScope=rememberCoroutineScope()
+    val closeEditor={editorScope.cancel();close()}
     val context=LocalContext.current
     val old=s.categoryRows().firstOrNull { it.id==id }
     var english by rememberSaveable { mutableStateOf(old?.english?:"") };var arabic by rememberSaveable { mutableStateOf(old?.arabic?:"") }
@@ -62,9 +66,9 @@ import java.util.UUID
         val asset=CategoryAssets.prepare(input);model.repo.dao.document(asset)
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main){icon=asset.id}
     } }
-    Editor(tr("Category studio","تصميم الفئة"),close,{saveError=null;model.clearMessage();model.execute(onSuccess=close,onFailure={saveError=it.message}) {
+    Editor(tr("Category studio","تصميم الفئة"),closeEditor,{saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=it.message.orEmpty()}) {
         model.repo.saveCategory(Category(categoryKey,english.trim(),arabic.trim().ifBlank { english.trim() },icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() }.distinct(),parent.ifBlank { null },notes.trim(),old?.archivedAt,old?.revision?:1))
-    }}) {
+    }},error=saveError?.takeIf { englishError==null&&arabicError==null&&duplicateError==null&&accentError==null }?.let { operationFailureMessage(it,LocalArabic.current) }) {
         Field(tr("English name","الاسم بالإنجليزية"),english,{english=it;saveError=null},error=englishError);Field(tr("Arabic name","الاسم بالعربية"),arabic,{arabic=it;saveError=null},error=arabicError)
         if(duplicateError!=null)Text(duplicateError,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {

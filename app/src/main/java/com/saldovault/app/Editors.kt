@@ -4,6 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.cancel
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -21,15 +23,19 @@ import java.time.*
 import java.util.UUID
 
 @Composable fun AccountEditor(s:VaultState,model:VaultModel,close:()->Unit) {
+    val editorScope=rememberCoroutineScope()
+    val closeEditor={editorScope.cancel();close()}
     var name by rememberSaveable { mutableStateOf("") };var currency by rememberSaveable { mutableStateOf(s.setting("currency","EGP")) };var kind by rememberSaveable { mutableStateOf("DEBIT") };var opening by rememberSaveable { mutableStateOf("0") };var suffix by rememberSaveable { mutableStateOf("") }
     var saveError by rememberSaveable { mutableStateOf<String?>(null) };val arabic=LocalArabic.current
     val accountKey=rememberSaveable { UUID.randomUUID().toString() }
-    Editor(tr("New account","حساب جديد"),close,{saveError=null;model.clearMessage();model.execute(onSuccess=close,onFailure={saveError=operationFailureMessage(it.message,arabic)}) { val money=Money.parse(opening,Currency.valueOf(currency));val type=if(kind=="CREDIT")AccountType.LIABILITY else AccountType.ASSET;require(type!=AccountType.LIABILITY||money.minor>=0);model.repo.createAccount(name,money.currency,type,if(type==AccountType.LIABILITY)Math.negateExact(money.minor)else money.minor,PaymentMethod.valueOf(kind),suffix.ifBlank { null },accountKey) }}) {
+    Editor(tr("New account","حساب جديد"),closeEditor,{saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=operationFailureMessage(it.message,arabic)}) { val money=Money.parse(opening,Currency.valueOf(currency));val type=if(kind=="CREDIT")AccountType.LIABILITY else AccountType.ASSET;require(type!=AccountType.LIABILITY||money.minor>=0);model.repo.createAccount(name,money.currency,type,if(type==AccountType.LIABILITY)Math.negateExact(money.minor)else money.minor,PaymentMethod.valueOf(kind),suffix.ifBlank { null },accountKey) }}) {
         saveError?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall) }
         Field(tr("Account name","اسم الحساب"),name,{name=it;saveError=null});Choice(tr("Currency","العملة"),currency,Currency.entries.map { it.name to it.name }){currency=it;saveError=null};Choice(tr("Account type","نوع الحساب"),kind,listOf("DEBIT" to tr("Bank / debit","بنك / خصم مباشر"),"CASH" to tr("Cash","نقدي"),"CREDIT" to tr("Credit card / liability","بطاقة ائتمان / التزام"))){kind=it;saveError=null};Field(if(kind=="CREDIT")tr("Opening amount owed","الدين الافتتاحي")else tr("Opening balance","الرصيد الافتتاحي"),opening,{opening=it;saveError=null},numeric=true);if(kind!="CASH")Field(tr("Card last 4 digits · optional","آخر ٤ أرقام للبطاقة · اختياري"),suffix,{suffix=it;saveError=null},numeric=true)
     }
 }
 @Composable fun EntryEditor(s:VaultState,model:VaultModel,original:JournalEntry?=null,close:()->Unit) {
+    val editorScope=rememberCoroutineScope()
+    val closeEditor={editorScope.cancel();close()}
     val originalAccount=original?.postings?.firstOrNull { p->s.userAccounts().any { it.id==p.accountId } }
     val originalCategory=original?.let { entry->s.categoryRows().firstOrNull { c->entry.postings.any { it.accountId=="${c.id}:${it.currency}" } }?.id }
     var account by rememberSaveable { mutableStateOf(originalAccount?.accountId?:s.userAccounts().firstOrNull()?.id?:"") }
@@ -44,7 +50,7 @@ import java.util.UUID
     var date by rememberSaveable { mutableStateOf(original?.occurredAt?.atZone(zone)?.toLocalDate()?.toString()?:LocalDate.now(zone).toString()) }
     val entryKey=rememberSaveable { UUID.randomUUID().toString() }
     LaunchedEffect(s.entries.size,entryKey){if(s.entries.any { it.idempotencyKey==if(original==null)entryKey else"correction:$entryKey" })close()}
-    Editor(if(original==null)tr("Add transaction","إضافة معاملة")else tr("Correct transaction","تصحيح المعاملة"),close,{saveError=null;model.clearMessage();model.execute(onSuccess=close,onFailure={saveError=operationFailureMessage(it.message,arabic)}) {
+    Editor(if(original==null)tr("Add transaction","إضافة معاملة")else tr("Correct transaction","تصحيح المعاملة"),closeEditor,{saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=operationFailureMessage(it.message,arabic)}) {
         val a=s.accounts.first { it.id==account };val value=Money.parse(amount,Currency.valueOf(a.currency));require(value.minor>0)
         val day=LocalDate.parse(Digits.normalize(date));require(day<=LocalDate.now(zone))
         val at=if(original!=null&&day==original.occurredAt.atZone(zone).toLocalDate())original.occurredAt else if(day==LocalDate.now(zone))Instant.now()else day.atTime(12,0).atZone(zone).toInstant()
@@ -214,9 +220,11 @@ import java.util.UUID
 }
 
 @Composable fun ReconcileEditor(s:VaultState,model:VaultModel,close:()->Unit) {
+    val editorScope=rememberCoroutineScope()
+    val closeEditor={editorScope.cancel();close()}
     var account by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var actual by rememberSaveable { mutableStateOf("") };var reason by rememberSaveable { mutableStateOf("") }
     var saveError by rememberSaveable { mutableStateOf<String?>(null) };val arabic=LocalArabic.current
-    Editor(tr("Reconcile a statement","مطابقة كشف حساب"),close,{saveError=null;model.clearMessage();model.execute(onSuccess=close,onFailure={saveError=operationFailureMessage(it.message,arabic)}) { val a=s.accounts.first { it.id==account };model.repo.reconcile(account,Money.parse(actual,Currency.valueOf(a.currency)).minor,reason) }}) {
+    Editor(tr("Reconcile a statement","مطابقة كشف حساب"),closeEditor,{saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=operationFailureMessage(it.message,arabic)}) { val a=s.accounts.first { it.id==account };model.repo.reconcile(account,Money.parse(actual,Currency.valueOf(a.currency)).minor,reason) }}) {
         saveError?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall) }
         Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it;saveError=null};Caption(tr("Recorded balance: ","الرصيد المسجل: ")+money(s.balance(account),Currency.valueOf(s.accounts.firstOrNull { it.id==account }?.currency?:"EGP")));Field(tr("Actual signed balance · negative if owed","الرصيد الفعلي · سالب للدين"),actual,{actual=it;saveError=null},numeric=true);Field(tr("Statement reference / reason","مرجع الكشف / السبب"),reason,{reason=it;saveError=null});Caption(tr("A visible adjustment balances the difference. It does not create income or spending.","يُسجل فرق ظاهر للمطابقة ولا ينشئ دخلاً أو مصروفاً."))
     }

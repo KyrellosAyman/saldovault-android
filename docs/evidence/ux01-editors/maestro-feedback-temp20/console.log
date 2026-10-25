@@ -1,0 +1,26 @@
+
+C:\Users\User\AppData\Local\mobile_dev\maestro\Logs\2026-10-25_223714\system_info.log (There is not enough space on the disk)
+
+The stack trace was:
+java.io.FileNotFoundException: C:\Users\User\AppData\Local\mobile_dev\maestro\Logs\2026-10-25_223714\system_info.log (There is not enough space on the disk)
+	at java.base/java.io.FileOutputStream.open0(Native Method)
+	at java.base/java.io.FileOutputStream.open(FileOutputStream.java:293)
+	at java.base/java.io.FileOutputStream.<init>(FileOutputStream.java:235)
+	at java.base/java.io.FileOutputStream.<init>(FileOutputStream.java:184)
+	at kotlin.io.FilesKt__FileReadWriteKt.writeText(FileReadWrite.kt:141)
+	at kotlin.io.FilesKt__FileReadWriteKt.writeText$default(FileReadWrite.kt:140)
+	at maestro.debuglog.DebugLogStore.logSystemInfo(DebugLogStore.kt:120)
+	at maestro.cli.report.TestDebugReporter.install(TestDebugReporter.kt:173)
+	at maestro.cli.command.TestCommand.call(TestCommand.kt:247)
+	at maestro.cli.command.TestCommand.call(TestCommand.kt:80)
+	at picocli.CommandLine.executeUserObject(CommandLine.java:1953)
+	at picocli.CommandLine.access$1300(CommandLine.java:145)
+	at picocli.CommandLine$RunLast.executeUserObjectOfLastSubcommandWithSameParent(CommandLine.java:2358)
+	at picocli.CommandLine$RunLast.handle(CommandLine.java:2352)
+	at picocli.CommandLine$RunLast.handle(CommandLine.java:2314)
+	at picocli.CommandLine$AbstractParseResultHandler.execute(CommandLine.java:2179)
+	at picocli.CommandLine$RunLast.execute(CommandLine.java:2316)
+	at maestro.cli.DisableAnsiMixin$Companion.executionStrategy(DisableAnsiMixin.kt:22)
+	at picocli.CommandLine.execute(CommandLine.java:2078)
+	at maestro.cli.AppKt.main(App.kt:158)
+

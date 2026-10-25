@@ -5,6 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.isActive
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -16,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable internal fun EntryDetails(s:VaultState,model:VaultModel,id:String,close:()->Unit,correct:()->Unit) {
+    val editorScope=rememberCoroutineScope()
     val entry=s.entries.firstOrNull { it.id==id }?:return
     var tags by rememberSaveable(id) { mutableStateOf(s.tags(id).joinToString(", ")) }
     val links=s.docs("captureLink").filter { JSONObject(it.payload).getString("entry")==id }
@@ -47,7 +49,7 @@ import kotlinx.coroutines.withContext
         Text(tr("The evidence returns to Review. Your balances and original records stay unchanged.","يعود الدليل إلى المراجعة. تظل الأرصدة والمعاملات الأصلية دون تغيير."))
         links.firstOrNull { it.id==selected }?.let { evidence[JSONObject(it.payload).getString("evidence")]?.let { source->Text(source.optString("text"),maxLines=4,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
         unlinkError?.let { Text(it,color=MaterialTheme.colorScheme.error) }
-    }},confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={model.execute(onSuccess={unlinkId=null},onFailure={unlinkError=if(arabic)"تعذر إلغاء الربط. حاول مجدداً."else"Could not undo the link. Try again."},failureMessage={if(arabic)"تعذر إلغاء الربط. حاول مجدداً."else"Could not undo the link. Try again."}){CaptureService(model.repo).unlink(selected)}}){Text(tr("Undo link","إلغاء الربط"))}},dismissButton={TextButton(onClick={unlinkId=null}){Text(tr("Cancel","إلغاء"))}}) }
+    }},confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={model.execute(reportFailure={!editorScope.isActive||unlinkId!=selected},onSuccess={unlinkId=null},onFailure={unlinkError=if(arabic)"تعذر إلغاء الربط. حاول مجدداً."else"Could not undo the link. Try again."},failureMessage={if(arabic)"تعذر إلغاء الربط. حاول مجدداً."else"Could not undo the link. Try again."}){CaptureService(model.repo).unlink(selected)}}){Text(tr("Undo link","إلغاء الربط"))}},dismissButton={TextButton(onClick={unlinkId=null}){Text(tr("Cancel","إلغاء"))}}) }
 }
 
 @Composable internal fun CategoriesPage(s:VaultState,model:VaultModel,edit:(String?)->Unit) {

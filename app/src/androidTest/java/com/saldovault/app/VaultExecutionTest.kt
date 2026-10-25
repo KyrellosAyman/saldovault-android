@@ -15,6 +15,38 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 @RunWith(AndroidJUnit4::class)
 class VaultExecutionTest {
+    @Test fun inlineFailureDoesNotPublishGlobalFeedback() {
+        val instrumentation=InstrumentationRegistry.getInstrumentation()
+        val app=instrumentation.targetContext.applicationContext as VaultApp
+        val store=ViewModelStore();lateinit var model:VaultModel
+        instrumentation.runOnMainSync { model=ViewModelProvider(store,ViewModelProvider.AndroidViewModelFactory.getInstance(app))[VaultModel::class.java] }
+        try { runBlocking { withTimeout(15000) {
+            var inline:String?=null
+            model.execute(reportFailure={false},onFailure={
+                assertEquals(Looper.getMainLooper(),Looper.myLooper());inline=it.message
+            }) { throw IllegalArgumentException("Synthetic inline failure") }.join()
+            assertEquals("Synthetic inline failure",inline)
+            assertNull(model.message.value);assertFalse(model.busy.value)
+
+            var cleanup=false
+            model.execute(onFailure={cleanup=true}) { throw IllegalArgumentException("Synthetic default failure") }.join()
+            assertTrue(cleanup);assertNotNull(model.message.value);assertFalse(model.busy.value)
+            instrumentation.runOnMainSync { model.clearMessage() }
+
+            var visible=true;val waiting=CompletableDeferred<Unit>();val release=CompletableDeferred<Unit>()
+            val pending=model.execute(reportFailure={!visible},onFailure={inline=it.message}) {
+                waiting.complete(Unit);release.await();throw IllegalArgumentException("Synthetic dismissed failure")
+            }
+            waiting.await();instrumentation.runOnMainSync { visible=false };release.complete(Unit);pending.join()
+            assertNotNull(model.message.value);assertFalse(model.busy.value)
+            instrumentation.runOnMainSync { model.clearMessage() }
+
+            var failed=false;val entered=CompletableDeferred<Unit>()
+            model.execute(reportFailure={false},onFailure={failed=true}) { entered.complete(Unit);awaitCancellation() }
+                .also { entered.await();it.cancelAndJoin() }
+            assertFalse(failed);assertNull(model.message.value);assertFalse(model.busy.value)
+        } } }finally { instrumentation.runOnMainSync { store.clear() } }
+    }
     @Test fun workUsesIoButUiStateAndCallbacksPublishOnMain() {
         val instrumentation=InstrumentationRegistry.getInstrumentation()
         val app=instrumentation.targetContext.applicationContext as VaultApp

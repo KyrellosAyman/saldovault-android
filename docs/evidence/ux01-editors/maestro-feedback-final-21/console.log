@@ -1,0 +1,19 @@
+Exception in thread "main" java.lang.ExceptionInInitializerError
+	at maestro.cli.report.TestDebugReporter.install(TestDebugReporter.kt:173)
+	at maestro.cli.command.TestCommand.call(TestCommand.kt:247)
+	at maestro.cli.command.TestCommand.call(TestCommand.kt:80)
+	at picocli.CommandLine.executeUserObject(CommandLine.java:1953)
+	at picocli.CommandLine.access$1300(CommandLine.java:145)
+	at picocli.CommandLine$RunLast.executeUserObjectOfLastSubcommandWithSameParent(CommandLine.java:2358)
+	at picocli.CommandLine$RunLast.handle(CommandLine.java:2352)
+	at picocli.CommandLine$RunLast.handle(CommandLine.java:2314)
+	at picocli.CommandLine$AbstractParseResultHandler.execute(CommandLine.java:2179)
+	at picocli.CommandLine$RunLast.execute(CommandLine.java:2316)
+	at maestro.cli.DisableAnsiMixin$Companion.executionStrategy(DisableAnsiMixin.kt:22)
+	at picocli.CommandLine.execute(CommandLine.java:2078)
+	at maestro.cli.AppKt.main(App.kt:158)
+Caused by: java.io.IOException: Couldn't get lock for C:\Users\User\AppData\Local\mobile_dev\maestro\Logs\2026-10-25_224021\maestro.log
+	at java.logging/java.util.logging.FileHandler.openFiles(FileHandler.java:491)
+	at java.logging/java.util.logging.FileHandler.<init>(FileHandler.java:308)
+	at maestro.debuglog.DebugLogStore.<clinit>(DebugLogStore.kt:48)
+	... 13 more

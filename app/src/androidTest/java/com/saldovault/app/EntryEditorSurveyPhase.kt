@@ -80,7 +80,8 @@ class EntryEditorSurveyPhase {
             val error=if(ar)"استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر."else"Use an exact amount with at most two decimal places"
             ui.onNodeWithText(if(ar)"إضافة معاملة"else"Add transaction").assertIsDisplayed();capture("empty")
             ui.onNodeWithText(save).performClick()
-            ui.waitUntil(10000){model.message.value!=null&&!model.busy.value};capture("amount-error")
+            ui.waitUntil(10000){!model.busy.value&&ui.onAllNodesWithText(error).fetchSemanticsNodes().isNotEmpty()};capture("amount-error")
+            assertNull("Inline validation must not also enqueue a snackbar",model.message.value)
             ui.onNodeWithText(error).assertIsDisplayed();ui.onNodeWithText(save).assertIsEnabled()
             ui.onNodeWithText(amount).performScrollTo().performTouchInput { click() }.performTextReplacement("12.34")
             ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}

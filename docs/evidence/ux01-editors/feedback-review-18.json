@@ -1,0 +1,6 @@
+{
+  "status": "rejected source checkpoint before final build",
+  "finding": "P2: Compose disposal follows the close callback, so a pending failure can arrive before scope cancellation. Invalidate the inline owner synchronously before forwarding close; preserve disposal detection for recreation.",
+  "basis": "Source review of pinned Compose runtime1.9.4; no separate pre-apply red runtime claimed",
+  "regression": "Added cancelledAccountSaveReportsBeforeCompositionDisposal, freezing frame advancement around Cancel/release only"
+}

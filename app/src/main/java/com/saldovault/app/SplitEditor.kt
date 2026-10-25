@@ -3,6 +3,8 @@ package com.saldovault.app
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.cancel
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.room.withTransaction
 import com.saldovault.app.data.*
@@ -14,6 +16,8 @@ import java.time.*
 import java.util.UUID
 
 @Composable fun SplitEditor(s:VaultState,model:VaultModel,original:JournalEntry?=null,close:()->Unit) {
+    val editorScope=rememberCoroutineScope()
+    val closeEditor={editorScope.cancel();close()}
     val zone=s.homeZone()
     var account by rememberSaveable { mutableStateOf(original?.postings?.firstOrNull { p->s.userAccounts().any { it.id==p.accountId } }?.accountId?:s.userAccounts().firstOrNull()?.id?:"") }
     var note by rememberSaveable { mutableStateOf(original?.note?:"") }
@@ -24,7 +28,7 @@ import java.util.UUID
     val parts=JSONArray(encoded).objects();val operationKey=rememberSaveable { UUID.randomUUID().toString() }
     val currency=Currency.valueOf(s.accounts.firstOrNull { it.id==account }?.currency?:"EGP")
     fun change(index:Int,field:String,value:String){val rows=JSONArray(encoded);rows.getJSONObject(index).put(field,value);encoded=rows.toString();saveError=null}
-    Editor(if(original==null)tr("Split purchase","تقسيم مصروف")else tr("Correct split purchase","تصحيح مصروف مقسم"),close,{saveError=null;model.clearMessage();model.execute(onSuccess=close,onFailure={saveError=operationFailureMessage(it.message,arabic)}) {
+    Editor(if(original==null)tr("Split purchase","تقسيم مصروف")else tr("Correct split purchase","تصحيح مصروف مقسم"),closeEditor,{saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=operationFailureMessage(it.message,arabic)}) {
         val amounts=parts.map { it.getString("category") to Money.parse(it.getString("amount"),currency).minor };require(note.isNotBlank())
         val day=LocalDate.parse(Digits.normalize(date));require(day<=LocalDate.now(zone));val at=if(original!=null&&day==original.occurredAt.atZone(zone).toLocalDate())original.occurredAt else if(day==LocalDate.now(zone))Instant.now()else day.atTime(12,0).atZone(zone).toInstant()
         val validTags=EntryTags.validate(tags.split(',', '،').map(String::trim).filter(String::isNotBlank))

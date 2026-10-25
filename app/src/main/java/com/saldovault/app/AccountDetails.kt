@@ -5,6 +5,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.cancel
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -77,13 +79,15 @@ import java.util.UUID
     PaymentMethod.CASH->tr("Cash","نقدي");PaymentMethod.DEBIT->tr("Debit card","بطاقة خصم");PaymentMethod.CREDIT->tr("Credit card","بطاقة ائتمان")
 }
 @Composable private fun InstrumentEditor(s:VaultState,model:VaultModel,accountId:String,id:String?,close:()->Unit) {
+    val editorScope=rememberCoroutineScope()
+    val closeEditor={editorScope.cancel();close()}
     val account=s.accounts.first { it.id==accountId };val old=s.docs("instrument").firstOrNull { it.id==id }?.let { JSONObject(it.payload) }
     val key=rememberSaveable { id?:"instrument:${UUID.randomUUID()}" }
     var method by rememberSaveable { mutableStateOf(old?.getString("method")?:if(account.type=="LIABILITY")"CREDIT"else"DEBIT") }
     var suffix by rememberSaveable { mutableStateOf(old?.optional("suffix").orEmpty()) }
     var aliases by rememberSaveable { mutableStateOf(old?.optJSONArray("aliases")?.let { a->(0 until a.length()).joinToString(", "){a.getString(it)} }.orEmpty()) }
     var error by rememberSaveable { mutableStateOf<String?>(null) };val arabic=LocalArabic.current
-    Editor(tr("Payment method","طريقة الدفع"),close,{error=null;model.clearMessage();model.execute(onSuccess=close,onFailure={error=operationFailureMessage(it.message,arabic)}) {
+    Editor(tr("Payment method","طريقة الدفع"),closeEditor,{error=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={error=operationFailureMessage(it.message,arabic)}) {
         model.repo.saveInstrument(key,Instrument(accountId,PaymentMethod.valueOf(method),if(method=="CASH")null else suffix,aliases.split(',', '،')))
     }}) {
         error?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall) }
