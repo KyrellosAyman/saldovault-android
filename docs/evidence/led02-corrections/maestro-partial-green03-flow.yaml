@@ -1,0 +1,37 @@
+appId: com.saldovault.app
+name: A partial refund reduces the selected expense category
+---
+- tapOn: Records
+- tapOn: Add entry
+- tapOn: Type
+- tapOn: Refund
+- tapOn: Account
+- tapOn: ACC01 Cash · EGP
+- tapOn: Amount in account currency · EGP
+- inputText: '1.11'
+- pressKey: enter
+- tapOn: Merchant or note
+- inputText: LED02 partial
+- pressKey: enter
+- scrollUntilVisible:
+    element: Tags · optional · comma separated
+    direction: DOWN
+- tapOn: Tags · optional · comma separated
+- inputText: Returns
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/en-partial-refund-editor
+- tapOn: Save
+- waitForAnimationToEnd
+- assertNotVisible: Merchant or note
+- assertVisible: LED02 partial
+- tapOn: LED02 partial
+- assertVisible: 'Food & dining · .*-1\.11 EGP.*'
+- assertVisible: Returns
+- takeScreenshot: ${ARTIFACT_DIR}/en-partial-refund-record
+- tapOn: Done
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- assertVisible: '.*110\.45 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-partial-refund-balance

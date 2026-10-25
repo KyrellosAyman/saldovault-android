@@ -55,6 +55,12 @@ class SetupAndAuthorizationTest {
         assertEquals(message,operationFailureMessage(message,false))
         assertEquals("اكتب مرجع كشف الحساب أو سبب المطابقة.",operationFailureMessage(message,true))
     }
+    @Test fun correctionValidationHasLocalizedActionableGuidance() {
+        for((en,ar) in listOf(
+            "Enter a correction reason, up to 500 characters." to "اكتب سبب التصحيح، حتى ٥٠٠ حرف.",
+            "Choose an active category" to "اختر فئة نشطة."
+        )) { assertEquals(en,operationFailureMessage(en,false));assertEquals(ar,operationFailureMessage(en,true)) }
+    }
     @Test fun concurrentRestoreWriteHasLocalizedRecoveryGuidance() {
         val message="Your records changed while the backup was being checked. Nothing was replaced. Retry restore."
         assertEquals(message,operationFailureMessage(message,false))

@@ -1,0 +1,384 @@
+diff --git a/.gitattributes b/.gitattributes
+index d5f8f39..052a9bc 100644
+--- a/.gitattributes
++++ b/.gitattributes
+@@ -91,3 +91,4 @@ docs/evidence/acc02-instruments/** -text
+ docs/evidence/acc03-reconciliation/** -text
+ 
+ docs/evidence/led01-ledger/** -text
++docs/evidence/led02-corrections/** -text
+diff --git a/app/src/androidTest/java/com/saldovault/app/AccountMaestroPhase.kt b/app/src/androidTest/java/com/saldovault/app/AccountMaestroPhase.kt
+index 3492db4..4cbb81a 100644
+--- a/app/src/androidTest/java/com/saldovault/app/AccountMaestroPhase.kt
++++ b/app/src/androidTest/java/com/saldovault/app/AccountMaestroPhase.kt
+@@ -143,6 +143,63 @@ class AccountMaestroPhase {
+         }
+         result.writeText(JSONObject().put("verified",true).put("newEntries",4).put("incomeMinor",2537).put("expenseIncludingFeesMinor",438).put("transferFeesMinor",27).put("cashMinor",11489).put("destinationMinor",6994).put("creditMinor",-2450).put("priorAccountsEntriesAndDocumentsUnchanged",true).toString())
+     }
++    @Test fun prepareCorrectionJourney():Unit=runBlocking {
++        marker();check(File(context.filesDir,"qa-led01-maestro-verified.json").isFile)
++        val file=File(context.filesDir,"qa-led02-maestro.json");check(!file.exists())
++        val s=repo.snapshot();check(s.setting("language","en")=="en"&&s.setting("theme","dark")=="dark"&&s.setting("currency","EGP")=="EGP")
++        assertEquals(10,s.entries.size);val cash=s.userAccounts().single { it.name=="ACC01 Cash" }.id;assertEquals(11489L,s.balance(cash))
++        val bytes=repo.exportJson();val before=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
++        before.put("allDocuments",JSONArray(s.documents.map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt) }))
++        before.put("cash",cash).put("fingerprint",repo.fingerprint());file.writeText(before.toString())
++    }
++    @Test fun verifyRejectedCorrectionPreservesWallet():Unit=runBlocking {
++        marker();val before=JSONObject(File(context.filesDir,"qa-led02-maestro.json").readText())
++        assertEquals(before.getString("fingerprint"),repo.fingerprint())
++    }
++    @Test fun verifyCorrectionJourney():Unit=runBlocking {
++        marker();val before=JSONObject(File(context.filesDir,"qa-led02-maestro.json").readText())
++        val result=File(context.filesDir,"qa-led02-maestro-verified.json");check(!result.exists())
++        val initialEntries=before.getJSONArray("entries").objects();val initialDocs=before.getJSONArray("allDocuments").objects();val cash=before.getString("cash")
++        repo.db.withTransaction {
++            val s=repo.snapshot();assertEquals("en",s.setting("language","en"));assertEquals("dark",s.setting("theme","dark"));assertEquals("EGP",s.setting("currency","EGP"))
++            val added=s.entries.filter { it.id !in initialEntries.map { row->row.getString("id") } };assertEquals(7,added.size)
++            val expected=listOf(
++                Triple("LED02 basket",EntryKind.EXPENSE,listOf(Posting(cash,-555,Currency.EGP),Posting("food:EGP",333,Currency.EGP,"food:EGP"),Posting("transport:EGP",222,Currency.EGP,"transport:EGP"))),
++                Triple("LED02 partial",EntryKind.REFUND,listOf(Posting(cash,111,Currency.EGP),Posting("food:EGP",-111,Currency.EGP,"food:EGP"))),
++                Triple("LED02 revised basket",EntryKind.EXPENSE,listOf(Posting(cash,-444,Currency.EGP),Posting("food:EGP",333,Currency.EGP,"food:EGP"),Posting("transport:EGP",111,Currency.EGP,"transport:EGP"))),
++                Triple("LED02 remaining",EntryKind.REFUND,listOf(Posting(cash,222,Currency.EGP),Posting("food:EGP",-222,Currency.EGP,"food:EGP"))),
++                Triple("LED02 corrected meal",EntryKind.EXPENSE,listOf(Posting(cash,-412,Currency.EGP),Posting("food:EGP",412,Currency.EGP,"food:EGP"))))
++            val order=compareBy<Posting> { it.accountId }.thenBy { it.signedMinor }
++            for((note,kind,postings) in expected) {
++                val e=added.single { it.note==note };assertEquals(kind,e.kind);assertEquals(postings.sortedWith(order),e.postings.sortedWith(order));e.validate(s.accounts.map { it.domain() }.associateBy { it.id })
++                assertEquals(listOf(when(note){"LED02 basket"->"Split";"LED02 partial","LED02 remaining"->"Returns";else->"Reviewed"}),s.tags(e.id))
++            }
++            for((oldNote,newNote,reason) in listOf(Triple("LED02 basket","LED02 revised basket","Receipt totals"),Triple("LED01 meal","LED02 corrected meal","Receipt amount"))) {
++                val old=s.entries.single { it.note==oldNote };val replacement=added.single { it.note==newNote };val reversal=added.single { it.reversesId==old.id }
++                assertEquals(EntryKind.REVERSAL,reversal.kind);assertEquals(old.postings.map { it.copy(signedMinor=-it.signedMinor) }.sortedWith(order),reversal.postings.sortedWith(order))
++                assertEquals(old.evidenceId,replacement.evidenceId);assertEquals(old.fxSnapshotId,replacement.fxSnapshotId)
++                val audit=s.docs("correction").map { JSONObject(it.payload) }.single { it.getString("original")==old.id }
++                assertEquals(replacement.id,audit.getString("corrected"));assertEquals(reason,audit.getString("reason"))
++            }
++            val changes=expected.flatMap { it.third }+added.filter { it.kind==EntryKind.REVERSAL }.flatMap { it.postings }
++            val previous=initialEntries.map(JsonCodec::readEntry)
++            for(a in s.accounts)assertEquals("Unexpected balance: ${a.id}",Math.addExact(Ledger.balance(a.id,previous),changes.filter { it.accountId==a.id }.fold(0L){n,p->Math.addExact(n,p.signedMinor)}),s.balance(a.id))
++            assertEquals(11377L,s.balance(cash))
++            assertEquals(2537L,FinancialReports.total(s.accounts.map { it.domain() },s.entries,s.fxSnapshots(),AccountType.INCOME,Currency.EGP).amount.minor)
++            assertEquals(550L,FinancialReports.total(s.accounts.map { it.domain() },s.entries,s.fxSnapshots(),AccountType.EXPENSE,Currency.EGP).amount.minor)
++            val addedDocs=s.documents.filter { it.id !in initialDocs.map { row->row.getString("id") } };assertEquals(7,addedDocs.size)
++            assertEquals(5,addedDocs.count { it.kind=="entrymeta" });assertEquals(2,addedDocs.count { it.kind=="correction" })
++            for(id in listOf("setting:language","setting:theme")) {
++                check(repo.dao.document(id)==s.documents.singleOrNull { it.id==id });val old=initialDocs.singleOrNull { it.getString("id")==id }
++                if(old==null)repo.dao.deleteDocument(id)else repo.dao.document(DocumentRow(id,old.getString("kind"),old.getString("payload"),old.getLong("updatedAt")))
++            }
++            val bytes=repo.exportJson();val current=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
++            assertEquals(before.getJSONArray("accounts").toString(),current.getJSONArray("accounts").toString())
++            assertEquals(initialEntries.map { it.toString() }.sorted(),current.getJSONArray("entries").objects().filter { it.getString("id") !in added.map { e->e.id } }.map { it.toString() }.sorted())
++            assertEquals(initialDocs.map { it.toString() }.sorted(),repo.dao.documents().filter { it.id !in addedDocs.map { row->row.id } }.map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt).toString() }.sorted())
++        }
++        result.writeText(JSONObject().put("verified",true).put("newEntries",7).put("cashMinor",11377).put("incomeMinor",2537).put("expenseMinor",550).put("priorAccountsEntriesAndDocumentsUnchanged",true).toString())
++    }
+     @Test fun prepareReconciliationJourney():Unit=runBlocking {
+         marker();check(File(context.filesDir,"qa-acc02-maestro-verified.json").isFile)
+         val file=File(context.filesDir,"qa-acc03-maestro.json");check(!file.exists())
+diff --git a/app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt b/app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt
+index 83736ba..29db849 100644
+--- a/app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt
+@@ -42,6 +42,122 @@ class PersonalFinanceIntegrationTest {
+         assertTrue(runCatching { repo.correctPayment(replacement.id,"bank","transport",4000,EntryKind.EXPENSE,"Invalid",at,"Invalid tags","bad",List(21){"t$it"}) }.isFailure)
+         assertEquals(97000L,repo.snapshot().balance("bank"));assertFalse(repo.snapshot().entries.any { it.reversesId==replacement.id })
+     }
++    @Test fun partialAndFullRefundsReduceOnlyTheirNativeSplitCategory()=runBlocking {
++        val at=Instant.parse("2026-10-20T12:00:00Z");val day=LocalDate.parse("2026-10-20")
++        for(cur in Currency.entries)for(type in listOf(AccountType.ASSET,AccountType.LIABILITY)) {
++            val id="refund-$cur-$type";val opening=if(type==AccountType.ASSET)100000L else -100000L
++            repo.createAccount(id,cur,type,opening,if(type==AccountType.ASSET)PaymentMethod.DEBIT else PaymentMethod.CREDIT,null,id)
++            repo.split(id,listOf("food" to Money.parse("٣٫٣٣",cur).minor,"transport" to Money.parse("2.22",cur).minor),"Receipt",at,"split-$id")
++            val original=repo.snapshot().entries.single { it.idempotencyKey=="split-$id" }
++            assertEquals(opening-555,repo.snapshot().balance(id))
++            repo.postPayment(id,"food",111,EntryKind.REFUND,"Partial refund",at,"partial-$id")
++            var s=repo.snapshot();val scope=ReportScope(day,day,id,"food")
++            assertEquals(222L,FinancialReports.total(s.accounts.map { it.domain() },s.entries,emptyList(),AccountType.EXPENSE,cur,scope).amount.minor)
++            repo.postPayment(id,"food",222,EntryKind.REFUND,"Remaining refund",at,"full-$id")
++            s=repo.snapshot();assertEquals(opening-222,s.balance(id));assertEquals(original,s.entries.single { it.id==original.id })
++            val refund=s.entries.single { it.idempotencyKey=="full-$id" }
++            assertEquals(listOf(Posting(id,222,cur),Posting("food:$cur",-222,cur,"food:$cur")).sortedBy { it.accountId },refund.postings.sortedBy { it.accountId })
++            for((category,expected) in listOf("food" to 0L,"transport" to 222L)) {
++                val total=FinancialReports.total(s.accounts.map { it.domain() },s.entries,emptyList(),AccountType.EXPENSE,cur,scope.copy(categoryId=category))
++                assertTrue(total.complete);assertEquals(expected,total.amount.minor)
++            }
++            assertEquals(0L,FinancialReports.total(s.accounts.map { it.domain() },s.entries,emptyList(),AccountType.INCOME,cur,scope.copy(categoryId=null)).amount.minor)
++        }
++    }
++    @Test fun correctionsRetainExactSourcesRevisionsTagsAndRollbackInvalidReplacements()=runBlocking {
++        val at=Instant.parse("2026-10-20T10:00:00Z")
++        repo.createAccount("Euro",Currency.EUR,AccountType.ASSET,100000,PaymentMethod.DEBIT,null,"euro")
++        val quote=FxSnapshot("receipt-rate","fixture",at,at,null,mapOf(Currency.USD to java.math.BigDecimal.ONE,Currency.EUR to java.math.BigDecimal("1.25"),Currency.EGP to java.math.BigDecimal("50")))
++        repo.saveFx(quote)
++        repo.dao.document(DocumentRow("receipt-source","source",JSONObject().put("text","Synthetic original receipt").toString()))
++        repo.dao.document(DocumentRow("receipt-revision","transcriptRevision",JSONObject().put("before","Synthetic old").put("after","Synthetic reviewed").toString()))
++        repo.postPayment("euro","food",500,EntryKind.EXPENSE,"Original meal",at,"original-meal","receipt-source",listOf("Work","رحلة"))
++        val euro=repo.snapshot().accounts.single { it.id=="euro" }.domain()
++        val food=repo.snapshot().accounts.single { it.id=="food:EUR" }.domain();val transport=repo.snapshot().accounts.single { it.id=="transport:EUR" }.domain()
++        repo.post(Ledger.splitPayment("original-split","original-split",euro,listOf(food to Money(333,Currency.EUR),transport to Money(222,Currency.EUR)),at,"Original split",quote.id).copy(evidenceId="receipt-source"))
++        repo.setEntryTags("original-split",listOf("Receipt","إيصال"))
++        val before=repo.snapshot();val meal=before.entries.single { it.idempotencyKey=="original-meal" };val split=before.entries.single { it.id=="original-split" }
++        val protected=before.documents.filter { it.id in listOf("receipt-source","receipt-revision","entrymeta:${meal.id}","entrymeta:${split.id}") };assertEquals(4,protected.size)
++        repo.saveFx(quote.copy(id="newer-receipt-rate",effectiveAt=at.plusSeconds(1800),fetchedAt=at.plusSeconds(1800),perUsd=quote.perUsd+(Currency.EGP to java.math.BigDecimal("55"))))
++        repo.correctPayment(meal.id,"euro","transport",600,EntryKind.EXPENSE,"Reviewed meal",at.plusSeconds(3600),"Receipt","meal-fixed",listOf("Reviewed"))
++        repo.correctSplit(split.id,"euro",listOf("food" to 333L,"transport" to 111L),"Reviewed split",at.plusSeconds(3600),"Receipt","split-reviewed",listOf("مراجع"))
++        var s=repo.snapshot();assertEquals(98956L,s.balance("euro"))
++        val fixed=s.entries.single { it.idempotencyKey=="correction:meal-fixed" };val fixedSplit=s.entries.single { it.idempotencyKey=="correction:split-reviewed" }
++        val postingOrder=compareBy<Posting> { it.accountId }.thenBy { it.signedMinor }
++        assertEquals(listOf(Posting("euro",-600,Currency.EUR),Posting("transport:EUR",600,Currency.EUR,"transport:EUR")).sortedWith(postingOrder),fixed.postings.sortedWith(postingOrder))
++        assertEquals(listOf(Posting("euro",-444,Currency.EUR),Posting("food:EUR",333,Currency.EUR,"food:EUR"),Posting("transport:EUR",111,Currency.EUR,"transport:EUR")).sortedWith(postingOrder),fixedSplit.postings.sortedWith(postingOrder))
++        assertEquals(quote.id,fixed.fxSnapshotId);assertEquals(quote.id,fixedSplit.fxSnapshotId)
++        assertEquals(listOf("Reviewed"),s.tags(fixed.id));assertEquals(listOf("مراجع"),s.tags(fixedSplit.id))
++        for((old,replacement,key) in listOf(Triple(meal,fixed,"meal-fixed"),Triple(split,fixedSplit,"split-reviewed"))) {
++            assertEquals(old,s.entries.single { it.id==old.id });assertEquals(old.evidenceId,replacement.evidenceId)
++            val reversal=s.entries.single { it.reversesId==old.id };assertEquals(EntryKind.REVERSAL,reversal.kind)
++            val order=compareBy<Posting> { it.accountId }.thenBy { it.signedMinor }
++            assertEquals(old.postings.map { it.copy(signedMinor=-it.signedMinor) }.sortedWith(order),reversal.postings.sortedWith(order))
++            val audit=JSONObject(s.documents.single { it.id=="correction:$key" }.payload)
++            assertEquals(old.id,audit.getString("original"));assertEquals(replacement.id,audit.getString("corrected"));assertEquals("Receipt",audit.getString("reason"))
++        }
++        repo.correctPayment(fixed.id,"bank","transport",600,EntryKind.EXPENSE,"Changed native account",at.plusSeconds(86400),"Different currency","moved",listOf("Moved"))
++        s=repo.snapshot();val moved=s.entries.single { it.idempotencyKey=="correction:moved" }
++        assertEquals(listOf(Posting("bank",-600,Currency.EGP),Posting("transport:EGP",600,Currency.EGP,"transport:EGP")).sortedWith(postingOrder),moved.postings.sortedWith(postingOrder))
++        assertEquals("newer-receipt-rate",moved.fxSnapshotId);assertEquals("receipt-source",moved.evidenceId)
++        assertEquals(99556L,s.balance("euro"));assertEquals(99400L,s.balance("bank"))
++        suspend fun reject(label:String,block:suspend()->Unit) { val fingerprint=repo.fingerprint();assertTrue(label,runCatching { block() }.isFailure);assertEquals(label,fingerprint,repo.fingerprint()) }
++        reject("Blank reason") { repo.correctPayment(moved.id,"bank","food",1,EntryKind.EXPENSE,"Invalid",at,"","blank",emptyList()) }
++        reject("Zero amount") { repo.correctPayment(moved.id,"bank","food",0,EntryKind.EXPENSE,"Invalid",at,"Invalid","zero",emptyList()) }
++        reject("Wrong kind") { repo.correctPayment(moved.id,"bank","food",1,EntryKind.TRANSFER,"Invalid",at,"Invalid","kind",emptyList()) }
++        reject("Missing account") { repo.correctPayment(moved.id,"missing","food",1,EntryKind.EXPENSE,"Invalid",at,"Invalid","account",emptyList()) }
++        reject("Late invalid tags") { repo.correctPayment(moved.id,"bank","food",1,EntryKind.EXPENSE,"Invalid",at,"Invalid","tags",List(21){"t$it"}) }
++        reject("No parts") { repo.correctSplit(fixedSplit.id,"euro",emptyList(),"Invalid",at,"Invalid","empty",emptyList()) }
++        reject("Negative part") { repo.correctSplit(fixedSplit.id,"euro",listOf("food" to -1L),"Invalid",at,"Invalid","negative",emptyList()) }
++        reject("Missing category") { repo.correctSplit(fixedSplit.id,"euro",listOf("missing" to 1L),"Invalid",at,"Invalid","category",emptyList()) }
++        reject("Too many parts") { repo.correctSplit(fixedSplit.id,"euro",List(101){"food" to 1L},"Invalid",at,"Invalid","many",emptyList()) }
++        reject("Overflow") { repo.correctSplit(fixedSplit.id,"euro",listOf("food" to Long.MAX_VALUE,"transport" to 1L),"Invalid",at,"Invalid","overflow",emptyList()) }
++        reject("Late invalid split tags") { repo.correctSplit(fixedSplit.id,"euro",listOf("food" to 1L),"Invalid",at,"Invalid","split-tags",List(21){"t$it"}) }
++        s=repo.snapshot();for(row in protected)assertEquals(row,s.documents.single { it.id==row.id })
++        val fingerprint=repo.fingerprint();db.close();db=Room.databaseBuilder(context,VaultDatabase::class.java,name).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){35})).build();repo=VaultRepository(db)
++        assertEquals(fingerprint,repo.fingerprint())
++    }
++    @Test fun correctionReasonBoundsAreActionableAndAtomic()=runBlocking {
++        val at=Instant.now();repo.postPayment("bank","food",500,EntryKind.EXPENSE,"Meal",at,"reason-meal")
++        repo.split("bank",listOf("food" to 333L,"transport" to 222L),"Split",at,"reason-split")
++        val meal=repo.snapshot().entries.single { it.idempotencyKey=="reason-meal" };val split=repo.snapshot().entries.single { it.idempotencyKey=="reason-split" }
++        for(reason in listOf("","   ","r".repeat(501)))for(isSplit in listOf(false,true)) {
++            val before=repo.fingerprint()
++            val failure=runCatching {
++                if(isSplit)repo.correctSplit(split.id,"bank",listOf("food" to 333L,"transport" to 111L),"Reviewed",at,reason,"reason-split-invalid",emptyList())
++                else repo.correctPayment(meal.id,"bank","food",600,EntryKind.EXPENSE,"Reviewed",at,reason,"reason-meal-invalid",emptyList())
++            }.exceptionOrNull()
++            assertTrue(failure is IllegalArgumentException);assertEquals("Enter a correction reason, up to 500 characters.",failure?.message);assertEquals(before,repo.fingerprint())
++        }
++        val reason="r".repeat(500)
++        repo.correctPayment(meal.id,"bank","food",600,EntryKind.EXPENSE,"Reviewed",at,reason,"reason-meal-valid",emptyList())
++        repo.correctSplit(split.id,"bank",listOf("food" to 333L,"transport" to 111L),"Reviewed",at,reason,"reason-split-valid",emptyList())
++        assertEquals(98956L,repo.snapshot().balance("bank"));assertTrue(repo.snapshot().docs("correction").all { JSONObject(it.payload).getString("reason")==reason })
++    }
++    @Test fun paymentCorrectionCannotUseAnUnrelatedArchivedCategory()=runBlocking {
++        val at=Instant.now();val s=repo.snapshot()
++        val template=Ledger.payment("archived-meal","archived-meal",s.accounts.single { it.id=="bank" }.domain(),s.accounts.single { it.id=="food:EGP" }.domain(),Money(500,Currency.EGP),EntryKind.EXPENSE,"Meal",at)
++        repo.post(template.copy(postings=template.postings.map { it.copy(categoryId=null) }))
++        repo.post(template.copy(id="misleading-meal",idempotencyKey="misleading-meal",postings=template.postings.map { it.copy(categoryId=it.categoryId?.let { "health:EGP" }) }))
++        val old=repo.snapshot().entries.single { it.idempotencyKey=="archived-meal" };repo.archiveCategory("health",true)
++        val before=repo.fingerprint()
++        assertTrue("Unrelated archived category must not receive new spending through misleading metadata",runCatching { repo.correctPayment("misleading-meal","bank","health",600,EntryKind.EXPENSE,"Wrong",at,"Wrong category","archived-new",emptyList()) }.isFailure)
++        assertEquals(before,repo.fingerprint());repo.archiveCategory("food",true)
++        repo.correctPayment(old.id,"bank","food",600,EntryKind.EXPENSE,"Retained history",at,"Receipt","archived-retained",emptyList())
++        assertEquals(98900L,repo.snapshot().balance("bank"));assertEquals(old,repo.snapshot().entries.single { it.id==old.id })
++    }
++    @Test fun splitCorrectionCannotAddAnUnrelatedArchivedCategory()=runBlocking {
++        val at=Instant.now();val s=repo.snapshot()
++        val template=Ledger.splitPayment("archived-split","archived-split",s.accounts.single { it.id=="bank" }.domain(),listOf(s.accounts.single { it.id=="food:EGP" }.domain() to Money(333,Currency.EGP),s.accounts.single { it.id=="transport:EGP" }.domain() to Money(222,Currency.EGP)),at,"Split")
++        repo.post(template.copy(postings=template.postings.map { it.copy(categoryId=null) }))
++        repo.post(template.copy(id="misleading-split",idempotencyKey="misleading-split",postings=template.postings.map { it.copy(categoryId=it.categoryId?.let { "health:EGP" }) }))
++        val old=repo.snapshot().entries.single { it.idempotencyKey=="archived-split" };repo.archiveCategory("health",true)
++        val before=repo.fingerprint()
++        assertTrue("Unrelated archived split category must not receive new spending through misleading metadata",runCatching { repo.correctSplit("misleading-split","bank",listOf("food" to 333L,"health" to 111L),"Wrong",at,"Wrong category","split-archived-new",emptyList()) }.isFailure)
++        assertEquals(before,repo.fingerprint());repo.archiveCategory("food",true)
++        repo.correctSplit(old.id,"bank",listOf("food" to 333L,"transport" to 111L),"Retained history",at,"Receipt","split-archived-retained",emptyList())
++        assertEquals(99001L,repo.snapshot().balance("bank"));assertEquals(old,repo.snapshot().entries.single { it.id==old.id })
++    }
+     @Test fun archivedCategoryKeepsHistoryAndRejectsNewMoneyUntilRestored()=runBlocking {
+         repo.postPayment("bank","food",1000,EntryKind.EXPENSE,"Before archive",Instant.now())
+         repo.archiveCategory("food",true)
+diff --git a/app/src/main/java/com/saldovault/app/Editors.kt b/app/src/main/java/com/saldovault/app/Editors.kt
+index 67fe716..e8e01b9 100644
+--- a/app/src/main/java/com/saldovault/app/Editors.kt
++++ b/app/src/main/java/com/saldovault/app/Editors.kt
+@@ -39,11 +39,12 @@ import java.util.UUID
+     var note by rememberSaveable { mutableStateOf(original?.note?:"") }
+     var tags by rememberSaveable { mutableStateOf(original?.let { s.tags(it.id).joinToString(", ") }?:"") }
+     var reason by rememberSaveable { mutableStateOf("") }
++    var saveError by rememberSaveable { mutableStateOf<String?>(null) };val arabic=LocalArabic.current
+     val zone=ZoneId.of("Africa/Cairo")
+     var date by rememberSaveable { mutableStateOf(original?.occurredAt?.atZone(zone)?.toLocalDate()?.toString()?:LocalDate.now(zone).toString()) }
+     val entryKey=rememberSaveable { UUID.randomUUID().toString() }
+     LaunchedEffect(s.entries.size,entryKey){if(s.entries.any { it.idempotencyKey==if(original==null)entryKey else"correction:$entryKey" })close()}
+-    Editor(if(original==null)tr("Add transaction","إضافة معاملة")else tr("Correct transaction","تصحيح المعاملة"),close,{model.execute(onSuccess=close) {
++    Editor(if(original==null)tr("Add transaction","إضافة معاملة")else tr("Correct transaction","تصحيح المعاملة"),close,{saveError=null;model.clearMessage();model.execute(onSuccess=close,onFailure={saveError=operationFailureMessage(it.message,arabic)}) {
+         val a=s.accounts.first { it.id==account };val value=Money.parse(amount,Currency.valueOf(a.currency));require(value.minor>0)
+         val day=LocalDate.parse(Digits.normalize(date));require(day<=LocalDate.now(zone))
+         val at=if(original!=null&&day==original.occurredAt.atZone(zone).toLocalDate())original.occurredAt else if(day==LocalDate.now(zone))Instant.now()else day.atTime(12,0).atZone(zone).toInstant()
+@@ -51,15 +52,15 @@ import java.util.UUID
+         val text=note.ifBlank { if(kind=="INCOME")"Income"else s.categoryRows().first { it.id==category }.english }
+         if(original==null)model.repo.postPayment(account,category,value.minor,EntryKind.valueOf(kind),text,at,key=entryKey,tags=parsedTags)
+         else model.repo.correctPayment(original.id,account,category,value.minor,EntryKind.valueOf(kind),text,at,reason,entryKey,parsedTags)
+-    }}) {
+-        Choice(tr("Type","النوع"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","استرداد"))){kind=it}
+-        Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it}
+-        Field(tr("Amount in account currency","المبلغ بعملة الحساب")+" · "+(s.accounts.firstOrNull { it.id==account }?.currency?:""),amount,{amount=it},numeric=true)
+-        Field(tr("Merchant or note","التاجر أو ملاحظة"),note,{note=it})
+-        if(kind!="INCOME")Choice(tr("Category","الفئة"),category,categoryOptions(s,original!=null||kind=="REFUND")){category=it}
+-        Field(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it})
+-        Field(tr("Tags · optional · comma separated","وسوم · اختياري · مفصولة بفاصلة"),tags,{tags=it})
+-        if(original!=null){Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it});Caption(tr("The original stays in history. The reversal and corrected record save together.","يظل الأصل في التاريخ. يُحفظ العكس والقيد الصحيح معاً."))}
++    }},error=saveError) {
++        Choice(tr("Type","النوع"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","استرداد"))){kind=it;saveError=null}
++        Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it;saveError=null}
++        Field(tr("Amount in account currency","المبلغ بعملة الحساب")+" · "+(s.accounts.firstOrNull { it.id==account }?.currency?:""),amount,{amount=it;saveError=null},numeric=true)
++        Field(tr("Merchant or note","التاجر أو ملاحظة"),note,{note=it;saveError=null})
++        if(kind!="INCOME")Choice(tr("Category","الفئة"),category,categoryOptions(s,original!=null||kind=="REFUND")){category=it;saveError=null}
++        Field(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it;saveError=null})
++        Field(tr("Tags · optional · comma separated","وسوم · اختياري · مفصولة بفاصلة"),tags,{tags=it;saveError=null})
++        if(original!=null){Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it;saveError=null});Caption(tr("The original stays in history. The reversal and corrected record save together.","يظل الأصل في التاريخ. يُحفظ العكس والقيد الصحيح معاً."))}
+     }
+ }
+ @Composable fun TransferEditor(s:VaultState,model:VaultModel,close:()->Unit) {
+diff --git a/app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt b/app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt
+index d6ef257..2729a1d 100644
+--- a/app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt
++++ b/app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt
+@@ -26,6 +26,8 @@ internal fun operationFailureMessage(raw:String?,arabic:Boolean):String = when {
+     arabic&&raw=="Use short nicknames, without card numbers, PINs or passwords."->"استخدم أسماء مختصرة، دون أرقام بطاقات أو رموز سرية أو كلمات مرور."
+     arabic&&raw=="Restore the account before editing its payment methods."->"استعد الحساب قبل تعديل طرق الدفع الخاصة به."
+     arabic&&raw=="A statement reference or reason is required"->"اكتب مرجع كشف الحساب أو سبب المطابقة."
++    arabic&&raw=="Enter a correction reason, up to 500 characters."->"اكتب سبب التصحيح، حتى ٥٠٠ حرف."
++    arabic&&raw=="Choose an active category"->"اختر فئة نشطة."
+     arabic&&raw=="Your records changed while the backup was being checked. Nothing was replaced. Retry restore."->"تغيرت بياناتك أثناء التحقق من النسخة. لم تُستبدل أي بيانات. أعد محاولة الاستعادة."
+     else->raw
+ }
+diff --git a/app/src/main/java/com/saldovault/app/SplitEditor.kt b/app/src/main/java/com/saldovault/app/SplitEditor.kt
+index 83fc3ac..f302c27 100644
+--- a/app/src/main/java/com/saldovault/app/SplitEditor.kt
++++ b/app/src/main/java/com/saldovault/app/SplitEditor.kt
+@@ -19,28 +19,29 @@ import java.util.UUID
+     var note by rememberSaveable { mutableStateOf(original?.note?:"") }
+     var date by rememberSaveable { mutableStateOf(original?.occurredAt?.atZone(zone)?.toLocalDate()?.toString()?:LocalDate.now(zone).toString()) }
+     var tags by rememberSaveable { mutableStateOf(original?.let { s.tags(it.id).joinToString(", ") }?:"") };var reason by rememberSaveable { mutableStateOf("") }
++    var saveError by rememberSaveable { mutableStateOf<String?>(null) };val arabic=LocalArabic.current
+     var encoded by rememberSaveable { mutableStateOf(JSONArray((original?.postings?.filter { p->s.accounts.any { it.id==p.accountId&&it.type=="EXPENSE" } }?.map { p->(s.categoryRows().first { "${it.id}:${p.currency}"==p.accountId }.id) to BigDecimal.valueOf(p.signedMinor,2).toPlainString() }?:listOf("food" to "","transport" to "")).map { (category,amount)->JSONObject().put("id",UUID.randomUUID().toString()).put("category",category).put("amount",amount) }).toString()) }
+     val parts=JSONArray(encoded).objects();val operationKey=rememberSaveable { UUID.randomUUID().toString() }
+     val currency=Currency.valueOf(s.accounts.firstOrNull { it.id==account }?.currency?:"EGP")
+-    fun change(index:Int,field:String,value:String){val rows=JSONArray(encoded);rows.getJSONObject(index).put(field,value);encoded=rows.toString()}
+-    Editor(if(original==null)tr("Split purchase","تقسيم مصروف")else tr("Correct split purchase","تصحيح مصروف مقسم"),close,{model.execute(onSuccess=close) {
++    fun change(index:Int,field:String,value:String){val rows=JSONArray(encoded);rows.getJSONObject(index).put(field,value);encoded=rows.toString();saveError=null}
++    Editor(if(original==null)tr("Split purchase","تقسيم مصروف")else tr("Correct split purchase","تصحيح مصروف مقسم"),close,{saveError=null;model.clearMessage();model.execute(onSuccess=close,onFailure={saveError=operationFailureMessage(it.message,arabic)}) {
+         val amounts=parts.map { it.getString("category") to Money.parse(it.getString("amount"),currency).minor };require(note.isNotBlank())
+         val day=LocalDate.parse(Digits.normalize(date));require(day<=LocalDate.now(zone));val at=if(original!=null&&day==original.occurredAt.atZone(zone).toLocalDate())original.occurredAt else if(day==LocalDate.now(zone))Instant.now()else day.atTime(12,0).atZone(zone).toInstant()
+         val validTags=EntryTags.validate(tags.split(',', '،').map(String::trim).filter(String::isNotBlank))
+         if(original!=null)model.repo.correctSplit(original.id,account,amounts,note,at,reason,operationKey,validTags)
+         else model.repo.db.withTransaction { model.repo.split(account,amounts,note,at,operationKey);model.repo.setEntryTags(requireNotNull(model.repo.dao.entryByKey(operationKey)).id,validTags) }
+-    }}) {
+-        Choice(tr("Paid from","تم الدفع من"),account,accountOptions(s)){account=it}
++    }},error=saveError) {
++        Choice(tr("Paid from","تم الدفع من"),account,accountOptions(s)){account=it;saveError=null}
+         parts.forEachIndexed { index,part->key(part.getString("id")) {
+             Text(tr("Part ","الجزء ")+(index+1))
+             Choice(tr("Category","الفئة"),part.getString("category"),categoryOptions(s,original!=null)){change(index,"category",it)}
+             Field(tr("Amount","المبلغ")+" · $currency",part.getString("amount"),{change(index,"amount",it)},numeric=true)
+-            if(parts.size>1)TextButton(onClick={val rows=JSONArray(encoded);rows.remove(index);encoded=rows.toString()}){Text(tr("Remove part","حذف الجزء"))}
++            if(parts.size>1)TextButton(onClick={val rows=JSONArray(encoded);rows.remove(index);encoded=rows.toString();saveError=null}){Text(tr("Remove part","حذف الجزء"))}
+         } }
+-        OutlinedButton(colors=readableOutlinedButtonColors(),enabled=parts.size<100,onClick={val rows=JSONArray(encoded);rows.put(JSONObject().put("id",UUID.randomUUID().toString()).put("category",s.categoryRows().firstOrNull { it.archivedAt==null }?.id?:"food").put("amount",""));encoded=rows.toString()}){Text(tr("Add category part","إضافة جزء لفئة"))}
++        OutlinedButton(colors=readableOutlinedButtonColors(),enabled=parts.size<100,onClick={val rows=JSONArray(encoded);rows.put(JSONObject().put("id",UUID.randomUUID().toString()).put("category",s.categoryRows().firstOrNull { it.archivedAt==null }?.id?:"food").put("amount",""));encoded=rows.toString();saveError=null}){Text(tr("Add category part","إضافة جزء لفئة"))}
+         runCatching { parts.fold(0L){n,p->Math.addExact(n,Money.parse(p.getString("amount"),currency).minor)} }.getOrNull()?.let { Text(tr("One total debit: ","إجمالي خصم واحد: ")+money(it,currency)) }
+-        Field(tr("Merchant or note","التاجر أو ملاحظة"),note,{note=it});Field(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it});Field(tr("Tags · optional · comma separated","وسوم · اختياري · مفصولة بفاصلة"),tags,{tags=it})
+-        if(original!=null)Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it})
++        Field(tr("Merchant or note","التاجر أو ملاحظة"),note,{note=it;saveError=null});Field(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it;saveError=null});Field(tr("Tags · optional · comma separated","وسوم · اختياري · مفصولة بفاصلة"),tags,{tags=it;saveError=null})
++        if(original!=null)Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it;saveError=null})
+         Caption(tr("All category parts and the account debit save together. Correcting retains the original and its evidence.","تُحفظ كل الأجزاء وخصم الحساب معاً. يحتفظ التصحيح بالأصل ودليله."))
+     }
+ }
+diff --git a/app/src/main/java/com/saldovault/app/Ui.kt b/app/src/main/java/com/saldovault/app/Ui.kt
+index 3d5101f..5fc5e73 100644
+--- a/app/src/main/java/com/saldovault/app/Ui.kt
++++ b/app/src/main/java/com/saldovault/app/Ui.kt
+@@ -186,7 +186,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
+     Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().clickable(role=Role.Button) { expanded=true }) { Row(Modifier.heightIn(min=52.dp).padding(horizontal=12.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Text(label,modifier=Modifier.weight(1f));Text(options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر"),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f),textAlign=TextAlign.End);Text("⌄",color=MaterialTheme.colorScheme.onSurfaceVariant)} }
+     if(expanded)AlertDialog(onDismissRequest={expanded=false},title={Text(label)},text={Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()){options.forEach { (key,text)->Row(Modifier.fillMaxWidth().selectable(selected=key==value,role=Role.RadioButton,onClick={onChange(key);expanded=false}).padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically){RadioButton(selected=key==value,onClick=null);Text(text,color=MaterialTheme.colorScheme.onSurface,modifier=Modifier.weight(1f))}}}},confirmButton={TextButton(onClick={expanded=false}){Text(tr("Close","إغلاق"))}})
+ }
+-@Composable internal fun Editor(title:String,onClose:()->Unit,onSave:()->Unit,content:@Composable ColumnScope.()->Unit) { AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest=onClose,title={Text(title)},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)},confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick=onSave){Text(tr("Save","حفظ"))}},dismissButton={TextButton(onClick=onClose){Text(tr("Cancel","إلغاء"))}}) }
++@Composable internal fun Editor(title:String,onClose:()->Unit,onSave:()->Unit,error:String?=null,content:@Composable ColumnScope.()->Unit) { AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest=onClose,title={Column { Text(title);error?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall) } }},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)},confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick=onSave){Text(tr("Save","حفظ"))}},dismissButton={TextButton(onClick=onClose){Text(tr("Cancel","إلغاء"))}}) }
+ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { !it.archived }.map { it.id to "${it.name} · ${it.currency}" }
+ @Composable internal fun categoryOptions(s:VaultState,includeArchived:Boolean=false)=s.categoryRows().filter { includeArchived||it.archivedAt==null }.map { it.id to categoryName(it,LocalArabic.current) }
+ 
+diff --git a/app/src/main/java/com/saldovault/app/data/PersonalLedger.kt b/app/src/main/java/com/saldovault/app/data/PersonalLedger.kt
+index e034ace..690bf19 100644
+--- a/app/src/main/java/com/saldovault/app/data/PersonalLedger.kt
++++ b/app/src/main/java/com/saldovault/app/data/PersonalLedger.kt
+@@ -15,10 +15,11 @@ suspend fun VaultRepository.setEntryTags(entry:String,tags:List<String>)=db.with
+ /** One atomic correction: preserve the original, reverse it, then post the reviewed replacement. */
+ suspend fun VaultRepository.correctPayment(original:String,account:String,category:String,amount:Long,kind:EntryKind,note:String,at:Instant,reason:String,key:String,tags:List<String>)=db.withTransaction {
+     if(dao.countKey("correction:$key")>0)return@withTransaction
+-    require(reason.isNotBlank()&&reason.length<=500)
++    require(reason.isNotBlank()&&reason.length<=500) { "Enter a correction reason, up to 500 characters." }
+     val s=snapshot();val old=s.entries.first { it.id==original }
+     require(old.kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&s.entries.none { it.reversesId==original }) { "This record needs its original correction workflow" }
+     require(old.postings.count { p->s.accounts.any { it.id==p.accountId&&it.type=="EXPENSE" } }<=1) { "Use split correction to retain all categories" }
++    if(kind==EntryKind.EXPENSE)require(s.categoryRows().any { it.id==category&&(it.archivedAt==null||old.postings.any { p->p.accountId=="$category:${p.currency}" }) }) { "Choose an active category" }
+     reverse(original,reason)
+     val a=s.accounts.first { it.id==account }.domain()
+     require(kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&amount>0)
+@@ -35,9 +36,11 @@ suspend fun VaultRepository.correctPayment(original:String,account:String,catego
+ 
+ suspend fun VaultRepository.correctSplit(original:String,account:String,parts:List<Pair<String,Long>>,note:String,at:Instant,reason:String,key:String,tags:List<String>)=db.withTransaction {
+     if(dao.countKey("correction:$key")>0)return@withTransaction
+-    require(reason.isNotBlank()&&reason.length<=500&&parts.size in 1..100)
++    require(reason.isNotBlank()&&reason.length<=500) { "Enter a correction reason, up to 500 characters." }
++    require(parts.size in 1..100)
+     val s=snapshot();val old=s.entries.first { it.id==original }
+     require(old.kind==EntryKind.EXPENSE&&s.entries.none { it.reversesId==original })
++    require(parts.all { (id,_)->s.categoryRows().any { it.id==id&&(it.archivedAt==null||old.postings.any { p->p.accountId=="$id:${p.currency}" }) } }) { "Choose an active category" }
+     val a=s.accounts.first { it.id==account }.domain()
+     val categories=parts.map { (id,amount)->s.accounts.first { it.id=="$id:${a.currency}" }.domain() to Money(amount,a.currency) }
+     val oldAccount=s.accounts.first { row->old.postings.any { it.accountId==row.id }&&row.type in listOf("ASSET","LIABILITY") }
+diff --git a/app/src/test/java/com/saldovault/app/SetupAndAuthorizationTest.kt b/app/src/test/java/com/saldovault/app/SetupAndAuthorizationTest.kt
+index ddbe162..f339867 100644
+--- a/app/src/test/java/com/saldovault/app/SetupAndAuthorizationTest.kt
++++ b/app/src/test/java/com/saldovault/app/SetupAndAuthorizationTest.kt
+@@ -55,6 +55,12 @@ class SetupAndAuthorizationTest {
+         assertEquals(message,operationFailureMessage(message,false))
+         assertEquals("اكتب مرجع كشف الحساب أو سبب المطابقة.",operationFailureMessage(message,true))
+     }
++    @Test fun correctionValidationHasLocalizedActionableGuidance() {
++        for((en,ar) in listOf(
++            "Enter a correction reason, up to 500 characters." to "اكتب سبب التصحيح، حتى ٥٠٠ حرف.",
++            "Choose an active category" to "اختر فئة نشطة."
++        )) { assertEquals(en,operationFailureMessage(en,false));assertEquals(ar,operationFailureMessage(en,true)) }
++    }
+     @Test fun concurrentRestoreWriteHasLocalizedRecoveryGuidance() {
+         val message="Your records changed while the backup was being checked. Nothing was replaced. Retry restore."
+         assertEquals(message,operationFailureMessage(message,false))
+diff --git a/features_progress.html b/features_progress.html
+index fc04f50..8d52fa9 100644
+--- a/features_progress.html
++++ b/features_progress.html
+@@ -46,7 +46,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
+ <script type="application/json" id="feature-data">
+ {
+   "schema":1,
+-  "updatedAt":"2026-10-25T03:19:05.465029+00:00",
++  "updatedAt":"2026-10-25T03:45:38.852528+00:00",
+   "published":"0.1.0-dev.24 / code 24",
+   "working":"Development25 candidate: LED-02 splits, refunds and corrections",
+   "currentTicket":"LED-02",
+@@ -98,7 +98,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
+     ]},
+     {"id":"F06","name":"Exact ledger and record lifecycle","implementation":"Implemented; current financial gate still open","code":"app/src/main/java/com/saldovault/app/data/PersonalLedger.kt","summary":"Balanced integer-money records, refunds, splits, corrections and undo, without double income or expense.","tickets":[
+       {"id":"LED-01","title":"Qualify income, expense, transfers and repayments","status":"verified","accept":["Verify balanced postings per currency with integer minor units and exact FX arithmetic.","Own transfers and credit-card repayments do not create double income/expense; fees remain explicit."],"note":"Verified within stated scope: exact per-currency income/expense/transfer/repayment postings, explicit fees, no double cashflow and saved-rate historical totals. Three FX half-cent failures are corrected by final-only exact rounding. Four actual UI-created entries preserve all prior stored rows and every expected native balance; shared UX/localization and independent final gates remain open.","evidence":["docs/LED01_LEDGER.md","docs/evidence/led01-ledger/fx-red-01.xml","docs/evidence/led01-ledger/core-green-01.json","docs/evidence/led01-ledger/green-pins-01.json","docs/evidence/led01-ledger/test-green-pins-02.json","docs/evidence/led01-ledger/acceptance-01.json","docs/evidence/led01-ledger/native-green-01.json","docs/evidence/led01-ledger/maestro-en-01.xml","docs/evidence/led01-ledger/maestro-ar-01.xml","docs/evidence/led01-ledger/maestro-verify-01.json","docs/evidence/led01-ledger/runtime-pins-01.json","docs/evidence/led01-ledger/wallet-readback-01.json"],"scope":"Development25 source patch against6827166; exact shared FX fraction arithmetic,152core/32app JVM, frozen green01 debug API36 x86_64/4096-byte pages/font1.0. Native44/44, exact readback1/1 and Maestro English/dark74s/Arabic/light108s1/1 each,12 inspected originals. No signed25/ARM/full accessibility/large-history performance/speech acceptance."},
+-      {"id":"LED-02","title":"Qualify split, refund and correction transactions","status":"active","accept":["Split totals and rounding are exact; partial/full refunds reduce the correct expense.","Invalid replacements roll back atomically and retain original evidence, tags, revisions and reversal links."],"note":"Active next: inspect split/refund/correction implementations and exact expected values, preserve original evidence/tags/audit links, then qualify native atomicity and actual emulator journeys. LED-01 results do not establish this ticket."},
++      {"id":"LED-02","title":"Qualify split, refund and correction transactions","status":"active","accept":["Split totals and rounding are exact; partial/full refunds reduce the correct expense.","Invalid replacements roll back atomically and retain original evidence, tags, revisions and reversal links."],"note":"In progress: two archived-category correction failures are fixed; current green01 completes70 isolated native cases with exact refunds/replacements/evidence/rollback. Maestro then reproduces a hidden generic missing-reason error; wallet fingerprint remains unchanged. Localized dialog guidance is being qualified on green02. Split/refund/correction screen journeys and ticket acceptance remain pending.","evidence":["docs/LED02_CORRECTIONS.md","docs/evidence/led02-corrections/baseline-pins-02.json","docs/evidence/led02-corrections/native-baseline-01.json","docs/evidence/led02-corrections/green-pins-01.json","docs/evidence/led02-corrections/native-green-01.json","docs/evidence/led02-corrections/native-selection-review-01.json","docs/evidence/led02-corrections/maestro-validation-red-01.xml","docs/evidence/led02-corrections/rejected-verify-01.json","docs/evidence/led02-corrections/reason-jvm-red-01.xml"]},
+       {"id":"LED-03","title":"Verify undo, edit history and double-tap idempotency","status":"review","accept":["Repeated saves/retries cannot post twice; undo restores the intended balances and learned state.","Editing a posted source cannot silently rewrite prior money or duplicate it."]},
+       {"id":"LED-04","title":"Stress concurrent writes, overflow and query scale","status":"queued","accept":["Exercise concurrent capture/manual/worker writes, restore guards and overflow boundaries without loss.","Verify search/filter totals and representative 100,000-entry navigation/commit timings; separate emulator from hardware results."]}
+     ]},

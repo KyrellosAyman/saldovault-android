@@ -1,0 +1,41 @@
+# LED-02: Splits, refunds and corrections
+
+Status: verified within the green03 development25 debug scope below. Base is f8c85338a27da9c0e388a521af811e6ec78dcb4f. Published TEST24 is unchanged; shared UX/localization and all independent final gates stay open.
+
+The original criteria require exact split totals/refund allocation and atomic invalid-replacement refusal while retaining evidence, tags, revisions and reversal links. Shared UI/localization and independent final gates remain separate.
+
+## Repository baseline and fix
+
+Four added isolated encrypted-database tests run on SaldoVault_Feature_QA_API36 / emulator-18566, with the preceding LED-01 target APK. Baseline01 completes4 cases:2 pass and2 fail in11.244s. Both failures allow new spending in an unrelated archived category through a correction. Partial/full refunds and exact corrections/rollback already pass. The test-only baseline02 build succeeds in50s. The unused baseline01 build log also remains retained and has no runtime result.
+
+Two existing repository entry points now require an active expense category or the canonical expense account retained from the original postings. Historical archived-category correction remains supported; refunds retain their existing archived-category behavior. No money, schema, evidence, model or dependency format changes.
+
+The refund matrix covers EGP/EUR/USD across assets and liabilities. A555minor split is Food333/Transport222; Food refunds111 then222 remove only that category's333, leaving expense222 and the correct account balance. Correction checks assert complete replacement/reversal posting sets, original entries, sources/transcript revision and tags, exact audit links, same-day saved quotes, changed-currency/day quote selection,11 invalid replacements with full-fingerprint rollback, and encrypted reopen. Separate archive cases verify unrelated-category refusal and original-category retention.
+
+## Green01 build and native qualification
+
+Full build succeeds in192s.152 unchanged core JVM reports are reused;32 app JVM cases execute, zero failures/errors/skips. Lint has0errors/24warnings, and debug/test/R8 release compile succeeds. Frozen pins identify debug SHA2566155ee6f92ed36c05e5e3e96da330cfe3963756abac2d859bd915443cd17d3a6 and the matching test runner. Unsigned consumer ARM137742509/x86138926908bytes remain below150000000;11ELF libraries and ZIP16KB packaging pass perABI, with37 native/model/license entries byte-identical to LED-01. Internal debug is179736558bytes and is not a consumer deliverable.
+
+Native green01 completes70/70 cases in79.529s, zero failures/skips. The dispatch inadvertently selected all29 portable methods instead of the planned seven, causing a host assertion expecting48 to refuse after the actual passing runner completed. That refusal is retained and explained in native-selection-review-01.json. A separate source-method identity check confirms all70 actual cases and their isolated UUID-database/file fixtures. This establishes neither live Google nor whole recovery acceptance. Following regression dispatches must preserve the explicit planned method selection.
+
+Main synthetic-wallet preparation passes1/1 in0.756s, requiring the prior LED-01 receipt,10 existing entries, cash11489minor and English/dark/EGP. Its private preimage stays inside the emulator. The planned UI journey adds one555minor split, Food refunds111+222, a444minor corrected split and a412minor correction to the prior411minor meal, each through native controls. Its independent readback must require7 added entries,5 tag documents/2 correction audits, cash11377, income2537/expense550minor, every exact posting and all prior stored rows unchanged apart declared fixture setting restoration. These are expected values, not passed screen results.
+
+## Visible guidance and compatibility findings
+
+Maestro validation-red01 fails0/1 in31s: Save with an empty correction reason shows a generic snackbar behind the dialog. Its original image and native tree are retained; a separate full-wallet fingerprint verifier passes1/1 in0.391s. A new localized-guidance JVM test also fails as expected:12 cases,11 pass/1 fail in a20s build. The existing Editor now supports a fixed error under its title, used by EntryEditor and SplitEditor; input changes and retries clear it. Both correction entry points provide the same static reason guidance, with an Arabic mapping and unchanged1..500-character bounds. A native boundary control checks blank/whitespace/501 refusal and unchanged fingerprints, plus500-character acceptance for both paths.
+
+Green02 builds in180s with152 unchanged core reports reused/33 app JVM cases executed, zero failures/errors/skips and lint0errors/24warnings. Consumer sizes/alignment/37 payload comparisons remain unchanged. That candidate is not accepted: review identifies that its archived-category guard trusts optional category metadata. Supported records with absent metadata must retain their original category; misleading metadata must not authorize another archived category. The strengthened two native controls both fail against frozen green02 (metadata-red01:0/2), while the main synthetic wallet fingerprint again passes1/1 in0.439s. The final guard compares canonical posting account IDs instead. These failures and the51s test-only build/pins remain retained; green03 and the exact49-method regression selection are pending.
+
+## Green03 acceptance
+
+The final build succeeds in294s:152 unchanged core JVM reports reused/33 app JVM cases executed, zero failures/errors/skips; lint0errors/24warnings; debug/test/R8 compile passes. The exact49-method selection completes49/49 in112.048s with zero failures/skips, including optional-metadata retention/refusal, reason bounds, all exact replacement postings and original evidence/rollback controls. Whole-class selection is not substituted for its seven selected portable methods.
+
+Six separate Maestro flows each pass1/1: English reason validation27s, split69s, partial refund59s and split correction89s; Arabic/light remaining refund78s and single-record correction102s. All19 original540x1200 captures are inspected. The reason error is visible under the dialog title in English and Arabic and clears after editing. Save remains reachable above the actual keyboard. Current rejected-save fingerprint verification passes1/1 in1.526s; final wallet verification passes1/1 in1.078s.
+
+Independent readback requires exactly7 new entries: five financial records and two reversals, plus five tag documents/two correction audits. Food333minor is refunded111+222, the corrected split retains Food333/Transport111, and the original411minor meal is replaced by412. Cash ends11377EGPminor, income2537/expenses550. Every prior account, entry and document is preserved, including original tags and correction/reversal links; only the two declared fixture language/theme rows have their original payload/timestamps restored under transaction guards. No prepared wallet export leaves the emulator; the pulled receipt contains only verification summaries.
+
+Installed debug SHA256ff5ea9789952f2eb5c102068f6931ac1fd3f5b6f3c7314114c1bc249131cf494 matches frozen green03 and all relevant source hashes. Unsigned consumer ARM137742509/x86138926908bytes remain below150000000;11ELF libraries/ZIP16KB and37 unchanged native/model/license entries perABI pass. Runtime is API36x86_64/4096-byte pages/font1.0 with NVIDIA RTX5060Ti host graphics; the captured end-of-run crash buffer is empty. This is not new speech/GPU-inference acceptance.
+
+Shared findings remain explicit: Arabic editor originals show field/label clipping after IME refocus; details still expose full ISO timezone strings/long technical captions, and global feedback can duplicate inline guidance. These stay in UX-01. Built-in expense-account names remain English in Arabic details, tracked in L10N-01. Financial-ticket acceptance does not close the full screen/theme/font/TalkBack/keyboard/contrast matrix.
+
+Exact admission, source/output bindings, flows, originals and failed evidence are in [acceptance-03.json](evidence/led02-corrections/acceptance-03.json). Consumer artifacts are unsigned BUILD-ONLY candidates. No signed25, ARM runtime, full accessibility, natural mixed speech, live Drive or final production acceptance is claimed.

@@ -1,0 +1,798 @@
+- link "Skip to feature progress":
+  - /url: "#main"
+- complementary "Feature navigation":
+  - generic: SV
+  - text: SaldoVault
+  - generic: Feature register
+  - navigation:
+    - link "F05 Accounts, instruments and liabilities":
+      - /url: "#F05"
+      - generic: F05
+      - generic: Accounts, instruments and liabilities
+    - link "F06 Exact ledger and record lifecycle":
+      - /url: "#F06"
+      - generic: F06
+      - generic: Exact ledger and record lifecycle
+    - link "F07 Credit statements and payment allocation":
+      - /url: "#F07"
+      - generic: F07
+      - generic: Credit statements and payment allocation
+    - link "F08 Evidence and duplicate prevention":
+      - /url: "#F08"
+      - generic: F08
+      - generic: Evidence and duplicate prevention
+    - link "F04 First launch and permission lifecycle":
+      - /url: "#F04"
+      - generic: F04
+      - generic: First launch and permission lifecycle
+    - link "F01 Compact native app and navigation":
+      - /url: "#F01"
+      - generic: F01
+      - generic: Compact native app and navigation
+    - link "F02 English, Arabic and mixed-direction text":
+      - /url: "#F02"
+      - generic: F02
+      - generic: English, Arabic and mixed-direction text
+    - link "F03 Accessibility, themes and typography":
+      - /url: "#F03"
+      - generic: F03
+      - generic: Accessibility, themes and typography
+    - link "F14 Categories, icons and personal vocabulary":
+      - /url: "#F14"
+      - generic: F14
+      - generic: Categories, icons and personal vocabulary
+    - link "F15 Multi-currency valuation and automatic FX":
+      - /url: "#F15"
+      - generic: F15
+      - generic: Multi-currency valuation and automatic FX
+    - link "F16 Recurring bills, loans and mortgages":
+      - /url: "#F16"
+      - generic: F16
+      - generic: Recurring bills, loans and mortgages
+    - link "F17 Budgets and historical rollover":
+      - /url: "#F17"
+      - generic: F17
+      - generic: Budgets and historical rollover
+    - link "F18 Savings goals and account balance history":
+      - /url: "#F18"
+      - generic: F18
+      - generic: Savings goals and account balance history
+    - link "F19 Valuations, reimbursements and reusable plans":
+      - /url: "#F19"
+      - generic: F19
+      - generic: Valuations, reimbursements and reusable plans
+    - link "F20 Statistics, CSV and bilingual PDF reports":
+      - /url: "#F20"
+      - generic: F20
+      - generic: Statistics, CSV and bilingual PDF reports
+    - link "F13 Local extraction, Review and learning":
+      - /url: "#F13"
+      - generic: F13
+      - generic: Local extraction, Review and learning
+    - link "F09 Read-only financial SMS":
+      - /url: "#F09"
+      - generic: F09
+      - generic: Read-only financial SMS
+    - link "F11 Bundled compact offline speech":
+      - /url: "#F11"
+      - generic: F11
+      - generic: Bundled compact offline speech
+    - link "F12 Bilingual speech accuracy and speed":
+      - /url: "#F12"
+      - generic: F12
+      - generic: Bilingual speech accuracy and speed
+    - link "F10 Long voice capture and recovery":
+      - /url: "#F10"
+      - generic: F10
+      - generic: Long voice capture and recovery
+    - link "F21 Encrypted portable backup and recovery":
+      - /url: "#F21"
+      - generic: F21
+      - generic: Encrypted portable backup and recovery
+    - link "F23 Durable backup jobs and safe staging cleanup":
+      - /url: "#F23"
+      - generic: F23
+      - generic: Durable backup jobs and safe staging cleanup
+    - link "F24 Privacy, encryption and local protection":
+      - /url: "#F24"
+      - generic: F24
+      - generic: Privacy, encryption and local protection
+    - link "F25 Background schedules, failures and notifications":
+      - /url: "#F25"
+      - generic: F25
+      - generic: Background schedules, failures and notifications
+    - link "F22 Native Google Drive connection and copies":
+      - /url: "#F22"
+      - generic: F22
+      - generic: Native Google Drive connection and copies
+    - link "F26 Compatibility, performance and complete QA":
+      - /url: "#F26"
+      - generic: F26
+      - generic: Compatibility, performance and complete QA
+    - link "F27 Versioning, signing and delivery":
+      - /url: "#F27"
+      - generic: F27
+      - generic: Versioning, signing and delivery
+  - paragraph: Native Android. Private by default.
+  - paragraph: Final release is withheld until every mandatory gate has evidence.
+  - link "Release gates":
+    - /url: docs/RELEASE_GATES.md
+- main:
+  - generic: Build with evidence
+  - heading "Features & progress" [level=1]
+  - paragraph: The complete product scope, broken into small acceptance tickets. Verified checks retain their exact build and limits.
+  - button "Switch to light theme": Light theme
+  - link "Latest TEST APK":
+    - /url: https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24
+  - strong: Published 0.1.0-dev.24 / code 24
+  - generic: "Development25 candidate: LED-03 undo, history and retries"
+  - generic: Final release withheld
+  - generic: Emulator-only acceptance
+  - generic "Ticket totals":
+    - strong: "27"
+    - text: Required features
+    - strong: "36"
+    - text: Verified tickets
+    - generic: Only within their stated scope
+    - strong: "92"
+    - text: Unfinished tickets
+    - generic: Includes verification and blockers
+    - strong: "9"
+    - text: External blockers
+  - region "Whole-feature progress":
+    - strong: 1 completely done · 26 not done
+    - generic: "Working now: Exact ledger and record lifecycle · LED-03"
+    - generic: A feature is completely done only when every acceptance ticket is verified.
+  - 'generic "Ticket order Next: LED-04 · CARD-01 · CARD-02 +"':
+    - heading "Ticket order" [level=2]
+    - paragraph: "Next: LED-04 · CARD-01 · CARD-02"
+    - text: +
+  - heading "Current work" [level=2]
+  - list:
+    - listitem: "One ticket at a time. Current: F06 / LED-03, undo, edit history and repeated-save/retry behavior. LED-02 now has bounded exact correction/refund and emulator acceptance. Next: LED-04, then CARD-01. Shared UX/localization and release gates remain unfinished."
+    - listitem: The full Ticket order list is authoritative. Financial foundations come first, then first-use/native UX, other money features, capture/speech, recovery/privacy, background jobs, live Google and final QA/delivery. External blockers stay at the end.
+    - listitem: CLEAN-01, FX-03 and JOB-01 are parked as needs verification. Their unfinished scope, failures and historical evidence remain intact; no acceptance result was changed by rearranging.
+    - listitem: Published24 remains the verified private experimental TEST; working25 is separate. Keep APKs below150MB with bundled free offline speech, no extra downloads, no paid services and no phone actions.
+  - heading "Latest evidence" [level=2]
+  - list:
+    - listitem: LED-02 final build294s reuses152 unchanged core JVM reports and executes33app cases, zero failures/errors/skips; lint0errors24warnings and debug/test/R8 success. Original archived-category, metadata and invisible-guidance failures remain retained.
+    - listitem: LED-02 exact49 native cases pass in112.048s. Six Maestro flows pass individually in27/69/59/89/78/102s;19 original English/dark and Arabic/light captures reviewed. Rejected-save fingerprint and final wallet readback each pass1/1.
+    - listitem: Exactly7 new entries and7 metadata/audit documents; cash11377EGPminor, income2537/expenses550. Exact split/refund/correction postings, retained originals/tags/reversals and prior wallet rows verified. Arabic IME clipping/refocus and technical text stay UX-01; persisted English expense names stay L10N-01.
+    - listitem: Unsigned25 ARM137742509/x86138926908bytes below150MB;11ELF/ZIP16KB and37 unchanged native/model/license entries perABI. Installed debugff5ea978 matches frozen source/payload pins; RTX graphics observed. No signed25/ARM runtime or new speech acceptance.
+    - listitem: Historical ACC-01/ACC-02/ACC-03, LED-01 and CLEAN-01J results retain their exact earlier patch scopes. They do not establish LED-03, the full UI/accessibility matrix or final release acceptance.
+    - listitem: Published24 all four actual download hashes match; private/prerelease/author/uploader/body/remote tag verified. Code5666a99/qualification49ed2b8; ARM BUILD-ONLY. Speech remains experimental and independent final gates stay open.
+  - paragraph: Counts are checks, not a percentage of product completeness.
+  - search:
+    - generic: Search features, tickets and acceptance
+    - searchbox "Search features, tickets and acceptance"
+    - generic: Ticket status
+    - combobox "Ticket status":
+      - option "All ticket statuses" [selected]
+      - option "All unfinished"
+      - option "In progress"
+      - option "Open finding"
+      - option "Needs verification"
+      - option "Queued"
+      - option "External blocker"
+      - option "Verified in scope"
+      - option "Closed experiment"
+    - generic: Feature
+    - combobox "Feature":
+      - option "All features" [selected]
+      - option "F05 · Accounts, instruments and liabilities"
+      - option "F06 · Exact ledger and record lifecycle"
+      - option "F07 · Credit statements and payment allocation"
+      - option "F08 · Evidence and duplicate prevention"
+      - option "F04 · First launch and permission lifecycle"
+      - option "F01 · Compact native app and navigation"
+      - option "F02 · English, Arabic and mixed-direction text"
+      - option "F03 · Accessibility, themes and typography"
+      - option "F14 · Categories, icons and personal vocabulary"
+      - option "F15 · Multi-currency valuation and automatic FX"
+      - option "F16 · Recurring bills, loans and mortgages"
+      - option "F17 · Budgets and historical rollover"
+      - option "F18 · Savings goals and account balance history"
+      - option "F19 · Valuations, reimbursements and reusable plans"
+      - option "F20 · Statistics, CSV and bilingual PDF reports"
+      - option "F13 · Local extraction, Review and learning"
+      - option "F09 · Read-only financial SMS"
+      - option "F11 · Bundled compact offline speech"
+      - option "F12 · Bilingual speech accuracy and speed"
+      - option "F10 · Long voice capture and recovery"
+      - option "F21 · Encrypted portable backup and recovery"
+      - option "F23 · Durable backup jobs and safe staging cleanup"
+      - option "F24 · Privacy, encryption and local protection"
+      - option "F25 · Background schedules, failures and notifications"
+      - option "F22 · Native Google Drive connection and copies"
+      - option "F26 · Compatibility, performance and complete QA"
+      - option "F27 · Versioning, signing and delivery"
+    - button "Clear filters"
+  - generic: 27 of 27 features · 128 tickets shown
+  - button "Expand all"
+  - button "Collapse all"
+  - generic: Verified in scope
+  - generic: In progress
+  - generic: Needs verification
+  - generic: Finding or blocker
+  - generic: Queued
+  - region "Features and acceptance tickets":
+    - generic "F05 Accounts, instruments and liabilities Implemented; comprehensive acceptance open Completely done · 3 / 3 tickets verified −":
+      - generic: F05
+      - heading "Accounts, instruments and liabilities" [level=2]
+      - paragraph: Implemented; comprehensive acceptance open
+      - paragraph: Completely done · 3 / 3 tickets verified
+      - text: −
+    - paragraph: Account ticket criteria accepted within recorded development25 emulator scopes; shared UI and release gates remain independent.
+    - generic "ACC-01 Verify account creation, opening balances and archive Verified in scope":
+      - generic: ACC-01
+      - generic: Verify account creation, opening balances and archive
+      - generic: Verified in scope
+    - heading "Acceptance" [level=3]
+    - list:
+      - listitem: Create debit/cash/credit/liability accounts in EGP/EUR/USD with exact integer balances and archive/history preservation.
+      - listitem: Reject invalid currency/type or duplicate identifiers; opening balance is not ordinary income.
+    - paragraph: Development25 source patch against e0d01f6, exact debug API36 x86_64/4096-byte-page feature emulator, font1.0 English/dark and Arabic/light account journey; no signed25/ARM/full-matrix acceptance
+    - paragraph: "Verified only for green03 debug25: twelve currency/instrument combinations and exact/atomic rejection/retry/archive/history contracts, native19/19, Maestro02 English/dark and Arabic/light1/1 in180s, independent prepare/readback each1/1 and eight originals. Four exact UI-created native opening balances create no income/expense. Original baseline and Maestro failures retained; signed25/ARM/full matrix remain separate."
+    - link "docs/IMPLEMENTATION_ORDER.md":
+      - /url: docs/IMPLEMENTATION_ORDER.md
+    - link "docs/ACC01_ACCOUNTS.md":
+      - /url: docs/ACC01_ACCOUNTS.md
+    - link "app/src/androidTest/java/com/saldovault/app/PersistenceTest.kt":
+      - /url: app/src/androidTest/java/com/saldovault/app/PersistenceTest.kt
+    - link "docs/evidence/acc01-accounts/native-baseline-01.json":
+      - /url: docs/evidence/acc01-accounts/native-baseline-01.json
+    - link "docs/evidence/acc01-accounts/native-regression-02.json":
+      - /url: docs/evidence/acc01-accounts/native-regression-02.json
+    - link "docs/evidence/acc01-accounts/maestro-01.xml":
+      - /url: docs/evidence/acc01-accounts/maestro-01.xml
+    - link "app/src/androidTest/java/com/saldovault/app/AccountMaestroPhase.kt":
+      - /url: app/src/androidTest/java/com/saldovault/app/AccountMaestroPhase.kt
+    - link ".maestro/acc01-accounts.yaml":
+      - /url: .maestro/acc01-accounts.yaml
+    - link "docs/evidence/acc01-accounts/native-green-03.json":
+      - /url: docs/evidence/acc01-accounts/native-green-03.json
+    - link "docs/evidence/acc01-accounts/green-pins-03.json":
+      - /url: docs/evidence/acc01-accounts/green-pins-03.json
+    - link "docs/evidence/acc01-accounts/payloads-green-03.json":
+      - /url: docs/evidence/acc01-accounts/payloads-green-03.json
+    - link "docs/evidence/acc01-accounts/acceptance-03.json":
+      - /url: docs/evidence/acc01-accounts/acceptance-03.json
+    - link "docs/evidence/acc01-accounts/maestro-02.xml":
+      - /url: docs/evidence/acc01-accounts/maestro-02.xml
+    - link "docs/evidence/acc01-accounts/maestro-verify-02.json":
+      - /url: docs/evidence/acc01-accounts/maestro-verify-02.json
+    - link "docs/evidence/acc01-accounts/maestro-wallet-02.json":
+      - /url: docs/evidence/acc01-accounts/maestro-wallet-02.json
+    - generic "ACC-02 Verify instrument and card mapping Verified in scope":
+      - generic: ACC-02
+      - generic: Verify instrument and card mapping
+      - generic: Verified in scope
+    - generic "ACC-03 Verify reconciliation and native account history Verified in scope":
+      - generic: ACC-03
+      - generic: Verify reconciliation and native account history
+      - generic: Verified in scope
+    - paragraph:
+      - text: "Implementation / reference:"
+      - link "app/src/main/java/com/saldovault/app/data/VaultRepository.kt":
+        - /url: app/src/main/java/com/saldovault/app/data/VaultRepository.kt
+    - generic "F06 Exact ledger and record lifecycle Implemented; current financial gate still open Working now · 2 / 4 tickets verified +":
+      - generic: F06
+      - heading "Exact ledger and record lifecycle" [level=2]
+      - paragraph: Implemented; current financial gate still open
+      - paragraph: Working now · 2 / 4 tickets verified
+      - text: +
+    - generic "F07 Credit statements and payment allocation Implemented; end-to-end acceptance open Not done · 0 / 3 tickets verified +":
+      - generic: F07
+      - heading "Credit statements and payment allocation" [level=2]
+      - paragraph: Implemented; end-to-end acceptance open
+      - paragraph: Not done · 0 / 3 tickets verified
+      - text: +
+    - generic "F08 Evidence and duplicate prevention Implemented; held-out matching gate open Not done · 0 / 3 tickets verified +":
+      - generic: F08
+      - heading "Evidence and duplicate prevention" [level=2]
+      - paragraph: Implemented; held-out matching gate open
+      - paragraph: Not done · 0 / 3 tickets verified
+      - text: +
+    - generic "F04 First launch and permission lifecycle Implemented; native edge cases need current runs Not done · 0 / 4 tickets verified −":
+      - generic: F04
+      - heading "First launch and permission lifecycle" [level=2]
+      - paragraph: Implemented; native edge cases need current runs
+      - paragraph: Not done · 0 / 4 tickets verified
+      - text: −
+    - paragraph: Offer SMS, microphone and notifications in a clear first-run sheet, then request only chosen permissions sequentially.
+    - generic "PERM-01 Verify Allow, Skip and sequential system dialogs Needs verification":
+      - generic: PERM-01
+      - generic: Verify Allow, Skip and sequential system dialogs
+      - generic: Needs verification
+    - generic "PERM-02 Handle refusal, permanent denial and later retry Needs verification":
+      - generic: PERM-02
+      - generic: Handle refusal, permanent denial and later retry
+      - generic: Needs verification
+    - generic "PERM-03 Handle one-time permission and revocation Queued":
+      - generic: PERM-03
+      - generic: Handle one-time permission and revocation
+      - generic: Queued
+    - generic "PERM-04 Make currency, timezone and first-account setup clear Needs verification":
+      - generic: PERM-04
+      - generic: Make currency, timezone and first-account setup clear
+      - generic: Needs verification
+    - heading "Acceptance" [level=3]
+    - list:
+      - listitem: English default, optional Arabic, reporting currency, home timezone and one account/opening balance are clear and persistent.
+      - listitem: Capture, budgets and Google setup remain optional; document and resolve hard-coded timezone assumptions.
+    - paragraph:
+      - text: "Implementation / reference:"
+      - link "app/src/main/java/com/saldovault/app/MainActivity.kt":
+        - /url: app/src/main/java/com/saldovault/app/MainActivity.kt
+    - generic "F01 Compact native app and navigation Implemented; full native survey open Not done · 3 / 7 tickets verified +":
+      - generic: F01
+      - heading "Compact native app and navigation" [level=2]
+      - paragraph: Implemented; full native survey open
+      - paragraph: Not done · 3 / 7 tickets verified
+      - text: +
+    - generic "F02 English, Arabic and mixed-direction text Implemented; message audit incomplete Not done · 2 / 5 tickets verified +":
+      - generic: F02
+      - heading "English, Arabic and mixed-direction text" [level=2]
+      - paragraph: Implemented; message audit incomplete
+      - paragraph: Not done · 2 / 5 tickets verified
+      - text: +
+    - generic "F03 Accessibility, themes and typography Partial acceptance Not done · 1 / 4 tickets verified +":
+      - generic: F03
+      - heading "Accessibility, themes and typography" [level=2]
+      - paragraph: Partial acceptance
+      - paragraph: Not done · 1 / 4 tickets verified
+      - text: +
+    - generic "F14 Categories, icons and personal vocabulary Implemented; new save finding open Not done · 2 / 6 tickets verified +":
+      - generic: F14
+      - heading "Categories, icons and personal vocabulary" [level=2]
+      - paragraph: Implemented; new save finding open
+      - paragraph: Not done · 2 / 6 tickets verified
+      - text: +
+    - generic "F15 Multi-currency valuation and automatic FX Implemented; worker/offline and source review open Not done · 1 / 6 tickets verified +":
+      - generic: F15
+      - heading "Multi-currency valuation and automatic FX" [level=2]
+      - paragraph: Implemented; worker/offline and source review open
+      - paragraph: Not done · 1 / 6 tickets verified
+      - text: +
+    - generic "F16 Recurring bills, loans and mortgages Implemented; lifecycle and notification edges open Not done · 0 / 5 tickets verified +":
+      - generic: F16
+      - heading "Recurring bills, loans and mortgages" [level=2]
+      - paragraph: Implemented; lifecycle and notification edges open
+      - paragraph: Not done · 0 / 5 tickets verified
+      - text: +
+    - generic "F17 Budgets and historical rollover Implemented; intermittent loading finding open Not done · 0 / 3 tickets verified +":
+      - generic: F17
+      - heading "Budgets and historical rollover" [level=2]
+      - paragraph: Implemented; intermittent loading finding open
+      - paragraph: Not done · 0 / 3 tickets verified
+      - text: +
+    - generic "F18 Savings goals and account balance history Implemented; full workflow acceptance open Not done · 0 / 3 tickets verified −":
+      - generic: F18
+      - heading "Savings goals and account balance history" [level=2]
+      - paragraph: Implemented; full workflow acceptance open
+      - paragraph: Not done · 0 / 3 tickets verified
+      - text: −
+    - paragraph: Optional savings allocations and native/history valuations without double-counting money.
+    - generic "GOAL-01 Verify goal allocation, completion and archive Needs verification":
+      - generic: GOAL-01
+      - generic: Verify goal allocation, completion and archive
+      - generic: Needs verification
+    - generic "HIST-01 Verify native daily closing balances Needs verification":
+      - generic: HIST-01
+      - generic: Verify native daily closing balances
+      - generic: Needs verification
+    - heading "Acceptance" [level=3]
+    - list:
+      - listitem: Opening entries, liabilities, repayments and corrections reconcile with each account's actual daily balances.
+      - listitem: Historical foreign totals retain dated snapshots and show gaps rather than zero when rates are missing.
+    - generic "HIST-02 Verify long history, scopes and interaction Queued":
+      - generic: HIST-02
+      - generic: Verify long history, scopes and interaction
+      - generic: Queued
+    - paragraph:
+      - text: "Implementation / reference:"
+      - link "app/src/main/java/com/saldovault/app/BalanceHistorySection.kt":
+        - /url: app/src/main/java/com/saldovault/app/BalanceHistorySection.kt
+    - generic "F19 Valuations, reimbursements and reusable plans Audit required against refined specification Not done · 0 / 3 tickets verified +":
+      - generic: F19
+      - heading "Valuations, reimbursements and reusable plans" [level=2]
+      - paragraph: Audit required against refined specification
+      - paragraph: Not done · 0 / 3 tickets verified
+      - text: +
+    - generic "F20 Statistics, CSV and bilingual PDF reports Implemented; large/native-provider coverage open Not done · 1 / 4 tickets verified −":
+      - generic: F20
+      - heading "Statistics, CSV and bilingual PDF reports" [level=2]
+      - paragraph: Implemented; large/native-provider coverage open
+      - paragraph: Not done · 1 / 4 tickets verified
+      - text: −
+    - paragraph: Exact confirmed totals, account/category/date/tag scopes, readable charts and explicit portable exports.
+    - generic "QA-06 Localize CSV import and duplicate consent Verified in scope":
+      - generic: QA-06
+      - generic: Localize CSV import and duplicate consent
+      - generic: Verified in scope
+    - generic "REP-01 Verify report totals, scopes and drill-down Needs verification":
+      - generic: REP-01
+      - generic: Verify report totals, scopes and drill-down
+      - generic: Needs verification
+    - heading "Acceptance" [level=3]
+    - list:
+      - listitem: Income, net spending, refunds, debt, categories and trends reconcile with confirmed ledger entries.
+      - listitem: Transfers, opening balances and forecasts are excluded where appropriate; zero/negative/missing-rate cases are explicit.
+    - generic "REP-02 Verify large CSV import/export and failure recovery Queued":
+      - generic: REP-02
+      - generic: Verify large CSV import/export and failure recovery
+      - generic: Queued
+    - generic "REP-03 Verify native English/Arabic PDF printing Queued":
+      - generic: REP-03
+      - generic: Verify native English/Arabic PDF printing
+      - generic: Queued
+    - paragraph:
+      - text: "Implementation / reference:"
+      - link "app/src/main/java/com/saldovault/app/ReportPrinter.kt":
+        - /url: app/src/main/java/com/saldovault/app/ReportPrinter.kt
+    - generic "F13 Local extraction, Review and learning Rules and review implemented; held-out quality open Not done · 0 / 4 tickets verified +":
+      - generic: F13
+      - heading "Local extraction, Review and learning" [level=2]
+      - paragraph: Rules and review implemented; held-out quality open
+      - paragraph: Not done · 0 / 4 tickets verified
+      - text: +
+    - generic "F09 Read-only financial SMS Implemented; current phased and distribution checks open Not done · 0 / 5 tickets verified +":
+      - generic: F09
+      - heading "Read-only financial SMS" [level=2]
+      - paragraph: Implemented; current phased and distribution checks open
+      - paragraph: Not done · 0 / 5 tickets verified
+      - text: +
+    - generic "F11 Bundled compact offline speech Integrated experimental hybrid Not done · 1 / 4 tickets verified +":
+      - generic: F11
+      - heading "Bundled compact offline speech" [level=2]
+      - paragraph: Integrated experimental hybrid
+      - paragraph: Not done · 1 / 4 tickets verified
+      - text: +
+    - generic "F12 Bilingual speech accuracy and speed Measured diagnostics; production accuracy open Not done · 0 / 5 tickets verified +":
+      - generic: F12
+      - heading "Bilingual speech accuracy and speed" [level=2]
+      - paragraph: Measured diagnostics; production accuracy open
+      - paragraph: Not done · 0 / 5 tickets verified
+      - text: +
+    - generic "F10 Long voice capture and recovery Implemented; live lifecycle gate incomplete Not done · 1 / 5 tickets verified +":
+      - generic: F10
+      - heading "Long voice capture and recovery" [level=2]
+      - paragraph: Implemented; live lifecycle gate incomplete
+      - paragraph: Not done · 1 / 5 tickets verified
+      - text: +
+    - generic "F21 Encrypted portable backup and recovery Implemented; independent-device/large recovery gate open Not done · 1 / 6 tickets verified +":
+      - generic: F21
+      - heading "Encrypted portable backup and recovery" [level=2]
+      - paragraph: Implemented; independent-device/large recovery gate open
+      - paragraph: Not done · 1 / 6 tickets verified
+      - text: +
+    - generic "F23 Durable backup jobs and safe staging cleanup Checkpoint in progress; native controls and full acceptance open Not done · 9 / 11 tickets verified +":
+      - generic: F23
+      - heading "Durable backup jobs and safe staging cleanup" [level=2]
+      - paragraph: Checkpoint in progress; native controls and full acceptance open
+      - paragraph: Not done · 9 / 11 tickets verified
+      - text: +
+    - generic "F24 Privacy, encryption and local protection Implemented; threat and lifecycle acceptance open Not done · 0 / 4 tickets verified −":
+      - generic: F24
+      - heading "Privacy, encryption and local protection" [level=2]
+      - paragraph: Implemented; threat and lifecycle acceptance open
+      - paragraph: Not done · 0 / 4 tickets verified
+      - text: −
+    - paragraph: Encrypted ledger/audio/backups, device-protected keys, safe lock/recents behavior and no financial telemetry.
+    - generic "SEC-01 Verify app lock, screenshots and external return Needs verification":
+      - generic: SEC-01
+      - generic: Verify app lock, screenshots and external return
+      - generic: Needs verification
+    - generic "SEC-02 Verify key loss, invalidation and durable writes Open finding":
+      - generic: SEC-02
+      - generic: Verify key loss, invalidation and durable writes
+      - generic: Open finding
+    - heading "Acceptance" [level=3]
+    - list:
+      - listitem: Never generate a replacement database key over an existing encrypted wallet; recover through the supported secret path.
+      - listitem: Verify actual writer durability and key markers, not only a pooled read or successful compile.
+    - paragraph: "SEC-02A accepts bounded helper rollback on source-green-01:5/5 in1.932s, explicit107/107 in145.198s, unchanged native Maestro1/1 in79s and six current images reviewed. Original2/4 and extended2/5 retain owning corruption/wrong-length failures. Reader authenticates/validates32-byte backup before promotion, wipes preflight/invalid plaintext and refuses incomplete recovery; same local validator protects base. Isolated key/database paths retain application ledger and existing missing-key-over-wallet refusal. Build28 app JVM/142 unchanged core reports reused, lint0errors24warnings/debug/test/R8; unsigned releases137.73/138.91MB, native/assets unchanged. Parent remains a finding: actual Keystore loss/invalidation, process/power-loss durability and historical wallet-loss cause remain unverified. No owner key/schema/signer change or new delivery. SEC-02B adds bounded real isolatedSQLCipher reopening:8/8 in6.829s,3new+5existing helper cases. Production open path is isolated and actualhandle checked before writing; close before filefaults/hash; exact fingerprint/two records/87500minorEGP/keyciphertext survive normal/missing/damagedbase recovery without reseeding. Invalidbackup/missingkey refuse without changing closedDB/keyfiles; original wallet reopens after owned fault removal. App ledger unchanged and successfulUUIDroots cleaned; failed roots retained. Testbuild47s,all3productionAPKs byte-identicalB2; installedhashes match and independent review no scopedP1/P2. Parent remainsfinding for actualKeystoreloss/invalidation/process/powerloss/historicalcause; no final release."
+    - link "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt":
+      - /url: app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt
+    - link "docs/JOB01_SECRET.md":
+      - /url: docs/JOB01_SECRET.md
+    - link "docs/evidence/job01-secret/corrupt-red-03.json":
+      - /url: docs/evidence/job01-secret/corrupt-red-03.json
+    - link "docs/SEC02_KEY_ROLLBACK.md":
+      - /url: docs/SEC02_KEY_ROLLBACK.md
+    - link "docs/evidence/sec02-key/source-red-01.json":
+      - /url: docs/evidence/sec02-key/source-red-01.json
+    - link "docs/evidence/sec02-key/focused-selection-01.json":
+      - /url: docs/evidence/sec02-key/focused-selection-01.json
+    - link "docs/evidence/sec02-key/source-red-02.json":
+      - /url: docs/evidence/sec02-key/source-red-02.json
+    - link "docs/evidence/sec02-key/red-01.json":
+      - /url: docs/evidence/sec02-key/red-01.json
+    - link "docs/evidence/sec02-key/red-02.json":
+      - /url: docs/evidence/sec02-key/red-02.json
+    - link "docs/evidence/sec02-key/source-green-01.json":
+      - /url: docs/evidence/sec02-key/source-green-01.json
+    - link "docs/evidence/sec02-key/focused-selection-02.json":
+      - /url: docs/evidence/sec02-key/focused-selection-02.json
+    - link "docs/evidence/sec02-key/regression-selection-01.json":
+      - /url: docs/evidence/sec02-key/regression-selection-01.json
+    - link "docs/evidence/sec02-key/artifacts-green-01.json":
+      - /url: docs/evidence/sec02-key/artifacts-green-01.json
+    - link "docs/evidence/sec02-key/focused-green-01.json":
+      - /url: docs/evidence/sec02-key/focused-green-01.json
+    - link "docs/evidence/sec02-key/regression-green-01.json":
+      - /url: docs/evidence/sec02-key/regression-green-01.json
+    - link "docs/evidence/sec02-key/checks-green-01.json":
+      - /url: docs/evidence/sec02-key/checks-green-01.json
+    - link "docs/evidence/sec02-key/unsigned-packaging-01.json":
+      - /url: docs/evidence/sec02-key/unsigned-packaging-01.json
+    - link "docs/evidence/sec02-key/debug-inspection-01.json":
+      - /url: docs/evidence/sec02-key/debug-inspection-01.json
+    - link "docs/evidence/sec02-key/installed-green-01.json":
+      - /url: docs/evidence/sec02-key/installed-green-01.json
+    - link "docs/evidence/sec02-key/maestro-backup-01.xml":
+      - /url: docs/evidence/sec02-key/maestro-backup-01.xml
+    - link "docs/evidence/sec02-key/visual-review-01.json":
+      - /url: docs/evidence/sec02-key/visual-review-01.json
+    - link "docs/evidence/sec02-key/review-source-01.json":
+      - /url: docs/evidence/sec02-key/review-source-01.json
+    - link "docs/evidence/sec02-key/acceptance-01.json":
+      - /url: docs/evidence/sec02-key/acceptance-01.json
+    - link "docs/SEC02_DATABASE_REOPEN.md":
+      - /url: docs/SEC02_DATABASE_REOPEN.md
+    - link "docs/evidence/sec02-reopen/source-01.json":
+      - /url: docs/evidence/sec02-reopen/source-01.json
+    - link "docs/evidence/sec02-reopen/selection-01.json":
+      - /url: docs/evidence/sec02-reopen/selection-01.json
+    - link "docs/evidence/sec02-reopen/artifacts-01.json":
+      - /url: docs/evidence/sec02-reopen/artifacts-01.json
+    - link "docs/evidence/sec02-reopen/installed-01.json":
+      - /url: docs/evidence/sec02-reopen/installed-01.json
+    - link "docs/evidence/sec02-reopen/native-01.json":
+      - /url: docs/evidence/sec02-reopen/native-01.json
+    - link "docs/evidence/sec02-reopen/postflight-01.json":
+      - /url: docs/evidence/sec02-reopen/postflight-01.json
+    - link "docs/evidence/sec02-reopen/review-01.json":
+      - /url: docs/evidence/sec02-reopen/review-01.json
+    - link "docs/evidence/sec02-reopen/acceptance-01.json":
+      - /url: docs/evidence/sec02-reopen/acceptance-01.json
+    - generic "SEC-03 Audit network, logs, backups and untrusted inputs Queued":
+      - generic: SEC-03
+      - generic: Audit network, logs, backups and untrusted inputs
+      - generic: Queued
+    - generic "SEC-04 Investigate historical wallet-loss cause Open finding":
+      - generic: SEC-04
+      - generic: Investigate historical wallet-loss cause
+      - generic: Open finding
+    - paragraph:
+      - text: "Implementation / reference:"
+      - link "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt":
+        - /url: app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt
+    - generic "F25 Background schedules, failures and notifications Implemented; cancellation/localization edges open Not done · 2 / 6 tickets verified −":
+      - generic: F25
+      - heading "Background schedules, failures and notifications" [level=2]
+      - paragraph: Implemented; cancellation/localization edges open
+      - paragraph: Not done · 2 / 6 tickets verified
+      - text: −
+    - paragraph: Daily/weekly/monthly/custom jobs, quiet useful reminders and honest offline/loading/error states.
+    - generic "JOB-01 Verify backup cadence and schedule changes Needs verification":
+      - generic: JOB-01
+      - generic: Verify backup cadence and schedule changes
+      - generic: Needs verification
+    - heading "Acceptance" [level=3]
+    - list:
+      - listitem: Test daily, weekly weekday, monthly day and every-N configurations, timezone/DST and Android-delayed work.
+      - listitem: Old generations/retries cannot schedule duplicate jobs or finalize after disable; reboot/restore is idempotent.
+    - paragraph: JOB-01A retains bounded2/2, corrected68/68, Maestro1/1 and10 reviewedimages; original70 remains68pass/2guarded phasefailures. B1 sealed-secret helper source-green-04 retains5/5,102/102,Maestro1/1 and6 reviewedimages; all earlier failures/passes keep exact scopes. B2 source-green-03 now accepts direct-worker unavailable-secret recovery and visible default-page guidance:3/3 in87.046s,110/110 in232.717s,unchangedMaestro1/1 in71s and14 current images inspected. Missing/corrupt0/2,race0/1 anddefault-page0/2 preserved. Source-green-02 passes retain expanded-options scope. Missing/corrupt reads stop beforeGoogle, invalidate/disable unchanged schedule, preserve binding/ciphertext/history/ledger and show current-language guidance with options closed. Changed-audio race follows existing privacy recovery. Build28 app JVM/142 unchanged core reports reused,lint0errors24warnings,debug/test/R8; unsigned137.73/138.91MB,fresh11ELF/ZIP16KB/debugcertificate/installedhashes and37 native/assets perABI unchanged. No guards/assertions/timeouts relaxed or dependency/schema/model/signer/publication changes. Parent remainsactive for actual cross-store/process/dispatch/pruning/reboot/restore/missed occurrences. SEC-02B real encrypted-database reopening is separate; no final release. Parked in the ordered backlog; still unfinished, with prior evidence and limits unchanged.
+    - link "docs/JOB01_FOLLOWING.md":
+      - /url: docs/JOB01_FOLLOWING.md
+    - link "docs/evidence/job01-following/source-red-01.json":
+      - /url: docs/evidence/job01-following/source-red-01.json
+    - link "docs/evidence/job01-following/focused-selection-01.json":
+      - /url: docs/evidence/job01-following/focused-selection-01.json
+    - link "docs/evidence/job01-following/red-01.json":
+      - /url: docs/evidence/job01-following/red-01.json
+    - link "docs/evidence/job01-following/source-green-01.json":
+      - /url: docs/evidence/job01-following/source-green-01.json
+    - link "docs/evidence/job01-following/focused-green-01.json":
+      - /url: docs/evidence/job01-following/focused-green-01.json
+    - link "docs/evidence/job01-following/artifacts-green-01.json":
+      - /url: docs/evidence/job01-following/artifacts-green-01.json
+    - link "docs/evidence/job01-following/checks-green-01.json":
+      - /url: docs/evidence/job01-following/checks-green-01.json
+    - link "docs/evidence/job01-following/unsigned-packaging-01.json":
+      - /url: docs/evidence/job01-following/unsigned-packaging-01.json
+    - link "docs/evidence/job01-following/regression-green-01.json":
+      - /url: docs/evidence/job01-following/regression-green-01.json
+    - link "docs/evidence/job01-following/selection-refusal-01.json":
+      - /url: docs/evidence/job01-following/selection-refusal-01.json
+    - link "docs/evidence/job01-following/regression-selection-02.json":
+      - /url: docs/evidence/job01-following/regression-selection-02.json
+    - link "docs/evidence/job01-following/acceptance-02.json":
+      - /url: docs/evidence/job01-following/acceptance-02.json
+    - link "docs/evidence/job01-following/regression-green-02.json":
+      - /url: docs/evidence/job01-following/regression-green-02.json
+    - link "docs/evidence/job01-following/maestro-backup-02.xml":
+      - /url: docs/evidence/job01-following/maestro-backup-02.xml
+    - link "docs/evidence/job01-following/visual-review-02.json":
+      - /url: docs/evidence/job01-following/visual-review-02.json
+    - link "docs/evidence/job01-following/installed-green-02.json":
+      - /url: docs/evidence/job01-following/installed-green-02.json
+    - link "docs/evidence/job01-following/review-source-01.json":
+      - /url: docs/evidence/job01-following/review-source-01.json
+    - link "docs/JOB01_SECRET.md":
+      - /url: docs/JOB01_SECRET.md
+    - link "docs/evidence/job01-secret/source-red-01.json":
+      - /url: docs/evidence/job01-secret/source-red-01.json
+    - link "docs/evidence/job01-secret/focused-selection-01.json":
+      - /url: docs/evidence/job01-secret/focused-selection-01.json
+    - link "docs/evidence/job01-secret/source-red-02.json":
+      - /url: docs/evidence/job01-secret/source-red-02.json
+    - link "docs/evidence/job01-secret/red-02.json":
+      - /url: docs/evidence/job01-secret/red-02.json
+    - link "docs/evidence/job01-secret/source-green-01.json":
+      - /url: docs/evidence/job01-secret/source-green-01.json
+    - link "docs/evidence/job01-secret/source-test-02.json":
+      - /url: docs/evidence/job01-secret/source-test-02.json
+    - link "docs/evidence/job01-secret/focused-green-02.json":
+      - /url: docs/evidence/job01-secret/focused-green-02.json
+    - link "docs/evidence/job01-secret/artifacts-test-02.json":
+      - /url: docs/evidence/job01-secret/artifacts-test-02.json
+    - link "docs/evidence/job01-secret/checks-green-01.json":
+      - /url: docs/evidence/job01-secret/checks-green-01.json
+    - link "docs/evidence/job01-secret/unsigned-packaging-02.json":
+      - /url: docs/evidence/job01-secret/unsigned-packaging-02.json
+    - link "docs/evidence/job01-secret/regression-green-02.json":
+      - /url: docs/evidence/job01-secret/regression-green-02.json
+    - link "docs/evidence/job01-secret/source-corrupt-red-03.json":
+      - /url: docs/evidence/job01-secret/source-corrupt-red-03.json
+    - link "docs/evidence/job01-secret/corrupt-red-03.json":
+      - /url: docs/evidence/job01-secret/corrupt-red-03.json
+    - link "docs/evidence/job01-secret/source-green-04.json":
+      - /url: docs/evidence/job01-secret/source-green-04.json
+    - link "docs/evidence/job01-secret/focused-selection-04.json":
+      - /url: docs/evidence/job01-secret/focused-selection-04.json
+    - link "docs/evidence/job01-secret/regression-selection-04.json":
+      - /url: docs/evidence/job01-secret/regression-selection-04.json
+    - link "docs/evidence/job01-secret/artifacts-green-04.json":
+      - /url: docs/evidence/job01-secret/artifacts-green-04.json
+    - link "docs/evidence/job01-secret/focused-green-04.json":
+      - /url: docs/evidence/job01-secret/focused-green-04.json
+    - link "docs/evidence/job01-secret/regression-green-04.json":
+      - /url: docs/evidence/job01-secret/regression-green-04.json
+    - link "docs/evidence/job01-secret/checks-green-04.json":
+      - /url: docs/evidence/job01-secret/checks-green-04.json
+    - link "docs/evidence/job01-secret/unsigned-packaging-04.json":
+      - /url: docs/evidence/job01-secret/unsigned-packaging-04.json
+    - link "docs/evidence/job01-secret/debug-inspection-04.json":
+      - /url: docs/evidence/job01-secret/debug-inspection-04.json
+    - link "docs/evidence/job01-secret/maestro-backup-04.xml":
+      - /url: docs/evidence/job01-secret/maestro-backup-04.xml
+    - link "docs/evidence/job01-secret/visual-review-04.json":
+      - /url: docs/evidence/job01-secret/visual-review-04.json
+    - link "docs/evidence/job01-secret/review-source-04.json":
+      - /url: docs/evidence/job01-secret/review-source-04.json
+    - link "docs/evidence/job01-secret/installed-green-04.json":
+      - /url: docs/evidence/job01-secret/installed-green-04.json
+    - link "docs/evidence/job01-secret/acceptance-04.json":
+      - /url: docs/evidence/job01-secret/acceptance-04.json
+    - link "docs/JOB01_WORKER_SECRET.md":
+      - /url: docs/JOB01_WORKER_SECRET.md
+    - link "docs/evidence/job01-worker-secret/source-red-01.json":
+      - /url: docs/evidence/job01-worker-secret/source-red-01.json
+    - link "docs/evidence/job01-worker-secret/source-red-02.json":
+      - /url: docs/evidence/job01-worker-secret/source-red-02.json
+    - link "docs/evidence/job01-worker-secret/focused-selection-01.json":
+      - /url: docs/evidence/job01-worker-secret/focused-selection-01.json
+    - link "docs/evidence/job01-worker-secret/fixture-review-01.json":
+      - /url: docs/evidence/job01-worker-secret/fixture-review-01.json
+    - link "docs/evidence/job01-worker-secret/source-red-03.json":
+      - /url: docs/evidence/job01-worker-secret/source-red-03.json
+    - link "docs/evidence/job01-worker-secret/red-02.json":
+      - /url: docs/evidence/job01-worker-secret/red-02.json
+    - link "docs/evidence/job01-worker-secret/red-03.json":
+      - /url: docs/evidence/job01-worker-secret/red-03.json
+    - link "docs/evidence/job01-worker-secret/source-green-01.json":
+      - /url: docs/evidence/job01-worker-secret/source-green-01.json
+    - link "docs/evidence/job01-worker-secret/source-race-red-04.json":
+      - /url: docs/evidence/job01-worker-secret/source-race-red-04.json
+    - link "docs/evidence/job01-worker-secret/focused-selection-04.json":
+      - /url: docs/evidence/job01-worker-secret/focused-selection-04.json
+    - link "docs/evidence/job01-worker-secret/review-finding-01.json":
+      - /url: docs/evidence/job01-worker-secret/review-finding-01.json
+    - link "docs/evidence/job01-worker-secret/race-selection-04.json":
+      - /url: docs/evidence/job01-worker-secret/race-selection-04.json
+    - link "docs/evidence/job01-worker-secret/race-red-04.json":
+      - /url: docs/evidence/job01-worker-secret/race-red-04.json
+    - link "docs/evidence/job01-worker-secret/source-green-02.json":
+      - /url: docs/evidence/job01-worker-secret/source-green-02.json
+    - link "docs/evidence/job01-worker-secret/regression-selection-02.json":
+      - /url: docs/evidence/job01-worker-secret/regression-selection-02.json
+    - link "docs/evidence/job01-worker-secret/artifacts-green-02.json":
+      - /url: docs/evidence/job01-worker-secret/artifacts-green-02.json
+    - link "docs/evidence/job01-worker-secret/focused-green-02.json":
+      - /url: docs/evidence/job01-worker-secret/focused-green-02.json
+    - link "docs/evidence/job01-worker-secret/regression-green-02.json":
+      - /url: docs/evidence/job01-worker-secret/regression-green-02.json
+    - link "docs/evidence/job01-worker-secret/source-visibility-red-05.json":
+      - /url: docs/evidence/job01-worker-secret/source-visibility-red-05.json
+    - link "docs/evidence/job01-worker-secret/visibility-red-05.json":
+      - /url: docs/evidence/job01-worker-secret/visibility-red-05.json
+    - link "docs/evidence/job01-worker-secret/source-green-03.json":
+      - /url: docs/evidence/job01-worker-secret/source-green-03.json
+    - link "docs/evidence/job01-worker-secret/artifacts-green-03.json":
+      - /url: docs/evidence/job01-worker-secret/artifacts-green-03.json
+    - link "docs/evidence/job01-worker-secret/focused-green-03.json":
+      - /url: docs/evidence/job01-worker-secret/focused-green-03.json
+    - link "docs/evidence/job01-worker-secret/regression-green-03.json":
+      - /url: docs/evidence/job01-worker-secret/regression-green-03.json
+    - link "docs/evidence/job01-worker-secret/checks-green-03.json":
+      - /url: docs/evidence/job01-worker-secret/checks-green-03.json
+    - link "docs/evidence/job01-worker-secret/unsigned-packaging-03.json":
+      - /url: docs/evidence/job01-worker-secret/unsigned-packaging-03.json
+    - link "docs/evidence/job01-worker-secret/debug-inspection-03.json":
+      - /url: docs/evidence/job01-worker-secret/debug-inspection-03.json
+    - link "docs/evidence/job01-worker-secret/installed-green-03.json":
+      - /url: docs/evidence/job01-worker-secret/installed-green-03.json
+    - link "docs/evidence/job01-worker-secret/install-refusal-03.json":
+      - /url: docs/evidence/job01-worker-secret/install-refusal-03.json
+    - link "docs/evidence/job01-worker-secret/ui-preflight-03.json":
+      - /url: docs/evidence/job01-worker-secret/ui-preflight-03.json
+    - link "docs/evidence/job01-worker-secret/visual-review-03.json":
+      - /url: docs/evidence/job01-worker-secret/visual-review-03.json
+    - link "docs/evidence/job01-worker-secret/review-source-03.json":
+      - /url: docs/evidence/job01-worker-secret/review-source-03.json
+    - link "docs/evidence/job01-worker-secret/review-evidence-03.json":
+      - /url: docs/evidence/job01-worker-secret/review-evidence-03.json
+    - link "docs/evidence/job01-worker-secret/acceptance-03.json":
+      - /url: docs/evidence/job01-worker-secret/acceptance-03.json
+    - link "docs/evidence/job01-worker-secret/maestro-backup-03.xml":
+      - /url: docs/evidence/job01-worker-secret/maestro-backup-03.xml
+    - generic "JOB-01C1 Detect interrupted scheduling at startup without starting a backup Verified in scope":
+      - generic: JOB-01C1
+      - generic: Detect interrupted scheduling at startup without starting a backup
+      - generic: Verified in scope
+    - generic "JOB-02 Verify notification permission, privacy and localization Queued":
+      - generic: JOB-02
+      - generic: Verify notification permission, privacy and localization
+      - generic: Queued
+    - generic "JOB-03 Audit every action's loading, empty, error and success Queued":
+      - generic: JOB-03
+      - generic: Audit every action's loading, empty, error and success
+      - generic: Queued
+    - generic "COST-01 Refresh dependency, model and service audit Needs verification":
+      - generic: COST-01
+      - generic: Refresh dependency, model and service audit
+      - generic: Needs verification
+    - generic "JOB-01C2 Verify interrupted scheduling across an actual app-process stop Verified in scope":
+      - generic: JOB-01C2
+      - generic: Verify interrupted scheduling across an actual app-process stop
+      - generic: Verified in scope
+    - paragraph:
+      - text: "Implementation / reference:"
+      - link "app/src/main/java/com/saldovault/app/integration/VaultJobs.kt":
+        - /url: app/src/main/java/com/saldovault/app/integration/VaultJobs.kt
+    - generic "F22 Native Google Drive connection and copies Native adapter implemented; live acceptance deferred Not done · 0 / 4 tickets verified +":
+      - generic: F22
+      - heading "Native Google Drive connection and copies" [level=2]
+      - paragraph: Native adapter implemented; live acceptance deferred
+      - paragraph: Not done · 0 / 4 tickets verified
+      - text: +
+    - generic "F26 Compatibility, performance and complete QA Selected emulator coverage; full matrix open Not done · 0 / 3 tickets verified +":
+      - generic: F26
+      - heading "Compatibility, performance and complete QA" [level=2]
+      - paragraph: Selected emulator coverage; full matrix open
+      - paragraph: Not done · 0 / 3 tickets verified
+      - text: +
+    - generic "F27 Versioning, signing and delivery Private history and TEST distribution established Not done · 7 / 8 tickets verified +":
+      - generic: F27
+      - heading "Versioning, signing and delivery" [level=2]
+      - paragraph: Private history and TEST distribution established
+      - paragraph: Not done · 7 / 8 tickets verified
+      - text: +
+  - paragraph: Evidence register updated 25 Oct 2026, 07:24 Cairo time. Published and working-build results remain separate.
+  - status: Local preview connected. Checking for saved updates every 15 seconds.
+  - paragraph: This is an evidence register, not an editable completion checklist. Status changes belong in the saved data after the work is checked. Filters, theme and expanded sections are saved on this browser. The local preview checks for file updates every 15 seconds.
+  - generic "Scope rules and constraints"
+  - generic "Explicitly outside the current delivery"
+  - generic "Sources and status definitions"

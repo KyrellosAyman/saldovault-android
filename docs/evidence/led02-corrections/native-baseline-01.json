@@ -1,0 +1,33 @@
+{
+  "log": "docs\\evidence\\led02-corrections\\native-baseline-01.txt",
+  "expected": 4,
+  "completed_cases": 4,
+  "passed": 2,
+  "failed": 2,
+  "skipped": 0,
+  "runner_completed": true,
+  "all_passed": false,
+  "cases": [
+    {
+      "test": "com.saldovault.app.PersonalFinanceIntegrationTest#paymentCorrectionCannotUseAnUnrelatedArchivedCategory",
+      "status_code": -2,
+      "passed": false
+    },
+    {
+      "test": "com.saldovault.app.PersonalFinanceIntegrationTest#partialAndFullRefundsReduceOnlyTheirNativeSplitCategory",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.PersonalFinanceIntegrationTest#splitCorrectionCannotAddAnUnrelatedArchivedCategory",
+      "status_code": -2,
+      "passed": false
+    },
+    {
+      "test": "com.saldovault.app.PersonalFinanceIntegrationTest#correctionsRetainExactSourcesRevisionsTagsAndRollbackInvalidReplacements",
+      "status_code": 0,
+      "passed": true
+    }
+  ],
+  "release_authorized": false
+}

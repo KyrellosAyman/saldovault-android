@@ -1,0 +1,76 @@
+appId: com.saldovault.app
+name: Arabic correction keeps history and commits the reviewed minor amount
+---
+- tapOn: السجل
+- scrollUntilVisible:
+    element: LED01 meal
+    direction: DOWN
+- tapOn: LED01 meal
+- tapOn: تصحيح المعاملة
+- tapOn: حفظ
+- assertVisible: اكتب سبب التصحيح، حتى ٥٠٠ حرف.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-correction-required-reason
+- scrollUntilVisible:
+    element: '4.11'
+    direction: UP
+- longPressOn: '4.11'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '4.12'
+- pressKey: enter
+- longPressOn: LED01 meal
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: LED02 corrected meal
+- pressKey: enter
+- scrollUntilVisible:
+    element: وسوم · اختياري · مفصولة بفاصلة
+    direction: DOWN
+- tapOn: وسوم · اختياري · مفصولة بفاصلة
+- inputText: Reviewed
+- pressKey: enter
+- scrollUntilVisible:
+    element: سبب التصحيح
+    direction: DOWN
+- tapOn: سبب التصحيح
+- inputText: Receipt amount
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/ar-correction-editor
+- tapOn: حفظ
+- waitForAnimationToEnd
+- assertNotVisible: سبب التصحيح
+- assertVisible: LED02 corrected meal
+- tapOn: LED02 corrected meal
+- assertVisible: 'Food & dining · .*4\.12 EGP.*'
+- assertVisible: Reviewed
+- assertVisible: 'التصحيح: Receipt amount'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-correction-record
+- tapOn: تم
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- assertVisible: '.*113\.77 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-correction-balance
+- tapOn: السجل
+- scrollUntilVisible:
+    element: المصروفات
+    direction: UP
+- assertVisible: '.*5\.5 EGP.*'
+- assertVisible: '.*25\.37 EGP.*'
+- assertVisible: '.*19\.87 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-correction-totals
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back

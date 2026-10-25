@@ -39,11 +39,12 @@ import java.util.UUID
     var note by rememberSaveable { mutableStateOf(original?.note?:"") }
     var tags by rememberSaveable { mutableStateOf(original?.let { s.tags(it.id).joinToString(", ") }?:"") }
     var reason by rememberSaveable { mutableStateOf("") }
+    var saveError by rememberSaveable { mutableStateOf<String?>(null) };val arabic=LocalArabic.current
     val zone=ZoneId.of("Africa/Cairo")
     var date by rememberSaveable { mutableStateOf(original?.occurredAt?.atZone(zone)?.toLocalDate()?.toString()?:LocalDate.now(zone).toString()) }
     val entryKey=rememberSaveable { UUID.randomUUID().toString() }
     LaunchedEffect(s.entries.size,entryKey){if(s.entries.any { it.idempotencyKey==if(original==null)entryKey else"correction:$entryKey" })close()}
-    Editor(if(original==null)tr("Add transaction","إضافة معاملة")else tr("Correct transaction","تصحيح المعاملة"),close,{model.execute(onSuccess=close) {
+    Editor(if(original==null)tr("Add transaction","إضافة معاملة")else tr("Correct transaction","تصحيح المعاملة"),close,{saveError=null;model.clearMessage();model.execute(onSuccess=close,onFailure={saveError=operationFailureMessage(it.message,arabic)}) {
         val a=s.accounts.first { it.id==account };val value=Money.parse(amount,Currency.valueOf(a.currency));require(value.minor>0)
         val day=LocalDate.parse(Digits.normalize(date));require(day<=LocalDate.now(zone))
         val at=if(original!=null&&day==original.occurredAt.atZone(zone).toLocalDate())original.occurredAt else if(day==LocalDate.now(zone))Instant.now()else day.atTime(12,0).atZone(zone).toInstant()
@@ -51,15 +52,15 @@ import java.util.UUID
         val text=note.ifBlank { if(kind=="INCOME")"Income"else s.categoryRows().first { it.id==category }.english }
         if(original==null)model.repo.postPayment(account,category,value.minor,EntryKind.valueOf(kind),text,at,key=entryKey,tags=parsedTags)
         else model.repo.correctPayment(original.id,account,category,value.minor,EntryKind.valueOf(kind),text,at,reason,entryKey,parsedTags)
-    }}) {
-        Choice(tr("Type","النوع"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","استرداد"))){kind=it}
-        Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it}
-        Field(tr("Amount in account currency","المبلغ بعملة الحساب")+" · "+(s.accounts.firstOrNull { it.id==account }?.currency?:""),amount,{amount=it},numeric=true)
-        Field(tr("Merchant or note","التاجر أو ملاحظة"),note,{note=it})
-        if(kind!="INCOME")Choice(tr("Category","الفئة"),category,categoryOptions(s,original!=null||kind=="REFUND")){category=it}
-        Field(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it})
-        Field(tr("Tags · optional · comma separated","وسوم · اختياري · مفصولة بفاصلة"),tags,{tags=it})
-        if(original!=null){Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it});Caption(tr("The original stays in history. The reversal and corrected record save together.","يظل الأصل في التاريخ. يُحفظ العكس والقيد الصحيح معاً."))}
+    }},error=saveError) {
+        Choice(tr("Type","النوع"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","استرداد"))){kind=it;saveError=null}
+        Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it;saveError=null}
+        Field(tr("Amount in account currency","المبلغ بعملة الحساب")+" · "+(s.accounts.firstOrNull { it.id==account }?.currency?:""),amount,{amount=it;saveError=null},numeric=true)
+        Field(tr("Merchant or note","التاجر أو ملاحظة"),note,{note=it;saveError=null})
+        if(kind!="INCOME")Choice(tr("Category","الفئة"),category,categoryOptions(s,original!=null||kind=="REFUND")){category=it;saveError=null}
+        Field(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it;saveError=null})
+        Field(tr("Tags · optional · comma separated","وسوم · اختياري · مفصولة بفاصلة"),tags,{tags=it;saveError=null})
+        if(original!=null){Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it;saveError=null});Caption(tr("The original stays in history. The reversal and corrected record save together.","يظل الأصل في التاريخ. يُحفظ العكس والقيد الصحيح معاً."))}
     }
 }
 @Composable fun TransferEditor(s:VaultState,model:VaultModel,close:()->Unit) {

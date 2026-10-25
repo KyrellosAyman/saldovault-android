@@ -1,0 +1,16 @@
+appId: com.saldovault.app
+name: A rejected correction explains the missing reason in its dialog
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Records
+- scrollUntilVisible:
+    element: LED01 meal
+    direction: DOWN
+- tapOn: LED01 meal
+- tapOn: Correct transaction
+- tapOn: Save
+- takeScreenshot: ${ARTIFACT_DIR}/en-required-reason
+- assertVisible: Enter a correction reason, up to 500 characters.

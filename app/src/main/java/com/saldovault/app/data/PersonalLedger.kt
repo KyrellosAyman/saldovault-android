@@ -15,10 +15,11 @@ suspend fun VaultRepository.setEntryTags(entry:String,tags:List<String>)=db.with
 /** One atomic correction: preserve the original, reverse it, then post the reviewed replacement. */
 suspend fun VaultRepository.correctPayment(original:String,account:String,category:String,amount:Long,kind:EntryKind,note:String,at:Instant,reason:String,key:String,tags:List<String>)=db.withTransaction {
     if(dao.countKey("correction:$key")>0)return@withTransaction
-    require(reason.isNotBlank()&&reason.length<=500)
+    require(reason.isNotBlank()&&reason.length<=500) { "Enter a correction reason, up to 500 characters." }
     val s=snapshot();val old=s.entries.first { it.id==original }
     require(old.kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&s.entries.none { it.reversesId==original }) { "This record needs its original correction workflow" }
     require(old.postings.count { p->s.accounts.any { it.id==p.accountId&&it.type=="EXPENSE" } }<=1) { "Use split correction to retain all categories" }
+    if(kind==EntryKind.EXPENSE)require(s.categoryRows().any { it.id==category&&(it.archivedAt==null||old.postings.any { p->p.accountId=="$category:${p.currency}" }) }) { "Choose an active category" }
     reverse(original,reason)
     val a=s.accounts.first { it.id==account }.domain()
     require(kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&amount>0)
@@ -35,9 +36,11 @@ suspend fun VaultRepository.correctPayment(original:String,account:String,catego
 
 suspend fun VaultRepository.correctSplit(original:String,account:String,parts:List<Pair<String,Long>>,note:String,at:Instant,reason:String,key:String,tags:List<String>)=db.withTransaction {
     if(dao.countKey("correction:$key")>0)return@withTransaction
-    require(reason.isNotBlank()&&reason.length<=500&&parts.size in 1..100)
+    require(reason.isNotBlank()&&reason.length<=500) { "Enter a correction reason, up to 500 characters." }
+    require(parts.size in 1..100)
     val s=snapshot();val old=s.entries.first { it.id==original }
     require(old.kind==EntryKind.EXPENSE&&s.entries.none { it.reversesId==original })
+    require(parts.all { (id,_)->s.categoryRows().any { it.id==id&&(it.archivedAt==null||old.postings.any { p->p.accountId=="$id:${p.currency}" }) } }) { "Choose an active category" }
     val a=s.accounts.first { it.id==account }.domain()
     val categories=parts.map { (id,amount)->s.accounts.first { it.id=="$id:${a.currency}" }.domain() to Money(amount,a.currency) }
     val oldAccount=s.accounts.first { row->old.postings.any { it.accountId==row.id }&&row.type in listOf("ASSET","LIABILITY") }

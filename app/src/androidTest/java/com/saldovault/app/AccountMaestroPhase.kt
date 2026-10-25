@@ -143,6 +143,63 @@ class AccountMaestroPhase {
         }
         result.writeText(JSONObject().put("verified",true).put("newEntries",4).put("incomeMinor",2537).put("expenseIncludingFeesMinor",438).put("transferFeesMinor",27).put("cashMinor",11489).put("destinationMinor",6994).put("creditMinor",-2450).put("priorAccountsEntriesAndDocumentsUnchanged",true).toString())
     }
+    @Test fun prepareCorrectionJourney():Unit=runBlocking {
+        marker();check(File(context.filesDir,"qa-led01-maestro-verified.json").isFile)
+        val file=File(context.filesDir,"qa-led02-maestro.json");check(!file.exists())
+        val s=repo.snapshot();check(s.setting("language","en")=="en"&&s.setting("theme","dark")=="dark"&&s.setting("currency","EGP")=="EGP")
+        assertEquals(10,s.entries.size);val cash=s.userAccounts().single { it.name=="ACC01 Cash" }.id;assertEquals(11489L,s.balance(cash))
+        val bytes=repo.exportJson();val before=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
+        before.put("allDocuments",JSONArray(s.documents.map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt) }))
+        before.put("cash",cash).put("fingerprint",repo.fingerprint());file.writeText(before.toString())
+    }
+    @Test fun verifyRejectedCorrectionPreservesWallet():Unit=runBlocking {
+        marker();val before=JSONObject(File(context.filesDir,"qa-led02-maestro.json").readText())
+        assertEquals(before.getString("fingerprint"),repo.fingerprint())
+    }
+    @Test fun verifyCorrectionJourney():Unit=runBlocking {
+        marker();val before=JSONObject(File(context.filesDir,"qa-led02-maestro.json").readText())
+        val result=File(context.filesDir,"qa-led02-maestro-verified.json");check(!result.exists())
+        val initialEntries=before.getJSONArray("entries").objects();val initialDocs=before.getJSONArray("allDocuments").objects();val cash=before.getString("cash")
+        repo.db.withTransaction {
+            val s=repo.snapshot();assertEquals("en",s.setting("language","en"));assertEquals("dark",s.setting("theme","dark"));assertEquals("EGP",s.setting("currency","EGP"))
+            val added=s.entries.filter { it.id !in initialEntries.map { row->row.getString("id") } };assertEquals(7,added.size)
+            val expected=listOf(
+                Triple("LED02 basket",EntryKind.EXPENSE,listOf(Posting(cash,-555,Currency.EGP),Posting("food:EGP",333,Currency.EGP,"food:EGP"),Posting("transport:EGP",222,Currency.EGP,"transport:EGP"))),
+                Triple("LED02 partial",EntryKind.REFUND,listOf(Posting(cash,111,Currency.EGP),Posting("food:EGP",-111,Currency.EGP,"food:EGP"))),
+                Triple("LED02 revised basket",EntryKind.EXPENSE,listOf(Posting(cash,-444,Currency.EGP),Posting("food:EGP",333,Currency.EGP,"food:EGP"),Posting("transport:EGP",111,Currency.EGP,"transport:EGP"))),
+                Triple("LED02 remaining",EntryKind.REFUND,listOf(Posting(cash,222,Currency.EGP),Posting("food:EGP",-222,Currency.EGP,"food:EGP"))),
+                Triple("LED02 corrected meal",EntryKind.EXPENSE,listOf(Posting(cash,-412,Currency.EGP),Posting("food:EGP",412,Currency.EGP,"food:EGP"))))
+            val order=compareBy<Posting> { it.accountId }.thenBy { it.signedMinor }
+            for((note,kind,postings) in expected) {
+                val e=added.single { it.note==note };assertEquals(kind,e.kind);assertEquals(postings.sortedWith(order),e.postings.sortedWith(order));e.validate(s.accounts.map { it.domain() }.associateBy { it.id })
+                assertEquals(listOf(when(note){"LED02 basket"->"Split";"LED02 partial","LED02 remaining"->"Returns";else->"Reviewed"}),s.tags(e.id))
+            }
+            for((oldNote,newNote,reason) in listOf(Triple("LED02 basket","LED02 revised basket","Receipt totals"),Triple("LED01 meal","LED02 corrected meal","Receipt amount"))) {
+                val old=s.entries.single { it.note==oldNote };val replacement=added.single { it.note==newNote };val reversal=added.single { it.reversesId==old.id }
+                assertEquals(EntryKind.REVERSAL,reversal.kind);assertEquals(old.postings.map { it.copy(signedMinor=-it.signedMinor) }.sortedWith(order),reversal.postings.sortedWith(order))
+                assertEquals(old.evidenceId,replacement.evidenceId);assertEquals(old.fxSnapshotId,replacement.fxSnapshotId)
+                val audit=s.docs("correction").map { JSONObject(it.payload) }.single { it.getString("original")==old.id }
+                assertEquals(replacement.id,audit.getString("corrected"));assertEquals(reason,audit.getString("reason"))
+            }
+            val changes=expected.flatMap { it.third }+added.filter { it.kind==EntryKind.REVERSAL }.flatMap { it.postings }
+            val previous=initialEntries.map(JsonCodec::readEntry)
+            for(a in s.accounts)assertEquals("Unexpected balance: ${a.id}",Math.addExact(Ledger.balance(a.id,previous),changes.filter { it.accountId==a.id }.fold(0L){n,p->Math.addExact(n,p.signedMinor)}),s.balance(a.id))
+            assertEquals(11377L,s.balance(cash))
+            assertEquals(2537L,FinancialReports.total(s.accounts.map { it.domain() },s.entries,s.fxSnapshots(),AccountType.INCOME,Currency.EGP).amount.minor)
+            assertEquals(550L,FinancialReports.total(s.accounts.map { it.domain() },s.entries,s.fxSnapshots(),AccountType.EXPENSE,Currency.EGP).amount.minor)
+            val addedDocs=s.documents.filter { it.id !in initialDocs.map { row->row.getString("id") } };assertEquals(7,addedDocs.size)
+            assertEquals(5,addedDocs.count { it.kind=="entrymeta" });assertEquals(2,addedDocs.count { it.kind=="correction" })
+            for(id in listOf("setting:language","setting:theme")) {
+                check(repo.dao.document(id)==s.documents.singleOrNull { it.id==id });val old=initialDocs.singleOrNull { it.getString("id")==id }
+                if(old==null)repo.dao.deleteDocument(id)else repo.dao.document(DocumentRow(id,old.getString("kind"),old.getString("payload"),old.getLong("updatedAt")))
+            }
+            val bytes=repo.exportJson();val current=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
+            assertEquals(before.getJSONArray("accounts").toString(),current.getJSONArray("accounts").toString())
+            assertEquals(initialEntries.map { it.toString() }.sorted(),current.getJSONArray("entries").objects().filter { it.getString("id") !in added.map { e->e.id } }.map { it.toString() }.sorted())
+            assertEquals(initialDocs.map { it.toString() }.sorted(),repo.dao.documents().filter { it.id !in addedDocs.map { row->row.id } }.map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt).toString() }.sorted())
+        }
+        result.writeText(JSONObject().put("verified",true).put("newEntries",7).put("cashMinor",11377).put("incomeMinor",2537).put("expenseMinor",550).put("priorAccountsEntriesAndDocumentsUnchanged",true).toString())
+    }
     @Test fun prepareReconciliationJourney():Unit=runBlocking {
         marker();check(File(context.filesDir,"qa-acc02-maestro-verified.json").isFile)
         val file=File(context.filesDir,"qa-acc03-maestro.json");check(!file.exists())

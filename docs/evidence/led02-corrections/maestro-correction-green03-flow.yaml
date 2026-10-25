@@ -1,0 +1,73 @@
+appId: com.saldovault.app
+name: Correct a split without collapsing its categories or original tags
+---
+- tapOn: Records
+- scrollUntilVisible:
+    element: LED02 basket
+    direction: DOWN
+- tapOn: LED02 basket
+- tapOn: Correct transaction
+- assertVisible: Correct split purchase
+- tapOn: Save
+- assertVisible: Enter a correction reason, up to 500 characters.
+- takeScreenshot: ${ARTIFACT_DIR}/en-split-correction-required-reason
+- scrollUntilVisible:
+    element: '2.22'
+    direction: DOWN
+- longPressOn: '2.22'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '1.11'
+- pressKey: enter
+- scrollUntilVisible:
+    element: LED02 basket
+    direction: DOWN
+- longPressOn: LED02 basket
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: LED02 revised basket
+- pressKey: enter
+- scrollUntilVisible:
+    element: Split
+    direction: DOWN
+- longPressOn: Split
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: Reviewed
+- pressKey: enter
+- scrollUntilVisible:
+    element: Correction reason
+    direction: DOWN
+- tapOn: Correction reason
+- inputText: Receipt totals
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/en-split-correction-editor
+- tapOn: Save
+- waitForAnimationToEnd
+- assertNotVisible: Correction reason
+- assertVisible: LED02 revised basket
+- tapOn: LED02 revised basket
+- assertVisible: 'Food & dining · .*3\.33 EGP.*'
+- assertVisible: 'Transport · .*1\.11 EGP.*'
+- assertVisible: Reviewed
+- assertVisible: 'Correction: Receipt totals'
+- takeScreenshot: ${ARTIFACT_DIR}/en-split-correction-record
+- tapOn: Done
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- assertVisible: '.*111\.56 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-split-correction-balance

@@ -1,0 +1,57 @@
+appId: com.saldovault.app
+name: Two category parts save as one exact account debit
+---
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: Split purchase
+    direction: DOWN
+- tapOn: Split purchase
+- tapOn: Paid from
+- tapOn: ACC01 Cash · EGP
+- tapOn:
+    text: Amount · EGP
+    below: Part 1
+    index: 0
+- inputText: '3.33'
+- pressKey: enter
+- scrollUntilVisible:
+    element: Part 2
+    direction: DOWN
+- tapOn:
+    text: Amount · EGP
+    below: Part 2
+    index: 0
+- inputText: '2.22'
+- pressKey: enter
+- scrollUntilVisible:
+    element: Merchant or note
+    direction: DOWN
+- tapOn: Merchant or note
+- inputText: LED02 basket
+- pressKey: enter
+- scrollUntilVisible:
+    element: Tags · optional · comma separated
+    direction: DOWN
+- tapOn: Tags · optional · comma separated
+- inputText: Split
+- pressKey: enter
+- assertVisible: 'One total debit: .*5\.55 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-split-editor
+- tapOn: Save
+- waitForAnimationToEnd
+- assertNotVisible: Merchant or note
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- assertVisible: '.*109\.34 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-split-balance
+- tapOn: Records
+- scrollUntilVisible:
+    element: LED02 basket
+    direction: DOWN
+- tapOn: LED02 basket
+- assertVisible: 'Food & dining · .*3\.33 EGP.*'
+- assertVisible: 'Transport · .*2\.22 EGP.*'
+- assertVisible: Split
+- takeScreenshot: ${ARTIFACT_DIR}/en-split-record
+- tapOn: Done
