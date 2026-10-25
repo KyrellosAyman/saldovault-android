@@ -10,16 +10,16 @@ name: Record one manual repayment before linking bank evidence
 - tapOn: ACC01 Cash · EGP
 - tapOn: To
 - tapOn: ACC01 Card · USD
-- tapOn: Total debited · including the fee · EGP
+- tapOn: Total debited · EGP
 - inputText: '1.00'
 - pressKey: enter
-- tapOn: Actual amount received · USD
+- tapOn: Received · USD
 - inputText: '0.02'
 - pressKey: enter
 - takeScreenshot: ${ARTIFACT_DIR}/en-manual-repayment-editor
 - tapOn: Save
 - waitForAnimationToEnd
-- assertNotVisible: Fee included in the total · source currency
+- assertNotVisible: Fee · EGP
 - scrollUntilVisible:
     element: ACC01 Cash
     direction: UP

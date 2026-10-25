@@ -83,8 +83,8 @@ class NativeUserJourneyPhase {
         ui.onNodeWithText(expense,substring=true).assertExists();capture("02-records")
         ui.onNodeWithTag("nav-accounts").performClick();tap(text("Transfer between accounts","تحويل بين الحسابات"))
         tap(text("From","من"));option("$bank · EGP");tap(text("To","إلى"));option("$cash · EGP")
-        field(text("Total debited · including the fee","إجمالي الخصم · شاملاً الرسوم")+" · EGP","102")
-        field(text("Fee included in the total · source currency","الرسوم ضمن الإجمالي · بعملة المصدر"),"2")
+        field(text("Total debited","إجمالي الخصم")+" · EGP","102")
+        field(text("Fee","الرسوم")+" · EGP","2")
         capture("03-transfer-editor");save()
         waitFor { repo.snapshot().balance(bankId)==97800L&&repo.snapshot().balance(cashId)==10000L }
         ui.onNodeWithTag("nav-home").performClick()

@@ -37,7 +37,7 @@ name: Income and own transfer keep fees separate
 - tapOn: ACC01 Cash · EGP
 - tapOn: To
 - tapOn: ACC01 Arabic cash · EGP
-- tapOn: Total debited · including the fee · EGP
+- tapOn: Total debited · EGP
 - inputText: '2.12'
 - pressKey: enter
 - longPressOn: '0'
@@ -52,7 +52,7 @@ name: Income and own transfer keep fees separate
 - takeScreenshot: ${ARTIFACT_DIR}/en-transfer-editor
 - tapOn: Save
 - waitForAnimationToEnd
-- assertNotVisible: Fee included in the total · source currency
+- assertNotVisible: Fee · EGP
 - scrollUntilVisible:
     element: ACC01 Cash
     direction: UP

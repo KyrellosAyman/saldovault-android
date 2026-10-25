@@ -25,7 +25,7 @@ import org.junit.*
 import org.junit.Assert.*
 import java.io.File
 
-/** Actual transaction editor on the existing synthetic wallet; only invalid Save is attempted. */
+/** Actual editors on the existing synthetic wallet; no valid Save is attempted. */
 class EntryEditorSurveyPhase {
     @get:Rule val ui=createEmptyComposeRule()
     private val instrumentation get()=InstrumentationRegistry.getInstrumentation()
@@ -39,6 +39,7 @@ class EntryEditorSurveyPhase {
     private var arabic by mutableStateOf(false)
     private var dark by mutableStateOf(true)
     private var diary by mutableStateOf(false)
+    private var transfer by mutableStateOf(false)
     @Before fun setup():Unit=runBlocking {
         check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         val label=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
@@ -59,7 +60,8 @@ class EntryEditorSurveyPhase {
                         key(arabic,dark) {
                             var open by remember { mutableStateOf(true) }
                             if(open) {
-                                if(diary)CaptureEditor(model,onSaved={error("Diary survey must not save")},close={open=false})
+                                if(transfer)TransferEditor(state,model,close={open=false})
+                                else if(diary)CaptureEditor(model,onSaved={error("Diary survey must not save")},close={open=false})
                                 else EntryEditor(state,model,close={open=false})
                             }else Text("Draft closed")
                         }
@@ -76,6 +78,43 @@ class EntryEditorSurveyPhase {
         ui.waitForIdle();val bitmap=ui.stableNativeScreenshot(instrumentation.uiAutomation)
         val prefix="${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}"
         try { File(folder,"$prefix-$name.png").outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG,100,it)) } }finally { bitmap.recycle() }
+    }
+    @Test fun transferFieldsRemainReadableAndDraftCanBeCancelled() {
+        ui.runOnUiThread { transfer=true };ui.waitForIdle()
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            ui.runOnUiThread { arabic=ar;dark=theme };ui.waitForIdle()
+            ui.onNodeWithText(if(ar)"تحويل / سداد بطاقة"else"Transfer / card repayment").assertIsDisplayed();capture("empty")
+            val fields=if(ar)listOf("إجمالي الخصم" to "12.34","المبلغ المستلم" to "0.25","الرسوم" to "2.50")else listOf("Total debited" to "12.34","Received" to "0.25","Fee" to "2.50")
+            for((index,pair) in fields.withIndex()) {
+                val (prefix,value)=pair
+                val field=ui.onNode(hasText(prefix,substring=true) and hasSetTextAction())
+                field.performScrollTo().performTouchInput { click() }.performTextReplacement(value)
+                try {
+                    ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+                }catch(failure:ComposeTimeoutException) {
+                    runCatching {
+                        File(context.filesDir,"qa-ux01-transfer-focus-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme/$index: focusedFields=${ui.onAllNodes(isFocused() and hasSetTextAction()).fetchSemanticsNodes().map { it.boundsInRoot }},windows=${instrumentation.uiAutomation.windows.map { it.type }}\n")
+                        capture("field-$index-ime-failed")
+                    }.exceptionOrNull()?.let(failure::addSuppressed)
+                    throw failure
+                }
+                instrumentation.uiAutomation.waitForIdle(500,5000)
+                capture("field-$index-keyboard")
+                val labelText=prefix+" · "+if(index==1)"EUR"else"EGP"
+                val label=ui.onNode(hasText(labelText) and !hasSetTextAction(),useUnmergedTree=true).fetchSemanticsNode()
+                val layouts=mutableListOf<TextLayoutResult>()
+                check(label.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts))
+                val text=layouts.single()
+                File(context.filesDir,"qa-ux01-transfer-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme/$index: lines=${text.lineCount},size=${text.size},bounds=${label.boundsInRoot}\n")
+                assertEquals("Transfer amount labels must fit on one line",1,text.lineCount)
+                assertTrue("Transfer label must remain complete",text.getLineEnd(0,visibleEnd=true)==labelText.length&&!text.isLineEllipsized(0))
+                assertTrue("Transfer label must remain visible",label.boundsInRoot.width+0.5f>=text.size.width&&label.boundsInRoot.height+0.5f>=text.size.height)
+                field.performImeAction()
+                ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+                instrumentation.uiAutomation.waitForIdle(500,5000)
+            }
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();ui.onNodeWithText("Draft closed").assertIsDisplayed()
+        }
     }
     @Test fun diaryDraftCanBeReadEditedAndCancelledInFourModes() {
         fun find(node:AccessibilityNodeInfo?,label:String):AccessibilityNodeInfo? {
