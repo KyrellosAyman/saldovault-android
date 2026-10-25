@@ -1,0 +1,89 @@
+[ {
+  "command" : {
+    "takeScreenshotCommand" : {
+      "path" : "${ARTIFACT_DIR}/microphone-system-dialog",
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1792927277968,
+    "duration" : 728,
+    "sequenceNumber" : 0
+  }
+}, {
+  "command" : {
+    "assertConditionCommand" : {
+      "condition" : {
+        "visible" : {
+          "textRegex" : "Allow SaldoVault to record audio\\?",
+          "optional" : false
+        }
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1792927277782,
+    "duration" : 185,
+    "sequenceNumber" : 0
+  }
+}, {
+  "command" : {
+    "tapOnElement" : {
+      "selector" : {
+        "idRegex" : "com.android.permissioncontroller:id/permission_allow_foreground_only_button",
+        "optional" : false
+      },
+      "retryIfNoChange" : false,
+      "waitUntilVisible" : false,
+      "longPress" : false,
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1792927278697,
+    "duration" : 2548,
+    "sequenceNumber" : 0
+  }
+}, {
+  "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "com.saldovault.app",
+        "name" : "Microphone follows SMS and remains optional"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1792927277780,
+    "duration" : 0,
+    "sequenceNumber" : 0
+  }
+}, {
+  "command" : {
+    "defineVariablesCommand" : {
+      "env" : {
+        "ARTIFACT_DIR" : "D:\\_Personal_Apps\\SaldoVault\\SaldoVault-Git\\docs\\evidence\\perm01-first-run\\maestro-allow-microphone-01",
+        "MAESTRO_OPTS" : "-Djava.net.preferIPv4Stack=true",
+        "MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED" : "true",
+        "MAESTRO_CLI_NO_ANALYTICS" : "true",
+        "MAESTRO_FILENAME" : "perm01-allow-microphone-en",
+        "MAESTRO_DEVICE_UDID" : "emulator-18572",
+        "MAESTRO_SHARD_ID" : "1",
+        "MAESTRO_SHARD_INDEX" : "0"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1792927277776,
+    "duration" : 4,
+    "sequenceNumber" : 0
+  }
+} ]

@@ -1,0 +1,7 @@
+appId: com.saldovault.app
+name: Microphone follows SMS and remains optional
+---
+- assertVisible: 'Allow SaldoVault to record audio\?'
+- takeScreenshot: ${ARTIFACT_DIR}/microphone-system-dialog
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_allow_foreground_only_button

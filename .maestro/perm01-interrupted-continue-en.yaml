@@ -1,0 +1,20 @@
+appId: com.saldovault.app
+name: Reopened setup preserves SMS approval and continues remaining access
+---
+- assertVisible: Make entry effortless
+- scrollUntilVisible:
+    element: Allow & continue
+    direction: DOWN
+- tapOn: Allow & continue
+- assertVisible: 'Allow SaldoVault to record audio\?'
+- assertNotVisible: 'Allow SaldoVault to send and view SMS messages\?'
+- takeScreenshot: ${ARTIFACT_DIR}/continued-microphone-after-process-death
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_allow_foreground_only_button
+- assertVisible: 'Allow SaldoVault to send you notifications\?'
+- takeScreenshot: ${ARTIFACT_DIR}/continued-notifications-after-process-death
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_allow_button
+- assertVisible: Records
+- assertNotVisible: Make entry effortless
+- assertNotVisible: Allow & continue

@@ -1,0 +1,17 @@
+appId: com.saldovault.app
+name: Fresh first launch explains optional access and supports Skip
+---
+- assertVisible: Make entry effortless
+- assertVisible: Bank SMS
+- assertVisible: Microphone
+- assertVisible: Notifications
+- scrollUntilVisible:
+    element: Allow & continue
+    direction: DOWN
+- assertVisible: Allow & continue
+- scrollUntilVisible:
+    element: Not now
+    direction: DOWN
+- tapOn: Not now
+- assertNotVisible: Make entry effortless
+- assertVisible: Records

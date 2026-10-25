@@ -1,0 +1,38 @@
+14:44:29.810 [ INFO] maestro.cli.report.TestDebugReporter.logSystemInfo: Debug output path: D:\_Personal_Apps\SaldoVault\SaldoVault-Git\docs\evidence\perm01-first-run\maestro-interrupted-completed-relaunch-01\.maestro\tests\2026-10-25_144429
+14:44:29.815 [ INFO] MAESTRO.logSystemInfo: ---- System Info ----
+14:44:29.816 [ INFO] MAESTRO.logSystemInfo: Maestro Version: 2.3.0
+14:44:29.817 [ INFO] MAESTRO.logSystemInfo: CI: Undefined
+14:44:29.818 [ INFO] MAESTRO.logSystemInfo: OS Name: Windows 11
+14:44:29.818 [ INFO] MAESTRO.logSystemInfo: OS Version: 10.0
+14:44:29.818 [ INFO] MAESTRO.logSystemInfo: Architecture: amd64
+14:44:29.819 [ INFO] MAESTRO.logSystemInfo: Java Version: 17
+14:44:29.825 [ INFO] MAESTRO.logSystemInfo: Xcode Version: null
+14:44:29.831 [ INFO] MAESTRO.logSystemInfo: Flutter Version: Undefined
+14:44:29.839 [ INFO] MAESTRO.logSystemInfo: Flutter Channel: Undefined
+14:44:29.839 [ INFO] MAESTRO.logSystemInfo: ---------------------
+14:44:30.438 [ INFO] maestro.cli.command.TestCommand.runShardSuite: [shard 1] Selected device emulator-18574 using port 7001 with execution plan ExecutionPlan(flowsToRun=[D:\_Personal_Apps\SaldoVault\SaldoVault-Git\.maestro\perm01-relaunch-en.yaml], sequence=FlowSequence(flows=[], continueOnFailure=true), workspaceConfig=WorkspaceConfig(flows=null, includeTags=null, excludeTags=null, executionOrder=null, baselineBranch=null, notifications=null, disableRetries=false, platform=PlatformConfiguration(android=AndroidConfiguration(disableAnimations=false), ios=IOSConfiguration(disableAnimations=false, snapshotKeyHonorModalViews=null)), testOutputDir=null))
+14:44:30.618 [DEBUG] io.micrometer.common.util.internal.logging.InternalLoggerFactory.newDefaultFactory: Using SLF4J as the default logging framework
+14:44:32.904 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow:  Running flow Completed first-run choice persists after a cold app start
+14:44:32.910 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Getting device info
+14:44:33.520 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Got device info: DeviceInfo(platform=ANDROID, widthPixels=540, heightPixels=1200, widthGrid=540, heightGrid=1200)
+14:44:33.580 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Define variables RUNNING
+14:44:33.584 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Define variables COMPLETED
+14:44:33.584 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Apply configuration RUNNING
+14:44:33.584 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Apply configuration COMPLETED
+14:44:33.584 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Assert that "Records" is visible RUNNING
+14:44:33.859 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Assert that "Records" is visible COMPLETED
+14:44:33.859 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Assert that "Make entry effortless" is not visible RUNNING
+14:44:34.585 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Assert that "Make entry effortless" is not visible COMPLETED
+14:44:34.585 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Assert that "Allow & continue" is not visible RUNNING
+14:44:35.406 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Assert that "Allow & continue" is not visible COMPLETED
+14:44:35.794 [ INFO] maestro.cli.report.TestDebugReporter.deleteOldFiles: Performing purge of logs older than 14 days from D:\_Personal_Apps\SaldoVault\SaldoVault-Git\docs\evidence\perm01-first-run\maestro-interrupted-completed-relaunch-01\.maestro\tests
+14:44:35.845 [ERROR] maestro.cli.session.MaestroSessionManager.newSession$lambda$0: Failed to record heartbeat
+java.lang.InterruptedException: sleep interrupted
+	at java.base/java.lang.Thread.sleep(Native Method)
+	at maestro.cli.session.MaestroSessionManager.newSession$lambda$0(MaestroSessionManager.kt:95)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)

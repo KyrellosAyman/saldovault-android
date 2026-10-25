@@ -1,0 +1,10 @@
+appId: com.saldovault.app
+name: Notifications are last and permission setup completes
+---
+- assertVisible: 'Allow SaldoVault to send you notifications\?'
+- takeScreenshot: ${ARTIFACT_DIR}/notification-system-dialog
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_allow_button
+- assertVisible: Records
+- assertNotVisible: Make entry effortless
+- assertNotVisible: Allow & continue

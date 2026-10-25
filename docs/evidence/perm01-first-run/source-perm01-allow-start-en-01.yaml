@@ -1,0 +1,11 @@
+appId: com.saldovault.app
+name: Start the optional permission sequence from fresh first launch
+---
+- assertVisible: Make entry effortless
+- assertVisible: Bank SMS
+- assertVisible: Microphone
+- assertVisible: Notifications
+- scrollUntilVisible:
+    element: Allow & continue
+    direction: DOWN
+- tapOn: Allow & continue

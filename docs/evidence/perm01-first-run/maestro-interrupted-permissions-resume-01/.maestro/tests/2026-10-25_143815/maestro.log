@@ -1,0 +1,39 @@
+14:38:15.487 [ INFO] maestro.cli.report.TestDebugReporter.logSystemInfo: Debug output path: D:\_Personal_Apps\SaldoVault\SaldoVault-Git\docs\evidence\perm01-first-run\maestro-interrupted-permissions-resume-01\.maestro\tests\2026-10-25_143815
+14:38:15.489 [ INFO] MAESTRO.logSystemInfo: ---- System Info ----
+14:38:15.489 [ INFO] MAESTRO.logSystemInfo: Maestro Version: 2.3.0
+14:38:15.491 [ INFO] MAESTRO.logSystemInfo: CI: Undefined
+14:38:15.491 [ INFO] MAESTRO.logSystemInfo: OS Name: Windows 11
+14:38:15.491 [ INFO] MAESTRO.logSystemInfo: OS Version: 10.0
+14:38:15.491 [ INFO] MAESTRO.logSystemInfo: Architecture: amd64
+14:38:15.492 [ INFO] MAESTRO.logSystemInfo: Java Version: 17
+14:38:15.495 [ INFO] MAESTRO.logSystemInfo: Xcode Version: null
+14:38:15.502 [ INFO] MAESTRO.logSystemInfo: Flutter Version: Undefined
+14:38:15.508 [ INFO] MAESTRO.logSystemInfo: Flutter Channel: Undefined
+14:38:15.508 [ INFO] MAESTRO.logSystemInfo: ---------------------
+14:38:16.045 [ INFO] maestro.cli.command.TestCommand.runShardSuite: [shard 1] Selected device emulator-18574 using port 7001 with execution plan ExecutionPlan(flowsToRun=[D:\_Personal_Apps\SaldoVault\SaldoVault-Git\.maestro\perm01-interrupted-resume-en.yaml], sequence=FlowSequence(flows=[], continueOnFailure=true), workspaceConfig=WorkspaceConfig(flows=null, includeTags=null, excludeTags=null, executionOrder=null, baselineBranch=null, notifications=null, disableRetries=false, platform=PlatformConfiguration(android=AndroidConfiguration(disableAnimations=false), ios=IOSConfiguration(disableAnimations=false, snapshotKeyHonorModalViews=null)), testOutputDir=null))
+14:38:16.208 [DEBUG] io.micrometer.common.util.internal.logging.InternalLoggerFactory.newDefaultFactory: Using SLF4J as the default logging framework
+14:38:18.067 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow:  Running flow Pending permission result survives app process death
+14:38:18.073 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Getting device info
+14:38:18.694 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Got device info: DeviceInfo(platform=ANDROID, widthPixels=540, heightPixels=1200, widthGrid=540, heightGrid=1200)
+14:38:18.745 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Define variables RUNNING
+14:38:18.748 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Define variables COMPLETED
+14:38:18.748 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Apply configuration RUNNING
+14:38:18.748 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Apply configuration COMPLETED
+14:38:18.748 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Assert that "Allow SaldoVault to send and view SMS messages\?" is visible RUNNING
+14:38:18.914 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Assert that "Allow SaldoVault to send and view SMS messages\?" is visible COMPLETED
+14:38:18.914 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Take screenshot ${ARTIFACT_DIR}/restored-sms-before-process-resume RUNNING
+14:38:19.577 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+14:38:19.578 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+14:38:19.836 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Take screenshot ${ARTIFACT_DIR}/restored-sms-before-process-resume COMPLETED
+14:38:19.837 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Tap on id: com.android.permissioncontroller:id/permission_allow_button RUNNING
+14:38:19.906 [ INFO] maestro.Maestro.tap-BUbHBYE: Tapping on element:  UiElement(treeNode=TreeNode(attributes={text=Allow, accessibilityText=, hintText=, ignoreBoundsFiltering=false, resource-id=com.android.permissioncontroller:id/permission_allow_button, clickable=true, bounds=[67,618][473,692], enabled=true, focused=false, checked=false, scrollable=false, selected=false, class=android.widget.Button, important-for-accessibility=true, error=}, children=[], clickable=true, enabled=true, focused=false, checked=false, selected=false), bounds=Bounds(x=67, y=618, width=406, height=74))
+14:38:20.771 [ INFO] maestro.Maestro.tap-BUbHBYE: Refreshed element
+14:38:20.777 [ INFO] maestro.Maestro.hierarchyBasedTap-hbl3e4M: Tapping at (270, 655) using hierarchy based logic for wait
+14:38:22.023 [ INFO] maestro.Maestro.hierarchyBasedTap-hbl3e4M: Something has changed in the UI judging by view hierarchy. Proceed.
+14:38:22.023 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Tap on id: com.android.permissioncontroller:id/permission_allow_button COMPLETED
+14:38:22.023 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Assert that "Allow SaldoVault to record audio\?" is visible RUNNING
+14:38:39.233 [ERROR] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandFailed: Assertion is false: "Allow SaldoVault to record audio\?" is visible
+14:38:39.233 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$9: Assert that "Allow SaldoVault to record audio\?" is visible FAILED
+14:38:39.236 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+14:38:39.236 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+14:38:39.784 [ INFO] maestro.cli.report.TestDebugReporter.deleteOldFiles: Performing purge of logs older than 14 days from D:\_Personal_Apps\SaldoVault\SaldoVault-Git\docs\evidence\perm01-first-run\maestro-interrupted-permissions-resume-01\.maestro\tests
