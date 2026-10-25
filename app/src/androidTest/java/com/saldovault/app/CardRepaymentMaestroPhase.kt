@@ -32,6 +32,44 @@ class CardRepaymentMaestroPhase {
         val bytes=repo.exportJson();val j=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
         return j.put("allDocuments",JSONArray(repo.dao.documents().map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt) }))
     }
+    @Test fun prepareEvidenceUnlink():Unit=runBlocking {
+        guard();check(File(context.filesDir,"qa-link01-replay-verified.json").isFile)
+        val marker=File(context.filesDir,"qa-link02-evidence.json");check(!marker.exists())
+        val s=repo.snapshot();assertEquals(21,s.entries.size);assertTrue(s.docs("candidate").isEmpty());assertEquals("en",s.setting("language","en"));assertEquals("dark",s.setting("theme","dark"))
+        val source=s.docs("source").single { JSONObject(it.payload).optString("sourceId")=="qa-card03-debit" }
+        val link=s.docs("captureLink").single { JSONObject(it.payload).getString("evidence")==source.id };val p=JSONObject(link.payload);assertFalse(p.has("review")||p.optBoolean("voided"))
+        marker.writeText(snapshot().put("link",link.id).put("evidence",source.id).put("learning","capture-learning:"+p.getString("candidate")).put("payment",p.getString("entry")).toString())
+    }
+    private suspend fun verifyUnlinkMoney(base:JSONObject) {
+        val s=repo.snapshot();assertEquals(21,s.entries.size);assertEquals(base.getJSONArray("entries").objects().map(JsonCodec::readEntry).sortedBy { it.id },s.entries.sortedBy { it.id });assertEquals(base.getJSONArray("accounts").toString(),snapshot().getJSONArray("accounts").toString())
+        val changed=setOf(base.getString("link"),base.getString("learning"),"setting:language","setting:theme")
+        base.getJSONArray("allDocuments").objects().filter { it.getString("id") !in changed }.forEach { old->assertEquals(DocumentRow(old.getString("id"),old.getString("kind"),old.getString("payload"),old.getLong("updatedAt")),repo.dao.document(old.getString("id"))) }
+        for(id in listOf(base.getString("link"),base.getString("learning"))) {
+            val old=base.getJSONArray("allDocuments").objects().single { it.getString("id")==id };val current=repo.dao.document(id)!!;val p=JSONObject(current.payload)
+            assertTrue(p.getBoolean("voided"));val time=p.getLong("voidedAt");assertTrue(time>=old.getLong("updatedAt"));p.remove("voided");p.remove("voidedAt");assertEquals(old.getString("payload"),p.toString());assertEquals(old.getString("kind"),current.kind)
+            assertEquals(if(id==base.getString("link"))time else old.getLong("updatedAt"),current.updatedAt)
+        }
+    }
+    @Test fun verifyEvidenceReturnedToReview():Unit=runBlocking {
+        guard();val base=JSONObject(File(context.filesDir,"qa-link02-evidence.json").readText());val result=File(context.filesDir,"qa-link02-returned.json");check(!result.exists());verifyUnlinkMoney(base)
+        val s=repo.snapshot();val candidate=s.docs("candidate").single();val p=JSONObject(candidate.payload);assertEquals(base.getString("evidence"),p.getString("evidence"));assertEquals(debit,p.getString("text"));assertTrue(p.isNull("minor")&&p.isNull("kind")&&p.isNull("account"));assertFalse(p.optBoolean("provisional"))
+        val old=base.getJSONArray("allDocuments").objects().map { it.getString("id") }.toSet();assertEquals(listOf(candidate.id),s.documents.filter { it.id !in old }.map { it.id })
+        val before=repo.fingerprint();repeat(3){CaptureService(repo).unlink(base.getString("link"))};assertEquals(before,repo.fingerprint())
+        result.writeText(JSONObject().put("verified",true).put("entries",21).put("pending",1).put("originalSourcesAndMoneyUnchanged",true).toString())
+    }
+    @Test fun verifyEvidenceRelinkPreservesWallet():Unit=runBlocking {
+        guard();check(File(context.filesDir,"qa-link02-returned.json").isFile);val base=JSONObject(File(context.filesDir,"qa-link02-evidence.json").readText());val result=File(context.filesDir,"qa-link02-evidence-verified.json");check(!result.exists())
+        repo.db.withTransaction {
+            verifyUnlinkMoney(base);val s=repo.snapshot();assertEquals("en",s.setting("language","en"));assertEquals("dark",s.setting("theme","dark"));assertTrue(s.docs("candidate").isEmpty())
+            val original=base.getJSONArray("allDocuments").objects();val oldIds=original.map { it.getString("id") }.toSet();val added=s.documents.filter { it.id !in oldIds };assertEquals(2,added.size)
+            val link=JSONObject(added.single { it.kind=="captureLink" }.payload);assertFalse(link.optBoolean("voided"));assertEquals(base.getString("payment"),link.getString("entry"));assertEquals(base.getString("evidence"),link.getString("evidence"))
+            val review=link.getJSONObject("review");assertEquals(100L,review.getLong("minor"));assertEquals("EGP",review.getString("currency"));assertEquals("EXPENSE",review.getString("kind"));assertEquals("food",review.getString("category"));assertEquals(s.userAccounts().single { it.name=="ACC01 Cash" }.id,review.getString("account"));assertFalse(review.has("text"))
+            val learning=JSONObject(added.single { it.kind=="captureLearning" }.payload);assertEquals(base.getString("payment"),learning.getString("entry"));assertEquals(base.getString("evidence"),learning.getString("evidence"));assertEquals("food",learning.getString("category"));assertEquals(CategoryResolver.normalize(debit),learning.getString("phrase"))
+            for(id in listOf("setting:language","setting:theme")) { val old=original.singleOrNull { it.getString("id")==id };if(old==null)repo.dao.deleteDocument(id)else repo.dao.document(DocumentRow(id,old.getString("kind"),old.getString("payload"),old.getLong("updatedAt"))) }
+            val before=repo.fingerprint();val capture=CaptureService(repo);repeat(8){capture.unlink(base.getString("link"));assertEquals(0,capture.ingest(debit,"qa-card03-debit","CEDARBANK"));assertEquals(0,capture.ingest(credit,"qa-card03-credit","CEDARBANK"))};assertEquals(before,repo.fingerprint())
+        }
+        result.writeText(JSONObject().put("verified",true).put("entries",21).put("newJournals",0).put("newLinks",1).put("undoneLinks",1).put("originalSourcesAndMoneyUnchanged",true).put("allOtherDocumentsUnchanged",true).toString())
+    }
     @android.annotation.SuppressLint("RestrictedApi")
     @Test fun prepareCompletedSourceReplay():Unit=runBlocking {
         guard();check(file("verified").isFile);val marker=File(context.filesDir,"qa-link01-replay.json");check(!marker.exists());val s=repo.snapshot();assertEquals(21,s.entries.size);assertTrue(s.docs("candidate").isEmpty());assertEquals("en",s.setting("language","en"));assertEquals("dark",s.setting("theme","dark"))

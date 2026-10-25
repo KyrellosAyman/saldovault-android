@@ -1,0 +1,41 @@
+appId: com.saldovault.app
+name: Cancel then undo an evidence link without changing money
+---
+- tapOn: Ledger
+- scrollUntilVisible:
+    element: Transfer · ACC01 Cash → ACC01 Card
+    direction: UP
+- tapOn:
+    text: Transfer · ACC01 Cash → ACC01 Card
+    index: 0
+- assertVisible: Transaction details
+- scrollUntilVisible:
+    element: Paid EGP 1 cash for Cedar
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/en-linked-original
+- tapOn:
+    text: Undo link
+    below: Paid EGP 1 cash for Cedar
+    index: 0
+- assertVisible: Undo evidence link?
+- assertVisible: Paid EGP 1 cash for Cedar
+- takeScreenshot: ${ARTIFACT_DIR}/en-undo-confirmation
+- tapOn: Cancel
+- assertVisible: Transaction details
+- tapOn:
+    text: Undo link
+    below: Paid EGP 1 cash for Cedar
+    index: 0
+- assertVisible: Undo evidence link?
+- assertVisible: Paid EGP 1 cash for Cedar
+- tapOn: Undo link
+- scrollUntilVisible:
+    element: Link undone · original retained
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/en-original-and-undo-history
+- tapOn: Done
+- tapOn: More
+- tapOn: Review inbox
+- assertVisible: Paid EGP 1 cash for Cedar
+- assertVisible: Choose
+- takeScreenshot: ${ARTIFACT_DIR}/en-legacy-evidence-returned-to-review

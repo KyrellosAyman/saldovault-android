@@ -1,0 +1,54 @@
+appId: com.saldovault.app
+name: Arabic review explicitly relinks the original evidence without adding money
+---
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: المزيد
+- tapOn: مراجعة المعاملات
+- assertVisible: Paid EGP 1 cash for Cedar
+- takeScreenshot: ${ARTIFACT_DIR}/ar-original-evidence-review
+- tapOn: نوع المعاملة
+- tapOn: مصروف
+- tapOn: الحساب
+- tapOn: ACC01 Cash · EGP
+- tapOn: المبلغ الفعلي · بعملة الحساب
+- inputText: '1'
+- pressKey: enter
+- scrollUntilVisible:
+    element: ربط بمعاملة موجودة
+    direction: DOWN
+- tapOn: ربط بمعاملة موجودة
+- tapOn: '.*Transfer · ACC01 Cash → ACC01 Card'
+- scrollUntilVisible:
+    element: ربط دون تكرار المبلغ
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/ar-explicit-relink
+- doubleTapOn: ربط دون تكرار المبلغ
+- assertVisible: تمت المراجعة. لا توجد معاملات معلقة.
+- tapOn: السجل
+- scrollUntilVisible:
+    element: Transfer · ACC01 Cash → ACC01 Card
+    direction: UP
+- tapOn:
+    text: Transfer · ACC01 Cash → ACC01 Card
+    index: 0
+- scrollUntilVisible:
+    element: أُلغي الربط · الأصل محفوظ
+    direction: DOWN
+- assertVisible: Paid EGP 1 cash for Cedar
+- takeScreenshot: ${ARTIFACT_DIR}/ar-retained-undo-history
+- scrollUntilVisible:
+    element: Received USD 0.02 credit card for Cedar
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/ar-second-original-retained
+- tapOn: تم
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back

@@ -202,8 +202,28 @@ class VaultRepository(val db:VaultDatabase) {
             "recurring"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString("account")]);require(a.currency.name==p.getString("currency")&&p.getLong("minor")>0&&p.getString("category") in categoryIds);com.saldovault.app.integration.PlanCodec.recurrence(row.id,p).dateAt(0)}
             "occurrence"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString("account")]);require(a.currency.name==p.getString("currency")&&p.getString("category") in categoryIds);com.saldovault.app.integration.PlanCodec.installment(row.id,p).remaining()}
             "budgets","goals"->{val p=JSONObject(row.payload);Currency.valueOf(p.getString("currency"));require(p.getLong("target")>0&&p.getString("name").isNotBlank());p.optional("account")?.let { account->require(map[account]?.type in Ledger.userTypes);if(row.kind=="goals")require(map[account]?.currency?.name==p.getString("currency")&&map[account]?.type==AccountType.ASSET) };p.optional("category")?.let { require(it in categoryIds) };if(row.kind=="goals")require(p.optLong("allocated",0) in 0..p.getLong("target"))}
-            "captureLink"->{val p=JSONObject(row.payload);require(entries.any { it.id==p.getString("entry") }&&docs.any { it.id==p.getString("evidence")&&it.kind=="source" })}
-            "captureLearning"->{val p=JSONObject(row.payload);require(entries.any { it.id==p.getString("entry") }&&p.getString("category") in categoryIds&&p.getString("phrase").isNotBlank()&&p.getString("phrase")==CategoryResolver.normalize(p.getString("phrase"))&&docs.any { it.id==p.getString("evidence")&&it.kind=="source" }&&row.updatedAt>=0&&row.updatedAt<Long.MAX_VALUE-1)}
+            "captureLink"->{
+                val p=JSONObject(row.payload)
+                require(entries.any { it.id==p.getString("entry") }&&docs.any { it.id==p.getString("evidence")&&it.kind=="source" })
+                p.optional("candidate")?.let { candidate->
+                    require(row.id=="capture-link:$candidate")
+                    docs.firstOrNull { it.id=="capture-learning:$candidate" }?.let { learning->
+                        require(learning.kind=="captureLearning")
+                        val l=JSONObject(learning.payload);require(l.getString("entry")==p.getString("entry")&&l.getString("evidence")==p.getString("evidence")&&l.optBoolean("voided")==p.optBoolean("voided"))
+                    }
+                }
+                if(p.has("voided")){require(p.get("voided") is Boolean);if(p.getBoolean("voided"))require(p.getLong("voidedAt")>=0)}
+                if(p.has("review")) {
+                    val r=p.getJSONObject("review");val a=requireNotNull(map[r.getString("account")])
+                    require(p.getString("candidate").isNotBlank()&&a.currency.name==r.getString("currency")&&r.getLong("minor")>0&&r.getString("kind") in listOf("EXPENSE","INCOME","REFUND")&&!r.has("text"))
+                    r.getLong("occurredAt");if(r.getString("kind")=="EXPENSE")require(r.getString("category") in categoryIds)
+                }
+            }
+            "captureLearning"->{
+                val p=JSONObject(row.payload)
+                require(entries.any { it.id==p.getString("entry") }&&p.getString("category") in categoryIds&&p.getString("phrase").isNotBlank()&&p.getString("phrase")==CategoryResolver.normalize(p.getString("phrase"))&&docs.any { it.id==p.getString("evidence")&&it.kind=="source" }&&row.updatedAt>=0&&row.updatedAt<Long.MAX_VALUE-1)
+                if(p.has("voided")){require(p.get("voided") is Boolean);if(p.getBoolean("voided"))require(p.getLong("voidedAt")>=0)}
+            }
             "entrymeta"->{val p=JSONObject(row.payload);require(p.getString("entry") in entries.map { it.id });val a=p.getJSONArray("tags");EntryTags.validate((0 until a.length()).map(a::getString))}
             "correction"->{val p=JSONObject(row.payload);require(entries.any { it.id==p.getString("original") }&&entries.any { it.id==p.getString("corrected") })}
             "voicechunk"->error("Device-specific audio paths are not a portable backup")

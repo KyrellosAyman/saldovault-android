@@ -105,6 +105,77 @@ class LedgerUndoTest {
             }
         } finally { restoredDb.close();context.deleteDatabase(restoredName) }
     }
+    @Test fun evidenceUnlinkPreservesSourcesMoneyAndReviewedFieldsAcrossRetries()=runBlocking {
+        val original=review("amber-original-source","food");val at=original.occurredAt;val capture=CaptureService(repo)
+        capture.ingest(text,"voice:amber-link-undo",replaceDraft=true,occurredAt=at)
+        val candidate=repo.snapshot().docs("candidate").single()
+        capture.confirm(candidate.id,"bank","health",Money(500,Currency.EGP),EntryKind.EXPENSE,at,original.id)
+        val linked=repo.snapshot();val link=linked.docs("captureLink").single();val sources=linked.docs("source").sortedBy { it.id }
+        assertEquals("health",inferred("amber-linked-category"))
+        coroutineScope { (0 until 8).map { async(Dispatchers.IO) { capture.unlink(link.id) } }.awaitAll() }
+        val undone=repo.snapshot();val pending=undone.docs("candidate").single();val fields=JSONObject(pending.payload)
+        assertNotEquals(candidate.id,pending.id);assertEquals("bank",fields.getString("account"));assertEquals("health",fields.getString("category"));assertEquals(500L,fields.getLong("minor"));assertEquals(at.toEpochMilli(),fields.getLong("occurredAt"));assertEquals(text,fields.getString("text"));assertFalse(fields.getBoolean("provisional"))
+        assertEquals(linked.entries.sortedBy { it.id },undone.entries.sortedBy { it.id });assertEquals(linked.accounts,undone.accounts);sources.forEach { assertEquals(it,repo.dao.document(it.id)) }
+        assertTrue(JSONObject(repo.dao.document(link.id)!!.payload).getBoolean("voided"));assertTrue(JSONObject(repo.dao.document("capture-learning:${candidate.id}")!!.payload).getBoolean("voided"))
+        val before=repo.fingerprint();repeat(3){capture.unlink(link.id)}
+        assertEquals(0,capture.ingest("Paid EGP 999 for taxi","voice:amber-link-undo",replaceDraft=true,provisional=true,occurredAt=at));assertEquals(before,repo.fingerprint())
+        capture.ingest(text,"amber-after-unlink");val probe=repo.snapshot().docs("candidate").single { it.id!=pending.id };assertEquals("food",JSONObject(probe.payload).getString("category"));repo.dao.deleteDocument(probe.id)
+        capture.confirm(pending.id,"bank","health",Money(500,Currency.EGP),EntryKind.EXPENSE,at,original.id)
+        val relinked=repo.fingerprint();capture.unlink(link.id);repo.dao.document(candidate);capture.confirm(candidate.id,"bank","transport",Money(500,Currency.EGP),EntryKind.EXPENSE,at,original.id);assertEquals(relinked,repo.fingerprint())
+        val newLink=repo.snapshot().docs("captureLink").single { it.id!=link.id };capture.unlink(newLink.id)
+        val second=repo.snapshot().docs("candidate").single();val unchanged=repo.fingerprint()
+        assertTrue(runCatching { capture.confirm(second.id,"bank","health",Money(500,Currency.EGP),EntryKind.EXPENSE,at) }.isFailure);assertEquals(unchanged,repo.fingerprint())
+        capture.confirm(second.id,"bank","health",Money(500,Currency.EGP),EntryKind.EXPENSE,at,separatePayment=true)
+        assertEquals(2,repo.snapshot().entries.count { it.kind==EntryKind.EXPENSE });assertEquals(99000L,repo.snapshot().balance("bank"));sources.forEach { assertEquals(it,repo.dao.document(it.id)) }
+    }
+    @Test fun legacyUnlinkRestoresUnresolvedReviewAndPortableHistoryWithoutGuessingMoney()=runBlocking {
+        val original=review("amber-legacy-original","food");val capture=CaptureService(repo)
+        capture.ingest(text,"amber-legacy-link");val candidate=repo.snapshot().docs("candidate").single()
+        capture.confirm(candidate.id,"bank","health",Money(500,Currency.EGP),EntryKind.EXPENSE,original.occurredAt,original.id)
+        val link=repo.snapshot().docs("captureLink").single();val legacy=JSONObject(link.payload);legacy.remove("review");repo.dao.document(link.copy(payload=legacy.toString()))
+        capture.unlink(link.id);val pending=repo.snapshot().docs("candidate").single();val j=JSONObject(pending.payload)
+        assertEquals(text,j.getString("text"));assertTrue(j.isNull("minor")&&j.isNull("account")&&j.isNull("kind"));assertEquals(99500L,repo.snapshot().balance("bank"))
+        val before=repo.fingerprint();db.close();open();CaptureService(repo).unlink(link.id);assertEquals(before,repo.fingerprint())
+        val archive=repo.exportJson();val restoredName="unlink-restore-${UUID.randomUUID()}.db";val restoredDb=Room.databaseBuilder(context,VaultDatabase::class.java,restoredName).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){73})).build()
+        try {
+            val restored=VaultRepository(restoredDb);restored.restoreJson(archive);val restoredBefore=restored.fingerprint();CaptureService(restored).unlink(link.id);assertEquals(restoredBefore,restored.fingerprint())
+            assertEquals(repo.snapshot().entries.sortedBy { it.id },restored.snapshot().entries.sortedBy { it.id });assertEquals(repo.snapshot().docs("source").sortedBy { it.id },restored.snapshot().docs("source").sortedBy { it.id });assertEquals(pending,restored.snapshot().docs("candidate").single())
+            for(kind in listOf("captureLink","captureLearning"))for(fault in listOf("voided","voidedAt")) {
+                val bad=JSONObject(String(archive,Charsets.UTF_8));val row=bad.getJSONArray("documents").objects().first { it.getString("kind")==kind&&JSONObject(it.getString("payload")).optBoolean("voided") };val payload=JSONObject(row.getString("payload"));payload.put(fault,if(fault=="voided")"invalid"else -1);row.put("payload",payload.toString())
+                assertTrue("Malformed $kind/$fault",runCatching { restored.restoreJson(bad.toString().toByteArray()) }.isFailure);assertEquals(restoredBefore,restored.fingerprint())
+            }
+        }finally { archive.fill(0);restoredDb.close();context.deleteDatabase(restoredName) }
+    }
+    @Test fun invalidSavedLinkReviewCannotReplaceWallet()=runBlocking {
+        val original=review("amber-valid-review","food");val capture=CaptureService(repo);capture.ingest(text,"amber-valid-link");val candidate=repo.snapshot().docs("candidate").single()
+        capture.confirm(candidate.id,"bank","health",Money(500,Currency.EGP),EntryKind.EXPENSE,original.occurredAt,original.id)
+        val archive=repo.exportJson();val linked=repo.snapshot();repo.restoreJson(archive)
+        assertEquals(linked.entries.sortedBy { it.id },repo.snapshot().entries.sortedBy { it.id });assertEquals(linked.docs("captureLink"),repo.snapshot().docs("captureLink"));assertEquals(linked.docs("source").sortedBy { it.id },repo.snapshot().docs("source").sortedBy { it.id })
+        val before=repo.fingerprint()
+        for(fault in listOf("account","currency","minor","kind","category","occurredAt","text","candidate")) {
+            val bad=JSONObject(String(archive,Charsets.UTF_8));val row=bad.getJSONArray("documents").objects().single { it.getString("kind")=="captureLink" };val p=JSONObject(row.getString("payload"));val r=p.getJSONObject("review")
+            when(fault){"minor"->r.put(fault,0);"candidate"->p.put(fault,"");"occurredAt"->r.remove(fault);else->r.put(fault,"invalid")};row.put("payload",p.toString())
+            assertTrue("Malformed saved review $fault",runCatching { repo.restoreJson(bad.toString().toByteArray()) }.isFailure);assertEquals(before,repo.fingerprint())
+        }
+        archive.fill(0)
+    }
+    @Test fun mismatchedLinkAndLearningReferencesCannotUndoOrReplaceWallet()=runBlocking {
+        val original=review("amber-reference-original","food");val capture=CaptureService(repo);capture.ingest(text,"amber-reference-link");val candidate=repo.snapshot().docs("candidate").single()
+        capture.confirm(candidate.id,"bank","health",Money(500,Currency.EGP),EntryKind.EXPENSE,original.occurredAt,original.id)
+        val s=repo.snapshot();val link=s.docs("captureLink").single();val learning=repo.dao.document("capture-learning:${candidate.id}")!!;val archive=repo.exportJson()
+        for(target in listOf(link,learning))for(field in if(target==link)listOf("candidate","entry","evidence")else listOf("entry","evidence")) {
+            val p=JSONObject(target.payload);p.put(field,when(field){"candidate"->original.idempotencyKey;"entry"->s.entries.first { it.id!=original.id }.id;else->original.evidenceId})
+            val bad=target.copy(payload=p.toString());repo.dao.document(bad);val changed=repo.fingerprint()
+            assertTrue("Unlink $field",runCatching { capture.unlink(link.id) }.isFailure);assertEquals(changed,repo.fingerprint());repo.dao.document(target)
+            val before=repo.fingerprint();val imported=JSONObject(String(archive,Charsets.UTF_8));imported.getJSONArray("documents").objects().single { it.getString("id")==target.id }.put("payload",bad.payload)
+            assertTrue("Import $field",runCatching { repo.restoreJson(imported.toString().toByteArray()) }.isFailure);assertEquals(before,repo.fingerprint())
+        }
+        for(target in listOf(link,learning)) {
+            val imported=JSONObject(String(archive,Charsets.UTF_8));val row=imported.getJSONArray("documents").objects().single { it.getString("id")==target.id };row.put("payload",JSONObject(target.payload).put("voided",true).put("voidedAt",System.currentTimeMillis()).toString())
+            val before=repo.fingerprint();assertTrue("Inconsistent void status ${target.kind}",runCatching { repo.restoreJson(imported.toString().toByteArray()) }.isFailure);assertEquals(before,repo.fingerprint())
+        }
+        archive.fill(0)
+    }
     @Test fun reviewedSourceReplayRetainsCorrectionsAcrossReopenAndFreshKeyRestore()=runBlocking {
         val at=Instant.now();val source="voice:stable-replay";val capture=CaptureService(repo)
         assertEquals(1,capture.ingest(text,source,replaceDraft=true,provisional=true,occurredAt=at));val provisional=repo.snapshot().docs("candidate").single()

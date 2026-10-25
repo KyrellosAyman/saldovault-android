@@ -31,7 +31,7 @@ class CaptureService(private val repo:VaultRepository) {
         val instruments=s.docs("instrument").map { val j=JSONObject(it.payload);val account=j.getString("account");Instrument(account,PaymentMethod.valueOf(j.getString("method")),j.optional("suffix")?.let(Digits::normalize),listOfNotNull(s.accounts.firstOrNull { it.id==account }?.name)+(j.optJSONArray("aliases")?.let { a->(0 until a.length()).map { a.getString(it) } }?:emptyList())) }
         val learned=s.docs("learned").associate { val j=JSONObject(it.payload);j.getString("phrase") to j.getString("category") }.toMutableMap()
         val active=repo.dao.activeEntryIds().toHashSet()
-        s.docs("captureLearning").sortedWith(compareBy<DocumentRow> { it.updatedAt }.thenBy { it.id }).forEach { row->val j=JSONObject(row.payload);if(j.getString("entry") in active)learned[j.getString("phrase")]=j.getString("category") }
+        s.docs("captureLearning").sortedWith(compareBy<DocumentRow> { it.updatedAt }.thenBy { it.id }).forEach { row->val j=JSONObject(row.payload);if(!j.optBoolean("voided")&&j.getString("entry") in active)learned[j.getString("phrase")]=j.getString("category") }
         val indexId="source-index:"+FinancialParser.fingerprint("$sender:$text")
         val indexed=if(sender!=null)repo.dao.document(indexId)?.let { JSONObject(it.payload) }else null
         val possibleDuplicate=indexed!=null&&kotlin.math.abs(indexed.optLong("seenAt",0)-occurredAt.toEpochMilli())<=24*3600*1000L
@@ -70,7 +70,8 @@ class CaptureService(private val repo:VaultRepository) {
         val matches=repo.possiblePayments(account,amount,kind,at)
         if(existingEntryId!=null) {
             require(matches.any { it.id==existingEntryId }){"The selected record changed. Review it again."}
-            repo.dao.document(DocumentRow("capture-link:$candidateId","captureLink",JSONObject().put("entry",existingEntryId).put("evidence",j.getString("evidence")).put("candidate",candidateId).toString()))
+            val review=JSONObject().put("account",account).put("category",category).put("minor",amount.minor).put("currency",amount.currency.name).put("kind",kind.name).put("occurredAt",at.toEpochMilli())
+            repo.dao.document(DocumentRow("capture-link:$candidateId","captureLink",JSONObject().put("entry",existingEntryId).put("evidence",j.getString("evidence")).put("candidate",candidateId).put("review",review).toString()))
         }else {
             require(matches.isEmpty()||separatePayment){"A similar payment already exists. Link it or confirm this was a separate payment."}
             repo.postPayment(account,category,amount.minor,kind,j.getString("text"),at,candidateId,j.getString("evidence"))
@@ -83,6 +84,27 @@ class CaptureService(private val repo:VaultRepository) {
             repo.dao.document(DocumentRow("capture-learning:$candidateId","captureLearning",JSONObject().put("entry",entry).put("evidence",j.getString("evidence")).put("phrase",CategoryResolver.normalize(j.getString("text"))).put("category",category).toString(),savedAt))
         }
         repo.dao.deleteDocument(candidateId)
+    }
+    suspend fun unlink(linkId:String)=repo.ledgerTransaction {
+        val row=requireNotNull(repo.dao.document(linkId));require(row.kind=="captureLink")
+        val link=JSONObject(row.payload)
+        if(link.optBoolean("voided"))return@ledgerTransaction
+        link.optional("candidate")?.let { require(linkId=="capture-link:$it") }
+        val evidence=link.getString("evidence");val source=requireNotNull(repo.dao.document(evidence));require(source.kind=="source")
+        val original=JSONObject(source.payload)
+        // Older links have no reviewed fields; reopen them unresolved rather than guessing money.
+        val review=link.optJSONObject("review")?.let { JSONObject(it.toString()) }?:JSONObject().put("occurredAt",original.optLong("seenAt",source.updatedAt))
+        review.put("text",original.getString("text")).put("evidence",evidence).put("provisional",false).put("issues",JSONArray().put("link_removed"))
+        val candidate="candidate:$evidence:unlinked:"+FinancialParser.fingerprint(linkId)
+        require(repo.dao.document(candidate)==null)
+        val now=System.currentTimeMillis()
+        repo.dao.document(DocumentRow(candidate,"candidate",review.toString(),now))
+        repo.dao.document(row.copy(payload=link.put("voided",true).put("voidedAt",now).toString(),updatedAt=now))
+        link.optional("candidate")?.let { id->repo.dao.document("capture-learning:$id")?.let { learning->
+            require(learning.kind=="captureLearning")
+            val p=JSONObject(learning.payload);require(p.getString("entry")==link.getString("entry")&&p.getString("evidence")==evidence)
+            repo.dao.document(learning.copy(payload=p.put("voided",true).put("voidedAt",now).toString(),updatedAt=learning.updatedAt))
+        } }
     }
     suspend fun importEnabledMessages(context:Context):Int {
         check(context.checkSelfPermission(android.Manifest.permission.READ_SMS)==PackageManager.PERMISSION_GRANTED){"SMS read permission is required"}
