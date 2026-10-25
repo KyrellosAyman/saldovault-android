@@ -1,0 +1,37 @@
+appId: com.saldovault.app
+name: Completed source replay stays empty after cold restart in both languages
+---
+- tapOn: More
+- tapOn: Review inbox
+- assertVisible: All caught up. No entries waiting for review.
+- takeScreenshot: ${ARTIFACT_DIR}/en-replayed-review-empty
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- assertVisible: '.*140\.47 EGP.*'
+- assertVisible: '.*-24\.98 USD.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-replayed-balances-unchanged
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: المزيد
+- tapOn: مراجعة المعاملات
+- assertVisible: تمت المراجعة. لا توجد معاملات معلقة.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-replayed-review-empty
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- assertVisible: '.*140\.47 EGP.*'
+- assertVisible: '.*-24\.98 USD.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-replayed-balances-unchanged
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back

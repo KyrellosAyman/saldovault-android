@@ -1,6 +1,10 @@
 package com.saldovault.app
 
 import androidx.room.withTransaction
+import androidx.work.*
+import com.saldovault.app.integration.DueWorker
+import kotlinx.coroutines.Dispatchers
+import java.util.UUID
 import androidx.test.platform.app.InstrumentationRegistry
 import com.saldovault.app.data.*
 import com.saldovault.app.integration.CaptureService
@@ -27,6 +31,34 @@ class CardRepaymentMaestroPhase {
     private suspend fun snapshot():JSONObject {
         val bytes=repo.exportJson();val j=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
         return j.put("allDocuments",JSONArray(repo.dao.documents().map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt) }))
+    }
+    @android.annotation.SuppressLint("RestrictedApi")
+    @Test fun prepareCompletedSourceReplay():Unit=runBlocking {
+        guard();check(file("verified").isFile);val marker=File(context.filesDir,"qa-link01-replay.json");check(!marker.exists());val s=repo.snapshot();assertEquals(21,s.entries.size);assertTrue(s.docs("candidate").isEmpty());assertEquals("en",s.setting("language","en"));assertEquals("dark",s.setting("theme","dark"))
+        assertTrue(s.docs("recurring").isEmpty()&&s.docs("occurrence").isEmpty());assertEquals("0",s.setting("audioRetentionDays","0"))
+        val before=repo.fingerprint();val manager=WorkManager.getInstance(context) as androidx.work.impl.WorkManagerImpl
+        repeat(4) {
+            val parameters=WorkerParameters(UUID.randomUUID(),Data.EMPTY,emptyList(),WorkerParameters.RuntimeExtras(),0,0,manager.configuration.executor,Dispatchers.Default,manager.workTaskExecutor,manager.configuration.workerFactory,ProgressUpdater { _,_,_->error("Unexpected progress") },ForegroundUpdater { _,_,_->error("Unexpected foreground") })
+            assertEquals(ListenableWorker.Result.success(),DueWorker(context.applicationContext,parameters).doWork());assertEquals(before,repo.fingerprint())
+        }
+        val capture=CaptureService(repo)
+        repeat(8) { for((name,text) in listOf("debit" to debit,"credit" to credit))assertEquals(0,capture.ingest(text,"qa-card03-$name","CEDARBANK")) }
+        assertEquals(before,repo.fingerprint());assertEquals(2,s.docs("captureLink").size)
+        marker.writeText(JSONObject().put("fingerprint",before).put("appearance",JSONArray(s.documents.filter { it.id in listOf("setting:language","setting:theme") }.map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt) })).toString())
+    }
+    @Test fun verifyCompletedSourceReplay():Unit=runBlocking {
+        guard();val marker=JSONObject(File(context.filesDir,"qa-link01-replay.json").readText());val result=File(context.filesDir,"qa-link01-replay-verified.json");check(!result.exists())
+        repo.db.withTransaction {
+            val s=repo.snapshot();assertEquals("en",s.setting("language","en"));assertEquals("dark",s.setting("theme","dark"));assertEquals(21,s.entries.size);assertTrue(s.docs("candidate").isEmpty())
+            for(id in listOf("setting:language","setting:theme")) {
+                check(repo.dao.document(id)==s.documents.singleOrNull { it.id==id });val old=marker.getJSONArray("appearance").objects().singleOrNull { it.getString("id")==id }
+                if(old==null)repo.dao.deleteDocument(id)else repo.dao.document(DocumentRow(id,old.getString("kind"),old.getString("payload"),old.getLong("updatedAt")))
+            }
+            assertEquals(marker.getString("fingerprint"),repo.fingerprint());val capture=CaptureService(repo)
+            repeat(8) { for((name,text) in listOf("debit" to debit,"credit" to credit))assertEquals(0,capture.ingest(text,"qa-card03-$name","CEDARBANK")) }
+            assertEquals(marker.getString("fingerprint"),repo.fingerprint())
+        }
+        result.writeText(JSONObject().put("verified",true).put("entries",21).put("replayCalls",32).put("directDueWorkerExecutions",4).put("newCandidates",0).put("newJournals",0).put("fullWalletFingerprintUnchanged",true).toString())
     }
     @Test fun prepareManualRepayment():Unit=runBlocking {
         guard();check(!file("before").exists());val s=repo.snapshot()

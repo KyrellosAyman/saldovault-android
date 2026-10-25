@@ -7,6 +7,10 @@ import com.saldovault.app.data.*
 import com.saldovault.app.integration.*
 import com.saldovault.core.*
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import org.json.JSONObject
@@ -100,6 +104,37 @@ class LedgerUndoTest {
                 row.put("payload",payload.toString());assertTrue("Malformed $fault",runCatching { restored.restoreJson(j.toString().toByteArray()) }.isFailure);assertEquals(before,restored.fingerprint())
             }
         } finally { restoredDb.close();context.deleteDatabase(restoredName) }
+    }
+    @Test fun reviewedSourceReplayRetainsCorrectionsAcrossReopenAndFreshKeyRestore()=runBlocking {
+        val at=Instant.now();val source="voice:stable-replay";val capture=CaptureService(repo)
+        assertEquals(1,capture.ingest(text,source,replaceDraft=true,provisional=true,occurredAt=at));val provisional=repo.snapshot().docs("candidate").single()
+        assertEquals(1,capture.ingest(text,source,replaceDraft=true,provisional=false,occurredAt=at));val candidate=repo.snapshot().docs("candidate").single();assertEquals(provisional.id,candidate.id)
+        capture.confirm(candidate.id,"bank","health",Money(555,Currency.EGP),EntryKind.EXPENSE,at);val entry=repo.snapshot().entries.single { it.idempotencyKey==candidate.id };repo.setEntryTags(entry.id,listOf("Reviewed"))
+        val original=repo.snapshot();val evidence=original.documents.single { it.id==entry.evidenceId }
+        suspend fun replay(target:VaultRepository) {
+            val before=target.fingerprint();val c=CaptureService(target)
+            val repeated=coroutineScope { (0 until 8).map { async(Dispatchers.IO) { c.ingest(text,source,replaceDraft=true,occurredAt=at) } }.awaitAll().sum() }
+            assertEquals(0,repeated)
+            assertEquals(0,c.ingest("Paid EGP 99 for taxi",source,replaceDraft=true,provisional=true,occurredAt=at.plusSeconds(10)))
+            assertEquals(before,target.fingerprint());target.dao.document(candidate);c.confirm(candidate.id,"bank","transport",Money(999,Currency.EGP),EntryKind.EXPENSE,at)
+            assertEquals(before,target.fingerprint());val after=target.snapshot();assertEquals(original.entries.sortedBy { it.id },after.entries.sortedBy { it.id });assertEquals(original.accounts,after.accounts);assertEquals(evidence,target.dao.document(evidence.id));assertEquals(99445L,after.balance("bank"));assertEquals(listOf("Reviewed"),after.tags(entry.id));assertTrue(after.docs("candidate").isEmpty());assertEquals("health",JSONObject(after.docs("captureLearning").single().payload).getString("category"))
+        }
+        replay(repo);db.close();open();replay(repo);val archive=repo.exportJson();val restoredName="replay-corrected-${UUID.randomUUID()}.db";val restoredDb=Room.databaseBuilder(context,VaultDatabase::class.java,restoredName).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){69})).build()
+        try { val restored=VaultRepository(restoredDb);restored.restoreJson(archive);replay(restored) }finally { archive.fill(0);restoredDb.close();context.deleteDatabase(restoredName) }
+    }
+    @Test fun trustedAndPendingSmsReplayKeepsIdentityAcrossReopenAndFreshKeyRestore()=runBlocking {
+        repo.createAccount("Replay bank",Currency.EGP,AccountType.ASSET,100000,PaymentMethod.DEBIT,"3827","replay-bank");repo.dao.document(DocumentRow("replay-sender","sender",JSONObject().put("sender","REPLAYBANK").put("enabled",true).toString()))
+        val at=Instant.now();val message="Paid EGP 125 with debit card ending 3827 for coffee";val capture=CaptureService(repo);capture.approveTemplate("REPLAYBANK",message,"replay-bank",Currency.EGP,EntryKind.EXPENSE,"food")
+        val processed=coroutineScope { (0 until 8).map { async(Dispatchers.IO) { capture.ingest(message,"sms:replay-one","REPLAYBANK",occurredAt=at) } }.awaitAll().sum() }
+        assertEquals(1,processed);assertTrue(repo.snapshot().docs("candidate").isEmpty());assertEquals(1,repo.snapshot().entries.count { it.kind==EntryKind.EXPENSE })
+        assertEquals(1,capture.ingest(message,"sms:replay-two","REPLAYBANK",occurredAt=at.plusSeconds(10)));val candidate=repo.snapshot().docs("candidate").single();assertTrue(JSONObject(candidate.payload).getJSONArray("issues").toString().contains("possible_duplicate"));val original=repo.snapshot()
+        suspend fun replay(target:VaultRepository) {
+            val before=target.fingerprint();val c=CaptureService(target)
+            repeat(3) { assertEquals(0,c.ingest(message,"sms:replay-one","REPLAYBANK",occurredAt=at));assertEquals(0,c.ingest(message,"sms:replay-two","REPLAYBANK",occurredAt=at.plusSeconds(10))) }
+            assertEquals(candidate,target.dao.document(candidate.id));assertEquals(before,target.fingerprint());assertTrue(runCatching { c.confirm(candidate.id,"replay-bank","health",Money(12500,Currency.EGP),EntryKind.EXPENSE,at) }.isFailure);assertEquals(before,target.fingerprint());assertEquals(original.entries.sortedBy { it.id },target.snapshot().entries.sortedBy { it.id });assertEquals(87500L,target.snapshot().balance("replay-bank"));assertTrue(target.snapshot().docs("captureLink").isEmpty())
+        }
+        replay(repo);db.close();open();replay(repo);val archive=repo.exportJson();val restoredName="replay-sms-${UUID.randomUUID()}.db";val restoredDb=Room.databaseBuilder(context,VaultDatabase::class.java,restoredName).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){71})).build()
+        try { val restored=VaultRepository(restoredDb);restored.restoreJson(archive);replay(restored) }finally { archive.fill(0);restoredDb.close();context.deleteDatabase(restoredName) }
     }
     @Test fun completedSourceReplayCannotReplaceOriginalEvidence()=runBlocking {
         val capture=CaptureService(repo);capture.ingest(text,"voice:replay",replaceDraft=true);val candidate=repo.snapshot().docs("candidate").single()
