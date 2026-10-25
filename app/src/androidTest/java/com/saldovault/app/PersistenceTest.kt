@@ -100,6 +100,71 @@ class PersistenceTest {
     @Test fun repeatedAccountSaveKeepsOneOpeningBalance()=runBlocking {
         val repo=VaultRepository(db);repo.seed();repeat(3){repo.createAccount("Cash",Currency.EGP,AccountType.ASSET,1000,PaymentMethod.CASH,null,"stable-account-id")};assertEquals(1,repo.snapshot().accounts.count { it.type=="ASSET" });assertEquals(1000L,repo.snapshot().balance("stable-account-id"))
     }
+    @Test fun accountOpeningMatrixKeepsNativeMoneyOutsideIncomeAndExpense()=runBlocking {
+        val repo=VaultRepository(db);repo.seed()
+        for(currency in Currency.entries)for(method in listOf(PaymentMethod.CASH,PaymentMethod.DEBIT,PaymentMethod.CREDIT,null)) {
+            val liability=method==PaymentMethod.CREDIT||method==null
+            val id="acc01:${currency}:${method?.name?:"LIABILITY"}"
+            val amount=if(liability)-6789L else 12345L
+            repo.createAccount(id,currency,if(liability)AccountType.LIABILITY else AccountType.ASSET,amount,method,null,id)
+            val s=repo.snapshot();val a=s.accounts.single { it.id==id }
+            assertEquals(currency.name,a.currency);assertEquals(amount,s.balance(id));assertFalse(a.archived)
+            val entry=s.entries.single { it.idempotencyKey=="opening:$id" }
+            assertEquals(EntryKind.OPENING,entry.kind);assertEquals(amount,entry.postings.single { it.accountId==id }.signedMinor)
+            assertEquals(-amount,entry.postings.single { it.accountId=="equity:$currency" }.signedMinor)
+            assertTrue(entry.postings.all { it.currency==currency });entry.validate(s.accounts.map { it.domain() }.associateBy { it.id })
+        }
+        val s=repo.snapshot();assertEquals(12,s.accounts.count { it.type in listOf("ASSET","LIABILITY") });assertEquals(12,s.entries.size)
+        assertTrue(s.entries.all { it.kind==EntryKind.OPENING })
+    }
+    @Test fun invalidAccountInputAndImportedEnumsPreserveEveryRow()=runBlocking {
+        val repo=VaultRepository(db);repo.seed();val before=repo.fingerprint()
+        suspend fun reject(label:String,action:suspend()->Unit) {
+            assertTrue("Invalid $label was accepted",runCatching { action() }.exceptionOrNull() is IllegalArgumentException)
+            assertEquals("Invalid $label changed the wallet",before,repo.fingerprint())
+        }
+        reject("empty name"){repo.createAccount(" ",Currency.EGP,AccountType.ASSET,0,PaymentMethod.CASH,null)}
+        reject("long name"){repo.createAccount("x".repeat(81),Currency.EGP,AccountType.ASSET,0,PaymentMethod.CASH,null)}
+        for(type in AccountType.entries.filter { it !in Ledger.userTypes })reject("internal type $type"){repo.createAccount("Bad type",Currency.EGP,type,0,null,null)}
+        reject("invalid suffix"){repo.createAccount("Bad suffix",Currency.EGP,AccountType.ASSET,0,PaymentMethod.DEBIT,"12345")}
+        for(field in listOf("currency","type")) {
+            val source=repo.exportJson()
+            val json=try { org.json.JSONObject(String(source,Charsets.UTF_8)) }finally { source.fill(0) }
+            json.getJSONArray("accounts").getJSONObject(0).put(field,"INVALID")
+            val bytes=json.toString().toByteArray(Charsets.UTF_8)
+            try { reject("imported $field"){repo.restoreJson(bytes)} }finally { bytes.fill(0) }
+        }
+        for(id in listOf(""," "))reject("blank identifier"){repo.createAccount("Bad ID",Currency.EGP,AccountType.ASSET,0,PaymentMethod.CASH,null,id)}
+    }
+    @Test fun conflictingAccountRetriesCannotSilentlyAcceptDifferentDetails()=runBlocking {
+        val repo=VaultRepository(db);repo.seed();val id="acc01-retry"
+        repeat(3){repo.createAccount("Cash",Currency.EGP,AccountType.ASSET,10000,PaymentMethod.CASH,null,id)}
+        repo.postPayment(id,"food",2500,EntryKind.EXPENSE,"Account retry fixture",Instant.now(),"acc01-spend")
+        val before=repo.fingerprint()
+        repo.createAccount("Cash",Currency.EGP,AccountType.ASSET,10000,PaymentMethod.CASH,null,id)
+        assertEquals(before,repo.fingerprint());assertEquals(7500L,repo.snapshot().balance(id))
+        suspend fun reject(name:String="Cash",currency:Currency=Currency.EGP,type:AccountType=AccountType.ASSET,opening:Long=10000,method:PaymentMethod=PaymentMethod.CASH,suffix:String?=null) {
+            val error=runCatching { repo.createAccount(name,currency,type,opening,method,suffix,id) }.exceptionOrNull()
+            assertTrue("Conflicting account identifier was silently accepted",error is IllegalArgumentException)
+            assertEquals(before,repo.fingerprint())
+        }
+        reject(name="Different");reject(currency=Currency.EUR);reject(type=AccountType.LIABILITY)
+        reject(opening=20000);reject(method=PaymentMethod.DEBIT);reject(suffix="4821")
+    }
+    @Test fun archivedAccountKeepsOpeningAndPaymentHistoryAcrossReopen()=runBlocking {
+        var repo=VaultRepository(db);repo.seed();val id="acc01-archive"
+        repo.createAccount("Euro cash",Currency.EUR,AccountType.ASSET,12345,PaymentMethod.CASH,null,id)
+        repo.postPayment(id,"food",2500,EntryKind.EXPENSE,"Archive fixture",Instant.now(),"acc01-archive-spend")
+        val history=repo.snapshot().entries
+        repo.archiveAccount(id,true);val archived=repo.fingerprint()
+        assertTrue(runCatching { repo.postPayment(id,"food",100,EntryKind.EXPENSE,"Refuse archived",Instant.now()) }.isFailure)
+        repo.createAccount("Euro cash",Currency.EUR,AccountType.ASSET,12345,PaymentMethod.CASH,null,id)
+        assertEquals(archived,repo.fingerprint())
+        db.close();db=open();repo=VaultRepository(db)
+        assertTrue(repo.snapshot().accounts.single { it.id==id }.archived);assertEquals(9845L,repo.snapshot().balance(id));assertEquals(history,repo.snapshot().entries)
+        repo.archiveAccount(id,false);assertFalse(repo.snapshot().accounts.single { it.id==id }.archived)
+        assertEquals(9845L,repo.snapshot().balance(id));assertEquals(history,repo.snapshot().entries)
+    }
     @Test fun growingDiaryReplacesProvisionalDraftWithoutPostingMoney()=runBlocking {
         val repo=VaultRepository(db);repo.seed();repo.createAccount("Cash",Currency.EGP,AccountType.ASSET,100000,PaymentMethod.CASH,null);val capture=com.saldovault.app.integration.CaptureService(repo)
         capture.ingest("I paid 50 EGP cash for coffee","voice:test",replaceDraft=true,provisional=true)

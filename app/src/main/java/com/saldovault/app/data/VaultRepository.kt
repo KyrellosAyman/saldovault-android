@@ -62,10 +62,18 @@ class VaultRepository(val db:VaultDatabase) {
         saveCategory(category.copy(archivedAt=if(archived)System.currentTimeMillis()else null))
     }
     suspend fun createAccount(name:String,currency:Currency,type:AccountType,opening:Long,method:PaymentMethod?,suffix:String?,id:String=UUID.randomUUID().toString())=db.withTransaction {
-        require(name.isNotBlank()&&name.length<=80&&type in Ledger.userTypes)
+        require(id.isNotBlank()&&name.isNotBlank()&&name.length<=80&&type in Ledger.userTypes)
         require(suffix.isNullOrBlank()||Regex("\\d{4}").matches(suffix))
-        if(dao.accounts().any { it.id==id })return@withTransaction
-        val row=AccountRow(id,name.trim(),currency.name,type.name);dao.account(row)
+        val row=AccountRow(id,name.trim(),currency.name,type.name)
+        dao.accounts().firstOrNull { it.id==id }?.let { existing->
+            val initial=dao.entryWithPostingsByKey("opening:$id")
+            val sameOpening=if(opening==0L)initial==null else initial?.entry?.kind==EntryKind.OPENING.name&&initial.postings.singleOrNull { it.accountId==id }?.signedMinor==opening
+            val instrument=dao.document("instrument:$id")?.let { JSONObject(it.payload) }
+            val sameInstrument=if(method==null)instrument==null else instrument!=null&&instrument.optString("method")==method.name&&instrument.optional("suffix")?.ifBlank { null }==suffix?.ifBlank { null }
+            require(existing.copy(archived=false)==row&&sameOpening&&sameInstrument) { "This account was already saved with different details. Open it from Accounts." }
+            return@withTransaction
+        }
+        dao.account(row)
         if(method!=null)dao.document(DocumentRow("instrument:$id","instrument",JSONObject().put("account",id).put("method",method.name).put("suffix",suffix).toString()))
         if(opening!=0L) {
             val at=Instant.now();val e=JournalEntry(UUID.randomUUID().toString(),"opening:$id",EntryKind.OPENING,at,"Opening balance",listOf(Posting(id,opening,currency),Posting("equity:$currency",Math.negateExact(opening),currency)))

@@ -1,0 +1,127 @@
+appId: com.saldovault.app
+name: Create exact native accounts and archive or restore in English and Arabic
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Accounts
+- tapOn: Add account
+- tapOn: Save
+- assertVisible: Check the details and try again.
+- takeScreenshot: ${ARTIFACT_DIR}/en-empty
+- tapOn: Account name
+- inputText: ACC01 Cash
+- hideKeyboard
+- tapOn: Account type
+- tapOn: Cash
+- tapOn: Opening balance
+- eraseText
+- inputText: '123.45'
+- hideKeyboard
+- takeScreenshot: ${ARTIFACT_DIR}/en-cash-editor
+- tapOn: Save
+- assertVisible: ACC01 Cash
+- assertVisible: '.*123\.45 EGP.*'
+- tapOn: Add account
+- tapOn: Account name
+- inputText: ACC01 Euro
+- hideKeyboard
+- tapOn: Currency
+- assertVisible: EGP
+- assertVisible: EUR
+- assertVisible: USD
+- takeScreenshot: ${ARTIFACT_DIR}/en-currencies
+- tapOn: EUR
+- tapOn: Opening balance
+- eraseText
+- inputText: '100.25'
+- hideKeyboard
+- tapOn: Save
+- assertVisible: ACC01 Euro
+- assertVisible: '.*100\.25 EUR.*'
+- scrollUntilVisible:
+    element: Add account
+    direction: DOWN
+- tapOn: Add account
+- tapOn: Account name
+- inputText: ACC01 Card
+- hideKeyboard
+- tapOn: Currency
+- tapOn: USD
+- tapOn: Account type
+- tapOn: Credit card / liability
+- tapOn: Opening amount owed
+- eraseText
+- inputText: '25'
+- hideKeyboard
+- takeScreenshot: ${ARTIFACT_DIR}/en-credit-editor
+- tapOn: Save
+- assertVisible: ACC01 Card
+- assertVisible: '.*-25 USD.*'
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- tapOn: ACC01 Cash
+- tapOn: Archive account
+- tapOn: ACC01 Cash
+- assertVisible: Restore account
+- takeScreenshot: ${ARTIFACT_DIR}/en-archived-cash
+- tapOn: Restore account
+- tapOn: ACC01 Cash
+- assertVisible: Archive account
+- assertVisible: '.*123\.45 EGP.*'
+- tapOn: Done
+- tapOn: ACC01 Euro
+- tapOn: Archive account
+- tapOn: ACC01 Euro
+- assertVisible: Restore account
+- assertVisible: '.*100\.25 EUR.*'
+- tapOn: Done
+- tapOn: Settings
+- tapOn: Appearance
+- tapOn: Porcelain
+- tapOn: Language
+- tapOn: العربية
+- back
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: إضافة حساب
+    direction: DOWN
+- tapOn: إضافة حساب
+- tapOn: حفظ
+- assertVisible: تحقق من البيانات وحاول مجدداً.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-empty
+- tapOn: اسم الحساب
+- inputText: ACC01 Arabic cash
+- hideKeyboard
+- tapOn: نوع الحساب
+- tapOn: نقدي
+- tapOn: الرصيد الافتتاحي
+- eraseText
+- inputText: '67.89'
+- hideKeyboard
+- takeScreenshot: ${ARTIFACT_DIR}/ar-cash-editor
+- tapOn: حفظ
+- scrollUntilVisible:
+    element: ACC01 Arabic cash
+    direction: DOWN
+- tapOn: ACC01 Arabic cash
+- assertVisible: '.*67\.89 EGP.*'
+- assertVisible: أرشفة الحساب
+- takeScreenshot: ${ARTIFACT_DIR}/ar-cash-details
+- tapOn: أرشفة الحساب
+- tapOn: ACC01 Arabic cash
+- assertVisible: استعادة الحساب
+- tapOn: استعادة الحساب
+- tapOn: ACC01 Arabic cash
+- assertVisible: أرشفة الحساب
+- assertVisible: '.*67\.89 EGP.*'
+- tapOn: تم
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- tapOn: Accounts

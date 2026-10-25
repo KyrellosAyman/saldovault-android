@@ -1,0 +1,94 @@
+{
+  "ticket": "ACC-01",
+  "scope": "Development25 source patch against e0d01f6, exact debug API36 x86_64/4096-byte-page feature emulator, font1.0 English/dark and Arabic/light account journey; no signed25/ARM/full-matrix acceptance",
+  "baseline": {
+    "selectedNativePassed": 3,
+    "selectedNativeFailed": 2,
+    "maestroPassed": 0,
+    "maestroFailed": 1
+  },
+  "corrections": [
+    "Reject blank/conflicting account identifiers without writes; retain exact retry semantics",
+    "Show localized account-save errors inside the active editor; retain global delivery after dismissal"
+  ],
+  "native": {
+    "expected": 19,
+    "passed": 19,
+    "failures": 0,
+    "skips": 0,
+    "seconds": 24.654,
+    "preparePassed": 1,
+    "verifyPassed": 1
+  },
+  "maestro": {
+    "expected": 1,
+    "passed": 1,
+    "seconds": 180.0
+  },
+  "wallet": {
+    "verified": true,
+    "accounts": 4,
+    "openingEntries": 4,
+    "openingDoesNotCreateCashflow": true,
+    "archivedEuroPreserved": true,
+    "restoredCashPreserved": true
+  },
+  "installed": {
+    "package": "package: name='com.saldovault.app' versionCode='25' versionName='0.1.0-dev.25' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+    "sha256": "ecb37f61a20d3082934dcc79e59d0902773dd61b7c1ee3f2a9673b421703e4c5",
+    "debugCertificateVerified": true
+  },
+  "build": "green-pins-03.json",
+  "allNativeModelLicensePayloadsUnchanged": "payloads-green-03.json",
+  "images": [
+    {
+      "path": "docs/evidence/acc01-accounts/maestro-02/ar-cash-details.png",
+      "sha256": "0f5de66715ce337d584674d142f34dbecc742043414b8e15a761d889415babce",
+      "originalViewed": true
+    },
+    {
+      "path": "docs/evidence/acc01-accounts/maestro-02/ar-cash-editor.png",
+      "sha256": "505acdd93d7f724bdfe44930f3824f7166d52f9d63ac3f29038a6b2f535a4457",
+      "originalViewed": true
+    },
+    {
+      "path": "docs/evidence/acc01-accounts/maestro-02/ar-empty.png",
+      "sha256": "e3db5f421f4f0db574b70f76ecb0ec86d29655c753fc2b24c53f28b9548394a8",
+      "originalViewed": true
+    },
+    {
+      "path": "docs/evidence/acc01-accounts/maestro-02/en-archived-cash.png",
+      "sha256": "fb787bec135989f47a6dde964bcfc92721376a11b2b8d655bcce8f6d1f7a258e",
+      "originalViewed": true
+    },
+    {
+      "path": "docs/evidence/acc01-accounts/maestro-02/en-cash-editor.png",
+      "sha256": "553086dca9b14fe2fa25c6eccb2873ef4150dadb15dcebe94e2ae811e903eb64",
+      "originalViewed": true
+    },
+    {
+      "path": "docs/evidence/acc01-accounts/maestro-02/en-credit-editor.png",
+      "sha256": "fa784c414693a433c41ab693e59334b608f8a494e1a87f4959c6fbd45d3425a8",
+      "originalViewed": true
+    },
+    {
+      "path": "docs/evidence/acc01-accounts/maestro-02/en-currencies.png",
+      "sha256": "372199ad7f831d5e1af4352d57c49e34a81df5cf5bd7ab0347c9b34aae1d815a",
+      "originalViewed": true
+    },
+    {
+      "path": "docs/evidence/acc01-accounts/maestro-02/en-empty.png",
+      "sha256": "3d0924da20a97c258e25160e3d3e21b5eb8f5f6e9b3375442eb0bed38b3c394e",
+      "originalViewed": true
+    }
+  ],
+  "gpu": "Observed SurfaceFlinger NVIDIA GeForce RTX5060Ti graphics; no speech inference benchmark",
+  "review": "Read-only review found no remaining scoped P1/P2; default-suite exclusion and dismissed-failure feedback P2s closed",
+  "limitations": [
+    "Normal-font English/dark and Arabic/light account flow only; full accessibility/theme/font matrix remains separate",
+    "Short-lived global snackbar can duplicate inline guidance; shared UX review remains F01 scope",
+    "No signed25 update/recovery or ARM/16KB-kernel runtime",
+    "No changed or newly accepted speech model, live Google integration or final release"
+  ],
+  "finalReleaseAuthorized": false
+}

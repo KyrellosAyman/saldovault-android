@@ -4,6 +4,11 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SetupAndAuthorizationTest {
+    @Test fun accountRetryConflictHasLocalizedAction() {
+        val message="This account was already saved with different details. Open it from Accounts."
+        assertEquals(message,operationFailureMessage(message,false))
+        assertEquals("حُفظ هذا الحساب ببيانات مختلفة. افتحه من الحسابات.",operationFailureMessage(message,true))
+    }
     @Test fun setupRequestsOnlyRequiredAccessInExplicitGroups() {
         assertEquals(listOf(listOf("android.permission.READ_SMS","android.permission.RECEIVE_SMS"),listOf("android.permission.RECORD_AUDIO")),AccessPlan.groups(28))
         assertEquals(2,AccessPlan.groups(32).size)

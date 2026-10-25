@@ -20,6 +20,7 @@ internal fun operationFailureMessage(raw:String?,arabic:Boolean):String = when {
     arabic&&raw=="Enter an Arabic name of 1 to 60 characters."->"اكتب اسماً بالعربية من حرف إلى ٦٠ حرفاً."
     arabic&&raw=="Enter a colour as #RRGGBB, for example #D9B76A."->"اكتب لوناً بصيغة \u2066#RRGGBB\u2069، مثل \u2066#D9B76A\u2069."
     arabic&&raw=="A category with this name already exists"->"توجد فئة بهذا الاسم بالفعل. اختر اسماً آخر."
+    arabic&&raw=="This account was already saved with different details. Open it from Accounts."->"حُفظ هذا الحساب ببيانات مختلفة. افتحه من الحسابات."
     arabic&&raw=="Your records changed while the backup was being checked. Nothing was replaced. Retry restore."->"تغيرت بياناتك أثناء التحقق من النسخة. لم تُستبدل أي بيانات. أعد محاولة الاستعادة."
     else->raw
 }

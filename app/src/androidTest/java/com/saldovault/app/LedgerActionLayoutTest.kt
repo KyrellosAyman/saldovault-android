@@ -184,6 +184,26 @@ class LedgerActionLayoutTest {
         assertTrue("Ledger actions collide or lose touch target: ${failures.joinToString()}",failures.isEmpty())
     }
 
+    @Test fun dismissedAccountSaveStillShowsItsDelayedFailure() {
+        ui.onNodeWithTag("nav-accounts").performClick()
+        ui.onNodeWithText("Add account").performScrollTo().performClick()
+        val locked=CompletableDeferred<Unit>();val release=CompletableDeferred<Unit>()
+        val blocker=(context.applicationContext as VaultApp).scope.launch(Dispatchers.IO) {
+            repo.db.withTransaction { locked.complete(Unit);release.await() }
+        }
+        try {
+            runBlocking { withTimeout(10000){locked.await()} }
+            ui.onNodeWithText("Save").performClick()
+            ui.waitUntil(10000){var saving=false;scenario.onActivity { saving=ViewModelProvider(it)[VaultModel::class.java].busy.value };saving}
+            ui.onNodeWithText("Cancel").performClick()
+            ui.onNodeWithText("New account").assertDoesNotExist()
+            release.complete(Unit)
+            ui.waitUntil(10000){ui.onAllNodesWithText("Check the details and try again.").fetchSemanticsNodes().isNotEmpty()}
+            ui.onNodeWithText("Check the details and try again.").assertIsDisplayed()
+            ui.onNodeWithText("Dismiss").performClick()
+        }finally { release.complete(Unit);runBlocking { withTimeout(10000){blocker.join()} } }
+    }
+
     @Test fun quickEntryDismissalReturnsHomeAfterRecreation() {
         val folder=File(context.filesDir,"qa-ux01d").apply { mkdirs() };val suffix=UUID.randomUUID().toString().take(8)
         val rows=JSONArray();val failures=mutableListOf<String>()

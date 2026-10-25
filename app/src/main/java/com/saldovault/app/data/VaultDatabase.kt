@@ -41,6 +41,7 @@ interface VaultDao {
     @Insert(onConflict=OnConflictStrategy.ABORT) suspend fun postings(rows:List<PostingRow>)
     @Upsert suspend fun document(row:DocumentRow)
     @Query("SELECT * FROM entries WHERE idempotencyKey=:key") suspend fun entryByKey(key:String):EntryRow?
+    @Transaction @Query("SELECT * FROM entries WHERE idempotencyKey=:key") suspend fun entryWithPostingsByKey(key:String):EntryWithPostings?
     @Query("SELECT * FROM entries WHERE id=:id") suspend fun entryById(id:String):EntryRow?
     @Query("SELECT COUNT(*) FROM entries WHERE idempotencyKey=:key") suspend fun countKey(key:String):Int
     @Query("DELETE FROM documents WHERE id=:id") suspend fun deleteDocument(id:String)
