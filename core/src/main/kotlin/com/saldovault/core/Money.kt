@@ -1,7 +1,7 @@
 package com.saldovault.core
 
 import java.math.BigDecimal
-import java.math.RoundingMode
+import java.math.BigInteger
 import java.time.Instant
 
 enum class Currency { EGP, EUR, USD }
@@ -45,10 +45,8 @@ data class FxSnapshot(
         require(effectiveAt <= fetchedAt.plusSeconds(300)) { "Future rate snapshot" }
         require(nextUpdateAt == null || nextUpdateAt > effectiveAt)
     }
-    fun convertUnrounded(money: Money, target: Currency): BigDecimal =
-        money.decimal().multiply(perUsd.getValue(target)).divide(perUsd.getValue(money.currency), 20, RoundingMode.HALF_EVEN)
     fun convert(money: Money, target: Currency): Money = Money(
-        convertUnrounded(money, target).movePointRight(2).setScale(0, RoundingMode.HALF_EVEN).longValueExact(), target
+        MinorUnitSum().apply { add(money.minor,perUsd.getValue(target),perUsd.getValue(money.currency)) }.rounded(), target
     )
     fun refreshDueAt(now: Instant): Boolean = now >= (nextUpdateAt ?: effectiveAt.plusSeconds(86400))
     fun staleAt(now: Instant): Boolean = now > (nextUpdateAt?.plusSeconds(6 * 3600) ?: effectiveAt.plusSeconds(36 * 3600))
@@ -59,13 +57,37 @@ data class Valuation(val total: Money, val missingCurrencies: Set<Currency>) { v
 
 object Valuator {
     fun total(balances: List<Money>, target: Currency, snapshot: FxSnapshot?): Valuation {
-        var sum = BigDecimal.ZERO
+        val sum = MinorUnitSum()
         val missing = mutableSetOf<Currency>()
         for (money in balances) {
-            if (money.currency == target) sum += money.decimal()
-            else if (snapshot != null) sum += snapshot.convertUnrounded(money, target)
+            if (money.currency == target) sum.add(money.minor)
+            else if (snapshot != null) sum.add(money.minor,snapshot.perUsd.getValue(target),snapshot.perUsd.getValue(money.currency))
             else if (money.minor != 0L) missing += money.currency
         }
-        return Valuation(Money(sum.movePointRight(2).setScale(0, RoundingMode.HALF_EVEN).longValueExact(), target), missing)
+        return Valuation(Money(sum.rounded(), target), missing)
+    }
+}
+
+/** Exact fractions prevent an intermediate decimal rounding from creating a half-cent tie. */
+internal class MinorUnitSum {
+    private var numerator=BigInteger.ZERO
+    private var denominator=BigInteger.ONE
+    fun add(minor:Long,multiplier:BigDecimal=BigDecimal.ONE,divisor:BigDecimal=BigDecimal.ONE) {
+        if(minor==0L)return
+        var n=BigInteger.valueOf(minor)*multiplier.unscaledValue()
+        var d=divisor.unscaledValue()
+        val scale=Math.subtractExact(divisor.scale(),multiplier.scale())
+        if(scale>0)n*=BigInteger.TEN.pow(scale)else if(scale<0)d*=BigInteger.TEN.pow(Math.negateExact(scale))
+        val common=denominator.gcd(d)
+        numerator=numerator*(d/common)+n*(denominator/common)
+        denominator*=d/common
+        val reduction=numerator.gcd(denominator)
+        numerator/=reduction;denominator/=reduction
+    }
+    fun rounded():Long {
+        val parts=numerator.divideAndRemainder(denominator)
+        val distance=parts[1].abs().shiftLeft(1).compareTo(denominator)
+        val up=distance>0||distance==0&&parts[0].testBit(0)
+        return (if(up)parts[0]+BigInteger.valueOf(numerator.signum().toLong())else parts[0]).longValueExact()
     }
 }

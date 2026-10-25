@@ -28,6 +28,41 @@ class FinanceTest {
     }
     @Test fun halfEvenRounding() { val q=FxSnapshot("q","fixture",now,now,null,mapOf(Currency.USD to BigDecimal.ONE,Currency.EUR to BigDecimal("2"),Currency.EGP to BigDecimal.ONE));assertEquals(0L,q.convert(Money(1,Currency.EUR),Currency.EGP).minor);assertEquals(2L,q.convert(Money(3,Currency.EUR),Currency.EGP).minor) }
     @Test fun totalsRoundOnce() { val q=FxSnapshot("q","fixture",now,now,null,mapOf(Currency.USD to BigDecimal.ONE,Currency.EUR to BigDecimal("2"),Currency.EGP to BigDecimal.ONE));assertEquals(1L,Valuator.total(listOf(Money(1,Currency.EUR),Money(1,Currency.EUR)),Currency.EGP,q).total.minor) }
+    @Test fun fxDoesNotTurnValuesEitherSideOfHalfMinorIntoTies() {
+        val belowTwo=FxSnapshot("below","fixture",now,now,null,mapOf(Currency.USD to BigDecimal.ONE,Currency.EUR to BigDecimal("1.99999999999999999999"),Currency.EGP to BigDecimal.ONE))
+        val aboveTwo=belowTwo.copy(id="above",perUsd=belowTwo.perUsd+(Currency.EUR to BigDecimal("2.00000000000000000001")))
+        // One divided by just under two is above a half; three divided by just over two is below 1.5.
+        for(sign in listOf(1L,-1L)) {
+            assertEquals(sign,belowTwo.convert(Money(sign,Currency.EUR),Currency.USD).minor)
+            assertEquals(sign,aboveTwo.convert(Money(3*sign,Currency.EUR),Currency.USD).minor)
+        }
+    }
+    @Test fun valuationKeepsExactFractionsUntilTheFinalMinorUnit() {
+        val q=FxSnapshot("fraction","fixture",now,now,null,mapOf(Currency.USD to BigDecimal.ONE,Currency.EUR to BigDecimal("1.99999999999999999999"),Currency.EGP to BigDecimal("2.00000000000000000001")))
+        assertEquals(1L,Valuator.total(listOf(Money(1,Currency.EUR)),Currency.USD,q).total.minor)
+        assertEquals(1L,Valuator.total(listOf(Money(3,Currency.EGP)),Currency.USD,q).total.minor)
+        assertEquals(1L,Valuator.total(listOf(Money(1,Currency.EUR),Money(1,Currency.EGP)),Currency.USD,q).total.minor)
+    }
+    @Test fun historicalReportKeepsExactSavedRateFractions() {
+        val q=FxSnapshot("saved","fixture",now,now,null,mapOf(Currency.USD to BigDecimal.ONE,Currency.EUR to BigDecimal("1.99999999999999999999"),Currency.EGP to BigDecimal.ONE))
+        val bank=Account("eur","Euro",Currency.EUR,AccountType.ASSET);val income=Account("salary","Salary",Currency.EUR,AccountType.INCOME)
+        val entry=Ledger.payment("salary","salary",bank,income,Money(1,Currency.EUR),EntryKind.INCOME,"Salary",now,q.id)
+        val newer=q.copy(id="newer",effectiveAt=now.plusSeconds(1),fetchedAt=now.plusSeconds(1),perUsd=q.perUsd+(Currency.EUR to BigDecimal("3")))
+        assertEquals(1L,FinancialReports.total(listOf(bank,income),listOf(entry),listOf(q,newer),AccountType.INCOME,Currency.USD).amount.minor)
+        assertEquals(1L,Ledger.balance(bank.id,listOf(entry)))
+    }
+    @Test fun exactFxHandlesNegativeTiesDecimalScalesCancellationAndOverflow() {
+        val q=FxSnapshot("ties","fixture",now,now,null,mapOf(Currency.USD to BigDecimal.ONE,Currency.EUR to BigDecimal("2"),Currency.EGP to BigDecimal.ONE))
+        for((minor,expected) in listOf(-7L to -4L,-5L to -2L,-3L to -2L,-1L to 0L,1L to 0L,3L to 2L,5L to 2L,7L to 4L)) {
+            assertEquals(expected,q.convert(Money(minor,Currency.EUR),Currency.USD).minor)
+            assertEquals(expected,Valuator.total(listOf(Money(minor,Currency.EUR)),Currency.USD,q).total.minor)
+        }
+        val scaled=q.copy(perUsd=q.perUsd+(Currency.EUR to BigDecimal("0.02"))+(Currency.EGP to BigDecimal("2E+1")))
+        assertEquals(1000L,scaled.convert(Money(1,Currency.EUR),Currency.EGP).minor)
+        assertEquals(1L,scaled.convert(Money(1000,Currency.EGP),Currency.EUR).minor)
+        assertEquals(-1L,Valuator.total(listOf(Money(Long.MIN_VALUE,Currency.USD),Money(Long.MAX_VALUE,Currency.USD)),Currency.USD,q).total.minor)
+        assertTrue(runCatching { Valuator.total(listOf(Money(Long.MAX_VALUE,Currency.USD),Money(1,Currency.USD)),Currency.USD,q) }.exceptionOrNull() is ArithmeticException)
+    }
     @Test fun creditPurchaseAndRepaymentAreNotDoubleExpense() {
         val bank=Account("bank","Bank",Currency.EGP,AccountType.ASSET);val card=Account("card","Card",Currency.EGP,AccountType.LIABILITY);val food=Account("food","Food",Currency.EGP,AccountType.EXPENSE)
         val e=Ledger.payment("buy","buy",card,food,Money(25000,Currency.EGP),EntryKind.EXPENSE,"Dinner",now)

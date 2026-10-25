@@ -285,6 +285,68 @@ class PersistenceTest {
         val saved=repo.fingerprint();assertTrue(runCatching { repo.reverse(adjustment.id,"Again") }.isFailure);assertEquals(saved,repo.fingerprint())
         repo.archiveAccount(id,true);val archived=repo.fingerprint();assertTrue(runCatching { repo.reconcile(id,9999,"Archived account") }.isFailure);assertEquals(archived,repo.fingerprint())
     }
+    @Test fun incomeAndExpenseMatrixKeepsNativePostingsAndHistoricalTotals()=runBlocking {
+        var repo=VaultRepository(db);repo.seed();val at=Instant.parse("2026-10-20T12:00:00Z")
+        for(cur in Currency.entries)for(type in listOf(AccountType.ASSET,AccountType.LIABILITY)) {
+            val id="payment-$cur-$type";val opening=if(type==AccountType.ASSET)100000L else -100000L
+            repo.createAccount(id,cur,type,opening,if(type==AccountType.ASSET)PaymentMethod.DEBIT else PaymentMethod.CREDIT,null,id)
+            repo.postPayment(id,"income",2537L,EntryKind.INCOME,"Salary",at,"income-$id",evidence="salary-$id")
+            repo.postPayment(id,"food",411L,EntryKind.EXPENSE,"Meal",at,"expense-$id",evidence="receipt-$id")
+            val s=repo.snapshot();assertEquals(opening+2126L,s.balance(id));assertEquals(cur.name,s.accounts.single { it.id==id }.currency)
+            val income=s.entries.single { it.idempotencyKey=="income-$id" };val expense=s.entries.single { it.idempotencyKey=="expense-$id" }
+            assertEquals(listOf(Posting(id,2537L,cur),Posting("income:$cur",-2537L,cur,"income:$cur")).sortedBy { it.accountId },income.postings.sortedBy { it.accountId })
+            assertEquals(listOf(Posting(id,-411L,cur),Posting("food:$cur",411L,cur,"food:$cur")).sortedBy { it.accountId },expense.postings.sortedBy { it.accountId })
+            assertEquals("salary-$id",income.evidenceId);assertEquals("receipt-$id",expense.evidenceId)
+            val scope=ReportScope(java.time.LocalDate.parse("2026-10-20"),java.time.LocalDate.parse("2026-10-20"),id)
+            for((kind,expected) in listOf(AccountType.INCOME to 2537L,AccountType.EXPENSE to 411L)) {
+                val total=FinancialReports.total(s.accounts.map { it.domain() },s.entries,emptyList(),kind,cur,scope)
+                assertTrue(total.complete);assertEquals(expected,total.amount.minor)
+            }
+        }
+        val before=repo.fingerprint();db.close();db=open();repo=VaultRepository(db)
+        assertEquals(before,repo.fingerprint())
+    }
+    @Test fun transfersRepaymentsAndFeesStayBalancedWithoutDuplicateCashflow()=runBlocking {
+        val repo=VaultRepository(db);repo.seed();val at=Instant.parse("2026-10-20T12:00:00Z")
+        val quote=FxSnapshot("ledger-reference","fixture",at,at,null,mapOf(Currency.USD to java.math.BigDecimal.ONE,Currency.EUR to java.math.BigDecimal("1.25"),Currency.EGP to java.math.BigDecimal("50")));repo.saveFx(quote)
+        for(cur in Currency.entries) {
+            repo.createAccount("Bank $cur",cur,AccountType.ASSET,100000,PaymentMethod.DEBIT,null,"bank-$cur")
+            repo.createAccount("Cash $cur",cur,AccountType.ASSET,0,PaymentMethod.CASH,null,"cash-$cur")
+            repo.createAccount("Card $cur",cur,AccountType.LIABILITY,-30000,PaymentMethod.CREDIT,null,"card-$cur")
+            val s=repo.snapshot();fun account(id:String)=s.accounts.single { it.id==id }.domain()
+            for((target,principal,fee) in listOf(Triple("cash-$cur",205L,7L),Triple("card-$cur",500L,3L))) {
+                val key="transfer:$target"
+                val entry=Ledger.transfer(UUID.randomUUID().toString(),key,account("bank-$cur"),account(target),Money(principal,cur),Money(principal,cur),at,"Transfer",Money(fee,cur),account("interest:$cur"),quote.id)
+                repo.post(entry);val saved=repo.snapshot().entries.single { it.idempotencyKey==key }
+                val expected=listOf(Posting("bank-$cur",-principal,cur),Posting(target,principal,cur),Posting("bank-$cur",-fee,cur),Posting("interest:$cur",fee,cur,"interest:$cur"))
+                assertEquals(expected.sortedWith(compareBy<Posting> { it.accountId }.thenBy { it.signedMinor }),saved.postings.sortedWith(compareBy<Posting> { it.accountId }.thenBy { it.signedMinor }))
+            }
+        }
+        var s=repo.snapshot();fun account(id:String)=s.accounts.single { it.id==id }.domain()
+        val cross=Ledger.transfer(UUID.randomUUID().toString(),"cross-repayment",account("bank-EGP"),account("card-USD"),Money(2750,Currency.EGP),Money(50,Currency.USD),at,"Actual bank settlement",Money(20,Currency.EGP),account("interest:EGP"),quote.id)
+        repo.post(cross);s=repo.snapshot()
+        assertEquals(listOf(Posting("bank-EGP",-2750,Currency.EGP),Posting("card-USD",50,Currency.USD),Posting(Ledger.clearingId(Currency.EGP),2750,Currency.EGP),Posting(Ledger.clearingId(Currency.USD),-50,Currency.USD),Posting("bank-EGP",-20,Currency.EGP),Posting("interest:EGP",20,Currency.EGP,"interest:EGP")).sortedWith(compareBy<Posting> { it.accountId }.thenBy { it.signedMinor }),s.entries.single { it.idempotencyKey=="cross-repayment" }.postings.sortedWith(compareBy<Posting> { it.accountId }.thenBy { it.signedMinor }))
+        for(cur in Currency.entries) {
+            assertEquals(if(cur==Currency.EGP)96515L else 99285L,s.balance("bank-$cur"));assertEquals(205L,s.balance("cash-$cur"))
+            assertEquals(if(cur==Currency.USD)-29450L else -29500L,s.balance("card-$cur"));assertEquals(if(cur==Currency.EGP)30L else 10L,s.balance("interest:$cur"))
+        }
+        s.entries.forEach { it.validate(s.accounts.map { row->row.domain() }.associateBy { a->a.id }) }
+        val income=FinancialReports.total(s.accounts.map { it.domain() },s.entries,s.fxSnapshots(),AccountType.INCOME,Currency.EGP)
+        val expense=FinancialReports.total(s.accounts.map { it.domain() },s.entries,s.fxSnapshots(),AccountType.EXPENSE,Currency.EGP)
+        assertTrue(income.complete&&expense.complete);assertEquals(0L,income.amount.minor);assertEquals(930L,expense.amount.minor)
+        assertEquals(6368820L,s.currentValuation(Currency.EGP).total.minor)
+        val native=s.accounts.associate { it.id to s.balance(it.id) };val originalEntries=s.entries.map { JsonCodec.entry(it).toString() }.sorted()
+        repo.saveFx(quote.copy(id="later-reference",effectiveAt=at.plusSeconds(86400),fetchedAt=at.plusSeconds(86400),perUsd=quote.perUsd+(Currency.EGP to java.math.BigDecimal("55"))))
+        s=repo.snapshot();assertEquals(native,s.accounts.associate { it.id to s.balance(it.id) });assertEquals(originalEntries,s.entries.map { JsonCodec.entry(it).toString() }.sorted())
+        assertEquals(6998980L,s.currentValuation(Currency.EGP).total.minor)
+        assertEquals(930L,FinancialReports.total(s.accounts.map { it.domain() },s.entries,s.fxSnapshots(),AccountType.EXPENSE,Currency.EGP).amount.minor)
+        suspend fun reject(block:suspend()->Unit) { val before=repo.fingerprint();assertTrue(runCatching { block() }.isFailure);assertEquals(before,repo.fingerprint()) }
+        reject { repo.post(Ledger.transfer("self","self",account("bank-EGP"),account("bank-EGP"),Money(100,Currency.EGP),Money(100,Currency.EGP),at,"Invalid")) }
+        reject { repo.post(Ledger.transfer("mismatch","mismatch",account("bank-EGP"),account("cash-EGP"),Money(100,Currency.EGP),Money(99,Currency.EGP),at,"Invalid")) }
+        reject { repo.post(Ledger.transfer("negative","negative",account("bank-EGP"),account("cash-EGP"),Money(-1,Currency.EGP),Money(-1,Currency.EGP),at,"Invalid")) }
+        reject { repo.post(Ledger.transfer("fee","fee",account("bank-EGP"),account("cash-EGP"),Money(100,Currency.EGP),Money(100,Currency.EGP),at,"Invalid",Money(1,Currency.EUR),account("interest:EGP"))) }
+        reject { repo.post(cross.copy(id="unknown",idempotencyKey="unknown",postings=cross.postings.map { if(it.accountId=="bank-EGP")it.copy(accountId="missing")else it })) }
+    }
     @Test fun growingDiaryReplacesProvisionalDraftWithoutPostingMoney()=runBlocking {
         val repo=VaultRepository(db);repo.seed();repo.createAccount("Cash",Currency.EGP,AccountType.ASSET,100000,PaymentMethod.CASH,null);val capture=com.saldovault.app.integration.CaptureService(repo)
         capture.ingest("I paid 50 EGP cash for coffee","voice:test",replaceDraft=true,provisional=true)

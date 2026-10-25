@@ -1,0 +1,82 @@
+appId: com.saldovault.app
+name: Expense and cross-currency repayment do not double cashflow
+---
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: السجل
+- tapOn: إضافة معاملة
+- tapOn: النوع
+- tapOn: مصروف
+- tapOn: الحساب
+- tapOn: ACC01 Cash · EGP
+- tapOn: المبلغ بعملة الحساب · EGP
+- inputText: '4.11'
+- pressKey: enter
+- tapOn: التاجر أو ملاحظة
+- inputText: LED01 meal
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/ar-expense-editor
+- tapOn: حفظ
+- waitForAnimationToEnd
+- assertNotVisible: التاجر أو ملاحظة
+- assertVisible: LED01 meal
+- takeScreenshot: ${ARTIFACT_DIR}/ar-expense-record
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: تحويل بين الحسابات
+    direction: DOWN
+- tapOn: تحويل بين الحسابات
+- tapOn: من
+- tapOn: ACC01 Cash · EGP
+- tapOn: إلى
+- tapOn: ACC01 Card · USD
+- tapOn: إجمالي الخصم · شاملاً الرسوم · EGP
+- inputText: '27.70'
+- pressKey: enter
+- tapOn: المبلغ الفعلي المستلم · USD
+- inputText: '0.50'
+- pressKey: enter
+- longPressOn: '0'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '0.20'
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/ar-repayment-editor
+- tapOn: حفظ
+- waitForAnimationToEnd
+- assertNotVisible: الرسوم ضمن الإجمالي · بعملة المصدر
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- assertVisible: '.*114\.89 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-repayment-source
+- scrollUntilVisible:
+    element: ACC01 Card
+    direction: UP
+- assertVisible: '.*-24\.5 USD.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-repayment-card
+- tapOn: الإحصائيات
+- tapOn: التقرير
+- tapOn: الدخل والإنفاق
+- tapOn: الحساب
+- tapOn: كل الحسابات
+- scrollUntilVisible:
+    element: 'الدخل ناقص المصروفات · .*20\.99 EGP.*'
+    direction: DOWN
+- assertVisible: 'الدخل · .*25\.37 EGP.*'
+- assertVisible: 'المصروفات بعد الاستردادات · .*4\.38 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-cashflow
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back

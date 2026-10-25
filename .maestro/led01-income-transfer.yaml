@@ -1,0 +1,65 @@
+appId: com.saldovault.app
+name: Income and own transfer keep fees separate
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Records
+- tapOn: Add entry
+- tapOn: Type
+- tapOn: Income
+- tapOn: Account
+- tapOn: ACC01 Cash · EGP
+- tapOn: Amount in account currency · EGP
+- inputText: '25.37'
+- pressKey: enter
+- tapOn: Merchant or note
+- inputText: LED01 salary
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/en-income-editor
+- tapOn: Save
+- waitForAnimationToEnd
+- assertNotVisible: Merchant or note
+- assertVisible: LED01 salary
+- takeScreenshot: ${ARTIFACT_DIR}/en-income-record
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- assertVisible: '.*148\.82 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-income-balance
+- scrollUntilVisible:
+    element: Transfer between accounts
+    direction: DOWN
+- tapOn: Transfer between accounts
+- tapOn: From
+- tapOn: ACC01 Cash · EGP
+- tapOn: To
+- tapOn: ACC01 Arabic cash · EGP
+- tapOn: Total debited · including the fee · EGP
+- inputText: '2.12'
+- pressKey: enter
+- longPressOn: '0'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '0.07'
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/en-transfer-editor
+- tapOn: Save
+- waitForAnimationToEnd
+- assertNotVisible: Fee included in the total · source currency
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- assertVisible: '.*146\.7 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-transfer-source
+- scrollUntilVisible:
+    element: ACC01 Arabic cash
+    direction: UP
+- assertVisible: '.*69\.94 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-transfer-destination
