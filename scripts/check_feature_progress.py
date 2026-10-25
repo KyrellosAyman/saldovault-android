@@ -23,9 +23,18 @@ def check():
     statuses = {"verified", "active", "review", "queued", "blocked", "finding", "rejected"}
     ticket_ids = {ticket["id"] for ticket in tickets}
     current_ticket = data.get("currentTicket")
+    active = [ticket["id"] for ticket in tickets if ticket["status"] == "active"]
+    if active != ([current_ticket] if current_ticket else []):
+        raise ValueError("Exactly the selected ticket may be active")
     if current_ticket is not None and not any(
             ticket["id"] == current_ticket and ticket["status"] == "active" for ticket in tickets):
         raise ValueError("Current ticket must name an active ticket")
+    eligible = [ticket for ticket in tickets if ticket["status"] not in {"verified", "rejected", "blocked"}]
+    if current_ticket != (eligible[0]["id"] if eligible else None):
+        raise ValueError("Current ticket must lead the eligible execution order")
+    verified_ids = {ticket["id"] for ticket in tickets if ticket["status"] == "verified"}
+    if current_ticket and not set(next(ticket for ticket in tickets if ticket["id"] == current_ticket).get("depends", [])) <= verified_ids:
+        raise ValueError("Current ticket has unverified prerequisites")
     paths = list(data["sources"])
     for feature in features:
         if not feature["tickets"] or not feature["name"] or not feature["summary"]:

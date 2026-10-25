@@ -10,6 +10,14 @@ The whole-feature summary distinguishes “Working now”, “Completely done”
 
 The dashboard is a tracking companion. Detailed QA tickets, validation notes and release gates remain the canonical test evidence and release requirements. A final release is withheld until all mandatory gates pass.
 
+## One-ticket execution order
+
+[IMPLEMENTATION_ORDER.md](IMPLEMENTATION_ORDER.md) records the feature sequence and per-ticket workflow. The order of feature objects and tickets in the register is the execution order. The visible Ticket order list excludes verified tickets and closed experiments and moves external blockers to the end. Feature IDs remain stable when their position changes. Clicking an ordered ticket opens its acceptance details using the existing filters and expansion state.
+
+Exactly one ticket may be active, it must be `currentTicket`, it must lead eligible work, and its explicit prerequisites must be verified. Other unfinished parents remain needs verification, findings or queued. Finishing a small ticket does not complete its feature. Keep working through the ordered list; never replace unfinished work with a completion claim or silently skip a blocker.
+
+The 25 October rearrangement preserves all27 features/128 ticket IDs, acceptance criteria, scoped results and evidence. ACC-01 is the sole active ticket;31 scoped verified/97 unfinished remain. Eight whole-feature and six queue controls pass, and four invalid active/order/prerequisite proposals are refused. Current browser checks verify97 ordered links,27 feature rows, blockers last, filter persistence, ticket navigation, dark/light originals and all13 existing panes. Keyboard theme activation passes; an initial pointer action during navigation changed no theme and is not counted as a pass. See [browser result](evidence/ticket-order/browser-result-01.json) and [validation](evidence/ticket-order/validation-01.json). No APK changed.
+
 ## Initial validation, 23 October 2026
 
 The register contains 27 features and 107 tickets. The standard-library check validates unique identities, statuses, acceptance text, dependency references, verified-ticket scope/evidence and 50 existing local source/evidence files. The Chromium browser check passes 26 checks covering rendering, exact totals, search, filters, expansion, saved theme/filter preferences, empty state, sidebar navigation, local evidence links, saved-data refresh and filter preservation. No JavaScript errors or remote asset/API requests occurred. Layout checks cover 390/760/1024/1440px widths and 200% text, with dark, light and narrow screenshots inspected.

@@ -1,0 +1,61 @@
+# Feature completion implementation plan
+
+**Goal:** Complete every required SaldoVault ticket with evidence, one active ticket at a time. The saved feature register is the work queue; this document explains its order and execution rules.
+
+**Approach:** Reuse the existing native implementation, tests and Maestro flows. Verify the financial foundation first so later UI, capture and reporting checks have trustworthy expected values. Preserve all ticket identities, requirements, historical results, failed evidence and Git history. No app functionality is removed to improve completion counts.
+
+**Tools:** Kotlin/Compose, the pinned Android toolchain, dedicated synthetic emulators, JVM/native tests and Maestro. The companion HTML remains a local tracker. No new dependency or service is needed.
+
+Execute this plan ticket by ticket using the executing-plans workflow in the existing restored checkout, as already authorized. Do not create a separate product, history or parallel work queue.
+
+## Execution order
+
+| Order | Feature | Purpose |
+|---|---|---|
+| 1 | F05 Accounts | Exact opening balances, instruments and reconciliation |
+| 2 | F06 Ledger | Income, expenses, transfers, corrections and undo |
+| 3 | F07 Credit | Statements and repayments without double counting |
+| 4 | F08 Evidence | Replay, linking and duplicate prevention |
+| 5 | F04 First launch | Permissions and setup without forced access |
+| 6 | F01 Native UX | Compact everyday journeys and navigation |
+| 7 | F02 Languages | English, Arabic and mixed-direction values |
+| 8 | F03 Accessibility | Font scaling, contrast, TalkBack and keyboard |
+| 9 | F14 Categories | Hierarchy, icons and personal vocabulary |
+| 10 | F15 FX | Native balances, revaluation and historical rates |
+| 11 | F16 Recurrence | Occurrences, mortgages and matching |
+| 12 | F17 Budgets | Scopes, rollover and readable graphs |
+| 13 | F18 Goals/history | Allocations and native closing balances |
+| 14 | F19 Other finance | Valuations, reimbursements and reusable plans |
+| 15 | F20 Reports | Exact statistics, CSV and bilingual PDF |
+| 16 | F13 Review/learning | Financial extraction and safe confirmation |
+| 17 | F09 SMS | Read-only ingestion, parsing and duplicate handling |
+| 18 | F11 Bundled speech | Payload/readiness and supported backend paths |
+| 19 | F12 Recognition | Held-out mixed Arabic/English accuracy and latency |
+| 20 | F10 Voice diary | Capture lifecycle and long-session recovery |
+| 21 | F21 Portable backups | Authentication, independent recovery and concurrency |
+| 22 | F23 Backup staging | Remaining checkpoint/cleanup ownership and findings |
+| 23 | F24 Privacy/security | Lock, key loss, durability and network review |
+| 24 | F25 Background work | Schedules, notifications and failure states |
+| 25 | F22 Live Google Drive | Owner setup and real account integration, last |
+| 26 | F26 Full QA | Current regression, compatibility and performance matrix |
+| 27 | F27 Delivery | Final qualification and accurately labelled APKs |
+
+The order of feature objects and their tickets in `features_progress.html` is authoritative. The displayed ticket queue excludes verified tickets and closed experiments, and moves external blockers after eligible work while preserving their order. Completed records stay under their original feature with their original build scope. F23 CLEAN-01, F15 FX-03 and F25 JOB-01 are parked as needs verification, not marked complete. ACC-01 is the single current ticket.
+
+## Each ticket
+
+- [ ] Read its criteria, callers, existing code and exact test prerequisites. Record the expected values and build identity before changing production code.
+- [ ] Reproduce a suspected failure with the smallest meaningful check. Keep the original failure; fix only an established cause in the shared implementation.
+- [ ] Run the focused tests and actual native emulator flow. Inspect original screenshots when the result concerns layout, localization or contrast. Record exact results and limitations.
+- [ ] Verify every acceptance criterion, update the register and relevant release notes, then commit the coherent change with the configured owner identity.
+- [ ] Select the next eligible ticket from the same ordered register. Keep exactly one active ticket. A partial pass leaves the ticket unfinished.
+
+A parent spanning many screens may use test cases or a checklist inside its existing ticket. Do not keep adding small tickets merely to increase verified counts. Add a new ticket only for a distinct blocking defect with its own concrete acceptance. A failed or inconclusive finding is never silently closed; record the actual blocker and continue other eligible work if it cannot be resolved with the available environment.
+
+Keep live Google setup last. Do not repeatedly ask for the same external action. Unsupported ARM/physical-device, installer and hardware-specific acceptance cannot be manufactured on an x86 emulator. Those gates remain explicit even after eligible work is finished. The final release stays withheld until all mandatory gates pass.
+
+## Tracker change and checks
+
+Files: `features_progress.html`, `scripts/check_feature_progress.py`, `scripts/check_feature_progress.mjs` and `docs/FEATURE_PROGRESS.md`. Reuse the existing renderer, filters and local storage. Add only an ordered remaining-ticket list, stable feature IDs and validation of the single active selection.
+
+Run both tracker checks, including controls for closed tickets, stable order and blockers last. Verify the actual browser list, ticket links, search/filter preservation and every existing own tracker pane. This rearrangement changes no APK, speech model, dependency, schema, signing identity or acceptance result.
