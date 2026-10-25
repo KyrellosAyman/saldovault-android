@@ -1,0 +1,98 @@
+{
+  "native": {
+    "expected": 82,
+    "passed": 82,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 221.021
+  },
+  "paymentComparison": {
+    "legacyMedianMs": 492.533206,
+    "candidateMedianMs": 12.307267,
+    "ratio": 40.01970591846265,
+    "sameExact1800Ids": true,
+    "sampling": "three legacy then three candidate queries on same2000-original encrypted DB; warmed ordering"
+  },
+  "largeWallet": {
+    "case": "large-wallet",
+    "entriesBefore": 110001,
+    "entriesAfter": 110006,
+    "activeLookupMs": [
+      1155.649919,
+      1012.248556,
+      938.677006
+    ],
+    "activePaymentsMs": 14262.853822,
+    "snapshotMs": 25772.171646,
+    "commitMs": [
+      3798.588833,
+      3814.445917,
+      3598.079712,
+      4064.058044,
+      3731.446248
+    ],
+    "cashMinor": 9955,
+    "expenseMinor": 90045,
+    "usedHeapBytes": 57953008
+  },
+  "reversalLookups": [
+    {
+      "case": "reversal-lookup",
+      "originals": 100,
+      "reversals": 10,
+      "milliseconds": [
+        0.858209,
+        1.210708,
+        0.73606
+      ],
+      "plan": [
+        "SCAN e USING COVERING INDEX sqlite_autoindex_entries_1",
+        "LIST SUBQUERY 1",
+        "SCAN entries",
+        "CREATE BLOOM FILTER"
+      ]
+    },
+    {
+      "case": "reversal-lookup",
+      "originals": 1000,
+      "reversals": 100,
+      "milliseconds": [
+        7.010352,
+        5.388572,
+        2.453792
+      ],
+      "plan": [
+        "SCAN e USING COVERING INDEX sqlite_autoindex_entries_1",
+        "LIST SUBQUERY 1",
+        "SCAN entries",
+        "CREATE BLOOM FILTER"
+      ]
+    },
+    {
+      "case": "reversal-lookup",
+      "originals": 5000,
+      "reversals": 500,
+      "milliseconds": [
+        16.424156,
+        22.205623,
+        8.636965
+      ],
+      "plan": [
+        "SCAN e USING COVERING INDEX sqlite_autoindex_entries_1",
+        "LIST SUBQUERY 1",
+        "SCAN entries",
+        "CREATE BLOOM FILTER"
+      ]
+    }
+  ],
+  "allStressConnectionsFULL2": true,
+  "cpuProfile": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\led04-profile04\\perf.data",
+    "sha256": "2f44ec63c5d041f2fd7c2762e084bbb02731021ca8f03348934925b907c2af39",
+    "bytes": 3019696,
+    "scope": "Requested15s supplementary late-run profile; actual13.9899s,1202samples/0lost. Run completed normally; capture overlaps several late operations, no isolated step percentage inferred."
+  },
+  "largeUiAccepted": false,
+  "consumerQualified": false,
+  "releaseAuthorized": false
+}

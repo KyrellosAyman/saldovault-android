@@ -1,0 +1,104 @@
+package com.saldovault.app
+
+import android.os.Bundle
+import android.os.SystemClock
+import androidx.room.Room
+import androidx.room.withTransaction
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.saldovault.app.data.*
+import com.saldovault.app.integration.*
+import com.saldovault.core.*
+import kotlinx.coroutines.*
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import java.time.*
+import java.util.UUID
+
+/** Explicit stress selections only: isolated encrypted databases, never the retained wallet. */
+@RunWith(AndroidJUnit4::class)
+class LedgerStressPhase {
+    private val context=InstrumentationRegistry.getInstrumentation().targetContext
+    private val name="stress-${UUID.randomUUID()}.db"
+    private lateinit var db:VaultDatabase
+    private lateinit var repo:VaultRepository
+    private val at=Instant.parse("2026-10-24T12:00:00Z")
+    @Before fun setup()=runBlocking {
+        System.loadLibrary("sqlcipher")
+        db=Room.databaseBuilder(context,VaultDatabase::class.java,name).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){55})).build()
+        repo=VaultRepository(db);repo.seed();repo.createAccount("Stress cash",Currency.EGP,AccountType.ASSET,100000,null,null,"bank")
+    }
+    @After fun cleanup() { db.close();context.deleteDatabase(name) }
+    private fun metric(value:JSONObject) {
+        InstrumentationRegistry.getInstrumentation().sendStatus(2,Bundle().apply { putString("stream","LED04_METRIC $value\n") })
+    }
+    @Test fun concurrentManualCaptureAndWorkerRetriesKeepExactMoney()=runBlocking {
+        val capture=CaptureService(repo);capture.ingest("Paid EGP 5 for amber","stress-capture",occurredAt=at)
+        val candidate=repo.dao.documentsOfKinds(listOf("candidate")).single().id
+        val today=LocalDate.now(ZoneId.of("Africa/Cairo"))
+        val planning=PlanningService(repo)
+        planning.create("Stress expected bill","bank","utilities",250,Recurrence("stress-rule",today,LocalTime.NOON,ZoneId.of("Africa/Cairo"),1,RepeatUnit.MONTH),auto=false)
+        val occurrence=repo.dao.documentsOfKinds(listOf("occurrence")).single { JSONObject(it.payload).getString("localDate")==today.toString() }.id
+        val start=CompletableDeferred<Unit>()
+        val jobs=(0 until 64).map { n->async(Dispatchers.Default) { start.await();repo.postPayment("bank","food",17,EntryKind.EXPENSE,"Concurrent manual",at,"manual:${n%16}") } }+
+            (0 until 12).map { async(Dispatchers.Default) { start.await();capture.confirm(candidate,"bank","food",Money(500,Currency.EGP),EntryKind.EXPENSE,at,separatePayment=true) } }+
+            (0 until 8).map { async(Dispatchers.Default) { start.await();planning.sync(Instant.now());planning.settle(occurrence,"paid-once",250,0,0,at,separatePayment=true) } }
+        start.complete(Unit);jobs.awaitAll()
+        val s=repo.snapshot();assertEquals(19,s.entries.size);assertEquals(98978L,s.balance("bank"))
+        assertEquals(16,s.entries.count { it.idempotencyKey.startsWith("manual:") });assertEquals(1,s.entries.count { it.idempotencyKey==candidate })
+        assertEquals(1,s.entries.count { it.idempotencyKey=="$occurrence:paid-once:settlement" });assertEquals(1,s.docs("captureLearning").size);assertTrue(s.docs("candidate").isEmpty())
+        assertEquals(1,JSONObject(repo.dao.document(occurrence)!!.payload).getJSONArray("allocations").length())
+        s.entries.forEach { it.validate(s.accounts.associate { row->row.id to row.domain() }) }
+        val fingerprint=repo.fingerprint();planning.sync(Instant.now());assertEquals(fingerprint,repo.fingerprint())
+        metric(JSONObject().put("case","concurrent-writes").put("attempts",84).put("entries",19).put("cashMinor",98978))
+    }
+    @Test fun staleRestoreCannotEraseInterleavedManualAndCaptureCommits()=runBlocking {
+        val archive=repo.exportJson();val before=repo.fingerprint();val committed=CompletableDeferred<Unit>()
+        val capture=CaptureService(repo)
+        coroutineScope {
+            val writer=async(Dispatchers.Default) { repo.postPayment("bank","food",125,EntryKind.EXPENSE,"During archive verification",at,"restore-race");committed.complete(Unit) }
+            val restore=async(Dispatchers.Default) { committed.await();val result=runCatching { repo.restoreJson(archive,before) };assertTrue(result.exceptionOrNull()?.message.orEmpty().contains("records changed")) }
+            val draft=async(Dispatchers.Default) { committed.await();capture.ingest("Paid EGP 3 for amber","restore-draft",occurredAt=at) }
+            awaitAll(writer,restore,draft)
+        }
+        val s=repo.snapshot();assertEquals(2,s.entries.size);assertEquals(99875L,s.balance("bank"));assertEquals(1,s.docs("candidate").size);assertEquals(1,s.docs("source").size)
+        val after=repo.fingerprint();assertTrue(runCatching { repo.restoreJson(archive,before) }.isFailure);assertEquals(after,repo.fingerprint())
+    }
+    @Test fun postingThatOverflowsAnAccountCannotCommit()=runBlocking {
+        val before=repo.fingerprint()
+        val result=runCatching { repo.postPayment("bank","income",Long.MAX_VALUE,EntryKind.INCOME,"Overflow must refuse",at,"overflow-income") }
+        assertTrue("An individually balanced entry must not commit an unrepresentable account balance",result.isFailure)
+        assertEquals(before,repo.fingerprint());assertEquals(100000L,repo.snapshot().balance("bank"));assertNull(repo.dao.entryByKey("overflow-income"))
+    }
+    @Test fun measureReversalLookupScaling()=runBlocking {
+        var inserted=0
+        for(size in listOf(100,1000,5000)) {
+            seedScale(inserted+1,size);inserted=size
+            val samples=JSONArray()
+            repeat(3) {
+                val started=SystemClock.elapsedRealtimeNanos();val active=repo.dao.activeEntryIds();val elapsed=(SystemClock.elapsedRealtimeNanos()-started)/1000000.0
+                assertEquals(size+1,active.size);assertEquals(active.size,active.distinct().size)
+                assertFalse(active.any { it.startsWith("scale:")&&it.removePrefix("scale:").toInt()%10==0 })
+                samples.put(elapsed)
+            }
+            val plan=JSONArray();db.openHelper.readableDatabase.query("EXPLAIN QUERY PLAN SELECT e.id FROM entries e WHERE NOT EXISTS (SELECT 1 FROM entries r WHERE r.reversesId=e.id)").use { c->while(c.moveToNext())plan.put(c.getString(3)) }
+            metric(JSONObject().put("case","reversal-lookup").put("originals",size).put("reversals",size/10).put("milliseconds",samples).put("plan",plan))
+        }
+    }
+    private suspend fun seedScale(first:Int,last:Int)=db.withTransaction {
+        val sql=db.openHelper.writableDatabase
+        val entry=sql.compileStatement("INSERT INTO entries(id,idempotencyKey,kind,occurredAt,note,fxId,evidenceId,reversesId) VALUES(?,?,?,?,?,NULL,NULL,?)")
+        val posting=sql.compileStatement("INSERT INTO postings(id,entryId,accountId,signedMinor,currency,categoryId) VALUES(?,?,?,?,'EGP',?)")
+        fun insert(id:String,n:Int,reversal:Boolean) {
+            entry.clearBindings();entry.bindString(1,id);entry.bindString(2,id);entry.bindString(3,if(reversal)"REVERSAL" else "EXPENSE");entry.bindLong(4,at.minusSeconds(n.toLong()).toEpochMilli());entry.bindString(5,if(n%100==0)"Scale needle إبرة" else "Scale receipt");if(reversal)entry.bindString(6,"scale:$n")else entry.bindNull(6);entry.executeInsert()
+            for((account,minor)in listOf("bank" to if(reversal)1L else -1L,"food:EGP" to if(reversal)-1L else 1L)) {
+                posting.clearBindings();posting.bindString(1,"$id:$account");posting.bindString(2,id);posting.bindString(3,account);posting.bindLong(4,minor);if(account=="bank")posting.bindNull(5)else posting.bindString(5,"food");posting.executeInsert()
+            }
+        }
+        try { for(n in first..last) { insert("scale:$n",n,false);if(n%10==0)insert("undo:$n",n,true) } }finally { entry.close();posting.close() }
+    }
+}

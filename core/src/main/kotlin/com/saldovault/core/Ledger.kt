@@ -2,6 +2,7 @@ package com.saldovault.core
 
 import java.time.Instant
 import java.util.UUID
+import java.math.BigInteger
 
 enum class AccountType { ASSET, LIABILITY, INCOME, EXPENSE, EQUITY, CLEARING }
 data class Account(val id: String, val name: String, val currency: Currency, val type: AccountType, val archived: Boolean = false)
@@ -15,14 +16,14 @@ data class JournalEntry(
     fun validate(accounts: Map<String, Account>) {
         require(id.isNotBlank() && idempotencyKey.isNotBlank() && postings.size >= 2)
         require(postings.any { it.signedMinor != 0L })
-        val totals = mutableMapOf<Currency, Long>()
+        val totals = mutableMapOf<Currency, BigInteger>()
         for(p in postings) {
             val a = requireNotNull(accounts[p.accountId]) { "Unknown account" }
             require(a.currency == p.currency) { "Posting currency does not match native account" }
             require(!a.archived || kind == EntryKind.REVERSAL) { "Archived account" }
-            totals[p.currency] = Math.addExact(totals[p.currency] ?: 0L, p.signedMinor)
+            totals[p.currency] = (totals[p.currency] ?: BigInteger.ZERO) + BigInteger.valueOf(p.signedMinor)
         }
-        require(totals.values.all { it == 0L }) { "Journal does not balance per currency" }
+        require(totals.values.all { it.signum() == 0 }) { "Journal does not balance per currency" }
     }
     fun reversal(key: String, at: Instant) = copy(
         id = UUID.randomUUID().toString(), idempotencyKey = key, occurredAt = at,
@@ -80,7 +81,10 @@ object Ledger {
         return JournalEntry(id,key,EntryKind.TRANSFER,at,note,p,snapshotId)
     }
     fun balance(accountId: String, entries: List<JournalEntry>): Long = entries.asSequence().flatMap { it.postings.asSequence() }
-        .filter { it.accountId == accountId }.fold(0L) { n,p -> Math.addExact(n,p.signedMinor) }
+        .filter { it.accountId == accountId }.sumOf { BigInteger.valueOf(it.signedMinor) }.let {
+            if(it.bitLength()>63)throw ArithmeticException("Balance exceeds supported integer range")
+            it.toLong()
+        }
     fun clearingId(currency: Currency) = "system:fx:$currency"
     val userTypes = setOf(AccountType.ASSET, AccountType.LIABILITY)
 }

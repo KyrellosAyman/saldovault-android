@@ -13,8 +13,8 @@ suspend fun VaultRepository.setEntryTags(entry:String,tags:List<String>)=db.with
 }
 
 /** One atomic correction: preserve the original, reverse it, then post the reviewed replacement. */
-suspend fun VaultRepository.correctPayment(original:String,account:String,category:String,amount:Long,kind:EntryKind,note:String,at:Instant,reason:String,key:String,tags:List<String>)=db.withTransaction {
-    if(dao.countKey("correction:$key")>0)return@withTransaction
+suspend fun VaultRepository.correctPayment(original:String,account:String,category:String,amount:Long,kind:EntryKind,note:String,at:Instant,reason:String,key:String,tags:List<String>)=ledgerTransaction {
+    if(dao.countKey("correction:$key")>0)return@ledgerTransaction
     require(reason.isNotBlank()&&reason.length<=500) { "Enter a correction reason, up to 500 characters." }
     val s=snapshot();val old=s.entries.first { it.id==original }
     require(old.kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&s.entries.none { it.reversesId==original }) { "This record needs its original correction workflow" }
@@ -34,8 +34,8 @@ suspend fun VaultRepository.correctPayment(original:String,account:String,catego
 }
 
 
-suspend fun VaultRepository.correctSplit(original:String,account:String,parts:List<Pair<String,Long>>,note:String,at:Instant,reason:String,key:String,tags:List<String>)=db.withTransaction {
-    if(dao.countKey("correction:$key")>0)return@withTransaction
+suspend fun VaultRepository.correctSplit(original:String,account:String,parts:List<Pair<String,Long>>,note:String,at:Instant,reason:String,key:String,tags:List<String>)=ledgerTransaction {
+    if(dao.countKey("correction:$key")>0)return@ledgerTransaction
     require(reason.isNotBlank()&&reason.length<=500) { "Enter a correction reason, up to 500 characters." }
     require(parts.size in 1..100)
     val s=snapshot();val old=s.entries.first { it.id==original }

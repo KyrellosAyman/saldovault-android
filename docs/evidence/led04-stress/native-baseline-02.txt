@@ -1,0 +1,122 @@
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=
+com.saldovault.app.LedgerStressPhase:
+INSTRUMENTATION_STATUS: test=postingThatOverflowsAnAccountCannotCommit
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: An individually balanced entry must not commit an unrepresentable account balance
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.saldovault.app.LedgerStressPhase$postingThatOverflowsAnAccountCannotCommit$1.invokeSuspend(LedgerStressPhase.kt:74)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.LedgerStressPhase.postingThatOverflowsAnAccountCannotCommit(LedgerStressPhase.kt:71)
+
+INSTRUMENTATION_STATUS: stream=
+Error in postingThatOverflowsAnAccountCannotCommit(com.saldovault.app.LedgerStressPhase):
+java.lang.AssertionError: An individually balanced entry must not commit an unrepresentable account balance
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.saldovault.app.LedgerStressPhase$postingThatOverflowsAnAccountCannotCommit$1.invokeSuspend(LedgerStressPhase.kt:74)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.LedgerStressPhase.postingThatOverflowsAnAccountCannotCommit(LedgerStressPhase.kt:71)
+
+INSTRUMENTATION_STATUS: test=postingThatOverflowsAnAccountCannotCommit
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=measureReversalLookupScaling
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"reversal-lookup","originals":100,"reversals":10,"milliseconds":[4.752404,34.48276,13.770123],"plan":["SCAN e USING COVERING INDEX sqlite_autoindex_entries_1","CORRELATED SCALAR SUBQUERY 1","SCAN r"]}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"reversal-lookup","originals":1000,"reversals":100,"milliseconds":[237.509216,488.988347,386.981766],"plan":["SCAN e USING COVERING INDEX sqlite_autoindex_entries_1","CORRELATED SCALAR SUBQUERY 1","SCAN r"]}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"reversal-lookup","originals":5000,"reversals":500,"milliseconds":[2555.698115,2198.650031,1809.177004],"plan":["SCAN e USING COVERING INDEX sqlite_autoindex_entries_1","CORRELATED SCALAR SUBQUERY 1","SCAN r"]}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=measureReversalLookupScaling
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=concurrentManualCaptureAndWorkerRetriesKeepExactMoney
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"concurrent-writes","attempts":84,"entries":19,"cashMinor":98978}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=concurrentManualCaptureAndWorkerRetriesKeepExactMoney
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=staleRestoreCannotEraseInterleavedManualAndCaptureCommits
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=4
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=staleRestoreCannotEraseInterleavedManualAndCaptureCommits
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 23.133
+There was 1 failure:
+1) postingThatOverflowsAnAccountCannotCommit(com.saldovault.app.LedgerStressPhase)
+java.lang.AssertionError: An individually balanced entry must not commit an unrepresentable account balance
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.saldovault.app.LedgerStressPhase$postingThatOverflowsAnAccountCannotCommit$1.invokeSuspend(LedgerStressPhase.kt:74)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.LedgerStressPhase.postingThatOverflowsAnAccountCannotCommit(LedgerStressPhase.kt:71)
+
+FAILURES!!!
+Tests run: 4,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

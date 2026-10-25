@@ -1,0 +1,33 @@
+{
+  "log": "docs\\evidence\\led04-stress\\native-baseline-02.txt",
+  "expected": 4,
+  "completed_cases": 4,
+  "passed": 3,
+  "failed": 1,
+  "skipped": 0,
+  "runner_completed": true,
+  "all_passed": false,
+  "cases": [
+    {
+      "test": "com.saldovault.app.LedgerStressPhase#postingThatOverflowsAnAccountCannotCommit",
+      "status_code": -2,
+      "passed": false
+    },
+    {
+      "test": "com.saldovault.app.LedgerStressPhase#measureReversalLookupScaling",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.LedgerStressPhase#concurrentManualCaptureAndWorkerRetriesKeepExactMoney",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.LedgerStressPhase#staleRestoreCannotEraseInterleavedManualAndCaptureCommits",
+      "status_code": 0,
+      "passed": true
+    }
+  ],
+  "release_authorized": false
+}

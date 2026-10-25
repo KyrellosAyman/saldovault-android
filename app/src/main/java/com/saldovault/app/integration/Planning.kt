@@ -34,12 +34,12 @@ class PlanningService(private val repo:VaultRepository) {
             }
         }
     }
-    suspend fun settle(id:String,paymentId:String,principal:Long,interest:Long,fees:Long,paidAt:Instant,existingEntryId:String?=null,separatePayment:Boolean=false)=repo.db.withTransaction {
+    suspend fun settle(id:String,paymentId:String,principal:Long,interest:Long,fees:Long,paidAt:Instant,existingEntryId:String?=null,separatePayment:Boolean=false)=repo.ledgerTransaction {
         require(paidAt<=Instant.now().plusSeconds(60))
         val row=requireNotNull(repo.dao.document(id));val j=JSONObject(row.payload)
         require(j.getJSONArray("allocations").objects().none { it.getString("id")==paymentId&&it.optBoolean("voided",false) }){"A voided payment identity cannot be reused"}
         val previous=PlanCodec.installment(id,j);val allocation=Allocation(paymentId,principal,interest,fees);val next=previous.allocate(allocation)
-        if(next==previous)return@withTransaction
+        if(next==previous)return@ledgerTransaction
         val account=j.getString("account");val name=j.getString("name")
         val amount=Money(allocation.total(),Currency.valueOf(j.getString("currency")))
         val s=repo.snapshot();val from=s.accounts.first { it.id==account }.domain()
@@ -60,11 +60,11 @@ class PlanningService(private val repo:VaultRepository) {
         j.getJSONArray("allocations").put(JSONObject().put("id",paymentId).put("principal",principal).put("interest",interest).put("fees",fees).put("paidAt",paidAt.toEpochMilli()).put("matchedEntry",original?.id))
         repo.dao.document(row.copy(payload=j.toString(),updatedAt=System.currentTimeMillis()))
     }
-    suspend fun voidPayment(id:String,paymentId:String,reason:String)=repo.db.withTransaction {
+    suspend fun voidPayment(id:String,paymentId:String,reason:String)=repo.ledgerTransaction {
         require(reason.isNotBlank())
         val row=requireNotNull(repo.dao.document(id));val j=JSONObject(row.payload)
         val allocation=j.getJSONArray("allocations").objects().first { it.getString("id")==paymentId }
-        if(allocation.optBoolean("voided",false))return@withTransaction
+        if(allocation.optBoolean("voided",false))return@ledgerTransaction
         val original=repo.snapshot().entries.filter { it.idempotencyKey.startsWith("$id:$paymentId:") }
         require(original.isNotEmpty()){"Original payment journals are missing"}
         original.forEach { e->repo.post(e.reversal("void-allocation:${e.id}",e.occurredAt).copy(note="Payment correction: $reason")) }

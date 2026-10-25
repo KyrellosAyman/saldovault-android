@@ -1,0 +1,1076 @@
+{
+  "scope": "Maestro command wall times include UI automation/settling; not pure internal render or transaction latency. Command objects sorted by actual timestamp. No startup-readiness duration inferred.",
+  "flows": [
+    {
+      "mode": "en",
+      "commands": [
+        {
+          "type": "defineVariablesCommand",
+          "payload": {
+            "defineVariablesCommand": {
+              "env": {
+                "ARTIFACT_DIR": "D:/_Personal_Apps/SaldoVault/SaldoVault-Git/docs/evidence/led04-stress/maestro-en-07",
+                "MAESTRO_OPTS": "-Xmx512m",
+                "MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED": "true",
+                "MAESTRO_CLI_NO_ANALYTICS": "true",
+                "MAESTRO_FILENAME": "led04-large-wallet",
+                "MAESTRO_DEVICE_UDID": "emulator-18568",
+                "MAESTRO_SHARD_ID": "1",
+                "MAESTRO_SHARD_INDEX": "0"
+              },
+              "optional": false
+            }
+          },
+          "timestamp": 1792912490024,
+          "durationMs": 3
+        },
+        {
+          "type": "assertConditionCommand",
+          "payload": {
+            "assertConditionCommand": {
+              "condition": {
+                "visible": {
+                  "textRegex": "Search entries",
+                  "optional": false
+                }
+              },
+              "timeout": "90000",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912490027,
+          "durationMs": 223
+        },
+        {
+          "type": "applyConfigurationCommand",
+          "payload": {
+            "applyConfigurationCommand": {
+              "config": {
+                "appId": "com.saldovault.app",
+                "name": "Large-wallet search navigation reports and one visible purchase"
+              },
+              "optional": false
+            }
+          },
+          "timestamp": 1792912490027,
+          "durationMs": 0
+        },
+        {
+          "type": "assertConditionCommand",
+          "payload": {
+            "assertConditionCommand": {
+              "condition": {
+                "visible": {
+                  "textRegex": "[\\u2066-\\u2069]*900 EGP[\\u2066-\\u2069]*",
+                  "optional": false
+                }
+              },
+              "optional": false
+            }
+          },
+          "timestamp": 1792912490250,
+          "durationMs": 168
+        },
+        {
+          "type": "takeScreenshotCommand",
+          "payload": {
+            "takeScreenshotCommand": {
+              "path": "${ARTIFACT_DIR}/en-large-records",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912490419,
+          "durationMs": 958
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Accounts",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912491377,
+          "durationMs": 2163
+        },
+        {
+          "type": "assertConditionCommand",
+          "payload": {
+            "assertConditionCommand": {
+              "condition": {
+                "visible": {
+                  "textRegex": "LED04 Scale cash",
+                  "optional": false
+                }
+              },
+              "timeout": "90000",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912493541,
+          "durationMs": 115
+        },
+        {
+          "type": "assertConditionCommand",
+          "payload": {
+            "assertConditionCommand": {
+              "condition": {
+                "visible": {
+                  "textRegex": "[\\u2066-\\u2069]*100 EGP[\\u2066-\\u2069]*",
+                  "optional": false
+                }
+              },
+              "optional": false
+            }
+          },
+          "timestamp": 1792912493656,
+          "durationMs": 125
+        },
+        {
+          "type": "takeScreenshotCommand",
+          "payload": {
+            "takeScreenshotCommand": {
+              "path": "${ARTIFACT_DIR}/en-large-balance",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912493781,
+          "durationMs": 73
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Records",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912493854,
+          "durationMs": 2998
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Search entries",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912496852,
+          "durationMs": 4420
+        },
+        {
+          "type": "inputTextCommand",
+          "payload": {
+            "inputTextCommand": {
+              "text": "needle",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912501272,
+          "durationMs": 8813
+        },
+        {
+          "type": "pressKeyCommand",
+          "payload": {
+            "pressKeyCommand": {
+              "code": "ENTER",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912510086,
+          "durationMs": 1073
+        },
+        {
+          "type": "assertConditionCommand",
+          "payload": {
+            "assertConditionCommand": {
+              "condition": {
+                "visible": {
+                  "textRegex": "Scale needle إبرة",
+                  "optional": false
+                }
+              },
+              "timeout": "90000",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912511159,
+          "durationMs": 110
+        },
+        {
+          "type": "takeScreenshotCommand",
+          "payload": {
+            "takeScreenshotCommand": {
+              "path": "${ARTIFACT_DIR}/en-large-search",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912511269,
+          "durationMs": 50
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Calendar",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912511320,
+          "durationMs": 3047
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "24",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912514367,
+          "durationMs": 3474
+        },
+        {
+          "type": "takeScreenshotCommand",
+          "payload": {
+            "takeScreenshotCommand": {
+              "path": "${ARTIFACT_DIR}/en-large-calendar",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912517841,
+          "durationMs": 55
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Accounts",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912517896,
+          "durationMs": 2352
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Statistics",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912520248,
+          "durationMs": 4982
+        },
+        {
+          "type": "assertConditionCommand",
+          "payload": {
+            "assertConditionCommand": {
+              "condition": {
+                "visible": {
+                  "textRegex": "Income & spending",
+                  "optional": false
+                }
+              },
+              "timeout": "90000",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912525230,
+          "durationMs": 109
+        },
+        {
+          "type": "scrollUntilVisible",
+          "payload": {
+            "scrollUntilVisible": {
+              "selector": {
+                "textRegex": "Expenses after refunds · [\\u2066-\\u2069]*900 EGP[\\u2066-\\u2069]*",
+                "optional": false
+              },
+              "direction": "DOWN",
+              "scrollDuration": "40",
+              "visibilityPercentage": 100,
+              "timeout": "90000",
+              "centerElement": false,
+              "originalSpeedValue": "40",
+              "optional": false,
+              "visibilityPercentageNormalized": 1.0
+            }
+          },
+          "timestamp": 1792912525340,
+          "durationMs": 157
+        },
+        {
+          "type": "takeScreenshotCommand",
+          "payload": {
+            "takeScreenshotCommand": {
+              "path": "${ARTIFACT_DIR}/en-large-report",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912525497,
+          "durationMs": 80
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Records",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912525578,
+          "durationMs": 3160
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Add entry",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912528738,
+          "durationMs": 3315
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Account",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912532053,
+          "durationMs": 2897
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "LED04 Scale cash · EGP",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912534950,
+          "durationMs": 1989
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Amount in account currency · EGP",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912536939,
+          "durationMs": 2737
+        },
+        {
+          "type": "inputTextCommand",
+          "payload": {
+            "inputTextCommand": {
+              "text": "1.23",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912539676,
+          "durationMs": 596
+        },
+        {
+          "type": "pressKeyCommand",
+          "payload": {
+            "pressKeyCommand": {
+              "code": "ENTER",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912540272,
+          "durationMs": 1310
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Merchant or note",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912541583,
+          "durationMs": 2738
+        },
+        {
+          "type": "inputTextCommand",
+          "payload": {
+            "inputTextCommand": {
+              "text": "LED04 visible scale purchase",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912544321,
+          "durationMs": 3628
+        },
+        {
+          "type": "pressKeyCommand",
+          "payload": {
+            "pressKeyCommand": {
+              "code": "ENTER",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912547949,
+          "durationMs": 1009
+        },
+        {
+          "type": "takeScreenshotCommand",
+          "payload": {
+            "takeScreenshotCommand": {
+              "path": "${ARTIFACT_DIR}/en-large-purchase-editor",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912548959,
+          "durationMs": 46
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Save",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912549005,
+          "durationMs": 2287
+        },
+        {
+          "type": "assertConditionCommand",
+          "payload": {
+            "assertConditionCommand": {
+              "condition": {
+                "notVisible": {
+                  "textRegex": "Merchant or note",
+                  "optional": false
+                }
+              },
+              "timeout": "90000",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912551292,
+          "durationMs": 1926
+        },
+        {
+          "type": "assertConditionCommand",
+          "payload": {
+            "assertConditionCommand": {
+              "condition": {
+                "visible": {
+                  "textRegex": "LED04 visible scale purchase",
+                  "optional": false
+                }
+              },
+              "timeout": "90000",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912553219,
+          "durationMs": 12966
+        },
+        {
+          "type": "takeScreenshotCommand",
+          "payload": {
+            "takeScreenshotCommand": {
+              "path": "${ARTIFACT_DIR}/en-large-purchase-saved",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912566185,
+          "durationMs": 45
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Accounts",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912566230,
+          "durationMs": 2313
+        },
+        {
+          "type": "assertConditionCommand",
+          "payload": {
+            "assertConditionCommand": {
+              "condition": {
+                "visible": {
+                  "textRegex": "[\\u2066-\\u2069]*98\\.77 EGP[\\u2066-\\u2069]*",
+                  "optional": false
+                }
+              },
+              "timeout": "90000",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912568543,
+          "durationMs": 89
+        },
+        {
+          "type": "takeScreenshotCommand",
+          "payload": {
+            "takeScreenshotCommand": {
+              "path": "${ARTIFACT_DIR}/en-large-final-balance",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912568632,
+          "durationMs": 36
+        }
+      ]
+    },
+    {
+      "mode": "ar",
+      "commands": [
+        {
+          "type": "defineVariablesCommand",
+          "payload": {
+            "defineVariablesCommand": {
+              "env": {
+                "ARTIFACT_DIR": "D:/_Personal_Apps/SaldoVault/SaldoVault-Git/docs/evidence/led04-stress/maestro-ar-07",
+                "MAESTRO_OPTS": "-Xmx512m",
+                "MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED": "true",
+                "MAESTRO_CLI_NO_ANALYTICS": "true",
+                "MAESTRO_FILENAME": "led04-large-wallet-ar",
+                "MAESTRO_DEVICE_UDID": "emulator-18568",
+                "MAESTRO_SHARD_ID": "1",
+                "MAESTRO_SHARD_INDEX": "0"
+              },
+              "optional": false
+            }
+          },
+          "timestamp": 1792912660467,
+          "durationMs": 2
+        },
+        {
+          "type": "applyConfigurationCommand",
+          "payload": {
+            "applyConfigurationCommand": {
+              "config": {
+                "appId": "com.saldovault.app",
+                "name": "Arabic light large-wallet search and exact balances"
+              },
+              "optional": false
+            }
+          },
+          "timestamp": 1792912660470,
+          "durationMs": 0
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Settings",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912660471,
+          "durationMs": 1716
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Language",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912662187,
+          "durationMs": 2601
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "العربية",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912664788,
+          "durationMs": 2435
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "المظهر",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912667223,
+          "durationMs": 2804
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "أبيض لؤلؤي",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912670027,
+          "durationMs": 2651
+        },
+        {
+          "type": "backPressCommand",
+          "payload": {
+            "backPressCommand": {
+              "optional": false
+            }
+          },
+          "timestamp": 1792912672678,
+          "durationMs": 437
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "السجل",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912673115,
+          "durationMs": 2908
+        },
+        {
+          "type": "assertConditionCommand",
+          "payload": {
+            "assertConditionCommand": {
+              "condition": {
+                "visible": {
+                  "textRegex": "البحث في المعاملات",
+                  "optional": false
+                }
+              },
+              "timeout": "90000",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912676024,
+          "durationMs": 153
+        },
+        {
+          "type": "assertConditionCommand",
+          "payload": {
+            "assertConditionCommand": {
+              "condition": {
+                "visible": {
+                  "textRegex": "[\\u2066-\\u2069]*901\\.23 EGP[\\u2066-\\u2069]*",
+                  "optional": false
+                }
+              },
+              "optional": false
+            }
+          },
+          "timestamp": 1792912676177,
+          "durationMs": 110
+        },
+        {
+          "type": "takeScreenshotCommand",
+          "payload": {
+            "takeScreenshotCommand": {
+              "path": "${ARTIFACT_DIR}/ar-large-records",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912676287,
+          "durationMs": 761
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "البحث في المعاملات",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912677048,
+          "durationMs": 2786
+        },
+        {
+          "type": "inputTextCommand",
+          "payload": {
+            "inputTextCommand": {
+              "text": "needle",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912679834,
+          "durationMs": 12255
+        },
+        {
+          "type": "pressKeyCommand",
+          "payload": {
+            "pressKeyCommand": {
+              "code": "ENTER",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912692089,
+          "durationMs": 1166
+        },
+        {
+          "type": "assertConditionCommand",
+          "payload": {
+            "assertConditionCommand": {
+              "condition": {
+                "visible": {
+                  "textRegex": "Scale needle إبرة",
+                  "optional": false
+                }
+              },
+              "timeout": "90000",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912693255,
+          "durationMs": 73
+        },
+        {
+          "type": "takeScreenshotCommand",
+          "payload": {
+            "takeScreenshotCommand": {
+              "path": "${ARTIFACT_DIR}/ar-large-search",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912693328,
+          "durationMs": 48
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "الحسابات",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912693376,
+          "durationMs": 2203
+        },
+        {
+          "type": "assertConditionCommand",
+          "payload": {
+            "assertConditionCommand": {
+              "condition": {
+                "visible": {
+                  "textRegex": "[\\u2066-\\u2069]*98\\.77 EGP[\\u2066-\\u2069]*",
+                  "optional": false
+                }
+              },
+              "timeout": "90000",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912695579,
+          "durationMs": 149
+        },
+        {
+          "type": "takeScreenshotCommand",
+          "payload": {
+            "takeScreenshotCommand": {
+              "path": "${ARTIFACT_DIR}/ar-large-balance",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912695728,
+          "durationMs": 73
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "الإحصائيات",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912695801,
+          "durationMs": 8733
+        },
+        {
+          "type": "scrollUntilVisible",
+          "payload": {
+            "scrollUntilVisible": {
+              "selector": {
+                "textRegex": "المصروفات بعد الاستردادات · [\\u2066-\\u2069]*901\\.23 EGP[\\u2066-\\u2069]*",
+                "optional": false
+              },
+              "direction": "DOWN",
+              "scrollDuration": "40",
+              "visibilityPercentage": 100,
+              "timeout": "90000",
+              "centerElement": false,
+              "originalSpeedValue": "40",
+              "optional": false,
+              "visibilityPercentageNormalized": 1.0
+            }
+          },
+          "timestamp": 1792912704534,
+          "durationMs": 118
+        },
+        {
+          "type": "takeScreenshotCommand",
+          "payload": {
+            "takeScreenshotCommand": {
+              "path": "${ARTIFACT_DIR}/ar-large-report",
+              "optional": false
+            }
+          },
+          "timestamp": 1792912704652,
+          "durationMs": 64
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "الإعدادات",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912704716,
+          "durationMs": 2146
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "اللغة",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912706862,
+          "durationMs": 3198
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "English",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912710061,
+          "durationMs": 2418
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Appearance",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912712479,
+          "durationMs": 2926
+        },
+        {
+          "type": "tapOnElement",
+          "payload": {
+            "tapOnElement": {
+              "selector": {
+                "textRegex": "Black Gold",
+                "optional": false
+              },
+              "retryIfNoChange": false,
+              "waitUntilVisible": false,
+              "longPress": false,
+              "optional": false
+            }
+          },
+          "timestamp": 1792912715406,
+          "durationMs": 2197
+        },
+        {
+          "type": "backPressCommand",
+          "payload": {
+            "backPressCommand": {
+              "optional": false
+            }
+          },
+          "timestamp": 1792912717603,
+          "durationMs": 3777
+        }
+      ]
+    }
+  ]
+}

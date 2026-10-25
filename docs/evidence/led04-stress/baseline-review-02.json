@@ -1,0 +1,69 @@
+{
+  "native": {
+    "tests": 4,
+    "passed": 3,
+    "failed": 1,
+    "skipped": 0,
+    "seconds": 23.133
+  },
+  "expectedFailure": "postingThatOverflowsAnAccountCannotCommit",
+  "metrics": [
+    {
+      "case": "reversal-lookup",
+      "originals": 100,
+      "reversals": 10,
+      "milliseconds": [
+        4.752404,
+        34.48276,
+        13.770123
+      ],
+      "plan": [
+        "SCAN e USING COVERING INDEX sqlite_autoindex_entries_1",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SCAN r"
+      ]
+    },
+    {
+      "case": "reversal-lookup",
+      "originals": 1000,
+      "reversals": 100,
+      "milliseconds": [
+        237.509216,
+        488.988347,
+        386.981766
+      ],
+      "plan": [
+        "SCAN e USING COVERING INDEX sqlite_autoindex_entries_1",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SCAN r"
+      ]
+    },
+    {
+      "case": "reversal-lookup",
+      "originals": 5000,
+      "reversals": 500,
+      "milliseconds": [
+        2555.698115,
+        2198.650031,
+        1809.177004
+      ],
+      "plan": [
+        "SCAN e USING COVERING INDEX sqlite_autoindex_entries_1",
+        "CORRELATED SCALAR SUBQUERY 1",
+        "SCAN r"
+      ]
+    },
+    {
+      "case": "concurrent-writes",
+      "attempts": 84,
+      "entries": 19,
+      "cashMinor": 98978
+    }
+  ],
+  "queryMediansMs": {
+    "100": 13.770123,
+    "1000": 386.981766,
+    "5000": 2198.650031
+  },
+  "qualification": "Baseline only.100000-entry queries/UI and correction acceptance pending."
+}

@@ -1,0 +1,12 @@
+{
+  "expected": 4,
+  "tests": [
+    "com.saldovault.app.LedgerStressPhase#concurrentManualCaptureAndWorkerRetriesKeepExactMoney",
+    "com.saldovault.app.LedgerStressPhase#staleRestoreCannotEraseInterleavedManualAndCaptureCommits",
+    "com.saldovault.app.LedgerStressPhase#postingThatOverflowsAnAccountCannotCommit",
+    "com.saldovault.app.LedgerStressPhase#measureReversalLookupScaling"
+  ],
+  "sourceSha256": "c0e43299e2d8c4690f239d788b1b04528160cf315a507d15b8b98c2bc9c73692",
+  "prerequisites": "Each test owns an isolated encrypted UUID DB; no retained wallet mutation. Explicit phase, no blanket discovery.",
+  "acceptance": "Baseline only;100000-entry UI/commit acceptance remains pending."
+}

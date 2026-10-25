@@ -1,0 +1,346 @@
+diff --git a/app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt b/app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt
+index 2729a1d..e6cb412 100644
+--- a/app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt
++++ b/app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt
+@@ -16,6 +16,7 @@ internal fun recoverySecretError(secret:String,arabic:Boolean):String? = if(secr
+ 
+ internal fun operationFailureMessage(raw:String?,arabic:Boolean):String = when {
+     raw.isNullOrBlank()||raw=="Failed requirement."->trDeviceMessage(arabic,"Check the details and try again.","تحقق من البيانات وحاول مجدداً.")
++    raw in listOf("long overflow","BigInteger out of long range","Balance exceeds supported integer range")->trDeviceMessage(arabic,"This amount exceeds the supported range. Use a smaller amount.","المبلغ يتجاوز الحد المتاح. استخدم مبلغاً أصغر.")
+     arabic&&raw=="Enter an English name of 1 to 60 characters."->"اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً."
+     arabic&&raw=="Enter an Arabic name of 1 to 60 characters."->"اكتب اسماً بالعربية من حرف إلى ٦٠ حرفاً."
+     arabic&&raw=="Enter a colour as #RRGGBB, for example #D9B76A."->"اكتب لوناً بصيغة \u2066#RRGGBB\u2069، مثل \u2066#D9B76A\u2069."
+diff --git a/app/src/main/java/com/saldovault/app/data/PersonalLedger.kt b/app/src/main/java/com/saldovault/app/data/PersonalLedger.kt
+index 690bf19..b766321 100644
+--- a/app/src/main/java/com/saldovault/app/data/PersonalLedger.kt
++++ b/app/src/main/java/com/saldovault/app/data/PersonalLedger.kt
+@@ -13,8 +13,8 @@ suspend fun VaultRepository.setEntryTags(entry:String,tags:List<String>)=db.with
+ }
+ 
+ /** One atomic correction: preserve the original, reverse it, then post the reviewed replacement. */
+-suspend fun VaultRepository.correctPayment(original:String,account:String,category:String,amount:Long,kind:EntryKind,note:String,at:Instant,reason:String,key:String,tags:List<String>)=db.withTransaction {
+-    if(dao.countKey("correction:$key")>0)return@withTransaction
++suspend fun VaultRepository.correctPayment(original:String,account:String,category:String,amount:Long,kind:EntryKind,note:String,at:Instant,reason:String,key:String,tags:List<String>)=ledgerTransaction {
++    if(dao.countKey("correction:$key")>0)return@ledgerTransaction
+     require(reason.isNotBlank()&&reason.length<=500) { "Enter a correction reason, up to 500 characters." }
+     val s=snapshot();val old=s.entries.first { it.id==original }
+     require(old.kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&s.entries.none { it.reversesId==original }) { "This record needs its original correction workflow" }
+@@ -34,8 +34,8 @@ suspend fun VaultRepository.correctPayment(original:String,account:String,catego
+ }
+ 
+ 
+-suspend fun VaultRepository.correctSplit(original:String,account:String,parts:List<Pair<String,Long>>,note:String,at:Instant,reason:String,key:String,tags:List<String>)=db.withTransaction {
+-    if(dao.countKey("correction:$key")>0)return@withTransaction
++suspend fun VaultRepository.correctSplit(original:String,account:String,parts:List<Pair<String,Long>>,note:String,at:Instant,reason:String,key:String,tags:List<String>)=ledgerTransaction {
++    if(dao.countKey("correction:$key")>0)return@ledgerTransaction
+     require(reason.isNotBlank()&&reason.length<=500) { "Enter a correction reason, up to 500 characters." }
+     require(parts.size in 1..100)
+     val s=snapshot();val old=s.entries.first { it.id==original }
+diff --git a/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt b/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt
+index 25d3f36..3889b0b 100644
+--- a/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt
++++ b/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt
+@@ -30,8 +30,9 @@ interface VaultDao {
+     @Query("SELECT EXISTS(SELECT 1 FROM documents WHERE kind='voicechunk' AND id LIKE :prefix)") fun observeAudioExists(prefix:String):Flow<Boolean>
+     @Query("SELECT * FROM accounts") suspend fun accounts():List<AccountRow>
+     @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC") suspend fun entries():List<EntryWithPostings>
+-    @Query("SELECT e.id FROM entries e WHERE NOT EXISTS (SELECT 1 FROM entries r WHERE r.reversesId=e.id)") suspend fun activeEntryIds():List<String>
+-    @Transaction @Query("SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN :from AND :until AND (e.kind=:kind OR (:kind='EXPENSE' AND e.kind='INSTALLMENT') OR (:kind IN ('EXPENSE','INCOME') AND e.kind='TRANSFER')) AND EXISTS (SELECT 1 FROM postings p WHERE p.entryId=e.id AND p.accountId=:account) AND NOT EXISTS (SELECT 1 FROM entries r WHERE r.reversesId=e.id) ORDER BY e.occurredAt DESC") suspend fun activePayments(account:String,kind:String,from:Long,until:Long):List<EntryWithPostings>
++    @Query("SELECT e.id FROM entries e WHERE e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL)") suspend fun activeEntryIds():List<String>
++    @Transaction @Query("SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN :from AND :until AND (e.kind=:kind OR (:kind='EXPENSE' AND e.kind='INSTALLMENT') OR (:kind IN ('EXPENSE','INCOME') AND e.kind='TRANSFER')) AND e.id IN (SELECT entryId FROM postings WHERE accountId=:account) AND e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL) ORDER BY e.occurredAt DESC") suspend fun activePayments(account:String,kind:String,from:Long,until:Long):List<EntryWithPostings>
++    @Query("SELECT signedMinor FROM postings WHERE accountId=:account") suspend fun accountAmounts(account:String):List<Long>
+     @Query("SELECT * FROM documents") suspend fun documents():List<DocumentRow>
+     @Query("SELECT * FROM documents WHERE kind=:kind AND id LIKE :prefix") suspend fun documentsByPrefix(kind:String,prefix:String):List<DocumentRow>
+     @Query("SELECT * FROM documents WHERE kind IN (:kinds)") suspend fun documentsOfKinds(kinds:List<String>):List<DocumentRow>
+diff --git a/app/src/main/java/com/saldovault/app/data/VaultRepository.kt b/app/src/main/java/com/saldovault/app/data/VaultRepository.kt
+index 668c02e..64eb572 100644
+--- a/app/src/main/java/com/saldovault/app/data/VaultRepository.kt
++++ b/app/src/main/java/com/saldovault/app/data/VaultRepository.kt
+@@ -3,10 +3,33 @@ package com.saldovault.app.data
+ import androidx.room.withTransaction
+ import com.saldovault.core.*
+ import kotlinx.coroutines.flow.combine
++import kotlinx.coroutines.currentCoroutineContext
++import kotlinx.coroutines.withContext
++import kotlin.coroutines.AbstractCoroutineContextElement
++import kotlin.coroutines.CoroutineContext
+ import org.json.JSONArray
+ import org.json.JSONObject
+ import java.time.Instant
+ import java.util.UUID
++import java.math.BigInteger
++
++private class LedgerWrite(val database:VaultDatabase):AbstractCoroutineContextElement(Key) {
++    companion object Key:CoroutineContext.Key<LedgerWrite>
++    val accounts=mutableSetOf<String>()
++}
++
++/** Corrections can briefly exceed the range between their reversal and replacement. */
++internal suspend fun <T> VaultRepository.ledgerTransaction(block:suspend ()->T):T=db.withTransaction {
++    if(currentCoroutineContext()[LedgerWrite]?.database===db)return@withTransaction block()
++    val write=LedgerWrite(db)
++    withContext(write) {
++        val result=block()
++        write.accounts.forEach { account->
++            require(dao.accountAmounts(account).sumOf { BigInteger.valueOf(it) }.bitLength()<=63) { "Balance exceeds supported integer range" }
++        }
++        result
++    }
++}
+ 
+ data class VaultState(val accounts:List<AccountRow> = emptyList(),val entries:List<JournalEntry> = emptyList(),val documents:List<DocumentRow> = emptyList()) {
+     fun docs(kind:String)=documents.filter { it.kind==kind }
+@@ -61,7 +84,7 @@ class VaultRepository(val db:VaultDatabase) {
+         require(!archived||s.docs("recurring").none { JSONObject(it.payload).getString("category")==id&&JSONObject(it.payload).optBoolean("active",true) }) { "Pause recurring expenses before archiving their category" }
+         saveCategory(category.copy(archivedAt=if(archived)System.currentTimeMillis()else null))
+     }
+-    suspend fun createAccount(name:String,currency:Currency,type:AccountType,opening:Long,method:PaymentMethod?,suffix:String?,id:String=UUID.randomUUID().toString())=db.withTransaction {
++    suspend fun createAccount(name:String,currency:Currency,type:AccountType,opening:Long,method:PaymentMethod?,suffix:String?,id:String=UUID.randomUUID().toString())=ledgerTransaction {
+         require(id.isNotBlank()&&name.isNotBlank()&&name.length<=80&&type in Ledger.userTypes)
+         val cleanSuffix=suffix?.let(Digits::normalize)?.trim()?.ifBlank { null }
+         require(cleanSuffix==null||Regex("\\d{4}").matches(cleanSuffix)) { "Use only the last four card digits." }
+@@ -73,7 +96,7 @@ class VaultRepository(val db:VaultDatabase) {
+             val instrument=dao.document("instrument:$id")?.let { JSONObject(it.payload) }
+             val sameInstrument=if(method==null)instrument==null else instrument!=null&&instrument.optString("account")==id&&instrument.optString("method")==method.name&&instrument.optional("suffix")?.let(Digits::normalize)?.ifBlank { null }==cleanSuffix
+             require(existing.copy(archived=false)==row&&sameOpening&&sameInstrument) { "This account was already saved with different details. Open it from Accounts." }
+-            return@withTransaction
++            return@ledgerTransaction
+         }
+         dao.account(row)
+         if(method!=null)saveInstrument("instrument:$id",Instrument(id,method,cleanSuffix))
+@@ -96,23 +119,24 @@ class VaultRepository(val db:VaultDatabase) {
+     private suspend fun postInside(entry:JournalEntry) {
+         if(dao.countKey(entry.idempotencyKey)>0)return
+         entry.validate(dao.accounts().map { it.domain() }.associateBy { it.id })
++        requireNotNull(currentCoroutineContext()[LedgerWrite]).accounts.addAll(entry.postings.map { it.accountId })
+         dao.entry(EntryRow(entry.id,entry.idempotencyKey,entry.kind.name,entry.occurredAt.toEpochMilli(),entry.note,entry.fxSnapshotId,entry.evidenceId,entry.reversesId))
+         dao.postings(entry.postings.mapIndexed { index,p -> PostingRow("${entry.id}:$index",entry.id,p.accountId,p.signedMinor,p.currency.name,p.categoryId) })
+     }
+-    suspend fun post(entry:JournalEntry)=db.withTransaction { postInside(entry) }
+-    suspend fun split(accountId:String,parts:List<Pair<String,Long>>,note:String,at:Instant,key:String)=db.withTransaction {
++    suspend fun post(entry:JournalEntry)=ledgerTransaction { postInside(entry) }
++    suspend fun split(accountId:String,parts:List<Pair<String,Long>>,note:String,at:Instant,key:String)=ledgerTransaction {
+         val s=metadata(listOf("fx","category"));val account=s.accounts.first { it.id==accountId }.domain()
+         require(parts.all { part->s.categoryRows().any { it.id==part.first&&it.archivedAt==null } }) { "Choose an active category" }
+         val categories=parts.map { (id,n)->s.accounts.first { it.id=="$id:${account.currency}" }.domain() to Money(n,account.currency) }
+         val fx=s.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
+         postInside(Ledger.splitPayment(UUID.randomUUID().toString(),key,account,categories,at,note,fx?.id))
+     }
+-    suspend fun reconcile(accountId:String,actual:Long,reason:String)=db.withTransaction {
++    suspend fun reconcile(accountId:String,actual:Long,reason:String)=ledgerTransaction {
+         require(reason.isNotBlank()){"A statement reference or reason is required"}
+         val s=snapshot();val a=s.accounts.first { it.id==accountId }.domain();val equity=s.accounts.first { it.id=="equity:${a.currency}" }.domain()
+         Ledger.reconcile(UUID.randomUUID().toString(),UUID.randomUUID().toString(),a,equity,s.balance(accountId),Money(actual,a.currency),Instant.now(),reason)?.let { postInside(it) }
+     }
+-    suspend fun reverse(entryId:String,reason:String)=db.withTransaction {
++    suspend fun reverse(entryId:String,reason:String)=ledgerTransaction {
+         require(reason.isNotBlank())
+         val s=snapshot();val e=s.entries.first { it.id==entryId }
+         require(e.kind!=EntryKind.REVERSAL && s.entries.none { it.reversesId==entryId }){"This record has already been reversed"}
+@@ -124,8 +148,8 @@ class VaultRepository(val db:VaultDatabase) {
+         require(!archived||snapshot().docs("recurring").none { JSONObject(it.payload).getString("account")==id&&JSONObject(it.payload).optBoolean("active",true) }){"Pause recurring expenses before archiving their account"}
+         dao.updateAccount(a.copy(archived=archived))
+     }
+-    suspend fun postPayment(accountId:String,categoryId:String,amount:Long,kind:EntryKind,note:String,at:Instant,key:String=UUID.randomUUID().toString(),evidence:String?=null,tags:List<String> = emptyList()) = db.withTransaction {
+-        if(dao.countKey(key)>0)return@withTransaction
++    suspend fun postPayment(accountId:String,categoryId:String,amount:Long,kind:EntryKind,note:String,at:Instant,key:String=UUID.randomUUID().toString(),evidence:String?=null,tags:List<String> = emptyList()) =ledgerTransaction {
++        if(dao.countKey(key)>0)return@ledgerTransaction
+         val state=metadata(listOf("fx","category"));if(kind==EntryKind.EXPENSE)require(state.categoryRows().any { it.id==categoryId&&it.archivedAt==null }) { "Choose an active category" };val a=state.accounts.first { it.id==accountId }.domain();val id=if(kind==EntryKind.INCOME)"income:${a.currency}" else "$categoryId:${a.currency}"
+         val category=state.accounts.first { it.id==id }.domain()
+         val quote=state.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
+@@ -155,6 +179,9 @@ class VaultRepository(val db:VaultDatabase) {
+         val entries=j.getJSONArray("entries").objects().map(JsonCodec::readEntry)
+         require(accounts.map { it.id }.distinct().size==accounts.size&&entries.map { it.idempotencyKey }.distinct().size==entries.size&&entries.map { it.id }.distinct().size==entries.size)
+         val map=accounts.map { it.domain() }.associateBy { it.id };entries.forEach { it.validate(map.mapValues { (_,a)->a.copy(archived=false) }) }
++        val balances=mutableMapOf<String,BigInteger>()
++        entries.forEach { e->e.postings.forEach { p->balances[p.accountId]=(balances[p.accountId]?:BigInteger.ZERO)+BigInteger.valueOf(p.signedMinor) } }
++        require(balances.values.all { it.bitLength()<=63 }) { "Balance exceeds supported integer range" }
+         val docs=j.getJSONArray("documents").objects().map { DocumentRow(it.getString("id"),it.getString("kind"),it.getString("payload"),it.getLong("updatedAt")) }
+         require(docs.map { it.id }.distinct().size==docs.size&&docs.none { it.kind=="device"||it.id.startsWith("device:") })
+         val restored=VaultState(accounts,entries,docs)
+diff --git a/app/src/main/java/com/saldovault/app/integration/CaptureService.kt b/app/src/main/java/com/saldovault/app/integration/CaptureService.kt
+index e930f3c..f1cd895 100644
+--- a/app/src/main/java/com/saldovault/app/integration/CaptureService.kt
++++ b/app/src/main/java/com/saldovault/app/integration/CaptureService.kt
+@@ -5,7 +5,6 @@ import android.content.Context
+ import android.content.Intent
+ import android.content.pm.PackageManager
+ import android.provider.Telephony
+-import androidx.room.withTransaction
+ import com.saldovault.app.VaultApp
+ import com.saldovault.app.data.*
+ import com.saldovault.core.*
+@@ -24,11 +23,11 @@ class CaptureService(private val repo:VaultRepository) {
+         if(!j.optBoolean("enabled"))return null
+         return SmsTemplate(j.getString("sender"),j.getString("signature"),j.getString("account"),Currency.valueOf(j.getString("currency")),EntryKind.valueOf(j.getString("kind")),j.getString("category"))
+     }
+-    suspend fun ingest(text:String,sourceId:String,sender:String?=null,replaceDraft:Boolean=false,provisional:Boolean=false,occurredAt:Instant=Instant.now()):Int = repo.db.withTransaction {
++    suspend fun ingest(text:String,sourceId:String,sender:String?=null,replaceDraft:Boolean=false,provisional:Boolean=false,occurredAt:Instant=Instant.now()):Int =repo.ledgerTransaction {
+         val evidenceId="source:"+FinancialParser.fingerprint(if(replaceDraft)sourceId else sourceId+":"+text)
+-        if(repo.dao.document(evidenceId)!=null&&(!replaceDraft||repo.dao.hasPostedEvidence(evidenceId)||repo.dao.documentsOfKinds(listOf("captureLink")).any { JSONObject(it.payload).getString("evidence")==evidenceId }))return@withTransaction 0
++        if(repo.dao.document(evidenceId)!=null&&(!replaceDraft||repo.dao.hasPostedEvidence(evidenceId)||repo.dao.documentsOfKinds(listOf("captureLink")).any { JSONObject(it.payload).getString("evidence")==evidenceId }))return@ledgerTransaction 0
+         val s=repo.metadata(listOf("category","instrument","learned","captureLearning","sender","smsTemplate"))
+-        if(sender!=null&&s.docs("sender").none { val j=JSONObject(it.payload);j.optString("sender")==sender&&j.optBoolean("enabled") })return@withTransaction 0
++        if(sender!=null&&s.docs("sender").none { val j=JSONObject(it.payload);j.optString("sender")==sender&&j.optBoolean("enabled") })return@ledgerTransaction 0
+         val instruments=s.docs("instrument").map { val j=JSONObject(it.payload);val account=j.getString("account");Instrument(account,PaymentMethod.valueOf(j.getString("method")),j.optional("suffix")?.let(Digits::normalize),listOfNotNull(s.accounts.firstOrNull { it.id==account }?.name)+(j.optJSONArray("aliases")?.let { a->(0 until a.length()).map { a.getString(it) } }?:emptyList())) }
+         val learned=s.docs("learned").associate { val j=JSONObject(it.payload);j.getString("phrase") to j.getString("category") }.toMutableMap()
+         val active=repo.dao.activeEntryIds().toHashSet()
+@@ -45,7 +44,7 @@ class CaptureService(private val repo:VaultRepository) {
+             if(possibleDuplicate||ledgerMatch)c.copy(issues=c.issues+"possible_duplicate")else c
+         }
+         run {
+-            if(repo.dao.document(evidenceId)!=null&&!replaceDraft)return@withTransaction 0
++            if(repo.dao.document(evidenceId)!=null&&!replaceDraft)return@ledgerTransaction 0
+             if(replaceDraft)repo.dao.documentsByPrefix("candidate","candidate:$evidenceId:%").forEach { repo.dao.deleteDocument(it.id) }
+             repo.dao.document(DocumentRow(evidenceId,"source",JSONObject().put("text",text).put("sender",sender).put("sourceId",sourceId).put("seenAt",occurredAt.toEpochMilli()).toString()))
+             if(sender!=null)repo.dao.document(DocumentRow(indexId,"sourceIndex",JSONObject().put("seenAt",occurredAt.toEpochMilli()).put("evidence",evidenceId).toString()))
+@@ -60,10 +59,10 @@ class CaptureService(private val repo:VaultRepository) {
+         }
+         candidates.size
+     }
+-    suspend fun confirm(candidateId:String,account:String,category:String,amount:Money,kind:EntryKind,at:Instant,existingEntryId:String?=null,separatePayment:Boolean=false,approve:Boolean=false)=repo.db.withTransaction {
+-        val row=repo.dao.document(candidateId)?:return@withTransaction
++    suspend fun confirm(candidateId:String,account:String,category:String,amount:Money,kind:EntryKind,at:Instant,existingEntryId:String?=null,separatePayment:Boolean=false,approve:Boolean=false)=repo.ledgerTransaction {
++        val row=repo.dao.document(candidateId)?:return@ledgerTransaction
+         require(row.kind=="candidate")
+-        if(repo.dao.countKey(candidateId)>0||repo.dao.document("capture-link:$candidateId")!=null){repo.dao.deleteDocument(candidateId);return@withTransaction}
++        if(repo.dao.countKey(candidateId)>0||repo.dao.document("capture-link:$candidateId")!=null){repo.dao.deleteDocument(candidateId);return@ledgerTransaction}
+         val j=JSONObject(row.payload);require(!j.optBoolean("provisional",false));require(amount.minor>0&&kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))
+         if(kind==EntryKind.EXPENSE)require(repo.metadata(listOf("category")).categoryRows().any { it.id==category&&it.archivedAt==null }) { "Choose an active category" }
+         val a=repo.dao.accounts().first { it.id==account };require(a.currency==amount.currency.name&&!a.archived)
+diff --git a/app/src/main/java/com/saldovault/app/integration/CsvImport.kt b/app/src/main/java/com/saldovault/app/integration/CsvImport.kt
+index de0b826..369ca69 100644
+--- a/app/src/main/java/com/saldovault/app/integration/CsvImport.kt
++++ b/app/src/main/java/com/saldovault/app/integration/CsvImport.kt
+@@ -1,7 +1,7 @@
+ package com.saldovault.app.integration
+ 
+-import androidx.room.withTransaction
+ import com.saldovault.app.data.VaultRepository
++import com.saldovault.app.data.ledgerTransaction
+ import com.saldovault.core.*
+ import java.time.*
+ 
+@@ -10,7 +10,7 @@ class CsvImport(private val repo:VaultRepository) {
+         val s=repo.metadata(listOf("category"))
+         return TransactionCsv.parse(text,s.accounts.map { it.domain() },s.categoryRows(),LocalDate.now(ZoneId.of("Africa/Cairo")))
+     }
+-    suspend fun commit(text:String,separatePayments:Boolean):Int=repo.db.withTransaction {
++    suspend fun commit(text:String,separatePayments:Boolean):Int=repo.ledgerTransaction {
+         val preview=preview(text);require(preview.issues.isEmpty()) { "Fix every row error before importing" };require(preview.transactions.isNotEmpty()) { "No transactions to import" }
+         var added=0
+         for(row in preview.transactions) {
+diff --git a/app/src/main/java/com/saldovault/app/integration/Planning.kt b/app/src/main/java/com/saldovault/app/integration/Planning.kt
+index 9d0330a..294a005 100644
+--- a/app/src/main/java/com/saldovault/app/integration/Planning.kt
++++ b/app/src/main/java/com/saldovault/app/integration/Planning.kt
+@@ -34,12 +34,12 @@ class PlanningService(private val repo:VaultRepository) {
+             }
+         }
+     }
+-    suspend fun settle(id:String,paymentId:String,principal:Long,interest:Long,fees:Long,paidAt:Instant,existingEntryId:String?=null,separatePayment:Boolean=false)=repo.db.withTransaction {
++    suspend fun settle(id:String,paymentId:String,principal:Long,interest:Long,fees:Long,paidAt:Instant,existingEntryId:String?=null,separatePayment:Boolean=false)=repo.ledgerTransaction {
+         require(paidAt<=Instant.now().plusSeconds(60))
+         val row=requireNotNull(repo.dao.document(id));val j=JSONObject(row.payload)
+         require(j.getJSONArray("allocations").objects().none { it.getString("id")==paymentId&&it.optBoolean("voided",false) }){"A voided payment identity cannot be reused"}
+         val previous=PlanCodec.installment(id,j);val allocation=Allocation(paymentId,principal,interest,fees);val next=previous.allocate(allocation)
+-        if(next==previous)return@withTransaction
++        if(next==previous)return@ledgerTransaction
+         val account=j.getString("account");val name=j.getString("name")
+         val amount=Money(allocation.total(),Currency.valueOf(j.getString("currency")))
+         val s=repo.snapshot();val from=s.accounts.first { it.id==account }.domain()
+@@ -60,11 +60,11 @@ class PlanningService(private val repo:VaultRepository) {
+         j.getJSONArray("allocations").put(JSONObject().put("id",paymentId).put("principal",principal).put("interest",interest).put("fees",fees).put("paidAt",paidAt.toEpochMilli()).put("matchedEntry",original?.id))
+         repo.dao.document(row.copy(payload=j.toString(),updatedAt=System.currentTimeMillis()))
+     }
+-    suspend fun voidPayment(id:String,paymentId:String,reason:String)=repo.db.withTransaction {
++    suspend fun voidPayment(id:String,paymentId:String,reason:String)=repo.ledgerTransaction {
+         require(reason.isNotBlank())
+         val row=requireNotNull(repo.dao.document(id));val j=JSONObject(row.payload)
+         val allocation=j.getJSONArray("allocations").objects().first { it.getString("id")==paymentId }
+-        if(allocation.optBoolean("voided",false))return@withTransaction
++        if(allocation.optBoolean("voided",false))return@ledgerTransaction
+         val original=repo.snapshot().entries.filter { it.idempotencyKey.startsWith("$id:$paymentId:") }
+         require(original.isNotEmpty()){"Original payment journals are missing"}
+         original.forEach { e->repo.post(e.reversal("void-allocation:${e.id}",e.occurredAt).copy(note="Payment correction: $reason")) }
+diff --git a/app/src/test/java/com/saldovault/app/SetupAndAuthorizationTest.kt b/app/src/test/java/com/saldovault/app/SetupAndAuthorizationTest.kt
+index f339867..2336f91 100644
+--- a/app/src/test/java/com/saldovault/app/SetupAndAuthorizationTest.kt
++++ b/app/src/test/java/com/saldovault/app/SetupAndAuthorizationTest.kt
+@@ -66,6 +66,12 @@ class SetupAndAuthorizationTest {
+         assertEquals(message,operationFailureMessage(message,false))
+         assertEquals("تغيرت بياناتك أثناء التحقق من النسخة. لم تُستبدل أي بيانات. أعد محاولة الاستعادة.",operationFailureMessage(message,true))
+     }
++    @Test fun integerOverflowHasLocalizedActionableGuidance() {
++        for(raw in listOf("long overflow","BigInteger out of long range","Balance exceeds supported integer range")) {
++            assertEquals("This amount exceeds the supported range. Use a smaller amount.",operationFailureMessage(raw,false))
++            assertEquals("المبلغ يتجاوز الحد المتاح. استخدم مبلغاً أصغر.",operationFailureMessage(raw,true))
++        }
++    }
+     @Test fun categoryValidationHasArabicActionsWithoutChangingEnglish() {
+         for((en,ar) in listOf(
+             "Enter an English name of 1 to 60 characters." to "اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً.",
+diff --git a/core/src/main/kotlin/com/saldovault/core/Ledger.kt b/core/src/main/kotlin/com/saldovault/core/Ledger.kt
+index 00a738e..bf96b12 100644
+--- a/core/src/main/kotlin/com/saldovault/core/Ledger.kt
++++ b/core/src/main/kotlin/com/saldovault/core/Ledger.kt
+@@ -2,6 +2,7 @@ package com.saldovault.core
+ 
+ import java.time.Instant
+ import java.util.UUID
++import java.math.BigInteger
+ 
+ enum class AccountType { ASSET, LIABILITY, INCOME, EXPENSE, EQUITY, CLEARING }
+ data class Account(val id: String, val name: String, val currency: Currency, val type: AccountType, val archived: Boolean = false)
+@@ -15,14 +16,14 @@ data class JournalEntry(
+     fun validate(accounts: Map<String, Account>) {
+         require(id.isNotBlank() && idempotencyKey.isNotBlank() && postings.size >= 2)
+         require(postings.any { it.signedMinor != 0L })
+-        val totals = mutableMapOf<Currency, Long>()
++        val totals = mutableMapOf<Currency, BigInteger>()
+         for(p in postings) {
+             val a = requireNotNull(accounts[p.accountId]) { "Unknown account" }
+             require(a.currency == p.currency) { "Posting currency does not match native account" }
+             require(!a.archived || kind == EntryKind.REVERSAL) { "Archived account" }
+-            totals[p.currency] = Math.addExact(totals[p.currency] ?: 0L, p.signedMinor)
++            totals[p.currency] = (totals[p.currency] ?: BigInteger.ZERO) + BigInteger.valueOf(p.signedMinor)
+         }
+-        require(totals.values.all { it == 0L }) { "Journal does not balance per currency" }
++        require(totals.values.all { it.signum() == 0 }) { "Journal does not balance per currency" }
+     }
+     fun reversal(key: String, at: Instant) = copy(
+         id = UUID.randomUUID().toString(), idempotencyKey = key, occurredAt = at,
+@@ -80,7 +81,10 @@ object Ledger {
+         return JournalEntry(id,key,EntryKind.TRANSFER,at,note,p,snapshotId)
+     }
+     fun balance(accountId: String, entries: List<JournalEntry>): Long = entries.asSequence().flatMap { it.postings.asSequence() }
+-        .filter { it.accountId == accountId }.fold(0L) { n,p -> Math.addExact(n,p.signedMinor) }
++        .filter { it.accountId == accountId }.sumOf { BigInteger.valueOf(it.signedMinor) }.let {
++            if(it.bitLength()>63)throw ArithmeticException("Balance exceeds supported integer range")
++            it.toLong()
++        }
+     fun clearingId(currency: Currency) = "system:fx:$currency"
+     val userTypes = setOf(AccountType.ASSET, AccountType.LIABILITY)
+ }
+diff --git a/core/src/test/kotlin/com/saldovault/core/JournalOperationsTest.kt b/core/src/test/kotlin/com/saldovault/core/JournalOperationsTest.kt
+index 70f5833..1a78cc5 100644
+--- a/core/src/test/kotlin/com/saldovault/core/JournalOperationsTest.kt
++++ b/core/src/test/kotlin/com/saldovault/core/JournalOperationsTest.kt
+@@ -16,5 +16,17 @@ class JournalOperationsTest {
+     @Test(expected=ArithmeticException::class) fun splitRejectsOverflow(){Ledger.splitPayment("e","k",bank,listOf(food to Money(Long.MAX_VALUE,Currency.EUR),travel to Money(1,Currency.EUR)),at,"")}
+     @Test fun reconciliationHasNoIncomeOrExpense(){val e=Ledger.reconcile("r","r",bank,equity,10000,Money(9000,Currency.EUR),at,"Bank statement")!!;e.validate(listOf(bank,equity).associateBy { it.id });assertEquals(EntryKind.ADJUSTMENT,e.kind);assertEquals(-1000L,Ledger.balance(bank.id,listOf(e)));assertTrue(e.postings.none { it.accountId in listOf(food.id,travel.id) })}
+     @Test fun equalStatementNeedsNoJournal(){assertNull(Ledger.reconcile("r","r",bank,equity,500,Money(500,Currency.EUR),at,""))}
++    @Test fun balanceUsesTheExactTotalRegardlessOfJournalOrder(){
++        fun journals(amounts:List<Long>)=amounts.mapIndexed { n,amount->JournalEntry("b$n","b$n",EntryKind.ADJUSTMENT,at,"",listOf(Posting(bank.id,amount,Currency.EUR),Posting(equity.id,Math.negateExact(amount),Currency.EUR))) }
++        for(amounts in listOf(listOf(Long.MAX_VALUE,1L,-1L),listOf(-Long.MAX_VALUE,-2L,1L))) {
++            val expected=if(amounts.first()>0)Long.MAX_VALUE else Long.MIN_VALUE
++            for(order in listOf(amounts,amounts.reversed(),listOf(amounts[1],amounts[0],amounts[2])))assertEquals(expected,Ledger.balance(bank.id,journals(order)))
++        }
++    }
++    @Test fun balancedJournalAllowsExactCancellationAtTheIntegerBoundary(){
++        val accounts=listOf(bank,food,travel,equity).associateBy { it.id }
++        val amounts=listOf(Long.MAX_VALUE,1L,-1L,-Long.MAX_VALUE)
++        JournalEntry("boundary","boundary",EntryKind.ADJUSTMENT,at,"",accounts.values.zip(amounts).map { (a,n)->Posting(a.id,n,Currency.EUR) }).validate(accounts)
++    }
+     @Test fun csvKeepsNativeMoneyAndQuotesAndPreventsFormulaInjection(){val e=Ledger.splitPayment("e","k",bank,listOf(food to Money(1234,Currency.EUR)),at,"=HYPERLINK(\"bad\")\nline, two");val csv=LedgerCsv.export(listOf(e),listOf(bank,food).associateBy { it.id });assertTrue(csv.contains("EUR,-12.34"));assertTrue(csv.contains("\"'=HYPERLINK(\"\"bad\"\")\nline, two\""));assertEquals(2,csv.split("2026-10-20T10:00:00Z").size-1)}
+ }

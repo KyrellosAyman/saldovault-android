@@ -1,7 +1,7 @@
 package com.saldovault.app.integration
 
-import androidx.room.withTransaction
 import com.saldovault.app.data.VaultRepository
+import com.saldovault.app.data.ledgerTransaction
 import com.saldovault.core.*
 import java.time.*
 
@@ -10,7 +10,7 @@ class CsvImport(private val repo:VaultRepository) {
         val s=repo.metadata(listOf("category"))
         return TransactionCsv.parse(text,s.accounts.map { it.domain() },s.categoryRows(),LocalDate.now(ZoneId.of("Africa/Cairo")))
     }
-    suspend fun commit(text:String,separatePayments:Boolean):Int=repo.db.withTransaction {
+    suspend fun commit(text:String,separatePayments:Boolean):Int=repo.ledgerTransaction {
         val preview=preview(text);require(preview.issues.isEmpty()) { "Fix every row error before importing" };require(preview.transactions.isNotEmpty()) { "No transactions to import" }
         var added=0
         for(row in preview.transactions) {

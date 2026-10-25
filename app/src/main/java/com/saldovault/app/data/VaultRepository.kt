@@ -3,10 +3,33 @@ package com.saldovault.app.data
 import androidx.room.withTransaction
 import com.saldovault.core.*
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
 import java.util.UUID
+import java.math.BigInteger
+
+private class LedgerWrite(val database:VaultDatabase):AbstractCoroutineContextElement(Key) {
+    companion object Key:CoroutineContext.Key<LedgerWrite>
+    val accounts=mutableSetOf<String>()
+}
+
+/** Corrections can briefly exceed the range between their reversal and replacement. */
+internal suspend fun <T> VaultRepository.ledgerTransaction(block:suspend ()->T):T=db.withTransaction {
+    if(currentCoroutineContext()[LedgerWrite]?.database===db)return@withTransaction block()
+    val write=LedgerWrite(db)
+    withContext(write) {
+        val result=block()
+        write.accounts.forEach { account->
+            require(dao.accountAmounts(account).sumOf { BigInteger.valueOf(it) }.bitLength()<=63) { "Balance exceeds supported integer range" }
+        }
+        result
+    }
+}
 
 data class VaultState(val accounts:List<AccountRow> = emptyList(),val entries:List<JournalEntry> = emptyList(),val documents:List<DocumentRow> = emptyList()) {
     fun docs(kind:String)=documents.filter { it.kind==kind }
@@ -61,7 +84,7 @@ class VaultRepository(val db:VaultDatabase) {
         require(!archived||s.docs("recurring").none { JSONObject(it.payload).getString("category")==id&&JSONObject(it.payload).optBoolean("active",true) }) { "Pause recurring expenses before archiving their category" }
         saveCategory(category.copy(archivedAt=if(archived)System.currentTimeMillis()else null))
     }
-    suspend fun createAccount(name:String,currency:Currency,type:AccountType,opening:Long,method:PaymentMethod?,suffix:String?,id:String=UUID.randomUUID().toString())=db.withTransaction {
+    suspend fun createAccount(name:String,currency:Currency,type:AccountType,opening:Long,method:PaymentMethod?,suffix:String?,id:String=UUID.randomUUID().toString())=ledgerTransaction {
         require(id.isNotBlank()&&name.isNotBlank()&&name.length<=80&&type in Ledger.userTypes)
         val cleanSuffix=suffix?.let(Digits::normalize)?.trim()?.ifBlank { null }
         require(cleanSuffix==null||Regex("\\d{4}").matches(cleanSuffix)) { "Use only the last four card digits." }
@@ -73,7 +96,7 @@ class VaultRepository(val db:VaultDatabase) {
             val instrument=dao.document("instrument:$id")?.let { JSONObject(it.payload) }
             val sameInstrument=if(method==null)instrument==null else instrument!=null&&instrument.optString("account")==id&&instrument.optString("method")==method.name&&instrument.optional("suffix")?.let(Digits::normalize)?.ifBlank { null }==cleanSuffix
             require(existing.copy(archived=false)==row&&sameOpening&&sameInstrument) { "This account was already saved with different details. Open it from Accounts." }
-            return@withTransaction
+            return@ledgerTransaction
         }
         dao.account(row)
         if(method!=null)saveInstrument("instrument:$id",Instrument(id,method,cleanSuffix))
@@ -96,23 +119,24 @@ class VaultRepository(val db:VaultDatabase) {
     private suspend fun postInside(entry:JournalEntry) {
         if(dao.countKey(entry.idempotencyKey)>0)return
         entry.validate(dao.accounts().map { it.domain() }.associateBy { it.id })
+        requireNotNull(currentCoroutineContext()[LedgerWrite]).accounts.addAll(entry.postings.map { it.accountId })
         dao.entry(EntryRow(entry.id,entry.idempotencyKey,entry.kind.name,entry.occurredAt.toEpochMilli(),entry.note,entry.fxSnapshotId,entry.evidenceId,entry.reversesId))
         dao.postings(entry.postings.mapIndexed { index,p -> PostingRow("${entry.id}:$index",entry.id,p.accountId,p.signedMinor,p.currency.name,p.categoryId) })
     }
-    suspend fun post(entry:JournalEntry)=db.withTransaction { postInside(entry) }
-    suspend fun split(accountId:String,parts:List<Pair<String,Long>>,note:String,at:Instant,key:String)=db.withTransaction {
+    suspend fun post(entry:JournalEntry)=ledgerTransaction { postInside(entry) }
+    suspend fun split(accountId:String,parts:List<Pair<String,Long>>,note:String,at:Instant,key:String)=ledgerTransaction {
         val s=metadata(listOf("fx","category"));val account=s.accounts.first { it.id==accountId }.domain()
         require(parts.all { part->s.categoryRows().any { it.id==part.first&&it.archivedAt==null } }) { "Choose an active category" }
         val categories=parts.map { (id,n)->s.accounts.first { it.id=="$id:${account.currency}" }.domain() to Money(n,account.currency) }
         val fx=s.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
         postInside(Ledger.splitPayment(UUID.randomUUID().toString(),key,account,categories,at,note,fx?.id))
     }
-    suspend fun reconcile(accountId:String,actual:Long,reason:String)=db.withTransaction {
+    suspend fun reconcile(accountId:String,actual:Long,reason:String)=ledgerTransaction {
         require(reason.isNotBlank()){"A statement reference or reason is required"}
         val s=snapshot();val a=s.accounts.first { it.id==accountId }.domain();val equity=s.accounts.first { it.id=="equity:${a.currency}" }.domain()
         Ledger.reconcile(UUID.randomUUID().toString(),UUID.randomUUID().toString(),a,equity,s.balance(accountId),Money(actual,a.currency),Instant.now(),reason)?.let { postInside(it) }
     }
-    suspend fun reverse(entryId:String,reason:String)=db.withTransaction {
+    suspend fun reverse(entryId:String,reason:String)=ledgerTransaction {
         require(reason.isNotBlank())
         val s=snapshot();val e=s.entries.first { it.id==entryId }
         require(e.kind!=EntryKind.REVERSAL && s.entries.none { it.reversesId==entryId }){"This record has already been reversed"}
@@ -124,8 +148,8 @@ class VaultRepository(val db:VaultDatabase) {
         require(!archived||snapshot().docs("recurring").none { JSONObject(it.payload).getString("account")==id&&JSONObject(it.payload).optBoolean("active",true) }){"Pause recurring expenses before archiving their account"}
         dao.updateAccount(a.copy(archived=archived))
     }
-    suspend fun postPayment(accountId:String,categoryId:String,amount:Long,kind:EntryKind,note:String,at:Instant,key:String=UUID.randomUUID().toString(),evidence:String?=null,tags:List<String> = emptyList()) = db.withTransaction {
-        if(dao.countKey(key)>0)return@withTransaction
+    suspend fun postPayment(accountId:String,categoryId:String,amount:Long,kind:EntryKind,note:String,at:Instant,key:String=UUID.randomUUID().toString(),evidence:String?=null,tags:List<String> = emptyList()) =ledgerTransaction {
+        if(dao.countKey(key)>0)return@ledgerTransaction
         val state=metadata(listOf("fx","category"));if(kind==EntryKind.EXPENSE)require(state.categoryRows().any { it.id==categoryId&&it.archivedAt==null }) { "Choose an active category" };val a=state.accounts.first { it.id==accountId }.domain();val id=if(kind==EntryKind.INCOME)"income:${a.currency}" else "$categoryId:${a.currency}"
         val category=state.accounts.first { it.id==id }.domain()
         val quote=state.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
@@ -155,6 +179,9 @@ class VaultRepository(val db:VaultDatabase) {
         val entries=j.getJSONArray("entries").objects().map(JsonCodec::readEntry)
         require(accounts.map { it.id }.distinct().size==accounts.size&&entries.map { it.idempotencyKey }.distinct().size==entries.size&&entries.map { it.id }.distinct().size==entries.size)
         val map=accounts.map { it.domain() }.associateBy { it.id };entries.forEach { it.validate(map.mapValues { (_,a)->a.copy(archived=false) }) }
+        val balances=mutableMapOf<String,BigInteger>()
+        entries.forEach { e->e.postings.forEach { p->balances[p.accountId]=(balances[p.accountId]?:BigInteger.ZERO)+BigInteger.valueOf(p.signedMinor) } }
+        require(balances.values.all { it.bitLength()<=63 }) { "Balance exceeds supported integer range" }
         val docs=j.getJSONArray("documents").objects().map { DocumentRow(it.getString("id"),it.getString("kind"),it.getString("payload"),it.getLong("updatedAt")) }
         require(docs.map { it.id }.distinct().size==docs.size&&docs.none { it.kind=="device"||it.id.startsWith("device:") })
         val restored=VaultState(accounts,entries,docs)

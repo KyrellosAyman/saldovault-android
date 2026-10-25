@@ -1,0 +1,207 @@
+{
+  "nativePassed": 15,
+  "seconds": 217.036,
+  "transactionWriterModes": [
+    {
+      "case": "database-mode",
+      "synchronous": 2,
+      "journal": "wal",
+      "connection": "transaction-writer"
+    },
+    {
+      "case": "database-mode",
+      "synchronous": 2,
+      "journal": "wal",
+      "connection": "transaction-writer"
+    },
+    {
+      "case": "database-mode",
+      "synchronous": 2,
+      "journal": "wal",
+      "connection": "transaction-writer"
+    },
+    {
+      "case": "database-mode",
+      "synchronous": 2,
+      "journal": "wal",
+      "connection": "transaction-writer"
+    },
+    {
+      "case": "database-mode",
+      "synchronous": 2,
+      "journal": "wal",
+      "connection": "transaction-writer"
+    },
+    {
+      "case": "database-mode",
+      "synchronous": 2,
+      "journal": "wal",
+      "connection": "transaction-writer"
+    },
+    {
+      "case": "database-mode",
+      "synchronous": 2,
+      "journal": "wal",
+      "connection": "transaction-writer"
+    },
+    {
+      "case": "database-mode",
+      "synchronous": 2,
+      "journal": "wal",
+      "connection": "transaction-writer"
+    },
+    {
+      "case": "database-mode",
+      "synchronous": 2,
+      "journal": "wal",
+      "connection": "transaction-writer"
+    },
+    {
+      "case": "database-mode",
+      "synchronous": 2,
+      "journal": "wal",
+      "connection": "transaction-writer"
+    },
+    {
+      "case": "database-mode",
+      "synchronous": 2,
+      "journal": "wal",
+      "connection": "transaction-writer"
+    },
+    {
+      "case": "database-mode",
+      "synchronous": 2,
+      "journal": "wal",
+      "connection": "transaction-writer"
+    },
+    {
+      "case": "database-mode",
+      "synchronous": 2,
+      "journal": "wal",
+      "connection": "transaction-writer"
+    },
+    {
+      "case": "database-mode",
+      "synchronous": 2,
+      "journal": "wal",
+      "connection": "transaction-writer"
+    }
+  ],
+  "comparison": {
+    "legacy": {
+      "milliseconds": [
+        1147.6388,
+        823.4959,
+        1008.5298
+      ],
+      "plan": [
+        "SEARCH e USING INDEX index_entries_occurredAt (occurredAt>? AND occurredAt<?)",
+        "LIST SUBQUERY 2",
+        "SCAN entries",
+        "CREATE BLOOM FILTER",
+        "SEARCH p EXISTS USING INDEX index_postings_accountId (accountId=?)"
+      ],
+      "sql": "SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN ? AND ? AND (e.kind=? OR (?='EXPENSE' AND e.kind='INSTALLMENT') OR (? IN ('EXPENSE','INCOME') AND e.kind='TRANSFER')) AND EXISTS (SELECT 1 FROM postings p WHERE p.entryId=e.id AND p.accountId=?) AND e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL) ORDER BY e.occurredAt DESC"
+    },
+    "candidate": {
+      "milliseconds": [
+        20.9543,
+        27.6472,
+        13.2813
+      ],
+      "plan": [
+        "SEARCH e USING INDEX sqlite_autoindex_entries_1 (id=?)",
+        "LIST SUBQUERY 1",
+        "SEARCH postings USING INDEX index_postings_accountId (accountId=?)",
+        "LIST SUBQUERY 2",
+        "SCAN entries",
+        "CREATE BLOOM FILTER",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "sql": "SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN ? AND ? AND (e.kind=? OR (?='EXPENSE' AND e.kind='INSTALLMENT') OR (? IN ('EXPENSE','INCOME') AND e.kind='TRANSFER')) AND e.id IN (SELECT entryId FROM postings WHERE accountId=?) AND e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL) ORDER BY e.occurredAt DESC"
+    },
+    "case": "payment-membership-comparison",
+    "originals": 2000,
+    "activeExpenses": 1800
+  },
+  "large": {
+    "case": "large-wallet",
+    "entriesBefore": 110001,
+    "entriesAfter": 110006,
+    "activeLookupMs": [
+      738.195,
+      732.505,
+      840.5495
+    ],
+    "activePaymentsMs": 9143.0886,
+    "snapshotMs": 14689.0761,
+    "commitMs": [
+      1508.0239,
+      1420.0534,
+      1479.8267,
+      1447.4538,
+      1355.5457
+    ],
+    "cashMinor": 9955,
+    "expenseMinor": 90045,
+    "usedHeapBytes": 63384080
+  },
+  "scope": "Fresh scale AVD/cold install, requested4cores3GB, debug x86API36, no concurrent build/inference. Different run from82/221.021s, no timing transfer.",
+  "releaseAuthorized": false,
+  "seed": {
+    "case": "large-seed",
+    "originals": 100000,
+    "reversals": 10000,
+    "milliseconds": 68775.5447
+  },
+  "reversalLookups": [
+    {
+      "case": "reversal-lookup",
+      "originals": 100,
+      "reversals": 10,
+      "milliseconds": [
+        4.4289,
+        5097.4809,
+        34.2761
+      ],
+      "plan": [
+        "SCAN e USING COVERING INDEX sqlite_autoindex_entries_1",
+        "LIST SUBQUERY 1",
+        "SCAN entries",
+        "CREATE BLOOM FILTER"
+      ]
+    },
+    {
+      "case": "reversal-lookup",
+      "originals": 1000,
+      "reversals": 100,
+      "milliseconds": [
+        39.4923,
+        63.3855,
+        45.8519
+      ],
+      "plan": [
+        "SCAN e USING COVERING INDEX sqlite_autoindex_entries_1",
+        "LIST SUBQUERY 1",
+        "SCAN entries",
+        "CREATE BLOOM FILTER"
+      ]
+    },
+    {
+      "case": "reversal-lookup",
+      "originals": 5000,
+      "reversals": 500,
+      "milliseconds": [
+        276.6859,
+        182.3159,
+        312.5682
+      ],
+      "plan": [
+        "SCAN e USING COVERING INDEX sqlite_autoindex_entries_1",
+        "LIST SUBQUERY 1",
+        "SCAN entries",
+        "CREATE BLOOM FILTER"
+      ]
+    }
+  ]
+}

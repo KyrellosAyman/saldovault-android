@@ -66,6 +66,12 @@ class SetupAndAuthorizationTest {
         assertEquals(message,operationFailureMessage(message,false))
         assertEquals("تغيرت بياناتك أثناء التحقق من النسخة. لم تُستبدل أي بيانات. أعد محاولة الاستعادة.",operationFailureMessage(message,true))
     }
+    @Test fun integerOverflowHasLocalizedActionableGuidance() {
+        for(raw in listOf("long overflow","BigInteger out of long range","Balance exceeds supported integer range")) {
+            assertEquals("This amount exceeds the supported range. Use a smaller amount.",operationFailureMessage(raw,false))
+            assertEquals("المبلغ يتجاوز الحد المتاح. استخدم مبلغاً أصغر.",operationFailureMessage(raw,true))
+        }
+    }
     @Test fun categoryValidationHasArabicActionsWithoutChangingEnglish() {
         for((en,ar) in listOf(
             "Enter an English name of 1 to 60 characters." to "اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً.",

@@ -1,0 +1,13 @@
+{
+  "expected": 4,
+  "tests": [
+    "com.saldovault.app.LedgerStressPhase#concurrentManualCaptureAndWorkerRetriesKeepExactMoney",
+    "com.saldovault.app.LedgerStressPhase#staleRestoreCannotEraseInterleavedManualAndCaptureCommits",
+    "com.saldovault.app.LedgerStressPhase#postingThatOverflowsAnAccountCannotCommit",
+    "com.saldovault.app.LedgerStressPhase#measureReversalLookupScaling"
+  ],
+  "sourceSha256": "33451a82bca54f18a90df67aa2755bfef539f19a3323c159f3a8c28b0faa6bb4",
+  "prerequisites": "Each test owns an isolated encrypted UUID DB; no retained wallet mutation. Explicit phase, no blanket discovery.",
+  "acceptance": "Baseline only;100000-entry UI/commit acceptance remains pending.",
+  "priorAttempt": "baseline01 build fails: fixture used MONTH instead of declared MONTHS; no APK/runtime dispatch. Correct only fixture enum."
+}

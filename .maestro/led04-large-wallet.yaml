@@ -1,0 +1,59 @@
+appId: com.saldovault.app
+name: Large-wallet search navigation reports and one visible purchase
+---
+- extendedWaitUntil:
+    visible: Search entries
+    timeout: 90000
+- assertVisible: '[\u2066-\u2069]*900 EGP[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-large-records
+- tapOn: Accounts
+- extendedWaitUntil:
+    visible: LED04 Scale cash
+    timeout: 90000
+- assertVisible: '[\u2066-\u2069]*100 EGP[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-large-balance
+- tapOn: Records
+- tapOn: Search entries
+- inputText: needle
+- pressKey: enter
+- extendedWaitUntil:
+    visible: Scale needle إبرة
+    timeout: 90000
+- takeScreenshot: ${ARTIFACT_DIR}/en-large-search
+- tapOn: Calendar
+- tapOn: '24'
+- takeScreenshot: ${ARTIFACT_DIR}/en-large-calendar
+- tapOn: Accounts
+- tapOn: Statistics
+- extendedWaitUntil:
+    visible: Income & spending
+    timeout: 90000
+- scrollUntilVisible:
+    element: 'Expenses after refunds · [\u2066-\u2069]*900 EGP[\u2066-\u2069]*'
+    direction: DOWN
+    timeout: 90000
+- takeScreenshot: ${ARTIFACT_DIR}/en-large-report
+- tapOn: Records
+- tapOn: Add entry
+- tapOn: Account
+- tapOn: LED04 Scale cash · EGP
+- tapOn: Amount in account currency · EGP
+- inputText: '1.23'
+- pressKey: enter
+- tapOn: Merchant or note
+- inputText: LED04 visible scale purchase
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/en-large-purchase-editor
+- tapOn: Save
+- extendedWaitUntil:
+    notVisible: Merchant or note
+    timeout: 90000
+- extendedWaitUntil:
+    visible: LED04 visible scale purchase
+    timeout: 90000
+- takeScreenshot: ${ARTIFACT_DIR}/en-large-purchase-saved
+- tapOn: Accounts
+- extendedWaitUntil:
+    visible: '[\u2066-\u2069]*98\.77 EGP[\u2066-\u2069]*'
+    timeout: 90000
+- takeScreenshot: ${ARTIFACT_DIR}/en-large-final-balance

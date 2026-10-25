@@ -1,0 +1,298 @@
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=
+com.saldovault.app.LedgerStressPhase:
+INSTRUMENTATION_STATUS: test=postingThatOverflowsAnAccountCannotCommit
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"database-mode","synchronous":2,"journal":"wal","connection":"transaction-writer"}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=postingThatOverflowsAnAccountCannotCommit
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=cancelledLedgerBatchRollsBackAndDoesNotLeakItsScope
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"database-mode","synchronous":2,"journal":"wal","connection":"transaction-writer"}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=cancelledLedgerBatchRollsBackAndDoesNotLeakItsScope
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=measureReversalLookupScaling
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"database-mode","synchronous":2,"journal":"wal","connection":"transaction-writer"}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"reversal-lookup","originals":100,"reversals":10,"milliseconds":[4.4289,5097.4809,34.2761],"plan":["SCAN e USING COVERING INDEX sqlite_autoindex_entries_1","LIST SUBQUERY 1","SCAN entries","CREATE BLOOM FILTER"]}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"reversal-lookup","originals":1000,"reversals":100,"milliseconds":[39.4923,63.3855,45.8519],"plan":["SCAN e USING COVERING INDEX sqlite_autoindex_entries_1","LIST SUBQUERY 1","SCAN entries","CREATE BLOOM FILTER"]}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"reversal-lookup","originals":5000,"reversals":500,"milliseconds":[276.6859,182.3159,312.5682],"plan":["SCAN e USING COVERING INDEX sqlite_autoindex_entries_1","LIST SUBQUERY 1","SCAN entries","CREATE BLOOM FILTER"]}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=measureReversalLookupScaling
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=correctionAtMaximumChecksTheCombinedFinalBalance
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"database-mode","synchronous":2,"journal":"wal","connection":"transaction-writer"}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=correctionAtMaximumChecksTheCombinedFinalBalance
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=negativeBalanceOverflowCannotCommit
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"database-mode","synchronous":2,"journal":"wal","connection":"transaction-writer"}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=negativeBalanceOverflowCannotCommit
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=concurrentManualCaptureAndWorkerRetriesKeepExactMoney
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"database-mode","synchronous":2,"journal":"wal","connection":"transaction-writer"}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"concurrent-writes","attempts":84,"entries":19,"cashMinor":98978}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=concurrentManualCaptureAndWorkerRetriesKeepExactMoney
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=installmentReclassificationAtMaximumChecksTheCombinedFinalBalance
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"database-mode","synchronous":2,"journal":"wal","connection":"transaction-writer"}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=installmentReclassificationAtMaximumChecksTheCombinedFinalBalance
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=comparePaymentMembershipQueriesOnTheSameEncryptedRows
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"database-mode","synchronous":2,"journal":"wal","connection":"transaction-writer"}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"legacy":{"milliseconds":[1147.6388,823.4959,1008.5298],"plan":["SEARCH e USING INDEX index_entries_occurredAt (occurredAt>? AND occurredAt<?)","LIST SUBQUERY 2","SCAN entries","CREATE BLOOM FILTER","SEARCH p EXISTS USING INDEX index_postings_accountId (accountId=?)"],"sql":"SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN ? AND ? AND (e.kind=? OR (?='EXPENSE' AND e.kind='INSTALLMENT') OR (? IN ('EXPENSE','INCOME') AND e.kind='TRANSFER')) AND EXISTS (SELECT 1 FROM postings p WHERE p.entryId=e.id AND p.accountId=?) AND e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL) ORDER BY e.occurredAt DESC"},"candidate":{"milliseconds":[20.9543,27.6472,13.2813],"plan":["SEARCH e USING INDEX sqlite_autoindex_entries_1 (id=?)","LIST SUBQUERY 1","SEARCH postings USING INDEX index_postings_accountId (accountId=?)","LIST SUBQUERY 2","SCAN entries","CREATE BLOOM FILTER","USE TEMP B-TREE FOR ORDER BY"],"sql":"SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN ? AND ? AND (e.kind=? OR (?='EXPENSE' AND e.kind='INSTALLMENT') OR (? IN ('EXPENSE','INCOME') AND e.kind='TRANSFER')) AND e.id IN (SELECT entryId FROM postings WHERE accountId=?) AND e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL) ORDER BY e.occurredAt DESC"},"case":"payment-membership-comparison","originals":2000,"activeExpenses":1800}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=comparePaymentMembershipQueriesOnTheSameEncryptedRows
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=importedAggregateOverflowCannotReplaceTheWallet
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"database-mode","synchronous":2,"journal":"wal","connection":"transaction-writer"}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=importedAggregateOverflowCannotReplaceTheWallet
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=hundredThousandOriginalsKeepExactReportsAndMeasureCommits
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"database-mode","synchronous":2,"journal":"wal","connection":"transaction-writer"}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"large-seed","originals":100000,"reversals":10000,"milliseconds":68775.5447}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"large-active-lookups","milliseconds":[738.195,732.505,840.5495]}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"large-payment-query-start"}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"large-payment-query-complete","milliseconds":9143.0886}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"large-snapshot-start"}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"large-snapshot-complete","milliseconds":14689.0761}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"large-wallet","entriesBefore":110001,"entriesAfter":110006,"activeLookupMs":[738.195,732.505,840.5495],"activePaymentsMs":9143.0886,"snapshotMs":14689.0761,"commitMs":[1508.0239,1420.0534,1479.8267,1447.4538,1355.5457],"cashMinor":9955,"expenseMinor":90045,"usedHeapBytes":63384080}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=hundredThousandOriginalsKeepExactReportsAndMeasureCommits
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=staleRestoreCannotEraseInterleavedManualAndCaptureCommits
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"database-mode","synchronous":2,"journal":"wal","connection":"transaction-writer"}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=staleRestoreCannotEraseInterleavedManualAndCaptureCommits
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=atomicCsvAtMaximumChecksTheCombinedFinalBalance
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"database-mode","synchronous":2,"journal":"wal","connection":"transaction-writer"}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=atomicCsvAtMaximumChecksTheCombinedFinalBalance
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=exactBoundaryBalancesAndReversalsRemainUsable
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"database-mode","synchronous":2,"journal":"wal","connection":"transaction-writer"}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=exactBoundaryBalancesAndReversalsRemainUsable
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=14
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=splitCorrectionAtMaximumChecksTheCombinedFinalBalance
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=LED04_METRIC {"case":"database-mode","synchronous":2,"journal":"wal","connection":"transaction-writer"}
+
+INSTRUMENTATION_STATUS_CODE: 2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerStressPhase
+INSTRUMENTATION_STATUS: current=14
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=splitCorrectionAtMaximumChecksTheCombinedFinalBalance
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerScaleMaestroPhase
+INSTRUMENTATION_STATUS: current=15
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=
+com.saldovault.app.LedgerScaleMaestroPhase:
+INSTRUMENTATION_STATUS: test=preservationDigestRejectsIdentityAndReferenceChanges
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.LedgerScaleMaestroPhase
+INSTRUMENTATION_STATUS: current=15
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=15
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=preservationDigestRejectsIdentityAndReferenceChanges
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 217.036
+
+OK (15 tests)
+
+
+INSTRUMENTATION_CODE: -1

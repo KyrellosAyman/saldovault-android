@@ -1,0 +1,32 @@
+{
+  "targetApk": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\led04-green04\\app-x86_64-debug.apk",
+    "bytes": 179744698,
+    "sha256": "1186689fe29adf824695a40ead1e475d98108f6af6c6fc5fa5d59114f525e8f3"
+  },
+  "createdAt": "2026-10-25T07:02:14.529049+00:00",
+  "sourceHashes": {
+    "app/src/androidTest/java/com/saldovault/app/LedgerStressPhase.kt": "3bf59ba56ac11679d9d353a5c4e3245002f49f1d2bb4b70a06f62fa991eb69a1",
+    "app/src/androidTest/java/com/saldovault/app/LedgerScaleMaestroPhase.kt": "3f291bc893b0484879d4cbebbc39e0e780b025e66b7ebd3fe60755968108b1e4"
+  },
+  "scope": "Test-only writer-bound durability oracle; final14 isolated stress methods plus digest control, then guarded prepare/Maestro/readback. UI06 refusal preserved, no production change.",
+  "releaseAuthorized": false,
+  "tests": [
+    "com.saldovault.app.LedgerStressPhase#concurrentManualCaptureAndWorkerRetriesKeepExactMoney",
+    "com.saldovault.app.LedgerStressPhase#staleRestoreCannotEraseInterleavedManualAndCaptureCommits",
+    "com.saldovault.app.LedgerStressPhase#postingThatOverflowsAnAccountCannotCommit",
+    "com.saldovault.app.LedgerStressPhase#negativeBalanceOverflowCannotCommit",
+    "com.saldovault.app.LedgerStressPhase#importedAggregateOverflowCannotReplaceTheWallet",
+    "com.saldovault.app.LedgerStressPhase#exactBoundaryBalancesAndReversalsRemainUsable",
+    "com.saldovault.app.LedgerStressPhase#correctionAtMaximumChecksTheCombinedFinalBalance",
+    "com.saldovault.app.LedgerStressPhase#splitCorrectionAtMaximumChecksTheCombinedFinalBalance",
+    "com.saldovault.app.LedgerStressPhase#installmentReclassificationAtMaximumChecksTheCombinedFinalBalance",
+    "com.saldovault.app.LedgerStressPhase#atomicCsvAtMaximumChecksTheCombinedFinalBalance",
+    "com.saldovault.app.LedgerStressPhase#cancelledLedgerBatchRollsBackAndDoesNotLeakItsScope",
+    "com.saldovault.app.LedgerStressPhase#measureReversalLookupScaling",
+    "com.saldovault.app.LedgerStressPhase#comparePaymentMembershipQueriesOnTheSameEncryptedRows",
+    "com.saldovault.app.LedgerStressPhase#hundredThousandOriginalsKeepExactReportsAndMeasureCommits",
+    "com.saldovault.app.LedgerScaleMaestroPhase#preservationDigestRejectsIdentityAndReferenceChanges"
+  ],
+  "expected": 15
+}

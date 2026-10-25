@@ -1,0 +1,142 @@
+diff --git a/app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt b/app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt
+index 2729a1d..e6cb412 100644
+--- a/app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt
++++ b/app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt
+@@ -16,6 +16,7 @@ internal fun recoverySecretError(secret:String,arabic:Boolean):String? = if(secr
+ 
+ internal fun operationFailureMessage(raw:String?,arabic:Boolean):String = when {
+     raw.isNullOrBlank()||raw=="Failed requirement."->trDeviceMessage(arabic,"Check the details and try again.","تحقق من البيانات وحاول مجدداً.")
++    raw in listOf("long overflow","BigInteger out of long range","Balance exceeds supported integer range")->trDeviceMessage(arabic,"This amount exceeds the supported range. Use a smaller amount.","المبلغ يتجاوز الحد المتاح. استخدم مبلغاً أصغر.")
+     arabic&&raw=="Enter an English name of 1 to 60 characters."->"اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً."
+     arabic&&raw=="Enter an Arabic name of 1 to 60 characters."->"اكتب اسماً بالعربية من حرف إلى ٦٠ حرفاً."
+     arabic&&raw=="Enter a colour as #RRGGBB, for example #D9B76A."->"اكتب لوناً بصيغة \u2066#RRGGBB\u2069، مثل \u2066#D9B76A\u2069."
+diff --git a/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt b/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt
+index 25d3f36..8a90cc6 100644
+--- a/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt
++++ b/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt
+@@ -30,8 +30,9 @@ interface VaultDao {
+     @Query("SELECT EXISTS(SELECT 1 FROM documents WHERE kind='voicechunk' AND id LIKE :prefix)") fun observeAudioExists(prefix:String):Flow<Boolean>
+     @Query("SELECT * FROM accounts") suspend fun accounts():List<AccountRow>
+     @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC") suspend fun entries():List<EntryWithPostings>
+-    @Query("SELECT e.id FROM entries e WHERE NOT EXISTS (SELECT 1 FROM entries r WHERE r.reversesId=e.id)") suspend fun activeEntryIds():List<String>
+-    @Transaction @Query("SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN :from AND :until AND (e.kind=:kind OR (:kind='EXPENSE' AND e.kind='INSTALLMENT') OR (:kind IN ('EXPENSE','INCOME') AND e.kind='TRANSFER')) AND EXISTS (SELECT 1 FROM postings p WHERE p.entryId=e.id AND p.accountId=:account) AND NOT EXISTS (SELECT 1 FROM entries r WHERE r.reversesId=e.id) ORDER BY e.occurredAt DESC") suspend fun activePayments(account:String,kind:String,from:Long,until:Long):List<EntryWithPostings>
++    @Query("SELECT e.id FROM entries e WHERE e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL)") suspend fun activeEntryIds():List<String>
++    @Transaction @Query("SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN :from AND :until AND (e.kind=:kind OR (:kind='EXPENSE' AND e.kind='INSTALLMENT') OR (:kind IN ('EXPENSE','INCOME') AND e.kind='TRANSFER')) AND EXISTS (SELECT 1 FROM postings p WHERE p.entryId=e.id AND p.accountId=:account) AND e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL) ORDER BY e.occurredAt DESC") suspend fun activePayments(account:String,kind:String,from:Long,until:Long):List<EntryWithPostings>
++    @Query("SELECT signedMinor FROM postings WHERE accountId=:account") suspend fun accountAmounts(account:String):List<Long>
+     @Query("SELECT * FROM documents") suspend fun documents():List<DocumentRow>
+     @Query("SELECT * FROM documents WHERE kind=:kind AND id LIKE :prefix") suspend fun documentsByPrefix(kind:String,prefix:String):List<DocumentRow>
+     @Query("SELECT * FROM documents WHERE kind IN (:kinds)") suspend fun documentsOfKinds(kinds:List<String>):List<DocumentRow>
+diff --git a/app/src/main/java/com/saldovault/app/data/VaultRepository.kt b/app/src/main/java/com/saldovault/app/data/VaultRepository.kt
+index 668c02e..8316927 100644
+--- a/app/src/main/java/com/saldovault/app/data/VaultRepository.kt
++++ b/app/src/main/java/com/saldovault/app/data/VaultRepository.kt
+@@ -7,6 +7,7 @@ import org.json.JSONArray
+ import org.json.JSONObject
+ import java.time.Instant
+ import java.util.UUID
++import java.math.BigInteger
+ 
+ data class VaultState(val accounts:List<AccountRow> = emptyList(),val entries:List<JournalEntry> = emptyList(),val documents:List<DocumentRow> = emptyList()) {
+     fun docs(kind:String)=documents.filter { it.kind==kind }
+@@ -96,6 +97,10 @@ class VaultRepository(val db:VaultDatabase) {
+     private suspend fun postInside(entry:JournalEntry) {
+         if(dao.countKey(entry.idempotencyKey)>0)return
+         entry.validate(dao.accounts().map { it.domain() }.associateBy { it.id })
++        entry.postings.groupBy { it.accountId }.forEach { (account,postings)->
++            val total=dao.accountAmounts(account).sumOf { BigInteger.valueOf(it) }+postings.sumOf { BigInteger.valueOf(it.signedMinor) }
++            require(total.bitLength()<=63) { "Balance exceeds supported integer range" }
++        }
+         dao.entry(EntryRow(entry.id,entry.idempotencyKey,entry.kind.name,entry.occurredAt.toEpochMilli(),entry.note,entry.fxSnapshotId,entry.evidenceId,entry.reversesId))
+         dao.postings(entry.postings.mapIndexed { index,p -> PostingRow("${entry.id}:$index",entry.id,p.accountId,p.signedMinor,p.currency.name,p.categoryId) })
+     }
+@@ -155,6 +160,9 @@ class VaultRepository(val db:VaultDatabase) {
+         val entries=j.getJSONArray("entries").objects().map(JsonCodec::readEntry)
+         require(accounts.map { it.id }.distinct().size==accounts.size&&entries.map { it.idempotencyKey }.distinct().size==entries.size&&entries.map { it.id }.distinct().size==entries.size)
+         val map=accounts.map { it.domain() }.associateBy { it.id };entries.forEach { it.validate(map.mapValues { (_,a)->a.copy(archived=false) }) }
++        val balances=mutableMapOf<String,BigInteger>()
++        entries.forEach { e->e.postings.forEach { p->balances[p.accountId]=(balances[p.accountId]?:BigInteger.ZERO)+BigInteger.valueOf(p.signedMinor) } }
++        require(balances.values.all { it.bitLength()<=63 }) { "Balance exceeds supported integer range" }
+         val docs=j.getJSONArray("documents").objects().map { DocumentRow(it.getString("id"),it.getString("kind"),it.getString("payload"),it.getLong("updatedAt")) }
+         require(docs.map { it.id }.distinct().size==docs.size&&docs.none { it.kind=="device"||it.id.startsWith("device:") })
+         val restored=VaultState(accounts,entries,docs)
+diff --git a/app/src/test/java/com/saldovault/app/SetupAndAuthorizationTest.kt b/app/src/test/java/com/saldovault/app/SetupAndAuthorizationTest.kt
+index f339867..2336f91 100644
+--- a/app/src/test/java/com/saldovault/app/SetupAndAuthorizationTest.kt
++++ b/app/src/test/java/com/saldovault/app/SetupAndAuthorizationTest.kt
+@@ -66,6 +66,12 @@ class SetupAndAuthorizationTest {
+         assertEquals(message,operationFailureMessage(message,false))
+         assertEquals("تغيرت بياناتك أثناء التحقق من النسخة. لم تُستبدل أي بيانات. أعد محاولة الاستعادة.",operationFailureMessage(message,true))
+     }
++    @Test fun integerOverflowHasLocalizedActionableGuidance() {
++        for(raw in listOf("long overflow","BigInteger out of long range","Balance exceeds supported integer range")) {
++            assertEquals("This amount exceeds the supported range. Use a smaller amount.",operationFailureMessage(raw,false))
++            assertEquals("المبلغ يتجاوز الحد المتاح. استخدم مبلغاً أصغر.",operationFailureMessage(raw,true))
++        }
++    }
+     @Test fun categoryValidationHasArabicActionsWithoutChangingEnglish() {
+         for((en,ar) in listOf(
+             "Enter an English name of 1 to 60 characters." to "اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً.",
+diff --git a/core/src/main/kotlin/com/saldovault/core/Ledger.kt b/core/src/main/kotlin/com/saldovault/core/Ledger.kt
+index 00a738e..bf96b12 100644
+--- a/core/src/main/kotlin/com/saldovault/core/Ledger.kt
++++ b/core/src/main/kotlin/com/saldovault/core/Ledger.kt
+@@ -2,6 +2,7 @@ package com.saldovault.core
+ 
+ import java.time.Instant
+ import java.util.UUID
++import java.math.BigInteger
+ 
+ enum class AccountType { ASSET, LIABILITY, INCOME, EXPENSE, EQUITY, CLEARING }
+ data class Account(val id: String, val name: String, val currency: Currency, val type: AccountType, val archived: Boolean = false)
+@@ -15,14 +16,14 @@ data class JournalEntry(
+     fun validate(accounts: Map<String, Account>) {
+         require(id.isNotBlank() && idempotencyKey.isNotBlank() && postings.size >= 2)
+         require(postings.any { it.signedMinor != 0L })
+-        val totals = mutableMapOf<Currency, Long>()
++        val totals = mutableMapOf<Currency, BigInteger>()
+         for(p in postings) {
+             val a = requireNotNull(accounts[p.accountId]) { "Unknown account" }
+             require(a.currency == p.currency) { "Posting currency does not match native account" }
+             require(!a.archived || kind == EntryKind.REVERSAL) { "Archived account" }
+-            totals[p.currency] = Math.addExact(totals[p.currency] ?: 0L, p.signedMinor)
++            totals[p.currency] = (totals[p.currency] ?: BigInteger.ZERO) + BigInteger.valueOf(p.signedMinor)
+         }
+-        require(totals.values.all { it == 0L }) { "Journal does not balance per currency" }
++        require(totals.values.all { it.signum() == 0 }) { "Journal does not balance per currency" }
+     }
+     fun reversal(key: String, at: Instant) = copy(
+         id = UUID.randomUUID().toString(), idempotencyKey = key, occurredAt = at,
+@@ -80,7 +81,10 @@ object Ledger {
+         return JournalEntry(id,key,EntryKind.TRANSFER,at,note,p,snapshotId)
+     }
+     fun balance(accountId: String, entries: List<JournalEntry>): Long = entries.asSequence().flatMap { it.postings.asSequence() }
+-        .filter { it.accountId == accountId }.fold(0L) { n,p -> Math.addExact(n,p.signedMinor) }
++        .filter { it.accountId == accountId }.sumOf { BigInteger.valueOf(it.signedMinor) }.let {
++            if(it.bitLength()>63)throw ArithmeticException("Balance exceeds supported integer range")
++            it.toLong()
++        }
+     fun clearingId(currency: Currency) = "system:fx:$currency"
+     val userTypes = setOf(AccountType.ASSET, AccountType.LIABILITY)
+ }
+diff --git a/core/src/test/kotlin/com/saldovault/core/JournalOperationsTest.kt b/core/src/test/kotlin/com/saldovault/core/JournalOperationsTest.kt
+index 70f5833..1a78cc5 100644
+--- a/core/src/test/kotlin/com/saldovault/core/JournalOperationsTest.kt
++++ b/core/src/test/kotlin/com/saldovault/core/JournalOperationsTest.kt
+@@ -16,5 +16,17 @@ class JournalOperationsTest {
+     @Test(expected=ArithmeticException::class) fun splitRejectsOverflow(){Ledger.splitPayment("e","k",bank,listOf(food to Money(Long.MAX_VALUE,Currency.EUR),travel to Money(1,Currency.EUR)),at,"")}
+     @Test fun reconciliationHasNoIncomeOrExpense(){val e=Ledger.reconcile("r","r",bank,equity,10000,Money(9000,Currency.EUR),at,"Bank statement")!!;e.validate(listOf(bank,equity).associateBy { it.id });assertEquals(EntryKind.ADJUSTMENT,e.kind);assertEquals(-1000L,Ledger.balance(bank.id,listOf(e)));assertTrue(e.postings.none { it.accountId in listOf(food.id,travel.id) })}
+     @Test fun equalStatementNeedsNoJournal(){assertNull(Ledger.reconcile("r","r",bank,equity,500,Money(500,Currency.EUR),at,""))}
++    @Test fun balanceUsesTheExactTotalRegardlessOfJournalOrder(){
++        fun journals(amounts:List<Long>)=amounts.mapIndexed { n,amount->JournalEntry("b$n","b$n",EntryKind.ADJUSTMENT,at,"",listOf(Posting(bank.id,amount,Currency.EUR),Posting(equity.id,Math.negateExact(amount),Currency.EUR))) }
++        for(amounts in listOf(listOf(Long.MAX_VALUE,1L,-1L),listOf(-Long.MAX_VALUE,-2L,1L))) {
++            val expected=if(amounts.first()>0)Long.MAX_VALUE else Long.MIN_VALUE
++            for(order in listOf(amounts,amounts.reversed(),listOf(amounts[1],amounts[0],amounts[2])))assertEquals(expected,Ledger.balance(bank.id,journals(order)))
++        }
++    }
++    @Test fun balancedJournalAllowsExactCancellationAtTheIntegerBoundary(){
++        val accounts=listOf(bank,food,travel,equity).associateBy { it.id }
++        val amounts=listOf(Long.MAX_VALUE,1L,-1L,-Long.MAX_VALUE)
++        JournalEntry("boundary","boundary",EntryKind.ADJUSTMENT,at,"",accounts.values.zip(amounts).map { (a,n)->Posting(a.id,n,Currency.EUR) }).validate(accounts)
++    }
+     @Test fun csvKeepsNativeMoneyAndQuotesAndPreventsFormulaInjection(){val e=Ledger.splitPayment("e","k",bank,listOf(food to Money(1234,Currency.EUR)),at,"=HYPERLINK(\"bad\")\nline, two");val csv=LedgerCsv.export(listOf(e),listOf(bank,food).associateBy { it.id });assertTrue(csv.contains("EUR,-12.34"));assertTrue(csv.contains("\"'=HYPERLINK(\"\"bad\"\")\nline, two\""));assertEquals(2,csv.split("2026-10-20T10:00:00Z").size-1)}
+ }

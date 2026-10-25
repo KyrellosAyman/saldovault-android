@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Telephony
-import androidx.room.withTransaction
 import com.saldovault.app.VaultApp
 import com.saldovault.app.data.*
 import com.saldovault.core.*
@@ -24,11 +23,11 @@ class CaptureService(private val repo:VaultRepository) {
         if(!j.optBoolean("enabled"))return null
         return SmsTemplate(j.getString("sender"),j.getString("signature"),j.getString("account"),Currency.valueOf(j.getString("currency")),EntryKind.valueOf(j.getString("kind")),j.getString("category"))
     }
-    suspend fun ingest(text:String,sourceId:String,sender:String?=null,replaceDraft:Boolean=false,provisional:Boolean=false,occurredAt:Instant=Instant.now()):Int = repo.db.withTransaction {
+    suspend fun ingest(text:String,sourceId:String,sender:String?=null,replaceDraft:Boolean=false,provisional:Boolean=false,occurredAt:Instant=Instant.now()):Int =repo.ledgerTransaction {
         val evidenceId="source:"+FinancialParser.fingerprint(if(replaceDraft)sourceId else sourceId+":"+text)
-        if(repo.dao.document(evidenceId)!=null&&(!replaceDraft||repo.dao.hasPostedEvidence(evidenceId)||repo.dao.documentsOfKinds(listOf("captureLink")).any { JSONObject(it.payload).getString("evidence")==evidenceId }))return@withTransaction 0
+        if(repo.dao.document(evidenceId)!=null&&(!replaceDraft||repo.dao.hasPostedEvidence(evidenceId)||repo.dao.documentsOfKinds(listOf("captureLink")).any { JSONObject(it.payload).getString("evidence")==evidenceId }))return@ledgerTransaction 0
         val s=repo.metadata(listOf("category","instrument","learned","captureLearning","sender","smsTemplate"))
-        if(sender!=null&&s.docs("sender").none { val j=JSONObject(it.payload);j.optString("sender")==sender&&j.optBoolean("enabled") })return@withTransaction 0
+        if(sender!=null&&s.docs("sender").none { val j=JSONObject(it.payload);j.optString("sender")==sender&&j.optBoolean("enabled") })return@ledgerTransaction 0
         val instruments=s.docs("instrument").map { val j=JSONObject(it.payload);val account=j.getString("account");Instrument(account,PaymentMethod.valueOf(j.getString("method")),j.optional("suffix")?.let(Digits::normalize),listOfNotNull(s.accounts.firstOrNull { it.id==account }?.name)+(j.optJSONArray("aliases")?.let { a->(0 until a.length()).map { a.getString(it) } }?:emptyList())) }
         val learned=s.docs("learned").associate { val j=JSONObject(it.payload);j.getString("phrase") to j.getString("category") }.toMutableMap()
         val active=repo.dao.activeEntryIds().toHashSet()
@@ -45,7 +44,7 @@ class CaptureService(private val repo:VaultRepository) {
             if(possibleDuplicate||ledgerMatch)c.copy(issues=c.issues+"possible_duplicate")else c
         }
         run {
-            if(repo.dao.document(evidenceId)!=null&&!replaceDraft)return@withTransaction 0
+            if(repo.dao.document(evidenceId)!=null&&!replaceDraft)return@ledgerTransaction 0
             if(replaceDraft)repo.dao.documentsByPrefix("candidate","candidate:$evidenceId:%").forEach { repo.dao.deleteDocument(it.id) }
             repo.dao.document(DocumentRow(evidenceId,"source",JSONObject().put("text",text).put("sender",sender).put("sourceId",sourceId).put("seenAt",occurredAt.toEpochMilli()).toString()))
             if(sender!=null)repo.dao.document(DocumentRow(indexId,"sourceIndex",JSONObject().put("seenAt",occurredAt.toEpochMilli()).put("evidence",evidenceId).toString()))
@@ -60,10 +59,10 @@ class CaptureService(private val repo:VaultRepository) {
         }
         candidates.size
     }
-    suspend fun confirm(candidateId:String,account:String,category:String,amount:Money,kind:EntryKind,at:Instant,existingEntryId:String?=null,separatePayment:Boolean=false,approve:Boolean=false)=repo.db.withTransaction {
-        val row=repo.dao.document(candidateId)?:return@withTransaction
+    suspend fun confirm(candidateId:String,account:String,category:String,amount:Money,kind:EntryKind,at:Instant,existingEntryId:String?=null,separatePayment:Boolean=false,approve:Boolean=false)=repo.ledgerTransaction {
+        val row=repo.dao.document(candidateId)?:return@ledgerTransaction
         require(row.kind=="candidate")
-        if(repo.dao.countKey(candidateId)>0||repo.dao.document("capture-link:$candidateId")!=null){repo.dao.deleteDocument(candidateId);return@withTransaction}
+        if(repo.dao.countKey(candidateId)>0||repo.dao.document("capture-link:$candidateId")!=null){repo.dao.deleteDocument(candidateId);return@ledgerTransaction}
         val j=JSONObject(row.payload);require(!j.optBoolean("provisional",false));require(amount.minor>0&&kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))
         if(kind==EntryKind.EXPENSE)require(repo.metadata(listOf("category")).categoryRows().any { it.id==category&&it.archivedAt==null }) { "Choose an active category" }
         val a=repo.dao.accounts().first { it.id==account };require(a.currency==amount.currency.name&&!a.archived)
