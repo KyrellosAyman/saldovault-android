@@ -20,8 +20,8 @@ import java.math.BigDecimal
 import java.time.*
 import java.util.UUID
 
-@Composable fun AccountEditor(model:VaultModel,close:()->Unit) {
-    var name by rememberSaveable { mutableStateOf("") };var currency by rememberSaveable { mutableStateOf("EGP") };var kind by rememberSaveable { mutableStateOf("DEBIT") };var opening by rememberSaveable { mutableStateOf("0") };var suffix by rememberSaveable { mutableStateOf("") }
+@Composable fun AccountEditor(s:VaultState,model:VaultModel,close:()->Unit) {
+    var name by rememberSaveable { mutableStateOf("") };var currency by rememberSaveable { mutableStateOf(s.setting("currency","EGP")) };var kind by rememberSaveable { mutableStateOf("DEBIT") };var opening by rememberSaveable { mutableStateOf("0") };var suffix by rememberSaveable { mutableStateOf("") }
     var saveError by rememberSaveable { mutableStateOf<String?>(null) };val arabic=LocalArabic.current
     val accountKey=rememberSaveable { UUID.randomUUID().toString() }
     Editor(tr("New account","حساب جديد"),close,{saveError=null;model.clearMessage();model.execute(onSuccess=close,onFailure={saveError=operationFailureMessage(it.message,arabic)}) { val money=Money.parse(opening,Currency.valueOf(currency));val type=if(kind=="CREDIT")AccountType.LIABILITY else AccountType.ASSET;require(type!=AccountType.LIABILITY||money.minor>=0);model.repo.createAccount(name,money.currency,type,if(type==AccountType.LIABILITY)Math.negateExact(money.minor)else money.minor,PaymentMethod.valueOf(kind),suffix.ifBlank { null },accountKey) }}) {
@@ -40,7 +40,7 @@ import java.util.UUID
     var tags by rememberSaveable { mutableStateOf(original?.let { s.tags(it.id).joinToString(", ") }?:"") }
     var reason by rememberSaveable { mutableStateOf("") }
     var saveError by rememberSaveable { mutableStateOf<String?>(null) };val arabic=LocalArabic.current
-    val zone=ZoneId.of("Africa/Cairo")
+    val zone=s.homeZone()
     var date by rememberSaveable { mutableStateOf(original?.occurredAt?.atZone(zone)?.toLocalDate()?.toString()?:LocalDate.now(zone).toString()) }
     val entryKey=rememberSaveable { UUID.randomUUID().toString() }
     LaunchedEffect(s.entries.size,entryKey){if(s.entries.any { it.idempotencyKey==if(original==null)entryKey else"correction:$entryKey" })close()}
@@ -86,8 +86,8 @@ import java.util.UUID
         var category by rememberSaveable { mutableStateOf(j.optional("category")?.takeIf { it!="income" }?:"food") }
         var kind by rememberSaveable { mutableStateOf(j.optional("kind")?:"") }
         var amount by rememberSaveable { mutableStateOf(if(j.isNull("minor"))""else BigDecimal.valueOf(j.getLong("minor"),2).toPlainString()) }
-        var date by rememberSaveable { mutableStateOf(Instant.ofEpochMilli(j.optLong("occurredAt",System.currentTimeMillis())).atZone(ZoneId.of("Africa/Cairo")).toLocalDate().toString()) }
-        val at=runCatching { LocalDate.parse(Digits.normalize(date)).atTime(12,0).atZone(ZoneId.of("Africa/Cairo")).toInstant().let { minOf(it,Instant.now()) } }.getOrNull()
+        var date by rememberSaveable { mutableStateOf(Instant.ofEpochMilli(j.optLong("occurredAt",System.currentTimeMillis())).atZone(s.homeZone()).toLocalDate().toString()) }
+        val at=runCatching { LocalDate.parse(Digits.normalize(date)).atTime(12,0).atZone(s.homeZone()).toInstant().let { minOf(it,Instant.now()) } }.getOrNull()
         val value=runCatching { Money.parse(amount,Currency.valueOf(s.accounts.first { it.id==account }.currency)) }.getOrNull()?.takeIf { it.minor>0 }
         val type=runCatching { EntryKind.valueOf(kind) }.getOrNull()
         val matches=if(value!=null&&type in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&at!=null)RecordMatcher.possible(s.entries,account,value,type!!,at)else emptyList()
@@ -104,13 +104,13 @@ import java.util.UUID
             if(kind!="INCOME")Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it}
             if(matches.isNotEmpty()) {
                 Notice(tr("A similar payment is already in your ledger. Is this the same payment?","توجد معاملة مشابهة في السجل. هل هذه هي نفس المعاملة؟"))
-                Choice(tr("Link an existing record","ربط بمعاملة موجودة"),existing,listOf("" to tr("Choose a record","اختر معاملة"))+matches.map { it.id to (it.occurredAt.atZone(ZoneId.of("Africa/Cairo")).toLocalDate().toString()+" · "+it.note) }){existing=it;separate=false}
+                Choice(tr("Link an existing record","ربط بمعاملة موجودة"),existing,listOf("" to tr("Choose a record","اختر معاملة"))+matches.map { it.id to (it.occurredAt.atZone(s.homeZone()).toLocalDate().toString()+" · "+it.note) }){existing=it;separate=false}
                 Row { Checkbox(checked=separate,onCheckedChange={separate=it;if(it)existing=""});Text(tr("This was a separate payment","هذه معاملة أخرى مستقلة"),modifier=Modifier.weight(1f)) }
             }
             if(source?.optional("sender")!=null)Row{Checkbox(checked=approve,onCheckedChange={approve=it});Text(tr("Automatically recognize this exact bank template next time","التعرف التلقائي على نفس صيغة رسالة البنك لاحقاً"),modifier=Modifier.weight(1f))}
             FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 Button(colors=readableButtonColors(),enabled=!j.optBoolean("provisional",false)&&value!=null&&type!=null&&at!=null&&(matches.isEmpty()||existing.isNotBlank()||separate),onClick={model.execute {
-                    require(LocalDate.parse(Digits.normalize(date))<=LocalDate.now(ZoneId.of("Africa/Cairo")))
+                    require(LocalDate.parse(Digits.normalize(date))<=LocalDate.now(s.homeZone()))
                     CaptureService(model.repo).confirm(row.id,account,category,requireNotNull(value),requireNotNull(type),requireNotNull(at),existing.ifBlank { null },separate,approve)
                 }}){Text(if(existing.isNotBlank())tr("Link without adding money","ربط دون تكرار المبلغ")else tr("Confirm actual entry","تأكيد المعاملة الفعلية"))}
                 TextButton(onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Ignore","تجاهل"))}
@@ -133,27 +133,27 @@ import java.util.UUID
     }
 }
 @Composable fun RecurringEditor(s:VaultState,model:VaultModel,close:()->Unit) {
-    var name by rememberSaveable { mutableStateOf("") };var account by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var category by rememberSaveable { mutableStateOf("housing") };var amount by rememberSaveable { mutableStateOf("") };var every by rememberSaveable { mutableStateOf("1") };var unit by rememberSaveable { mutableStateOf("MONTHS") };var date by rememberSaveable { mutableStateOf(LocalDate.now(ZoneId.of("Africa/Cairo")).toString()) };var time by rememberSaveable { mutableStateOf("09:00") };var lead by rememberSaveable { mutableStateOf("7") };var nth by rememberSaveable { mutableStateOf("-1") };var weekday by rememberSaveable { mutableStateOf("5") };var loan by rememberSaveable { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") };var account by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var category by rememberSaveable { mutableStateOf("housing") };var amount by rememberSaveable { mutableStateOf("") };var every by rememberSaveable { mutableStateOf("1") };var unit by rememberSaveable { mutableStateOf("MONTHS") };var date by rememberSaveable { mutableStateOf(LocalDate.now(s.homeZone()).toString()) };var time by rememberSaveable { mutableStateOf("09:00") };var lead by rememberSaveable { mutableStateOf("7") };var nth by rememberSaveable { mutableStateOf("-1") };var weekday by rememberSaveable { mutableStateOf("5") };var loan by rememberSaveable { mutableStateOf("") }
     val ruleKey=rememberSaveable { UUID.randomUUID().toString() }
-    Editor(tr("Recurring expense","مصروف متكرر"),close,{model.execute(onSuccess=close) { val a=s.accounts.first { it.id==account };val r=Recurrence(ruleKey,LocalDate.parse(date),LocalTime.parse(time),ZoneId.of("Africa/Cairo"),every.toInt(),RepeatUnit.valueOf(unit),DayOfWeek.of(weekday.toInt()),nth.toInt());PlanningService(model.repo).create(name,account,category,Money.parse(amount,Currency.valueOf(a.currency)).minor,r,lead.toInt(),loanAccount=loan.ifBlank { null }) }}) {
-        Field(tr("Name","الاسم"),name,{name=it});Choice(tr("Source account","حساب الخصم"),account,accountOptions(s)){account=it};Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it};Field(tr("Amount · account currency","المبلغ · بعملة الحساب"),amount,{amount=it},numeric=true);Field(tr("Every","كل"),every,{every=it},numeric=true);Choice(tr("Period","الفترة"),unit,listOf("DAYS" to tr("Days","أيام"),"WEEKS" to tr("Weeks","أسابيع"),"MONTHS" to tr("Months","أشهر"),"YEARS" to tr("Years","سنوات"),"MONTH_WEEKDAY" to tr("Weekday each month","يوم محدد كل شهر"))){unit=it};if(unit=="MONTH_WEEKDAY"){Choice(tr("Occurrence","ترتيب اليوم"),nth,listOf("1" to "1","2" to "2","3" to "3","4" to "4","-1" to tr("Last","الأخير"))){nth=it};Choice(tr("Weekday · Monday=1","اليوم · الاثنين=١"),weekday,(1..7).map { it.toString() to DayOfWeek.of(it).name }){weekday=it}};Choice(tr("Principal reduces debt · optional","الأصل يقلل ديناً · اختياري"),loan,listOf("" to tr("Record as expense","تسجيل كمصروف"))+s.userAccounts().filter { it.type=="LIABILITY"&&it.id!=account&&it.currency==s.accounts.firstOrNull { a->a.id==account }?.currency }.map { it.id to it.name }){loan=it};Field(tr("First date · YYYY-MM-DD","أول تاريخ · سنة-شهر-يوم"),date,{date=it});Field(tr("Time · HH:mm · Cairo","الوقت · ساعة:دقيقة · القاهرة"),time,{time=it});Field(tr("Warn before · days","التنبيه قبل · أيام"),lead,{lead=it},numeric=true)
+    Editor(tr("Recurring expense","مصروف متكرر"),close,{model.execute(onSuccess=close) { val a=s.accounts.first { it.id==account };val r=Recurrence(ruleKey,LocalDate.parse(date),LocalTime.parse(time),s.homeZone(),every.toInt(),RepeatUnit.valueOf(unit),DayOfWeek.of(weekday.toInt()),nth.toInt());PlanningService(model.repo).create(name,account,category,Money.parse(amount,Currency.valueOf(a.currency)).minor,r,lead.toInt(),loanAccount=loan.ifBlank { null }) }}) {
+        Field(tr("Name","الاسم"),name,{name=it});Choice(tr("Source account","حساب الخصم"),account,accountOptions(s)){account=it};Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it};Field(tr("Amount · account currency","المبلغ · بعملة الحساب"),amount,{amount=it},numeric=true);Field(tr("Every","كل"),every,{every=it},numeric=true);Choice(tr("Period","الفترة"),unit,listOf("DAYS" to tr("Days","أيام"),"WEEKS" to tr("Weeks","أسابيع"),"MONTHS" to tr("Months","أشهر"),"YEARS" to tr("Years","سنوات"),"MONTH_WEEKDAY" to tr("Weekday each month","يوم محدد كل شهر"))){unit=it};if(unit=="MONTH_WEEKDAY"){Choice(tr("Occurrence","ترتيب اليوم"),nth,listOf("1" to "1","2" to "2","3" to "3","4" to "4","-1" to tr("Last","الأخير"))){nth=it};Choice(tr("Weekday · Monday=1","اليوم · الاثنين=١"),weekday,(1..7).map { it.toString() to DayOfWeek.of(it).name }){weekday=it}};Choice(tr("Principal reduces debt · optional","الأصل يقلل ديناً · اختياري"),loan,listOf("" to tr("Record as expense","تسجيل كمصروف"))+s.userAccounts().filter { it.type=="LIABILITY"&&it.id!=account&&it.currency==s.accounts.firstOrNull { a->a.id==account }?.currency }.map { it.id to it.name }){loan=it};Field(tr("First date · YYYY-MM-DD","أول تاريخ · سنة-شهر-يوم"),date,{date=it});Field(tr("Time · HH:mm · ","الوقت · ساعة:دقيقة · ")+timeZoneLabel(s.homeZone(),LocalArabic.current),time,{time=it});Field(tr("Warn before · days","التنبيه قبل · أيام"),lead,{lead=it},numeric=true)
     }
 }
 @Composable fun SettleEditor(s:VaultState,model:VaultModel,id:String,close:()->Unit) {
     val row=s.documents.firstOrNull { it.id==id }?:return;val j=JSONObject(row.payload);val o=PlanCodec.installment(id,j);val currency=Currency.valueOf(j.getString("currency"));val paymentId=rememberSaveable { UUID.randomUUID().toString() }
-    var principal by rememberSaveable { mutableStateOf(BigDecimal.valueOf(o.remaining(),2).toPlainString()) };var interest by rememberSaveable { mutableStateOf("0") };var fees by rememberSaveable { mutableStateOf("0") };var date by rememberSaveable { mutableStateOf(LocalDate.now(ZoneId.of("Africa/Cairo")).toString()) }
+    var principal by rememberSaveable { mutableStateOf(BigDecimal.valueOf(o.remaining(),2).toPlainString()) };var interest by rememberSaveable { mutableStateOf("0") };var fees by rememberSaveable { mutableStateOf("0") };var date by rememberSaveable { mutableStateOf(LocalDate.now(s.homeZone()).toString()) }
     val total=runCatching { Allocation(paymentId,Money.parse(principal,currency).minor,Money.parse(interest,currency).minor,Money.parse(fees,currency).minor).total() }.getOrNull()
-    val at=runCatching { LocalDate.parse(Digits.normalize(date)).atTime(12,0).atZone(ZoneId.of("Africa/Cairo")).toInstant().let { minOf(it,Instant.now()) } }.getOrNull()
+    val at=runCatching { LocalDate.parse(Digits.normalize(date)).atTime(12,0).atZone(s.homeZone()).toInstant().let { minOf(it,Instant.now()) } }.getOrNull()
     val matches=if(total!=null&&at!=null)RecordMatcher.possible(s.entries,j.getString("account"),Money(total,currency),EntryKind.EXPENSE,at)else emptyList()
     var existing by rememberSaveable(principal,interest,fees,date) { mutableStateOf("") };var separate by rememberSaveable(principal,interest,fees,date) { mutableStateOf(false) }
     Editor(tr("Actual payment","السداد الفعلي"),close,{model.execute(onSuccess=close) {
-        require(LocalDate.parse(Digits.normalize(date))<=LocalDate.now(ZoneId.of("Africa/Cairo")))
+        require(LocalDate.parse(Digits.normalize(date))<=LocalDate.now(s.homeZone()))
         PlanningService(model.repo).settle(id,paymentId,Money.parse(principal,currency).minor,Money.parse(interest,currency).minor,Money.parse(fees,currency).minor,requireNotNull(at),existing.ifBlank { null },separate)
     }}) {
         Text(j.getString("name"));Field(tr("Actual installment paid","المبلغ المسدد من القسط")+" · $currency",principal,{principal=it},numeric=true);Field(tr("Actual interest","الفائدة الفعلية"),interest,{interest=it},numeric=true);Field(tr("Actual fees","الرسوم الفعلية"),fees,{fees=it},numeric=true);Field(tr("Payment date","تاريخ السداد"),date,{date=it})
         if(matches.isNotEmpty()) {
             Notice(tr("A payment with this total already exists. Matching preserves the bank debit and assigns principal and fees correctly.","توجد معاملة بنفس الإجمالي. المطابقة تحافظ على خصم البنك وتوزع الأصل والرسوم بشكل صحيح."))
-            Choice(tr("Match a bank expense","مطابقة مصروف بنكي"),existing,listOf("" to tr("Choose a record","اختر معاملة"))+matches.filter { it.kind==EntryKind.EXPENSE }.map { it.id to (it.occurredAt.atZone(ZoneId.of("Africa/Cairo")).toLocalDate().toString()+" · "+it.note) }){existing=it;separate=false}
+            Choice(tr("Match a bank expense","مطابقة مصروف بنكي"),existing,listOf("" to tr("Choose a record","اختر معاملة"))+matches.filter { it.kind==EntryKind.EXPENSE }.map { it.id to (it.occurredAt.atZone(s.homeZone()).toLocalDate().toString()+" · "+it.note) }){existing=it;separate=false}
             Row { Checkbox(checked=separate,onCheckedChange={separate=it;if(it)existing=""});Text(tr("This was a separate payment","هذه معاملة أخرى مستقلة"),modifier=Modifier.weight(1f)) }
         }
         Caption(tr("Interest and fees do not reduce the remaining installment. Partial payment stays open.","الفوائد والرسوم لا تقلل المتبقي من القسط. السداد الجزئي يظل مفتوحاً."))
@@ -161,7 +161,7 @@ import java.util.UUID
 }
 @Composable fun PlansPage(s:VaultState,model:VaultModel,kind:String,onAdd:()->Unit,onEdit:(String)->Unit) {
     Button(onClick=onAdd){Text(if(kind=="budgets")tr("New budget","ميزانية جديدة")else tr("New savings goal","هدف ادخار جديد"))}
-    val month=YearMonth.now(ZoneId.of("Africa/Cairo"))
+    val month=YearMonth.now(s.homeZone())
     var details by rememberSaveable { mutableStateOf<String?>(null) }
     details?.let { BudgetDetails(s,it){details=null} }
     var showArchived by rememberSaveable(kind) { mutableStateOf(false) }
@@ -199,14 +199,14 @@ import java.util.UUID
     var category by rememberSaveable { mutableStateOf(original?.optional("category")?:"") };var cur by rememberSaveable { mutableStateOf(original?.getString("currency")?:s.setting("currency","EGP")) }
     val currency=if(kind=="goals")s.accounts.firstOrNull { it.id==account }?.let { Currency.valueOf(it.currency) }?:Currency.valueOf(cur)else Currency.valueOf(cur)
     var rollover by rememberSaveable { mutableStateOf(original?.optJSONArray("rules")?.let { a->if(a.length()>0)a.getJSONObject(a.length()-1).getString("rollover")else "RESET" }?:"RESET") }
-    var effective by rememberSaveable { mutableStateOf(YearMonth.now(ZoneId.of("Africa/Cairo")).toString()) }
+    var effective by rememberSaveable { mutableStateOf(YearMonth.now(s.homeZone()).toString()) }
     val planKey=rememberSaveable { id?:UUID.randomUUID().toString() }
     Editor(if(kind=="budgets")tr("Monthly budget","ميزانية شهرية")else tr("Savings goal","هدف ادخار"),close,{model.execute(onSuccess=close) {
         val money=Money.parse(target,currency)
         if(kind=="budgets")SavingsPlans(model.repo).budget(planKey,name,money,account.ifBlank { null },category.ifBlank { null },BudgetRollover.valueOf(rollover),YearMonth.parse(effective))else SavingsPlans(model.repo).goal(planKey,name,money,Money.parse(allocated,currency).minor,account)
     }}) {
         Field(tr("Name","الاسم"),name,{name=it})
-        if(kind=="budgets") { if(original==null){Choice(tr("Currency","العملة"),cur,Currency.entries.map { it.name to it.name }){cur=it};Choice(tr("Account scope","نطاق الحساب"),account,listOf("" to tr("All accounts","كل الحسابات"))+accountOptions(s)){account=it};Choice(tr("Category scope","نطاق الفئة"),category,listOf("" to tr("All categories","كل الفئات"))+categoryOptions(s)){category=it};}else{Caption(tr("Fixed currency and scope: ","العملة والنطاق الثابتان: ")+cur+" · "+(s.accounts.firstOrNull { it.id==account }?.name?:tr("All accounts","كل الحسابات"))+" · "+(s.categoryRows().firstOrNull { it.id==category }?.let { categoryName(it,LocalArabic.current) }?:tr("All categories","كل الفئات")))};Choice(tr("Rollover","الترحيل"),rollover,listOf("RESET" to tr("Reset monthly","تجديد شهري"),"UNUSED" to tr("Carry unused funds","ترحيل المتبقي فقط"))){rollover=it};Choice(tr("Apply target from","تطبيق الهدف من"),effective,(0L..1L).map { YearMonth.now(ZoneId.of("Africa/Cairo")).plusMonths(it).toString().let { m->m to m } }){effective=it};Caption(tr("Unused funds may carry forward; overspending does not become next month’s debt. Currency and scope stay fixed. Earlier months keep their dated targets.","يمكن ترحيل المتبقي؛ التجاوز لا يصبح ديناً للشهر التالي. العملة والنطاق ثابتان. تحتفظ الأشهر السابقة بأهدافها المؤرخة.")) }
+        if(kind=="budgets") { if(original==null){Choice(tr("Currency","العملة"),cur,Currency.entries.map { it.name to it.name }){cur=it};Choice(tr("Account scope","نطاق الحساب"),account,listOf("" to tr("All accounts","كل الحسابات"))+accountOptions(s)){account=it};Choice(tr("Category scope","نطاق الفئة"),category,listOf("" to tr("All categories","كل الفئات"))+categoryOptions(s)){category=it};}else{Caption(tr("Fixed currency and scope: ","العملة والنطاق الثابتان: ")+cur+" · "+(s.accounts.firstOrNull { it.id==account }?.name?:tr("All accounts","كل الحسابات"))+" · "+(s.categoryRows().firstOrNull { it.id==category }?.let { categoryName(it,LocalArabic.current) }?:tr("All categories","كل الفئات")))};Choice(tr("Rollover","الترحيل"),rollover,listOf("RESET" to tr("Reset monthly","تجديد شهري"),"UNUSED" to tr("Carry unused funds","ترحيل المتبقي فقط"))){rollover=it};Choice(tr("Apply target from","تطبيق الهدف من"),effective,(0L..1L).map { YearMonth.now(s.homeZone()).plusMonths(it).toString().let { m->m to m } }){effective=it};Caption(tr("Unused funds may carry forward; overspending does not become next month’s debt. Currency and scope stay fixed. Earlier months keep their dated targets.","يمكن ترحيل المتبقي؛ التجاوز لا يصبح ديناً للشهر التالي. العملة والنطاق ثابتان. تحتفظ الأشهر السابقة بأهدافها المؤرخة.")) }
         else Choice(tr("Savings account","حساب الادخار"),account,s.accounts.filter { it.type=="ASSET"&&!it.archived }.map { it.id to (it.name+" · "+it.currency) }){account=it}
         Field(tr("Target","الهدف")+" · $currency",target,{target=it},numeric=true)
         if(kind=="goals")Field(tr("Allocate existing savings","تخصيص مدخرات موجودة")+" · $currency",allocated,{allocated=it},numeric=true)

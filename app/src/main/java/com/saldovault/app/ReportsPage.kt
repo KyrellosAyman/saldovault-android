@@ -19,7 +19,7 @@ import java.time.*
 @Composable internal fun ReportsPage(s:VaultState,activity:MainActivity,onEntry:(String)->Unit = {}) {
     var reportKind by rememberSaveable { mutableStateOf("spending") }
     Choice(tr("Report","التقرير"),reportKind,listOf("spending" to tr("Income & spending","الدخل والإنفاق"),"balances" to tr("Balance history","تاريخ الأرصدة"))){reportKind=it}
-    val today=LocalDate.now(ZoneId.of("Africa/Cairo"));val ar=LocalArabic.current
+    val today=LocalDate.now(s.homeZone());val ar=LocalArabic.current
     var from by rememberSaveable { mutableStateOf(today.withDayOfMonth(1).toString()) };var through by rememberSaveable { mutableStateOf(today.toString()) }
     var account by rememberSaveable { mutableStateOf("") };var category by rememberSaveable { mutableStateOf("") };var count by rememberSaveable(from,through,account,category) { mutableIntStateOf(50) }
     val currency=Currency.valueOf(s.setting("currency","EGP"))
@@ -33,9 +33,9 @@ import java.time.*
     if(reportKind=="balances"){BalanceHistorySection(s,scope.from,scope.through,account);return}
     val reportEntries=EntryTags.select(s.entries,s::tags,tag)
     val accounts=s.accounts.map { it.domain() };val snapshots=s.fxSnapshots()
-    val selected=reportEntries.filter { e->val day=e.occurredAt.atZone(ZoneId.of("Africa/Cairo")).toLocalDate();day in scope.from..scope.through&&(scope.accountId==null||e.postings.any { it.accountId==scope.accountId })&&(scope.categoryId==null||e.postings.any { it.categoryId==scope.categoryId||it.accountId=="${scope.categoryId}:${it.currency}" }) }
-    val income=FinancialReports.total(accounts,reportEntries,snapshots,AccountType.INCOME,currency,scope)
-    val expense=FinancialReports.total(accounts,reportEntries,snapshots,AccountType.EXPENSE,currency,scope)
+    val selected=reportEntries.filter { e->val day=e.occurredAt.atZone(s.homeZone()).toLocalDate();day in scope.from..scope.through&&(scope.accountId==null||e.postings.any { it.accountId==scope.accountId })&&(scope.categoryId==null||e.postings.any { it.categoryId==scope.categoryId||it.accountId=="${scope.categoryId}:${it.currency}" }) }
+    val income=FinancialReports.total(accounts,reportEntries,snapshots,AccountType.INCOME,currency,scope,s.homeZone())
+    val expense=FinancialReports.total(accounts,reportEntries,snapshots,AccountType.EXPENSE,currency,scope,s.homeZone())
     val complete=income.complete&&expense.complete
     SurfaceCard {
         Text(tr("Income","الدخل")+" · "+money(income.amount.minor,currency),color=MaterialTheme.colorScheme.secondary)
@@ -44,7 +44,7 @@ import java.time.*
         Caption(tr("Uses saved transaction rates. Transfers and opening balances do not count as income or spending.","يستخدم أسعار المعاملات المحفوظة. التحويلات والأرصدة الافتتاحية لا تُحسب دخلاً أو مصروفاً."))
         if(!complete)Notice(tr("Incomplete · some historical rates are missing. Do not treat this as a complete total.","غير مكتمل · بعض الأسعار التاريخية مفقودة. لا تعتبره إجمالياً كاملاً."))
     }
-    val data=s.categoryRows().filter { category.isBlank()||it.id==category }.map { c->c to FinancialReports.total(accounts,reportEntries,snapshots,AccountType.EXPENSE,currency,scope.copy(categoryId=c.id)) }.filter { it.second.amount.minor!=0L }.sortedByDescending { it.second.amount.minor }
+    val data=s.categoryRows().filter { category.isBlank()||it.id==category }.map { c->c to FinancialReports.total(accounts,reportEntries,snapshots,AccountType.EXPENSE,currency,scope.copy(categoryId=c.id),s.homeZone()) }.filter { it.second.amount.minor!=0L }.sortedByDescending { it.second.amount.minor }
     val sum=data.filter { it.second.amount.minor>0 }.sumOf { it.second.amount.minor }
     Title(tr("Spending by category","المصروفات حسب الفئة"))
     val chartSurface=MaterialTheme.colorScheme.surface.toArgb()
@@ -64,7 +64,7 @@ import java.time.*
     val months=generateSequence(YearMonth.from(scope.from)){it.plusMonths(1)}.takeWhile { it<=YearMonth.from(scope.through) }.toList()
     val trend=months.map { month->
         val range=scope.copy(from=maxOf(scope.from,month.atDay(1)),through=minOf(scope.through,month.atEndOfMonth()))
-        Triple(month,FinancialReports.total(accounts,reportEntries,snapshots,AccountType.INCOME,currency,range),FinancialReports.total(accounts,reportEntries,snapshots,AccountType.EXPENSE,currency,range))
+        Triple(month,FinancialReports.total(accounts,reportEntries,snapshots,AccountType.INCOME,currency,range,s.homeZone()),FinancialReports.total(accounts,reportEntries,snapshots,AccountType.EXPENSE,currency,range,s.homeZone()))
     }
     val values=trend.flatMap { listOf(it.second.amount.minor.toDouble(),it.third.amount.minor.toDouble()) }
     val minimum=minOf(0.0,values.minOrNull()?:0.0);val maximum=maxOf(0.0,values.maxOrNull()?:0.0)
@@ -82,7 +82,7 @@ import java.time.*
         lines+=data.map { (c,total)->categoryName(c,ar)+": "+money(total.amount.minor,currency) }
         lines+=trend.map { (month,inc,spent)->month.toString()+" · "+(if(ar)"الدخل: "else"Income: ")+money(inc.amount.minor,currency)+" · "+(if(ar)"الإنفاق: "else"Spending: ")+money(spent.amount.minor,currency) }
         lines+=if(ar)"تفاصيل المعاملات"else"Transaction details"
-        selected.forEach { e->lines+=e.occurredAt.atZone(ZoneId.of("Africa/Cairo")).toLocalDate().toString()+" · "+e.note;e.postings.filter { p->s.userAccounts().any { it.id==p.accountId } }.forEach { p->lines+=(s.accounts.first { it.id==p.accountId }.name+": "+money(p.signedMinor,p.currency)) } }
+        selected.forEach { e->lines+=e.occurredAt.atZone(s.homeZone()).toLocalDate().toString()+" · "+e.note;e.postings.filter { p->s.userAccounts().any { it.id==p.accountId } }.forEach { p->lines+=(s.accounts.first { it.id==p.accountId }.name+": "+money(p.signedMinor,p.currency)) } }
         activity.printReport(title,lines,ar)
     }){Text(tr("Print / save report as PDF","طباعة / حفظ التقرير PDF"))}
     Title(tr("Transactions in this report","المعاملات في هذا التقرير"))

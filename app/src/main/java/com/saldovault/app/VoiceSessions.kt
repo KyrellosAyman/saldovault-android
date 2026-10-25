@@ -32,7 +32,7 @@ import java.time.*
         val hasAudio by audioFlow.collectAsState(initial=false)
         SurfaceCard {
             val status=j.optString("status")
-            Text(Instant.ofEpochMilli(j.optLong("startedAt",row.updatedAt)).atZone(ZoneId.of("Africa/Cairo")).toLocalDate().toString())
+            Text(Instant.ofEpochMilli(j.optLong("startedAt",row.updatedAt)).atZone(s.homeZone()).toLocalDate().toString())
             Caption(when(status){"recording"->tr("Recording","جارٍ التسجيل");"processing"->tr("Processing on this phone","تتم المعالجة على الهاتف");"ready"->tr("Ready for review","جاهز للمراجعة");"interrupted"->tr("Interrupted · saved audio retained","متوقف · الصوت المحفوظ متاح");"restored"->tr("Restored","تمت الاستعادة");else->tr("Partial transcript · check original audio","نص جزئي · راجع الصوت الأصلي")})
             PagedEvidence(voiceTranscriptPreview(transcript,status in setOf("recording","processing"),ar),row.id)
             if(j.optBoolean("manualEdit",false))Caption(tr("Edited transcript · original and audit preserved","نص مُعدل · الأصل والتاريخ محفوظان"))

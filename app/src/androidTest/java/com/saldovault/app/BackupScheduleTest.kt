@@ -35,7 +35,7 @@ class BackupScheduleTest {
     private suspend fun isolated(block:suspend ()->Unit) {
         assertTrue(android.os.Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         assertTrue("Requires an isolated emulator without an active Drive schedule",jobs().none { !it.state.isFinished })
-        val keys=listOf("backupGeneration","backupEnabled","backupUnit","backupEvery","backupDay","backupWeekday","backupTime","backupWifi","driveConnected","backupLastError","backupLastSuccess","backupRetentionError")
+        val keys=listOf("backupGeneration","backupEnabled","backupZone","homeTimezone","backupUnit","backupEvery","backupDay","backupWeekday","backupTime","backupWifi","driveConnected","backupLastError","backupLastSuccess","backupRetentionError")
         val prior=keys.associateWith { repo.dao.document("setting:$it") };val before=repo.snapshot().entries
         val account=repo.dao.document("device:driveAccount")
         val initial=jobs().map { it.id }.toSet()
@@ -293,12 +293,36 @@ class BackupScheduleTest {
         }
     }
 
+    @android.annotation.SuppressLint("RestrictedApi")
+    @Test fun homeZoneChangesDoNotMoveAnExistingSchedule()=runBlocking {
+        isolated {
+            fun queuedAt(id:UUID)=Instant.ofEpochMilli((work as androidx.work.impl.WorkManagerImpl).workDatabase.workSpecDao().getWorkSpec(id.toString())!!.input.getLong("scheduledAt",-1))
+            suspend fun newSchedule(zone:ZoneId) {
+                val before=Instant.now();enable();val after=Instant.now()
+                val at=queuedAt(jobs().single { !it.state.isFinished }.id)
+                val low=com.saldovault.core.BackupCadence.initial(before,zone,LocalTime.of(7,15),"weekly",2,DayOfWeek.WEDNESDAY,31)
+                val high=com.saldovault.core.BackupCadence.initial(after,zone,LocalTime.of(7,15),"weekly",2,DayOfWeek.WEDNESDAY,31)
+                assertTrue("Queued occurrence must use $zone: $at",at>=low&&at<=high)
+            }
+            val ny=ZoneId.of("America/New_York");repo.setting("homeTimezone",ny.id);newSchedule(ny)
+            assertEquals("America/New_York",repo.metadata(listOf("setting")).setting("backupZone",""))
+            repo.setting("homeTimezone","Asia/Tokyo");newSchedule(ny)
+            assertEquals("Editing an enabled schedule must retain its zone","America/New_York",repo.metadata(listOf("setting")).setting("backupZone",""))
+            val original=jobs().single { !it.state.isFinished }.id;val anchor=queuedAt(original);val before=Instant.now()
+            BackupSchedule.following(context,repo,generation(),anchor)
+            val expected=com.saldovault.core.BackupCadence.following(anchor,before,ny,LocalTime.of(7,15),"weekly",2,31)
+            assertEquals(expected,queuedAt(jobs().single { !it.state.isFinished&&it.id!=original }.id))
+            BackupSchedule.disable(context,repo);newSchedule(ZoneId.of("Asia/Tokyo"))
+            assertEquals("A newly enabled schedule uses the current home zone","Asia/Tokyo",repo.metadata(listOf("setting")).setting("backupZone",""))
+        }
+    }
+
     @Test fun followingUsesFreshCadenceAndNetworkSettings()=runBlocking {
         isolated {
             enable();val generation=generation();val original=jobs().single { !it.state.isFinished }.id
             repo.db.withTransaction { repo.setting("backupUnit","daily");repo.setting("backupEvery","3");repo.setting("backupDay","1");repo.setting("backupTime","09:30");repo.setting("backupWifi","false") }
             val anchor=Instant.now().plusSeconds(3*86400);val before=Instant.now()
-            val expected=com.saldovault.core.BackupCadence.following(anchor,before,ZoneId.of("Africa/Cairo"),LocalTime.of(9,30),"daily",3,1)
+            val expected=com.saldovault.core.BackupCadence.following(anchor,before,ZoneId.of(repo.metadata(listOf("setting")).setting("backupZone","Africa/Cairo")),LocalTime.of(9,30),"daily",3,1)
             BackupSchedule.following(context,repo,generation,anchor)
             val after=Instant.now();val next=jobs().single { !it.state.isFinished&&it.id!=original }
             assertEquals(NetworkType.CONNECTED,next.constraints.requiredNetworkType)

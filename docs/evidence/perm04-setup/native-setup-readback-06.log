@@ -1,0 +1,77 @@
+INSTRUMENTATION_STATUS: class=com.saldovault.app.InitialSetupPhase
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.saldovault.app.InitialSetupPhase:
+INSTRUMENTATION_STATUS: test=verifyFirstAccountAndPreferences
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.InitialSetupPhase
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Optional permission must remain denied: android.permission.READ_SMS. Actual: 0
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failEquals(Assert.java:187)
+	at org.junit.Assert.assertNotEquals(Assert.java:163)
+	at com.saldovault.app.InitialSetupPhase.guard(InitialSetupPhase.kt:24)
+	at com.saldovault.app.InitialSetupPhase.access$guard(InitialSetupPhase.kt:17)
+	at com.saldovault.app.InitialSetupPhase$verifyFirstAccountAndPreferences$1.invokeSuspend(InitialSetupPhase.kt:35)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.InitialSetupPhase.verifyFirstAccountAndPreferences(InitialSetupPhase.kt:34)
+
+INSTRUMENTATION_STATUS: stream=
+Error in verifyFirstAccountAndPreferences(com.saldovault.app.InitialSetupPhase):
+java.lang.AssertionError: Optional permission must remain denied: android.permission.READ_SMS. Actual: 0
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failEquals(Assert.java:187)
+	at org.junit.Assert.assertNotEquals(Assert.java:163)
+	at com.saldovault.app.InitialSetupPhase.guard(InitialSetupPhase.kt:24)
+	at com.saldovault.app.InitialSetupPhase.access$guard(InitialSetupPhase.kt:17)
+	at com.saldovault.app.InitialSetupPhase$verifyFirstAccountAndPreferences$1.invokeSuspend(InitialSetupPhase.kt:35)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.InitialSetupPhase.verifyFirstAccountAndPreferences(InitialSetupPhase.kt:34)
+
+INSTRUMENTATION_STATUS: test=verifyFirstAccountAndPreferences
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.016
+There was 1 failure:
+1) verifyFirstAccountAndPreferences(com.saldovault.app.InitialSetupPhase)
+java.lang.AssertionError: Optional permission must remain denied: android.permission.READ_SMS. Actual: 0
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failEquals(Assert.java:187)
+	at org.junit.Assert.assertNotEquals(Assert.java:163)
+	at com.saldovault.app.InitialSetupPhase.guard(InitialSetupPhase.kt:24)
+	at com.saldovault.app.InitialSetupPhase.access$guard(InitialSetupPhase.kt:17)
+	at com.saldovault.app.InitialSetupPhase$verifyFirstAccountAndPreferences$1.invokeSuspend(InitialSetupPhase.kt:35)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.InitialSetupPhase.verifyFirstAccountAndPreferences(InitialSetupPhase.kt:34)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

@@ -199,3 +199,10 @@ No new build,model,dependency,schema,signer,tag or release; consumer ARM13775889
 42 native cases pass with2 failures retained,45 Maestro phases pass/2ERROR including one excluded old5s baseline. Seven originals reviewed,one privacy-black; emulator host fatal and data-preserving recovery are separate. Full build173s executes35 app JVM with155 unchanged core reports,lint0errors23warnings,debug/test/R8; both consumers below150MB,37 unchanged inputs,11ELF/ABI and ZIP16KB packaging. Two later test-only builds leave production APKs byte-exact. Exact source/APK scopes are evidence/perm03-lifecycle/acceptance-01.json. Independent review finds no scoped P1/P2.
 
 No owner-signed25/tag/release. Signed/minified runtime/update/recovery, full UX/font/TalkBack/keyboard/localization, actual installer/ARM/low-end/16KB kernel, natural mixed speech/long sessions, WorkManager scheduling and owner OAuth/liveDrive remain open. Published TEST24 unchanged; PERM-04 follows.
+
+
+## PERM-04 initial setup, 25 October 2026
+
+Bounded acceptance is recorded in [PERM04_SETUP.md](PERM04_SETUP.md) and [its receipt](evidence/perm04-setup/acceptance-01.json). Saved home timezone reaches calendar callers/import validation while old recurrence zones/budget boundaries stay fixed; new accounts default to reporting currency. Actual queued schedule instants retain their saved zone after home-zone edits. BUILD06 native46/46 plus readback1/1 and final denied-access Maestro8/15s/privacy9s pass; one1234minorEUR opening and original seed rows survive same-debug updates. Fresh setup/first-run BUILD04 evidence stays version-specific.153s build has193 JVM scope,lint0errors23warnings and consumer packaging below150MB.
+
+Earlier incomplete/failed native,three GUI ERRORs and implicit Maestro permission grants are retained. Full UX/font/accessibility,owner-signed/minified runtime/update/independent recovery,ARM/low-end/16KB kernel,mixed speech/long sessions,complete worker lifecycle and live owner Drive remain open. No owner-signed25/tag/release;published TEST24 unchanged.

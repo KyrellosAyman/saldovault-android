@@ -6,17 +6,18 @@ import com.saldovault.core.*
 import org.json.JSONObject
 
 class SavingsPlans(private val repo:VaultRepository) {
-    suspend fun budget(id:String,name:String,target:Money,account:String?,category:String?,rollover:BudgetRollover=BudgetRollover.RESET,effective:java.time.YearMonth=java.time.YearMonth.now(java.time.ZoneId.of("Africa/Cairo")))=repo.db.withTransaction {
+    suspend fun budget(id:String,name:String,target:Money,account:String?,category:String?,rollover:BudgetRollover=BudgetRollover.RESET,effective:java.time.YearMonth?=null)=repo.db.withTransaction {
         require(name.isNotBlank()&&name.length<=80&&target.minor>0)
-        val now=java.time.YearMonth.now(java.time.ZoneId.of("Africa/Cairo"));require(effective in now..now.plusMonths(1))
-        val s=repo.metadata(listOf("category","budgets"));if(account!=null)require(s.accounts.any { it.id==account&&it.type in listOf("ASSET","LIABILITY")&&!it.archived })
+        val s=repo.metadata(listOf("category","budgets","setting"))
+        val now=java.time.YearMonth.now(s.homeZone());val month=effective?:now;require(month in now..now.plusMonths(1))
+        if(account!=null)require(s.accounts.any { it.id==account&&it.type in listOf("ASSET","LIABILITY")&&!it.archived })
         if(category!=null)require(s.categoryRows().any { it.id==category&&it.archivedAt==null })
         val prior=repo.dao.document(id)
         val old=prior?.let { JSONObject(it.payload) }
         if(old!=null)require(old.getString("currency")==target.currency.name&&old.optional("account")==account&&old.optional("category")==category) { "Create a separate budget to change its currency or scope" }
         val rules=if(prior!=null)BudgetPlans.rules(prior).toMutableList()else mutableListOf()
-        rules.removeAll { it.effective==effective };rules+=BudgetRule(effective,target.minor,rollover)
-        val started=prior?.let { BudgetPlans.start(it) }?:effective
+        rules.removeAll { it.effective==month };rules+=BudgetRule(month,target.minor,rollover)
+        val started=prior?.let { BudgetPlans.start(it) }?:month
         val j=JSONObject().put("name",name.trim()).put("target",target.minor).put("currency",target.currency.name).put("account",account).put("category",category).put("archived",old?.optBoolean("archived",false)?:false).put("startedMonth",started.toString()).put("rules",org.json.JSONArray(rules.sortedBy { it.effective }.map { JSONObject().put("effective",it.effective.toString()).put("target",it.target).put("rollover",it.rollover.name) }))
         if(prior!=null)repo.dao.document(DocumentRow("budgetRevision:$id:${java.util.UUID.randomUUID()}","budgetRevision",prior.payload))
         repo.dao.document(DocumentRow(id,"budgets",j.toString()))

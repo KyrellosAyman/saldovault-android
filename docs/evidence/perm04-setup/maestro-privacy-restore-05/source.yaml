@@ -1,0 +1,10 @@
+appId: com.saldovault.app
+name: Restore screenshot protection after the synthetic visual checks
+---
+- launchApp
+- tapOn: الإعدادات
+- scrollUntilVisible:
+    element: إخفاء لقطات الشاشة
+    direction: DOWN
+- tapOn: إخفاء لقطات الشاشة
+- assertVisible: إخفاء لقطات الشاشة

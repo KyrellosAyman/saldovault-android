@@ -1,0 +1,15 @@
+appId: com.saldovault.app
+name: Disable the interrupted synthetic schedule without changing wallet money
+---
+- assertVisible: Records
+- tapOn: More
+- tapOn: Backup & restore
+- scrollUntilVisible:
+    element: Automatic backup & options
+    direction: DOWN
+- tapOn: Automatic backup & options
+- scrollUntilVisible:
+    element: Disable scheduled backup
+    direction: DOWN
+- tapOn: Disable scheduled backup
+- assertVisible: Scheduled backup is off

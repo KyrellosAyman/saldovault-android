@@ -34,6 +34,7 @@ internal suspend fun <T> VaultRepository.ledgerTransaction(block:suspend ()->T):
 data class VaultState(val accounts:List<AccountRow> = emptyList(),val entries:List<JournalEntry> = emptyList(),val documents:List<DocumentRow> = emptyList()) {
     fun docs(kind:String)=documents.filter { it.kind==kind }
     fun setting(id:String,default:String)=documents.firstOrNull { it.id=="setting:$id" }?.payload?:default
+    fun homeZone():java.time.ZoneId=java.time.ZoneId.of(setting("homeTimezone","Africa/Cairo"))
     fun fxSnapshots()=docs("fx").mapNotNull { runCatching { JsonCodec.readFx(JSONObject(it.payload)) }.getOrNull() }
     fun latestFx()=fxSnapshots().maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
     fun tags(id:String):List<String> = documents.firstOrNull { it.id=="entrymeta:$id" }?.let { row->val a=JSONObject(row.payload).getJSONArray("tags");(0 until a.length()).map(a::getString) }?:emptyList()
@@ -46,7 +47,10 @@ class VaultRepository(val db:VaultDatabase) {
     val state=combine(dao.observeAccounts(),dao.observeEntries(),dao.observeDocuments()) { a,e,d -> VaultState(a,e.map { it.domain() },d) }
     suspend fun snapshot()=VaultState(dao.accounts(),dao.entries().map { it.domain() },dao.documents())
     suspend fun metadata(kinds:List<String>)=VaultState(dao.accounts(),emptyList(),dao.documentsOfKinds(kinds))
-    suspend fun setting(id:String,value:String)=dao.document(DocumentRow("setting:$id","setting",value))
+    suspend fun setting(id:String,value:String) {
+        if(id in setOf("homeTimezone","backupZone"))java.time.ZoneId.of(value)
+        dao.document(DocumentRow("setting:$id","setting",value))
+    }
     suspend fun possiblePayments(account:String,amount:Money,kind:EntryKind,at:Instant)=RecordMatcher.possible(dao.activePayments(account,kind.name,at.minusSeconds(86400).toEpochMilli(),at.plusSeconds(86400).toEpochMilli()).map { it.domain() },account,amount,kind,at)
     suspend fun seed()=db.withTransaction {
         if(dao.document("setting:initialized")!=null)return@withTransaction
@@ -196,6 +200,7 @@ class VaultRepository(val db:VaultDatabase) {
             Currency.entries.forEach { cur->require(map["${c.id}:$cur"]?.type==AccountType.EXPENSE) }
         }.map { it.id }.toSet()
         require(restored.setting("currency","EGP") in Currency.entries.map { it.name }&&restored.setting("language","en") in listOf("en","ar")&&restored.setting("theme","dark") in listOf("dark","light","system"))
+        restored.homeZone();java.time.ZoneId.of(restored.setting("backupZone","Africa/Cairo"))
         docs.forEach { row->require(row.id.isNotBlank()&&row.kind.isNotBlank());when(row.kind){
             "fx"->JsonCodec.readFx(JSONObject(row.payload))
             "instrument"->{val instrument=JsonCodec.readInstrument(JSONObject(row.payload));instrument.validate(requireNotNull(map[instrument.accountId]))}

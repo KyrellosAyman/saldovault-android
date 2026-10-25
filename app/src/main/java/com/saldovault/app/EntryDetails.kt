@@ -26,7 +26,7 @@ import kotlinx.coroutines.withContext
     val arabic=LocalArabic.current
     val reversed=s.entries.any { it.reversesId==id }
     AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest=close,title={Text(tr("Transaction details","تفاصيل المعاملة"))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Text(entry.note);Caption(entry.occurredAt.atZone(java.time.ZoneId.of("Africa/Cairo")).toString())
+        Text(entry.note);Caption(entry.occurredAt.atZone(s.homeZone()).toString())
         if(reversed)Notice(tr("Reversed · original retained in history","معكوس · الأصل محفوظ في التاريخ"))
         entry.postings.forEach { p->Text((s.accounts.firstOrNull { it.id==p.accountId }?.name?:p.accountId)+" · "+money(p.signedMinor,p.currency)) }
         entry.fxSnapshotId?.let { rate->s.fxSnapshots().firstOrNull { it.id==rate }?.let { Caption(tr("Saved rate: ","السعر المحفوظ: ")+it.provider+" · "+it.effectiveAt) } }

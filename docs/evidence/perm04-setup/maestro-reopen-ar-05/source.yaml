@@ -1,0 +1,14 @@
+appId: com.saldovault.app
+name: Arabic initial preferences and the first opening survive a cold reopen
+---
+- assertNotVisible: Make entry effortless
+- assertVisible: الحسابات
+- tapOn: الحسابات
+- assertVisible: PERM04 Euro cash
+- assertVisible: '.*12٫34.*EUR.*|.*12\.34.*EUR.*|.*١٢٫٣٤.*EUR.*'
+- takeScreenshot: ${ARTIFACT_DIR}/cold-first-account-ar
+- tapOn: الإعدادات
+- assertVisible: العربية
+- assertVisible: EUR
+- assertVisible: 'التوقيت العالمي \(UTC\)'
+- takeScreenshot: ${ARTIFACT_DIR}/cold-settings-ar

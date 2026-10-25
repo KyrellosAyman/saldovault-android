@@ -26,7 +26,7 @@ class CaptureService(private val repo:VaultRepository) {
     suspend fun ingest(text:String,sourceId:String,sender:String?=null,replaceDraft:Boolean=false,provisional:Boolean=false,occurredAt:Instant=Instant.now()):Int =repo.ledgerTransaction {
         val evidenceId="source:"+FinancialParser.fingerprint(if(replaceDraft)sourceId else sourceId+":"+text)
         if(repo.dao.document(evidenceId)!=null&&(!replaceDraft||repo.dao.hasPostedEvidence(evidenceId)||repo.dao.documentsOfKinds(listOf("captureLink")).any { JSONObject(it.payload).getString("evidence")==evidenceId }))return@ledgerTransaction 0
-        val s=repo.metadata(listOf("category","instrument","learned","captureLearning","sender","smsTemplate"))
+        val s=repo.metadata(listOf("category","instrument","learned","captureLearning","sender","smsTemplate","setting"))
         if(sender!=null&&s.docs("sender").none { val j=JSONObject(it.payload);j.optString("sender")==sender&&j.optBoolean("enabled") })return@ledgerTransaction 0
         val instruments=s.docs("instrument").map { val j=JSONObject(it.payload);val account=j.getString("account");Instrument(account,PaymentMethod.valueOf(j.getString("method")),j.optional("suffix")?.let(Digits::normalize),listOfNotNull(s.accounts.firstOrNull { it.id==account }?.name)+(j.optJSONArray("aliases")?.let { a->(0 until a.length()).map { a.getString(it) } }?:emptyList())) }
         val learned=s.docs("learned").associate { val j=JSONObject(it.payload);j.getString("phrase") to j.getString("category") }.toMutableMap()
@@ -36,8 +36,8 @@ class CaptureService(private val repo:VaultRepository) {
         val indexed=if(sender!=null)repo.dao.document(indexId)?.let { JSONObject(it.payload) }else null
         // Identical receipts can arrive late; keep them reviewable beyond the matching window.
         val possibleDuplicate=indexed!=null
-        val dateHint=CaptureDates.resolve(text,occurredAt)
-        val eventAt=if(dateHint.issues.isEmpty()&&dateHint.date!=null)CaptureDates.at(dateHint.date!!,occurredAt)else occurredAt
+        val dateHint=CaptureDates.resolve(text,occurredAt,s.homeZone())
+        val eventAt=if(dateHint.issues.isEmpty()&&dateHint.date!=null)CaptureDates.at(dateHint.date!!,occurredAt,s.homeZone())else occurredAt
         val candidates=FinancialParser.parse(text,s.accounts.map { it.domain() },instruments,s.categoryRows(),learned).map { parsed->
             val c=parsed.copy(issues=parsed.issues+dateHint.issues)
             val account=c.accountId;val amount=c.amount;val kind=c.kind

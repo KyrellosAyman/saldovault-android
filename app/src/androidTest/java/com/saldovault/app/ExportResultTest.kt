@@ -64,7 +64,7 @@ class ExportResultTest {
         val filter=IntentFilter(requireNotNull(intent.action)).apply { addDataType(requireNotNull(intent.type));intent.categories?.forEach { addCategory(it) } }
         val monitor=instrumentation.addMonitor(filter,null,true)
         try {
-            scenario.onActivity { if(archive)it.exportArchive(source)else it.exportFile(bytes,"synthetic.svbackup") }
+            scenario.onActivity { if(archive)it.exportArchive(source,java.time.ZoneId.of("Africa/Cairo"))else it.exportFile(bytes,"synthetic.svbackup") }
             ui.waitUntil(10000){monitor.hits==1}
             return launchedCode()
         }finally { instrumentation.removeMonitor(monitor) }

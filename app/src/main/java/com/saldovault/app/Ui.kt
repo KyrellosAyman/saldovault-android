@@ -144,7 +144,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
             }
             FirstRunSetup(activity)
             when(editor) {
-                "account"->AccountEditor(model){editor=null}
+                "account"->AccountEditor(state,model){editor=null}
                 "accountDetail"->selectedId?.let { AccountDetails(state,model,it){editor=null} }
                 "entry"->EntryEditor(state,model){editor=null}
                 "detail"->selectedId?.let { EntryDetails(state,model,it,{editor=null},{editor="correct"}) }
@@ -205,14 +205,14 @@ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { !it.archived
 }
 
 internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:Currency):Pair<Long,Boolean> {
-    val result=FinancialReports.total(s.accounts.map { it.domain() },entries,s.fxSnapshots(),AccountType.valueOf(type),target)
+    val result=FinancialReports.total(s.accounts.map { it.domain() },entries,s.fxSnapshots(),AccountType.valueOf(type),target,zone=s.homeZone())
     return result.amount.minor to result.complete
 }
 @Composable internal fun TransactionPage(s:VaultState,onAdd:()->Unit,onCapture:()->Unit,onVoice:()->Unit,onReview:()->Unit,onEntry:(String)->Unit = {}) {
-    var month by remember { mutableStateOf(YearMonth.now(ZoneId.of("Africa/Cairo"))) };var period by remember { mutableStateOf("daily") };var search by remember { mutableStateOf("") };var day by remember { mutableIntStateOf(LocalDate.now(ZoneId.of("Africa/Cairo")).dayOfMonth) }
+    var month by remember { mutableStateOf(YearMonth.now(s.homeZone())) };var period by remember { mutableStateOf("daily") };var search by remember { mutableStateOf("") };var day by remember { mutableIntStateOf(LocalDate.now(s.homeZone()).dayOfMonth) }
     var visible by rememberSaveable(month.toString(),period,day,search) { mutableIntStateOf(50) }
     LaunchedEffect(month){day=minOf(day,month.lengthOfMonth())}
-    val main=Currency.valueOf(s.setting("currency","EGP"));val current=s.entries.filter { YearMonth.from(it.occurredAt.atZone(ZoneId.of("Africa/Cairo")))==month };val income=report(s,current,"INCOME",main);val expense=report(s,current,"EXPENSE",main)
+    val main=Currency.valueOf(s.setting("currency","EGP"));val current=s.entries.filter { YearMonth.from(it.occurredAt.atZone(s.homeZone()))==month };val income=report(s,current,"INCOME",main);val expense=report(s,current,"EXPENSE",main)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){TextButton(onClick={month=month.minusMonths(1)}){Text("‹")};Text(month.toString(),fontWeight=FontWeight.Bold);TextButton(onClick={month=month.plusMonths(1)}){Text("›")}}
     FlowRow(Modifier.fillMaxWidth(),maxItemsInEachRow=if(LocalDensity.current.fontScale>1.2f)3 else 5){listOf("daily" to tr("Daily","يومي"),"calendar" to tr("Calendar","تقويم"),"weekly" to tr("Weekly","أسبوعي"),"monthly" to tr("Monthly","شهري"),"total" to tr("Total","الإجمالي")).forEach { (p,label)->Column(Modifier.weight(1f).selectable(selected=period==p,role=Role.Tab,onClick={period=p}).padding(top=10.dp),horizontalAlignment=Alignment.CenterHorizontally){Box(Modifier.heightIn(min=38.dp).fillMaxWidth(),contentAlignment=Alignment.Center){Text(label,modifier=Modifier.fillMaxWidth(),fontSize=12.sp,textAlign=TextAlign.Center,fontWeight=if(period==p)FontWeight.Bold else FontWeight.Normal,color=if(period==p)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)};HorizontalDivider(Modifier.padding(horizontal=6.dp),thickness=if(period==p)2.dp else 1.dp,color=if(period==p)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)} } }
 
@@ -225,9 +225,9 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     }
     if(period=="total")SurfaceCard { Caption(tr("Net worth · current rates","صافي الثروة · بالأسعار الحالية"));val value=s.currentValuation(main);Text(money(value.total.minor,main),fontSize=24.sp);if(!value.complete)Text(tr("Incomplete · exchange rates unavailable","غير مكتمل · أسعار الصرف غير متاحة"),color=MaterialTheme.colorScheme.error);s.latestFx()?.let { Caption(it.provider+" · "+it.effectiveAt.toString()) } }
     else {
-        val shown=current.filter { (period!="calendar"||it.occurredAt.atZone(ZoneId.of("Africa/Cairo")).dayOfMonth==day)&&(it.note.contains(search,ignoreCase=true)||s.tags(it.id).any { tag->tag.contains(search,ignoreCase=true) }) }
+        val shown=current.filter { (period!="calendar"||it.occurredAt.atZone(s.homeZone()).dayOfMonth==day)&&(it.note.contains(search,ignoreCase=true)||s.tags(it.id).any { tag->tag.contains(search,ignoreCase=true) }) }
         if(shown.isEmpty())Caption(tr("No entries for this period.","لا توجد معاملات لهذه الفترة."))
-        if(period=="weekly")shown.groupBy { it.occurredAt.atZone(ZoneId.of("Africa/Cairo")).toLocalDate().with(java.time.temporal.TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) }.forEach { (date,rows)->SurfaceCard{Text(date.toString());Text(tr("Expenses: ","المصروفات: ")+money(report(s,rows,"EXPENSE",main).first,main));Caption("${rows.size} "+tr("entries","معاملات"))} }
+        if(period=="weekly")shown.groupBy { it.occurredAt.atZone(s.homeZone()).toLocalDate().with(java.time.temporal.TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) }.forEach { (date,rows)->SurfaceCard{Text(date.toString());Text(tr("Expenses: ","المصروفات: ")+money(report(s,rows,"EXPENSE",main).first,main));Caption("${rows.size} "+tr("entries","معاملات"))} }
         else if(period=="monthly")StatisticsPage(s,current)
         else { shown.take(visible).forEach { e->EntryCard(s,e){onEntry(e.id)} };if(shown.size>visible)OutlinedButton(onClick={visible+=50}){Text(tr("Show 50 more","عرض ٥٠ أخرى"))} }
     }
@@ -247,7 +247,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
             }
             Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 e.postings.filter { it.accountId in ids }.forEach { p->Text(money(p.signedMinor,p.currency),style=MaterialTheme.typography.titleSmall,color=when(e.kind){EntryKind.EXPENSE->MaterialTheme.colorScheme.error;EntryKind.INCOME->MaterialTheme.colorScheme.secondary;else->MaterialTheme.colorScheme.onSurface}) }
-                Caption(e.occurredAt.atZone(ZoneId.of("Africa/Cairo")).toLocalDate().toString())
+                Caption(e.occurredAt.atZone(s.homeZone()).toLocalDate().toString())
             }
         }
     }
@@ -276,6 +276,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     Choice(tr("Language","اللغة"),s.setting("language","en"),listOf("en" to "English","ar" to "العربية")){model.setting("language",it)}
     Choice(tr("Appearance","المظهر"),s.setting("theme","dark"),listOf("dark" to tr("Black Gold","أسود وذهبي"),"light" to tr("Porcelain","أبيض لؤلؤي"),"system" to tr("Follow system","حسب النظام"))){model.setting("theme",it)}
     Choice(tr("Main currency","العملة الرئيسية"),s.setting("currency","EGP"),Currency.entries.map { it.name to it.name }){model.setting("currency",it)}
+    TimeZoneChoice(s.homeZone()){model.setting("homeTimezone",it)}
     SectionLabel(tr("Privacy","الخصوصية"))
     SurfaceCard {
         SettingToggle(tr("App lock","قفل التطبيق"),tr("Lock when leaving the app","قفل عند مغادرة التطبيق"),s.setting("appLock","false")=="true") { enabled->if(!enabled||activity.deviceHasLock()){val token=activity.beginAppLockPreference(enabled);model.execute(onSuccess={activity.finishAppLockPreference(token,true)},onFailure={activity.finishAppLockPreference(token,false)}){model.repo.setting("appLock",enabled.toString())}}else model.report(trDeviceMessage(s.setting("language","en")=="ar","Set a device PIN or biometric lock first.","فعّل رمز قفل الهاتف أو البصمة أولاً.")) }

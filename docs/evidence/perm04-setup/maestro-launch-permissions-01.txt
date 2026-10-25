@@ -1,0 +1,32 @@
+      90: athrow
+      91: nop
+      92: aload_1
+      93: invokevirtual #2252               // Method maestro/orchestra/LaunchAppCommand.getPermissions:()Ljava/util/Map;
+      96: dup
+      97: ifnonnull     113
+     100: pop
+     101: ldc_w         #1667               // String all
+      96: dup
+      97: ifnonnull     113
+     100: pop
+     101: ldc_w         #1667               // String all
+     104: ldc_w         #2254               // String allow
+     107: invokestatic  #1675               // Method kotlin/TuplesKt.to:(Ljava/lang/Object;Ljava/lang/Object;)Lkotlin/Pair;
+     110: invokestatic  #1681               // Method kotlin/collections/MapsKt.mapOf:(Lkotlin/Pair;)Ljava/util/Map;
+     113: astore_2
+      97: ifnonnull     113
+     100: pop
+     101: ldc_w         #1667               // String all
+     104: ldc_w         #2254               // String allow
+     107: invokestatic  #1675               // Method kotlin/TuplesKt.to:(Ljava/lang/Object;Ljava/lang/Object;)Lkotlin/Pair;
+     110: invokestatic  #1681               // Method kotlin/collections/MapsKt.mapOf:(Lkotlin/Pair;)Ljava/util/Map;
+     113: astore_2
+     114: aload_0
+     118: aload_1
+     119: invokevirtual #2239               // Method maestro/orchestra/LaunchAppCommand.getAppId:()Ljava/lang/String;
+     122: aload_2
+     123: invokevirtual #1685               // Method maestro/Maestro.setPermissions:(Ljava/lang/String;Ljava/util/Map;)V
+     126: goto          170
+     129: astore_2
+     130: getstatic     #448                // Field logger:Lorg/slf4j/Logger;
+     133: ldc_w         #2256               // String Failed to set permissions

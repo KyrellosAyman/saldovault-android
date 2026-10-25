@@ -14,7 +14,7 @@ import java.time.*
 import java.util.UUID
 
 @Composable fun SplitEditor(s:VaultState,model:VaultModel,original:JournalEntry?=null,close:()->Unit) {
-    val zone=ZoneId.of("Africa/Cairo")
+    val zone=s.homeZone()
     var account by rememberSaveable { mutableStateOf(original?.postings?.firstOrNull { p->s.userAccounts().any { it.id==p.accountId } }?.accountId?:s.userAccounts().firstOrNull()?.id?:"") }
     var note by rememberSaveable { mutableStateOf(original?.note?:"") }
     var date by rememberSaveable { mutableStateOf(original?.occurredAt?.atZone(zone)?.toLocalDate()?.toString()?:LocalDate.now(zone).toString()) }

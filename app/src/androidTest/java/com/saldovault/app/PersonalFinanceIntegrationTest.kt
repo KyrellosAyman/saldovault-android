@@ -33,6 +33,35 @@ class PersonalFinanceIntegrationTest {
         repo.createAccount("Credit card",Currency.EGP,AccountType.LIABILITY,-30000,PaymentMethod.CREDIT,null,"card")
     }
     @After fun cleanup(){db.close();context.deleteDatabase(name)}
+    @Test fun arabicZoneLabelsResolvePlatformAliases() {
+        assertEquals("سيدني",timeZoneLabel(ZoneId.of("Australia/ACT"),true))
+        assertEquals("لندن",timeZoneLabel(ZoneId.of("Europe/Belfast"),true))
+    }
+    @Test fun homeZoneChangesCalendarTotalsWithoutRewritingMoney()=runBlocking {
+        repo.postPayment("bank","food",2500,EntryKind.EXPENSE,"Boundary meal",Instant.parse("2025-06-30T22:30:00Z"),"zone-boundary")
+        val before=repo.snapshot()
+        for((zone,day) in listOf("UTC" to "2025-06-30","Africa/Cairo" to "2025-07-01")) {
+            repo.setting("homeTimezone",zone);val s=repo.snapshot();val date=LocalDate.parse(day)
+            val total=FinancialReports.total(s.accounts.map { it.domain() },s.entries,emptyList(),AccountType.EXPENSE,Currency.EGP,ReportScope(date,date),s.homeZone())
+            assertTrue(total.complete);assertEquals(2500L,total.amount.minor)
+            assertEquals(before.accounts,s.accounts);assertEquals(before.entries.sortedBy { it.id },s.entries.sortedBy { it.id });assertEquals(97500L,s.balance("bank"))
+        }
+        val archive=repo.exportJson();repo.restoreJson(archive,repo.fingerprint())
+        assertEquals(ZoneId.of("Africa/Cairo"),repo.snapshot().homeZone())
+        assertEquals(before.entries.sortedBy { it.id },repo.snapshot().entries.sortedBy { it.id })
+    }
+    @Test fun invalidZonesRejectSettingsAndRestoreBeforeChangingWallet()=runBlocking {
+        repo.setting("homeTimezone","UTC");val before=repo.fingerprint()
+        for(key in listOf("homeTimezone","backupZone")) {
+            assertTrue(runCatching { repo.setting(key,"Not/AZone") }.isFailure);assertEquals(before,repo.fingerprint())
+            val bytes=repo.exportJson();val archive=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
+            val documents=archive.getJSONArray("documents")
+            val prior=documents.objects().firstOrNull { it.getString("id")=="setting:$key" }
+            if(prior==null)documents.put(JSONObject().put("id","setting:$key").put("kind","setting").put("payload","Not/AZone").put("updatedAt",0L))else prior.put("payload","Not/AZone")
+            assertTrue(runCatching { repo.restoreJson(archive.toString().toByteArray(Charsets.UTF_8),before) }.exceptionOrNull() is DateTimeException)
+            assertEquals(before,repo.fingerprint())
+        }
+    }
     @Test fun knownZeroStatementKeepsDebtAndOriginalMoneyUnchanged()=runBlocking {
         val before=repo.snapshot();val day=LocalDate.now(ZoneId.of("Africa/Cairo"));val service=CardStatements(repo)
         service.save("known-zero","card",day.minusDays(5),day.plusDays(10),0,null)

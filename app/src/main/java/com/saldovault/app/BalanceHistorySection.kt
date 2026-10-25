@@ -19,8 +19,9 @@ import java.time.LocalDate
     Title(tr("Daily closing balances","أرصدة الإقفال اليومية"))
     Choice(tr("History currency","عملة التاريخ"),currency,Currency.entries.map { it.name to it.name }){currency=it}
     val quotes=remember(s.documents){s.fxSnapshots()}
-    val points by produceState<List<BalancePoint>?>(null,s.entries,s.accounts,quotes,from,through,account,currency) {
-        value=withContext(Dispatchers.Default){BalanceHistory.daily(s.accounts.map { it.domain() },s.entries,quotes,Currency.valueOf(currency),from,through,account.ifBlank { null })}
+    val zone=s.homeZone()
+    val points by produceState<List<BalancePoint>?>(null,s.entries,s.accounts,quotes,from,through,account,currency,zone) {
+        value=withContext(Dispatchers.Default){BalanceHistory.daily(s.accounts.map { it.domain() },s.entries,quotes,Currency.valueOf(currency),from,through,account.ifBlank { null },zone)}
     }
     Caption(tr("Daily closing posted balances. Native balances include opening entries and liabilities. Historical foreign totals have gaps where saved rates are unavailable.","أرصدة إقفال يومية من القيود الفعلية، تشمل الافتتاحيات والالتزامات. تظهر فجوات في الإجماليات الأجنبية عند غياب أسعار محفوظة لتلك الأيام."))
     val values=points

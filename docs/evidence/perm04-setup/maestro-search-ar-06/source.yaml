@@ -1,0 +1,14 @@
+appId: com.saldovault.app
+name: Arabic city search has a clear empty state without changing the selected zone
+---
+- assertVisible: المنطقة الزمنية الأساسية
+- tapOn: المنطقة الزمنية الأساسية
+- assertVisible: ابحث عن مدينة
+- takeScreenshot: ${ARTIFACT_DIR}/zone-options-ar
+- tapOn: ابحث عن مدينة
+- inputText: SystemV
+- pressKey: enter
+- assertVisible: لا توجد مدن مطابقة
+- takeScreenshot: ${ARTIFACT_DIR}/zone-search-empty-ar
+- tapOn: إغلاق
+- assertVisible: 'التوقيت العالمي \(UTC\)'

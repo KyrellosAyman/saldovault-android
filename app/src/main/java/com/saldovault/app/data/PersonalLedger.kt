@@ -25,7 +25,7 @@ suspend fun VaultRepository.correctPayment(original:String,account:String,catego
     require(kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&amount>0)
     val counterpart=s.accounts.first { it.id==if(kind==EntryKind.INCOME)"income:${a.currency}"else"$category:${a.currency}" }.domain()
     val oldAccount=s.accounts.first { row->old.postings.any { it.accountId==row.id }&&row.type in listOf("ASSET","LIABILITY") }
-    val sameDay=old.occurredAt.atZone(java.time.ZoneId.of("Africa/Cairo")).toLocalDate()==at.atZone(java.time.ZoneId.of("Africa/Cairo")).toLocalDate()
+    val sameDay=old.occurredAt.atZone(s.homeZone()).toLocalDate()==at.atZone(s.homeZone()).toLocalDate()
     val quote=if(oldAccount.currency==a.currency.name&&sameDay)old.fxSnapshotId else s.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot>{it.effectiveAt}.thenBy{it.fetchedAt})?.id
     post(Ledger.payment(java.util.UUID.randomUUID().toString(),"correction:$key",a,counterpart,Money(amount,a.currency),kind,note,at,quote,old.evidenceId))
     setEntryTags(requireNotNull(dao.entryByKey("correction:$key")).id,tags)
@@ -44,7 +44,7 @@ suspend fun VaultRepository.correctSplit(original:String,account:String,parts:Li
     val a=s.accounts.first { it.id==account }.domain()
     val categories=parts.map { (id,amount)->s.accounts.first { it.id=="$id:${a.currency}" }.domain() to Money(amount,a.currency) }
     val oldAccount=s.accounts.first { row->old.postings.any { it.accountId==row.id }&&row.type in listOf("ASSET","LIABILITY") }
-    val sameDay=old.occurredAt.atZone(java.time.ZoneId.of("Africa/Cairo")).toLocalDate()==at.atZone(java.time.ZoneId.of("Africa/Cairo")).toLocalDate()
+    val sameDay=old.occurredAt.atZone(s.homeZone()).toLocalDate()==at.atZone(s.homeZone()).toLocalDate()
     val quote=if(oldAccount.currency==a.currency.name&&sameDay)old.fxSnapshotId else s.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot>{it.effectiveAt}.thenBy{it.fetchedAt})?.id
     val replacement=Ledger.splitPayment(java.util.UUID.randomUUID().toString(),"correction:$key",a,categories,at,note,quote).copy(evidenceId=old.evidenceId)
     reverse(original,reason);post(replacement);setEntryTags(replacement.id,tags)

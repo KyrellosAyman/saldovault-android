@@ -1,0 +1,54 @@
+appId: com.saldovault.app
+name: Optional access can be skipped before choosing currency zone and first account
+---
+- launchApp:
+    permissions:
+      all: deny
+- assertVisible: Make entry effortless
+- tapOn: Not now
+- assertVisible: Records
+- tapOn: Settings
+- assertVisible: English
+- tapOn: Hide screenshots
+- tapOn: Main currency
+- tapOn: EUR
+- tapOn: Home time zone
+- assertVisible: Find a city
+- tapOn: UTC
+- assertVisible: UTC
+- takeScreenshot: ${ARTIFACT_DIR}/setup-settings-en
+- tapOn: Back
+- tapOn: Accounts
+- tapOn: Add account
+- assertVisible: EUR
+- tapOn: Account name
+- inputText: PERM04 Euro cash
+- pressKey: enter
+- tapOn: Account type
+- tapOn: Cash
+- tapOn: Opening balance
+- longPressOn: '0'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '12.34'
+- pressKey: enter
+- assertVisible: '12.34'
+- takeScreenshot: ${ARTIFACT_DIR}/first-account-en
+- tapOn: Save
+- assertVisible: PERM04 Euro cash
+- assertVisible: '.*12\.34 EUR.*'
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- assertVisible: التفضيلات
+- assertVisible: EUR
+- assertVisible: 'التوقيت العالمي \(UTC\)'
+- takeScreenshot: ${ARTIFACT_DIR}/setup-settings-ar
+- tapOn: رجوع
+- tapOn: الحسابات
+- assertVisible: PERM04 Euro cash
+- takeScreenshot: ${ARTIFACT_DIR}/first-account-ar

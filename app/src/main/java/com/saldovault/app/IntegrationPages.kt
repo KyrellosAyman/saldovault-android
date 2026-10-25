@@ -84,7 +84,7 @@ import kotlinx.coroutines.withContext
     Caption(tr("Keep this secret. You need it to restore on another phone.","احتفظ بالسر لاستعادة النسخة على هاتف آخر."))
     pending?.let { copy->SurfaceCard {
         Text(tr("Unfinished backup","نسخة غير مكتملة"),style=MaterialTheme.typography.titleMedium)
-        copy.snapshotAt?.let { Caption(java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM,java.time.format.FormatStyle.SHORT).withLocale(java.util.Locale.forLanguageTag(if(arabic)"ar"else"en")).withZone(ZoneId.systemDefault()).format(Instant.parse(it))) }
+        copy.snapshotAt?.let { Caption(java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM,java.time.format.FormatStyle.SHORT).withLocale(java.util.Locale.forLanguageTag(if(arabic)"ar"else"en")).withZone(s.homeZone()).format(Instant.parse(it))) }
         copy.audio?.let { Caption(if(it)tr("Original audio included","يتضمن الصوت الأصلي")else tr("Without original audio","بدون الصوت الأصلي")) }
         if(copy.damaged)Caption(tr("This copy cannot resume. Start a new backup.","لا يمكن استكمال هذه النسخة. ابدأ نسخة جديدة."))
         else Caption(tr("Resume saves this earlier snapshot.","الاستكمال يحفظ هذه النسخة السابقة."))
@@ -104,7 +104,7 @@ import kotlinx.coroutines.withContext
         withContext(Dispatchers.Main){selected=copy to fingerprint}
     }} }
     SectionLabel(tr("On this phone","على هذا الهاتف"))
-    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())model.execute { activity.exportArchive(PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting("backupAudio","false")=="true")) }},modifier=Modifier.fillMaxWidth()){Text(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"))}
+    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())model.execute { activity.exportArchive(PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting("backupAudio","false")=="true"),s.homeZone()) }},modifier=Modifier.fillMaxWidth()){Text(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"))}
     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())localConfirmation=true},modifier=Modifier.fillMaxWidth()){Text(tr("Restore local copy · replaces records","استعادة نسخة محلية · تستبدل البيانات"))}
     if(localConfirmation)AlertDialog(onDismissRequest={localConfirmation=false},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a backup first. The chosen file must decrypt and validate before replacing your ledger.","احفظ نسخة أولاً. يجب فك تشفير الملف والتحقق منه قبل استبدال السجل."))},confirmButton={Button(onClick={localConfirmation=false;if(valid())activity.importArchive { file->model.execute { try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Choose backup","اختيار النسخة"))}},dismissButton={TextButton(onClick={localConfirmation=false}){Text(tr("Cancel","إلغاء"))}})
     if(selected!=null)AlertDialog(onDismissRequest={selected=null},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a local backup before restoring.","احفظ نسخة محلية قبل الاستعادة."))},confirmButton={Button(onClick={val (copy,fingerprint)=requireNotNull(selected);selected=null;if(valid())connectedDrive(expected=copy.privacy) { token,_->model.execute {
@@ -122,7 +122,9 @@ import kotlinx.coroutines.withContext
         var weekday by remember { mutableStateOf(s.setting("backupWeekday","1")) }
         var wifi by remember { mutableStateOf(s.setting("backupWifi","true")=="true") }
         Choice(tr("Backup frequency","تكرار النسخ"),frequency,listOf("daily" to tr("Daily","يومي"),"weekly" to tr("Weekly","أسبوعي"),"monthly" to tr("Monthly","شهري"))){frequency=it}
-        Field(tr("Preferred local time · HH:mm","الوقت المحلي المفضل · ساعة:دقيقة"),time,{time=it})
+        val scheduled=s.setting("backupEnabled","false")=="true"
+        val scheduleZone=if(scheduled)ZoneId.of(s.setting("backupZone","Africa/Cairo"))else s.homeZone()
+        Field(tr("Time · HH:mm · ","الوقت · ساعة:دقيقة · ")+timeZoneLabel(scheduleZone,arabic),time,{time=it})
         Field(tr("Every N periods","كل عدد من الفترات"),every,{every=it},numeric=true)
         if(frequency=="monthly")Field(tr("Day of month","اليوم من الشهر"),day,{day=it},numeric=true)
         if(frequency=="weekly")Choice(tr("Weekday · Monday=1","اليوم · الاثنين=١"),weekday,(1..7).map { it.toString() to DayOfWeek.of(it).name }){weekday=it}
@@ -133,7 +135,6 @@ import kotlinx.coroutines.withContext
             try { BackupSchedule.enable(activity.applicationContext,model.repo,time=time,unit=frequency,every=n,weekday=weekday.toInt(),day=day.toInt(),wifi=wifi,password=password.toCharArray(),privacy=privacy) }
             catch(e:IllegalArgumentException){if(e is DriveAccountChanged||e is BackupPrivacyChanged)throw e;throw IllegalArgumentException(if(arabic)"تحقق من وقت النسخ والتكرار واليوم."else"Check the backup time, interval and day.",e)}
         } }}){Text(tr("Enable scheduled backup","تفعيل النسخ المجدول"))}
-        val scheduled=s.setting("backupEnabled","false")=="true"
         TextButton(colors=readableTextButtonColors(),enabled=scheduled&&!LocalBusy.current,onClick={model.execute(failureMessage={if(arabic)"تعذر إيقاف النسخ المجدول. حاول مجدداً."else"Could not disable scheduled backup. Try again."}) { BackupSchedule.disable(activity.applicationContext,model.repo) }}){Text(if(scheduled)tr("Disable scheduled backup","إيقاف النسخ المجدول")else tr("Scheduled backup is off","النسخ المجدول متوقف"))}
         Caption(tr("Android may delay background work. Failed uploads preserve existing copies.","قد يؤخر أندرويد النسخ بالخلفية. لا تحذف المحاولات الفاشلة النسخ المحفوظة."))
         s.setting("backupRetentionError","").takeIf { it.isNotBlank() }?.let { Caption(it) }

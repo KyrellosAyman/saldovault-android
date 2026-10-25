@@ -22,16 +22,16 @@ import java.time.*
 @Composable internal fun BudgetDetails(s:VaultState,id:String,close:()->Unit) {
     val row=s.docs("budgets").firstOrNull { it.id==id }?:return
     val j=remember(row.payload){JSONObject(row.payload)};val currency=Currency.valueOf(j.getString("currency"))
-    val today=LocalDate.now(ZoneId.of("Africa/Cairo"));val start=BudgetPlans.start(row);val now=YearMonth.from(today)
+    val zone=s.homeZone();val today=LocalDate.now(zone);val start=BudgetPlans.start(row);val now=YearMonth.from(today)
     var selected by rememberSaveable(id){mutableStateOf(maxOf(start,now).toString())}
     val month=YearMonth.parse(selected);val months=generateSequence(start){it.plusMonths(1)}.takeWhile { it<=maxOf(start,now) }.toList()
     val rates=remember(s.documents){s.fxSnapshots()}
-    val data by produceState<Pair<List<BudgetPeriod>,List<Pair<LocalDate,ReportTotal>>>?>(null,row,s.entries,s.accounts,rates,selected) {
+    val data by produceState<Pair<List<BudgetPeriod>,List<Pair<LocalDate,ReportTotal>>>?>(null,row,s.entries,s.accounts,rates,selected,zone) {
         value=null
         value=withContext(Dispatchers.Default) {
             val history=BudgetPlans.periods(s,row,maxOf(start,now));val through=minOf(today,month.atEndOfMonth())
             val accounts=s.accounts.map { it.domain() }
-            val daily=generateSequence(month.atDay(1)){it.plusDays(1)}.takeWhile { it<=through }.map { day->day to FinancialReports.total(accounts,s.entries,rates,AccountType.EXPENSE,currency,ReportScope(month.atDay(1),day,j.optional("account"),j.optional("category"))) }.toList()
+            val daily=generateSequence(month.atDay(1)){it.plusDays(1)}.takeWhile { it<=through }.map { day->day to FinancialReports.total(accounts,s.entries,rates,AccountType.EXPENSE,currency,ReportScope(month.atDay(1),day,j.optional("account"),j.optional("category")),zone) }.toList()
             history to daily
         }
     }

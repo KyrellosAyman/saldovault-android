@@ -1,0 +1,24 @@
+appId: com.saldovault.app
+name: Continue the unsaved first account after focusing its opening amount and moving to the end
+---
+- assertVisible: PERM04 Euro cash
+- assertVisible: '012.34'
+- eraseText: 6
+- inputText: '12.34'
+- pressKey: enter
+- assertVisible: '12.34'
+- takeScreenshot: ${ARTIFACT_DIR}/first-account-en
+- tapOn: Save
+- assertVisible: PERM04 Euro cash
+- assertVisible: '.*12\.34 EUR.*'
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- assertVisible: التفضيلات
+- assertVisible: EUR
+- assertVisible: 'التوقيت العالمي \(UTC\)'
+- takeScreenshot: ${ARTIFACT_DIR}/setup-settings-ar
+- tapOn: رجوع
+- tapOn: الحسابات
+- assertVisible: PERM04 Euro cash
+- takeScreenshot: ${ARTIFACT_DIR}/first-account-ar

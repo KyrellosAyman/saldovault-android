@@ -1,0 +1,13 @@
+appId: com.saldovault.app
+name: Home time zone can be selected from the existing Settings screen
+---
+- tapOn: Settings
+- assertVisible: Appearance
+- assertVisible: Home time zone
+- tapOn: Home time zone
+- assertVisible: UTC
+- takeScreenshot: ${ARTIFACT_DIR}/timezone-options
+- tapOn: UTC
+- assertVisible: Appearance
+- assertVisible: UTC
+- tapOn: Back
