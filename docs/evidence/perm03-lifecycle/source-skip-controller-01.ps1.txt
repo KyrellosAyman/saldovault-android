@@ -1,0 +1,43 @@
+$ErrorActionPreference='Stop'
+$PSNativeCommandUseErrorActionPreference=$true
+. 'D:/_Personal_Apps/SaldoVault/toolchains/qa_perm01_skip.ps1'
+$perm03Root='D:/_Personal_Apps/SaldoVault/SaldoVault-Git'
+$perm03Evidence=Join-Path $perm03Root 'docs/evidence/perm03-lifecycle'
+$env:JAVA_HOME='D:/_Personal_Apps/SaldoVault/toolchains/jdk-17.0.20.1+1'
+$env:ANDROID_HOME='C:/Users/User/AppData/Local/Android/Sdk'
+$env:ANDROID_SDK_ROOT=$env:ANDROID_HOME
+$env:MAESTRO_OPTS='-Djava.net.preferIPv4Stack=true'
+$env:MAESTRO_CLI_NO_ANALYTICS='true'
+$env:MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED='true'
+function perm03Maestro([string]$name,[string]$flow) {
+ if($name-notmatch'^[a-z0-9-]+$'-or$flow-notmatch'^\.maestro/perm0[23]-[a-z0-9-]+\.yaml$'){throw 'Invalid controlled flow identity'}
+ qaPermSkip emu avd name | Out-Null
+ $out=Join-Path $perm03Evidence $name
+ New-Item $out -ItemType Directory -ErrorAction Stop | Out-Null
+ $source=Join-Path $perm03Root $flow
+ Copy-Item $source "$out/source.yaml"
+ & 'C:/Users/User/.maestro/bin/maestro.bat' --device emulator-18570 test --format JUNIT --output "$out/result.xml" --debug-output $out -e "ARTIFACT_DIR=$out" $source *> "$out/console.log"
+ [xml]$result=Get-Content -Raw "$out/result.xml"
+ $suite=$result.testsuites.testsuite
+ if($suite.tests-ne'1'-or$suite.failures-ne'0'-or$suite.testcase.status-ne'SUCCESS'-or$suite.device-ne'SaldoVault_PERM01_Skip_API36'){throw 'Maestro not an exact complete success'}
+ "$name SUCCESS $($suite.time)s"
+}
+function perm03Native([string]$name,[string]$method,[string]$label,[string]$status='') {
+ if($name-notmatch'^[a-z0-9-]+$'-or$label-notmatch'^[a-z0-9-]{1,32}$'-or$method-notin@('preparePermissionRevocation','verifyPermissionRevocation')){throw 'Invalid native phase identity'}
+ $nativeArgs=@('shell','am','instrument','-w','-r','-e','class',"com.saldovault.app.LiveCapturePhase#$method",'-e','lifecycleLabel',$label)
+ if($method-eq'verifyPermissionRevocation'){if($status-notin@('interrupted','partial','ready')){throw 'Invalid expected status'};$nativeArgs+=@('-e','expectedVoiceStatus',$status)}
+ $nativeArgs+='com.saldovault.app.test/com.saldovault.app.VaultTestRunner'
+ $log=Join-Path $perm03Evidence "$name.log"
+ if(Test-Path $log){throw 'Refuse overwriting native evidence'}
+ $w=[IO.StreamWriter]::new($log,$false,[Text.UTF8Encoding]::new($false));$w.AutoFlush=$true
+ try{qaPermSkip @nativeArgs | ForEach-Object{$w.WriteLine($_)}}finally{$w.Dispose()}
+ python -X utf8 (Join-Path $perm03Root 'scripts/summarize_android.py') $log --output (Join-Path $perm03Evidence "$name.json")
+ $r=Get-Content -Raw (Join-Path $perm03Evidence "$name.json") | ConvertFrom-Json
+ if($r.expected-ne1-or$r.completed_cases-ne1-or$r.passed-ne1-or$r.failed-ne0-or$r.skipped-ne0-or!$r.runner_completed-or$r.cases[0].test-ne"com.saldovault.app.LiveCapturePhase#$method"-or(Get-Content -Raw $log)-notmatch'OK \(1 test\)'){throw 'Native phase did not pass exact owning method'}
+ if($method-eq'verifyPermissionRevocation') {
+  $safe=qaPermSkip exec-out run-as com.saldovault.app cat "files/qa-perm03-$label-$status-verified.json"
+  $j=($safe-join"`n")|ConvertFrom-Json
+  if(!$j.verified-or$j.newSessions-ne1-or$j.encryptedChunks-lt1-or$j.decryptedPcmBytes-le0){throw 'Invalid safe readback'}
+  [IO.File]::WriteAllText((Join-Path $perm03Evidence "$name-safe.json"),($safe-join"`n"),[Text.UTF8Encoding]::new($false))
+ }
+}

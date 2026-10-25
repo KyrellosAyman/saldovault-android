@@ -73,6 +73,8 @@ class PermissionFlowPhase {
         nativeClick("permission_deny_and_dont_ask_again_button","SMS")
         ui.onNodeWithText("OK").performClick()
         scenario.onActivity { it.requestSms() }
+        ui.waitUntil(30000){runCatching { ui.onAllNodesWithText("Android settings").fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)}
+        ui.onNodeWithText("Android settings").performClick()
         ui.waitUntil(30000){instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString()=="com.android.settings"}
         ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("input keyevent 4")).use { it.readBytes() }
         ui.waitUntil(30000){ui.onAllNodesWithTag("nav-home").fetchSemanticsNodes().isNotEmpty()}

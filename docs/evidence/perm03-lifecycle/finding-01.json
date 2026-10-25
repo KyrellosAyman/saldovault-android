@@ -1,0 +1,30 @@
+{
+  "ticket": "PERM-03",
+  "criteriaAccepted": false,
+  "base": "afaeab9ee0696331cdc5e8d466a0edd623afaf17",
+  "app": "Unchanged LINK03green01 development25 debug API36x86_64/4KB",
+  "appSha256": "bc2e94b9600b255673477767d9494fa23f74a7a74b4f28885062e6a3b42fda8c",
+  "red": {
+    "seconds": 34,
+    "status": "ERROR",
+    "expected": "Native microphone prompt after Ask every time",
+    "observed": "App info reopens",
+    "nativeRecordAudioGranted": false,
+    "nativeFlags": "ONE_TIME;USER_FIXED absent"
+  },
+  "cause": "Stored previous denial and false rationale are used to infer permanent refusal; actual Settings choice is not a permanent refusal",
+  "fix": "Delegate explicit missing-permission requests to Android; give localized explicit Settings action on refusal",
+  "fixRuntimeVerified": false,
+  "nativeReadbackHarness": "Added and reviewed test-only oracle;no capture/revocation acceptance yet",
+  "references": [
+    "https://developer.android.com/training/permissions/requesting"
+  ],
+  "remaining": [
+    "Fresh exact green on this retained fixture",
+    "Permanent-denial,Allow/Skip,Arabic regression on new source",
+    "Actual one-time expiry",
+    "Capture foreground/background/lock microphone,SMS,notifications revocation and regrant",
+    "Encrypted saved audio and original ledger preservation"
+  ],
+  "releaseAuthorized": false
+}

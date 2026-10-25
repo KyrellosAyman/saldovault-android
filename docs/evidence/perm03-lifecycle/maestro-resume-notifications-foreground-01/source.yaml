@@ -1,0 +1,17 @@
+appId: com.saldovault.app
+name: Resume saved original audio without recording new money or audio
+---
+- assertNotVisible: Make entry effortless
+- tapOn: More
+- tapOn: Voice diary
+- tapOn: Resume saved audio
+- assertNotVisible: Interrupted · saved audio retained
+- extendedWaitUntil:
+    notVisible: Processing on this phone
+    timeout: 120000
+- extendedWaitUntil:
+    visible: Partial transcript · check original audio
+    timeout: 120000
+- assertVisible: Play original audio
+- assertVisible: Start recording
+- takeScreenshot: ${ARTIFACT_DIR}/saved-processing-complete

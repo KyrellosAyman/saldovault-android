@@ -14,6 +14,8 @@ name: Denied settings return preserves Accounts and permits later retry
 - takeScreenshot: ${ARTIFACT_DIR}/originating-accounts
 - tapOn: Settings
 - tapOn: Microphone
+- assertVisible: Access was not granted. You can change it in Android app settings.
+- tapOn: Android settings
 - assertVisible: App info
 - assertNotVisible: 'Allow SaldoVault to record audio\?'
 - tapOn: Permissions

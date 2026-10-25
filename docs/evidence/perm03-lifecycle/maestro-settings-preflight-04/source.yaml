@@ -1,0 +1,12 @@
+appId: com.saldovault.app
+name: Open the retained permission fixture without starting capture
+---
+- runFlow:
+    when:
+      visible: App info
+    commands:
+      - tapOn: Open
+- assertVisible: Accounts
+- tapOn: Settings
+- assertVisible: Microphone
+- takeScreenshot: ${ARTIFACT_DIR}/before-ask-every-time

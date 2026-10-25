@@ -1,0 +1,12 @@
+appId: com.saldovault.app
+name: Choose temporary microphone access without starting a recording
+---
+- assertVisible: 'Allow SaldoVault to record audio\?'
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_allow_one_time_button
+- assertVisible: Appearance
+- assertVisible: Allowed
+- assertNotVisible: Make entry effortless
+- takeScreenshot: ${ARTIFACT_DIR}/temporary-access-granted
+- tapOn: Back
+- assertVisible: Records

@@ -30,6 +30,7 @@ import kotlinx.coroutines.withContext
 private const val EXPORT_INTERRUPTED="export-interrupted"
 private const val IMPORT_INTERRUPTED="import-interrupted"
 private const val FILE_IMPORT_INTERRUPTED="file-import-interrupted"
+private const val PERMISSION_DENIED="permission-denied"
 
 class MainActivity:FragmentActivity() {
     private var onToken:((String)->Unit)?=null
@@ -59,10 +60,8 @@ class MainActivity:FragmentActivity() {
     private val credential=registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { if(it.resultCode==RESULT_OK){locked=false;lockError=null}else lockError=trDeviceMessage(arabicAppearance,"Unlock cancelled. Try again.","أُلغي فتح القفل. حاول مجدداً.") }
     private val permissions=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         permissionRevision++
-        val accessPrefs=getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).edit()
-        grants.forEach { (name,allowed)->accessPrefs.putBoolean("denied:$name",!allowed) };accessPrefs.apply()
         if(accessStep>=0){accessStep++;launchNextAccess()}
-        else if(grants.values.any { !it })error=trDeviceMessage(arabicAppearance,"Access was not granted. You can change it in Android app settings.","لم يُسمح بالوصول. يمكنك تغييره من إعدادات التطبيق في أندرويد.")
+        else if(grants.values.any { !it })error=PERMISSION_DENIED
     }
     internal fun finishAccessSetup(){getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).edit().putInt("completed",AccessPlan.version).apply();needsAccessSetup=false;accessSetupBusy=false;accessStep=-1}
     internal fun beginAccessSetup(){if(accessSetupBusy)return;accessSetupBusy=true;accessStep=0;launchNextAccess()}
@@ -142,8 +141,9 @@ class MainActivity:FragmentActivity() {
                 EXPORT_INTERRUPTED->trDeviceMessage(arabicAppearance,"Export interrupted. Export again.","توقّف التصدير. صدّر الملف من جديد.")
                 IMPORT_INTERRUPTED->trDeviceMessage(arabicAppearance,"Import interrupted. Choose the backup again.","توقّف الاستيراد. اختر النسخة من جديد.")
                 FILE_IMPORT_INTERRUPTED->trDeviceMessage(arabicAppearance,"Import interrupted. Choose the file again.","توقّف الاستيراد. اختر الملف من جديد.")
+                PERMISSION_DENIED->trDeviceMessage(arabicAppearance,"Access was not granted. You can change it in Android app settings.","لم يُسمح بالوصول. يمكنك تغييره من إعدادات التطبيق في أندرويد.")
                 else->message
-            })},confirmButton={TextButton(onClick={error=null}){Text(if(arabicAppearance)"حسناً"else"OK")}}) }
+            })},dismissButton={if(message==PERMISSION_DENIED)TextButton(onClick={error=null;appPermissionSettings()}){Text(trDeviceMessage(arabicAppearance,"Android settings","إعدادات أندرويد"))}},confirmButton={TextButton(onClick={error=null}){Text(if(arabicAppearance)"حسناً"else"OK")}}) }
         } }
     }
     override fun onSaveInstanceState(outState:Bundle){outState.putInt("accessStep",accessStep);outState.putString("interruptedAction",error?.takeIf { it==EXPORT_INTERRUPTED||it==IMPORT_INTERRUPTED||it==FILE_IMPORT_INTERRUPTED });super.onSaveInstanceState(outState)}
@@ -190,9 +190,8 @@ class MainActivity:FragmentActivity() {
         if(accessSetupBusy)return
         val missing=names.filter {checkSelfPermission(it)!=PackageManager.PERMISSION_GRANTED}
         if(missing.isEmpty())return
-        val preferences=getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE)
-        if(missing.any { preferences.getBoolean("denied:$it",false)&&!shouldShowRequestPermissionRationale(it) })appPermissionSettings()
-        else {rememberRequested(missing);permissions.launch(missing.toTypedArray())}
+        // A past denial cannot identify today's one-time or Settings permission choice.
+        rememberRequested(missing);permissions.launch(missing.toTypedArray())
     }
     fun requestSms()=requestFeaturePermissions(listOf(Manifest.permission.RECEIVE_SMS,Manifest.permission.READ_SMS))
     fun requestNotifications(){

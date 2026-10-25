@@ -1,0 +1,14 @@
+appId: com.saldovault.app
+name: Regrant notifications through the native request after refusal
+---
+- assertNotVisible: Make entry effortless
+- tapOn: Settings
+- tapOn: Notifications
+- assertVisible: 'Allow SaldoVault to send you notifications\?'
+- takeScreenshot: ${ARTIFACT_DIR}/native-notification-regrant
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_allow_button
+- assertVisible: Appearance
+- assertVisible: Allowed
+- takeScreenshot: ${ARTIFACT_DIR}/notification-regrant-settings-state
+- tapOn: Back

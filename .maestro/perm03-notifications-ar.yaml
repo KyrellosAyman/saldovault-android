@@ -1,0 +1,34 @@
+appId: com.saldovault.app
+name: Arabic permission guidance opens native Settings and preserves Statistics
+---
+- runFlow:
+    when:
+      visible: App info
+    commands:
+      - tapOn: Open
+- assertVisible: Statistics
+- tapOn: Statistics
+- tapOn: Settings
+- tapOn: Appearance
+- tapOn: Porcelain
+- tapOn: Language
+- tapOn: العربية
+- tapOn: التنبيهات
+- assertVisible: 'Allow SaldoVault to send you notifications\?'
+- takeScreenshot: ${ARTIFACT_DIR}/arabic-app-native-notifications
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_deny_button
+- assertVisible: لم يُسمح بالوصول. يمكنك تغييره من إعدادات التطبيق في أندرويد.
+- assertVisible: إعدادات أندرويد
+- takeScreenshot: ${ARTIFACT_DIR}/arabic-refusal-guidance
+- tapOn: إعدادات أندرويد
+- assertVisible: App info
+- assertVisible: Permissions
+- takeScreenshot: ${ARTIFACT_DIR}/arabic-action-native-settings
+- back
+- assertVisible: المظهر
+- assertNotVisible: Make entry effortless
+- tapOn: رجوع
+- assertNotVisible: المظهر
+- assertVisible: الإحصائيات
+- takeScreenshot: ${ARTIFACT_DIR}/originating-statistics-ar

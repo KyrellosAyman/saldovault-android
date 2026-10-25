@@ -1,0 +1,12 @@
+appId: com.saldovault.app
+name: Regrant microphone through the native prompt before a new recording
+---
+- tapOn: Settings
+- tapOn: Microphone
+- assertVisible: 'Allow SaldoVault to record audio\?'
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_allow_foreground_only_button
+- assertVisible: Appearance
+- assertVisible: Allowed
+- assertNotVisible: Make entry effortless
+- tapOn: Back

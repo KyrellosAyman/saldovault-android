@@ -1,0 +1,18 @@
+appId: com.saldovault.app
+name: Ask every time permits a fresh microphone request after prior refusal
+---
+- assertVisible: App info
+- tapOn: Permissions
+- tapOn: Microphone
+- assertVisible: Microphone access for this app
+- tapOn: Ask every time
+- takeScreenshot: ${ARTIFACT_DIR}/native-ask-every-time
+- back
+- back
+- back
+- assertVisible: Appearance
+- assertVisible: Microphone
+- takeScreenshot: ${ARTIFACT_DIR}/returned-after-ask-every-time
+- tapOn: Microphone
+- assertVisible: 'Allow SaldoVault to record audio\?'
+- takeScreenshot: ${ARTIFACT_DIR}/fresh-one-time-request

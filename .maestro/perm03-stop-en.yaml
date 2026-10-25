@@ -1,0 +1,17 @@
+appId: com.saldovault.app
+name: Stop continuing microphone capture after unrelated permission refusal
+---
+- assertNotVisible: Make entry effortless
+- tapOn: More
+- tapOn: Voice diary
+- assertVisible: Recording
+- tapOn: Stop recording
+- extendedWaitUntil:
+    notVisible: Processing on this phone
+    timeout: 120000
+- extendedWaitUntil:
+    visible: Ready for review
+    timeout: 120000
+- assertNotVisible: Recording
+- assertVisible: Start recording
+- takeScreenshot: ${ARTIFACT_DIR}/permission-degraded-recording-stopped

@@ -1,0 +1,10 @@
+appId: com.saldovault.app
+name: Permission loss leaves saved audio recoverable without a setup loop
+---
+- assertNotVisible: Make entry effortless
+- tapOn: More
+- tapOn: Voice diary
+- assertVisible: Interrupted · saved audio retained
+- assertVisible: Resume saved audio
+- assertVisible: Play original audio
+- takeScreenshot: ${ARTIFACT_DIR}/interrupted-audio-retained

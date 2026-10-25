@@ -1,0 +1,95 @@
+. 'D:/_Personal_Apps/SaldoVault/toolchains/qa_perm03.ps1'
+function perm03Fault([string]$label,[string]$permission,[string]$mode) {
+ if($label-notmatch'^[a-z0-9-]{1,32}$'-or$permission-notin@('microphone','sms','notifications')-or$mode-notin@('foreground','background','locked')){throw 'Invalid scenario'}
+ $receipt="$perm03Evidence/$label-fault.json"
+ if(Test-Path $receipt){throw 'Do not replay a completed fault'}
+ perm03Native "native-prepare-$label" 'preparePermissionRevocation' $label
+ qaPermSkip shell am start -n com.saldovault.app/.MainActivity | Out-Null
+ $flags=(qaPermSkip shell dumpsys package com.saldovault.app)-join"`n"
+ if($flags-notmatch'android.permission.RECORD_AUDIO: granted=true'){perm03Maestro "maestro-regrant-$label" '.maestro/perm03-regrant-capture-en.yaml'}
+ $names=switch($permission){microphone {@('android.permission.RECORD_AUDIO')} sms {@('android.permission.READ_SMS','android.permission.RECEIVE_SMS')} notifications {@('android.permission.POST_NOTIFICATIONS')}}
+ foreach($name in $names){qaPermSkip shell pm grant com.saldovault.app $name | Out-Null}
+ $filesBefore=@(qaPermSkip shell run-as com.saldovault.app find no_backup/voice -type f)
+ perm03Maestro "maestro-capture-$label" '.maestro/perm03-capture-en.yaml'
+ $pidBefore=((qaPermSkip shell pidof com.saldovault.app)-join'').Trim()
+ if($pidBefore-notmatch'^\d+$'){throw 'No unique live app PID'}
+ $service=(qaPermSkip shell dumpsys activity services com.saldovault.app)-join"`n"
+ if($service-notmatch'DiaryService'-or$service-notmatch'isForeground=true'){throw 'Capture service not foreground'}
+ if($mode-eq'background'){
+  qaPermSkip shell input keyevent 3
+  $activity=(qaPermSkip shell dumpsys activity activities)-join"`n"
+  if($activity-match'mResumedActivity:.*com.saldovault.app'){throw 'App did not background'}
+  [IO.File]::WriteAllText("$perm03Evidence/$label-before-activity.log",$activity)
+ }
+ if($mode-eq'locked'){
+  qaPermSkip shell input keyevent 223
+  for($i=0;$i-lt20;$i++){
+   $policy=(qaPermSkip shell dumpsys window policy)-join"`n"
+   $trust=(qaPermSkip shell dumpsys trust)-join"`n"
+   if($policy-match'showing=true'-and$policy-match'secure=true'-and$trust-match'deviceLocked=1'){break}
+   Start-Sleep -Milliseconds 500
+  }
+  if($policy-notmatch'showing=true'-or$policy-notmatch'secure=true'-or$trust-notmatch'deviceLocked=1'){throw 'No actual secure lock'}
+  [IO.File]::WriteAllText("$perm03Evidence/$label-before-policy.log",$policy)
+  [IO.File]::WriteAllText("$perm03Evidence/$label-before-trust.log",$trust)
+ }
+ $service=(qaPermSkip shell dumpsys activity services com.saldovault.app)-join"`n"
+ if($service-notmatch'DiaryService'-or$service-notmatch'isForeground=true'){throw 'Capture ceased before fault'}
+ [IO.File]::WriteAllText("$perm03Evidence/$label-before-services.log",$service)
+ $wait=[Diagnostics.Stopwatch]::StartNew()
+ for($i=0;$i-lt60;$i++){
+  $files=@(qaPermSkip shell run-as com.saldovault.app find no_backup/voice -type f)
+  if($files.Count-gt$filesBefore.Count){break}
+  Start-Sleep -Milliseconds 500
+ }
+ if($files.Count-le$filesBefore.Count){throw 'No new encrypted capture window before fault'}
+ $chunkWaitSeconds=$wait.Elapsed.TotalSeconds
+ $hashes=foreach($path in $files){if($path-notmatch'^no_backup/voice/[a-f0-9-]{36}/\d{8}\.pcm\.aes$'){throw 'Unexpected capture path'};qaPermSkip shell run-as com.saldovault.app sha256sum $path}
+ [IO.File]::WriteAllText("$perm03Evidence/$label-before-audio.log",($hashes-join"`n"))
+ foreach($name in $names){qaPermSkip shell pm revoke com.saldovault.app $name | Out-Null}
+ $ps=(qaPermSkip shell ps -A)-join"`n"
+ if($ps-notmatch'USER\s+PID' -or($ps-split"`n").Count-lt10){throw 'Invalid process observation'}
+ $afterService=(qaPermSkip shell dumpsys activity services com.saldovault.app)-join"`n"
+ $dead=$ps-notmatch'\scom\.saldovault\.app\s*(\r?\n|$)'
+ if($dead-and$afterService-match'DiaryService'){throw 'Service inconsistent with process absence'}
+ if(!$dead-and($permission-eq'microphone'-or$afterService-notmatch'DiaryService')){throw 'Unexpected permission lifecycle outcome'}
+ [IO.File]::WriteAllText("$perm03Evidence/$label-after-processes.log",$ps)
+ [IO.File]::WriteAllText("$perm03Evidence/$label-after-services.log",$afterService)
+ $flags=(qaPermSkip shell dumpsys package com.saldovault.app)-join"`n"
+ foreach($name in $names){if($flags-notmatch([regex]::Escape($name)+': granted=false')){throw 'Revocation not observed'}}
+ [IO.File]::WriteAllText("$perm03Evidence/$label-after-permissions.log",$flags)
+ @{permission=$permission;mode=$mode;pidBefore=$pidBefore;processAbsent=$dead;foregroundServiceBefore=$true;serviceAbsentAfter=($afterService-notmatch'DiaryService');cipherFilesBefore=$files.Count;firstChunkWaitSeconds=$chunkWaitSeconds;criteriaAccepted=$false} | ConvertTo-Json | Set-Content $receipt
+ if($mode-eq'locked'){
+  qaPermSkip shell input keyevent 224;qaPermSkip shell input keyevent 82
+  $path="/data/local/tmp/perm03-$label-pin.xml"
+  $dump=(qaPermSkip shell uiautomator dump $path)-join' '
+  if(!$dump.Contains("UI hierchary dumped to: $path")){throw 'No PIN hierarchy acknowledgment'}
+  [xml]$ui=(qaPermSkip exec-out cat $path)-join"`n"
+  $entry=$ui.SelectSingleNode('//node[@resource-id="com.android.systemui:id/pinEntry"]')
+  if(!$entry-or$entry.focused-ne'true'-or$entry.text-ne''){throw 'No empty focused synthetic PIN field'}
+  $testPin=([IO.File]::ReadAllText('D:/_Personal_Apps/SaldoVault/artifacts/perm03-synthetic-pin.txt')).Trim()
+  if($testPin-notmatch'^\d{6}$'){throw 'Invalid synthetic PIN'}
+  qaPermSkip shell input text $testPin | Out-Null;qaPermSkip shell input keyevent 66
+  $unlocked=$false
+  for($i=0;$i-lt20;$i++){
+   $policy=(qaPermSkip shell dumpsys window policy)-join"`n";$trust=(qaPermSkip shell dumpsys trust)-join"`n"
+   if($policy-match'showing=false'-and$trust-match'deviceLocked=0'){$unlocked=$true;break}
+   Start-Sleep -Milliseconds 500
+  }
+  if(!$unlocked){throw 'Unlock not observed; do not retype PIN'}
+  [IO.File]::WriteAllText("$perm03Evidence/$label-after-unlock-policy.log",$policy)
+ }
+ qaPermSkip shell am start -n com.saldovault.app/.MainActivity | Out-Null
+ if($dead){
+  perm03Maestro "maestro-interrupted-$label" '.maestro/perm03-interrupted-en.yaml'
+  perm03Native "native-interrupted-$label" 'verifyPermissionRevocation' $label 'interrupted'
+  qaPermSkip shell am start -n com.saldovault.app/.MainActivity | Out-Null
+  perm03Maestro "maestro-resume-$label" '.maestro/perm03-resume-en.yaml'
+  $status='partial'
+ }else{perm03Maestro "maestro-stop-$label" '.maestro/perm03-stop-en.yaml';$status='ready'}
+ $svc=(qaPermSkip shell dumpsys activity services com.saldovault.app)-join"`n"
+ if($svc-match'DiaryService'){throw 'Service persists after completion'}
+ [IO.File]::WriteAllText("$perm03Evidence/$label-final-services.log",$svc)
+ foreach($line in $hashes){if($line-notmatch'^([a-f0-9]{64})\s+(no_backup/voice/[a-f0-9-]{36}/\d{8}\.pcm\.aes)$'){throw 'Invalid saved hash'};$hash=$Matches[1];$path=$Matches[2];if(((qaPermSkip shell run-as com.saldovault.app sha256sum $path)-join'')-notmatch"^$hash\s"){throw 'Captured original changed'}}
+ perm03Native "native-final-$label" 'verifyPermissionRevocation' $label $status
+}

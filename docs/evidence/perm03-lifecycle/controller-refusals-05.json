@@ -1,0 +1,24 @@
+{
+  "notAcceptance": true,
+  "failedControllers": [
+    {
+      "name": "tracker-partial-script-order",
+      "failure": "Expected script attribute order differed; first assert refused before any file write",
+      "corrected": "Actual observed script opening used; partial05 and both checker controls passed"
+    },
+    {
+      "name": "mic-locked-02-early-lock",
+      "failure": "Immediate post-sleep lock/trust readiness guard refused before permission fault",
+      "corrected": "Same capture continued only after actual showing=true,secure=true and deviceLocked=1; no replay; native interrupted/final pass"
+    },
+    {
+      "name": "notifications-foreground-01-early-chunk",
+      "failure": "Capture UI active but first encrypted window not yet persisted; guard refused before revocation",
+      "corrected": "Same active recording retained; ciphertext inventory observed before permission fault; exact native interrupted/final pass"
+    }
+  ],
+  "emulatorRecoveryClarification": "emulator-fatal-recovery-01.json initially relied on .NET process absence; later native tasklist and listening ports disproved full retirement. No lock/data deletion occurred. Exact owned WMI termination returned0 but absence was not inferred until next actual tasklist/port observation. recovery04 then refused due AVD index path; recovery05 booted preserved data and actual PIN unlock. Original fatal not converted to pass.",
+  "originalRuntimeFailure": "native-current-denial-01.log retains1/1 failure at4.077s, no Compose hierarchy before action; current Maestro29s full refusal passes and one-line test-only wait allows native-current-denial-02 exact1/1",
+  "hardwareRootCauseEstablished": false,
+  "releaseAuthorized": false
+}

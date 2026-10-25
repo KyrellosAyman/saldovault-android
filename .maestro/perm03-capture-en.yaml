@@ -1,0 +1,12 @@
+appId: com.saldovault.app
+name: Start a real virtual-microphone recording for a permission fault
+---
+- assertNotVisible: Make entry effortless
+- tapOn: More
+- tapOn: Voice diary
+- assertVisible: On-device speech · experimental
+- tapOn: Start recording
+- extendedWaitUntil:
+    visible: Recording
+    timeout: 30000
+- takeScreenshot: ${ARTIFACT_DIR}/recording-before-revocation

@@ -1,0 +1,22 @@
+appId: com.saldovault.app
+name: English refusal guidance is readable and restores screenshot protection
+---
+- assertNotVisible: Make entry effortless
+- tapOn: Settings
+- tapOn: Hide screenshots
+- tapOn: Microphone
+- assertVisible: 'Allow SaldoVault to record audio\?'
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_deny_button
+- assertVisible: Access was not granted. You can change it in Android app settings.
+- assertVisible: Android settings
+- takeScreenshot: ${ARTIFACT_DIR}/english-refusal-guidance
+- tapOn: Android settings
+- assertVisible: App info
+- takeScreenshot: ${ARTIFACT_DIR}/english-action-native-settings
+- back
+- assertVisible: Appearance
+- tapOn: Hide screenshots
+- tapOn: Back
+- assertNotVisible: Appearance
+- assertNotVisible: Make entry effortless

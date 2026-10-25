@@ -1,0 +1,37 @@
+$ErrorActionPreference='Stop'
+$PSNativeCommandUseErrorActionPreference=$true
+. 'D:/_Personal_Apps/SaldoVault/toolchains/qa_perm01_allow.ps1'
+$perm03Root='D:/_Personal_Apps/SaldoVault/SaldoVault-Git'
+$perm03Evidence=Join-Path $perm03Root 'docs/evidence/perm03-lifecycle'
+$env:JAVA_HOME='D:/_Personal_Apps/SaldoVault/toolchains/jdk-17.0.20.1+1'
+$env:ANDROID_HOME='C:/Users/User/AppData/Local/Android/Sdk'
+$env:ANDROID_SDK_ROOT=$env:ANDROID_HOME
+$env:MAESTRO_OPTS='-Djava.net.preferIPv4Stack=true'
+$env:MAESTRO_CLI_NO_ANALYTICS='true'
+$env:MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED='true'
+function perm03AllowNative([string]$name,[string[]]$methods) {
+ if($name-notmatch'^[a-z0-9-]+$'-or!$methods.Count-or@($methods|Where-Object {$_-notmatch'^com\.saldovault\.app\.(PermissionFlowPhase|FirstRunAccessTest|CompactDesignTest|SpeechServicePermissionTest|SmsDeviceFlowTest)#[A-Za-z]+$'}).Count){throw 'Invalid explicit native selection'}
+ $log="$perm03Evidence/$name.log"
+ if(Test-Path $log){throw 'Refuse overwriting evidence'}
+ $w=[IO.StreamWriter]::new($log,$false,[Text.UTF8Encoding]::new($false));$w.AutoFlush=$true
+ try{qaPermAllow shell am instrument -w -r -e class ($methods-join',') com.saldovault.app.test/com.saldovault.app.VaultTestRunner | ForEach-Object{$w.WriteLine($_)}}finally{$w.Dispose()}
+ python -X utf8 "$perm03Root/scripts/summarize_android.py" $log --output "$perm03Evidence/$name.json"
+ $r=Get-Content -Raw "$perm03Evidence/$name.json"|ConvertFrom-Json
+ if($r.expected-ne$methods.Count-or$r.completed_cases-ne$methods.Count-or$r.passed-ne$methods.Count-or$r.failed-ne0-or$r.skipped-ne0-or!$r.runner_completed-or(Compare-Object @($r.cases.test|Sort-Object) @($methods|Sort-Object)) -or(Get-Content -Raw $log)-notmatch('OK \('+$methods.Count+' tests?\)')){throw 'Native result does not match exact selection'}
+}
+function perm03AllowMaestro([string]$name,[string]$flow) {
+ if($name-notmatch'^[a-z0-9-]+$'-or$flow-notmatch'^(\.maestro/perm0[23]-[a-z0-9-]+\.yaml|docs/evidence/perm02-denial/fixture-restore-01\.yaml)$'){throw 'Invalid existing GUI flow'}
+ qaPermAllow emu avd name | Out-Null
+ $out="$perm03Evidence/$name";New-Item $out -ItemType Directory -ErrorAction Stop|Out-Null
+ Copy-Item "$perm03Root/$flow" "$out/source.yaml"
+ & 'C:/Users/User/.maestro/bin/maestro.bat' --device emulator-18572 test --format JUNIT --output "$out/result.xml" --debug-output $out -e "ARTIFACT_DIR=$out" "$perm03Root/$flow" *> "$out/console.log"
+ [xml]$j=Get-Content -Raw "$out/result.xml";$s=$j.testsuites.testsuite
+ if($s.tests-ne'1'-or$s.failures-ne'0'-or$s.testcase.status-ne'SUCCESS'-or$s.device-ne'SaldoVault_PERM01_Allow_API36'){throw 'Maestro not exact complete success'}
+ "$name SUCCESS $($s.time)s"
+}
+function perm03AllowRevokeAll {
+ foreach($permission in @('android.permission.READ_SMS','android.permission.RECEIVE_SMS','android.permission.RECORD_AUDIO','android.permission.POST_NOTIFICATIONS')){
+  qaPermAllow shell pm revoke com.saldovault.app $permission | Out-Null
+  qaPermAllow shell pm clear-permission-flags com.saldovault.app $permission user-set user-fixed | Out-Null
+ }
+}

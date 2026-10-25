@@ -1,0 +1,776 @@
+{
+  "ticket": "PERM-03",
+  "criteriaAcceptedWithinScope": true,
+  "base": "afaeab9ee0696331cdc5e8d466a0edd623afaf17",
+  "scope": "Development25/schema1/API36x86_64/debug/4KB; dedicated retained synthetic permission AVDs; hostGPU graphics. Virtual microphone silence, not speech accuracy.",
+  "productionBuildPins": "pins-green-04.json",
+  "testHarnessPins": [
+    "pins-green-04.json",
+    "test-pins-05.json",
+    "test-pins-06.json"
+  ],
+  "currentSourceHashes": {
+    "app/src/main/java/com/saldovault/app/MainActivity.kt": "9b58702c583981480740385810785f1dfa7db61f0023de557c74bccd5b052221",
+    "app/src/androidTest/java/com/saldovault/app/LiveCapturePhase.kt": "6a88128a7421bcc5952e8892dd0d4ec73994a83c4e781b582297e3ec2e04233b",
+    "app/src/androidTest/java/com/saldovault/app/PermissionFlowPhase.kt": "32d79e06ba762d4d620c094f54cbb93f03d7b0a21c9919a76c569b8cc09fefcc",
+    "app/src/androidTest/java/com/saldovault/app/SmsDeviceFlowTest.kt": "bc9441c9e15eadd69418ebcd5799e2b550425e882f278169cc29c402eeada225"
+  },
+  "native": {
+    "native-current-allow-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.PermissionFlowPhase#allowRequestsSmsMicrophoneAndNotificationsSequentially"
+      ],
+      "seconds": 4.54
+    },
+    "native-current-denial-01": {
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.PermissionFlowPhase#denialAndOneTimeMicrophoneCompleteSetupAndPermanentDenialOpensSettings"
+      ],
+      "seconds": 4.077
+    },
+    "native-current-denial-02": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.PermissionFlowPhase#denialAndOneTimeMicrophoneCompleteSetupAndPermanentDenialOpensSettings"
+      ],
+      "seconds": 4.549
+    },
+    "native-current-first-run-01": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.FirstRunAccessTest#firstRunActionsRemainReachableAfterRecreation",
+        "com.saldovault.app.FirstRunAccessTest#firstRunOffersAllThreeAccessReasonsAndSkipPersistsOnRelaunch"
+      ],
+      "seconds": 5.507
+    },
+    "native-current-origin-tabs-02": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.CompactDesignTest#settingsReturnsToOriginalTabAfterRecreation"
+      ],
+      "seconds": 5.393
+    },
+    "native-current-saved-processing-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.SpeechServicePermissionTest#bundledProcessingResumesWithoutMicrophoneDespiteLegacyModelSetting"
+      ],
+      "seconds": 3.866
+    },
+    "native-current-sms-denied-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.SmsDeviceFlowTest#deniedHistoryDoesNotReadOrPost"
+      ],
+      "seconds": 0.758
+    },
+    "native-final-mic-locked-02": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.794
+    },
+    "native-final-notifications-background-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.93
+    },
+    "native-final-notifications-foreground-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.804
+    },
+    "native-final-notifications-locked-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.774
+    },
+    "native-final-sms-background-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.772
+    },
+    "native-final-sms-foreground-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.78
+    },
+    "native-final-sms-locked-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.843
+    },
+    "native-interrupted-mic-background-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.469
+    },
+    "native-interrupted-mic-foreground-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.744
+    },
+    "native-interrupted-mic-locked-02": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.766
+    },
+    "native-interrupted-mic-locked-hostrecovery-05": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.776
+    },
+    "native-interrupted-notifications-background-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.859
+    },
+    "native-interrupted-notifications-foreground-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.801
+    },
+    "native-interrupted-notifications-locked-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.893
+    },
+    "native-interrupted-sms-background-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.903
+    },
+    "native-interrupted-sms-foreground-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 1.183
+    },
+    "native-interrupted-sms-locked-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.812
+    },
+    "native-prepare-mic-background-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#preparePermissionRevocation"
+      ],
+      "seconds": 0.739
+    },
+    "native-prepare-mic-foreground-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#preparePermissionRevocation"
+      ],
+      "seconds": 0.404
+    },
+    "native-prepare-mic-locked-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#preparePermissionRevocation"
+      ],
+      "seconds": 0.704
+    },
+    "native-prepare-mic-locked-02": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#preparePermissionRevocation"
+      ],
+      "seconds": 0.707
+    },
+    "native-prepare-notifications-background-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#preparePermissionRevocation"
+      ],
+      "seconds": 0.799
+    },
+    "native-prepare-notifications-foreground-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#preparePermissionRevocation"
+      ],
+      "seconds": 0.726
+    },
+    "native-prepare-notifications-locked-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#preparePermissionRevocation"
+      ],
+      "seconds": 0.824
+    },
+    "native-prepare-sms-background-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#preparePermissionRevocation"
+      ],
+      "seconds": 0.767
+    },
+    "native-prepare-sms-foreground-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#preparePermissionRevocation"
+      ],
+      "seconds": 0.732
+    },
+    "native-prepare-sms-locked-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#preparePermissionRevocation"
+      ],
+      "seconds": 0.707
+    },
+    "native-resumed-mic-background-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.836
+    },
+    "native-resumed-mic-foreground-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.819
+    },
+    "native-resumed-mic-locked-hostrecovery-06": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.LiveCapturePhase#verifyPermissionRevocation"
+      ],
+      "seconds": 0.76
+    },
+    "native-sms-duplicate-01": {
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.SmsDeviceFlowTest#verifyDuplicateAndReadOnlyProviderImport"
+      ],
+      "seconds": 90.022
+    },
+    "native-sms-duplicate-02": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.SmsDeviceFlowTest#verifyDuplicateAndReadOnlyProviderImport"
+      ],
+      "seconds": 0.903
+    },
+    "native-sms-first-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.SmsDeviceFlowTest#verifyFirstPlatformMessageWasCaptured"
+      ],
+      "seconds": 0.809
+    },
+    "native-sms-prepare-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.SmsDeviceFlowTest#prepareReceiverFixture"
+      ],
+      "seconds": 0.773
+    },
+    "native-sms-regrant-duplicate-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.SmsDeviceFlowTest#verifyDuplicateAndReadOnlyProviderImport"
+      ],
+      "seconds": 0.825
+    },
+    "native-sms-revoked-import-01": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "com.saldovault.app.SmsDeviceFlowTest#deniedHistoryDoesNotReadOrPost"
+      ],
+      "seconds": 0.692
+    }
+  },
+  "nativeTotals": {
+    "passingCases": 42,
+    "retainedFailedCases": 2,
+    "skips": 0
+  },
+  "revocationMatrix": [
+    {
+      "permission": "microphone",
+      "mode": "foreground",
+      "label": "mic-foreground-01",
+      "outcome": "Actual process/service stopped; real UI interrupted/resume; native saved-audio/ledger preservation",
+      "encryptedChunks": 7,
+      "decryptedPcmBytes": 1984000,
+      "readback": "mic-foreground-resumed-verified-01.json"
+    },
+    {
+      "permission": "microphone",
+      "mode": "background",
+      "label": "mic-background-01",
+      "outcome": "Actual process/service stopped; real UI interrupted/resume; native saved-audio/ledger preservation",
+      "encryptedChunks": 17,
+      "decryptedPcmBytes": 4400128,
+      "readback": "native-resumed-mic-background-01-safe.json"
+    },
+    {
+      "permission": "microphone",
+      "mode": "locked",
+      "label": "mic-locked-02",
+      "outcome": "Actual process/service stopped; real UI interrupted/resume; native saved-audio/ledger preservation",
+      "encryptedChunks": 5,
+      "decryptedPcmBytes": 1408000,
+      "readback": "native-final-mic-locked-02-safe.json"
+    },
+    {
+      "permission": "sms",
+      "mode": "foreground",
+      "label": "sms-foreground-01",
+      "outcome": "Actual process/service stopped; real UI interrupted/resume; native saved-audio/ledger preservation",
+      "encryptedChunks": 1,
+      "decryptedPcmBytes": 256000,
+      "readback": "native-final-sms-foreground-01-safe.json"
+    },
+    {
+      "permission": "sms",
+      "mode": "background",
+      "label": "sms-background-01",
+      "outcome": "Actual process/service stopped; real UI interrupted/resume; native saved-audio/ledger preservation",
+      "encryptedChunks": 1,
+      "decryptedPcmBytes": 128000,
+      "readback": "native-final-sms-background-01-safe.json"
+    },
+    {
+      "permission": "sms",
+      "mode": "locked",
+      "label": "sms-locked-01",
+      "outcome": "Actual process/service stopped; real UI interrupted/resume; native saved-audio/ledger preservation",
+      "encryptedChunks": 1,
+      "decryptedPcmBytes": 256000,
+      "readback": "native-final-sms-locked-01-safe.json"
+    },
+    {
+      "permission": "notifications",
+      "mode": "foreground",
+      "label": "notifications-foreground-01",
+      "outcome": "Actual process/service stopped; real UI interrupted/resume; native saved-audio/ledger preservation",
+      "encryptedChunks": 6,
+      "decryptedPcmBytes": 1672448,
+      "readback": "native-final-notifications-foreground-01-safe.json"
+    },
+    {
+      "permission": "notifications",
+      "mode": "background",
+      "label": "notifications-background-01",
+      "outcome": "Actual process/service stopped; real UI interrupted/resume; native saved-audio/ledger preservation",
+      "encryptedChunks": 1,
+      "decryptedPcmBytes": 256000,
+      "readback": "native-final-notifications-background-01-safe.json"
+    },
+    {
+      "permission": "notifications",
+      "mode": "locked",
+      "label": "notifications-locked-01",
+      "outcome": "Actual process/service stopped; real UI interrupted/resume; native saved-audio/ledger preservation",
+      "encryptedChunks": 1,
+      "decryptedPcmBytes": 256000,
+      "readback": "native-final-notifications-locked-01-safe.json"
+    }
+  ],
+  "maestro": {
+    "maestro-ask-every-time-green-04": {
+      "status": "SUCCESS",
+      "seconds": 14.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-ask-every-time-red-01": {
+      "status": "ERROR",
+      "seconds": 34.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-capture-mic-background-01": {
+      "status": "SUCCESS",
+      "seconds": 8.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-capture-mic-foreground-01": {
+      "status": "SUCCESS",
+      "seconds": 8.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-capture-mic-locked-01": {
+      "status": "SUCCESS",
+      "seconds": 9.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-capture-mic-locked-02": {
+      "status": "SUCCESS",
+      "seconds": 9.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-capture-notifications-background-01": {
+      "status": "SUCCESS",
+      "seconds": 10.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-capture-notifications-foreground-01": {
+      "status": "SUCCESS",
+      "seconds": 9.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-capture-notifications-locked-01": {
+      "status": "SUCCESS",
+      "seconds": 10.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-capture-sms-background-01": {
+      "status": "SUCCESS",
+      "seconds": 10.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-capture-sms-foreground-01": {
+      "status": "SUCCESS",
+      "seconds": 9.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-capture-sms-locked-01": {
+      "status": "SUCCESS",
+      "seconds": 10.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-current-denial-en-01": {
+      "status": "SUCCESS",
+      "seconds": 29.0,
+      "device": "SaldoVault_PERM01_Allow_API36"
+    },
+    "maestro-current-fixture-restore-01": {
+      "status": "SUCCESS",
+      "seconds": 16.0,
+      "device": "SaldoVault_PERM01_Allow_API36"
+    },
+    "maestro-current-guidance-en-01": {
+      "status": "SUCCESS",
+      "seconds": 22.0,
+      "device": "SaldoVault_PERM01_Allow_API36"
+    },
+    "maestro-current-notifications-ar-01": {
+      "status": "SUCCESS",
+      "seconds": 38.0,
+      "device": "SaldoVault_PERM01_Allow_API36"
+    },
+    "maestro-expired-retry-04": {
+      "status": "SUCCESS",
+      "seconds": 22.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-interrupted-mic-background-01": {
+      "status": "SUCCESS",
+      "seconds": 7.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-interrupted-mic-foreground-01": {
+      "status": "SUCCESS",
+      "seconds": 7.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-interrupted-mic-locked-02": {
+      "status": "SUCCESS",
+      "seconds": 7.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-interrupted-mic-locked-hostrecovery-05": {
+      "status": "SUCCESS",
+      "seconds": 7.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-interrupted-notifications-background-01": {
+      "status": "SUCCESS",
+      "seconds": 7.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-interrupted-notifications-foreground-01": {
+      "status": "SUCCESS",
+      "seconds": 7.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-interrupted-notifications-locked-01": {
+      "status": "SUCCESS",
+      "seconds": 7.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-interrupted-sms-background-01": {
+      "status": "SUCCESS",
+      "seconds": 7.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-interrupted-sms-foreground-01": {
+      "status": "SUCCESS",
+      "seconds": 7.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-interrupted-sms-locked-01": {
+      "status": "SUCCESS",
+      "seconds": 7.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-notification-regrant-01": {
+      "status": "SUCCESS",
+      "seconds": 11.0,
+      "device": "SaldoVault_PERM01_Allow_API36"
+    },
+    "maestro-one-time-grant-04": {
+      "status": "SUCCESS",
+      "seconds": 6.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-regrant-mic-background-01": {
+      "status": "SUCCESS",
+      "seconds": 10.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-regrant-mic-locked-01": {
+      "status": "SUCCESS",
+      "seconds": 10.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-regrant-mic-locked-02": {
+      "status": "SUCCESS",
+      "seconds": 10.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-regrant-sms-foreground-01": {
+      "status": "SUCCESS",
+      "seconds": 10.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-resume-mic-background-01": {
+      "status": "SUCCESS",
+      "seconds": 10.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-resume-mic-foreground-01": {
+      "status": "SUCCESS",
+      "seconds": 10.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-resume-mic-locked-02": {
+      "status": "SUCCESS",
+      "seconds": 11.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-resume-mic-locked-hostrecovery-05": {
+      "status": "ERROR",
+      "seconds": 18.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-resume-mic-locked-hostrecovery-06": {
+      "status": "SUCCESS",
+      "seconds": 11.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-resume-notifications-background-01": {
+      "status": "SUCCESS",
+      "seconds": 11.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-resume-notifications-foreground-01": {
+      "status": "SUCCESS",
+      "seconds": 11.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-resume-notifications-locked-01": {
+      "status": "SUCCESS",
+      "seconds": 11.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-resume-sms-background-01": {
+      "status": "SUCCESS",
+      "seconds": 10.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-resume-sms-foreground-01": {
+      "status": "SUCCESS",
+      "seconds": 12.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-resume-sms-locked-01": {
+      "status": "SUCCESS",
+      "seconds": 11.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-settings-preflight-01": {
+      "status": "SUCCESS",
+      "seconds": 5.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-settings-preflight-04": {
+      "status": "SUCCESS",
+      "seconds": 11.0,
+      "device": "SaldoVault_PERM01_Skip_API36"
+    },
+    "maestro-sms-regrant-01": {
+      "status": "SUCCESS",
+      "seconds": 14.0,
+      "device": "SaldoVault_PERM01_Allow_API36"
+    }
+  },
+  "maestroTotals": {
+    "passingPhases": 45,
+    "retainedErrors": 2,
+    "currentProductionPassingPhases": 44,
+    "historicalBaselineOnly": "maestro-settings-preflight-01:5s, excluded from current-production pass count"
+  },
+  "temporaryAccess": {
+    "naturalExpirySeconds": 61.2248441,
+    "beforePid": "2738",
+    "retrySeconds": 22,
+    "timersChanged": false
+  },
+  "sms": {
+    "providerOriginalsRetained": 3,
+    "verifiedExpenseCount": 1,
+    "expenseMinor": 25000,
+    "bankBalanceMinor": 75000,
+    "readOnlyProviderImport": true,
+    "scope": "Receiver first delivery, intentional instrumentation interruption/provider recovery, denied import and actual native UI regrant; not uninterrupted duplicate-broadcast acceptance",
+    "clockLimit": "Emulator date_sent is about1h after provider date; phone date/timezone acceptance remains open"
+  },
+  "screenshotsReviewed": [
+    "maestro-resume-mic-locked-hostrecovery-06/saved-processing-complete.png",
+    "maestro-interrupted-notifications-locked-01/interrupted-audio-retained.png",
+    "maestro-resume-sms-locked-01/saved-processing-complete.png",
+    "maestro-current-denial-en-01/first-refusal-guidance.png",
+    "maestro-current-notifications-ar-01/arabic-refusal-guidance.png",
+    "maestro-current-guidance-en-01/english-refusal-guidance.png",
+    "maestro-sms-regrant-01/native-sms-regrant.png"
+  ],
+  "screenshotLimit": "One English initial original is expected privacy-black; later dedicated English22s capture is readable. Arabic38s is readable. Privacy restored by real GUI. This is not the full font/theme/accessibility matrix.",
+  "retainedHostFailures": "controller-refusals-05.json; original SDK-controller emulator fatal, same-AVD recovery and clean locked retry remain separately scoped; root cause unknown. Empty origin-tabs01 was a host adb connection refusal, not a passed native case.",
+  "review": "Independent read-only review found no scoped P1/P2; both corrected test-only waits/source pins reviewed; this publisher revalidates actual consolidated receipts.",
+  "releaseAuthorized": false,
+  "remainingGates": [
+    "Current owner-signed/minified runtime/update/independent encrypted recovery",
+    "ARM/low-end/16KB kernel",
+    "Physical SMS installer access",
+    "Natural held-out mixed speech and long-session hardware performance",
+    "Full UX/localization/accessibility matrix",
+    "WorkManager scheduling/lifecycle",
+    "Owner Cloud OAuth/liveDrive last"
+  ]
+}

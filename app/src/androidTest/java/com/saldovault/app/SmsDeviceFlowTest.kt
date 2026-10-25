@@ -41,7 +41,6 @@ class SmsDeviceFlowTest {
         val s=repo.snapshot();assertEquals(1,s.entries.count { it.note==body&&it.kind==EntryKind.EXPENSE });assertTrue(s.docs("source").any { JSONObject(it.payload).optString("sender")==sender })
     }
     @Test fun verifyDuplicateAndReadOnlyProviderImport()=runBlocking {
-        withTimeout(90000){while(repo.snapshot().docs("candidate").none { JSONObject(it.payload).getString("text")==body })delay(500)}
         fun originals():List<String> {
             val result=mutableListOf<String>()
             context.contentResolver.query(Telephony.Sms.Inbox.CONTENT_URI,arrayOf("body"),"address = ?",arrayOf(sender),"date ASC")!!.use { c->while(c.moveToNext())result+=c.getString(0) }
@@ -49,7 +48,9 @@ class SmsDeviceFlowTest {
         }
         withTimeout(90000){while(originals().size<2)delay(100)}
         val before=originals();assertTrue(before.size>=2)
+        // Instrumentation can interrupt a broadcast; import must recover its retained original.
         CaptureService(repo).importEnabledMessages(context)
+        assertTrue(repo.snapshot().docs("candidate").any { JSONObject(it.payload).getString("text")==body })
         assertEquals(before,originals());assertEquals(75000L,repo.snapshot().balance("qa-sms-bank"));assertEquals(1,repo.snapshot().entries.count { it.note==body&&it.kind==EntryKind.EXPENSE })
     }
 }

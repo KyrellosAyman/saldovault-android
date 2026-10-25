@@ -1,0 +1,26 @@
+appId: com.saldovault.app
+name: Expired temporary access permits retry and preserves manual records
+---
+- runFlow:
+    when:
+      visible: App info
+    commands:
+      - tapOn: Open
+- assertVisible: Records
+- assertNotVisible: Make entry effortless
+- tapOn: Accounts
+- assertVisible: PERM02 Cash
+- assertVisible: '.*1\.75 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/balance-after-expiry
+- tapOn: Records
+- assertVisible: PERM02 offline meal
+- tapOn: Settings
+- tapOn: Microphone
+- assertVisible: 'Allow SaldoVault to record audio\?'
+- takeScreenshot: ${ARTIFACT_DIR}/expired-access-retry
+- tapOn:
+    id: com.android.permissioncontroller:id/permission_allow_foreground_only_button
+- assertVisible: Appearance
+- assertVisible: Allowed
+- tapOn: Back
+- assertNotVisible: Make entry effortless
