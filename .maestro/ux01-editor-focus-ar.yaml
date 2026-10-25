@@ -1,0 +1,44 @@
+appId: com.saldovault.app
+name: Dismiss keyboards and nested choices without saving draft money
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: الإعدادات
+- scrollUntilVisible:
+    element: إخفاء لقطات الشاشة
+    direction: DOWN
+- tapOn: إخفاء لقطات الشاشة
+- back
+- tapOn: الحسابات
+- tapOn: PERM04 Euro cash
+- tapOn: إضافة طريقة دفع
+- tapOn: آخر ٤ أرقام · اختياري
+- inputText: '4821'
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/ar-method-done
+- tapOn: النوع
+- tapOn: بطاقة خصم
+- assertVisible: '4821'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-method-choice-return
+- tapOn: آخر ٤ أرقام · اختياري
+- tapOn: النوع
+- tapOn: إغلاق
+- takeScreenshot: ${ARTIFACT_DIR}/ar-method-close-return
+- tapOn: آخر ٤ أرقام · اختياري
+- tapOn: النوع
+- back
+- takeScreenshot: ${ARTIFACT_DIR}/ar-method-back-return
+- tapOn: إلغاء
+- assertVisible: إضافة طريقة دفع
+- takeScreenshot: ${ARTIFACT_DIR}/ar-account-detail-return
+- tapOn: تم
+- assertVisible: PERM04 Euro cash
+- tapOn: الإعدادات
+- scrollUntilVisible:
+    element: إخفاء لقطات الشاشة
+    direction: DOWN
+- tapOn: إخفاء لقطات الشاشة
+- back
+- assertVisible: الحسابات

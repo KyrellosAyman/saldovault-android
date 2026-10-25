@@ -1,0 +1,125 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.13/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:compileKotlin UP-TO-DATE
+> Task :core:compileJava NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:prepareArabicSpeech
+> Task :app:prepareBundledSpeech
+> Task :app:prepareMoonshineRuntime UP-TO-DATE
+> Task :app:preBuild
+> Task :app:preDebugBuild
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:kaptGenerateStubsDebugKotlin UP-TO-DATE
+> Task :app:kaptDebugKotlin UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:processDebugAndroidTestManifest UP-TO-DATE
+> Task :app:generateDebugAndroidTestBuildConfig UP-TO-DATE
+> Task :app:checkDebugAndroidTestAarMetadata UP-TO-DATE
+> Task :app:processDebugAndroidTestNavigationResources UP-TO-DATE
+> Task :app:compileDebugAndroidTestNavigationResources UP-TO-DATE
+> Task :app:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :app:mapDebugAndroidTestSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugAndroidTestResources UP-TO-DATE
+> Task :app:mergeDebugAndroidTestResources UP-TO-DATE
+> Task :app:processDebugAndroidTestResources UP-TO-DATE
+> Task :app:kaptGenerateStubsDebugAndroidTestKotlin
+> Task :app:kaptDebugAndroidTestKotlin UP-TO-DATE
+> Task :app:compileDebugAndroidTestKotlin
+> Task :app:javaPreCompileDebugAndroidTest UP-TO-DATE
+> Task :app:compileDebugAndroidTestJavaWithJavac UP-TO-DATE
+> Task :app:mergeDebugAndroidTestShaders UP-TO-DATE
+> Task :app:compileDebugAndroidTestShaders NO-SOURCE
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDebugAndroidTestAssets UP-TO-DATE
+> Task :app:compressDebugAndroidTestAssets UP-TO-DATE
+> Task :app:desugarDebugAndroidTestFileDependencies UP-TO-DATE
+> Task :app:dexBuilderDebugAndroidTest
+> Task :app:mergeDebugAndroidTestGlobalSynthetics UP-TO-DATE
+> Task :app:processDebugAndroidTestJavaRes UP-TO-DATE
+> Task :app:mergeDebugAndroidTestJavaResource UP-TO-DATE
+> Task :app:checkDebugAndroidTestDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDebugAndroidTest UP-TO-DATE
+> Task :app:mergeLibDexDebugAndroidTest UP-TO-DATE
+> Task :app:mergeProjectDexDebugAndroidTest
+> Task :app:mergeDebugAndroidTestJniLibFolders UP-TO-DATE
+> Task :app:configureCMakeDebug[arm64-v8a]
+> Task :app:buildCMakeDebug[arm64-v8a][moonshine-jni,vaultwhisper] FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:buildCMakeDebug[arm64-v8a][moonshine-jni,vaultwhisper]'.
+> com.android.ide.common.process.ProcessException: ninja: Entering directory `D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a'
+  [0/2] Re-checking globbed directories...
+  [1/23] Performing build step for 'vulkan-shaders-gen'
+  ninja: no work to do.
+
+  [2/23] Performing install step for 'vulkan-shaders-gen'
+  -- Up-to-date: D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/Debug/./vulkan-shaders-gen.exe
+  [3/23] Completed 'vulkan-shaders-gen'
+  [4/23] Generate vulkan shaders for mul_mmq.comp
+  FAILED: whisper-build/ggml/src/ggml-vulkan/mul_mmq.comp.cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mmq.comp.cpp 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan && D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\Debug\vulkan-shaders-gen.exe --glslc C:/Users/User/AppData/Local/Android/Sdk/ndk/27.0.12077973/shader-tools/windows-x86_64/glslc --source D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/mul_mmq.comp --output-dir D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders.spv --target-hpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/ggml-vulkan-shaders.hpp --target-cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mmq.comp.cpp && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E cmake_transform_depfile Ninja gccdepfile D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/src/main/cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mmq.comp.cpp.d D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/CMakeFiles/d/fa9b8d55963bca4e873d7fb57b0a9a33f700694477333295023e4723f4d34b82.d"
+  [5/23] Generate vulkan shaders for mul_mm_cm2.comp
+  FAILED: whisper-build/ggml/src/ggml-vulkan/mul_mm_cm2.comp.cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mm_cm2.comp.cpp 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan && D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\Debug\vulkan-shaders-gen.exe --glslc C:/Users/User/AppData/Local/Android/Sdk/ndk/27.0.12077973/shader-tools/windows-x86_64/glslc --source D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/mul_mm_cm2.comp --output-dir D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders.spv --target-hpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/ggml-vulkan-shaders.hpp --target-cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mm_cm2.comp.cpp && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E cmake_transform_depfile Ninja gccdepfile D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/src/main/cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mm_cm2.comp.cpp.d D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/CMakeFiles/d/d42fdc959b9903854587315e4d4417c1110d527824bfac201007d9de5854a4eb.d"
+  [6/23] Generate vulkan shaders for mul_mmq_cm1.comp
+  FAILED: whisper-build/ggml/src/ggml-vulkan/mul_mmq_cm1.comp.cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mmq_cm1.comp.cpp 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan && D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\Debug\vulkan-shaders-gen.exe --glslc C:/Users/User/AppData/Local/Android/Sdk/ndk/27.0.12077973/shader-tools/windows-x86_64/glslc --source D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/mul_mmq_cm1.comp --output-dir D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders.spv --target-hpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/ggml-vulkan-shaders.hpp --target-cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mmq_cm1.comp.cpp && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E cmake_transform_depfile Ninja gccdepfile D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/src/main/cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mmq_cm1.comp.cpp.d D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/CMakeFiles/d/3f160c49bc5eaf6bd757ff5e6da4a44d91873f5b2003a8bb77f905d9c1141209.d"
+  [7/23] Generate vulkan shaders for flash_attn_decode_phase_2.comp
+  FAILED: whisper-build/ggml/src/ggml-vulkan/flash_attn_decode_phase_2.comp.cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_decode_phase_2.comp.cpp 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan && D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\Debug\vulkan-shaders-gen.exe --glslc C:/Users/User/AppData/Local/Android/Sdk/ndk/27.0.12077973/shader-tools/windows-x86_64/glslc --source D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/flash_attn_decode_phase_2.comp --output-dir D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders.spv --target-hpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/ggml-vulkan-shaders.hpp --target-cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_decode_phase_2.comp.cpp && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E cmake_transform_depfile Ninja gccdepfile D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/src/main/cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_decode_phase_2.comp.cpp.d D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/CMakeFiles/d/bfe5a3f2a5452989c1011fe31d04084e1d6363bfd3731503530a6fda829343ea.d"
+  [8/23] Generate vulkan shaders for flash_attn_cm1.comp
+  FAILED: whisper-build/ggml/src/ggml-vulkan/flash_attn_cm1.comp.cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_cm1.comp.cpp 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan && D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\Debug\vulkan-shaders-gen.exe --glslc C:/Users/User/AppData/Local/Android/Sdk/ndk/27.0.12077973/shader-tools/windows-x86_64/glslc --source D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/flash_attn_cm1.comp --output-dir D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders.spv --target-hpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/ggml-vulkan-shaders.hpp --target-cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_cm1.comp.cpp && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E cmake_transform_depfile Ninja gccdepfile D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/src/main/cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_cm1.comp.cpp.d D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/CMakeFiles/d/b6b7394ddd062318711b3e15d7aaf39324af4613ff4049e468be93139f08fe34.d"
+  [9/23] Generate vulkan shaders for flash_attn_decode_phase_1.comp
+  FAILED: whisper-build/ggml/src/ggml-vulkan/flash_attn_decode_phase_1.comp.cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_decode_phase_1.comp.cpp 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan && D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\Debug\vulkan-shaders-gen.exe --glslc C:/Users/User/AppData/Local/Android/Sdk/ndk/27.0.12077973/shader-tools/windows-x86_64/glslc --source D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/flash_attn_decode_phase_1.comp --output-dir D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders.spv --target-hpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/ggml-vulkan-shaders.hpp --target-cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_decode_phase_1.comp.cpp && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E cmake_transform_depfile Ninja gccdepfile D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/src/main/cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_decode_phase_1.comp.cpp.d D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/CMakeFiles/d/efd6fe966ef4179824f2fc0f7fd726648fcdea5a1aaa88f65b4d881acc8660cf.d"
+  [10/23] Generate vulkan shaders for flash_attn_cm2.comp
+  FAILED: whisper-build/ggml/src/ggml-vulkan/flash_attn_cm2.comp.cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_cm2.comp.cpp 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan && D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\Debug\vulkan-shaders-gen.exe --glslc C:/Users/User/AppData/Local/Android/Sdk/ndk/27.0.12077973/shader-tools/windows-x86_64/glslc --source D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/flash_attn_cm2.comp --output-dir D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders.spv --target-hpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/ggml-vulkan-shaders.hpp --target-cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_cm2.comp.cpp && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E cmake_transform_depfile Ninja gccdepfile D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/src/main/cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_cm2.comp.cpp.d D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/CMakeFiles/d/abca6c43af6635354dfa769a29654bba20e29529aac8e2a4ab916c79f0018779.d"
+  [11/23] Generate vulkan shaders for mul_mat_vecq.comp
+  FAILED: whisper-build/ggml/src/ggml-vulkan/mul_mat_vecq.comp.cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mat_vecq.comp.cpp 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan && D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app\.cxx\Debug\3k5x2845\arm64-v8a\Debug\vulkan-shaders-gen.exe --glslc C:/Users/User/AppData/Local/Android/Sdk/ndk/27.0.12077973/shader-tools/windows-x86_64/glslc --source D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq.comp --output-dir D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders.spv --target-hpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/ggml-vulkan-shaders.hpp --target-cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mat_vecq.comp.cpp && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E cmake_transform_depfile Ninja gccdepfile D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/src/main/cpp D:/_Personal_Apps/SaldoVault/SaldoVault-Git/third_party/whisper.cpp/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mat_vecq.comp.cpp.d D:/_Personal_Apps/SaldoVault/SaldoVault-Git/app/.cxx/Debug/3k5x2845/arm64-v8a/CMakeFiles/d/b39a0e83a21fa3beb21a4a288e0c715b7494fbbe7aff4d593dfb65a86180eac8.d"
+  ninja: build stopped: subcommand failed.
+  
+  C++ build system [build] failed while executing:
+      @echo off
+      "C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\cmake\\3.22.1\\bin\\ninja.exe" ^
+        -C ^
+        "D:\\_Personal_Apps\\SaldoVault\\SaldoVault-Git\\app\\.cxx\\Debug\\3k5x2845\\arm64-v8a" ^
+        moonshine-jni ^
+        vaultwhisper
+    from D:\_Personal_Apps\SaldoVault\SaldoVault-Git\app
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 20s
+57 actionable tasks: 8 executed, 49 up-to-date

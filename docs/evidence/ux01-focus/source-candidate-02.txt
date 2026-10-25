@@ -1,0 +1,41 @@
+diff --git a/app/src/main/java/com/saldovault/app/Ui.kt b/app/src/main/java/com/saldovault/app/Ui.kt
+index 2f49871..45cb466 100644
+--- a/app/src/main/java/com/saldovault/app/Ui.kt
++++ b/app/src/main/java/com/saldovault/app/Ui.kt
+@@ -27,7 +27,9 @@ import androidx.compose.ui.graphics.toArgb
+ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.platform.LocalLayoutDirection
+ import androidx.compose.ui.platform.LocalDensity
+-import androidx.compose.ui.platform.LocalFocusManager
++import androidx.compose.ui.focus.FocusRequester
++import androidx.compose.ui.focus.focusRequester
++import androidx.compose.ui.focus.focusProperties
+ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+ import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.text.style.TextOverflow
+@@ -167,7 +169,6 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
+ @Composable internal fun Notice(text:String)=SurfaceCard { Text(text,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant) }
+ @Composable internal fun SurfaceCard(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit)=Card(shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)}
+ @Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1,error:String?=null,leftToRight:Boolean=false) {
+-    val focus=LocalFocusManager.current
+     val keyboard=LocalSoftwareKeyboardController.current
+     val errorTarget=remember { BringIntoViewRequester() }
+     LaunchedEffect(error) { if(error!=null){withFrameNanos { };errorTarget.bringIntoView()} }
+@@ -177,14 +178,15 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
+             keyboardType=when { password->KeyboardType.Password;numeric->KeyboardType.Decimal;else->KeyboardType.Text },
+             autoCorrectEnabled=if(password)false else null,
+             imeAction=if(lines==1)ImeAction.Done else ImeAction.Default),
+-        keyboardActions=KeyboardActions(onDone={focus.clearFocus();keyboard?.hide()}),
++        keyboardActions=KeyboardActions(onDone={keyboard?.hide()}),
+         visualTransformation=if(password)PasswordVisualTransformation()else androidx.compose.ui.text.input.VisualTransformation.None,
+         colors=OutlinedTextFieldDefaults.colors(focusedTextColor=MaterialTheme.colorScheme.onSurface,unfocusedTextColor=MaterialTheme.colorScheme.onSurface,focusedLabelColor=MaterialTheme.colorScheme.primary,unfocusedLabelColor=MaterialTheme.colorScheme.onSurfaceVariant,cursorColor=MaterialTheme.colorScheme.primary))
+ }
+ 
+ @Composable internal fun Choice(label:String,value:String,options:List<Pair<String,String>>,onChange:(String)->Unit) {
++    val focus=remember { FocusRequester() }
+     var expanded by remember { mutableStateOf(false) }
+-    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().clickable(role=Role.Button) { expanded=true }) { Row(Modifier.heightIn(min=52.dp).padding(horizontal=12.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Text(label,modifier=Modifier.weight(1f));Text(options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر"),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f),textAlign=TextAlign.End);Text("⌄",color=MaterialTheme.colorScheme.onSurfaceVariant)} }
++    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { focus.requestFocus();expanded=true }) { Row(Modifier.heightIn(min=52.dp).padding(horizontal=12.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){Text(label,modifier=Modifier.weight(1f));Text(options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر"),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f),textAlign=TextAlign.End);Text("⌄",color=MaterialTheme.colorScheme.onSurfaceVariant)} }
+     if(expanded)AlertDialog(onDismissRequest={expanded=false},title={Text(label)},text={Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()){options.forEach { (key,text)->Row(Modifier.fillMaxWidth().selectable(selected=key==value,role=Role.RadioButton,onClick={onChange(key);expanded=false}).padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically){RadioButton(selected=key==value,onClick=null);Text(text,color=MaterialTheme.colorScheme.onSurface,modifier=Modifier.weight(1f))}}}},confirmButton={TextButton(onClick={expanded=false}){Text(tr("Close","إغلاق"))}})
+ }
+ @Composable internal fun Editor(title:String,onClose:()->Unit,onSave:()->Unit,error:String?=null,content:@Composable ColumnScope.()->Unit) { AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest=onClose,title={Column { Text(title);error?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall) } }},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)},confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick=onSave){Text(tr("Save","حفظ"))}},dismissButton={TextButton(onClick=onClose){Text(tr("Cancel","إلغاء"))}}) }
