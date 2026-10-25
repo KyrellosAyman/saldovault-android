@@ -15,6 +15,47 @@ import java.io.File
 class AccountMaestroPhase {
     private val context get()=InstrumentationRegistry.getInstrumentation().targetContext
     private val repo get()=(context.applicationContext as VaultApp).repository
+    @Test fun prepareStatementJourney():Unit=runBlocking {
+        marker();check(File(context.filesDir,"qa-led03-maestro-verified.json").isFile)
+        val file=File(context.filesDir,"qa-card01-maestro.json");check(!file.exists())
+        val s=repo.snapshot();assertEquals(19,s.entries.size);assertEquals(4,s.userAccounts().size)
+        assertEquals("en",s.setting("language","en"));assertEquals("dark",s.setting("theme","dark"));assertEquals("EGP",s.setting("currency","EGP"))
+        val card=s.userAccounts().single { it.name=="ACC01 Card" };assertEquals(-2450L,s.balance(card.id));assertTrue(s.docs("statement").isEmpty())
+        val bytes=repo.exportJson();val before=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
+        before.put("allDocuments",JSONArray(s.documents.map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt) })).put("card",card.id)
+        val today=java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo"))
+        before.put("statementDate",today.minusDays(5).toString()).put("pastDue",today.minusDays(1).toString()).put("zeroDate",today.minusDays(2).toString()).put("futureDue",today.plusDays(5).toString())
+        file.writeText(before.toString())
+        File(context.filesDir,"qa-card01-maestro-ready.json").writeText(JSONObject().put("prepared",true).put("entries",19).put("cardMinor",-2450).also { out->for(key in listOf("statementDate","pastDue","zeroDate","futureDue"))out.put(key,before.getString(key)) }.toString())
+    }
+    @Test fun verifyStatementJourney():Unit=runBlocking {
+        marker();val before=JSONObject(File(context.filesDir,"qa-card01-maestro.json").readText());val result=File(context.filesDir,"qa-card01-maestro-verified.json");check(!result.exists())
+        val docs=before.getJSONArray("allDocuments").objects();val originalEntries=before.getJSONArray("entries").objects().map(JsonCodec::readEntry)
+        repo.db.withTransaction {
+            val s=repo.snapshot();assertEquals("en",s.setting("language","en"));assertEquals("dark",s.setting("theme","dark"));assertEquals("EGP",s.setting("currency","EGP"))
+            assertEquals(originalEntries.sortedBy { it.id },s.entries.sortedBy { it.id });assertEquals(19,s.entries.size)
+            for(account in s.accounts)assertEquals(Ledger.balance(account.id,originalEntries),s.balance(account.id))
+            assertEquals(-2450L,s.balance(before.getString("card")))
+            val added=s.documents.filter { row->docs.none { it.getString("id")==row.id } };assertEquals(2,added.size);assertTrue(added.all { it.kind=="statement" })
+            for(row in added) {
+                val j=JSONObject(row.payload);assertEquals(before.getString("card"),j.getString("account"));assertEquals("USD",j.getString("currency"));assertEquals(0,j.getJSONArray("allocations").length());assertEquals(0L,com.saldovault.app.integration.CardStatements.paid(s,j))
+                when(j.getLong("total")) {
+                    1999L->{assertEquals(before.getString("statementDate"),j.getString("date"));assertEquals(before.getString("pastDue"),j.getString("due"));assertTrue(j.isNull("minimum"))}
+                    0L->{assertEquals(before.getString("zeroDate"),j.getString("date"));assertEquals(before.getString("futureDue"),j.getString("due"));assertFalse(j.isNull("minimum"));assertEquals(0L,j.getLong("minimum"))}
+                    else->fail("Unexpected bank statement")
+                }
+            }
+            assertEquals(setOf(0L,1999L),added.map { JSONObject(it.payload).getLong("total") }.toSet());com.saldovault.app.integration.CardStatements.validate(s)
+            for(id in listOf("setting:language","setting:theme")) {
+                check(repo.dao.document(id)==s.documents.singleOrNull { it.id==id });val old=docs.singleOrNull { it.getString("id")==id }
+                if(old==null)repo.dao.deleteDocument(id)else repo.dao.document(DocumentRow(id,old.getString("kind"),old.getString("payload"),old.getLong("updatedAt")))
+            }
+            val bytes=repo.exportJson();val current=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
+            assertEquals(before.getJSONArray("accounts").objects().map { it.toString() }.sorted(),current.getJSONArray("accounts").objects().map { it.toString() }.sorted())
+            assertEquals(docs.map { it.toString() }.sorted(),repo.dao.documents().filter { row->added.none { it.id==row.id } }.map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt).toString() }.sorted())
+        }
+        result.writeText(JSONObject().put("verified",true).put("newStatements",2).put("newEntries",0).put("originalEntries",19).put("cardMinor",-2450).put("priorAccountsEntriesAndDocumentsUnchanged",true).toString())
+    }
     private fun marker():File {
         check(android.os.Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         check(context.packageManager.getPackageInfo(context.packageName,0).longVersionCode==25L)

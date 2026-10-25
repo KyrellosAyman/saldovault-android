@@ -29,6 +29,36 @@ class PersonalFinanceIntegrationTest {
         repo.createAccount("Credit card",Currency.EGP,AccountType.LIABILITY,-30000,PaymentMethod.CREDIT,null,"card")
     }
     @After fun cleanup(){db.close();context.deleteDatabase(name)}
+    @Test fun knownZeroStatementKeepsDebtAndOriginalMoneyUnchanged()=runBlocking {
+        val before=repo.snapshot();val day=LocalDate.now(ZoneId.of("Africa/Cairo"));val service=CardStatements(repo)
+        service.save("known-zero","card",day.minusDays(5),day.plusDays(10),0,null)
+        val s=repo.snapshot();val j=JSONObject(repo.dao.document("known-zero")!!.payload)
+        assertEquals(0L,j.getLong("total"));assertTrue(j.isNull("minimum"));assertEquals(0L,CardStatements.paid(s,j));CardStatements.validate(s)
+        assertEquals(before.accounts,s.accounts);assertEquals(before.entries.sortedBy { it.id },s.entries.sortedBy { it.id });assertEquals(-30000L,s.balance("card"));assertEquals(100000L,s.balance("bank"))
+        val archive=repo.exportJson();repo.restoreJson(archive,repo.fingerprint());assertEquals(0L,JSONObject(repo.dao.document("known-zero")!!.payload).getLong("total"));assertEquals(before.entries.sortedBy { it.id },repo.snapshot().entries.sortedBy { it.id })
+    }
+    @Test fun statementDatesAndWorkerSyncCannotInventDebtOrRepayment()=runBlocking {
+        val before=repo.snapshot();val day=LocalDate.now(ZoneId.of("Africa/Cairo"));val service=CardStatements(repo)
+        service.configure("card",CardCycle(31,15,100000))
+        for(offset in listOf(-1L,0L,1L))service.save("due:$offset","card",day.minusDays(5),day.plusDays(offset),20000,null)
+        for(offset in listOf(-2L,0L,2L,40L))PlanningService(repo).sync(day.plusDays(offset).atStartOfDay(ZoneId.of("Africa/Cairo")).toInstant())
+        val s=repo.snapshot();assertEquals(3,s.docs("statement").size)
+        s.docs("statement").forEach { val j=JSONObject(it.payload);assertEquals(20000L,j.getLong("total"));assertEquals(0L,CardStatements.paid(s,j));assertTrue(j.isNull("minimum")) }
+        assertEquals(before.accounts,s.accounts);assertEquals(before.entries.sortedBy { it.id },s.entries.sortedBy { it.id });assertEquals(-30000L,s.balance("card"));assertEquals(100000L,s.balance("bank"));CardStatements.validate(s)
+    }
+    @Test fun invalidStatementAmountsDatesAndPortableMinimumKeepWalletUnchanged()=runBlocking {
+        val service=CardStatements(repo);val day=LocalDate.now(ZoneId.of("Africa/Cairo"));val before=repo.fingerprint()
+        for((total,minimum) in listOf(-1L to null,0L to 1L,0L to -1L,100L to 101L)) {
+            assertTrue(runCatching { service.save("invalid","card",day.minusDays(5),day.plusDays(5),total,minimum) }.isFailure);assertEquals(before,repo.fingerprint())
+        }
+        assertTrue(runCatching { service.save("invalid","card",day.plusDays(1),day.plusDays(5),100,null) }.isFailure)
+        assertTrue(runCatching { service.save("invalid","card",day,day,100,null) }.isFailure);assertEquals(before,repo.fingerprint())
+        service.save("zero","card",day.minusDays(5),day.plusDays(5),0,0);CardStatements.validate(repo.snapshot())
+        val valid=repo.fingerprint();val bytes=repo.exportJson();val archive=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
+        val documents=archive.getJSONArray("documents")
+        val row=documents.objects().single { it.getString("id")=="zero" };val payload=JSONObject(row.getString("payload"));payload.put("minimum",1);row.put("payload",payload.toString())
+        assertTrue(runCatching { repo.restoreJson(archive.toString().toByteArray(Charsets.UTF_8),valid) }.isFailure);assertEquals(valid,repo.fingerprint())
+    }
     private suspend fun repay(key:String) {
         val s=repo.snapshot();repo.post(Ledger.transfer(UUID.randomUUID().toString(),key,s.accounts.first { it.id=="bank" }.domain(),s.accounts.first { it.id=="card" }.domain(),Money(10000,Currency.EGP),Money(10000,Currency.EGP),Instant.now(),"Repayment"))
     }

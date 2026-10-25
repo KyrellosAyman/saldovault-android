@@ -1,0 +1,63 @@
+appId: com.saldovault.app
+name: Arabic known zero statement does not erase actual card debt
+---
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: ACC01 Card
+    direction: UP
+- tapOn: ACC01 Card
+- assertVisible: 'الدين الحالي: [\u2066-\u2069]*24\.5 USD[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-current-debt
+- scrollUntilVisible:
+    element: مرّ الاستحقاق · راجع كشف البنك
+    direction: DOWN
+- assertVisible: لم يُدخل الحد الأدنى
+- takeScreenshot: ${ARTIFACT_DIR}/ar-unpaid-statement
+- scrollUntilVisible:
+    element: إضافة كشف البنك
+    direction: UP
+- tapOn: إضافة كشف البنك
+- assertVisible: كشف حسب بيانات البنك
+- longPressOn: ${TODAY}
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: ${ZERO_DATE}
+- pressKey: enter
+- tapOn: تاريخ الاستحقاق الفعلي · سنة-شهر-يوم
+- inputText: ${FUTURE_DUE}
+- pressKey: enter
+- tapOn: رصيد الكشف · USD
+- inputText: '0'
+- pressKey: enter
+- tapOn: الحد الأدنى · إذا ذكره البنك فقط
+- inputText: '0'
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/ar-zero-editor
+- tapOn: حفظ
+- assertNotVisible: تاريخ الاستحقاق الفعلي · سنة-شهر-يوم
+- scrollUntilVisible:
+    element: 'رصيد الكشف: [\u2066-\u2069]*0 USD[\u2066-\u2069]*'
+    direction: DOWN
+- assertVisible: 'المدفوعات المؤكدة: [\u2066-\u2069]*0 USD[\u2066-\u2069]*'
+- assertVisible: 'المتبقي: [\u2066-\u2069]*0 USD[\u2066-\u2069]*'
+- scrollUntilVisible:
+    element: 'الحد الأدنى من البنك: [\u2066-\u2069]*0 USD[\u2066-\u2069]*'
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/ar-known-zero
+- tapOn: تم
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back

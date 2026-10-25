@@ -1,0 +1,57 @@
+appId: com.saldovault.app
+name: Statement and debt amounts in English light and Arabic dark
+---
+- tapOn: Settings
+- tapOn: Appearance
+- tapOn: Porcelain
+- back
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: ACC01 Card
+    direction: UP
+- tapOn: ACC01 Card
+- assertVisible: 'Current debt: [\u2066-\u2069]*24\.5 USD[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-light-debt
+- scrollUntilVisible:
+    element: 'Bank minimum: [\u2066-\u2069]*0 USD[\u2066-\u2069]*'
+    direction: DOWN
+- assertVisible: 'Statement balance: [\u2066-\u2069]*0 USD[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-light-zero
+- scrollUntilVisible:
+    element: Due date passed · review bank statement
+    direction: DOWN
+- assertVisible: 'Remaining: [\u2066-\u2069]*19\.99 USD[\u2066-\u2069]*'
+- assertVisible: Minimum payment not provided
+- takeScreenshot: ${ARTIFACT_DIR}/en-light-past-due
+- tapOn: Done
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أسود وذهبي
+- back
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: ACC01 Card
+    direction: UP
+- tapOn: ACC01 Card
+- assertVisible: 'الدين الحالي: [\u2066-\u2069]*24\.5 USD[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-dark-debt
+- scrollUntilVisible:
+    element: 'الحد الأدنى من البنك: [\u2066-\u2069]*0 USD[\u2066-\u2069]*'
+    direction: DOWN
+- assertVisible: 'رصيد الكشف: [\u2066-\u2069]*0 USD[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-dark-zero
+- scrollUntilVisible:
+    element: مرّ الاستحقاق · راجع كشف البنك
+    direction: DOWN
+- assertVisible: 'المتبقي: [\u2066-\u2069]*19\.99 USD[\u2066-\u2069]*'
+- assertVisible: لم يُدخل الحد الأدنى
+- takeScreenshot: ${ARTIFACT_DIR}/ar-dark-past-due
+- tapOn: تم
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back

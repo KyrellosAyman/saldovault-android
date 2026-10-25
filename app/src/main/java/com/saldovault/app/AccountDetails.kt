@@ -37,13 +37,14 @@ import java.util.UUID
         }
         TextButton(colors=readableTextButtonColors(),enabled=!a.archived&&!LocalBusy.current,onClick={instrumentEditor="new"}){Text(tr("Add payment method","إضافة طريقة دفع"))}
         if(a.type=="LIABILITY") {
-            val debt=maxOf(0,Math.negateExact(s.balance(id)))
+            val debt=java.math.BigInteger.valueOf(s.balance(id)).negate().max(java.math.BigInteger.ZERO)
             Text(tr("Current debt: ","الدين الحالي: ")+money(debt,currency))
             Field(tr("Credit limit · optional","حد الائتمان · اختياري"),limit,{limit=it},numeric=true)
             Field(tr("Statement day of month","يوم كشف الحساب من الشهر"),statementDay,{statementDay=it},numeric=true);Field(tr("Payment due day of month","يوم استحقاق السداد من الشهر"),dueDay,{dueDay=it},numeric=true)
             OutlinedButton(onClick={model.execute { CardStatements(model.repo).configure(id,CardCycle(Digits.normalize(statementDay).toInt(),Digits.normalize(dueDay).toInt(),limit.takeIf(String::isNotBlank)?.let { Money.parse(it,currency).minor })) }}){Text(tr("Save card dates and limit","حفظ مواعيد البطاقة والحد"))}
-            card?.let { j->val cycle=CardCycle(j.getInt("statementDay"),j.getInt("dueDay"),if(j.isNull("limit"))null else j.getLong("limit"));val next=cycle.nextStatement(LocalDate.now(ZoneId.of("Africa/Cairo")));Caption(tr("Next expected statement: ","كشف الحساب المتوقع التالي: ")+next+" · "+tr("due ","الاستحقاق ")+cycle.dueFor(next));cycle.creditLimit?.let { n->Text(tr("Utilization: ","استخدام الحد: ")+java.math.BigDecimal.valueOf(debt).multiply(java.math.BigDecimal(100)).divide(java.math.BigDecimal.valueOf(n),1,java.math.RoundingMode.HALF_EVEN)+"%");LinearProgressIndicator(progress={(debt.toDouble()/n).coerceIn(0.0,1.0).toFloat()},modifier=Modifier.fillMaxWidth()) } }
+            card?.let { j->val cycle=CardCycle(j.getInt("statementDay"),j.getInt("dueDay"),if(j.isNull("limit"))null else j.getLong("limit"));val next=cycle.nextStatement(LocalDate.now(ZoneId.of("Africa/Cairo")));Caption(tr("Next expected statement: ","كشف الحساب المتوقع التالي: ")+next+" · "+tr("due ","الاستحقاق ")+cycle.dueFor(next));cycle.creditLimit?.let { n->Text(tr("Utilization: ","استخدام الحد: ")+java.math.BigDecimal(debt).multiply(java.math.BigDecimal(100)).divide(java.math.BigDecimal.valueOf(n),1,java.math.RoundingMode.HALF_EVEN)+"%");LinearProgressIndicator(progress={(debt.toDouble()/n).coerceIn(0.0,1.0).toFloat()},modifier=Modifier.fillMaxWidth()) } }
             Caption(tr("Current debt, statement balance and minimum payment are separate. Enter bank-reported statements; no minimum is inferred and no payment is initiated.","الدين الحالي ورصيد الكشف والحد الأدنى مبالغ منفصلة. أدخل بيانات البنك؛ لا يُستنتج حد أدنى ولا يُنفذ دفع."))
+            if(s.docs("statement").none { JSONObject(it.payload).getString("account")==id })Caption(tr("Statement not provided","لم يُدخل كشف الحساب"))
             OutlinedButton(onClick={statementEditor="new"}){Text(tr("Add bank statement","إضافة كشف البنك"))}
             s.docs("statement").filter { JSONObject(it.payload).getString("account")==id }.sortedByDescending { JSONObject(it.payload).getString("date") }.forEach { row->
                 val j=JSONObject(row.payload);val paid=CardStatements.paid(s,j);val remaining=Math.subtractExact(j.getLong("total"),paid)

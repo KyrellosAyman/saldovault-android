@@ -62,6 +62,7 @@ internal val LocalArabic=staticCompositionLocalOf { false }
 @Composable fun tr(en:String,ar:String)=if(LocalArabic.current)ar else en
 // Isolate the complete native amount so signs/currency stay LTR inside Arabic paragraphs.
 internal fun money(minor:Long,c:Currency)="\u2066${BigDecimal.valueOf(minor,2).stripTrailingZeros().toPlainString()} ${c.name}\u2069"
+internal fun money(minor:java.math.BigInteger,c:Currency)="\u2066${BigDecimal(minor,2).stripTrailingZeros().toPlainString()} ${c.name}\u2069"
 internal fun VaultState.userAccounts()=accounts.filter { it.type in listOf("ASSET","LIABILITY") }
 internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
 

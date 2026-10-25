@@ -1,0 +1,23 @@
+{
+  "reason": "Verified ticket lacks scope/evidence: CARD-01",
+  "candidateHtmlSha256": "45d412d3e42fa6cf18e8204fba3d3bbb9d87099ef1200a8b7ce46046b5c2a170",
+  "proposal": {
+    "id": "CARD-01",
+    "title": "Verify statement balances and due presentation",
+    "status": "verified",
+    "accept": [
+      "Statement amount, current liability, due dates and unknown statements are distinguishable.",
+      "A date arriving never means a repayment occurred or creates fabricated debt."
+    ],
+    "note": "Bounded development25 green01/API36 x86 emulator acceptance: three retained native baseline failures fixed;189 JVM (154core reports reused/35app executed), lint0errors24warnings, exact74 native65.623s, prepare/readback1/1, three MaestroSUCCESS40/67/54s and14 inspected originals in four modes. Debt24.50USD, statement19.99/paid0/unknown minimum and explicit zero/minimum0 stay distinct; all19 original complete journals/accounts/other documents/balances unchanged, only two bank metadata rows added. Unsigned R8 ARM137758893/x86138943292B plus11ELF/ZIP16KB pass; signed/minified runtime/update/recovery remain open. Shared UX clipping/refocus/contrast and Arabic due-date direction stay unfinished. No final-release claim.",
+    "evidence": [
+      "docs/CARD01_STATEMENTS.md",
+      "docs/evidence/card01-statements/acceptance-01.json",
+      "docs/evidence/card01-statements/baseline-review-01.json",
+      "docs/evidence/card01-statements/review-final-01.txt"
+    ]
+  },
+  "cause": "Acceptance note/evidence were present, but the required separate scope field was omitted.",
+  "correction": "Copy the exact bounded runtime/build limitations into the required scope field; no acceptance or test replay change.",
+  "releaseAuthorized": false
+}

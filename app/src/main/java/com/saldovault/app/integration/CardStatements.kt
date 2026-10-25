@@ -14,7 +14,7 @@ class CardStatements(private val repo:VaultRepository) {
         repo.dao.document(DocumentRow("card:$account","card",JSONObject().put("account",account).put("statementDay",cycle.statementDay).put("dueDay",cycle.dueDay).put("limit",cycle.creditLimit).toString()))
     }
     suspend fun save(id:String,account:String,date:LocalDate,due:LocalDate,total:Long,minimum:Long?)=repo.db.withTransaction {
-        require(date<=LocalDate.now(ZoneId.of("Africa/Cairo"))&&due>date&&total>0&&(minimum==null||minimum in 0..total))
+        require(date<=LocalDate.now(ZoneId.of("Africa/Cairo"))&&due>date&&total>=0&&(minimum==null||minimum in 0..total))
         val a=repo.dao.accounts().first { it.id==account };require(a.type=="LIABILITY"&&!a.archived)
         val old=repo.dao.document(id);require(old==null||old.kind=="statement"&&JSONObject(old.payload).getString("account")==account) { "Statement identity belongs to another account" };val allocations=old?.let { JSONObject(it.payload).getJSONArray("allocations") }?:JSONArray()
         val j=JSONObject().put("account",account).put("currency",a.currency).put("date",date.toString()).put("due",due.toString()).put("total",total).put("minimum",minimum).put("allocations",allocations)
@@ -48,7 +48,7 @@ class CardStatements(private val repo:VaultRepository) {
             s.docs("card").forEach { row->val j=JSONObject(row.payload);require(s.accounts.any { it.id==j.getString("account")&&it.type=="LIABILITY" });CardCycle(j.getInt("statementDay"),j.getInt("dueDay"),if(j.isNull("limit"))null else j.getLong("limit")) }
             s.docs("statement").forEach { row->
                 val j=JSONObject(row.payload);val a=s.accounts.first { it.id==j.getString("account") };require(a.type=="LIABILITY"&&a.currency==j.getString("currency"));require(LocalDate.parse(j.getString("due"))>LocalDate.parse(j.getString("date")))
-                require(j.getLong("total")>0&&(j.isNull("minimum")||j.getLong("minimum") in 0..j.getLong("total")))
+                require(j.getLong("total")>=0&&(j.isNull("minimum")||j.getLong("minimum") in 0..j.getLong("total")))
                 j.getJSONArray("allocations").objects().forEach { p->
                     require(p.getLong("minor")>0&&s.entries.any { it.id==p.getString("entry") })
                     if(!p.optBoolean("voided")) {

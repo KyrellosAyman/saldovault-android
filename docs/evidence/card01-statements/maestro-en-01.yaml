@@ -1,0 +1,46 @@
+appId: com.saldovault.app
+name: Bank statement stays separate from current debt
+---
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: ACC01 Card
+    direction: UP
+- tapOn: ACC01 Card
+- assertVisible: 'Current debt: [\u2066-\u2069]*24\.5 USD[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-current-debt
+- scrollUntilVisible:
+    element: Statement not provided
+    direction: DOWN
+- assertVisible: Statement not provided
+- takeScreenshot: ${ARTIFACT_DIR}/en-unknown-statement
+- tapOn: Add bank statement
+- assertVisible: Bank-reported statement
+- longPressOn: ${TODAY}
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: ${STATEMENT_DATE}
+- pressKey: enter
+- tapOn: Actual payment due date · YYYY-MM-DD
+- inputText: ${PAST_DUE}
+- pressKey: enter
+- tapOn: Statement balance · USD
+- inputText: '19.99'
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/en-statement-editor
+- tapOn: Save
+- assertNotVisible: Actual payment due date · YYYY-MM-DD
+- scrollUntilVisible:
+    element: 'Statement balance: [\u2066-\u2069]*19\.99 USD[\u2066-\u2069]*'
+    direction: DOWN
+- assertVisible: 'Confirmed payments: [\u2066-\u2069]*0 USD[\u2066-\u2069]*'
+- assertVisible: 'Remaining: [\u2066-\u2069]*19\.99 USD[\u2066-\u2069]*'
+- scrollUntilVisible:
+    element: Due date passed · review bank statement
+    direction: DOWN
+- assertVisible: Minimum payment not provided
+- takeScreenshot: ${ARTIFACT_DIR}/en-unpaid-statement
+- tapOn: Done
