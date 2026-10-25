@@ -58,7 +58,12 @@ import java.util.UUID
                     Choice(tr("Match an already recorded repayment","مطابقة سداد مسجل بالفعل"),if(selectedStatement==row.id)selectedPayment else"",listOf("" to tr("Choose repayment","اختر السداد"))+payments){selectedStatement=row.id;selectedPayment=it}
                     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=selectedStatement==row.id&&selectedPayment.isNotBlank()&&!LocalBusy.current,onClick={model.execute { CardStatements(model.repo).link(row.id,selectedPayment) }}){Text(tr("Allocate recorded payment","تخصيص السداد المسجل"))}
                 }
-                j.getJSONArray("allocations").objects().forEach { allocation->Caption(tr("Allocated: ","المخصص: ")+money(allocation.getLong("minor"),currency));if(!allocation.optBoolean("voided"))TextButton(onClick={model.execute { CardStatements(model.repo).unlink(row.id,allocation.getString("id")) }}){Text(tr("Undo allocation · keep actual payment","إلغاء التخصيص · إبقاء السداد الفعلي"))} }
+                j.getJSONArray("allocations").objects().forEach { allocation->
+                    val voided=allocation.optBoolean("voided");val live=CardStatements.paymentCredit(s,id,allocation.getString("entry"))>0
+                    val label=when { voided->tr("Allocation undone: ","تخصيص مُلغى: ");!live->tr("Payment reversed: ","سداد معكوس: ");else->tr("Allocated: ","المخصص: ") }
+                    Caption(label+money(allocation.getLong("minor"),currency))
+                    if(!voided&&live)TextButton(onClick={model.execute { CardStatements(model.repo).unlink(row.id,allocation.getString("id")) }}){Text(tr("Undo allocation · keep actual payment","إلغاء التخصيص · إبقاء السداد الفعلي"))}
+                }
             }
         }
         TextButton(onClick={model.execute(onSuccess=close) { model.repo.archiveAccount(id,!a.archived) }}){Text(if(a.archived)tr("Restore account","استعادة الحساب")else tr("Archive account","أرشفة الحساب"))}

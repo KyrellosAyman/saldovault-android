@@ -1,0 +1,49 @@
+appId: com.saldovault.app
+name: Allocate retry undo and reallocate an existing repayment
+---
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: ACC01 Card
+    direction: UP
+- tapOn: ACC01 Card
+- scrollUntilVisible:
+    element: Match an already recorded repayment
+    direction: DOWN
+- tapOn: Match an already recorded repayment
+- tapOn: '.*Transfer.*ACC01 Cash.*ACC01 Card.*0\.5 USD.*'
+- scrollUntilVisible:
+    element: Allocate recorded payment
+    direction: DOWN
+- tapOn: Allocate recorded payment
+- scrollUntilVisible:
+    element: 'Confirmed payments: [\u2066-\u2069]*0\.5 USD[\u2066-\u2069]*'
+    direction: UP
+- assertVisible: 'Remaining: [\u2066-\u2069]*19\.49 USD[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-allocated-payment
+- scrollUntilVisible:
+    element: Allocate recorded payment
+    direction: DOWN
+- tapOn: Allocate recorded payment
+- scrollUntilVisible:
+    element: Undo allocation · keep actual payment
+    direction: DOWN
+- tapOn: Undo allocation · keep actual payment
+- scrollUntilVisible:
+    element: 'Confirmed payments: [\u2066-\u2069]*0 USD[\u2066-\u2069]*'
+    direction: UP
+- assertVisible: 'Remaining: [\u2066-\u2069]*19\.99 USD[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-allocation-undone
+- scrollUntilVisible:
+    element: Allocate recorded payment
+    direction: DOWN
+- tapOn: Allocate recorded payment
+- scrollUntilVisible:
+    element: 'Confirmed payments: [\u2066-\u2069]*0\.5 USD[\u2066-\u2069]*'
+    direction: UP
+- assertVisible: 'Remaining: [\u2066-\u2069]*19\.49 USD[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-reallocated-payment
+- scrollUntilVisible:
+    element: Undo allocation · keep actual payment
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/en-allocation-history
+- tapOn: Done

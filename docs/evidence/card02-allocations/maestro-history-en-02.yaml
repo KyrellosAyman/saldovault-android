@@ -1,0 +1,23 @@
+appId: com.saldovault.app
+name: Read reversed repayment and undone allocation history without posting
+---
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: ACC01 Card
+    direction: UP
+- tapOn: ACC01 Card
+- assertVisible: 'Current debt: [\u2066-\u2069]*25 USD[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-debt-after-reversal
+- scrollUntilVisible:
+    element: Due date passed · review bank statement
+    direction: DOWN
+- assertVisible: 'Confirmed payments: [\u2066-\u2069]*0 USD[\u2066-\u2069]*'
+- assertVisible: 'Remaining: [\u2066-\u2069]*19\.99 USD[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-reopened-summary
+- scrollUntilVisible:
+    element: 'Payment reversed: [\u2066-\u2069]*0\.5 USD[\u2066-\u2069]*'
+    direction: DOWN
+- assertVisible: 'Allocation undone: [\u2066-\u2069]*0\.5 USD[\u2066-\u2069]*'
+- assertNotVisible: Undo allocation · keep actual payment
+- takeScreenshot: ${ARTIFACT_DIR}/en-inactive-allocation-history
+- tapOn: Done

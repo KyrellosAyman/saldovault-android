@@ -1,0 +1,15 @@
+{
+  "actualTests": 6,
+  "passed": 5,
+  "failed": 1,
+  "finding": "A repeated allocation undo rewrites the original voidedAt timestamp and changes the full fingerprint.",
+  "passingControls": [
+    "Concurrent partial allocations across EGP/EUR/USD respect one total credit; retry preserves fingerprint; third excess allocation refuses.",
+    "Forged combined over-allocation rejects before restore replacement.",
+    "Reversing a shared payment reopens both statements while retaining all original journals and allocation metadata.",
+    "Existing allocation/reversal/no-money and cross-statement duplicate controls."
+  ],
+  "minimumFix": "Return without writing when the allocation is already voided.",
+  "phaseReviewCorrection": "Require exact target document kind=statement; preserve old built baseline source and P2 review.",
+  "releaseAuthorized": false
+}

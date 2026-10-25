@@ -1,0 +1,56 @@
+appId: com.saldovault.app
+name: Resume repayment reversal from the verified Arabic More screen
+---
+- scrollUntilVisible:
+    element: التصحيح والتاريخ
+    direction: DOWN
+- tapOn: التصحيح والتاريخ
+- scrollUntilVisible:
+    element: 'افتح المعاملة.*'
+    direction: UP
+- scrollUntilVisible:
+    element: Transfer · ACC01 Cash → ACC01 Card
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    text: عكس القيد
+    below: Transfer · ACC01 Cash → ACC01 Card
+    index: 0
+- assertVisible: عكس هذا القيد؟
+- assertVisible:
+    text: Transfer · ACC01 Cash → ACC01 Card
+    below: عكس هذا القيد؟
+    above: سبب التصحيح
+- tapOn: سبب التصحيح
+- inputText: CARD02 incorrect repayment
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/ar-repayment-reversal-editor
+- tapOn: حفظ
+- assertVisible: 'Reversed: CARD02 incorrect repayment'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-original-and-reversal
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: ACC01 Card
+    direction: UP
+- tapOn: ACC01 Card
+- assertVisible: 'الدين الحالي: [\u2066-\u2069]*25 USD[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-debt-after-reversal
+- scrollUntilVisible:
+    element: مرّ الاستحقاق · راجع كشف البنك
+    direction: DOWN
+- assertVisible: 'المدفوعات المؤكدة: [\u2066-\u2069]*0 USD[\u2066-\u2069]*'
+- assertVisible: 'المتبقي: [\u2066-\u2069]*19\.99 USD[\u2066-\u2069]*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-reopened-statement
+- scrollUntilVisible:
+    element: 'سداد معكوس: [\u2066-\u2069]*0\.5 USD[\u2066-\u2069]*'
+    direction: DOWN
+- assertVisible: 'تخصيص مُلغى: [\u2066-\u2069]*0\.5 USD[\u2066-\u2069]*'
+- assertNotVisible: إلغاء التخصيص · إبقاء السداد الفعلي
+- takeScreenshot: ${ARTIFACT_DIR}/ar-preserved-allocation-history
+- tapOn: تم
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back

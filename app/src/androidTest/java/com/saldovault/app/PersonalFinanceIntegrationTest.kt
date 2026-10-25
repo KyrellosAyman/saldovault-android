@@ -8,6 +8,10 @@ import com.saldovault.app.integration.*
 import com.saldovault.core.*
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.Dispatchers
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import org.json.JSONObject
 import org.junit.*
@@ -211,6 +215,42 @@ class PersonalFinanceIntegrationTest {
         repay("once");val entry=repo.snapshot().entries.first { it.idempotencyKey=="once" }
         service.link("one",entry.id);assertTrue(runCatching { service.link("two",entry.id) }.isFailure);CardStatements.validate(repo.snapshot())
         assertTrue(runCatching { service.save("one","bank",day,day.plusDays(10),30000,null) }.isFailure)
+    }
+    @Test fun concurrentPartialStatementAllocationsRespectOneCreditInEachCurrency()=runBlocking {
+        val service=CardStatements(repo);val day=LocalDate.now(ZoneId.of("Africa/Cairo"))
+        for(currency in Currency.entries) {
+            val bank="allocation-bank:$currency";val card="allocation-card:$currency"
+            repo.createAccount(bank,currency,AccountType.ASSET,100000,PaymentMethod.DEBIT,null,bank);repo.createAccount(card,currency,AccountType.LIABILITY,-30000,PaymentMethod.CREDIT,null,card)
+            val s=repo.snapshot();repo.post(Ledger.transfer("payment:$currency","payment:$currency",s.accounts.single { it.id==bank }.domain(),s.accounts.single { it.id==card }.domain(),Money(10000,currency),Money(10000,currency),Instant.now(),"Synthetic repayment"))
+            for(i in 1..3)service.save("partial:$currency:$i",card,day,day.plusDays(i.toLong()),7000,null)
+            val money=repo.snapshot().entries.sortedBy { it.id }
+            coroutineScope { listOf(1,2).map { i->async(Dispatchers.Default) { service.link("partial:$currency:$i","payment:$currency") } }.awaitAll() }
+            val paid=(1..2).map { i->CardStatements.paid(repo.snapshot(),JSONObject(repo.dao.document("partial:$currency:$i")!!.payload)) }
+            assertEquals(listOf(3000L,7000L),paid.sorted());assertEquals(90000L,repo.snapshot().balance(bank));assertEquals(-20000L,repo.snapshot().balance(card));assertEquals(money,repo.snapshot().entries.sortedBy { it.id })
+            val before=repo.fingerprint();for(i in 1..2)service.link("partial:$currency:$i","payment:$currency");assertEquals(before,repo.fingerprint())
+            assertTrue(runCatching { service.link("partial:$currency:3","payment:$currency") }.isFailure);assertEquals(before,repo.fingerprint());CardStatements.validate(repo.snapshot())
+        }
+    }
+    @Test fun repeatedAllocationUndoPreservesOriginalHistoryAndMoney()=runBlocking {
+        val service=CardStatements(repo);val day=LocalDate.now(ZoneId.of("Africa/Cairo"));service.save("undo-history","card",day,day.plusDays(5),30000,null);repay("undo-credit")
+        val payment=repo.snapshot().entries.single { it.idempotencyKey=="undo-credit" };service.link("undo-history",payment.id)
+        var row=repo.dao.document("undo-history")!!;val allocation=JSONObject(row.payload).getJSONArray("allocations").getJSONObject(0).getString("id");service.unlink(row.id,allocation)
+        row=repo.dao.document(row.id)!!;val historical=JSONObject(row.payload);historical.getJSONArray("allocations").getJSONObject(0).put("voidedAt",17L);repo.dao.document(row.copy(payload=historical.toString()))
+        val before=repo.fingerprint();service.unlink(row.id,allocation);assertEquals(before,repo.fingerprint());assertEquals(17L,JSONObject(repo.dao.document(row.id)!!.payload).getJSONArray("allocations").getJSONObject(0).getLong("voidedAt"))
+    }
+    @Test fun portableOverallocatedRepaymentCannotReplaceWallet()=runBlocking {
+        val service=CardStatements(repo);val day=LocalDate.now(ZoneId.of("Africa/Cairo"));service.save("first","card",day,day.plusDays(5),4000,null);service.save("second","card",day,day.plusDays(6),10000,null);repay("portable-credit")
+        val entry=repo.snapshot().entries.single { it.idempotencyKey=="portable-credit" };service.link("first",entry.id);service.link("second",entry.id);service.save("first","card",day,day.plusDays(5),10000,null);CardStatements.validate(repo.snapshot())
+        val before=repo.fingerprint();val bytes=repo.exportJson();val archive=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) };val row=archive.getJSONArray("documents").objects().single { it.getString("id")=="first" };val payload=JSONObject(row.getString("payload"));payload.getJSONArray("allocations").getJSONObject(0).put("minor",4001);row.put("payload",payload.toString())
+        assertTrue(runCatching { repo.restoreJson(archive.toString().toByteArray(Charsets.UTF_8),before) }.isFailure);assertEquals(before,repo.fingerprint())
+    }
+    @Test fun reversedSharedRepaymentReopensBothStatementsAndRetainsAllocations()=runBlocking {
+        val service=CardStatements(repo);val day=LocalDate.now(ZoneId.of("Africa/Cairo"));service.save("first","card",day,day.plusDays(5),4000,null);service.save("second","card",day,day.plusDays(6),10000,null);repay("shared-credit")
+        val entry=repo.snapshot().entries.single { it.idempotencyKey=="shared-credit" };service.link("first",entry.id);service.link("second",entry.id)
+        val before=repo.snapshot();val documents=before.docs("statement");repo.reverse(entry.id,"Synthetic shared repayment reversal")
+        val after=repo.snapshot();assertEquals(documents,after.docs("statement"));assertEquals(before.entries.sortedBy { it.id },after.entries.filter { it.reversesId!=entry.id }.sortedBy { it.id });assertEquals(100000L,after.balance("bank"));assertEquals(-30000L,after.balance("card"))
+        val reversal=after.entries.single { it.reversesId==entry.id };assertEquals(entry.postings.map { it.copy(signedMinor=Math.negateExact(it.signedMinor)) }.sortedBy { it.accountId },reversal.postings.sortedBy { it.accountId })
+        for(row in documents)assertEquals(0L,CardStatements.paid(after,JSONObject(row.payload)));CardStatements.validate(after)
     }
     @Test fun budgetTargetRevisionPreservesPreviousMonthAndPortableValidation()=runBlocking {
         val now=YearMonth.now(ZoneId.of("Africa/Cairo"));val service=SavingsPlans(repo)

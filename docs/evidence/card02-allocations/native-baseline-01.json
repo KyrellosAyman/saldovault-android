@@ -1,0 +1,43 @@
+{
+  "log": "docs\\evidence\\card02-allocations\\native-baseline-01.txt",
+  "expected": 6,
+  "completed_cases": 6,
+  "passed": 5,
+  "failed": 1,
+  "skipped": 0,
+  "runner_completed": true,
+  "all_passed": false,
+  "cases": [
+    {
+      "test": "com.saldovault.app.PersonalFinanceIntegrationTest#statementAllocationsNeverCreateMoneyAndReversedRepaymentReopensStatement",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.PersonalFinanceIntegrationTest#oneRepaymentCannotBeAllocatedTwiceAcrossStatements",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.PersonalFinanceIntegrationTest#concurrentPartialStatementAllocationsRespectOneCreditInEachCurrency",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.PersonalFinanceIntegrationTest#repeatedAllocationUndoPreservesOriginalHistoryAndMoney",
+      "status_code": -2,
+      "passed": false
+    },
+    {
+      "test": "com.saldovault.app.PersonalFinanceIntegrationTest#reversedSharedRepaymentReopensBothStatementsAndRetainsAllocations",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.PersonalFinanceIntegrationTest#portableOverallocatedRepaymentCannotReplaceWallet",
+      "status_code": 0,
+      "passed": true
+    }
+  ],
+  "release_authorized": false
+}

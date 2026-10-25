@@ -15,6 +15,56 @@ import java.io.File
 class AccountMaestroPhase {
     private val context get()=InstrumentationRegistry.getInstrumentation().targetContext
     private val repo get()=(context.applicationContext as VaultApp).repository
+    @Test fun prepareAllocationJourney():Unit=runBlocking {
+        marker();check(File(context.filesDir,"qa-card01-maestro-verified.json").isFile);val file=File(context.filesDir,"qa-card02-maestro.json");check(!file.exists())
+        val s=repo.snapshot();assertEquals(19,s.entries.size);assertEquals("en",s.setting("language","en"));assertEquals("dark",s.setting("theme","dark"))
+        val card=s.userAccounts().single { it.name=="ACC01 Card" }.id;assertEquals(-2450L,s.balance(card));assertEquals(2,s.docs("statement").size);assertTrue(s.docs("statement").all { JSONObject(it.payload).getJSONArray("allocations").length()==0 })
+        val statement=s.docs("statement").single { JSONObject(it.payload).getLong("total")==1999L };val payment=s.entries.single { it.kind==EntryKind.TRANSFER&&it.postings.any { p->p.accountId==card&&p.signedMinor==50L } };assertTrue(s.entries.none { it.reversesId==payment.id })
+        val bytes=repo.exportJson();val before=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
+        before.put("allDocuments",JSONArray(s.documents.map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt) })).put("card",card).put("statement",statement.id).put("payment",payment.id);file.writeText(before.toString())
+    }
+    @Test fun verifyAllocationsBeforeReversal():Unit=runBlocking { verifyAllocationJourney(false) }
+    @Test fun verifyInterruptedReversalPreservesMoney():Unit=runBlocking {
+        marker();val before=JSONObject(File(context.filesDir,"qa-card02-maestro.json").readText());val linked=JSONObject(File(context.filesDir,"qa-card02-maestro-linked.json").readText());val result=File(context.filesDir,"qa-card02-interrupted-verified.json");check(!result.exists())
+        val s=repo.snapshot();assertEquals("ar",s.setting("language","en"));assertEquals("light",s.setting("theme","dark"));val originals=before.getJSONArray("entries").objects().map(JsonCodec::readEntry);assertEquals(19,s.entries.size);assertEquals(originals.sortedBy { it.id },s.entries.sortedBy { it.id })
+        for(account in s.accounts)assertEquals(Ledger.balance(account.id,originals),s.balance(account.id))
+        val row=s.documents.single { it.id==before.getString("statement") };assertEquals("statement",row.kind);assertEquals(linked.getString("statementPayload"),row.payload);assertEquals(linked.getLong("statementUpdatedAt"),row.updatedAt)
+        val excluded=listOf(row.id,"setting:language","setting:theme");val docs=before.getJSONArray("allDocuments").objects()
+        assertEquals(docs.filter { it.getString("id") !in excluded }.map { it.toString() }.sorted(),s.documents.filter { it.id !in excluded }.map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt).toString() }.sorted())
+        val bytes=repo.exportJson();val exported=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) };assertEquals(before.getJSONArray("accounts").objects().map { it.toString() }.sorted(),exported.getJSONArray("accounts").objects().map { it.toString() }.sorted())
+        result.writeText(JSONObject().put("verified",true).put("noReversalPosted",true).put("originalEntries",19).put("statementCheckpointUnchanged",true).put("allMoneyAndOtherDocumentsUnchanged",true).toString())
+    }
+    @Test fun verifyReopenedStatementJourney():Unit=runBlocking { verifyAllocationJourney(true) }
+    private suspend fun verifyAllocationJourney(reversed:Boolean) {
+        marker();val before=JSONObject(File(context.filesDir,"qa-card02-maestro.json").readText());val result=File(context.filesDir,if(reversed)"qa-card02-maestro-verified.json"else"qa-card02-maestro-linked.json");check(!result.exists())
+        val docs=before.getJSONArray("allDocuments").objects();val originals=before.getJSONArray("entries").objects().map(JsonCodec::readEntry);val payment=originals.single { it.id==before.getString("payment") };val statementId=before.getString("statement")
+        repo.db.withTransaction {
+            val s=repo.snapshot();assertEquals("en",s.setting("language","en"));assertEquals("dark",s.setting("theme","dark"));assertEquals(19+if(reversed)1 else 0,s.entries.size)
+            assertEquals(originals.sortedBy { it.id },s.entries.filter { it.reversesId!=payment.id }.sortedBy { it.id })
+            val extra=s.entries.filter { e->originals.none { it.id==e.id } }
+            if(reversed) {
+                check(File(context.filesDir,"qa-card02-maestro-linked.json").isFile);assertEquals(1,extra.size);val r=extra.single();assertEquals(payment.id,r.reversesId);assertEquals(EntryKind.REVERSAL,r.kind);assertEquals("Reversed: CARD02 incorrect repayment",r.note)
+                val order=compareBy<Posting> { it.accountId }.thenBy { it.signedMinor };assertEquals(payment.postings.map { it.copy(signedMinor=Math.negateExact(it.signedMinor)) }.sortedWith(order),r.postings.sortedWith(order))
+            }else assertTrue(extra.isEmpty())
+            for(a in s.accounts) {
+                val delta=if(reversed)payment.postings.filter { it.accountId==a.id }.fold(0L){n,p->Math.subtractExact(n,p.signedMinor)}else 0L
+                assertEquals(Math.addExact(Ledger.balance(a.id,originals),delta),s.balance(a.id))
+            }
+            val row=s.documents.single { it.id==statementId };assertEquals("statement",row.kind);val j=JSONObject(row.payload);val allocations=j.getJSONArray("allocations").objects();assertEquals(2,allocations.size);assertEquals(2,allocations.map { it.getString("id") }.distinct().size)
+            assertTrue(allocations.all { it.getString("entry")==payment.id&&it.getLong("minor")==50L&&it.getLong("at")>0 });assertTrue(allocations[0].getBoolean("voided"));assertTrue(allocations[0].getLong("voidedAt")>0);assertFalse(allocations[1].getBoolean("voided"));assertEquals(if(reversed)0L else 50L,com.saldovault.app.integration.CardStatements.paid(s,j))
+            val old=JSONObject(docs.single { it.getString("id")==statementId }.getString("payload"));old.remove("allocations");val current=JSONObject(row.payload);current.remove("allocations");assertEquals(old.toString(),current.toString());com.saldovault.app.integration.CardStatements.validate(s)
+            if(reversed) {
+                val linked=JSONObject(File(context.filesDir,"qa-card02-maestro-linked.json").readText());assertEquals(linked.getString("statementPayload"),row.payload);assertEquals(linked.getLong("statementUpdatedAt"),row.updatedAt)
+                for(id in listOf("setting:language","setting:theme")) {
+                    check(repo.dao.document(id)==s.documents.singleOrNull { it.id==id });val original=docs.singleOrNull { it.getString("id")==id }
+                    if(original==null)repo.dao.deleteDocument(id)else repo.dao.document(DocumentRow(id,original.getString("kind"),original.getString("payload"),original.getLong("updatedAt")))
+                }
+            }
+            val bytes=repo.exportJson();val exported=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) };assertEquals(before.getJSONArray("accounts").objects().map { it.toString() }.sorted(),exported.getJSONArray("accounts").objects().map { it.toString() }.sorted())
+            assertEquals(docs.filter { it.getString("id")!=statementId }.map { it.toString() }.sorted(),repo.dao.documents().filter { it.id!=statementId }.map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt).toString() }.sorted())
+            result.writeText(JSONObject().put("verified",true).put("reversed",reversed).put("originalEntries",19).put("newEntries",if(reversed)1 else 0).put("cardMinor",s.balance(before.getString("card"))).put("statementPaidMinor",if(reversed)0 else 50).put("priorAccountsAndOtherDocumentsUnchanged",true).also { if(!reversed)it.put("statementPayload",row.payload).put("statementUpdatedAt",row.updatedAt) }.toString())
+        }
+    }
     @Test fun prepareStatementJourney():Unit=runBlocking {
         marker();check(File(context.filesDir,"qa-led03-maestro-verified.json").isFile)
         val file=File(context.filesDir,"qa-card01-maestro.json");check(!file.exists())

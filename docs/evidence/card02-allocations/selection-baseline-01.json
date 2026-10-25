@@ -1,0 +1,25 @@
+{
+  "base": "8a524fe92f25754a7433952461e3bda2ed4e48e7",
+  "targetSha256": "0d8a0424e10f1bfad0f9c7cfaf547d7ce21a8eba76ae11707b5e2b891731a2ed",
+  "tests": [
+    "com.saldovault.app.PersonalFinanceIntegrationTest#statementAllocationsNeverCreateMoneyAndReversedRepaymentReopensStatement",
+    "com.saldovault.app.PersonalFinanceIntegrationTest#oneRepaymentCannotBeAllocatedTwiceAcrossStatements",
+    "com.saldovault.app.PersonalFinanceIntegrationTest#concurrentPartialStatementAllocationsRespectOneCreditInEachCurrency",
+    "com.saldovault.app.PersonalFinanceIntegrationTest#repeatedAllocationUndoPreservesOriginalHistoryAndMoney",
+    "com.saldovault.app.PersonalFinanceIntegrationTest#portableOverallocatedRepaymentCannotReplaceWallet",
+    "com.saldovault.app.PersonalFinanceIntegrationTest#reversedSharedRepaymentReopensBothStatementsAndRetainsAllocations"
+  ],
+  "expected": 6,
+  "sourceHashes": {
+    "app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt": "31054071d86e0e915a455bcab565a9a097d879ae3d1a45f25fd18ac5857dd0d0",
+    "app/src/androidTest/java/com/saldovault/app/AccountMaestroPhase.kt": "027a617e97aedef2f8368fe3ff33b03fbd9fa01fe40c421242f43e4937b03407",
+    "app/src/main/java/com/saldovault/app/integration/CardStatements.kt": "8072986617e07a393e7b43377b16f8bd88417cac37ab5a5073764b68baaaa9da"
+  },
+  "suspectedFailure": "repeatedAllocationUndoPreservesOriginalHistoryAndMoney; not yet executed",
+  "explicitLaterPhases": [
+    "prepareAllocationJourney",
+    "verifyAllocationsBeforeReversal",
+    "verifyReopenedStatementJourney"
+  ],
+  "releaseAuthorized": false
+}

@@ -33,7 +33,8 @@ class CardStatements(private val repo:VaultRepository) {
     }
     suspend fun unlink(statement:String,allocation:String)=repo.db.withTransaction {
         val row=requireNotNull(repo.dao.document(statement));require(row.kind=="statement");val j=JSONObject(row.payload)
-        val a=j.getJSONArray("allocations").objects().first { it.getString("id")==allocation };a.put("voided",true).put("voidedAt",System.currentTimeMillis())
+        val a=j.getJSONArray("allocations").objects().first { it.getString("id")==allocation };if(a.optBoolean("voided"))return@withTransaction
+        a.put("voided",true).put("voidedAt",System.currentTimeMillis())
         repo.dao.document(row.copy(payload=j.toString(),updatedAt=System.currentTimeMillis()))
     }
     companion object {

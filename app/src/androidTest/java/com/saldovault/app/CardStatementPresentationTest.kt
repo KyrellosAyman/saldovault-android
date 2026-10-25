@@ -73,6 +73,25 @@ class CardStatementPresentationTest {
         ui.runOnUiThread { state=sample(Long.MIN_VALUE) };ui.waitForIdle()
         ui.onNodeWithText("Current debt: \u206692233720368547758.08 EGP\u2069").performScrollTo().assertIsDisplayed()
     }
+    @Test fun voidedAndReversedAllocationHistoryIsExplicitInFourModes() {
+        val today=LocalDate.now(ZoneId.of("Africa/Cairo"));val failures=mutableListOf<String>()
+        val payment=JournalEntry("qa-repayment","qa-repayment",EntryKind.TRANSFER,Instant.parse("2026-10-24T12:00:00Z"),"Synthetic repayment",listOf(Posting("qa-bank",-50,Currency.EGP),Posting("qa-card",50,Currency.EGP)))
+        for(language in listOf(false,true))for(theme in listOf(true,false))for(reversed in listOf(false,true)) {
+            val history=org.json.JSONArray().put(JSONObject().put("id","undone").put("entry",payment.id).put("minor",50).put("at",1).put("voided",true).put("voidedAt",2)).put(JSONObject().put("id","live").put("entry",payment.id).put("minor",50).put("at",3).put("voided",false))
+            val statement=DocumentRow("qa-statement","statement",JSONObject().put("account","qa-card").put("currency","EGP").put("date",today.minusDays(5)).put("due",today.plusDays(5)).put("total",1999).put("minimum",JSONObject.NULL).put("allocations",history).toString())
+            val reversal=payment.copy(id="qa-reversal",idempotencyKey="qa-reversal",kind=EntryKind.REVERSAL,reversesId=payment.id,postings=payment.postings.map { it.copy(signedMinor=-it.signedMinor) })
+            val next=sample(-12345).let { it.copy(accounts=it.accounts+AccountRow("qa-bank","Bank","EGP","ASSET"),entries=it.entries+payment+if(reversed)listOf(reversal)else emptyList(),documents=it.documents+statement) }
+            com.saldovault.app.integration.CardStatements.validate(next);next.entries.forEach { it.validate(next.accounts.map { a->a.domain() }.associateBy { it.id }) }
+            ui.runOnUiThread { ar=language;dark=theme;state=next };ui.waitForIdle()
+            for(label in listOf(if(language)"تخصيص مُلغى: "else"Allocation undone: ",if(reversed){if(language)"سداد معكوس: "else"Payment reversed: "}else{if(language)"المخصص: "else"Allocated: "})) {
+                val text=label+money(50,Currency.EGP)
+                if(ui.onAllNodesWithText(text).fetchSemanticsNodes().size!=1)failures.add("$language/$theme/$reversed missing distinct $label")else ui.onNodeWithText(text).performScrollTo().assertIsDisplayed()
+            }
+            val undo=if(language)"إلغاء التخصيص · إبقاء السداد الفعلي"else"Undo allocation · keep actual payment"
+            if(ui.onAllNodesWithText(undo).fetchSemanticsNodes().size!=if(reversed)0 else 1)failures.add("$language/$theme/$reversed incorrect undo availability")
+        }
+        assertTrue(failures.joinToString(),failures.isEmpty())
+    }
     @Test fun knownZeroAndDueStatesKeepStatementSeparateFromDebtInFourModes() {
         val today=LocalDate.now(ZoneId.of("Africa/Cairo"))
         for(language in listOf(false,true))for(theme in listOf(true,false))for((total,offset) in listOf(0L to 0L,19999L to -1L,15000L to 0L,21000L to 1L)) {
