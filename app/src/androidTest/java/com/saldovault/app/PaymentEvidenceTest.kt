@@ -68,6 +68,55 @@ class PaymentEvidenceTest {
         repeat(2){capture.confirm(id,"bank","food",Money(12500,Currency.EGP),EntryKind.EXPENSE,at,separatePayment=true)}
         assertEquals(75000L,repo.snapshot().balance("bank"));assertEquals(2,repo.snapshot().entries.count { it.kind==EntryKind.EXPENSE })
     }
+    @Test fun lateIdenticalReceiptRequiresReviewInsteadOfPostingAgain()=runBlocking {
+        val receipt="$text ref 6301";capture.approveTemplate("MYBANK",receipt,"bank",Currency.EGP,EntryKind.EXPENSE,"housing")
+        assertEquals(1,capture.ingest(receipt,"sms:old-reference","MYBANK",occurredAt=at.minusSeconds(172800)))
+        val before=repo.snapshot();assertEquals(1,before.entries.count { it.kind==EntryKind.EXPENSE });assertEquals(87500L,before.balance("bank"));assertTrue(before.docs("candidate").isEmpty())
+        assertEquals(1,capture.ingest(receipt,"sms:late-reference","MYBANK",occurredAt=at))
+        val after=repo.snapshot();assertEquals(before.entries.sortedBy { it.id },after.entries.sortedBy { it.id });assertEquals(87500L,after.balance("bank"))
+        val pending=after.docs("candidate").single();assertTrue(JSONObject(pending.payload).getJSONArray("issues").toString().contains("possible_duplicate"));before.docs("source").forEach { assertEquals(it,repo.dao.document(it.id)) }
+        val fingerprint=repo.fingerprint();repeat(3){assertEquals(0,capture.ingest(receipt,"sms:late-reference","MYBANK",occurredAt=at))};assertEquals(fingerprint,repo.fingerprint())
+    }
+    @Test fun pendingAndFinalReceiptsResolveOnlyAfterExplicitReviewInEitherOrder()=runBlocking {
+        for((index,finalFirst) in listOf(false,true).withIndex()) {
+            val units=125+index;val settled=text.replace("125",units.toString())+" ref ${6301+index}";val pending=(if(index==0)"Pending "else"قيد الانتظار ")+settled;val minor=units*100L
+            capture.approveTemplate("MYBANK",settled,"bank",Currency.EGP,EntryKind.EXPENSE,"housing")
+            val balance=repo.snapshot().balance("bank");val count=repo.snapshot().entries.size
+            if(finalFirst)capture.ingest(settled,"link03-final-$index","MYBANK",occurredAt=at)
+            capture.ingest(pending,"link03-pending-$index","MYBANK",occurredAt=at)
+            val draft=repo.snapshot().docs("candidate").single();val j=JSONObject(draft.payload);assertTrue(j.isNull("kind"));assertTrue(j.getJSONArray("issues").toString().contains("not_a_confirmed_payment"))
+            assertEquals(balance-if(finalFirst)minor else 0L,repo.snapshot().balance("bank"))
+            if(!finalFirst)capture.ingest(settled,"link03-final-$index","MYBANK",occurredAt=at)
+            val before=repo.snapshot();assertEquals(count+1,before.entries.size);assertEquals(balance-minor,before.balance("bank"));assertEquals(draft,repo.dao.document(draft.id))
+            val payment=before.entries.single { it.note==settled };repeat(2){capture.confirm(draft.id,"bank","housing",Money(minor,Currency.EGP),EntryKind.EXPENSE,at,payment.id)}
+            val after=repo.snapshot();assertEquals(before.entries.sortedBy { it.id },after.entries.sortedBy { it.id });assertEquals(balance-minor,after.balance("bank"));assertTrue(after.docs("candidate").isEmpty());before.docs("source").forEach { assertEquals(it,repo.dao.document(it.id)) }
+            assertTrue(after.docs("captureLink").any { val link=JSONObject(it.payload);link.getString("entry")==payment.id&&link.getString("evidence")==j.getString("evidence") })
+        }
+    }
+    @Test fun conflictingReceiptDetailsCannotSilentlyChangeExistingMoney()=runBlocking {
+        repo.createAccount("Other bank",Currency.EGP,AccountType.ASSET,50000,PaymentMethod.DEBIT,"5522","other")
+        val receipt="$text ref 6301";capture.approveTemplate("MYBANK",receipt,"bank",Currency.EGP,EntryKind.EXPENSE,"housing");capture.ingest(receipt,"link03-confirmed","MYBANK",occurredAt=at)
+        val original=repo.snapshot();val payment=original.entries.single { it.kind==EntryKind.EXPENSE }
+        val conflicts=listOf(receipt.replace("6301","6302"),receipt.replace("Merchant","OtherMerchant"),receipt.replace("EGP","EUR"),receipt.replace("4821","5522"),"Tomorrow $receipt")
+        for((index,message) in conflicts.withIndex()) {
+            assertEquals(1,capture.ingest(message,"link03-conflict-$index","MYBANK",occurredAt=at));assertEquals(original.entries.sortedBy { it.id },repo.snapshot().entries.sortedBy { it.id });assertEquals(87500L,repo.snapshot().balance("bank"));assertEquals(50000L,repo.snapshot().balance("other"))
+        }
+        assertEquals(5,repo.snapshot().docs("candidate").size);original.docs("source").forEach { assertEquals(it,repo.dao.document(it.id)) }
+        val draft=repo.snapshot().docs("candidate").first();val before=repo.fingerprint()
+        for((account,amount,time) in listOf(Triple("other",Money(12500,Currency.EGP),at),Triple("bank",Money(12500,Currency.USD),at),Triple("bank",Money(12501,Currency.EGP),at),Triple("bank",Money(12500,Currency.EGP),at.minusSeconds(86401)))) {
+            assertTrue(runCatching { capture.confirm(draft.id,account,"housing",amount,EntryKind.EXPENSE,time,payment.id) }.isFailure);assertEquals(before,repo.fingerprint())
+        }
+    }
+    @Test fun recurringSettlementKeepsLinkedSourcesAndRejectsReusingTheBankPayment()=runBlocking {
+        val occurrence=occurrence();capture.ingest(text,"link03-bank","MYBANK",occurredAt=at);val bank=repo.snapshot().entries.single { it.kind==EntryKind.EXPENSE }
+        capture.ingest("I paid EGP 125 debit card ending 4821 for coffee","link03-voice",occurredAt=at);val draft=candidate();capture.confirm(draft,"bank","food",Money(12500,Currency.EGP),EntryKind.EXPENSE,at,bank.id)
+        val originals=repo.snapshot().docs("source");val planning=PlanningService(repo);repeat(2){planning.settle(occurrence,"link03",10000,2000,500,at,bank.id)}
+        val settled=repo.snapshot();assertEquals(87500L,settled.balance("bank"));assertEquals(-490000L,settled.balance("loan"));assertEquals(0L,settled.balance("housing:EGP"));assertEquals(2500L,settled.balance("interest:EGP"));assertEquals(1,settled.entries.count { it.kind==EntryKind.INSTALLMENT });assertEquals(1,settled.entries.count { it.reversesId==bank.id })
+        val payment=settled.entries.single { it.kind==EntryKind.INSTALLMENT };assertEquals(bank.evidenceId,payment.evidenceId);originals.forEach { assertEquals(it,repo.dao.document(it.id)) }
+        val fingerprint=repo.fingerprint();assertTrue(runCatching { planning.settle(occurrence,"reuse",10000,2000,500,at,bank.id) }.isFailure);assertEquals(fingerprint,repo.fingerprint())
+        capture.ingest("Settled $text ref 6301","link03-final-bank","MYBANK",occurredAt=at);val final=candidate();capture.confirm(final,"bank","housing",Money(12500,Currency.EGP),EntryKind.EXPENSE,at,payment.id)
+        val after=repo.snapshot();assertEquals(settled.entries.sortedBy { it.id },after.entries.sortedBy { it.id });assertEquals(2,after.docs("captureLink").size);assertEquals(3,after.docs("source").size);assertEquals(87500L,after.balance("bank"));assertTrue(after.docs("candidate").isEmpty());originals.forEach { assertEquals(it,repo.dao.document(it.id)) }
+    }
     @Test fun bankPaymentCanBeAllocatedToMortgageWithoutSecondDebitAndUndone()=runBlocking {
         val id=occurrence();capture.ingest(text,"sms:bill","MYBANK",occurredAt=at)
         val original=repo.snapshot().entries.single { it.kind==EntryKind.EXPENSE };val planning=PlanningService(repo)

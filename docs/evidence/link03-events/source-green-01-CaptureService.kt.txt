@@ -1,0 +1,136 @@
+package com.saldovault.app.integration
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.provider.Telephony
+import com.saldovault.app.VaultApp
+import com.saldovault.app.data.*
+import com.saldovault.core.*
+import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.Instant
+
+class CaptureService(private val repo:VaultRepository) {
+    suspend fun approveTemplate(sender:String,text:String,account:String,currency:Currency,kind:EntryKind,category:String) {
+        val signature=SmsTemplate.shape(text)
+        repo.dao.document(DocumentRow("sms-template:"+FinancialParser.fingerprint("$sender:$signature"),"smsTemplate",JSONObject().put("sender",sender).put("signature",signature).put("account",account).put("currency",currency.name).put("kind",kind.name).put("category",category).put("enabled",true).toString()))
+    }
+    private fun template(row:DocumentRow):SmsTemplate? {
+        val j=JSONObject(row.payload)
+        if(!j.optBoolean("enabled"))return null
+        return SmsTemplate(j.getString("sender"),j.getString("signature"),j.getString("account"),Currency.valueOf(j.getString("currency")),EntryKind.valueOf(j.getString("kind")),j.getString("category"))
+    }
+    suspend fun ingest(text:String,sourceId:String,sender:String?=null,replaceDraft:Boolean=false,provisional:Boolean=false,occurredAt:Instant=Instant.now()):Int =repo.ledgerTransaction {
+        val evidenceId="source:"+FinancialParser.fingerprint(if(replaceDraft)sourceId else sourceId+":"+text)
+        if(repo.dao.document(evidenceId)!=null&&(!replaceDraft||repo.dao.hasPostedEvidence(evidenceId)||repo.dao.documentsOfKinds(listOf("captureLink")).any { JSONObject(it.payload).getString("evidence")==evidenceId }))return@ledgerTransaction 0
+        val s=repo.metadata(listOf("category","instrument","learned","captureLearning","sender","smsTemplate"))
+        if(sender!=null&&s.docs("sender").none { val j=JSONObject(it.payload);j.optString("sender")==sender&&j.optBoolean("enabled") })return@ledgerTransaction 0
+        val instruments=s.docs("instrument").map { val j=JSONObject(it.payload);val account=j.getString("account");Instrument(account,PaymentMethod.valueOf(j.getString("method")),j.optional("suffix")?.let(Digits::normalize),listOfNotNull(s.accounts.firstOrNull { it.id==account }?.name)+(j.optJSONArray("aliases")?.let { a->(0 until a.length()).map { a.getString(it) } }?:emptyList())) }
+        val learned=s.docs("learned").associate { val j=JSONObject(it.payload);j.getString("phrase") to j.getString("category") }.toMutableMap()
+        val active=repo.dao.activeEntryIds().toHashSet()
+        s.docs("captureLearning").sortedWith(compareBy<DocumentRow> { it.updatedAt }.thenBy { it.id }).forEach { row->val j=JSONObject(row.payload);if(!j.optBoolean("voided")&&j.getString("entry") in active)learned[j.getString("phrase")]=j.getString("category") }
+        val indexId="source-index:"+FinancialParser.fingerprint("$sender:$text")
+        val indexed=if(sender!=null)repo.dao.document(indexId)?.let { JSONObject(it.payload) }else null
+        // Identical receipts can arrive late; keep them reviewable beyond the matching window.
+        val possibleDuplicate=indexed!=null
+        val dateHint=CaptureDates.resolve(text,occurredAt)
+        val eventAt=if(dateHint.issues.isEmpty()&&dateHint.date!=null)CaptureDates.at(dateHint.date!!,occurredAt)else occurredAt
+        val candidates=FinancialParser.parse(text,s.accounts.map { it.domain() },instruments,s.categoryRows(),learned).map { parsed->
+            val c=parsed.copy(issues=parsed.issues+dateHint.issues)
+            val account=c.accountId;val amount=c.amount;val kind=c.kind
+            val ledgerMatch=account!=null&&amount!=null&&kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&repo.possiblePayments(account,amount,kind!!,eventAt).isNotEmpty()
+            if(possibleDuplicate||ledgerMatch)c.copy(issues=c.issues+"possible_duplicate")else c
+        }
+        run {
+            if(repo.dao.document(evidenceId)!=null&&!replaceDraft)return@ledgerTransaction 0
+            if(replaceDraft)repo.dao.documentsByPrefix("candidate","candidate:$evidenceId:%").forEach { repo.dao.deleteDocument(it.id) }
+            repo.dao.document(DocumentRow(evidenceId,"source",JSONObject().put("text",text).put("sender",sender).put("sourceId",sourceId).put("seenAt",occurredAt.toEpochMilli()).toString()))
+            if(sender!=null)repo.dao.document(DocumentRow(indexId,"sourceIndex",JSONObject().put("seenAt",occurredAt.toEpochMilli()).put("evidence",evidenceId).toString()))
+            for((index,c) in candidates.withIndex()) {
+                val key="candidate:$evidenceId:$index"
+                val automatic=if(sender!=null&&!provisional)s.docs("smsTemplate").mapNotNull(::template).mapNotNull { it.trusted(c,sender) }.filter { it.kind==EntryKind.INCOME||s.categoryRows().any { category->category.id==it.categoryId&&category.archivedAt==null } }.distinctBy { listOf(it.accountId,it.categoryId,it.kind) }.singleOrNull()else null
+                if(automatic!=null) {
+                    repo.postPayment(automatic.accountId!!,automatic.categoryId!!,automatic.amount!!.minor,automatic.kind!!,automatic.text,eventAt,key,evidenceId)
+                    repo.dao.document(DocumentRow("capture-result:$key","captureResult",JSONObject().put("evidence",evidenceId).put("status","automatically_posted").put("key",key).toString()))
+                }else repo.dao.document(DocumentRow(key,"candidate",JSONObject().put("evidence",evidenceId).put("provisional",provisional).put("occurredAt",eventAt.toEpochMilli()).put("text",c.text).put("minor",c.amount?.minor).put("currency",c.amount?.currency?.name).put("kind",c.kind?.name).put("method",c.method?.name).put("account",c.accountId).put("category",c.categoryId).put("issues",JSONArray(c.issues.toList())).toString()))
+            }
+        }
+        candidates.size
+    }
+    suspend fun confirm(candidateId:String,account:String,category:String,amount:Money,kind:EntryKind,at:Instant,existingEntryId:String?=null,separatePayment:Boolean=false,approve:Boolean=false)=repo.ledgerTransaction {
+        val row=repo.dao.document(candidateId)?:return@ledgerTransaction
+        require(row.kind=="candidate")
+        if(repo.dao.countKey(candidateId)>0||repo.dao.document("capture-link:$candidateId")!=null){repo.dao.deleteDocument(candidateId);return@ledgerTransaction}
+        val j=JSONObject(row.payload);require(!j.optBoolean("provisional",false));require(amount.minor>0&&kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))
+        if(kind==EntryKind.EXPENSE)require(repo.metadata(listOf("category")).categoryRows().any { it.id==category&&it.archivedAt==null }) { "Choose an active category" }
+        val a=repo.dao.accounts().first { it.id==account };require(a.currency==amount.currency.name&&!a.archived)
+        require(at<=Instant.now().plusSeconds(60))
+        val matches=repo.possiblePayments(account,amount,kind,at)
+        if(existingEntryId!=null) {
+            require(matches.any { it.id==existingEntryId }){"The selected record changed. Review it again."}
+            val review=JSONObject().put("account",account).put("category",category).put("minor",amount.minor).put("currency",amount.currency.name).put("kind",kind.name).put("occurredAt",at.toEpochMilli())
+            repo.dao.document(DocumentRow("capture-link:$candidateId","captureLink",JSONObject().put("entry",existingEntryId).put("evidence",j.getString("evidence")).put("candidate",candidateId).put("review",review).toString()))
+        }else {
+            require(matches.isEmpty()||separatePayment){"A similar payment already exists. Link it or confirm this was a separate payment."}
+            repo.postPayment(account,category,amount.minor,kind,j.getString("text"),at,candidateId,j.getString("evidence"))
+        }
+        if(approve)repo.dao.document(j.getString("evidence"))?.let { sourceRow->val source=JSONObject(sourceRow.payload);source.optional("sender")?.let { sender->approveTemplate(sender,j.getString("text"),account,amount.currency,kind,if(kind==EntryKind.INCOME)"income"else category) } }
+        if(kind==EntryKind.EXPENSE) {
+            val entry=existingEntryId?:requireNotNull(repo.dao.entryByKey(candidateId)).id
+            val previous=repo.dao.documentsOfKinds(listOf("captureLearning")).maxOfOrNull { it.updatedAt }?:0
+            val savedAt=maxOf(System.currentTimeMillis(),Math.incrementExact(previous));require(savedAt<Long.MAX_VALUE-1)
+            repo.dao.document(DocumentRow("capture-learning:$candidateId","captureLearning",JSONObject().put("entry",entry).put("evidence",j.getString("evidence")).put("phrase",CategoryResolver.normalize(j.getString("text"))).put("category",category).toString(),savedAt))
+        }
+        repo.dao.deleteDocument(candidateId)
+    }
+    suspend fun unlink(linkId:String)=repo.ledgerTransaction {
+        val row=requireNotNull(repo.dao.document(linkId));require(row.kind=="captureLink")
+        val link=JSONObject(row.payload)
+        if(link.optBoolean("voided"))return@ledgerTransaction
+        link.optional("candidate")?.let { require(linkId=="capture-link:$it") }
+        val evidence=link.getString("evidence");val source=requireNotNull(repo.dao.document(evidence));require(source.kind=="source")
+        val original=JSONObject(source.payload)
+        // Older links have no reviewed fields; reopen them unresolved rather than guessing money.
+        val review=link.optJSONObject("review")?.let { JSONObject(it.toString()) }?:JSONObject().put("occurredAt",original.optLong("seenAt",source.updatedAt))
+        review.put("text",original.getString("text")).put("evidence",evidence).put("provisional",false).put("issues",JSONArray().put("link_removed"))
+        val candidate="candidate:$evidence:unlinked:"+FinancialParser.fingerprint(linkId)
+        require(repo.dao.document(candidate)==null)
+        val now=System.currentTimeMillis()
+        repo.dao.document(DocumentRow(candidate,"candidate",review.toString(),now))
+        repo.dao.document(row.copy(payload=link.put("voided",true).put("voidedAt",now).toString(),updatedAt=now))
+        link.optional("candidate")?.let { id->repo.dao.document("capture-learning:$id")?.let { learning->
+            require(learning.kind=="captureLearning")
+            val p=JSONObject(learning.payload);require(p.getString("entry")==link.getString("entry")&&p.getString("evidence")==evidence)
+            repo.dao.document(learning.copy(payload=p.put("voided",true).put("voidedAt",now).toString(),updatedAt=learning.updatedAt))
+        } }
+    }
+    suspend fun importEnabledMessages(context:Context):Int {
+        check(context.checkSelfPermission(android.Manifest.permission.READ_SMS)==PackageManager.PERMISSION_GRANTED){"SMS read permission is required"}
+        val senders=repo.snapshot().docs("sender").mapNotNull { val j=JSONObject(it.payload);if(j.optBoolean("enabled"))j.getString("sender")else null }
+        if(senders.isEmpty())return 0
+        var count=0
+        val since=Instant.now().minusSeconds(30*86400).toEpochMilli()
+        val selection="date >= ? AND address IN (${senders.joinToString(","){"?"}})"
+        context.contentResolver.query(Telephony.Sms.Inbox.CONTENT_URI,arrayOf("address","body","date"),selection,(listOf(since.toString())+senders).toTypedArray(),"date ASC")?.use { cursor->
+            var read=0
+            while(cursor.moveToNext()&&read++<5000)count+=ingest(cursor.getString(1),"sms:${cursor.getLong(2)}",cursor.getString(0),occurredAt=Instant.ofEpochMilli(cursor.getLong(2)))
+        }
+        return count
+    }
+}
+class FinancialSmsReceiver:BroadcastReceiver() {
+    override fun onReceive(context:Context,intent:Intent) {
+        if(intent.action!=Telephony.Sms.Intents.SMS_RECEIVED_ACTION)return
+        val result=goAsync();val app=context.applicationContext as VaultApp
+        app.scope.launch {
+            try {
+                val parts=Telephony.Sms.Intents.getMessagesFromIntent(intent)
+                if(parts.isNotEmpty())CaptureService(app.repository).ingest(parts.joinToString(""){it.messageBody},"sms:${parts.first().timestampMillis}",parts.first().originatingAddress,occurredAt=Instant.ofEpochMilli(parts.first().timestampMillis))
+            }catch(e:Exception) { runCatching { app.repository.setting("captureAttention","A financial message could not be processed. Check the source message before entering it manually.") } }
+            finally { result.finish() }
+        }
+    }
+}

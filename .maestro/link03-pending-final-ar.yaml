@@ -1,0 +1,42 @@
+appId: com.saldovault.app
+name: Explicit Arabic review links authorization to settled payment once
+---
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: المزيد
+- tapOn: مراجعة المعاملات
+- assertVisible: Pending Paid EGP 0.03 cash via Cypress for coffee ref 6301
+- takeScreenshot: ${ARTIFACT_DIR}/ar-pending-original-review
+- tapOn: نوع المعاملة
+- tapOn: مصروف
+- scrollUntilVisible:
+    element: ربط بمعاملة موجودة
+    direction: DOWN
+- tapOn: ربط بمعاملة موجودة
+- tapOn: '[0-9]{4}-[0-9]{2}-[0-9]{2} · Paid EGP 0.03 cash via Cypress for coffee ref 6301'
+- assertVisible: '[0-9]{4}-[0-9]{2}-[0-9]{2} · Paid EGP 0.03 cash via Cypress for coffee ref 6301'
+- scrollUntilVisible:
+    element: ربط دون تكرار المبلغ
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/ar-explicit-settlement-link
+- doubleTapOn: ربط دون تكرار المبلغ
+- assertVisible: تمت المراجعة. لا توجد معاملات معلقة.
+- tapOn: السجل
+- tapOn:
+    text: Paid EGP 0.03 cash via Cypress for coffee ref 6301
+    index: 0
+- scrollUntilVisible:
+    element: Pending Paid EGP 0.03 cash via Cypress for coffee ref 6301
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/ar-both-original-receipts
+- tapOn: تم
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back

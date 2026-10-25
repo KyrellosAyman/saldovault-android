@@ -1,0 +1,15 @@
+appId: com.saldovault.app
+name: Pending bank receipt stays in review before settlement
+---
+- tapOn: More
+- tapOn: Review inbox
+- assertVisible: Pending Paid EGP 0.03 cash via Cypress for coffee ref 6301
+- assertVisible: Choose
+- takeScreenshot: ${ARTIFACT_DIR}/en-pending-receipt-review
+- scrollUntilVisible:
+    element: Confirm actual entry
+    direction: DOWN
+- tapOn: Confirm actual entry
+- assertVisible: Choose
+- assertVisible: Pending Paid EGP 0.03 cash via Cypress for coffee ref 6301
+- takeScreenshot: ${ARTIFACT_DIR}/en-pending-confirm-disabled

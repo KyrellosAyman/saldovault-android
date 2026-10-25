@@ -1,0 +1,240 @@
+package com.saldovault.app.data
+
+import androidx.room.withTransaction
+import com.saldovault.core.*
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.Instant
+import java.util.UUID
+import java.math.BigInteger
+
+private class LedgerWrite(val database:VaultDatabase):AbstractCoroutineContextElement(Key) {
+    companion object Key:CoroutineContext.Key<LedgerWrite>
+    val accounts=mutableSetOf<String>()
+}
+
+/** Corrections can briefly exceed the range between their reversal and replacement. */
+internal suspend fun <T> VaultRepository.ledgerTransaction(block:suspend ()->T):T=db.withTransaction {
+    if(currentCoroutineContext()[LedgerWrite]?.database===db)return@withTransaction block()
+    val write=LedgerWrite(db)
+    withContext(write) {
+        val result=block()
+        write.accounts.forEach { account->
+            require(dao.accountAmounts(account).sumOf { BigInteger.valueOf(it) }.bitLength()<=63) { "Balance exceeds supported integer range" }
+        }
+        result
+    }
+}
+
+data class VaultState(val accounts:List<AccountRow> = emptyList(),val entries:List<JournalEntry> = emptyList(),val documents:List<DocumentRow> = emptyList()) {
+    fun docs(kind:String)=documents.filter { it.kind==kind }
+    fun setting(id:String,default:String)=documents.firstOrNull { it.id=="setting:$id" }?.payload?:default
+    fun fxSnapshots()=docs("fx").mapNotNull { runCatching { JsonCodec.readFx(JSONObject(it.payload)) }.getOrNull() }
+    fun latestFx()=fxSnapshots().maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
+    fun tags(id:String):List<String> = documents.firstOrNull { it.id=="entrymeta:$id" }?.let { row->val a=JSONObject(row.payload).getJSONArray("tags");(0 until a.length()).map(a::getString) }?:emptyList()
+    fun balance(id:String)=Ledger.balance(id,entries)
+    fun currentValuation(target:Currency)=Valuator.total(accounts.filter { it.type in listOf("ASSET","LIABILITY") }.map { Money(balance(it.id),Currency.valueOf(it.currency)) },target,latestFx())
+    fun categoryRows():List<Category> = docs("category").map { val j=JSONObject(it.payload);Category(it.id,j.getString("en"),j.getString("ar"),j.getString("icon"),j.getString("accent"),(0 until j.getJSONArray("aliases").length()).map { n->j.getJSONArray("aliases").getString(n) },j.optional("parent"),j.optString("notes"),if(j.has("archivedAt")&&!j.isNull("archivedAt"))j.getLong("archivedAt")else null,j.optInt("revision",1)) }
+}
+class VaultRepository(val db:VaultDatabase) {
+    val dao=db.dao()
+    val state=combine(dao.observeAccounts(),dao.observeEntries(),dao.observeDocuments()) { a,e,d -> VaultState(a,e.map { it.domain() },d) }
+    suspend fun snapshot()=VaultState(dao.accounts(),dao.entries().map { it.domain() },dao.documents())
+    suspend fun metadata(kinds:List<String>)=VaultState(dao.accounts(),emptyList(),dao.documentsOfKinds(kinds))
+    suspend fun setting(id:String,value:String)=dao.document(DocumentRow("setting:$id","setting",value))
+    suspend fun possiblePayments(account:String,amount:Money,kind:EntryKind,at:Instant)=RecordMatcher.possible(dao.activePayments(account,kind.name,at.minusSeconds(86400).toEpochMilli(),at.plusSeconds(86400).toEpochMilli()).map { it.domain() },account,amount,kind,at)
+    suspend fun seed()=db.withTransaction {
+        if(dao.document("setting:initialized")!=null)return@withTransaction
+        for(c in Currency.entries) {
+            dao.account(AccountRow(Ledger.clearingId(c),"FX clearing",c.name,"CLEARING"))
+            dao.account(AccountRow("equity:$c","Opening equity",c.name,"EQUITY"))
+            dao.account(AccountRow("income:$c","Income",c.name,"INCOME"))
+        }
+        val list=listOf(
+            Category("food","Food & dining","الطعام والمطاعم","🍽","#D9B76A",listOf("coffee","dinner","lunch","restaurant","مطعم","قهوة","غداء","عشاء")),
+            Category("groceries","Groceries","البقالة","🛒","#66D0AE",listOf("supermarket","groceries","carrefour","بقالة","سوبر ماركت","كارفور")),
+            Category("transport","Transport","المواصلات","🚗","#8DB7F2",listOf("taxi","uber","fuel","transport","تاكسي","اوبر","بنزين","مواصلات")),
+            Category("utilities","Bills & utilities","الفواتير والخدمات","⚡","#E7A36D",listOf("electricity","internet","water bill","كهرباء","انترنت","إنترنت","فاتورة")),
+            Category("health","Health","الصحة","♥","#E69BB5",listOf("pharmacy","doctor","clinic","صيدلية","دكتور","عيادة")),
+            Category("housing","Housing & mortgage","السكن والقسط العقاري","⌂","#D9B76A",listOf("mortgage","rent","قسط","ايجار","إيجار")),
+            Category("subscriptions","Subscriptions","الاشتراكات","↻","#BAA1E4",listOf("subscription","netflix","اشتراك")),
+            Category("interest","Interest & fees","الفوائد والرسوم","%","#E7A36D",listOf("interest","fee","فوائد","رسوم"))
+        )
+        for(cat in list)saveCategoryInside(cat)
+        dao.document(DocumentRow("setting:initialized","setting","true"))
+    }
+    private suspend fun saveCategoryInside(c:Category) {
+        val normalized=c.copy(arabic=c.arabic.ifBlank { c.english })
+        CategoryRules.validate(normalized,metadata(listOf("category")).categoryRows())
+        if(c.icon.startsWith("asset:"))require(dao.document(c.icon)?.kind=="categoryasset") { "Personal icon is missing" }
+        dao.document(DocumentRow(c.id,"category",JSONObject().put("en",c.english).put("ar",c.arabic.ifBlank { c.english }).put("icon",c.icon).put("accent",c.accent).put("aliases",JSONArray(c.aliases)).put("parent",c.parentId).put("notes",c.notes).put("archivedAt",c.archivedAt).put("revision",c.revision).toString()))
+        for(cur in Currency.entries)if(dao.accounts().none { it.id=="${c.id}:$cur" })dao.account(AccountRow("${c.id}:$cur",c.english,cur.name,"EXPENSE"))
+    }
+    suspend fun saveCategory(c:Category)=db.withTransaction {
+        val old=dao.document(c.id)
+        if(old!=null){val previous=JSONObject(old.payload);val revision=previous.optInt("revision",1);dao.document(DocumentRow("categoryRevision:${c.id}:$revision","categoryRevision",old.payload));saveCategoryInside(c.copy(revision=Math.incrementExact(revision)))}else saveCategoryInside(c)
+    }
+    suspend fun archiveCategory(id:String,archived:Boolean)=db.withTransaction {
+        val s=metadata(listOf("category","recurring"));val category=s.categoryRows().first { it.id==id }
+        require(!archived||s.docs("recurring").none { JSONObject(it.payload).getString("category")==id&&JSONObject(it.payload).optBoolean("active",true) }) { "Pause recurring expenses before archiving their category" }
+        saveCategory(category.copy(archivedAt=if(archived)System.currentTimeMillis()else null))
+    }
+    suspend fun createAccount(name:String,currency:Currency,type:AccountType,opening:Long,method:PaymentMethod?,suffix:String?,id:String=UUID.randomUUID().toString())=ledgerTransaction {
+        require(id.isNotBlank()&&name.isNotBlank()&&name.length<=80&&type in Ledger.userTypes)
+        val cleanSuffix=suffix?.let(Digits::normalize)?.trim()?.ifBlank { null }
+        require(cleanSuffix==null||Regex("\\d{4}").matches(cleanSuffix)) { "Use only the last four card digits." }
+        val row=AccountRow(id,name.trim(),currency.name,type.name)
+        method?.let { Instrument(id,it,cleanSuffix).validate(row.domain()) }
+        dao.accounts().firstOrNull { it.id==id }?.let { existing->
+            val initial=dao.entryWithPostingsByKey("opening:$id")
+            val sameOpening=if(opening==0L)initial==null else initial?.entry?.kind==EntryKind.OPENING.name&&initial.postings.singleOrNull { it.accountId==id }?.signedMinor==opening
+            val instrument=dao.document("instrument:$id")?.let { JSONObject(it.payload) }
+            val sameInstrument=if(method==null)instrument==null else instrument!=null&&instrument.optString("account")==id&&instrument.optString("method")==method.name&&instrument.optional("suffix")?.let(Digits::normalize)?.ifBlank { null }==cleanSuffix
+            require(existing.copy(archived=false)==row&&sameOpening&&sameInstrument) { "This account was already saved with different details. Open it from Accounts." }
+            return@ledgerTransaction
+        }
+        dao.account(row)
+        if(method!=null)saveInstrument("instrument:$id",Instrument(id,method,cleanSuffix))
+        if(opening!=0L) {
+            val at=Instant.now();val e=JournalEntry(UUID.randomUUID().toString(),"opening:$id",EntryKind.OPENING,at,"Opening balance",listOf(Posting(id,opening,currency),Posting("equity:$currency",Math.negateExact(opening),currency)))
+            postInside(e)
+        }
+    }
+    suspend fun saveInstrument(id:String,instrument:Instrument)=db.withTransaction {
+        require(id.startsWith("instrument:")&&id.length>"instrument:".length)
+        val existing=dao.document(id)
+        require(existing==null||existing.kind=="instrument"&&JSONObject(existing.payload).getString("account")==instrument.accountId)
+        val account=requireNotNull(dao.accounts().firstOrNull { it.id==instrument.accountId })
+        require(!account.archived) { "Restore the account before editing its payment methods." }
+        val saved=instrument.copy(suffix=instrument.suffix?.let(Digits::normalize)?.trim()?.ifBlank { null },aliases=instrument.aliases.map(String::trim).filter(String::isNotBlank).distinct())
+        saved.validate(account.domain())
+        val payload=JSONObject().put("account",saved.accountId).put("method",saved.method.name).put("suffix",saved.suffix).put("aliases",JSONArray(saved.aliases)).toString()
+        if(existing?.payload!=payload)dao.document(DocumentRow(id,"instrument",payload))
+    }
+    private suspend fun postInside(entry:JournalEntry) {
+        if(dao.countKey(entry.idempotencyKey)>0)return
+        entry.validate(dao.accounts().map { it.domain() }.associateBy { it.id })
+        requireNotNull(currentCoroutineContext()[LedgerWrite]).accounts.addAll(entry.postings.map { it.accountId })
+        dao.entry(EntryRow(entry.id,entry.idempotencyKey,entry.kind.name,entry.occurredAt.toEpochMilli(),entry.note,entry.fxSnapshotId,entry.evidenceId,entry.reversesId))
+        dao.postings(entry.postings.mapIndexed { index,p -> PostingRow("${entry.id}:$index",entry.id,p.accountId,p.signedMinor,p.currency.name,p.categoryId) })
+    }
+    suspend fun post(entry:JournalEntry)=ledgerTransaction { postInside(entry) }
+    suspend fun split(accountId:String,parts:List<Pair<String,Long>>,note:String,at:Instant,key:String)=ledgerTransaction {
+        val s=metadata(listOf("fx","category"));val account=s.accounts.first { it.id==accountId }.domain()
+        require(parts.all { part->s.categoryRows().any { it.id==part.first&&it.archivedAt==null } }) { "Choose an active category" }
+        val categories=parts.map { (id,n)->s.accounts.first { it.id=="$id:${account.currency}" }.domain() to Money(n,account.currency) }
+        val fx=s.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
+        postInside(Ledger.splitPayment(UUID.randomUUID().toString(),key,account,categories,at,note,fx?.id))
+    }
+    suspend fun reconcile(accountId:String,actual:Long,reason:String)=ledgerTransaction {
+        require(reason.isNotBlank()){"A statement reference or reason is required"}
+        val s=snapshot();val a=s.accounts.first { it.id==accountId }.domain();val equity=s.accounts.first { it.id=="equity:${a.currency}" }.domain()
+        Ledger.reconcile(UUID.randomUUID().toString(),UUID.randomUUID().toString(),a,equity,s.balance(accountId),Money(actual,a.currency),Instant.now(),reason)?.let { postInside(it) }
+    }
+    suspend fun reverse(entryId:String,reason:String)=ledgerTransaction {
+        require(reason.isNotBlank())
+        val s=snapshot();val e=s.entries.first { it.id==entryId }
+        require(e.kind!=EntryKind.REVERSAL && s.entries.none { it.reversesId==entryId }){"This record has already been reversed"}
+        require(s.docs("occurrence").none { e.idempotencyKey.startsWith(it.id+":") }){"Correct the actual installment allocation before reversing this payment"}
+        postInside(e.reversal("reverse:$entryId",e.occurredAt).copy(note="Reversed: $reason"))
+    }
+    suspend fun archiveAccount(id:String,archived:Boolean)=db.withTransaction {
+        val a=dao.accounts().first { it.id==id };require(a.type in listOf("ASSET","LIABILITY"))
+        require(!archived||snapshot().docs("recurring").none { JSONObject(it.payload).getString("account")==id&&JSONObject(it.payload).optBoolean("active",true) }){"Pause recurring expenses before archiving their account"}
+        dao.updateAccount(a.copy(archived=archived))
+    }
+    suspend fun postPayment(accountId:String,categoryId:String,amount:Long,kind:EntryKind,note:String,at:Instant,key:String=UUID.randomUUID().toString(),evidence:String?=null,tags:List<String> = emptyList()) =ledgerTransaction {
+        if(dao.countKey(key)>0)return@ledgerTransaction
+        val state=metadata(listOf("fx","category"));if(kind==EntryKind.EXPENSE)require(state.categoryRows().any { it.id==categoryId&&it.archivedAt==null }) { "Choose an active category" };val a=state.accounts.first { it.id==accountId }.domain();val id=if(kind==EntryKind.INCOME)"income:${a.currency}" else "$categoryId:${a.currency}"
+        val category=state.accounts.first { it.id==id }.domain()
+        val quote=state.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
+        postInside(Ledger.payment(UUID.randomUUID().toString(),key,a,category,Money(amount,a.currency),kind,note,at,quote?.id,evidence))
+        if(tags.isNotEmpty())setEntryTags(requireNotNull(dao.entryByKey(key)).id,tags)
+    }
+    suspend fun saveFx(f:FxSnapshot)=db.withTransaction {
+        require(f.acceptsAfter(metadata(listOf("fx")).latestFx())) { "Older FX snapshot rejected" }
+        val previous=dao.document(f.id)?.let { JsonCodec.readFx(JSONObject(it.payload)) }
+        if(previous?.perUsd==f.perUsd)return@withTransaction
+        // Providers can revise the same effective timestamp. Never rewrite a rate used by history.
+        val stored=if(previous!=null)f.copy(id=f.id+":revision:"+FinancialParser.fingerprint(f.perUsd.entries.sortedBy { it.key.name }.joinToString { "${it.key}:${it.value.toPlainString()}" }).take(16))else f
+        val existing=dao.document(stored.id)
+        if(existing==null)dao.document(DocumentRow(stored.id,"fx",JsonCodec.fx(stored).toString()))
+    }
+    suspend fun restoreEpoch():String=db.withTransaction {
+        dao.document("device:restoreEpoch")?.payload?:UUID.randomUUID().toString().also { dao.document(DocumentRow("device:restoreEpoch","device",it)) }
+    }
+    suspend fun exportJson():ByteArray=db.withTransaction { val s=snapshot();JSONObject().put("schema",1).put("package","com.saldovault.app").put("created",System.currentTimeMillis()).put("audioIncluded",false)
+        .put("accounts",JSONArray(s.accounts.map { JSONObject().put("id",it.id).put("name",it.name).put("currency",it.currency).put("type",it.type).put("archived",it.archived) }))
+        .put("entries",JSONArray(s.entries.map(JsonCodec::entry)))
+        .put("documents",JSONArray(s.documents.filter { it.kind!="voicechunk"&&it.kind!="device"&& !it.id.startsWith("device:") }.map { row->val payload=if(row.kind=="voice")JSONObject(row.payload).put("status","restored").put("audioIncluded",false).toString()else row.payload;JSONObject().put("id",row.id).put("kind",row.kind).put("payload",payload).put("updatedAt",row.updatedAt) })).toString().toByteArray() }
+    suspend fun restoreJson(bytes:ByteArray,expectedFingerprint:String?=null)=db.withTransaction {
+        if(expectedFingerprint!=null)require(fingerprint()==expectedFingerprint) { "Your records changed while the backup was being checked. Nothing was replaced. Retry restore." }
+        val j=JSONObject(String(bytes,Charsets.UTF_8));require(j.getInt("schema")==1&&j.getString("package")=="com.saldovault.app")
+        val accounts=j.getJSONArray("accounts").objects().map { AccountRow(it.getString("id"),it.getString("name"),Currency.valueOf(it.getString("currency")).name,AccountType.valueOf(it.getString("type")).name,it.getBoolean("archived")) }
+        val entries=j.getJSONArray("entries").objects().map(JsonCodec::readEntry)
+        require(accounts.map { it.id }.distinct().size==accounts.size&&entries.map { it.idempotencyKey }.distinct().size==entries.size&&entries.map { it.id }.distinct().size==entries.size)
+        val map=accounts.map { it.domain() }.associateBy { it.id };entries.forEach { it.validate(map.mapValues { (_,a)->a.copy(archived=false) }) }
+        val balances=mutableMapOf<String,BigInteger>()
+        entries.forEach { e->e.postings.forEach { p->balances[p.accountId]=(balances[p.accountId]?:BigInteger.ZERO)+BigInteger.valueOf(p.signedMinor) } }
+        require(balances.values.all { it.bitLength()<=63 }) { "Balance exceeds supported integer range" }
+        val docs=j.getJSONArray("documents").objects().map { DocumentRow(it.getString("id"),it.getString("kind"),it.getString("payload"),it.getLong("updatedAt")) }
+        require(docs.map { it.id }.distinct().size==docs.size&&docs.none { it.kind=="device"||it.id.startsWith("device:") })
+        val restored=VaultState(accounts,entries,docs)
+        val fxIds=restored.fxSnapshots().map { it.id }.toSet()
+        require(restored.docs("fx").all { it.id==JsonCodec.readFx(JSONObject(it.payload)).id })
+        require(entries.all { it.fxSnapshotId==null||it.fxSnapshotId in fxIds }){"Backup references missing exchange rates"}
+        val categories=restored.categoryRows();CategoryRules.validateAll(categories)
+        docs.filter { it.kind=="categoryasset" }.forEach { CategoryAssets.validate(it) }
+        val assetIds=docs.filter { it.kind=="categoryasset" }.map { it.id }.toSet()
+        val categoryIds=categories.onEach { c->
+            if(c.icon.startsWith("asset:"))require(c.icon in assetIds) { "Backup references a missing personal icon" }
+            Currency.entries.forEach { cur->require(map["${c.id}:$cur"]?.type==AccountType.EXPENSE) }
+        }.map { it.id }.toSet()
+        require(restored.setting("currency","EGP") in Currency.entries.map { it.name }&&restored.setting("language","en") in listOf("en","ar")&&restored.setting("theme","dark") in listOf("dark","light","system"))
+        docs.forEach { row->require(row.id.isNotBlank()&&row.kind.isNotBlank());when(row.kind){
+            "fx"->JsonCodec.readFx(JSONObject(row.payload))
+            "instrument"->{val instrument=JsonCodec.readInstrument(JSONObject(row.payload));instrument.validate(requireNotNull(map[instrument.accountId]))}
+            "recurring"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString("account")]);require(a.currency.name==p.getString("currency")&&p.getLong("minor")>0&&p.getString("category") in categoryIds);com.saldovault.app.integration.PlanCodec.recurrence(row.id,p).dateAt(0)}
+            "occurrence"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString("account")]);require(a.currency.name==p.getString("currency")&&p.getString("category") in categoryIds);com.saldovault.app.integration.PlanCodec.installment(row.id,p).remaining()}
+            "budgets","goals"->{val p=JSONObject(row.payload);Currency.valueOf(p.getString("currency"));require(p.getLong("target")>0&&p.getString("name").isNotBlank());p.optional("account")?.let { account->require(map[account]?.type in Ledger.userTypes);if(row.kind=="goals")require(map[account]?.currency?.name==p.getString("currency")&&map[account]?.type==AccountType.ASSET) };p.optional("category")?.let { require(it in categoryIds) };if(row.kind=="goals")require(p.optLong("allocated",0) in 0..p.getLong("target"))}
+            "captureLink"->{
+                val p=JSONObject(row.payload)
+                require(entries.any { it.id==p.getString("entry") }&&docs.any { it.id==p.getString("evidence")&&it.kind=="source" })
+                p.optional("candidate")?.let { candidate->
+                    require(row.id=="capture-link:$candidate")
+                    docs.firstOrNull { it.id=="capture-learning:$candidate" }?.let { learning->
+                        require(learning.kind=="captureLearning")
+                        val l=JSONObject(learning.payload);require(l.getString("entry")==p.getString("entry")&&l.getString("evidence")==p.getString("evidence")&&l.optBoolean("voided")==p.optBoolean("voided"))
+                    }
+                }
+                if(p.has("voided")){require(p.get("voided") is Boolean);if(p.getBoolean("voided"))require(p.getLong("voidedAt")>=0)}
+                if(p.has("review")) {
+                    val r=p.getJSONObject("review");val a=requireNotNull(map[r.getString("account")])
+                    require(p.getString("candidate").isNotBlank()&&a.currency.name==r.getString("currency")&&r.getLong("minor")>0&&r.getString("kind") in listOf("EXPENSE","INCOME","REFUND")&&!r.has("text"))
+                    r.getLong("occurredAt");if(r.getString("kind")=="EXPENSE")require(r.getString("category") in categoryIds)
+                }
+            }
+            "captureLearning"->{
+                val p=JSONObject(row.payload)
+                require(entries.any { it.id==p.getString("entry") }&&p.getString("category") in categoryIds&&p.getString("phrase").isNotBlank()&&p.getString("phrase")==CategoryResolver.normalize(p.getString("phrase"))&&docs.any { it.id==p.getString("evidence")&&it.kind=="source" }&&row.updatedAt>=0&&row.updatedAt<Long.MAX_VALUE-1)
+                if(p.has("voided")){require(p.get("voided") is Boolean);if(p.getBoolean("voided"))require(p.getLong("voidedAt")>=0)}
+            }
+            "entrymeta"->{val p=JSONObject(row.payload);require(p.getString("entry") in entries.map { it.id });val a=p.getJSONArray("tags");EntryTags.validate((0 until a.length()).map(a::getString))}
+            "correction"->{val p=JSONObject(row.payload);require(entries.any { it.id==p.getString("original") }&&entries.any { it.id==p.getString("corrected") })}
+            "voicechunk"->error("Device-specific audio paths are not a portable backup")
+        } }
+        com.saldovault.app.integration.CardStatements.validate(restored)
+        restored.docs("budgets").forEach { com.saldovault.app.integration.BudgetPlans.validate(it) }
+        dao.clearPostings();dao.clearEntries();dao.clearAccounts();dao.clearDocuments()
+        accounts.forEach { dao.account(it) }
+        // Validate archived historical entries without altering the restored account archive state.
+        entries.forEach { e -> dao.entry(EntryRow(e.id,e.idempotencyKey,e.kind.name,e.occurredAt.toEpochMilli(),e.note,e.fxSnapshotId,e.evidenceId,e.reversesId));dao.postings(e.postings.mapIndexed { index,p->PostingRow("${e.id}:$index",e.id,p.accountId,p.signedMinor,p.currency.name,p.categoryId) }) }
+        docs.forEach { dao.document(it) }
+        dao.document(DocumentRow("device:restoreEpoch","device",UUID.randomUUID().toString()))
+    }
+}

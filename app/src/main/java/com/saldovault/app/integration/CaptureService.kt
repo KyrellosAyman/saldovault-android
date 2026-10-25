@@ -34,7 +34,8 @@ class CaptureService(private val repo:VaultRepository) {
         s.docs("captureLearning").sortedWith(compareBy<DocumentRow> { it.updatedAt }.thenBy { it.id }).forEach { row->val j=JSONObject(row.payload);if(!j.optBoolean("voided")&&j.getString("entry") in active)learned[j.getString("phrase")]=j.getString("category") }
         val indexId="source-index:"+FinancialParser.fingerprint("$sender:$text")
         val indexed=if(sender!=null)repo.dao.document(indexId)?.let { JSONObject(it.payload) }else null
-        val possibleDuplicate=indexed!=null&&kotlin.math.abs(indexed.optLong("seenAt",0)-occurredAt.toEpochMilli())<=24*3600*1000L
+        // Identical receipts can arrive late; keep them reviewable beyond the matching window.
+        val possibleDuplicate=indexed!=null
         val dateHint=CaptureDates.resolve(text,occurredAt)
         val eventAt=if(dateHint.issues.isEmpty()&&dateHint.date!=null)CaptureDates.at(dateHint.date!!,occurredAt)else occurredAt
         val candidates=FinancialParser.parse(text,s.accounts.map { it.domain() },instruments,s.categoryRows(),learned).map { parsed->

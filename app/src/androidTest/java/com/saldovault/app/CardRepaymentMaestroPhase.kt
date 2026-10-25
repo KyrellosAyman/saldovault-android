@@ -32,6 +32,46 @@ class CardRepaymentMaestroPhase {
         val bytes=repo.exportJson();val j=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
         return j.put("allDocuments",JSONArray(repo.dao.documents().map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt) }))
     }
+    private val pendingReceipt="Pending Paid EGP 0.03 cash via Cypress for coffee ref 6301"
+    private val finalReceipt="Paid EGP 0.03 cash via Cypress for coffee ref 6301"
+    @Test fun preparePendingReceiptReview():Unit=runBlocking {
+        guard();check(File(context.filesDir,"qa-link02-evidence-verified.json").isFile);val marker=File(context.filesDir,"qa-link03-before.json");check(!marker.exists())
+        val s=repo.snapshot();assertEquals(21,s.entries.size);assertTrue(s.docs("candidate").isEmpty());assertEquals("en",s.setting("language","en"));assertEquals("dark",s.setting("theme","dark"));val cash=s.userAccounts().single { it.name=="ACC01 Cash" }.id;assertEquals(14047L,s.balance(cash))
+        check(repo.dao.document("instrument:qa-link03-cypress")==null&&repo.dao.document("qa-link03-sender")==null);assertTrue(repo.possiblePayments(cash,Money(3,Currency.EGP),EntryKind.EXPENSE,java.time.Instant.now()).isEmpty())
+        val before=snapshot().put("cash",cash);marker.writeText(before.toString())
+        repo.db.withTransaction {
+            repo.saveInstrument("instrument:qa-link03-cypress",Instrument(cash,PaymentMethod.CASH,aliases=listOf("Cypress")))
+            repo.dao.document(DocumentRow("qa-link03-sender","sender",JSONObject().put("sender","CYPRESSBANK").put("enabled",true).toString()))
+            val capture=CaptureService(repo);capture.approveTemplate("CYPRESSBANK",finalReceipt,cash,Currency.EGP,EntryKind.EXPENSE,"food");assertEquals(1,capture.ingest(pendingReceipt,"qa-link03-pending","CYPRESSBANK"))
+            val current=repo.snapshot();assertEquals(s.entries.sortedBy { it.id },current.entries.sortedBy { it.id });val draft=current.docs("candidate").single();val p=JSONObject(draft.payload);assertTrue(p.isNull("kind"));assertEquals(3L,p.getLong("minor"));assertEquals(cash,p.getString("account"));assertEquals(pendingReceipt,p.getString("text"))
+            before.put("pendingCandidate",draft.id).put("pendingEvidence",p.getString("evidence")).put("preparedFingerprint",repo.fingerprint())
+        }
+        marker.writeText(before.toString())
+    }
+    @Test fun deliverFinalReceiptWithoutPostingPending():Unit=runBlocking {
+        guard();val base=JSONObject(File(context.filesDir,"qa-link03-before.json").readText());val checkpoint=File(context.filesDir,"qa-link03-settled.json");check(!checkpoint.exists());assertEquals(base.getString("preparedFingerprint"),repo.fingerprint())
+        val pending=repo.dao.document(base.getString("pendingCandidate"))!!;assertEquals(1,CaptureService(repo).ingest(finalReceipt,"qa-link03-final","CYPRESSBANK"))
+        val s=repo.snapshot();val originals=base.getJSONArray("entries").objects().map(JsonCodec::readEntry);val added=s.entries.filter { e->originals.none { it.id==e.id } };assertEquals(1,added.size);val payment=added.single();assertEquals(EntryKind.EXPENSE,payment.kind);assertEquals(finalReceipt,payment.note);assertEquals(14044L,s.balance(base.getString("cash")));assertEquals(pending,repo.dao.document(pending.id));assertEquals(22,s.entries.size)
+        checkpoint.writeText(JSONObject().put("payment",payment.id).put("entry",JsonCodec.entry(payment)).toString())
+        File(context.filesDir,"qa-link03-settled-summary.json").writeText(JSONObject().put("verified",true).put("entries",22).put("newActualExpenses",1).put("pendingStillInReview",true).put("pendingAmountMinor",3).toString())
+    }
+    @Test fun verifyPendingFinalLinkPreservesOriginalWallet():Unit=runBlocking {
+        guard();val base=JSONObject(File(context.filesDir,"qa-link03-before.json").readText());val checkpoint=JSONObject(File(context.filesDir,"qa-link03-settled.json").readText());val result=File(context.filesDir,"qa-link03-verified.json");check(!result.exists())
+        repo.db.withTransaction {
+            val s=repo.snapshot();assertEquals("en",s.setting("language","en"));assertEquals("dark",s.setting("theme","dark"));assertTrue(s.docs("candidate").isEmpty());assertEquals(22,s.entries.size)
+            val originals=base.getJSONArray("entries").objects().map(JsonCodec::readEntry);val payment=s.entries.single { it.id==checkpoint.getString("payment") };assertEquals(JsonCodec.readEntry(checkpoint.getJSONObject("entry")),payment);assertEquals(originals.sortedBy { it.id },s.entries.filter { it.id!=payment.id }.sortedBy { it.id });assertEquals(base.getJSONArray("accounts").toString(),snapshot().getJSONArray("accounts").toString())
+            val cash=base.getString("cash");val postings=listOf(Posting(cash,-3,Currency.EGP),Posting("food:EGP",3,Currency.EGP,"food:EGP"));val order=compareBy<Posting> { it.accountId }.thenBy { it.signedMinor };assertEquals(postings.sortedWith(order),payment.postings.sortedWith(order));for(a in s.accounts)assertEquals(Math.addExact(Ledger.balance(a.id,originals),postings.filter { it.accountId==a.id }.sumOf { it.signedMinor }),s.balance(a.id))
+            val oldDocs=base.getJSONArray("allDocuments").objects();val oldIds=oldDocs.map { it.getString("id") }.toSet();val added=s.documents.filter { it.id !in oldIds };assertEquals(mapOf("instrument" to 1,"sender" to 1,"smsTemplate" to 1,"source" to 2,"sourceIndex" to 2,"captureResult" to 1,"captureLink" to 1,"captureLearning" to 1),added.groupingBy { it.kind }.eachCount())
+            val link=JSONObject(added.single { it.kind=="captureLink" }.payload);assertEquals(payment.id,link.getString("entry"));assertEquals(base.getString("pendingEvidence"),link.getString("evidence"));assertEquals(base.getString("pendingCandidate"),link.getString("candidate"));assertFalse(link.optBoolean("voided"))
+            val review=link.getJSONObject("review");assertEquals(cash,review.getString("account"));assertEquals("food",review.getString("category"));assertEquals(3L,review.getLong("minor"));assertEquals("EGP",review.getString("currency"));assertEquals("EXPENSE",review.getString("kind"));assertEquals(payment.occurredAt.atZone(java.time.ZoneId.of("Africa/Cairo")).toLocalDate(),java.time.Instant.ofEpochMilli(review.getLong("occurredAt")).atZone(java.time.ZoneId.of("Africa/Cairo")).toLocalDate())
+            val learning=added.single { it.kind=="captureLearning" };val learned=JSONObject(learning.payload);assertEquals("capture-learning:"+base.getString("pendingCandidate"),learning.id);assertEquals(payment.id,learned.getString("entry"));assertEquals(base.getString("pendingEvidence"),learned.getString("evidence"));assertEquals(CategoryResolver.normalize(pendingReceipt),learned.getString("phrase"));assertEquals("food",learned.getString("category"));assertFalse(learned.optBoolean("voided"));assertTrue(learning.updatedAt>=added.single { it.kind=="captureLink" }.updatedAt&&learning.updatedAt<=System.currentTimeMillis())
+            for((id,text) in listOf(base.getString("pendingEvidence") to pendingReceipt,requireNotNull(payment.evidenceId) to finalReceipt)) { val p=JSONObject(repo.dao.document(id)!!.payload);assertEquals(text,p.getString("text"));assertEquals("CYPRESSBANK",p.getString("sender")) }
+            for(id in listOf("setting:language","setting:theme")) { val old=oldDocs.singleOrNull { it.getString("id")==id };if(old==null)repo.dao.deleteDocument(id)else repo.dao.document(DocumentRow(id,old.getString("kind"),old.getString("payload"),old.getLong("updatedAt"))) }
+            assertEquals(oldDocs.map { it.toString() }.sorted(),repo.dao.documents().filter { it.id in oldIds }.map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt).toString() }.sorted())
+            val fingerprint=repo.fingerprint();val capture=CaptureService(repo);repeat(8){assertEquals(0,capture.ingest(pendingReceipt,"qa-link03-pending","CYPRESSBANK"));assertEquals(0,capture.ingest(finalReceipt,"qa-link03-final","CYPRESSBANK"))};assertEquals(fingerprint,repo.fingerprint())
+        }
+        result.writeText(JSONObject().put("verified",true).put("originalEntries",21).put("entries",22).put("newActualExpenses",1).put("actualAmountMinor",3).put("newMoneyFromLinking",0).put("cashMinor",14044).put("allOriginalAccountsJournalsDocumentsPreserved",true).put("bothSourcesRetained",true).toString())
+    }
     @Test fun prepareEvidenceUnlink():Unit=runBlocking {
         guard();check(File(context.filesDir,"qa-link01-replay-verified.json").isFile)
         val marker=File(context.filesDir,"qa-link02-evidence.json");check(!marker.exists())

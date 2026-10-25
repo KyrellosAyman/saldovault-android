@@ -1,0 +1,14 @@
+appId: com.saldovault.app
+name: Read both retained bank originals without editing the payment
+---
+- tapOn: Records
+- tapOn:
+    text: Paid EGP 0.03 cash via Cypress for coffee ref 6301
+    index: 0
+- assertVisible: Transaction details
+- scrollUntilVisible:
+    element: Undo link
+    direction: DOWN
+- assertVisible: Pending Paid EGP 0.03 cash via Cypress for coffee ref 6301
+- takeScreenshot: ${ARTIFACT_DIR}/en-complete-linked-original
+- tapOn: Done

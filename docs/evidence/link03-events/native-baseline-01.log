@@ -1,0 +1,74 @@
+INSTRUMENTATION_STATUS: class=com.saldovault.app.PaymentEvidenceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.saldovault.app.PaymentEvidenceTest:
+INSTRUMENTATION_STATUS: test=lateIdenticalReceiptRequiresReviewInsteadOfPostingAgain
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.PaymentEvidenceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: expected:<[JournalEntry(id=200d6bd2-7b58-4b26-b182-1f0c9701e8fb, idempotencyKey=opening:loan, kind=OPENING, occurredAt=2026-10-25T10:43:18.315Z, note=Opening balance, postings=[Posting(accountId=loan, signedMinor=-500000, currency=EGP, categoryId=null), Posting(accountId=equity:EGP, signedMinor=500000, currency=EGP, categoryId=null)], fxSnapshotId=null, evidenceId=null, reversesId=null), JournalEntry(id=a527e932-cc08-4088-bd31-6ac46db776c0, idempotencyKey=candidate:source:5d5a2dea5511b3cb6fab950a8e60b5e0cf00a12ce7fcb3fb72c66270b5ffcea6:0, kind=EXPENSE, occurredAt=2026-10-23T10:43:17.853Z, note=Paid EGP 125 with debit card ending 4821 at Merchant ref 6301, postings=[Posting(accountId=bank, signedMinor=-12500, currency=EGP, categoryId=null), Posting(accountId=housing:EGP, signedMinor=12500, currency=EGP, categoryId=housing:EGP)], fxSnapshotId=null, evidenceId=source:5d5a2dea5511b3cb6fab950a8e60b5e0cf00a12ce7fcb3fb72c66270b5ffcea6, reversesId=null), JournalEntry(id=f2f03384-ea58-44d0-a77c-1a8c3fe294d5, idempotencyKey=opening:bank, kind=OPENING, occurredAt=2026-10-25T10:43:18.305Z, note=Opening balance, postings=[Posting(accountId=bank, signedMinor=100000, currency=EGP, categoryId=null), Posting(accountId=equity:EGP, signedMinor=-100000, currency=EGP, categoryId=null)], fxSnapshotId=null, evidenceId=null, reversesId=null)]> but was:<[JournalEntry(id=200d6bd2-7b58-4b26-b182-1f0c9701e8fb, idempotencyKey=opening:loan, kind=OPENING, occurredAt=2026-10-25T10:43:18.315Z, note=Opening balance, postings=[Posting(accountId=loan, signedMinor=-500000, currency=EGP, categoryId=null), Posting(accountId=equity:EGP, signedMinor=500000, currency=EGP, categoryId=null)], fxSnapshotId=null, evidenceId=null, reversesId=null), JournalEntry(id=a527e932-cc08-4088-bd31-6ac46db776c0, idempotencyKey=candidate:source:5d5a2dea5511b3cb6fab950a8e60b5e0cf00a12ce7fcb3fb72c66270b5ffcea6:0, kind=EXPENSE, occurredAt=2026-10-23T10:43:17.853Z, note=Paid EGP 125 with debit card ending 4821 at Merchant ref 6301, postings=[Posting(accountId=bank, signedMinor=-12500, currency=EGP, categoryId=null), Posting(accountId=housing:EGP, signedMinor=12500, currency=EGP, categoryId=housing:EGP)], fxSnapshotId=null, evidenceId=source:5d5a2dea5511b3cb6fab950a8e60b5e0cf00a12ce7fcb3fb72c66270b5ffcea6, reversesId=null), JournalEntry(id=afcb2618-7cb1-4e54-9a4f-6bbc6c5b7400, idempotencyKey=candidate:source:ab84dac55cc106f3428d871175d60095c4c1bd76b025a1982eeb8386072bad30:0, kind=EXPENSE, occurredAt=2026-10-25T10:43:17.853Z, note=Paid EGP 125 with debit card ending 4821 at Merchant ref 6301, postings=[Posting(accountId=bank, signedMinor=-12500, currency=EGP, categoryId=null), Posting(accountId=housing:EGP, signedMinor=12500, currency=EGP, categoryId=housing:EGP)], fxSnapshotId=null, evidenceId=source:ab84dac55cc106f3428d871175d60095c4c1bd76b025a1982eeb8386072bad30, reversesId=null), JournalEntry(id=f2f03384-ea58-44d0-a77c-1a8c3fe294d5, idempotencyKey=opening:bank, kind=OPENING, occurredAt=2026-10-25T10:43:18.305Z, note=Opening balance, postings=[Posting(accountId=bank, signedMinor=100000, currency=EGP, categoryId=null), Posting(accountId=equity:EGP, signedMinor=-100000, currency=EGP, categoryId=null)], fxSnapshotId=null, evidenceId=null, reversesId=null)]>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.saldovault.app.PaymentEvidenceTest$lateIdenticalReceiptRequiresReviewInsteadOfPostingAgain$1.invokeSuspend(PaymentEvidenceTest.kt:76)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.PaymentEvidenceTest.lateIdenticalReceiptRequiresReviewInsteadOfPostingAgain(PaymentEvidenceTest.kt:71)
+
+INSTRUMENTATION_STATUS: stream=
+Error in lateIdenticalReceiptRequiresReviewInsteadOfPostingAgain(com.saldovault.app.PaymentEvidenceTest):
+java.lang.AssertionError: expected:<[JournalEntry(id=200d6bd2-7b58-4b26-b182-1f0c9701e8fb, idempotencyKey=opening:loan, kind=OPENING, occurredAt=2026-10-25T10:43:18.315Z, note=Opening balance, postings=[Posting(accountId=loan, signedMinor=-500000, currency=EGP, categoryId=null), Posting(accountId=equity:EGP, signedMinor=500000, currency=EGP, categoryId=null)], fxSnapshotId=null, evidenceId=null, reversesId=null), JournalEntry(id=a527e932-cc08-4088-bd31-6ac46db776c0, idempotencyKey=candidate:source:5d5a2dea5511b3cb6fab950a8e60b5e0cf00a12ce7fcb3fb72c66270b5ffcea6:0, kind=EXPENSE, occurredAt=2026-10-23T10:43:17.853Z, note=Paid EGP 125 with debit card ending 4821 at Merchant ref 6301, postings=[Posting(accountId=bank, signedMinor=-12500, currency=EGP, categoryId=null), Posting(accountId=housing:EGP, signedMinor=12500, currency=EGP, categoryId=housing:EGP)], fxSnapshotId=null, evidenceId=source:5d5a2dea5511b3cb6fab950a8e60b5e0cf00a12ce7fcb3fb72c66270b5ffcea6, reversesId=null), JournalEntry(id=f2f03384-ea58-44d0-a77c-1a8c3fe294d5, idempotencyKey=opening:bank, kind=OPENING, occurredAt=2026-10-25T10:43:18.305Z, note=Opening balance, postings=[Posting(accountId=bank, signedMinor=100000, currency=EGP, categoryId=null), Posting(accountId=equity:EGP, signedMinor=-100000, currency=EGP, categoryId=null)], fxSnapshotId=null, evidenceId=null, reversesId=null)]> but was:<[JournalEntry(id=200d6bd2-7b58-4b26-b182-1f0c9701e8fb, idempotencyKey=opening:loan, kind=OPENING, occurredAt=2026-10-25T10:43:18.315Z, note=Opening balance, postings=[Posting(accountId=loan, signedMinor=-500000, currency=EGP, categoryId=null), Posting(accountId=equity:EGP, signedMinor=500000, currency=EGP, categoryId=null)], fxSnapshotId=null, evidenceId=null, reversesId=null), JournalEntry(id=a527e932-cc08-4088-bd31-6ac46db776c0, idempotencyKey=candidate:source:5d5a2dea5511b3cb6fab950a8e60b5e0cf00a12ce7fcb3fb72c66270b5ffcea6:0, kind=EXPENSE, occurredAt=2026-10-23T10:43:17.853Z, note=Paid EGP 125 with debit card ending 4821 at Merchant ref 6301, postings=[Posting(accountId=bank, signedMinor=-12500, currency=EGP, categoryId=null), Posting(accountId=housing:EGP, signedMinor=12500, currency=EGP, categoryId=housing:EGP)], fxSnapshotId=null, evidenceId=source:5d5a2dea5511b3cb6fab950a8e60b5e0cf00a12ce7fcb3fb72c66270b5ffcea6, reversesId=null), JournalEntry(id=afcb2618-7cb1-4e54-9a4f-6bbc6c5b7400, idempotencyKey=candidate:source:ab84dac55cc106f3428d871175d60095c4c1bd76b025a1982eeb8386072bad30:0, kind=EXPENSE, occurredAt=2026-10-25T10:43:17.853Z, note=Paid EGP 125 with debit card ending 4821 at Merchant ref 6301, postings=[Posting(accountId=bank, signedMinor=-12500, currency=EGP, categoryId=null), Posting(accountId=housing:EGP, signedMinor=12500, currency=EGP, categoryId=housing:EGP)], fxSnapshotId=null, evidenceId=source:ab84dac55cc106f3428d871175d60095c4c1bd76b025a1982eeb8386072bad30, reversesId=null), JournalEntry(id=f2f03384-ea58-44d0-a77c-1a8c3fe294d5, idempotencyKey=opening:bank, kind=OPENING, occurredAt=2026-10-25T10:43:18.305Z, note=Opening balance, postings=[Posting(accountId=bank, signedMinor=100000, currency=EGP, categoryId=null), Posting(accountId=equity:EGP, signedMinor=-100000, currency=EGP, categoryId=null)], fxSnapshotId=null, evidenceId=null, reversesId=null)]>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.saldovault.app.PaymentEvidenceTest$lateIdenticalReceiptRequiresReviewInsteadOfPostingAgain$1.invokeSuspend(PaymentEvidenceTest.kt:76)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.PaymentEvidenceTest.lateIdenticalReceiptRequiresReviewInsteadOfPostingAgain(PaymentEvidenceTest.kt:71)
+
+INSTRUMENTATION_STATUS: test=lateIdenticalReceiptRequiresReviewInsteadOfPostingAgain
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.895
+There was 1 failure:
+1) lateIdenticalReceiptRequiresReviewInsteadOfPostingAgain(com.saldovault.app.PaymentEvidenceTest)
+java.lang.AssertionError: expected:<[JournalEntry(id=200d6bd2-7b58-4b26-b182-1f0c9701e8fb, idempotencyKey=opening:loan, kind=OPENING, occurredAt=2026-10-25T10:43:18.315Z, note=Opening balance, postings=[Posting(accountId=loan, signedMinor=-500000, currency=EGP, categoryId=null), Posting(accountId=equity:EGP, signedMinor=500000, currency=EGP, categoryId=null)], fxSnapshotId=null, evidenceId=null, reversesId=null), JournalEntry(id=a527e932-cc08-4088-bd31-6ac46db776c0, idempotencyKey=candidate:source:5d5a2dea5511b3cb6fab950a8e60b5e0cf00a12ce7fcb3fb72c66270b5ffcea6:0, kind=EXPENSE, occurredAt=2026-10-23T10:43:17.853Z, note=Paid EGP 125 with debit card ending 4821 at Merchant ref 6301, postings=[Posting(accountId=bank, signedMinor=-12500, currency=EGP, categoryId=null), Posting(accountId=housing:EGP, signedMinor=12500, currency=EGP, categoryId=housing:EGP)], fxSnapshotId=null, evidenceId=source:5d5a2dea5511b3cb6fab950a8e60b5e0cf00a12ce7fcb3fb72c66270b5ffcea6, reversesId=null), JournalEntry(id=f2f03384-ea58-44d0-a77c-1a8c3fe294d5, idempotencyKey=opening:bank, kind=OPENING, occurredAt=2026-10-25T10:43:18.305Z, note=Opening balance, postings=[Posting(accountId=bank, signedMinor=100000, currency=EGP, categoryId=null), Posting(accountId=equity:EGP, signedMinor=-100000, currency=EGP, categoryId=null)], fxSnapshotId=null, evidenceId=null, reversesId=null)]> but was:<[JournalEntry(id=200d6bd2-7b58-4b26-b182-1f0c9701e8fb, idempotencyKey=opening:loan, kind=OPENING, occurredAt=2026-10-25T10:43:18.315Z, note=Opening balance, postings=[Posting(accountId=loan, signedMinor=-500000, currency=EGP, categoryId=null), Posting(accountId=equity:EGP, signedMinor=500000, currency=EGP, categoryId=null)], fxSnapshotId=null, evidenceId=null, reversesId=null), JournalEntry(id=a527e932-cc08-4088-bd31-6ac46db776c0, idempotencyKey=candidate:source:5d5a2dea5511b3cb6fab950a8e60b5e0cf00a12ce7fcb3fb72c66270b5ffcea6:0, kind=EXPENSE, occurredAt=2026-10-23T10:43:17.853Z, note=Paid EGP 125 with debit card ending 4821 at Merchant ref 6301, postings=[Posting(accountId=bank, signedMinor=-12500, currency=EGP, categoryId=null), Posting(accountId=housing:EGP, signedMinor=12500, currency=EGP, categoryId=housing:EGP)], fxSnapshotId=null, evidenceId=source:5d5a2dea5511b3cb6fab950a8e60b5e0cf00a12ce7fcb3fb72c66270b5ffcea6, reversesId=null), JournalEntry(id=afcb2618-7cb1-4e54-9a4f-6bbc6c5b7400, idempotencyKey=candidate:source:ab84dac55cc106f3428d871175d60095c4c1bd76b025a1982eeb8386072bad30:0, kind=EXPENSE, occurredAt=2026-10-25T10:43:17.853Z, note=Paid EGP 125 with debit card ending 4821 at Merchant ref 6301, postings=[Posting(accountId=bank, signedMinor=-12500, currency=EGP, categoryId=null), Posting(accountId=housing:EGP, signedMinor=12500, currency=EGP, categoryId=housing:EGP)], fxSnapshotId=null, evidenceId=source:ab84dac55cc106f3428d871175d60095c4c1bd76b025a1982eeb8386072bad30, reversesId=null), JournalEntry(id=f2f03384-ea58-44d0-a77c-1a8c3fe294d5, idempotencyKey=opening:bank, kind=OPENING, occurredAt=2026-10-25T10:43:18.305Z, note=Opening balance, postings=[Posting(accountId=bank, signedMinor=100000, currency=EGP, categoryId=null), Posting(accountId=equity:EGP, signedMinor=-100000, currency=EGP, categoryId=null)], fxSnapshotId=null, evidenceId=null, reversesId=null)]>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.saldovault.app.PaymentEvidenceTest$lateIdenticalReceiptRequiresReviewInsteadOfPostingAgain$1.invokeSuspend(PaymentEvidenceTest.kt:76)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.PaymentEvidenceTest.lateIdenticalReceiptRequiresReviewInsteadOfPostingAgain(PaymentEvidenceTest.kt:71)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
