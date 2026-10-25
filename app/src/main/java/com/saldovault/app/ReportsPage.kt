@@ -25,7 +25,7 @@ import java.time.*
     val currency=Currency.valueOf(s.setting("currency","EGP"))
     Field(tr("From · YYYY-MM-DD","من · سنة-شهر-يوم"),from,{from=it});Field(tr("Through · YYYY-MM-DD","حتى · سنة-شهر-يوم"),through,{through=it})
     Choice(tr("Account","الحساب"),account,listOf("" to tr("All accounts","كل الحسابات"))+s.userAccounts().map { it.id to (it.name+" · "+it.currency) }){account=it}
-    if(reportKind=="spending")Choice(tr("Category · tap again to clear","الفئة · يمكن إلغاء التحديد"),category,listOf("" to tr("All categories","كل الفئات"))+categoryOptions(s,true)){category=it}
+    if(reportKind=="spending")Choice(tr("Category","الفئة"),category,listOf("" to tr("All categories","كل الفئات"))+categoryOptions(s,true)){category=it}
     var tag by rememberSaveable { mutableStateOf("") };val tags=s.entries.flatMap { s.tags(it.id) }.distinctBy(EntryTags::key).sorted()
     if(reportKind=="spending"&&tags.isNotEmpty())Choice(tr("Tag","الوسم"),tag,listOf("" to tr("All tags","كل الوسوم"))+tags.map { it to it }){tag=it}
     val scope=runCatching { ReportScope(LocalDate.parse(Digits.normalize(from)),LocalDate.parse(Digits.normalize(through)),account.ifBlank { null },category.ifBlank { null }).also { require(java.time.temporal.ChronoUnit.DAYS.between(it.from,it.through)<=3660) } }.getOrNull()
@@ -49,8 +49,9 @@ import java.time.*
     Title(tr("Spending by category","المصروفات حسب الفئة"))
     val chartSurface=MaterialTheme.colorScheme.surface.toArgb()
     if(sum>0)Canvas(Modifier.fillMaxWidth().height(180.dp)) {
-        var start=-90f;val diameter=minOf(size.width,size.height);val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,0f)
-        data.filter { it.second.amount.minor>0 }.forEach { (c,total)->val sweep=(total.amount.minor.toDouble()/sum*360).toFloat();drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(32f));start+=sweep }
+        val stroke=minOf(32f,size.width,size.height)
+        var start=-90f;val diameter=minOf(size.width,size.height)-stroke;val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,(size.height-diameter)/2)
+        data.filter { it.second.amount.minor>0 }.forEach { (c,total)->val sweep=(total.amount.minor.toDouble()/sum*360).toFloat();drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));start+=sweep }
     }
     if(data.isEmpty())Caption(tr("No expenses in this scope.","لا توجد مصروفات في هذا النطاق."))
     data.forEach { (c,total)->SurfaceCard {

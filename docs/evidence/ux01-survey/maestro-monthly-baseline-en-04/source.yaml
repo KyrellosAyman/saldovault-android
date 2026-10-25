@@ -1,0 +1,12 @@
+appId: com.saldovault.app
+name: Read the monthly ledger chart without changing money
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Records
+- tapOn: Monthly
+- assertVisible: Spending by category
+- assertVisible: '.*35 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-monthly-chart
