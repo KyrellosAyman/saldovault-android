@@ -1,0 +1,71 @@
+appId: com.saldovault.app
+name: Arabic diary editing and reversal retain history and restore exact cash
+---
+- tapOn: المزيد
+- tapOn: اليومية الصوتية
+- scrollUntilVisible:
+    element: تعديل النص
+    direction: DOWN
+- tapOn: تعديل النص
+- longPressOn: LED03 reviewed diary
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: LED03 revised diary
+- scrollUntilVisible:
+    element: السبب
+    direction: DOWN
+- tapOn: السبب
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/ar-transcript-editor
+- tapOn: حفظ
+- assertVisible: LED03 revised diary
+- assertVisible: نص مُعدل · الأصل والتاريخ محفوظان
+- takeScreenshot: ${ARTIFACT_DIR}/ar-edited-diary
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: التصحيح والتاريخ
+    direction: DOWN
+- tapOn: التصحيح والتاريخ
+- assertVisible: Paid EGP 1.25 for amber
+- tapOn:
+    text: عكس القيد
+    childOf:
+      childOf:
+        containsChild:
+          text: Paid EGP 1.25 for amber
+- assertVisible: عكس هذا القيد؟
+- assertVisible:
+    text: Paid EGP 1.25 for amber
+    below: عكس هذا القيد؟
+    above: سبب التصحيح
+- tapOn: سبب التصحيح
+- inputText: LED03 undo receipt
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/ar-reversal-confirmation
+- tapOn: حفظ
+- assertVisible: تم الاحتفاظ بتاريخ المراجعة
+- takeScreenshot: ${ARTIFACT_DIR}/ar-reversal-history
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: '.*113\.77 EGP.*'
+    direction: DOWN
+- assertVisible: '.*113\.77 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-restored-balance
+- tapOn: السجل
+- scrollUntilVisible:
+    element: Paid EGP 1.25 for amber
+    direction: UP
+- tapOn: Paid EGP 1.25 for amber
+- assertVisible: معكوس · الأصل محفوظ في التاريخ
+- takeScreenshot: ${ARTIFACT_DIR}/ar-reversed-original
+- tapOn: تم
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back

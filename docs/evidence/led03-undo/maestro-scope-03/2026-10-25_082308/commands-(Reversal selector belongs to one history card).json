@@ -1,0 +1,108 @@
+[ {
+  "command" : {
+    "assertConditionCommand" : {
+      "condition" : {
+        "notVisible" : {
+          "textRegex" : "Reverse record",
+          "optional" : false,
+          "childOf" : {
+            "optional" : false,
+            "childOf" : {
+              "containsChild" : {
+                "textRegex" : "Reversed: Receipt totals",
+                "optional" : false
+              },
+              "optional" : false
+            }
+          }
+        }
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1792905795390,
+    "duration" : 1075,
+    "sequenceNumber" : 0
+  }
+}, {
+  "command" : {
+    "assertConditionCommand" : {
+      "condition" : {
+        "visible" : {
+          "textRegex" : "Reverse record",
+          "optional" : false,
+          "childOf" : {
+            "optional" : false,
+            "childOf" : {
+              "containsChild" : {
+                "textRegex" : "LED02 remaining",
+                "optional" : false
+              },
+              "optional" : false
+            }
+          }
+        }
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1792905794774,
+    "duration" : 616,
+    "sequenceNumber" : 0
+  }
+}, {
+  "command" : {
+    "applyConfigurationCommand" : {
+      "config" : {
+        "appId" : "com.saldovault.app",
+        "name" : "Reversal selector belongs to one history card"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1792905794772,
+    "duration" : 1,
+    "sequenceNumber" : 0
+  }
+}, {
+  "command" : {
+    "defineVariablesCommand" : {
+      "env" : {
+        "ARTIFACT_DIR" : "D:/_Personal_Apps/SaldoVault/SaldoVault-Git/docs/evidence/led03-undo/maestro-scope-03",
+        "MAESTRO_OPTS" : "-Xmx512m",
+        "MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED" : "true",
+        "MAESTRO_CLI_NO_ANALYTICS" : "true",
+        "MAESTRO_FILENAME" : "led03-audit-scope",
+        "MAESTRO_DEVICE_UDID" : "emulator-18566",
+        "MAESTRO_SHARD_ID" : "1",
+        "MAESTRO_SHARD_INDEX" : "0"
+      },
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1792905794763,
+    "duration" : 9,
+    "sequenceNumber" : 0
+  }
+}, {
+  "command" : {
+    "takeScreenshotCommand" : {
+      "path" : "${ARTIFACT_DIR}/en-audit-scope",
+      "optional" : false
+    }
+  },
+  "metadata" : {
+    "status" : "COMPLETED",
+    "timestamp" : 1792905796465,
+    "duration" : 1934,
+    "sequenceNumber" : 0
+  }
+} ]

@@ -1,5 +1,7 @@
 # Development 25 validation
 
+LED-03 bounded debug acceptance: exact68/68 native in113.679s; Maestro preflight4s, English87s and Arabic90s each1/1;12 originals inspected. Guarded readback confirms one125minor expense plus reversal/five documents, cash11377 and prior wallet rows unchanged. Current debug/JVM/lint passes; final consumer R8/signing/sub150MB qualification remains open after final guards. Legacy overwritten learning cannot be reconstructed, shared UX/localization findings stay open, and no speech/ARM/liveGoogle/final-release acceptance is claimed. See [LED03_UNDO.md](LED03_UNDO.md) and [acceptance](evidence/led03-undo/acceptance-03.json).
+
 Development25/code25 is an unpublished candidate, package com.saldovault.app/schema1. Published TEST24 remains the downloadable update. No model, dependency, paid service or runtime download is added.
 
 [CLEAN-01J](CLEAN01J_CHECKPOINT_CREATION.md) corrects payload cleanup when current upload-checkpoint creation fails. The native unchanged24 baseline fails0/1; corrected25 passes1/1 in1.026s and30 selected upload contracts in44.266s. Existing pending/unknown files and the owning case's full ledger fingerprint are preserved. The unchanged English/Arabic native Maestro backup guidance passes1/1 in42s; both original images are inspected.

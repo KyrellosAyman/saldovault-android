@@ -1,0 +1,77 @@
+package com.saldovault.app
+
+import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.saldovault.app.data.*
+import com.saldovault.app.integration.*
+import com.saldovault.core.*
+import kotlinx.coroutines.runBlocking
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
+import org.json.JSONObject
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import java.time.Instant
+import java.util.UUID
+
+@RunWith(AndroidJUnit4::class)
+class LedgerUndoTest {
+    private val context=InstrumentationRegistry.getInstrumentation().targetContext
+    private val name="undo-${UUID.randomUUID()}.db"
+    private lateinit var db:VaultDatabase
+    private lateinit var repo:VaultRepository
+    private fun open() { db=Room.databaseBuilder(context,VaultDatabase::class.java,name).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){43})).build();repo=VaultRepository(db) }
+    @Before fun setup()=runBlocking { System.loadLibrary("sqlcipher");open();repo.seed();repo.createAccount("Undo cash",Currency.EGP,AccountType.ASSET,100000,null,null,"bank") }
+    @After fun cleanup() { db.close();context.deleteDatabase(name) }
+    private val text="Paid EGP 5 for amber"
+    private suspend fun review(source:String,category:String):JournalEntry {
+        val capture=CaptureService(repo);capture.ingest(text,source)
+        val candidate=repo.snapshot().docs("candidate").single()
+        capture.confirm(candidate.id,"bank",category,Money(500,Currency.EGP),EntryKind.EXPENSE,Instant.now(),separatePayment=true)
+        return repo.snapshot().entries.single { it.idempotencyKey==candidate.id }
+    }
+    private suspend fun inferred(source:String):String? {
+        CaptureService(repo).ingest(text,source)
+        val candidate=repo.snapshot().docs("candidate").single()
+        val category=JSONObject(candidate.payload).optional("category")
+        repo.dao.deleteDocument(candidate.id)
+        return category
+    }
+    @Test fun delayedPaymentRetryCannotOverwriteLaterTagEdits()=runBlocking {
+        val at=Instant.now();repo.postPayment("bank","food",555,EntryKind.EXPENSE,"First save",at,"one-save",tags=listOf("Original"))
+        val original=repo.snapshot().entries.single { it.idempotencyKey=="one-save" }
+        repo.setEntryTags(original.id,listOf("Reviewed"));val before=repo.fingerprint()
+        repeat(3) { repo.postPayment("bank","food",555,EntryKind.EXPENSE,"First save",at,"one-save",tags=listOf("Original")) }
+        assertEquals(listOf("Reviewed"),repo.snapshot().tags(original.id));assertEquals(before,repo.fingerprint())
+        db.close();open();repo.postPayment("bank","food",555,EntryKind.EXPENSE,"First save",at,"one-save",tags=listOf("Original"))
+        assertEquals(before,repo.fingerprint());assertEquals(99445L,repo.snapshot().balance("bank"));assertEquals(original,repo.snapshot().entries.single { it.idempotencyKey=="one-save" })
+    }
+    @Test fun reversalRestoresPriorLearningWithoutChangingOriginalEvidence()=runBlocking {
+        val legacy=DocumentRow("learned:"+FinancialParser.fingerprint(text),"learned",JSONObject().put("phrase",CategoryResolver.normalize(text)).put("category","health").toString(),17)
+        repo.dao.document(legacy);val original=review("amber-original","food");assertEquals("food",inferred("amber-before-undo"))
+        val source=repo.dao.document(original.evidenceId!!)!!;repo.reverse(original.id,"Wrong review")
+        assertEquals("health",inferred("amber-after-undo"));assertEquals(legacy,repo.dao.document(legacy.id));assertEquals(source,repo.dao.document(source.id));assertEquals(original,repo.dao.entryWithPostingsByKey(original.idempotencyKey)!!.domain())
+        val s=repo.snapshot();assertEquals(100000L,s.balance("bank"));val reverse=s.entries.single { it.reversesId==original.id };assertEquals(original.postings.map { it.copy(signedMinor=Math.negateExact(it.signedMinor)) }.toSet(),reverse.postings.toSet())
+        val before=repo.fingerprint();assertTrue(runCatching { repo.reverse(original.id,"Again") }.isFailure);assertEquals(before,repo.fingerprint())
+        db.close();open();assertEquals("health",inferred("amber-after-reopen"));assertEquals(100000L,repo.snapshot().balance("bank"))
+    }
+    @Test fun outOfOrderReversalsNeverResurrectAnUndoneCategoryChoice()=runBlocking {
+        val first=review("amber-first","health");val second=review("amber-second","food");val third=review("amber-third","transport")
+        repo.reverse(first.id,"Old review");assertEquals("transport",inferred("amber-latest"))
+        repo.reverse(third.id,"Latest review");assertEquals("food",inferred("amber-middle"))
+        repo.reverse(second.id,"Last active review");assertNull(inferred("amber-none"));assertEquals(100000L,repo.snapshot().balance("bank"))
+        assertEquals(3,repo.snapshot().entries.count { it.kind==EntryKind.EXPENSE });assertEquals(3,repo.snapshot().entries.count { it.kind==EntryKind.REVERSAL })
+    }
+    @Test fun postedDiaryEditsKeepMoneySourcesAndReviewChoicesImmutable()=runBlocking {
+        val capture=CaptureService(repo);repo.dao.document(DocumentRow("diary","voice",JSONObject().put("status","ready").put("transcript",text).put("startedAt",System.currentTimeMillis()).toString()))
+        val original=review("voice:diary","food");val source=repo.dao.document(original.evidenceId!!)!!;val entries=repo.snapshot().entries
+        capture.editDiary(repo,"diary","Paid EGP 50 for taxi","Receipt wording","first")
+        capture.editDiary(repo,"diary","Paid EGP 500 for taxi","Delayed retry","first")
+        capture.editDiary(repo,"diary","دفعت ٥ جنيه for amber","Bilingual wording","second")
+        val voice=JSONObject(repo.dao.document("diary")!!.payload);assertEquals(text,voice.getString("originalTranscript"));assertEquals("دفعت ٥ جنيه for amber",voice.getString("transcript"));assertTrue(voice.getBoolean("postedEvidence"));assertEquals(2,voice.getInt("revision"))
+        val revisions=repo.snapshot().docs("transcriptRevision").associate { it.id to JSONObject(it.payload) };assertEquals(2,revisions.size);assertEquals(text,revisions.getValue("transcriptRevision:diary:first").getString("before"));assertEquals("Paid EGP 50 for taxi",revisions.getValue("transcriptRevision:diary:first").getString("after"));assertEquals("Paid EGP 50 for taxi",revisions.getValue("transcriptRevision:diary:second").getString("before"))
+        assertEquals(entries,repo.snapshot().entries);assertEquals(source,repo.dao.document(source.id));assertTrue(repo.snapshot().docs("candidate").isEmpty());assertEquals(99500L,repo.snapshot().balance("bank"));assertEquals("food",inferred("amber-after-edits"))
+        db.close();open();val before=repo.fingerprint();CaptureService(repo).editDiary(repo,"diary","Changed after restart","Delayed retry","first");assertEquals(before,repo.fingerprint())
+    }
+}

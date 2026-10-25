@@ -26,10 +26,11 @@ data class EntryWithPostings(@Embedded val entry:EntryRow,@Relation(parentColumn
 interface VaultDao {
     @Query("SELECT * FROM accounts ORDER BY name") fun observeAccounts():Flow<List<AccountRow>>
     @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC") fun observeEntries():Flow<List<EntryWithPostings>>
-    @Query("SELECT * FROM documents WHERE kind NOT IN ('categoryasset','source','voicechunk','transcriptRevision','categoryRevision','statementRevision','budgetRevision','planRevision')") fun observeDocuments():Flow<List<DocumentRow>>
+    @Query("SELECT * FROM documents WHERE kind NOT IN ('categoryasset','source','voicechunk','transcriptRevision','categoryRevision','statementRevision','budgetRevision','planRevision','captureLearning')") fun observeDocuments():Flow<List<DocumentRow>>
     @Query("SELECT EXISTS(SELECT 1 FROM documents WHERE kind='voicechunk' AND id LIKE :prefix)") fun observeAudioExists(prefix:String):Flow<Boolean>
     @Query("SELECT * FROM accounts") suspend fun accounts():List<AccountRow>
     @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC") suspend fun entries():List<EntryWithPostings>
+    @Query("SELECT e.id FROM entries e WHERE NOT EXISTS (SELECT 1 FROM entries r WHERE r.reversesId=e.id)") suspend fun activeEntryIds():List<String>
     @Transaction @Query("SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN :from AND :until AND (e.kind=:kind OR (:kind='EXPENSE' AND e.kind='INSTALLMENT') OR (:kind IN ('EXPENSE','INCOME') AND e.kind='TRANSFER')) AND EXISTS (SELECT 1 FROM postings p WHERE p.entryId=e.id AND p.accountId=:account) AND NOT EXISTS (SELECT 1 FROM entries r WHERE r.reversesId=e.id) ORDER BY e.occurredAt DESC") suspend fun activePayments(account:String,kind:String,from:Long,until:Long):List<EntryWithPostings>
     @Query("SELECT * FROM documents") suspend fun documents():List<DocumentRow>
     @Query("SELECT * FROM documents WHERE kind=:kind AND id LIKE :prefix") suspend fun documentsByPrefix(kind:String,prefix:String):List<DocumentRow>
@@ -43,6 +44,7 @@ interface VaultDao {
     @Query("SELECT * FROM entries WHERE idempotencyKey=:key") suspend fun entryByKey(key:String):EntryRow?
     @Transaction @Query("SELECT * FROM entries WHERE idempotencyKey=:key") suspend fun entryWithPostingsByKey(key:String):EntryWithPostings?
     @Query("SELECT * FROM entries WHERE id=:id") suspend fun entryById(id:String):EntryRow?
+    @Query("SELECT EXISTS(SELECT 1 FROM entries WHERE evidenceId=:evidence)") suspend fun hasPostedEvidence(evidence:String):Boolean
     @Query("SELECT COUNT(*) FROM entries WHERE idempotencyKey=:key") suspend fun countKey(key:String):Int
     @Query("DELETE FROM documents WHERE id=:id") suspend fun deleteDocument(id:String)
     @Query("DELETE FROM postings") suspend fun clearPostings()

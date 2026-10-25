@@ -1,0 +1,104 @@
+diff --git a/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt b/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt
+index 4637062..3f59484 100644
+--- a/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt
++++ b/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt
+@@ -26,10 +26,11 @@ data class EntryWithPostings(@Embedded val entry:EntryRow,@Relation(parentColumn
+ interface VaultDao {
+     @Query("SELECT * FROM accounts ORDER BY name") fun observeAccounts():Flow<List<AccountRow>>
+     @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC") fun observeEntries():Flow<List<EntryWithPostings>>
+-    @Query("SELECT * FROM documents WHERE kind NOT IN ('categoryasset','source','voicechunk','transcriptRevision','categoryRevision','statementRevision','budgetRevision','planRevision')") fun observeDocuments():Flow<List<DocumentRow>>
++    @Query("SELECT * FROM documents WHERE kind NOT IN ('categoryasset','source','voicechunk','transcriptRevision','categoryRevision','statementRevision','budgetRevision','planRevision','captureLearning')") fun observeDocuments():Flow<List<DocumentRow>>
+     @Query("SELECT EXISTS(SELECT 1 FROM documents WHERE kind='voicechunk' AND id LIKE :prefix)") fun observeAudioExists(prefix:String):Flow<Boolean>
+     @Query("SELECT * FROM accounts") suspend fun accounts():List<AccountRow>
+     @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC") suspend fun entries():List<EntryWithPostings>
++    @Query("SELECT e.id FROM entries e WHERE NOT EXISTS (SELECT 1 FROM entries r WHERE r.reversesId=e.id)") suspend fun activeEntryIds():List<String>
+     @Transaction @Query("SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN :from AND :until AND (e.kind=:kind OR (:kind='EXPENSE' AND e.kind='INSTALLMENT') OR (:kind IN ('EXPENSE','INCOME') AND e.kind='TRANSFER')) AND EXISTS (SELECT 1 FROM postings p WHERE p.entryId=e.id AND p.accountId=:account) AND NOT EXISTS (SELECT 1 FROM entries r WHERE r.reversesId=e.id) ORDER BY e.occurredAt DESC") suspend fun activePayments(account:String,kind:String,from:Long,until:Long):List<EntryWithPostings>
+     @Query("SELECT * FROM documents") suspend fun documents():List<DocumentRow>
+     @Query("SELECT * FROM documents WHERE kind=:kind AND id LIKE :prefix") suspend fun documentsByPrefix(kind:String,prefix:String):List<DocumentRow>
+diff --git a/app/src/main/java/com/saldovault/app/data/VaultRepository.kt b/app/src/main/java/com/saldovault/app/data/VaultRepository.kt
+index 56bd554..ed2d601 100644
+--- a/app/src/main/java/com/saldovault/app/data/VaultRepository.kt
++++ b/app/src/main/java/com/saldovault/app/data/VaultRepository.kt
+@@ -125,6 +125,7 @@ class VaultRepository(val db:VaultDatabase) {
+         dao.updateAccount(a.copy(archived=archived))
+     }
+     suspend fun postPayment(accountId:String,categoryId:String,amount:Long,kind:EntryKind,note:String,at:Instant,key:String=UUID.randomUUID().toString(),evidence:String?=null,tags:List<String> = emptyList()) = db.withTransaction {
++        if(dao.countKey(key)>0)return@withTransaction
+         val state=metadata(listOf("fx","category"));if(kind==EntryKind.EXPENSE)require(state.categoryRows().any { it.id==categoryId&&it.archivedAt==null }) { "Choose an active category" };val a=state.accounts.first { it.id==accountId }.domain();val id=if(kind==EntryKind.INCOME)"income:${a.currency}" else "$categoryId:${a.currency}"
+         val category=state.accounts.first { it.id==id }.domain()
+         val quote=state.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
+@@ -175,6 +176,7 @@ class VaultRepository(val db:VaultDatabase) {
+             "occurrence"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString("account")]);require(a.currency.name==p.getString("currency")&&p.getString("category") in categoryIds);com.saldovault.app.integration.PlanCodec.installment(row.id,p).remaining()}
+             "budgets","goals"->{val p=JSONObject(row.payload);Currency.valueOf(p.getString("currency"));require(p.getLong("target")>0&&p.getString("name").isNotBlank());p.optional("account")?.let { account->require(map[account]?.type in Ledger.userTypes);if(row.kind=="goals")require(map[account]?.currency?.name==p.getString("currency")&&map[account]?.type==AccountType.ASSET) };p.optional("category")?.let { require(it in categoryIds) };if(row.kind=="goals")require(p.optLong("allocated",0) in 0..p.getLong("target"))}
+             "captureLink"->{val p=JSONObject(row.payload);require(entries.any { it.id==p.getString("entry") }&&docs.any { it.id==p.getString("evidence")&&it.kind=="source" })}
++            "captureLearning"->{val p=JSONObject(row.payload);require(entries.any { it.id==p.getString("entry") }&&p.getString("category") in categoryIds&&p.getString("phrase").isNotBlank()&&p.getString("phrase")==CategoryResolver.normalize(p.getString("phrase"))&&docs.any { it.id==p.getString("evidence")&&it.kind=="source" }&&row.updatedAt in 0 until Long.MAX_VALUE)}
+             "entrymeta"->{val p=JSONObject(row.payload);require(p.getString("entry") in entries.map { it.id });val a=p.getJSONArray("tags");EntryTags.validate((0 until a.length()).map(a::getString))}
+             "correction"->{val p=JSONObject(row.payload);require(entries.any { it.id==p.getString("original") }&&entries.any { it.id==p.getString("corrected") })}
+             "voicechunk"->error("Device-specific audio paths are not a portable backup")
+diff --git a/app/src/main/java/com/saldovault/app/integration/CaptureService.kt b/app/src/main/java/com/saldovault/app/integration/CaptureService.kt
+index 733e149..b0614fd 100644
+--- a/app/src/main/java/com/saldovault/app/integration/CaptureService.kt
++++ b/app/src/main/java/com/saldovault/app/integration/CaptureService.kt
+@@ -27,10 +27,12 @@ class CaptureService(private val repo:VaultRepository) {
+     suspend fun ingest(text:String,sourceId:String,sender:String?=null,replaceDraft:Boolean=false,provisional:Boolean=false,occurredAt:Instant=Instant.now()):Int = repo.db.withTransaction {
+         val evidenceId="source:"+FinancialParser.fingerprint(if(replaceDraft)sourceId else sourceId+":"+text)
+         if(repo.dao.document(evidenceId)!=null&&!replaceDraft)return@withTransaction 0
+-        val s=repo.metadata(listOf("category","instrument","learned","sender","smsTemplate"))
++        val s=repo.metadata(listOf("category","instrument","learned","captureLearning","sender","smsTemplate"))
+         if(sender!=null&&s.docs("sender").none { val j=JSONObject(it.payload);j.optString("sender")==sender&&j.optBoolean("enabled") })return@withTransaction 0
+         val instruments=s.docs("instrument").map { val j=JSONObject(it.payload);val account=j.getString("account");Instrument(account,PaymentMethod.valueOf(j.getString("method")),j.optional("suffix")?.let(Digits::normalize),listOfNotNull(s.accounts.firstOrNull { it.id==account }?.name)+(j.optJSONArray("aliases")?.let { a->(0 until a.length()).map { a.getString(it) } }?:emptyList())) }
+-        val learned=s.docs("learned").associate { val j=JSONObject(it.payload);j.getString("phrase") to j.getString("category") }
++        val learned=s.docs("learned").associate { val j=JSONObject(it.payload);j.getString("phrase") to j.getString("category") }.toMutableMap()
++        val active=repo.dao.activeEntryIds().toHashSet()
++        s.docs("captureLearning").sortedWith(compareBy<DocumentRow> { it.updatedAt }.thenBy { it.id }).forEach { row->val j=JSONObject(row.payload);if(j.getString("entry") in active)learned[j.getString("phrase")]=j.getString("category") }
+         val indexId="source-index:"+FinancialParser.fingerprint("$sender:$text")
+         val indexed=if(sender!=null)repo.dao.document(indexId)?.let { JSONObject(it.payload) }else null
+         val possibleDuplicate=indexed!=null&&kotlin.math.abs(indexed.optLong("seenAt",0)-occurredAt.toEpochMilli())<=24*3600*1000L
+@@ -72,7 +74,11 @@ class CaptureService(private val repo:VaultRepository) {
+             repo.postPayment(account,category,amount.minor,kind,j.getString("text"),at,candidateId,j.getString("evidence"))
+         }
+         if(approve)repo.dao.document(j.getString("evidence"))?.let { sourceRow->val source=JSONObject(sourceRow.payload);source.optional("sender")?.let { sender->approveTemplate(sender,j.getString("text"),account,amount.currency,kind,if(kind==EntryKind.INCOME)"income"else category) } }
+-        if(kind==EntryKind.EXPENSE)repo.dao.document(DocumentRow("learned:"+FinancialParser.fingerprint(j.getString("text")),"learned",JSONObject().put("phrase",CategoryResolver.normalize(j.getString("text"))).put("category",category).toString()))
++        if(kind==EntryKind.EXPENSE) {
++            val entry=existingEntryId?:requireNotNull(repo.dao.entryByKey(candidateId)).id
++            val previous=repo.dao.documentsOfKinds(listOf("captureLearning")).maxOfOrNull { it.updatedAt }?:0
++            repo.dao.document(DocumentRow("capture-learning:$candidateId","captureLearning",JSONObject().put("entry",entry).put("evidence",j.getString("evidence")).put("phrase",CategoryResolver.normalize(j.getString("text"))).put("category",category).toString(),maxOf(System.currentTimeMillis(),Math.incrementExact(previous))))
++        }
+         repo.dao.deleteDocument(candidateId)
+     }
+     suspend fun importEnabledMessages(context:Context):Int {
+diff --git a/docs/IMPLEMENTATION_ORDER.md b/docs/IMPLEMENTATION_ORDER.md
+index 724db20..7d8b18f 100644
+--- a/docs/IMPLEMENTATION_ORDER.md
++++ b/docs/IMPLEMENTATION_ORDER.md
+@@ -40,7 +40,7 @@ Execute this plan ticket by ticket using the executing-plans workflow in the exi
+ | 26 | F26 Full QA | Current regression, compatibility and performance matrix |
+ | 27 | F27 Delivery | Final qualification and accurately labelled APKs |
+ 
+-The order of feature objects and their tickets in `features_progress.html` is authoritative. The displayed ticket queue excludes verified tickets and closed experiments, and moves external blockers after eligible work while preserving their order. Completed records stay under their original feature with their original build scope. F23 CLEAN-01, F15 FX-03 and F25 JOB-01 are parked as needs verification, not marked complete. ACC-01/ACC-02/ACC-03 now have separate bounded emulator acceptance; LED-01 also has bounded emulator acceptance; LED-02 is the single current ticket, followed by LED-03/LED-04. Nested instrument-editor keyboard refocus remains in the later shared UX audit.
++The order of feature objects and their tickets in `features_progress.html` is authoritative. The displayed ticket queue excludes verified tickets and closed experiments, and moves external blockers after eligible work while preserving their order. Completed records stay under their original feature with their original build scope. F23 CLEAN-01, F15 FX-03 and F25 JOB-01 are parked as needs verification, not marked complete. ACC-01/ACC-02/ACC-03 now have separate bounded emulator acceptance; LED-01 also has bounded emulator acceptance; LED-02 now has bounded emulator acceptance; LED-03 is the single current ticket, followed by LED-04/CARD-01. Nested instrument-editor keyboard refocus remains in the later shared UX audit.
+ 
+ ## Each ticket
+ 
+diff --git a/features_progress.html b/features_progress.html
+index 0a4bdbc..4b2be0d 100644
+--- a/features_progress.html
++++ b/features_progress.html
+@@ -46,7 +46,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
+ <script type="application/json" id="feature-data">
+ {
+   "schema":1,
+-  "updatedAt":"2026-10-25T04:24:35.073867+00:00",
++  "updatedAt":"2026-10-25T04:30:36.066444+00:00",
+   "published":"0.1.0-dev.24 / code 24",
+   "working":"Development25 candidate: LED-03 undo, history and retries",
+   "currentTicket":"LED-03",
+@@ -99,7 +99,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
+     {"id":"F06","name":"Exact ledger and record lifecycle","implementation":"Implemented; current financial gate still open","code":"app/src/main/java/com/saldovault/app/data/PersonalLedger.kt","summary":"Balanced integer-money records, refunds, splits, corrections and undo, without double income or expense.","tickets":[
+       {"id":"LED-01","title":"Qualify income, expense, transfers and repayments","status":"verified","accept":["Verify balanced postings per currency with integer minor units and exact FX arithmetic.","Own transfers and credit-card repayments do not create double income/expense; fees remain explicit."],"note":"Verified within stated scope: exact per-currency income/expense/transfer/repayment postings, explicit fees, no double cashflow and saved-rate historical totals. Three FX half-cent failures are corrected by final-only exact rounding. Four actual UI-created entries preserve all prior stored rows and every expected native balance; shared UX/localization and independent final gates remain open.","evidence":["docs/LED01_LEDGER.md","docs/evidence/led01-ledger/fx-red-01.xml","docs/evidence/led01-ledger/core-green-01.json","docs/evidence/led01-ledger/green-pins-01.json","docs/evidence/led01-ledger/test-green-pins-02.json","docs/evidence/led01-ledger/acceptance-01.json","docs/evidence/led01-ledger/native-green-01.json","docs/evidence/led01-ledger/maestro-en-01.xml","docs/evidence/led01-ledger/maestro-ar-01.xml","docs/evidence/led01-ledger/maestro-verify-01.json","docs/evidence/led01-ledger/runtime-pins-01.json","docs/evidence/led01-ledger/wallet-readback-01.json"],"scope":"Development25 source patch against6827166; exact shared FX fraction arithmetic,152core/32app JVM, frozen green01 debug API36 x86_64/4096-byte pages/font1.0. Native44/44, exact readback1/1 and Maestro English/dark74s/Arabic/light108s1/1 each,12 inspected originals. No signed25/ARM/full accessibility/large-history performance/speech acceptance."},
+       {"id":"LED-02","title":"Qualify split, refund and correction transactions","status":"verified","accept":["Split totals and rounding are exact; partial/full refunds reduce the correct expense.","Invalid replacements roll back atomically and retain original evidence, tags, revisions and reversal links."],"note":"Verified within stated scope: exact split/refund/correction posting sets, retained source/revision/tags/audit links and atomic invalid replacements. Canonical posting account identity protects archived-category history, including absent/mismatched optional metadata. Localized reason guidance is visible in both languages. Nineteen original images and the exact7-entry/7-document wallet readback pass; shared UX/L10N and independent final gates remain open.","evidence":["docs/LED02_CORRECTIONS.md","docs/evidence/led02-corrections/baseline-pins-02.json","docs/evidence/led02-corrections/native-baseline-01.json","docs/evidence/led02-corrections/green-pins-01.json","docs/evidence/led02-corrections/native-green-01.json","docs/evidence/led02-corrections/native-selection-review-01.json","docs/evidence/led02-corrections/maestro-validation-red-01.xml","docs/evidence/led02-corrections/rejected-verify-01.json","docs/evidence/led02-corrections/reason-jvm-red-01.xml","docs/evidence/led02-corrections/green-pins-03.json","docs/evidence/led02-corrections/native-selection-03.json","docs/evidence/led02-corrections/native-green-03.json","docs/evidence/led02-corrections/native-metadata-red-01.json","docs/evidence/led02-corrections/maestro-validation-green03.xml","docs/evidence/led02-corrections/maestro-split-green03.xml","docs/evidence/led02-corrections/rejected-verify-03.json","docs/evidence/led02-corrections/acceptance-03.json","docs/evidence/led02-corrections/maestro-partial-green03.xml","docs/evidence/led02-corrections/maestro-correction-green03.xml","docs/evidence/led02-corrections/maestro-refund-ar-green03.xml","docs/evidence/led02-corrections/maestro-payment-ar-green03.xml","docs/evidence/led02-corrections/maestro-verify-03.json","docs/evidence/led02-corrections/wallet-readback-03.json","docs/evidence/led02-corrections/runtime-pins-03.json"],"scope":"Development25 green03 source patch against f8c8533;152 unchanged core JVM reports reused/33app executed,49/49 selected native, six Maestro1/1 each, final wallet1/1. Debug API36 x86_64/4096-byte pages/font1.0, English/dark and Arabic/light only. Consumer unsigned ARM137742509/x86138926908bytes. No signed25/ARM/full font/TalkBack/keyboard/contrast/speech/liveGoogle/final acceptance."},
+-      {"id":"LED-03","title":"Verify undo, edit history and double-tap idempotency","status":"active","accept":["Repeated saves/retries cannot post twice; undo restores the intended balances and learned state.","Editing a posted source cannot silently rewrite prior money or duplicate it."],"note":"Active next: inspect undo, posted-source edits and repeated-save/retry paths, define exact expected balance/learned-state/history results, then qualify isolated native contracts and actual emulator actions. LED-02 evidence does not establish this ticket."},
++      {"id":"LED-03","title":"Verify undo, edit history and double-tap idempotency","status":"active","accept":["Repeated saves/retries cannot post twice; undo restores the intended balances and learned state.","Editing a posted source cannot silently rewrite prior money or duplicate it."],"note":"Active: four isolated encrypted-wallet baseline controls now cover delayed saves after tag edits, prior/out-of-order learned-category restoration and replayed bilingual posted-diary edits across reopening. Source inspection identifies tag retry and stale-learning risks; runtime reproduction is pending. Existing acceptance criteria and all historical evidence remain unchanged.","evidence":["docs/LED03_UNDO.md","app/src/androidTest/java/com/saldovault/app/LedgerUndoTest.kt","docs/evidence/led03-undo/selection-baseline-01.json"]},
+       {"id":"LED-04","title":"Stress concurrent writes, overflow and query scale","status":"queued","accept":["Exercise concurrent capture/manual/worker writes, restore guards and overflow boundaries without loss.","Verify search/filter totals and representative 100,000-entry navigation/commit timings; separate emulator from hardware results."]}
+     ]},
+     {"id":"F07","name":"Credit statements and payment allocation","implementation":"Implemented; end-to-end acceptance open","code":"app/src/main/java/com/saldovault/app/integration/CardStatements.kt","summary":"Credit debt, statement/due dates and repayments remain separate from spending and expected payments.","tickets":[

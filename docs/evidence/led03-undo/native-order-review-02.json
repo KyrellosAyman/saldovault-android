@@ -1,0 +1,14 @@
+{
+  "result": "67/68; failed original retained",
+  "failedCase": "learningHistoryRestoresAcrossKeysAndInvalidReferencesAreAtomic",
+  "diagnosis": "Only query-list order differs for original and reversal sharing occurredAt; exact row values/postings are the same. No production fix justified.",
+  "change": "Sort both complete JournalEntry lists by ID; preserve cardinality, exact fields and posting lists.",
+  "requiredNext": "Fresh explicit68-method run; no pass transferred",
+  "releaseAuthorized": false,
+  "independentRawComparison": {
+    "completeEntryStrings": 4,
+    "identicalFullRowsIncludingPostings": true,
+    "uniqueIdentities": 4,
+    "onlyListOrderDiffers": true
+  }
+}

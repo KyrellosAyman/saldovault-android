@@ -1,0 +1,16 @@
+appId: com.saldovault.app
+name: Reversal selector belongs to one history card
+---
+- assertVisible:
+    text: Reverse record
+    childOf:
+      childOf:
+        containsChild:
+          text: LED02 remaining
+- assertNotVisible:
+    text: Reverse record
+    childOf:
+      childOf:
+        containsChild:
+          text: 'Reversed: Receipt totals'
+- takeScreenshot: ${ARTIFACT_DIR}/en-audit-scope

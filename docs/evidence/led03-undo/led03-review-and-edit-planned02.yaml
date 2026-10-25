@@ -1,0 +1,57 @@
+appId: com.saldovault.app
+name: Reviewed diary posts once and editing preserves the original payment
+---
+- tapOn: More
+- tapOn: Review inbox
+- assertVisible: Paid EGP 1.25 for amber
+- tapOn: Account
+- tapOn: ACC01 Cash · EGP
+- scrollUntilVisible:
+    element: Confirm actual entry
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/en-reviewed-draft
+- doubleTapOn: Confirm actual entry
+- assertVisible: All caught up. No entries waiting for review.
+- tapOn: Accounts
+- assertVisible: '.*112\.52 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-posted-balance
+- tapOn: More
+- tapOn: Voice diary
+- scrollUntilVisible:
+    element: Edit transcript
+    direction: DOWN
+- tapOn: Edit transcript
+- longPressOn: Paid EGP 1.25 for amber
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: LED03 reviewed diary
+- scrollUntilVisible:
+    element: Reason
+    direction: DOWN
+- tapOn: Reason
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/en-transcript-editor
+- tapOn: Save
+- assertVisible: LED03 reviewed diary
+- assertVisible: Edited transcript · original and audit preserved
+- takeScreenshot: ${ARTIFACT_DIR}/en-edited-diary
+- tapOn: Records
+- scrollUntilVisible:
+    element: Paid EGP 1.25 for amber
+    direction: UP
+- tapOn: Paid EGP 1.25 for amber
+- scrollUntilVisible:
+    element: Original evidence
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/en-original-payment-evidence
+- tapOn: Done
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
