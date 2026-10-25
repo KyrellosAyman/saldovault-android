@@ -80,7 +80,7 @@ import java.util.UUID
 @Composable fun CaptureEditor(model:VaultModel,onSaved:()->Unit,close:()->Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     val captureKey=rememberSaveable { UUID.randomUUID().toString() }
-    Editor(tr("Tell your day","احكِ يومك"),close,{model.execute(onSuccess=onSaved) { require(text.isNotBlank());CaptureService(model.repo).ingest(text,"manual-text:"+captureKey) }}) { Field(tr("Arabic + English","عربي + English"),text,{text=it},lines=5);Caption(tr("Review the extracted details before posting. Unknown amounts, intent or accounts stay unresolved.","راجع التفاصيل المكتشفة قبل الحفظ. المبلغ أو النية أو الحساب غير الواضح يظل للمراجعة.")) }
+    Editor(tr("Tell your day","احكِ يومك"),close,{model.execute(onSuccess=onSaved) { require(text.isNotBlank());CaptureService(model.repo).ingest(text,"manual-text:"+captureKey) }}) { Field(tr("Arabic + English","عربي + English"),text,{text=it},lines=3);Caption(tr("Review details before posting.","راجع التفاصيل قبل الحفظ.")) }
 }
 @Composable fun ReviewPage(s:VaultState,model:VaultModel) {
     if(s.docs("candidate").isEmpty())Caption(tr("All caught up. No entries waiting for review.","تمت المراجعة. لا توجد معاملات معلقة."))

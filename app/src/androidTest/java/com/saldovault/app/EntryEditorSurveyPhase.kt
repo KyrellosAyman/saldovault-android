@@ -37,6 +37,7 @@ class EntryEditorSurveyPhase {
     private lateinit var transportLabels:List<String>
     private var arabic by mutableStateOf(false)
     private var dark by mutableStateOf(true)
+    private var diary by mutableStateOf(false)
     @Before fun setup():Unit=runBlocking {
         check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         val label=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
@@ -56,7 +57,10 @@ class EntryEditorSurveyPhase {
                     MaterialTheme(colorScheme=vaultColorScheme(dark),typography=compactTypography(arabic)) {
                         key(arabic,dark) {
                             var open by remember { mutableStateOf(true) }
-                            if(open)EntryEditor(state,model,close={open=false})else Text("Draft closed")
+                            if(open) {
+                                if(diary)CaptureEditor(model,onSaved={error("Diary survey must not save")},close={open=false})
+                                else EntryEditor(state,model,close={open=false})
+                            }else Text("Draft closed")
                         }
                     }
                 }
@@ -71,6 +75,28 @@ class EntryEditorSurveyPhase {
         ui.waitForIdle();val bitmap=ui.stableNativeScreenshot(instrumentation.uiAutomation)
         val prefix="${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}"
         try { File(folder,"$prefix-$name.png").outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG,100,it)) } }finally { bitmap.recycle() }
+    }
+    @Test fun diaryDraftCanBeReadEditedAndCancelledInFourModes() {
+        ui.runOnUiThread { diary=true };ui.waitForIdle()
+        val draft="دفعت 35 جنيه for lunch\nand 12 EUR للمواصلات"
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            ui.runOnUiThread { arabic=ar;dark=theme };ui.waitForIdle()
+            ui.onNodeWithText(if(ar)"احكِ يومك"else"Tell your day").assertIsDisplayed();capture("empty")
+            val field=ui.onNodeWithText(if(ar)"عربي + English"else"Arabic + English")
+            field.performScrollTo().performTouchInput { click() }.performTextReplacement(draft)
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            ui.onNodeWithText(draft).assertIsDisplayed();ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").assertIsDisplayed();capture("draft-keyboard")
+            val caption=ui.onNode(hasText(if(ar)"راجع التفاصيل"else"before posting.",substring=true) and !hasSetTextAction()).fetchSemanticsNode()
+            val layouts=mutableListOf<TextLayoutResult>()
+            check(caption.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts))
+            val text=layouts.single()
+            File(context.filesDir,"qa-ux01-diary-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: field=${field.fetchSemanticsNode().boundsInRoot},captionLines=${text.lineCount},captionSize=${text.size},captionBounds=${caption.boundsInRoot}\n")
+            assertTrue("Diary guidance must remain fully visible above the keyboard",caption.boundsInRoot.height+0.5f>=text.size.height)
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("input keyevent 4")).use { it.readBytes() }
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            ui.onNodeWithText(draft).assertIsDisplayed();capture("draft")
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();ui.onNodeWithText("Draft closed").assertIsDisplayed()
+        }
     }
     @Test fun invalidAmountIsLocalizedAndDraftCanBeEditedAndCancelled() {
         for(ar in listOf(false,true))for(theme in listOf(true,false)) {

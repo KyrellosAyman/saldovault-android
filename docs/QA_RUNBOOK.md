@@ -287,3 +287,6 @@ UX-E03 adds an explicit assertion that the visible inline amount error does not 
 
 
 UX-E04 extends only the explicit amount method with floating-label geometry. Keep one line, full character count/noellipsis, actual line-right minus line-left extent, glyph height and clipped node bounds. Record hasVisualOverflow but do not equate unused paragraph space with clipped glyphs, particularly in RTL; inspect original screenshots independently. Preserve the failed oracle runs and final test/product binding. See [UX-E04](UX01_LABELS.md).
+
+
+UX-E05 selects only EntryEditorSurveyPhase#diaryDraftCanBeReadEditedAndCancelledInFourModes on the same declared two-account/three-journal UX fixture. Use a fresh evaluationLabel per scale;run100/200% separately and restore1.0. No Save is attempted. Require exact mixed draft,keyboard presence then absence,Cancel,complete caption bounds and full unchanged wallet fingerprint. Inspect originals independently,including action/keyboard edges. ux01-diary-draft.yaml types ASCII in English/dark andArabic/light with explicit all:deny;it is a UI journey,not mixed-speech accuracy. See [UX-E05](UX01_DIARY.md).

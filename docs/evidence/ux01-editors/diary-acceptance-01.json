@@ -1,0 +1,91 @@
+{
+  "ticket": "UX-01",
+  "subcheck": "UX-E05",
+  "status": "accepted in bounded diary guidance/draft scope",
+  "productAndTest": {
+    "path": "docs/evidence/ux01-editors/diary-pins-build-30.json",
+    "sha256": "911e6da773291eb7ca7695258af35ddc02c95f54658219c0d92acc41b492a9bb"
+  },
+  "native": [
+    {
+      "result": {
+        "path": "docs/evidence/ux01-editors/native-diary-normal-30.json",
+        "sha256": "c4567ecfb455404cc20818d9ecb2943429ef99a3e84537c49d039e2c08a2c0b4"
+      },
+      "log": {
+        "path": "docs/evidence/ux01-editors/native-diary-normal-30.log",
+        "sha256": "8f83f1c8d9991f943a5b3e3cd1269cc34720735622667df14d7c3bd4510a1155"
+      },
+      "tests": 1,
+      "seconds": 42.927
+    },
+    {
+      "result": {
+        "path": "docs/evidence/ux01-editors/native-diary-200-30.json",
+        "sha256": "b740a686ff348d4bf37dd5bf34f97a458c77381eae386711cf8324c76b1589e8"
+      },
+      "log": {
+        "path": "docs/evidence/ux01-editors/native-diary-200-30.log",
+        "sha256": "dbbb30fd718cdaba98d1f9a52660162be656385eec5fe03b5ac401aac4b6be5b"
+      },
+      "tests": 1,
+      "seconds": 46.038
+    }
+  ],
+  "maestro": {
+    "result": {
+      "path": "docs/evidence/ux01-editors/maestro-diary-final-30/result.xml",
+      "sha256": "9bd3e5010d7aa0afa9c3effa93cfe2d56deae396562a4a2a24ac9ac5f7310171"
+    },
+    "seconds": 86,
+    "scope": "Actual English/dark andArabic/light diary typing,keyboard,dismissal and35EGP restored;no Save"
+  },
+  "visual": {
+    "path": "docs/evidence/ux01-editors/diary-visual-review-01.json",
+    "sha256": "05cfb8e32fca8113d3ce51723ec688f38f4633b19cb677b1295456ac300151ff"
+  },
+  "measuredChange": {
+    "largeEnglishGuidance": "5lines/280px with154px visible →2lines/112px fully visible",
+    "largeEnglishFocusedField": "332→236px in the same native scenario",
+    "largeArabicGuidance": "1line/66px fully visible",
+    "draft": "Exact mixed-language string retained;no maxLines added"
+  },
+  "baseline": {
+    "auditNormal": {
+      "path": "docs/evidence/ux01-editors/native-diary-normal-28.json",
+      "sha256": "aec6b1496ec2bacef0d7b7c631324328f968b8cabaa528cea76703aba3adc057"
+    },
+    "audit200": {
+      "path": "docs/evidence/ux01-editors/native-diary-200-28.json",
+      "sha256": "cbbdf9b68639fde6ae9034179e386df8c2b78206565e65af0d795f28c6f9221b"
+    },
+    "captionGuardRed": {
+      "path": "docs/evidence/ux01-editors/native-diary-caption-red-29.json",
+      "sha256": "2dd1cb903309113d3a96ecd87bce482941e6392e60a549d3df56e47968b6d5da"
+    },
+    "captionGuardSeconds": 12.844,
+    "testApkByteExactCurrent": true
+  },
+  "postflight": {
+    "path": "docs/evidence/ux01-editors/diary-postflight-30.txt",
+    "sha256": "c460c93b9b30314e123846008d0edda4e0bf093debbaa667111d3617a373f1cc"
+  },
+  "installedHashes": {
+    "path": "docs/evidence/ux01-editors/diary-installed-hashes-30.txt",
+    "sha256": "0f361567e7152a492da9cebdbaf90fe6c039a43aa5ec86ff3e46816c7132979a"
+  },
+  "crash": {
+    "raw": {
+      "path": "docs/evidence/ux01-editors/diary-crash-30.txt",
+      "sha256": "36b713dcf20e241e642859ebb280afa55d92cf78cd50996667acb7028109b3c5"
+    },
+    "exits": {
+      "path": "docs/evidence/ux01-editors/diary-exits-30.txt",
+      "sha256": "a973c3ef315d84f3f4795914762dd89c892dc8ff84e058efbc8566b66b74fff9"
+    },
+    "status": "Earlier keystore2PID282 entry remains;16available app exits USER REQUESTED,no observed app crash/ANR;not an empty buffer"
+  },
+  "wallet": "Full native fingerprints unchanged;Maestro no Save,original35EGP visible",
+  "releaseAuthorized": false,
+  "remaining": "UX-E06 full keyboard/action clearance;other editors/states,accessibility,ARM,speech,liveGoogle and release gates. No signed25/tag/release."
+}
