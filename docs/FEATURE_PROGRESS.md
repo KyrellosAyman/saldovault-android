@@ -20,6 +20,8 @@ The 25 October rearrangement preserves all27 features/128 ticket IDs, acceptance
 
 Following [ACC-01 green03 acceptance](ACC01_ACCOUNTS.md), the register has32 scoped verified/96 unfinished tickets; ACC-02 is the sole active ticket, followed by ACC-03 and the ledger feature. Whole Accounts acceptance remains open. Current Android evidence and the retained failed baseline/Maestro run are separate from the tracker/browser checks.
 
+Following [ACC-02 bounded acceptance](ACC02_INSTRUMENTS.md), the register has33 scoped verified/95 unfinished tickets; ACC-03 is the sole active ticket, followed by LED-01/LED-02. The independent mapping receipt binds179 JVM,40 selected native and two passing GUI phases to exact development25 debug/consumer build identities. Failed monolithic GUI attempts remain failed, keyboard refocus remains UX-01 scope, and whole Accounts acceptance stays open until its remaining ticket is verified.
+
 ## Initial validation, 23 October 2026
 
 The register contains 27 features and 107 tickets. The standard-library check validates unique identities, statuses, acceptance text, dependency references, verified-ticket scope/evidence and 50 existing local source/evidence files. The Chromium browser check passes 26 checks covering rendering, exact totals, search, filters, expansion, saved theme/filter preferences, empty state, sidebar navigation, local evidence links, saved-data refresh and filter preservation. No JavaScript errors or remote asset/API requests occurred. Layout checks cover 390/760/1024/1440px widths and 200% text, with dark, light and narrow screenshots inspected.

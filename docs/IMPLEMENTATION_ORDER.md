@@ -40,7 +40,7 @@ Execute this plan ticket by ticket using the executing-plans workflow in the exi
 | 26 | F26 Full QA | Current regression, compatibility and performance matrix |
 | 27 | F27 Delivery | Final qualification and accurately labelled APKs |
 
-The order of feature objects and their tickets in `features_progress.html` is authoritative. The displayed ticket queue excludes verified tickets and closed experiments, and moves external blockers after eligible work while preserving their order. Completed records stay under their original feature with their original build scope. F23 CLEAN-01, F15 FX-03 and F25 JOB-01 are parked as needs verification, not marked complete. ACC-01 was selected at rearrangement and now has scoped green03 emulator acceptance; ACC-02 is the single current ticket, followed by ACC-03 and the ledger feature.
+The order of feature objects and their tickets in `features_progress.html` is authoritative. The displayed ticket queue excludes verified tickets and closed experiments, and moves external blockers after eligible work while preserving their order. Completed records stay under their original feature with their original build scope. F23 CLEAN-01, F15 FX-03 and F25 JOB-01 are parked as needs verification, not marked complete. ACC-01 and ACC-02 now have separate bounded emulator acceptance; ACC-03 is the single current ticket, followed by the ledger feature. Nested instrument-editor keyboard refocus remains in the later shared UX audit.
 
 ## Each ticket
 

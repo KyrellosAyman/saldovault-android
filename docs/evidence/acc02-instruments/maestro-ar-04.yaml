@@ -1,0 +1,44 @@
+appId: com.saldovault.app
+name: Arabic shared debit editor on the retained account
+---
+- assertVisible: Settings
+- tapOn: Settings
+- tapOn: Appearance
+- tapOn: Porcelain
+- tapOn: Language
+- tapOn: العربية
+- back
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- tapOn: ACC01 Cash
+- tapOn: إضافة طريقة دفع
+- assertVisible: طريقة الدفع
+- tapOn: النوع
+- assertVisible: بطاقة خصم
+- assertVisible: نقدي
+- assertNotVisible: بطاقة ائتمان
+- tapOn: بطاقة خصم
+- tapOn: آخر ٤ أرقام · اختياري
+- inputText: '9286'
+- tapOn: أسماء مختصرة · مفصولة بفاصلة
+- inputText: CVV 123
+- hideKeyboard
+- tapOn: حفظ
+- assertVisible: استخدم أسماء مختصرة، دون أرقام بطاقات أو رموز سرية أو كلمات مرور.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-alias-error
+- longPressOn: CVV 123
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: Salary card
+- hideKeyboard
+- takeScreenshot: ${ARTIFACT_DIR}/ar-debit-editor
+- tapOn: حفظ
+- assertVisible: 'بطاقة خصم.*9286.*Salary card'
+- waitForAnimationToEnd
+- takeScreenshot: ${ARTIFACT_DIR}/ar-shared-methods

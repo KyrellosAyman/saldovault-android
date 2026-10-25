@@ -165,6 +165,78 @@ class PersistenceTest {
         repo.archiveAccount(id,false);assertFalse(repo.snapshot().accounts.single { it.id==id }.archived)
         assertEquals(9845L,repo.snapshot().balance(id));assertEquals(history,repo.snapshot().entries)
     }
+    @Test fun incompatibleInstrumentCreationPreservesEveryRow()=runBlocking {
+        val repo=VaultRepository(db);repo.seed();val before=repo.fingerprint()
+        for((type,method) in listOf(AccountType.ASSET to PaymentMethod.CREDIT,AccountType.LIABILITY to PaymentMethod.DEBIT,AccountType.LIABILITY to PaymentMethod.CASH)) {
+            assertTrue("Incompatible $method/$type was saved",runCatching { repo.createAccount("Invalid instrument",Currency.EGP,type,0,method,"4821") }.exceptionOrNull() is IllegalArgumentException)
+            assertEquals(before,repo.fingerprint())
+        }
+    }
+    @Test fun importedIncompatibleInstrumentCannotReplaceWallet()=runBlocking {
+        val repo=VaultRepository(db);repo.seed();repo.createAccount("Bank",Currency.EGP,AccountType.ASSET,10000,PaymentMethod.DEBIT,"4821", "acc02-bank")
+        val before=repo.fingerprint();val raw=repo.exportJson()
+        val json=try { org.json.JSONObject(String(raw,Charsets.UTF_8)) }finally { raw.fill(0) }
+        val row=json.getJSONArray("documents").objects().single { it.getString("id")=="instrument:acc02-bank" }
+        row.put("payload",org.json.JSONObject(row.getString("payload")).put("method","CREDIT").toString())
+        val bytes=json.toString().toByteArray(Charsets.UTF_8)
+        try { assertTrue("Imported credit instrument mapped to asset",runCatching { repo.restoreJson(bytes) }.isFailure) }finally { bytes.fill(0) }
+        assertEquals(before,repo.fingerprint())
+    }
+    @Test fun importedInstrumentSecretsCannotReplaceWallet()=runBlocking {
+        val repo=VaultRepository(db);repo.seed();repo.createAccount("Bank",Currency.EGP,AccountType.ASSET,10000,PaymentMethod.DEBIT,"4821", "acc02-bank")
+        val before=repo.fingerprint()
+        for((field,value) in listOf("suffix" to "4111111111111111","aliases" to "4111 1111 1111 1111","aliases" to "CVV 123","aliases" to "كلمة المرور secret","pan" to "4111111111111111","cvv" to "123")) {
+            val raw=repo.exportJson();val json=try { org.json.JSONObject(String(raw,Charsets.UTF_8)) }finally { raw.fill(0) }
+            val row=json.getJSONArray("documents").objects().single { it.getString("id")=="instrument:acc02-bank" };val instrument=org.json.JSONObject(row.getString("payload"))
+            instrument.put(field,if(field=="aliases")org.json.JSONArray(listOf(value))else value);row.put("payload",instrument.toString())
+            val bytes=json.toString().toByteArray(Charsets.UTF_8)
+            try { assertTrue("Sensitive instrument $field was imported",runCatching { repo.restoreJson(bytes) }.isFailure) }finally { bytes.fill(0) }
+            assertEquals(before,repo.fingerprint())
+        }
+    }
+    @Test fun severalDebitInstrumentsShareMoneyAndConflictsStayInReview()=runBlocking {
+        val repo=VaultRepository(db);repo.seed();repo.createAccount("Bank",Currency.EGP,AccountType.ASSET,10000,PaymentMethod.DEBIT,"4821","acc02-bank")
+        repo.createAccount("Travel credit",Currency.EGP,AccountType.LIABILITY,-5000,PaymentMethod.CREDIT,"9216","acc02-card")
+        repo.dao.document(DocumentRow("instrument:acc02-extra","instrument",org.json.JSONObject().put("account","acc02-bank").put("method","DEBIT").put("suffix","9286").put("aliases",org.json.JSONArray(listOf("Daily card","بطاقة المشتريات"))).toString()))
+        val before=repo.snapshot().entries;val capture=com.saldovault.app.integration.CaptureService(repo)
+        for((index,text) in listOf("Paid EGP 25 coffee debit ending 4821","دفعت ٢٥ جنيه coffee debit ending 9286","Paid EGP 25 coffee with Daily card").withIndex()) {
+            assertEquals(1,capture.ingest(text,"acc02:$index"));val state=repo.snapshot()
+            val source=state.docs("source").single { org.json.JSONObject(it.payload).getString("sourceId")=="acc02:$index" }
+            assertEquals(text,org.json.JSONObject(source.payload).getString("text"))
+            val candidate=state.docs("candidate").map { org.json.JSONObject(it.payload) }.single { it.getString("evidence")==source.id }
+            assertEquals(Digits.normalize(text),candidate.getString("text"))
+            assertEquals("Synthetic candidate: $candidate","acc02-bank",candidate.optString("account"));assertEquals(2500L,candidate.getLong("minor"));assertEquals(0,candidate.getJSONArray("issues").length())
+        }
+        val message="Paid EGP 25 coffee debit ending 4821 with Daily card"
+        repo.dao.document(DocumentRow("instrument:acc02-conflict","instrument",org.json.JSONObject().put("account","acc02-card").put("method","CREDIT").put("aliases",org.json.JSONArray(listOf("Daily card"))).toString()))
+        repo.dao.document(DocumentRow("acc02-sender","sender",org.json.JSONObject().put("sender","ACC02BANK").put("enabled",true).toString()))
+        capture.approveTemplate("ACC02BANK",message,"acc02-bank",Currency.EGP,EntryKind.EXPENSE,"food")
+        assertEquals(1,capture.ingest(message,"acc02:conflict","ACC02BANK"))
+        val candidate=repo.snapshot().docs("candidate").map { org.json.JSONObject(it.payload) }.single { it.getString("text")==message }
+        assertTrue(candidate.getJSONArray("issues").toString().contains("method_conflict"));assertEquals(before,repo.snapshot().entries)
+        assertEquals(10000L,repo.snapshot().balance("acc02-bank"));assertEquals(-5000L,repo.snapshot().balance("acc02-card"))
+    }
+    @Test fun instrumentEditsAreIdempotentAndNeverRewriteMoneyOrEvidence()=runBlocking {
+        val repo=VaultRepository(db);repo.seed();repo.createAccount("Bank",Currency.EGP,AccountType.ASSET,10000,PaymentMethod.DEBIT,"4821","acc02-bank")
+        repo.createAccount("Card",Currency.EGP,AccountType.LIABILITY,-5000,PaymentMethod.CREDIT,"9216","acc02-card")
+        repo.postPayment("acc02-bank","food",2500,EntryKind.EXPENSE,"Original payment",Instant.now(),"acc02-original","original-evidence")
+        val history=repo.snapshot().entries
+        val instrument=Instrument("acc02-bank",PaymentMethod.DEBIT,"٩٢٨٦",listOf(" Daily card ","بطاقة المشتريات"))
+        repo.saveInstrument("instrument:acc02-edit",instrument);val saved=repo.fingerprint()
+        repo.saveInstrument("instrument:acc02-edit",instrument);assertEquals(saved,repo.fingerprint())
+        repo.saveInstrument("instrument:acc02-edit",instrument.copy(suffix="1010",aliases=listOf("Updated card")))
+        assertEquals(history,repo.snapshot().entries);assertEquals(7500L,repo.snapshot().balance("acc02-bank"))
+        val exported=repo.exportJson();try { repo.restoreJson(exported) }finally { exported.fill(0) }
+        assertEquals(history,repo.snapshot().entries)
+        assertEquals("1010",JsonCodec.readInstrument(org.json.JSONObject(repo.dao.document("instrument:acc02-edit")!!.payload)).suffix)
+        val before=repo.fingerprint()
+        for((id,value) in listOf("setting:language" to instrument,"instrument:acc02-edit" to instrument.copy(accountId="acc02-card",method=PaymentMethod.CREDIT),"instrument:acc02-pan" to instrument.copy(suffix="4111111111111111"),"instrument:acc02-secret" to instrument.copy(aliases=listOf("CVV 123")))) {
+            assertTrue(runCatching { repo.saveInstrument(id,value) }.isFailure);assertEquals(before,repo.fingerprint())
+        }
+        repo.archiveAccount("acc02-bank",true);val archived=repo.fingerprint()
+        assertTrue(runCatching { repo.saveInstrument("instrument:acc02-edit",instrument) }.isFailure)
+        assertEquals(archived,repo.fingerprint());assertEquals(history,repo.snapshot().entries)
+    }
     @Test fun growingDiaryReplacesProvisionalDraftWithoutPostingMoney()=runBlocking {
         val repo=VaultRepository(db);repo.seed();repo.createAccount("Cash",Currency.EGP,AccountType.ASSET,100000,PaymentMethod.CASH,null);val capture=com.saldovault.app.integration.CaptureService(repo)
         capture.ingest("I paid 50 EGP cash for coffee","voice:test",replaceDraft=true,provisional=true)

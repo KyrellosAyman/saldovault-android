@@ -63,22 +63,35 @@ class VaultRepository(val db:VaultDatabase) {
     }
     suspend fun createAccount(name:String,currency:Currency,type:AccountType,opening:Long,method:PaymentMethod?,suffix:String?,id:String=UUID.randomUUID().toString())=db.withTransaction {
         require(id.isNotBlank()&&name.isNotBlank()&&name.length<=80&&type in Ledger.userTypes)
-        require(suffix.isNullOrBlank()||Regex("\\d{4}").matches(suffix))
+        val cleanSuffix=suffix?.let(Digits::normalize)?.trim()?.ifBlank { null }
+        require(cleanSuffix==null||Regex("\\d{4}").matches(cleanSuffix)) { "Use only the last four card digits." }
         val row=AccountRow(id,name.trim(),currency.name,type.name)
+        method?.let { Instrument(id,it,cleanSuffix).validate(row.domain()) }
         dao.accounts().firstOrNull { it.id==id }?.let { existing->
             val initial=dao.entryWithPostingsByKey("opening:$id")
             val sameOpening=if(opening==0L)initial==null else initial?.entry?.kind==EntryKind.OPENING.name&&initial.postings.singleOrNull { it.accountId==id }?.signedMinor==opening
             val instrument=dao.document("instrument:$id")?.let { JSONObject(it.payload) }
-            val sameInstrument=if(method==null)instrument==null else instrument!=null&&instrument.optString("method")==method.name&&instrument.optional("suffix")?.ifBlank { null }==suffix?.ifBlank { null }
+            val sameInstrument=if(method==null)instrument==null else instrument!=null&&instrument.optString("account")==id&&instrument.optString("method")==method.name&&instrument.optional("suffix")?.let(Digits::normalize)?.ifBlank { null }==cleanSuffix
             require(existing.copy(archived=false)==row&&sameOpening&&sameInstrument) { "This account was already saved with different details. Open it from Accounts." }
             return@withTransaction
         }
         dao.account(row)
-        if(method!=null)dao.document(DocumentRow("instrument:$id","instrument",JSONObject().put("account",id).put("method",method.name).put("suffix",suffix).toString()))
+        if(method!=null)saveInstrument("instrument:$id",Instrument(id,method,cleanSuffix))
         if(opening!=0L) {
             val at=Instant.now();val e=JournalEntry(UUID.randomUUID().toString(),"opening:$id",EntryKind.OPENING,at,"Opening balance",listOf(Posting(id,opening,currency),Posting("equity:$currency",Math.negateExact(opening),currency)))
             postInside(e)
         }
+    }
+    suspend fun saveInstrument(id:String,instrument:Instrument)=db.withTransaction {
+        require(id.startsWith("instrument:")&&id.length>"instrument:".length)
+        val existing=dao.document(id)
+        require(existing==null||existing.kind=="instrument"&&JSONObject(existing.payload).getString("account")==instrument.accountId)
+        val account=requireNotNull(dao.accounts().firstOrNull { it.id==instrument.accountId })
+        require(!account.archived) { "Restore the account before editing its payment methods." }
+        val saved=instrument.copy(suffix=instrument.suffix?.let(Digits::normalize)?.trim()?.ifBlank { null },aliases=instrument.aliases.map(String::trim).filter(String::isNotBlank).distinct())
+        saved.validate(account.domain())
+        val payload=JSONObject().put("account",saved.accountId).put("method",saved.method.name).put("suffix",saved.suffix).put("aliases",JSONArray(saved.aliases)).toString()
+        if(existing?.payload!=payload)dao.document(DocumentRow(id,"instrument",payload))
     }
     private suspend fun postInside(entry:JournalEntry) {
         if(dao.countKey(entry.idempotencyKey)>0)return
@@ -157,7 +170,7 @@ class VaultRepository(val db:VaultDatabase) {
         require(restored.setting("currency","EGP") in Currency.entries.map { it.name }&&restored.setting("language","en") in listOf("en","ar")&&restored.setting("theme","dark") in listOf("dark","light","system"))
         docs.forEach { row->require(row.id.isNotBlank()&&row.kind.isNotBlank());when(row.kind){
             "fx"->JsonCodec.readFx(JSONObject(row.payload))
-            "instrument"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString("account")]);require(a.type in Ledger.userTypes);PaymentMethod.valueOf(p.getString("method"))}
+            "instrument"->{val instrument=JsonCodec.readInstrument(JSONObject(row.payload));instrument.validate(requireNotNull(map[instrument.accountId]))}
             "recurring"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString("account")]);require(a.currency.name==p.getString("currency")&&p.getLong("minor")>0&&p.getString("category") in categoryIds);com.saldovault.app.integration.PlanCodec.recurrence(row.id,p).dateAt(0)}
             "occurrence"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString("account")]);require(a.currency.name==p.getString("currency")&&p.getString("category") in categoryIds);com.saldovault.app.integration.PlanCodec.installment(row.id,p).remaining()}
             "budgets","goals"->{val p=JSONObject(row.payload);Currency.valueOf(p.getString("currency"));require(p.getLong("target")>0&&p.getString("name").isNotBlank());p.optional("account")?.let { account->require(map[account]?.type in Ledger.userTypes);if(row.kind=="goals")require(map[account]?.currency?.name==p.getString("currency")&&map[account]?.type==AccountType.ASSET) };p.optional("category")?.let { require(it in categoryIds) };if(row.kind=="goals")require(p.optLong("allocated",0) in 0..p.getLong("target"))}

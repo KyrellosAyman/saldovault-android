@@ -24,9 +24,18 @@ import java.util.UUID
     var limit by rememberSaveable(id) { mutableStateOf(card?.takeUnless { it.isNull("limit") }?.getLong("limit")?.let { java.math.BigDecimal.valueOf(it,2).toPlainString() }?:"") }
     var statementEditor by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedPayment by rememberSaveable { mutableStateOf("") };var selectedStatement by rememberSaveable { mutableStateOf("") }
+    var instrumentEditor by rememberSaveable { mutableStateOf<String?>(null) }
     AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest=close,title={Text(a.name)},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Text(money(s.balance(id),currency));Field(tr("Account name","اسم الحساب"),name,{name=it})
         OutlinedButton(onClick={model.execute { require(name.isNotBlank()&&name.length<=80);model.repo.dao.updateAccount(a.copy(name=name.trim())) }}){Text(tr("Save name","حفظ الاسم"))}
+        s.docs("instrument").filter { JSONObject(it.payload).getString("account")==id }.forEach { row->
+            val j=JSONObject(row.payload);val method=PaymentMethod.valueOf(j.getString("method"));val suffix=j.optional("suffix")
+            val nickname=j.optJSONArray("aliases")?.optString(0)?.takeIf { it.isNotBlank() }
+            TextButton(colors=readableTextButtonColors(),enabled=!a.archived&&!LocalBusy.current,onClick={instrumentEditor=row.id}) {
+                Text(listOfNotNull(paymentMethodName(method),suffix?.takeIf { it.isNotBlank() }?.let { "\u2066$it\u2069" },nickname).joinToString(" · "))
+            }
+        }
+        TextButton(colors=readableTextButtonColors(),enabled=!a.archived&&!LocalBusy.current,onClick={instrumentEditor="new"}){Text(tr("Add payment method","إضافة طريقة دفع"))}
         if(a.type=="LIABILITY") {
             val debt=maxOf(0,Math.negateExact(s.balance(id)))
             Text(tr("Current debt: ","الدين الحالي: ")+money(debt,currency))
@@ -55,6 +64,29 @@ import java.util.UUID
         Caption(tr("Archived accounts retain their history and remain in combined totals.","تحتفظ الحسابات المؤرشفة بتاريخها وتظل ضمن الإجماليات."))
     }},confirmButton={TextButton(onClick=close){Text(tr("Done","تم"))}})
     statementEditor?.let { selected->CardStatementEditor(s,model,id,selected.takeUnless { it=="new" }){statementEditor=null} }
+    instrumentEditor?.let { selected->InstrumentEditor(s,model,id,selected.takeUnless { it=="new" }){instrumentEditor=null} }
+}
+
+@Composable private fun paymentMethodName(method:PaymentMethod)=when(method) {
+    PaymentMethod.CASH->tr("Cash","نقدي");PaymentMethod.DEBIT->tr("Debit card","بطاقة خصم");PaymentMethod.CREDIT->tr("Credit card","بطاقة ائتمان")
+}
+@Composable private fun InstrumentEditor(s:VaultState,model:VaultModel,accountId:String,id:String?,close:()->Unit) {
+    val account=s.accounts.first { it.id==accountId };val old=s.docs("instrument").firstOrNull { it.id==id }?.let { JSONObject(it.payload) }
+    val key=rememberSaveable { id?:"instrument:${UUID.randomUUID()}" }
+    var method by rememberSaveable { mutableStateOf(old?.getString("method")?:if(account.type=="LIABILITY")"CREDIT"else"DEBIT") }
+    var suffix by rememberSaveable { mutableStateOf(old?.optional("suffix").orEmpty()) }
+    var aliases by rememberSaveable { mutableStateOf(old?.optJSONArray("aliases")?.let { a->(0 until a.length()).joinToString(", "){a.getString(it)} }.orEmpty()) }
+    var error by rememberSaveable { mutableStateOf<String?>(null) };val arabic=LocalArabic.current
+    Editor(tr("Payment method","طريقة الدفع"),close,{error=null;model.clearMessage();model.execute(onSuccess=close,onFailure={error=operationFailureMessage(it.message,arabic)}) {
+        model.repo.saveInstrument(key,Instrument(accountId,PaymentMethod.valueOf(method),if(method=="CASH")null else suffix,aliases.split(',', '،')))
+    }}) {
+        error?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall) }
+        Text(account.name)
+        val allowed=if(account.type=="LIABILITY")listOf(PaymentMethod.CREDIT)else listOf(PaymentMethod.DEBIT,PaymentMethod.CASH)
+        Choice(tr("Type","النوع"),method,allowed.map { it.name to paymentMethodName(it) }){method=it;error=null}
+        if(method!="CASH")Field(tr("Last 4 digits · optional","آخر ٤ أرقام · اختياري"),suffix,{suffix=it;error=null},numeric=true)
+        Field(tr("Nicknames · comma separated","أسماء مختصرة · مفصولة بفاصلة"),aliases,{aliases=it;error=null},lines=2)
+    }
 }
 
 @Composable private fun CardStatementEditor(s:VaultState,model:VaultModel,account:String,id:String?,close:()->Unit) {

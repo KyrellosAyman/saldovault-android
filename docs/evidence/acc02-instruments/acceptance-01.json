@@ -1,0 +1,120 @@
+{
+  "ticket": "ACC-02",
+  "scope": "Development25 source patch against71af585, frozen debug API36 x86_64/4096-byte-page feature emulator, font1.0 English/dark and Arabic/light mapping/editor checks. No signed25/ARM/full UX matrix or speech acceptance.",
+  "build": "green-pins-01.json",
+  "compiledTestCorrection": "test-pins-02.json",
+  "native": {
+    "expected": 40,
+    "passed": 40,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 35.802,
+    "preparePassed": 1,
+    "prepareSeconds": 0.403,
+    "readbackPassed": 1,
+    "readbackSeconds": 0.526
+  },
+  "maestro": [
+    {
+      "flow": "maestro-credit-05",
+      "passed": 1,
+      "seconds": 34.0,
+      "sha256": "8301923238bca6fa086a52cbb8d338d750aeb67958d897df2a97a0f1f74165b5"
+    },
+    {
+      "flow": "maestro-en-07",
+      "passed": 1,
+      "seconds": 41.0,
+      "sha256": "a4c1e93bcc0e97aa130f26c6621eb0b88d128c66d05aadaf76c476ef7079e575"
+    }
+  ],
+  "wallet": {
+    "verified": true,
+    "addedDebitInstruments": 2,
+    "nativeMinorBalance": 12345,
+    "sharedAccountRecognized": true,
+    "ledgerAndOtherRowsUnchanged": true
+  },
+  "runtime": {
+    "crashBufferLines": 0,
+    "gpu": "GLES: Google (NVIDIA Corporation), Android Emulator OpenGL ES Translator (NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2), OpenGL ES 3.1 (4.5.0 NVIDIA 610.88)",
+    "fontScale": "1.0",
+    "serial": "emulator-18566",
+    "crashBufferCapturedUtc": "2026-10-25T02:09:22.1393313Z",
+    "installedSha256": "201cc0fb38a6d429e4b47da8a1cc62df5b19fd651b16dbb9bdef8c6e89443693",
+    "pageBytes": "4096",
+    "speechBenchmarked": false,
+    "avd": "SaldoVault_Feature_QA_API36"
+  },
+  "images": [
+    {
+      "path": "docs/evidence/acc02-instruments/maestro-green-02/en-suffix-error.png",
+      "sha256": "a631550e10e020ec9bdc69795791478400696617828fc8a22003409363be96b5",
+      "originalViewed": true
+    },
+    {
+      "path": "docs/evidence/acc02-instruments/maestro-green-02/en-debit-editor.png",
+      "sha256": "9e64f4ac2a4700a8bfa685aaf41c34e44a1bb8532335151ed2e9f33b0b7d5a58",
+      "originalViewed": true
+    },
+    {
+      "path": "docs/evidence/acc02-instruments/maestro-green-02/en-edited-method.png",
+      "sha256": "f41a8c001d8ac2ee9fa9dfb86a50df19208a0fb90b95d40de4b61a5a3aaa8a6b",
+      "originalViewed": true
+    },
+    {
+      "path": "docs/evidence/acc02-instruments/maestro-ar-04/ar-alias-error.png",
+      "sha256": "63d7521e77d48f89ab326aa3462460e003b0dcdc478902c3426272f28517023b",
+      "originalViewed": true
+    },
+    {
+      "path": "docs/evidence/acc02-instruments/maestro-ar-04/ar-debit-editor.png",
+      "sha256": "cde780029562f52dff88bbcf992e2f62672118d8f2d5413af503b01c7924eba5",
+      "originalViewed": true
+    },
+    {
+      "path": "docs/evidence/acc02-instruments/maestro-credit-05/ar-shared-methods.png",
+      "sha256": "9ec02174c65ba5f2ce8989a6f7f7284964a7e788276271b2be1fe62321dea8a7",
+      "originalViewed": true
+    },
+    {
+      "path": "docs/evidence/acc02-instruments/maestro-credit-05/en-credit-choices.png",
+      "sha256": "b21b0ac260951df8149a774bc67d318ba580a8bb9cbc7baa9a00a6355ab518b7",
+      "originalViewed": true
+    },
+    {
+      "path": "docs/evidence/acc02-instruments/maestro-en-07/en-suffix-error.png",
+      "sha256": "e3567d48968c16b0f2f7a29cf172474deba8046e731bc9971a6cb42e1f0eb466",
+      "originalViewed": true
+    },
+    {
+      "path": "docs/evidence/acc02-instruments/maestro-en-07/en-debit-editor.png",
+      "sha256": "fb25b339270cf6660224a0b9d36d8208366f37aa719c30fb4264d7659efc45f8",
+      "originalViewed": true
+    },
+    {
+      "path": "docs/evidence/acc02-instruments/maestro-en-07/en-shared-methods.png",
+      "sha256": "7f1fdba57e0e5d78a56d7ec5fcaff4c529ef75d2d8fa1d006840eb2736a8ed73",
+      "originalViewed": true
+    }
+  ],
+  "preservedFailures": [
+    "core-red-01.xml",
+    "core-red-02.xml",
+    "native-baseline-01.json",
+    "native-green-01.json",
+    "maestro-baseline-01.xml",
+    "maestro-green-01.xml",
+    "maestro-green-02.xml",
+    "maestro-resume-03.xml",
+    "maestro-ar-04.xml",
+    "maestro-en-06.xml"
+  ],
+  "guiScope": "Actual English Add/error/edit commands complete in failed whole-flow02; actual Arabic Add/error/correction commands complete in failed04 before its offscreen-row assertion. Passing05 verifies both retained Arabic methods and liability options; passing07 verifies English rejection/re-edit. No monolithic journey pass claimed.",
+  "limitations": [
+    "Nested editor return can refocus account-name input/reopen IME; viewport/back-based driver failures retained and shared UX-01 remains open.",
+    "Canonical combined flow incorporates driver corrections but has no completed passing whole run.",
+    "Full language/theme/font/TalkBack, signed update/recovery, ARM/16KB-kernel, long natural bilingual speech, live Google and independent release gates remain open."
+  ],
+  "finalReleaseAuthorized": false
+}

@@ -16,6 +16,31 @@ class CaptureSafetyTest {
     @Test fun arabicRefundRecognized(){assertEquals(EntryKind.REFUND,parse("استرداد ٢٥٠ جنيه debit card ending 4821 قهوة").kind)}
     @Test fun explicitDebitCannotSilentlySelectMappedCreditCard(){val c=parse("Paid EGP 250 with debit card ending 9216 coffee");assertTrue(c.issues.contains("method_conflict"));assertFalse(c.canAutoPost(true,true,false))}
     @Test fun unknownCardSuffixCannotDefaultToOnlyBankAccount(){val c=parse("Paid EGP 250 with debit card ending 1111 coffee");assertTrue(c.issues.contains("unknown_card_suffix"));assertFalse(c.canAutoPost(true,true,false))}
+    @Test fun severalDebitCardsKeepOneUnderlyingAccount() {
+        val mapped=listOf(Instrument(bank.id,PaymentMethod.DEBIT,"4821",listOf("Salary card")),Instrument(bank.id,PaymentMethod.DEBIT,"9286",listOf("بطاقة المشتريات")))
+        for(text in listOf("Paid EGP 25 debit card ending 4821 coffee","دفعت ٢٥ جنيه coffee من بطاقة المشتريات","Paid EGP 25 debit card ending 9286 coffee")) {
+            val c=FinancialParser.parse(text,listOf(bank,card),mapped,categories).single()
+            assertEquals(bank.id,c.accountId);assertEquals(PaymentMethod.DEBIT,c.method);assertEquals(2500L,c.amount!!.minor);assertTrue(c.canAutoPost(true,true,false))
+        }
+    }
+    @Test fun incompatibleExplicitInstrumentCannotAutoPost() {
+        for((account,method) in listOf(bank to PaymentMethod.CREDIT,card to PaymentMethod.DEBIT,card to PaymentMethod.CASH)) {
+            val c=FinancialParser.parse("Paid EGP 25 coffee ending 4821",listOf(bank,card),listOf(Instrument(account.id,method,"4821")),categories).single()
+            assertFalse("Incompatible $method on ${account.type} was trusted",c.canAutoPost(true,true,false))
+            assertNull(c.accountId)
+        }
+    }
+    @Test fun conflictingMethodsOnOneAccountStillRequireReview() {
+        val mapped=listOf(Instrument(bank.id,PaymentMethod.DEBIT,aliases=listOf("Daily card")),Instrument(bank.id,PaymentMethod.CASH,aliases=listOf("Daily card")))
+        val c=FinancialParser.parse("Paid EGP 25 debit with Daily card for coffee",listOf(bank),mapped,categories).single()
+        assertTrue(c.issues.contains("method_conflict"));assertFalse(c.canAutoPost(true,true,false))
+    }
+    @Test fun suffixAndAliasDisagreementCannotBeResolvedByCurrencyAlone() {
+        val euro=bank.copy(id="euro",currency=Currency.EUR)
+        val mapped=listOf(Instrument(bank.id,PaymentMethod.DEBIT,"4821"),Instrument(euro.id,PaymentMethod.DEBIT,"9286",listOf("Daily card")))
+        val c=FinancialParser.parse("Paid EGP 25 debit ending 4821 with Daily card for coffee",listOf(bank,euro),mapped,categories).single()
+        assertTrue(c.issues.contains("method_conflict"));assertFalse(c.canAutoPost(true,true,false))
+    }
     @Test fun bankTemplatePreservesAmountPolarity(){assertNotEquals(SmsTemplate.shape("Paid -250 EGP"),SmsTemplate.shape("Paid +250 EGP"));assertNotEquals(SmsTemplate.shape("Paid −250 EGP"),SmsTemplate.shape("Paid 250 EGP"))}
     private val at=Instant.parse("2026-10-20T12:00:00Z")
     private fun entry(id:String="one",time:Instant=at)=Ledger.payment(id,id,bank,food,Money(25000,Currency.EGP),EntryKind.EXPENSE,"Coffee",time)

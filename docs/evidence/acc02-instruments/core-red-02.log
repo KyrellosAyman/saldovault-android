@@ -1,0 +1,34 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.13/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:compileKotlin UP-TO-DATE
+> Task :core:compileJava NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar UP-TO-DATE
+> Task :core:processTestResources NO-SOURCE
+> Task :core:compileTestKotlin
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:testClasses UP-TO-DATE
+
+> Task :core:test FAILED
+
+CaptureSafetyTest > conflictingMethodsOnOneAccountStillRequireReview FAILED
+    java.lang.AssertionError at CaptureSafetyTest.kt:36
+
+CaptureSafetyTest > incompatibleExplicitInstrumentCannotAutoPost FAILED
+    java.lang.AssertionError at CaptureSafetyTest.kt:29
+
+15 tests completed, 2 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':core:test'.
+> There were failing tests. See the report at: file:///D:/_Personal_Apps/SaldoVault/SaldoVault-Git/core/build/reports/tests/test/index.html
+
+* Try:
+4 actionable tasks: 2 executed, 2 up-to-date
+> Run with --scan to get full insights.
+
+BUILD FAILED in 15s

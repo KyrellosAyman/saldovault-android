@@ -1,0 +1,33 @@
+appId: com.saldovault.app
+name: English debit error and edit through the native Done action
+---
+- tapOn: 'Debit card.*1010.*Daily card'
+- longPressOn: '1010'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '4111111111111111'
+- pressKey: enter
+- tapOn: Save
+- assertVisible: Use only the last four card digits.
+- takeScreenshot: ${ARTIFACT_DIR}/en-suffix-error
+- longPressOn: '4111111111111111'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '1010'
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/en-debit-editor
+- tapOn: Save
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: 'Debit card.*1010.*Daily card'
+    direction: DOWN
+- assertVisible: 'Debit card.*1010.*Daily card'
+- takeScreenshot: ${ARTIFACT_DIR}/en-shared-methods

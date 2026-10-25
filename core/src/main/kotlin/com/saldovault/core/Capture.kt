@@ -32,7 +32,18 @@ object CategoryResolver {
     }
 }
 enum class PaymentMethod { CASH, DEBIT, CREDIT }
-data class Instrument(val accountId: String,val method: PaymentMethod,val suffix: String? = null,val aliases: List<String> = emptyList())
+data class Instrument(val accountId: String,val method: PaymentMethod,val suffix: String? = null,val aliases: List<String> = emptyList()) {
+    fun supports(account:Account)=account.id==accountId&&account.type==if(method==PaymentMethod.CREDIT)AccountType.LIABILITY else AccountType.ASSET
+    fun validate(account:Account) {
+        require(supports(account)) { "Use cash or debit with an asset account, and credit with a liability." }
+        require(suffix.isNullOrBlank()||Digits.normalize(suffix).matches(Regex("\\d{4}"))) { "Use only the last four card digits." }
+        require(aliases.size<=100&&aliases.all { alias->
+            val normalized=CategoryResolver.normalize(alias)
+            alias.isNotBlank()&&alias.length<=80&&alias.any(Char::isLetter)&&normalized.count(Char::isDigit)<=4&&
+                !Regex("(?i)\\b(?:cvv|cvc|pin|password|passcode)\\b|كلمة (?:المرور|السر)|الرقم السري").containsMatchIn(normalized)
+        }) { "Use short nicknames, without card numbers, PINs or passwords." }
+    }
+}
 data class CaptureCandidate(
     val fingerprint: String,val text: String,val amount: Money?,val kind: EntryKind?,val method: PaymentMethod?,
     val accountId: String?,val categoryId: String?,val issues: Set<String>,val evidenceStart: Int,val evidenceEnd: Int
@@ -46,6 +57,7 @@ object FinancialParser {
     fun fingerprint(text: String): String = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
     private fun currency(code: String): Currency? = when(code.lowercase(Locale.ROOT)) { "egp","pound","pounds","جنيه","جنيهات" -> Currency.EGP;"eur","euro","euros","يورو","€" -> Currency.EUR;"usd","dollar","dollars","دولار","$" -> Currency.USD;else->null }
     fun parse(text: String,accounts: List<Account>,instruments: List<Instrument>,categories: List<Category>,learned: Map<String,String> = emptyMap()): List<CaptureCandidate> {
+        val validInstruments=instruments.filter { i->accounts.any(i::supports) }
         val normalized=Digits.normalize(text)
         val parts=Regex("(?i)(?<=;)|(?<=؛)|(?<=\\n)|(?=\\b(?:I paid|I spent|I received)\\b)|(?=(?:ودفعت|واستلمت))").split(normalized).filter { it.isNotBlank() }
         var offset=0
@@ -62,11 +74,12 @@ object FinancialParser {
                 if(Regex("(?i)\\bdebit(?: card)?\\b|خصم مباشر").containsMatchIn(n))add(PaymentMethod.DEBIT)
                 if(Regex("(?i)\\bcredit card\\b|بطاقة ائتمان|بالائتمان").containsMatchIn(n))add(PaymentMethod.CREDIT) }
             val suffix=Regex("(?i)(?:ending|ends|آخر|تنتهي|منتهية|\\*{2,})\\s*(\\d{4})").find(part)?.groupValues?.get(1)
-            val matching=instruments.filter { i -> suffix!=null&&i.suffix==suffix || i.aliases.any { a -> CategoryResolver.containsPhrase(part,a) } }
+            val matching=instruments.filter { i -> suffix!=null&&Digits.normalize(i.suffix.orEmpty())==suffix || i.aliases.any { a -> CategoryResolver.containsPhrase(part,a) } }
+            val invalidMapping=matching.any { it !in validInstruments }
             val explicitAccount=matching.map { it.accountId }.distinct().singleOrNull()
             val method=matching.map { it.method }.distinct().singleOrNull() ?: methods.singleOrNull()
-            val possible=accounts.filter { it.type in Ledger.userTypes && !it.archived }.filter { a ->
-                if(explicitAccount!=null) a.id==explicitAccount else when(method) { PaymentMethod.CREDIT -> a.type==AccountType.LIABILITY;PaymentMethod.DEBIT -> a.type==AccountType.ASSET&&instruments.any { it.accountId==a.id&&it.method==method };PaymentMethod.CASH -> instruments.any { it.accountId==a.id&&it.method==method };else -> false }
+            val possible=accounts.filter { !invalidMapping&&it.type in Ledger.userTypes && !it.archived }.filter { a ->
+                if(explicitAccount!=null) a.id==explicitAccount else when(method) { PaymentMethod.CREDIT -> a.type==AccountType.LIABILITY;PaymentMethod.DEBIT -> a.type==AccountType.ASSET&&validInstruments.any { it.accountId==a.id&&it.method==method };PaymentMethod.CASH -> validInstruments.any { it.accountId==a.id&&it.method==method };else -> false }
             }
             val category=CategoryResolver.resolve(part,categories,learned).categoryId
             val dates=CaptureDates.datePattern.findAll(part).map { it.range }.toList()
@@ -101,8 +114,9 @@ object FinancialParser {
                     if(account==null)add("account_ambiguous")
                     if(category==null&&(!income||refund))add("category_unknown")
                     if(!refund&&income==outgoing)add("intent_ambiguous")
-                    if(methods.size>1||matching.map { it.accountId }.distinct().size>1||method!=null&&methods.isNotEmpty()&&method !in methods)add("method_conflict")
-                    if(suffix!=null&&matching.none { it.suffix==suffix })add("unknown_card_suffix")
+                    if(invalidMapping)add("instrument_mapping_invalid")
+                    if(methods.size>1||matching.map { it.method }.distinct().size>1||matching.map { it.accountId }.distinct().size>1||method!=null&&methods.isNotEmpty()&&method !in methods)add("method_conflict")
+                    if(suffix!=null&&matching.none { Digits.normalize(it.suffix.orEmpty())==suffix })add("unknown_card_suffix")
                 }
                 CaptureCandidate(fingerprint("$start:${m.start}:$part"),part.trim(),amount,
                     if(notSettled||ownTransfer||cardCredit)null else if(refund)EntryKind.REFUND else if(income&&!outgoing)EntryKind.INCOME else if(outgoing&&!income)EntryKind.EXPENSE else null,

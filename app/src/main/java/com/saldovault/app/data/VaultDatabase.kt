@@ -70,6 +70,10 @@ abstract class VaultDatabase:RoomDatabase() {
 }
 
 object JsonCodec {
+    fun readInstrument(j:JSONObject):Instrument {
+        require(j.keys().asSequence().all { it in listOf("account","method","suffix","aliases") }) { "Use short nicknames, without card numbers, PINs or passwords." }
+        return Instrument(j.getString("account"),PaymentMethod.valueOf(j.getString("method")),j.optional("suffix")?.let(Digits::normalize),if(j.has("aliases")&&!j.isNull("aliases"))j.getJSONArray("aliases").let { a->(0 until a.length()).map(a::getString) }else emptyList())
+    }
     fun entry(e:JournalEntry)=JSONObject().put("id",e.id).put("key",e.idempotencyKey).put("kind",e.kind.name).put("at",e.occurredAt.toEpochMilli()).put("note",e.note).put("fx",e.fxSnapshotId).put("evidence",e.evidenceId).put("reverses",e.reversesId)
         .put("postings",JSONArray(e.postings.map { JSONObject().put("account",it.accountId).put("minor",it.signedMinor).put("currency",it.currency.name).put("category",it.categoryId) }))
     fun readEntry(j:JSONObject)=JournalEntry(j.getString("id"),j.getString("key"),EntryKind.valueOf(j.getString("kind")),Instant.ofEpochMilli(j.getLong("at")),j.getString("note"),j.getJSONArray("postings").objects().map { Posting(it.getString("account"),it.getLong("minor"),Currency.valueOf(it.getString("currency")),it.optional("category")) },j.optional("fx"),j.optional("evidence"),j.optional("reverses"))

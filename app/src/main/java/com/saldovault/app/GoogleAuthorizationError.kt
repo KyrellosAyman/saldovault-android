@@ -21,6 +21,10 @@ internal fun operationFailureMessage(raw:String?,arabic:Boolean):String = when {
     arabic&&raw=="Enter a colour as #RRGGBB, for example #D9B76A."->"اكتب لوناً بصيغة \u2066#RRGGBB\u2069، مثل \u2066#D9B76A\u2069."
     arabic&&raw=="A category with this name already exists"->"توجد فئة بهذا الاسم بالفعل. اختر اسماً آخر."
     arabic&&raw=="This account was already saved with different details. Open it from Accounts."->"حُفظ هذا الحساب ببيانات مختلفة. افتحه من الحسابات."
+    arabic&&raw=="Use cash or debit with an asset account, and credit with a liability."->"اربط النقد أو الخصم بحساب أصول، والائتمان بحساب التزام."
+    arabic&&raw=="Use only the last four card digits."->"اكتب آخر أربعة أرقام للبطاقة فقط."
+    arabic&&raw=="Use short nicknames, without card numbers, PINs or passwords."->"استخدم أسماء مختصرة، دون أرقام بطاقات أو رموز سرية أو كلمات مرور."
+    arabic&&raw=="Restore the account before editing its payment methods."->"استعد الحساب قبل تعديل طرق الدفع الخاصة به."
     arabic&&raw=="Your records changed while the backup was being checked. Nothing was replaced. Retry restore."->"تغيرت بياناتك أثناء التحقق من النسخة. لم تُستبدل أي بيانات. أعد محاولة الاستعادة."
     else->raw
 }

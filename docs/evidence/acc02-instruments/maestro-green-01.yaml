@@ -1,0 +1,91 @@
+appId: com.saldovault.app
+name: Edit several payment methods without changing account money
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Accounts
+- tapOn: ACC01 Cash
+- assertVisible: Add payment method
+- tapOn: Add payment method
+- assertVisible: Payment method
+- tapOn: Last 4 digits · optional
+- inputText: '4111111111111111'
+- hideKeyboard
+- tapOn: Save
+- assertVisible: Use only the last four card digits.
+- takeScreenshot: ${ARTIFACT_DIR}/en-suffix-error
+- tapOn: Last 4 digits · optional
+- eraseText
+- inputText: '4821'
+- tapOn: Nicknames · comma separated
+- inputText: Daily card
+- hideKeyboard
+- takeScreenshot: ${ARTIFACT_DIR}/en-debit-editor
+- tapOn: Save
+- assertVisible: 'Debit card.*4821.*Daily card'
+- tapOn: 'Debit card.*4821.*Daily card'
+- tapOn: Last 4 digits · optional
+- eraseText
+- inputText: '1010'
+- hideKeyboard
+- tapOn: Save
+- assertVisible: 'Debit card.*1010.*Daily card'
+- takeScreenshot: ${ARTIFACT_DIR}/en-edited-method
+- tapOn: Done
+- tapOn: Settings
+- tapOn: Appearance
+- tapOn: Porcelain
+- tapOn: Language
+- tapOn: العربية
+- back
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- tapOn: ACC01 Cash
+- tapOn: إضافة طريقة دفع
+- assertVisible: طريقة الدفع
+- tapOn: النوع
+- assertVisible: بطاقة خصم
+- assertVisible: نقدي
+- assertNotVisible: بطاقة ائتمان
+- tapOn: بطاقة خصم
+- tapOn: آخر ٤ أرقام · اختياري
+- inputText: '9286'
+- tapOn: أسماء مختصرة · مفصولة بفاصلة
+- inputText: CVV 123
+- hideKeyboard
+- tapOn: حفظ
+- assertVisible: استخدم أسماء مختصرة، دون أرقام بطاقات أو رموز سرية أو كلمات مرور.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-alias-error
+- tapOn: أسماء مختصرة · مفصولة بفاصلة
+- eraseText
+- inputText: Salary card
+- hideKeyboard
+- takeScreenshot: ${ARTIFACT_DIR}/ar-debit-editor
+- tapOn: حفظ
+- assertVisible: 'بطاقة خصم.*9286.*Salary card'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-shared-methods
+- tapOn: تم
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: ACC01 Card
+    direction: UP
+- tapOn: ACC01 Card
+- tapOn: Credit card
+- assertVisible: Payment method
+- tapOn: Type
+- assertVisible: Credit card
+- assertNotVisible: Debit card
+- takeScreenshot: ${ARTIFACT_DIR}/en-credit-choices
+- tapOn: Credit card
+- tapOn: Cancel
+- tapOn: Done

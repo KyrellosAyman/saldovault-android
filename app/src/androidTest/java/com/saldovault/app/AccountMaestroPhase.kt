@@ -1,9 +1,12 @@
 package com.saldovault.app
 
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.room.withTransaction
+import com.saldovault.app.data.*
 import com.saldovault.core.*
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
+import org.json.JSONArray
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
@@ -49,5 +52,44 @@ class AccountMaestroPhase {
         assertTrue(state.accounts.filter { it.type in listOf("INCOME","EXPENSE") }.all { state.balance(it.id)==0L })
         assertEquals("en",state.setting("language","en"));assertEquals("dark",state.setting("theme","dark"))
         result.writeText(JSONObject().put("verified",true).put("accounts",4).put("openingEntries",4).put("openingDoesNotCreateCashflow",true).put("archivedEuroPreserved",true).put("restoredCashPreserved",true).toString())
+    }
+    @Test fun prepareInstrumentJourney():Unit=runBlocking {
+        marker();check(File(context.filesDir,"qa-acc01-maestro-verified.json").isFile)
+        val file=File(context.filesDir,"qa-acc02-maestro.json");check(!file.exists())
+        val state=repo.snapshot();check(state.setting("language","en")=="en"&&state.setting("theme","dark")=="dark")
+        val account=state.userAccounts().single { it.name=="ACC01 Cash" };check(!account.archived&&account.type=="ASSET")
+        val bytes=repo.exportJson();val before=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
+        before.put("allDocuments",JSONArray(state.documents.map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt) }))
+        before.put("account",account.id);file.writeText(before.toString())
+    }
+    @Test fun verifyInstrumentJourney():Unit=runBlocking {
+        marker();val file=File(context.filesDir,"qa-acc02-maestro.json");check(file.isFile)
+        val result=File(context.filesDir,"qa-acc02-maestro-verified.json");check(!result.exists())
+        val before=JSONObject(file.readText());val initialDocs=before.getJSONArray("allDocuments").objects()
+        val initialIds=initialDocs.map { it.getString("id") }.toSet();val account=before.getString("account")
+        repo.db.withTransaction {
+            val state=repo.snapshot();assertEquals("en",state.setting("language","en"));assertEquals("dark",state.setting("theme","dark"))
+            val added=state.documents.filter { it.id !in initialIds };assertEquals(2,added.size)
+            assertTrue(added.all { it.kind=="instrument"&&JSONObject(it.payload).getString("account")==account })
+            val methods=added.map { JsonCodec.readInstrument(JSONObject(it.payload)) }
+            assertEquals(setOf("1010","9286"),methods.map { it.suffix }.toSet());assertTrue(methods.all { it.method==PaymentMethod.DEBIT })
+            assertEquals(listOf("Daily card"),methods.single { it.suffix=="1010" }.aliases)
+            assertEquals(listOf("Salary card"),methods.single { it.suffix=="9286" }.aliases)
+            for(text in listOf("Paid EGP 25 coffee debit ending 1010","دفعت ٢٥ جنيه coffee debit ending 9286")) {
+                val draft=FinancialParser.parse(text,state.accounts.map { it.domain() },methods,state.categoryRows()).single()
+                assertEquals(account,draft.accountId);assertEquals(2500L,draft.amount!!.minor);assertTrue(draft.issues.isEmpty())
+            }
+            val currentSettings=state.documents.filter { it.id in listOf("setting:language","setting:theme") }.associateBy { it.id }
+            for(id in listOf("setting:language","setting:theme")) {
+                check(repo.dao.document(id)==currentSettings[id])
+                val old=initialDocs.singleOrNull { it.getString("id")==id }
+                if(old==null)repo.dao.deleteDocument(id)else repo.dao.document(DocumentRow(id,old.getString("kind"),old.getString("payload"),old.getLong("updatedAt")))
+            }
+            val bytes=repo.exportJson();val current=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
+            for(field in listOf("accounts","entries"))assertEquals(before.getJSONArray(field).objects().map { it.toString() }.sorted(),current.getJSONArray(field).objects().map { it.toString() }.sorted())
+            val other=repo.dao.documents().filter { it.id !in added.map { row->row.id } }.map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt).toString() }.sorted()
+            assertEquals(initialDocs.map { it.toString() }.sorted(),other)
+        }
+        result.writeText(JSONObject().put("verified",true).put("addedDebitInstruments",2).put("nativeMinorBalance",repo.snapshot().balance(account)).put("sharedAccountRecognized",true).put("ledgerAndOtherRowsUnchanged",true).toString())
     }
 }

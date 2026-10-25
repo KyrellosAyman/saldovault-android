@@ -4,6 +4,11 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SetupAndAuthorizationTest {
+    @Test fun instrumentValidationHasLocalizedGuidance() {
+        for(raw in listOf("Use cash or debit with an asset account, and credit with a liability.","Use only the last four card digits.","Use short nicknames, without card numbers, PINs or passwords.","Restore the account before editing its payment methods.")) {
+            assertEquals(raw,operationFailureMessage(raw,false));assertNotEquals(raw,operationFailureMessage(raw,true))
+        }
+    }
     @Test fun accountRetryConflictHasLocalizedAction() {
         val message="This account was already saved with different details. Open it from Accounts."
         assertEquals(message,operationFailureMessage(message,false))

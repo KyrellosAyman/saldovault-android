@@ -1,0 +1,10 @@
+appId: com.saldovault.app
+name: Edit several payment methods without changing account money
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Accounts
+- tapOn: ACC01 Cash
+- assertVisible: Add payment method
