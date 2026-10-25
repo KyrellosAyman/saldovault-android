@@ -1,0 +1,27 @@
+appId: com.saldovault.app
+name: Link debit evidence without a second expense
+---
+- tapOn: More
+- tapOn: Review inbox
+- assertVisible: Paid EGP 1 cash for Cedar
+- tapOn: Account
+- tapOn: ACC01 Cash · EGP
+- scrollUntilVisible:
+    element: Link an existing record
+    direction: DOWN
+- assertVisible: A similar payment is already in your ledger. Is this the same payment?
+- tapOn: Link an existing record
+- tapOn: '.*Transfer · ACC01 Cash → ACC01 Card'
+- scrollUntilVisible:
+    element: Link without adding money
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/en-explicit-debit-link
+- doubleTapOn: Link without adding money
+- assertVisible: All caught up. No entries waiting for review.
+- takeScreenshot: ${ARTIFACT_DIR}/en-debit-evidence-linked
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- assertVisible: '.*140\.47 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-no-second-debit

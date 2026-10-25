@@ -1,0 +1,32 @@
+appId: com.saldovault.app
+name: Record one manual repayment before linking bank evidence
+---
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: Transfer between accounts
+    direction: DOWN
+- tapOn: Transfer between accounts
+- tapOn: From
+- tapOn: ACC01 Cash · EGP
+- tapOn: To
+- tapOn: ACC01 Card · USD
+- tapOn: Total debited · including the fee · EGP
+- inputText: '1.00'
+- pressKey: enter
+- tapOn: Actual amount received · USD
+- inputText: '0.02'
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/en-manual-repayment-editor
+- tapOn: Save
+- waitForAnimationToEnd
+- assertNotVisible: Fee included in the total · source currency
+- scrollUntilVisible:
+    element: ACC01 Cash
+    direction: UP
+- assertVisible: '.*140\.47 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-manual-repayment-cash
+- scrollUntilVisible:
+    element: ACC01 Card
+    direction: UP
+- assertVisible: '.*-24\.98 USD.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-manual-repayment-card

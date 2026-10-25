@@ -1,0 +1,40 @@
+appId: com.saldovault.app
+name: Explicitly link card credit evidence without a second income
+---
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: المزيد
+- tapOn: مراجعة المعاملات
+- assertVisible: Received USD 0.02 credit card for Cedar
+- takeScreenshot: ${ARTIFACT_DIR}/ar-unresolved-card-credit
+- tapOn: نوع المعاملة
+- tapOn: دخل
+- scrollUntilVisible:
+    element: ربط بمعاملة موجودة
+    direction: DOWN
+- tapOn: ربط بمعاملة موجودة
+- tapOn: '.*Transfer · ACC01 Cash → ACC01 Card'
+- scrollUntilVisible:
+    element: ربط دون تكرار المبلغ
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/ar-explicit-credit-link
+- doubleTapOn: ربط دون تكرار المبلغ
+- assertVisible: تمت المراجعة. لا توجد معاملات معلقة.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-credit-evidence-linked
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: ACC01 Card
+    direction: UP
+- assertVisible: '.*-24\.98 USD.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-no-second-credit
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+

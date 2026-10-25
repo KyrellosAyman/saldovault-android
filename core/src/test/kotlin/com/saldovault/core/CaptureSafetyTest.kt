@@ -47,5 +47,14 @@ class CaptureSafetyTest {
     @Test fun matchingIsOnlyASuggestionAndKeepsRepeatedPurchases(){val a=entry();val b=entry("two",at.plusSeconds(60));assertEquals(listOf("one","two"),RecordMatcher.possible(listOf(a,b),"bank",Money(25000,Currency.EGP),EntryKind.EXPENSE,at).map { it.id })}
     @Test fun matchingRespectsAccountCurrencyDirectionAmountAndTime(){val e=entry();assertTrue(RecordMatcher.possible(listOf(e),"card",Money(25000,Currency.EGP),EntryKind.EXPENSE,at).isEmpty());assertTrue(RecordMatcher.possible(listOf(e),"bank",Money(25000,Currency.EUR),EntryKind.EXPENSE,at).isEmpty());assertTrue(RecordMatcher.possible(listOf(e),"bank",Money(25000,Currency.EGP),EntryKind.REFUND,at).isEmpty());assertTrue(RecordMatcher.possible(listOf(e),"bank",Money(25001,Currency.EGP),EntryKind.EXPENSE,at).isEmpty());assertTrue(RecordMatcher.possible(listOf(e),"bank",Money(25000,Currency.EGP),EntryKind.EXPENSE,at.plusSeconds(86401)).isEmpty())}
     @Test fun reversedEntryIsNotSuggested(){val e=entry();assertTrue(RecordMatcher.possible(listOf(e,e.reversal("void",at)),"bank",Money(25000,Currency.EGP),EntryKind.EXPENSE,at).isEmpty())}
+    @Test fun bankMessagesCanLinkTheDebtCreditOfScheduledRepayment() {
+        val charges=Account("interest:EGP","Charges",Currency.EGP,AccountType.EXPENSE)
+        val payment=Ledger.installment("scheduled","scheduled",bank,card,charges,10000,2500,at,"Card installment",null)
+        assertEquals(listOf(payment),RecordMatcher.possible(listOf(payment),bank.id,Money(12500,Currency.EGP),EntryKind.EXPENSE,at))
+        assertEquals(listOf(payment),RecordMatcher.possible(listOf(payment),card.id,Money(10000,Currency.EGP),EntryKind.INCOME,at))
+        assertTrue(RecordMatcher.possible(listOf(payment),card.id,Money(12500,Currency.EGP),EntryKind.INCOME,at).isEmpty())
+        assertTrue(RecordMatcher.possible(listOf(payment),card.id,Money(10000,Currency.EGP),EntryKind.REFUND,at).isEmpty())
+        assertTrue(RecordMatcher.possible(listOf(payment,payment.reversal("void",at)),card.id,Money(10000,Currency.EGP),EntryKind.INCOME,at).isEmpty())
+    }
     @Test fun bankMessagesCanLinkBothSidesOfAlreadyRecordedCardRepayment(){val transfer=Ledger.transfer("repayment","repayment",bank,card,Money(25000,Currency.EGP),Money(25000,Currency.EGP),at,"Card repayment");assertEquals(1,RecordMatcher.possible(listOf(transfer),"bank",Money(25000,Currency.EGP),EntryKind.EXPENSE,at).size);assertEquals(1,RecordMatcher.possible(listOf(transfer),"card",Money(25000,Currency.EGP),EntryKind.INCOME,at).size);assertTrue(RecordMatcher.possible(listOf(transfer),"card",Money(25000,Currency.EGP),EntryKind.REFUND,at).isEmpty())}
 }

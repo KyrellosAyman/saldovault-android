@@ -31,7 +31,7 @@ interface VaultDao {
     @Query("SELECT * FROM accounts") suspend fun accounts():List<AccountRow>
     @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC") suspend fun entries():List<EntryWithPostings>
     @Query("SELECT e.id FROM entries e WHERE e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL)") suspend fun activeEntryIds():List<String>
-    @Transaction @Query("SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN :from AND :until AND (e.kind=:kind OR (:kind='EXPENSE' AND e.kind='INSTALLMENT') OR (:kind IN ('EXPENSE','INCOME') AND e.kind='TRANSFER')) AND e.id IN (SELECT entryId FROM postings WHERE accountId=:account) AND e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL) ORDER BY e.occurredAt DESC") suspend fun activePayments(account:String,kind:String,from:Long,until:Long):List<EntryWithPostings>
+    @Transaction @Query("SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN :from AND :until AND (e.kind=:kind OR (:kind IN ('EXPENSE','INCOME') AND e.kind IN ('TRANSFER','INSTALLMENT'))) AND e.id IN (SELECT entryId FROM postings WHERE accountId=:account) AND e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL) ORDER BY e.occurredAt DESC") suspend fun activePayments(account:String,kind:String,from:Long,until:Long):List<EntryWithPostings>
     @Query("SELECT signedMinor FROM postings WHERE accountId=:account") suspend fun accountAmounts(account:String):List<Long>
     @Query("SELECT * FROM documents") suspend fun documents():List<DocumentRow>
     @Query("SELECT * FROM documents WHERE kind=:kind AND id LIKE :prefix") suspend fun documentsByPrefix(kind:String,prefix:String):List<DocumentRow>

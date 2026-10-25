@@ -1,0 +1,139 @@
+{
+  "ticket": "CARD-03",
+  "criteriaAcceptedWithinScope": true,
+  "base": "e388506ccb1aa37fa055ec671011b9e7263ebe1c",
+  "build": "development25/schema1; API36x86_64 debug signer,4KB/font1.0; hostGPU graphics; CPU financial tests",
+  "artifacts": {
+    "app-x86_64-debug.apk": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\card03-green02\\app-x86_64-debug.apk",
+      "bytes": 179746378,
+      "sha256": "24b391e5a3949ef582b5d4a663a2f32842b66bc89a58e2c5b7a79308e6e01cc6"
+    },
+    "app-debug-androidTest.apk": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\card03-green02\\app-debug-androidTest.apk",
+      "bytes": 6110994,
+      "sha256": "b9c60e71e01eb63ec0d3f455e950010dd9197842782668a807fc15cf7224276e"
+    },
+    "app-arm64-v8a-release-unsigned.apk": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\card03-green02\\app-arm64-v8a-release-unsigned.apk",
+      "bytes": 137758893,
+      "sha256": "08c2ed7875c1f14f335d2547f210e88808e8a7c4d2ae686e901491095a09a3ee"
+    },
+    "app-x86_64-release-unsigned.apk": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\card03-green02\\app-x86_64-release-unsigned.apk",
+      "bytes": 138943292,
+      "sha256": "655c780aee99e2a0a8154dce89664ca4c0e175f8ff366bc5b640c5cddc110f1c"
+    }
+  },
+  "sourceHashes": {
+    "core/src/main/kotlin/com/saldovault/core/RecordMatcher.kt": "9398a7dd73bf7c27d0cdc7ff2e3530a1dac8874f974f464a062611457e135572",
+    "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt": "652564f69cf5dcbf04290c38c5fcfe491c42e815dd8ed5c5e7c85a37eb3c12fa",
+    "core/src/test/kotlin/com/saldovault/core/CaptureSafetyTest.kt": "ce3bdc303148337aaa42e177ec78248f09883ac0b8c47076ada900eb94756bab",
+    "app/src/androidTest/java/com/saldovault/app/PaymentEvidenceTest.kt": "44f58a1d7654f73088c7255732ba1184df8129ed1dceb47a722acc5f1a071aed",
+    "app/src/androidTest/java/com/saldovault/app/CardRepaymentMaestroPhase.kt": "e00318a7ca8880ab7a7e552d215723047006ef10201f64766e1aa2f0fb2037ee",
+    "app/src/main/java/com/saldovault/app/integration/CaptureService.kt": "a4f269693b4cbf03c376b37c9ff32e59b018b256691340f9e9b1e28909d8f950",
+    "app/src/main/java/com/saldovault/app/integration/Planning.kt": "766e72c0a94ee3bc12c9579390b1cbf51a17662ea7bf19b15a5a7be19bdb280f"
+  },
+  "jvm": {
+    "seconds": 172,
+    "core": {
+      "tests": 155,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "app": {
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "lint": {
+      "Error": 0,
+      "Warning": 24
+    },
+    "phaseTestRebuildRequired": true,
+    "releaseAuthorized": false
+  },
+  "native": {
+    "selected": 82,
+    "passed": 82,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 73.643
+  },
+  "orderedNative": {
+    "prepare": {
+      "passed": 1,
+      "method": "prepareManualRepayment"
+    },
+    "manual": {
+      "passed": 1,
+      "method": "verifyManualAndPrepareDebitEvidence"
+    },
+    "debit": {
+      "passed": 1,
+      "method": "verifyDebitAndPrepareCreditEvidence"
+    },
+    "readback": {
+      "passed": 1,
+      "method": "verifyBothLinksPreserveWallet"
+    }
+  },
+  "maestro": {
+    "maestro-manual-en-03": {
+      "passed": 1,
+      "seconds": 30.0,
+      "apkSha256": "24b391e5a3949ef582b5d4a663a2f32842b66bc89a58e2c5b7a79308e6e01cc6",
+      "junitSha256": "7232ca52b5a6779aade582b00ff31a1a622d0ff9f2f2efed346e75a5f907e173"
+    },
+    "maestro-debit-en-02": {
+      "passed": 1,
+      "seconds": 24.0,
+      "apkSha256": "24b391e5a3949ef582b5d4a663a2f32842b66bc89a58e2c5b7a79308e6e01cc6",
+      "junitSha256": "1191519ee1787b3d96818781cdc140c914f73852a3750b856930034ac3dc0b75"
+    },
+    "maestro-credit-ar-02": {
+      "passed": 1,
+      "seconds": 46.0,
+      "apkSha256": "24b391e5a3949ef582b5d4a663a2f32842b66bc89a58e2c5b7a79308e6e01cc6",
+      "junitSha256": "959dd55f29a24991a0e3f7d25e17fa10c0d63be229bbaf4e8ded33271a5bbc91"
+    }
+  },
+  "retainedWallet": {
+    "verified": true,
+    "originalEntries": 20,
+    "manualRepaymentsAdded": 1,
+    "linkedBankEvidence": 2,
+    "entries": 21,
+    "cashMinor": 14047,
+    "cardMinor": -2498,
+    "allOtherAccountsJournalsAndDocumentsUnchanged": true
+  },
+  "screenshots": {
+    "count": 10,
+    "review": "visual-review-02.json"
+  },
+  "consumerUnsignedPackaging": {
+    "armBytes": 137758893,
+    "x86Bytes": 138943292,
+    "elfLibrariesPerAbi": 11,
+    "zip16KB": true,
+    "nativeAndRecognitionAssetsUnchanged": 37,
+    "generatedDexProfileChanged": true
+  },
+  "retainedFailures": [
+    "jvm-baseline-01.xml:0/1 scheduled credit omitted",
+    "native-baseline-01.json:4/5 scheduled credit omitted",
+    "maestro-manual-en-02.log:ADB Java timeout before flow, no JUnit or financial action",
+    "host-packaging-refusal-02.json:generated dex profile comparison",
+    "host-summary-refusal-02.json:direct private summary pull denied; exact safe run-as summary admitted without replay"
+  ],
+  "limitations": [
+    "Injected CEDARBANK sources are not real SMS delivery/installer acceptance.",
+    "PlanningService functional settlements are not WorkManager dispatch acceptance.",
+    "Current minified/signed runtime, same-owner update/recovery, ARM/low-end/16KB kernel remain unqualified.",
+    "Shared UX clipping, localization, accessibility, held-out speech/long sessions, liveGoogle and all independent release gates remain open."
+  ],
+  "releaseAuthorized": false
+}

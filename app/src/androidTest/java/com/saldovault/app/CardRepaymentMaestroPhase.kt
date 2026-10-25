@@ -1,0 +1,82 @@
+package com.saldovault.app
+
+import androidx.room.withTransaction
+import androidx.test.platform.app.InstrumentationRegistry
+import com.saldovault.app.data.*
+import com.saldovault.app.integration.CaptureService
+import com.saldovault.core.*
+import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+
+/** Ordered synthetic prepare/manual payment/evidence/link/readback phases; never run as a class. */
+class CardRepaymentMaestroPhase {
+    private val context get()=InstrumentationRegistry.getInstrumentation().targetContext
+    private val repo get()=(context.applicationContext as VaultApp).repository
+    private val debit="Paid EGP 1 cash for Cedar"
+    private val credit="Received USD 0.02 credit card for Cedar"
+    private fun file(name:String)=File(context.filesDir,"qa-card03-$name.json")
+    private fun guard() {
+        check(android.os.Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        check(context.packageManager.getPackageInfo(context.packageName,0).longVersionCode==25L)
+        check(File(context.filesDir,"qa-card02-maestro-verified.json").isFile)
+    }
+    private suspend fun snapshot():JSONObject {
+        val bytes=repo.exportJson();val j=try { JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
+        return j.put("allDocuments",JSONArray(repo.dao.documents().map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt) }))
+    }
+    @Test fun prepareManualRepayment():Unit=runBlocking {
+        guard();check(!file("before").exists());val s=repo.snapshot()
+        assertEquals(20,s.entries.size);assertEquals("en",s.setting("language","en"));assertEquals("dark",s.setting("theme","dark"));assertTrue(s.docs("candidate").isEmpty());assertTrue(s.docs("captureLink").isEmpty())
+        assertEquals(14147L,s.balance(s.userAccounts().single { it.name=="ACC01 Cash" }.id));assertEquals(-2500L,s.balance(s.userAccounts().single { it.name=="ACC01 Card" }.id))
+        file("before").writeText(snapshot().toString())
+    }
+    @Test fun verifyManualAndPrepareDebitEvidence():Unit=runBlocking {
+        guard();check(!file("payment").exists());val before=JSONObject(file("before").readText());val s=repo.snapshot()
+        val originals=before.getJSONArray("entries").objects().map(JsonCodec::readEntry);val added=s.entries.filter { e->originals.none { it.id==e.id } };assertEquals(1,added.size);val payment=added.single()
+        assertEquals(originals.sortedBy { it.id },s.entries.filter { it.id!=payment.id }.sortedBy { it.id });assertEquals(EntryKind.TRANSFER,payment.kind);assertEquals("Transfer · ACC01 Cash → ACC01 Card",payment.note);assertNull(payment.evidenceId);assertNull(payment.reversesId)
+        val cash=s.userAccounts().single { it.name=="ACC01 Cash" }.id;val card=s.userAccounts().single { it.name=="ACC01 Card" }.id
+        val expected=listOf(Posting(cash,-100,Currency.EGP),Posting(card,2,Currency.USD),Posting(Ledger.clearingId(Currency.EGP),100,Currency.EGP),Posting(Ledger.clearingId(Currency.USD),-2,Currency.USD))
+        val order=compareBy<Posting> { it.accountId }.thenBy { it.signedMinor };assertEquals(expected.sortedWith(order),payment.postings.sortedWith(order))
+        for(a in s.accounts)assertEquals(Math.addExact(Ledger.balance(a.id,originals),expected.filter { it.accountId==a.id }.sumOf { it.signedMinor }),s.balance(a.id))
+        val current=snapshot();assertEquals(before.getJSONArray("accounts").toString(),current.getJSONArray("accounts").toString());assertEquals(before.getJSONArray("allDocuments").toString(),current.getJSONArray("allDocuments").toString())
+        file("payment").writeText(current.put("payment",payment.id).put("cash",cash).put("card",card).toString())
+        repo.dao.document(DocumentRow("qa-card03-sender","sender",JSONObject().put("sender","CEDARBANK").put("enabled",true).toString()))
+        assertEquals(1,CaptureService(repo).ingest(debit,"qa-card03-debit","CEDARBANK",occurredAt=payment.occurredAt));assertEquals(1,repo.snapshot().docs("candidate").size)
+    }
+    @Test fun verifyDebitAndPrepareCreditEvidence():Unit=runBlocking {
+        guard();check(!file("debit-verified").exists());val base=JSONObject(file("payment").readText());verifyMoney(base)
+        val s=repo.snapshot();assertTrue(s.docs("candidate").isEmpty());assertEquals(1,s.docs("captureLink").size);assertEquals(base.getString("payment"),JSONObject(s.docs("captureLink").single().payload).getString("entry"))
+        file("debit-verified").writeText(JSONObject().put("verified",true).put("entries",21).put("noSecondDebit",true).toString())
+        val at=s.entries.single { it.id==base.getString("payment") }.occurredAt
+        assertEquals(1,CaptureService(repo).ingest(credit,"qa-card03-credit","CEDARBANK",occurredAt=at));assertEquals(1,repo.snapshot().docs("candidate").size)
+    }
+    private suspend fun verifyMoney(base:JSONObject) {
+        val s=repo.snapshot();assertEquals(base.getJSONArray("entries").objects().map(JsonCodec::readEntry).sortedBy { it.id },s.entries.sortedBy { it.id });assertEquals(21,s.entries.size)
+        assertEquals(base.getJSONArray("accounts").toString(),snapshot().getJSONArray("accounts").toString());assertEquals(14047L,s.balance(base.getString("cash")));assertEquals(-2498L,s.balance(base.getString("card")))
+    }
+    @Test fun verifyBothLinksPreserveWallet():Unit=runBlocking {
+        guard();check(file("debit-verified").isFile&&!file("verified").exists());val base=JSONObject(file("payment").readText())
+        repo.db.withTransaction {
+            verifyMoney(base);val s=repo.snapshot();assertEquals("en",s.setting("language","en"));assertEquals("dark",s.setting("theme","dark"));assertTrue(s.docs("candidate").isEmpty())
+            val original=base.getJSONArray("allDocuments").objects();val originalIds=original.map { it.getString("id") }.toSet();val added=s.documents.filter { it.id !in originalIds&&it.id !in listOf("setting:language","setting:theme") }
+            assertEquals(8,added.size);assertEquals(1,added.count { it.kind=="sender" });assertEquals(2,added.count { it.kind=="source" });assertEquals(2,added.count { it.kind=="sourceIndex" });assertEquals(2,added.count { it.kind=="captureLink" });assertEquals(1,added.count { it.kind=="captureLearning" })
+            for((name,text) in listOf("debit" to debit,"credit" to credit)) {
+                val evidence="source:"+FinancialParser.fingerprint("qa-card03-$name:$text");val candidate="candidate:$evidence:0"
+                val source=JSONObject(s.documents.single { it.id==evidence&&it.kind=="source" }.payload);assertEquals(text,source.getString("text"));assertEquals("CEDARBANK",source.getString("sender"));assertEquals("qa-card03-$name",source.getString("sourceId"))
+                val link=JSONObject(s.documents.single { it.id=="capture-link:$candidate"&&it.kind=="captureLink" }.payload);assertEquals(evidence,link.getString("evidence"));assertEquals(candidate,link.getString("candidate"));assertEquals(base.getString("payment"),link.getString("entry"))
+                val index=JSONObject(s.documents.single { it.id=="source-index:"+FinancialParser.fingerprint("CEDARBANK:$text")&&it.kind=="sourceIndex" }.payload);assertEquals(evidence,index.getString("evidence"))
+            }
+            val debitEvidence="source:"+FinancialParser.fingerprint("qa-card03-debit:$debit");val learned=added.single { it.kind=="captureLearning" };assertEquals("capture-learning:candidate:$debitEvidence:0",learned.id);assertTrue(learned.updatedAt>=0&&learned.updatedAt<Long.MAX_VALUE-1);val learning=JSONObject(learned.payload);assertEquals(debitEvidence,learning.getString("evidence"));assertEquals(base.getString("payment"),learning.getString("entry"));assertEquals(CategoryResolver.normalize(debit),learning.getString("phrase"));assertEquals("food",learning.getString("category"))
+            for(id in listOf("setting:language","setting:theme")) {
+                check(repo.dao.document(id)==s.documents.singleOrNull { it.id==id });val old=original.singleOrNull { it.getString("id")==id }
+                if(old==null)repo.dao.deleteDocument(id)else repo.dao.document(DocumentRow(id,old.getString("kind"),old.getString("payload"),old.getLong("updatedAt")))
+            }
+            assertEquals(original.map { it.toString() }.sorted(),repo.dao.documents().filter { it.id in originalIds }.map { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt).toString() }.sorted())
+        }
+        file("verified").writeText(JSONObject().put("verified",true).put("originalEntries",20).put("manualRepaymentsAdded",1).put("linkedBankEvidence",2).put("entries",21).put("cashMinor",14047).put("cardMinor",-2498).put("allOtherAccountsJournalsAndDocumentsUnchanged",true).toString())
+    }
+}

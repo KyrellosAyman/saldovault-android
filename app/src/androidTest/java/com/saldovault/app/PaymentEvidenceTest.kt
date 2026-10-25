@@ -92,6 +92,37 @@ class PaymentEvidenceTest {
         assertTrue(runCatching { capture.confirm(id,"bank","food",Money(12500,Currency.EGP),EntryKind.EXPENSE,at,other) }.isFailure)
         assertNotNull(repo.dao.document(id));assertEquals(90000L,repo.snapshot().balance("bank"))
     }
+    @Test fun scheduledRepaymentCreditEvidenceLinksWithoutSecondIncome()=runBlocking {
+        val id=occurrence();val planning=PlanningService(repo);planning.settle(id,"card03",10000,2000,500,at)
+        val before=repo.snapshot();val payment=before.entries.single { it.kind==EntryKind.INSTALLMENT }
+        assertEquals(1,capture.ingest("Received EGP 100 with credit card Loan","card03-scheduled-credit",occurredAt=at))
+        val draft=repo.snapshot().docs("candidate").single();val j=JSONObject(draft.payload);assertEquals("loan",j.getString("account"));assertTrue(j.isNull("kind"));assertTrue(j.getJSONArray("issues").toString().contains("card_credit_requires_refund_or_transfer"))
+        assertEquals(listOf(payment),repo.possiblePayments("loan",Money(10000,Currency.EGP),EntryKind.INCOME,at))
+        val review=repo.fingerprint();assertTrue(runCatching { capture.confirm(draft.id,"loan","housing",Money(10000,Currency.EGP),EntryKind.INCOME,at) }.isFailure);assertEquals(review,repo.fingerprint())
+        repeat(2){capture.confirm(draft.id,"loan","housing",Money(10000,Currency.EGP),EntryKind.INCOME,at,payment.id)}
+        val after=repo.snapshot();assertEquals(before.entries.sortedBy { it.id },after.entries.sortedBy { it.id });assertEquals(before.accounts,after.accounts);assertEquals(87500L,after.balance("bank"));assertEquals(-490000L,after.balance("loan"));assertEquals(2500L,after.balance("interest:EGP"));assertEquals(1,after.docs("captureLink").size);assertTrue(after.docs("candidate").isEmpty());assertEquals(before.docs("occurrence"),after.docs("occurrence"))
+    }
+    @Test fun manualCrossCurrencyRepaymentLinksBothBankMessagesWithoutNewCashflow()=runBlocking {
+        repo.createAccount("Dollar credit",Currency.USD,AccountType.LIABILITY,-10000,PaymentMethod.CREDIT,"3917","dollar")
+        val s=repo.snapshot();repo.post(Ledger.transfer("card03-transfer","card03-transfer",s.accounts.first { it.id=="bank" }.domain(),s.accounts.first { it.id=="dollar" }.domain(),Money(12500,Currency.EGP),Money(250,Currency.USD),at,"Card repayment",Money(500,Currency.EGP),s.accounts.first { it.id=="interest:EGP" }.domain()))
+        val before=repo.snapshot();val payment=before.entries.single { it.id=="card03-transfer" }
+        for((message,account,amount) in listOf(Triple("Paid EGP 130 debit card ending 4821 at Merchant","bank",Money(13000,Currency.EGP)),Triple("Received USD 2.50 credit card ending 3917","dollar",Money(250,Currency.USD)))) {
+            val kind=if(account=="bank")EntryKind.EXPENSE else EntryKind.INCOME
+            capture.ingest(message,"card03-"+account,occurredAt=at);val draft=repo.snapshot().docs("candidate").single();assertEquals(account,JSONObject(draft.payload).getString("account"))
+            assertEquals(listOf(payment),repo.possiblePayments(account,amount,kind,at));val fingerprint=repo.fingerprint();assertTrue(runCatching { capture.confirm(draft.id,account,"housing",amount,kind,at) }.isFailure);assertEquals(fingerprint,repo.fingerprint())
+            repeat(2){capture.confirm(draft.id,account,"housing",amount,kind,at,payment.id)}
+        }
+        val after=repo.snapshot();assertEquals(before.entries.sortedBy { it.id },after.entries.sortedBy { it.id });assertEquals(before.accounts,after.accounts);assertEquals(87000L,after.balance("bank"));assertEquals(-9750L,after.balance("dollar"));assertEquals(500L,after.balance("interest:EGP"));assertEquals(0L,after.balance("income:EGP"));assertEquals(0L,after.balance("income:USD"));assertEquals(2,after.docs("captureLink").size);assertEquals(2,after.docs("source").size)
+    }
+    @Test fun conflictingAndReversedRepaymentEvidenceStaysInReview()=runBlocking {
+        val s=repo.snapshot();repo.post(Ledger.transfer("card03-conflict","card03-conflict",s.accounts.first { it.id=="bank" }.domain(),s.accounts.first { it.id=="loan" }.domain(),Money(12500,Currency.EGP),Money(12500,Currency.EGP),at,"Card repayment"))
+        capture.ingest(text,"card03-conflict",occurredAt=at);val draft=repo.snapshot().docs("candidate").single()
+        suspend fun reject(account:String="bank",amount:Money=Money(12500,Currency.EGP),kind:EntryKind=EntryKind.EXPENSE,time:Instant=at) {
+            val before=repo.fingerprint();assertTrue(runCatching { capture.confirm(draft.id,account,"housing",amount,kind,time,"card03-conflict") }.isFailure);assertEquals(before,repo.fingerprint());assertNotNull(repo.dao.document(draft.id))
+        }
+        reject(amount=Money(12499,Currency.EGP));reject(amount=Money(12500,Currency.USD));reject(account="loan");reject(kind=EntryKind.REFUND);reject(time=at.minusSeconds(86401))
+        repo.reverse("card03-conflict","Wrong repayment");reject();assertTrue(repo.possiblePayments("bank",Money(12500,Currency.EGP),EntryKind.EXPENSE,at).isEmpty());assertEquals(100000L,repo.snapshot().balance("bank"));assertEquals(-500000L,repo.snapshot().balance("loan"));assertTrue(repo.snapshot().docs("captureLink").isEmpty())
+    }
     @Test fun goalAllocationsShareRealAccountCapacityAndCanBeEdited()=runBlocking {
         val plans=SavingsPlans(repo)
         plans.goal("goal-one","Travel",Money(100000,Currency.EGP),50000,"bank")

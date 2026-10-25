@@ -1,0 +1,7 @@
+{
+  "error": "AssertionError: assets/dexopt/baseline.prof",
+  "stage": "Metadata publication before any APK install/GUI action",
+  "cause": "Verifier included generated dex optimization profile in unchanged recognition/native asset check",
+  "correction": "Compare actual lib and non-dexopt assets; separately record generated profile changes. Require identical source/frozen bytes before resuming metadata publication.",
+  "releaseAuthorized": false
+}
