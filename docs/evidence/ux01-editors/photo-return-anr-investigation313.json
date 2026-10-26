@@ -1,0 +1,47 @@
+{
+  "ticket": "UX-E21",
+  "canonicalParent": "UX-01",
+  "status": "Open finding:observed graphics wait;not consistently reproduced",
+  "productBuild": 298,
+  "testBuild": 300,
+  "original": "photo-valid-postflight308-classification/dropbox-app-anr.txt",
+  "repeat": {
+    "maestro": "maestro-photo-valid-200312/result.xml",
+    "assertions": "SUCCESS",
+    "seconds": 126,
+    "newAnrEvents": 0,
+    "originalAnrStillRetained": true,
+    "originals": 8,
+    "selectedReviewed": [
+      "en-photo-preview.png",
+      "ar-photo-preview.png"
+    ]
+  },
+  "host": "photo-return-anr-host312.json",
+  "hostLimit": "Initial exact qemu executable-name probe returned null;companion inventory resolves headless executable.",
+  "emulator": "photo-return-anr-emulator312.json",
+  "observedBackend": "-gpu host;actual Skia(OpenGL)",
+  "officialGraphics": "https://developer.android.com/studio/run/emulator-acceleration",
+  "supportedModes": "Installed -help-gpu lists auto,host,software,lavapipe,swiftshader,swangle;official docs deprecate angle. No unsupported mode switch.",
+  "priorVulkan": "account-vulkan-gfx65.txt and native-account-large65.json:historical incomplete0cases;not a qualification for current flow",
+  "inference": "Original main/RenderThread wait is in emulator EGL surface creation;no proof that app code or current host free-memory sample caused the stall.",
+  "noProductChange": true,
+  "noMeasuredImprovementClaim": true,
+  "rootCauseProven": false,
+  "wholeRuntimeAccepted": false,
+  "fontRestored": 1.0,
+  "nextEligibleSmallCheck": "UX-E22 valid-image Save and reopen;keep chooser graphics finding open",
+  "files": {
+    "photo-return-anr-observation312/anr-events-final.txt": "3e6d35e90beb9da2da77b4c5a1be8befb375969e455d20551d6b6805eac1da34",
+    "photo-return-anr-observation312/anr-events-midrun.txt": "3e6d35e90beb9da2da77b4c5a1be8befb375969e455d20551d6b6805eac1da34",
+    "photo-return-anr-observation312/exits-final.txt": "be6e709ef704cf335aa1e5f8f1a6c92626020c1d25bf2e41ac10f452aceb1e71",
+    "photo-return-anr-observation312/font-test.txt": "3e0ef5b215b86006aa9b88c5bca51677b2df584c12a8512bad251e16998ec0a7",
+    "photo-return-anr-observation312/graphics-final.txt": "8c08e43bc3fab7de6c0d93b597801b89d4586e6cb45f9886e96b131b84335553",
+    "photo-return-anr-observation312/graphics-midrun.txt": "c44f001a904d1fd642e9fd64296a0f750909ffdfb5722ddf1541bfc0539da9cd",
+    "photo-return-anr-observation312/last-anr-final.txt": "672ece86b30b37f6141b65a667b9bf81803dd5fbe44347c2e5eef0d73c675a43",
+    "photo-return-anr-observation312/permissions-final.txt": "cb19418e941ee170932aa74ec666a454172a2e1b02e24815fd8eeb56b9467542",
+    "photo-return-anr-observation312/restore-font.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "photo-return-anr-observation312/restored-font.txt": "8a4434489576de41f28a2d1d6e9d15e53deac6b48c2a4f416a52b7584a92964f"
+  },
+  "releaseAuthorized": false
+}
