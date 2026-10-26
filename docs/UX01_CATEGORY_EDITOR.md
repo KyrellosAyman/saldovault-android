@@ -1,0 +1,17 @@
+# UX-E15: category editor and icon search
+
+The actual MainActivity journey through More → Categories & icons → New category is checked on the existing synthetic wallet. Product173 is unchanged. Test199 adds the category route to the shared survey and lets its existing full visual/native action oracle accept the one Close action in the nested picker. No timeout or geometry requirement is relaxed.
+
+Normal200 passes1/1 in170.033s and200%201 passes1/1 in167.102s across English/Arabic and dark/light. The checks cover16 localized name/colour error cells and correction,32 exact edited/fully visible name,aliases and notes fields,and88 complete native/visual actions in56 keyboard states. Every measured touch target is at least48dp;the minimum keyboard gap is26px. Native whole-wallet fingerprints and original appearance rows restore before ActivityScenario teardown. No valid category Save is attempted.
+
+Real-input Maestro204 passes1/1 in337s at200%,covering English/dark and Arabic/light. It edits the fields,checks invalid name/colour guidance and exact corrections,searches empty/matching icons,selects Coffee,asserts the picker closed and cancels the category. Separate exact-selector control203 passes8s. Native tests enter Arabic and mixed draft text;the Maestro text input is ASCII within both interface languages. There is no separate exact full-wallet GUI before/after fingerprint,so that stronger claim is withheld.
+
+All80 native app-state originals plus four full-flow GUI originals and one selector-control original are inspected:85 selected of93 current captures. The eight mode-confirmation originals are retained without a new review claim. Multiline text remains readable at200%;ordinary nonfocused scroll clipping is distinct from a hidden focused field. Measured contrast and TalkBack/hardware-keyboard acceptance remain separate.
+
+Retained native194/198 fail on an absent nested-search IME after text injection. Native-window focus alone did not cure198. Test199 checks the actual keyboard immediately after touch,before replacing text,and then checks empty/matching states unchanged. This is a harness-sequencing qualification,not a product keyboard fix or proof of the original platform mechanism. Maestro195 fails incomplete colour clearing;196/202 fail an ambiguous Coffee result tap. Exact values,bounded clearing and a case-sensitive result selector correct the harness;all original failures and actual native Cancel recoveries remain retained.
+
+Postflight206 verifies exact173/test199/current source identities,font1.0,all four optional grants denied,offline state and scoped crash/exit observations. Product173's46 app JVM executed/155 unchanged core reports reused,lint0errors13warnings,debug/test/R8 compilation and consumer137775277/138959676B packaging remain their original static scope. Test-only changes do not establish new minified or ARM runtime acceptance.
+
+This accepts only the bounded E15 states. Next UX-E16 covers parent and emoji options;personal-image external activity,all icon rows,category persistence/archive/restore,whole UX-01 and independent release gates stay open. The original175 intermittent goal-focus failure and historical screenshot findings are not closed. No owner-signed25,tag or release is created.
+
+Evidence:[acceptance](evidence/ux01-editors/category-editor-acceptance207.json),[postflight](evidence/ux01-editors/category-editor-postflight206.json),[visual review](evidence/ux01-editors/category-editor-visual207.json),[test identity](evidence/ux01-editors/category-editor-pins199.json).

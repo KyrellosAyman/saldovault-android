@@ -40,6 +40,7 @@ class EntryEditorSurveyPhase {
     private var reconciliation=false
     private var split=false
     private var recurring=false
+    private var category=false
     private var plan:String?=null
     @Before fun setup():Unit=runBlocking {
         check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
@@ -87,11 +88,15 @@ class EntryEditorSurveyPhase {
         ui.waitUntil(30000){ui.onAllNodesWithText(selected).fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText(selected).performScrollTo().assertIsDisplayed();capture("mode-confirmation${plan?.let { "-$it" }.orEmpty()}")
         ui.onNodeWithContentDescription(if(ar)"رجوع"else"Back").performClick()
-        ui.onNodeWithTag(if(recurring||plan!=null)"nav-more"else if(transfer||account||reconciliation||split)"nav-accounts"else"nav-home").performClick()
+        ui.onNodeWithTag(if(recurring||category||plan!=null)"nav-more"else if(transfer||account||reconciliation||split)"nav-accounts"else"nav-home").performClick()
         if(plan!=null) {
             val budgets=plan=="budgets"
             ui.onNodeWithText(if(budgets){if(ar)"الميزانيات"else"Budgets"}else{if(ar)"أهداف الادخار"else"Savings goals"}).performScrollTo().performClick()
             ui.onNodeWithText(if(budgets){if(ar)"ميزانية جديدة"else"New budget"}else{if(ar)"هدف ادخار جديد"else"New savings goal"}).performScrollTo().performClick()
+        }
+        else if(category) {
+            ui.onNodeWithText(if(ar)"الفئات والأيقونات"else"Categories & icons").performScrollTo().performClick()
+            ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").performScrollTo().performClick()
         }
         else if(recurring) {
             ui.onNodeWithText(if(ar)"المصروفات المتكررة"else"Recurring expenses").performScrollTo().performClick()
@@ -106,9 +111,9 @@ class EntryEditorSurveyPhase {
     }
     private fun assertClosed() {
         val title=if(account){if(arabic)"حساب جديد"else"New account"}else if(reconciliation){if(arabic)"مطابقة كشف حساب"else"Reconcile a statement"}else if(transfer){if(arabic)"تحويل / سداد بطاقة"else"Transfer / card repayment"}else if(diary){if(arabic)"احكِ يومك"else"Tell your day"}else if(arabic)"إضافة معاملة"else"Add transaction"
-        if(reconciliation||split||recurring||plan!=null)ui.onNodeWithText(if(arabic)"حفظ"else"Save").assertDoesNotExist()
+        if(reconciliation||split||recurring||category||plan!=null)ui.onNodeWithText(if(arabic)"حفظ"else"Save").assertDoesNotExist()
         else ui.onNodeWithText(title).assertDoesNotExist()
-        ui.onNodeWithTag(if(recurring||plan!=null)"nav-more"else if(transfer||account||reconciliation||split)"nav-accounts"else"nav-home").assertIsSelected()
+        ui.onNodeWithTag(if(recurring||category||plan!=null)"nav-more"else if(transfer||account||reconciliation||split)"nav-accounts"else"nav-home").assertIsSelected()
     }
     private fun capture(name:String) {
         val prefix="${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}"
@@ -132,11 +137,10 @@ class EntryEditorSurveyPhase {
         for(i in 0 until node.childCount)findNative(node.getChild(i),label)?.let { return it }
         return null
     }
-    private fun captureKeyboard(name:String) {
+    private fun captureKeyboard(name:String,labels:List<String> = listOf(if(arabic)"حفظ"else"Save",if(arabic)"إلغاء"else"Cancel")) {
         instrumentation.uiAutomation.waitForIdle(500,5000)
         val automation=instrumentation.uiAutomation
         val width=context.resources.displayMetrics.widthPixels;val height=context.resources.displayMetrics.heightPixels
-        val labels=listOf(if(arabic)"حفظ"else"Save",if(arabic)"إلغاء"else"Cancel")
         fun visuals()=labels.map { label->
             val node=ui.onNode(hasText(label) and hasClickAction()).fetchSemanticsNode()
             val at=node.positionOnScreen
@@ -161,8 +165,8 @@ class EntryEditorSurveyPhase {
                 }
                 val geometry=listOf(keyboard)+actionBounds.map { it.second }
                 if(first==null)first=geometry
-                visualBounds=if(actionBounds.size==2)visuals()else emptyList()
-                val fits=actionBounds.size==2&&!keyboard.isEmpty&&keyboard.top>=0&&keyboard.bottom<=height&&actionBounds.withIndex().all { (index,action)->
+                visualBounds=if(actionBounds.size==labels.size)visuals()else emptyList()
+                val fits=actionBounds.size==labels.size&&!keyboard.isEmpty&&keyboard.top>=0&&keyboard.bottom<=height&&actionBounds.withIndex().all { (index,action)->
                     val bounds=action.second;val (visual,minTouch)=visualBounds[index]
                     !visual.isEmpty&&!bounds.isEmpty&&bounds.left>=0&&bounds.right<=width&&bounds.top>=0&&bounds.bottom<=keyboard.top&&
                         bounds.width()+1f>=minTouch&&bounds.height()+1f>=minTouch&&
@@ -370,6 +374,61 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
         }
     }
+    @Test fun categoryDraftAndIconPickerRemainUsable() {
+        category=true
+        val hidden=mutableListOf<String>()
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            openInMode(ar,theme);capture("category-empty")
+            val english=if(ar)"الاسم بالإنجليزية"else"English name"
+            val arabicName=if(ar)"الاسم بالعربية"else"Arabic name"
+            val aliases=if(ar)"كلمات بنفس المعنى · اختياري"else"Also understand · optional synonyms"
+            val notes=if(ar)"ملاحظات شخصية"else"Personal notes"
+            val nameError=if(ar)"اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً."else"Enter an English name of 1 to 60 characters."
+            ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
+            ui.waitUntil(10000){ui.onAllNodesWithText(nameError).fetchSemanticsNodes().isNotEmpty()}
+            ui.onNodeWithText(nameError).assertIsDisplayed();assertNull(model.message.value);capture("category-name-error")
+            for((index,c)in listOf(english to "QA category",arabicName to "فئة تجريبية",aliases to "coffee, قهوة",notes to "English and عربي").withIndex()) {
+                val field=ui.onNode(hasText(c.first) and hasSetTextAction()).performScrollTo().performTouchInput { click() }
+                field.performTextReplacement(c.second);captureKeyboard("category-field-$index-keyboard")
+                val node=field.fetchSemanticsNode();val at=node.positionOnScreen
+                val top=ui.onNode(hasText(if(ar)"تصميم الفئة"else"Category studio") and !hasClickAction()).fetchSemanticsNode().let { it.positionOnScreen.y+it.size.height }
+                val bottom=listOf(if(ar)"حفظ"else"Save",if(ar)"إلغاء"else"Cancel").minOf { ui.onNode(hasText(it) and hasClickAction()).fetchSemanticsNode().positionOnScreen.y }
+                val fits=at.y>=top&&at.y+node.size.height<=bottom
+                File(context.filesDir,"qa-ux01-category-fields-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme/$index: field=$at/${node.size},body=$top..$bottom,full=$fits\n")
+                if(!fits)hidden+="$ar/$theme/$index"
+                ui.onNode(hasText(c.second) and hasSetTextAction()).assertExists()
+                if(index<2)field.performImeAction()else instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+                ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+                instrumentation.uiAutomation.waitForIdle(500,5000)
+            }
+            ui.onNodeWithText(nameError).assertDoesNotExist()
+            val accent=if(ar)"لون التمييز · \u2066#RRGGBB\u2069"else"Accent · #RRGGBB"
+            val accentField=ui.onNode(hasText(accent) and hasSetTextAction()).performScrollTo()
+            accentField.performTextReplacement("wrong")
+            ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
+            val colourError=if(ar)"اكتب لوناً بصيغة \u2066#RRGGBB\u2069، مثل \u2066#D9B76A\u2069."else"Enter a colour as #RRGGBB, for example #D9B76A."
+            ui.waitUntil(10000){ui.onAllNodesWithText(colourError).fetchSemanticsNodes().isNotEmpty()}
+            ui.onNodeWithText(colourError).assertIsDisplayed();assertNull(model.message.value);capture("category-colour-error")
+            accentField.performScrollTo().performTextReplacement("#88AABB");ui.onNodeWithText(colourError).assertDoesNotExist()
+            ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").performScrollTo().performClick()
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_APPLICATION&&it.isFocused&&findNative(it.root,if(ar)"أيقونات الفئات"else"Category icons")!=null }}
+            val search=ui.onNode(hasText(if(ar)"ابحث بالعربية أو الإنجليزية"else"Search in Arabic or English") and hasSetTextAction()).performTouchInput { click() }
+            search.assertIsFocused()
+            captureKeyboard("category-icons-open-keyboard",listOf(if(ar)"إغلاق"else"Close"))
+            File(context.filesDir,"qa-ux01-category-focus-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: nativeWindowFocused=true,searchFocusedAfterTouch=true,keyboardShownBeforeInput=true\n")
+            search.performTextReplacement("zz_no_icon")
+            ui.onNodeWithText(if(ar)"لا توجد أيقونات مطابقة"else"No matching icons").assertIsDisplayed()
+            captureKeyboard("category-icons-empty-keyboard",listOf(if(ar)"إغلاق"else"Close"))
+            search.performTextReplacement("coffee")
+            ui.onNodeWithText(if(ar)"قهوة"else"Coffee").assertIsDisplayed()
+            captureKeyboard("category-icons-match-keyboard",listOf(if(ar)"إغلاق"else"Close"))
+            ui.onNode(hasText(if(ar)"قهوة"else"Coffee") and hasClickAction()).performClick()
+            ui.onNodeWithText(if(ar)"أيقونات الفئات"else"Category icons").assertDoesNotExist()
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+        }
+        assertTrue("Category fields must remain fully visible while edited: $hidden",hidden.isEmpty())
+    }
+
     @Test fun goalAllocationLabelFitsWithoutClipping() {
         plan="goals"
         val failures=mutableListOf<String>()

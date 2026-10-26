@@ -1,0 +1,201 @@
+appId: com.saldovault.app
+name: Category fields and nested icon search with real keyboard input
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- runFlow:
+    when:
+      visible: المزيد
+    commands:
+      - tapOn: الإعدادات
+      - tapOn: اللغة
+      - tapOn: English
+      - tapOn: Appearance
+      - tapOn: Black Gold
+      - back
+- tapOn: More
+- scrollUntilVisible:
+    element: Categories & icons
+    direction: DOWN
+- tapOn: Categories & icons
+- tapOn: New category
+- tapOn: Save
+- assertVisible: Enter an English name of 1 to 60 characters.
+- scrollUntilVisible:
+    element: English name
+    direction: DOWN
+- tapOn: English name
+- inputText: QA category
+- assertVisible: QA category
+- back
+- scrollUntilVisible:
+    element: Arabic name
+    direction: DOWN
+- tapOn: Arabic name
+- inputText: QA category Arabic
+- assertVisible: QA category Arabic
+- back
+- scrollUntilVisible:
+    element: Also understand · optional synonyms
+    direction: DOWN
+- tapOn: Also understand · optional synonyms
+- inputText: coffee
+- assertVisible: coffee
+- back
+- scrollUntilVisible:
+    element: Personal notes
+    direction: DOWN
+- tapOn: Personal notes
+- inputText: QA notes
+- assertVisible: QA notes
+- back
+- scrollUntilVisible:
+    element: '^#D9B76A$'
+    direction: UP
+- longPressOn: '^#D9B76A$'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 50
+- inputText: wrong
+- assertVisible: '^wrong$'
+- tapOn: Save
+- assertVisible: Enter a colour as.*
+- longPressOn: '^wrong$'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 50
+- inputText: '#88AABB'
+- assertVisible: '^#88AABB$'
+- back
+- scrollUntilVisible:
+    element: Choose an icon
+    direction: UP
+- tapOn: Choose an icon
+- tapOn: Search in Arabic or English
+- inputText: zz_no_icon
+- assertVisible: No matching icons
+- takeScreenshot: ${ARTIFACT_DIR}/en-icons-empty-keyboard
+- longPressOn: '^zz_no_icon$'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 50
+- inputText: coffee
+- assertVisible: '^coffee$'
+- assertVisible:
+    text: Coffee
+    below: '^coffee$'
+- takeScreenshot: ${ARTIFACT_DIR}/en-icons-match-keyboard
+- tapOn:
+    text: Coffee
+    below: '^coffee$'
+- tapOn: Cancel
+- assertVisible: New category
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: الفئات والأيقونات
+    direction: DOWN
+- tapOn: الفئات والأيقونات
+- tapOn: فئة جديدة
+- tapOn: حفظ
+- assertVisible: اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً.
+- scrollUntilVisible:
+    element: الاسم بالإنجليزية
+    direction: DOWN
+- tapOn: الاسم بالإنجليزية
+- inputText: QA category
+- assertVisible: QA category
+- back
+- scrollUntilVisible:
+    element: الاسم بالعربية
+    direction: DOWN
+- tapOn: الاسم بالعربية
+- inputText: QA category Arabic
+- assertVisible: QA category Arabic
+- back
+- scrollUntilVisible:
+    element: كلمات بنفس المعنى · اختياري
+    direction: DOWN
+- tapOn: كلمات بنفس المعنى · اختياري
+- inputText: coffee
+- assertVisible: coffee
+- back
+- scrollUntilVisible:
+    element: ملاحظات شخصية
+    direction: DOWN
+- tapOn: ملاحظات شخصية
+- inputText: QA notes
+- assertVisible: QA notes
+- back
+- scrollUntilVisible:
+    element: '^#D9B76A$'
+    direction: UP
+- longPressOn: '^#D9B76A$'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 50
+- inputText: wrong
+- assertVisible: '^wrong$'
+- tapOn: حفظ
+- assertVisible: اكتب لوناً بصيغة.*
+- longPressOn: '^wrong$'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 50
+- inputText: '#88AABB'
+- assertVisible: '^#88AABB$'
+- back
+- scrollUntilVisible:
+    element: اختر أيقونة
+    direction: UP
+- tapOn: اختر أيقونة
+- tapOn: ابحث بالعربية أو الإنجليزية
+- inputText: zz_no_icon
+- assertVisible: لا توجد أيقونات مطابقة
+- takeScreenshot: ${ARTIFACT_DIR}/ar-icons-empty-keyboard
+- longPressOn: '^zz_no_icon$'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 50
+- inputText: coffee
+- assertVisible: '^coffee$'
+- assertVisible:
+    text: قهوة
+    below: '^coffee$'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-icons-match-keyboard
+- tapOn:
+    text: قهوة
+    below: '^coffee$'
+- tapOn: إلغاء
+- assertVisible: فئة جديدة
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back

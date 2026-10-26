@@ -1,0 +1,57 @@
+{
+  "ticket": "UX-01",
+  "check": "UX-E15",
+  "boundedAcceptance": true,
+  "productBuild": 173,
+  "testSource": 199,
+  "productionChanges": false,
+  "testCompileSeconds": 29,
+  "selectedNative": [
+    {
+      "name": "native-category-editor-normal200",
+      "seconds": 170.033,
+      "fontScale": 1.0
+    },
+    {
+      "name": "native-category-editor-large201",
+      "seconds": 167.102,
+      "fontScale": 2.0
+    }
+  ],
+  "fullFieldCells": 32,
+  "validationCells": 16,
+  "keyboardStates": 56,
+  "completeVisualAndNativeActions": 88,
+  "minNativeTouchPx": 63,
+  "minTouchDp": 48,
+  "minImeGapPx": 26,
+  "maestro": [
+    {
+      "name": "maestro-category-icon-selection203",
+      "seconds": 8,
+      "scope": "English200% exact case-sensitive result selection and Cancel only"
+    },
+    {
+      "name": "maestro-category-editor-large204",
+      "seconds": 337,
+      "scope": "English dark/Arabic light200% actual edit,invalid name/colour,correction,empty/matching icon search,selection and Cancel"
+    }
+  ],
+  "visual": "category-editor-visual207.json",
+  "postflight": "category-editor-postflight206.json",
+  "failedNative": [
+    "native-category-editor-normal194",
+    "native-category-editor-normal198"
+  ],
+  "failedGui": [
+    "maestro-category-editor-normal195",
+    "maestro-category-editor-normal196",
+    "maestro-category-editor-large202"
+  ],
+  "harnessChanges": "Require focused native dialog and actual keyboard after touch before semantics text replacement;one-action popup uses the unchanged shared geometry oracle. Correct short ASCII clearing and exact-case result targeting;assert picker closes before outer Cancel.",
+  "nativeWalletAndAppearance": "Full fingerprint and original appearance rows restored by both current native cases.",
+  "guiWalletScope": "All drafts cancelled;only invalid name/colour Save attempted. A separate exact full-wallet GUI before/after fingerprint was not collected.",
+  "scope": "Bounded category draft/errors/field and icon-search keyboard states only. Parent/emoji options,external image picker,all icon rows,persistence/archive/restore and full UX/accessibility remain open. Current product/static/JVM/lint/consumer packaging identities remain173;no current speech/ARM/minified/Google/signed update/recovery or release acceptance.",
+  "next": "UX-E16 category parent/emoji choice dialogs",
+  "releaseAuthorized": false
+}

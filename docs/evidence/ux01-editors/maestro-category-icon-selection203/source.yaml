@@ -1,0 +1,10 @@
+appId: com.saldovault.app
+name: Select the Coffee result without matching the search query
+---
+- assertVisible: Category icons
+- assertVisible: '(?-i:^Coffee$)'
+- tapOn: '(?-i:^Coffee$)'
+- assertNotVisible: Category icons
+- takeScreenshot: ${ARTIFACT_DIR}/en-result-selected
+- tapOn: Cancel
+- assertVisible: New category
