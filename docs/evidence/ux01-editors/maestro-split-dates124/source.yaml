@@ -1,0 +1,182 @@
+appId: com.saldovault.app
+name: Reject and correct split dates without posting money
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- runFlow:
+    when:
+      visible: المزيد
+    commands:
+      - tapOn: الإعدادات
+      - tapOn: اللغة
+      - tapOn: English
+      - tapOn: Appearance
+      - tapOn: Black Gold
+      - back
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: Split purchase
+    direction: DOWN
+- tapOn: Split purchase
+- tapOn:
+    text: Amount · EGP
+    below: Part 1
+    index: 0
+- inputText: '10.00'
+- pressKey: enter
+- scrollUntilVisible:
+    element:
+      text: Amount · EGP
+      below: Part 2
+      index: 0
+    direction: DOWN
+- tapOn:
+    text: Amount · EGP
+    below: Part 2
+    index: 0
+- inputText: '2.34'
+- pressKey: enter
+- scrollUntilVisible:
+    element: Merchant or note
+    direction: DOWN
+- tapOn: Merchant or note
+- inputText: QA date draft
+- pressKey: enter
+- scrollUntilVisible:
+    element: Date · YYYY-MM-DD
+    direction: DOWN
+- tapOn: Date · YYYY-MM-DD
+- longPressOn: '^20[0-9]{2}-[0-9]{2}-[0-9]{2}$'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- pressKey: enter
+- tapOn: Save
+- assertVisible: Enter a valid date in YYYY-MM-DD format.
+- assertNotVisible: '.*could not be parsed.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-empty-date
+- scrollUntilVisible:
+    element: Date · YYYY-MM-DD
+    direction: DOWN
+- tapOn: Date · YYYY-MM-DD
+- inputText: '2026-02-30'
+- assertVisible: '^2026-02-30$'
+- assertNotVisible: Enter a valid date in YYYY-MM-DD format.
+- pressKey: enter
+- tapOn: Save
+- assertVisible: Enter a valid date in YYYY-MM-DD format.
+- takeScreenshot: ${ARTIFACT_DIR}/en-invalid-date
+- scrollUntilVisible:
+    element: Date · YYYY-MM-DD
+    direction: DOWN
+- tapOn: Date · YYYY-MM-DD
+- longPressOn: '^2026-02-30$'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '2026-01-01'
+- assertVisible: '^2026-01-01$'
+- assertNotVisible: Enter a valid date in YYYY-MM-DD format.
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/en-corrected-date
+- tapOn: Cancel
+- assertNotVisible: Date · YYYY-MM-DD
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: تقسيم مصروف
+    direction: DOWN
+- tapOn: تقسيم مصروف
+- tapOn:
+    text: المبلغ · EGP
+    below: الجزء 1
+    index: 0
+- inputText: '10.00'
+- pressKey: enter
+- scrollUntilVisible:
+    element:
+      text: المبلغ · EGP
+      below: الجزء 2
+      index: 0
+    direction: DOWN
+- tapOn:
+    text: المبلغ · EGP
+    below: الجزء 2
+    index: 0
+- inputText: '2.34'
+- pressKey: enter
+- scrollUntilVisible:
+    element: التاجر أو ملاحظة
+    direction: DOWN
+- tapOn: التاجر أو ملاحظة
+- inputText: QA date draft
+- pressKey: enter
+- scrollUntilVisible:
+    element: التاريخ · سنة-شهر-يوم
+    direction: DOWN
+- tapOn: التاريخ · سنة-شهر-يوم
+- longPressOn: '^20[0-9]{2}-[0-9]{2}-[0-9]{2}$'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- pressKey: enter
+- tapOn: حفظ
+- assertVisible: أدخل تاريخاً صحيحاً بصيغة سنة-شهر-يوم.
+- assertNotVisible: '.*could not be parsed.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-empty-date
+- scrollUntilVisible:
+    element: التاريخ · سنة-شهر-يوم
+    direction: DOWN
+- tapOn: التاريخ · سنة-شهر-يوم
+- inputText: '2026-02-30'
+- assertVisible: '^2026-02-30$'
+- assertNotVisible: أدخل تاريخاً صحيحاً بصيغة سنة-شهر-يوم.
+- pressKey: enter
+- tapOn: حفظ
+- assertVisible: أدخل تاريخاً صحيحاً بصيغة سنة-شهر-يوم.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-invalid-date
+- scrollUntilVisible:
+    element: التاريخ · سنة-شهر-يوم
+    direction: DOWN
+- tapOn: التاريخ · سنة-شهر-يوم
+- longPressOn: '^2026-02-30$'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '2026-01-01'
+- assertVisible: '^2026-01-01$'
+- assertNotVisible: أدخل تاريخاً صحيحاً بصيغة سنة-شهر-يوم.
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/ar-corrected-date
+- tapOn: إلغاء
+- assertNotVisible: التاريخ · سنة-شهر-يوم
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- scrollUntilVisible:
+    element:
+      text: '.*965 EGP.*'
+    direction: UP
+- assertVisible: '.*965 EGP.*'

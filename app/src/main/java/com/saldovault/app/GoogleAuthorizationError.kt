@@ -31,6 +31,7 @@ internal fun operationFailureMessage(raw:String?,arabic:Boolean):String = when {
     arabic&&raw=="A statement reference or reason is required"->"اكتب مرجع كشف الحساب أو سبب المطابقة."
     arabic&&raw=="Enter a merchant or note."->"اكتب اسم التاجر أو ملاحظة."
     arabic&&raw=="Choose today or an earlier date."->"اختر تاريخ اليوم أو تاريخاً سابقاً."
+    arabic&&raw=="Enter a valid date in YYYY-MM-DD format."->"أدخل تاريخاً صحيحاً بصيغة سنة-شهر-يوم."
     arabic&&raw=="Enter a correction reason, up to 500 characters."->"اكتب سبب التصحيح، حتى ٥٠٠ حرف."
     arabic&&raw=="Choose an active category"->"اختر فئة نشطة."
     arabic&&raw=="Your records changed while the backup was being checked. Nothing was replaced. Retry restore."->"تغيرت بياناتك أثناء التحقق من النسخة. لم تُستبدل أي بيانات. أعد محاولة الاستعادة."

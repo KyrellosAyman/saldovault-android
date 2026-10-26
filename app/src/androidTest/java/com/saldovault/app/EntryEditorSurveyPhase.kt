@@ -359,6 +359,37 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
         }
     }
+    @Test fun splitEmptyAndInvalidDatesGiveActionableGuidance() {
+        split=true
+        val failures=mutableListOf<String>()
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            openInMode(ar,theme)
+            val amount=if(ar)"المبلغ · EGP"else"Amount · EGP"
+            for((index,value)in listOf("10.00","2.34").withIndex())ui.onAllNodes(hasText(amount) and hasSetTextAction())[index].performScrollTo().performTextReplacement(value)
+            ui.onNodeWithText(if(ar)"التاجر أو ملاحظة"else"Merchant or note").performScrollTo().performTextReplacement("Date validation QA")
+            val date=ui.onNodeWithText(if(ar)"التاريخ · سنة-شهر-يوم"else"Date · YYYY-MM-DD")
+            val expected=if(ar)"أدخل تاريخاً صحيحاً بصيغة سنة-شهر-يوم."else"Enter a valid date in YYYY-MM-DD format."
+            for((value,name)in listOf("" to "empty-date","2026-02-30" to "invalid-date")) {
+                date.performScrollTo().performTextReplacement(value)
+                ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
+                val error=hasText(expected) or hasText("could not be parsed",substring=true)
+                ui.waitUntil(10000){!model.busy.value&&ui.onAllNodes(error).fetchSemanticsNodes().isNotEmpty()}
+                assertNull("Date validation must remain inline",model.message.value)
+                val node=ui.onNode(error).assertIsDisplayed().fetchSemanticsNode()
+                val shown=node.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
+                capture(name)
+                val useful=shown==expected
+                File(context.filesDir,"qa-ux01-split-dates-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme/$name: shown=$shown,useful=$useful\n")
+                if(!useful)failures+="$ar/$theme/$name"
+                date.performScrollTo().performTextReplacement(java.time.LocalDate.now(runBlocking { repo.snapshot() }.homeZone()).toString())
+                ui.onNodeWithText(shown).assertDoesNotExist()
+            }
+            ui.onNodeWithText("Date validation QA").assertExists()
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+        }
+        assertTrue("Invalid dates need localized guidance: $failures",failures.isEmpty())
+    }
+
     @Test fun splitMissingNoteAndFutureDateGiveActionableGuidance() {
         split=true
         val failures=mutableListOf<String>()

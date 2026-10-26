@@ -60,6 +60,11 @@ class SetupAndAuthorizationTest {
         assertTrue(googleAuthorizationMessage(99,false,false).contains("99"))
         assertTrue(googleAuthorizationMessage(null,false,false).contains("Retry"))
     }
+    @Test fun splitInvalidDateGuidanceIsLocalized() {
+        val message="Enter a valid date in YYYY-MM-DD format."
+        assertEquals(message,operationFailureMessage(message,false))
+        assertEquals("أدخل تاريخاً صحيحاً بصيغة سنة-شهر-يوم.",operationFailureMessage(message,true))
+    }
     @Test fun splitValidationIdentifiesTheMissingNoteAndFutureDate() {
         for((en,ar)in listOf(
             "Enter a merchant or note." to "اكتب اسم التاجر أو ملاحظة.",
