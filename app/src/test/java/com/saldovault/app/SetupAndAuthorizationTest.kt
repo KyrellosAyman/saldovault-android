@@ -112,4 +112,11 @@ class SetupAndAuthorizationTest {
         )) { assertEquals(en,operationFailureMessage(en,false));assertEquals(ar,operationFailureMessage(en,true)) }
     }
 
+    @Test fun planValidationGivesLocalizedCorrectionActions() {
+        for((en,ar)in listOf(
+            "Use a name from 1 to 80 characters." to "استخدم اسماً من حرف إلى ٨٠ حرفاً.",
+            "Allocate between zero and the target amount." to "خصص مبلغاً من صفر حتى المبلغ المستهدف."
+        )) { assertEquals(en,operationFailureMessage(en,false));assertEquals(ar,operationFailureMessage(en,true)) }
+    }
+
 }

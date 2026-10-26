@@ -40,6 +40,7 @@ class EntryEditorSurveyPhase {
     private var reconciliation=false
     private var split=false
     private var recurring=false
+    private var plan:String?=null
     @Before fun setup():Unit=runBlocking {
         check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         val label=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
@@ -84,10 +85,15 @@ class EntryEditorSurveyPhase {
         ui.onNodeWithContentDescription(if(ar)"الإعدادات"else"Settings").performClick()
         val selected=if(theme){if(ar)"أسود وذهبي"else"Black Gold"}else{if(ar)"أبيض لؤلؤي"else"Porcelain"}
         ui.waitUntil(30000){ui.onAllNodesWithText(selected).fetchSemanticsNodes().isNotEmpty()}
-        ui.onNodeWithText(selected).performScrollTo().assertIsDisplayed();capture("mode-confirmation")
+        ui.onNodeWithText(selected).performScrollTo().assertIsDisplayed();capture("mode-confirmation${plan?.let { "-$it" }.orEmpty()}")
         ui.onNodeWithContentDescription(if(ar)"رجوع"else"Back").performClick()
-        ui.onNodeWithTag(if(recurring)"nav-more"else if(transfer||account||reconciliation||split)"nav-accounts"else"nav-home").performClick()
-        if(recurring) {
+        ui.onNodeWithTag(if(recurring||plan!=null)"nav-more"else if(transfer||account||reconciliation||split)"nav-accounts"else"nav-home").performClick()
+        if(plan!=null) {
+            val budgets=plan=="budgets"
+            ui.onNodeWithText(if(budgets){if(ar)"الميزانيات"else"Budgets"}else{if(ar)"أهداف الادخار"else"Savings goals"}).performScrollTo().performClick()
+            ui.onNodeWithText(if(budgets){if(ar)"ميزانية جديدة"else"New budget"}else{if(ar)"هدف ادخار جديد"else"New savings goal"}).performScrollTo().performClick()
+        }
+        else if(recurring) {
             ui.onNodeWithText(if(ar)"المصروفات المتكررة"else"Recurring expenses").performScrollTo().performClick()
             ui.onNodeWithText(if(ar)"مصروف متكرر جديد"else"New recurring expense").performScrollTo().performClick()
         }
@@ -100,9 +106,9 @@ class EntryEditorSurveyPhase {
     }
     private fun assertClosed() {
         val title=if(account){if(arabic)"حساب جديد"else"New account"}else if(reconciliation){if(arabic)"مطابقة كشف حساب"else"Reconcile a statement"}else if(transfer){if(arabic)"تحويل / سداد بطاقة"else"Transfer / card repayment"}else if(diary){if(arabic)"احكِ يومك"else"Tell your day"}else if(arabic)"إضافة معاملة"else"Add transaction"
-        if(reconciliation||split||recurring)ui.onNodeWithText(if(arabic)"حفظ"else"Save").assertDoesNotExist()
+        if(reconciliation||split||recurring||plan!=null)ui.onNodeWithText(if(arabic)"حفظ"else"Save").assertDoesNotExist()
         else ui.onNodeWithText(title).assertDoesNotExist()
-        ui.onNodeWithTag(if(recurring)"nav-more"else if(transfer||account||reconciliation||split)"nav-accounts"else"nav-home").assertIsSelected()
+        ui.onNodeWithTag(if(recurring||plan!=null)"nav-more"else if(transfer||account||reconciliation||split)"nav-accounts"else"nav-home").assertIsSelected()
     }
     private fun capture(name:String) {
         val prefix="${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}"
@@ -364,6 +370,42 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
         }
     }
+    @Test fun planInvalidInputsStayInlineAndCanBeCorrected() {
+        val failures=mutableListOf<String>()
+        for(kind in listOf("budgets","goals"))for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            plan=kind;openInMode(ar,theme);capture("$kind-empty")
+            val name=if(ar)"الاسم"else"Name"
+            val target=if(ar)"الهدف · "else"Target · "
+            val allocation=if(ar)"تخصيص مدخرات موجودة · "else"Allocate existing savings · "
+            ui.onNodeWithText(name).performScrollTo().performTextReplacement("Plan QA")
+            ui.onNode(hasText(target,substring=true) and hasSetTextAction()).performScrollTo().performTextReplacement("12.34")
+            val nameError=if(ar)"استخدم اسماً من حرف إلى ٨٠ حرفاً."else"Use a name from 1 to 80 characters."
+            val cases=mutableListOf(
+                listOf(name,"","Plan QA",nameError),
+                listOf(name,"x".repeat(81),"Plan QA",nameError),
+                listOf(target,"0","12.34",if(ar)"اكتب مبلغاً أكبر من صفر."else"Enter an amount greater than zero.")
+            )
+            if(kind=="goals")cases+=listOf(allocation,"12.35","0",if(ar)"خصص مبلغاً من صفر حتى المبلغ المستهدف."else"Allocate between zero and the target amount.")
+            for((index,c)in cases.withIndex()) {
+                val field=ui.onNode(hasText(c[0],substring=c[0]!=name) and hasSetTextAction())
+                field.performScrollTo().performTextReplacement(c[1])
+                ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
+                ui.waitUntil(10000){!model.busy.value&&(model.message.value!=null||ui.onAllNodesWithText(c[3]).fetchSemanticsNodes().isNotEmpty())}
+                val inline=ui.onAllNodesWithText(c[3]).fetchSemanticsNodes().isNotEmpty()&&model.message.value==null
+                val shown=model.message.value?:ui.onNodeWithText(c[3]).assertIsDisplayed().fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
+                capture("$kind-invalid-$index")
+                field.performScrollTo().performTextReplacement(c[2]);ui.waitForIdle()
+                val cleared=model.message.value==null&&ui.onAllNodesWithText(c[3]).fetchSemanticsNodes().isEmpty()
+                File(context.filesDir,"qa-ux01-plan-errors-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$kind/$ar/$theme/$index: shown=$shown,inline=$inline,cleared=$cleared\n")
+                if(shown!=c[3]||!inline||!cleared)failures+="$kind/$ar/$theme/$index"
+                ui.runOnIdle { model.clearMessage() }
+            }
+            ui.onNodeWithText("Plan QA").assertExists();ui.onNodeWithText("12.34").assertExists()
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+        }
+        assertTrue("Plan errors must be actionable,inline and clear on correction: $failures",failures.isEmpty())
+    }
+
     @Test fun recurringInvalidInputsStayInlineAndCanBeCorrected() {
         recurring=true
         val failures=mutableListOf<String>()

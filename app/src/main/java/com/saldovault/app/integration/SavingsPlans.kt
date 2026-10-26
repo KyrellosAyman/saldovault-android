@@ -7,7 +7,8 @@ import org.json.JSONObject
 
 class SavingsPlans(private val repo:VaultRepository) {
     suspend fun budget(id:String,name:String,target:Money,account:String?,category:String?,rollover:BudgetRollover=BudgetRollover.RESET,effective:java.time.YearMonth?=null)=repo.db.withTransaction {
-        require(name.isNotBlank()&&name.length<=80&&target.minor>0)
+        require(name.isNotBlank()&&name.length<=80) { "Use a name from 1 to 80 characters." }
+        require(target.minor>0) { "Enter an amount greater than zero." }
         val s=repo.metadata(listOf("category","budgets","setting"))
         val now=java.time.YearMonth.now(s.homeZone());val month=effective?:now;require(month in now..now.plusMonths(1))
         if(account!=null)require(s.accounts.any { it.id==account&&it.type in listOf("ASSET","LIABILITY")&&!it.archived })
@@ -34,7 +35,9 @@ class SavingsPlans(private val repo:VaultRepository) {
         repo.dao.document(row.copy(payload=j.put("archived",archived).toString(),updatedAt=System.currentTimeMillis()))
     }
     suspend fun goal(id:String,name:String,target:Money,allocated:Long,account:String)=repo.db.withTransaction {
-        require(name.isNotBlank()&&name.length<=80&&target.minor>0&&allocated in 0..target.minor)
+        require(name.isNotBlank()&&name.length<=80) { "Use a name from 1 to 80 characters." }
+        require(target.minor>0) { "Enter an amount greater than zero." }
+        require(allocated in 0..target.minor) { "Allocate between zero and the target amount." }
         val s=repo.snapshot();require(s.accounts.any { it.id==account&&it.type=="ASSET"&&!it.archived&&it.currency==target.currency.name })
         val other=s.docs("goals").filter { it.id!=id }.map { JSONObject(it.payload) }.filter { it.optional("account")==account&&!it.optBoolean("archived",false) }.map { it.optLong("allocated",0) }
         require(allocated<=FinancialReports.goalCapacity(s.balance(account),other)){"This account does not have enough unallocated savings"}

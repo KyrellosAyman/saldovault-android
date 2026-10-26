@@ -29,6 +29,8 @@ internal fun operationFailureMessage(raw:String?,arabic:Boolean):String = when {
     arabic&&raw=="Use short nicknames, without card numbers, PINs or passwords."->"استخدم أسماء مختصرة، دون أرقام بطاقات أو رموز سرية أو كلمات مرور."
     arabic&&raw=="Restore the account before editing its payment methods."->"استعد الحساب قبل تعديل طرق الدفع الخاصة به."
     arabic&&raw=="A statement reference or reason is required"->"اكتب مرجع كشف الحساب أو سبب المطابقة."
+    arabic&&raw=="Use a name from 1 to 80 characters."->"استخدم اسماً من حرف إلى ٨٠ حرفاً."
+    arabic&&raw=="Allocate between zero and the target amount."->"خصص مبلغاً من صفر حتى المبلغ المستهدف."
     arabic&&raw=="Enter a recurring expense name."->"اكتب اسماً للمصروف المتكرر."
     arabic&&raw=="Enter an amount greater than zero."->"اكتب مبلغاً أكبر من صفر."
     arabic&&raw=="Enter a repeat interval from 1 to 365."->"اكتب فترة تكرار من ١ إلى ٣٦٥."

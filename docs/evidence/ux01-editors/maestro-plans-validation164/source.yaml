@@ -1,0 +1,149 @@
+appId: com.saldovault.app
+name: Correct a budget and savings goal without saving either plan
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- runFlow:
+    when:
+      visible: المزيد
+    commands:
+      - tapOn: الإعدادات
+      - tapOn: اللغة
+      - tapOn: English
+      - tapOn: Appearance
+      - tapOn: Black Gold
+      - back
+- tapOn: More
+- scrollUntilVisible:
+    element: Budgets
+    direction: DOWN
+- tapOn: Budgets
+- tapOn: New budget
+- scrollUntilVisible:
+    element: Target · EGP
+    direction: DOWN
+- tapOn: Target · EGP
+- inputText: '12.34'
+- assertVisible: '^12.34$'
+- pressKey: enter
+- tapOn: Save
+- assertVisible: Use a name from 1 to 80 characters.
+- takeScreenshot: ${ARTIFACT_DIR}/en-budget-name-error
+- scrollUntilVisible:
+    element: '^Name$'
+    direction: UP
+- tapOn: '^Name$'
+- inputText: Plan QA
+- assertNotVisible: Use a name from 1 to 80 characters.
+- pressKey: enter
+- scrollUntilVisible:
+    element: Target · EGP
+    direction: DOWN
+- longPressOn: '12.34'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '0'
+- assertVisible: '^0$'
+- pressKey: enter
+- tapOn: Save
+- assertVisible: Enter an amount greater than zero.
+- takeScreenshot: ${ARTIFACT_DIR}/en-budget-target-error
+- tapOn: Target · EGP
+- eraseText: 1
+- inputText: '12.34'
+- assertNotVisible: Enter an amount greater than zero.
+- assertVisible: '^12.34$'
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/en-budget-corrected
+- tapOn: Cancel
+- assertVisible: New budget
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: أهداف الادخار
+    direction: DOWN
+- tapOn: أهداف الادخار
+- tapOn: هدف ادخار جديد
+- scrollUntilVisible:
+    element: الهدف · EGP
+    direction: DOWN
+- tapOn: الهدف · EGP
+- inputText: '12.34'
+- assertVisible: '^12.34$'
+- pressKey: enter
+- tapOn: حفظ
+- assertVisible: استخدم اسماً من حرف إلى ٨٠ حرفاً.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-goal-name-error
+- scrollUntilVisible:
+    element: '^الاسم$'
+    direction: UP
+- tapOn: '^الاسم$'
+- inputText: Plan QA
+- assertNotVisible: استخدم اسماً من حرف إلى ٨٠ حرفاً.
+- pressKey: enter
+- scrollUntilVisible:
+    element: الهدف · EGP
+    direction: DOWN
+- longPressOn: '12.34'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '0'
+- assertVisible:
+    text: '^0$'
+    above: تخصيص مدخرات موجودة · EGP
+- pressKey: enter
+- tapOn: حفظ
+- assertVisible: اكتب مبلغاً أكبر من صفر.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-goal-target-error
+- tapOn: الهدف · EGP
+- eraseText: 1
+- inputText: '12.34'
+- assertNotVisible: اكتب مبلغاً أكبر من صفر.
+- assertVisible: '^12.34$'
+- pressKey: enter
+- scrollUntilVisible:
+    element: تخصيص مدخرات موجودة · EGP
+    direction: DOWN
+- tapOn: تخصيص مدخرات موجودة · EGP
+- eraseText: 1
+- inputText: '12.35'
+- assertVisible: '^12.35$'
+- pressKey: enter
+- tapOn: حفظ
+- assertVisible: خصص مبلغاً من صفر حتى المبلغ المستهدف.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-goal-allocation-error
+- tapOn: تخصيص مدخرات موجودة · EGP
+- longPressOn: '12.35'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '0'
+- assertNotVisible: خصص مبلغاً من صفر حتى المبلغ المستهدف.
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/ar-goal-corrected
+- tapOn: إلغاء
+- assertVisible: هدف ادخار جديد
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
