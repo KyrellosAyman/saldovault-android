@@ -8,6 +8,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -269,8 +272,22 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     if(!income.second||!expense.second)Notice(tr("Some historical conversions are unresolved. Native transactions are preserved.","بعض التحويلات التاريخية غير متاحة. المعاملات الأصلية محفوظة."))
     Field(tr("Search entries","البحث في المعاملات"),search,{search=it})
     if(period=="calendar") {
+        val locale=java.util.Locale.forLanguageTag(if(LocalArabic.current)"ar"else"en")
+        val weekdayStyle=if(LocalArabic.current)java.time.format.TextStyle.NARROW else java.time.format.TextStyle.SHORT
+        Row(Modifier.fillMaxWidth().padding(vertical=4.dp)) {
+            DayOfWeek.values().forEach { weekday->Text(weekday.getDisplayName(weekdayStyle,locale),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,textAlign=TextAlign.Center,modifier=Modifier.weight(1f).testTag("records-weekday-${weekday.value}").semantics { contentDescription=weekday.getDisplayName(java.time.format.TextStyle.FULL,locale) }) }
+        }
         val first=(month.atDay(1).dayOfWeek.value-1);val cells=(0 until first).map { 0 }+(1..month.lengthOfMonth()).toList()
-        cells.chunked(7).forEach { week->Row(Modifier.fillMaxWidth()){week.forEach { n->TextButton(colors=readableTextButtonColors(),onClick={if(n>0)day=n},enabled=n>0,modifier=Modifier.weight(1f)){Text(if(n==0)""else n.toString(),fontWeight=if(n==day)FontWeight.Bold else FontWeight.Normal)}};repeat(7-week.size){Spacer(Modifier.weight(1f))}} }
+        cells.chunked(7).forEach { week->Row(Modifier.fillMaxWidth()) {
+            week.forEach { n->
+                if(n==0)Spacer(Modifier.weight(1f))
+                else TextButton(onClick={day=n},shape=RoundedCornerShape(8.dp),contentPadding=PaddingValues(0.dp),colors=ButtonDefaults.textButtonColors(containerColor=if(n==day)MaterialTheme.colorScheme.primaryContainer else Color.Transparent,contentColor=if(n==day)MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface),modifier=Modifier.weight(1f).heightIn(min=48.dp).testTag("records-day-$n").semantics {
+                    selected=n==day
+                    contentDescription=month.atDay(n).format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL).withLocale(locale))
+                }) { Text(n.toString(),fontWeight=if(n==day)FontWeight.Bold else FontWeight.Normal) }
+            }
+            repeat(7-week.size){Spacer(Modifier.weight(1f))}
+        } }
     }
     if(period=="total")SurfaceCard { Caption(tr("Net worth · current rates","صافي الثروة · بالأسعار الحالية"));val value=s.currentValuation(main);Text(money(value.total.minor,main),fontSize=24.sp);if(!value.complete)Text(tr("Incomplete · exchange rates unavailable","غير مكتمل · أسعار الصرف غير متاحة"),color=MaterialTheme.colorScheme.error);s.latestFx()?.let { Caption(it.provider+" · "+it.effectiveAt.toString()) } }
     else {

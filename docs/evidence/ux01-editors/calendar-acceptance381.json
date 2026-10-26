@@ -1,0 +1,61 @@
+{
+  "check": "UX-E25",
+  "canonicalTicket": "UX-01",
+  "productBuild": 374,
+  "testBuild": 374,
+  "pins": "calendar-pins374.json",
+  "native": [
+    {
+      "run": "native-calendar-200375",
+      "seconds": 33.229,
+      "fullOriginalWalletRestored": true
+    },
+    {
+      "run": "native-calendar-normal376",
+      "seconds": 35.202,
+      "fullOriginalWalletRestored": true
+    },
+    {
+      "run": "native-records-calendar-reg377",
+      "seconds": 31.686,
+      "fullOriginalWalletRestored": true
+    }
+  ],
+  "maestro": [
+    {
+      "run": "maestro-calendar-normal378",
+      "seconds": 85.0,
+      "scope": "Actual Settings changes, English-dark/Arabic-light weekdays, populated25 and empty1 filtering, normal/200% fonts. No separate GUI wallet fingerprint."
+    },
+    {
+      "run": "maestro-calendar-200379",
+      "seconds": 89.0,
+      "scope": "Actual Settings changes, English-dark/Arabic-light weekdays, populated25 and empty1 filtering, normal/200% fonts. No separate GUI wallet fingerprint."
+    }
+  ],
+  "visual": "calendar-visual381.json",
+  "staticAndPackaging": "calendar-static374.json",
+  "postflight": "calendar-postflight380.json",
+  "retainedFailures": [
+    {
+      "run": 371,
+      "cause": "Original355 has no weekday headings",
+      "source": "calendar-source370.kt"
+    },
+    {
+      "run": 373,
+      "cause": "Full Arabic weekday words fragment and fail text bounds at200%",
+      "source": "calendar-source372.kt",
+      "originals": "calendar-200373/"
+    }
+  ],
+  "boundedCalendarAcceptance": true,
+  "wholeUxAccepted": false,
+  "releaseAuthorized": false,
+  "remaining": [
+    "Accounts and other screen visual hierarchy",
+    "Full TalkBack/keyboard/landscape/device matrix",
+    "Original306 ANR and historical scroll/capture findings",
+    "ARM/speech/OAuth and final release gates"
+  ]
+}

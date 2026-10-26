@@ -124,6 +124,38 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(if(ar)"يومي"else"Daily").performScrollTo().performClick()
         }
     }
+    @Test fun calendarWeekdaysAndSelectedDateFilterActualRecords() {
+        val state=runBlocking { repo.snapshot() }
+        val date=state.entries.single { it.idempotencyKey=="survey-lunch-v1" }.occurredAt.atZone(state.homeZone()).toLocalDate()
+        check(java.time.YearMonth.from(date)==java.time.YearMonth.now(state.homeZone())) { "Calendar fixture must belong to the current month" }
+        val empty=(1..date.lengthOfMonth()).first { n->state.entries.none { it.occurredAt.atZone(state.homeZone()).dayOfMonth==n } }
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            arabic=ar;dark=theme
+            val locale=java.util.Locale.forLanguageTag(if(ar)"ar"else"en")
+            runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",if(theme)"dark"else"light") }
+            ui.waitUntil(30000) { model.state.value?.let { it.setting("language","en")==if(ar)"ar"else"en" }==true && model.state.value?.setting("theme","dark")==if(theme)"dark"else"light" }
+            ui.onNodeWithTag("nav-accounts").performClick();ui.onNodeWithTag("nav-home").performClick()
+            ui.onNodeWithText(if(ar)"تقويم"else"Calendar").performScrollTo().performClick()
+            capture("calendar-weekdays")
+            for(weekday in java.time.DayOfWeek.values()) {
+                val header=ui.onNodeWithTag("records-weekday-${weekday.value}",useUnmergedTree=true).performScrollTo().assertIsDisplayed()
+                header.assertTextEquals(weekday.getDisplayName(if(ar)java.time.format.TextStyle.NARROW else java.time.format.TextStyle.SHORT,locale))
+                header.assertContentDescriptionEquals(weekday.getDisplayName(java.time.format.TextStyle.FULL,locale))
+                val layouts=mutableListOf<TextLayoutResult>();header.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
+                val r=layouts.single();val fits=!r.didOverflowHeight&&(0 until r.lineCount).all { r.getLineLeft(it)>=-0.5f&&r.getLineRight(it)<=r.size.width+0.5f&&r.getLineBottom(it)<=r.size.height+0.5f }
+                assertTrue("Calendar weekday text clipped: $ar/$theme/$weekday",fits)
+            }
+            val selected=ui.onNodeWithTag("records-day-${date.dayOfMonth}").performScrollTo().assertHasClickAction()
+            val touch=selected.fetchSemanticsNode().touchBoundsInRoot
+            assertTrue("Calendar date target smaller than48dp",minOf(touch.width,touch.height)+0.5f>=48*context.resources.displayMetrics.density)
+            selected.performClick().assertIsSelected().assertContentDescriptionEquals(date.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL).withLocale(locale)))
+            ui.onNodeWithText("Lunch · الغداء").performScrollTo().assertIsDisplayed();capture("calendar-selected")
+            ui.onNodeWithTag("records-day-$empty").performScrollTo().performClick().assertIsSelected()
+            ui.onNodeWithTag("records-day-${date.dayOfMonth}").assertIsNotSelected()
+            ui.onNodeWithText("Lunch · الغداء").assertDoesNotExist()
+            ui.onNodeWithText(if(ar)"لا توجد معاملات لهذه الفترة."else"No entries for this period.").performScrollTo().assertIsDisplayed();capture("calendar-empty")
+        }
+    }
     private fun openInMode(ar:Boolean,theme:Boolean) {
         arabic=ar;dark=theme
         runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",if(theme)"dark"else"light") }
