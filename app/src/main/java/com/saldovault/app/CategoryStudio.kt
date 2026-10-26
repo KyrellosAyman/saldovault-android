@@ -57,7 +57,7 @@ import java.util.UUID
     val arabicError=saveError?.takeIf { it=="Enter an Arabic name of 1 to 60 characters." }?.let { operationFailureMessage(it,LocalArabic.current) }
     val accentError=saveError?.takeIf { it=="Enter a colour as #RRGGBB, for example #D9B76A." }?.let { operationFailureMessage(it,LocalArabic.current) }
     val categoryKey=rememberSaveable { id?:UUID.randomUUID().toString() }
-    val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri->if(uri!=null)model.execute {
+    val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri->if(uri!=null){saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onFailure={saveError=it.message.orEmpty()}) {
         val input=requireNotNull(context.contentResolver.openInputStream(uri)).use { stream->
             val out=java.io.ByteArrayOutputStream();val buffer=ByteArray(8192)
             while(true){val n=stream.read(buffer);if(n<0)break;require(out.size()+n<=CategoryAssets.MAX_INPUT){"Choose an image smaller than 4 MB"};out.write(buffer,0,n)}
@@ -65,7 +65,7 @@ import java.util.UUID
         }
         val asset=CategoryAssets.prepare(input);model.repo.dao.document(asset)
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main){icon=asset.id}
-    } }
+    } } }
     Editor(tr("Category studio","تصميم الفئة"),closeEditor,{saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=it.message.orEmpty()}) {
         model.repo.saveCategory(Category(categoryKey,english.trim(),arabic.trim().ifBlank { english.trim() },icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() }.distinct(),parent.ifBlank { null },notes.trim(),old?.archivedAt,old?.revision?:1))
     }},error=saveError?.takeIf { englishError==null&&arabicError==null&&duplicateError==null&&accentError==null }?.let { operationFailureMessage(it,LocalArabic.current) }) {

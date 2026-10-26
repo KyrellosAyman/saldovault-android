@@ -496,6 +496,53 @@ class EntryEditorSurveyPhase {
         }
     }
 
+    @Test fun categoryInvalidPhotoShowsLocalizedFeedbackWithoutSaving() {
+        category=true
+        val automation=instrumentation.uiAutomation
+        fun find(node:AccessibilityNodeInfo?,matches:(AccessibilityNodeInfo)->Boolean):AccessibilityNodeInfo? {
+            if(node==null)return null
+            if(matches(node))return node
+            for(i in 0 until node.childCount)find(node.getChild(i),matches)?.let { return it }
+            return null
+        }
+        fun chooser():AccessibilityNodeInfo? {
+            if(Build.VERSION.SDK_INT>=34)automation.clearCache()
+            return automation.windows.singleOrNull { it.type==AccessibilityWindowInfo.TYPE_APPLICATION&&it.isFocused&&it.root?.packageName?.toString()=="com.google.android.documentsui" }?.root
+        }
+        fun click(matches:(AccessibilityNodeInfo)->Boolean) {
+            automation.waitForIdle(500,5000)
+            var target:AccessibilityNodeInfo?=null
+            ui.waitUntil(10000){target=find(chooser(),matches);target!=null}
+            val bounds=android.graphics.Rect().also(requireNotNull(target)::getBoundsInScreen)
+            assertFalse(bounds.isEmpty)
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input tap ${bounds.centerX()} ${bounds.centerY()}")).use { assertTrue(it.readBytes().isEmpty()) }
+        }
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            openInMode(ar,theme)
+            val name=if(ar)"الاسم بالإنجليزية"else"English name"
+            ui.onNode(hasText(name) and hasSetTextAction()).performScrollTo().performTextReplacement("QA invalid photo")
+            val before=runBlocking { repo.fingerprint() }
+            ui.onNodeWithText(if(ar)"استخدام صورة شخصية"else"Use a personal image").performScrollTo().performClick()
+            ui.waitUntil(10000){chooser()!=null}
+            capture("invalid-photo-open")
+            click { it.contentDescription?.toString()=="Show roots" }
+            ui.waitUntil(10000){find(chooser()){it.viewIdResourceName=="com.google.android.documentsui:id/roots_list"}!=null}
+            click { it.text?.toString()=="Downloads"&&it.viewIdResourceName=="android:id/title" }
+            ui.waitUntil(10000){find(chooser()){it.contentDescription?.toString()?.startsWith("SaldoVault-QA-invalid-258.png,")==true}!=null}
+            capture("invalid-photo-chooser")
+            click { it.contentDescription?.toString()?.startsWith("SaldoVault-QA-invalid-258.png,")==true }
+            val error=if(ar)"اختر صورة بصيغة PNG أو WebP أو JPEG."else"Choose a PNG, WebP or JPEG image"
+            ui.waitUntil(10000){!model.busy.value&&(model.message.value!=null||ui.onAllNodesWithText(error).fetchSemanticsNodes().isNotEmpty())}
+            capture("invalid-photo-feedback")
+            ui.onNode(hasText(error) and hasAnyAncestor(isDialog())).assertIsDisplayed()
+            assertNull("Visible image error also published global feedback",model.message.value)
+            assertEquals("Rejected image changed the wallet",before,runBlocking { repo.fingerprint() })
+            ui.onNode(hasText(name) and hasSetTextAction()).performScrollTo().assert(hasText("QA invalid photo"))
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+            File(context.filesDir,"qa-ux01-photo-invalid-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: actualCorruptFileSelected=true,localizedFeedback=true,draftPreserved=true,walletUnchanged=true\n")
+        }
+    }
+
     @Test fun categoryDraftAndIconPickerRemainUsable() {
         category=true
         val hidden=mutableListOf<String>()

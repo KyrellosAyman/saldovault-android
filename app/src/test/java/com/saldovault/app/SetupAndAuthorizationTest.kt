@@ -112,6 +112,14 @@ class SetupAndAuthorizationTest {
         )) { assertEquals(en,operationFailureMessage(en,false));assertEquals(ar,operationFailureMessage(en,true)) }
     }
 
+    @Test fun personalImageErrorsHaveArabicRecoveryActions() {
+        for((en,ar)in listOf(
+            "Choose an image smaller than 4 MB" to "اختر صورة أصغر من ٤ ميجابايت.",
+            "Choose a PNG, WebP or JPEG image" to "اختر صورة بصيغة PNG أو WebP أو JPEG.",
+            "Image could not be decoded" to "تعذر قراءة الصورة. اختر صورة أخرى."
+        )) { assertEquals(en,operationFailureMessage(en,false));assertEquals(ar,operationFailureMessage(en,true)) }
+    }
+
     @Test fun planValidationGivesLocalizedCorrectionActions() {
         for((en,ar)in listOf(
             "Use a name from 1 to 80 characters." to "استخدم اسماً من حرف إلى ٨٠ حرفاً.",

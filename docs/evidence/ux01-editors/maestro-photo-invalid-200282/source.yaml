@@ -1,0 +1,99 @@
+appId: com.saldovault.app
+name: Invalid personal image shows localized recovery guidance
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- runFlow:
+    when:
+      visible: المزيد
+    commands:
+      - tapOn: الإعدادات
+      - tapOn: اللغة
+      - tapOn: English
+      - tapOn: Appearance
+      - tapOn: Black Gold
+      - back
+- tapOn: More
+- scrollUntilVisible:
+    element: Categories & icons
+    direction: DOWN
+- tapOn: Categories & icons
+- tapOn: New category
+- scrollUntilVisible:
+    element: English name
+    direction: UP
+- tapOn: English name
+- inputText: QA invalid photo
+- assertVisible: '^QA invalid photo$'
+- back
+- scrollUntilVisible:
+    element: Use a personal image
+    direction: UP
+- takeScreenshot: ${ARTIFACT_DIR}/en-photo-before
+- tapOn: Use a personal image
+- tapOn: Show roots
+- tapOn:
+    text: '^Downloads$'
+    id: android:id/title
+- assertVisible: '^SaldoVault-QA-invalid-258\.png,.*$'
+- takeScreenshot: ${ARTIFACT_DIR}/en-photo-chooser
+- tapOn: '^SaldoVault-QA-invalid-258\.png,.*$'
+- assertVisible: Choose a PNG, WebP or JPEG image
+- takeScreenshot: ${ARTIFACT_DIR}/en-photo-error
+- assertVisible: Category studio
+- scrollUntilVisible:
+    element: '^QA invalid photo$'
+    direction: UP
+- assertVisible: '^QA invalid photo$'
+- takeScreenshot: ${ARTIFACT_DIR}/en-photo-return
+- tapOn: Cancel
+- assertVisible: New category
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: الفئات والأيقونات
+    direction: DOWN
+- tapOn: الفئات والأيقونات
+- tapOn: فئة جديدة
+- scrollUntilVisible:
+    element: الاسم بالإنجليزية
+    direction: UP
+- tapOn: الاسم بالإنجليزية
+- inputText: QA invalid photo
+- assertVisible: '^QA invalid photo$'
+- back
+- scrollUntilVisible:
+    element: استخدام صورة شخصية
+    direction: UP
+- takeScreenshot: ${ARTIFACT_DIR}/ar-photo-before
+- tapOn: استخدام صورة شخصية
+- tapOn: Show roots
+- tapOn:
+    text: '^Downloads$'
+    id: android:id/title
+- assertVisible: '^SaldoVault-QA-invalid-258\.png,.*$'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-photo-chooser
+- tapOn: '^SaldoVault-QA-invalid-258\.png,.*$'
+- assertVisible: اختر صورة بصيغة PNG أو WebP أو JPEG.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-photo-error
+- assertVisible: تصميم الفئة
+- scrollUntilVisible:
+    element: '^QA invalid photo$'
+    direction: UP
+- assertVisible: '^QA invalid photo$'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-photo-return
+- tapOn: إلغاء
+- assertVisible: فئة جديدة
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back

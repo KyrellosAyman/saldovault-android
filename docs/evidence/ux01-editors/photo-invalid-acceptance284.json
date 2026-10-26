@@ -1,0 +1,100 @@
+{
+  "ticket": "UX-E19",
+  "canonicalParent": "UX-01",
+  "status": "bounded acceptance",
+  "productBuild": 273,
+  "testBuild": 276,
+  "native": {
+    "native-photo-invalid-normal277": {
+      "passed": 1,
+      "seconds": 54.551,
+      "sha256": "3593a7975deba4e3c04686f9e8e5fa79cb1a42641e3d10050bf0a90ccda5258d"
+    },
+    "native-photo-invalid-200278": {
+      "passed": 1,
+      "seconds": 54.758,
+      "sha256": "951dc6505aa17e7ffebdb5f9bdae3bcc625577b270bfa10eb90436a48e222986"
+    },
+    "native-photo-cancel-200279": {
+      "passed": 1,
+      "seconds": 41.803,
+      "sha256": "d43f5fdb5093d27a16c3076e6be1131059c44a172b680011b7c84edb8e308e44"
+    },
+    "native-photo-execution280": {
+      "passed": 2,
+      "seconds": 0.05,
+      "sha256": "ca1f70f25e2fd12d24ae5f9133a092680d820f162fc58b74386c1e88ef488059"
+    }
+  },
+  "maestro": {
+    "maestro-photo-invalid-normal281": {
+      "seconds": 92.0,
+      "sha256": "35bbcf52c17f8bc40bfc24d5a723bbe340ba6ad685a31296eeb81d27377a5cfa"
+    },
+    "maestro-photo-invalid-200282": {
+      "seconds": 91.0,
+      "sha256": "3c9cc1a45e6a66606bd153530c7f8f06cdb6a3ae1f9a8cf1611dd12f9387e269"
+    }
+  },
+  "currentScreenshots": 64,
+  "selectedReviewed": 16,
+  "fixture": "photo-invalid-fixture258.json",
+  "fixtureBytesFile": "photo-invalid-fixture258.txt",
+  "change": "Reuse existing editor error area for selected-image failures,with global fallback after editor disposal;add3 Arabic image-error mappings. No input validation,codec,DAO,schema,model or dependency changes.",
+  "redEvidence": {
+    "arabicJVM": "photo-invalid-jvm-red260.xml",
+    "actualArabic": "native-photo-invalid-red268.json",
+    "dialogScopedEnglish": "native-photo-invalid-red272.json",
+    "harnessFailures": "photo-invalid-failures273.json",
+    "incompleteLargeRun": "native-photo-invalid-200275.json",
+    "readinessQualification": "photo-invalid-chooser-readiness276.json"
+  },
+  "wallet": "Final native methods require full per-loop wallet fingerprint equality and original wallet/appearance restoration. No valid category Save. All8 actual corrupt selections reject before DAO writes.",
+  "guiScope": "Actual file selection,localized visible error,exact typed name,Cancel;no separate exact GUI whole-wallet fingerprint.",
+  "jvm": {
+    "core": {
+      "tests": 155,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "app": {
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "jvmScope": "48app cases executed;155 unchanged core reports reused=203reports. New1test covers3 exact EN/AR mappings;native corrupt selection exercises only the format-error branch.",
+  "lint": {
+    "Error": 0,
+    "Warning": 13,
+    "Fatal": 0
+  },
+  "consumerApks": {
+    "app-arm64-v8a-release-unsigned.apk": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\ux01-photo-invalid-build273\\app-arm64-v8a-release-unsigned.apk",
+      "bytes": 137775277,
+      "sha256": "d9d73472396682d7a924be69190a4319dda14457c2edea7bd1e4d42dde30e78b"
+    },
+    "app-x86_64-release-unsigned.apk": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\ux01-photo-invalid-build273\\app-x86_64-release-unsigned.apk",
+      "bytes": 138959676,
+      "sha256": "389c71b0a303eedcc1a501007366322d0df0f106289ff4afb11b9dfece3e4089"
+    }
+  },
+  "packaging": "37 bundled/native inputs byte-identical per ABI;11 ELF per ABI and APK ZIP16KB checks pass.",
+  "postflight": "photo-invalid-postflight283.json",
+  "visual": "photo-invalid-visual284.json",
+  "open": [
+    "UX-E20 valid-image preview and cancellation cleanup",
+    "Native oversized/decode-specific failures beyond corrupt-format branch",
+    "Lock-enabled external return",
+    "Valid Save,persistence,asset encryption/orphan cleanup",
+    "Other UX/accessibility states and independent final gates",
+    "Goal175 and historical capture/launch findings remain unresolved"
+  ],
+  "releaseAuthorized": false,
+  "publishedOwnerTest": 24,
+  "workingVersion": "0.1.0-dev.25 / code25 / schema1 unpublished"
+}

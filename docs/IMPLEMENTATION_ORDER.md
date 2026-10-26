@@ -59,3 +59,6 @@ Keep live Google setup last. Do not repeatedly ask for the same external action.
 Files: `features_progress.html`, `scripts/check_feature_progress.py`, `scripts/check_feature_progress.mjs` and `docs/FEATURE_PROGRESS.md`. Reuse the existing renderer, filters and local storage. Add only an ordered remaining-ticket list, stable feature IDs and validation of the single active selection.
 
 Run both tracker checks, including controls for closed tickets, stable order and blockers last. Verify the actual browser list, ticket links, search/filter preservation and every existing own tracker pane. This rearrangement changes no APK, speech model, dependency, schema, signing identity or acceptance result.
+
+
+UX-E19 has bounded corrupt-image feedback acceptance on273/276;see [evidence](UX01_PHOTO_INVALID.md). UX-01 remains the only active canonical ticket,and UX-E20 valid-image preview/cancellation cleanup is the selected next small check. All128 ticket identities/criteria/order/statuses and9 blockers remain unchanged;48 scoped verified/80 unfinished.

@@ -1,0 +1,100 @@
+package com.saldovault.app
+
+import android.graphics.BitmapFactory
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.cancel
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.saldovault.app.data.*
+import com.saldovault.core.*
+import java.util.UUID
+
+@Composable internal fun CategoryIcon(c:Category,s:VaultState,modifier:Modifier=Modifier) {
+    val builtin=categoryIcons.firstOrNull { it.key==c.icon }
+    val context=LocalContext.current
+    val bitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null,c.icon) {
+        if(c.icon.startsWith("asset:"))value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val row=(context.applicationContext as VaultApp).repository.dao.document(c.icon)
+            row?.let { runCatching { val bytes=CategoryAssets.bytes(it);BitmapFactory.decodeByteArray(bytes,0,bytes.size).asImageBitmap() }.getOrNull() }
+        }
+    }
+    val rendered=bitmap
+    when {
+        builtin!=null->Icon(painterResource(builtin.resource),contentDescription=null,modifier=modifier.size(28.dp),tint=MaterialTheme.colorScheme.onSurface)
+        rendered!=null->Image(rendered,contentDescription=null,modifier=modifier.size(28.dp))
+        else->Text(if(c.icon.startsWith("asset:")||c.icon.startsWith("lucide:"))"◇"else c.icon,modifier=modifier.background(Color(0xFF2D3440),RoundedCornerShape(4.dp)),fontSize=24.sp,color=Color.White)
+    }
+}
+@Composable fun CategoryEditor(s:VaultState,model:VaultModel,id:String?,close:()->Unit) {
+    val editorScope=rememberCoroutineScope()
+    val closeEditor={editorScope.cancel();close()}
+    val context=LocalContext.current
+    val old=s.categoryRows().firstOrNull { it.id==id }
+    var english by rememberSaveable { mutableStateOf(old?.english?:"") };var arabic by rememberSaveable { mutableStateOf(old?.arabic?:"") }
+    var icon by rememberSaveable { mutableStateOf(old?.icon?:"lucide:wallet") };var color by rememberSaveable { mutableStateOf(old?.accent?:"#D9B76A") }
+    var aliases by rememberSaveable { mutableStateOf(old?.aliases?.joinToString(", ")?:"") };var notes by rememberSaveable { mutableStateOf(old?.notes?:"") }
+    var parent by rememberSaveable { mutableStateOf(old?.parentId?:"") };var query by rememberSaveable { mutableStateOf("") }
+    var choose by rememberSaveable { mutableStateOf(false) }
+    var saveError by rememberSaveable { mutableStateOf<String?>(null) }
+    val englishError=saveError?.takeIf { it=="Enter an English name of 1 to 60 characters." }?.let { operationFailureMessage(it,LocalArabic.current) }
+    val duplicateError=saveError?.takeIf { it=="A category with this name already exists" }?.let { operationFailureMessage(it,LocalArabic.current) }
+    val arabicError=saveError?.takeIf { it=="Enter an Arabic name of 1 to 60 characters." }?.let { operationFailureMessage(it,LocalArabic.current) }
+    val accentError=saveError?.takeIf { it=="Enter a colour as #RRGGBB, for example #D9B76A." }?.let { operationFailureMessage(it,LocalArabic.current) }
+    val categoryKey=rememberSaveable { id?:UUID.randomUUID().toString() }
+    val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri->if(uri!=null){saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onFailure={saveError=it.message.orEmpty()}) {
+        val input=requireNotNull(context.contentResolver.openInputStream(uri)).use { stream->
+            val out=java.io.ByteArrayOutputStream();val buffer=ByteArray(8192)
+            while(true){val n=stream.read(buffer);if(n<0)break;require(out.size()+n<=CategoryAssets.MAX_INPUT){"Choose an image smaller than 4 MB"};out.write(buffer,0,n)}
+            out.toByteArray()
+        }
+        val asset=CategoryAssets.prepare(input);model.repo.dao.document(asset)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main){icon=asset.id}
+    } } }
+    Editor(tr("Category studio","تصميم الفئة"),closeEditor,{saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=it.message.orEmpty()}) {
+        model.repo.saveCategory(Category(categoryKey,english.trim(),arabic.trim().ifBlank { english.trim() },icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() }.distinct(),parent.ifBlank { null },notes.trim(),old?.archivedAt,old?.revision?:1))
+    }},error=saveError?.takeIf { englishError==null&&arabicError==null&&duplicateError==null&&accentError==null }?.let { operationFailureMessage(it,LocalArabic.current) }) {
+        Field(tr("English name","الاسم بالإنجليزية"),english,{english=it;saveError=null},error=englishError);Field(tr("Arabic name","الاسم بالعربية"),arabic,{arabic=it;saveError=null},error=arabicError)
+        if(duplicateError!=null)Text(duplicateError,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            CategoryIcon(Category(categoryKey,english,arabic,icon,color,emptyList()),s)
+            OutlinedButton(onClick={choose=true}){Text(tr("Choose an icon","اختر أيقونة"))}
+        }
+        OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={picker.launch(arrayOf("image/png","image/webp","image/jpeg"))}){Text(tr("Use a personal image","استخدام صورة شخصية"))}
+        Caption(tr("PNG, WebP or JPEG · up to 4 MB · center cropped. Personal icons are encrypted and included in backups.","PNG أو WebP أو JPEG · حتى ٤ ميجابايت · قص من المنتصف. الأيقونات الشخصية مشفرة ومشمولة في النسخ."))
+        Choice(tr("Parent category · optional","الفئة الرئيسية · اختياري"),parent,listOf("" to tr("None","بدون"))+s.categoryRows().filter { it.id!=categoryKey }.map { it.id to categoryName(it,LocalArabic.current) }){parent=it}
+        Field(tr("Accent · #RRGGBB","لون التمييز · \u2066#RRGGBB\u2069"),color,{color=it;saveError=null},error=accentError,leftToRight=true)
+        Field(tr("Also understand · optional synonyms","كلمات بنفس المعنى · اختياري"),aliases,{aliases=it},lines=2)
+        Field(tr("Personal notes","ملاحظات شخصية"),notes,{notes=it},lines=2)
+    }
+    if(choose)AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest={choose=false},title={Text(tr("Category icons","أيقونات الفئات"))},text={
+        Column(Modifier.heightIn(max=480.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            Field(tr("Search in Arabic or English","ابحث بالعربية أو الإنجليزية"),query,{query=it})
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f,fill=false).heightIn(max=330.dp)) {
+                val q=CategoryResolver.normalize(query)
+                val found=categoryIcons.filter { q.isBlank()||CategoryResolver.normalize(it.english+" "+it.arabic).contains(q) }
+                items(found.size){i->val item=found[i];Row(Modifier.fillMaxWidth().clickable { icon=item.key;choose=false }.padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Icon(painterResource(item.resource),null,tint=MaterialTheme.colorScheme.onSurface)
+                    Text(if(LocalArabic.current)item.arabic else item.english,color=MaterialTheme.colorScheme.onSurface)
+                } }
+                if(found.isEmpty())item { Caption(tr("No matching icons","لا توجد أيقونات مطابقة")) }
+            }
+            Choice(tr("Or choose an emoji","أو اختر رمزاً تعبيرياً"),icon,categoryIcons.filter { it.emoji.isNotEmpty() }.map { it.emoji to (it.emoji+" · "+tr(it.english,it.arabic)) }){icon=it;choose=false}
+        }
+    },confirmButton={TextButton(onClick={choose=false}){Text(tr("Close","إغلاق"))}})
+}

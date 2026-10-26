@@ -1,0 +1,83 @@
+INSTRUMENTATION_STATUS: class=com.saldovault.app.EntryEditorSurveyPhase
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.saldovault.app.EntryEditorSurveyPhase:
+INSTRUMENTATION_STATUS: test=categoryInvalidPhotoShowsLocalizedFeedbackWithoutSaving
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.EntryEditorSurveyPhase
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Targeted input event injection from pid 9053 was not directed at a window owned by uid 10216.
+	at android.os.Parcel.createExceptionOrNull(Parcel.java:3344)
+	at android.os.Parcel.createException(Parcel.java:3324)
+	at android.os.Parcel.readException(Parcel.java:3307)
+	at android.os.Parcel.readException(Parcel.java:3249)
+	at android.hardware.input.IInputManager$Stub$Proxy.injectInputEventToTarget(IInputManager.java:1812)
+	at android.hardware.input.InputManagerGlobal.injectInputEvent(InputManagerGlobal.java:1698)
+	at android.app.Instrumentation.syncInputTransactionsAndInjectEventIntoSelf(Instrumentation.java:1298)
+	at android.app.Instrumentation.sendPointerSync(Instrumentation.java:1283)
+	at com.saldovault.app.EntryEditorSurveyPhase.categoryInvalidPhotoShowsLocalizedFeedbackWithoutSaving$click(EntryEditorSurveyPhase.kt:520)
+	at com.saldovault.app.EntryEditorSurveyPhase.categoryInvalidPhotoShowsLocalizedFeedbackWithoutSaving(EntryEditorSurveyPhase.kt:529)
+	... 66 trimmed
+Caused by: android.os.RemoteException: Remote stack trace:
+	at com.android.server.input.InputManagerService.injectInputEventToTarget(InputManagerService.java:1027)
+	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:846)
+	at android.os.Binder.execTransactInternal(Binder.java:1421)
+	at android.os.Binder.execTransact(Binder.java:1365)
+
+
+INSTRUMENTATION_STATUS: stream=
+Error in categoryInvalidPhotoShowsLocalizedFeedbackWithoutSaving(com.saldovault.app.EntryEditorSurveyPhase):
+java.lang.IllegalArgumentException: Targeted input event injection from pid 9053 was not directed at a window owned by uid 10216.
+	at android.os.Parcel.createExceptionOrNull(Parcel.java:3344)
+	at android.os.Parcel.createException(Parcel.java:3324)
+	at android.os.Parcel.readException(Parcel.java:3307)
+	at android.os.Parcel.readException(Parcel.java:3249)
+	at android.hardware.input.IInputManager$Stub$Proxy.injectInputEventToTarget(IInputManager.java:1812)
+	at android.hardware.input.InputManagerGlobal.injectInputEvent(InputManagerGlobal.java:1698)
+	at android.app.Instrumentation.syncInputTransactionsAndInjectEventIntoSelf(Instrumentation.java:1298)
+	at android.app.Instrumentation.sendPointerSync(Instrumentation.java:1283)
+	at com.saldovault.app.EntryEditorSurveyPhase.categoryInvalidPhotoShowsLocalizedFeedbackWithoutSaving$click(EntryEditorSurveyPhase.kt:520)
+	at com.saldovault.app.EntryEditorSurveyPhase.categoryInvalidPhotoShowsLocalizedFeedbackWithoutSaving(EntryEditorSurveyPhase.kt:529)
+	... 66 trimmed
+Caused by: android.os.RemoteException: Remote stack trace:
+	at com.android.server.input.InputManagerService.injectInputEventToTarget(InputManagerService.java:1027)
+	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:846)
+	at android.os.Binder.execTransactInternal(Binder.java:1421)
+	at android.os.Binder.execTransact(Binder.java:1365)
+
+
+INSTRUMENTATION_STATUS: test=categoryInvalidPhotoShowsLocalizedFeedbackWithoutSaving
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 6.061
+There was 1 failure:
+1) categoryInvalidPhotoShowsLocalizedFeedbackWithoutSaving(com.saldovault.app.EntryEditorSurveyPhase)
+java.lang.IllegalArgumentException: Targeted input event injection from pid 9053 was not directed at a window owned by uid 10216.
+	at android.os.Parcel.createExceptionOrNull(Parcel.java:3344)
+	at android.os.Parcel.createException(Parcel.java:3324)
+	at android.os.Parcel.readException(Parcel.java:3307)
+	at android.os.Parcel.readException(Parcel.java:3249)
+	at android.hardware.input.IInputManager$Stub$Proxy.injectInputEventToTarget(IInputManager.java:1812)
+	at android.hardware.input.InputManagerGlobal.injectInputEvent(InputManagerGlobal.java:1698)
+	at android.app.Instrumentation.syncInputTransactionsAndInjectEventIntoSelf(Instrumentation.java:1298)
+	at android.app.Instrumentation.sendPointerSync(Instrumentation.java:1283)
+	at com.saldovault.app.EntryEditorSurveyPhase.categoryInvalidPhotoShowsLocalizedFeedbackWithoutSaving$click(EntryEditorSurveyPhase.kt:520)
+	at com.saldovault.app.EntryEditorSurveyPhase.categoryInvalidPhotoShowsLocalizedFeedbackWithoutSaving(EntryEditorSurveyPhase.kt:529)
+	... 66 trimmed
+Caused by: android.os.RemoteException: Remote stack trace:
+	at com.android.server.input.InputManagerService.injectInputEventToTarget(InputManagerService.java:1027)
+	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:846)
+	at android.os.Binder.execTransactInternal(Binder.java:1421)
+	at android.os.Binder.execTransact(Binder.java:1365)
+
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
