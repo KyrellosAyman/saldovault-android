@@ -1,0 +1,122 @@
+appId: com.saldovault.app
+name: Explain invalid split drafts without posting money
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: Split purchase
+    direction: DOWN
+- tapOn: Split purchase
+- tapOn:
+    text: Amount · EGP
+    below: Part 1
+    index: 0
+- inputText: '10.00'
+- pressKey: enter
+- scrollUntilVisible:
+    element: Part 2
+    direction: DOWN
+- tapOn:
+    text: Amount · EGP
+    below: Part 2
+    index: 0
+- inputText: '2.34'
+- pressKey: enter
+- tapOn: Save
+- assertVisible: Enter a merchant or note.
+- assertNotVisible: Check the details and try again.
+- takeScreenshot: ${ARTIFACT_DIR}/en-note-error
+- scrollUntilVisible:
+    element: Merchant or note
+    direction: DOWN
+- tapOn: Merchant or note
+- inputText: QA split
+- pressKey: enter
+- assertNotVisible: Enter a merchant or note.
+- scrollUntilVisible:
+    element: Date · YYYY-MM-DD
+    direction: DOWN
+- tapOn: Date · YYYY-MM-DD
+- longPressOn: '^20[0-9]{2}-[0-9]{2}-[0-9]{2}$'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '2099-01-01'
+- assertVisible: '^2099-01-01$'
+- pressKey: enter
+- tapOn: Save
+- assertVisible: Choose today or an earlier date.
+- takeScreenshot: ${ARTIFACT_DIR}/en-date-error
+- tapOn: Cancel
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: تقسيم مصروف
+    direction: DOWN
+- tapOn: تقسيم مصروف
+- tapOn:
+    text: المبلغ · EGP
+    below: الجزء 1
+    index: 0
+- inputText: '10.00'
+- pressKey: enter
+- scrollUntilVisible:
+    element: الجزء 2
+    direction: DOWN
+- tapOn:
+    text: المبلغ · EGP
+    below: الجزء 2
+    index: 0
+- inputText: '2.34'
+- pressKey: enter
+- tapOn: حفظ
+- assertVisible: اكتب اسم التاجر أو ملاحظة.
+- assertNotVisible: تحقق من البيانات وحاول مجدداً.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-note-error
+- scrollUntilVisible:
+    element: التاجر أو ملاحظة
+    direction: DOWN
+- tapOn: التاجر أو ملاحظة
+- inputText: QA split
+- pressKey: enter
+- assertNotVisible: اكتب اسم التاجر أو ملاحظة.
+- scrollUntilVisible:
+    element: التاريخ · سنة-شهر-يوم
+    direction: DOWN
+- tapOn: التاريخ · سنة-شهر-يوم
+- longPressOn: '^20[0-9]{2}-[0-9]{2}-[0-9]{2}$'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '2099-01-01'
+- assertVisible: '^2099-01-01$'
+- pressKey: enter
+- tapOn: حفظ
+- assertVisible: اختر تاريخ اليوم أو تاريخاً سابقاً.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-date-error
+- tapOn: إلغاء
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- scrollUntilVisible:
+    element:
+      text: '.*965 EGP.*'
+    direction: UP
+- assertVisible: '.*965 EGP.*'

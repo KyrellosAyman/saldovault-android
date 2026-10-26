@@ -1,0 +1,48 @@
+{
+  "ticket": "UX-01 / UX-E11 validation guidance only",
+  "boundedAcceptance": true,
+  "splitDialogComplete": false,
+  "parentTicketComplete": false,
+  "buildPins": {
+    "result": "split-pins-build94.json",
+    "sha256": "cda861f1f16caee5087105cc8f319bd8e498f7c842ec72ff70509970f87c4b9f"
+  },
+  "native": [
+    {
+      "result": "native-split-errors-green94.json",
+      "sha256": "61fe8deac435039519ea855f34f3483c3b055d4a795f1dcdf2175f2cea1e7a53",
+      "logSha256": "fdc650592dabf97e6042a2d791bede365dc20a53fd17c95a2b74b490e8fc4453",
+      "seconds": 58.191
+    },
+    {
+      "result": "native-split-errors-large95.json",
+      "sha256": "207a4d15a5253e31e3f609b35c07a03c90dc8f1502a4ef60e3cc6a8215c0ed27",
+      "logSha256": "fec02b4679a373efedb2ad1fd1dabcea7850ed67db11bc44ed1d1d787d39660f",
+      "seconds": 58.607
+    }
+  ],
+  "validationCells": 16,
+  "maestro": {
+    "result": "maestro-split-validation96/result.xml",
+    "sha256": "8dc15eba96e198f9b6e310a24bf4ee21cedfde8aa11774d9ead4931c372341ee",
+    "seconds": 148.0,
+    "fontScale": 1.0
+  },
+  "visual": {
+    "result": "split-validation-visual98.json",
+    "sha256": "c2eb2441ddd069b11b021d4db04934415b084921af991078e8b2ada1f1f552d0",
+    "reviewedOriginals": 28
+  },
+  "postflight": {
+    "result": "split-validation-postflight97.json",
+    "sha256": "3eac007472af2f0ce49420cd7f895accbdbfc019147bb24818beebf2a04b5f85"
+  },
+  "productionChange": "Keep both validation predicates/transaction unchanged;give the existing missing-note/future-date failures specific English/Arabic messages.",
+  "retainedBaseline": "red93 fails8 guidance cells;all12 baseline originals inspected;wallet restored",
+  "limits": [
+    "No valid split/correction Save attempted",
+    "Full split parts/options/keyboard/draft acceptance and malformed/empty-date retry remain open",
+    "No owner-signed25/minified/ARM/speech/liveGoogle/final release acceptance"
+  ],
+  "releaseAuthorized": false
+}

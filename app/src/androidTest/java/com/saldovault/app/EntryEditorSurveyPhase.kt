@@ -38,6 +38,7 @@ class EntryEditorSurveyPhase {
     private var transfer=false
     private var account=false
     private var reconciliation=false
+    private var split=false
     @Before fun setup():Unit=runBlocking {
         check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         val label=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
@@ -84,18 +85,19 @@ class EntryEditorSurveyPhase {
         ui.waitUntil(30000){ui.onAllNodesWithText(selected).fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText(selected).performScrollTo().assertIsDisplayed();capture("mode-confirmation")
         ui.onNodeWithContentDescription(if(ar)"رجوع"else"Back").performClick()
-        ui.onNodeWithTag(if(transfer||account||reconciliation)"nav-accounts"else"nav-home").performClick()
+        ui.onNodeWithTag(if(transfer||account||reconciliation||split)"nav-accounts"else"nav-home").performClick()
         if(account)ui.onNodeWithText(if(ar)"إضافة حساب"else"Add account").performScrollTo().performClick()
         else if(reconciliation)ui.onNodeWithText(if(ar)"مطابقة كشف حساب"else"Reconcile a statement").performScrollTo().performClick()
+        else if(split)ui.onNodeWithText(if(ar)"تقسيم مصروف"else"Split purchase").performScrollTo().performClick()
         else if(transfer)ui.onNodeWithText(if(ar)"تحويل بين الحسابات"else"Transfer between accounts").performScrollTo().performClick()
         else if(diary)ui.onNodeWithText(if(ar)"إدخال سريع"else"Quick entry").performScrollTo().performClick()
         else ui.onNodeWithContentDescription(if(ar)"إضافة معاملة"else"Add entry").performClick()
     }
     private fun assertClosed() {
         val title=if(account){if(arabic)"حساب جديد"else"New account"}else if(reconciliation){if(arabic)"مطابقة كشف حساب"else"Reconcile a statement"}else if(transfer){if(arabic)"تحويل / سداد بطاقة"else"Transfer / card repayment"}else if(diary){if(arabic)"احكِ يومك"else"Tell your day"}else if(arabic)"إضافة معاملة"else"Add transaction"
-        if(reconciliation)ui.onNodeWithText(if(arabic)"حفظ"else"Save").assertDoesNotExist()
+        if(reconciliation||split)ui.onNodeWithText(if(arabic)"حفظ"else"Save").assertDoesNotExist()
         else ui.onNodeWithText(title).assertDoesNotExist()
-        ui.onNodeWithTag(if(transfer||account||reconciliation)"nav-accounts"else"nav-home").assertIsSelected()
+        ui.onNodeWithTag(if(transfer||account||reconciliation||split)"nav-accounts"else"nav-home").assertIsSelected()
     }
     private fun capture(name:String) {
         val prefix="${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}"
@@ -292,6 +294,39 @@ class EntryEditorSurveyPhase {
             ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
         }
+    }
+    @Test fun splitMissingNoteAndFutureDateGiveActionableGuidance() {
+        split=true
+        val failures=mutableListOf<String>()
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            openInMode(ar,theme)
+            val amount=if(ar)"المبلغ · EGP"else"Amount · EGP"
+            for((index,value)in listOf("10.00","2.34").withIndex()) {
+                val field=ui.onAllNodes(hasText(amount) and hasSetTextAction())[index].performScrollTo().performTouchInput { click() }
+                field.performTextReplacement(value);field.performImeAction()
+                ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            }
+            fun checkError(expected:String,name:String) {
+                ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
+                val generic=if(ar)"تحقق من البيانات وحاول مجدداً."else"Check the details and try again."
+                ui.waitUntil(10000){!model.busy.value&&(ui.onAllNodesWithText(expected).fetchSemanticsNodes().isNotEmpty()||ui.onAllNodesWithText(generic).fetchSemanticsNodes().isNotEmpty())}
+                assertNull("Split validation must remain inline",model.message.value)
+                val useful=ui.onAllNodesWithText(expected).fetchSemanticsNodes().isNotEmpty()
+                ui.onNodeWithText(if(useful)expected else generic).assertIsDisplayed();capture(name)
+                File(context.filesDir,"qa-ux01-split-errors-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme/$name: expected=$expected,useful=$useful\n")
+                if(!useful)failures+="$ar/$theme/$name"
+            }
+            checkError(if(ar)"اكتب اسم التاجر أو ملاحظة."else"Enter a merchant or note.","note-error")
+            val note=ui.onNodeWithText(if(ar)"التاجر أو ملاحظة"else"Merchant or note").performScrollTo()
+            note.performTextReplacement("Split دفعة QA")
+            val date=ui.onNodeWithText(if(ar)"التاريخ · سنة-شهر-يوم"else"Date · YYYY-MM-DD").performScrollTo()
+            val today=java.time.LocalDate.now(runBlocking { repo.snapshot() }.homeZone())
+            date.performTextReplacement(today.plusDays(1).toString())
+            checkError(if(ar)"اختر تاريخ اليوم أو تاريخاً سابقاً."else"Choose today or an earlier date.","date-error")
+            date.performScrollTo().performTextReplacement(today.toString())
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+        }
+        assertTrue("Split validation must explain the invalid field: $failures",failures.isEmpty())
     }
     @Test fun reconciliationNegativeSignStaysBeforeDigits() {
         reconciliation=true

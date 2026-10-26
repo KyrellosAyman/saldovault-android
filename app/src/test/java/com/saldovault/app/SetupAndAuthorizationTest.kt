@@ -60,6 +60,12 @@ class SetupAndAuthorizationTest {
         assertTrue(googleAuthorizationMessage(99,false,false).contains("99"))
         assertTrue(googleAuthorizationMessage(null,false,false).contains("Retry"))
     }
+    @Test fun splitValidationIdentifiesTheMissingNoteAndFutureDate() {
+        for((en,ar)in listOf(
+            "Enter a merchant or note." to "اكتب اسم التاجر أو ملاحظة.",
+            "Choose today or an earlier date." to "اختر تاريخ اليوم أو تاريخاً سابقاً."
+        )) { assertEquals(en,operationFailureMessage(en,false));assertEquals(ar,operationFailureMessage(en,true)) }
+    }
     @Test fun reconciliationReasonHasLocalizedActionableGuidance() {
         val message="A statement reference or reason is required"
         assertEquals(message,operationFailureMessage(message,false))

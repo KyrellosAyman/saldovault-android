@@ -29,8 +29,8 @@ import java.util.UUID
     val currency=Currency.valueOf(s.accounts.firstOrNull { it.id==account }?.currency?:"EGP")
     fun change(index:Int,field:String,value:String){val rows=JSONArray(encoded);rows.getJSONObject(index).put(field,value);encoded=rows.toString();saveError=null}
     Editor(if(original==null)tr("Split purchase","تقسيم مصروف")else tr("Correct split purchase","تصحيح مصروف مقسم"),closeEditor,{saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=operationFailureMessage(it.message,arabic)}) {
-        val amounts=parts.map { it.getString("category") to Money.parse(it.getString("amount"),currency).minor };require(note.isNotBlank())
-        val day=LocalDate.parse(Digits.normalize(date));require(day<=LocalDate.now(zone));val at=if(original!=null&&day==original.occurredAt.atZone(zone).toLocalDate())original.occurredAt else if(day==LocalDate.now(zone))Instant.now()else day.atTime(12,0).atZone(zone).toInstant()
+        val amounts=parts.map { it.getString("category") to Money.parse(it.getString("amount"),currency).minor };require(note.isNotBlank()){"Enter a merchant or note."}
+        val day=LocalDate.parse(Digits.normalize(date));require(day<=LocalDate.now(zone)){"Choose today or an earlier date."};val at=if(original!=null&&day==original.occurredAt.atZone(zone).toLocalDate())original.occurredAt else if(day==LocalDate.now(zone))Instant.now()else day.atTime(12,0).atZone(zone).toInstant()
         val validTags=EntryTags.validate(tags.split(',', '،').map(String::trim).filter(String::isNotBlank))
         if(original!=null)model.repo.correctSplit(original.id,account,amounts,note,at,reason,operationKey,validTags)
         else model.repo.db.withTransaction { model.repo.split(account,amounts,note,at,operationKey);model.repo.setEntryTags(requireNotNull(model.repo.dao.entryByKey(operationKey)).id,validTags) }
