@@ -464,6 +464,38 @@ class EntryEditorSurveyPhase {
         assertTrue("Category options need full text and48dp touch targets: $failures",failures.isEmpty())
     }
 
+    @Test fun categoryPhotoPickerCancellationPreservesDraft() {
+        category=true
+        fun focusedPackage():String? {
+            if(Build.VERSION.SDK_INT>=34)instrumentation.uiAutomation.clearCache()
+            return instrumentation.uiAutomation.windows.singleOrNull { it.type==AccessibilityWindowInfo.TYPE_APPLICATION&&it.isFocused }?.root?.packageName?.toString()
+        }
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            openInMode(ar,theme)
+            val parent=if(ar)"الفئة الرئيسية · اختياري"else"Parent category · optional"
+            val transport=transportLabels[if(ar)1 else 0]
+            val role=SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role,androidx.compose.ui.semantics.Role.RadioButton)
+            ui.onNode(hasText(parent) and hasClickAction()).performScrollTo().performClick()
+            ui.onNode(hasText(transport) and role).performScrollTo().performClick()
+            ui.onNode(hasText(parent) and hasClickAction()).assert(hasText(transport))
+            val picker=ui.onNodeWithText(if(ar)"استخدام صورة شخصية"else"Use a personal image").performScrollTo()
+            capture("photo-before")
+            val before=runBlocking { repo.fingerprint() }
+            picker.performClick()
+            ui.waitUntil(10000){focusedPackage()=="com.google.android.documentsui"}
+            instrumentation.uiAutomation.waitForIdle(500,5000)
+            capture("photo-chooser")
+            instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            ui.waitUntil(10000){focusedPackage()==context.packageName}
+            ui.onNodeWithText(if(ar)"تصميم الفئة"else"Category studio").assertIsDisplayed()
+            ui.onNode(hasText(parent) and hasClickAction()).performScrollTo().assert(hasText(transport))
+            assertEquals("Cancelling the chooser changed the wallet",before,runBlocking { repo.fingerprint() })
+            capture("photo-return")
+            File(context.filesDir,"qa-ux01-photo-return-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: chooser=com.google.android.documentsui,returnedToEditor=true,parentPreserved=true,walletUnchanged=true\n")
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+        }
+    }
+
     @Test fun categoryDraftAndIconPickerRemainUsable() {
         category=true
         val hidden=mutableListOf<String>()

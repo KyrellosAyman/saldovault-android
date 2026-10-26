@@ -45,20 +45,21 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 </main></div>
 <script type="application/json" id="feature-data">{
   "schema": 1,
-  "updatedAt": "2026-10-26T09:52:03.016216+00:00",
+  "updatedAt": "2026-10-26T10:22:41.820469+00:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "Development25 candidate: UX-01 native screens and dialogs",
   "currentTicket": "UX-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "Current: UX-01 / UX-E18, personal-image chooser cancellation and draft return. UX-E17 named emoji choices have bounded normal/200% native and real Maestro acceptance. Whole UX-01 remains open.",
+    "Current: UX-01 / UX-E19, invalid-image feedback through the native chooser. UX-E18 cancellation/draft return has bounded normal/200% native and real Maestro acceptance. Whole UX-01 remains open.",
     "The full Ticket order list is authoritative. Financial foundations come first, then first-use/native UX, other money features, capture/speech, recovery/privacy, background jobs, live Google and final QA/delivery. External blockers stay at the end.",
     "CLEAN-01, FX-03 and JOB-01 are parked as needs verification. Their unfinished scope, failures and historical evidence remain intact; no acceptance result was changed by rearranging.",
     "Published24 remains the verified private experimental TEST; working25 is separate. Keep APKs below150MB with bundled free offline speech, no extra downloads, no paid services and no phone actions."
   ],
   "checks": [
-    "BUILD240/test240:20 emoji choices now include existing English/Arabic names;45 icon identities and20 stored values preserved. Normal/200% native passes160 named rows+72 parent rows/264 actions;Maestro98/99s passes.20 selected originals reviewed of88 retained.47 app JVM fresh/155 core reused=202 reports,metadata integrity and3 existing text-contrast cases pass;lint0errors13warnings;consumer APKs below150MB. Console201 literal has a preserved correction. Postflight245 exact hashes/font1/denied/offline/zero fresh-boot crash buffer pass. No whole UX or final release acceptance.",
-    "BUILD222/test222: shared option rows now have a48dp minimum. Old173 baseline fails108/116 target checks;current normal/200% pass232 full texts and264 complete actions. Transaction regression and Maestro101/106/21s pass;48 selected originals reviewed of102 retained. Pale plate emoji stays open as UX-E17. Launch224 remains incomplete;report232 remains ERROR.159s build:46 app JVM fresh,155 core reports reused,lint0errors13warnings;consumer APKs stay below150MB. Postflight234 exact identities/font1/denied/offline and zero fresh-boot crash buffer pass. No final release acceptance.",
+    "UX-E18 / unchanged240/test249:8 real image-chooser Back round trips preserve unsaved parent and native full wallet. Normal/200% native passes36/36s;actual Maestro87/85s checks typed name/parent and outer Cancel.20 selected originals reviewed of44 retained. OS chooser uses system English/light;app-return language/theme/scales checked independently. No product change or file selected;test compile35s. Postflight254 exact hashes,font1,denied/offline,zero fresh-boot crash buffer pass. Lock-enabled return,image import/error/persistence and all final gates remain open.",
+    "UX-E17 / BUILD240/test240:20 emoji choices now include existing English/Arabic names;45 icon identities and20 stored values preserved. Normal/200% native passes160 named rows+72 parent rows/264 actions;Maestro98/99s passes.20 selected originals reviewed of88 retained.47 app JVM fresh/155 core reused=202 reports,metadata integrity and3 existing text-contrast cases pass;lint0errors13warnings;consumer APKs below150MB. Console201 literal has a preserved correction. Postflight245 exact hashes/font1/denied/offline/zero fresh-boot crash buffer pass. No whole UX or final release acceptance.",
+    "UX-E16 / BUILD222/test222: shared option rows now have a48dp minimum. Old173 baseline fails108/116 target checks;current normal/200% pass232 full texts and264 complete actions. Transaction regression and Maestro101/106/21s pass;48 selected originals reviewed of102 retained. Pale plate emoji stays open as UX-E17. Launch224 remains incomplete;report232 remains ERROR.159s build:46 app JVM fresh,155 core reports reused,lint0errors13warnings;consumer APKs stay below150MB. Postflight234 exact identities/font1/denied/offline and zero fresh-boot crash buffer pass. No final release acceptance.",
     "Unchanged product173/test199:category native200/201 pass170/167s;32 full fields,88 actions with48dp minimum touch targets;85 selected current originals reviewed. Full200% Maestro204 passes337s,selector2038s. Historical failures remain failed;postflight identities/font1/denied/offline pass.",
     "BUILD145/candidate142:45 app JVM executed142;145 reuses45 app+155 core reports. Lint0errors13warnings,debug/test/R8 compile.3 selected native cases and bilingual200% Maestro109s pass;50 selected originals inspected. Consumer ARM137775277B/x86138959676B. Current hash/wallet guards pass;no final acceptance.",
     "BUILD132 weekday-only:2 native cases/56 localized cells,Maestro81s,20 inspected originals;44 fresh app JVM/155 reused core reports,lint0errors13warnings. Consumer ARM137775277B/x86138959676B. Full-wallet/source/hash guards pass. Whole recurring editor and final gates open.",
@@ -865,9 +866,20 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/ux01-editors/emoji-labels-postflight245.json",
             "docs/evidence/ux01-editors/emoji-labels-visual246.json",
             "docs/evidence/ux01-editors/emoji-labels-acceptance246.json",
-            "app/src/test/java/com/saldovault/app/CategoryIconsTest.kt"
+            "app/src/test/java/com/saldovault/app/CategoryIconsTest.kt",
+            "docs/UX01_PHOTO_RETURN.md",
+            ".maestro/ux01-photo-return.yaml",
+            "docs/evidence/ux01-editors/photo-return-pins249.json",
+            "docs/evidence/ux01-editors/photo-return-picker249.txt",
+            "docs/evidence/ux01-editors/native-photo-return-normal250.json",
+            "docs/evidence/ux01-editors/native-photo-return-large251.json",
+            "docs/evidence/ux01-editors/maestro-photo-return-normal252/result.xml",
+            "docs/evidence/ux01-editors/maestro-photo-return-large253/result.xml",
+            "docs/evidence/ux01-editors/photo-return-postflight254.json",
+            "docs/evidence/ux01-editors/photo-return-visual255.json",
+            "docs/evidence/ux01-editors/photo-return-acceptance255.json"
           ],
-          "note": "UX-01 remains open. UX-E17 named emoji choices have bounded240/test240 acceptance:160 named rows+72 parent rows/264 actions,normal/200% native and actual Maestro98/99s pass;20 selected originals reviewed of88 retained.45 icon identities/20 stored values and native full-wallet guards preserved. Names support identification;decorative emoji pixels are unchanged. Next UX-E18 chooser cancellation/draft return. Image import/error/persistence,other states,TalkBack/keyboard,goal175,historical capture/launch and all final gates stay open."
+          "note": "UX-01 remains open. UX-E18 cancellation/draft return accepted within unchanged240/test249 scope:8 actual chooser Back round trips/full native fingerprints,normal/200% native and Maestro87/85s pass;20 selected originals reviewed of44 retained. Typed GUI name/parent preserved,no file selected/Save. OS picker follows system locale/theme. Next UX-E19 invalid-image feedback. Lock-enabled return,import/error/asset cleanup/persistence,other states,accessibility,goal175/historical findings and final gates stay open."
         },
         {
           "id": "UX-02",
