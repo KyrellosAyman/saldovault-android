@@ -45,18 +45,19 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 </main></div>
 <script type="application/json" id="feature-data">{
   "schema": 1,
-  "updatedAt": "2026-10-26T09:08:48.765679+00:00",
+  "updatedAt": "2026-10-26T09:52:03.016216+00:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "Development25 candidate: UX-01 native screens and dialogs",
   "currentTicket": "UX-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "Current: UX-01 / UX-E17, make faint emoji choices readable in light mode. UX-E16 touch targets and selection now have bounded acceptance: normal/200% native and real Maestro pass. Whole UX-01 remains open.",
+    "Current: UX-01 / UX-E18, personal-image chooser cancellation and draft return. UX-E17 named emoji choices have bounded normal/200% native and real Maestro acceptance. Whole UX-01 remains open.",
     "The full Ticket order list is authoritative. Financial foundations come first, then first-use/native UX, other money features, capture/speech, recovery/privacy, background jobs, live Google and final QA/delivery. External blockers stay at the end.",
     "CLEAN-01, FX-03 and JOB-01 are parked as needs verification. Their unfinished scope, failures and historical evidence remain intact; no acceptance result was changed by rearranging.",
     "Published24 remains the verified private experimental TEST; working25 is separate. Keep APKs below150MB with bundled free offline speech, no extra downloads, no paid services and no phone actions."
   ],
   "checks": [
+    "BUILD240/test240:20 emoji choices now include existing English/Arabic names;45 icon identities and20 stored values preserved. Normal/200% native passes160 named rows+72 parent rows/264 actions;Maestro98/99s passes.20 selected originals reviewed of88 retained.47 app JVM fresh/155 core reused=202 reports,metadata integrity and3 existing text-contrast cases pass;lint0errors13warnings;consumer APKs below150MB. Console201 literal has a preserved correction. Postflight245 exact hashes/font1/denied/offline/zero fresh-boot crash buffer pass. No whole UX or final release acceptance.",
     "BUILD222/test222: shared option rows now have a48dp minimum. Old173 baseline fails108/116 target checks;current normal/200% pass232 full texts and264 complete actions. Transaction regression and Maestro101/106/21s pass;48 selected originals reviewed of102 retained. Pale plate emoji stays open as UX-E17. Launch224 remains incomplete;report232 remains ERROR.159s build:46 app JVM fresh,155 core reports reused,lint0errors13warnings;consumer APKs stay below150MB. Postflight234 exact identities/font1/denied/offline and zero fresh-boot crash buffer pass. No final release acceptance.",
     "Unchanged product173/test199:category native200/201 pass170/167s;32 full fields,88 actions with48dp minimum touch targets;85 selected current originals reviewed. Full200% Maestro204 passes337s,selector2038s. Historical failures remain failed;postflight identities/font1/denied/offline pass.",
     "BUILD145/candidate142:45 app JVM executed142;145 reuses45 app+155 core reports. Lint0errors13warnings,debug/test/R8 compile.3 selected native cases and bilingual200% Maestro109s pass;50 selected originals inspected. Consumer ARM137775277B/x86138959676B. Current hash/wallet guards pass;no final acceptance.",
@@ -851,9 +852,22 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/ux01-editors/category-options-postflight234.json",
             "docs/evidence/ux01-editors/category-options-visual235.json",
             "docs/evidence/ux01-editors/category-options-acceptance235.json",
-            ".maestro/ux01-category-options.yaml"
+            ".maestro/ux01-category-options.yaml",
+            "docs/UX01_EMOJI_LABELS.md",
+            "docs/evidence/ux01-editors/emoji-labels-red239-identity.json",
+            "docs/evidence/ux01-editors/native-emoji-labels-red239.json",
+            "docs/evidence/ux01-editors/emoji-labels-pins-build240.json",
+            "docs/evidence/ux01-editors/emoji-labels-build240-summary-correction.json",
+            "docs/evidence/ux01-editors/native-emoji-labels-normal241.json",
+            "docs/evidence/ux01-editors/native-emoji-labels-large242.json",
+            "docs/evidence/ux01-editors/maestro-emoji-labels-normal243/result.xml",
+            "docs/evidence/ux01-editors/maestro-emoji-labels-large244/result.xml",
+            "docs/evidence/ux01-editors/emoji-labels-postflight245.json",
+            "docs/evidence/ux01-editors/emoji-labels-visual246.json",
+            "docs/evidence/ux01-editors/emoji-labels-acceptance246.json",
+            "app/src/test/java/com/saldovault/app/CategoryIconsTest.kt"
           ],
-          "note": "UX-01 remains open. UX-E16 bounded touch/selection acceptance on222/test222:232 full option texts,264 complete actions,normal/200% native,transaction regression and real Maestro101/106/21s pass.48 selected originals reviewed of102 retained.108 old target failures,launch224 incomplete and GUI232ERROR stay retained. Next UX-E17 fixes faint light-mode emoji choices;no emoji contrast,TalkBack,keyboard,personal-image,persistence,whole UX or final acceptance. Goal175 and historical capture findings stay open."
+          "note": "UX-01 remains open. UX-E17 named emoji choices have bounded240/test240 acceptance:160 named rows+72 parent rows/264 actions,normal/200% native and actual Maestro98/99s pass;20 selected originals reviewed of88 retained.45 icon identities/20 stored values and native full-wallet guards preserved. Names support identification;decorative emoji pixels are unchanged. Next UX-E18 chooser cancellation/draft return. Image import/error/persistence,other states,TalkBack/keyboard,goal175,historical capture/launch and all final gates stay open."
         },
         {
           "id": "UX-02",

@@ -1,0 +1,87 @@
+{
+  "productBuild": 240,
+  "testBuild": 240,
+  "boundedNamedChoiceAccepted": true,
+  "wholeUxAccepted": false,
+  "improvement": "20 previously glyph-only choices now expose their existing English/Arabic names.160 named row cells plus72 unchanged parent row cells meet full-layout/48dp/containment checks. All45 original icon keys/names/resources and20 stored emoji values are preserved.",
+  "baseline": {
+    "name": "native-emoji-labels-red239",
+    "passed": false,
+    "seconds": 17.857,
+    "sha256": "7dcc71c6ef53fea5a4c6ea6c95e197727db40884d2436fb9b68638651bfb8648"
+  },
+  "native": [
+    {
+      "name": "native-emoji-labels-normal241",
+      "passed": true,
+      "seconds": 94.4,
+      "sha256": "be233eee145921f60d77969d5b0b2208a4bba7e3235b045b0845527dc72b6334"
+    },
+    {
+      "name": "native-emoji-labels-large242",
+      "passed": true,
+      "seconds": 99.326,
+      "sha256": "98f91452b7779360d7e14639957c8b197e47d3c5f073d8856c4e771e03326f5a"
+    }
+  ],
+  "metrics": [
+    {
+      "name": "normal241",
+      "rowTexts": 116,
+      "namedEmojiRows": 80,
+      "completeNativeActions": 132,
+      "minHeightPx": 63,
+      "sha256": "737efd1f8bcd48c15abc4caf76d2257c2a4580b16a98cd87e0dce3fcb8249536"
+    },
+    {
+      "name": "large242",
+      "rowTexts": 116,
+      "namedEmojiRows": 80,
+      "completeNativeActions": 132,
+      "minHeightPx": 76,
+      "sha256": "3e8d5c59cd7c11e95c5bba420a75e5a5c7c2c9c54b13b145e880411d403553be"
+    }
+  ],
+  "maestro": [
+    {
+      "name": "maestro-emoji-labels-normal243",
+      "seconds": 98.0,
+      "sha256": "94e2b54cc5e1e09b73e79303de75a2b14a9ae53c5641890ae6affc83aeef2ad6"
+    },
+    {
+      "name": "maestro-emoji-labels-large244",
+      "seconds": 99.0,
+      "sha256": "8ce43124cb59513887a4282893860477be8c8b3a502854286fc40bc43b0111eb"
+    }
+  ],
+  "metadataIntegrityCasePassed": true,
+  "existingThemeContrastCasesPassed": 3,
+  "contrastScope": "New names use unchanged onSurface text;existing normal-text neutral-surface >=4.5 checks pass. Colored glyph pixels remain platform rendered and are not claimed recolored or contrast-qualified.",
+  "visual": "emoji-labels-visual246.json",
+  "postflight": "emoji-labels-postflight245.json",
+  "build": "emoji-labels-pins-build240.json",
+  "stdoutCorrection": "emoji-labels-build240-summary-correction.json",
+  "jvmScope": "47 app cases executed;155 unchanged core reports UP-TO-DATE",
+  "verifiedReportTotal": 202,
+  "lint": {
+    "Error": 0,
+    "Warning": 13,
+    "Fatal": 0
+  },
+  "consumerBytes": {
+    "app-arm64-v8a-release-unsigned.apk": 137775277,
+    "app-x86_64-release-unsigned.apk": 138959676
+  },
+  "installedSha256": {
+    "com.saldovault.app": "cd5ed101c094c491cf850ac90e09cf500388b3a75f723fa6cd14c09e7064ee71",
+    "com.saldovault.app.test": "dc3d3665b14ccb6bc3f0d5dbc91a9ce164dab21804d72429609bb2c588929fb4"
+  },
+  "walletScope": "Each native case restores full original fingerprint and original appearance rows.",
+  "guiScope": "Parent/icon drafts cancelled without Save;no separate exact full-wallet GUI before/after fingerprint collected.",
+  "open": [
+    "Personal-image chooser return/cancellation,valid/error import and category persistence/archive/restore",
+    "Goal175 intermittent focus and historical capture/launch findings",
+    "Other remaining native states,TalkBack,keyboard,ARM/minified speech,live Google,owner signing/update/recovery and final gates"
+  ],
+  "releaseAuthorized": false
+}

@@ -42,13 +42,13 @@ name: Category parent and emoji choices, cancellation and selection
     direction: UP
 - tapOn: Choose an icon
 - tapOn: Or choose an emoji
-- assertVisible: '^☕$'
+- assertVisible: '^☕ · Coffee$'
 - back
 - assertVisible: Category icons
 - assertVisible: '^Choose$'
 - takeScreenshot: ${ARTIFACT_DIR}/en-emoji-cancelled
 - tapOn: Or choose an emoji
-- tapOn: '^☕$'
+- tapOn: '^☕ · Coffee$'
 - assertNotVisible: Category icons
 - assertVisible: '^☕$'
 - takeScreenshot: ${ARTIFACT_DIR}/en-emoji-selected
@@ -87,13 +87,13 @@ name: Category parent and emoji choices, cancellation and selection
     direction: UP
 - tapOn: اختر أيقونة
 - tapOn: أو اختر رمزاً تعبيرياً
-- assertVisible: '^☕$'
+- assertVisible: '^☕ · قهوة$'
 - back
 - assertVisible: أيقونات الفئات
 - assertVisible: '^اختر$'
 - takeScreenshot: ${ARTIFACT_DIR}/ar-emoji-cancelled
 - tapOn: أو اختر رمزاً تعبيرياً
-- tapOn: '^☕$'
+- tapOn: '^☕ · قهوة$'
 - assertNotVisible: أيقونات الفئات
 - assertVisible: '^☕$'
 - takeScreenshot: ${ARTIFACT_DIR}/ar-emoji-selected

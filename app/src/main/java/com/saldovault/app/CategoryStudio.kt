@@ -94,7 +94,7 @@ import java.util.UUID
                 } }
                 if(found.isEmpty())item { Caption(tr("No matching icons","لا توجد أيقونات مطابقة")) }
             }
-            Choice(tr("Or choose an emoji","أو اختر رمزاً تعبيرياً"),icon,listOf("🍽","☕","🛒","🚗","✈","⌂","♥","🎓","🎁","🐾","🏋","💼","🏦","💎","🤝","👶","⛽","👕","💻","🌳").map { it to it }){icon=it;choose=false}
+            Choice(tr("Or choose an emoji","أو اختر رمزاً تعبيرياً"),icon,categoryIcons.filter { it.emoji.isNotEmpty() }.map { it.emoji to (it.emoji+" · "+tr(it.english,it.arabic)) }){icon=it;choose=false}
         }
     },confirmButton={TextButton(onClick={choose=false}){Text(tr("Close","إغلاق"))}})
 }

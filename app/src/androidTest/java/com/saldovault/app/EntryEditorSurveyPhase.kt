@@ -434,7 +434,11 @@ class EntryEditorSurveyPhase {
             ui.onAllNodes(role).assertCountEquals(0)
         }
         val emojis=listOf("🍽","☕","🛒","🚗","✈","⌂","♥","🎓","🎁","🐾","🏋","💼","🏦","💎","🤝","👶","⛽","👕","💻","🌳")
+        val englishNames=listOf("Utensils","Coffee","Shopping Cart","Car","Plane","House","Heart","Graduation Cap","Gift","Paw Print","Dumbbell","Briefcase","Landmark","Gem","Handshake","Baby","Fuel","Shirt","Laptop","Trees")
+        val arabicNames=listOf("طعام","قهوة","بقالة","سيارة","طيران","منزل","صحة","تعليم","هدايا","حيوانات","رياضة","أعمال","بنك","مجوهرات","تبرعات","أطفال","وقود","ملابس","حاسوب","طبيعة")
+        assertEquals(20,emojis.size);assertEquals(20,englishNames.size);assertEquals(20,arabicNames.size)
         for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            val emojiLabels=emojis.zip(if(ar)arabicNames else englishNames).map { (emoji,name)->"$emoji · $name" }
             openInMode(ar,theme)
             val parent=if(ar)"الفئة الرئيسية · اختياري"else"Parent category · optional"
             ui.onNode(hasText(parent) and hasClickAction()).performScrollTo().performClick()
@@ -448,12 +452,12 @@ class EntryEditorSurveyPhase {
             ui.onAllNodes(role).assertCountEquals(0);ui.onNode(hasText(parent) and hasClickAction()).assert(hasText(transport));capture("parent-selected")
             ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").performScrollTo().performClick()
             ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction()).performClick()
-            for((index,label)in emojis.withIndex()) { row(label,"emoji",index);if(index==0)frame("emoji-first");if(index==emojis.lastIndex)frame("emoji-last") }
+            for((index,label)in emojiLabels.withIndex()) { row(label,"emoji",index);if(index==0)frame("emoji-first");if(index==emojiLabels.lastIndex)frame("emoji-last") }
             closeChoice()
             val emojiChoice=ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction())
             emojiChoice.assert(hasText(if(ar)"اختر"else"Choose"));capture("emoji-closed")
             emojiChoice.performClick()
-            option("☕").performScrollTo().performClick()
+            option(emojiLabels[1]).performScrollTo().performClick()
             ui.onAllNodes(role).assertCountEquals(0);ui.onNodeWithText(if(ar)"أيقونات الفئات"else"Category icons").assertDoesNotExist();ui.onNodeWithText("☕").assertIsDisplayed();capture("emoji-selected")
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
         }
