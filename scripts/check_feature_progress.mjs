@@ -23,9 +23,18 @@ const queue = runInNewContext(`(${queueSource})`);
 const sample = (...rows) => [{tickets: rows.map(([id, status]) => ({id, status}))}];
 assert.equal(queue(sample(['done', 'verified'], ['closed', 'rejected'])).length, 0);
 assert.equal(queue(sample(['blocked', 'blocked'], ['first', 'active'], ['second', 'review'])).map(t => t.id).join(','), 'first,second,blocked');
+assert.equal(queue(sample(['earlier', 'queued'], ['selected', 'active'], ['blocked', 'blocked'])).map(t => t.id).join(','), 'selected,earlier,blocked');
 assert.equal(queue([{tickets: [{id: 'a', status: 'queued'}]}, {tickets: [{id: 'b', status: 'finding'}]}]).map(t => t.id).join(','), 'a,b');
 const actual = queue(data.features);
 assert.equal(actual.length, data.features.flatMap(f => f.tickets).filter(t => !['verified', 'rejected'].includes(t.status)).length);
 assert.equal(actual.find(t => t.status !== 'blocked')?.id ?? null, data.currentTicket ?? null);
 assert.equal(data.features.flatMap(f => f.tickets).filter(t => t.status === 'active').length, data.currentTicket ? 1 : 0);
-console.log(JSON.stringify({featureStates: counts, ruleControls: 8, queueControls: 6, current: data.currentTicket ?? null, remaining: actual.length}));
+for (const row of data.features) {
+  assert.ok(row.tickets.some(t => t.id === row.designTicket), `Missing design ticket for ${row.id}`);
+  const historicalOnly = row.tickets.filter(t => t.id !== row.designTicket);
+  if (historicalOnly.length && historicalOnly.every(t => t.status === 'verified') && row.tickets.find(t => t.id === row.designTicket).status !== 'verified') {
+    assert.notEqual(state(row, data.currentTicket), 'done', 'New design work prevents whole-feature completion');
+  }
+}
+assert.ok(!html.includes('Completely done'), 'Do not present scoped evidence as unconditional completion');
+console.log(JSON.stringify({featureStates: counts, ruleControls: 8, queueControls: 7, designScopes: data.features.length, current: data.currentTicket ?? null, remaining: actual.length}));

@@ -1,0 +1,72 @@
+{
+  "time": "2026-10-26T20:51:04.777062+00:00",
+  "scope": "Feature register and design planning only; no Android acceptance",
+  "baseHead": "3ae57147b8480f0381ecd17cfaf9e5618dedcb3f",
+  "features": 27,
+  "tickets": 155,
+  "unfinished": 107,
+  "executionSteps": 318,
+  "originalTicketsPreserved": 128,
+  "identicalVerifiedObjects": 48,
+  "beforeHtmlSha256": "b362deff45a7ca4b25c8801f2eca432afb6dc6753f4534f9f6f340760d8512d7",
+  "servedAndSavedHtmlSha256": "fd6a2b3f31e688b4d534c902489d4b05593f42f3e91c29ca522c1d181458629f",
+  "checks": [
+    {
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/check_feature_progress.py"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"features\": 27,\n  \"tickets\": 155,\n  \"statuses\": {\n    \"verified\": 48,\n    \"queued\": 53,\n    \"active\": 1,\n    \"finding\": 7,\n    \"review\": 37,\n    \"blocked\": 9\n  },\n  \"references\": 1261,\n  \"executionSteps\": 318\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/test_feature_progress.py"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.050s\n\nOK\n"
+    },
+    {
+      "command": [
+        "node",
+        "scripts/check_feature_progress.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "{\"featureStates\":{\"done\":0,\"working\":1,\"unfinished\":26},\"ruleControls\":8,\"queueControls\":7,\"designScopes\":27,\"current\":\"UX-01\",\"remaining\":107}\n",
+      "stderr": ""
+    }
+  ],
+  "browserChecks": [
+    "design ticket search and all three step texts",
+    "shared contract opens from ticket link",
+    "light theme and search survive reload",
+    "verified filter shows exactly48 historical tickets",
+    "selected UX-01 first followed by UX-F05/06/07",
+    "dark overview renders and no browser console errors returned"
+  ],
+  "screenshots": [
+    {
+      "path": "tracker-dark.jpg",
+      "bytes": 100174,
+      "sha256": "b40ecf54a07fd5726dedeae00e691cf1cc3d698ad084c42f50abad2c2c04f021"
+    },
+    {
+      "path": "design-ticket-light.jpg",
+      "bytes": 110817,
+      "sha256": "c015df6a1b741165830ea43231ce73ef9331cffc0309891c33ca1b33cbdd2d93"
+    }
+  ],
+  "limits": [
+    "No Android build or runtime performed in this review",
+    "UI design tickets are unimplemented/unaccepted",
+    "No responsive viewport override or new screen-reader acceptance",
+    "Statistics watchdog/connection failures and hardware/live-service gates remain open"
+  ]
+}

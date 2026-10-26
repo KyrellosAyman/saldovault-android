@@ -34,9 +34,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
   <header class="masthead"><div><div class="overline">Build with evidence</div><h1>Features &amp; progress</h1><p class="subhead">The complete product scope, broken into small acceptance tickets. Verified checks retain their exact build and limits.</p></div><div class="head-actions"><button id="theme" type="button">Light theme</button><a id="releaseLink" target="_blank" rel="noopener">Latest TEST APK</a></div></header>
   <div class="release-strip"><strong id="releaseIdentity"></strong><span id="workingIdentity"></span><span>Final release withheld</span><span>Emulator-only acceptance</span></div>
   <div class="stats" aria-label="Ticket totals"><div class="stat"><strong id="featureCount">0</strong><span>Required features</span></div><div class="stat"><strong id="verifiedCount">0</strong><span>Verified tickets</span><small>Only within their stated scope</small></div><div class="stat"><strong id="openCount">0</strong><span>Unfinished tickets</span><small>Includes verification and blockers</small></div><div class="stat"><strong id="blockedCount">0</strong><span>External blockers</span></div></div>
-  <section class="release-strip" aria-label="Whole-feature progress"><strong id="featureCompletion"></strong><span id="featureFocus"></span><span>A feature is completely done only when every acceptance ticket is verified.</span></section>
+  <section class="release-strip" aria-label="Whole-feature progress"><strong id="featureCompletion"></strong><span id="featureFocus"></span><span>Historical functional checks, design acceptance and final-release readiness are separate.</span></section>
+  <details class="queue" id="review-contract"><summary><div class="feature-heading"><h2>Delivery and design checklist</h2><p>Small steps, all features, no inherited release claims</p></div></summary><div class="feature-body"><p id="reviewSummary"></p><h3>Keep the product simple</h3><ul id="simplifications"></ul><h3>Every ticket</h3><ol id="definitionOfDone"></ol><h3>Native UI/UX acceptance</h3><ol id="designAcceptance"></ol><p id="releaseBoundary" class="note"></p></div></details>
   <details class="queue" id="execution-order"><summary><div class="feature-heading"><h2>Ticket order</h2><p id="queueNext"></p></div><span class="feature-state" id="queueCount"></span></summary><ol id="executionQueue" class="feature-body"></ol></details>
-  <div class="snapshot"><section><h2>Current work</h2><ul id="currentWork"></ul></section><section><h2>Latest evidence</h2><ul id="latestChecks"></ul><p class="muted">Counts are checks, not a percentage of product completeness.</p></section></div>
+  <div class="snapshot"><section><h2>Current work</h2><ul id="currentWork"></ul></section><section><h2>Latest evidence</h2><ul id="latestChecks"></ul><details><summary>Earlier evidence</summary><ul id="earlierChecks"></ul></details><p class="muted">Counts are checks, not a percentage of product completeness.</p></section></div>
   <div class="filters" role="search"><label class="sr-only" for="search">Search features, tickets and acceptance</label><input id="search" type="search" placeholder="Search a feature, ticket or acceptance criterion…" autocomplete="off"><label class="sr-only" for="status">Ticket status</label><select id="status"><option value="all">All ticket statuses</option><option value="open">All unfinished</option><option value="active">In progress</option><option value="finding">Open finding</option><option value="review">Needs verification</option><option value="queued">Queued</option><option value="blocked">External blocker</option><option value="verified">Verified in scope</option><option value="rejected">Closed experiment</option></select><label class="sr-only" for="feature">Feature</label><select id="feature"><option value="all">All features</option></select><button id="reset" type="button">Clear filters</button></div>
   <div class="tools"><span id="visibleCount" aria-live="polite"></span><div class="buttons"><button id="expand" type="button">Expand all</button><button id="collapse" type="button">Collapse all</button></div></div>
   <div class="legend"><span><i class="dot verified" aria-hidden="true"></i>Verified in scope</span><span><i class="dot active" aria-hidden="true"></i>In progress</span><span><i class="dot review" aria-hidden="true"></i>Needs verification</span><span><i class="dot finding" aria-hidden="true"></i>Finding or blocker</span><span><i class="dot queued" aria-hidden="true"></i>Queued</span></div>
@@ -46,19 +47,19 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-26T15:03:38.881868+00:00",
+  "updatedAt": "2026-10-26T20:42:10+00:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "Development25 candidate: UX-01 native screens and dialogs",
   "currentTicket": "UX-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "Current: UX-01 / UX-E27, Statistics visual hierarchy is next. Accounts E26 has bounded387/389 acceptance: native44.832s at200%/47.161s normal across four modes, bilingual Maestro147s each, four-tab navigation58s at200%. Missing/cached/stale valuations preserve native currencies and exact wallet restoration.24 current originals reviewed of40;49 fresh app JVM cases,lint0errors/13warnings, unsigned ARM/x86137.79/138.98MB. Covered current events show zero new app ANRs; original306, full UX/accessibility and release gates remain open.",
-    "UX-E20: Cancel no longer stores an unused image. Six native cases pass; 26 selected originals inspected of 88 retained. Encrypted saved-state and atomic-save checks pass. There are 204 JVM reports:49 app cases executed in297/reused298,155 core reports reused. Lint has zero errors and13 warnings. Consumer APKs remain below150MB. Postflight preserves the real chooser ANR; no final release acceptance.",
-    "The full Ticket order list is authoritative. Financial foundations come first, then first-use/native UX, other money features, capture/speech, recovery/privacy, background jobs, live Google and final QA/delivery. External blockers stay at the end.",
+    "Current app ticket: UX-01 / UX-E27 Statistics, still unfinished. Build418 native normal/200% checks and normal Maestro421 pass in scope. Enlarged422 failed with an Android system_server watchdog; retry429 lost the emulator connection. Root cause and clean enlarged-runtime acceptance remain unresolved. This register review adds design work for every feature, including historically verified ones.",
+    "One selected app ticket at a time. Keep the selected ticket first, then follow feature/ticket order; blocked work stays last. Each unfinished ticket now has numbered execution steps. Design improvements are required for every feature, with historical functional evidence preserved.",
     "CLEAN-01, FX-03 and JOB-01 are parked as needs verification. Their unfinished scope, failures and historical evidence remain intact; no acceptance result was changed by rearranging.",
     "Published24 remains the verified private experimental TEST; working25 is separate. Keep APKs below150MB with bundled free offline speech, no extra downloads, no paid services and no phone actions."
   ],
   "checks": [
+    "Register review only: all 27 feature areas mapped; 128 original tickets and 48 scoped verified records preserved. Added26 unverified feature-design tickets and REL-NEXT. No app QA, APK or release acceptance is created by editing this register.",
     "UX-E26 /387+389: Accounts details, all four action dialogs with cancellation, Rates/Back and tab navigation pass bounded current native/Maestro checks. Missing-rate totals are explicit; synthetic fresh/stale rates revalue100EUR without changing its native balance.24 selected current originals reviewed. Test-oracle388/393 and parser398 failures retained. No signed25, new model/download, actual TalkBack or final release acceptance.",
     "UX-E24 /355-359: Records month names, labelled48dp month controls, selected-only tab underline and adaptive totals pass bounded native/GUI checks.16 current originals reviewed of32;8 before overview originals reviewed. Consumer ELF/ZIP16KB and37 unchanged bundled/native inputs per ABI pass. UX-E23 has separate exact298/338 rejection acceptance365; original306 ANR remains open. No owner25 publication.",
     "UX-E22 / unchanged build298, test324: eight native UI Saves and four Maestro Saves persist the image and reopen correctly. Normal/200% native105.537/99.97s; Maestro103/105s; independent GUI readbacks restore the identical complete wallet fingerprint. Seven selected native cases pass;16 selected originals inspected of52. Test targeting failures318/320 and cleanup red323 retained; green325 passes. Postflight333 pins identities and restored font1/denied/offline, with no new ANR. Original306 and final gates remain open.",
@@ -118,7 +119,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     "docs/ACC01_ACCOUNTS.md",
     "docs/DEV25_VALIDATION.md",
     "docs/ACC03_RECONCILIATION.md",
-    "docs/LED01_LEDGER.md"
+    "docs/LED01_LEDGER.md",
+    "docs/FEATURE_REVIEW_20261026.md"
   ],
   "features": [
     {
@@ -208,8 +210,42 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/acc03-reconciliation/runtime-pins-01.json"
           ],
           "scope": "Development25 source patch againsta83af8f; frozen green01 debug API36 x86_64/4096-byte-page emulator, font1.0. Native42/42 and exact readback1/1; six passing Maestro phases,18 inspected originals and eight physical whole-row taps in English/Arabic dark/light with USD/EUR/EGP reporting. No signed25/ARM/full accessibility/speech acceptance."
+        },
+        {
+          "id": "UX-F05",
+          "title": "Refine accounts UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Use aligned native balances, quieter account metadata and an explicit partial-wealth label.",
+            "Group related account actions and give reconciliation/card mapping short, focused editors.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F05.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F05.2",
+              "status": "queued",
+              "check": "Use aligned native balances, quieter account metadata and an explicit partial-wealth label. Group related account actions and give reconciliation/card mapping short, focused editors. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F05.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Make balances and account identity easy to scan.",
+      "designTicket": "UX-F05"
     },
     {
       "id": "F06",
@@ -364,8 +400,42 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "app/src/androidTest/java/com/saldovault/app/LedgerScaleMaestroPhase.kt"
           ],
           "scope": "Development25 frozen app1186689f/debug API36x86_64/4KB/font1.0. Exact82 native221.021s plus final separately pinned15 stress/digest217.036s,14 writer FULL2 assertions. MaestroEnglish/dark79s/Arabic/light61s1/1 each,12 inspected originals and exact110001-entry preservation. Service-level worker concurrency only; PERF-01, WorkManager lifecycle, consumer packaging/signing and independent final gates remain open."
+        },
+        {
+          "id": "UX-F06",
+          "title": "Refine exact ledger and record lifecycle UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Lead with amount and account, then category; disclose notes/tags/split details only when needed.",
+            "Use compact dated rows and one clear detail/edit/undo path; never hide sign or currency.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F06.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F06.2",
+              "status": "queued",
+              "check": "Lead with amount and account, then category; disclose notes/tags/split details only when needed. Use compact dated rows and one clear detail/edit/undo path; never hide sign or currency. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F06.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Make everyday recording fast and predictable.",
+      "designTicket": "UX-F06"
     },
     {
       "id": "F07",
@@ -428,8 +498,42 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/card03-matching/baseline-review-01.json"
           ],
           "scope": "Development25/schema1; API36x86_64 debug24b391e5/testb9c60e71,4KB/font1.0. Full190 executed JVM, lint0errors24warnings, exact82 native73.643s; bounded functional matching, not real SMS delivery/hardware/final release acceptance."
+        },
+        {
+          "id": "UX-F07",
+          "title": "Refine credit statements and payment allocation UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Show current liability, statement amount and due date with distinct labels, including unknown state.",
+            "Preview repayment allocation and remaining debt before confirmation; avoid a misleading Paid badge.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F07.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F07.2",
+              "status": "queued",
+              "check": "Show current liability, statement amount and due date with distinct labels, including unknown state. Preview repayment allocation and remaining debt before confirmation; avoid a misleading Paid badge. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F07.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Separate what is owed from what is due.",
+      "designTicket": "UX-F07"
     },
     {
       "id": "F08",
@@ -490,8 +594,42 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/link03-events/maestro-verified-01.json",
             "docs/evidence/link03-events/visual-review-01.json"
           ]
+        },
+        {
+          "id": "UX-F08",
+          "title": "Refine evidence and duplicate prevention UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Show original source beside the proposed match and the specific reason for linking.",
+            "Offer one obvious keep/link/review decision and reversible unlink without implying deleted money.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F08.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F08.2",
+              "status": "queued",
+              "check": "Show original source beside the proposed match and the specific reason for linking. Offer one obvious keep/link/review decision and reversible unlink without implying deleted money. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F08.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Explain duplicates and evidence links in plain language.",
+      "designTicket": "UX-F08"
     },
     {
       "id": "F04",
@@ -584,8 +722,42 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/perm04-setup/maestro-denied-search-ar-07/result.xml"
           ],
           "scope": "API36/x86_64/debug/4KB synthetic emulator,normal font/dark; BUILD04 first account and BUILD06 canonical-location picker/update; independent final gates open"
+        },
+        {
+          "id": "UX-F04",
+          "title": "Refine first launch and permission lifecycle UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Keep language, account opening balance and optional access in short staged choices.",
+            "Show clear Allow/Not now and current access state; keep denial/retry guidance near its action.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F04.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F04.2",
+              "status": "queued",
+              "check": "Keep language, account opening balance and optional access in short staged choices. Show clear Allow/Not now and current access state; keep denial/retry guidance near its action. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F04.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Let a new user reach a useful ledger quickly.",
+      "designTicket": "UX-F04"
     },
     {
       "id": "F01",
@@ -946,7 +1118,33 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/ux01-editors/accounts-postflight398b.json",
             ".maestro/ux01-accounts-design.yaml"
           ],
-          "note": "UX-E26 Accounts has bounded387/389 acceptance399, including native missing/cached/stale valuation/full-wallet guards, bilingual Maestro normal/200%, and affected navigation. UX-E27 Statistics visual hierarchy is next. Earlier Records/Calendar scopes retain their own build identities. Full screen/a11y/landscape/device matrix, original306 ANR and final gates remain open. No owner25 publication."
+          "note": "UX-E27 Statistics remains unfinished. Candidate418 native419/420 and normal Maestro421 pass their bounded checks. Enlarged422 records a system_server watchdog; retry429 loses the emulator connection. Clean enlarged-runtime acceptance and cause remain unresolved, including earlier306 ANR. Accounts E26 keeps its exact387/389 acceptance399. The 26 October register review adds a design pass for every feature; it creates no new native acceptance. Work stops after the requested register review.",
+          "steps": [
+            {
+              "id": "UX-01.1",
+              "status": "queued",
+              "check": "UX-E27: finish Statistics interrupted 200% journey and independent runtime postflight; retain watchdog failures",
+              "evidence": []
+            },
+            {
+              "id": "UX-01.2",
+              "status": "queued",
+              "check": "Inventory every native route/dialog and assign it to its feature's design ticket; record missing states",
+              "evidence": []
+            },
+            {
+              "id": "UX-01.3",
+              "status": "queued",
+              "check": "Review shared typography, spacing, navigation and editor components against the design contract; fix one demonstrated defect at a time",
+              "evidence": []
+            },
+            {
+              "id": "UX-01.4",
+              "status": "queued",
+              "check": "Close the whole-screen audit only after each feature design ticket and the language/accessibility matrix have current evidence",
+              "evidence": []
+            }
+          ]
         },
         {
           "id": "UX-02",
@@ -991,7 +1189,27 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/ux02-keyboard/result-current-02.json",
             "docs/evidence/ux02-keyboard/metadata-refusal-current-02.json"
           ],
-          "note": "Original development21 financial120s waitForIme(true) failure remains unexplained. Unchanged standalone1/1; diagnostic-only build38s, compact context10/10, external-return3/3,140% keyboard1/1 and bilingual Maestro1/1 in143s pass; all6 current Maestro images inspected. Production APKs unchanged; source review no P1/P2. Hardware-keyboard preference0 did not hide IME; restored1, so capture branch remains unexercised. No app correction or closure claimed. CurrentB2/SEC02B replay:exactcompact10/10 in261.693s thenexternal3/3 in104.674s;140%1/1 in67.683s,font1.0 restored;unchangedMaestro1/1 in149s and14 current originals inspected. All4APKfiles unchanged,no source/assertion/timeout change. Independent evidence review no scopedP1/P2. No newfailure-only files; originaltimeout and unexercised capturebranch stayopen. Root-read preparationrefusals separate; no stale input/repeatedmutation."
+          "note": "Original development21 financial120s waitForIme(true) failure remains unexplained. Unchanged standalone1/1; diagnostic-only build38s, compact context10/10, external-return3/3,140% keyboard1/1 and bilingual Maestro1/1 in143s pass; all6 current Maestro images inspected. Production APKs unchanged; source review no P1/P2. Hardware-keyboard preference0 did not hide IME; restored1, so capture branch remains unexercised. No app correction or closure claimed. CurrentB2/SEC02B replay:exactcompact10/10 in261.693s thenexternal3/3 in104.674s;140%1/1 in67.683s,font1.0 restored;unchangedMaestro1/1 in149s and14 current originals inspected. All4APKfiles unchanged,no source/assertion/timeout change. Independent evidence review no scopedP1/P2. No newfailure-only files; originaltimeout and unexercised capturebranch stayopen. Root-read preparationrefusals separate; no stale input/repeatedmutation.",
+          "steps": [
+            {
+              "id": "UX-02.1",
+              "status": "queued",
+              "check": "Open Settings from each main tab, Back and recreate; assert the original tab and filters",
+              "evidence": []
+            },
+            {
+              "id": "UX-02.2",
+              "status": "queued",
+              "check": "Cancel and return from each external activity; assert no stale banner, lost draft or wrong route",
+              "evidence": []
+            },
+            {
+              "id": "UX-02.3",
+              "status": "queued",
+              "check": "Measure icon/label centering in EN/AR at normal and 200% fonts",
+              "evidence": []
+            }
+          ]
         },
         {
           "id": "UX-03",
@@ -1001,7 +1219,27 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Measure first entry without permissions against the 60-second target and a common reviewed purchase against the three-tap target.",
             "Use targeted missing-field choices, clear undo and visible alternatives to gestures; record formative EN/AR usability results."
           ],
-          "note": "The specification's usability targets are not measured results."
+          "note": "The specification's usability targets are not measured results.",
+          "steps": [
+            {
+              "id": "UX-03.1",
+              "status": "queued",
+              "check": "Measure fresh manual-first setup with optional permissions denied; target first record within 60 seconds",
+              "evidence": []
+            },
+            {
+              "id": "UX-03.2",
+              "status": "queued",
+              "check": "Measure a known purchase with remembered account/category; target three deliberate actions, preserve explicit confirmation",
+              "evidence": []
+            },
+            {
+              "id": "UX-03.3",
+              "status": "queued",
+              "check": "Exercise missing fields, cancel and undo; record EN/AR usability observations and remaining friction",
+              "evidence": []
+            }
+          ]
         },
         {
           "id": "UX-04",
@@ -1010,6 +1248,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Daily/calendar/weekly/monthly/total views, search, account/date/tag filters and empty periods show exact native records.",
             "Long names and large amounts wrap; hiding amounts also covers previews and relevant notifications."
+          ],
+          "steps": [
+            {
+              "id": "UX-04.1",
+              "status": "queued",
+              "check": "Compare Daily/Calendar/Weekly/Monthly/Total against one dated synthetic ledger",
+              "evidence": []
+            },
+            {
+              "id": "UX-04.2",
+              "status": "queued",
+              "check": "Combine search, account/date/tag filters and navigate away/back; assert exact records and retained scope",
+              "evidence": []
+            },
+            {
+              "id": "UX-04.3",
+              "status": "queued",
+              "check": "Exercise long labels, large/negative amounts and hidden-amount mode including recent tasks and notifications",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1086,7 +1344,9 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           ],
           "scope": "Development23 debug exact green-identities-01, API36x86/4KB/540x1200/font1.0; native EN/AR dark/light/recreation; MaestroENdark/ARlight. No owner-signed23/ARM/full-accessibility claim."
         }
-      ]
+      ],
+      "simplify": "Use one compact visual language across the native shell.",
+      "designTicket": "UX-01"
     },
     {
       "id": "F02",
@@ -1136,7 +1396,27 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/card03-matching/visual-review-02.json",
             "docs/evidence/link02-evidence/visual-review-04.json"
           ],
-          "note": " Signed21 native corruption-ar screenshot shows a previously stored English Restore complete status on Arabic page. Current wrong-secret/corruption dialogs localize correctly; persisted status localization remains open. ACC-03 Arabic audit original also shows persisted English Reversed and Opening balance prefixes; actionable controls and the corrected missing-reason message are Arabic. Persisted audit labels remain unverified localization scope. LED-01 Arabic records original also retains the English Transfer prefix in persisted transfer notes; this stays in the localization audit. LED-02 Arabic/light transaction details still display the built-in expense-account name Food & dining in English; original financial rows must stay intact while the display is localized. User-entered English fixture notes/tags are not translation failures. LED-03 Arabic/light originals retain the persisted Reversed: prefix and Food & dining category name. These display findings stay open; user-entered English notes are intentional. CARD-01 Arabic originals show unisolated ISO due dates visually reordered day-month-year beside year-month-day statement dates; include date direction in the display audit without rewriting financial originals. CARD03 Arabic Review shows the stored Transfer note in English; existing evidence text is intentionally original, but generated record-note localization still needs acceptance."
+          "note": " Signed21 native corruption-ar screenshot shows a previously stored English Restore complete status on Arabic page. Current wrong-secret/corruption dialogs localize correctly; persisted status localization remains open. ACC-03 Arabic audit original also shows persisted English Reversed and Opening balance prefixes; actionable controls and the corrected missing-reason message are Arabic. Persisted audit labels remain unverified localization scope. LED-01 Arabic records original also retains the English Transfer prefix in persisted transfer notes; this stays in the localization audit. LED-02 Arabic/light transaction details still display the built-in expense-account name Food & dining in English; original financial rows must stay intact while the display is localized. User-entered English fixture notes/tags are not translation failures. LED-03 Arabic/light originals retain the persisted Reversed: prefix and Food & dining category name. These display findings stay open; user-entered English notes are intentional. CARD-01 Arabic originals show unisolated ISO due dates visually reordered day-month-year beside year-month-day statement dates; include date direction in the display audit without rewriting financial originals. CARD03 Arabic Review shows the stored Transfer note in English; existing evidence text is intentionally original, but generated record-note localization still needs acceptance.",
+          "steps": [
+            {
+              "id": "L10N-01.1",
+              "status": "queued",
+              "check": "Inventory visible strings and worker/notification/auth errors against English and Arabic resources",
+              "evidence": []
+            },
+            {
+              "id": "L10N-01.2",
+              "status": "queued",
+              "check": "Trigger each missing/error path in both languages; require actionable localized text without raw exceptions or financial input",
+              "evidence": []
+            },
+            {
+              "id": "L10N-01.3",
+              "status": "queued",
+              "check": "Switch language with a pending action; verify fresh feedback uses the current language",
+              "evidence": []
+            }
+          ]
         },
         {
           "id": "L10N-01A",
@@ -1172,6 +1452,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Negative/positive amounts, EGP/EUR/USD, card suffixes, dates, mixed merchants and graph axes stay legible in RTL.",
             "Language changes persist without changing stored IDs, account currency or amounts."
+          ],
+          "steps": [
+            {
+              "id": "L10N-02.1",
+              "status": "queued",
+              "check": "Render positive/negative amounts, currency codes, dates and card suffixes in both directions",
+              "evidence": []
+            },
+            {
+              "id": "L10N-02.2",
+              "status": "queued",
+              "check": "Render mixed merchant names and chart axes at 200%; inspect original pixels and spoken order",
+              "evidence": []
+            },
+            {
+              "id": "L10N-02.3",
+              "status": "queued",
+              "check": "Change language and compare stored IDs, amounts and currencies byte-for-byte",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1181,9 +1481,63 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Use an Arabic-OS emulator for permission dialogs, file pickers, keyboards and print providers.",
             "Distinguish OS-owned text from app text; do not claim Arabic OS acceptance from an English-OS screenshot."
+          ],
+          "steps": [
+            {
+              "id": "L10N-03.1",
+              "status": "queued",
+              "check": "Set the emulator OS to Arabic; exercise permission and DocumentsUI return/cancel",
+              "evidence": []
+            },
+            {
+              "id": "L10N-03.2",
+              "status": "queued",
+              "check": "Use Arabic and English keyboards for amounts, dates and multiline notes; verify actions and retained text",
+              "evidence": []
+            },
+            {
+              "id": "L10N-03.3",
+              "status": "queued",
+              "check": "Print/save Arabic output through the actual system provider; distinguish OS-owned and app-owned labels",
+              "evidence": []
+            }
           ]
+        },
+        {
+          "id": "UX-F02",
+          "title": "Refine English/Arabic text and layouts",
+          "status": "queued",
+          "accept": [
+            "Edit short labels and error copy for natural Arabic/English rather than transliterated technical terms.",
+            "Align mixed-direction money and merchant text consistently without mirroring numeric tokens.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F02.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F02.2",
+              "status": "queued",
+              "check": "Edit short labels and error copy for natural Arabic/English rather than transliterated technical terms. Align mixed-direction money and merchant text consistently without mirroring numeric tokens. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F02.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Make English and Arabic equally natural.",
+      "designTicket": "UX-F02"
     },
     {
       "id": "F03",
@@ -1213,6 +1567,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Check spoken labels, traversal order, focus restoration, roles, state, headings and real actions in EN/AR.",
             "No unlabeled icon action, keyboard trap or action reachable only by gesture."
+          ],
+          "steps": [
+            {
+              "id": "A11Y-01.1",
+              "status": "queued",
+              "check": "Walk each primary journey with TalkBack: name, role, state, order, headings and announcements",
+              "evidence": []
+            },
+            {
+              "id": "A11Y-01.2",
+              "status": "queued",
+              "check": "Repeat dialogs and primary journeys using keyboard only; verify visible focus, dismissal and focus return",
+              "evidence": []
+            },
+            {
+              "id": "A11Y-01.3",
+              "status": "queued",
+              "check": "Check accessible alternatives for chart taps, swipe actions and icon-only controls in both languages",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1222,6 +1596,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Review normal, 140% and 200% fonts with long labels, keyboards, dialogs and charts.",
             "Preserve font scaling and readable text; measure actual touch targets rather than only painted bounds."
+          ],
+          "steps": [
+            {
+              "id": "A11Y-02.1",
+              "status": "queued",
+              "check": "Survey normal/140%/200% text at compact width and landscape; record every clipping or overlap",
+              "evidence": []
+            },
+            {
+              "id": "A11Y-02.2",
+              "status": "queued",
+              "check": "Open each editor with the keyboard; verify focused field and primary/cancel actions remain reachable",
+              "evidence": []
+            },
+            {
+              "id": "A11Y-02.3",
+              "status": "queued",
+              "check": "Measure actual 48dp touch bounds and verify scrolling without disabling font scaling",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1231,9 +1625,63 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Check every text/control state and chart in dark, light and changing system themes, including native expanded choices.",
             "Retain original color choices while ensuring readable display tones and non-color status labels."
+          ],
+          "steps": [
+            {
+              "id": "A11Y-03.1",
+              "status": "queued",
+              "check": "Measure text/control/chart contrast for both themes including selected, disabled and error states",
+              "evidence": []
+            },
+            {
+              "id": "A11Y-03.2",
+              "status": "queued",
+              "check": "Switch system theme while a dialog is open; inspect the dialog, bars, keyboard boundary and charts",
+              "evidence": []
+            },
+            {
+              "id": "A11Y-03.3",
+              "status": "queued",
+              "check": "Use a custom category color with poor contrast; preserve stored color while providing readable labels and non-color status cues",
+              "evidence": []
+            }
           ]
+        },
+        {
+          "id": "UX-F03",
+          "title": "Refine accessibility UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Give focus, selected, disabled and error states a clear non-color cue.",
+            "Use adaptive rows and wrapping at enlarged fonts, keeping 48dp actions and chart alternatives.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F03.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F03.2",
+              "status": "queued",
+              "check": "Give focus, selected, disabled and error states a clear non-color cue. Use adaptive rows and wrapping at enlarged fonts, keeping 48dp actions and chart alternatives. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F03.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Make the compact layout readable and operable.",
+      "designTicket": "UX-F03"
     },
     {
       "id": "F14",
@@ -1263,6 +1711,20 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/qa08r1-category/bounded-result-03.json",
             "docs/evidence/qa08r1-category/maestro-03.xml",
             ".maestro/qa08-category-save.yaml"
+          ],
+          "steps": [
+            {
+              "id": "QA-08R1.1",
+              "status": "queued",
+              "check": "Reproduce the original category-save condition with unchanged timeout and capture entered values/state",
+              "evidence": []
+            },
+            {
+              "id": "QA-08R1.2",
+              "status": "queued",
+              "check": "Fix only a demonstrated cause; repeat the same persistence oracle and EN/AR icon-save controls",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1272,6 +1734,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Create, rename and archive categories without a product cap; block parent cycles and duplicate IDs.",
             "History, old postings, aliases and reports keep stable references; any merge requires an impact preview."
+          ],
+          "steps": [
+            {
+              "id": "CAT-01.1",
+              "status": "queued",
+              "check": "Create and edit a parent/child tree; reject cycles, duplicate IDs and invalid names without losing input",
+              "evidence": []
+            },
+            {
+              "id": "CAT-01.2",
+              "status": "queued",
+              "check": "Archive a referenced category and verify existing ledger/report history; preview any merge impact",
+              "evidence": []
+            },
+            {
+              "id": "CAT-01.3",
+              "status": "queued",
+              "check": "Export/restore the tree and references; verify practical large-category navigation without a product cap",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1317,6 +1799,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/cat02-icons/visual-review-01.json",
             "docs/evidence/cat02-icons/acceptance-01.json",
             "docs/evidence/cat02-icons/review-source-green-01.json"
+          ],
+          "steps": [
+            {
+              "id": "CAT-02.1",
+              "status": "queued",
+              "check": "Search licensed icons in EN/AR and save/reopen emoji/icon choices",
+              "evidence": []
+            },
+            {
+              "id": "CAT-02.2",
+              "status": "queued",
+              "check": "Import supported images, crop/re-encode, strip metadata and reject corrupt/oversized input safely",
+              "evidence": []
+            },
+            {
+              "id": "CAT-02.3",
+              "status": "queued",
+              "check": "Cancel/kill the editor and recover encrypted assets; roundtrip saved images through a fresh backup restore",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1326,6 +1828,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Familiar merchants/synonyms resolve across both languages, with explicit words overriding conflicting generic merchant patterns.",
             "Category corrections, note changes and archive do not corrupt older entries or force uncertain automatic classification."
+          ],
+          "steps": [
+            {
+              "id": "CAT-03.1",
+              "status": "queued",
+              "check": "Score bilingual merchant/category synonyms and explicit-word overrides with fixed fixtures",
+              "evidence": []
+            },
+            {
+              "id": "CAT-03.2",
+              "status": "queued",
+              "check": "Correct a merchant used for two purposes; verify scoped aliases do not rewrite prior records",
+              "evidence": []
+            },
+            {
+              "id": "CAT-03.3",
+              "status": "queued",
+              "check": "Archive/rename categories and edit notes; uncertain matches remain reviewable",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1380,8 +1902,42 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/cat01b-direction/maestro-wallet-01.json"
           ],
           "scope": "Green01 frozen source/APKs, unpublished debug23/API36x86/4KB, four modes at100/140percent. Valid plain-hex persistence is English native; invalid direction/inline probes preserve wallet, separate ENdark/ARlight Maestro full-wallet guard."
+        },
+        {
+          "id": "UX-F14",
+          "title": "Refine categories UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Use a compact searchable tree with a consistent licensed icon/emoji/image preview.",
+            "Combine name/icon/color basics in one editor; disclose aliases/archive details and keep errors inline.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F14.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F14.2",
+              "status": "queued",
+              "check": "Use a compact searchable tree with a consistent licensed icon/emoji/image preview. Combine name/icon/color basics in one editor; disclose aliases/archive details and keep errors inline. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F14.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Make category organization fast and personal.",
+      "designTicket": "UX-F14"
     },
     {
       "id": "F15",
@@ -1397,6 +1953,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "EUR1000 remains EUR1000 in its account while EGP wealth changes from50000 to55000 under complete dated snapshots.",
             "No second salary or rewrite of historical cashflow; changing main currency changes presentation only."
+          ],
+          "steps": [
+            {
+              "id": "FX-01.1",
+              "status": "queued",
+              "check": "Post EUR1000 salary into a EUR account and assert native balance and income",
+              "evidence": []
+            },
+            {
+              "id": "FX-01.2",
+              "status": "queued",
+              "check": "Apply complete 50 then 55 EGP/EUR snapshots; assert 50000 then 55000 EGP wealth",
+              "evidence": []
+            },
+            {
+              "id": "FX-01.3",
+              "status": "queued",
+              "check": "Change reporting currency; verify historical cashflow, source amounts and journal count unchanged",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1406,6 +1982,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Store actual debited/credited amounts and explicit fees, balancing separately per currency.",
             "Use exact decimal/rational rates and one complete snapshot; never substitute bank settlement prices with reference quotes."
+          ],
+          "steps": [
+            {
+              "id": "FX-02.1",
+              "status": "queued",
+              "check": "Post a cross-currency transfer with actual debited/credited amounts and an explicit fee",
+              "evidence": []
+            },
+            {
+              "id": "FX-02.2",
+              "status": "queued",
+              "check": "Reconcile per-currency postings and exact rounding using one immutable snapshot",
+              "evidence": []
+            },
+            {
+              "id": "FX-02.3",
+              "status": "queued",
+              "check": "Reverse/correct the transfer; confirm no extra income and no reference quote presented as bank settlement",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1416,7 +2012,27 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Exercise startup/resume, provider cadence, unique background work, timezone/day rollover and automatic offline restoration.",
             "Do not overwrite newer quotes with regressing, malformed or future snapshots."
           ],
-          "note": "FX-03A has bounded acceptance for daily fallback cache/expiry policy on green02. Unique jobs, provider publication rollover/reconnection, device-clock/timezone and live quote acceptance remain open. Parked in the ordered backlog; still unfinished, with prior evidence and limits unchanged."
+          "note": "FX-03A has bounded acceptance for daily fallback cache/expiry policy on green02. Unique jobs, provider publication rollover/reconnection, device-clock/timezone and live quote acceptance remain open. Parked in the ordered backlog; still unfinished, with prior evidence and limits unchanged.",
+          "steps": [
+            {
+              "id": "FX-03.1",
+              "status": "queued",
+              "check": "Exercise startup/resume and unique scheduled refresh at provider cadence",
+              "evidence": []
+            },
+            {
+              "id": "FX-03.2",
+              "status": "queued",
+              "check": "Cross UTC/home-timezone day rollover offline, then restore connectivity; require one fresh complete snapshot",
+              "evidence": []
+            },
+            {
+              "id": "FX-03.3",
+              "status": "queued",
+              "check": "Reject malformed/future/regressing snapshots and racing stale responses without replacing newer data",
+              "evidence": []
+            }
+          ]
         },
         {
           "id": "FX-04",
@@ -1425,6 +2041,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Show effective/check time, stale/offline/missing state and incomplete totals; no fabricated 1:1 or zero quote.",
             "Past dates without a saved valid rate remain unresolved; zero/negative balances and reports stay exact."
+          ],
+          "steps": [
+            {
+              "id": "FX-04.1",
+              "status": "queued",
+              "check": "Open wealth and historical reports with stale, offline, missing and partial snapshots",
+              "evidence": []
+            },
+            {
+              "id": "FX-04.2",
+              "status": "queued",
+              "check": "Assert zero/negative balances and exact rounding without fabricated 1:1 rates or zero-filled gaps",
+              "evidence": []
+            },
+            {
+              "id": "FX-04.3",
+              "status": "queued",
+              "check": "Backdate a record without a valid rate; show unresolved valuation and preserve native balances",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1437,6 +2073,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           ],
           "evidence": [
             "docs/API_AND_COST_REVIEW.md"
+          ],
+          "steps": [
+            {
+              "id": "FX-05.1",
+              "status": "queued",
+              "check": "Check current official provider quotas, attribution and permitted use; record date and source",
+              "evidence": []
+            },
+            {
+              "id": "FX-05.2",
+              "status": "queued",
+              "check": "Fail primary and recover via approved free fallback using one complete snapshot",
+              "evidence": []
+            },
+            {
+              "id": "FX-05.3",
+              "status": "queued",
+              "check": "Inject 429/Retry-After and exhaustion; verify bounded backoff, cache preservation and no paid failover",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1468,8 +2124,42 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/fx03-cache/acceptance-02.json"
           ],
           "scope": "Unpublished22 green02 source6pins: actual offline worker3/3, nine JVM boundary assertions, explicit75/75 regression and cached native ratepage EN/AR dark/light Maestro1/1; directworker only, no liveprovider/reconnect/ARM/minified acceptance."
+        },
+        {
+          "id": "UX-F15",
+          "title": "Refine multi-currency valuation and automatic fx UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Keep native balances prominent and converted totals secondary with date and missing/stale status.",
+            "Put provider details behind Rates; show historical versus current valuation only where relevant.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F15.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F15.2",
+              "status": "queued",
+              "check": "Keep native balances prominent and converted totals secondary with date and missing/stale status. Put provider details behind Rates; show historical versus current valuation only where relevant. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F15.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Explain exchange-rate effects with little reading.",
+      "designTicket": "UX-F15"
     },
     {
       "id": "F16",
@@ -1485,6 +2175,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Test day/week/month/year, every N periods, selected weekdays, last day and nth weekday, start/end/count and pause.",
             "31st/leap-year patterns retain their original anchor; timezone/DST gaps and repeats have defined results."
+          ],
+          "steps": [
+            {
+              "id": "REC-01.1",
+              "status": "queued",
+              "check": "Table-test each daily/weekly/monthly/yearly/nth-weekday pattern with start/end/count",
+              "evidence": []
+            },
+            {
+              "id": "REC-01.2",
+              "status": "queued",
+              "check": "Check 31st, last-day and leap-year anchors over multiple occurrences",
+              "evidence": []
+            },
+            {
+              "id": "REC-01.3",
+              "status": "queued",
+              "check": "Exercise home-timezone DST gaps/repeats and pause/resume with declared expected dates",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1494,6 +2204,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Worker replay, reboot, clock/timezone changes and restore do not duplicate occurrence or posting IDs.",
             "Edits affect intended future unpaid occurrences while preserving overdue and paid history."
+          ],
+          "steps": [
+            {
+              "id": "REC-02.1",
+              "status": "queued",
+              "check": "Replay the occurrence worker after reboot, retries and clock/timezone changes; assert stable unique IDs",
+              "evidence": []
+            },
+            {
+              "id": "REC-02.2",
+              "status": "queued",
+              "check": "Edit a template's future unpaid occurrences and verify paid/overdue history is unchanged",
+              "evidence": []
+            },
+            {
+              "id": "REC-02.3",
+              "status": "queued",
+              "check": "Restore a wallet and rerun scheduling; assert no duplicate occurrence or posting",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1503,6 +2233,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Deduct earlier unpaid obligations from the selected native account; do not treat other currency/account balances as spendable.",
             "In-app status remains when notifications are denied; deduplicate warnings and recheck after balance/payment changes."
+          ],
+          "steps": [
+            {
+              "id": "REC-03.1",
+              "status": "queued",
+              "check": "Build a seven-day same-account obligation list and calculate exact remaining funds by due order",
+              "evidence": []
+            },
+            {
+              "id": "REC-03.2",
+              "status": "queued",
+              "check": "Change balance or make a partial payment; verify the warning recalculates in native currency",
+              "evidence": []
+            },
+            {
+              "id": "REC-03.3",
+              "status": "queued",
+              "check": "Deny notifications and retry the worker; retain in-app warning without duplicate notifications",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1512,6 +2262,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Actual principal reduces the tracked liability; interest/fees remain expenses and total cash outflow is exact.",
             "Partial/unpaid remainder stays visible; never infer penalties or fabricate a paid installment from the due date."
+          ],
+          "steps": [
+            {
+              "id": "REC-04.1",
+              "status": "queued",
+              "check": "Allocate an actual installment to principal, interest and fees; reconcile liability and cashflow",
+              "evidence": []
+            },
+            {
+              "id": "REC-04.2",
+              "status": "queued",
+              "check": "Record partial payment and overdue remainder without inferred penalties or payment",
+              "evidence": []
+            },
+            {
+              "id": "REC-04.3",
+              "status": "queued",
+              "check": "Correct/reverse an allocation; preserve schedule and paid history with exact totals",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1521,9 +2291,63 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Automatic record creation has an explicit, defined opt-in; expected records stay distinguishable from confirmed payments.",
             "Manual payment and later bank evidence link safely without duplicate expenses or payment initiation."
+          ],
+          "steps": [
+            {
+              "id": "REC-05.1",
+              "status": "queued",
+              "check": "Enable/disable explicit automatic-record opt-in; distinguish expected and confirmed records",
+              "evidence": []
+            },
+            {
+              "id": "REC-05.2",
+              "status": "queued",
+              "check": "Record a manual payment then ingest matching bank evidence; assert one financial event",
+              "evidence": []
+            },
+            {
+              "id": "REC-05.3",
+              "status": "queued",
+              "check": "Exercise mismatched amount/account/currency and retries; route uncertainty to Review without payment initiation",
+              "evidence": []
+            }
           ]
+        },
+        {
+          "id": "UX-F16",
+          "title": "Refine recurring bills UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Use due-date rows with distinct pending/partial/overdue labels and exact remaining amount.",
+            "Offer simple recurrence presets with a date preview; disclose advanced patterns and principal/interest/fees.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F16.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F16.2",
+              "status": "queued",
+              "check": "Use due-date rows with distinct pending/partial/overdue labels and exact remaining amount. Offer simple recurrence presets with a date preview; disclose advanced patterns and principal/interest/fees. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F16.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Separate upcoming obligations from actual payments.",
+      "designTicket": "UX-F16"
     },
     {
       "id": "F17",
@@ -1545,6 +2369,20 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/QA04_BUDGET_LOADING.md",
             "docs/evidence/qa08r1-category/context-01.json",
             "docs/evidence/qa08r1-category/selection-01.json"
+          ],
+          "steps": [
+            {
+              "id": "QA-04C7-B1.1",
+              "status": "queued",
+              "check": "Reproduce the unchanged 30-second budget oracle and retain the loading failure",
+              "evidence": []
+            },
+            {
+              "id": "QA-04C7-B1.2",
+              "status": "queued",
+              "check": "Trace the actual blocking cause; assert 1250 EGP spending, 250 EGP overspend and original 25 EUR at historical rate 50",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1554,6 +2392,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Account/category/month scopes and reset/unused rollover preserve previous months.",
             "Refunds, missing historical rates, zero/negative totals and archive remain exact and visibly qualified."
+          ],
+          "steps": [
+            {
+              "id": "BUD-01.1",
+              "status": "queued",
+              "check": "Create category/account/month budgets and change a target effective next period",
+              "evidence": []
+            },
+            {
+              "id": "BUD-01.2",
+              "status": "queued",
+              "check": "Cross month boundary with reset and unused rollover; verify previous-month history",
+              "evidence": []
+            },
+            {
+              "id": "BUD-01.3",
+              "status": "queued",
+              "check": "Apply refunds, missing rates and zero/negative spending; reconcile exact totals and archive behavior",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1563,9 +2421,63 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Cumulative actual spending and allowance have readable labels, zero baselines and missing-rate gaps.",
             "Long labels, 200% text and EN/AR colors remain clear; drill-down reconciles with source entries."
+          ],
+          "steps": [
+            {
+              "id": "BUD-02.1",
+              "status": "queued",
+              "check": "Reconcile cumulative spending/allowance points and missing-rate gaps with source records",
+              "evidence": []
+            },
+            {
+              "id": "BUD-02.2",
+              "status": "queued",
+              "check": "Tap each supported graph/drill-down scope; verify matching records and Back preservation",
+              "evidence": []
+            },
+            {
+              "id": "BUD-02.3",
+              "status": "queued",
+              "check": "Inspect long category labels, legends and 200% EN/AR charts in both themes",
+              "evidence": []
+            }
           ]
+        },
+        {
+          "id": "UX-F17",
+          "title": "Refine budgets and historical rollover UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Show spent, remaining or overspend and period before configuration controls.",
+            "Use readable allowance/spending plots with category accents and a direct matching-entry drill-down.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F17.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F17.2",
+              "status": "queued",
+              "check": "Show spent, remaining or overspend and period before configuration controls. Use readable allowance/spending plots with category accents and a direct matching-entry drill-down. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F17.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Make budget decisions visible at a glance.",
+      "designTicket": "UX-F17"
     },
     {
       "id": "F18",
@@ -1581,6 +2493,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Goals use backed account balances without allocating the same money twice or creating an expense.",
             "Partial progress, changed targets, withdrawals and archived goals preserve history and exact currency."
+          ],
+          "steps": [
+            {
+              "id": "GOAL-01.1",
+              "status": "queued",
+              "check": "Allocate backed native balances to two goals; reject double allocation",
+              "evidence": []
+            },
+            {
+              "id": "GOAL-01.2",
+              "status": "queued",
+              "check": "Change target, withdraw or partially complete; reconcile progress without expense postings",
+              "evidence": []
+            },
+            {
+              "id": "GOAL-01.3",
+              "status": "queued",
+              "check": "Complete/archive and restore goals; preserve allocation and historical amounts",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1590,6 +2522,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Opening entries, liabilities, repayments and corrections reconcile with each account's actual daily balances.",
             "Historical foreign totals retain dated snapshots and show gaps rather than zero when rates are missing."
+          ],
+          "steps": [
+            {
+              "id": "HIST-01.1",
+              "status": "queued",
+              "check": "Calculate daily native closings from opening, repayment, correction and liability entries",
+              "evidence": []
+            },
+            {
+              "id": "HIST-01.2",
+              "status": "queued",
+              "check": "Compare each daily closing with ledger readback and current balance",
+              "evidence": []
+            },
+            {
+              "id": "HIST-01.3",
+              "status": "queued",
+              "check": "Convert historical totals with dated snapshots; preserve missing-rate gaps",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1599,9 +2551,63 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Large date ranges, account filters and incremental history remain responsive and exact.",
             "Graph labels, first/last values and EN/AR enlarged-font details are readable."
+          ],
+          "steps": [
+            {
+              "id": "HIST-02.1",
+              "status": "queued",
+              "check": "Load a declared large date range and measure incremental history latency/memory",
+              "evidence": []
+            },
+            {
+              "id": "HIST-02.2",
+              "status": "queued",
+              "check": "Change account and period filters; verify exact first/last values and preserved scope",
+              "evidence": []
+            },
+            {
+              "id": "HIST-02.3",
+              "status": "queued",
+              "check": "Inspect long EN/AR labels, selection and 200% chart details",
+              "evidence": []
+            }
           ]
+        },
+        {
+          "id": "UX-F18",
+          "title": "Refine savings goals and account balance history UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Display target, backed allocation and remaining amount with a plain partial/completed state.",
+            "Keep account history period/native currency visible and make missing-rate gaps explicit.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F18.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F18.2",
+              "status": "queued",
+              "check": "Display target, backed allocation and remaining amount with a plain partial/completed state. Keep account history period/native currency visible and make missing-rate gaps explicit. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F18.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Show goal progress without overstating available money.",
+      "designTicket": "UX-F18"
     },
     {
       "id": "F19",
@@ -1618,7 +2624,27 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Track dated property/investment/deposit/gold estimates in a native currency, with optional units.",
             "Revaluation changes wealth through valuation/equity rather than salary; disposal separates proceeds, cost and gain."
           ],
-          "note": "PDF A9 requires this backlog item; end-to-end native implementation has not been established."
+          "note": "PDF A9 requires this backlog item; end-to-end native implementation has not been established.",
+          "steps": [
+            {
+              "id": "WEALTH-01.1",
+              "status": "queued",
+              "check": "Trace existing asset representation; implement only missing dated manual value/currency/optional-unit fields",
+              "evidence": []
+            },
+            {
+              "id": "WEALTH-01.2",
+              "status": "queued",
+              "check": "Revalue an asset and assert equity/wealth change without salary or cashflow",
+              "evidence": []
+            },
+            {
+              "id": "WEALTH-01.3",
+              "status": "queued",
+              "check": "Dispose at a different price; separate proceeds, cost and gain, then reverse and restore",
+              "evidence": []
+            }
+          ]
         },
         {
           "id": "WEALTH-02",
@@ -1627,6 +2653,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Link a payment to a receivable and later repayment, distinguishing gross cash paid from personal consumption.",
             "No phantom income, duplicate repayment or ambiguous automatic allocation; retain evidence and reversals."
+          ],
+          "steps": [
+            {
+              "id": "WEALTH-02.1",
+              "status": "queued",
+              "check": "Link an outlay to an explicit receivable and display gross payment versus personal consumption",
+              "evidence": []
+            },
+            {
+              "id": "WEALTH-02.2",
+              "status": "queued",
+              "check": "Apply partial/full repayment with exact balances and no phantom income",
+              "evidence": []
+            },
+            {
+              "id": "WEALTH-02.3",
+              "status": "queued",
+              "check": "Reject ambiguous allocation; reverse/relink while preserving evidence and recovery",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1637,9 +2683,63 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Suggest recurring/subscription changes from supporting local records and require confirmation.",
             "Fixed/percentage merchant/account splits sum exactly, round predictably and preview any effect on historical records."
           ],
-          "note": "These are audit/implementation tickets, not claims that current category labels implement subscription intelligence."
+          "note": "These are audit/implementation tickets, not claims that current category labels implement subscription intelligence.",
+          "steps": [
+            {
+              "id": "PLAN-01.1",
+              "status": "queued",
+              "check": "Suggest a recurring pattern from supporting local records with explicit confirmation",
+              "evidence": []
+            },
+            {
+              "id": "PLAN-01.2",
+              "status": "queued",
+              "check": "Save/reuse fixed and percentage splits; verify deterministic rounding and sum equality",
+              "evidence": []
+            },
+            {
+              "id": "PLAN-01.3",
+              "status": "queued",
+              "check": "Edit or delete a template; preserve existing postings and preview any requested historical effect",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "UX-F19",
+          "title": "Refine advanced wealth and planning flows",
+          "status": "queued",
+          "accept": [
+            "Place manual valuations, reimbursements and reusable plans in grouped More rows.",
+            "Use separate short editors and clear valuation/receivable labels; do not invent live market feeds.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F19.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F19.2",
+              "status": "queued",
+              "check": "Place manual valuations, reimbursements and reusable plans in grouped More rows. Use separate short editors and clear valuation/receivable labels; do not invent live market feeds. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F19.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Keep advanced wealth tools out of daily entry.",
+      "designTicket": "UX-F19"
     },
     {
       "id": "F20",
@@ -1671,7 +2771,27 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Income, net spending, refunds, debt, categories and trends reconcile with confirmed ledger entries.",
             "Transfers, opening balances and forecasts are excluded where appropriate; zero/negative/missing-rate cases are explicit."
           ],
-          "note": "Static follow-up from LED-04: TransactionPage uses unchecked income-minus-expense and ReportsPage uses subtractExact without a visible overflow state. Extreme cross-account/report aggregate behavior must be reproduced under this existing ticket; no runtime failure is claimed from source inspection alone."
+          "note": "Static follow-up from LED-04: TransactionPage uses unchecked income-minus-expense and ReportsPage uses subtractExact without a visible overflow state. Extreme cross-account/report aggregate behavior must be reproduced under this existing ticket; no runtime failure is claimed from source inspection alone.",
+          "steps": [
+            {
+              "id": "REP-01.1",
+              "status": "queued",
+              "check": "Reconcile income/spending/refunds/debt/category totals against a fixed ledger",
+              "evidence": []
+            },
+            {
+              "id": "REP-01.2",
+              "status": "queued",
+              "check": "Apply date/account/category/tag scopes and drill down; exclude own transfers/openings/forecasts as defined",
+              "evidence": []
+            },
+            {
+              "id": "REP-01.3",
+              "status": "queued",
+              "check": "Check zero/negative/missing-rate states and restore scope after navigation",
+              "evidence": []
+            }
+          ]
         },
         {
           "id": "REP-02",
@@ -1680,6 +2800,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Exercise documented size/row limits, UTF-8, quoting, malformed rows, duplicate retries and picker cancellation.",
             "No partial financial commit or raw imported text in errors; exports preserve currency and report scope."
+          ],
+          "steps": [
+            {
+              "id": "REP-02.1",
+              "status": "queued",
+              "check": "Import a documented maximum-size UTF-8 CSV with quoted/newline fields and preview exact row counts",
+              "evidence": []
+            },
+            {
+              "id": "REP-02.2",
+              "status": "queued",
+              "check": "Reject malformed/oversized/duplicate input atomically; cancel and retry without partial money",
+              "evidence": []
+            },
+            {
+              "id": "REP-02.3",
+              "status": "queued",
+              "check": "Export the selected scope and re-import into an isolated wallet; reconcile native currencies and records",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1689,9 +2829,63 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Render and inspect Arabic shaping/RTL, exact totals, long labels, multi-page ranges and large reports.",
             "Test actual Android print/save providers, failure/cancel states and fonts; browser previews are not native PDF acceptance."
+          ],
+          "steps": [
+            {
+              "id": "REP-03.1",
+              "status": "queued",
+              "check": "Generate EN/AR multi-page PDFs with exact amounts, long labels and embedded fonts",
+              "evidence": []
+            },
+            {
+              "id": "REP-03.2",
+              "status": "queued",
+              "check": "Inspect actual pages for Arabic shaping, RTL, clipping, page breaks and totals",
+              "evidence": []
+            },
+            {
+              "id": "REP-03.3",
+              "status": "queued",
+              "check": "Use Android print/save, cancel and provider failure; retain the wallet and retryable state",
+              "evidence": []
+            }
           ]
+        },
+        {
+          "id": "UX-F20",
+          "title": "Refine statistics, CSV and PDF journeys",
+          "status": "queued",
+          "accept": [
+            "Lead with aligned totals and a readable graph; collapse optional filters while keeping selected scope visible.",
+            "Make CSV preview and PDF export show scope, counts and a clear next action without technical prose.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F20.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F20.2",
+              "status": "queued",
+              "check": "Lead with aligned totals and a readable graph; collapse optional filters while keeping selected scope visible. Make CSV preview and PDF export show scope, counts and a clear next action without technical prose. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F20.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Put report results before report controls.",
+      "designTicket": "UX-F20"
     },
     {
       "id": "F13",
@@ -1711,6 +2905,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "note": " ACC-02 core red01 retains an unresolved attached Arabic alias phrase: ببطاقة المشتريات. The explicit phrase control uses من بطاقة المشتريات; include the original natural phrasing in extraction/uncertainty measurement, without treating it as a passed alias case.",
           "evidence": [
             "docs/evidence/acc02-instruments/core-red-01.xml"
+          ],
+          "steps": [
+            {
+              "id": "NLU-01.1",
+              "status": "queued",
+              "check": "Prepare held-out exact-field truth for bilingual amounts/currencies/accounts/categories/dates",
+              "evidence": []
+            },
+            {
+              "id": "NLU-01.2",
+              "status": "queued",
+              "check": "Score each field and intent separately, including decimal and spoken numbers",
+              "evidence": []
+            },
+            {
+              "id": "NLU-01.3",
+              "status": "queued",
+              "check": "Check negated/planned/hypothetical/owed/already-recorded events never silently become confirmed money",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1720,6 +2934,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "A long diary can yield several linked drafts; “250, no, 150” produces one corrected candidate.",
             "Same-card references use relevant reviewed context; unresolved accounts or categories remain unknown."
+          ],
+          "steps": [
+            {
+              "id": "NLU-02.1",
+              "status": "queued",
+              "check": "Extract several events from one diary with source spans and independent candidates",
+              "evidence": []
+            },
+            {
+              "id": "NLU-02.2",
+              "status": "queued",
+              "check": "Apply within-sentence corrections such as 250, no, 150; retain one corrected candidate",
+              "evidence": []
+            },
+            {
+              "id": "NLU-02.3",
+              "status": "queued",
+              "check": "Resolve same-card context only when supported; leave conflicting account/category fields unknown",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1729,6 +2963,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Unsupported/ambiguous input cannot post silently; disabled confirmation cannot create money.",
             "Targeted edits and explicit supported-source opt-in are clear, with safe loading/error/undo states."
+          ],
+          "steps": [
+            {
+              "id": "NLU-03.1",
+              "status": "queued",
+              "check": "Open uncertain drafts and target only missing fields; disabled confirmation cannot post",
+              "evidence": []
+            },
+            {
+              "id": "NLU-03.2",
+              "status": "queued",
+              "check": "Confirm/save twice and exercise delayed/error/cancel states; assert one balanced journal",
+              "evidence": []
+            },
+            {
+              "id": "NLU-03.3",
+              "status": "queued",
+              "check": "Enable supported-source automation explicitly, then undo; preserve originals and learning consistency",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1742,9 +2996,63 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "note": "CARD03 native readback observes Expense-side evidence linked to a TRANSFER creates captureLearning for the selected category. Verify appropriate event-intent learning before accepting this ticket; no journal is changed.",
           "evidence": [
             "docs/evidence/card03-matching/visual-review-02.json"
+          ],
+          "steps": [
+            {
+              "id": "NLU-04.1",
+              "status": "queued",
+              "check": "Correct conflicting aliases and similar card suffixes; verify scoped learning",
+              "evidence": []
+            },
+            {
+              "id": "NLU-04.2",
+              "status": "queued",
+              "check": "Use one merchant for two categories and test later ambiguous text",
+              "evidence": []
+            },
+            {
+              "id": "NLU-04.3",
+              "status": "queued",
+              "check": "Undo a correction and change category metadata; assert prior ledger/history unchanged",
+              "evidence": []
+            }
           ]
+        },
+        {
+          "id": "UX-F13",
+          "title": "Refine local extraction UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Prioritize amount, currency, account and intent; reveal only missing or conflicting fields for correction.",
+            "Keep source evidence, duplicate warning, selected count and confirmation/undo clear with minimal typing.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F13.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F13.2",
+              "status": "queued",
+              "check": "Prioritize amount, currency, account and intent; reveal only missing or conflicting fields for correction. Keep source evidence, duplicate warning, selected count and confirmation/undo clear with minimal typing. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F13.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Use one Review inbox for every capture source.",
+      "designTicket": "UX-F13"
     },
     {
       "id": "F09",
@@ -1763,6 +3071,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           ],
           "evidence": [
             "docs/QA_RUNBOOK.md"
+          ],
+          "steps": [
+            {
+              "id": "SMS-01.1",
+              "status": "queued",
+              "check": "Run deliberate provider/broadcast prerequisites on the synthetic emulator",
+              "evidence": []
+            },
+            {
+              "id": "SMS-01.2",
+              "status": "queued",
+              "check": "Receive multipart and repeated receipts; reconstruct originals exactly once",
+              "evidence": []
+            },
+            {
+              "id": "SMS-01.3",
+              "status": "queued",
+              "check": "Compare unrelated provider rows before/after and inspect manifest for read/receive-only permissions",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1776,6 +3104,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "note": "PERM-03 synthetic emulator SMS date_sent is about1hour later than inbox date. Preserve this observed metadata; distinguish Android delivery/provider time from parsed receipt date in held-out date scoring. No phone/date/timezone qualification is inferred.",
           "evidence": [
             "docs/evidence/perm03-lifecycle/sms-provider-timestamps-01.log"
+          ],
+          "steps": [
+            {
+              "id": "SMS-02.1",
+              "status": "queued",
+              "check": "Hold out sanitized bank templates with financial-field truth independent of the parser",
+              "evidence": []
+            },
+            {
+              "id": "SMS-02.2",
+              "status": "queued",
+              "check": "Score amount versus balance, account, currency, merchant/category and date separately",
+              "evidence": []
+            },
+            {
+              "id": "SMS-02.3",
+              "status": "queued",
+              "check": "Inject failed/pending/OTP/marketing/balance-only examples; assert zero unintended postings",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1785,6 +3133,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Learn only scoped reviewed corrections; conflicts, unknown senders and changed templates go to Review.",
             "Auto-post requires explicit source opt-in and complete deterministic validation, with undo and originals."
+          ],
+          "steps": [
+            {
+              "id": "SMS-03.1",
+              "status": "queued",
+              "check": "Map a sender/card alias through Review and replay a known complete receipt",
+              "evidence": []
+            },
+            {
+              "id": "SMS-03.2",
+              "status": "queued",
+              "check": "Change template or introduce a conflict/unknown sender; require Review",
+              "evidence": []
+            },
+            {
+              "id": "SMS-03.3",
+              "status": "queued",
+              "check": "Opt in/out of trusted auto-save and undo a post; verify original source and exact ledger",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1800,6 +3168,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/PERM03_LIFECYCLE.md",
             "docs/evidence/perm03-lifecycle/sms-instrumentation-process-events-01.log",
             "docs/evidence/perm03-lifecycle/acceptance-01.json"
+          ],
+          "steps": [
+            {
+              "id": "SMS-04.1",
+              "status": "queued",
+              "check": "Deliver synthetic SMS while locked, backgrounded and after cold start",
+              "evidence": []
+            },
+            {
+              "id": "SMS-04.2",
+              "status": "queued",
+              "check": "Revoke/regrant permission and replay duplicate/multipart delivery; preserve unrelated provider rows",
+              "evidence": []
+            },
+            {
+              "id": "SMS-04.3",
+              "status": "queued",
+              "check": "Measure app parse latency separately from OS delivery and cross-source deduplication",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1813,9 +3201,57 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "note": "Current scope permits emulators only; physical installer acceptance is unavailable.",
           "evidence": [
             "docs/API_AND_COST_REVIEW.md"
+          ],
+          "steps": [
+            {
+              "id": "SMS-05.1",
+              "status": "queued",
+              "check": "Document the actual supported installer and restricted-permission policy",
+              "evidence": []
+            },
+            {
+              "id": "SMS-05.2",
+              "status": "queued",
+              "check": "On an authorized compatible device/install path, prove runtime read/receive grant and safe refusal without policy bypass",
+              "evidence": []
+            }
           ]
+        },
+        {
+          "id": "UX-F09",
+          "title": "Refine read-only financial sms UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Explain read-only access and sender/card mapping only where needed.",
+            "Present uncertain receipt fields and original text together; distinguish pending/failed/ignored messages.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F09.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F09.2",
+              "status": "queued",
+              "check": "Explain read-only access and sender/card mapping only where needed. Present uncertain receipt fields and original text together; distinguish pending/failed/ignored messages. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F09.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Keep SMS setup and review unobtrusive.",
+      "designTicket": "UX-F09"
     },
     {
       "id": "F11",
@@ -1846,6 +3282,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Verify checksum/size/license pins, each ABI and real native inference on the final candidate.",
             "The first voice screen has no hidden download/paid fallback and does not claim readiness after a build alone."
+          ],
+          "steps": [
+            {
+              "id": "MODEL-01.1",
+              "status": "queued",
+              "check": "Inspect exact final per-ABI model size/hash/license pins and total APK below 150000000 bytes",
+              "evidence": []
+            },
+            {
+              "id": "MODEL-01.2",
+              "status": "queued",
+              "check": "Launch offline from a fresh install and perform real native inference for both languages",
+              "evidence": []
+            },
+            {
+              "id": "MODEL-01.3",
+              "status": "queued",
+              "check": "Corrupt/fail readiness in an isolated fixture; show recoverable status without runtime download or paid fallback",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1855,6 +3311,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Require actual native graph/inference receipts, repeated reopen and safe unsupported-GPU fallback.",
             "Report quality and latency separately; keep Arabic CPU when its pinned runtime has no supported GPU backend."
+          ],
+          "steps": [
+            {
+              "id": "MODEL-02.1",
+              "status": "queued",
+              "check": "Run pinned CPU baseline and a supported GPU path with identical clips and backend receipts",
+              "evidence": []
+            },
+            {
+              "id": "MODEL-02.2",
+              "status": "queued",
+              "check": "Repeat open/close/cancel and unsupported-GPU fallback; preserve output correctness",
+              "evidence": []
+            },
+            {
+              "id": "MODEL-02.3",
+              "status": "queued",
+              "check": "Record actual latency/memory per backend; retain Arabic CPU unless its runtime supports verified GPU inference",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1865,9 +3341,63 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Execute both recognition paths on representative ARM64/low-end hardware and a real 16KB-page OS.",
             "Check memory, repeated open/close, cancellation, thermal and output correctness; packaging alignment alone is insufficient."
           ],
-          "note": "ARM64 is BUILD-ONLY. Current emulator-only scope cannot establish hardware acceptance."
+          "note": "ARM64 is BUILD-ONLY. Current emulator-only scope cannot establish hardware acceptance.",
+          "steps": [
+            {
+              "id": "MODEL-03.1",
+              "status": "queued",
+              "check": "Prepare authorized representative ARM64/low-memory and actual 16KB-kernel targets",
+              "evidence": []
+            },
+            {
+              "id": "MODEL-03.2",
+              "status": "queued",
+              "check": "Execute both recognizers with repeat open/close/cancel and output correctness controls",
+              "evidence": []
+            },
+            {
+              "id": "MODEL-03.3",
+              "status": "queued",
+              "check": "Measure memory/thermal behavior; keep this blocked while only x86/4KB emulators are available",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "UX-F11",
+          "title": "Refine bundled compact offline speech UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Replace model jargon with concise availability and recording guidance; no download controls for bundled assets.",
+            "Show a useful failure/retry state; disclose CPU/GPU diagnostics only in an optional detail view.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F11.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F11.2",
+              "status": "queued",
+              "check": "Replace model jargon with concise availability and recording guidance; no download controls for bundled assets. Show a useful failure/retry state; disclose CPU/GPU diagnostics only in an optional detail view. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F11.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Make bundled speech usable without a download wizard.",
+      "designTicket": "UX-F11"
     },
     {
       "id": "F12",
@@ -1883,6 +3413,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Use licensed/consented Egyptian Arabic, English and within-sentence mixtures, with separately written references and exact financial truth.",
             "Separate development samples from held-out tests and predeclare quality/control gates before model changes."
+          ],
+          "steps": [
+            {
+              "id": "ASR-01.1",
+              "status": "queued",
+              "check": "Acquire licensed/consented natural EN, Egyptian Arabic and within-sentence mixed recordings",
+              "evidence": []
+            },
+            {
+              "id": "ASR-01.2",
+              "status": "queued",
+              "check": "Write independent transcripts and exact financial truth; pin corpus hashes and split held-out data",
+              "evidence": []
+            },
+            {
+              "id": "ASR-01.3",
+              "status": "queued",
+              "check": "Predeclare exact-field quality/control thresholds and speed gates before evaluating a new variant",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1892,6 +3442,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Compare unchanged paired clips on the emulator, including mono-language controls and hallucination/number errors.",
             "Keep a change only for measured improvement without control regression, paid service, runtime download or an APK over 150 MB."
+          ],
+          "steps": [
+            {
+              "id": "ASR-02.1",
+              "status": "queued",
+              "check": "Run unchanged paired held-out clips on baseline and one compact candidate",
+              "evidence": []
+            },
+            {
+              "id": "ASR-02.2",
+              "status": "queued",
+              "check": "Compare field errors, hallucinations, monolingual controls and p50/p95 latency",
+              "evidence": []
+            },
+            {
+              "id": "ASR-02.3",
+              "status": "queued",
+              "check": "Keep only measured improvement meeting declared gates and sub150MB/offline constraints; retain rejected outputs",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1901,6 +3471,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Measure cold/warm p50/p95/failures separately: transcript stretch 2s, settled-clause draft 3s, stop-to-review 5s.",
             "Current 4–8 second windows do not satisfy the 2s stretch target; do not hide backlog behind a timeout."
+          ],
+          "steps": [
+            {
+              "id": "ASR-03.1",
+              "status": "queued",
+              "check": "Timestamp audio arrival, partial transcript, settled clause, draft and stop-to-review independently",
+              "evidence": []
+            },
+            {
+              "id": "ASR-03.2",
+              "status": "queued",
+              "check": "Run cold/warm repetitions and report p50/p95, failure count and backlog",
+              "evidence": []
+            },
+            {
+              "id": "ASR-03.3",
+              "status": "queued",
+              "check": "Compare with 2s partial stretch, 3s settled-clause and 5s stop targets; record misses without hiding timeout results",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1911,7 +3501,27 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Measure exact fields, latency, memory, backlog, battery/thermal and recovery across realistic long recordings.",
             "Demonstrate sustained processing or honest deferred-processing behavior, with no acknowledged chunk loss."
           ],
-          "note": "Emulator stress is useful but cannot qualify phone thermal/battery or low-end performance."
+          "note": "Emulator stress is useful but cannot qualify phone thermal/battery or low-end performance.",
+          "steps": [
+            {
+              "id": "ASR-04.1",
+              "status": "queued",
+              "check": "Run a natural 5-minute hardware control before longer sessions",
+              "evidence": []
+            },
+            {
+              "id": "ASR-04.2",
+              "status": "queued",
+              "check": "Complete 30/60/120-minute sessions one at a time with lock/call/recovery events",
+              "evidence": []
+            },
+            {
+              "id": "ASR-04.3",
+              "status": "queued",
+              "check": "Report exact-field accuracy, backlog, memory, battery/thermal and acknowledged audio retention for each duration",
+              "evidence": []
+            }
+          ]
         },
         {
           "id": "ASR-05",
@@ -1925,9 +3535,63 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/QA04_MOONSHINE.md",
             "docs/QA04_DUAL_SPEECH.md",
             "docs/QA04_FINETUNED_SMALL.md"
+          ],
+          "steps": [
+            {
+              "id": "ASR-05.1",
+              "status": "queued",
+              "check": "Pin baseline/candidate model/runtime/corpus/scorer versions and raw outputs",
+              "evidence": []
+            },
+            {
+              "id": "ASR-05.2",
+              "status": "queued",
+              "check": "Test scorer normalization, empty outputs, missing fields and hallucinated values",
+              "evidence": []
+            },
+            {
+              "id": "ASR-05.3",
+              "status": "queued",
+              "check": "Archive rejected experiments and reproduce one result; never substitute host-only or short-clip timing for hardware acceptance",
+              "evidence": []
+            }
           ]
+        },
+        {
+          "id": "UX-F12",
+          "title": "Refine bilingual speech accuracy and speed UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Highlight unresolved financial fields and let users replay the relevant original segment.",
+            "Show processing progress honestly and make corrections quick; never show an invented accuracy percentage.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F12.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F12.2",
+              "status": "queued",
+              "check": "Highlight unresolved financial fields and let users replay the relevant original segment. Show processing progress honestly and make corrections quick; never show an invented accuracy percentage. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F12.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Communicate speech uncertainty without false confidence.",
+      "designTicket": "UX-F12"
     },
     {
       "id": "F10",
@@ -1943,6 +3607,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "User-started microphone service, notification actions and UI reflect actual capture/processing states.",
             "Pause/resume preserves segment offsets and originals; cancellation creates no financial record."
+          ],
+          "steps": [
+            {
+              "id": "VOICE-01.1",
+              "status": "queued",
+              "check": "Start actual capture and verify foreground notification plus incremental transcript/drafts",
+              "evidence": []
+            },
+            {
+              "id": "VOICE-01.2",
+              "status": "queued",
+              "check": "Pause/resume and compare encrypted segment offsets and originals",
+              "evidence": []
+            },
+            {
+              "id": "VOICE-01.3",
+              "status": "queued",
+              "check": "Stop/cancel through UI and notification; assert truthful processing state and no unwanted money",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1952,6 +3636,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Exercise backgrounding, screen lock, microphone competition/calls, one-time permission expiry and revocation.",
             "Capture safely stops or recovers without acknowledged audio loss, duplicate candidates or misleading Ready state."
+          ],
+          "steps": [
+            {
+              "id": "VOICE-02.1",
+              "status": "queued",
+              "check": "Background/lock an active session and return; compare acknowledged segment continuity",
+              "evidence": []
+            },
+            {
+              "id": "VOICE-02.2",
+              "status": "queued",
+              "check": "Interrupt with microphone contention/call and expire one-time access",
+              "evidence": []
+            },
+            {
+              "id": "VOICE-02.3",
+              "status": "queued",
+              "check": "Revoke/regrant access; require safe stop/retry without duplicate drafts or false Ready",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1975,6 +3679,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Kill during real capture and processing; restart with persisted acknowledgements and bounded backlog.",
             "Low storage, interrupted writes and cancellation fail visibly without an arbitrary recording-duration cap."
+          ],
+          "steps": [
+            {
+              "id": "VOICE-03.1",
+              "status": "queued",
+              "check": "Kill during live capture and separately during processing; compare acknowledged chunks after restart",
+              "evidence": []
+            },
+            {
+              "id": "VOICE-03.2",
+              "status": "queued",
+              "check": "Apply controlled low storage/interrupted writes on an isolated synthetic target",
+              "evidence": []
+            },
+            {
+              "id": "VOICE-03.3",
+              "status": "queued",
+              "check": "Cancel with backlog; verify bounded resources, truthful deferred work and no arbitrary duration limit",
+              "evidence": []
+            }
           ]
         },
         {
@@ -1984,9 +3708,63 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Edit drafts while preserving original transcript/audio revisions and posted-entry history.",
             "Playback, evidence deletion/retention and backup inclusion respect user choices and current references."
+          ],
+          "steps": [
+            {
+              "id": "VOICE-04.1",
+              "status": "queued",
+              "check": "Edit transcript/candidates while retaining original revisions and posted history",
+              "evidence": []
+            },
+            {
+              "id": "VOICE-04.2",
+              "status": "queued",
+              "check": "Play retained evidence and seek across segment boundaries",
+              "evidence": []
+            },
+            {
+              "id": "VOICE-04.3",
+              "status": "queued",
+              "check": "Change retention/delete linked evidence with explicit impact; verify backup inclusion and no dangling references",
+              "evidence": []
+            }
           ]
+        },
+        {
+          "id": "UX-F10",
+          "title": "Refine long voice capture and recovery UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Keep record/pause/stop, elapsed time and actual capture state visible; move technical details behind disclosure.",
+            "Separate live transcript, draft count and processing backlog; provide clear review/playback/recovery actions.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F10.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F10.2",
+              "status": "queued",
+              "check": "Keep record/pause/stop, elapsed time and actual capture state visible; move technical details behind disclosure. Separate live transcript, draft count and processing backlog; provide clear review/playback/recovery actions. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F10.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Make the diary feel like a recorder, not a setup form.",
+      "designTicket": "UX-F10"
     },
     {
       "id": "F21",
@@ -2002,6 +3780,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Export encrypted records with optional original audio/images and accurate format/date/count/size information.",
             "Use the system picker, no broad files permission; audio defaults and inclusion consent are clear."
+          ],
+          "steps": [
+            {
+              "id": "BKP-01.1",
+              "status": "queued",
+              "check": "Export records with and without optional audio/images through DocumentsUI",
+              "evidence": []
+            },
+            {
+              "id": "BKP-01.2",
+              "status": "queued",
+              "check": "Inspect authenticated format/date/count/size metadata without exposing secrets",
+              "evidence": []
+            },
+            {
+              "id": "BKP-01.3",
+              "status": "queued",
+              "check": "Cancel/fail the picker and retry; verify no broad permission or orphaned plaintext",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2011,6 +3809,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Reject incorrect secrets, truncation, reordered frames, damaged hashes and unsupported schemas before changing live data.",
             "Validate references, balanced postings, counts and audio timelines; wipe temporary plaintext/key buffers."
+          ],
+          "steps": [
+            {
+              "id": "BKP-02.1",
+              "status": "queued",
+              "check": "Reject wrong secret, truncated/reordered/corrupt frames and future schema before live writes",
+              "evidence": []
+            },
+            {
+              "id": "BKP-02.2",
+              "status": "queued",
+              "check": "Validate reference integrity, balanced postings, counts and audio timelines",
+              "evidence": []
+            },
+            {
+              "id": "BKP-02.3",
+              "status": "queued",
+              "check": "Compare full destination fingerprint after each refusal and inspect temporary-file/key-buffer cleanup",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2020,6 +3838,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Restore with only the recovery secret into an independently keyed emulator/device, including original evidence and custom icons.",
             "Reauthorize Drive, reset device lock/schedules appropriately and preserve the destination's data on failure."
+          ],
+          "steps": [
+            {
+              "id": "BKP-03.1",
+              "status": "queued",
+              "check": "Create an independently keyed fresh install and supply only encrypted archive plus recovery secret",
+              "evidence": []
+            },
+            {
+              "id": "BKP-03.2",
+              "status": "queued",
+              "check": "Restore ledger, original evidence, icons and metadata; independently compare exact invariants",
+              "evidence": []
+            },
+            {
+              "id": "BKP-03.3",
+              "status": "queued",
+              "check": "Verify Drive reauthorization, device lock/schedule reset, wrong-secret safety and cold persistence",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2029,6 +3867,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Writes during validation cannot be lost; staging/commit interruption leaves either the prior valid wallet or the fully restored one.",
             "No destructive migration, stale ingestion checkpoint or duplicate scheduled payment after restore."
+          ],
+          "steps": [
+            {
+              "id": "BKP-04.1",
+              "status": "queued",
+              "check": "Write a new entry during restore validation; ensure commit cannot silently discard it",
+              "evidence": []
+            },
+            {
+              "id": "BKP-04.2",
+              "status": "queued",
+              "check": "Interrupt before staging commit and during atomic replacement on an isolated target",
+              "evidence": []
+            },
+            {
+              "id": "BKP-04.3",
+              "status": "queued",
+              "check": "Restart and require complete old or complete new wallet; replay ingestion/scheduling without duplicate money",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2038,6 +3896,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Calibrate and review the implemented PBKDF2 framing against the specification's memory-hard-KDF recommendation; document the justified choice or a versioned compatible change.",
             "Verify save/confirm guidance, lost-secret behavior, large archives and backward format support without resetting the signer or wallet key."
+          ],
+          "steps": [
+            {
+              "id": "BKP-05.1",
+              "status": "queued",
+              "check": "Review existing KDF/frame parameters against threat model and low-memory constraints; document measured cost",
+              "evidence": []
+            },
+            {
+              "id": "BKP-05.2",
+              "status": "queued",
+              "check": "Verify secret creation/confirmation, wrong/lost-secret guidance and no wallet-key reset",
+              "evidence": []
+            },
+            {
+              "id": "BKP-05.3",
+              "status": "queued",
+              "check": "If format changes are justified, test versioned backward restore and large archives before shipping",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2055,8 +3933,42 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/dev22-fresh/acceptance-02.json",
             "docs/evidence/dev22-fresh/audio-comparison-01.json"
           ]
+        },
+        {
+          "id": "UX-F21",
+          "title": "Refine encrypted portable backup and recovery UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Use one backup format with clear contents, date and size; separate secret setup from file selection.",
+            "Show restore impact and wrong-secret/corrupt-file feedback before replacement, with accessible retry/cancel.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F21.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F21.2",
+              "status": "queued",
+              "check": "Use one backup format with clear contents, date and size; separate secret setup from file selection. Show restore impact and wrong-secret/corrupt-file feedback before replacement, with accessible retry/cancel. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F21.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Make recovery understandable before a problem occurs.",
+      "designTicket": "UX-F21"
     },
     {
       "id": "F23",
@@ -2159,6 +4071,20 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/qa09b-ime-control/compose-text-actions-bytecode-01.txt",
             "docs/QA09B_IME_CONTROL.md",
             "docs/evidence/qa09b-ime-control/acceptance-01.json"
+          ],
+          "steps": [
+            {
+              "id": "QA-09B-IME1.1",
+              "status": "queued",
+              "check": "Reproduce the original 15-second backup keyboard condition with exact focus/insets",
+              "evidence": []
+            },
+            {
+              "id": "QA-09B-IME1.2",
+              "status": "queued",
+              "check": "Fix only an observed cause and rerun the same oracle plus relevant native/locale controls",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2388,6 +4314,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/clean01-export/postflight-focused-01.json",
             "docs/evidence/clean01-export/postflight-large-01.json",
             "docs/evidence/clean01-export/ui-read-refusal-01.json"
+          ],
+          "steps": [
+            {
+              "id": "CLEAN-01.1",
+              "status": "queued",
+              "check": "Enumerate local staging ownership and current lock order for upload, picker and live voice",
+              "evidence": []
+            },
+            {
+              "id": "CLEAN-01.2",
+              "status": "queued",
+              "check": "Interrupt owned operations before and after commit; clean only proven abandoned encrypted staging",
+              "evidence": []
+            },
+            {
+              "id": "CLEAN-01.3",
+              "status": "queued",
+              "check": "Preserve active/unknown/committed audio, secrets and external files; independently compare full wallet/file manifests",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2533,8 +4479,42 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           ],
           "scope": "Development25 exact source patch/frozen debug APK on synthetic API36x86/4KB emulator. Owning failed-create cleanup plus selected upload contracts and EN/AR dark normal-font Maestro only. No signed25, ARM, historical-orphan or release acceptance.",
           "note": "Retained24 baseline0/1 leaves new payload. Corrected25 native1/1 in1.026s covers invalid folder/epoch/date with existing file hashes/full ledger fingerprint preserved. Selected upload30/30 in44.266s, explicit restart phases excluded; unchanged Maestro1/1 in42s/two original images reviewed. Build2m55s/core144reused/app29executed/lint0errors24warnings/debug/test/R8, unsigned ARM137726125/x86138910524bytes,11ELF/ZIP16KB/37unchanged native-assets each. Independent review no scopedP1/P2. Published24 unchanged."
+        },
+        {
+          "id": "UX-F23",
+          "title": "Refine durable backup jobs and safe staging cleanup UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Show resumable progress with clear Resume/Cancel and truthful completion state.",
+            "Distinguish cancelled/interrupted/failed from a verified copy; keep internal checkpoint paths hidden.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F23.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F23.2",
+              "status": "queued",
+              "check": "Show resumable progress with clear Resume/Cancel and truthful completion state. Distinguish cancelled/interrupted/failed from a verified copy; keep internal checkpoint paths hidden. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F23.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Make interrupted backups recoverable without technical jargon.",
+      "designTicket": "UX-F23"
     },
     {
       "id": "F24",
@@ -2550,6 +4530,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Test biometric/device-lock flow, background/recent-task screenshots, rotation and external picker/auth return in EN/AR/themes.",
             "Unattended allowed ingestion does not prompt biometrics for every write or bypass the UI lock."
+          ],
+          "steps": [
+            {
+              "id": "SEC-01.1",
+              "status": "queued",
+              "check": "Lock/unlock and inspect screenshot/recent-task protection in both themes/languages",
+              "evidence": []
+            },
+            {
+              "id": "SEC-01.2",
+              "status": "queued",
+              "check": "Return from chooser/auth after background, rotation and process recreation; verify intended lock boundary",
+              "evidence": []
+            },
+            {
+              "id": "SEC-01.3",
+              "status": "queued",
+              "check": "Receive permitted background input while locked; require no UI bypass or biometric prompt per database write",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2594,6 +4594,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/sec02-reopen/postflight-01.json",
             "docs/evidence/sec02-reopen/review-01.json",
             "docs/evidence/sec02-reopen/acceptance-01.json"
+          ],
+          "steps": [
+            {
+              "id": "SEC-02.1",
+              "status": "queued",
+              "check": "Remove/invalidate the test key with an existing encrypted wallet; require safe refusal without replacement",
+              "evidence": []
+            },
+            {
+              "id": "SEC-02.2",
+              "status": "queued",
+              "check": "Exercise supported recovery with an independent secret and preserve original encrypted bytes on failure",
+              "evidence": []
+            },
+            {
+              "id": "SEC-02.3",
+              "status": "queued",
+              "check": "Verify durable key/database markers and restart at each creation boundary",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2603,6 +4623,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Observe no SMS/audio/transcript/ledger egress except explicit encrypted backup; no raw financial telemetry, tokens or secrets in logs/Git.",
             "Exclude device-bound data from generic Android backup; SMS/model/image/CSV content cannot execute instructions, tools or payments."
+          ],
+          "steps": [
+            {
+              "id": "SEC-03.1",
+              "status": "queued",
+              "check": "Capture synthetic network traffic for normal use, FX, speech and explicit encrypted backup",
+              "evidence": []
+            },
+            {
+              "id": "SEC-03.2",
+              "status": "queued",
+              "check": "Inspect logs, exports, Android backup rules and Git for raw financial data/tokens/key material",
+              "evidence": []
+            },
+            {
+              "id": "SEC-03.3",
+              "status": "queued",
+              "check": "Feed malicious imported text/filenames and deep links; require bounded parsing with no execution or unauthorized file access",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2616,9 +4656,63 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "evidence": [
             "docs/QA04_HYBRID_BUNDLED.md",
             "docs/DEV17_VALIDATION.md"
+          ],
+          "steps": [
+            {
+              "id": "SEC-04.1",
+              "status": "queued",
+              "check": "Preserve historical loss evidence and reproduce only on an isolated synthetic wallet",
+              "evidence": []
+            },
+            {
+              "id": "SEC-04.2",
+              "status": "queued",
+              "check": "Inject process/write faults with actual production WAL/synchronous settings",
+              "evidence": []
+            },
+            {
+              "id": "SEC-04.3",
+              "status": "queued",
+              "check": "Assert exact committed-entry/key invariants after restart; keep the causal finding open unless reproduced and explained",
+              "evidence": []
+            }
           ]
+        },
+        {
+          "id": "UX-F24",
+          "title": "Refine privacy UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Group lock, screen privacy and evidence retention with concise consequences and current state.",
+            "Provide a calm key-loss/recovery screen that never offers a destructive reset as the default.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F24.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F24.2",
+              "status": "queued",
+              "check": "Group lock, screen privacy and evidence retention with concise consequences and current state. Provide a calm key-loss/recovery screen that never offers a destructive reset as the default. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F24.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Make privacy controls clear and predictable.",
+      "designTicket": "UX-F24"
     },
     {
       "id": "F25",
@@ -2719,6 +4813,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/job01-worker-secret/review-evidence-03.json",
             "docs/evidence/job01-worker-secret/acceptance-03.json",
             "docs/evidence/job01-worker-secret/maestro-backup-03.xml"
+          ],
+          "steps": [
+            {
+              "id": "JOB-01.1",
+              "status": "queued",
+              "check": "Exercise each documented backup cadence and home-timezone/DST boundary",
+              "evidence": []
+            },
+            {
+              "id": "JOB-01.2",
+              "status": "queued",
+              "check": "Delay/reboot/retry work, disable/change schedule and switch account; assert correct generation and no duplicate backup",
+              "evidence": []
+            },
+            {
+              "id": "JOB-01.3",
+              "status": "queued",
+              "check": "Restore and reconnect; require one current catch-up backup without stale pruning or silent auto-authorization",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2754,6 +4868,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "API33+ denial/revocation leaves in-app reminders available, with EN/AR channel/title/action text.",
             "Lockscreen content respects privacy, reminders deduplicate and no engagement spam or notification-listener abuse occurs."
+          ],
+          "steps": [
+            {
+              "id": "JOB-02.1",
+              "status": "queued",
+              "check": "Request/deny/revoke API33 notification permission and verify in-app reminders remain",
+              "evidence": []
+            },
+            {
+              "id": "JOB-02.2",
+              "status": "queued",
+              "check": "Inspect localized channels/actions/content with lock/hidden-amount privacy",
+              "evidence": []
+            },
+            {
+              "id": "JOB-02.3",
+              "status": "queued",
+              "check": "Retry and cross due boundaries; assert deduplication and no notification spam",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2763,6 +4897,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Check double taps, cancel, delayed/failed work, no-data state and actual success for each native action.",
             "No stale banners, misleading Ready/completed state, hidden broad permission or unbounded retry loop."
+          ],
+          "steps": [
+            {
+              "id": "JOB-03.1",
+              "status": "queued",
+              "check": "Inventory every asynchronous user action and its idle/loading/empty/error/success states",
+              "evidence": []
+            },
+            {
+              "id": "JOB-03.2",
+              "status": "queued",
+              "check": "Inject delay/failure then double-tap, cancel, leave and return; verify one action and no stale feedback",
+              "evidence": []
+            },
+            {
+              "id": "JOB-03.3",
+              "status": "queued",
+              "check": "Verify recovery instructions, bounded retries and truthful readiness without broad permission requests",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2775,6 +4929,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           ],
           "evidence": [
             "docs/API_AND_COST_REVIEW.md"
+          ],
+          "steps": [
+            {
+              "id": "COST-01.1",
+              "status": "queued",
+              "check": "Inventory exact dependency/model/font/icon versions, hashes, sources and licenses",
+              "evidence": []
+            },
+            {
+              "id": "COST-01.2",
+              "status": "queued",
+              "check": "Verify current official Drive/FX terms, quotas, attribution and distribution requirements",
+              "evidence": []
+            },
+            {
+              "id": "COST-01.3",
+              "status": "queued",
+              "check": "Include required notices and privacy disclosures in the final APK; confirm no mandatory paid service or billing activation",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2807,8 +4981,42 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             ".maestro/job01-interrupted-schedule.yaml"
           ],
           "scope": "Unpublished22, source02/test-only producer and unchanged C1 production APK hashes. Injected orphan state plus real dedicated-emulator process stop/start; no real Enable crash boundary or powerloss acceptance."
+        },
+        {
+          "id": "UX-F25",
+          "title": "Refine background schedules UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Use simple cadence choices with next expected run and an optional custom schedule editor.",
+            "Keep useful in-app status when notifications are denied and show actionable failures without repeat banners.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F25.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F25.2",
+              "status": "queued",
+              "check": "Use simple cadence choices with next expected run and an optional custom schedule editor. Keep useful in-app status when notifications are denied and show actionable failures without repeat banners. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F25.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Keep background settings and feedback quiet.",
+      "designTicket": "UX-F25"
     },
     {
       "id": "F22",
@@ -2828,6 +5036,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "note": "Owner asked to leave Google until last; use an existing signed-in account when accessible. A ChatGPT Drive connection is not native registration.",
           "evidence": [
             "docs/OAUTH_SETUP.md"
+          ],
+          "steps": [
+            {
+              "id": "QA-05A.1",
+              "status": "queued",
+              "check": "Validate native package/owner SHA1/drive.file against owner-controlled Cloud registration and consent",
+              "evidence": []
+            },
+            {
+              "id": "QA-05A.2",
+              "status": "queued",
+              "check": "On a Play-services target, exercise real Connect, cancel, classified failure and expired authorization",
+              "evidence": []
+            },
+            {
+              "id": "QA-05A.3",
+              "status": "queued",
+              "check": "Record sanitized configuration/result evidence; no client secret, billing or connector-based substitute",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2838,7 +5066,27 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Find copies creates/reuses the app-marked folder using the current account, without trusting another account's cached folder ID.",
             "Account switch, cancellation and stale route feedback behave correctly; unrelated/root legacy files remain untouched."
           ],
-          "note": "Fake HTTP contracts pass in selected regression, but live OAuth/service behavior remains unverified."
+          "note": "Fake HTTP contracts pass in selected regression, but live OAuth/service behavior remains unverified.",
+          "steps": [
+            {
+              "id": "QA-05B.1",
+              "status": "queued",
+              "check": "Find copies with no app-marked folder; create once and reuse on next call",
+              "evidence": []
+            },
+            {
+              "id": "QA-05B.2",
+              "status": "queued",
+              "check": "Switch Google account and repeat listing; reject stale folder/account cache",
+              "evidence": []
+            },
+            {
+              "id": "QA-05B.3",
+              "status": "queued",
+              "check": "Preserve same-name unrelated folders and legacy root backups through cancel/retry",
+              "evidence": []
+            }
+          ]
         },
         {
           "id": "QA-05C",
@@ -2847,6 +5095,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Download and SHA-verify the newly uploaded encrypted copy before success or retention.",
             "Keep the newest three verified supported app copies; never delete unrelated, unverified, unknown-format or legacy-root files."
+          ],
+          "steps": [
+            {
+              "id": "QA-05C.1",
+              "status": "queued",
+              "check": "Upload encrypted backup, download it and compare cryptographic hash before declaring success",
+              "evidence": []
+            },
+            {
+              "id": "QA-05C.2",
+              "status": "queued",
+              "check": "Add more than three verified supported copies; keep deterministic newest three",
+              "evidence": []
+            },
+            {
+              "id": "QA-05C.3",
+              "status": "queued",
+              "check": "Inject unknown/legacy/unverified formats and failed hash verification; assert none are pruned",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2856,9 +5124,63 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Test token revocation/expiry, offline/429/full user storage, cancellation and bounded recovery without losing old copies.",
             "Restore on an independent installation with the recovery secret, without plaintext wallet keys or hidden paid services."
+          ],
+          "steps": [
+            {
+              "id": "QA-05D.1",
+              "status": "queued",
+              "check": "Exercise real offline/revocation/429/full-storage/cancel with bounded recoverable feedback",
+              "evidence": []
+            },
+            {
+              "id": "QA-05D.2",
+              "status": "queued",
+              "check": "Interrupt/resume upload across process death and account change without finalizing stale work",
+              "evidence": []
+            },
+            {
+              "id": "QA-05D.3",
+              "status": "queued",
+              "check": "Download and restore on an independently keyed install using only the recovery secret; verify no plaintext wallet key leaves device",
+              "evidence": []
+            }
           ]
+        },
+        {
+          "id": "UX-F22",
+          "title": "Refine native google drive connection and copies UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Show account, connection state, latest verified backup and one Back up now action.",
+            "List copies by date/size and identify restore; explain account switch, empty/offline/full states briefly.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F22.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F22.2",
+              "status": "queued",
+              "check": "Show account, connection state, latest verified backup and one Back up now action. List copies by date/size and identify restore; explain account switch, empty/offline/full states briefly. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F22.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Make Drive backup a small optional connection flow.",
+      "designTicket": "UX-F22"
     },
     {
       "id": "F26",
@@ -2874,6 +5196,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "accept": [
             "Follow explicit QA_RUNBOOK prerequisites for SMS, upgrades, large text and second-device phases; do not blindly run all instrumentation.",
             "Require completed runner/JUnit counts, exact ledger checks, inspected native screenshots and retained failures for the final candidate."
+          ],
+          "steps": [
+            {
+              "id": "QA-MATRIX-01.1",
+              "status": "queued",
+              "check": "Select prerequisite-safe phases from QA_RUNBOOK for the exact candidate",
+              "evidence": []
+            },
+            {
+              "id": "QA-MATRIX-01.2",
+              "status": "queued",
+              "check": "Run JVM/lint/builds and selected native/Maestro phases; require completed runner counts and independent runtime logs",
+              "evidence": []
+            },
+            {
+              "id": "QA-MATRIX-01.3",
+              "status": "queued",
+              "check": "Reconcile coverage, original screenshots and unresolved failures against every mandatory ticket without transferring old passes",
+              "evidence": []
+            }
           ]
         },
         {
@@ -2884,7 +5226,27 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Exercise minimum Android9, Android16, target ARM64 and real16KB-page execution; separate debug and minified release results.",
             "Confirm startup, permissions, cryptography, native models and restore on each supported target."
           ],
-          "note": "Emulators can cover OS cases; actual ARM/16KB hardware gates remain outside current scope."
+          "note": "Emulators can cover OS cases; actual ARM/16KB hardware gates remain outside current scope.",
+          "steps": [
+            {
+              "id": "QA-MATRIX-02.1",
+              "status": "queued",
+              "check": "Pin supported minAPI/currentAPI, ABIs and actual 4KB/16KB kernel targets",
+              "evidence": []
+            },
+            {
+              "id": "QA-MATRIX-02.2",
+              "status": "queued",
+              "check": "Execute startup, permission, crypto, model and restore paths on debug and minified builds",
+              "evidence": []
+            },
+            {
+              "id": "QA-MATRIX-02.3",
+              "status": "queued",
+              "check": "Record unsupported targets as blocked; packaging alignment alone cannot satisfy runtime compatibility",
+              "evidence": []
+            }
+          ]
         },
         {
           "id": "PERF-01",
@@ -2923,9 +5285,63 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/led04-stress/scale-memory-ar-07.txt",
             "docs/evidence/led04-stress/scale-gfx-en-07.txt",
             "docs/evidence/led04-stress/scale-gfx-ar-07.txt"
+          ],
+          "steps": [
+            {
+              "id": "PERF-01.1",
+              "status": "queued",
+              "check": "Seed a declared large synthetic wallet and measure navigation, commit and report paths",
+              "evidence": []
+            },
+            {
+              "id": "PERF-01.2",
+              "status": "queued",
+              "check": "Measure SMS/backlog throughput with p50/p95, failures and peak memory, one heavy job at a time",
+              "evidence": []
+            },
+            {
+              "id": "PERF-01.3",
+              "status": "queued",
+              "check": "Separate emulator/backend/hardware results and investigate existing stalls; do not use timeout extension as an improvement",
+              "evidence": []
+            }
           ]
+        },
+        {
+          "id": "UX-F26",
+          "title": "Make the visual QA coverage clear and reviewable",
+          "status": "queued",
+          "accept": [
+            "Use a route/state screenshot contact sheet and actual journeys, not a new diagnostics screen for users.",
+            "Record observable visual defects and exact before/after results; keep performance/debug data in QA evidence.",
+            "Use actual native APK originals and real journeys to cover all feature surfaces, including completed features; record missing states and unresolved findings without creating a new in-app QA screen."
+          ],
+          "steps": [
+            {
+              "id": "UX-F26.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F26.2",
+              "status": "queued",
+              "check": "Use a route/state screenshot contact sheet and actual journeys, not a new diagnostics screen for users. Record observable visual defects and exact before/after results; keep performance/debug data in QA evidence. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F26.3",
+              "status": "queued",
+              "check": "Verify the route/state matrix links to original screenshots and interaction evidence with exact build identities; clearly distinguish covered, missing and blocked cases.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Review the real product, including completed features.",
+      "designTicket": "UX-F26"
     },
     {
       "id": "F27",
@@ -3016,6 +5432,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "evidence": [
             "docs/RELEASE_GATES.md",
             "docs/DEVICE_ACCEPTANCE.md"
+          ],
+          "steps": [
+            {
+              "id": "REL-FINAL.1",
+              "status": "queued",
+              "check": "Reconcile every required functional/design/security/compatibility/live-service gate on one immutable candidate",
+              "evidence": []
+            },
+            {
+              "id": "REL-FINAL.2",
+              "status": "queued",
+              "check": "Verify signer/version/schema, sub150MB packaging, same-signer preserved update and independent encrypted recovery",
+              "evidence": []
+            },
+            {
+              "id": "REL-FINAL.3",
+              "status": "queued",
+              "check": "Confirm licenses/privacy/distribution, exact downloadable hashes and owner approval before any final-release label",
+              "evidence": []
+            }
           ]
         },
         {
@@ -3087,10 +5523,105 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           ],
           "scope": "Pinned owner-signed24/code5666a99/qualification49ed2b8, bounded synthetic API36x86/4KB update and local recovery; exact four private TEST asset downloads verified. ARM BUILD-ONLY; no production acceptance.",
           "note": "Private experimental prerelease24 published. Both APKs and both metadata files actually downloaded; exact sizes/SHA256, author/uploader, private visibility, body and tag verified. Consumer ARM137791484/x86138975195bytes. Signed24 results are independent of the working25 cleanup candidate."
+        },
+        {
+          "id": "REL-NEXT",
+          "title": "Qualify and deliver the next owner-signed TEST update",
+          "status": "queued",
+          "accept": [
+            "Use an unused monotonic build identity and the pinned owner certificate; verify package, schema, hashes, native/ZIP alignment and each consumer APK below 150000000 bytes.",
+            "Back up the synthetic owner-signed test wallet, update with install -r, verify preserved data and independent encrypted recovery on the exact candidate; never clear or uninstall to hide failure.",
+            "Publish only an explicitly labelled private TEST with exact passed/failed/blocked gates and verified downloadable hashes; never overwrite an existing tag or claim final acceptance."
+          ],
+          "steps": [
+            {
+              "id": "REL-NEXT.1",
+              "status": "queued",
+              "check": "Freeze the selected coherent source commit and run required build/static/package checks; record exact per-ABI identities.",
+              "evidence": []
+            },
+            {
+              "id": "REL-NEXT.2",
+              "status": "queued",
+              "check": "Run same-owner-signer preserved update, minified smoke and independent recovery on authorized synthetic emulators; retain any failures.",
+              "evidence": []
+            },
+            {
+              "id": "REL-NEXT.3",
+              "status": "queued",
+              "check": "Verify owner GitHub identity/private destination, publish the TEST artifacts, download and compare hashes, and update user-facing release notes.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "Development25 is currently unpublished. Historical REL-24 is not reused. This is a test-delivery gate, not permission to bypass REL-FINAL."
+        },
+        {
+          "id": "UX-F27",
+          "title": "Make TEST delivery and update guidance clear",
+          "status": "queued",
+          "accept": [
+            "Give the user a concise TEST/final label, version, size, checksum and plain-language known limits.",
+            "Provide understandable update/recovery instructions and verify the actual download; no marketing claims of perfection.",
+            "Inspect the actual release page and downloaded artifact metadata; verify readable TEST/final labels, working links, correct version/size/SHA256 and plain-language update/recovery guidance. Native app acceptance remains in REL-NEXT/REL-FINAL."
+          ],
+          "steps": [
+            {
+              "id": "UX-F27.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F27.2",
+              "status": "queued",
+              "check": "Give the user a concise TEST/final label, version, size, checksum and plain-language known limits. Provide understandable update/recovery instructions and verify the actual download; no marketing claims of perfection. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F27.3",
+              "status": "queued",
+              "check": "Open the actual delivery page, verify labels and keyboard-accessible download links, then compare downloaded bytes and metadata with the qualified APK. Record TEST limitations explicitly.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
         }
-      ]
+      ],
+      "simplify": "Make installation and release status unambiguous.",
+      "designTicket": "UX-F27"
     }
-  ]
+  ],
+  "review": {
+    "date": "2026-10-26",
+    "summary": "All 27 features reviewed against design 3.3 and subsequent user requirements. Preserve 128 existing ticket identities and all historical acceptance; add 26 per-feature design tickets and one next-TEST delivery gate. Planning coverage is not implementation or release evidence.",
+    "definitionOfDone": [
+      "Pick one numbered step. Before editing, name its source/caller, fixture or prerequisite, expected result and evidence destination. Split a step again if it needs unrelated fixes; do not run an unbounded full-suite loop.",
+      "Exercise valid, empty, invalid, loading, cancellation, retry and success paths that apply. Double taps and replay must not duplicate money or destructive actions. Mark any non-applicable case with a reason.",
+      "Preserve integer-money/FX invariants, originals, history, encrypted data and backward recovery. Read back persisted state independently for financial or recovery changes; UI text alone is insufficient.",
+      "For a visible change, apply the native design acceptance below. For a nonvisual change, run its focused unit/integration check and affected user journey; do not repeat unrelated heavy suites.",
+      "Record exact source/APK/test identity, prerequisites, runner counts, original failures and evidence paths. A parent is verified only after every numbered step and acceptance criterion passes in its declared scope.",
+      "Update this register and the owning validation note, review the diff, then commit a coherent change. Current final-candidate QA, signer/update/recovery and live/hardware gates remain separate."
+    ],
+    "designAcceptance": [
+      "Use the existing bundled fonts and licensed icons. Keep black/gold and a distinct light palette, aligned money, compact rows, one clear primary action and advanced options behind disclosure. Avoid decorative gradients, glass blur, repeated cards, oversized pills and redundant headings.",
+      "Capture before/after originals from the native APK for each changed surface in English/Arabic, dark/light and normal/200% fonts; include 140%, compact width, landscape and the keyboard where layout risk warrants it. Never disable scaling or shrink text to pass.",
+      "Verify 48dp actions, text contrast at least 4.5:1 (3:1 for genuinely large text), meaningful control/graph contrast, RTL numeric ordering, long labels and selected/disabled/error states. Retain precise measurements where claiming compliance.",
+      "Run actual TalkBack and keyboard navigation for changed controls: names, role, state, focus order, announcements, Back/dismiss and focus return. A semantic selector or screenshot alone does not prove accessibility.",
+      "Exercise the normal journey plus applicable empty/loading/denied/offline/error/cancel/retry states using Maestro and native assertions. Check persisted amounts and source evidence independently; inspect crash/ANR logs rather than accepting exit zero.",
+      "Keep the change only when a recorded defect is removed, hierarchy is clearer in original screenshots or actions/typing are measurably reduced, with no correctness/accessibility regression. A justified no-change review is valid; cosmetic churn is not required."
+    ],
+    "simplifications": [
+      "Manual ledger first. Permissions, voice and Google are optional and must not block a first account or manual record.",
+      "One Review inbox and one encrypted portable backup format; Drive transports the same recoverable archive. No parallel import or review systems.",
+      "Use simple defaults and disclose advanced recurrence, split, wealth and backup settings only when needed; keep every required capability reachable.",
+      "Use supported deterministic rules and explicit uncertainty instead of adding a general local LLM. Keep the measured bundled speech baseline until a compact candidate wins paired tests.",
+      "Reuse the existing Compose components, workers, renderer, validators and test fixtures. No new frontend framework, backend, subscription or model download.",
+      "Do not add a user-facing settings screen for QA, GPU diagnostics or release engineering. Improve the existing flow and its delivery artifacts."
+    ],
+    "releaseBoundary": "Scoped functional checks, a UI/UX pass and deployment readiness are different. No feature is newly accepted by this review. Live native Google, restricted SMS installation, representative ARM/low-memory/16KB runtime and long hardware speech remain independent blocked gates. No 100% accuracy or production-ready claim is supported."
+  }
 }
 </script>
 <script>
@@ -3105,16 +5636,17 @@ function badge(status){const b=element('span','badge '+status);const d=element('
 function rememberOpen(){expanded=new Set([...document.querySelectorAll('.feature[open]')].map(n=>n.dataset.id));ticketsOpen=new Set([...document.querySelectorAll('.ticket[open]')].map(n=>n.dataset.id));storage.set('expanded',[...expanded]);storage.set('tickets',[...ticketsOpen])}
 function addItems(target,items){$(target).replaceChildren(...items.map(text=>element('li','',text)))}
 function featureState(feature,currentTicket){return feature.tickets.every(t=>t.status==='verified')?'done':feature.tickets.some(t=>t.id===currentTicket)?'working':'unfinished'}
-function workQueue(features){const tickets=features.flatMap(f=>f.tickets).filter(t=>!['verified','rejected'].includes(t.status));return tickets.filter(t=>t.status!=='blocked').concat(tickets.filter(t=>t.status==='blocked'))}
+function workQueue(features){const tickets=features.flatMap(f=>f.tickets).filter(t=>!['verified','rejected'].includes(t.status));return tickets.filter(t=>t.status==='active').concat(tickets.filter(t=>!['active','blocked'].includes(t.status)),tickets.filter(t=>t.status==='blocked'))}
 function showTicket(id){const owner=data.features.find(f=>f.tickets.some(t=>t.id===id));if(!owner)return;$('search').value='';$('status').value='all';$('feature').value='all';expanded.add(owner.id);ticketsOpen.add(id);saveFilters();render();rememberOpen();$(id)?.scrollIntoView({block:'start'});$(id)?.querySelector('summary')?.focus({preventScroll:true})}
 function populate(){
  const all=data.features.flatMap(f=>f.tickets),verified=all.filter(t=>t.status==='verified').length;
  $('featureCount').textContent=data.features.length;$('verifiedCount').textContent=verified;$('openCount').textContent=all.filter(t=>!['verified','rejected'].includes(t.status)).length;$('blockedCount').textContent=all.filter(t=>t.status==='blocked').length;
  $('releaseIdentity').textContent='Published '+data.published;$('workingIdentity').textContent=data.working;$('releaseLink').href=data.release;
  const completed=data.features.filter(f=>featureState(f,data.currentTicket)==='done').length,focus=data.features.find(f=>f.tickets.some(t=>t.id===data.currentTicket));
- $('featureCompletion').textContent=completed+' completely done · '+(data.features.length-completed)+' not done';$('featureFocus').textContent=focus?'Working now: '+focus.name+' · '+data.currentTicket:'No ticket currently selected';
+ $('featureCompletion').textContent=completed+' with all scoped checks verified · '+(data.features.length-completed)+' unfinished';$('featureFocus').textContent=focus?'Selected: '+focus.name+' · '+data.currentTicket:'No ticket currently selected';
  const queue=workQueue(data.features);$('queueCount').textContent=queue.length+' remaining';$('queueNext').textContent='Next: '+queue.filter(t=>t.id!==data.currentTicket).slice(0,3).map(t=>t.id).join(' · ');$('executionQueue').replaceChildren(...queue.map(t=>{const li=element('li'),a=element('a','',t.id+' · '+t.title+(t.status==='blocked'?' · external blocker':''));a.href='#'+t.id;a.addEventListener('click',e=>{e.preventDefault();showTicket(t.id)});li.append(a);return li}));
- addItems('currentWork',data.current);addItems('latestChecks',data.checks);addItems('constraints',data.constraints);addItems('exclusions',data.excluded);
+ addItems('currentWork',data.current);addItems('latestChecks',data.checks.slice(0,3));addItems('earlierChecks',data.checks.slice(3));addItems('constraints',data.constraints);addItems('exclusions',data.excluded);
+ $('reviewSummary').textContent=data.review.summary;$('releaseBoundary').textContent=data.review.releaseBoundary;addItems('simplifications',data.review.simplifications);addItems('definitionOfDone',data.review.definitionOfDone);addItems('designAcceptance',data.review.designAcceptance);
  $('sources').replaceChildren(...data.sources.map(p=>{const li=element('li');li.append(safeLink(p));return li}));
  const previous=$('feature').value;const options=[element('option','','All features')];options[0].value='all';
  for(const f of data.features){const o=element('option','',f.id+' · '+f.name);o.value=f.id;options.push(o)}$('feature').replaceChildren(...options);$('feature').value=data.features.some(f=>f.id===previous)?previous:'all';
@@ -3126,16 +5658,17 @@ function render(){
  const q=$('search').value.trim().toLocaleLowerCase(),status=$('status').value,feature=$('feature').value;let visibleTickets=0,visibleFeatures=0;const nodes=[];
  for(const f of data.features){
   if(feature!=='all'&&feature!==f.id)continue;
-  const featureMatch=(f.id+' '+f.name+' '+f.summary).toLocaleLowerCase().includes(q);
+  const featureMatch=(f.id+' '+f.name+' '+f.summary+' '+f.simplify).toLocaleLowerCase().includes(q);
   const filtered=f.tickets.filter(t=>(status==='all'||status==='open'&&!['verified','rejected'].includes(t.status)||status===t.status)&&(!q||featureMatch||JSON.stringify(t).toLocaleLowerCase().includes(q)));
   if(!filtered.length)continue;visibleFeatures++;visibleTickets+=filtered.length;
   const section=element('details','feature');section.id=f.id;section.dataset.id=f.id;section.open=Boolean(q)||expanded.has(f.id);
-  const state=featureState(f,data.currentTicket),stateLabel={done:'Completely done',working:'Working now',unfinished:'Not done'}[state];
+  const state=featureState(f,data.currentTicket),stateLabel={done:'All scoped checks verified',working:'Selected work',unfinished:'Unfinished'}[state];
   const sum=element('summary'),heading=element('div','feature-heading');heading.append(element('h2','',f.name),element('p','',f.implementation),element('p',state==='done'?'badge verified':state==='working'?'badge active':'badge',stateLabel+' · '+f.tickets.filter(t=>t.status==='verified').length+' / '+f.tickets.length+' tickets verified'));sum.append(element('span','feature-num',f.id),heading,element('span','feature-state',filtered.length+' / '+f.tickets.length+' tickets shown'));
-  const body=element('div','feature-body');body.append(element('p','feature-description',f.summary));const list=element('div','tickets');
+  const body=element('div','feature-body');body.append(element('p','feature-description',f.summary),element('p','',f.simplify));const design=f.tickets.find(t=>t.id===f.designTicket);body.append(element('p','muted','Design pass: '+f.designTicket+' · '+statuses[design.status]));const list=element('div','tickets');
   for(const t of filtered){
    const row=element('details','ticket');row.id=t.id;row.dataset.id=t.id;row.open=Boolean(q)||ticketsOpen.has(t.id);const title=element('summary');title.append(element('span','ticket-id',t.id),element('span','ticket-title',t.title),badge(t.status));const content=element('div','ticket-body');content.append(element('h3','','Acceptance'));
    const ul=element('ul');ul.append(...t.accept.map(a=>element('li','',a)));content.append(ul);if(t.scope)content.append(element('p','scope',t.scope));if(t.note)content.append(element('p','note',t.note));if(t.depends?.length)content.append(element('p','muted','Depends on '+t.depends.join(', ')));
+   if(t.steps?.length){content.append(element('h3','','Small execution steps'));const steps=element('ol');for(const step of t.steps){const li=element('li');li.append(element('strong','',step.id+' · '+statuses[step.status]),element('p','',step.check));for(const p of step.evidence)li.append(safeLink(p));steps.append(li)}content.append(steps);const contract=element('a','','Shared delivery and design checks');contract.href='#review-contract';contract.addEventListener('click',()=>{$('review-contract').open=true});content.append(contract)}
    if(t.evidence?.length){const refs=element('div','evidence');for(const p of t.evidence)refs.append(safeLink(p));content.append(refs)}row.append(title,content);list.append(row);
   }
   body.append(list);if(f.code){const source=element('p','source','Implementation / reference: ');source.append(safeLink(f.code));body.append(source)}section.append(sum,body);nodes.push(section);

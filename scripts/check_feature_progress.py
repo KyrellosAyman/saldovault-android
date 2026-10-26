@@ -17,7 +17,8 @@ def check():
         raise ValueError("Invalid schema or timestamp")
     features = data["features"]
     tickets = [ticket for feature in features for ticket in feature["tickets"]]
-    identities = [row["id"] for row in features + tickets]
+    steps = [step for ticket in tickets for step in ticket.get("steps", [])]
+    identities = [row["id"] for row in features + tickets + steps]
     if len(identities) != len(set(identities)):
         raise ValueError("Duplicate feature or ticket ID")
     statuses = {"verified", "active", "review", "queued", "blocked", "finding", "rejected"}
@@ -29,18 +30,27 @@ def check():
     if current_ticket is not None and not any(
             ticket["id"] == current_ticket and ticket["status"] == "active" for ticket in tickets):
         raise ValueError("Current ticket must name an active ticket")
-    eligible = [ticket for ticket in tickets if ticket["status"] not in {"verified", "rejected", "blocked"}]
+    eligible = sorted([ticket for ticket in tickets if ticket["status"] not in {"verified", "rejected", "blocked"}],
+                      key=lambda ticket: ticket["status"] != "active")
     if current_ticket != (eligible[0]["id"] if eligible else None):
         raise ValueError("Current ticket must lead the eligible execution order")
     verified_ids = {ticket["id"] for ticket in tickets if ticket["status"] == "verified"}
     if current_ticket and not set(next(ticket for ticket in tickets if ticket["id"] == current_ticket).get("depends", [])) <= verified_ids:
         raise ValueError("Current ticket has unverified prerequisites")
     paths = list(data["sources"])
+    review = data["review"]
+    for key in ("definitionOfDone", "designAcceptance", "simplifications"):
+        if not review[key] or any(not isinstance(item, str) or not item.strip() for item in review[key]):
+            raise ValueError(f"Missing shared review checks: {key}")
+    if not review["summary"] or not review["releaseBoundary"]:
+        raise ValueError("Missing review/release boundary")
     for feature in features:
         if not feature["tickets"] or not feature["name"] or not feature["summary"]:
             raise ValueError(f"Incomplete feature {feature['id']}")
         if feature.get("code"):
             paths.append(feature["code"])
+        if not feature.get("simplify") or feature.get("designTicket") not in {t["id"] for t in feature["tickets"]}:
+            raise ValueError(f"Missing feature design scope: {feature['id']}")
     for ticket in tickets:
         if ticket["status"] not in statuses or not ticket["title"] or not ticket["accept"]:
             raise ValueError(f"Incomplete ticket {ticket['id']}")
@@ -51,13 +61,23 @@ def check():
         if not set(ticket.get("depends", [])) <= ticket_ids or ticket["id"] in ticket.get("depends", []):
             raise ValueError(f"Invalid dependency in {ticket['id']}")
         paths.extend(ticket.get("evidence", []))
+        if ticket["status"] not in {"verified", "rejected"} and not 2 <= len(ticket.get("steps", [])) <= 5:
+            raise ValueError(f"Unfinished ticket needs 2–5 bounded steps: {ticket['id']}")
+        for index, step in enumerate(ticket.get("steps", []), 1):
+            if step["id"] != f"{ticket['id']}.{index}" or step["status"] not in statuses or not step["check"].strip():
+                raise ValueError(f"Invalid execution step: {ticket['id']}")
+            if step["status"] == "verified" and not step.get("evidence"):
+                raise ValueError(f"Verified step lacks evidence: {step['id']}")
+            if ticket["status"] == "verified" and step["status"] != "verified":
+                raise ValueError(f"Verified parent has unfinished step: {step['id']}")
+            paths.extend(step.get("evidence", []))
     for path in paths:
         target = (root / path).resolve()
         if not target.is_relative_to(root) or not target.is_file():
             raise ValueError(f"Invalid or missing reference: {path}")
     print(json.dumps({"features": len(features), "tickets": len(tickets),
                       "statuses": dict(Counter(t["status"] for t in tickets)),
-                      "references": len(set(paths))}, indent=2))
+                      "references": len(set(paths)), "executionSteps": len(steps)}, indent=2))
 
 
 if __name__ == "__main__":
