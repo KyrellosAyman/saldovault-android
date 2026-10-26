@@ -1,0 +1,27 @@
+appId: com.saldovault.app
+name: Filter an empty category and reset without changing records
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Statistics
+- assertVisible: 'Expenses after refunds.*35 EGP.*'
+- tapOn: 'Category.*'
+- scrollUntilVisible:
+    element: Transport
+    direction: DOWN
+- tapOn: Transport
+- assertVisible: 'Expenses after refunds.*0 EGP.*'
+- scrollUntilVisible:
+    element: No expenses in this scope.
+    direction: DOWN
+- assertVisible: No expenses in this scope.
+- takeScreenshot: ${ARTIFACT_DIR}/en-empty-category
+- scrollUntilVisible:
+    element: 'Category.*'
+    direction: UP
+- tapOn: 'Category.*'
+- tapOn: All categories
+- assertVisible: 'Expenses after refunds.*35 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-reset-category

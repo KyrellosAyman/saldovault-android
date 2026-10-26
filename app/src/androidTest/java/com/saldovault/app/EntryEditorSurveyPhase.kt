@@ -374,6 +374,92 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
         }
     }
+    @Test fun categoryParentAndEmojiOptionsFitAndCanBeCancelled() {
+        category=true
+        val failures=mutableListOf<String>()
+        val role=SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role,androidx.compose.ui.semantics.Role.RadioButton)
+        fun option(label:String)=ui.onNode(hasText(label) and role)
+        fun action(label:String,node:SemanticsNodeInteraction):Boolean {
+            instrumentation.uiAutomation.waitForIdle(500,5000)
+            var box=android.graphics.RectF()
+            val minTouch=with(node.fetchSemanticsNode().layoutInfo.density){48.dp.toPx()}
+            var bounds=android.graphics.Rect();var previous:android.graphics.Rect?=null
+            try { ui.waitUntil(10000) {
+                if(Build.VERSION.SDK_INT>=34)instrumentation.uiAutomation.clearCache()
+                val window=instrumentation.uiAutomation.windows.singleOrNull { it.type==AccessibilityWindowInfo.TYPE_APPLICATION&&it.isFocused&&it.root?.packageName?.toString()==context.packageName }?:return@waitUntil false
+                var target=findNative(window.root,label)?:return@waitUntil false
+                while(!target.isClickable&&!target.isCheckable)target=target.parent?:return@waitUntil false
+                bounds=android.graphics.Rect().also(target::getBoundsInScreen)
+                val visual=node.fetchSemanticsNode();val at=visual.positionOnScreen
+                box=android.graphics.RectF(at.x,at.y,at.x+visual.size.width,at.y+visual.size.height)
+                val screen=context.resources.displayMetrics
+                val full=!bounds.isEmpty&&bounds.left>=0&&bounds.right<=screen.widthPixels&&bounds.top>=0&&bounds.bottom<=screen.heightPixels
+                val settled=full&&bounds==previous;previous=android.graphics.Rect(bounds);settled
+            }
+            }catch(failure:ComposeTimeoutException) {
+                fun dump(node:AccessibilityNodeInfo?,depth:Int=0):String {
+                    if(node==null)return ""
+                    val r=android.graphics.Rect().also(node::getBoundsInScreen)
+                    return "${" ".repeat(depth)}${node.text}/${node.contentDescription},click=${node.isClickable},bounds=$r\n"+(0 until node.childCount).joinToString(""){dump(node.getChild(it),depth+1)}
+                }
+                File(context.filesDir,"qa-ux01-category-options-${folder.parentFile!!.name}-${folder.name}-timeout.txt").writeText("label=$label,visual=$box,native=$bounds,previous=$previous\n"+instrumentation.uiAutomation.windows.joinToString("\n"){"type=${it.type},focused=${it.isFocused}\n${dump(it.root)}"})
+                runCatching { capture("option-timeout-unqualified") }.exceptionOrNull()?.let(failure::addSuppressed)
+                throw failure
+            }
+            val hit=bounds.width()+1f>=minTouch&&bounds.height()+1f>=minTouch&&bounds.left<=box.left+1f&&bounds.top<=box.top+1f&&bounds.right>=box.right-1f&&bounds.bottom>=box.bottom-1f
+            File(context.filesDir,"qa-ux01-category-options-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$arabic/$dark/action: label=$label,native=$bounds,visual=$box,minTouch=$minTouch,hit48=$hit\n")
+            return hit
+        }
+        fun row(label:String,section:String,index:Int) {
+            val node=option(label).performScrollTo().assertIsDisplayed()
+            val hit=action(label,node)
+            val text=ui.onNode(hasText(label) and hasAnyAncestor(role) and !hasClickAction(),useUnmergedTree=true).fetchSemanticsNode()
+            val layouts=mutableListOf<TextLayoutResult>();check(text.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts));val layout=layouts.single()
+            val full=text.boundsInRoot.width+0.5f>=layout.size.width&&text.boundsInRoot.height+0.5f>=layout.size.height&&layout.lineCount>0&&layout.getLineEnd(layout.lineCount-1,visibleEnd=true)==label.length&&
+                (0 until layout.lineCount).all { !layout.isLineEllipsized(it)&&layout.getLineLeft(it)>=-0.5f&&layout.getLineRight(it)<=layout.size.width+0.5f&&layout.getLineBottom(it)<=layout.size.height+0.5f }
+            File(context.filesDir,"qa-ux01-category-options-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$arabic/$dark/$section/$index: label=$label,lines=${layout.lineCount},size=${layout.size},bounds=${text.boundsInRoot},textFull=$full,hit48=$hit\n")
+            if(!full||!hit)failures+="$arabic/$dark/$section/$index"
+        }
+        fun frame(name:String) {
+            val dialog=isDialog() and hasAnyDescendant(role)
+            val label=if(arabic)"إغلاق"else"Close"
+            val close=ui.onNode(hasText(label) and hasClickAction() and hasAnyAncestor(dialog))
+            if(!action(label,close))failures+="$arabic/$dark/$name/close"
+            assertFalse(instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD })
+            capture(name)
+        }
+        fun closeChoice() {
+            val dialog=isDialog() and hasAnyDescendant(role)
+            ui.onNode(hasText(if(arabic)"إغلاق"else"Close") and hasClickAction() and hasAnyAncestor(dialog)).performClick()
+            ui.onAllNodes(role).assertCountEquals(0)
+        }
+        val emojis=listOf("🍽","☕","🛒","🚗","✈","⌂","♥","🎓","🎁","🐾","🏋","💼","🏦","💎","🤝","👶","⛽","👕","💻","🌳")
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            openInMode(ar,theme)
+            val parent=if(ar)"الفئة الرئيسية · اختياري"else"Parent category · optional"
+            ui.onNode(hasText(parent) and hasClickAction()).performScrollTo().performClick()
+            val parents=listOf(if(ar)"بدون"else"None")+runBlocking { repo.snapshot() }.categoryRows().map { categoryName(it,ar) }
+            assertEquals(parents.size,parents.distinct().size)
+            for((index,label)in parents.withIndex()) { row(label,"parent",index);if(index==0)frame("parent-first");if(index==parents.lastIndex)frame("parent-last") }
+            closeChoice()
+            ui.onNode(hasText(parent) and hasClickAction()).assert(hasText(if(ar)"بدون"else"None"));capture("parent-cancelled")
+            ui.onNode(hasText(parent) and hasClickAction()).performScrollTo().performClick()
+            val transport=transportLabels[if(ar)1 else 0];option(transport).performScrollTo().performClick()
+            ui.onAllNodes(role).assertCountEquals(0);ui.onNode(hasText(parent) and hasClickAction()).assert(hasText(transport));capture("parent-selected")
+            ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").performScrollTo().performClick()
+            ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction()).performClick()
+            for((index,label)in emojis.withIndex()) { row(label,"emoji",index);if(index==0)frame("emoji-first");if(index==emojis.lastIndex)frame("emoji-last") }
+            closeChoice()
+            val emojiChoice=ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction())
+            emojiChoice.assert(hasText(if(ar)"اختر"else"Choose"));capture("emoji-closed")
+            emojiChoice.performClick()
+            option("☕").performScrollTo().performClick()
+            ui.onAllNodes(role).assertCountEquals(0);ui.onNodeWithText(if(ar)"أيقونات الفئات"else"Category icons").assertDoesNotExist();ui.onNodeWithText("☕").assertIsDisplayed();capture("emoji-selected")
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+        }
+        assertTrue("Category options need full text and48dp touch targets: $failures",failures.isEmpty())
+    }
+
     @Test fun categoryDraftAndIconPickerRemainUsable() {
         category=true
         val hidden=mutableListOf<String>()

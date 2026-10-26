@@ -1,0 +1,107 @@
+appId: com.saldovault.app
+name: Category parent and emoji choices, cancellation and selection
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- runFlow:
+    when:
+      visible: المزيد
+    commands:
+      - tapOn: الإعدادات
+      - tapOn: اللغة
+      - tapOn: English
+      - tapOn: Appearance
+      - tapOn: Black Gold
+      - back
+- tapOn: More
+- scrollUntilVisible:
+    element: Categories & icons
+    direction: DOWN
+- tapOn: Categories & icons
+- tapOn: New category
+- scrollUntilVisible:
+    element: Parent category · optional
+    direction: DOWN
+- tapOn: Parent category · optional
+- assertVisible: '^None$'
+- tapOn: '^Close$'
+- assertVisible: '^None$'
+- takeScreenshot: ${ARTIFACT_DIR}/en-parent-closed
+- tapOn: Parent category · optional
+- scrollUntilVisible:
+    element: '^Transport$'
+    direction: DOWN
+- tapOn: '^Transport$'
+- assertNotVisible: '^Close$'
+- assertVisible: '^Transport$'
+- takeScreenshot: ${ARTIFACT_DIR}/en-parent-selected
+- scrollUntilVisible:
+    element: Choose an icon
+    direction: UP
+- tapOn: Choose an icon
+- tapOn: Or choose an emoji
+- assertVisible: '^☕$'
+- back
+- assertVisible: Category icons
+- assertVisible: '^Choose$'
+- takeScreenshot: ${ARTIFACT_DIR}/en-emoji-cancelled
+- tapOn: Or choose an emoji
+- tapOn: '^☕$'
+- assertNotVisible: Category icons
+- assertVisible: '^☕$'
+- takeScreenshot: ${ARTIFACT_DIR}/en-emoji-selected
+- tapOn: Cancel
+- assertVisible: New category
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: الفئات والأيقونات
+    direction: DOWN
+- tapOn: الفئات والأيقونات
+- tapOn: فئة جديدة
+- scrollUntilVisible:
+    element: الفئة الرئيسية · اختياري
+    direction: DOWN
+- tapOn: الفئة الرئيسية · اختياري
+- assertVisible: '^بدون$'
+- tapOn: '^إغلاق$'
+- assertVisible: '^بدون$'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-parent-closed
+- tapOn: الفئة الرئيسية · اختياري
+- scrollUntilVisible:
+    element: '^المواصلات$'
+    direction: DOWN
+- tapOn: '^المواصلات$'
+- assertNotVisible: '^إغلاق$'
+- assertVisible: '^المواصلات$'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-parent-selected
+- scrollUntilVisible:
+    element: اختر أيقونة
+    direction: UP
+- tapOn: اختر أيقونة
+- tapOn: أو اختر رمزاً تعبيرياً
+- assertVisible: '^☕$'
+- back
+- assertVisible: أيقونات الفئات
+- assertVisible: '^اختر$'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-emoji-cancelled
+- tapOn: أو اختر رمزاً تعبيرياً
+- tapOn: '^☕$'
+- assertNotVisible: أيقونات الفئات
+- assertVisible: '^☕$'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-emoji-selected
+- tapOn: إلغاء
+- assertVisible: فئة جديدة
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
