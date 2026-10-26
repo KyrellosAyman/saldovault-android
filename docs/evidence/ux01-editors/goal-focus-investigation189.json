@@ -1,0 +1,62 @@
+{
+  "check": "UX-01 goal-focus investigation",
+  "productBuild": 173,
+  "testSource": 183,
+  "testCompileSeconds": 28,
+  "productionChange": false,
+  "assertionsOrTimingsRelaxed": false,
+  "sourceInvestigation": {
+    "url": "https://dl.google.com/dl/android/maven2/androidx/compose/foundation/foundation/1.9.4/foundation-1.9.4-sources.jar",
+    "sha256": "2db380fe1344d7c67cab7c313afc86ca118e75dddd5012c5f4e3cd446bc525c3",
+    "bytes": 902563,
+    "purpose": "Read-only exact installed Compose1.9.4 source inspection;no dependency change.",
+    "observation": "The exact installed1.9.4 queue removes requests via cancellation callbacks,then requires the queue to be empty. The assertion is called from ContentInViewNode animation finalization. This locates the mechanism;it does not establish the triggering cause or a verified fix."
+  },
+  "nativeRuns": [
+    {
+      "name": "native-goal-focus184",
+      "seconds": 50.474,
+      "completedModes": 4,
+      "complete": true,
+      "passed": 1
+    },
+    {
+      "name": "native-goal-focus185",
+      "seconds": 52.293,
+      "completedModes": 4,
+      "complete": true,
+      "passed": 1
+    },
+    {
+      "name": "native-goal-focus186",
+      "seconds": 58.6,
+      "completedModes": 4,
+      "complete": true,
+      "passed": 1
+    }
+  ],
+  "maestro": {
+    "name": "maestro-goal-focus187",
+    "seconds": 153,
+    "passed": 1,
+    "modes": [
+      "English dark",
+      "English light",
+      "Arabic dark",
+      "Arabic light"
+    ],
+    "exactAllocation": "12.34",
+    "allDraftsCancelled": true
+  },
+  "inspectedImages": {
+    "docs/evidence/ux01-editors/maestro-goal-focus187/ar-allocation-keyboard-dark.png": "8d3a89364f809fd07e36cda04f99c0171953629b8072d8b0a4ba7d8d6905155c",
+    "docs/evidence/ux01-editors/maestro-goal-focus187/ar-allocation-keyboard-light.png": "61386f403ae84941e71c91ad18bf5df8597fa100e4b9492fe57249bd151fdc05",
+    "docs/evidence/ux01-editors/maestro-goal-focus187/en-allocation-keyboard-dark.png": "7a5c0674e624505e862b3d71a9464eeb48709f348ef4a810805f9336cb4f2ebb",
+    "docs/evidence/ux01-editors/maestro-goal-focus187/en-allocation-keyboard-light.png": "b5928b887a35747dc2c1ea136e4fbe9f03af16361ccfb6ae94d7854f89f9bedb"
+  },
+  "retainedImages": 40,
+  "postflight": "goal-focus-postflight188.json",
+  "outcome": "Native175 remains unresolved. Three phase-only normal-font native runs complete all12 transitions and the four-mode real-input GUI passes. No dependency,product,timeout,assertion or cancellation behavior changed;do not describe this as a fix.",
+  "next": "Continue independent UX-E15 category-editor/icon-picker coverage;retain175 and old screenshot failures for current full regression and follow up on recurrence.",
+  "releaseAuthorized": false
+}

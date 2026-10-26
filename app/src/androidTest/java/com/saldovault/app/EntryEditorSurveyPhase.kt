@@ -373,8 +373,9 @@ class EntryEditorSurveyPhase {
     @Test fun goalAllocationLabelFitsWithoutClipping() {
         plan="goals"
         val failures=mutableListOf<String>()
+        fun phase(step:String) { File(context.filesDir,"qa-ux01-goal-focus-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$arabic/$dark: $step\n") }
         for(ar in listOf(false,true))for(theme in listOf(true,false)) {
-            openInMode(ar,theme)
+            phase("open-$ar-$theme");openInMode(ar,theme);phase("opened")
             val old=if(ar)"تخصيص مدخرات موجودة · EGP"else"Allocate existing savings · EGP"
             val compact=if(ar)"مدخرات مخصصة · EGP"else"Allocated savings · EGP"
             val names=hasText(old) or hasText(compact)
@@ -384,11 +385,11 @@ class EntryEditorSurveyPhase {
             val layout=layouts.single();val shown=label.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
             val full=label.boundsInRoot.height+0.5f>=layout.size.height&&label.boundsInRoot.width+0.5f>=layout.size.width
             File(context.filesDir,"qa-ux01-goal-label-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: label=$shown,lines=${layout.lineCount},size=${layout.size},bounds=${label.boundsInRoot},full=$full\n")
-            capture("allocation-label")
-            field.performTouchInput { click() };field.performTextReplacement("12.34")
-            captureKeyboard("allocation-keyboard")
+            phase("label-capture");capture("allocation-label")
+            phase("touch");field.performTouchInput { click() };phase("replace");field.performTextReplacement("12.34");phase("replaced")
+            phase("keyboard-capture");captureKeyboard("allocation-keyboard");phase("keyboard-captured")
             ui.onNode(hasText("12.34") and hasSetTextAction()).assertExists()
-            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+            phase("cancel");ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed();phase("closed")
             if(layout.lineCount!=1||!full)failures+="$ar/$theme"
         }
         assertTrue("Goal allocation label must fit one complete readable line: $failures",failures.isEmpty())

@@ -46,19 +46,19 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-26T06:34:21+00:00",
+  "updatedAt": "2026-10-26T06:47:17+00:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "Development25 candidate: UX-01 native screens and dialogs",
   "currentTicket": "UX-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "Current: UX-01, compact native screens. The goal allocation label is verified in its limited scope. Next: diagnose the intermittent Arabic/light keyboard-focus exception, then continue the remaining dialogs and states.",
+    "Current: UX-01 / UX-E15, category editor and icon picker. Check fields,keyboard actions,icon search/selection and Cancel in both languages,themes and font sizes. The prior intermittent goal-focus exception remains open.",
     "The full Ticket order list is authoritative. Financial foundations come first, then first-use/native UX, other money features, capture/speech, recovery/privacy, background jobs, live Google and final QA/delivery. External blockers stay at the end.",
     "CLEAN-01, FX-03 and JOB-01 are parked as needs verification. Their unfinished scope, failures and historical evidence remain intact; no acceptance result was changed by rearranging.",
     "Published24 remains the verified private experimental TEST; working25 is separate. Keep APKs below150MB with bundled free offline speech, no extra downloads, no paid services and no phone actions."
   ],
   "checks": [
-    "BUILD173:46 app JVM executed,155 unchanged core reports reused;lint0 errors/13 warnings;debug,test and R8 compile. Consumer APKs137.78MB ARM/138.96MB x86. Label native174/178 and Maestro176/177 pass;failed175 stays open. No final-release acceptance.",
+    "Production remains BUILD173. Diagnostic test183 compiles28s;three normal native runs pass12 mode transitions and four-mode Maestro187 passes153s. Original175 remains an unresolved failure;no production fix is claimed. Consumer APKs stay137.78/138.96MB;no release acceptance.",
     "BUILD145/candidate142:45 app JVM executed142;145 reuses45 app+155 core reports. Lint0errors13warnings,debug/test/R8 compile.3 selected native cases and bilingual200% Maestro109s pass;50 selected originals inspected. Consumer ARM137775277B/x86138959676B. Current hash/wallet guards pass;no final acceptance.",
     "BUILD132 weekday-only:2 native cases/56 localized cells,Maestro81s,20 inspected originals;44 fresh app JVM/155 reused core reports,lint0errors13warnings. Consumer ARM137775277B/x86138959676B. Full-wallet/source/hash guards pass. Whole recurring editor and final gates open.",
     "BUILD120 split-date scope:44 app JVM/155 reused core reports,lint0errors13warnings;3 selected native and1 bilingual Maestro209s pass. Consumer ARM137775277B/x86138959676B. Exact current hashes,font1/all4denied/offline and native wallet guards verified;no final acceptance.",
@@ -822,9 +822,12 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/ux01-editors/goal-label-acceptance180.json",
             "docs/evidence/ux01-editors/goal-label-visual180.json",
             "docs/evidence/ux01-editors/goal-label-postflight179.json",
-            "docs/evidence/ux01-editors/native-goal-label-normal175.json"
+            "docs/evidence/ux01-editors/native-goal-label-normal175.json",
+            "docs/UX01_GOAL_FOCUS.md",
+            "docs/evidence/ux01-editors/goal-focus-investigation189.json",
+            "docs/evidence/ux01-editors/goal-focus-postflight188.json"
           ],
-          "note": "UX-01 remains open. UX-E14 shortens the savings-allocation label without changing fonts or money: all four200% modes improve from two full lines to one. BUILD173 passes2 selected native runs and2 real-app Maestro flows at normal/200%;20 selected current originals inspected. Native175 fails during final Arabic/light keyboard focus with uncancelled requests present;the unchanged178 repeat passes,but the intermittent cause remains open. Next: reproduce that exact focus transition,then finish the remaining dialogs/states. Older capture failures and independent release gates remain open."
+          "note": "UX-01 remains open. Current UX-E15:category editor,field visibility and nested icon-picker states. UX-E14 compact goal labels improve2→1 full lines at200% with unchanged fonts/money. Native175 focus exception remains unresolved;three phase-only normal native runs and a four-mode153s Maestro flow do not reproduce it and are not a fix. Prior scoped editor checks retain their build identities;remaining dialogs/states,accessibility and historical capture findings stay open."
         },
         {
           "id": "UX-02",
