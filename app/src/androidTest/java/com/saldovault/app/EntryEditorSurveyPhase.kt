@@ -364,6 +364,50 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
         }
     }
+    @Test fun recurringInvalidInputsStayInlineAndCanBeCorrected() {
+        recurring=true
+        val failures=mutableListOf<String>()
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            openInMode(ar,theme)
+            val name=if(ar)"الاسم"else"Name"
+            val amount=if(ar)"المبلغ · بعملة الحساب"else"Amount · account currency"
+            val every=if(ar)"كل"else"Every"
+            val date=if(ar)"أول تاريخ · سنة-شهر-يوم"else"First date · YYYY-MM-DD"
+            val time=if(ar)"الوقت · ساعة:دقيقة · "else"Time · HH:mm · "
+            val lead=if(ar)"التنبيه قبل · أيام"else"Warn before · days"
+            val today=java.time.LocalDate.now(runBlocking { repo.snapshot() }.homeZone()).toString()
+            ui.onNodeWithText(name).performScrollTo().performTextReplacement("Recurring QA")
+            ui.onNodeWithText(amount).performScrollTo().performTextReplacement("12.34")
+            val cases=listOf(
+                listOf(name,"","Recurring QA",if(ar)"اكتب اسماً للمصروف المتكرر."else"Enter a recurring expense name."),
+                listOf(amount,"0","12.34",if(ar)"اكتب مبلغاً أكبر من صفر."else"Enter an amount greater than zero."),
+                listOf(every,"0","1",if(ar)"اكتب فترة تكرار من ١ إلى ٣٦٥."else"Enter a repeat interval from 1 to 365."),
+                listOf(every,"366","1",if(ar)"اكتب فترة تكرار من ١ إلى ٣٦٥."else"Enter a repeat interval from 1 to 365."),
+                listOf(date,"2026-02-30",today,if(ar)"أدخل تاريخاً صحيحاً بصيغة سنة-شهر-يوم."else"Enter a valid date in YYYY-MM-DD format."),
+                listOf(time,"25:00","09:00",if(ar)"اكتب وقتاً صحيحاً بصيغة ساعة:دقيقة."else"Enter a valid time in HH:mm format."),
+                listOf(lead,"91","7",if(ar)"اكتب مهلة تنبيه من ٠ إلى ٩٠ يوماً."else"Enter reminder days from 0 to 90.")
+            )
+            for((index,c)in cases.withIndex()) {
+                val field=ui.onNode(hasText(c[0],substring=c[0]==time) and hasSetTextAction())
+                field.performScrollTo().performTextReplacement(c[1])
+                ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
+                ui.waitUntil(10000){!model.busy.value&&(model.message.value!=null||ui.onAllNodesWithText(c[3]).fetchSemanticsNodes().isNotEmpty())}
+                val inline=ui.onAllNodesWithText(c[3]).fetchSemanticsNodes().isNotEmpty()&&model.message.value==null
+                val shown=model.message.value?:ui.onNodeWithText(c[3]).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
+                if(inline)ui.onNodeWithText(c[3]).assertIsDisplayed()
+                capture("invalid-$index")
+                field.performScrollTo().performTextReplacement(c[2]);ui.waitForIdle()
+                val cleared=model.message.value==null&&ui.onAllNodesWithText(c[3]).fetchSemanticsNodes().isEmpty()
+                File(context.filesDir,"qa-ux01-recurring-errors-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme/$index: shown=$shown,inline=$inline,cleared=$cleared\n")
+                if(shown!=c[3]||!inline||!cleared)failures+="$ar/$theme/$index"
+                ui.runOnIdle { model.clearMessage() }
+            }
+            ui.onNodeWithText("Recurring QA").assertExists();ui.onNodeWithText("12.34").assertExists()
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+        }
+        assertTrue("Recurring errors must be actionable,inline and clear on correction: $failures",failures.isEmpty())
+    }
+
     @Test fun recurringWeekdayOptionsAreLocalizedAndCanBeCancelled() {
         recurring=true
         val failures=mutableListOf<String>()

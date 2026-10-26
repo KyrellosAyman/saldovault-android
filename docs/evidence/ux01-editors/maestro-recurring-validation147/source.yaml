@@ -1,0 +1,91 @@
+appId: com.saldovault.app
+name: Correct recurring draft errors and cancel in both languages
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- runFlow:
+    when:
+      visible: المزيد
+    commands:
+      - tapOn: الإعدادات
+      - tapOn: اللغة
+      - tapOn: English
+      - tapOn: Appearance
+      - tapOn: Black Gold
+      - back
+- tapOn: More
+- scrollUntilVisible:
+    element: Recurring expenses
+    direction: DOWN
+- tapOn: Recurring expenses
+- tapOn: New recurring expense
+- tapOn: Save
+- assertVisible: Enter a recurring expense name.
+- takeScreenshot: ${ARTIFACT_DIR}/en-name-error
+- tapOn: '^Name$'
+- inputText: Recurring QA
+- assertNotVisible: Enter a recurring expense name.
+- hideKeyboard
+- scrollUntilVisible:
+    element: Amount · account currency
+    direction: DOWN
+- tapOn: Amount · account currency
+- inputText: '0'
+- tapOn: Save
+- assertVisible: Cancel
+- assertVisible: Enter an amount greater than zero.
+- takeScreenshot: ${ARTIFACT_DIR}/en-amount-error
+- tapOn: Amount · account currency
+- eraseText: 1
+- inputText: '12.34'
+- assertNotVisible: Enter an amount greater than zero.
+- assertVisible: '12.34'
+- hideKeyboard
+- takeScreenshot: ${ARTIFACT_DIR}/en-corrected-draft
+- tapOn: Cancel
+- assertVisible: New recurring expense
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أسود وذهبي
+- back
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: المصروفات المتكررة
+    direction: DOWN
+- tapOn: المصروفات المتكررة
+- tapOn: مصروف متكرر جديد
+- tapOn: حفظ
+- assertVisible: اكتب اسماً للمصروف المتكرر.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-name-error
+- tapOn: '^الاسم$'
+- inputText: Recurring QA
+- assertNotVisible: اكتب اسماً للمصروف المتكرر.
+- hideKeyboard
+- scrollUntilVisible:
+    element: المبلغ · بعملة الحساب
+    direction: DOWN
+- tapOn: المبلغ · بعملة الحساب
+- inputText: '0'
+- tapOn: حفظ
+- assertVisible: إلغاء
+- assertVisible: اكتب مبلغاً أكبر من صفر.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-amount-error
+- tapOn: المبلغ · بعملة الحساب
+- eraseText: 1
+- inputText: '12.34'
+- assertNotVisible: اكتب مبلغاً أكبر من صفر.
+- assertVisible: '12.34'
+- hideKeyboard
+- takeScreenshot: ${ARTIFACT_DIR}/ar-corrected-draft
+- tapOn: إلغاء
+- assertVisible: مصروف متكرر جديد
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back

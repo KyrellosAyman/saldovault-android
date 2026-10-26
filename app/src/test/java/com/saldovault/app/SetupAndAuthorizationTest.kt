@@ -102,4 +102,14 @@ class SetupAndAuthorizationTest {
         )) { assertEquals(en,operationFailureMessage(en,false));assertEquals(ar,operationFailureMessage(en,true)) }
     }
 
+    @Test fun recurringValidationGivesLocalizedCorrectionActions() {
+        for((en,ar)in listOf(
+            "Enter a recurring expense name." to "اكتب اسماً للمصروف المتكرر.",
+            "Enter an amount greater than zero." to "اكتب مبلغاً أكبر من صفر.",
+            "Enter a repeat interval from 1 to 365." to "اكتب فترة تكرار من ١ إلى ٣٦٥.",
+            "Enter a valid time in HH:mm format." to "اكتب وقتاً صحيحاً بصيغة ساعة:دقيقة.",
+            "Enter reminder days from 0 to 90." to "اكتب مهلة تنبيه من ٠ إلى ٩٠ يوماً."
+        )) { assertEquals(en,operationFailureMessage(en,false));assertEquals(ar,operationFailureMessage(en,true)) }
+    }
+
 }
