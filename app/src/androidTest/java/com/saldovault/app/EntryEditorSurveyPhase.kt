@@ -39,6 +39,7 @@ class EntryEditorSurveyPhase {
     private var account=false
     private var reconciliation=false
     private var split=false
+    private var recurring=false
     @Before fun setup():Unit=runBlocking {
         check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         val label=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
@@ -85,8 +86,12 @@ class EntryEditorSurveyPhase {
         ui.waitUntil(30000){ui.onAllNodesWithText(selected).fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText(selected).performScrollTo().assertIsDisplayed();capture("mode-confirmation")
         ui.onNodeWithContentDescription(if(ar)"رجوع"else"Back").performClick()
-        ui.onNodeWithTag(if(transfer||account||reconciliation||split)"nav-accounts"else"nav-home").performClick()
-        if(account)ui.onNodeWithText(if(ar)"إضافة حساب"else"Add account").performScrollTo().performClick()
+        ui.onNodeWithTag(if(recurring)"nav-more"else if(transfer||account||reconciliation||split)"nav-accounts"else"nav-home").performClick()
+        if(recurring) {
+            ui.onNodeWithText(if(ar)"المصروفات المتكررة"else"Recurring expenses").performScrollTo().performClick()
+            ui.onNodeWithText(if(ar)"مصروف متكرر جديد"else"New recurring expense").performScrollTo().performClick()
+        }
+        else if(account)ui.onNodeWithText(if(ar)"إضافة حساب"else"Add account").performScrollTo().performClick()
         else if(reconciliation)ui.onNodeWithText(if(ar)"مطابقة كشف حساب"else"Reconcile a statement").performScrollTo().performClick()
         else if(split)ui.onNodeWithText(if(ar)"تقسيم مصروف"else"Split purchase").performScrollTo().performClick()
         else if(transfer)ui.onNodeWithText(if(ar)"تحويل بين الحسابات"else"Transfer between accounts").performScrollTo().performClick()
@@ -95,9 +100,9 @@ class EntryEditorSurveyPhase {
     }
     private fun assertClosed() {
         val title=if(account){if(arabic)"حساب جديد"else"New account"}else if(reconciliation){if(arabic)"مطابقة كشف حساب"else"Reconcile a statement"}else if(transfer){if(arabic)"تحويل / سداد بطاقة"else"Transfer / card repayment"}else if(diary){if(arabic)"احكِ يومك"else"Tell your day"}else if(arabic)"إضافة معاملة"else"Add transaction"
-        if(reconciliation||split)ui.onNodeWithText(if(arabic)"حفظ"else"Save").assertDoesNotExist()
+        if(reconciliation||split||recurring)ui.onNodeWithText(if(arabic)"حفظ"else"Save").assertDoesNotExist()
         else ui.onNodeWithText(title).assertDoesNotExist()
-        ui.onNodeWithTag(if(transfer||account||reconciliation||split)"nav-accounts"else"nav-home").assertIsSelected()
+        ui.onNodeWithTag(if(recurring)"nav-more"else if(transfer||account||reconciliation||split)"nav-accounts"else"nav-home").assertIsSelected()
     }
     private fun capture(name:String) {
         val prefix="${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}"
@@ -359,6 +364,32 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
         }
     }
+    @Test fun recurringWeekdayOptionsAreLocalizedAndCanBeCancelled() {
+        recurring=true
+        val failures=mutableListOf<String>()
+        val arabicDays=listOf("الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد")
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            openInMode(ar,theme)
+            ui.onNode(hasText(if(ar)"الفترة"else"Period") and hasClickAction()).performScrollTo().performClick()
+            ui.onNodeWithText(if(ar)"يوم محدد كل شهر"else"Weekday each month",useUnmergedTree=true).performClick()
+            val weekday=(hasText(if(ar)"اليوم · الاثنين=١"else"Weekday · Monday=1") or hasText(if(ar)"اليوم"else"Weekday")) and hasClickAction()
+            ui.onNode(weekday).performScrollTo().performClick()
+            val options=SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role,androidx.compose.ui.semantics.Role.RadioButton) and SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Text)
+            ui.onAllNodes(options).assertCountEquals(7)
+            val labels=ui.onAllNodes(options).fetchSemanticsNodes().map { it.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { value->value.text } }
+            for((index,label)in labels.withIndex()) {
+                val localized=if(ar)label==arabicDays[index]else label.equals(java.time.DayOfWeek.of(index+1).name,ignoreCase=true)
+                File(context.filesDir,"qa-ux01-weekdays-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme/${index+1}: label=$label,localized=$localized\n")
+                if(!localized)failures+="$ar/$theme/${index+1}"
+            }
+            capture("weekday-options")
+            ui.onAllNodes(options)[0].performScrollTo().performClick()
+            ui.onNode(weekday and hasText(labels[0])).performScrollTo().assertIsDisplayed();capture("weekday-selection")
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+        }
+        assertTrue("Weekday labels must follow the selected language: $failures",failures.isEmpty())
+    }
+
     @Test fun splitEmptyAndInvalidDatesGiveActionableGuidance() {
         split=true
         val failures=mutableListOf<String>()

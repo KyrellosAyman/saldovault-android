@@ -1,0 +1,85 @@
+appId: com.saldovault.app
+name: Choose a localized recurring weekday and cancel
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- runFlow:
+    when:
+      visible: المزيد
+    commands:
+      - tapOn: الإعدادات
+      - tapOn: اللغة
+      - tapOn: English
+      - tapOn: Appearance
+      - tapOn: Black Gold
+      - back
+- tapOn: More
+- scrollUntilVisible:
+    element: Recurring expenses
+    direction: DOWN
+- tapOn: Recurring expenses
+- tapOn: New recurring expense
+- scrollUntilVisible:
+    element: Period
+    direction: DOWN
+- tapOn: Period
+- tapOn: Weekday each month
+- scrollUntilVisible:
+    element: '^Weekday$'
+    direction: DOWN
+- tapOn: '^Weekday$'
+- assertVisible: '^Monday$'
+- assertVisible: '^Tuesday$'
+- assertVisible: '^Wednesday$'
+- assertVisible: '^Thursday$'
+- assertVisible: '^Friday$'
+- assertVisible: '^Saturday$'
+- assertVisible: '^Sunday$'
+- takeScreenshot: ${ARTIFACT_DIR}/en-weekday-options
+- tapOn: '^Monday$'
+- assertVisible: '^Monday$'
+- takeScreenshot: ${ARTIFACT_DIR}/en-weekday-selection
+- tapOn: Cancel
+- assertVisible: New recurring expense
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: المصروفات المتكررة
+    direction: DOWN
+- tapOn: المصروفات المتكررة
+- tapOn: مصروف متكرر جديد
+- scrollUntilVisible:
+    element: الفترة
+    direction: DOWN
+- tapOn: الفترة
+- tapOn: يوم محدد كل شهر
+- scrollUntilVisible:
+    element: '^اليوم$'
+    direction: DOWN
+- tapOn: '^اليوم$'
+- assertVisible: '^الاثنين$'
+- assertVisible: '^الثلاثاء$'
+- assertVisible: '^الأربعاء$'
+- assertVisible: '^الخميس$'
+- assertVisible: '^الجمعة$'
+- assertVisible: '^السبت$'
+- assertVisible: '^الأحد$'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-weekday-options
+- tapOn: '^الاثنين$'
+- assertVisible: '^الاثنين$'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-weekday-selection
+- tapOn: إلغاء
+- assertVisible: مصروف متكرر جديد
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
