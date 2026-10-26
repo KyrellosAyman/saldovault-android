@@ -112,6 +112,10 @@ class SetupAndAuthorizationTest {
         )) { assertEquals(en,operationFailureMessage(en,false));assertEquals(ar,operationFailureMessage(en,true)) }
     }
 
+    @Test fun missingPersonalImageGivesLocalizedRetryAction() {
+        assertEquals("Choose your personal image again.",operationFailureMessage("Personal icon is missing",false))
+        assertEquals("اختر صورتك الشخصية مجدداً.",operationFailureMessage("Personal icon is missing",true))
+    }
     @Test fun personalImageErrorsHaveArabicRecoveryActions() {
         for((en,ar)in listOf(
             "Choose an image smaller than 4 MB" to "اختر صورة أصغر من ٤ ميجابايت.",

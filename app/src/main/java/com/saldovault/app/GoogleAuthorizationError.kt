@@ -15,6 +15,7 @@ internal fun googleAuthorizationMessage(code:Int?,cancelled:Boolean,arabic:Boole
 internal fun recoverySecretError(secret:String,arabic:Boolean):String? = if(secret.length>=12)null else if(arabic)"اكتب سر استعادة من ١٢ حرفاً على الأقل."else"Enter a recovery secret of at least 12 characters."
 
 internal fun operationFailureMessage(raw:String?,arabic:Boolean):String = when {
+    raw=="Personal icon is missing"->trDeviceMessage(arabic,"Choose your personal image again.","اختر صورتك الشخصية مجدداً.")
     raw=="Use an exact amount with at most two decimal places"->csvImportFeedback(raw,arabic)
     raw.isNullOrBlank()||raw=="Failed requirement."->trDeviceMessage(arabic,"Check the details and try again.","تحقق من البيانات وحاول مجدداً.")
     raw in listOf("long overflow","BigInteger out of long range","Balance exceeds supported integer range")->trDeviceMessage(arabic,"This amount exceeds the supported range. Use a smaller amount.","المبلغ يتجاوز الحد المتاح. استخدم مبلغاً أصغر.")

@@ -69,8 +69,8 @@ class EntryEditorSurveyPhase {
             // Restore owned rows before framework teardown can block.
             if(::original.isInitialized)repo.db.withTransaction {
                 for((key,row)in appearance)if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row)
-                assertEquals("Editor survey changed the wallet",original,repo.fingerprint())
             }
+            if(::original.isInitialized)assertEquals("Editor survey changed the wallet",original,repo.fingerprint())
         }
         try { if(::scenario.isInitialized)scenario.close() }catch(failure:Throwable) {
             val primary=restored.exceptionOrNull()?:throw failure
@@ -496,8 +496,7 @@ class EntryEditorSurveyPhase {
         }
     }
 
-    @Test fun categoryInvalidPhotoShowsLocalizedFeedbackWithoutSaving() {
-        category=true
+    private fun selectCategoryPhoto(filename:String,prefix:String) {
         val automation=instrumentation.uiAutomation
         fun find(node:AccessibilityNodeInfo?,matches:(AccessibilityNodeInfo)->Boolean):AccessibilityNodeInfo? {
             if(node==null)return null
@@ -517,20 +516,25 @@ class EntryEditorSurveyPhase {
             assertFalse(bounds.isEmpty)
             android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input tap ${bounds.centerX()} ${bounds.centerY()}")).use { assertTrue(it.readBytes().isEmpty()) }
         }
+            ui.onNodeWithText(if(arabic)"استخدام صورة شخصية"else"Use a personal image").performScrollTo().performClick()
+            ui.waitUntil(10000){chooser()!=null}
+            capture("$prefix-open")
+            click { it.contentDescription?.toString()=="Show roots" }
+            ui.waitUntil(10000){find(chooser()){it.viewIdResourceName=="com.google.android.documentsui:id/roots_list"}!=null}
+            click { it.text?.toString()=="Downloads"&&it.viewIdResourceName=="android:id/title" }
+            ui.waitUntil(10000){find(chooser()){it.contentDescription?.toString()?.startsWith("$filename,")==true}!=null}
+            capture("$prefix-chooser")
+            click { it.contentDescription?.toString()?.startsWith("$filename,")==true }
+    }
+
+    @Test fun categoryInvalidPhotoShowsLocalizedFeedbackWithoutSaving() {
+        category=true
         for(ar in listOf(false,true))for(theme in listOf(true,false)) {
             openInMode(ar,theme)
             val name=if(ar)"الاسم بالإنجليزية"else"English name"
             ui.onNode(hasText(name) and hasSetTextAction()).performScrollTo().performTextReplacement("QA invalid photo")
             val before=runBlocking { repo.fingerprint() }
-            ui.onNodeWithText(if(ar)"استخدام صورة شخصية"else"Use a personal image").performScrollTo().performClick()
-            ui.waitUntil(10000){chooser()!=null}
-            capture("invalid-photo-open")
-            click { it.contentDescription?.toString()=="Show roots" }
-            ui.waitUntil(10000){find(chooser()){it.viewIdResourceName=="com.google.android.documentsui:id/roots_list"}!=null}
-            click { it.text?.toString()=="Downloads"&&it.viewIdResourceName=="android:id/title" }
-            ui.waitUntil(10000){find(chooser()){it.contentDescription?.toString()?.startsWith("SaldoVault-QA-invalid-258.png,")==true}!=null}
-            capture("invalid-photo-chooser")
-            click { it.contentDescription?.toString()?.startsWith("SaldoVault-QA-invalid-258.png,")==true }
+            selectCategoryPhoto("SaldoVault-QA-invalid-258.png","invalid-photo")
             val error=if(ar)"اختر صورة بصيغة PNG أو WebP أو JPEG."else"Choose a PNG, WebP or JPEG image"
             ui.waitUntil(10000){!model.busy.value&&(model.message.value!=null||ui.onAllNodesWithText(error).fetchSemanticsNodes().isNotEmpty())}
             capture("invalid-photo-feedback")
@@ -540,6 +544,49 @@ class EntryEditorSurveyPhase {
             ui.onNode(hasText(name) and hasSetTextAction()).performScrollTo().assert(hasText("QA invalid photo"))
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
             File(context.filesDir,"qa-ux01-photo-invalid-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: actualCorruptFileSelected=true,localizedFeedback=true,draftPreserved=true,walletUnchanged=true\n")
+        }
+    }
+
+    @Test fun categoryValidPhotoPreviewAndCancelLeaveNoAsset() {
+        category=true
+        val asset=CategoryAssets.prepare(instrumentation.context.assets.open("qa-category-blue.png").use { it.readBytes() })
+        fun preview(stage:String) {
+            val button=ui.onNodeWithText(if(arabic)"اختر أيقونة"else"Choose an icon").performScrollTo().assertIsDisplayed().fetchSemanticsNode()
+            capture(stage)
+            val image=android.graphics.BitmapFactory.decodeFile(File(folder,"${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}-$stage.png").absolutePath)
+            val density=context.resources.displayMetrics.density
+            val x=(button.positionOnScreen.x+(if(arabic)button.size.width+26*density else -26*density)).toInt()
+            val y=(button.positionOnScreen.y+button.size.height/2).toInt()
+            try { val pixel=image.getPixel(x,y);assertTrue("Selected blue image is not previewed: $pixel",android.graphics.Color.blue(pixel)>220&&android.graphics.Color.red(pixel)<30&&android.graphics.Color.green(pixel)<30) }finally { image.recycle() }
+        }
+        assertNull(runBlocking { repo.dao.document(asset.id) })
+        try {
+            for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+                openInMode(ar,theme)
+                val before=runBlocking { repo.fingerprint() }
+                val name=if(ar)"الاسم بالإنجليزية"else"English name"
+                ui.onNode(hasText(name) and hasSetTextAction()).performScrollTo().performTextReplacement("QA valid photo")
+                selectCategoryPhoto("SaldoVault-QA-valid-287.png","valid-photo")
+                ui.waitUntil(10000){!model.busy.value};assertNull(model.message.value)
+                preview("valid-photo-preview")
+                scenario.recreate();scenario.onActivity { model=ViewModelProvider(it)[VaultModel::class.java] }
+                ui.waitUntil(30000){ui.onAllNodesWithText(if(ar)"تصميم الفئة"else"Category studio").fetchSemanticsNodes().isNotEmpty()}
+                preview("valid-photo-recreated")
+                ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").performScrollTo().performClick()
+                ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction()).assertIsDisplayed().performClick()
+                val role=SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role,androidx.compose.ui.semantics.Role.RadioButton)
+                ui.onNode(hasText(if(ar)"☕ · قهوة"else"☕ · Coffee") and role).performScrollTo().performClick()
+                ui.waitUntil(10000){ui.onAllNodesWithText("☕").fetchSemanticsNodes().isNotEmpty()}
+                ui.onNodeWithText("☕").assertIsDisplayed();capture("valid-photo-emoji")
+                ui.onNode(hasText(name) and hasSetTextAction()).performScrollTo().assert(hasText("QA valid photo"))
+                ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+                val remaining=runBlocking { repo.dao.document(asset.id)!=null }
+                File(context.filesDir,"qa-ux01-photo-valid-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: bluePreview=true,cancelled=true,assetRemains=$remaining\n")
+                assertEquals("Cancelling a personal-image draft left an asset or changed the wallet",before,runBlocking { repo.fingerprint() })
+            }
+        }finally {
+            // Remove only this exact test-owned asset after preserving a failed Cancel assertion.
+            runBlocking { repo.dao.document(asset.id)?.let { assertEquals(asset.copy(updatedAt=it.updatedAt),it);repo.dao.deleteDocument(asset.id) } }
         }
     }
 

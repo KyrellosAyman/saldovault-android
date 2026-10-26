@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.cancel
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -25,12 +26,20 @@ import com.saldovault.app.data.*
 import com.saldovault.core.*
 import java.util.UUID
 
-@Composable internal fun CategoryIcon(c:Category,s:VaultState,modifier:Modifier=Modifier) {
+internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,String>(
+    save={row->row?.let { listOf(it.id,android.util.Base64.encodeToString(secrets.seal(CategoryAssets.bytes(it)),android.util.Base64.NO_WRAP)) }?:emptyList()},
+    restore={saved->runCatching {
+        require(saved.size==2)
+        DocumentRow(saved[0],"categoryasset",android.util.Base64.encodeToString(secrets.unseal(android.util.Base64.decode(saved[1],android.util.Base64.NO_WRAP)),android.util.Base64.NO_WRAP)).also(CategoryAssets::validate)
+    }.getOrNull()}
+)
+@Composable internal fun CategoryIcon(c:Category,s:VaultState,modifier:Modifier=Modifier,previewAsset:DocumentRow?=null) {
     val builtin=categoryIcons.firstOrNull { it.key==c.icon }
     val context=LocalContext.current
-    val bitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null,c.icon) {
+    val bitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null,c.icon,previewAsset) {
+        value=null
         if(c.icon.startsWith("asset:"))value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            val row=(context.applicationContext as VaultApp).repository.dao.document(c.icon)
+            val row=previewAsset?.takeIf { it.id==c.icon }?:(context.applicationContext as VaultApp).repository.dao.document(c.icon)
             row?.let { runCatching { val bytes=CategoryAssets.bytes(it);BitmapFactory.decodeByteArray(bytes,0,bytes.size).asImageBitmap() }.getOrNull() }
         }
     }
@@ -45,6 +54,8 @@ import java.util.UUID
     val editorScope=rememberCoroutineScope()
     val closeEditor={editorScope.cancel();close()}
     val context=LocalContext.current
+    val imageSaver=remember(context){categoryImageSaver(DeviceSecrets(context))}
+    var pendingAsset by rememberSaveable(stateSaver=imageSaver) { mutableStateOf<DocumentRow?>(null) }
     val old=s.categoryRows().firstOrNull { it.id==id }
     var english by rememberSaveable { mutableStateOf(old?.english?:"") };var arabic by rememberSaveable { mutableStateOf(old?.arabic?:"") }
     var icon by rememberSaveable { mutableStateOf(old?.icon?:"lucide:wallet") };var color by rememberSaveable { mutableStateOf(old?.accent?:"#D9B76A") }
@@ -63,16 +74,16 @@ import java.util.UUID
             while(true){val n=stream.read(buffer);if(n<0)break;require(out.size()+n<=CategoryAssets.MAX_INPUT){"Choose an image smaller than 4 MB"};out.write(buffer,0,n)}
             out.toByteArray()
         }
-        val asset=CategoryAssets.prepare(input);model.repo.dao.document(asset)
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main){icon=asset.id}
+        val asset=CategoryAssets.prepare(input)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main){pendingAsset=asset;icon=asset.id}
     } } }
     Editor(tr("Category studio","تصميم الفئة"),closeEditor,{saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=it.message.orEmpty()}) {
-        model.repo.saveCategory(Category(categoryKey,english.trim(),arabic.trim().ifBlank { english.trim() },icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() }.distinct(),parent.ifBlank { null },notes.trim(),old?.archivedAt,old?.revision?:1))
+        model.repo.saveCategory(Category(categoryKey,english.trim(),arabic.trim().ifBlank { english.trim() },icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() }.distinct(),parent.ifBlank { null },notes.trim(),old?.archivedAt,old?.revision?:1),pendingAsset?.takeIf { it.id==icon })
     }},error=saveError?.takeIf { englishError==null&&arabicError==null&&duplicateError==null&&accentError==null }?.let { operationFailureMessage(it,LocalArabic.current) }) {
         Field(tr("English name","الاسم بالإنجليزية"),english,{english=it;saveError=null},error=englishError);Field(tr("Arabic name","الاسم بالعربية"),arabic,{arabic=it;saveError=null},error=arabicError)
         if(duplicateError!=null)Text(duplicateError,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            CategoryIcon(Category(categoryKey,english,arabic,icon,color,emptyList()),s)
+            CategoryIcon(Category(categoryKey,english,arabic,icon,color,emptyList()),s,previewAsset=pendingAsset)
             OutlinedButton(onClick={choose=true}){Text(tr("Choose an icon","اختر أيقونة"))}
         }
         OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={picker.launch(arrayOf("image/png","image/webp","image/jpeg"))}){Text(tr("Use a personal image","استخدام صورة شخصية"))}

@@ -60,8 +60,8 @@ class PortableFeaturesTest {
     @Test fun personalImageAndOriginalAudioSurvivePortableRestore()=runBlocking {
         val bitmap=Bitmap.createBitmap(40,80,Bitmap.Config.ARGB_8888);bitmap.eraseColor(android.graphics.Color.BLUE)
         val input=ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }.toByteArray();bitmap.recycle()
-        val asset=CategoryAssets.prepare(input);CategoryAssets.validate(asset);repo.dao.document(asset)
-        repo.saveCategory(Category("personal","Personal","شخصي",asset.id,"#D9B76A",emptyList(),"food","Keep my icon"))
+        val asset=CategoryAssets.prepare(input);CategoryAssets.validate(asset)
+        repo.saveCategory(Category("personal","Personal","شخصي",asset.id,"#D9B76A",emptyList(),"food","Keep my icon"),asset)
         val (session,original)=audio();val archive=PortableBackup(context,repo).create(password.toCharArray(),true).also { files+=it }
         repo.postPayment("euro","food",500,EntryKind.EXPENSE,"After backup",java.time.Instant.now())
         val secret=password.toCharArray();PortableBackup(context,repo).restore(archive,secret)
@@ -69,6 +69,28 @@ class PortableFeaturesTest {
         val category=repo.snapshot().categoryRows().first { it.id=="personal" };assertEquals(asset.id,category.icon);assertEquals("food",category.parentId);assertEquals("Keep my icon",category.notes)
         val chunk=repo.snapshot().docs("voicechunk").single();assertArrayEquals(original,DiaryAudio.read(context,chunk));assertEquals(0L,JSONObject(chunk.payload).getLong("startSample"));assertEquals(32000,JSONObject(chunk.payload).getInt("newSamples"));assertEquals("restored",JSONObject(repo.dao.document(session)!!.payload).getString("status"))
         CategoryAssets.validate(repo.dao.document(asset.id)!!)
+    }
+    @Test fun rejectedPersonalCategoryDoesNotStoreItsDraftImage()=runBlocking {
+        val asset=CategoryAssets.prepare(InstrumentationRegistry.getInstrumentation().context.assets.open("qa-category-blue.png").use { it.readBytes() })
+        val category=Category("pending-personal","Pending personal","صورة معلقة",asset.id,"#D9B76A",emptyList())
+        val before=repo.fingerprint()
+        for((candidate,image)in listOf(category.copy(english="")to asset,category.copy(icon="lucide:wallet")to asset,category to asset.copy(payload="invalid"))) {
+            assertTrue(runCatching { repo.saveCategory(candidate,image) }.isFailure)
+            assertNull(repo.dao.document(asset.id));assertEquals(before,repo.fingerprint())
+        }
+    }
+    @Test fun personalImageSavedStateIsEncryptedAndRejectsTampering() {
+        val asset=CategoryAssets.prepare(InstrumentationRegistry.getInstrumentation().context.assets.open("qa-category-blue.png").use { it.readBytes() })
+        val saver=categoryImageSaver(DeviceSecrets(context))
+        val scope=object:androidx.compose.runtime.saveable.SaverScope { override fun canBeSaved(value:Any)=true }
+        val saved=requireNotNull(with(saver){scope.save(asset)})
+        val fields=(saved as List<*>).map { it as String }
+        assertEquals(asset.id,fields[0]);assertFalse(fields[1].contains(asset.payload))
+        val restored=requireNotNull(saver.restore(saved));assertEquals(asset.id,restored.id);assertEquals(asset.payload,restored.payload)
+        val again=requireNotNull(with(saver){scope.save(asset)});assertNotEquals(saved,again)
+        val damaged=android.util.Base64.decode(fields[1],android.util.Base64.NO_WRAP);damaged[damaged.lastIndex]=(damaged.last().toInt() xor 1).toByte()
+        assertNull(saver.restore(listOf(fields[0],android.util.Base64.encodeToString(damaged,android.util.Base64.NO_WRAP))))
+        assertNull(saver.restore(listOf("asset:wrong",fields[1])))
     }
     @Test fun damagedArchiveLeavesLedgerAndAudioUntouched()=runBlocking {
         val (session,original)=audio();val archive=PortableBackup(context,repo).create(password.toCharArray(),true).also { files+=it }

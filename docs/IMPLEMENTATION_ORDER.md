@@ -62,3 +62,6 @@ Run both tracker checks, including controls for closed tickets, stable order and
 
 
 UX-E19 has bounded corrupt-image feedback acceptance on273/276;see [evidence](UX01_PHOTO_INVALID.md). UX-01 remains the only active canonical ticket,and UX-E20 valid-image preview/cancellation cleanup is the selected next small check. All128 ticket identities/criteria/order/statuses and9 blockers remain unchanged;48 scoped verified/80 unfinished.
+
+
+UX-E20 retains the measured cancellation fix on BUILD298/test300: encrypted saveable image draft and atomic category/image Save. Native301/302/303/304 pass6 cases;26 selected originals reviewed of88 retained. Maestro305/306/307 assertions report SUCCESS106/149/111s, but Android records a5002ms chooser-return FocusEvent ANR during200%306. Clean GUI runtime acceptance remains OPEN;UX-E21 diagnoses it before valid UI Save/reopen.49app JVM executed297/reused298+155unchanged core=204reports;lint0errors13warnings;consumer137775277/138959676B and bundled/ELF/ZIP16KB checks pass.308d pins identities/font1/denied/offline while recording ANR. Red/failure/recovery evidence retained,including unavailable original pre290 appearance timestamps. No owner25/tag/release. See [scope](UX01_PHOTO_VALID.md).

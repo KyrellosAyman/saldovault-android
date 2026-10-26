@@ -79,7 +79,8 @@ class VaultRepository(val db:VaultDatabase) {
         dao.document(DocumentRow(c.id,"category",JSONObject().put("en",c.english).put("ar",c.arabic.ifBlank { c.english }).put("icon",c.icon).put("accent",c.accent).put("aliases",JSONArray(c.aliases)).put("parent",c.parentId).put("notes",c.notes).put("archivedAt",c.archivedAt).put("revision",c.revision).toString()))
         for(cur in Currency.entries)if(dao.accounts().none { it.id=="${c.id}:$cur" })dao.account(AccountRow("${c.id}:$cur",c.english,cur.name,"EXPENSE"))
     }
-    suspend fun saveCategory(c:Category)=db.withTransaction {
+    suspend fun saveCategory(c:Category,asset:DocumentRow?=null)=db.withTransaction {
+        if(asset!=null){require(asset.id==c.icon) { "Personal icon is missing" };CategoryAssets.validate(asset);dao.document(asset)}
         val old=dao.document(c.id)
         if(old!=null){val previous=JSONObject(old.payload);val revision=previous.optInt("revision",1);dao.document(DocumentRow("categoryRevision:${c.id}:$revision","categoryRevision",old.payload));saveCategoryInside(c.copy(revision=Math.incrementExact(revision)))}else saveCategoryInside(c)
     }

@@ -1,0 +1,124 @@
+{
+  "ticket": "UX-E20",
+  "canonicalParent": "UX-01",
+  "status": "Native data/draft checks accepted;clean GUI runtime acceptance open",
+  "productBuild": 298,
+  "testBuild": 300,
+  "native": {
+    "native-photo-valid-normal301": {
+      "passed": 1,
+      "seconds": 66.195,
+      "summarySha256": "98e152571d32816ecd2cf773f326ad370ffb7976cb8011077b799a78ed78e7c3",
+      "logSha256": "52d35f4f0f6bcaabea0732d4d9940360930269b1a92084b734009d526f6f6f7c"
+    },
+    "native-photo-valid-200302": {
+      "passed": 1,
+      "seconds": 65.022,
+      "summarySha256": "2f52f03265cf0ef9451887ddbb4b310fb012894ffd3acd7585d6ca800a673e7b",
+      "logSha256": "c74e27b62b6c6eb6c13617eff164aaa15a7deb4a36cdc71a4951003f7f1235dd"
+    },
+    "native-photo-atomic303": {
+      "passed": 3,
+      "seconds": 2.734,
+      "summarySha256": "04ab6402dab1451fdede323f0322a51c433f994739e69c04e7f3abedda948991",
+      "logSha256": "d425eca14eaeacf4dc475bf9c8c556152c905bf9459b5e600eaf624f2458e701"
+    },
+    "native-photo-invalid-reg200304": {
+      "passed": 1,
+      "seconds": 55.696,
+      "summarySha256": "cacf860371537c3cf6e7d6c943964d696483713c9c57d0f8224eed79bb8d8021",
+      "logSha256": "ba3a2f2fa4e60c30031290f90e2b0ff8aaf5e9b3493e8822052bb496df0ce264"
+    }
+  },
+  "maestro": {
+    "maestro-photo-valid-normal305": {
+      "assertions": "SUCCESS",
+      "seconds": 106.0,
+      "sha256": "2199c76e888a5c8f2f831f6b1a9e27e155684f505e6502c655385f2a8e80bf69",
+      "cleanRuntimeAccepted": true
+    },
+    "maestro-photo-valid-200306": {
+      "assertions": "SUCCESS",
+      "seconds": 149.0,
+      "sha256": "e44e7cf4834979daaf0d25a35bf5babd31f5a82a6016d29766f7b7f157411eb3",
+      "cleanRuntimeAccepted": false
+    },
+    "maestro-photo-invalid-reg307": {
+      "assertions": "SUCCESS",
+      "seconds": 111.0,
+      "sha256": "162cf9b3fe4e6b61557709d421e38d3c353561c1ac7fccceaa17f2a4fab411fb",
+      "cleanRuntimeAccepted": true
+    }
+  },
+  "visual": "photo-valid-visual309.json",
+  "postflight": "photo-valid-postflight308d.json",
+  "anr": {
+    "observed": true,
+    "at": "2026-10-26T14:45:33.879+03:00",
+    "pid": 14439,
+    "fontScale": 2,
+    "phase": "Maestro306",
+    "reason": "5002ms FocusEvent timeout on image chooser return",
+    "main": "HardwareRenderer.nSyncAndDrawFrame",
+    "renderThread": "qemu_pipe_read -> rcCreateWindowSurface_enc -> eglCreateWindowSurface",
+    "rootCauseProven": false,
+    "traceSha256": "f82e82a9f6e13595342ef45114c59f6eebeee05247f7920219c13b8ec010fc18",
+    "nextSmallCheck": "UX-E21 chooser-return input timeout"
+  },
+  "change": "Keep normalized image in encrypted saveable draft until Save;validate/store image and category in one Room transaction;clear stale bitmap on emoji replacement;localized missing-image retry.",
+  "jvm": {
+    "core": {
+      "tests": 155,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "app": {
+      "tests": 49,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "jvmScope": "49 app cases executed in297 on unchanged production/JVM sources,reused UP-TO-DATE in298;155 unchanged core reports reused.",
+  "lint": {
+    "Error": 0,
+    "Warning": 13,
+    "Fatal": 0
+  },
+  "consumer": {
+    "app-arm64-v8a-release-unsigned.apk": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\ux01-photo-valid-build298\\app-arm64-v8a-release-unsigned.apk",
+      "bytes": 137775277,
+      "sha256": "3fe5be39784f9a26b0f57187a14a37b32e27ba9bbb5401e518e2c4d1cada13dc"
+    },
+    "app-x86_64-release-unsigned.apk": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\ux01-photo-valid-build298\\app-x86_64-release-unsigned.apk",
+      "bytes": 138959676,
+      "sha256": "f1b049eb3ea7dd484784c8d08433e53756f54f4aa50a0f7670ae5b5beb1dbad2"
+    }
+  },
+  "packaging": "37 bundled/native inputs byte-exact per ABI;11ELF perABI and ZIP16KB checks pass.",
+  "red": "native-photo-valid-red296.json:actual Cancel leaves asset;corrected exact synthetic cleanup and complete fresh-baseline teardown pass.",
+  "retainedFailures": [
+    "red290 cleanup and rolled-back preference restoration",
+    "recovery292 strict fingerprint refusal:no deletion",
+    "recovery295 exact owned-asset recovery:all other current rows preserved;original pre290 appearance timestamps unavailable",
+    "red296 actual orphan baseline",
+    "build297 AndroidTest compile",
+    "native299 non-scrollable test selector",
+    "postflight308 unexpected crash buffer;308b/308c line-ending assertion refusals;308d identity qualified with ANR explicitly open"
+  ],
+  "wallet": "Final native full per-loop and restored whole-wallet fingerprints pass. Isolated API tests prove atomic rollback,encrypted saved-state tamper rejection and portable image/audio restore.",
+  "guiScope": "Actual chooser selection,exact typed name,preview,emoji replacement,Cancel;no valid GUI Save or separate exact GUI wallet fingerprint.306 SUCCESS assertions do not establish clean runtime because Android records an ANR.",
+  "open": [
+    "UX-E21 chooser-return ANR",
+    "Valid GUI Save/reopen",
+    "Lock-enabled return,other image types/limits/process death",
+    "Historical scrolling/capture findings",
+    "Remaining UX/accessibility and every independent final gate"
+  ],
+  "releaseAuthorized": false,
+  "publishedOwnerTest": 24,
+  "working": "0.1.0-dev.25/code25/schema1 unpublished"
+}
