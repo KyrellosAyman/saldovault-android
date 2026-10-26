@@ -1,0 +1,90 @@
+appId: com.saldovault.app
+name: Review and cancel reconciliation in both languages
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: Reconcile a statement
+    direction: DOWN
+- tapOn: Reconcile a statement
+- tapOn: Save
+- assertVisible: Use an exact amount with at most two decimal places
+- takeScreenshot: ${ARTIFACT_DIR}/en-amount-error
+- tapOn: Account
+- tapOn: 'Euro savings · اليورو · EUR'
+- scrollUntilVisible:
+    element:
+      text: '.*100 EUR.*'
+    direction: DOWN
+- assertVisible: '.*100 EUR.*'
+- tapOn: Actual signed balance · negative if owed
+- inputText: '-12.34'
+- assertVisible: '-12.34'
+- takeScreenshot: ${ARTIFACT_DIR}/en-actual-keyboard
+- hideKeyboard
+- tapOn: Save
+- assertVisible: A statement reference or reason is required
+- takeScreenshot: ${ARTIFACT_DIR}/en-reference-error
+- scrollUntilVisible:
+    element: Statement reference / reason
+    direction: DOWN
+- tapOn: Statement reference / reason
+- inputText: QA statement
+- assertNotVisible: A statement reference or reason is required
+- takeScreenshot: ${ARTIFACT_DIR}/en-reference-keyboard
+- hideKeyboard
+- tapOn: Cancel
+- assertNotVisible: Save
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: مطابقة كشف حساب
+    direction: DOWN
+- tapOn: مطابقة كشف حساب
+- tapOn: حفظ
+- assertVisible: استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-amount-error
+- tapOn: الحساب
+- tapOn: 'Euro savings · اليورو · EUR'
+- scrollUntilVisible:
+    element:
+      text: '.*100 EUR.*'
+    direction: DOWN
+- assertVisible: '.*100 EUR.*'
+- tapOn: الرصيد الفعلي · سالب للدين
+- inputText: '-12.34'
+- assertVisible: '-12.34'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-actual-keyboard
+- hideKeyboard
+- tapOn: حفظ
+- assertVisible: اكتب مرجع كشف الحساب أو سبب المطابقة.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-reference-error
+- scrollUntilVisible:
+    element: مرجع الكشف / السبب
+    direction: DOWN
+- tapOn: مرجع الكشف / السبب
+- inputText: QA statement
+- assertNotVisible: اكتب مرجع كشف الحساب أو سبب المطابقة.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-reference-keyboard
+- hideKeyboard
+- tapOn: إلغاء
+- assertNotVisible: حفظ
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- scrollUntilVisible:
+    element:
+      text: '.*965 EGP.*'
+    direction: UP
+- assertVisible: '.*965 EGP.*'

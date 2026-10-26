@@ -37,6 +37,7 @@ class EntryEditorSurveyPhase {
     private var diary=false
     private var transfer=false
     private var account=false
+    private var reconciliation=false
     @Before fun setup():Unit=runBlocking {
         check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         val label=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
@@ -83,16 +84,18 @@ class EntryEditorSurveyPhase {
         ui.waitUntil(30000){ui.onAllNodesWithText(selected).fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText(selected).performScrollTo().assertIsDisplayed();capture("mode-confirmation")
         ui.onNodeWithContentDescription(if(ar)"رجوع"else"Back").performClick()
-        ui.onNodeWithTag(if(transfer||account)"nav-accounts"else"nav-home").performClick()
+        ui.onNodeWithTag(if(transfer||account||reconciliation)"nav-accounts"else"nav-home").performClick()
         if(account)ui.onNodeWithText(if(ar)"إضافة حساب"else"Add account").performScrollTo().performClick()
+        else if(reconciliation)ui.onNodeWithText(if(ar)"مطابقة كشف حساب"else"Reconcile a statement").performScrollTo().performClick()
         else if(transfer)ui.onNodeWithText(if(ar)"تحويل بين الحسابات"else"Transfer between accounts").performScrollTo().performClick()
         else if(diary)ui.onNodeWithText(if(ar)"إدخال سريع"else"Quick entry").performScrollTo().performClick()
         else ui.onNodeWithContentDescription(if(ar)"إضافة معاملة"else"Add entry").performClick()
     }
     private fun assertClosed() {
-        val title=if(account){if(arabic)"حساب جديد"else"New account"}else if(transfer){if(arabic)"تحويل / سداد بطاقة"else"Transfer / card repayment"}else if(diary){if(arabic)"احكِ يومك"else"Tell your day"}else if(arabic)"إضافة معاملة"else"Add transaction"
-        ui.onNodeWithText(title).assertDoesNotExist()
-        ui.onNodeWithTag(if(transfer||account)"nav-accounts"else"nav-home").assertIsSelected()
+        val title=if(account){if(arabic)"حساب جديد"else"New account"}else if(reconciliation){if(arabic)"مطابقة كشف حساب"else"Reconcile a statement"}else if(transfer){if(arabic)"تحويل / سداد بطاقة"else"Transfer / card repayment"}else if(diary){if(arabic)"احكِ يومك"else"Tell your day"}else if(arabic)"إضافة معاملة"else"Add transaction"
+        if(reconciliation)ui.onNodeWithText(if(arabic)"حفظ"else"Save").assertDoesNotExist()
+        else ui.onNodeWithText(title).assertDoesNotExist()
+        ui.onNodeWithTag(if(transfer||account||reconciliation)"nav-accounts"else"nav-home").assertIsSelected()
     }
     private fun capture(name:String) {
         val prefix="${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}"
@@ -288,6 +291,60 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(amount).performImeAction()
             ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+        }
+    }
+    @Test fun reconciliationNegativeSignStaysBeforeDigits() {
+        reconciliation=true
+        for(ar in listOf(true,false))for(theme in listOf(true,false)) {
+            openInMode(ar,theme)
+            val label=if(ar)"الرصيد الفعلي · سالب للدين"else"Actual signed balance · negative if owed"
+            val field=ui.onNodeWithText(label).performScrollTo().performTouchInput { click() }
+            field.performTextReplacement("-12.34")
+            captureKeyboard("negative-keyboard")
+            val layouts=mutableListOf<TextLayoutResult>()
+            field.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
+            val text=layouts.single();assertEquals("-12.34",text.layoutInput.text.text)
+            val centres=(0..5).map { text.getBoundingBox(it).center.x }
+            File(context.filesDir,"qa-ux01-reconcile-direction-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: -12.34 centres=$centres\n")
+            assertTrue("The negative sign and digits must read left to right",centres.zipWithNext().all { (a,b)->a<b })
+            field.performImeAction()
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+        }
+    }
+    @Test fun reconciliationDraftIsLocalizedEditableAndCanBeCancelled() {
+        reconciliation=true
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            openInMode(ar,theme);capture("empty")
+            ui.onNode(hasText(if(ar)"الرصيد المسجل: "else"Recorded balance: ",substring=true) and hasText("965 EGP",substring=true)).performScrollTo().assertIsDisplayed()
+            val save=if(ar)"حفظ"else"Save"
+            val amountError=if(ar)"استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر."else"Use an exact amount with at most two decimal places"
+            val referenceError=if(ar)"اكتب مرجع كشف الحساب أو سبب المطابقة."else"A statement reference or reason is required"
+            ui.onNodeWithText(save).performClick()
+            ui.waitUntil(10000){!model.busy.value&&ui.onAllNodesWithText(amountError).fetchSemanticsNodes().isNotEmpty()}
+            assertNull(model.message.value);ui.onNodeWithText(amountError).performScrollTo().assertIsDisplayed();capture("amount-error")
+            val choice=if(ar)"الحساب"else"Account"
+            ui.onNode(hasText(choice) and hasClickAction()).performScrollTo().performClick();capture("account-options")
+            ui.onNodeWithText("Euro savings · اليورو · EUR",useUnmergedTree=true).performClick()
+            ui.onNodeWithText(amountError).assertDoesNotExist()
+            ui.onNode(hasText(if(ar)"الرصيد المسجل: "else"Recorded balance: ",substring=true) and hasText("100 EUR",substring=true)).performScrollTo().assertIsDisplayed();capture("euro-balance")
+            val actual=if(ar)"الرصيد الفعلي · سالب للدين"else"Actual signed balance · negative if owed"
+            ui.onNodeWithText(actual).performScrollTo().performTouchInput { click() }.performTextReplacement("-12.34")
+            captureKeyboard("actual-keyboard")
+            ui.onNodeWithText(actual).performImeAction()
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            ui.onNodeWithText(save).performClick()
+            ui.waitUntil(10000){!model.busy.value&&ui.onAllNodesWithText(referenceError).fetchSemanticsNodes().isNotEmpty()}
+            assertNull(model.message.value);ui.onNodeWithText(referenceError).performScrollTo().assertIsDisplayed();capture("reference-error")
+            val reference=if(ar)"مرجع الكشف / السبب"else"Statement reference / reason"
+            ui.onNodeWithText(reference).performScrollTo().performTouchInput { click() }.performTextReplacement("Statement كشف Oct 2026")
+            ui.onNodeWithText(referenceError).assertDoesNotExist();captureKeyboard("reference-keyboard")
+            ui.onNodeWithText(reference).performImeAction()
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            ui.onNodeWithText("Statement كشف Oct 2026").assertExists();ui.onNodeWithText("-12.34").assertExists()
+            ui.onNodeWithText(if(ar)"يُسجل فرق ظاهر للمطابقة ولا ينشئ دخلاً أو مصروفاً."else"A visible adjustment balances the difference. It does not create income or spending.").performScrollTo().assertIsDisplayed();capture("draft")
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+            ui.onAllNodes(hasSetTextAction()).assertCountEquals(0)
         }
     }
     @Test fun accountDraftShowsUsefulValidationAndCanBeCancelled()=accountDraftInModes(listOf(false to true,false to false,true to true,true to false))
