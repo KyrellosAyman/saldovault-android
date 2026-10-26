@@ -1,0 +1,15 @@
+appId: com.saldovault.app
+name: Inspect the amount editor with its keyboard
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Records
+- tapOn: Add entry
+- tapOn: Save
+- assertVisible: Use an exact amount with at most two decimal places
+- tapOn: 'Amount.*'
+- inputText: '12.34'
+- assertVisible: '12.34'
+- takeScreenshot: ${ARTIFACT_DIR}/en-amount-keyboard

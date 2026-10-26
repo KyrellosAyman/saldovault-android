@@ -1,0 +1,76 @@
+appId: com.saldovault.app
+name: Edit and cancel a transfer draft in both languages
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- runFlow:
+    when:
+      visible: المزيد
+    commands:
+      - tapOn: الإعدادات
+      - tapOn: اللغة
+      - tapOn: English
+      - back
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: Transfer between accounts
+    direction: DOWN
+- tapOn: Transfer between accounts
+- tapOn: Total debited · EGP
+- inputText: '12.34'
+- assertVisible: '12.34'
+- pressKey: enter
+- tapOn: Received · EUR
+- inputText: '0.25'
+- assertVisible: '0.25'
+- pressKey: enter
+- tapOn: Fee · EGP
+- eraseText: 10
+- inputText: '2.50'
+- assertVisible: '2.50'
+- takeScreenshot: ${ARTIFACT_DIR}/en-fee-keyboard
+- pressKey: enter
+- assertVisible: Fee is included in the total.
+- takeScreenshot: ${ARTIFACT_DIR}/en-draft
+- tapOn: Cancel
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: تحويل بين الحسابات
+    direction: DOWN
+- tapOn: تحويل بين الحسابات
+- tapOn: إجمالي الخصم · EGP
+- inputText: '12.34'
+- assertVisible: '12.34'
+- pressKey: enter
+- tapOn: المبلغ المستلم · EUR
+- inputText: '0.25'
+- assertVisible: '0.25'
+- pressKey: enter
+- tapOn: الرسوم · EGP
+- eraseText: 10
+- inputText: '2.50'
+- assertVisible: '2.50'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-fee-keyboard
+- pressKey: enter
+- assertVisible: الرسوم ضمن إجمالي الخصم.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-draft
+- tapOn: إلغاء
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- scrollUntilVisible:
+    element:
+      text: '.*965 EGP.*'
+    direction: UP
+- assertVisible: '.*965 EGP.*'

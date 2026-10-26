@@ -5,6 +5,14 @@ name: Edit and cancel a transfer draft in both languages
     clearState: false
     permissions:
       all: deny
+- runFlow:
+    when:
+      visible: المزيد
+    commands:
+      - tapOn: الإعدادات
+      - tapOn: اللغة
+      - tapOn: English
+      - back
 - tapOn: Accounts
 - scrollUntilVisible:
     element: Transfer between accounts

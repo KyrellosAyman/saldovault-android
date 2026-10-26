@@ -4,6 +4,11 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SetupAndAuthorizationTest {
+    @Test fun accountNameValidationExplainsTheExistingLimitInBothLanguages() {
+        val raw="Use an account name from 1 to 80 characters."
+        assertEquals(raw,operationFailureMessage(raw,false))
+        assertEquals("استخدم اسماً للحساب من حرف إلى ٨٠ حرفاً.",operationFailureMessage(raw,true))
+    }
     @Test fun amountValidationUsesTheExistingArabicGuidance() {
         val raw="Use an exact amount with at most two decimal places"
         assertEquals(raw,operationFailureMessage(raw,false))

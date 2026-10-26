@@ -1,0 +1,6 @@
+{
+  "url": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/libs/hwui/Properties.cpp?format=TEXT",
+  "sourceSha256": "97de71bb079e58ca756a64fd3e3c227acf8d888e3a69da9c06c431c860585afc",
+  "method": "RenderPipelineType Properties::peekRenderPipelineType() {\n    // If sRenderPipelineType has been locked, just return the locked type immediately.\n    if (sRenderPipelineType != RenderPipelineType::NotInitialized) {\n        return sRenderPipelineType;\n    }\n    bool useVulkan = use_vulkan().value_or(false);\n    std::string rendererProperty = base::GetProperty(PROPERTY_RENDERER, useVulkan ? \"skiavk\" : \"skiagl\");\n    if (rendererProperty == \"skiavk\") {\n        return RenderPipelineType::SkiaVulkan;\n    }\n    return RenderPipelineType::SkiaGL;\n}\n\n",
+  "scope": "Android16 source accepts skiavk property;no emulator/backend acceptance yet"
+}

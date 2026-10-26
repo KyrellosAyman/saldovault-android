@@ -1,5 +1,5 @@
 appId: com.saldovault.app
-name: Recover from an empty amount without posting money
+name: Recover from invalid amounts without posting money
 ---
 - launchApp:
     clearState: false
@@ -14,7 +14,19 @@ name: Recover from an empty amount without posting money
     index: 1
 - takeScreenshot: ${ARTIFACT_DIR}/en-error
 - tapOn: 'Amount.*'
+- inputText: '1.234'
+- tapOn: Save
+- assertVisible: Use an exact amount with at most two decimal places
+- takeScreenshot: ${ARTIFACT_DIR}/en-error-keyboard
+- longPressOn: '1\.234'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
 - inputText: '12.34'
+- assertVisible: '^12\.34$'
 - pressKey: enter
 - assertNotVisible: Use an exact amount with at most two decimal places
 - tapOn: Cancel
@@ -32,7 +44,19 @@ name: Recover from an empty amount without posting money
     index: 1
 - takeScreenshot: ${ARTIFACT_DIR}/ar-error
 - tapOn: 'المبلغ.*'
+- inputText: '1.234'
+- tapOn: حفظ
+- assertVisible: استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-error-keyboard
+- longPressOn: '1\.234'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
 - inputText: '12.34'
+- assertVisible: '^12\.34$'
 - pressKey: enter
 - assertNotVisible: استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر.
 - takeScreenshot: ${ARTIFACT_DIR}/ar-draft

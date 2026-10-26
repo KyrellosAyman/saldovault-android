@@ -1,0 +1,35 @@
+appId: com.saldovault.app
+name: Inspect enlarged Arabic account keyboard without saving
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: More
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- back
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: إضافة حساب
+    direction: DOWN
+- tapOn: إضافة حساب
+- tapOn: حفظ
+- assertVisible: استخدم اسماً للحساب من حرف إلى ٨٠ حرفاً.
+- tapOn: اسم الحساب
+- inputText: QA draft
+- tapOn: العملة
+- tapOn: EUR
+- tapOn: نوع الحساب
+- tapOn: نقدي
+- tapOn: نوع الحساب
+- tapOn: بطاقة ائتمان / التزام
+- scrollUntilVisible:
+    element: الدين الافتتاحي
+    direction: DOWN
+- tapOn: الدين الافتتاحي
+- eraseText: 10
+- inputText: '12.34'
+- assertVisible: '^12\.34$'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-opening-keyboard

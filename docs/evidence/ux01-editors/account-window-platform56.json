@@ -1,0 +1,6 @@
+{
+  "url": "https://android.googlesource.com/platform/frameworks/base/+/android-16.0.0_r1/core/java/android/view/Window.java?format=TEXT",
+  "sourceSha256": "c35d1b3c29416e8ac15ffc03e95967de85efd5377d66d3e087ea83534dfeba22",
+  "method": "public void setSoftInputMode(int mode) {\n        final WindowManager.LayoutParams attrs = getAttributes();\n        if (mode != WindowManager.LayoutParams.SOFT_INPUT_STATE_UNSPECIFIED) {\n            attrs.softInputMode = mode;\n            mHasSoftInputMode = true;\n        } else {\n            mHasSoftInputMode = false;\n        }\n        dispatchWindowAttributesChanged(attrs);\n    }",
+  "correction": "UNSPECIFIED clears mHasSoftInputMode but does not replace mWindowAttributes.softInputMode; earlier direct overwrite claim retracted. Other mHasSoftInputMode usages and actual native error-transition still under review."
+}

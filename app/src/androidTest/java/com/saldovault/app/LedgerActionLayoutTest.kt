@@ -210,8 +210,8 @@ class LedgerActionLayoutTest {
                 }
             }finally { ui.mainClock.autoAdvance=true }
             ui.onNodeWithText("New account").assertDoesNotExist()
-            ui.waitUntil(10000){ui.onAllNodesWithText("Check the details and try again.").fetchSemanticsNodes().isNotEmpty()}
-            ui.onNodeWithText("Check the details and try again.").assertIsDisplayed()
+            ui.waitUntil(10000){ui.onAllNodesWithText("Use an account name from 1 to 80 characters.").fetchSemanticsNodes().isNotEmpty()}
+            ui.onNodeWithText("Use an account name from 1 to 80 characters.").assertIsDisplayed()
             ui.onNodeWithText("Dismiss").performClick()
         }finally { release.complete(Unit);runBlocking { withTimeout(10000){blocker.join()} } }
     }

@@ -89,7 +89,8 @@ class VaultRepository(val db:VaultDatabase) {
         saveCategory(category.copy(archivedAt=if(archived)System.currentTimeMillis()else null))
     }
     suspend fun createAccount(name:String,currency:Currency,type:AccountType,opening:Long,method:PaymentMethod?,suffix:String?,id:String=UUID.randomUUID().toString())=ledgerTransaction {
-        require(id.isNotBlank()&&name.isNotBlank()&&name.length<=80&&type in Ledger.userTypes)
+        require(name.isNotBlank()&&name.length<=80) { "Use an account name from 1 to 80 characters." }
+        require(id.isNotBlank()&&type in Ledger.userTypes)
         val cleanSuffix=suffix?.let(Digits::normalize)?.trim()?.ifBlank { null }
         require(cleanSuffix==null||Regex("\\d{4}").matches(cleanSuffix)) { "Use only the last four card digits." }
         val row=AccountRow(id,name.trim(),currency.name,type.name)

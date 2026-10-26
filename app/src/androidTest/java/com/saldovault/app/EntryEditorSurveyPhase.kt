@@ -36,6 +36,7 @@ class EntryEditorSurveyPhase {
     private var dark=true
     private var diary=false
     private var transfer=false
+    private var account=false
     @Before fun setup():Unit=runBlocking {
         check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         val label=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
@@ -48,6 +49,8 @@ class EntryEditorSurveyPhase {
         }
         val state=repo.snapshot()
         check(state.userAccounts().map { it.id }.toSet()==setOf("survey-egp","survey-eur")&&state.entries.size==3)
+        check(state.entries.map { it.idempotencyKey }.toSet()==setOf("opening:survey-egp","opening:survey-eur","survey-lunch-v1"))
+        check(state.balance("survey-egp")==96500L&&state.balance("survey-eur")==10000L)
         check(state.setting("appLock","true")=="false"&&state.setting("privacyScreen","true")=="false")
         val transport=state.categoryRows().single { it.id=="transport" }
         transportLabels=listOf(categoryName(transport,false),categoryName(transport,true))
@@ -57,11 +60,18 @@ class EntryEditorSurveyPhase {
         ui.waitUntil(120000){ui.onAllNodesWithTag("nav-home").fetchSemanticsNodes().isNotEmpty()}
     }
     @After fun close():Unit=runBlocking {
-        if(::scenario.isInitialized)scenario.close()
-        if(::original.isInitialized)repo.db.withTransaction {
-            for((key,row)in appearance)if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row)
-            assertEquals("Editor survey changed the wallet",original,repo.fingerprint())
+        val restored=runCatching<Unit> {
+            // Restore owned rows before framework teardown can block.
+            if(::original.isInitialized)repo.db.withTransaction {
+                for((key,row)in appearance)if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row)
+                assertEquals("Editor survey changed the wallet",original,repo.fingerprint())
+            }
         }
+        try { if(::scenario.isInitialized)scenario.close() }catch(failure:Throwable) {
+            val primary=restored.exceptionOrNull()?:throw failure
+            primary.addSuppressed(failure)
+        }
+        restored.getOrThrow()
     }
     private fun openInMode(ar:Boolean,theme:Boolean) {
         arabic=ar;dark=theme
@@ -73,19 +83,21 @@ class EntryEditorSurveyPhase {
         ui.waitUntil(30000){ui.onAllNodesWithText(selected).fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText(selected).performScrollTo().assertIsDisplayed();capture("mode-confirmation")
         ui.onNodeWithContentDescription(if(ar)"رجوع"else"Back").performClick()
-        ui.onNodeWithTag(if(transfer)"nav-accounts"else"nav-home").performClick()
-        if(transfer)ui.onNodeWithText(if(ar)"تحويل بين الحسابات"else"Transfer between accounts").performScrollTo().performClick()
+        ui.onNodeWithTag(if(transfer||account)"nav-accounts"else"nav-home").performClick()
+        if(account)ui.onNodeWithText(if(ar)"إضافة حساب"else"Add account").performScrollTo().performClick()
+        else if(transfer)ui.onNodeWithText(if(ar)"تحويل بين الحسابات"else"Transfer between accounts").performScrollTo().performClick()
         else if(diary)ui.onNodeWithText(if(ar)"إدخال سريع"else"Quick entry").performScrollTo().performClick()
         else ui.onNodeWithContentDescription(if(ar)"إضافة معاملة"else"Add entry").performClick()
     }
     private fun assertClosed() {
-        val title=if(transfer){if(arabic)"تحويل / سداد بطاقة"else"Transfer / card repayment"}else if(diary){if(arabic)"احكِ يومك"else"Tell your day"}else if(arabic)"إضافة معاملة"else"Add transaction"
+        val title=if(account){if(arabic)"حساب جديد"else"New account"}else if(transfer){if(arabic)"تحويل / سداد بطاقة"else"Transfer / card repayment"}else if(diary){if(arabic)"احكِ يومك"else"Tell your day"}else if(arabic)"إضافة معاملة"else"Add transaction"
         ui.onNodeWithText(title).assertDoesNotExist()
-        ui.onNodeWithTag(if(transfer)"nav-accounts"else"nav-home").assertIsSelected()
+        ui.onNodeWithTag(if(transfer||account)"nav-accounts"else"nav-home").assertIsSelected()
     }
     private fun capture(name:String) {
         val prefix="${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}"
         ui.waitForIdle()
+        val start=android.os.SystemClock.elapsedRealtime();val clock=ui.mainClock.currentTime
         val bitmap=try { ui.stableNativeScreenshot(instrumentation.uiAutomation) }catch(failure:ComposeTimeoutException) {
             runCatching {
                 val raw=requireNotNull(instrumentation.uiAutomation.takeScreenshot())
@@ -93,7 +105,10 @@ class EntryEditorSurveyPhase {
             }.exceptionOrNull()?.let(failure::addSuppressed)
             throw failure
         }
-        try { File(folder,"$prefix-$name.png").outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG,100,it)) } }finally { bitmap.recycle() }
+        try {
+            File(context.filesDir,"qa-ux01-capture-times-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$prefix-$name: realMs=${android.os.SystemClock.elapsedRealtime()-start},clockMs=${ui.mainClock.currentTime-clock}\n")
+            File(folder,"$prefix-$name.png").outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG,100,it)) }
+        }finally { bitmap.recycle() }
     }
     private fun findNative(node:AccessibilityNodeInfo?,label:String):AccessibilityNodeInfo? {
         if(node==null)return null
@@ -142,6 +157,11 @@ class EntryEditorSurveyPhase {
                 settled
             }
         }catch(failure:ComposeTimeoutException) {
+            runCatching {
+                android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("dumpsys window windows")).use {
+                    File(context.filesDir,"qa-ux01-window-${folder.parentFile!!.name}-${folder.name}-$name.txt").writeBytes(it.readBytes())
+                }
+            }.exceptionOrNull()?.let(failure::addSuppressed)
             runCatching { capture("$name-unqualified") }.exceptionOrNull()?.let(failure::addSuppressed)
             throw failure
         }finally {
@@ -193,6 +213,7 @@ class EntryEditorSurveyPhase {
                 field.performImeAction()
                 ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
                 instrumentation.uiAutomation.waitForIdle(500,5000)
+                capture("field-$index-done")
             }
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
         }
@@ -249,6 +270,68 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
             assertClosed()
         }
+    }
+    @Test fun amountErrorChangesKeepActionsAboveKeyboard() {
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            openInMode(ar,theme)
+            val amount=(if(ar)"المبلغ"else"Amount")+" · EGP"
+            val error=if(ar)"استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر."else"Use an exact amount with at most two decimal places"
+            ui.onNodeWithText(amount).performScrollTo().performTouchInput { click() }.performTextReplacement("1.234")
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            captureKeyboard("invalid-keyboard")
+            ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
+            ui.waitUntil(10000){!model.busy.value&&ui.onAllNodesWithText(error).fetchSemanticsNodes().isNotEmpty()}
+            assertNull("Inline validation must not also enqueue a snackbar",model.message.value)
+            captureKeyboard("error-keyboard")
+            ui.onNodeWithText(amount).performScrollTo().performTouchInput { click() }.performTextReplacement("12.34")
+            ui.onNodeWithText(error).assertDoesNotExist();captureKeyboard("cleared-keyboard")
+            ui.onNodeWithText(amount).performImeAction()
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+        }
+    }
+    @Test fun accountDraftShowsUsefulValidationAndCanBeCancelled()=accountDraftInModes(listOf(false to true,false to false,true to true,true to false))
+    @Test fun accountArabicTransitionKeepsActionsAboveKeyboard()=accountDraftInModes(listOf(false to false,true to true))
+    @Test fun accountArabicLightDraftRemainsUsable()=accountDraftInModes(listOf(true to false))
+    private fun accountDraftInModes(modes:List<Pair<Boolean,Boolean>>)=try {
+        account=true
+        for((ar,theme)in modes) {
+            openInMode(ar,theme);capture("empty")
+            val error=if(ar)"استخدم اسماً للحساب من حرف إلى ٨٠ حرفاً."else"Use an account name from 1 to 80 characters."
+            ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
+            try { ui.waitUntil(10000){!model.busy.value&&ui.onAllNodesWithText(error).fetchSemanticsNodes().isNotEmpty()} }
+            catch(failure:ComposeTimeoutException){runCatching { capture("name-error-unqualified") }.exceptionOrNull()?.let(failure::addSuppressed);throw failure}
+            assertNull("Inline validation must not also enqueue a snackbar",model.message.value)
+            ui.onNodeWithText(error).performScrollTo().assertIsDisplayed();capture("name-error")
+            ui.onNodeWithText(if(ar)"اسم الحساب"else"Account name").performScrollTo().performClick().performTextReplacement("Daily bank البنك اليومي")
+            ui.onNodeWithText(error).assertDoesNotExist()
+            val currency=if(ar)"العملة"else"Currency"
+            ui.onNode(hasText(currency) and hasClickAction()).performScrollTo().performClick();capture("currency-options")
+            for(code in listOf("EGP","EUR","USD"))ui.onNode(hasText(code) and SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role,androidx.compose.ui.semantics.Role.RadioButton)).assertIsDisplayed()
+            ui.onNodeWithText("EUR",useUnmergedTree=true).performClick()
+            val kind=if(ar)"نوع الحساب"else"Account type"
+            ui.onNode(hasText(kind) and hasClickAction()).performScrollTo().performClick();capture("type-options")
+            val cash=if(ar)"نقدي"else"Cash"
+            ui.onNodeWithText(cash,useUnmergedTree=true).performClick()
+            val suffix=if(ar)"آخر ٤ أرقام للبطاقة · اختياري"else"Card last 4 digits · optional"
+            ui.onNodeWithText(suffix).assertDoesNotExist()
+            ui.onNode(hasText(kind) and hasClickAction()).performScrollTo().performClick()
+            ui.onNodeWithText(if(ar)"بطاقة ائتمان / التزام"else"Credit card / liability",useUnmergedTree=true).performClick()
+            ui.onNodeWithText(suffix).performScrollTo().assertIsDisplayed()
+            val opening=if(ar)"الدين الافتتاحي"else"Opening amount owed"
+            ui.onNodeWithText(opening).performScrollTo().performTouchInput { click() }.performTextReplacement("12.34")
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            captureKeyboard("opening-keyboard")
+            ui.onNodeWithText(opening).performImeAction()
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            ui.onNodeWithText("12.34").assertExists();capture("draft")
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+        }
+    }catch(failure:Throwable) {
+        runCatching {
+            File(context.filesDir,"qa-ux01-account-failure-${folder.parentFile!!.name}-${folder.name}.txt").writeText(failure.stackTraceToString())
+        }.exceptionOrNull()?.let(failure::addSuppressed)
+        throw failure
     }
     @Test fun categoryChoiceFitsAndStillSelects() {
         for(ar in listOf(false,true))for(theme in listOf(true,false)) {

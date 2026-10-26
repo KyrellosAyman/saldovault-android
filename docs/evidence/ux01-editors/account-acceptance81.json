@@ -1,0 +1,116 @@
+{
+  "ticket": "UX-01 / UX-E09",
+  "boundedAcceptance": true,
+  "parentTicketComplete": false,
+  "productAndTestPins": "account-window-pins70.json",
+  "fullBuildPins": "account-pins-build71.json",
+  "nativePassed": 19,
+  "native": [
+    {
+      "result": "native-account-transfer-large70.json",
+      "tests": 1,
+      "seconds": 91.703,
+      "sha256": "02d595bb3582edd265072863f7a3d44191acb6367e02adc49111754669ebc290",
+      "logSha256": "0b5e8e1f4810b44b11b08fc0623a8db160e02dbe8229a9e6ffb8be43d33ef617"
+    },
+    {
+      "result": "native-account-large72.json",
+      "tests": 1,
+      "seconds": 94.937,
+      "sha256": "af3a3de269a1c78bb6f2d7116e37d4a04327ddc4ad391513c242c2650f0d8d90",
+      "logSha256": "fbf0994c2e458abf753c5141a0af8f8cb1e71646df2e8caaa037efe3d33dd111"
+    },
+    {
+      "result": "native-account-focus-large73.json",
+      "tests": 5,
+      "seconds": 140.271,
+      "sha256": "ea5243c5df05a426109eac383513e97b206097017208e373e880eb45aa0e90f5",
+      "logSha256": "242f1f8cb3b0a9926131c8c7ca81f787b3306b3cdd531877cf6b226588623948"
+    },
+    {
+      "result": "native-account-error-large74.json",
+      "tests": 1,
+      "seconds": 59.227,
+      "sha256": "f7dc4abd72eaaab3343ccc2e8e0d51d76decf34e9e60aaf885e33dfeda59457b",
+      "logSha256": "969e0e56e7561d0ddd44c61feea9949da2da8866ee57c11486e5a4cd1086d908"
+    },
+    {
+      "result": "native-account-diary-large75.json",
+      "tests": 1,
+      "seconds": 53.4,
+      "sha256": "f0a3c3f5509710c1f18b2a42824a4cb86f8a9c5defc202c24f8470ea7c91aacc",
+      "logSha256": "d489643ec745d8836a2c4a7a6fc75c76eec16e2c0465f9d72835a7c47fd72541"
+    },
+    {
+      "result": "native-account-normal76.json",
+      "tests": 1,
+      "seconds": 92.941,
+      "sha256": "b59dd3e311f92912c7326b03991afdd12fe5228225d699b29ad40dabbcfa3b95",
+      "logSha256": "35d4ecd673fdb51d4a96c3e8d495fb56f36d5b322dabd42e593d7f10c3822aff"
+    },
+    {
+      "result": "native-account-focus-normal77.json",
+      "tests": 5,
+      "seconds": 140.885,
+      "sha256": "a18baa58749b9ca306463da80ce60c7f3510f1a59c646c0f715e4bcaf2ba23ea",
+      "logSha256": "924965799448938b4c0d384ad362c361f8eb0daced1171ff28df1ec239b33ae9"
+    },
+    {
+      "result": "native-account-transfer-normal78.json",
+      "tests": 1,
+      "seconds": 92.268,
+      "sha256": "8962b4f8f4a8b8309eb86a6db4327ef2c2a3ddb82a9b04219ecef82ec4794b91",
+      "logSha256": "088dc979e93812c49b3bb048cdddc544cb3e76ea803f7262b6e2a1a03dea65c0"
+    },
+    {
+      "result": "native-account-controls79.json",
+      "tests": 3,
+      "seconds": 21.76,
+      "sha256": "370c7fcfa220200b9e0fedac391dd70076d7acb4e4622afe0fe4748edd92b772",
+      "logSha256": "02f3c1b20ea337ad1ad8aff9cd23abf59ad4f0340f3ea806d3280f73dde20344"
+    }
+  ],
+  "maestro": {
+    "result": "maestro-account-final80/result.xml",
+    "seconds": 112,
+    "sha256": "a22e2e651b557ac7cf7c7f8a48a38cfd93136d4430cf1756528fc5cda9e6c9d4"
+  },
+  "reviewedCurrentOriginals": 168,
+  "visualReview": "account-current-visual81.json",
+  "completeActions": 96,
+  "keyboardStates": 48,
+  "geometry": "account-current-geometry80.json",
+  "sourceReview": "account-source-review70.json",
+  "outsideDismiss": {
+    "red": "account-outside69-red.json",
+    "green": "account-outside72-green.json"
+  },
+  "postflight": "account-postflight81.json",
+  "historicalFailuresRetained": [
+    "native-account-name-baseline50.json",
+    "native-account-controls53.json",
+    "native-account-transfer-window55.json",
+    "native-account-large61.json",
+    "native-account-large62.json",
+    "native-account-transition63.json",
+    "native-account-large64.json",
+    "native-account-large65.json",
+    "native-account-transfer-large67.json",
+    "native-account-transfer-large68.json",
+    "account-amount-maestro58-unqualified.json",
+    "account-outside69-red.json",
+    "account-outside70-refused.json",
+    "account-postflight81-refused.json"
+  ],
+  "limitations": [
+    "No valid account Save in these draft flows;positive account creation remains separate ACC scope",
+    "No whole UX-01/TalkBack/contrast/rotation/other editor acceptance",
+    "Post-Done captures change settling time;native68 absentIME cause remains unproven",
+    "Older unexplained capture timeouts and63–65 emulator teardown stalls retain their own scope",
+    "Typed bilingual diary is not speech recognition acceptance",
+    "Vulkan is the observed emulator UI pipeline;no speech-GPU or performance acceptance",
+    "Current unsigned consumer APKs have packaging/build checks;no minified/ARM execution or owner-signed25/update/recovery",
+    "Independent final gates/liveGoogle remain open"
+  ],
+  "releaseAuthorized": false
+}
