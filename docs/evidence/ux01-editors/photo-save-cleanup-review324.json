@@ -1,0 +1,9 @@
+{
+  "finding": "P2:test-owned restoration rolled back by unrelated fingerprint assertion in same transaction;native cleanup similarly checks unrelated rows before restoration.",
+  "red": "native-photo-save-cleanup-red323.json",
+  "redSeconds": 0.768,
+  "primary": "Owned category restoration was rolled back",
+  "redFinalCleanup": "Focused fault test removes only its exact sentinel,then restores known original rows and asserts full baseline;only primary failure reported.",
+  "change": "Validate and commit independently owned category,image,history,appearance restoration first;then separately assert complete wallet fingerprint. Retain baseline file on mismatch.",
+  "productionChange": false
+}

@@ -1,0 +1,108 @@
+{
+  "ticket": "UX-E22",
+  "canonicalParent": "UX-01",
+  "status": "Bounded existing-category image Save/reopen acceptance",
+  "productBuild": 298,
+  "testBuild": 324,
+  "flowOverlay": "photo-save-flow328.json",
+  "native": {
+    "native-photo-save-cleanup-green325": {
+      "passed": 1,
+      "seconds": 0.809,
+      "summarySha256": "9cd9ffd2eeb9d7d12b1c0286aa6f2f7b3a37ef1e1f8909c42489518551c698c0",
+      "logSha256": "e9c24fd642064acf4468613858f218f6205cb462c5d478bfe71a1e058bd54cb2"
+    },
+    "native-photo-save-200326": {
+      "passed": 1,
+      "seconds": 99.97,
+      "summarySha256": "dadd555cef4aed7145442b9dd6cfc233e0a7e318f1a45b80dc2b64a4efedbec0",
+      "logSha256": "8488057a34f689fdb5d36a30d963daa392bbb99547add865112cc675a62b1235"
+    },
+    "native-photo-save-normal327": {
+      "passed": 1,
+      "seconds": 105.537,
+      "summarySha256": "ea3306cb1c8e89f527ec00947228e11be1cefca0b8a31f3d60ce23af61f4c846",
+      "logSha256": "6cea14694e7399463b09c21cc74d47a696179b34b628db2f446564bde49c4033"
+    },
+    "native-photo-save-prepare329": {
+      "passed": 1,
+      "seconds": 0.42,
+      "summarySha256": "d19785a239fa3a7e6cb73614840cfb37e3c2827682321ff395dccb72371b9d26",
+      "logSha256": "e48776e411b8efeeb2153e78fe727757a798d4c14be60279daef800e03ff6a5a"
+    },
+    "native-photo-save-verify330": {
+      "passed": 1,
+      "seconds": 0.441,
+      "summarySha256": "5a14eae233fc5e0ca63253abf610cb5d81cc52f174ea98ed51c4487d6beb6cfd",
+      "logSha256": "0ca825340768d60bbbaa77bc5463d0c2045de474db9dd55dad556acfe0887894"
+    },
+    "native-photo-save-prepare331": {
+      "passed": 1,
+      "seconds": 0.611,
+      "summarySha256": "2e96ad172390143001871ce10eb43beb59f5c86ee711246bfbf148873792ad52",
+      "logSha256": "7f3aa705ae94dc97ab2904feda05ce25df889edd63bc6c761a7ec0d798d61590"
+    },
+    "native-photo-save-verify332": {
+      "passed": 1,
+      "seconds": 0.365,
+      "summarySha256": "eeeca320b9385048d0f4910c293c46e115d4309633ac37f1425b75319d62d5f5",
+      "logSha256": "41a94a7a96f48c64201a36fd36e1293b847e4f4bdc4a9f2da737a6736555ec34"
+    }
+  },
+  "maestro": {
+    "maestro-photo-save-normal329": {
+      "seconds": 103.0,
+      "sha256": "aefb303f5086302b9e67b6346994b6d0b893671f9c802a778f54b0d99457f4e6",
+      "success": true
+    },
+    "maestro-photo-save-200331": {
+      "seconds": 105.0,
+      "sha256": "254b0f5e948090ab82c4784053542d9a62887b06e0cd6553b00d5a1222c3f69f",
+      "success": true
+    }
+  },
+  "wallet": {
+    "329": {
+      "saves": 2,
+      "fullWalletRestored": true,
+      "fingerprint": "fbb1dc609c649f163dd7518195af2593f8289078160093508bbcf99c820ac148",
+      "sha256": "6649ca3742e65f8c1de40a9706bd7cae143aa1627ebc7ee0644e864c5c07d189"
+    },
+    "331": {
+      "saves": 2,
+      "fullWalletRestored": true,
+      "fingerprint": "fbb1dc609c649f163dd7518195af2593f8289078160093508bbcf99c820ac148",
+      "sha256": "6649ca3742e65f8c1de40a9706bd7cae143aa1627ebc7ee0644e864c5c07d189"
+    }
+  },
+  "actualUiSaves": {
+    "native": 8,
+    "maestro": 4
+  },
+  "visual": "photo-save-visual334.json",
+  "postflight": "photo-save-postflight333.json",
+  "productChange": false,
+  "scope": "Actual existing Transport editor Save,image/revision readback,activity recreation,reopen and Cancel in EN/AR,dark/light,normal/200%;two real GUI Saves per flow with complete independent restoration.",
+  "cleanup": "Restore only exact owned category,image,revision and appearance rows before separate full-fingerprint guard;retain baseline on mismatch. Actual unrelated-row fault323 fails old cleanup0.768s;325 passes0.809s. Original fault test finally restores its full baseline even on red.",
+  "failures": [
+    "318 immediate title assertion after offscreen Edit click",
+    "320 same condition fails after10s;original shows heading visible/Edit below viewport",
+    "323 review-found test cleanup rollback"
+  ],
+  "testOnlyChanges": "Scroll/check actual Edit action;retain title condition and failure original;new guarded GUI phases and fault test;extract unchanged blue-preview helper.",
+  "review": "P2 cleanup finding resolved;read-only review finds no further concrete issues;no reviewer execution.",
+  "staticScope": "Unchanged production298:49 app JVM executed297/reused298+155 unchanged core reports=204;lint0errors13warnings;debug/test/R8 compile. No new JVM/lint/product build run for these test-only edits.",
+  "consumerScope": "Unchanged consumer298:ARM137775277B/x86138959676B,37 bundled/native inputs per ABI,11ELF perABI+ZIP16KB. No new ARM/minified runtime or owner signing.",
+  "historicalAnr": "306 still OPEN;current selected cohort has no new am_anr event. Global crash buffer retains136bytes from system PID268,not called empty.",
+  "open": [
+    "UX-E23 oversized-image selection",
+    "Fresh custom-category creation",
+    "Other image formats/decode failures",
+    "Process death and lock-enabled return",
+    "UX-E21 and historical scrolling/capture findings",
+    "Other UX/accessibility and independent final gates"
+  ],
+  "releaseAuthorized": false,
+  "publishedOwnerTest": 24,
+  "working": "Unpublished0.1.0-dev.25/code25/schema1"
+}

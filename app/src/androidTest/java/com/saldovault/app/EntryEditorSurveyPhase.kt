@@ -20,7 +20,7 @@ import org.junit.*
 import org.junit.Assert.*
 import java.io.File
 
-/** Actual editors on the existing synthetic wallet; no valid Save is attempted. */
+/** Actual editors on the synthetic wallet; the image Save case restores only its guarded rows. */
 class EntryEditorSurveyPhase {
     @get:Rule val ui=createEmptyComposeRule()
     private val instrumentation get()=InstrumentationRegistry.getInstrumentation()
@@ -547,10 +547,7 @@ class EntryEditorSurveyPhase {
         }
     }
 
-    @Test fun categoryValidPhotoPreviewAndCancelLeaveNoAsset() {
-        category=true
-        val asset=CategoryAssets.prepare(instrumentation.context.assets.open("qa-category-blue.png").use { it.readBytes() })
-        fun preview(stage:String) {
+    private fun assertBlueCategoryPreview(stage:String) {
             val button=ui.onNodeWithText(if(arabic)"اختر أيقونة"else"Choose an icon").performScrollTo().assertIsDisplayed().fetchSemanticsNode()
             capture(stage)
             val image=android.graphics.BitmapFactory.decodeFile(File(folder,"${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}-$stage.png").absolutePath)
@@ -558,7 +555,10 @@ class EntryEditorSurveyPhase {
             val x=(button.positionOnScreen.x+(if(arabic)button.size.width+26*density else -26*density)).toInt()
             val y=(button.positionOnScreen.y+button.size.height/2).toInt()
             try { val pixel=image.getPixel(x,y);assertTrue("Selected blue image is not previewed: $pixel",android.graphics.Color.blue(pixel)>220&&android.graphics.Color.red(pixel)<30&&android.graphics.Color.green(pixel)<30) }finally { image.recycle() }
-        }
+    }
+    @Test fun categoryValidPhotoPreviewAndCancelLeaveNoAsset() {
+        category=true
+        val asset=CategoryAssets.prepare(instrumentation.context.assets.open("qa-category-blue.png").use { it.readBytes() })
         assertNull(runBlocking { repo.dao.document(asset.id) })
         try {
             for(ar in listOf(false,true))for(theme in listOf(true,false)) {
@@ -568,10 +568,10 @@ class EntryEditorSurveyPhase {
                 ui.onNode(hasText(name) and hasSetTextAction()).performScrollTo().performTextReplacement("QA valid photo")
                 selectCategoryPhoto("SaldoVault-QA-valid-287.png","valid-photo")
                 ui.waitUntil(10000){!model.busy.value};assertNull(model.message.value)
-                preview("valid-photo-preview")
+                assertBlueCategoryPreview("valid-photo-preview")
                 scenario.recreate();scenario.onActivity { model=ViewModelProvider(it)[VaultModel::class.java] }
                 ui.waitUntil(30000){ui.onAllNodesWithText(if(ar)"تصميم الفئة"else"Category studio").fetchSemanticsNodes().isNotEmpty()}
-                preview("valid-photo-recreated")
+                assertBlueCategoryPreview("valid-photo-recreated")
                 ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").performScrollTo().performClick()
                 ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction()).assertIsDisplayed().performClick()
                 val role=SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role,androidx.compose.ui.semantics.Role.RadioButton)
@@ -587,6 +587,80 @@ class EntryEditorSurveyPhase {
         }finally {
             // Remove only this exact test-owned asset after preserving a failed Cancel assertion.
             runBlocking { repo.dao.document(asset.id)?.let { assertEquals(asset.copy(updatedAt=it.updatedAt),it);repo.dao.deleteDocument(asset.id) } }
+        }
+    }
+
+    private fun openTransportEditor() {
+        val label=transportLabels[if(arabic)1 else 0]
+        val edit=hasText(if(arabic)"تعديل"else"Edit") and hasClickAction()
+        fun edits(node:androidx.compose.ui.semantics.SemanticsNode):List<androidx.compose.ui.semantics.SemanticsNode> =
+            (if(edit.matches(node))listOf(node)else emptyList())+node.children.flatMap(::edits)
+        ui.onNodeWithText(label).performScrollTo()
+        var parent=ui.onNodeWithText(label).fetchSemanticsNode().parent
+        var target:Int?=null
+        while(parent!=null) {
+            val found=edits(parent)
+            if(found.size==1){target=found.single().id;break}
+            parent=parent.parent
+        }
+        assertNotNull("No unique Edit in the observed Transport card",target)
+        ui.onNode(SemanticsMatcher("Observed Transport Edit"){it.id==target}).performScrollTo().assertIsDisplayed().performClick()
+        val title=if(arabic)"تصميم الفئة"else"Category studio"
+        try {
+            ui.waitUntil(10000){runCatching { ui.onNodeWithText(title).assertIsDisplayed() }.isSuccess}
+        }catch(failure:Throwable) {
+            runCatching { capture("saved-photo-editor-open-failed") }.exceptionOrNull()?.let(failure::addSuppressed)
+            throw failure
+        }
+    }
+
+    @Test fun categoryPhotoSaveAndReopenPreserveMoneyAndOriginalRows() {
+        category=true
+        val asset=CategoryAssets.prepare(instrumentation.context.assets.open("qa-category-blue.png").use { it.readBytes() })
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            openInMode(ar,theme)
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+            val before=runBlocking { repo.snapshot() };val fingerprint=runBlocking { repo.fingerprint() }
+            val old=before.documents.single { it.id=="transport"&&it.kind=="category" }
+            val previous=before.categoryRows().single { it.id=="transport" }
+            val revision="categoryRevision:transport:${previous.revision}"
+            assertNull(before.documents.firstOrNull { it.id==asset.id||it.id==revision })
+            val changed=setOf("transport",asset.id,revision)
+            try {
+                openTransportEditor()
+                selectCategoryPhoto("SaldoVault-QA-valid-287.png","saved-photo")
+                ui.waitUntil(10000){!model.busy.value};assertNull(model.message.value)
+                assertBlueCategoryPreview("saved-photo-preview")
+                ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
+                ui.waitUntil(30000){!model.busy.value&&ui.onAllNodesWithText(if(ar)"حفظ"else"Save").fetchSemanticsNodes().isEmpty()}
+                assertNull(model.message.value);assertClosed()
+                val saved=runBlocking { repo.snapshot() }
+                assertEquals(previous.copy(icon=asset.id,revision=previous.revision+1),saved.categoryRows().single { it.id=="transport" })
+                assertEquals(before.accounts.toSet(),saved.accounts.toSet());assertEquals(before.entries,saved.entries)
+                assertEquals(before.documents.filterNot { it.id in changed }.toSet(),saved.documents.filterNot { it.id in changed }.toSet())
+                assertEquals(old.payload,saved.documents.single { it.id==revision&&it.kind=="categoryRevision" }.payload)
+                val stored=saved.documents.single { it.id==asset.id };assertEquals(asset.copy(updatedAt=stored.updatedAt),stored)
+                val savedFingerprint=runBlocking { repo.fingerprint() }
+                scenario.recreate();scenario.onActivity { model=ViewModelProvider(it)[VaultModel::class.java] }
+                ui.waitUntil(30000){ui.onAllNodesWithText(transportLabels[if(ar)1 else 0]).fetchSemanticsNodes().isNotEmpty()}
+                openTransportEditor();assertBlueCategoryPreview("saved-photo-reopened")
+                ui.onNode(hasText(if(ar)"الاسم بالإنجليزية"else"English name") and hasSetTextAction()).performScrollTo().assert(hasText(previous.english))
+                ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+                assertEquals(savedFingerprint,runBlocking { repo.fingerprint() })
+                File(context.filesDir,"qa-ux01-photo-save-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: saved=true,reopenedBlue=true,moneyUnchanged=true,unrelatedRowsUnchanged=true\n")
+            }finally {
+                runBlocking {
+                    repo.db.withTransaction {
+                        val now=repo.snapshot()
+                        val current=now.categoryRows().single { it.id=="transport" }
+                        assertTrue(current==previous||current==previous.copy(icon=asset.id,revision=previous.revision+1))
+                        repo.dao.document(asset.id)?.let { assertEquals(asset.copy(updatedAt=it.updatedAt),it);repo.dao.deleteDocument(asset.id) }
+                        repo.dao.document(revision)?.let { assertEquals("categoryRevision",it.kind);assertEquals(old.payload,it.payload);repo.dao.deleteDocument(revision) }
+                        repo.dao.document(old)
+                    }
+                    assertEquals("Image Save test did not restore its complete baseline",fingerprint,repo.fingerprint())
+                }
+            }
         }
     }
 
