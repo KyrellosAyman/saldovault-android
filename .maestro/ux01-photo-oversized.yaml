@@ -1,0 +1,99 @@
+appId: com.saldovault.app
+name: Oversized personal image shows localized recovery guidance
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- runFlow:
+    when:
+      visible: المزيد
+    commands:
+      - tapOn: الإعدادات
+      - tapOn: اللغة
+      - tapOn: English
+      - tapOn: Appearance
+      - tapOn: Black Gold
+      - back
+- tapOn: More
+- scrollUntilVisible:
+    element: Categories & icons
+    direction: DOWN
+- tapOn: Categories & icons
+- tapOn: New category
+- scrollUntilVisible:
+    element: English name
+    direction: UP
+- tapOn: English name
+- inputText: QA oversized photo
+- assertVisible: '^QA oversized photo$'
+- back
+- scrollUntilVisible:
+    element: Use a personal image
+    direction: UP
+- takeScreenshot: ${ARTIFACT_DIR}/en-photo-before
+- tapOn: Use a personal image
+- tapOn: Show roots
+- tapOn:
+    text: '^Downloads$'
+    id: android:id/title
+- assertVisible: '^SaldoVault-QA-oversized-337\.png,.*$'
+- takeScreenshot: ${ARTIFACT_DIR}/en-photo-chooser
+- tapOn: '^SaldoVault-QA-oversized-337\.png,.*$'
+- assertVisible: Choose an image smaller than 4 MB
+- takeScreenshot: ${ARTIFACT_DIR}/en-photo-error
+- assertVisible: Category studio
+- scrollUntilVisible:
+    element: '^QA oversized photo$'
+    direction: UP
+- assertVisible: '^QA oversized photo$'
+- takeScreenshot: ${ARTIFACT_DIR}/en-photo-return
+- tapOn: Cancel
+- assertVisible: New category
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: الفئات والأيقونات
+    direction: DOWN
+- tapOn: الفئات والأيقونات
+- tapOn: فئة جديدة
+- scrollUntilVisible:
+    element: الاسم بالإنجليزية
+    direction: UP
+- tapOn: الاسم بالإنجليزية
+- inputText: QA oversized photo
+- assertVisible: '^QA oversized photo$'
+- back
+- scrollUntilVisible:
+    element: استخدام صورة شخصية
+    direction: UP
+- takeScreenshot: ${ARTIFACT_DIR}/ar-photo-before
+- tapOn: استخدام صورة شخصية
+- tapOn: Show roots
+- tapOn:
+    text: '^Downloads$'
+    id: android:id/title
+- assertVisible: '^SaldoVault-QA-oversized-337\.png,.*$'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-photo-chooser
+- tapOn: '^SaldoVault-QA-oversized-337\.png,.*$'
+- assertVisible: اختر صورة أصغر من ٤ ميجابايت.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-photo-error
+- assertVisible: تصميم الفئة
+- scrollUntilVisible:
+    element: '^QA oversized photo$'
+    direction: UP
+- assertVisible: '^QA oversized photo$'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-photo-return
+- tapOn: إلغاء
+- assertVisible: فئة جديدة
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back

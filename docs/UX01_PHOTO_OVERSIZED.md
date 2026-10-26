@@ -1,0 +1,11 @@
+# Oversized category image, UX-E23
+
+Bounded acceptance applies only to product298/test338, not the later Records candidate355. No production change was needed for this rejection case. The shared AndroidTest helper preserves the existing corrupt-image case and adds a real chooser journey for a generated PNG of4,194,305 bytes, one byte above the4MB input cap. The fixture's117-byte blue-PNG prefix, padding rule and complete hash are recorded in fixture337. The large fixture is not in Git or either consumer APK.
+
+Native339/340 pass normal/200% in89.768/88.784 seconds across English/Arabic and dark/light. Corrupt-file regression341 passes94.122 seconds across the same four modes. They verify localized dialog-scoped errors, preserved typed name, no saved draft/asset and exact per-loop/original-wallet guards. Eight native oversized selections and four corrupt regression selections pass.
+
+Maestro342/343 pass120/111 seconds at normal/200%, using the real system chooser in English-dark and Arabic-light. Four additional oversized selections show localized recovery guidance and allow Cancel. These GUI assertions do not independently establish a complete wallet fingerprint.16 selected originals were inspected at original resolution of64 retained.
+
+Postflight344 fails because its filtered event-buffer assertion expected the historical306 ANR to remain retained; it had rotated out. Its raw failure remains. Full event buffer364 spans12:26–13:30UTC. Receipt365 uses actual owned-log creation/modification timestamps plus a60-second margin to show that all five rejection runs lie inside that buffer, with no new app ANR. Current host/device clocks agree within5 seconds. This bounded qualification does not close the original306 ANR or establish clean long-running acceptance.
+
+Evidence: [acceptance365](evidence/ux01-editors/photo-oversized-acceptance365.json), [runtime365](evidence/ux01-editors/photo-oversized-runtime365.json), [pins338](evidence/ux01-editors/photo-oversized-pins338.json), [fixture337](evidence/ux01-editors/photo-oversized-fixture337.json). Valid-image Save has separate E22 scope; other image formats, full category UX, locked/process-death paths and release gates remain open.

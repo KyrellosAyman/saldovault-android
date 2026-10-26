@@ -78,6 +78,52 @@ class EntryEditorSurveyPhase {
         }
         restored.getOrThrow()
     }
+    @Test fun recordsOverviewInFourModes() {
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            arabic=ar;dark=theme
+            runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",if(theme)"dark"else"light") }
+            ui.waitUntil(30000) {
+                model.state.value?.let { it.setting("language","en")==if(ar)"ar"else"en" }==true &&
+                    model.state.value?.setting("theme","dark")==if(theme)"dark"else"light"
+            }
+            ui.onNodeWithTag("nav-accounts").performClick()
+            ui.onNodeWithTag("nav-home").performClick().assertIsSelected()
+            ui.onNodeWithText(if(ar)"الدخل"else"Income").assertIsDisplayed()
+            ui.onNodeWithText(if(ar)"المصروفات"else"Expenses").assertIsDisplayed()
+            ui.onNodeWithText(if(ar)"صافي التغير"else"Net change").assertIsDisplayed()
+            capture("records-before-layout-check")
+            for((i,amount)in listOf(0L,3500L,-3500L).withIndex()) {
+                val value=ui.onNodeWithTag("records-amount-$i",useUnmergedTree=true).assertTextEquals(money(amount,com.saldovault.core.Currency.EGP))
+                val layouts=mutableListOf<TextLayoutResult>()
+                value.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
+                val r=layouts.single()
+                // Paragraph width can include unused available space; check the actual glyph line.
+                val fits=r.lineCount==1&&!r.didOverflowHeight&&r.getLineBottom(0)<=r.size.height+0.5f&&r.getLineRight(0)<=r.size.width+0.5f&&r.getLineLeft(0)>=-0.5f
+                File(context.filesDir,"qa-records-layout-${folder.parentFile!!.name}.txt").appendText("$ar/$theme/$i: size=${r.size},lines=${r.lineCount},paragraph=${r.multiParagraph.width}/${r.multiParagraph.height},line=${r.getLineLeft(0)}/${r.getLineRight(0)}/${r.getLineBottom(0)},overflow=${r.hasVisualOverflow},fits=$fits\n")
+                assertTrue("Record total clipped in $ar/$theme",fits)
+            }
+            for(p in listOf("daily","calendar","weekly","monthly","total")) {
+                val touch=ui.onNodeWithTag("records-period-$p").fetchSemanticsNode().touchBoundsInRoot
+                assertTrue("Period target smaller than48dp",touch.height+0.5f>=48*context.resources.displayMetrics.density)
+            }
+            val month=ui.onNodeWithTag("records-month").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].single().text
+            for(name in if(ar)listOf("الشهر السابق","الشهر التالي")else listOf("Previous month","Next month")) {
+                val node=ui.onNodeWithContentDescription(name).assertHasClickAction().fetchSemanticsNode()
+                val touch=node.touchBoundsInRoot
+                File(context.filesDir,"qa-records-layout-${folder.parentFile!!.name}.txt").appendText("$ar/$theme/$name: visual=${node.boundsInRoot},touch=$touch\n")
+                assertTrue("Month target smaller than48dp",minOf(touch.width,touch.height)+0.5f>=48*context.resources.displayMetrics.density)
+            }
+            ui.onNodeWithContentDescription(if(ar)"الشهر السابق"else"Previous month").performClick()
+            assertNotEquals(month,ui.onNodeWithTag("records-month").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].single().text)
+            ui.onNodeWithContentDescription(if(ar)"الشهر التالي"else"Next month").performClick()
+            ui.onNodeWithTag("records-month").assertTextEquals(month)
+            capture("records-overview")
+            ui.onNodeWithText(if(ar)"تقويم"else"Calendar").performScrollTo().performClick()
+            ui.onNodeWithText("1").performScrollTo().assertIsDisplayed()
+            capture("records-calendar")
+            ui.onNodeWithText(if(ar)"يومي"else"Daily").performScrollTo().performClick()
+        }
+    }
     private fun openInMode(ar:Boolean,theme:Boolean) {
         arabic=ar;dark=theme
         runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",if(theme)"dark"else"light") }
@@ -528,22 +574,28 @@ class EntryEditorSurveyPhase {
     }
 
     @Test fun categoryInvalidPhotoShowsLocalizedFeedbackWithoutSaving() {
+        rejectedCategoryPhoto("invalid","SaldoVault-QA-invalid-258.png","Choose a PNG, WebP or JPEG image","اختر صورة بصيغة PNG أو WebP أو JPEG.")
+    }
+    @Test fun categoryOversizedPhotoShowsLocalizedFeedbackWithoutSaving() {
+        rejectedCategoryPhoto("oversized","SaldoVault-QA-oversized-337.png","Choose an image smaller than 4 MB","اختر صورة أصغر من ٤ ميجابايت.")
+    }
+    private fun rejectedCategoryPhoto(kind:String,filename:String,englishError:String,arabicError:String) {
         category=true
         for(ar in listOf(false,true))for(theme in listOf(true,false)) {
             openInMode(ar,theme)
             val name=if(ar)"الاسم بالإنجليزية"else"English name"
-            ui.onNode(hasText(name) and hasSetTextAction()).performScrollTo().performTextReplacement("QA invalid photo")
+            ui.onNode(hasText(name) and hasSetTextAction()).performScrollTo().performTextReplacement("QA $kind photo")
             val before=runBlocking { repo.fingerprint() }
-            selectCategoryPhoto("SaldoVault-QA-invalid-258.png","invalid-photo")
-            val error=if(ar)"اختر صورة بصيغة PNG أو WebP أو JPEG."else"Choose a PNG, WebP or JPEG image"
+            selectCategoryPhoto(filename,"$kind-photo")
+            val error=if(ar)arabicError else englishError
             ui.waitUntil(10000){!model.busy.value&&(model.message.value!=null||ui.onAllNodesWithText(error).fetchSemanticsNodes().isNotEmpty())}
-            capture("invalid-photo-feedback")
+            capture("$kind-photo-feedback")
             ui.onNode(hasText(error) and hasAnyAncestor(isDialog())).assertIsDisplayed()
             assertNull("Visible image error also published global feedback",model.message.value)
             assertEquals("Rejected image changed the wallet",before,runBlocking { repo.fingerprint() })
-            ui.onNode(hasText(name) and hasSetTextAction()).performScrollTo().assert(hasText("QA invalid photo"))
+            ui.onNode(hasText(name) and hasSetTextAction()).performScrollTo().assert(hasText("QA $kind photo"))
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
-            File(context.filesDir,"qa-ux01-photo-invalid-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: actualCorruptFileSelected=true,localizedFeedback=true,draftPreserved=true,walletUnchanged=true\n")
+            File(context.filesDir,"qa-ux01-photo-$kind-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: actualFileSelected=true,kind=$kind,localizedFeedback=true,draftPreserved=true,walletUnchanged=true\n")
         }
     }
 

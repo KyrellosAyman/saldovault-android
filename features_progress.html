@@ -46,19 +46,20 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-26T12:39:41.154712+00:00",
+  "updatedAt": "2026-10-26T13:37:44.113353+00:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "Development25 candidate: UX-01 native screens and dialogs",
   "currentTicket": "UX-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "Current: UX-01 / UX-E23, verify oversized-image rejection through the real chooser. UX-E22 Save/reopen now passes normal and enlarged native/GUI checks with exact wallet restoration. UX-E21 retains the earlier chooser ANR; current checks add no new ANR. No final release acceptance.",
+    "Current: UX-01 / UX-E25, Calendar clarity. Records visual pass UX-E24 has bounded acceptance on355/359: four-mode native32.95/32.003s and bilingual Maestro133/137s at normal/200% fonts. Eight before and16 current originals reviewed; full wallet restored by each native run. Next: localized weekday context and clearer selected-date state, preserving fonts and exact filtering.49 fresh app JVM tests,lint0errors/13warnings; unsigned ARM/x86 candidates137.8/139.0MB, bundled speech unchanged. Whole UX, original306 ANR and final release gates remain open.",
     "UX-E20: Cancel no longer stores an unused image. Six native cases pass; 26 selected originals inspected of 88 retained. Encrypted saved-state and atomic-save checks pass. There are 204 JVM reports:49 app cases executed in297/reused298,155 core reports reused. Lint has zero errors and13 warnings. Consumer APKs remain below150MB. Postflight preserves the real chooser ANR; no final release acceptance.",
     "The full Ticket order list is authoritative. Financial foundations come first, then first-use/native UX, other money features, capture/speech, recovery/privacy, background jobs, live Google and final QA/delivery. External blockers stay at the end.",
     "CLEAN-01, FX-03 and JOB-01 are parked as needs verification. Their unfinished scope, failures and historical evidence remain intact; no acceptance result was changed by rearranging.",
     "Published24 remains the verified private experimental TEST; working25 is separate. Keep APKs below150MB with bundled free offline speech, no extra downloads, no paid services and no phone actions."
   ],
   "checks": [
+    "UX-E24 /355-359: Records month names, labelled48dp month controls, selected-only tab underline and adaptive totals pass bounded native/GUI checks.16 current originals reviewed of32;8 before overview originals reviewed. Consumer ELF/ZIP16KB and37 unchanged bundled/native inputs per ABI pass. UX-E23 has separate exact298/338 rejection acceptance365; original306 ANR remains open. No owner25 publication.",
     "UX-E22 / unchanged build298, test324: eight native UI Saves and four Maestro Saves persist the image and reopen correctly. Normal/200% native105.537/99.97s; Maestro103/105s; independent GUI readbacks restore the identical complete wallet fingerprint. Seven selected native cases pass;16 selected originals inspected of52. Test targeting failures318/320 and cleanup red323 retained; green325 passes. Postflight333 pins identities and restored font1/denied/offline, with no new ANR. Original306 and final gates remain open.",
     "UX-E21 investigation313: the original ANR waits in emulator EGL surface creation. Same APK and same enlarged Maestro journey312 pass in126s with no new ANR. Two selected preview originals inspected of8. Host GPU rendering remains enabled. This is a diagnostic result,not a proven fix;the original finding and independent gates remain open. UX-E22 checks Save/reopen next.",
     "UX-E20 / build 298, test 300: image drafts are encrypted and Cancel leaves no asset. Six native cases pass; 26 selected originals reviewed of 88 retained. Maestro assertions pass in 106/149/111s, but Android recorded a 5002ms chooser-return ANR during the enlarged run. Clean GUI runtime acceptance stays open. UX-E21 investigates this next. JVM: 49 app cases executed in297, reused in298, plus155 unchanged core reports. Lint: zero errors,13 warnings. Consumer APKs remain below150MB. No signed25 or final release.",
@@ -910,9 +911,25 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/ux01-editors/photo-save-flow328.json",
             "docs/evidence/ux01-editors/photo-save-postflight333.json",
             "app/src/androidTest/java/com/saldovault/app/CategoryPhotoMaestroPhase.kt",
-            ".maestro/ux01-photo-save.yaml"
+            ".maestro/ux01-photo-save.yaml",
+            "docs/evidence/ux01-editors/native-photo-oversized-normal339.json",
+            "docs/evidence/ux01-editors/native-photo-oversized-200340.json",
+            "docs/evidence/ux01-editors/native-photo-oversized-corrupt-reg341.json",
+            "docs/UX01_RECORDS_DESIGN.md",
+            "docs/evidence/ux01-editors/records-design-skills351.json",
+            "docs/evidence/ux01-editors/records-design-pins351.json",
+            "docs/evidence/ux01-editors/records-design-static355.json",
+            "docs/evidence/ux01-editors/records-design-pins355.json",
+            "docs/evidence/ux01-editors/records-design-pins359.json",
+            "docs/evidence/ux01-editors/native-records-design-200360.json",
+            "docs/evidence/ux01-editors/native-records-design-normal361.json",
+            "docs/UX01_PHOTO_OVERSIZED.md",
+            "docs/evidence/ux01-editors/records-acceptance366.json",
+            "docs/evidence/ux01-editors/records-visual366.json",
+            "docs/evidence/ux01-editors/records-postflight364.json",
+            "docs/evidence/ux01-editors/photo-oversized-acceptance365.json"
           ],
-          "note": "UX-E23 active: actual oversized-image rejection. UX-E22 bounded Save/reopen accepted on unchanged298/test324: native four-mode normal/200% pass105.537/99.97s, eight real Saves; Maestro103/105s adds four Saves and independent identical full-wallet restoration. Seven native cases pass;16selected originals inspected/52retained. Offscreen Edit targeting failures318/320 and cleanup fault323 remain retained;325 passes after guarded restoration commits before the separate fingerprint assertion. UX-E20 draft/cancel data checks retain their scope. UX-E21 original306 ANR and historical scrolling/capture remain OPEN;current cohort adds no ANR. New-category creation,other image formats/limits,locked return,process death,whole UX/accessibility and final gates remain open."
+          "note": "UX-E25 Calendar weekday/selected-date clarity is selected next within UX-01. UX-E24 has bounded355/359 native/GUI/visual acceptance366; failures352/354/356 retained. E23 has separate298/338 rejection acceptance365 after full-buffer qualification of failed344. Other native screens, accessibility, landscape/device matrix, original306 ANR and historical scroll/capture findings remain open. No current result is transferred to final release acceptance."
         },
         {
           "id": "UX-02",

@@ -16,6 +16,8 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -237,10 +239,33 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     var visible by rememberSaveable(month.toString(),period,day,search) { mutableIntStateOf(50) }
     LaunchedEffect(month){day=minOf(day,month.lengthOfMonth())}
     val main=Currency.valueOf(s.setting("currency","EGP"));val current=s.entries.filter { YearMonth.from(it.occurredAt.atZone(s.homeZone()))==month };val income=report(s,current,"INCOME",main);val expense=report(s,current,"EXPENSE",main)
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){TextButton(onClick={month=month.minusMonths(1)}){Text("‹")};Text(month.toString(),fontWeight=FontWeight.Bold);TextButton(onClick={month=month.plusMonths(1)}){Text("›")}}
-    FlowRow(Modifier.fillMaxWidth(),maxItemsInEachRow=if(LocalDensity.current.fontScale>1.2f)3 else 5){listOf("daily" to tr("Daily","يومي"),"calendar" to tr("Calendar","تقويم"),"weekly" to tr("Weekly","أسبوعي"),"monthly" to tr("Monthly","شهري"),"total" to tr("Total","الإجمالي")).forEach { (p,label)->Column(Modifier.weight(1f).selectable(selected=period==p,role=Role.Tab,onClick={period=p}).padding(top=10.dp),horizontalAlignment=Alignment.CenterHorizontally){Box(Modifier.heightIn(min=38.dp).fillMaxWidth(),contentAlignment=Alignment.Center){Text(label,modifier=Modifier.fillMaxWidth(),fontSize=12.sp,textAlign=TextAlign.Center,fontWeight=if(period==p)FontWeight.Bold else FontWeight.Normal,color=if(period==p)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)};HorizontalDivider(Modifier.padding(horizontal=6.dp),thickness=if(period==p)2.dp else 1.dp,color=if(period==p)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)} } }
-
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Column(Modifier.weight(1f)){Caption(tr("Income","الدخل"));Text(money(income.first,main),fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.secondary)};Column(Modifier.weight(1f)){Caption(tr("Expenses","المصروفات"));Text(money(expense.first,main),fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.error)};Column(Modifier.weight(1f)){Caption(tr("Net change","صافي التغير"));Text(money(income.first-expense.first,main),fontWeight=FontWeight.Bold)}}
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        IconButton(onClick={month=month.minusMonths(1)}) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft,tr("Previous month","الشهر السابق")) }
+        Text(month.format(DateTimeFormatter.ofPattern("LLLL yyyy",java.util.Locale.forLanguageTag(if(LocalArabic.current)"ar"else"en"))),style=MaterialTheme.typography.titleLarge,textAlign=TextAlign.Center,modifier=Modifier.weight(1f).testTag("records-month"))
+        IconButton(onClick={month=month.plusMonths(1)}) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight,tr("Next month","الشهر التالي")) }
+    }
+    FlowRow(Modifier.fillMaxWidth().selectableGroup(),maxItemsInEachRow=if(LocalDensity.current.fontScale>1.2f)3 else 5) {
+        listOf("daily" to tr("Daily","يومي"),"calendar" to tr("Calendar","تقويم"),"weekly" to tr("Weekly","أسبوعي"),"monthly" to tr("Monthly","شهري"),"total" to tr("Total","الإجمالي")).forEach { (p,label)->
+            Column(Modifier.weight(1f).selectable(selected=period==p,role=Role.Tab,onClick={period=p}).testTag("records-period-$p"),horizontalAlignment=Alignment.CenterHorizontally) {
+                Box(Modifier.heightIn(min=48.dp).fillMaxWidth(),contentAlignment=Alignment.Center) { Text(label,style=MaterialTheme.typography.labelMedium,textAlign=TextAlign.Center,color=if(period==p)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
+                HorizontalDivider(Modifier.padding(horizontal=8.dp),thickness=2.dp,color=if(period==p)MaterialTheme.colorScheme.primary else Color.Transparent)
+            }
+        }
+    }
+    SurfaceCard {
+        val expanded=LocalDensity.current.fontScale>1.3f
+        FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp),maxItemsInEachRow=if(expanded)1 else 3) {
+            listOf(Triple(tr("Income","الدخل"),income.first,MaterialTheme.colorScheme.secondary),Triple(tr("Expenses","المصروفات"),expense.first,MaterialTheme.colorScheme.error),Triple(tr("Net change","صافي التغير"),income.first-expense.first,MaterialTheme.colorScheme.onSurface)).forEachIndexed { i,(label,value,color)->
+                if(expanded)Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Text(label,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f))
+                    Text(money(value,main),style=MaterialTheme.typography.titleLarge,color=color,textAlign=TextAlign.End,modifier=Modifier.weight(1f).testTag("records-amount-$i"))
+                }else Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Text(label,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(money(value,main),style=MaterialTheme.typography.titleLarge,color=color,modifier=Modifier.testTag("records-amount-$i"))
+                }
+            }
+        }
+    }
     if(!income.second||!expense.second)Notice(tr("Some historical conversions are unresolved. Native transactions are preserved.","بعض التحويلات التاريخية غير متاحة. المعاملات الأصلية محفوظة."))
     Field(tr("Search entries","البحث في المعاملات"),search,{search=it})
     if(period=="calendar") {

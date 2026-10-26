@@ -1,0 +1,44 @@
+{
+  "failures": [
+    {
+      "run": 352,
+      "sameFailureDiagnostic": 354,
+      "scope": "product351; hasVisualOverflow uses unused paragraph width466 while first total actual size110x54",
+      "control": 356,
+      "actualLines": [
+        {
+          "label": "income",
+          "left": 0,
+          "right": 109.828125,
+          "bottom": 54,
+          "width": 110,
+          "height": 54
+        },
+        {
+          "label": "expense",
+          "left": 0,
+          "right": 129.82812,
+          "bottom": 54,
+          "width": 130,
+          "height": 54
+        },
+        {
+          "label": "net",
+          "left": 0,
+          "right": 144.26953,
+          "bottom": 54,
+          "width": 145,
+          "height": 54
+        }
+      ],
+      "classification": "All three actual glyph lines fit in the unchanged product351 English-dark200% control. No complete control-pass claim."
+    },
+    {
+      "run": 356,
+      "scope": "visual bounds assertion required48dp; actual visual width40.38095dp",
+      "correction": "Test359 measures actual touchBoundsInRoot and click action, consistent with existing period checks. Native360/361 pass both month targets in all four modes at normal/200% fonts."
+    }
+  ],
+  "productChange": "355 replaces the too-tall enlarged totals stack with aligned label/amount rows. Font scaling and typography sizes preserved. No amount-calculation change.",
+  "fullAcceptance": false
+}
