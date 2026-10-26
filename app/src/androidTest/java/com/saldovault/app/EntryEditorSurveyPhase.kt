@@ -156,6 +156,55 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(if(ar)"لا توجد معاملات لهذه الفترة."else"No entries for this period.").performScrollTo().assertIsDisplayed();capture("calendar-empty")
         }
     }
+    @Test fun accountsBalancesAndDetailsPreserveNativeCurrencies() {
+        val state=runBlocking { repo.snapshot() }
+        check(state.latestFx()==null&&state.setting("currency","EGP")=="EGP") { "This survey requires the explicit missing-rate fixture" }
+        val euro=state.userAccounts().single { it.id=="survey-eur" }
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            arabic=ar;dark=theme
+            runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",if(theme)"dark"else"light") }
+            ui.waitUntil(30000) { model.state.value?.let { it.setting("language","en")==if(ar)"ar"else"en" }==true && model.state.value?.setting("theme","dark")==if(theme)"dark"else"light" }
+            ui.onNodeWithTag("nav-home").performClick();ui.onNodeWithTag("nav-accounts").performClick().assertIsSelected()
+            ui.onAllNodesWithText(money(96500,com.saldovault.core.Currency.EGP)).assertCountEquals(2)
+            ui.onNodeWithText(money(10000,com.saldovault.core.Currency.EUR)).assertExists()
+            capture("accounts-overview")
+            ui.onNodeWithText(if(ar)"إجمالي جزئي"else"Partial total").assertIsDisplayed()
+            ui.onNodeWithTag("accounts-total").assertTextEquals(money(96500,com.saldovault.core.Currency.EGP))
+            ui.onNodeWithTag("accounts-rates-missing").assertTextEquals((if(ar)"أسعار غير متاحة: "else"Missing rates: ")+"\u2066EUR\u2069")
+            val row=ui.onNode(hasText(euro.name)and hasClickAction()).performScrollTo().assertIsDisplayed()
+            val touch=row.fetchSemanticsNode().touchBoundsInRoot
+            assertTrue("Account touch target smaller than48dp",minOf(touch.width,touch.height)+0.5f>=48*context.resources.displayMetrics.density)
+            row.performClick()
+            ui.onNode(hasText(money(10000,com.saldovault.core.Currency.EUR))and hasAnyAncestor(isDialog())).assertIsDisplayed()
+            capture("accounts-euro-detail")
+            ui.onNodeWithText(if(ar)"تم"else"Done").performClick()
+            ui.onNodeWithTag("nav-accounts").assertIsSelected()
+            for(stale in listOf(false,true)) {
+                val before=runBlocking { repo.fingerprint() }
+                val at=java.time.Instant.now().minusSeconds(if(stale)3*86400L else 60L)
+                val quote=com.saldovault.core.FxSnapshot("qa-accounts-${folder.parentFile!!.name}-$ar-$theme-$stale","Synthetic UI fixture",at,at,at.plusSeconds(86400),mapOf(com.saldovault.core.Currency.USD to java.math.BigDecimal.ONE,com.saldovault.core.Currency.EUR to java.math.BigDecimal.ONE,com.saldovault.core.Currency.EGP to java.math.BigDecimal("50")))
+                var owned:DocumentRow?=null
+                try {
+                    runBlocking { repo.db.withTransaction { repo.saveFx(quote);owned=requireNotNull(repo.dao.document(quote.id)) } }
+                    ui.waitUntil(30000){model.state.value?.latestFx()?.id==quote.id}
+                    ui.onNodeWithTag("nav-home").performClick();ui.onNodeWithTag("nav-accounts").performClick()
+                    ui.onNodeWithText(if(ar)"صافي الثروة"else"Net worth").assertIsDisplayed()
+                    ui.onNodeWithTag("accounts-total").assertTextEquals(money(596500,com.saldovault.core.Currency.EGP))
+                    ui.onNodeWithTag("accounts-rates-missing").assertDoesNotExist()
+                    ui.onNodeWithTag("accounts-rate-date").assertTextEquals((if(ar)"تاريخ السعر: "else"Rate date: ")+displayDateTime(at,state.homeZone(),ar))
+                    if(stale)ui.onNodeWithTag("accounts-rates-stale").assertTextEquals(if(ar)"أسعار الصرف قديمة"else"Rates are out of date")else ui.onNodeWithTag("accounts-rates-stale").assertDoesNotExist()
+                    ui.onNodeWithText(money(10000,com.saldovault.core.Currency.EUR)).assertExists()
+                    capture(if(stale)"accounts-stale"else"accounts-cached")
+                }finally {
+                    runBlocking {
+                        repo.db.withTransaction { owned?.let { check(repo.dao.document(it.id)==it);repo.dao.deleteDocument(it.id) } }
+                        assertEquals("FX fixture changed other wallet rows",before,repo.fingerprint())
+                    }
+                }
+                ui.waitUntil(30000){model.state.value?.latestFx()==null}
+            }
+        }
+    }
     private fun openInMode(ar:Boolean,theme:Boolean) {
         arabic=ar;dark=theme
         runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",if(theme)"dark"else"light") }

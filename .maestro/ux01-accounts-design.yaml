@@ -1,0 +1,130 @@
+appId: com.saldovault.app
+name: Accounts balances, actions and rates return in both languages
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Settings
+- tapOn: Language
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- tapOn: Accounts
+- assertVisible: Partial total
+- assertVisible: '.*965 EGP.*'
+- assertVisible: '.*100 EUR.*'
+- assertVisible: '.*Missing rates.*EUR.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-overview
+- tapOn: '.*Euro savings.*'
+- assertVisible: Account name
+- assertVisible: '.*100 EUR.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-detail
+- tapOn: Done
+- scrollUntilVisible:
+    element: Add account
+    direction: DOWN
+- tapOn: Add account
+- assertVisible: Account name
+- tapOn: Cancel
+- assertNotVisible: Save
+- scrollUntilVisible:
+    element: Transfer between accounts
+    direction: DOWN
+- tapOn: Transfer between accounts
+- assertVisible: Total debited · EGP
+- tapOn: Cancel
+- assertNotVisible: Save
+- scrollUntilVisible:
+    element: Reconcile a statement
+    direction: DOWN
+- tapOn: Reconcile a statement
+- assertVisible: Actual signed balance · negative if owed
+- tapOn: Cancel
+- assertNotVisible: Save
+- scrollUntilVisible:
+    element: Split purchase
+    direction: DOWN
+- tapOn: Split purchase
+- scrollUntilVisible:
+    element: Merchant or note
+    direction: DOWN
+- assertVisible: Merchant or note
+- tapOn: Cancel
+- assertNotVisible: Save
+- tapOn: Records
+- tapOn: Accounts
+- tapOn: Rates
+- assertVisible: Main currency
+- scrollUntilVisible:
+    element: Refresh rates
+    direction: DOWN
+- assertVisible: Refresh rates
+- back
+- assertVisible: Partial total
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: الحسابات
+- assertVisible: إجمالي جزئي
+- assertVisible: '.*965 EGP.*'
+- assertVisible: '.*100 EUR.*'
+- assertVisible: '.*أسعار غير متاحة.*EUR.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-overview
+- tapOn: '.*Euro savings.*'
+- assertVisible: اسم الحساب
+- assertVisible: '.*100 EUR.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-detail
+- tapOn: تم
+- scrollUntilVisible:
+    element: إضافة حساب
+    direction: DOWN
+- tapOn: إضافة حساب
+- assertVisible: اسم الحساب
+- tapOn: إلغاء
+- assertNotVisible: حفظ
+- scrollUntilVisible:
+    element: تحويل بين الحسابات
+    direction: DOWN
+- tapOn: تحويل بين الحسابات
+- assertVisible: إجمالي الخصم · EGP
+- tapOn: إلغاء
+- assertNotVisible: حفظ
+- scrollUntilVisible:
+    element: مطابقة كشف حساب
+    direction: DOWN
+- tapOn: مطابقة كشف حساب
+- assertVisible: الرصيد الفعلي · سالب للدين
+- tapOn: إلغاء
+- assertNotVisible: حفظ
+- scrollUntilVisible:
+    element: تقسيم مصروف
+    direction: DOWN
+- tapOn: تقسيم مصروف
+- scrollUntilVisible:
+    element: التاجر أو ملاحظة
+    direction: DOWN
+- assertVisible: التاجر أو ملاحظة
+- tapOn: إلغاء
+- assertNotVisible: حفظ
+- tapOn: السجل
+- tapOn: الحسابات
+- tapOn: أسعار الصرف
+- assertVisible: العملة الرئيسية
+- scrollUntilVisible:
+    element: تحديث الأسعار
+    direction: DOWN
+- assertVisible: تحديث الأسعار
+- back
+- assertVisible: إجمالي جزئي
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- tapOn: Accounts

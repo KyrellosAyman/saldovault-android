@@ -135,7 +135,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                     when(route) {
                         "home"->TransactionPage(state,{editor="entry"},{editor="capture"},{route="voice"},{route="review"}){selectedId=it;editor="detail"}
                         "stats"->ReportsPage(state,activity){selectedId=it;editor="detail"}
-                        "accounts"->{AccountsPage(state,{editor="account"},{route="rates"},{editor="transfer"}){selectedId=it;editor="accountDetail"};OutlinedButton(onClick={editor="reconcile"}){Text(tr("Reconcile a statement","مطابقة كشف حساب"))};OutlinedButton(onClick={editor="split"}){Text(tr("Split purchase","تقسيم مصروف"))}}
+                        "accounts"->{AccountsPage(state,{editor="account"},{route="rates"},{editor="transfer"}){selectedId=it;editor="accountDetail"};FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){TextButton(onClick={editor="reconcile"}){Text(tr("Reconcile a statement","مطابقة كشف حساب"))};TextButton(onClick={editor="split"}){Text(tr("Split purchase","تقسيم مصروف"))}}}
                         "more"->MorePage { route=it }
                         "rates"->RatesPage(state,model)
                         "settings"->SettingsPage(state,model,activity)
@@ -222,15 +222,31 @@ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { !it.archived
 
 @Composable internal fun AccountsPage(s:VaultState,onAdd:()->Unit,onRates:()->Unit,onTransfer:()->Unit,onAccount:(String)->Unit = {}) {
     val main=Currency.valueOf(s.setting("currency","EGP"));val valuation=s.currentValuation(main)
-    SurfaceCard { Caption(tr("Total net worth · current rates","صافي الثروة · بالأسعار الحالية"));Text(money(valuation.total.minor,main),fontSize=24.sp,fontWeight=FontWeight.Bold);if(!valuation.complete)Text(tr("Incomplete: rates missing for ","الإجمالي غير مكتمل: أسعار مفقودة لـ ")+valuation.missingCurrencies.joinToString(),color=MaterialTheme.colorScheme.error);TextButton(onClick=onRates){Text(tr("Currencies & rates","العملات وأسعار الصرف"))} }
-    s.latestFx()?.let { q->Caption(q.provider+" · "+q.effectiveAt.toString());if(q.staleAt(Instant.now()))Text(tr("Cached rates are stale · totals may be out of date","الأسعار المحفوظة قديمة · قد يكون الإجمالي غير محدث"),color=MaterialTheme.colorScheme.error) }
+    SurfaceCard {
+        Caption(if(valuation.complete)tr("Net worth","صافي الثروة")else tr("Partial total","إجمالي جزئي"))
+        Text(money(valuation.total.minor,main),style=MaterialTheme.typography.headlineMedium,modifier=Modifier.fillMaxWidth().testTag("accounts-total"))
+        if(!valuation.complete)Text(tr("Missing rates: ","أسعار غير متاحة: ")+"\u2066"+valuation.missingCurrencies.joinToString(" · ")+"\u2069",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.error,modifier=Modifier.testTag("accounts-rates-missing"))
+        s.latestFx()?.let { q->
+            Text(tr("Rate date: ","تاريخ السعر: ")+displayDateTime(q.effectiveAt,s.homeZone(),LocalArabic.current),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.testTag("accounts-rate-date"))
+            if(q.staleAt(Instant.now()))Text(tr("Rates are out of date","أسعار الصرف قديمة"),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.error,modifier=Modifier.testTag("accounts-rates-stale"))
+        }
+        TextButton(onClick=onRates){Text(tr("Rates","أسعار الصرف"))}
+    }
     s.userAccounts().forEach { a ->SurfaceCard(Modifier.heightIn(min=48.dp).clickable(role=Role.Button){onAccount(a.id)}) {
-        Text(a.name,style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.Bold)
-        Text(money(s.balance(a.id),Currency.valueOf(a.currency)),style=MaterialTheme.typography.titleMedium)
-        if(a.currency!=main.name)s.latestFx()?.let { Caption("≈ "+money(it.convert(Money(s.balance(a.id),Currency.valueOf(a.currency)),main).minor,main)) }
-        if(a.type=="LIABILITY")Caption(tr("Liability · reduces total","التزام · يُخصم من الإجمالي"))
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                Text(a.name,style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold)
+                Text(money(s.balance(a.id),Currency.valueOf(a.currency)),style=MaterialTheme.typography.titleLarge)
+                if(a.currency!=main.name)s.latestFx()?.let { Caption("≈ "+money(it.convert(Money(s.balance(a.id),Currency.valueOf(a.currency)),main).minor,main)) }
+                if(a.type=="LIABILITY")Caption(tr("Liability · reduces total","التزام · يُخصم من الإجمالي"))
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight,null,tint=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.size(20.dp))
+        }
     } }
-    Button(onClick=onAdd){Text(tr("Add account","إضافة حساب"))};OutlinedButton(onClick=onTransfer,enabled=s.userAccounts().size>=2,colors=readableOutlinedButtonColors()){Text(tr("Transfer between accounts","تحويل بين الحسابات"))}
+    FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        Button(onClick=onAdd){Text(tr("Add account","إضافة حساب"))}
+        OutlinedButton(onClick=onTransfer,enabled=s.userAccounts().size>=2,colors=readableOutlinedButtonColors()){Text(tr("Transfer between accounts","تحويل بين الحسابات"))}
+    }
 }
 
 internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:Currency):Pair<Long,Boolean> {

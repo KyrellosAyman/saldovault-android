@@ -1,0 +1,62 @@
+{
+  "check": "UX-E26",
+  "canonicalTicket": "UX-01",
+  "productBuild": 387,
+  "testBuild": 389,
+  "pins": "accounts-pins389.json",
+  "native": [
+    {
+      "run": "native-accounts-200390",
+      "seconds": 44.832,
+      "fourModes": true,
+      "fullOriginalWalletRestored": true
+    },
+    {
+      "run": "native-accounts-normal391",
+      "seconds": 47.161,
+      "fourModes": true,
+      "fullOriginalWalletRestored": true
+    }
+  ],
+  "maestro": [
+    {
+      "run": "maestro-accounts-normal394",
+      "seconds": 147.0
+    },
+    {
+      "run": "maestro-accounts-200395",
+      "seconds": 147.0
+    },
+    {
+      "run": "maestro-accounts-navigation396",
+      "seconds": 58.0
+    }
+  ],
+  "visual": "accounts-visual399.json",
+  "staticAndPackaging": "accounts-static387.json",
+  "postflight": "accounts-postflight398b.json",
+  "retainedFailures": [
+    {
+      "run": 388,
+      "cause": "Exact-text assertion expected bare EUR instead of full localized message with isolates; product unchanged by test389."
+    },
+    {
+      "run": 393,
+      "cause": "Enlarged split note is below viewport; corrected flow scrolls to it before visibility assertion."
+    },
+    {
+      "run": 398,
+      "cause": "Epoch log timestamps contain leading spaces; parser refused acceptance.398b handles actual format and covers the complete current window."
+    }
+  ],
+  "boundedAccountsAcceptance": true,
+  "wholeUxAccepted": false,
+  "releaseAuthorized": false,
+  "scope": "Actual native four modes and normal/200% fonts; missing/fresh/stale synthetic quotes, native currencies, Euro row48dp touch, detail/return and full wallet guards. Actual bilingual Maestro details/action cancellation/rates return plus all-four-tabs navigation at200%; no separate exact GUI wallet fingerprint.",
+  "remaining": [
+    "Statistics and remaining native-screen visual hierarchy",
+    "Full TalkBack/keyboard/landscape/device and contrast matrix",
+    "Original306 ANR and historical scroll/capture findings",
+    "ARM/speech/OAuth and independent final release gates"
+  ]
+}

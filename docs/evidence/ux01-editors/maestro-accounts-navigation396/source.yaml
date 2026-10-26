@@ -1,0 +1,45 @@
+appId: com.saldovault.app
+name: Read and use all four navigation tabs at enlarged text
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- assertVisible: Records
+- tapOn: Statistics
+- assertVisible: Report
+- takeScreenshot: ${ARTIFACT_DIR}/en-stats
+- tapOn: Accounts
+- assertVisible: 'Net worth|Partial total'
+- takeScreenshot: ${ARTIFACT_DIR}/en-accounts
+- tapOn: More
+- assertVisible: Capture
+- takeScreenshot: ${ARTIFACT_DIR}/en-more
+- tapOn: Records
+- assertVisible: Add entry
+- takeScreenshot: ${ARTIFACT_DIR}/en-home
+- tapOn: Settings
+- tapOn: Appearance
+- tapOn: Porcelain
+- tapOn: Language
+- tapOn: العربية
+- back
+- tapOn: الإحصائيات
+- assertVisible: التقرير
+- takeScreenshot: ${ARTIFACT_DIR}/ar-stats
+- tapOn: الحسابات
+- assertVisible: 'صافي الثروة|إجمالي جزئي'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-accounts
+- tapOn: المزيد
+- assertVisible: الإدخال
+- takeScreenshot: ${ARTIFACT_DIR}/ar-more
+- tapOn: السجل
+- assertVisible: إضافة معاملة
+- takeScreenshot: ${ARTIFACT_DIR}/ar-home
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- assertVisible: Add entry

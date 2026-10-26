@@ -10,7 +10,7 @@ name: Read and use all four navigation tabs at enlarged text
 - assertVisible: Report
 - takeScreenshot: ${ARTIFACT_DIR}/en-stats
 - tapOn: Accounts
-- assertVisible: Total net worth.*
+- assertVisible: 'Net worth|Partial total'
 - takeScreenshot: ${ARTIFACT_DIR}/en-accounts
 - tapOn: More
 - assertVisible: Capture
@@ -28,7 +28,7 @@ name: Read and use all four navigation tabs at enlarged text
 - assertVisible: التقرير
 - takeScreenshot: ${ARTIFACT_DIR}/ar-stats
 - tapOn: الحسابات
-- assertVisible: صافي الثروة.*
+- assertVisible: 'صافي الثروة|إجمالي جزئي'
 - takeScreenshot: ${ARTIFACT_DIR}/ar-accounts
 - tapOn: المزيد
 - assertVisible: الإدخال
