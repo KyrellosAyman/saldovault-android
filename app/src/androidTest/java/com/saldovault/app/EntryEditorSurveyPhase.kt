@@ -370,13 +370,37 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
         }
     }
+    @Test fun goalAllocationLabelFitsWithoutClipping() {
+        plan="goals"
+        val failures=mutableListOf<String>()
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            openInMode(ar,theme)
+            val old=if(ar)"تخصيص مدخرات موجودة · EGP"else"Allocate existing savings · EGP"
+            val compact=if(ar)"مدخرات مخصصة · EGP"else"Allocated savings · EGP"
+            val names=hasText(old) or hasText(compact)
+            val field=ui.onNode(names and hasSetTextAction()).performScrollTo().assertIsDisplayed()
+            val label=ui.onNode(names and !hasSetTextAction(),useUnmergedTree=true).assertIsDisplayed().fetchSemanticsNode()
+            val layouts=mutableListOf<TextLayoutResult>();check(label.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts))
+            val layout=layouts.single();val shown=label.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
+            val full=label.boundsInRoot.height+0.5f>=layout.size.height&&label.boundsInRoot.width+0.5f>=layout.size.width
+            File(context.filesDir,"qa-ux01-goal-label-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: label=$shown,lines=${layout.lineCount},size=${layout.size},bounds=${label.boundsInRoot},full=$full\n")
+            capture("allocation-label")
+            field.performTouchInput { click() };field.performTextReplacement("12.34")
+            captureKeyboard("allocation-keyboard")
+            ui.onNode(hasText("12.34") and hasSetTextAction()).assertExists()
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+            if(layout.lineCount!=1||!full)failures+="$ar/$theme"
+        }
+        assertTrue("Goal allocation label must fit one complete readable line: $failures",failures.isEmpty())
+    }
+
     @Test fun planInvalidInputsStayInlineAndCanBeCorrected() {
         val failures=mutableListOf<String>()
         for(kind in listOf("budgets","goals"))for(ar in listOf(false,true))for(theme in listOf(true,false)) {
             plan=kind;openInMode(ar,theme);capture("$kind-empty")
             val name=if(ar)"الاسم"else"Name"
             val target=if(ar)"الهدف · "else"Target · "
-            val allocation=if(ar)"تخصيص مدخرات موجودة · "else"Allocate existing savings · "
+            val allocation=if(ar)"مدخرات مخصصة · "else"Allocated savings · "
             ui.onNodeWithText(name).performScrollTo().performTextReplacement("Plan QA")
             ui.onNode(hasText(target,substring=true) and hasSetTextAction()).performScrollTo().performTextReplacement("12.34")
             val nameError=if(ar)"استخدم اسماً من حرف إلى ٨٠ حرفاً."else"Use a name from 1 to 80 characters."

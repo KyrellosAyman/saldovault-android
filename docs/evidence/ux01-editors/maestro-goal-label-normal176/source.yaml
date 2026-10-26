@@ -1,0 +1,75 @@
+appId: com.saldovault.app
+name: Edit and cancel a goal with compact allocation labels
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- runFlow:
+    when:
+      visible: المزيد
+    commands:
+      - tapOn: الإعدادات
+      - tapOn: اللغة
+      - tapOn: English
+      - tapOn: Appearance
+      - tapOn: Black Gold
+      - back
+- tapOn: More
+- scrollUntilVisible:
+    element: Savings goals
+    direction: DOWN
+- tapOn: Savings goals
+- tapOn: New savings goal
+- scrollUntilVisible:
+    element: Allocated savings · EGP
+    direction: DOWN
+- assertVisible: Allocated savings · EGP
+- assertNotVisible: Allocate existing savings · EGP
+- longPressOn: '^0[.]00$'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '12.34'
+- assertVisible: '^12.34$'
+- takeScreenshot: ${ARTIFACT_DIR}/en-allocation-keyboard
+- tapOn: Cancel
+- assertVisible: New savings goal
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: أهداف الادخار
+    direction: DOWN
+- tapOn: أهداف الادخار
+- tapOn: هدف ادخار جديد
+- scrollUntilVisible:
+    element: مدخرات مخصصة · EGP
+    direction: DOWN
+- assertVisible: مدخرات مخصصة · EGP
+- assertNotVisible: تخصيص مدخرات موجودة · EGP
+- longPressOn: '^0[.]00$'
+- runFlow:
+    when:
+      visible: Select all
+    commands:
+      - tapOn: Select all
+- eraseText: 1
+- inputText: '12.34'
+- assertVisible: '^12.34$'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-allocation-keyboard
+- tapOn: إلغاء
+- assertVisible: هدف ادخار جديد
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back

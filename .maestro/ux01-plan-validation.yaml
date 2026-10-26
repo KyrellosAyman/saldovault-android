@@ -105,7 +105,7 @@ name: Correct a budget and savings goal without saving either plan
 - inputText: '0'
 - assertVisible:
     text: '^0$'
-    above: تخصيص مدخرات موجودة · EGP
+    above: مدخرات مخصصة · EGP
 - pressKey: enter
 - tapOn: حفظ
 - assertVisible: اكتب مبلغاً أكبر من صفر.
@@ -117,9 +117,9 @@ name: Correct a budget and savings goal without saving either plan
 - assertVisible: '^12.34$'
 - pressKey: enter
 - scrollUntilVisible:
-    element: تخصيص مدخرات موجودة · EGP
+    element: مدخرات مخصصة · EGP
     direction: DOWN
-- tapOn: تخصيص مدخرات موجودة · EGP
+- tapOn: مدخرات مخصصة · EGP
 - longPressOn: '^0[.]00$'
 - runFlow:
     when:
@@ -133,7 +133,7 @@ name: Correct a budget and savings goal without saving either plan
 - tapOn: حفظ
 - assertVisible: خصص مبلغاً من صفر حتى المبلغ المستهدف.
 - takeScreenshot: ${ARTIFACT_DIR}/ar-goal-allocation-error
-- tapOn: تخصيص مدخرات موجودة · EGP
+- tapOn: مدخرات مخصصة · EGP
 - longPressOn: '12.35'
 - runFlow:
     when:

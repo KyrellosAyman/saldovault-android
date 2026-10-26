@@ -43,21 +43,22 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
   <section id="features" aria-label="Features and acceptance tickets"></section>
   <footer class="footer"><p id="updated"></p><p id="connection" role="status">Loading saved progress…</p><p>This is an evidence register, not an editable completion checklist. Status changes belong in the saved data after the work is checked. Filters, theme and expanded sections are saved on this browser. The local preview checks for file updates every 15 seconds.</p><details><summary>Scope rules and constraints</summary><ul id="constraints"></ul></details><details><summary>Explicitly outside the current delivery</summary><ul id="exclusions"></ul></details><details><summary>Sources and status definitions</summary><ul id="sources"></ul><p>Verified means the ticket's stated outcome was demonstrated on its named build. Needs verification means implementation/evidence exists but the complete current acceptance is open. Queued is planned work, not an assertion that code is missing. Open findings preserve observed failures without assuming a cause. External blockers cannot be closed by emulator tests. Rejected experiments are finished research, not adopted product improvements.</p></details></footer>
 </main></div>
-<script type="application/json" id="feature-data">{
+<script type="application/json" id="feature-data">
+{
   "schema": 1,
-  "updatedAt": "2026-10-26T06:00:53+00:00",
+  "updatedAt": "2026-10-26T06:34:21+00:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "Development25 candidate: UX-01 native screens and dialogs",
   "currentTicket": "UX-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "Current: UX-01 / UX-E14 compact goal allocation label. UX-E13 passes56 native validation/correction cells,2 isolated capacity/scope cases and bilingual200% Maestro203s. The allocation label still wraps at200%;measure a shorter label next. Whole UX-01 and historical capture causes remain open.",
+    "Current: UX-01, compact native screens. The goal allocation label is verified in its limited scope. Next: diagnose the intermittent Arabic/light keyboard-focus exception, then continue the remaining dialogs and states.",
     "The full Ticket order list is authoritative. Financial foundations come first, then first-use/native UX, other money features, capture/speech, recovery/privacy, background jobs, live Google and final QA/delivery. External blockers stay at the end.",
     "CLEAN-01, FX-03 and JOB-01 are parked as needs verification. Their unfinished scope, failures and historical evidence remain intact; no acceptance result was changed by rearranging.",
     "Published24 remains the verified private experimental TEST; working25 is separate. Keep APKs below150MB with bundled free offline speech, no extra downloads, no paid services and no phone actions."
   ],
   "checks": [
-    "BUILD160 bounded plan validation:46 app JVM executed/155 reused core reports,lint0errors13warnings;4 selected native cases and Maestro200%203s pass.43 selected originals inspected. Consumer ARM137775277B/x86138959676B;source/hash/wallet and packaging guards pass. Original159/164 failures retained;no final acceptance.",
+    "BUILD173:46 app JVM executed,155 unchanged core reports reused;lint0 errors/13 warnings;debug,test and R8 compile. Consumer APKs137.78MB ARM/138.96MB x86. Label native174/178 and Maestro176/177 pass;failed175 stays open. No final-release acceptance.",
     "BUILD145/candidate142:45 app JVM executed142;145 reuses45 app+155 core reports. Lint0errors13warnings,debug/test/R8 compile.3 selected native cases and bilingual200% Maestro109s pass;50 selected originals inspected. Consumer ARM137775277B/x86138959676B. Current hash/wallet guards pass;no final acceptance.",
     "BUILD132 weekday-only:2 native cases/56 localized cells,Maestro81s,20 inspected originals;44 fresh app JVM/155 reused core reports,lint0errors13warnings. Consumer ARM137775277B/x86138959676B. Full-wallet/source/hash guards pass. Whole recurring editor and final gates open.",
     "BUILD120 split-date scope:44 app JVM/155 reused core reports,lint0errors13warnings;3 selected native and1 bilingual Maestro209s pass. Consumer ARM137775277B/x86138959676B. Exact current hashes,font1/all4denied/offline and native wallet guards verified;no final acceptance.",
@@ -816,9 +817,14 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/UX01_PLAN_LABEL.md",
             "docs/evidence/ux01-editors/plans-validation-acceptance167.json",
             "docs/evidence/ux01-editors/plans-validation-visual167.json",
-            "docs/evidence/ux01-editors/plans-validation-postflight166.json"
+            "docs/evidence/ux01-editors/plans-validation-postflight166.json",
+            "docs/evidence/ux01-editors/goal-label-red171-finding.json",
+            "docs/evidence/ux01-editors/goal-label-acceptance180.json",
+            "docs/evidence/ux01-editors/goal-label-visual180.json",
+            "docs/evidence/ux01-editors/goal-label-postflight179.json",
+            "docs/evidence/ux01-editors/native-goal-label-normal175.json"
           ],
-          "note": "Latest bounded acceptance167:BUILD160/test158 passes56 budget/goal inline/localized/correction cells,2 isolated encrypted-DB capacity/scope regressions and actual bilingual200% Maestro203s.43 selected originals inspected;native full-wallet/appearance guards restore. Consumer APKs remain137775277/138959676B with unchanged models/native packaging. No valid plan saved through the real UI. Original159 and164 stay failed;the latter is a test-input correction only. Current:UX-E14 compact allocation label,metric baseline pending in docs/UX01_PLAN_LABEL.md. Whole options/history/archive,remaining UX states,accessibility and final gates open. Historical capture causes remain open;155 timeout-count interpretation is corrected by companion160. No owner-signed25/tag/release."
+          "note": "UX-01 remains open. UX-E14 shortens the savings-allocation label without changing fonts or money: all four200% modes improve from two full lines to one. BUILD173 passes2 selected native runs and2 real-app Maestro flows at normal/200%;20 selected current originals inspected. Native175 fails during final Arabic/light keyboard focus with uncancelled requests present;the unchanged178 repeat passes,but the intermittent cause remains open. Next: reproduce that exact focus transition,then finish the remaining dialogs/states. Older capture failures and independent release gates remain open."
         },
         {
           "id": "UX-02",
@@ -2963,7 +2969,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
       ]
     }
   ]
-}</script>
+}
+</script>
 <script>
 'use strict';
 const statuses={verified:'Verified in scope',active:'In progress',review:'Needs verification',queued:'Queued',blocked:'External blocker',finding:'Open finding',rejected:'Closed experiment'};
