@@ -1,0 +1,176 @@
+appId: com.saldovault.app
+name: Edit split parts and cancel without posting money
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- runFlow:
+    when:
+      visible: المزيد
+    commands:
+      - tapOn: الإعدادات
+      - tapOn: اللغة
+      - tapOn: English
+      - tapOn: Appearance
+      - tapOn: Black Gold
+      - back
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: Split purchase
+    direction: DOWN
+- tapOn: Split purchase
+- tapOn: Paid from
+- tapOn: 'Euro savings · اليورو · EUR'
+- tapOn:
+    text: Amount · EUR
+    below: Part 1
+    index: 0
+- inputText: '10.00'
+- pressKey: enter
+- scrollUntilVisible:
+    element:
+      text: Amount · EUR
+      below: Part 2
+      index: 0
+    direction: DOWN
+- tapOn:
+    text: Amount · EUR
+    below: Part 2
+    index: 0
+- inputText: '2.34'
+- pressKey: enter
+- scrollUntilVisible:
+    element: Add category part
+    direction: DOWN
+- assertVisible: 'One total debit: .*12\.34 EUR.*'
+- tapOn: Add category part
+- scrollUntilVisible:
+    element:
+      text: Amount · EUR
+      below: Part 3
+      index: 0
+    direction: DOWN
+- tapOn:
+    text: Amount · EUR
+    below: Part 3
+    index: 0
+- inputText: '1.00'
+- pressKey: enter
+- scrollUntilVisible:
+    element: Add category part
+    direction: DOWN
+- assertVisible: 'One total debit: .*13\.34 EUR.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-three-parts
+- tapOn:
+    text: Remove part
+    below: Part 3
+    index: 0
+- assertNotVisible: Part 3
+- scrollUntilVisible:
+    element: Merchant or note
+    direction: DOWN
+- assertVisible: 'One total debit: .*12\.34 EUR.*'
+- tapOn: Merchant or note
+- inputText: QA split draft
+- assertVisible: '^QA split draft$'
+- pressKey: enter
+- scrollUntilVisible:
+    element: Tags · optional · comma separated
+    direction: DOWN
+- tapOn: Tags · optional · comma separated
+- inputText: qa, travel
+- assertVisible: '^qa, travel$'
+- takeScreenshot: ${ARTIFACT_DIR}/en-tags-keyboard
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/en-draft
+- tapOn: Cancel
+- assertNotVisible: Merchant or note
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: تقسيم مصروف
+    direction: DOWN
+- tapOn: تقسيم مصروف
+- tapOn: تم الدفع من
+- tapOn: 'Euro savings · اليورو · EUR'
+- tapOn:
+    text: المبلغ · EUR
+    below: الجزء 1
+    index: 0
+- inputText: '10.00'
+- pressKey: enter
+- scrollUntilVisible:
+    element:
+      text: المبلغ · EUR
+      below: الجزء 2
+      index: 0
+    direction: DOWN
+- tapOn:
+    text: المبلغ · EUR
+    below: الجزء 2
+    index: 0
+- inputText: '2.34'
+- pressKey: enter
+- scrollUntilVisible:
+    element: إضافة جزء لفئة
+    direction: DOWN
+- assertVisible: 'إجمالي خصم واحد: .*12\.34 EUR.*'
+- tapOn: إضافة جزء لفئة
+- scrollUntilVisible:
+    element:
+      text: المبلغ · EUR
+      below: الجزء 3
+      index: 0
+    direction: DOWN
+- tapOn:
+    text: المبلغ · EUR
+    below: الجزء 3
+    index: 0
+- inputText: '1.00'
+- pressKey: enter
+- scrollUntilVisible:
+    element: إضافة جزء لفئة
+    direction: DOWN
+- assertVisible: 'إجمالي خصم واحد: .*13\.34 EUR.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-three-parts
+- tapOn:
+    text: حذف الجزء
+    below: الجزء 3
+    index: 0
+- assertNotVisible: الجزء 3
+- scrollUntilVisible:
+    element: التاجر أو ملاحظة
+    direction: DOWN
+- assertVisible: 'إجمالي خصم واحد: .*12\.34 EUR.*'
+- tapOn: التاجر أو ملاحظة
+- inputText: QA split draft
+- assertVisible: '^QA split draft$'
+- pressKey: enter
+- scrollUntilVisible:
+    element: وسوم · اختياري · مفصولة بفاصلة
+    direction: DOWN
+- tapOn: وسوم · اختياري · مفصولة بفاصلة
+- inputText: qa, travel
+- assertVisible: '^qa, travel$'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-tags-keyboard
+- pressKey: enter
+- takeScreenshot: ${ARTIFACT_DIR}/ar-draft
+- tapOn: إلغاء
+- assertNotVisible: التاجر أو ملاحظة
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- scrollUntilVisible:
+    element:
+      text: '.*965 EGP.*'
+    direction: UP
+- assertVisible: '.*965 EGP.*'

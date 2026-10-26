@@ -295,6 +295,70 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
         }
     }
+    @Test fun splitSecondAmountStaysVisibleWithKeyboard() {
+        split=true
+        val hidden=mutableListOf<String>()
+        for(theme in listOf(true,false)) {
+            openInMode(true,theme)
+            val field=ui.onAllNodes(hasText("المبلغ · EGP") and hasSetTextAction())[1].performScrollTo().performTouchInput { click() }
+            field.performTextReplacement("2.34");captureKeyboard("second-amount-keyboard")
+            val node=field.fetchSemanticsNode();val at=node.positionOnScreen
+            val top=ui.onNode(hasText("تقسيم مصروف") and !hasClickAction()).fetchSemanticsNode().let { it.positionOnScreen.y+it.size.height }
+            val bottom=listOf("حفظ","إلغاء").minOf { ui.onNode(hasText(it) and hasClickAction()).fetchSemanticsNode().positionOnScreen.y }
+            val fits=at.y>=top&&at.y+node.size.height<=bottom
+            val geometry="Arabic/$theme: field=$at/${node.size},body=$top..$bottom,visible=$fits"
+            File(context.filesDir,"qa-ux01-split-field-${folder.parentFile!!.name}-${folder.name}.txt").appendText(geometry+"\n")
+            if(!fits)hidden+=geometry
+            field.performImeAction()
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            ui.onNodeWithText("إلغاء").performClick();assertClosed()
+        }
+        assertTrue("Focused amount must remain fully visible: $hidden",hidden.isEmpty())
+    }
+
+    @Test fun splitDraftPartsStayExactAndCanBeCancelled() {
+        split=true
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            openInMode(ar,theme);capture("empty")
+            val error=if(ar)"استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر."else"Use an exact amount with at most two decimal places"
+            ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
+            ui.waitUntil(10000){!model.busy.value&&ui.onAllNodesWithText(error).fetchSemanticsNodes().isNotEmpty()}
+            assertNull(model.message.value);capture("amount-error")
+            ui.onNode(hasText(if(ar)"تم الدفع من"else"Paid from") and hasClickAction()).performScrollTo().performClick();capture("account-options")
+            ui.onNodeWithText("Euro savings · اليورو · EUR",useUnmergedTree=true).performClick();ui.onNodeWithText(error).assertDoesNotExist()
+            ui.onAllNodes(hasText(if(ar)"الفئة"else"Category") and hasClickAction())[0].performScrollTo().performClick();capture("category-options")
+            val transport=transportLabels[if(ar)1 else 0]
+            ui.onNode(hasText(transport) and SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role,androidx.compose.ui.semantics.Role.RadioButton)).performScrollTo().performClick()
+            val amount=if(ar)"المبلغ · EUR"else"Amount · EUR"
+            ui.onAllNodes(hasText(amount) and hasSetTextAction()).assertCountEquals(2)
+            for((index,value)in listOf("10.00","2.34").withIndex()) {
+                val field=ui.onAllNodes(hasText(amount) and hasSetTextAction())[index].performScrollTo().performTouchInput { click() }
+                field.performTextReplacement(value);captureKeyboard("amount-$index-keyboard");field.performImeAction()
+                ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+                capture("amount-$index-done")
+            }
+            val total=hasText(if(ar)"إجمالي خصم واحد: "else"One total debit: ",substring=true) and hasText("12.34 EUR",substring=true)
+            ui.onNode(total).performScrollTo().assertIsDisplayed()
+            ui.onNodeWithText(if(ar)"إضافة جزء لفئة"else"Add category part").performScrollTo().performClick()
+            ui.onNodeWithText(if(ar)"الجزء 3"else"Part 3").performScrollTo().assertIsDisplayed()
+            ui.onAllNodes(hasText(amount) and hasSetTextAction()).assertCountEquals(3)
+            ui.onAllNodesWithText(if(ar)"حذف الجزء"else"Remove part")[2].performScrollTo().performClick()
+            ui.onNodeWithText(if(ar)"الجزء 3"else"Part 3").assertDoesNotExist()
+            ui.onAllNodes(hasText(amount) and hasSetTextAction()).assertCountEquals(2)
+            ui.onAllNodesWithText(transport).assertCountEquals(2)
+            ui.onNodeWithText("10.00").assertExists();ui.onNodeWithText("2.34").assertExists()
+            ui.onNode(total).performScrollTo().assertIsDisplayed();capture("parts-restored")
+            for((index,pair)in (if(ar)listOf("التاجر أو ملاحظة" to "Split دفعة QA","وسوم · اختياري · مفصولة بفاصلة" to "work, مراجعة")else listOf("Merchant or note" to "Split دفعة QA","Tags · optional · comma separated" to "work, مراجعة")).withIndex()) {
+                val field=ui.onNodeWithText(pair.first).performScrollTo().performTouchInput { click() }
+                field.performTextReplacement(pair.second);captureKeyboard("note-tags-$index-keyboard");field.performImeAction()
+                ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            }
+            ui.onNodeWithText("Split دفعة QA").assertExists();ui.onNodeWithText("work, مراجعة").assertExists()
+            ui.onNodeWithText(if(ar)"التاريخ · سنة-شهر-يوم"else"Date · YYYY-MM-DD").performScrollTo().assertIsDisplayed()
+            ui.onNodeWithText(if(ar)"تُحفظ كل الأجزاء وخصم الحساب معاً. يحتفظ التصحيح بالأصل ودليله."else"All category parts and the account debit save together. Correcting retains the original and its evidence.").performScrollTo().assertIsDisplayed();capture("draft")
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+        }
+    }
     @Test fun splitMissingNoteAndFutureDateGiveActionableGuidance() {
         split=true
         val failures=mutableListOf<String>()
