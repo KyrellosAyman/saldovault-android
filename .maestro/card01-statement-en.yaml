@@ -24,7 +24,7 @@ name: Bank statement stays separate from current debt
 - eraseText: 1
 - inputText: ${STATEMENT_DATE}
 - pressKey: enter
-- tapOn: Actual payment due date · YYYY-MM-DD
+- tapOn: Payment due date
 - inputText: ${PAST_DUE}
 - pressKey: enter
 - tapOn: Statement balance · USD
@@ -32,7 +32,7 @@ name: Bank statement stays separate from current debt
 - pressKey: enter
 - takeScreenshot: ${ARTIFACT_DIR}/en-statement-editor
 - tapOn: Save
-- assertNotVisible: Actual payment due date · YYYY-MM-DD
+- assertNotVisible: Payment due date
 - scrollUntilVisible:
     element: 'Statement balance: [\u2066-\u2069]*19\.99 USD[\u2066-\u2069]*'
     direction: DOWN

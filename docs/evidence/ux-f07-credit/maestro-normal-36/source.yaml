@@ -1,0 +1,101 @@
+appId: com.saldovault.app
+name: Credit allocation preview cancellation confirmation undo and bilingual history
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: Credit QA card
+    direction: UP
+- tapOn: Credit QA card
+- scrollUntilVisible:
+    element: 'Statement balance: .*19\.99 EGP.*'
+    direction: DOWN
+- assertVisible: 'Confirmed payments: .*0 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-statement
+- scrollUntilVisible:
+    element: Add bank statement
+    direction: UP
+- tapOn: Add bank statement
+- tapOn: Save
+- assertVisible: Enter a valid date in YYYY-MM-DD format.
+- takeScreenshot: ${ARTIFACT_DIR}/en-validation
+- tapOn: Cancel
+- scrollUntilVisible:
+    element: Match an already recorded repayment
+    direction: DOWN
+- tapOn: Match an already recorded repayment
+- tapOn: '.*Credit QA repayment.*'
+- scrollUntilVisible:
+    element: Allocate recorded payment
+    direction: DOWN
+- tapOn: Allocate recorded payment
+- assertVisible: Review payment allocation
+- scrollUntilVisible:
+    element: 'Current debt unchanged: .*123\.45 EGP.*'
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/en-preview
+- back
+- scrollUntilVisible:
+    element: Allocate recorded payment
+    direction: DOWN
+- tapOn: Allocate recorded payment
+- tapOn: Cancel
+- scrollUntilVisible:
+    element: Allocate recorded payment
+    direction: DOWN
+- tapOn: Allocate recorded payment
+- tapOn: Confirm allocation
+- scrollUntilVisible:
+    element: 'Remaining: .*0 EGP.*'
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/en-allocated
+- scrollUntilVisible:
+    element: Undo allocation · keep actual payment
+    direction: DOWN
+- tapOn: Undo allocation · keep actual payment
+- scrollUntilVisible:
+    element: Match an already recorded repayment
+    direction: UP
+- tapOn: Match an already recorded repayment
+- tapOn: '.*Credit QA repayment.*'
+- scrollUntilVisible:
+    element: Allocate recorded payment
+    direction: DOWN
+- tapOn: Allocate recorded payment
+- tapOn: Confirm allocation
+- scrollUntilVisible:
+    element: 'Allocation undone: .*19\.99 EGP.*'
+    direction: DOWN
+- assertVisible: 'Allocated: .*19\.99 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-history
+- tapOn: Done
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: Credit QA card
+    direction: UP
+- tapOn: Credit QA card
+- scrollUntilVisible:
+    element: 'رصيد الكشف: .*19\.99 EGP.*'
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/ar-statement
+- scrollUntilVisible:
+    element: 'تخصيص مُلغى: .*19\.99 EGP.*'
+    direction: DOWN
+- assertVisible: 'المخصص: .*19\.99 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-history
+- tapOn: تم
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back

@@ -14,7 +14,9 @@ class CardStatements(private val repo:VaultRepository) {
         repo.dao.document(DocumentRow("card:$account","card",JSONObject().put("account",account).put("statementDay",cycle.statementDay).put("dueDay",cycle.dueDay).put("limit",cycle.creditLimit).toString()))
     }
     suspend fun save(id:String,account:String,date:LocalDate,due:LocalDate,total:Long,minimum:Long?)=repo.db.withTransaction {
-        require(date<=LocalDate.now(repo.metadata(listOf("setting")).homeZone())&&due>date&&total>=0&&(minimum==null||minimum in 0..total))
+        require(date<=LocalDate.now(repo.metadata(listOf("setting")).homeZone())) { "Statement date cannot be in the future." }
+        require(due>date) { "Due date must be after the statement date." }
+        require(total>=0&&(minimum==null||minimum in 0..total)) { "Use a non-negative statement balance and a minimum no greater than that balance." }
         val a=repo.dao.accounts().first { it.id==account };require(a.type=="LIABILITY"&&!a.archived)
         val old=repo.dao.document(id);require(old==null||old.kind=="statement"&&JSONObject(old.payload).getString("account")==account) { "Statement identity belongs to another account" };val allocations=old?.let { JSONObject(it.payload).getJSONArray("allocations") }?:JSONArray()
         val j=JSONObject().put("account",account).put("currency",a.currency).put("date",date.toString()).put("due",due.toString()).put("total",total).put("minimum",minimum).put("allocations",allocations)
@@ -22,12 +24,16 @@ class CardStatements(private val repo:VaultRepository) {
         if(old!=null)repo.dao.document(DocumentRow("statementRevision:$id:${UUID.randomUUID()}","statementRevision",old.payload))
         repo.dao.document(DocumentRow(id,"statement",j.toString()))
     }
-    suspend fun link(statement:String,entry:String)=repo.db.withTransaction {
+    suspend fun link(statement:String,entry:String,expectedMinor:Long?=null)=repo.db.withTransaction {
         val s=repo.snapshot();val row=requireNotNull(repo.dao.document(statement));require(row.kind=="statement");val j=JSONObject(row.payload)
-        val list=j.getJSONArray("allocations");if(list.objects().any { it.getString("entry")==entry&&!it.optBoolean("voided") })return@withTransaction
+        val list=j.getJSONArray("allocations")
+        list.objects().firstOrNull { it.getString("entry")==entry&&!it.optBoolean("voided") }?.let { existing->
+            require(expectedMinor==null||existing.getLong("minor")==expectedMinor&&paymentCredit(s,j.getString("account"),entry)>0) { "Repayment details changed. Cancel and review the allocation again." }
+            return@withTransaction
+        }
         val credit=paymentCredit(s,j.getString("account"),entry);require(credit>0) { "Choose a confirmed card repayment" }
-        val reserved=s.docs("statement").map { JSONObject(it.payload) }.filter { it.getString("account")==j.getString("account") }.flatMap { it.getJSONArray("allocations").objects() }.filter { it.getString("entry")==entry&&!it.optBoolean("voided") }.fold(0L){n,p->Math.addExact(n,p.getLong("minor"))}
-        val remaining=Math.subtractExact(j.getLong("total"),paid(s,j));val amount=minOf(Math.subtractExact(credit,reserved),remaining);require(amount>0) { "This payment is already allocated" }
+        val amount=allocationAmount(s,j,entry);require(amount>0) { "This payment is already allocated" }
+        require(expectedMinor==null||expectedMinor==amount) { "Repayment details changed. Cancel and review the allocation again." }
         list.put(JSONObject().put("id",UUID.randomUUID().toString()).put("entry",entry).put("minor",amount).put("at",System.currentTimeMillis()).put("voided",false))
         repo.dao.document(row.copy(payload=j.toString(),updatedAt=System.currentTimeMillis()))
     }
@@ -38,6 +44,13 @@ class CardStatements(private val repo:VaultRepository) {
         repo.dao.document(row.copy(payload=j.toString(),updatedAt=System.currentTimeMillis()))
     }
     companion object {
+        fun allocationAmount(s:VaultState,j:JSONObject,entry:String):Long {
+            if(j.getJSONArray("allocations").objects().any { it.getString("entry")==entry&&!it.optBoolean("voided") })return 0
+            val account=j.getString("account");val credit=paymentCredit(s,account,entry)
+            if(credit<=0)return 0
+            val reserved=s.docs("statement").map { JSONObject(it.payload) }.filter { it.getString("account")==account }.flatMap { it.getJSONArray("allocations").objects() }.filter { it.getString("entry")==entry&&!it.optBoolean("voided") }.fold(0L){n,p->Math.addExact(n,p.getLong("minor"))}
+            return minOf(Math.subtractExact(credit,reserved),Math.subtractExact(j.getLong("total"),paid(s,j))).coerceAtLeast(0)
+        }
         fun paymentCredit(s:VaultState,account:String,entry:String):Long {
             val e=s.entries.firstOrNull { it.id==entry }?:return 0
             if(e.kind !in setOf(EntryKind.TRANSFER,EntryKind.INCOME,EntryKind.INSTALLMENT)||s.entries.any { it.reversesId==entry })return 0

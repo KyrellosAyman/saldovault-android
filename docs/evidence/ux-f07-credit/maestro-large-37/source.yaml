@@ -1,0 +1,69 @@
+appId: com.saldovault.app
+name: Enlarged bilingual credit statement and retained allocation history
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Settings
+- tapOn: Language
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- tapOn: Accounts
+- scrollUntilVisible:
+    element: Credit QA card
+    direction: UP
+- tapOn: Credit QA card
+- scrollUntilVisible:
+    element: 'Statement balance: .*19\.99 EGP.*'
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/en-statement
+- scrollUntilVisible:
+    element: 'Allocation undone: .*19\.99 EGP.*'
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/en-history
+- scrollUntilVisible:
+    element: Card dates and limit
+    direction: DOWN
+- tapOn: Card dates and limit
+- scrollUntilVisible:
+    element: Payment due day
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/en-card-settings
+- tapOn: Done
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: الحسابات
+- scrollUntilVisible:
+    element: Credit QA card
+    direction: UP
+- tapOn: Credit QA card
+- scrollUntilVisible:
+    element: 'رصيد الكشف: .*19\.99 EGP.*'
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/ar-statement
+- scrollUntilVisible:
+    element: 'تخصيص مُلغى: .*19\.99 EGP.*'
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/ar-history
+- scrollUntilVisible:
+    element: مواعيد البطاقة وحد الائتمان
+    direction: DOWN
+- tapOn: مواعيد البطاقة وحد الائتمان
+- scrollUntilVisible:
+    element: يوم الاستحقاق
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/ar-card-settings
+- tapOn: تم
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
