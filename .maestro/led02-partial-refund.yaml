@@ -10,6 +10,10 @@ name: A partial refund reduces the selected expense category
 - tapOn: Amount · EGP
 - inputText: '1.11'
 - pressKey: enter
+- scrollUntilVisible:
+    element: More details
+    direction: DOWN
+- tapOn: More details
 - tapOn: Merchant or note
 - inputText: LED02 partial
 - pressKey: enter
@@ -25,6 +29,7 @@ name: A partial refund reduces the selected expense category
 - assertNotVisible: Merchant or note
 - assertVisible: LED02 partial
 - tapOn: LED02 partial
+- tapOn: More details
 - assertVisible: 'Food & dining · .*-1\.11 EGP.*'
 - assertVisible: Returns
 - takeScreenshot: ${ARTIFACT_DIR}/en-partial-refund-record

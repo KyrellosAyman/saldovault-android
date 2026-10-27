@@ -1,0 +1,99 @@
+package com.saldovault.app
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import kotlinx.coroutines.isActive
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
+import com.saldovault.app.data.*
+import com.saldovault.app.integration.CaptureService
+import com.saldovault.core.*
+import org.json.JSONObject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.first
+
+@Composable internal fun EntryDetails(s:VaultState,model:VaultModel,id:String,close:()->Unit,correct:()->Unit) {
+    val editorScope=rememberCoroutineScope()
+    val entry=s.entries.firstOrNull { it.id==id }?:return
+    var tags by rememberSaveable(id) { mutableStateOf(s.tags(id).joinToString(", ")) }
+    val links=s.docs("captureLink").filter { JSONObject(it.payload).getString("entry")==id }
+    val sourceIds=(listOfNotNull(entry.evidenceId)+links.map { JSONObject(it.payload).getString("evidence") }).distinct()
+    val evidence by produceState<Map<String,JSONObject>>(emptyMap(),sourceIds) { value=withContext(Dispatchers.IO){sourceIds.mapNotNull { sourceId->model.repo.dao.document(sourceId)?.let { sourceId to JSONObject(it.payload) } }.toMap()} }
+    var unlinkId by rememberSaveable(id) { mutableStateOf<String?>(null) }
+    var unlinkError by rememberSaveable(id) { mutableStateOf<String?>(null) }
+    var details by rememberSaveable(id) { mutableStateOf(false) }
+    var reversing by rememberSaveable(id) { mutableStateOf(false) }
+    var reason by rememberSaveable(id) { mutableStateOf("") }
+    var reverseError by rememberSaveable(id) { mutableStateOf<String?>(null) }
+    val reverseFocus=remember { FocusRequester() }
+    var restoreReverseFocus by remember(id) { mutableStateOf(false) }
+    val arabic=LocalArabic.current
+    val reversed=s.entries.any { it.reversesId==id }
+    val accounts=s.userAccounts().map { it.id }.toSet()
+    val category=s.categoryRows().firstOrNull { c->entry.postings.any { it.accountId=="${c.id}:${it.currency}" } }
+    AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest=close,title={Text(tr("Transaction details","تفاصيل المعاملة"))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        entry.postings.filter { it.accountId in accounts }.forEach { p->
+            Text(money(p.signedMinor,p.currency,signed=true),style=MaterialTheme.typography.headlineSmall,modifier=Modifier.testTag("detail-amount-${p.accountId}"))
+            Text(s.accounts.first { it.id==p.accountId }.name,style=MaterialTheme.typography.titleSmall)
+        }
+        category?.let { Text(categoryName(it,arabic)) }
+        Caption(displayDateTime(entry.occurredAt,s.homeZone(),arabic))
+        if(reversed)Notice(tr("Reversed · original retained in history","معكوس · الأصل محفوظ في التاريخ"))
+        if(!reversed&&entry.kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))OutlinedButton(onClick=correct){Text(tr("Correct transaction","تصحيح المعاملة"))}
+        if(!reversed&&entry.kind!=EntryKind.REVERSAL)TextButton(modifier=Modifier.focusRequester(reverseFocus).focusProperties { canFocus=true },enabled=!LocalBusy.current,onClick={reason="";reverseError=null;reversing=true}){Text(tr("Reverse record","عكس القيد"))}
+        if(restoreReverseFocus) {
+            val window=LocalWindowInfo.current
+            LaunchedEffect(Unit) { snapshotFlow { window.isWindowFocused }.first { it };withFrameNanos { };reverseFocus.requestFocus();restoreReverseFocus=false }
+        }
+        TextButton(onClick={details=!details}){Text(if(details)tr("Fewer details","تفاصيل أقل")else tr("More details","تفاصيل إضافية"))}
+        if(details) {
+            Text(entry.note)
+            entry.postings.forEach { p->Text((s.accounts.firstOrNull { it.id==p.accountId }?.name?:p.accountId)+" · "+money(p.signedMinor,p.currency,signed=true)) }
+            entry.fxSnapshotId?.let { rate->s.fxSnapshots().firstOrNull { it.id==rate }?.let { Caption(tr("Saved rate: ","السعر المحفوظ: ")+it.provider+" · "+it.effectiveAt) } }
+            Field(tr("Tags · comma separated","وسوم · مفصولة بفاصلة"),tags,{tags=it})
+            OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={model.execute { model.repo.setEntryTags(id,tags.split(',', '،').map(String::trim).filter(String::isNotBlank)) }}){Text(tr("Save tags","حفظ الوسوم"))}
+        }
+        s.docs("correction").map { JSONObject(it.payload) }.filter { it.optString("original")==id||it.optString("corrected")==id }.forEach { Caption(tr("Correction: ","التصحيح: ")+it.getString("reason")) }
+        sourceIds.forEach { sourceId->evidence[sourceId]?.let { source->
+            Text(if(sourceId==entry.evidenceId)tr("Original evidence","الدليل الأصلي")else tr("Linked evidence","دليل مرتبط"))
+            PagedEvidence(source.optString("text"),"evidence:$id:$sourceId")
+            links.filter { JSONObject(it.payload).getString("evidence")==sourceId }.forEach { link->
+                if(JSONObject(link.payload).optBoolean("voided"))Caption(tr("Link undone · original retained","أُلغي الربط · الأصل محفوظ"))
+                else TextButton(enabled=!LocalBusy.current,onClick={unlinkError=null;unlinkId=link.id}){Text(tr("Undo link","إلغاء الربط"))}
+            }
+        } }
+    }},confirmButton={TextButton(onClick=close){Text(tr("Done","تم"))}})
+    if(reversing)Editor(tr("Reverse this record?","عكس هذا القيد؟"),{reversing=false;restoreReverseFocus=true},{reverseError=null;model.execute(reportFailure={!editorScope.isActive||!reversing},onSuccess={reversing=false},onFailure={reverseError=operationFailureMessage(it.message,arabic)}) {
+        require(reason.isNotBlank()&&reason.length<=500){"Enter a correction reason, up to 500 characters."}
+        model.repo.reverse(id,reason)
+    }},error=reverseError) {
+        Text(tr("An opposite record restores the balance. The original and its evidence stay in history.","يعيد قيد عكسي الرصيد. يظل الأصل ودليله في التاريخ."))
+        Text(entry.note)
+        Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it;reverseError=null})
+    }
+    unlinkId?.let { selected->AlertDialog(onDismissRequest={unlinkId=null},title={Text(tr("Undo evidence link?","إلغاء ربط الدليل؟"))},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Text(tr("The evidence returns to Review. Your balances and original records stay unchanged.","يعود الدليل إلى المراجعة. تظل الأرصدة والمعاملات الأصلية دون تغيير."))
+        links.firstOrNull { it.id==selected }?.let { evidence[JSONObject(it.payload).getString("evidence")]?.let { source->Text(source.optString("text"),maxLines=4,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
+        unlinkError?.let { Text(it,color=MaterialTheme.colorScheme.error) }
+    }},confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={model.execute(reportFailure={!editorScope.isActive||unlinkId!=selected},onSuccess={unlinkId=null},onFailure={unlinkError=if(arabic)"تعذر إلغاء الربط. حاول مجدداً."else"Could not undo the link. Try again."},failureMessage={if(arabic)"تعذر إلغاء الربط. حاول مجدداً."else"Could not undo the link. Try again."}){CaptureService(model.repo).unlink(selected)}}){Text(tr("Undo link","إلغاء الربط"))}},dismissButton={TextButton(onClick={unlinkId=null}){Text(tr("Cancel","إلغاء"))}}) }
+}
+
+@Composable internal fun CategoriesPage(s:VaultState,model:VaultModel,edit:(String?)->Unit) {
+    var archived by rememberSaveable { mutableStateOf(false) }
+    Button(onClick={edit(null)}){Text(tr("New category","فئة جديدة"))}
+    Row { Checkbox(checked=archived,onCheckedChange={archived=it});Text(tr("Show archived categories","عرض الفئات المؤرشفة"),modifier=Modifier.weight(1f)) }
+    s.categoryRows().filter { archived||it.archivedAt==null }.forEach { c->SurfaceCard {
+        Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) { CategoryIcon(c,s);Column(Modifier.weight(1f)){Text(categoryName(c,LocalArabic.current));if(c.archivedAt!=null)Caption(tr("Archived · history retained","مؤرشفة · التاريخ محفوظ"));Caption(c.aliases.joinToString(" · "))} }
+        FlowRow { TextButton(onClick={edit(c.id)}){Text(tr("Edit","تعديل"))};TextButton(onClick={model.execute { model.repo.archiveCategory(c.id,c.archivedAt==null) }}){Text(if(c.archivedAt==null)tr("Archive","أرشفة")else tr("Restore category","استعادة الفئة"))} }
+    } }
+}

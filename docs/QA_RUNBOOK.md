@@ -4,7 +4,7 @@ Use JDK 17, Gradle 8.13, Android platform 36, NDK 27.0.12077973 and CMake 3.22.1
 
 ```
 ./scripts/build_android.sh :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
-./scripts/build_android.sh :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=com.saldovault.app.UpgradeAndSpeechTest,com.saldovault.app.SmsDeviceFlowTest,com.saldovault.app.LargeTextScreensTest,com.saldovault.app.SecondDeviceRecoveryPhase,com.saldovault.app.PermissionFlowPhase,com.saldovault.app.NativeScreenSurveyPhase,com.saldovault.app.TalkBackKeyboardPhase,com.saldovault.app.SmallSpeechModelPhase,com.saldovault.app.BundledSpeechPhase,com.saldovault.app.NativeUserJourneyPhase,com.saldovault.app.LiveCapturePhase,com.saldovault.app.RestoreStagingPhase,com.saldovault.app.BackupStartupPhase,com.saldovault.app.FxOfflinePhase,com.saldovault.app.LedgerActionPhase,com.saldovault.app.AccountMaestroPhase,com.saldovault.app.LedgerUndoMaestroPhase,com.saldovault.app.LedgerStressPhase,com.saldovault.app.LedgerScaleMaestroPhase,com.saldovault.app.CardRepaymentMaestroPhase,com.saldovault.app.EntryEvidencePresentationTest,com.saldovault.app.InitialSetupPhase,com.saldovault.app.EditorFocusMaestroPhase,com.saldovault.app.RecordDatePresentationPhase,com.saldovault.app.EntryEditorSurveyPhase
+./scripts/build_android.sh :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=com.saldovault.app.UpgradeAndSpeechTest,com.saldovault.app.SmsDeviceFlowTest,com.saldovault.app.LargeTextScreensTest,com.saldovault.app.SecondDeviceRecoveryPhase,com.saldovault.app.PermissionFlowPhase,com.saldovault.app.NativeScreenSurveyPhase,com.saldovault.app.TalkBackKeyboardPhase,com.saldovault.app.SmallSpeechModelPhase,com.saldovault.app.BundledSpeechPhase,com.saldovault.app.NativeUserJourneyPhase,com.saldovault.app.LiveCapturePhase,com.saldovault.app.RestoreStagingPhase,com.saldovault.app.BackupStartupPhase,com.saldovault.app.FxOfflinePhase,com.saldovault.app.LedgerActionPhase,com.saldovault.app.AccountMaestroPhase,com.saldovault.app.LedgerUndoMaestroPhase,com.saldovault.app.LedgerStressPhase,com.saldovault.app.LedgerScaleMaestroPhase,com.saldovault.app.CardRepaymentMaestroPhase,com.saldovault.app.EntryEvidencePresentationTest,com.saldovault.app.InitialSetupPhase,com.saldovault.app.EditorFocusMaestroPhase,com.saldovault.app.RecordDatePresentationPhase,com.saldovault.app.EntryEditorSurveyPhase,com.saldovault.app.LedgerLifecycleUiTest,com.saldovault.app.LedgerAccessibilityPhase
 ```
 
 Never run the complete UpgradeAndSpeechTest class blindly: its installation phases must be selected explicitly. On version 1 install the current test APK and run seedUpgradeMarker. Install version 2 with the same debug certificate and without clearing data, then run verifyUpgradeMarker. The fixture uses synthetic data only. A debug signer upgrade does not establish production-signature custody or a schema migration.
@@ -337,3 +337,17 @@ UX-E25 Calendar clarity has bounded374 acceptance: native200%/normal33.229/35.20
 
 
 UX-E26 Accounts has bounded product387/test389 acceptance: native200%/normal44.832/47.161s across four modes, bilingual Maestro147s at each font scale, and four-tab navigation58s at200%. Balances have stronger hierarchy, actions group, partial totals identify missing currencies, and cached valuations show a localized rate date/stale warning. Synthetic fresh/stale fixtures check5965EGP while preserving100EUR, then restore the complete original wallet.24 selected current originals reviewed of40;4 before of16.49 fresh app JVM cases,155 unchanged cached core reports,lint0errors/13warnings; unsigned ARM/x86137,791,661/138,976,060B,37 unchanged bundled/native inputs,11 ELF/ABI and ZIP16KB pass. Covered event window398b has zero new app ANRs; original306 stays open. Oracle393 and parser398 failures remain retained. Whole UX/final gates remain open. Next: UX-E27 Statistics visual hierarchy. See [Accounts scope](UX01_ACCOUNTS_DESIGN.md).
+
+## Exact ledger lifecycle design
+
+`LedgerLifecycleUiTest` is explicit and requires a fresh `evaluationLabel` on the dedicated
+synthetic `SaldoVault_Ledger_Lifecycle_API36` AVD. Its account guard refuses other wallets.
+Run its named methods at normal and200% actual font scales. `LedgerAccessibilityPhase`
+requires installed/enabled TalkBack, a fresh `qaRunId`, and the existing host evdev
+request/acknowledgement protocol from `scripts/run_talkback_qa.py` adapted to the exact
+AVD/serial/class. Do not run either class blindly. Retain original failures, capture
+images and guarded financial readback; see [UX-F06](UX_F06_LEDGER_LIFECYCLE.md).
+
+The UX-F06 interrupted-validation recovery method is a one-time continuation of its
+retained failed synthetic fixture; it refuses an already-reversed record. Do not use it
+as an ordinary baseline or replay it on another wallet.
