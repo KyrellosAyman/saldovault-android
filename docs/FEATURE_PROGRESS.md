@@ -1,5 +1,19 @@
 # Feature tracking
 
+27 October 2026: UX-F04 has bounded first-launch and permission design acceptance,
+recorded in [its owning note](UX_F04_FIRST_LAUNCH.md) and
+[receipt](evidence/ux-f04/acceptance.json). The register has 52 scoped verified and
+103 unfinished tickets; UX-01 retains its prior selection. All155 identities and
+criteria, prior51 verified objects and nine blockers are preserved. Current
+EN/AR/dark/light/100–200% layouts, selected/all/none/refusal Android dialogs,
+recreation and originating tabs pass. Eight final real TalkBack keyboard modes
+reach every new Settings explanation. Two actual GUI flows and independent cold
+readback preserve exactly one1234minorEUR opening and original seed rows.
+206 JVM scope and lint0errors15warnings pass. A shell UI-dump teardown crash,
+failed oracles and earlier scopes remain separate; physical/signed/full lifecycle
+and independent final gates remain open. The older counts below retain their
+dated scopes.
+
 27 October2026: UX-F06 has bounded ledger design acceptance, recorded in [the owning note](UX_F06_LEDGER_LIFECYCLE.md). The register now has49 scoped verified and106 unfinished tickets. Historical LED-01–04 evidence is unchanged; UX-01 returns as the selected unfinished ticket. The older review counts below retain their dated scope.
 
 Roadmap update,27October2026: four stages and six lanes now map all27 features to exact integration prerequisites, independent parallel work and downstream consumers. The existing155 ticket objects/statuses and318 steps are unchanged. See the HTML roadmap and [execution rules](IMPLEMENTATION_ORDER.md). Parallel preparation is not a claim that jobs are running or that feature acceptance passed.

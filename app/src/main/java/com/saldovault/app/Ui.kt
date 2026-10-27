@@ -155,7 +155,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                     Spacer(Modifier.height(if(route=="home")72.dp else 8.dp))
                 }
             }
-            FirstRunSetup(activity)
+            FirstRunSetup(activity,state.setting("language","en")){model.setting("language",it)}
             when(editor) {
                 "account"->AccountEditor(state,model){editor=null}
                 "accountDetail"->selectedId?.let { AccountDetails(state,model,it){editor=null} }
