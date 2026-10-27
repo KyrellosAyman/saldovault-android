@@ -50,7 +50,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-26T21:10:46+00:00",
+  "updatedAt": "2026-10-27T12:01:34.043308+00:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "Development25 candidate: UX-01 native screens and dialogs",
   "currentTicket": "UX-01",
@@ -519,7 +519,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F07",
           "title": "Refine credit statements and payment allocation UI and journeys",
-          "status": "queued",
+          "status": "review",
           "accept": [
             "Show current liability, statement amount and due date with distinct labels, including unknown state.",
             "Preview repayment allocation and remaining debt before confirmation; avoid a misleading Paid badge.",
@@ -528,25 +528,41 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F07.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/UX_F07_CREDIT.md",
+                "docs/evidence/ux-f07-credit/baseline-pins.json",
+                "docs/evidence/ux-f07-credit/baseline-native.log",
+                "docs/evidence/ux-f07-credit/baseline-validation-repeat.log"
+              ]
             },
             {
               "id": "UX-F07.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Show current liability, statement amount and due date with distinct labels, including unknown state. Preview repayment allocation and remaining debt before confirmation; avoid a misleading Paid badge. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "docs/UX_F07_CREDIT.md",
+                "docs/evidence/ux-f07-credit/build-pins-20.json",
+                "docs/evidence/ux-f07-credit/retry-red-19.log",
+                "docs/evidence/ux-f07-credit/retry-green-20.log",
+                "docs/evidence/ux-f07-credit/native-large-11/result.json"
+              ]
             },
             {
               "id": "UX-F07.3",
-              "status": "queued",
+              "status": "review",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
               "evidence": []
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/UX_F07_CREDIT.md",
+            "docs/evidence/ux-f07-credit/build-pins-25.json",
+            "docs/evidence/ux-f07-credit/review-20.md",
+            "docs/evidence/ux-f07-credit/landscape-red-pins-39.json"
+          ],
+          "note": "Credit preview, inline localized validation, short labels, explicit dates and transactional stale-retry protection implemented. Product25/test32 passes81 regression plus11 large/11 compact cases; actual TalkBack normal33/large34 passes8 modes and both Maestro36/37 flows/readbacks pass. Nominal landscape21 captured portrait; corrected38 passes11 real landscape cases, but original screenshot review reveals a clipped field with IME. Red39 reproduces it; candidate40 uses a scrolling heading only for the landscape credit editor. Current candidate geometry, combined-main build/runtime and dashboard final acceptance remain pending. Historical failures and CARD scopes stay intact. Refined header-off control43 independently fails with only12px visible against a48dp target. Candidate source restored; combined-main qualification remains required."
         }
       ],
       "simplify": "Separate what is owed from what is due.",

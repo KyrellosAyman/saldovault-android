@@ -1,0 +1,60 @@
+diff --git a/app/src/androidTest/java/com/saldovault/app/CardStatementPresentationTest.kt b/app/src/androidTest/java/com/saldovault/app/CardStatementPresentationTest.kt
+index 9ef3eeda..9d93bde4 100644
+--- a/app/src/androidTest/java/com/saldovault/app/CardStatementPresentationTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/CardStatementPresentationTest.kt
+@@ -73,6 +73,55 @@ class CardStatementPresentationTest {
+         ui.runOnUiThread { state=sample(Long.MIN_VALUE) };ui.waitForIdle()
+         ui.onNodeWithText("Current debt: \u206692233720368547758.08 EGP\u2069").performScrollTo().assertIsDisplayed()
+     }
++    private fun allocationSample():VaultState {
++        val today=LocalDate.now(ZoneId.of("Africa/Cairo"))
++        val payment=JournalEntry("qa-repayment","qa-repayment",EntryKind.TRANSFER,Instant.parse("2026-10-24T12:00:00Z"),"Synthetic repayment",listOf(Posting("qa-bank",-5000,Currency.EGP),Posting("qa-card",5000,Currency.EGP)))
++        val statement=DocumentRow("qa-statement","statement",JSONObject().put("account","qa-card").put("currency","EGP").put("date",today.minusDays(5)).put("due",today.plusDays(5)).put("total",1999).put("minimum",JSONObject.NULL).put("allocations",org.json.JSONArray()).toString())
++        return sample(-17345).let { it.copy(accounts=it.accounts+AccountRow("qa-bank","Bank","EGP","ASSET"),entries=it.entries+payment,documents=it.documents+statement) }
++    }
++    private fun capture(name:String) {
++        val folder=java.io.File(context.filesDir,"qa-credit").apply { mkdirs() }
++        val shot=InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
++        try { java.io.File(folder,"$name.png").outputStream().use { check(shot.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { shot.recycle() }
++    }
++    @Test fun allocationRequiresPreviewAndCancellationPreservesWalletInFourModes() {
++        for(language in listOf(false,true))for(theme in listOf(true,false)) {
++            ui.runOnUiThread { ar=language;dark=theme;state=allocationSample() };ui.waitForIdle()
++            ui.onNodeWithText(if(language)"مطابقة سداد مسجل بالفعل"else"Match an already recorded repayment").performScrollTo().performClick()
++            ui.onNodeWithText("Synthetic repayment",substring=true).performScrollTo().performClick()
++            ui.onNodeWithText(if(language)"تخصيص السداد المسجل"else"Allocate recorded payment").performScrollTo()
++            capture("before-review-$language-$theme")
++            ui.onNodeWithText(if(language)"تخصيص السداد المسجل"else"Allocate recorded payment").performClick()
++            val preview=if(language)"مراجعة تخصيص السداد"else"Review payment allocation"
++            try {
++                ui.onNodeWithText(preview).assertIsDisplayed()
++                for(text in listOf((if(language)"المبلغ المراد تخصيصه: "else"Amount to allocate: ")+money(1999,Currency.EGP),(if(language)"المتبقي في الكشف بعد التخصيص: "else"Statement remaining after allocation: ")+money(0,Currency.EGP),(if(language)"الدين الحالي دون تغيير: "else"Current debt unchanged: ")+money(12345,Currency.EGP)))ui.onNodeWithText(text).performScrollTo().assertIsDisplayed()
++                capture("preview-$language-$theme")
++                ui.onNodeWithText(if(language)"إلغاء"else"Cancel").performClick()
++                ui.onNodeWithText(if(language)"تخصيص السداد المسجل"else"Allocate recorded payment").performScrollTo().assertIsDisplayed()
++                assertEquals(original,runBlocking { repo.fingerprint() })
++            }catch(t:Throwable){capture("preview-failure-$language-$theme");throw t}
++        }
++    }
++    @Test fun invalidStatementShowsLocalizedErrorInsideEditorInFourModes() {
++        for(language in listOf(false,true))for(theme in listOf(true,false)) {
++            ui.runOnUiThread { ar=language;dark=theme };ui.waitForIdle()
++            ui.onNodeWithText(if(language)"إضافة كشف البنك"else"Add bank statement").performScrollTo().performClick()
++            ui.onNodeWithText(if(language)"حفظ"else"Save").performClick()
++            val expected=if(language)"أدخل تاريخاً صحيحاً بصيغة سنة-شهر-يوم."else"Enter a valid date in YYYY-MM-DD format."
++            try { ui.waitUntil(10000){ui.onAllNodesWithText(expected).fetchSemanticsNodes().isNotEmpty()};ui.onNodeWithText(expected).performScrollTo().assertIsDisplayed();capture("validation-$language-$theme") }
++            catch(t:Throwable){capture("validation-failure-$language-$theme");throw t}
++            ui.onNodeWithText(if(language)"إلغاء"else"Cancel").performClick()
++        }
++    }
++    @Test fun statementDatesHaveExplicitLeftToRightIsolationInFourModes() {
++        val today=LocalDate.now(ZoneId.of("Africa/Cairo"))
++        for(language in listOf(false,true))for(theme in listOf(true,false)) {
++            ui.runOnUiThread { ar=language;dark=theme;state=allocationSample() };ui.waitForIdle()
++            val date="\u2066${today.minusDays(5)}\u2069 · "+(if(language)"الاستحقاق "else"due ")+"\u2066${today.plusDays(5)}\u2069"
++            try { ui.onNodeWithText(date).performScrollTo().assertIsDisplayed() }catch(t:Throwable){capture("dates-failure-$language-$theme");throw t}
++        }
++    }
+     @Test fun voidedAndReversedAllocationHistoryIsExplicitInFourModes() {
+         val today=LocalDate.now(ZoneId.of("Africa/Cairo"));val failures=mutableListOf<String>()
+         val payment=JournalEntry("qa-repayment","qa-repayment",EntryKind.TRANSFER,Instant.parse("2026-10-24T12:00:00Z"),"Synthetic repayment",listOf(Posting("qa-bank",-50,Currency.EGP),Posting("qa-card",50,Currency.EGP)))

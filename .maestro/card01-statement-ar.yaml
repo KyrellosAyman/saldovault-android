@@ -33,18 +33,18 @@ name: Arabic known zero statement does not erase actual card debt
 - eraseText: 1
 - inputText: ${ZERO_DATE}
 - pressKey: enter
-- tapOn: تاريخ الاستحقاق الفعلي · سنة-شهر-يوم
+- tapOn: تاريخ الاستحقاق
 - inputText: ${FUTURE_DUE}
 - pressKey: enter
 - tapOn: رصيد الكشف · USD
 - inputText: '0'
 - pressKey: enter
-- tapOn: الحد الأدنى · إذا ذكره البنك فقط
+- tapOn: الحد الأدنى من البنك
 - inputText: '0'
 - pressKey: enter
 - takeScreenshot: ${ARTIFACT_DIR}/ar-zero-editor
 - tapOn: حفظ
-- assertNotVisible: تاريخ الاستحقاق الفعلي · سنة-شهر-يوم
+- assertNotVisible: تاريخ الاستحقاق
 - scrollUntilVisible:
     element: 'رصيد الكشف: [\u2066-\u2069]*0 USD[\u2066-\u2069]*'
     direction: DOWN

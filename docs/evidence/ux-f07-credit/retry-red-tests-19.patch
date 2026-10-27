@@ -1,0 +1,53 @@
+diff --git a/app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt b/app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt
+index a2678a75..53aaafa0 100644
+--- a/app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt
+@@ -245,6 +245,27 @@ class PersonalFinanceIntegrationTest {
+         service.link("one",entry.id);assertTrue(runCatching { service.link("two",entry.id) }.isFailure);CardStatements.validate(repo.snapshot())
+         assertTrue(runCatching { service.save("one","bank",day,day.plusDays(10),30000,null) }.isFailure)
+     }
++    @Test fun allocationPreviewMatchesCommitAndStaleConfirmationPreservesWallet()=runBlocking {
++        val service=CardStatements(repo);val day=LocalDate.now(ZoneId.of("Africa/Cairo"))
++        service.save("preview-one","card",day,day.plusDays(10),7000,null)
++        service.save("preview-two","card",day,day.plusDays(20),7000,null)
++        repay("preview-payment");val entry=repo.snapshot().entries.single { it.idempotencyKey=="preview-payment" }.id
++        fun statement(id:String)=runBlocking { JSONObject(repo.dao.document(id)!!.payload) }
++        val before=repo.fingerprint();assertEquals(7000L,CardStatements.allocationAmount(repo.snapshot(),statement("preview-one"),entry));assertEquals(before,repo.fingerprint())
++        val money=repo.snapshot().entries.sortedBy { it.id }
++        service.link("preview-two",entry,7000)
++        val changed=repo.fingerprint()
++        assertEquals(3000L,CardStatements.allocationAmount(repo.snapshot(),statement("preview-one"),entry))
++        assertTrue(runCatching { service.link("preview-one",entry,7000) }.isFailure);assertEquals(changed,repo.fingerprint())
++        service.link("preview-one",entry,3000)
++        assertEquals(3000L,CardStatements.paid(repo.snapshot(),statement("preview-one")))
++        assertEquals(0L,CardStatements.allocationAmount(repo.snapshot(),statement("preview-two"),entry))
++        assertEquals(money,repo.snapshot().entries.sortedBy { it.id });CardStatements.validate(repo.snapshot())
++        repo.reverse(entry,"Preview reversal control")
++        assertEquals(0L,CardStatements.allocationAmount(repo.snapshot(),statement("preview-one"),entry))
++        assertEquals(0L,CardStatements.paid(repo.snapshot(),statement("preview-one")))
++        val reversed=repo.fingerprint();assertTrue(runCatching { service.link("preview-one",entry,3000) }.isSuccess);assertEquals(reversed,repo.fingerprint())
++    }
+     @Test fun concurrentPartialStatementAllocationsRespectOneCreditInEachCurrency()=runBlocking {
+         val service=CardStatements(repo);val day=LocalDate.now(ZoneId.of("Africa/Cairo"))
+         for(currency in Currency.entries) {
+@@ -260,6 +281,20 @@ class PersonalFinanceIntegrationTest {
+             assertTrue(runCatching { service.link("partial:$currency:3","payment:$currency") }.isFailure);assertEquals(before,repo.fingerprint());CardStatements.validate(repo.snapshot())
+         }
+     }
++    @Test fun reviewedRetryRejectsDifferentCommittedAmountAndReversedPayment()=runBlocking {
++        val service=CardStatements(repo);val day=LocalDate.now(ZoneId.of("Africa/Cairo"))
++        service.save("reviewed-one","card",day,day.plusDays(10),7000,null);service.save("reviewed-two","card",day,day.plusDays(20),7000,null)
++        repay("reviewed-payment");val entry=repo.snapshot().entries.single { it.idempotencyKey=="reviewed-payment" }.id
++        service.link("reviewed-two",entry,7000);service.link("reviewed-one",entry,3000)
++        val before=repo.fingerprint()
++        assertTrue("Stale reviewed amount must not be reported as committed",runCatching { service.link("reviewed-one",entry,7000) }.isFailure)
++        assertEquals(before,repo.fingerprint())
++        service.link("reviewed-one",entry,3000);assertEquals(before,repo.fingerprint())
++        repo.reverse(entry,"Reviewed payment was reversed")
++        val reversed=repo.fingerprint()
++        assertTrue(runCatching { service.link("reviewed-one",entry,3000) }.isFailure);assertEquals(reversed,repo.fingerprint())
++        service.link("reviewed-one",entry);assertEquals(reversed,repo.fingerprint());CardStatements.validate(repo.snapshot())
++    }
+     @Test fun repeatedAllocationUndoPreservesOriginalHistoryAndMoney()=runBlocking {
+         val service=CardStatements(repo);val day=LocalDate.now(ZoneId.of("Africa/Cairo"));service.save("undo-history","card",day,day.plusDays(5),30000,null);repay("undo-credit")
+         val payment=repo.snapshot().entries.single { it.idempotencyKey=="undo-credit" };service.link("undo-history",payment.id)

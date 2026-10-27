@@ -12,15 +12,16 @@ if sys.flags.optimize:
 
 ADB = pathlib.Path.home() / "AppData/Local/Android/Sdk/platform-tools/adb.exe"
 SERIAL = "emulator-18556"
+AVD = "SaldoVault_QA_API36"
 PACKAGE = "com.saldovault.app"
 DEVICE = "/dev/input/event13"
-KEYS = {22: 106, 66: 28}
+KEYS = {21: 105, 22: 106, 66: 28}
 
 
 def adb(*args, data=None, missing_ok=False):
     identity = subprocess.run([str(ADB), "-s", SERIAL, "emu", "avd", "name"],
                               capture_output=True, check=True, timeout=15).stdout
-    if b"SaldoVault_QA_API36" not in identity.splitlines():
+    if AVD.encode() not in identity.splitlines():
         raise RuntimeError("Refusing an unverified debug QA emulator")
     result = subprocess.run([str(ADB), "-s", SERIAL, *args], input=data,
                             capture_output=True, timeout=30)
@@ -38,6 +39,9 @@ def request_key(request, run_id, previous):
         return None
     if type(sequence) is not int or sequence != previous + 1 or request["key"] not in KEYS:
         raise ValueError("Invalid keyboard request")
+    control = request.get("control", False)
+    if type(control) is not bool or control and request["key"] != 21:
+        raise ValueError("Invalid keyboard modifier")
     return KEYS[request["key"]]
 
 
@@ -53,9 +57,11 @@ def attempt(errors, label, operation):
         errors.append(f"{label}: {type(error).__name__}: {error}")
 
 
-def shortcut(code):
+def shortcut(code, control=False):
     primary, errors = None, []
     try:
+        if control:
+            key(29, 1)
         key(56, 1)
         key(code, 1)
     except BaseException as error:
@@ -63,6 +69,8 @@ def shortcut(code):
     finally:
         attempt(errors, "release shortcut", lambda: key(code, 0))
         attempt(errors, "release Alt", lambda: key(56, 0))
+        if control:
+            attempt(errors, "release Ctrl", lambda: key(29, 0))
     if primary is not None:
         if errors:
             primary.add_note("; ".join(errors))
@@ -72,13 +80,29 @@ def shortcut(code):
 
 
 def main():
+    global SERIAL, AVD
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=pathlib.Path)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--serial", default=SERIAL)
+    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36"], default=AVD)
+    parser.add_argument("--phase", choices=["settings", "credit"], default="settings")
     args = parser.parse_args()
+    if not args.serial.startswith("emulator-") or not args.serial[9:].isdigit():
+        parser.error("Use an explicit emulator serial")
+    SERIAL, AVD = args.serial, args.avd
     if args.self_test:
         assert request_key({"runId": "r", "sequence": 1, "key": 22}, "r", 0) == 106
         assert request_key({"runId": "r", "sequence": 2, "key": 66}, "r", 1) == 28
+        assert request_key({"runId": "r", "sequence": 3, "key": 21}, "r", 2) == 105
+        assert request_key({"runId": "r", "sequence": 3, "key": 21, "control": True}, "r", 2) == 105
+        for modifier in ("yes", 1, None):
+            try:
+                request_key({"runId": "r", "sequence": 1, "key": 21, "control": modifier}, "r", 0)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Invalid modifier accepted")
         assert request_key({"runId": "old"}, "r", 0) is None
         assert request_key({"runId": "r", "sequence": 1}, "r", 1) is None
         for seq, code in [(3, 22), (1, 3), (True, 22)]:
@@ -109,6 +133,16 @@ def main():
             else:
                 raise AssertionError("Primary failure lost")
         assert calls == [(56, 1), (106, 0), (56, 0)]
+        calls.clear()
+        with patch(__name__ + ".key", failing_key):
+            try:
+                shortcut(105, control=True)
+            except ValueError as error:
+                assert str(error) == "primary down failure"
+                assert "secondary release failure" in error.__notes__[0]
+            else:
+                raise AssertionError("Ctrl shortcut primary failure lost")
+        assert calls == [(29, 1), (105, 0), (56, 0), (29, 0)]
         print("Keyboard request checks passed")
         return
     if args.output_dir is None:
@@ -126,14 +160,19 @@ def main():
     with (args.output_dir / "instrumentation.txt").open("wb") as log:
         process = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "am", "instrument", "-w", "-r",
                                     "-e", "qaRunId", run_id, "-e", "class",
-                                    PACKAGE + ".TalkBackKeyboardPhase", PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
+                                    PACKAGE + ".TalkBackKeyboardPhase#" + ("creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes" if args.phase == "credit" else "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes"), PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
                                    stdout=log, stderr=subprocess.STDOUT)
         deadline = time.monotonic() + 300
         try:
             while process.poll() is None:
                 if time.monotonic() > deadline:
                     raise TimeoutError("TalkBack phase exceeded300 seconds")
-                raw = adb("exec-out", "run-as", PACKAGE, "cat", "files/qa03-key-request.json", missing_ok=True)
+                try:
+                    raw = adb("exec-out", "run-as", PACKAGE, "cat", "files/qa03-key-request.json", missing_ok=True)
+                except subprocess.CalledProcessError:
+                    if process.poll() is not None:
+                        break
+                    raise
                 try:
                     request = json.loads(raw)
                 except (ValueError, UnicodeDecodeError):
@@ -143,7 +182,7 @@ def main():
                 if code is None:
                     time.sleep(.1)
                     continue
-                shortcut(code)
+                shortcut(code, request.get("control", False))
                 adb("shell", "-T", "run-as", PACKAGE, "tee", "files/qa03-key-ack.json",
                     data=json.dumps(request).encode())
                 previous = request["sequence"]
@@ -151,7 +190,7 @@ def main():
         except BaseException as error:
             primary = error
         finally:
-            for code in (28, 106, 56):
+            for code in (28, 105, 106, 56, 29):
                 attempt(cleanup_errors, f"release {code}", lambda: key(code, 0))
             if process.poll() is None:
                 attempt(cleanup_errors, "stop QA app", lambda: adb("shell", "am", "force-stop", PACKAGE))
@@ -186,6 +225,12 @@ def main():
     result = json.loads((args.output_dir / "result.json").read_text(encoding="utf-8"))
     assert {(r["language"], r["theme"]) for r in result} == {
         (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
+    if args.phase == "credit":
+        assert len(result) == 4 and all(r["previewReadByKeyboard"] and r["confirmEnabledAndNamed"]
+                                      and r["focusReturnedToCard"] and r["cancelActivatedByKeyboard"]
+                                      and r["walletUnchanged"] and r["focusMoves"] > 0 for r in result)
+        print("TalkBack credit preview and keyboard cancellation passed in all four modes")
+        return
     assert len(result) == 4 and all(r["keyboardEnabledThenDisabled"] and r["focusMoves"] > 0
                                   and all(n["movedFromPrevious"] for n in r["focusTrace"])
                                   and any(n["namedSwitch"] for n in r["focusTrace"]) for r in result)

@@ -12,6 +12,12 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.*
+import com.saldovault.app.data.*
+import com.saldovault.core.*
+import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,7 +37,7 @@ class TalkBackKeyboardPhase {
         val nodes=org.json.JSONArray()
         fun record(node:AccessibilityNodeInfo?) {
             if(node==null)return
-            nodes.put(org.json.JSONObject().put("package",node.packageName).put("text",node.text).put("description",node.contentDescription).put("clickable",node.isClickable).put("checkable",node.isCheckable))
+            nodes.put(org.json.JSONObject().put("package",node.packageName).put("text",node.text).put("description",node.contentDescription).put("clickable",node.isClickable).put("checkable",node.isCheckable).put("visible",node.isVisibleToUser).put("focused",node.isAccessibilityFocused).put("stateDescription",node.stateDescription))
             for(i in 0 until node.childCount)record(node.getChild(i))
         }
         record(automation.rootInActiveWindow)
@@ -46,9 +52,9 @@ class TalkBackKeyboardPhase {
     }
     private fun focus()=automation.rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
     private fun namedSwitch(node:AccessibilityNodeInfo?,label:String)=node?.let { it.isCheckable&&find(it){child->child.text?.contains(label)==true}!=null }==true
-    private fun alt(key:Int) {
+    private fun alt(key:Int,control:Boolean=false) {
         val sequence=++keySequence
-        val request=org.json.JSONObject().put("runId",runId).put("sequence",sequence).put("key",key)
+        val request=org.json.JSONObject().put("runId",runId).put("sequence",sequence).put("key",key).put("control",control)
         java.io.File(context.filesDir,"qa03-key-request.json").writeText(request.toString())
         // Android's UiAutomation key injection bypasses TalkBack's input filter; the host uses evdev.
         waitFor("Host keyboard acknowledgement missing: $sequence") {
@@ -57,6 +63,114 @@ class TalkBackKeyboardPhase {
                 ack.getString("runId")==runId&&ack.getInt("sequence")==sequence&&ack.getInt("key")==key
             }.getOrDefault(false)
         }
+    }
+    @Test fun creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes() {
+        check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        automation=instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+        waitFor("Installed TalkBack must be enabled") { context.getSystemService(AccessibilityManager::class.java).getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN).any { it.id.startsWith("com.google.android.marvin.talkback/") } }
+        runBlocking { repo.seed() };val original=runBlocking { repo.fingerprint() }
+        val ar=mutableStateOf(false);val dark=mutableStateOf(true)
+        val accounts=listOf(AccountRow("tb-card","TalkBack credit card","EGP","LIABILITY"),AccountRow("tb-bank","Bank","EGP","ASSET"),AccountRow("tb-equity","Equity","EGP","EQUITY"))
+        val at=java.time.Instant.now();val today=java.time.LocalDate.now()
+        val entries=listOf(JournalEntry("tb-opening","tb-opening",EntryKind.OPENING,at,"Opening",listOf(Posting("tb-card",-17345,Currency.EGP),Posting("tb-equity",17345,Currency.EGP))),JournalEntry("tb-payment","tb-payment",EntryKind.TRANSFER,at,"TalkBack repayment",listOf(Posting("tb-bank",-5000,Currency.EGP),Posting("tb-card",5000,Currency.EGP))))
+        val statement=DocumentRow("tb-statement","statement",JSONObject().put("account","tb-card").put("currency","EGP").put("date",today.minusDays(5)).put("due",today.plusDays(5)).put("total",1999).put("minimum",JSONObject.NULL).put("allocations",org.json.JSONArray()).toString())
+        val state=VaultState(accounts,entries,listOf(statement));com.saldovault.app.integration.CardStatements.validate(state)
+        val scenario=ActivityScenario.launch(ComponentActivity::class.java)
+        scenario.onActivity { activity->val model=androidx.lifecycle.ViewModelProvider(activity)[VaultModel::class.java];activity.setContent {
+            CompositionLocalProvider(LocalArabic provides ar.value,androidx.compose.ui.platform.LocalLayoutDirection provides if(ar.value)androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr) {
+                androidx.compose.material3.MaterialTheme(colorScheme=vaultColorScheme(dark.value),typography=compactTypography(ar.value)){AccountDetails(state,model,"tb-card") {}}
+            }
+        } }
+        val results=org.json.JSONArray()
+        fun contains(node:AccessibilityNodeInfo?,text:String)=node!=null&&find(node){it.text?.contains(text)==true||it.contentDescription?.contains(text)==true}!=null
+        fun scrollTo(text:String,direction:Int=AccessibilityNodeInfo.ACTION_SCROLL_FORWARD):AccessibilityNodeInfo {
+            var target:AccessibilityNodeInfo?=null
+            waitFor("Credit action unavailable: $text") {
+                target=find(automation.rootInActiveWindow){contains(it,text)&&it.text?.contains(text)==true&&it.isVisibleToUser}
+                if(target!=null)true else {
+                    find(automation.rootInActiveWindow){it.isScrollable}?.performAction(direction)
+                    SystemClock.sleep(150);false
+                }
+            }
+            return requireNotNull(target)
+        }
+        fun click(text:String,direction:Int=AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) { var node:AccessibilityNodeInfo?=scrollTo(text,direction);while(node!=null&&!node.isClickable)node=node.parent;check(node?.performAction(AccessibilityNodeInfo.ACTION_CLICK)==true) }
+        fun keyboardTo(text:String) {
+            alt(KeyEvent.KEYCODE_DPAD_LEFT,control=true)
+            waitFor("Keyboard did not return to the first card item"){contains(focus(),"TalkBack credit card")}
+            var moves=0
+            while(!contains(focus(),text)&&moves++<48) {
+                val previous=focus()
+                automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)},{it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.packageName?.toString()==context.packageName&&it.source?.let { source->source!=previous&&source==focus() }==true},5000)
+            }
+            assertTrue("Keyboard did not reach $text",contains(focus(),text))
+        }
+        try {
+            for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
+                scenario.onActivity { ar.value=language=="ar";dark.value=theme=="dark" };SystemClock.sleep(300)
+                val settings=if(ar.value)"مواعيد البطاقة وحد الائتمان"else"Card dates and limit"
+                waitFor("Initial card accessibility focus unavailable"){focus()?.isVisibleToUser==true}
+                keyboardTo(settings)
+                assertEquals(if(ar.value)"مطوي"else"Collapsed",focus()?.stateDescription?.toString())
+                alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("Keyboard did not expand card settings"){focus()?.stateDescription?.toString()==if(ar.value)"موسّع"else"Expanded"}
+                alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("Keyboard did not collapse card settings"){focus()?.stateDescription?.toString()==if(ar.value)"مطوي"else"Collapsed"}
+                click(if(ar.value)"مطابقة سداد مسجل بالفعل"else"Match an already recorded repayment",AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
+                var repayment:AccessibilityNodeInfo?=null
+                waitFor("Repayment radio option unavailable") {
+                    repayment=find(automation.rootInActiveWindow){it.isCheckable&&contains(it,"TalkBack repayment")&&it.isVisibleToUser}
+                    repayment!=null
+                }
+                if(repayment!!.isClickable)check(repayment!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))else {
+                    check(repayment!!.isChecked||repayment!!.isSelected)
+                    click(if(ar.value)"إغلاق"else"Close")
+                }
+                waitFor("Repayment picker did not close"){find(automation.rootInActiveWindow){it.text?.toString()=="TalkBack credit card"}!=null}
+                automation.waitForIdle(500,5000)
+                val allocate=if(ar.value)"تخصيص السداد المسجل"else"Allocate recorded payment"
+                keyboardTo(allocate)
+                alt(KeyEvent.KEYCODE_ENTER)
+                val title=if(ar.value)"مراجعة تخصيص السداد"else"Review payment allocation"
+                waitFor("Keyboard did not open allocation review"){find(automation.rootInActiveWindow){it.text?.toString()==title}!=null}
+                val heading=find(automation.rootInActiveWindow){it.text?.toString()==title}!!
+                if(!contains(focus(),title))heading.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
+                waitFor("Review heading did not receive accessibility focus"){contains(focus(),title)}
+                val trace=org.json.JSONArray();var moves=0
+                val cancel=if(ar.value)"إلغاء"else"Cancel"
+                while(!contains(focus(),cancel)&&moves++<32) {
+                    val previous=focus()
+                    automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)},{it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.packageName?.toString()==context.packageName&&it.source?.let { source->source!=previous&&source==focus() }==true},5000)
+                    val node=focus();trace.put(JSONObject().put("text",find(node){it.text!=null}?.text).put("description",node?.contentDescription).put("moved",node!=previous).put("class",node?.className).put("clickable",node?.isClickable).put("enabled",node?.isEnabled).put("visible",node?.isVisibleToUser))
+                    java.io.File(context.filesDir,"qa03-$runId-focus.json").writeText(trace.toString(2))
+                }
+                assertTrue("Keyboard did not reach Cancel",contains(focus(),cancel))
+                assertTrue("Cancel is not an accessible action",focus()?.isClickable==true)
+                val read=trace.toString()
+                for(text in listOf(if(ar.value)"المبلغ المراد تخصيصه"else"Amount to allocate",if(ar.value)"المتبقي في الكشف بعد التخصيص"else"Statement remaining after allocation",if(ar.value)"الدين الحالي دون تغيير"else"Current debt unchanged"))assertTrue("Preview text was skipped: $text",read.contains(text))
+                val confirm=if(ar.value)"تأكيد التخصيص"else"Confirm allocation"
+                var confirmation=trace.objects().firstOrNull { it.optString("text").contains(confirm) }
+                if(confirmation==null) {
+                    var previous=focus()
+                    automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)},{it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.source?.let { source->source!=previous&&source==focus() }==true},5000)
+                    assertTrue("Confirm allocation was not next in keyboard order",contains(focus(),confirm))
+                    confirmation=JSONObject().put("text",find(focus()){it.text!=null}?.text).put("clickable",focus()?.isClickable).put("enabled",focus()?.isEnabled).put("visible",focus()?.isVisibleToUser)
+                    previous=focus()
+                    automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_LEFT)},{it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.source?.let { source->source!=previous&&source==focus() }==true},5000)
+                    assertTrue("Keyboard did not return to Cancel",contains(focus(),cancel))
+                }
+                assertTrue("Confirm allocation is not an enabled visible action",confirmation!!.getBoolean("clickable")&&confirmation!!.getBoolean("enabled")&&confirmation!!.getBoolean("visible"))
+                val folder=java.io.File(context.filesDir,"qa-credit-talkback").apply { mkdirs() };val image=automation.takeScreenshot()
+                try { java.io.File(folder,"$runId-$language-$theme.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
+                alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("Keyboard Cancel did not return to the card") { find(automation.rootInActiveWindow){it.text?.toString()==title}==null&&find(automation.rootInActiveWindow){it.text?.toString()=="TalkBack credit card"}!=null }
+                waitFor("Accessibility focus did not return inside the card dialog"){focus()?.let { it.isVisibleToUser&&it.packageName?.toString()==context.packageName }==true}
+                automation.waitForIdle(500,5000)
+                assertEquals(original,runBlocking { repo.fingerprint() })
+                results.put(JSONObject().put("language",language).put("theme",theme).put("previewReadByKeyboard",true).put("confirmEnabledAndNamed",true).put("confirmation",confirmation).put("cancelActivatedByKeyboard",true).put("focusReturnedToCard",true).put("focusReturnText",find(focus()){it.text!=null}?.text).put("walletUnchanged",true).put("focusMoves",moves).put("focusTrace",trace))
+                java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
+            }
+        }finally { assertEquals(original,runBlocking { repo.fingerprint() });scenario.close() }
     }
     @Test fun talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes() {
         assertTrue("Dedicated emulator only",Build.HARDWARE in listOf("ranchu","goldfish"))

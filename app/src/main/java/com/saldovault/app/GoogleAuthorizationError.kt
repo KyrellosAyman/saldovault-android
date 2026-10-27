@@ -15,6 +15,13 @@ internal fun googleAuthorizationMessage(code:Int?,cancelled:Boolean,arabic:Boole
 internal fun recoverySecretError(secret:String,arabic:Boolean):String? = if(secret.length>=12)null else if(arabic)"اكتب سر استعادة من ١٢ حرفاً على الأقل."else"Enter a recovery secret of at least 12 characters."
 
 internal fun operationFailureMessage(raw:String?,arabic:Boolean):String = when {
+    arabic&&raw=="Statement date cannot be in the future."->"لا يمكن أن يكون تاريخ الكشف في المستقبل."
+    arabic&&raw=="Due date must be after the statement date."->"يجب أن يكون تاريخ الاستحقاق بعد تاريخ الكشف."
+    arabic&&raw=="Use a non-negative statement balance and a minimum no greater than that balance."->"أدخل رصيد كشف غير سالب وحداً أدنى لا يتجاوز هذا الرصيد."
+    arabic&&raw=="Repayment details changed. Cancel and review the allocation again."->"تغيرت بيانات السداد. ألغِ العملية وراجع التخصيص مجدداً."
+    arabic&&raw=="Choose a confirmed card repayment"->"اختر سداداً مؤكداً للبطاقة."
+    arabic&&raw=="This payment is already allocated"->"خُصص هذا السداد بالفعل. اختر سداداً آخر."
+    arabic&&raw=="Undo excess statement allocations before reducing this balance"->"ألغِ التخصيصات الزائدة قبل تخفيض رصيد الكشف."
     raw=="Personal icon is missing"->trDeviceMessage(arabic,"Choose your personal image again.","اختر صورتك الشخصية مجدداً.")
     raw=="Use an exact amount with at most two decimal places"->csvImportFeedback(raw,arabic)
     raw.isNullOrBlank()||raw=="Failed requirement."->trDeviceMessage(arabic,"Check the details and try again.","تحقق من البيانات وحاول مجدداً.")
