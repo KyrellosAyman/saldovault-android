@@ -1,0 +1,122 @@
+{
+  "qualificationPassed": false,
+  "nativeAssertionsPassed": 82,
+  "nativeFailures": 0,
+  "runnerExpected": 83,
+  "cause": "Two incoming rename assertions were incorrectly counted as two methods; only one annotated method was added.",
+  "verifiedSourceMethods": {
+    "CardStatementPresentationTest": {
+      "methods": 10,
+      "names": [
+        "unknownStatementIsExplicitInFourModes",
+        "minimumSupportedLiabilityDisplaysExactPositiveDebt",
+        "allocationRequiresPreviewAndCancellationPreservesWalletInFourModes",
+        "invalidStatementShowsLocalizedErrorInsideEditorInFourModes",
+        "statementDatesHaveExplicitLeftToRightIsolationInFourModes",
+        "changedRepaymentDisablesStalePreviewInFourModes",
+        "statementInformationPrecedesOptionalCardSettingsInFourModes",
+        "statementFieldLabelsStayOnOneLineAtSystemFontScaleInFourModes",
+        "voidedAndReversedAllocationHistoryIsExplicitInFourModes",
+        "knownZeroAndDueStatesKeepStatementSeparateFromDebtInFourModes"
+      ],
+      "sha256": "aeb079404aa80ea0030705373715e15945968c490f1271c6e79d98b38552cf30"
+    },
+    "CreditAllocationJourneyTest": {
+      "methods": 1,
+      "names": [
+        "previewCancelConfirmUndoAndReversalKeepExactMoneyInFourModes"
+      ],
+      "sha256": "a020d7f7571e7c1f4caa38acbf801b6a78fda21981dbe573d9b03ccf198274d8"
+    },
+    "PersonalFinanceIntegrationTest": {
+      "methods": 27,
+      "names": [
+        "arabicZoneLabelsResolvePlatformAliases",
+        "homeZoneChangesCalendarTotalsWithoutRewritingMoney",
+        "invalidZonesRejectSettingsAndRestoreBeforeChangingWallet",
+        "knownZeroStatementKeepsDebtAndOriginalMoneyUnchanged",
+        "statementDatesAndWorkerSyncCannotInventDebtOrRepayment",
+        "invalidStatementAmountsDatesAndPortableMinimumKeepWalletUnchanged",
+        "correctionIsAtomicIdempotentRetainsOriginalEvidenceAndTags",
+        "partialAndFullRefundsReduceOnlyTheirNativeSplitCategory",
+        "correctionsRetainExactSourcesRevisionsTagsAndRollbackInvalidReplacements",
+        "correctionReasonBoundsAreActionableAndAtomic",
+        "paymentCorrectionCannotUseAnUnrelatedArchivedCategory",
+        "splitCorrectionCannotAddAnUnrelatedArchivedCategory",
+        "archivedCategoryKeepsHistoryAndRejectsNewMoneyUntilRestored",
+        "statementAllocationsNeverCreateMoneyAndReversedRepaymentReopensStatement",
+        "oneRepaymentCannotBeAllocatedTwiceAcrossStatements",
+        "allocationPreviewMatchesCommitAndStaleConfirmationPreservesWallet",
+        "concurrentPartialStatementAllocationsRespectOneCreditInEachCurrency",
+        "reviewedRetryRejectsDifferentCommittedAmountAndReversedPayment",
+        "repeatedAllocationUndoPreservesOriginalHistoryAndMoney",
+        "portableOverallocatedRepaymentCannotReplaceWallet",
+        "reversedSharedRepaymentReopensBothStatementsAndRetainsAllocations",
+        "budgetTargetRevisionPreservesPreviousMonthAndPortableValidation",
+        "unpostedDiaryEditReplacesDraftsButKeepsOriginalAndRevision",
+        "postedDiaryEditCannotSilentlyChangeOrRepeatFinancialRecord",
+        "uiProjectionExcludesBulkyEvidenceButCompleteBackupStateRetainsIt",
+        "splitCorrectionKeepsEveryPartAndRollsBackInvalidReplacement",
+        "newMetadataRestoresIntoDatabaseWithDifferentEncryptionKeyAndInvalidStatementIsAtomic"
+      ],
+      "sha256": "a485c51ea0fbc2d35d6f4c2c2bb4b3a1d6afbf2f91126e785027ba0b04b0d1e6"
+    },
+    "PaymentEvidenceTest": {
+      "methods": 16,
+      "names": [
+        "voiceAlwaysRequiresReviewEvenWhenWordsMatchApprovedBankTemplate",
+        "voiceCanLinkBankEvidenceWithoutPostingAgain",
+        "approvedSmsAfterManualEntryStillRequiresDuplicateDecision",
+        "lateIdenticalReceiptRequiresReviewInsteadOfPostingAgain",
+        "pendingAndFinalReceiptsResolveOnlyAfterExplicitReviewInEitherOrder",
+        "conflictingReceiptDetailsCannotSilentlyChangeExistingMoney",
+        "recurringSettlementKeepsLinkedSourcesAndRejectsReusingTheBankPayment",
+        "bankPaymentCanBeAllocatedToMortgageWithoutSecondDebitAndUndone",
+        "bankMessageAfterSettlementLinksWholePaymentIncludingCharges",
+        "invalidLinkRollsBackAndPreservesReviewEvidence",
+        "scheduledRepaymentCreditEvidenceLinksWithoutSecondIncome",
+        "manualCrossCurrencyRepaymentLinksBothBankMessagesWithoutNewCashflow",
+        "conflictingAndReversedRepaymentEvidenceStaysInReview",
+        "goalAllocationsShareRealAccountCapacityAndCanBeEdited",
+        "monthlyBudgetRetainsAccountAndCategoryScopesWhenEdited",
+        "diaryRelativeDateUsesCairoAndFutureDateStaysInReview"
+      ],
+      "sha256": "3d83b9c83b2ae67e9d2feb9198d7bc902289056698c31b6c05efbc105758cb99"
+    },
+    "PersistenceTest": {
+      "methods": 28,
+      "names": [
+        "productionLedgerRequestsDurableCommits",
+        "nativeEuroSurvivesDatabaseRestart",
+        "repeatedPostingKeyDoesNotDuplicateBalance",
+        "restoreValidatesBeforeReplacingExistingRecords",
+        "databaseFileDoesNotExposePlaintext",
+        "encryptedBackupRestoresAcrossDifferentDatabaseKeys",
+        "malformedCategoryBackupRollsBackBeforeDeletingLedger",
+        "splitAndReversalRetainBalancedAuditTrail",
+        "trustedSmsTemplatePostsOnceAndFlagsPossibleEconomicDuplicates",
+        "mortgagePrincipalReducesDebtAndCorrectionReopensInstallment",
+        "providerRevisionDoesNotRewriteHistoricalRate",
+        "repeatedAccountSaveKeepsOneOpeningBalance",
+        "accountOpeningMatrixKeepsNativeMoneyOutsideIncomeAndExpense",
+        "invalidAccountInputAndImportedEnumsPreserveEveryRow",
+        "conflictingAccountRetriesCannotSilentlyAcceptDifferentDetails",
+        "archivedAccountKeepsOpeningAndPaymentHistoryAcrossReopen",
+        "incompatibleInstrumentCreationPreservesEveryRow",
+        "importedIncompatibleInstrumentCannotReplaceWallet",
+        "importedInstrumentSecretsCannotReplaceWallet",
+        "severalDebitInstrumentsShareMoneyAndConflictsStayInReview",
+        "instrumentEditsAreIdempotentAndNeverRewriteMoneyOrEvidence",
+        "renameOnlyChangesCurrentUserAccountNameAndRejectsInvalidInputAtomically",
+        "reconciliationMatrixKeepsNativeHistoryAndReportingCurrencyIndependent",
+        "reconciliationCorrectionPreservesOriginalPaymentAndRejectsInvalidWrites",
+        "incomeAndExpenseMatrixKeepsNativePostingsAndHistoricalTotals",
+        "transfersRepaymentsAndFeesStayBalancedWithoutDuplicateCashflow",
+        "growingDiaryReplacesProvisionalDraftWithoutPostingMoney",
+        "failedBackupRestoreWipesPasswordAndKeepsLedger"
+      ],
+      "sha256": "594ef2528e67e85173eb95874c1508835d74457046ad8a4fe935b422ef18edb3"
+    }
+  },
+  "action": "Correct expected count to82 and repeat under attempt55; preserve the original runner refusal."
+}

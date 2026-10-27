@@ -50,7 +50,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-27T12:42:18.383162+00:00",
+  "updatedAt": "2026-10-27T12:58:30.305654+00:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "Development25 candidate: UX-01 native screens and dialogs",
   "currentTicket": "UX-01",
@@ -63,6 +63,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     "Published24 remains the verified private experimental TEST; working25 is separate. Keep APKs below150MB with bundled free offline speech, no extra downloads, no paid services and no phone actions."
   ],
   "checks": [
+    "UX-F07 / combined52–58:115 selected native cases;8 actual TalkBack language/theme/font modes; bilingual read-only Maestro71/78s; exact wallet and installed APK hashes verified. Eight selected current originals reviewed; retained failed controls remain failed. Bounded debug emulator acceptance, no final-release claim.",
     "Register review only: all 27 feature areas mapped; 128 original tickets and 48 scoped verified records preserved. Added26 unverified feature-design tickets and REL-NEXT. No app QA, APK or release acceptance is created by editing this register.",
     "UX-E26 /387+389: Accounts details, all four action dialogs with cancellation, Rates/Back and tab navigation pass bounded current native/Maestro checks. Missing-rate totals are explicit; synthetic fresh/stale rates revalue100EUR without changing its native balance.24 selected current originals reviewed. Test-oracle388/393 and parser398 failures retained. No signed25, new model/download, actual TalkBack or final release acceptance.",
     "UX-E24 /355-359: Records month names, labelled48dp month controls, selected-only tab underline and adaptive totals pass bounded native/GUI checks.16 current originals reviewed of32;8 before overview originals reviewed. Consumer ELF/ZIP16KB and37 unchanged bundled/native inputs per ABI pass. UX-E23 has separate exact298/338 rejection acceptance365; original306 ANR remains open. No owner25 publication.",
@@ -124,7 +125,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     "docs/DEV25_VALIDATION.md",
     "docs/ACC03_RECONCILIATION.md",
     "docs/LED01_LEDGER.md",
-    "docs/FEATURE_REVIEW_20261026.md"
+    "docs/FEATURE_REVIEW_20261026.md",
+    "docs/evidence/ux-f07-credit/acceptance-final-58.json"
   ],
   "features": [
     {
@@ -511,7 +513,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F07",
       "name": "Credit statements and payment allocation",
-      "implementation": "Implemented; end-to-end acceptance open",
+      "implementation": "Implemented; scoped credit design checks verified",
       "code": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
       "summary": "Credit debt, statement/due dates and repayments remain separate from spending and expected payments.",
       "tickets": [
@@ -573,7 +575,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F07",
           "title": "Refine credit statements and payment allocation UI and journeys",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "Show current liability, statement amount and due date with distinct labels, including unknown state.",
             "Preview repayment allocation and remaining debt before confirmation; avoid a misleading Paid badge.",
@@ -606,18 +608,26 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             },
             {
               "id": "UX-F07.3",
-              "status": "review",
+              "status": "verified",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/ux-f07-credit/acceptance-final-58.json",
+                "docs/evidence/ux-f07-credit/visual-review-final-58.json",
+                "docs/evidence/ux-f07-credit/postflight-final-58.json",
+                "docs/evidence/ux-f07-credit/wallet-final-58.json"
+              ]
             }
           ],
           "evidence": [
             "docs/UX_F07_CREDIT.md",
-            "docs/evidence/ux-f07-credit/build-pins-25.json",
-            "docs/evidence/ux-f07-credit/review-20.md",
-            "docs/evidence/ux-f07-credit/landscape-red-pins-39.json"
+            "docs/evidence/ux-f07-credit/acceptance-final-58.json",
+            "docs/evidence/ux-f07-credit/build-pins-52.json",
+            "docs/evidence/ux-f07-credit/visual-review-final-58.json",
+            "docs/evidence/ux-f07-credit/review-combined-accounts-52.md",
+            "docs/evidence/ux-f07-credit/postflight-final-58.json"
           ],
-          "note": "Complete pre-account candidate15c4188f/build44 evidence is preserved in acceptance-preaccounts-49.json:114 native cases,eight actual reader modes and both GUI flows/readback. Incoming9c1ab001 account/rename changes are now resolved with credit review in the same dialog, guarded focus intent, explicit native balance and both keyboard routes. The current credit journey adds valid normalized rename Save and Cancel before allocation with exact wallet guards. Combined83-case regression,layout matrix,build and renewed runtime qualification remain pending. UX-01 stays selected;F05/F06 and historical CARD acceptance remain unchanged."
+          "note": "Bounded development25/schema1 acceptance after integrating ledger c71965de and accounts 9c1ab001: build52/test53, source e050de6a. Native55 passes82 regression cases and11 each at200%, compact140% and actual landscape1200x540. Real TalkBack56 passes all8 language/theme/font modes, including rename Cancel/focus return and allocation preview/Cancel;390 actual shortcuts. Current bilingual read-only Maestro57 passes71/78s. Earlier actual financial GUI36 remains separately scoped. Final58 exact wallet readback preserves all original financial rows,2 allocations (1 live/1 voided),paid1999,bank95000/card-12345. Eight selected current originals inspected.50 executed app JVM plus155 unchanged core reports,lint0errors13warnings and unsigned ARM/x86 packaging pass. Historical failures and runner-count54 refusal retained. UX-01 stays selected; independent release gates remain open.",
+          "scope": "API36 x86_64 debug on4KB kernel only; EN/AR, both themes, normal/200%, compact and actual landscape within named tests. No physical/ARM/16KB-kernel, signed/minified runtime, update/recovery, acoustic speech or live-service acceptance. Incoming F05/F06 and CARD-01–03 history preserved."
         }
       ],
       "simplify": "Separate what is owed from what is due.",
