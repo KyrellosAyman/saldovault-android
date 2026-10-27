@@ -50,19 +50,21 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-27T12:58:30.305654+00:00",
+  "updatedAt": "2026-10-27T15:05:23+00:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "Development25 candidate: UX-01 native screens and dialogs",
   "currentTicket": "UX-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "UX-F06 ledger design now has bounded debug emulator acceptance. Final financial110.415/115.314s and deep TalkBack133.889/151.534s pass across four modes at normal/200%, with retained-history recovery,320dp/landscape140% and20 inspected originals.205 JVM reports;lint0errors24warnings. Earlier failures and all independent gates remain. UX-01 returns as the selected unfinished ticket.",
-    "Current app ticket: UX-01 / UX-E27 Statistics, still unfinished. Build418 native normal/200% checks and normal Maestro421 pass in scope. Enlarged422 failed with an Android system_server watchdog; retry429 lost the emulator connection. Root cause and clean enlarged-runtime acceptance remain unresolved. This register review adds design work for every feature, including historically verified ones.",
+    "UX-F04 has bounded first-launch design acceptance: language choice, individual optional access and nearby retry guidance.21 successful native invocations,2 actual setup/cold GUI flows,8 final TalkBack keyboard modes and exact1234minorEUR opening/seed preservation pass.206 JVM tests;lint0errors15warnings. The exact shell UI-dump crash and other failed controls stay retained; physical/signed/full lifecycle and final gates remain open. This requested feature is finished within that scope; UX-01 retains its prior selection.",
+    "Earlier checkpoint: UX-F06 ledger design now has bounded debug emulator acceptance. Final financial110.415/115.314s and deep TalkBack133.889/151.534s pass across four modes at normal/200%, with retained-history recovery,320dp/landscape140% and20 inspected originals.205 JVM reports;lint0errors24warnings. Earlier failures and all independent gates remain. UX-01 returns as the selected unfinished ticket.",
+    "Earlier checkpoint: Current app ticket: UX-01 / UX-E27 Statistics, still unfinished. Build418 native normal/200% checks and normal Maestro421 pass in scope. Enlarged422 failed with an Android system_server watchdog; retry429 lost the emulator connection. Root cause and clean enlarged-runtime acceptance remain unresolved. This register review adds design work for every feature, including historically verified ones.",
     "One selected app ticket at a time. Keep the selected ticket first, then follow feature/ticket order; blocked work stays last. Each unfinished ticket now has numbered execution steps. Design improvements are required for every feature, with historical functional evidence preserved.",
     "CLEAN-01, FX-03 and JOB-01 are parked as needs verification. Their unfinished scope, failures and historical evidence remain intact; no acceptance result was changed by rearranging.",
     "Published24 remains the verified private experimental TEST; working25 is separate. Keep APKs below150MB with bundled free offline speech, no extra downloads, no paid services and no phone actions."
   ],
   "checks": [
+    "UX-F04 has bounded first-launch design acceptance: language choice, individual optional access and nearby retry guidance.21 successful native invocations,2 actual setup/cold GUI flows,8 final TalkBack keyboard modes and exact1234minorEUR opening/seed preservation pass.206 JVM tests;lint0errors15warnings. The exact shell UI-dump crash and other failed controls stay retained; physical/signed/full lifecycle and final gates remain open.",
     "UX-F07 / combined52–58:115 selected native cases;8 actual TalkBack language/theme/font modes; bilingual read-only Maestro71/78s; exact wallet and installed APK hashes verified. Eight selected current originals reviewed; retained failed controls remain failed. Bounded debug emulator acceptance, no final-release claim.",
     "Register review only: all 27 feature areas mapped; 128 original tickets and 48 scoped verified records preserved. Added26 unverified feature-design tickets and REL-NEXT. No app QA, APK or release acceptance is created by editing this register.",
     "UX-E26 /387+389: Accounts details, all four action dialogs with cancellation, Rates/Back and tab navigation pass bounded current native/Maestro checks. Missing-rate totals are explicit; synthetic fresh/stale rates revalue100EUR without changing its native balance.24 selected current originals reviewed. Test-oracle388/393 and parser398 failures retained. No signed25, new model/download, actual TalkBack or final release acceptance.",
@@ -749,7 +751,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F04",
       "name": "First launch and permission lifecycle",
-      "implementation": "First-use ticket criteria accepted in scoped emulator runs; independent gates open",
+      "implementation": "First-use history and UX-F04 criteria accepted in scoped emulator runs; independent gates open",
       "code": "app/src/main/java/com/saldovault/app/MainActivity.kt",
       "summary": "Offer SMS, microphone and notifications in a clear first-run sheet, then request only chosen permissions sequentially.",
       "tickets": [
@@ -841,7 +843,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F04",
           "title": "Refine first launch and permission lifecycle UI and journeys",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Keep language, account opening balance and optional access in short staged choices.",
             "Show clear Allow/Not now and current access state; keep denial/retry guidance near its action.",
@@ -850,25 +852,49 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F04.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/UX_F04_FIRST_LAUNCH.md",
+                "docs/evidence/ux-f04/native-baseline.log",
+                "docs/evidence/ux-f04/before-choices.png",
+                "docs/evidence/ux-f04/baseline-pins.json"
+              ]
             },
             {
               "id": "UX-F04.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Keep language, account opening balance and optional access in short staged choices. Show clear Allow/Not now and current access state; keep denial/retry guidance near its action. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/ux-f04/green-pins.json",
+                "docs/evidence/ux-f04/permission-results.json",
+                "docs/evidence/ux-f04/account-readback.json"
+              ]
             },
             {
               "id": "UX-F04.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/ux-f04/acceptance.json",
+                "docs/evidence/ux-f04/visual-review.json",
+                "docs/evidence/ux-f04/talkback-normal-07/result.json",
+                "docs/evidence/ux-f04/talkback-large-07/result.json",
+                "docs/evidence/ux-f04/postflight.json"
+              ]
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/UX_F04_FIRST_LAUNCH.md",
+            "docs/evidence/ux-f04/acceptance.json",
+            "docs/evidence/ux-f04/green-pins.json",
+            "docs/evidence/ux-f04/harness-pins-07.json",
+            "docs/evidence/ux-f04/postflight.json",
+            "docs/evidence/ux-f04/visual-review.json",
+            "docs/evidence/ux-f04/review.json"
+          ],
+          "note": "UX-F04 has bounded first-launch design acceptance: language choice, individual optional access and nearby retry guidance.21 successful native invocations,2 actual setup/cold GUI flows,8 final TalkBack keyboard modes and exact1234minorEUR opening/seed preservation pass.206 JVM tests;lint0errors15warnings. The exact shell UI-dump crash and other failed controls stay retained; physical/signed/full lifecycle and final gates remain open.",
+          "scope": "Development25/API36/x86_64/debug/4KB/SwiftShader, dedicated synthetic FirstLaunch AVD. Pinned production green and test05/06/07 scopes,normal/200% EN/AR dark/light,actual selected/all/none/refusal dialogs,recreation,return tabs and cold setup.30 current originals plus baseline/failed-run originals inspected. Full current revocation/capture matrix,physical installers/ARM,audible speech,signed/minified runtime/liveGoogle and final gates remain open."
         }
       ],
       "simplify": "Let a new user reach a useful ledger quickly.",

@@ -286,6 +286,62 @@ class TalkBackKeyboardPhase {
             }
         }finally { assertEquals(original,runBlocking { repo.fingerprint() });scenario.close() }
     }
+    @Test fun firstLaunchChoicesUseTalkBackKeyboardInFourModes() {
+        check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        automation=instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+        waitFor("Installed TalkBack must be enabled") { context.getSystemService(AccessibilityManager::class.java).getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN).any { it.id.startsWith("com.google.android.marvin.talkback/") } }
+        dismissSuiteNotificationPrompt()
+        val original=runBlocking { repo.seed();repo.fingerprint() }
+        val prior=runBlocking { listOf("language","theme","appLock","privacyScreen").associateWith { repo.dao.document("setting:$it") } }
+        val results=org.json.JSONArray()
+        try {
+            for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
+                runBlocking { repo.setting("language",language);repo.setting("theme",theme);repo.setting("appLock","false");repo.setting("privacyScreen","false") }
+                context.getSharedPreferences(AccessPlan.preferences,0).edit().clear().commit()
+                val scenario=ActivityScenario.launch(MainActivity::class.java)
+                try {
+                    val microphone=if(language=="ar")"الميكروفون"else"Microphone"
+                    val skip=if(language=="ar")"ليس الآن"else"Not now"
+                    waitFor("First-run sheet unavailable") { find(automation.rootInActiveWindow){it.text?.toString()==if(language=="ar")"إدخال أسهل"else"Make entry effortless"}!=null }
+                    alt(KeyEvent.KEYCODE_DPAD_LEFT,control=true)
+                    val trace=org.json.JSONArray()
+                    fun keyboardTo(predicate:(AccessibilityNodeInfo?)->Boolean) {
+                        var attempts=0
+                        while(!predicate(focus())&&attempts++<45) {
+                            val previous=focus()
+                            automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)}, {
+                                it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.packageName?.toString()==context.packageName&&it.source?.let { source->source!=previous&&source==focus() }==true
+                            },5000)
+                            trace.put(org.json.JSONObject().put("text",focus()?.text).put("description",focus()?.contentDescription).put("class",focus()?.className).put("movedFromPrevious",focus()!=previous))
+                            java.io.File(context.filesDir,"qa03-$runId-focus.json").writeText(trace.toString(2))
+                        }
+                        assertTrue("TalkBack did not reach the requested first-run action",predicate(focus()))
+                    }
+                    keyboardTo { namedSwitch(it,microphone) }
+                    assertTrue(focus()!!.isChecked)
+                    alt(KeyEvent.KEYCODE_ENTER)
+                    waitFor("Microphone choice did not turn off") { focus()?.let { namedSwitch(it,microphone)&&!it.isChecked }==true }
+                    alt(KeyEvent.KEYCODE_ENTER)
+                    waitFor("Microphone choice did not turn on") { focus()?.let { namedSwitch(it,microphone)&&it.isChecked }==true }
+                    keyboardTo { it?.isClickable==true&&find(it){child->child.text?.toString()==skip}!=null }
+                    alt(KeyEvent.KEYCODE_ENTER)
+                    waitFor("Keyboard Not now did not complete onboarding") { context.getSharedPreferences(AccessPlan.preferences,0).getInt("completed",0)==AccessPlan.version }
+                    alt(KeyEvent.KEYCODE_DPAD_LEFT,control=true)
+                    val settings=if(language=="ar")"الإعدادات"else"Settings"
+                    keyboardTo { it?.isClickable==true&&find(it){child->child.contentDescription?.toString()==settings}!=null }
+                    alt(KeyEvent.KEYCODE_ENTER)
+                    waitFor("Settings did not open from the keyboard") { find(automation.rootInActiveWindow){it.text?.toString()==if(language=="ar")"التفضيلات"else"Preferences"}!=null }
+                    alt(KeyEvent.KEYCODE_DPAD_LEFT,control=true)
+                    val guidance=if(language=="ar")listOf("اضغط لمحاولة السماح بالرسائل مجدداً. تبقى الإضافة اليدوية متاحة.","اضغط لمحاولة السماح بالميكروفون مجدداً. يمكنك كتابة المعاملات بدلاً من التسجيل.","اضغط لتفعيل التذكيرات. إذا لم يظهر طلب أندرويد، افتح إعداداته من رسالة الأذونات.")else listOf("Tap to retry SMS access. Manual entries still work.","Tap to retry microphone access. You can type entries instead.","Tap to enable reminders. If Android no longer asks, use Android settings in the access message.")
+                    guidance.forEach { text->keyboardTo { find(it){child->child.text?.toString()==text}!=null } }
+                    results.put(org.json.JSONObject().put("language",language).put("theme",theme).put("choicesToggledAndSkipped",true).put("settingsGuidanceRead",true).put("focusMoves",trace.length()))
+                    java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
+                }finally { scenario.close() }
+            }
+        }finally {
+            runBlocking { repo.db.withTransaction { prior.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) } };assertEquals(original,repo.fingerprint()) }
+        }
+    }
     @Test fun talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes() {
         assertTrue("Dedicated emulator only",Build.HARDWARE in listOf("ranchu","goldfish"))
         assertTrue("Debug QA only",context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)

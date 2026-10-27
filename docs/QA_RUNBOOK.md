@@ -359,3 +359,37 @@ For the UX-F05 TalkBack phase, enable the installed service only on SaldoVault_A
 
 
 For an independent UX-F05 GUI wallet guard, select `AccountsJourneyPhase#externalJourneyWalletReadback` with `externalStage=before` and a fresh `externalKey`, then run the GUI journeys and select the same method with `externalStage=after` and the same key. Each instrumentation call needs its own fresh evaluationLabel. The after phase restores only the two owned appearance rows/timestamps and requires the complete original wallet fingerprint; retain any mismatch and the marker. The optional exact-name recovery is restricted to the known synthetic account and an explicitly observed current name, never owner data. Pull only qa-accounts screenshots, geometry and safe fingerprints. Restore font1 and portrait after normal/200% and landscape checks.
+
+## UX-F04 first launch and permission design
+
+Use only the dedicated synthetic SaldoVault_FirstLaunch_API36 on emulator-18610;
+never reset first-run preferences on an owner or finance wallet. Build/install the
+pinned debug/test APKs without clearing data. Select FirstRunAccessTest and
+FirstLaunchDesignTest explicitly with all four optional grants denied. Run the
+four-mode design method at font1.0 and2.0, including heading/language and all
+three scrolled guidance paragraphs. Restore1.0 and require exact runner counts,
+wallet fingerprint restoration and original screenshot inspection.
+
+PermissionFlowPhase methods require all four grants revoked and user-set/user-fixed
+flags cleared before each separate invocation. Select all-access, one-time/denial,
+microphone-only and empty-selection methods explicitly; never run the whole phase
+against a populated wallet. Record actual native grants after each result.
+
+For actual TalkBack, enable only the installed service on this synthetic AVD,
+verify root and qwerty2 event13, and run
+`python scripts/run_talkback_qa.py --serial emulator-18610 --avd SaldoVault_FirstLaunch_API36 --phase first-launch --output-dir <fresh-directory>`
+at each font scale. Keep a kernel event trace. Require four language/theme rows,
+choicesToggledAndSkipped/settingsGuidanceRead, real focus moves, terminal OK(1)
+and complete wallet restoration. Disable the service afterward. This is not
+verification of audible speech or physical hardware.
+
+The guarded existing InitialSetupPhase/perm04 setup and cold flows run only once
+on an empty fixture with fresh default screenshot privacy. Do not replay money
+if the flow fails after Save. Observe actual PID absence/change before the cold
+flow and use the separate native first-account readback. Restore screenshot
+privacy through its actual switch and verify native secure-window flags.
+Always await the Maestro host command's actual completion before another
+UiAutomation client. Preserve Killed dumps and any shell Launcher crash,
+classify its exact retained bytes separately from app events/exits, and do not
+clear the buffer or replay a financial action to repair reporting. See
+[UX-F04 scope and evidence](UX_F04_FIRST_LAUNCH.md).

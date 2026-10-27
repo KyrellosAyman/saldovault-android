@@ -31,6 +31,17 @@ class SetupAndAuthorizationTest {
         assertEquals(3,AccessPlan.groups(36).size)
         assertFalse(AccessPlan.groups(36).flatten().any { "SEND_SMS" in it||"WRITE_SMS" in it })
     }
+    @Test fun setupRequestsOnlySelectedGroupsInTheExistingOrder() {
+        for(api in listOf(28,32,33,36)) {
+            val all=AccessPlan.groups(api)
+            for(mask in 0..7) {
+                val selected=all.filterIndexed { index,_->mask and (1 shl index)!=0 }.map { it.first() }.toSet()
+                assertEquals(all.filter { it.first() in selected },AccessPlan.groups(api,selected))
+            }
+        }
+        assertTrue(AccessPlan.groups(36,emptySet()).isEmpty())
+        assertEquals(listOf(listOf("android.permission.RECORD_AUDIO")),AccessPlan.groups(36,setOf("android.permission.RECORD_AUDIO")))
+    }
     @Test fun backupSecretBoundaryHasSpecificLocalizedGuidance() {
         assertNotNull(recoverySecretError("",false));assertNotNull(recoverySecretError("12345678901",true))
         assertNull(recoverySecretError("123456789012",false))
