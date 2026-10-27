@@ -88,8 +88,8 @@ def main():
     parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36"])
     parser.add_argument("--phase", choices=["settings", "credit", "accounts"], default="settings")
     args = parser.parse_args()
-    SERIAL = args.serial or ("emulator-18586" if args.phase == "accounts" else SERIAL)
-    AVD = args.avd or ("SaldoVault_Accounts_API36" if args.phase == "accounts" else AVD)
+    SERIAL = args.serial if args.serial is not None else ("emulator-18586" if args.phase == "accounts" else SERIAL)
+    AVD = args.avd if args.avd is not None else ("SaldoVault_Accounts_API36" if args.phase == "accounts" else AVD)
     if not SERIAL.startswith("emulator-") or not SERIAL[9:].isdigit():
         parser.error("Use an explicit emulator serial")
     if args.self_test:
@@ -163,11 +163,12 @@ def main():
                                     "-e", "qaRunId", run_id, "-e", "class",
                                     PACKAGE + ".TalkBackKeyboardPhase#" + ("creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes" if args.phase == "credit" else "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes" if args.phase == "accounts" else "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes"), PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
                                    stdout=log, stderr=subprocess.STDOUT)
-        deadline = time.monotonic() + 300
+        limit = 480 if args.phase == "credit" else 300
+        deadline = time.monotonic() + limit
         try:
             while process.poll() is None:
                 if time.monotonic() > deadline:
-                    raise TimeoutError("TalkBack phase exceeded300 seconds")
+                    raise TimeoutError(f"TalkBack phase exceeded{limit} seconds")
                 try:
                     raw = adb("exec-out", "run-as", PACKAGE, "cat", "files/qa03-key-request.json", missing_ok=True)
                 except subprocess.CalledProcessError:
@@ -234,6 +235,7 @@ def main():
     if args.phase == "credit":
         assert len(result) == 4 and all(r["previewReadByKeyboard"] and r["confirmEnabledAndNamed"]
                                       and r["focusReturnedToCard"] and r["cancelActivatedByKeyboard"]
+                                      and r["renameCancelledByKeyboard"] and r["renameFieldReadByKeyboard"]
                                       and r["walletUnchanged"] and r["focusMoves"] > 0 for r in result)
         print("TalkBack credit preview and keyboard cancellation passed in all four modes")
         return

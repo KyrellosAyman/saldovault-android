@@ -208,6 +208,22 @@ class TalkBackKeyboardPhase {
                 scenario.onActivity { ar.value=language=="ar";dark.value=theme=="dark" };SystemClock.sleep(300)
                 val settings=if(ar.value)"مواعيد البطاقة وحد الائتمان"else"Card dates and limit"
                 waitFor("Initial card accessibility focus unavailable"){focus()?.isVisibleToUser==true}
+                val rename=if(ar.value)"تغيير اسم الحساب"else"Rename account"
+                keyboardTo(rename);alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("Credit rename field unavailable"){find(automation.rootInActiveWindow){it.isEditable&&it.text?.toString()=="TalkBack credit card"}!=null}
+                val renameCancel=if(ar.value)"إلغاء"else"Cancel";val renameTrace=org.json.JSONArray();var renameMoves=0;var readRenameField=false
+                fun atRenameCancel()=focus()?.let { it.isClickable&&find(it){child->child.text?.toString()==renameCancel}!=null }==true
+                while(!atRenameCancel()&&renameMoves++<20) {
+                    readRenameField=readRenameField||focus()?.isEditable==true
+                    val previous=focus()
+                    automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)},{it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.packageName?.toString()==context.packageName&&it.source?.let { source->source!=previous&&source==focus() }==true},5000)
+                    val node=focus();renameTrace.put(JSONObject().put("text",find(node){it.text!=null}?.text).put("editable",node?.isEditable).put("class",node?.className).put("moved",node!=previous))
+                }
+                assertTrue("Keyboard did not read the rename field",readRenameField)
+                assertTrue("Keyboard did not reach the exact rename Cancel action",atRenameCancel())
+                alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("Credit rename cancellation did not return focus"){find(automation.rootInActiveWindow){it.isEditable}==null&&contains(focus(),rename)}
+                automation.waitForIdle(500,5000);assertEquals(original,runBlocking { repo.fingerprint() })
                 keyboardTo(settings)
                 assertEquals(if(ar.value)"مطوي"else"Collapsed",focus()?.stateDescription?.toString())
                 alt(KeyEvent.KEYCODE_ENTER)
@@ -265,7 +281,7 @@ class TalkBackKeyboardPhase {
                 waitFor("Accessibility focus did not return inside the card dialog"){focus()?.let { it.isVisibleToUser&&it.packageName?.toString()==context.packageName }==true}
                 automation.waitForIdle(500,5000)
                 assertEquals(original,runBlocking { repo.fingerprint() })
-                results.put(JSONObject().put("language",language).put("theme",theme).put("previewReadByKeyboard",true).put("confirmEnabledAndNamed",true).put("confirmation",confirmation).put("cancelActivatedByKeyboard",true).put("focusReturnedToCard",true).put("focusReturnText",find(focus()){it.text!=null}?.text).put("walletUnchanged",true).put("focusMoves",moves).put("focusTrace",trace))
+                results.put(JSONObject().put("language",language).put("theme",theme).put("renameCancelledByKeyboard",true).put("renameFieldReadByKeyboard",readRenameField).put("renameTrace",renameTrace).put("previewReadByKeyboard",true).put("confirmEnabledAndNamed",true).put("confirmation",confirmation).put("cancelActivatedByKeyboard",true).put("focusReturnedToCard",true).put("focusReturnText",find(focus()){it.text!=null}?.text).put("walletUnchanged",true).put("focusMoves",moves).put("focusTrace",trace))
                 java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
             }
         }finally { assertEquals(original,runBlocking { repo.fingerprint() });scenario.close() }
