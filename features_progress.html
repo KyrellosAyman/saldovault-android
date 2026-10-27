@@ -50,12 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-27T12:01:34.043308+00:00",
+  "updatedAt": "2026-10-27T12:02:30.851551+00:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "Development25 candidate: UX-01 native screens and dialogs",
   "currentTicket": "UX-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "UX-F06 ledger design now has bounded debug emulator acceptance. Final financial110.415/115.314s and deep TalkBack133.889/151.534s pass across four modes at normal/200%, with retained-history recovery,320dp/landscape140% and20 inspected originals.205 JVM reports;lint0errors24warnings. Earlier failures and all independent gates remain. UX-01 returns as the selected unfinished ticket.",
     "Current app ticket: UX-01 / UX-E27 Statistics, still unfinished. Build418 native normal/200% checks and normal Maestro421 pass in scope. Enlarged422 failed with an Android system_server watchdog; retry429 lost the emulator connection. Root cause and clean enlarged-runtime acceptance remain unresolved. This register review adds design work for every feature, including historically verified ones.",
     "One selected app ticket at a time. Keep the selected ticket first, then follow feature/ticket order; blocked work stays last. Each unfinished ticket now has numbered execution steps. Design improvements are required for every feature, with historical functional evidence preserved.",
     "CLEAN-01, FX-03 and JOB-01 are parked as needs verification. Their unfinished scope, failures and historical evidence remain intact; no acceptance result was changed by rearranging.",
@@ -259,7 +260,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F06",
       "name": "Exact ledger and record lifecycle",
-      "implementation": "Ledger ticket criteria accepted; independent gates open",
+      "implementation": "Functional ledger and UX-F06 criteria accepted in scoped emulator builds; independent gates open",
       "code": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
       "summary": "Balanced integer-money records, refunds, splits, corrections and undo, without double income or expense.",
       "tickets": [
@@ -413,7 +414,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F06",
           "title": "Refine exact ledger and record lifecycle UI and journeys",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Lead with amount and account, then category; disclose notes/tags/split details only when needed.",
             "Use compact dated rows and one clear detail/edit/undo path; never hide sign or currency.",
@@ -422,25 +423,50 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F06.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/ux-f06-ledger/baseline-pins.json",
+                "docs/evidence/ux-f06-ledger/hierarchy-red.json",
+                "docs/evidence/ux-f06-ledger/baseline-large3.json"
+              ]
             },
             {
               "id": "UX-F06.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Lead with amount and account, then category; disclose notes/tags/split details only when needed. Use compact dated rows and one clear detail/edit/undo path; never hide sign or currency. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/ux-f06-ledger/pins-delivery.json",
+                "docs/evidence/ux-f06-ledger/final-10-journey.log.json",
+                "docs/evidence/ux-f06-ledger/final-20-journey.log.json",
+                "docs/evidence/ux-f06-ledger/unchanged-final-native-assets.json"
+              ]
             },
             {
               "id": "UX-F06.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/ux-f06-ledger/talkback-deep-normal/summary.json",
+                "docs/evidence/ux-f06-ledger/talkback-deep-large/summary.json",
+                "docs/evidence/ux-f06-ledger/native-action-targets.json",
+                "docs/evidence/ux-f06-ledger/visual-review.json",
+                "docs/evidence/ux-f06-ledger/compact-14.log.json",
+                "docs/evidence/ux-f06-ledger/landscape-14.log.json",
+                "docs/evidence/ux-f06-ledger/postflight-classification.json"
+              ]
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/UX_F06_LEDGER_LIFECYCLE.md",
+            "docs/evidence/ux-f06-ledger/acceptance.json",
+            "docs/evidence/ux-f06-ledger/pins-delivery.json",
+            "docs/evidence/ux-f06-ledger/postflight-classification.json",
+            "docs/evidence/ux-f06-ledger/visual-review.json",
+            "docs/evidence/ux-f06-ledger/native-regression.json"
+          ],
+          "note": "Bounded design acceptance: amount/account-first editor, retained optional drafts, signed compact rows and one detail/correction/reversal path. Nested reversal focus loss and enlarged offscreen errors are reproduced and corrected with a single-dialog confirmation and the shared Field error behavior. Final EN/AR/both-theme normal200% financial checks preserve originals/tags/balances. Deep TalkBack133.889/151.534s exercises78/76 actual evdev shortcuts with focus return and unchanged wallet.20 selected originals inspected;205 JVM reports and lint0errors24warnings. All failures and independent release gates retained.",
+          "scope": "Unpublished development25 debug/API36 x86_64 synthetic AVD. EN/AR, both themes, normal/200% and320dp/landscape140%. Functional LED histories and independent final-release gates retain their original scopes. Exact build/source/APK/test identities are in pins-delivery and retained earlier receipts. Final financial2 cases, recovery1, compact/landscape2 and deep TalkBack2 cases pass;8 prior design and73 unchanged-ledger regression cases keep their pinned scopes."
         }
       ],
       "simplify": "Make everyday recording fast and predictable.",

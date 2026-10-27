@@ -16,6 +16,10 @@ name: Arabic refund returns the remaining food amount
 - tapOn: المبلغ · EGP
 - inputText: '2.22'
 - pressKey: enter
+- scrollUntilVisible:
+    element: تفاصيل إضافية
+    direction: DOWN
+- tapOn: تفاصيل إضافية
 - tapOn: التاجر أو ملاحظة
 - inputText: LED02 remaining
 - pressKey: enter
@@ -31,6 +35,7 @@ name: Arabic refund returns the remaining food amount
 - assertNotVisible: التاجر أو ملاحظة
 - assertVisible: LED02 remaining
 - tapOn: LED02 remaining
+- tapOn: تفاصيل إضافية
 - assertVisible: 'Food & dining · .*-2\.22 EGP.*'
 - assertVisible: Returns
 - takeScreenshot: ${ARTIFACT_DIR}/ar-remaining-refund-record

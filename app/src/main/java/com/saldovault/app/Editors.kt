@@ -47,6 +47,7 @@ import java.util.UUID
     var note by rememberSaveable { mutableStateOf(original?.note?:"") }
     var tags by rememberSaveable { mutableStateOf(original?.let { s.tags(it.id).joinToString(", ") }?:"") }
     var reason by rememberSaveable { mutableStateOf("") }
+    var details by rememberSaveable { mutableStateOf(original!=null) }
     var saveError by rememberSaveable { mutableStateOf<String?>(null) };val arabic=LocalArabic.current
     val zone=s.homeZone()
     var date by rememberSaveable { mutableStateOf(original?.occurredAt?.atZone(zone)?.toLocalDate()?.toString()?:LocalDate.now(zone).toString()) }
@@ -61,14 +62,17 @@ import java.util.UUID
         if(original==null)model.repo.postPayment(account,category,value.minor,EntryKind.valueOf(kind),text,at,key=entryKey,tags=parsedTags)
         else model.repo.correctPayment(original.id,account,category,value.minor,EntryKind.valueOf(kind),text,at,reason,entryKey,parsedTags)
     }},error=saveError) {
-        Choice(tr("Type","النوع"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","استرداد"))){kind=it;saveError=null}
-        Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it;saveError=null}
         Field(tr("Amount","المبلغ")+" · "+(s.accounts.firstOrNull { it.id==account }?.currency?:""),amount,{amount=it;saveError=null},numeric=true)
-        Field(tr("Merchant or note","التاجر أو ملاحظة"),note,{note=it;saveError=null})
+        Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it;saveError=null}
+        Choice(tr("Type","النوع"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","استرداد"))){kind=it;saveError=null}
         if(kind!="INCOME")Choice(tr("Category","الفئة"),category,categoryOptions(s,original!=null||kind=="REFUND")){category=it;saveError=null}
-        Field(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it;saveError=null})
-        Field(tr("Tags · optional · comma separated","وسوم · اختياري · مفصولة بفاصلة"),tags,{tags=it;saveError=null})
         if(original!=null){Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it;saveError=null});Caption(tr("The original stays in history. The reversal and corrected record save together.","يظل الأصل في التاريخ. يُحفظ العكس والقيد الصحيح معاً."))}
+        TextButton(onClick={details=!details}){Text(if(details)tr("Fewer details","تفاصيل أقل")else tr("More details","تفاصيل إضافية"))}
+        if(details) {
+            Field(tr("Merchant or note","التاجر أو ملاحظة"),note,{note=it;saveError=null})
+            Field(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it;saveError=null})
+            Field(tr("Tags · optional · comma separated","وسوم · اختياري · مفصولة بفاصلة"),tags,{tags=it;saveError=null})
+        }
     }
 }
 @Composable fun TransferEditor(s:VaultState,model:VaultModel,close:()->Unit) {

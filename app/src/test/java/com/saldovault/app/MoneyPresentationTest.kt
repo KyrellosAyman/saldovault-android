@@ -6,6 +6,18 @@ import org.junit.Test
 import java.text.Bidi
 
 class MoneyPresentationTest {
+    @Test fun recordAmountsRetainExplicitSignsInsideDirectionIsolation() {
+        Currency.entries.forEach { currency->
+            assertEquals("\u2066+25 ${currency.name}\u2069",money(2500,currency,signed=true))
+            assertEquals("\u2066-25.5 ${currency.name}\u2069",money(-2550,currency,signed=true))
+            assertEquals("\u20660 ${currency.name}\u2069",money(0,currency,signed=true))
+            assertEquals("\u2066-92233720368547758.08 ${currency.name}\u2069",money(Long.MIN_VALUE,currency,signed=true))
+            val text="الرصيد "+money(2500,currency,signed=true)
+            val bidi=Bidi(text,Bidi.DIRECTION_RIGHT_TO_LEFT)
+            assertEquals(0,bidi.getLevelAt(text.indexOf('+'))%2)
+            assertEquals(bidi.getLevelAt(text.indexOf('+')),bidi.getLevelAt(text.indexOf(currency.name)))
+        }
+    }
     @Test fun minimumLiabilityDebtRetainsExactPositiveMagnitude() {
         val debt=java.math.BigInteger.valueOf(Long.MIN_VALUE).negate()
         Currency.entries.forEach { currency->assertEquals("\u206692233720368547758.08 ${currency.name}\u2069",money(debt,currency)) }

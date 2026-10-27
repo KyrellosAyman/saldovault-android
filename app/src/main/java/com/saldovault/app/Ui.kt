@@ -71,7 +71,7 @@ internal val LocalBusy=staticCompositionLocalOf { false }
 internal val LocalArabic=staticCompositionLocalOf { false }
 @Composable fun tr(en:String,ar:String)=if(LocalArabic.current)ar else en
 // Isolate the complete native amount so signs/currency stay LTR inside Arabic paragraphs.
-internal fun money(minor:Long,c:Currency)="\u2066${BigDecimal.valueOf(minor,2).stripTrailingZeros().toPlainString()} ${c.name}\u2069"
+internal fun money(minor:Long,c:Currency,signed:Boolean=false)="\u2066${if(signed&&minor>0)"+"else""}${BigDecimal.valueOf(minor,2).stripTrailingZeros().toPlainString()} ${c.name}\u2069"
 internal fun money(minor:java.math.BigInteger,c:Currency)="\u2066${BigDecimal(minor,2).stripTrailingZeros().toPlainString()} ${c.name}\u2069"
 internal fun displayDateTime(at:Instant,zone:ZoneId,arabic:Boolean):String =
     DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM,java.time.format.FormatStyle.SHORT)
@@ -322,17 +322,18 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
 @Composable internal fun EntryCard(s:VaultState,e:JournalEntry,onSelect:(()->Unit)?=null) {
     val ids=s.userAccounts().map { it.id }.toSet()
     val category=s.categoryRows().firstOrNull { c->e.postings.any { it.accountId.startsWith("${c.id}:") } }
-    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().then(if(onSelect!=null)Modifier.clickable(onClick=onSelect)else Modifier)) {
+    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().testTag("entry-${e.id}").then(if(onSelect!=null)Modifier.heightIn(min=48.dp).clickable(role=Role.Button,onClick=onSelect)else Modifier)) {
         Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             if(category!=null)CategoryIcon(category,s)
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                Text(e.note.ifBlank { e.kind.name },style=MaterialTheme.typography.titleSmall)
-                Caption(e.postings.filter { it.accountId in ids }.joinToString(" · "){p->s.accounts.first { it.id==p.accountId }.name})
-                if(s.tags(e.id).isNotEmpty())Caption(s.tags(e.id).joinToString(" · "){"#$it"})
-            }
-            Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                e.postings.filter { it.accountId in ids }.forEach { p->Text(money(p.signedMinor,p.currency),style=MaterialTheme.typography.titleSmall,color=when(e.kind){EntryKind.EXPENSE->MaterialTheme.colorScheme.error;EntryKind.INCOME->MaterialTheme.colorScheme.secondary;else->MaterialTheme.colorScheme.onSurface}) }
-                Caption(e.occurredAt.atZone(s.homeZone()).toLocalDate().toString())
+                e.postings.filter { it.accountId in ids }.forEach { p->
+                    FlowRow(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                        Text(money(p.signedMinor,p.currency,signed=true),style=MaterialTheme.typography.titleMedium,color=when { p.signedMinor<0->MaterialTheme.colorScheme.error;p.signedMinor>0->MaterialTheme.colorScheme.secondary;else->MaterialTheme.colorScheme.onSurface })
+                        Text(s.accounts.first { it.id==p.accountId }.name,style=MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                Caption(listOfNotNull(category?.let { categoryName(it,LocalArabic.current) },e.occurredAt.atZone(s.homeZone()).toLocalDate().toString()).joinToString(" · "))
+                Text(e.note.ifBlank { e.kind.name },style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
         }
     }
