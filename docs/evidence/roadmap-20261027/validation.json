@@ -1,0 +1,75 @@
+{
+  "time": "2026-10-27T06:15:46.610891+00:00",
+  "baseHead": "af26a98b7dadb9748803c403a9634b71a32f0d0c",
+  "scope": "Roadmap UI and dependency validation only",
+  "unchangedTicketObjects": 155,
+  "stages": 4,
+  "lanes": 6,
+  "featureDependencyEdges": 47,
+  "savedAndServedSha256": "1622f485dc5a3e92a6b5b4da30a8f328a4a09fcd657394ec97739c9d0ad31fca",
+  "checks": [
+    {
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/check_feature_progress.py"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"features\": 27,\n  \"tickets\": 155,\n  \"statuses\": {\n    \"verified\": 48,\n    \"queued\": 53,\n    \"active\": 1,\n    \"finding\": 7,\n    \"review\": 37,\n    \"blocked\": 9\n  },\n  \"references\": 1261,\n  \"executionSteps\": 318,\n  \"roadmapLanes\": 6,\n  \"dependencyEdges\": 47\n}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/test_feature_progress.py"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.420s\n\nOK\n"
+    },
+    {
+      "command": [
+        "node",
+        "scripts/check_feature_progress.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "{\"featureStates\":{\"done\":0,\"working\":1,\"unfinished\":26},\"ruleControls\":8,\"queueControls\":7,\"designScopes\":27,\"current\":\"UX-01\",\"remaining\":107}\n",
+      "stderr": ""
+    }
+  ],
+  "browserChecks": [
+    "Budget shows CAT-01 and FX-04 pending inputs",
+    "CAT-01 prerequisite link expands and focuses its visible ticket",
+    "Voice shows PERM-03 verified plus MODEL-01/NLU-03 pending",
+    "Drive and final delivery preserve external gate labels",
+    "Keyboard Enter opens/closes parallel rules",
+    "Final light/dark layouts render; expanded lane does not stretch closed neighbor",
+    "390x844 override produces375px client/scroll width with no horizontal overflow; override restored",
+    "No console errors returned"
+  ],
+  "screenshots": [
+    {
+      "file": "overview-dark.jpg",
+      "bytes": 116083,
+      "sha256": "9f739ffae0e7ffb393aefd623fe362441f6afdafee2a4374fd3b691548336012"
+    },
+    {
+      "file": "capture-light.jpg",
+      "bytes": 117062,
+      "sha256": "8a2e7a573b443d7236c05ca5b0c70c5b3474a320ab79b8882e71691f3bacbf97"
+    },
+    {
+      "file": "narrow-light.jpg",
+      "bytes": 48184,
+      "sha256": "d83792d5234540e97df398a30d1d807873b06aba9f78bd76d34ce88df71dd15c"
+    }
+  ],
+  "limits": [
+    "No Android APK/runtime changes or acceptance",
+    "Integration prerequisites are a planned dependency graph; current final-candidate revalidation is still required",
+    "No concurrent jobs or agents launched"
+  ]
+}

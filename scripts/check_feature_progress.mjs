@@ -37,4 +37,11 @@ for (const row of data.features) {
   }
 }
 assert.ok(!html.includes('Completely done'), 'Do not present scoped evidence as unconditional completion');
+const inputsSource = html.match(/^function pendingInputs\(.*$/m)?.[0];
+assert.ok(inputsSource, 'Missing prerequisite state rule');
+const pending = runInNewContext(`(${inputsSource})`);
+assert.equal(pending({roadmap:{requires:[]}}, []).length, 0);
+assert.equal(pending({roadmap:{requires:['v','q','absent']}}, [{tickets:[{id:'v',status:'verified'},{id:'q',status:'queued'}]}]).join(','), 'q,absent');
+assert.equal(pending(data.features.find(f=>f.id==='F01'), data.features).length, 0);
+assert.ok(pending(data.features.find(f=>f.id==='F27'), data.features).includes('QA-MATRIX-02'));
 console.log(JSON.stringify({featureStates: counts, ruleControls: 8, queueControls: 7, designScopes: data.features.length, current: data.currentTicket ?? null, remaining: actual.length}));

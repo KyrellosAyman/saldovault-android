@@ -1,6 +1,9 @@
 # Feature tracking
 
 
+Roadmap update,27October2026: four stages and six lanes now map all27 features to exact integration prerequisites, independent parallel work and downstream consumers. The existing155 ticket objects/statuses and318 steps are unchanged. See the HTML roadmap and [execution rules](IMPLEMENTATION_ORDER.md). Parallel preparation is not a claim that jobs are running or that feature acceptance passed.
+
+
 Current review: [26 October feature/design coverage](FEATURE_REVIEW_20261026.md). All27 features now have a design owner.128 original tickets and48 scoped verified objects are unchanged;26 unverified design tickets and REL-NEXT bring the register to155 tickets,107 unfinished, with318 numbered execution steps. New design requirements mean no whole feature is fully verified yet; this does not invalidate its older functional passes. The selected active ticket stays first, then feature order, with blockers last. Each new step needs evidence before verification; shared delivery/design criteria apply without duplicating boilerplate. The historical entries below retain their original counts and build scopes.
 
 

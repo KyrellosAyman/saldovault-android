@@ -75,9 +75,36 @@ def check():
         target = (root / path).resolve()
         if not target.is_relative_to(root) or not target.is_file():
             raise ValueError(f"Invalid or missing reference: {path}")
+    roadmap = data["roadmap"]
+    lanes = [lane["id"] for lane in roadmap["lanes"]]
+    if len(lanes) != len(set(lanes)) or not roadmap["stages"] or not roadmap["parallelRules"]:
+        raise ValueError("Invalid roadmap lanes/stages/rules")
+    owners = {t["id"]: f["id"] for f in features for t in f["tickets"]}
+    graph = {}
+    for feature in features:
+        plan = feature["roadmap"]
+        if plan["lane"] not in lanes or not plan["reason"] or not plan["parallel"]:
+            raise ValueError(f"Invalid roadmap feature: {feature['id']}")
+        if len(plan["requires"]) != len(set(plan["requires"])) or not set(plan["requires"]) <= ticket_ids:
+            raise ValueError(f"Invalid roadmap prerequisite: {feature['id']}")
+        graph[feature["id"]] = {owners[t] for t in plan["requires"]}
+    visiting, visited = set(), set()
+    def visit(node):
+        if node in visiting:
+            raise ValueError(f"Roadmap dependency cycle at {node}")
+        if node in visited:
+            return
+        visiting.add(node)
+        for parent in graph[node]:
+            visit(parent)
+        visiting.remove(node)
+        visited.add(node)
+    for node in graph:
+        visit(node)
     print(json.dumps({"features": len(features), "tickets": len(tickets),
                       "statuses": dict(Counter(t["status"] for t in tickets)),
-                      "references": len(set(paths)), "executionSteps": len(steps)}, indent=2))
+                      "references": len(set(paths)), "executionSteps": len(steps),
+                      "roadmapLanes": len(lanes), "dependencyEdges": sum(map(len, graph.values()))}, indent=2))
 
 
 if __name__ == "__main__":

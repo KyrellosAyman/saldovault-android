@@ -43,6 +43,15 @@ class FeatureProgressChecks(unittest.TestCase):
     def test_missing_shared_acceptance(self):
         self.rejected(lambda d, t: d["review"].update(designAcceptance=[]), "Missing shared review")
 
+    def test_unknown_roadmap_prerequisite(self):
+        self.rejected(lambda d, t: d["features"][0]["roadmap"].update(requires=["missing"]), "Invalid roadmap prerequisite")
+
+    def test_roadmap_cycle(self):
+        self.rejected(lambda d, t: d["features"][0]["roadmap"].update(requires=["LED-01"]), "dependency cycle")
+
+    def test_unknown_roadmap_lane(self):
+        self.rejected(lambda d, t: d["features"][0]["roadmap"].update(lane="missing"), "Invalid roadmap feature")
+
 
 if __name__ == "__main__":
     unittest.main()

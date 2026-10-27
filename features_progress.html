@@ -18,6 +18,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 @media(max-width:760px){.shell{display:block}.sidebar{display:none}main{padding:1rem}.masthead{display:block}.head-actions{margin-top:1rem}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.feature>summary{padding:.8rem}.feature-body{padding:.7rem}.ticket>summary{grid-template-columns:5.7rem minmax(0,1fr)}.ticket>summary .badge{grid-column:2}.ticket-body{padding-left:.2rem}.filters{grid-template-columns:1fr 1fr}.filters button{grid-column:1/-1}.ticket-title{overflow-wrap:anywhere}.release-strip{align-items:flex-start}}
 .queue{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);margin-bottom:.65rem}.queue>summary{display:flex;align-items:center;gap:.8rem;padding:1rem;cursor:pointer;list-style:none}.queue>summary::after{content:'+';margin-left:auto;color:var(--gold)}.queue[open]>summary::after{content:'−'}
 #executionQueue{padding:.6rem 1rem .6rem 2.5rem}#executionQueue a{display:block;min-height:44px;padding:.55rem 0}
+.roadmap{margin:1rem 0 1.3rem}.roadmap>p{color:var(--muted);font-size:.8rem}.roadmap-stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;margin:.8rem 0;padding:0;list-style:none}.roadmap-stages li{border-top:2px solid var(--gold);padding:.65rem .2rem;font-size:.77rem}.roadmap-stages strong{display:block;margin-bottom:.3rem}.roadmap-lanes{display:grid;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.roadmap-lanes .queue{margin:0}.roadmap-item{border-top:1px solid var(--line);padding:.75rem 0;font-size:.77rem}.roadmap-item p{margin:.25rem 0}.roadmap-links{display:flex;flex-wrap:wrap;gap:.3rem .8rem}.roadmap-links a{display:inline-flex;align-items:center;min-height:36px}.roadmap-status{font-size:.7rem;color:var(--muted)}.roadmap-rules{margin-top:.8rem;font-size:.8rem}.roadmap-rules summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.roadmap-rules li{margin:.4rem 0}
+@media(max-width:760px){.roadmap-stages,.roadmap-lanes{grid-template-columns:1fr}.roadmap-stages{gap:0}.roadmap-lanes .feature-state{display:block}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media print{.sidebar,.filters,.tools,.head-actions{display:none}.shell{display:block}main{padding:0}:root{--bg:#fff;--panel:#fff;--raised:#fff;--text:#111;--muted:#444;--line:#bbb;--gold:#725010}body{font-size:10pt}.feature,.ticket{break-inside:avoid}}
 </style>
@@ -35,6 +37,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
   <div class="release-strip"><strong id="releaseIdentity"></strong><span id="workingIdentity"></span><span>Final release withheld</span><span>Emulator-only acceptance</span></div>
   <div class="stats" aria-label="Ticket totals"><div class="stat"><strong id="featureCount">0</strong><span>Required features</span></div><div class="stat"><strong id="verifiedCount">0</strong><span>Verified tickets</span><small>Only within their stated scope</small></div><div class="stat"><strong id="openCount">0</strong><span>Unfinished tickets</span><small>Includes verification and blockers</small></div><div class="stat"><strong id="blockedCount">0</strong><span>External blockers</span></div></div>
   <section class="release-strip" aria-label="Whole-feature progress"><strong id="featureCompletion"></strong><span id="featureFocus"></span><span>Historical functional checks, design acceptance and final-release readiness are separate.</span></section>
+  <section class="roadmap" aria-labelledby="roadmap-title"><h2 id="roadmap-title">Roadmap and parallel work</h2><p id="roadmapSummary"></p><ol class="roadmap-stages" id="roadmapStages"></ol><div class="roadmap-lanes" id="roadmapLanes"></div><details class="roadmap-rules"><summary>What can run together, and what must wait</summary><ul id="parallelRules"></ul></details></section>
   <details class="queue" id="review-contract"><summary><div class="feature-heading"><h2>Delivery and design checklist</h2><p>Small steps, all features, no inherited release claims</p></div></summary><div class="feature-body"><p id="reviewSummary"></p><h3>Keep the product simple</h3><ul id="simplifications"></ul><h3>Every ticket</h3><ol id="definitionOfDone"></ol><h3>Native UI/UX acceptance</h3><ol id="designAcceptance"></ol><p id="releaseBoundary" class="note"></p></div></details>
   <details class="queue" id="execution-order"><summary><div class="feature-heading"><h2>Ticket order</h2><p id="queueNext"></p></div><span class="feature-state" id="queueCount"></span></summary><ol id="executionQueue" class="feature-body"></ol></details>
   <div class="snapshot"><section><h2>Current work</h2><ul id="currentWork"></ul></section><section><h2>Latest evidence</h2><ul id="latestChecks"></ul><details><summary>Earlier evidence</summary><ul id="earlierChecks"></ul></details><p class="muted">Counts are checks, not a percentage of product completeness.</p></section></div>
@@ -47,7 +50,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-26T20:42:10+00:00",
+  "updatedAt": "2026-10-26T21:10:46+00:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "Development25 candidate: UX-01 native screens and dialogs",
   "currentTicket": "UX-01",
@@ -245,7 +248,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Make balances and account identity easy to scan.",
-      "designTicket": "UX-F05"
+      "designTicket": "UX-F05",
+      "roadmap": {
+        "lane": "finance",
+        "requires": [],
+        "reason": "Account identity and native opening balances are the starting contract.",
+        "parallel": "Review account hierarchy and reconciliation copy; reuse ACC-01–03 evidence where its exact scope applies."
+      }
     },
     {
       "id": "F06",
@@ -435,7 +444,15 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Make everyday recording fast and predictable.",
-      "designTicket": "UX-F06"
+      "designTicket": "UX-F06",
+      "roadmap": {
+        "lane": "finance",
+        "requires": [
+          "ACC-01"
+        ],
+        "reason": "Postings require stable accounts and exact opening balances.",
+        "parallel": "Review entry forms and prepare ledger fixtures while account styling proceeds."
+      }
     },
     {
       "id": "F07",
@@ -533,7 +550,16 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Separate what is owed from what is due.",
-      "designTicket": "UX-F07"
+      "designTicket": "UX-F07",
+      "roadmap": {
+        "lane": "finance",
+        "requires": [
+          "LED-01",
+          "ACC-02"
+        ],
+        "reason": "Repayments need transfer accounting and unambiguous card mapping.",
+        "parallel": "Design debt/statement/due layouts and allocation fixtures independently."
+      }
     },
     {
       "id": "F08",
@@ -629,7 +655,15 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Explain duplicates and evidence links in plain language.",
-      "designTicket": "UX-F08"
+      "designTicket": "UX-F08",
+      "roadmap": {
+        "lane": "finance",
+        "requires": [
+          "LED-03"
+        ],
+        "reason": "Linking and undo must preserve replay-safe journal identity.",
+        "parallel": "Review match explanations and duplicate fixtures independently of layout work."
+      }
     },
     {
       "id": "F04",
@@ -757,7 +791,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Let a new user reach a useful ledger quickly.",
-      "designTicket": "UX-F04"
+      "designTicket": "UX-F04",
+      "roadmap": {
+        "lane": "experience",
+        "requires": [],
+        "reason": "Manual-first setup and refusal handling can be checked without capture or cloud.",
+        "parallel": "Review onboarding and denial journeys independently from finance calculations."
+      }
     },
     {
       "id": "F01",
@@ -1346,7 +1386,15 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Use one compact visual language across the native shell.",
-      "designTicket": "UX-01"
+      "designTicket": "UX-01",
+      "roadmap": {
+        "lane": "experience",
+        "requires": [
+          "PERM-02"
+        ],
+        "reason": "Shared navigation must preserve the original route after permission/settings returns.",
+        "parallel": "Finish the current Statistics slice; audit shared components one surface at a time. Whole UX-01 closes after the feature design passes."
+      }
     },
     {
       "id": "F02",
@@ -1537,7 +1585,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Make English and Arabic equally natural.",
-      "designTicket": "UX-F02"
+      "designTicket": "UX-F02",
+      "roadmap": {
+        "lane": "experience",
+        "requires": [],
+        "reason": "Translation and mixed-direction review can start from the existing screens.",
+        "parallel": "Audit strings and Arabic examples alongside design; serialize edits to shared Ui.kt and resources."
+      }
     },
     {
       "id": "F03",
@@ -1681,7 +1735,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Make the compact layout readable and operable.",
-      "designTicket": "UX-F03"
+      "designTicket": "UX-F03",
+      "roadmap": {
+        "lane": "experience",
+        "requires": [],
+        "reason": "Accessibility can be reviewed now; rerun affected controls after UI changes land.",
+        "parallel": "Prepare contrast and focus findings in parallel; use the emulator exclusively for TalkBack/keyboard runs."
+      }
     },
     {
       "id": "F14",
@@ -1937,7 +1997,15 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Make category organization fast and personal.",
-      "designTicket": "UX-F14"
+      "designTicket": "UX-F14",
+      "roadmap": {
+        "lane": "finance",
+        "requires": [
+          "LED-02"
+        ],
+        "reason": "Category revisions must preserve posted splits and historical references.",
+        "parallel": "Audit icons, image states and vocabulary fixtures; coordinate shared category/editor files."
+      }
     },
     {
       "id": "F15",
@@ -2159,7 +2227,15 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Explain exchange-rate effects with little reading.",
-      "designTicket": "UX-F15"
+      "designTicket": "UX-F15",
+      "roadmap": {
+        "lane": "finance",
+        "requires": [
+          "LED-01"
+        ],
+        "reason": "FX must preserve native amounts and balanced cross-currency postings.",
+        "parallel": "Prepare exact-rate, day-rollover and offline cases while category design proceeds."
+      }
     },
     {
       "id": "F16",
@@ -2347,7 +2423,16 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Separate upcoming obligations from actual payments.",
-      "designTicket": "UX-F16"
+      "designTicket": "UX-F16",
+      "roadmap": {
+        "lane": "finance",
+        "requires": [
+          "FX-02",
+          "LINK-03"
+        ],
+        "reason": "Payment matching needs exact transfer/fee handling and safe event linkage.",
+        "parallel": "Table-test recurrence dates and design due/partial states before integration."
+      }
     },
     {
       "id": "F17",
@@ -2477,7 +2562,16 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Make budget decisions visible at a glance.",
-      "designTicket": "UX-F17"
+      "designTicket": "UX-F17",
+      "roadmap": {
+        "lane": "finance",
+        "requires": [
+          "CAT-01",
+          "FX-04"
+        ],
+        "reason": "Budgets require stable categories and defined historical/missing-rate behavior.",
+        "parallel": "Design spent/remaining charts and fixed ledger fixtures while recurrence is tested."
+      }
     },
     {
       "id": "F18",
@@ -2607,7 +2701,16 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Show goal progress without overstating available money.",
-      "designTicket": "UX-F18"
+      "designTicket": "UX-F18",
+      "roadmap": {
+        "lane": "finance",
+        "requires": [
+          "LED-01",
+          "FX-04"
+        ],
+        "reason": "Goals/history must reconcile native ledger balances and historical valuation gaps.",
+        "parallel": "Review goal allocation and history labels separately from budget layout."
+      }
     },
     {
       "id": "F19",
@@ -2739,7 +2842,16 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Keep advanced wealth tools out of daily entry.",
-      "designTicket": "UX-F19"
+      "designTicket": "UX-F19",
+      "roadmap": {
+        "lane": "finance",
+        "requires": [
+          "LED-02",
+          "FX-02"
+        ],
+        "reason": "Valuations and receivables need reversible postings and exact currency treatment.",
+        "parallel": "Audit existing representation and sketch short advanced editors without changing the ledger contract."
+      }
     },
     {
       "id": "F20",
@@ -2885,7 +2997,17 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Put report results before report controls.",
-      "designTicket": "UX-F20"
+      "designTicket": "UX-F20",
+      "roadmap": {
+        "lane": "finance",
+        "requires": [
+          "FX-04",
+          "HIST-01",
+          "BUD-01"
+        ],
+        "reason": "Combined reports require agreed historical rates, closing balances and budget scope.",
+        "parallel": "CSV parser fixtures, Arabic PDF layout and standalone report design can proceed independently."
+      }
     },
     {
       "id": "F13",
@@ -3052,7 +3174,17 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Use one Review inbox for every capture source.",
-      "designTicket": "UX-F13"
+      "designTicket": "UX-F13",
+      "roadmap": {
+        "lane": "capture",
+        "requires": [
+          "LED-03",
+          "LINK-01",
+          "CAT-03"
+        ],
+        "reason": "Review/learning needs stable save identity, source replay and category vocabulary.",
+        "parallel": "Create held-out intent/field fixtures and review missing-field UX before parser integration."
+      }
     },
     {
       "id": "F09",
@@ -3251,7 +3383,17 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Keep SMS setup and review unobtrusive.",
-      "designTicket": "UX-F09"
+      "designTicket": "UX-F09",
+      "roadmap": {
+        "lane": "capture",
+        "requires": [
+          "PERM-03",
+          "NLU-03",
+          "LINK-01"
+        ],
+        "reason": "SMS posting needs permission recovery, safe confirmation and replay protection.",
+        "parallel": "Prepare sanitized held-out bank templates and parser checks without touching provider data."
+      }
     },
     {
       "id": "F11",
@@ -3397,7 +3539,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Make bundled speech usable without a download wizard.",
-      "designTicket": "UX-F11"
+      "designTicket": "UX-F11",
+      "roadmap": {
+        "lane": "capture",
+        "requires": [],
+        "reason": "Bundled model inspection and native readiness have no cloud or finance dependency.",
+        "parallel": "Audit payload/license pins and backend support while financial fixtures are prepared."
+      }
     },
     {
       "id": "F12",
@@ -3591,7 +3739,15 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Communicate speech uncertainty without false confidence.",
-      "designTicket": "UX-F12"
+      "designTicket": "UX-F12",
+      "roadmap": {
+        "lane": "capture",
+        "requires": [
+          "MODEL-01"
+        ],
+        "reason": "Paired recognition results need a pinned APK with real native model execution.",
+        "parallel": "Prepare licensed mixed-language corpus, independent references and scorer controls before benchmarking."
+      }
     },
     {
       "id": "F10",
@@ -3764,7 +3920,17 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Make the diary feel like a recorder, not a setup form.",
-      "designTicket": "UX-F10"
+      "designTicket": "UX-F10",
+      "roadmap": {
+        "lane": "capture",
+        "requires": [
+          "PERM-03",
+          "MODEL-01",
+          "NLU-03"
+        ],
+        "reason": "End-to-end diary needs safe microphone lifecycle, real inference and review-only confirmation.",
+        "parallel": "Test encrypted segment lifecycle and design recorder states separately from heavy inference."
+      }
     },
     {
       "id": "F21",
@@ -3968,7 +4134,16 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Make recovery understandable before a problem occurs.",
-      "designTicket": "UX-F21"
+      "designTicket": "UX-F21",
+      "roadmap": {
+        "lane": "recovery",
+        "requires": [
+          "LED-04",
+          "SEC-02"
+        ],
+        "reason": "Recovery must preserve concurrent writes and refuse replacing keys over an existing wallet.",
+        "parallel": "Prepare archive corruption/format fixtures and recovery copy; isolate destructive fault tests from the main QA wallet."
+      }
     },
     {
       "id": "F23",
@@ -4514,7 +4689,16 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Make interrupted backups recoverable without technical jargon.",
-      "designTicket": "UX-F23"
+      "designTicket": "UX-F23",
+      "roadmap": {
+        "lane": "recovery",
+        "requires": [
+          "BKP-01",
+          "BKP-04"
+        ],
+        "reason": "Staging cleanup/resume requires defined export ownership and atomic restore boundaries.",
+        "parallel": "Audit checkpoint/orphan ownership with fake transport and isolated staging fixtures."
+      }
     },
     {
       "id": "F24",
@@ -4712,7 +4896,15 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Make privacy controls clear and predictable.",
-      "designTicket": "UX-F24"
+      "designTicket": "UX-F24",
+      "roadmap": {
+        "lane": "recovery",
+        "requires": [
+          "LED-04"
+        ],
+        "reason": "Key-loss and durability faults require guarded concurrent-write fixtures.",
+        "parallel": "Review logs/network/privacy and lock return without changing backup framing."
+      }
     },
     {
       "id": "F25",
@@ -5016,7 +5208,16 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Keep background settings and feedback quiet.",
-      "designTicket": "UX-F25"
+      "designTicket": "UX-F25",
+      "roadmap": {
+        "lane": "services",
+        "requires": [
+          "REC-02",
+          "QA-09C"
+        ],
+        "reason": "Schedules need stable occurrence identity and backup epoch/account guards.",
+        "parallel": "Audit notification copy, dependency licenses and cadence tables alongside recovery work."
+      }
     },
     {
       "id": "F22",
@@ -5180,7 +5381,18 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Make Drive backup a small optional connection flow.",
-      "designTicket": "UX-F22"
+      "designTicket": "UX-F22",
+      "roadmap": {
+        "lane": "services",
+        "requires": [
+          "BKP-03",
+          "QA-09A",
+          "QA-09C",
+          "SEC-03"
+        ],
+        "reason": "Live Drive needs portable recovery, resumable upload, account guards and privacy review.",
+        "parallel": "Validate configuration and fake contracts now. Owner-controlled OAuth and genuine live account tests remain last/external."
+      }
     },
     {
       "id": "F26",
@@ -5341,7 +5553,23 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Review the real product, including completed features.",
-      "designTicket": "UX-F26"
+      "designTicket": "UX-F26",
+      "roadmap": {
+        "lane": "delivery",
+        "requires": [
+          "UX-01",
+          "L10N-01",
+          "A11Y-01",
+          "REP-01",
+          "NLU-03",
+          "VOICE-03",
+          "BKP-04",
+          "QA-05D",
+          "MODEL-03"
+        ],
+        "reason": "Full candidate QA combines UI, money, capture, recovery, live Drive and hardware inputs.",
+        "parallel": "Maintain the phased test matrix and review missing coverage now; run final integrated suites only after fixes are merged."
+      }
     },
     {
       "id": "F27",
@@ -5590,7 +5818,17 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         }
       ],
       "simplify": "Make installation and release status unambiguous.",
-      "designTicket": "UX-F27"
+      "designTicket": "UX-F27",
+      "roadmap": {
+        "lane": "delivery",
+        "requires": [
+          "QA-MATRIX-01",
+          "QA-MATRIX-02",
+          "PERF-01"
+        ],
+        "reason": "Final delivery needs current integrated regression, compatibility and performance evidence.",
+        "parallel": "Prepare release notes and signer/package checks now. REL-NEXT may deliver a qualified TEST earlier; REL-FINAL still requires every mandatory gate."
+      }
     }
   ],
   "review": {
@@ -5621,6 +5859,67 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
       "Do not add a user-facing settings screen for QA, GPU diagnostics or release engineering. Improve the existing flow and its delivery artifacts."
     ],
     "releaseBoundary": "Scoped functional checks, a UI/UX pass and deployment readiness are different. No feature is newly accepted by this review. Live native Google, restricted SMS installation, representative ARM/low-memory/16KB runtime and long hardware speech remain independent blocked gates. No 100% accuracy or production-ready claim is supported."
+  },
+  "roadmap": {
+    "summary": "Follow the dependency paths below for integration. Independent fixtures, design reviews and bounded code changes can proceed in parallel; final acceptance waits for the named contracts. A historical input pass is scoped evidence, not proof that the whole feature is finished.",
+    "stages": [
+      {
+        "name": "1. Stabilize foundations",
+        "detail": "Accounts → exact ledger → repayments and evidence. First-run access and model inspection can proceed alongside them."
+      },
+      {
+        "name": "2. Develop independent branches",
+        "detail": "Finance, native experience, capture, recovery and service preparation. Use each feature’s prerequisite links before joining the branches."
+      },
+      {
+        "name": "3. Integrate and qualify",
+        "detail": "Combine the changed flows, complete live/service and hardware gates, then run current-candidate QA. A labelled TEST can ship earlier under REL-NEXT."
+      },
+      {
+        "name": "4. Final delivery",
+        "detail": "Freeze the candidate, verify signed update and independent recovery, and close every mandatory gate before REL-FINAL."
+      }
+    ],
+    "lanes": [
+      {
+        "id": "finance",
+        "name": "Money and reports",
+        "boundary": "Independent finance fixtures can run alongside UX/corpus work. Serialize shared PersonalLedger/VaultRepository and schema edits."
+      },
+      {
+        "id": "experience",
+        "name": "Native UI, language and accessibility",
+        "boundary": "Review different screens in parallel. One owner edits shared Ui.kt, MainActivity, theme or string resources at a time; recheck affected screens afterward."
+      },
+      {
+        "id": "capture",
+        "name": "SMS, Review and speech",
+        "boundary": "Corpus/scoring and SMS fixtures can progress separately. Coordinate CaptureService contracts; only one heavy model benchmark or build at a time."
+      },
+      {
+        "id": "recovery",
+        "name": "Recovery and privacy",
+        "boundary": "Archive fixtures and privacy review are independent. Serialize key, backup-format, restore-lock and cleanup changes; fault tests need isolated synthetic wallets."
+      },
+      {
+        "id": "services",
+        "name": "Schedules and Drive",
+        "boundary": "Prepare cadence tests and native OAuth configuration alongside other lanes. Account switching, upload/pruning and schedule generations need coordinated integration."
+      },
+      {
+        "id": "delivery",
+        "name": "Integrated QA and delivery",
+        "boundary": "Prepare coverage/release notes early. Freeze and qualify one candidate at a time; signing, update/recovery and publishing remain sequential."
+      }
+    ],
+    "parallelRules": [
+      "Parallel means independent work can be assigned, not that jobs have been started. The existing ticket queue still has one selected active ticket; update ownership/status explicitly before concurrent implementation.",
+      "Safe pairing now: screen review or Arabic copy audit + mixed-language corpus/scorer preparation + pure financial/archive fixture work, with non-overlapping files and stable interfaces.",
+      "One controller owns the emulator and its synthetic wallet at a time. Never overlap Maestro, instrumentation, permission changes, restores, process-kill tests or model benchmarks on the same target.",
+      "On this host, serialize heavy Gradle builds, inference benchmarks and long sessions. GPU rendering does not move JVM/build memory into VRAM, and Arabic inference uses CPU unless a supported backend is verified.",
+      "Keep shared-file edits and data/schema/security contract changes sequential. Integrate each coherent change and rerun affected consumers before accepting downstream results.",
+      "Do not launch parallel agents, new worktrees or services merely to render this plan. Live Google and unavailable hardware remain explicit gates; no current status is upgraded by a dependency diagram."
+    ]
   }
 }
 </script>
@@ -5637,8 +5936,18 @@ function rememberOpen(){expanded=new Set([...document.querySelectorAll('.feature
 function addItems(target,items){$(target).replaceChildren(...items.map(text=>element('li','',text)))}
 function featureState(feature,currentTicket){return feature.tickets.every(t=>t.status==='verified')?'done':feature.tickets.some(t=>t.id===currentTicket)?'working':'unfinished'}
 function workQueue(features){const tickets=features.flatMap(f=>f.tickets).filter(t=>!['verified','rejected'].includes(t.status));return tickets.filter(t=>t.status==='active').concat(tickets.filter(t=>!['active','blocked'].includes(t.status)),tickets.filter(t=>t.status==='blocked'))}
+function pendingInputs(feature,features){const tickets=new Map(features.flatMap(f=>f.tickets).map(t=>[t.id,t]));return feature.roadmap.requires.filter(id=>tickets.get(id)?.status!=='verified')}
+function ticketLink(id,label){const a=element('a','',label??id);a.href='#'+id;a.addEventListener('click',e=>{e.preventDefault();showTicket(id)});return a}
+function roadmapInputs(feature){const box=element('div','roadmap-links');if(!feature.roadmap.requires.length)box.append(element('span','muted','No upstream ticket required.'));for(const id of feature.roadmap.requires){const t=data.features.flatMap(f=>f.tickets).find(t=>t.id===id);box.append(ticketLink(id,id+' · '+statuses[t.status]))}return box}
+function renderRoadmap(){
+ $('roadmapSummary').textContent=data.roadmap.summary;addItems('parallelRules',data.roadmap.parallelRules);
+ $('roadmapStages').replaceChildren(...data.roadmap.stages.map(s=>{const li=element('li');li.append(element('strong','',s.name),document.createTextNode(s.detail));return li}));
+ const open=new Set([...$('roadmapLanes').querySelectorAll('details[open]')].map(n=>n.dataset.lane));
+ $('roadmapLanes').replaceChildren(...data.roadmap.lanes.map(lane=>{const fs=data.features.filter(f=>f.roadmap.lane===lane.id),details=element('details','queue');details.dataset.lane=lane.id;details.open=open.has(lane.id);const summary=element('summary'),head=element('div','feature-heading');head.append(element('h3','',lane.name),element('p','',fs.map(f=>f.id).join(' · ')));summary.append(head,element('span','feature-state',fs.length+' features'));const body=element('div','feature-body');body.append(element('p','muted',lane.boundary));for(const f of fs){const item=element('div','roadmap-item'),pending=pendingInputs(f,data.features),external=f.tickets.filter(t=>t.status==='blocked').length;item.append(ticketLink(f.tickets.find(t=>!['verified','rejected'].includes(t.status))?.id??f.designTicket,f.id+' · '+f.name),element('p','roadmap-status',(pending.length?pending.length+' integration input(s) pending':f.roadmap.requires.length?'Upstream inputs verified in scope':'No upstream dependency')+(external?' · '+external+' external gate(s)':'')),element('p','',f.roadmap.reason),roadmapInputs(f),element('p','muted','Can proceed independently: '+f.roadmap.parallel));body.append(item)}details.append(summary,body);return details}));
+}
 function showTicket(id){const owner=data.features.find(f=>f.tickets.some(t=>t.id===id));if(!owner)return;$('search').value='';$('status').value='all';$('feature').value='all';expanded.add(owner.id);ticketsOpen.add(id);saveFilters();render();rememberOpen();$(id)?.scrollIntoView({block:'start'});$(id)?.querySelector('summary')?.focus({preventScroll:true})}
 function populate(){
+ renderRoadmap();
  const all=data.features.flatMap(f=>f.tickets),verified=all.filter(t=>t.status==='verified').length;
  $('featureCount').textContent=data.features.length;$('verifiedCount').textContent=verified;$('openCount').textContent=all.filter(t=>!['verified','rejected'].includes(t.status)).length;$('blockedCount').textContent=all.filter(t=>t.status==='blocked').length;
  $('releaseIdentity').textContent='Published '+data.published;$('workingIdentity').textContent=data.working;$('releaseLink').href=data.release;
@@ -5671,7 +5980,7 @@ function render(){
    if(t.steps?.length){content.append(element('h3','','Small execution steps'));const steps=element('ol');for(const step of t.steps){const li=element('li');li.append(element('strong','',step.id+' · '+statuses[step.status]),element('p','',step.check));for(const p of step.evidence)li.append(safeLink(p));steps.append(li)}content.append(steps);const contract=element('a','','Shared delivery and design checks');contract.href='#review-contract';contract.addEventListener('click',()=>{$('review-contract').open=true});content.append(contract)}
    if(t.evidence?.length){const refs=element('div','evidence');for(const p of t.evidence)refs.append(safeLink(p));content.append(refs)}row.append(title,content);list.append(row);
   }
-  body.append(list);if(f.code){const source=element('p','source','Implementation / reference: ');source.append(safeLink(f.code));body.append(source)}section.append(sum,body);nodes.push(section);
+  const dependencies=element('details','roadmap-rules'),dependencyTitle=element('summary','','Dependencies and parallel work');dependencies.append(dependencyTitle,element('p','',f.roadmap.reason),roadmapInputs(f),element('p','','Can proceed independently: '+f.roadmap.parallel));const next=data.features.filter(n=>n.roadmap.requires.some(id=>f.tickets.some(t=>t.id===id)));if(next.length){dependencies.append(element('p','','Downstream features: '+next.map(n=>n.id+' '+n.name).join('; ')))}body.append(dependencies,list);if(f.code){const source=element('p','source','Implementation / reference: ');source.append(safeLink(f.code));body.append(source)}section.append(sum,body);nodes.push(section);
  }
  $('features').replaceChildren(...(nodes.length?nodes:[element('div','empty','No tickets match these filters. Clear filters to see the complete register.')]));$('visibleCount').textContent=visibleFeatures+' of '+data.features.length+' features · '+visibleTickets+' tickets shown';
  document.querySelectorAll('.feature,.ticket').forEach(n=>n.addEventListener('toggle',()=>{if(n.open)(n.classList.contains('feature')?expanded:ticketsOpen).add(n.dataset.id);else(n.classList.contains('feature')?expanded:ticketsOpen).delete(n.dataset.id);storage.set('expanded',[...expanded]);storage.set('tickets',[...ticketsOpen])}));

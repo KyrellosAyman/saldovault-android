@@ -8,6 +8,18 @@
 
 Execute this plan ticket by ticket using the executing-plans workflow in the existing restored checkout, as already authorized. Do not create a separate product, history or parallel work queue.
 
+## Dependency roadmap, 27 October 2026
+
+The HTML now includes four delivery stages and six work lanes covering all27 features: money/reports, native experience, capture, recovery/privacy, schedules/Drive, and integrated QA/delivery. Each feature lists exact upstream ticket contracts, their live status, why they matter, independently useful work, and downstream consumers. The47 feature dependency edges form an acyclic integration graph; the validators reject missing prerequisites and cycles.
+
+These are integration gates, not a demand to finish every upstream cosmetic change before preparing a downstream fixture. For example, budgets integrate after CAT-01 and FX-04; recurrence after FX-02 and LINK-03; voice after PERM-03, MODEL-01 and NLU-03. The historical pass of an input is valid only in its stated scope and must be rerun when the contract or final candidate changes.
+
+The selected-ticket list remains a working queue, not an automatic parallel scheduler or topological sort. Use the roadmap before selecting a downstream integration task. Parallel design/corpus/fixture work is possible with separate ownership and non-overlapping files; no concurrent jobs are started by this update. One controller owns the emulator/wallet, shared-file and schema/key/backup-contract edits stay coordinated, and heavy build/inference jobs stay sequential on this host. GPU support does not replace host RAM or make an unsupported speech backend available.
+
+REL-NEXT can qualify a labelled TEST before all final gates close. F26/F27's roadmap is the final integration/delivery route, so an unavailable ARM/live-service gate remains visible rather than preventing independent preparation. Actual final release still requires every mandatory feature and release gate, not merely the subset of prerequisite links shown in the roadmap.
+
+Roadmap verification: both register validators and nine negative tests pass; all155 complete ticket objects are unchanged. Browser checks cover prerequisite navigation, parallel-rule keyboard disclosure, pending/external labels, dark/light layout and a390px viewport without horizontal overflow. See [roadmap evidence](evidence/roadmap-20261027/validation.json). No Android or concurrent-worker acceptance is added.
+
 ## Register review, 26 October 2026
 
 The [feature/design review](FEATURE_REVIEW_20261026.md) adds a UI/UX pass to every feature, including historically verified features. The register now contains155 tickets:128 preserved,26 new design tickets and REL-NEXT. Each unfinished ticket has2–5 numbered execution steps. These are unverified plans, not accepted work.
