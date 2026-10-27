@@ -84,13 +84,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=pathlib.Path)
     parser.add_argument("--self-test", action="store_true")
-    parser.add_argument("--serial", default=SERIAL)
-    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36"], default=AVD)
-    parser.add_argument("--phase", choices=["settings", "credit"], default="settings")
+    parser.add_argument("--serial")
+    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36"])
+    parser.add_argument("--phase", choices=["settings", "credit", "accounts"], default="settings")
     args = parser.parse_args()
-    if not args.serial.startswith("emulator-") or not args.serial[9:].isdigit():
+    SERIAL = args.serial or ("emulator-18586" if args.phase == "accounts" else SERIAL)
+    AVD = args.avd or ("SaldoVault_Accounts_API36" if args.phase == "accounts" else AVD)
+    if not SERIAL.startswith("emulator-") or not SERIAL[9:].isdigit():
         parser.error("Use an explicit emulator serial")
-    SERIAL, AVD = args.serial, args.avd
     if args.self_test:
         assert request_key({"runId": "r", "sequence": 1, "key": 22}, "r", 0) == 106
         assert request_key({"runId": "r", "sequence": 2, "key": 66}, "r", 1) == 28
@@ -160,7 +161,7 @@ def main():
     with (args.output_dir / "instrumentation.txt").open("wb") as log:
         process = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "am", "instrument", "-w", "-r",
                                     "-e", "qaRunId", run_id, "-e", "class",
-                                    PACKAGE + ".TalkBackKeyboardPhase#" + ("creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes" if args.phase == "credit" else "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes"), PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
+                                    PACKAGE + ".TalkBackKeyboardPhase#" + ("creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes" if args.phase == "credit" else "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes" if args.phase == "accounts" else "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes"), PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
                                    stdout=log, stderr=subprocess.STDOUT)
         deadline = time.monotonic() + 300
         try:
@@ -225,6 +226,11 @@ def main():
     result = json.loads((args.output_dir / "result.json").read_text(encoding="utf-8"))
     assert {(r["language"], r["theme"]) for r in result} == {
         (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
+    if args.phase == "accounts":
+        assert len(result) == 4 and all(r["keyboardOpenedRenameAndCancelled"] and r["focusMoves"] > 0
+                                      and all(n["movedFromPrevious"] for n in r["focusTrace"]) for r in result)
+        print("TalkBack account rename keyboard phase passed in all four modes")
+        return
     if args.phase == "credit":
         assert len(result) == 4 and all(r["previewReadByKeyboard"] and r["confirmEnabledAndNamed"]
                                       and r["focusReturnedToCard"] and r["cancelActivatedByKeyboard"]

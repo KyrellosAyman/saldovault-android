@@ -9,6 +9,11 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.cancel
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import androidx.room.withTransaction
@@ -22,7 +27,10 @@ import java.util.UUID
 @Composable internal fun AccountDetails(s:VaultState,model:VaultModel,id:String,close:()->Unit) {
     val a=s.accounts.firstOrNull { it.id==id }?:return
     val currency=Currency.valueOf(a.currency);val card=s.documents.firstOrNull { it.id=="card:$id" }?.let { JSONObject(it.payload) }
+    val balance=s.balance(id);val debt=java.math.BigInteger.valueOf(balance).negate().max(java.math.BigInteger.ZERO)
+    var rename by rememberSaveable(id) { mutableStateOf(false) }
     var name by rememberSaveable(id) { mutableStateOf(a.name) }
+    var nameError by rememberSaveable(id) { mutableStateOf<String?>(null) };val renameScope=rememberCoroutineScope()
     var statementDay by rememberSaveable(id) { mutableStateOf(card?.getInt("statementDay")?.toString()?:"25") };var dueDay by rememberSaveable(id) { mutableStateOf(card?.getInt("dueDay")?.toString()?:"15") }
     var limit by rememberSaveable(id) { mutableStateOf(card?.takeUnless { it.isNull("limit") }?.getLong("limit")?.let { java.math.BigDecimal.valueOf(it,2).toPlainString() }?:"") }
     var statementEditor by rememberSaveable { mutableStateOf<String?>(null) }
@@ -33,8 +41,14 @@ import java.util.UUID
     val previewStatement=s.docs("statement").firstOrNull { it.id==selectedStatement }?.let { JSONObject(it.payload) }
     val previewValid=previewStatement!=null&&previewAmount>0&&CardStatements.allocationAmount(s,previewStatement,selectedPayment)==previewAmount
     var instrumentEditor by rememberSaveable { mutableStateOf<String?>(null) }
+    val renameFocus=remember(id) { FocusRequester() };var returnRenameFocus by remember(id) { mutableStateOf(false) }
+    val closeRename={rename=false;nameError=null;returnRenameFocus=true}
     val cancelReview={reviewing=false;allocationError=null}
-    AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest={if(reviewing){if(!busy)cancelReview()}else close()},title={Text(if(reviewing)tr("Review payment allocation","مراجعة تخصيص السداد")else a.name,modifier=Modifier.semantics { heading() })},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    AlertDialog(modifier=Modifier.safeDrawingPadding().widthIn(max=LocalConfiguration.current.screenWidthDp.dp-48.dp),properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false),onDismissRequest={if(reviewing){if(!busy)cancelReview()}else if(rename)closeRename()else close()},title={Text(if(reviewing)tr("Review payment allocation","مراجعة تخصيص السداد")else a.name,modifier=Modifier.semantics { heading() })},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        val windowFocused=LocalWindowInfo.current.isWindowFocused
+        LaunchedEffect(rename,reviewing,returnRenameFocus,busy,windowFocused) {
+            if(!rename&&!reviewing&&returnRenameFocus&&!busy&&windowFocused) {renameFocus.requestFocus();returnRenameFocus=false}
+        }
         if(reviewing) {
             Text(a.name)
             s.entries.firstOrNull { it.id==selectedPayment }?.let { Text(tr("Recorded repayment: ","السداد المسجل: ")+it.note) }
@@ -43,15 +57,24 @@ import java.util.UUID
                 Text(tr("Statement date: ","تاريخ الكشف: ")+"\u2066${j.getString("date")}\u2069")
                 Text(tr("Statement remaining after allocation: ","المتبقي في الكشف بعد التخصيص: ")+money((j.getLong("total")-CardStatements.paid(s,j)-previewAmount).coerceAtLeast(0),currency))
             }
-            val debt=java.math.BigInteger.valueOf(s.balance(id)).negate().max(java.math.BigInteger.ZERO)
             Text(tr("Current debt unchanged: ","الدين الحالي دون تغيير: ")+money(debt,currency))
             Text(tr("This assigns an already recorded repayment. No new payment is made and your account balance stays the same.","يخصص سداداً مسجلاً بالفعل. لا يُنشئ دفعة جديدة ولا يغير رصيد حسابك."))
             if(!previewValid)Text(tr("Repayment details changed. Cancel and review the allocation again.","تغيرت بيانات السداد. ألغِ العملية وراجع التخصيص مجدداً."),modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite },color=MaterialTheme.colorScheme.error)
             allocationError?.let { Text(it,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite },color=MaterialTheme.colorScheme.error) }
         }else {
-        if(a.type!="LIABILITY")Text(money(s.balance(id),currency));Field(tr("Account name","اسم الحساب"),name,{name=it})
-        OutlinedButton(onClick={model.execute { require(name.isNotBlank()&&name.length<=80);model.repo.dao.updateAccount(a.copy(name=name.trim())) }}){Text(tr("Save name","حفظ الاسم"))}
-        s.docs("instrument").filter { JSONObject(it.payload).getString("account")==id }.forEach { row->
+        if(!rename) {
+            Text(if(a.type=="LIABILITY")tr("Current debt: ","الدين الحالي: ")+money(debt,currency)else money(balance,currency),style=MaterialTheme.typography.headlineSmall)
+            Caption(if(a.type=="LIABILITY")tr("Liability · native balance","التزام · الرصيد بعملة الحساب")else tr("Asset · native balance","أصل · الرصيد بعملة الحساب"))
+            if(a.type=="LIABILITY")Caption(money(balance,currency))
+            if(a.archived)Caption(tr("Archived account","حساب مؤرشف"))
+        }
+        TextButton(modifier=Modifier.focusRequester(renameFocus).focusProperties { canFocus=!busy },colors=readableTextButtonColors(),enabled=!busy,onClick={if(rename)closeRename()else {name=a.name;nameError=null;rename=true}}){Text(if(rename)tr("Cancel rename","إلغاء تغيير الاسم")else tr("Rename account","تغيير اسم الحساب"))}
+        if(rename)Field(tr("Account name","اسم الحساب"),name,{name=it;nameError=null},error=nameError)else {
+        HorizontalDivider()
+        Text(tr("Payment methods","طرق الدفع"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
+        val instruments=s.docs("instrument").filter { JSONObject(it.payload).getString("account")==id }
+        if(instruments.isEmpty())Caption(tr("No payment methods yet.","لم تُضف طرق دفع بعد."))
+        instruments.forEach { row->
             val j=JSONObject(row.payload);val method=PaymentMethod.valueOf(j.getString("method"));val suffix=j.optional("suffix")
             val nickname=j.optJSONArray("aliases")?.optString(0)?.takeIf { it.isNotBlank() }
             TextButton(colors=readableTextButtonColors(),enabled=!a.archived&&!LocalBusy.current,onClick={instrumentEditor=row.id}) {
@@ -59,9 +82,8 @@ import java.util.UUID
             }
         }
         TextButton(colors=readableTextButtonColors(),enabled=!a.archived&&!LocalBusy.current,onClick={instrumentEditor="new"}){Text(tr("Add payment method","إضافة طريقة دفع"))}
+        HorizontalDivider()
         if(a.type=="LIABILITY") {
-            val debt=java.math.BigInteger.valueOf(s.balance(id)).negate().max(java.math.BigInteger.ZERO)
-            Text(tr("Current debt: ","الدين الحالي: ")+money(debt,currency),style=MaterialTheme.typography.titleMedium)
             card?.let { j->val cycle=CardCycle(j.getInt("statementDay"),j.getInt("dueDay"),if(j.isNull("limit"))null else j.getLong("limit"));val next=cycle.nextStatement(LocalDate.now(s.homeZone()));Caption(tr("Next expected statement: ","كشف الحساب المتوقع التالي: ")+"\u2066$next\u2069 · "+tr("due ","الاستحقاق ")+"\u2066${cycle.dueFor(next)}\u2069");cycle.creditLimit?.let { n->Text(tr("Utilization: ","استخدام الحد: ")+java.math.BigDecimal(debt).multiply(java.math.BigDecimal(100)).divide(java.math.BigDecimal.valueOf(n),1,java.math.RoundingMode.HALF_EVEN)+"%");LinearProgressIndicator(progress={(debt.toDouble()/n).coerceIn(0.0,1.0).toFloat()},modifier=Modifier.fillMaxWidth()) } }
             Caption(tr("Current debt, statement balance and minimum payment are separate. Enter bank-reported statements; no minimum is inferred and no payment is initiated.","الدين الحالي ورصيد الكشف والحد الأدنى مبالغ منفصلة. أدخل بيانات البنك؛ لا يُستنتج حد أدنى ولا يُنفذ دفع."))
             if(s.docs("statement").none { JSONObject(it.payload).getString("account")==id })Caption(tr("Statement not provided","لم يُدخل كشف الحساب"))
@@ -76,7 +98,7 @@ import java.util.UUID
                 val payments=s.entries.filter { CardStatements.allocationAmount(s,j,it.id)>0 }.map { it.id to ("\u2066${it.occurredAt.atZone(s.homeZone()).toLocalDate()}\u2069 · "+it.note+" · "+money(CardStatements.paymentCredit(s,id,it.id),currency)) }
                 if(remaining>0&&payments.isNotEmpty()) {
                     Choice(tr("Match an already recorded repayment","مطابقة سداد مسجل بالفعل"),if(selectedStatement==row.id)selectedPayment else"",listOf("" to tr("Choose repayment","اختر السداد"))+payments){selectedStatement=row.id;selectedPayment=it}
-                    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=selectedStatement==row.id&&payments.any { it.first==selectedPayment }&&!LocalBusy.current,onClick={previewAmount=CardStatements.allocationAmount(s,j,selectedPayment);allocationError=null;reviewing=true}){Text(tr("Allocate recorded payment","تخصيص السداد المسجل"))}
+                    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=selectedStatement==row.id&&payments.any { it.first==selectedPayment }&&!LocalBusy.current,onClick={previewAmount=CardStatements.allocationAmount(s,j,selectedPayment);allocationError=null;returnRenameFocus=false;reviewing=true}){Text(tr("Allocate recorded payment","تخصيص السداد المسجل"))}
                 }
                 if(remaining>0&&payments.isEmpty())Caption(tr("No unallocated recorded repayments. Record a repayment before matching it here.","لا توجد مبالغ سداد مسجلة متاحة للتخصيص. سجّل السداد أولاً ثم طابقه هنا."))
                 j.getJSONArray("allocations").objects().forEach { allocation->
@@ -98,10 +120,14 @@ import java.util.UUID
         TextButton(onClick={model.execute(onSuccess=close) { model.repo.archiveAccount(id,!a.archived) }}){Text(if(a.archived)tr("Restore account","استعادة الحساب")else tr("Archive account","أرشفة الحساب"))}
         Caption(tr("Archived accounts retain their history and remain in combined totals.","تحتفظ الحسابات المؤرشفة بتاريخها وتظل ضمن الإجماليات."))
         }
+        }
     }},confirmButton={if(reviewing)Button(colors=readableButtonColors(),enabled=previewValid&&!busy,onClick={
         val statement=selectedStatement;val payment=selectedPayment;val amount=previewAmount
         allocationError=null;model.execute(reportFailure={false},onFailure={allocationError=operationFailureMessage(it.message,arabic)},onSuccess={reviewing=false;selectedPayment=""}) { CardStatements(model.repo).link(statement,payment,amount) }
-    }){Text(tr("Confirm allocation","تأكيد التخصيص"))}else TextButton(onClick=close){Text(tr("Done","تم"))}},dismissButton={if(reviewing)TextButton(enabled=!busy,onClick=cancelReview){Text(tr("Cancel","إلغاء"))}})
+    }){Text(tr("Confirm allocation","تأكيد التخصيص"))}else if(rename)Button(colors=readableButtonColors(),enabled=!busy,onClick={
+        val draft=name;nameError=null;model.clearMessage()
+        model.execute(reportFailure={!rename||!renameScope.isActive},onSuccess=closeRename,onFailure={if(rename&&renameScope.isActive)nameError=operationFailureMessage(it.message,arabic)}) { model.repo.renameAccount(id,draft) }
+    }){Text(tr("Save","حفظ"))}else TextButton(onClick=close){Text(tr("Done","تم"))}},dismissButton={if(reviewing)TextButton(enabled=!busy,onClick=cancelReview){Text(tr("Cancel","إلغاء"))}else if(rename)TextButton(onClick=closeRename){Text(tr("Cancel","إلغاء"))}})
     statementEditor?.let { selected->CardStatementEditor(s,model,id,selected.takeUnless { it=="new" }){statementEditor=null} }
     instrumentEditor?.let { selected->InstrumentEditor(s,model,id,selected.takeUnless { it=="new" }){instrumentEditor=null} }
 }

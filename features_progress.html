@@ -50,7 +50,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-27T12:27:08.899140+00:00",
+  "updatedAt": "2026-10-27T12:42:18.383162+00:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "Development25 candidate: UX-01 native screens and dialogs",
   "currentTicket": "UX-01",
@@ -218,7 +218,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F05",
           "title": "Refine accounts UI and journeys",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Use aligned native balances, quieter account metadata and an explicit partial-wealth label.",
             "Group related account actions and give reconciliation/card mapping short, focused editors.",
@@ -227,25 +227,53 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F05.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/ux-f05-accounts/baseline-capture-02.json",
+                "docs/evidence/ux-f05-accounts/baseline-large03.json",
+                "docs/evidence/ux-f05-accounts/rename-red-02.json",
+                "docs/evidence/ux-f05-accounts/native-images/before-02/1.0/en-dark-details.png"
+              ]
             },
             {
               "id": "UX-F05.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Use aligned native balances, quieter account metadata and an explicit partial-wealth label. Group related account actions and give reconciliation/card mapping short, focused editors. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "docs/UX_F05_ACCOUNTS.md",
+                "docs/evidence/ux-f05-accounts/sized-final-build-02.log",
+                "docs/evidence/ux-f05-accounts/final-build-results.json"
+              ]
             },
             {
               "id": "UX-F05.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/ux-f05-accounts/acceptance.json",
+                "docs/evidence/ux-f05-accounts/visual-review.json",
+                "docs/evidence/ux-f05-accounts/software-verify-01.json",
+                "docs/evidence/ux-f05-accounts/browser-result.json"
+              ]
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/UX_F05_ACCOUNTS.md",
+            "docs/evidence/ux-f05-accounts/acceptance.json",
+            "docs/evidence/ux-f05-accounts/final-build-results.json",
+            "docs/evidence/ux-f05-accounts/final-runtime-pins.json",
+            "docs/evidence/ux-f05-accounts/postflight/result.json",
+            "docs/evidence/ux-f05-accounts/visual-review.json",
+            "docs/evidence/ux-f05-accounts/software-prepare-01.json",
+            "docs/evidence/ux-f05-accounts/software-verify-01.json",
+            "docs/evidence/ux-f05-accounts/maestro-final-normal/result.xml",
+            "docs/evidence/ux-f05-accounts/maestro-final-large/result.xml",
+            "docs/evidence/ux-f05-accounts/browser-result.json",
+            "docs/evidence/ux-f05-accounts/framework-crash-01/capture.json"
+          ],
+          "note": "Accepted only within the stated final-sized emulator scope:42 native cases, normal/200% TalkBack (90 real shortcuts each), bilingual GUI126/130s and exact whole-wallet prepare/readback pass.44 selected originals reviewed;48 native Save/Cancel rectangles meet48dp with at least30px IME clearance.205 JVM reports,lint0errors13warnings and unsigned consumer packaging pass. Original geometry/keyboard/GUI failures and the host-renderer framework crash remain retained. Same-AVD SwiftShader cold boot preserves the original full wallet. Existing list/reconciliation/instrument scopes, all ACC-01–03 objects and sole active UX-01 are preserved; independent release gates remain open.",
+          "scope": "Development25 API36 x86_64,4096-byte pages, SwiftShader dedicated synthetic AVD. EN/AR dark/light normal/200%; rename additionally140% and landscape. Exact product8f395f/test identities in acceptance.json; unchanged surfaces retain ACC/UX-01 scopes. No signed/minified/physical/ARM acceptance."
         }
       ],
       "simplify": "Make balances and account identity easy to scan.",
@@ -589,7 +617,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/ux-f07-credit/review-20.md",
             "docs/evidence/ux-f07-credit/landscape-red-pins-39.json"
           ],
-          "note": "Combined build44 passes50 app JVM plus155 unchanged core reports,lint0errors12warnings,debug/test/R8 and both unsigned sub150MB consumers with bundled speech/16KB checks. Current native45 passes81 regression plus11 cases each at200%,compact140% and actual1200x540 landscape. Header-off red43 detects12px visible; current landscape targets87/91px exceed63px and original label core glyphs match portrait in all4modes. Current actual TalkBack46 passes4 normal language/theme modes in201.711s with exact wallet guards;200%47 and renewed read-only Maestro remain in progress. Earlier failures and CARD scopes stay intact; selected UX-01 and incoming F06 acceptance are preserved."
+          "note": "Complete pre-account candidate15c4188f/build44 evidence is preserved in acceptance-preaccounts-49.json:114 native cases,eight actual reader modes and both GUI flows/readback. Incoming9c1ab001 account/rename changes are now resolved with credit review in the same dialog, guarded focus intent, explicit native balance and both keyboard routes. The current credit journey adds valid normalized rename Save and Cancel before allocation with exact wallet guards. Combined83-case regression,layout matrix,build and renewed runtime qualification remain pending. UX-01 stays selected;F05/F06 and historical CARD acceptance remain unchanged."
         }
       ],
       "simplify": "Separate what is owed from what is due.",

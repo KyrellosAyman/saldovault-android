@@ -1,0 +1,44 @@
+const {chromium}=require('C:/Users/User/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const crypto=require('node:crypto');
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ const errors=[],requests=[],checks=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ page.on('request',request=>requests.push(request.url()));
+ const ok=(name,value)=>{assert(value,name);checks.push(name)};
+ try {
+  await page.goto('http://127.0.0.1:18805/features_progress.html',{waitUntil:'networkidle'});
+  await page.evaluate(()=>document.fonts.ready);
+  const source=fs.readFileSync('features_progress.html','utf8');
+  const data=JSON.parse(source.match(/<script type="application\/json" id="feature-data">([\s\S]*?)<\/script>/)[1]);
+  ok('Saved register matches rendered source',JSON.stringify(await page.locator('#feature-data').evaluate(node=>JSON.parse(node.textContent)))===JSON.stringify(data));
+  ok('27 feature rows',await page.locator('.feature').count()===27);
+  ok('155 ticket rows',await page.locator('.ticket').count()===155);
+  await page.locator('#search').fill('UX-F05');
+  ok('Exact ticket search',await page.locator('.ticket').count()===1);
+  ok('Current account evidence is visible',await page.locator('.ticket-body').innerText().then(text=>text.includes('UX_F05_ACCOUNTS.md')));
+  await page.screenshot({path:'docs/evidence/ux-f05-accounts/browser-dark.png'});
+  await page.locator('#theme').click();
+  ok('Light theme',await page.locator('html').getAttribute('data-theme')==='light');
+  await page.locator('#reset').click();
+  await page.locator('#status').selectOption('blocked');
+  ok('External blocker filter',await page.locator('.ticket').count()===9);
+  await page.locator('#reset').click();
+  await page.locator('#feature').selectOption('F05');
+  ok('Four account tickets',await page.locator('.ticket').count()===4);
+  await page.reload({waitUntil:'networkidle'});
+  ok('Saved filter',await page.locator('#feature').inputValue()==='F05');
+  await page.locator('#expand').click();
+  ok('Account steps expanded',await page.locator('.ticket[open]').count()===4);
+  await page.setViewportSize({width:390,height:844});
+  ok('Narrow layout fits',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.screenshot({path:'docs/evidence/ux-f05-accounts/browser-narrow.png',fullPage:true});
+  ok('No page errors',errors.length===0);
+  ok('Only local requests',requests.every(url=>url.startsWith('http://127.0.0.1:18805/')));
+  fs.writeFileSync('docs/evidence/ux-f05-accounts/browser-result.json',JSON.stringify({checks,errors,sourceSha256:crypto.createHash('sha256').update(source).digest('hex')},null,2)+'\n');
+  console.log(JSON.stringify({checks:checks.length,errors:errors.length}));
+ } finally {await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

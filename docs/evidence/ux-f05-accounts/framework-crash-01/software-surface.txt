@@ -1,0 +1,658 @@
+Build configuration: [sf PRESENT_TIME_OFFSET=0 FORCE_HWC_FOR_RBG_TO_YUV=0 MAX_VIRT_DISPLAY_DIM=0 RUNNING_WITHOUT_SYNC_FRAMEWORK=0 NUM_FRAMEBUFFER_SURFACE_BUFFERS=2]
+
+Display identification data:
+Display 4619827259835644672 (HWC display 0): port=0 pnpId=GGL displayName="EMU_display_0"
+
+Wide-Color information:
+Device supports wide color: 0
+DisplayColorSetting: Managed
+Display 4619827259835644672 color modes:
+    ColorMode::NATIVE (0)
+    Current color mode: ColorMode::NATIVE (0)
+
+Sync configuration: [using: EGL_ANDROID_native_fence_sync]
+
+Scheduler:
+Features
+    PresentFences=false
+    KernelIdleTimer=false
+    ContentDetection=true
+
+Policy
+    pacesetterDisplayId=4619827259835644672
+    layerHistory={size=95, active=1}
+	GameFrameRateOverrides=
+		(uid, gameModeOverride, gameDefaultOverride)=
+    touchTimer=200.000 ms
+    displayPowerTimer=nullopt
+
+FrameRateOverrides=none
+
+           app phase:      1000000 ns	         SF phase:      1000000 ns
+           app duration:  16666666 ns	         SF duration:  15666666 ns
+     early app phase:      1000000 ns	   early SF phase:      1000000 ns
+     early app duration:  16666666 ns	   early SF duration:  15666666 ns
+  GL early app phase:      1000000 ns	GL early SF phase:      1000000 ns
+  GL early app duration:  16666666 ns	GL early SF duration:  15666666 ns
+       HWC min duration:         0 ns
+
+ScreenOff: 0d00:00:00.004
+60.00 Hz: 0d00:02:33.178
+
+Pacesetter Display 4619827259835644672
+    renderRate=60.00 Hz
+    activeMode={id=0, hwcId=0, resolution=480x1000, vsyncRate=60.00 Hz, dpi=200.00x200.00, group=0, vrrConfig=N/A, supportedHdrTypes=SYSTEM}
+    displayModes=
+        {id=0, hwcId=0, resolution=480x1000, vsyncRate=60.00 Hz, dpi=200.00x200.00, group=0, vrrConfig=N/A, supportedHdrTypes=SYSTEM}
+    displayManagerPolicy={defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, 60.00 Hz]}, appRequestRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, inf Hz]} idleScreenConfig=nullptr}
+    frameRateOverrideConfig=Enabled
+    idleTimer=
+        interval=nullopt
+        controller=Platform
+    Total missed frame count: 10
+    HWC missed frame count: 6
+    GPU missed frame count: 4
+
+
+debugDisplayModeSetByBackdoor=false
+
+app: state=Idle VSyncState={displayId=4619827259835644672, count=1953}
+mWorkDuration=16.67 mReadyDuration=15.67 last vsync time -7062.96ms relative to now
+ with vsync committed at -7079.63ms  pending events (count=0):
+  connections (count=19):
+    Connection{0x75240b71c4d0, VSyncRequest::None}
+    Connection{0x75240b71b450, VSyncRequest::None}
+    Connection{0x75240b71d190, VSyncRequest::None}
+    Connection{0x75240b71d910, VSyncRequest::None}
+    Connection{0x75240b71afd0, VSyncRequest::None}
+    Connection{0x75240b719350, VSyncRequest::None}
+    Connection{0x75240b71be10, VSyncRequest::None}
+    Connection{0x75240b71a010, VSyncRequest::None}
+    Connection{0x75240b71cdd0, VSyncRequest::None}
+    Connection{0x75240b720190, VSyncRequest::None}
+    Connection{0x75240b71c710, VSyncRequest::None}
+    Connection{0x75240b717b50, VSyncRequest::None}
+    Connection{0x75240b71e750, VSyncRequest::None}
+    Connection{0x75240b71e5d0, VSyncRequest::None}
+    Connection{0x75240b720250, VSyncRequest::None}
+    Connection{0x75240b71a3d0, VSyncRequest::None}
+    Connection{0x75240b71c7d0, VSyncRequest::None}
+    Connection{0x75240b7200d0, VSyncRequest::None}
+    Connection{0x75240b71f650, VSyncRequest::None}
+
+VsyncSchedule for pacesetter 4619827259835644672:
+hwVsyncState=Enabled
+pendingHwVsyncState=Enabled
+
+VsyncController:
+VsyncReactor in use
+Has 0 unfired fences
+mInternalIgnoreFences=0 mExternalIgnoreFences=1
+mMoreSamplesNeeded=1 mPeriodConfirmationInProgress=0
+mModePtrTransitioningTo=nullptr
+No Last HW vsync
+VSyncTracker:
+	mDisplayModePtr={id=0, hwcId=0, resolution=480x1000, vsyncRate=60.00 Hz, dpi=200.00x200.00, group=0, vrrConfig=N/A, supportedHdrTypes=SYSTEM}
+	Refresh Rate Map:
+		For ideal period 16.67ms: period = 16.67ms, intercept = 0
+	mTimelines.size()=1
+VsyncDispatch:
+	Timer:
+		DebugState: Waiting
+	mTimerSlack: 0.50ms mMinVsyncDistance: 3.00ms
+	mIntendedWakeupTime: 9223372013568.00ms from now
+	mLastTimerCallback: 6344.48ms ago mLastTimerSchedule: 6356.28ms ago
+	Callbacks:
+		sf:  
+			workDuration: 15.67ms readyDuration: 0.00ms lastVsync: -7079.65ms relative to now committedVsync: -7079.65ms relative to now
+			mLastDispatchTime: 6329.65ms ago
+		app:  
+			workDuration: 16.67ms readyDuration: 15.67ms lastVsync: -7079.65ms relative to now committedVsync: -7079.65ms relative to now
+			mLastDispatchTime: 7062.99ms ago
+		appSf:  
+			workDuration: 16.67ms readyDuration: 15.67ms lastVsync: -75496.32ms relative to now committedVsync: -75496.32ms relative to now
+			mLastDispatchTime: 75479.65ms ago
+
+SurfaceFlinger New Frontend Enabled:true
+Active Layers - layers with client handles (count = 95)
+
+Composition list (bottom to top)
+LayerStack=0
+  Layer [68] Wallpaper BBQ wrapper#68
+    visible reason= buffer=3766686318592 frame=1 color{< 0, 0, 0, 1 >}
+    bounds={-24,-50,1050,966} toDisplayTransform={ scale x=1.0738 y=1.0742  tx=-24.0000 ty=-50.0000 }
+    input{(NO_INPUT_CHANNEL) touchableRegion={-23,-49,-49,-23}}
+  Layer [124] com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#124
+    visible reason= buffer=4316442132522 frame=293 color{< 0, 0, 0, 1 >}
+    bounds={0,0,1000,480}
+    input{(DUPLICATE_TOUCH_TO_WALLPAPER) touchableRegion={0,0,1000,480}}
+  Layer [89] StatusBar#89
+    visible reason= buffer=3766686318594 frame=37 color{< 0, 0, 0, 1 >}
+    bounds={0,0,30,480}
+    input{(NOT_FOCUSABLE | TRUSTED_OVERLAY) touchableRegion={0,0,30,480}}
+  Layer [87] Taskbar#87
+    visible reason= buffer=4316442132503 frame=20 color{< 0, 0, 0, 1 >}
+    bounds={0,970,1000,480} toDisplayTransform={ tx=0.0000 ty=970.0000 }
+    input{(NOT_FOCUSABLE | TRUSTED_OVERLAY | SLIPPERY) touchableRegion={0,970,970,0}}
+
+Input list
+LayerStack=0
+  Layer [93] IME Handwriting Surface#93
+    invisible reason=nothing to draw
+    bounds={0,0,1000,480}
+    input{(NOT_FOCUSABLE | NOT_TOUCHABLE | TRUSTED_OVERLAY | SPY | INTERCEPTS_STYLUS) touchCropId=93 touchableRegion={0,0,1000,480}}
+  Layer [80] [Gesture Monitor] swipe-up#80
+    invisible reason=nothing to draw
+    bounds={-4800,-10000,10000,4800}
+    input{(NOT_FOCUSABLE | TRUSTED_OVERLAY | SPY) replaceTouchableRegionWithCrop touchableRegion={-4800,-10000,10000,4800}}
+  Layer [87] Taskbar#87
+    visible reason= buffer=4316442132503 frame=20 color{< 0, 0, 0, 1 >}
+    bounds={0,970,1000,480} toDisplayTransform={ tx=0.0000 ty=970.0000 }
+    input{(NOT_FOCUSABLE | TRUSTED_OVERLAY | SLIPPERY) touchableRegion={0,970,970,0}}
+  Layer [89] StatusBar#89
+    visible reason= buffer=3766686318594 frame=37 color{< 0, 0, 0, 1 >}
+    bounds={0,0,30,480}
+    input{(NOT_FOCUSABLE | TRUSTED_OVERLAY) touchableRegion={0,0,30,480}}
+  Layer [63] Dim layer#63
+    invisible reason=hidden by parent or layer flag
+    bounds={-4800,-10000,10000,4800}
+    input{(NO_INPUT_CHANNEL | NOT_VISIBLE) touchableRegion={0,0,0,0}}
+  Layer [62] Dim layer#62
+    invisible reason=hidden by parent or layer flag
+    bounds={-4800,-10000,10000,4800}
+    input{(NO_INPUT_CHANNEL | NOT_VISIBLE) touchableRegion={0,0,0,0}}
+  Layer [124] com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#124
+    visible reason= buffer=4316442132522 frame=293 color{< 0, 0, 0, 1 >}
+    bounds={0,0,1000,480}
+    input{(DUPLICATE_TOUCH_TO_WALLPAPER) touchableRegion={0,0,1000,480}}
+  Layer [55] 23fb848 ActivityRecordInputSink com.google.android.apps.nexuslauncher/.NexusLauncherActivity#55
+    invisible reason=nothing to draw
+    bounds={-4800,-10000,10000,4800}
+    input{(NO_INPUT_CHANNEL | NOT_FOCUSABLE) replaceTouchableRegionWithCrop touchableRegion={-4800,-10000,10000,4800}}
+  Layer [86] [Gesture Monitor] minus-one#86
+    invisible reason=nothing to draw
+    bounds={-4800,-10000,10000,4800}
+    input{(NOT_FOCUSABLE | TRUSTED_OVERLAY | SPY) replaceTouchableRegionWithCrop touchableRegion={-4800,-10000,10000,4800}}
+  Layer [68] Wallpaper BBQ wrapper#68
+    visible reason= buffer=3766686318592 frame=1 color{< 0, 0, 0, 1 >}
+    bounds={-24,-50,1050,966} toDisplayTransform={ scale x=1.0738 y=1.0742  tx=-24.0000 ty=-50.0000 }
+    input{(NO_INPUT_CHANNEL) touchableRegion={-23,-49,-49,-23}}
+  Layer [67] com.android.systemui.wallpapers.ImageWallpaper#67
+    invisible reason=nothing to draw
+    bounds={-4800,-10000,10000,4800} toDisplayTransform={ scale x=1.0738 y=1.0742  tx=-24.0000 ty=-50.0000 }
+    input{(NOT_FOCUSABLE | NOT_TOUCHABLE | IS_WALLPAPER) touchableRegion={-23,-49,-49,-23}}
+
+Layer Hierarchy
+ ROOT
+ ├─ Display 0 name="Built-in Screen"#45 pid=639 uid=1000
+ │  ├─ WindowedMagnification:0:31#1 pid=639 uid=1000
+ │  │  ├─ HideDisplayCutout:0:14#2 pid=639 uid=1000
+ │  │  │  └─ OneHanded:0:14#3 pid=639 uid=1000
+ │  │  │     ├─ AppZoomOut:0:0#4 pid=639 uid=1000
+ │  │  │     │  └─ Leaf:0:0#5 pid=639 uid=1000
+ │  │  │     ├─ Leaf:1:1#6 pid=639 uid=1000
+ │  │  │     │  └─ WallpaperWindowToken{3c9a43c showWhenLocked=false}#65 pid=639 uid=1000
+ │  │  │     │     └─ 97122f7 com.android.systemui.wallpapers.ImageWallpaper#66 pid=639 uid=1000
+ │  │  │     │        └─ com.android.systemui.wallpapers.ImageWallpaper#67 pid=877 uid=10186
+ │  │  │     │           └─ Wallpaper BBQ wrapper#68 pid=877 uid=10186
+ │  │  │     └─ AppZoomOut:2:14#7 pid=639 uid=1000
+ │  │  │        ├─ DefaultTaskDisplayArea#8 pid=639 uid=1000
+ │  │  │        │  ├─ Task=1#49 pid=639 uid=1000
+ │  │  │        │  │  ├─ Task=2#51 pid=639 uid=1000
+ │  │  │        │  │  │  ├─ TaskFragment{bbd1244 mode=fullscreen}#88 pid=639 uid=1000
+ │  │  │        │  │  │  │  └─ [Gesture Monitor] minus-one#86 pid=639 uid=1000
+ │  │  │        │  │  │  └─ ActivityRecord{267763741 u0 com.goog[...]uslauncher/.NexusLauncherActivity#52 pid=639 uid=1000
+ │  │  │        │  │  │     ├─ 23fb848 ActivityRecordInputSink com.[...]uslauncher/.NexusLauncherActivity#55 pid=639 uid=1000
+ │  │  │        │  │  │     ├─ 144eab7 com.google.android.apps.nexu[...]xuslauncher.NexusLauncherActivity#57 pid=639 uid=1000
+ │  │  │        │  │  │     │  ├─ com.google.android.apps.nexuslaunche[...]uslauncher.NexusLauncherActivity#124 requestedFrameRate: {0.00 Hz FrameRateCompatibility::Default FrameRateCategory::NoPreference} pid=1005 uid=10184
+ │  │  │        │  │  │     │  └─ (Relative) ImeContainer#11 parent=52 pid=639 uid=1000
+ │  │  │        │  │  │     │     └─ WindowToken{ccb01b0 type=2011 android.os.Binder@b4be0f3}#90 pid=639 uid=1000
+ │  │  │        │  │  │     │        └─ Surface(name=fc13726 InputMethod)/@0[...]mation-leash of insets_animation#132 pid=639 uid=1000
+ │  │  │        │  │  │     │           └─ fc13726 InputMethod#94 pid=639 uid=1000
+ │  │  │        │  │  └─ home_task_overlay_container#50 pid=877 uid=10186
+ │  │  │        │  └─ Task=3#53 pid=639 uid=1000
+ │  │  │        │     ├─ Task=4#54 pid=639 uid=1000
+ │  │  │        │     │  └─ Dim layer#62 pid=877 uid=10186
+ │  │  │        │     └─ Task=5#56 pid=639 uid=1000
+ │  │  │        │        └─ Dim layer#63 pid=877 uid=10186
+ │  │  │        ├─ Leaf:3:12#9 pid=639 uid=1000
+ │  │  │        │  └─ WindowToken{a181c54 type=2038 android.os.BinderProxy@9f9263d}#60 pid=639 uid=1000
+ │  │  │        │     └─ 68e8066 ShellDropTarget#61 pid=639 uid=1000
+ │  │  │        └─ ImePlaceholder:13:14#10 pid=639 uid=1000
+ │  │  ├─ OneHanded:15:15#12 pid=639 uid=1000
+ │  │  │  └─ Leaf:15:15#13 pid=639 uid=1000
+ │  │  │     └─ WindowToken{d9df030 type=2000 android.os.BinderProxy@81e21e2}#77 pid=639 uid=1000
+ │  │  │        └─ Surface(name=8e14a9 StatusBar)/@0xb8[...]mation-leash of insets_animation#125 pid=639 uid=1000
+ │  │  │           └─ 8e14a9 StatusBar#78 pid=639 uid=1000
+ │  │  │              └─ StatusBar#89 requestedFrameRate: {0.00 Hz FrameRateCompatibility::Default FrameRateCategory::NoPreference} pid=877 uid=10186
+ │  │  ├─ HideDisplayCutout:16:16#14 pid=639 uid=1000
+ │  │  │  └─ OneHanded:16:16#15 pid=639 uid=1000
+ │  │  │     └─ AppZoomOut:16:16#16 pid=639 uid=1000
+ │  │  │        └─ Leaf:16:16#17 pid=639 uid=1000
+ │  │  ├─ OneHanded:17:17#18 pid=639 uid=1000
+ │  │  │  └─ Leaf:17:17#19 pid=639 uid=1000
+ │  │  │     └─ WindowToken{5ab46d7 type=2040 android.os.BinderProxy@14fc871}#75 pid=639 uid=1000
+ │  │  │        └─ accdbc4 NotificationShade#76 pid=639 uid=1000
+ │  │  ├─ HideDisplayCutout:18:23#20 pid=639 uid=1000
+ │  │  │  └─ OneHanded:18:23#21 pid=639 uid=1000
+ │  │  │     ├─ AppZoomOut:18:18#22 pid=639 uid=1000
+ │  │  │     │  └─ Leaf:18:18#23 pid=639 uid=1000
+ │  │  │     ├─ Leaf:19:19#24 pid=639 uid=1000
+ │  │  │     ├─ AppZoomOut:20:21#25 pid=639 uid=1000
+ │  │  │     │  └─ Leaf:20:21#26 pid=639 uid=1000
+ │  │  │     ├─ Leaf:22:22#27 pid=639 uid=1000
+ │  │  │     └─ AppZoomOut:23:23#28 pid=639 uid=1000
+ │  │  │        └─ Leaf:23:23#29 pid=639 uid=1000
+ │  │  ├─ Leaf:24:25#30 pid=639 uid=1000
+ │  │  │  └─ WindowToken{9f7e532 type=2019 android.os.BinderProxy@1ebdb1d}#83 pid=639 uid=1000
+ │  │  │     └─ Surface(name=d0fa94 Taskbar)/@0xdff3[...]mation-leash of insets_animation#126 pid=639 uid=1000
+ │  │  │        └─ d0fa94 Taskbar#84 pid=639 uid=1000
+ │  │  │           └─ Taskbar#87 requestedFrameRate: {0.00 Hz FrameRateCompatibility::Default FrameRateCategory::NoPreference} pid=1005 uid=10184
+ │  │  └─ HideDisplayCutout:26:31#31 pid=639 uid=1000
+ │  │     └─ OneHanded:26:31#32 pid=639 uid=1000
+ │  │        └─ AppZoomOut:26:31#33 pid=639 uid=1000
+ │  │           └─ Leaf:26:31#34 pid=639 uid=1000
+ │  ├─ HideDisplayCutout:32:35#35 pid=639 uid=1000
+ │  │  ├─ OneHanded:32:32#36 pid=639 uid=1000
+ │  │  │  └─ AppZoomOut:32:32#37 pid=639 uid=1000
+ │  │  │     └─ Leaf:32:32#38 pid=639 uid=1000
+ │  │  ├─ AppZoomOut:33:33#39 pid=639 uid=1000
+ │  │  │  └─ Leaf:33:33#40 pid=639 uid=1000
+ │  │  └─ OneHanded:34:35#41 pid=639 uid=1000
+ │  │     └─ AppZoomOut:34:35#42 pid=639 uid=1000
+ │  │        └─ Leaf:34:35#43 pid=639 uid=1000
+ │  ├─ Leaf:36:36#44 pid=639 uid=1000
+ │  ├─ Accessibility Overlays#48 pid=639 uid=1000
+ │  ├─ Input Overlays#47 pid=639 uid=1000
+ │  │  ├─ [Gesture Monitor] swipe-up#80 pid=639 uid=1000
+ │  │  └─ IME Handwriting Surface#93 pid=639 uid=1000
+ │  └─ Display Overlays#46 pid=639 uid=1000
+ ├─ Input Consumer recents_animation_input_consumer#82 pid=639 uid=1000
+ ├─ WindowToken{5f8dce8 type=2024 android.os.BinderProxy@e17c60b}#69 pid=639 uid=1000
+ │  └─ 1b4ef01 ScreenDecorOverlay#70 pid=639 uid=1000
+ └─ WindowToken{9f28d2c type=2024 android.os.BinderProxy@d8cbcdf}#71 pid=639 uid=1000
+    └─ a915018 ScreenDecorOverlayBottom#72 pid=639 uid=1000
+Offscreen Hierarchy
+ ROOT
+ ├─ Surface(name=WallpaperWindowToken{3c[...]lse})/@0xe9dbea_transition-leash#130 pid=1005 uid=10184
+ ├─ Surface(name=682e50b com.saldovault.[...]imation-leash of starting_reveal#110 pid=639 uid=1000
+ ├─ Surface(name=10b9f0 com.saldovault.a[...]imation-leash of starting_reveal#131 pid=639 uid=1000
+ ├─ Task=170#98 pid=639 uid=1000
+ ├─ Task=171#113 pid=639 uid=1000
+ ├─ Surface(name=Task=1)/@0x6879fde_transition-leash#128 pid=1005 uid=10184
+ └─ Surface(name=Task=171)/@0xe24348c_transition-leash#129 pid=1005 uid=10184
+
+Display 4619827259835644672 (active) HWC layers:
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Layer name
+           Z |  Window Type |  Comp Type |  Transform |   Disp Frame (LTRB) |          Source Crop (LTRB) |     Frame Rate (Explicit) (Seamlessness) [Focused]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Wallpaper BBQ wrapper#68
+           1 |            0 |     DEVICE |          0 |    0    0  480 1000 |   22.0   47.0  469.0  977.0 |                                              [ ]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ com.google.android.apps.nexuslaunche[...]uslauncher.NexusLauncherActivity#124
+           4 |            1 |     DEVICE |          0 |    0    0  480 1000 |    0.0    0.0  480.0 1000.0 |        Cat::NoPreference           Default    [*]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ StatusBar#89
+           7 |         2000 |     DEVICE |          0 |    0    0  480   30 |    0.0    0.0  480.0   30.0 |        Cat::NoPreference           Default    [ ]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Taskbar#87
+           8 |         2019 |     DEVICE |          0 |    0  970  480 1000 |    0.0    0.0  480.0   30.0 |        Cat::NoPreference           Default    [ ]
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Window Infos:
+  max send vsync id: -1
+  max send delay (ns): 0 ns
+  unsent messages: 0
+
+Displays (1 entries)
+Display 4619827259835644672
+    port=0
+    connectionType=Internal
+    colorModes=
+        ColorMode::NATIVE
+    deviceProductInfo={name="EMU_display_0", manufacturerPnpId=GGL, productId=1, manufactureWeek=27, manufactureYear=2006, relativeAddress=[]}
+    name="EMU_display_0"
+    powerMode=On
+    optimizationPolicy=optimizeForPerformance
+    renderRate=60.00 Hz
+    activeMode={id=0, hwcId=0, resolution=480x1000, vsyncRate=60.00 Hz, dpi=200.00x200.00, group=0, vrrConfig=N/A, supportedHdrTypes=SYSTEM}
+    displayModes=
+        {id=0, hwcId=0, resolution=480x1000, vsyncRate=60.00 Hz, dpi=200.00x200.00, group=0, vrrConfig=N/A, supportedHdrTypes=SYSTEM}
+    displayManagerPolicy={defaultModeId=0, allowGroupSwitching=false, primaryRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, 60.00 Hz]}, appRequestRanges={physical=[0.00 Hz, inf Hz], render=[0.00 Hz, inf Hz]} idleScreenConfig=nullptr}
+    frameRateOverrideConfig=Enabled
+    idleTimer=
+        interval=nullopt
+        controller=Platform
+
+Display 4619827259835644672 (physical, "EMU_display_0")
+   Composition Display State:
+   isEnabled=true isSecure=true usesDeviceComposition=true 
+   usesClientComposition=false flipClientTarget=false reusedClientComposition=false 
+   layerFilter={layerStack=0 toInternalDisplay=true }
+   transform (ROT_0) (IDENTITY)
+   layerStackSpace=ProjectionSpace{bounds=Rect(0, 0, 480, 1000), content=Rect(0, 0, 480, 1000), orientation=ROTATION_0} 
+   framebufferSpace=ProjectionSpace{bounds=Rect(0, 0, 480, 1000), content=Rect(0, 0, 480, 1000), orientation=ROTATION_0} 
+   orientedDisplaySpace=ProjectionSpace{bounds=Rect(0, 0, 480, 1000), content=Rect(0, 0, 480, 1000), orientation=ROTATION_0} 
+   displaySpace=ProjectionSpace{bounds=Rect(0, 0, 480, 1000), content=Rect(0, 0, 480, 1000), orientation=ROTATION_0} 
+   needsFiltering=false 
+   colorMode=NATIVE (0) renderIntent=COLORIMETRIC (0) dataspace=UNKNOWN (0) 
+   colorTransformMatrix=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] 
+   displayBrightnessNits=-1.000000 sdrWhitePointNits=-1.000000 clientTargetBrightness=1.000000 displayBrightness=nullopt 
+   compositionStrategyPredictionState=DISABLED 
+   
+   treat170mAsSrgb=false 
+
+   Composition Display Color State:
+   HWC Support: wideColorGamut=false hdr10plus=false hdr10=false hlg=false dv=false metadata=0 
+   Hdr Luminance Info:desiredMinLuminance=0.000000 desiredMaxLuminance=500.000000 desiredMaxAverageLuminance=500.000000 
+
+   Composition RenderSurface State:
+   size=[480 1000] ANativeWindow=0x7524bb721a10 (format 1) 
+   FramebufferSurface
+      mDataspace=Default (0)
+      mAbandoned=0
+      - BufferQueue mMaxAcquiredBufferCount=1 mMaxDequeuedBufferCount=1
+        mDequeueBufferCannotBlock=0 mAsyncMode=0
+        mQueueBufferCanDrop=0 mLegacyBufferDrop=1
+        default-size=[480x1000] default-format=1         transform-hint=00 frame-counter=270
+        mTransformHintInUse=00 mAutoPrerotation=0
+      FIFO(0):
+      (mConsumerName=FramebufferSurface, mConnectedApi=1, mConsumerUsageBits=6656, mId=20700000000, producer=[519:/system/bin/surfaceflinger], consumer=[519:/system/bin/surfaceflinger])
+      Slots:
+       >[00:0x75256b713020] state=ACQUIRED 0x75237b721be0 frame=270 [ 480x1000:   0,  1]
+        [01:0x75256b719080] state=FREE     0x75237b721fd0 frame=269 [ 480x1000:   0,  1]
+
+   4 Layers
+  - Output Layer 0x7524bb757f10(Wallpaper BBQ wrapper#68)
+        Region visibleRegion (this=0x7524bb757f28, count=1)
+    [-24, -50, 966, 1050]
+        Region visibleNonTransparentRegion (this=0x7524bb757f90, count=1)
+    [-24, -50, 966, 1050]
+        Region coveredRegion (this=0x7524bb757ff8, count=1)
+    [  0,   0, 480, 1000]
+        Region output visibleRegion (this=0x7524bb7580d0, count=1)
+    [  0,   0, 480, 1000]
+        Region shadowRegion (this=0x7524bb758138, count=1)
+    [  0,   0,   0,   0]
+        Region outputSpaceBlockingRegionHint (this=0x7524bb7581d0, count=1)
+    [  0,   0,   0,   0]
+      forceClientComposition=false clearClientTarget=false displayFrame=[0 0 480 1000] sourceCrop=[22.000000 47.000000 469.000000 977.000000] bufferTransform=0 (0) dataspace=V0_SRGB (142671872) whitePointNits=-1.000000 dimmingRatio=1.000000 override buffer=0x0 override acquire fence=0x0 override display frame=[0 0 -1 -1] override dataspace=UNKNOWN (0) override display space=ProjectionSpace{bounds=Rect(0, 0, -1, -1), content=Rect(0, 0, -1, -1), orientation=ROTATION_0} override damage region=  Region  (this=0x7524bb758288, count=1)
+    [  0,   0,  -1,  -1]
+ override visible region=  Region  (this=0x7524bb7582f0, count=1)
+    [  0,   0,   0,   0]
+ override peekThroughLayer=0x0 override disableBackgroundBlur=false 
+      hwc: layer=0x08c composition=DEVICE (2) 
+  - Output Layer 0x7524bb761990(com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#124)
+        Region visibleRegion (this=0x7524bb7619a8, count=1)
+    [  0,   0, 480, 1000]
+        Region visibleNonTransparentRegion (this=0x7524bb761a10, count=1)
+    [  0,   0, 480, 1000]
+        Region coveredRegion (this=0x7524bb761a78, count=2)
+    [  0,   0, 480,  30]
+    [  0, 970, 480, 1000]
+        Region output visibleRegion (this=0x7524bb761b50, count=1)
+    [  0,   0, 480, 1000]
+        Region shadowRegion (this=0x7524bb761bb8, count=1)
+    [  0,   0,   0,   0]
+        Region outputSpaceBlockingRegionHint (this=0x7524bb761c50, count=1)
+    [  0,   0,   0,   0]
+      forceClientComposition=false clearClientTarget=false displayFrame=[0 0 480 1000] sourceCrop=[0.000000 0.000000 480.000000 1000.000000] bufferTransform=0 (0) dataspace=V0_SRGB (142671872) whitePointNits=-1.000000 dimmingRatio=1.000000 override buffer=0x0 override acquire fence=0x0 override display frame=[0 0 -1 -1] override dataspace=UNKNOWN (0) override display space=ProjectionSpace{bounds=Rect(0, 0, -1, -1), content=Rect(0, 0, -1, -1), orientation=ROTATION_0} override damage region=  Region  (this=0x7524bb761d08, count=1)
+    [  0,   0,  -1,  -1]
+ override visible region=  Region  (this=0x7524bb761d70, count=1)
+    [  0,   0,   0,   0]
+ override peekThroughLayer=0x0 override disableBackgroundBlur=false 
+      hwc: layer=0x08b composition=DEVICE (2) 
+  - Output Layer 0x7524bb744a10(StatusBar#89)
+        Region visibleRegion (this=0x7524bb744a28, count=1)
+    [  0,   0, 480,  30]
+        Region visibleNonTransparentRegion (this=0x7524bb744a90, count=1)
+    [  0,   0, 480,  30]
+        Region coveredRegion (this=0x7524bb744af8, count=1)
+    [  0,   0,   0,   0]
+        Region output visibleRegion (this=0x7524bb744bd0, count=1)
+    [  0,   0, 480,  30]
+        Region shadowRegion (this=0x7524bb744c38, count=1)
+    [  0,   0,   0,   0]
+        Region outputSpaceBlockingRegionHint (this=0x7524bb744cd0, count=1)
+    [  0,   0,   0,   0]
+      forceClientComposition=false clearClientTarget=false displayFrame=[0 0 480 30] sourceCrop=[0.000000 0.000000 480.000000 30.000000] bufferTransform=0 (0) dataspace=UNKNOWN (0) whitePointNits=-1.000000 dimmingRatio=1.000000 override buffer=0x0 override acquire fence=0x0 override display frame=[0 0 -1 -1] override dataspace=UNKNOWN (0) override display space=ProjectionSpace{bounds=Rect(0, 0, -1, -1), content=Rect(0, 0, -1, -1), orientation=ROTATION_0} override damage region=  Region  (this=0x7524bb744d88, count=1)
+    [  0,   0,  -1,  -1]
+ override visible region=  Region  (this=0x7524bb744df0, count=1)
+    [  0,   0,   0,   0]
+ override peekThroughLayer=0x0 override disableBackgroundBlur=false 
+      hwc: layer=0x085 composition=DEVICE (2) 
+  - Output Layer 0x7524bb7531d0(Taskbar#87)
+        Region visibleRegion (this=0x7524bb7531e8, count=1)
+    [  0, 970, 480, 1000]
+        Region visibleNonTransparentRegion (this=0x7524bb753250, count=1)
+    [  0, 970, 480, 1000]
+        Region coveredRegion (this=0x7524bb7532b8, count=1)
+    [  0,   0,   0,   0]
+        Region output visibleRegion (this=0x7524bb753390, count=1)
+    [  0, 970, 480, 1000]
+        Region shadowRegion (this=0x7524bb7533f8, count=1)
+    [  0,   0,   0,   0]
+        Region outputSpaceBlockingRegionHint (this=0x7524bb753490, count=1)
+    [  0,   0,   0,   0]
+      forceClientComposition=false clearClientTarget=false displayFrame=[0 970 480 1000] sourceCrop=[0.000000 0.000000 480.000000 30.000000] bufferTransform=0 (0) dataspace=V0_SRGB (142671872) whitePointNits=-1.000000 dimmingRatio=1.000000 override buffer=0x0 override acquire fence=0x0 override display frame=[0 0 -1 -1] override dataspace=UNKNOWN (0) override display space=ProjectionSpace{bounds=Rect(0, 0, -1, -1), content=Rect(0, 0, -1, -1), orientation=ROTATION_0} override damage region=  Region  (this=0x7524bb753548, count=1)
+    [  0,   0,  -1,  -1]
+ override visible region=  Region  (this=0x7524bb7535b0, count=1)
+    [  0,   0,   0,   0]
+ override peekThroughLayer=0x0 override disableBackgroundBlur=false 
+      hwc: layer=0x084 composition=DEVICE (2) 
+
+
+SurfaceFlinger global state:
+
+ ------------RE GLES (Ganesh)------------
+EGL implementation : 1.4 Android META-EGL
+EGL_ANDROID_front_buffer_auto_refresh EGL_ANDROID_get_native_client_buffer EGL_ANDROID_presentation_time EGL_EXT_surface_CTA861_3_metadata EGL_EXT_surface_SMPTE2086_metadata EGL_KHR_get_all_proc_addresses EGL_KHR_swap_buffers_with_damage EGL_ANDROID_get_frame_timestamps EGL_ANDROID_image_native_buffer EGL_ANDROID_native_fence_sync EGL_ANDROID_recordable EGL_KHR_create_context EGL_KHR_fence_sync EGL_KHR_gl_texture_2D_image EGL_KHR_image EGL_KHR_image_base 
+GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+GL_EXT_debug_marker GL_EXT_robustness GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+RenderEngine supports protected context: 0
+RenderEngine is in protected context: 0
+RenderEngine shaders cached since last dump/primeCache: 134
+Skia CPU Caches:  0 bytes, 0.00 bytes (0.00 bytes is purgeable)
+Skia's GPU Caches:  1643588 bytes, 1.57 MB (1.02 MB is purgeable)
+  Texture/RenderBuffer: 946.38 KB (6 entries)
+    skia/gpu_resources/resource_271/texture_renderbuffer: size[117.19 KB] type[RenderTarget] label[ResourceAllocatorRegister] category[Scratch] purgeable_size[117.19 KB]
+    skia/gpu_resources/resource_270/texture_renderbuffer: size[117.19 KB] type[RenderTarget] label[ResourceAllocatorRegister] category[Scratch] purgeable_size[117.19 KB]
+    skia/gpu_resources/resource_19/texture_renderbuffer: size[4.00 KB] type[RenderTarget] label[ResourceAllocatorRegister] category[Scratch] purgeable_size[4.00 KB]
+    skia/gpu_resources/resource_18/texture_renderbuffer: size[4.00 KB] type[RenderTarget] label[ResourceAllocatorRegister] category[Scratch] purgeable_size[4.00 KB]
+    skia/gpu_resources/resource_177/texture_renderbuffer: size[640.00 KB] type[RenderTarget] label[TextureRenderTarget_FullyLazyProxy] category[Scratch] purgeable_size[640.00 KB]
+    skia/gpu_resources/resource_17/texture_renderbuffer: size[64.00 KB] type[RenderTarget] label[MakeDevice] category[Scratch] purgeable_size[64.00 KB]
+  Texture: 32.19 KB (3 entries)
+    skia/gpu_resources/resource_42/texture: size[64.00 bytes] type[Texture] label[ProxyProvider_CreateNonMippedProxyFromBitmap] category[Image] purgeable_size[64.00 bytes]
+    skia/gpu_resources/resource_3/texture: size[32.00 KB] type[Texture] label[] category[Scratch] purgeable_size[32.00 KB]
+    skia/gpu_resources/resource_11/texture: size[128.00 bytes] type[Texture] label[ProxyProvider_CreateNonMippedProxyFromBitmap] category[Scratch]
+  Other: 626.50 KB (8 entries)
+    skia/gpu_resources/resource_4: size[32.00 KB] type[Buffer Object] label[MakeGlBuffer] category[Scratch] purgeable_size[32.00 KB]
+    skia/gpu_resources/resource_6: size[1.88 KB] type[Buffer Object] label[MakeGlBuffer] category[Other] purgeable_size[1.88 KB]
+    skia/gpu_resources/resource_179: size[192.00 bytes] type[Buffer Object] label[MakeGlBuffer] category[Other] purgeable_size[192.00 bytes]
+    skia/gpu_resources/resource_5: size[180.00 bytes] type[Buffer Object] label[MakeGlBuffer] category[Other] purgeable_size[180.00 bytes]
+    skia/gpu_resources/resource_180: size[512.00 KB] type[StencilAttachment] label[GLAttachmentMakeStencil] category[Other]
+    skia/gpu_resources/resource_12: size[32.00 KB] type[Buffer Object] label[MakeGlBuffer] category[Scratch] purgeable_size[32.00 KB]
+    skia/gpu_resources/resource_2080: size[48.00 KB] type[Buffer Object] label[MakeGlBuffer] category[Scratch]
+    skia/gpu_resources/resource_178: size[272.00 bytes] type[Buffer Object] label[MakeGlBuffer] category[Other] purgeable_size[272.00 bytes]
+Skia's Wrapped Objects:
+  Texture/RenderBuffer: 3.66 MB (3 entries)
+    skia/gpu_resources/resource_1680/texture_renderbuffer: size[2.09 KB]
+    skia/gpu_resources/resource_272/texture_renderbuffer: size[1.83 MB]
+    skia/gpu_resources/resource_264/texture_renderbuffer: size[1.83 MB]
+RenderEngine tracked buffers: 13
+Dumping buffer ids...
+- 0x3ed00000029 - 1 refs 
+- 0x3ed0000002a - 1 refs 
+- 0x3ed00000028 - 1 refs 
+- 0x36d00000003 - 1 refs 
+- 0x36d00000004 - 1 refs 
+- 0x36d00000002 - 1 refs 
+- 0x3ed00000016 - 1 refs 
+- 0x3ed00000017 - 1 refs 
+- 0x2070000000b - 1 refs 
+- 0x3ed00000015 - 1 refs 
+- 0x20700000001 - 1 refs 
+- 0x20700000000 - 1 refs 
+- 0x36d00000000 - 1 refs 
+RenderEngine AHB/BackendTexture cache size: 13
+Dumping buffer ids...
+- 0x3ed00000029
+- 0x3ed0000002a
+- 0x3ed00000028
+- 0x36d00000003
+- 0x36d00000004
+- 0x36d00000002
+- 0x3ed00000016
+- 0x3ed00000017
+- 0x2070000000b
+- 0x3ed00000015
+- 0x20700000001
+- 0x20700000000
+- 0x36d00000000
+
+Skia's GPU Protected Caches:  0 bytes, 0.00 bytes (0.00 bytes is purgeable)
+Skia's Protected Wrapped Objects:
+
+RenderEngine runtime effects: 5
+- inputDataspace: (deprecated) sRGB sRGB Full range
+- outputDataspace: DCI-P3 sRGB Full range
+undoPremultipliedAlpha: true
+- inputDataspace: (deprecated) sRGB sRGB Full range
+- outputDataspace: (deprecated) sRGB sRGB Full range
+undoPremultipliedAlpha: true
+- inputDataspace: (deprecated) sRGB sRGB Full range
+- outputDataspace: (deprecated) sRGB sRGB Full range
+undoPremultipliedAlpha: false
+- inputDataspace: (deprecated) sRGB sRGB Full range
+- outputDataspace: DCI-P3 sRGB Full range
+undoPremultipliedAlpha: false
+- inputDataspace: Default
+- outputDataspace: (deprecated) sRGB sRGB Full range
+undoPremultipliedAlpha: false
+
+ClientCache state:
+ Cache owner: 0x75252b726180
+	ID: 4316442132521, size: 480x1000
+	ID: 4316442132522, size: 480x1000
+	ID: 4316442132520, size: 480x1000
+	ID: 4316442132503, size: 480x30
+	ID: 4316442132501, size: 480x30
+	ID: 4316442132502, size: 480x30
+ Cache owner: 0x75252b726e90
+ Cache owner: 0x75252b72b400
+	ID: 3766686318595, size: 480x30
+	ID: 3766686318596, size: 480x30
+	ID: 3766686318594, size: 480x30
+	ID: 3766686318592, size: 922x1024
+  Region undefinedRegion (this=0x7524bb720f08, count=1)
+    [  0,   0, 480, 1000]
+  orientation=ROTATION_0, isPoweredOn=1
+  transaction-flags         : 00000000
+  peak-refresh-rate         : 60.00 Hz
+  x-dpi                     : 200.00
+  y-dpi                     : 200.00
+  transaction time: 0.000000 us
+
+Transaction tracing: enabled
+  queued transactions=0 created layers=0 states=0
+  number of entries: 1005 (0.15MB / 0.50MB) duration: 148979ms
+
+Planner is disabled
+h/w composer state:
+  h/w composer enabled
+android.hardware.graphics.composer3.IComposer version:4 hash:aba56b3f763c2762a7929fe39b8c6b386b0ccb94TODOOverlayProperties:
+supportMixedColorSpaces: 0
+SupportedBufferCombinations(0 entries)
+GraphicBufferAllocator buffers:
+            Handle |         Size |     W (Stride) x H | Layers |   Format |      Usage | Requestor
+    0x75237b721be0 |      unknown |  480 (   0) x 1000 |      1 |        1 | 0x    1b00 | FramebufferSurface
+    0x75237b721fd0 |      unknown |  480 (   0) x 1000 |      1 |        1 | 0x    1b00 | FramebufferSurface
+    0x75237b7384d0 |     2.09 KiB |  134 ( 134) x    4 |      1 |        1 | 0x     303 | RegionSamplingThread
+Total allocated by GraphicBufferAllocator (estimate): 2.09 KB
+Imported gralloc buffers:
++ name:VRI[NexusLauncherActivity]#3(BLAST Consumer)3, id:70, size:1875.31KiB, w/h:480x1000, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[NexusLauncherActivity]#3(BLAST Consumer)3, id:68, size:1875.31KiB, w/h:480x1000, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[StatusBar]#1(BLAST Consumer)1, id:43, size:56.56KiB, w/h:480x30, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[StatusBar]#1(BLAST Consumer)1, id:41, size:56.56KiB, w/h:480x30, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[Taskbar]#2(BLAST Consumer)2, id:34, size:56.56KiB, w/h:480x30, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:RegionSamplingThread, id:37, size:4.50KiB, w/h:134x4, usage: 0x303, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x0, compressed: false
++ name:VRI[Taskbar]#2(BLAST Consumer)2, id:35, size:56.56KiB, w/h:480x30, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[Taskbar]#2(BLAST Consumer)2, id:33, size:56.56KiB, w/h:480x30, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:Wallpaper#0(BLAST Consumer)0, id:16, size:3688.31KiB, w/h:922x1024, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:FramebufferSurface, id:5, size:1875.31KiB, w/h:480x1000, usage: 0x1b00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x0, compressed: false
++ name:VRI[NexusLauncherActivity]#3(BLAST Consumer)3, id:69, size:1875.31KiB, w/h:480x1000, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:VRI[StatusBar]#1(BLAST Consumer)1, id:42, size:56.56KiB, w/h:480x30, usage: 0xb00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x8810000, compressed: false
++ name:FramebufferSurface, id:4, size:1875.31KiB, w/h:480x1000, usage: 0x1b00, req fmt:1, fourcc/mod:875708993/0, dataspace: 0x0, compressed: false
+Total imported by gralloc: 13408.75KiB
+FlagManager values: 
+debug.sf.disable_sched_fifo_sf: false
+debug.sf.disable_sched_fifo_sf_binder: false
+debug.sf.disable_sched_fifo_sf_sched: false
+debug.sf.disable_sched_fifo_re: false
+debug.sf.disable_sched_fifo_composer: false
+debug.sf.disable_sched_fifo_composer_callback: false
+use_adpf_cpu_hint: false
+use_skia_tracing: false
+adpf_gpu_sf: true
+adpf_native_session_manager: true
+adpf_use_fmq_channel: true
+correct_virtual_display_power_state: true
+graphite_renderengine_preview_rollout: false
+increase_missed_frame_jank_threshold: false
+monitor_buffer_fences: false
+refresh_rate_overlay_on_external_display: false
+vsync_predictor_recovery: false
+add_sf_skipped_frames_to_trace: true
+adpf_fmq_sf: true
+allow_n_vsyncs_in_targeter: true
+arr_setframerate_gte_enum: true
+begone_bright_hlg: true
+cache_when_source_crop_layer_only_moved: false
+commit_not_composited: true
+connected_display_hdr: true
+correct_dpi_with_display_size: true
+deprecate_frame_tracker: false
+deprecate_vsync_sf: false
+detached_mirror: true
+disable_synthetic_vsync_for_performance: true
+display_config_error_hal: true
+display_protected: true
+dont_skip_on_early_ro: true
+enable_fro_dependent_features: true
+enable_layer_command_batching: true
+enable_small_area_detection: true
+filter_frames_before_trace_starts: true
+flush_buffer_slots_to_uncache: true
+force_compile_graphite_renderengine: false
+fp16_client_target: false
+frame_rate_category_mrr: false
+game_default_frame_rate: true
+graphite_renderengine: false
+hdcp_level_hal: true
+hdcp_negotiation: false
+idle_screen_refresh_rate_timeout: true
+latch_unsignaled_with_auto_refresh_changed: true
+local_tonemap_screenshots: true
+misc1: true
+no_vsyncs_on_screen_off: false
+override_trusted_overlay: true
+protected_if_client: true
+reject_dupe_layerstacks: true
+renderable_buffer_usage: false
+restore_blur_step: true
+skip_invisible_windows_in_input: false
+stable_edid_ids: false
+synced_resolution_switch: false
+trace_frame_rate_override: true
+true_hdr_screenshots: true
+use_known_refresh_rate_for_fps_consistency: false
+vrr_bugfix_24q4: true
+vrr_bugfix_dropped_frame: true
+vrr_config: true
+vulkan_renderengine: false
+window_blur_kawase2: false
+TimeStats miniDump:
+Number of layers currently being tracked is 0
+Number of layers in the stats pool is 0
+

@@ -45,4 +45,4 @@ geometry = bool(dimensions) and all((w > h) == (args.mode == "landscape") for w,
 result = {"mode":args.mode, "startUtc":start, "endUtc":datetime.datetime.now(datetime.timezone.utc).isoformat(), "classes":names, "tests":int(match[1]) if match else None, "passed":run.returncode == 0 and match is not None and geometry, "seconds":re.findall(r"Time: ([\d.]+)", text), "imageDimensions":dimensions, "geometryVerified":geometry}
 (out / "result.json").write_text(json.dumps(result, indent=2))
 print(json.dumps({k:v for k,v in result.items() if k != "imageDimensions"}), flush=True)
-assert result["passed"] and result["tests"] == (81 if args.mode == "normal" else 11), "Native acceptance failed; preserve instrumentation and originals"
+assert result["passed"] and result["tests"] == (83 if args.mode == "normal" else 11), "Native acceptance failed; preserve instrumentation and originals"

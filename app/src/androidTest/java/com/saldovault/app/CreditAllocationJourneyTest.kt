@@ -88,6 +88,18 @@ class CreditAllocationJourneyTest {
                 statement=snapshot().docs("statement").single { JSONObject(it.payload).getString("account")==card }.id
             }
             val before=snapshot();val beforeHash=runBlocking { repo.fingerprint() }
+            val rename=if(ar)"تغيير اسم الحساب"else"Rename account"
+            val accountName=if(ar)"اسم الحساب"else"Account name"
+            ui.onNodeWithText(rename).performScrollTo().performClick()
+            ui.onNode(hasText(accountName) and hasSetTextAction()).performTextReplacement(" $name ")
+            ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
+            ui.waitUntil(15000){ui.onAllNodes(hasText(accountName) and hasSetTextAction()).fetchSemanticsNodes().isEmpty()}
+            assertEquals("Normalized rename changed credit rows",beforeHash,runBlocking { repo.fingerprint() })
+            ui.onNodeWithText(rename).performScrollTo().performClick()
+            ui.onNode(hasText(accountName) and hasSetTextAction()).performTextReplacement("Cancelled credit rename")
+            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
+            ui.waitUntil(15000){ui.onAllNodes(hasText(accountName) and hasSetTextAction()).fetchSemanticsNodes().isEmpty()}
+            assertEquals("Rename cancellation changed credit rows",beforeHash,runBlocking { repo.fingerprint() })
             fun review() {
                 ui.onNodeWithText(if(ar)"مطابقة سداد مسجل بالفعل"else"Match an already recorded repayment").performScrollTo().performClick()
                 ui.onNode(hasText(note,substring=true) and SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role,androidx.compose.ui.semantics.Role.RadioButton)).performScrollTo().performClick()
