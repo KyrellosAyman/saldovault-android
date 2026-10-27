@@ -405,3 +405,8 @@ UiAutomation client. Preserve Killed dumps and any shell Launcher crash,
 classify its exact retained bytes separately from app events/exits, and do not
 clear the buffer or replay a financial action to repair reporting. See
 [UX-F04 scope and evidence](UX_F04_FIRST_LAUNCH.md).
+
+
+F02 language phases use the existing four-account/eight-journal synthetic wallet and `com.saldovault.app.VaultTestRunner`. Never replay preparation or clear its data. Use a fresh `evaluationLabel` of at most24 lowercase letters/digits/hyphens for DirectionPresentationTest, SettingsLanguageTest, ArabicSystemSurfacePhase and ArabicReportPrintPhase. Run phases explicitly, one UiAutomation owner at a time. The date regression distinguishes original InputText from transformed EditableText/paint, including middle edits; semantic passes do not replace actual Gboard numeric-mode and multiline checks.
+
+Run ArabicSystemSurfacePhase only on actual Arabic Android, with the documented original denied microphone and permission flags. Its durable guard restores exact app/access preferences and wallet before terminal completion. Host microphone revocation/flag restoration comes after the runner exits because revocation kills the UID; compare all original permission states and run the independent recovered-wallet check. The print phase requires an absent output filename, chooses the real PDF destination/Arabic Downloads Save, and retains the actual provider output for Poppler rendering and full-page visual inspection. Retain unsuccessful controls and compare crash line content without changing raw logs. See [F02 scope](F02_LANGUAGES.md), [functional acceptance25](evidence/f02-languages/l10n02-acceptance25.json) and [system acceptance36](evidence/f02-languages/l10n03-acceptance36.json).

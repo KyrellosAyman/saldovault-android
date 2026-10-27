@@ -74,7 +74,7 @@ import java.util.UUID
         TextButton(onClick={details=!details}){Text(if(details)tr("Fewer details","تفاصيل أقل")else tr("More details","تفاصيل إضافية"))}
         if(details) {
             Field(tr("Merchant or note","التاجر أو ملاحظة"),note,{note=it;saveError=null})
-            Field(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it;saveError=null})
+            DateField(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it;saveError=null})
             Field(tr("Tags · optional · comma separated","وسوم · اختياري · مفصولة بفاصلة"),tags,{tags=it;saveError=null})
         }
     }
@@ -142,7 +142,7 @@ import java.util.UUID
                 Choice(tr("Type","نوع المعاملة"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","مبلغ مسترد"))){kind=it;saveError=null}
                 Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it;saveError=null}
                 Field(tr("Actual amount · account currency","المبلغ الفعلي · بعملة الحساب"),amount,{amount=it;saveError=null},numeric=true)
-                Field(tr("Payment date · YYYY-MM-DD","تاريخ المعاملة · سنة-شهر-يوم"),date,{date=it;saveError=null})
+                DateField(tr("Payment date · YYYY-MM-DD","تاريخ المعاملة · سنة-شهر-يوم"),date,{date=it;saveError=null})
                 if(kind!="INCOME")Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it;saveError=null}
             }
             if(matches.isNotEmpty()) {
@@ -204,7 +204,7 @@ import java.util.UUID
         val r=Recurrence(ruleKey,firstDate,at,s.homeZone(),interval,RepeatUnit.valueOf(unit),DayOfWeek.of(weekday.toInt()),nth.toInt())
         PlanningService(model.repo).create(name,account,category,money.minor,r,reminder,loanAccount=loan.ifBlank { null })
     }},error=saveError) {
-        Field(tr("Name","الاسم"),name,{name=it;saveError=null});Choice(tr("Source account","حساب الخصم"),account,accountOptions(s)){account=it;saveError=null};Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it;saveError=null};Field(tr("Amount · account currency","المبلغ · بعملة الحساب"),amount,{amount=it;saveError=null},numeric=true);Field(tr("Every","كل"),every,{every=it;saveError=null},numeric=true);Choice(tr("Period","الفترة"),unit,listOf("DAYS" to tr("Days","أيام"),"WEEKS" to tr("Weeks","أسابيع"),"MONTHS" to tr("Months","أشهر"),"YEARS" to tr("Years","سنوات"),"MONTH_WEEKDAY" to tr("Weekday each month","يوم محدد كل شهر"))){unit=it;saveError=null};if(unit=="MONTH_WEEKDAY"){Choice(tr("Occurrence","ترتيب اليوم"),nth,listOf("1" to "1","2" to "2","3" to "3","4" to "4","-1" to tr("Last","الأخير"))){nth=it;saveError=null};Choice(tr("Weekday","اليوم"),weekday,(1..7).map { it.toString() to DayOfWeek.of(it).getDisplayName(TextStyle.FULL,weekdayLocale) }){weekday=it;saveError=null}};Choice(tr("Principal reduces debt · optional","الأصل يقلل ديناً · اختياري"),loan,listOf("" to tr("Record as expense","تسجيل كمصروف"))+s.userAccounts().filter { it.type=="LIABILITY"&&it.id!=account&&it.currency==s.accounts.firstOrNull { a->a.id==account }?.currency }.map { it.id to it.name }){loan=it;saveError=null};Field(tr("First date · YYYY-MM-DD","أول تاريخ · سنة-شهر-يوم"),date,{date=it;saveError=null});Field(tr("Time · HH:mm · ","الوقت · ساعة:دقيقة · ")+timeZoneLabel(s.homeZone(),LocalArabic.current),time,{time=it;saveError=null});Field(tr("Warn before · days","التنبيه قبل · أيام"),lead,{lead=it;saveError=null},numeric=true)
+        Field(tr("Name","الاسم"),name,{name=it;saveError=null});Choice(tr("Source account","حساب الخصم"),account,accountOptions(s)){account=it;saveError=null};Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it;saveError=null};Field(tr("Amount · account currency","المبلغ · بعملة الحساب"),amount,{amount=it;saveError=null},numeric=true);Field(tr("Every","كل"),every,{every=it;saveError=null},numeric=true);Choice(tr("Period","الفترة"),unit,listOf("DAYS" to tr("Days","أيام"),"WEEKS" to tr("Weeks","أسابيع"),"MONTHS" to tr("Months","أشهر"),"YEARS" to tr("Years","سنوات"),"MONTH_WEEKDAY" to tr("Weekday each month","يوم محدد كل شهر"))){unit=it;saveError=null};if(unit=="MONTH_WEEKDAY"){Choice(tr("Occurrence","ترتيب اليوم"),nth,listOf("1" to "1","2" to "2","3" to "3","4" to "4","-1" to tr("Last","الأخير"))){nth=it;saveError=null};Choice(tr("Weekday","اليوم"),weekday,(1..7).map { it.toString() to DayOfWeek.of(it).getDisplayName(TextStyle.FULL,weekdayLocale) }){weekday=it;saveError=null}};Choice(tr("Principal reduces debt · optional","الأصل يقلل ديناً · اختياري"),loan,listOf("" to tr("Record as expense","تسجيل كمصروف"))+s.userAccounts().filter { it.type=="LIABILITY"&&it.id!=account&&it.currency==s.accounts.firstOrNull { a->a.id==account }?.currency }.map { it.id to it.name }){loan=it;saveError=null};DateField(tr("First date · YYYY-MM-DD","أول تاريخ · سنة-شهر-يوم"),date,{date=it;saveError=null});Field(tr("Time · HH:mm · ","الوقت · ساعة:دقيقة · ")+timeZoneLabel(s.homeZone(),LocalArabic.current),time,{time=it;saveError=null});Field(tr("Warn before · days","التنبيه قبل · أيام"),lead,{lead=it;saveError=null},numeric=true)
     }
 }
 @Composable fun SettleEditor(s:VaultState,model:VaultModel,id:String,close:()->Unit) {
@@ -218,7 +218,7 @@ import java.util.UUID
         require(LocalDate.parse(Digits.normalize(date))<=LocalDate.now(s.homeZone()))
         PlanningService(model.repo).settle(id,paymentId,Money.parse(principal,currency).minor,Money.parse(interest,currency).minor,Money.parse(fees,currency).minor,requireNotNull(at),existing.ifBlank { null },separate)
     }}) {
-        Text(j.getString("name"));Field(tr("Actual installment paid","المبلغ المسدد من القسط")+" · $currency",principal,{principal=it},numeric=true);Field(tr("Actual interest","الفائدة الفعلية"),interest,{interest=it},numeric=true);Field(tr("Actual fees","الرسوم الفعلية"),fees,{fees=it},numeric=true);Field(tr("Payment date","تاريخ السداد"),date,{date=it})
+        Text(j.getString("name"));Field(tr("Actual installment paid","المبلغ المسدد من القسط")+" · $currency",principal,{principal=it},numeric=true);Field(tr("Actual interest","الفائدة الفعلية"),interest,{interest=it},numeric=true);Field(tr("Actual fees","الرسوم الفعلية"),fees,{fees=it},numeric=true);DateField(tr("Payment date","تاريخ السداد"),date,{date=it})
         if(matches.isNotEmpty()) {
             Notice(tr("A payment with this total already exists. Matching preserves the bank debit and assigns principal and fees correctly.","توجد معاملة بنفس الإجمالي. المطابقة تحافظ على خصم البنك وتوزع الأصل والرسوم بشكل صحيح."))
             Choice(tr("Match a bank expense","مطابقة مصروف بنكي"),existing,listOf("" to tr("Choose a record","اختر معاملة"))+matches.filter { it.kind==EntryKind.EXPENSE }.map { it.id to (it.occurredAt.atZone(s.homeZone()).toLocalDate().toString()+" · "+entryDisplayNote(it,LocalArabic.current)) }){existing=it;separate=false}

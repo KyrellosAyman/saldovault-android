@@ -170,7 +170,7 @@ import java.util.UUID
         }
     },error=error,scrollTitle=androidx.compose.ui.platform.LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
         Caption(tr("Dates · YYYY-MM-DD","التواريخ · سنة-شهر-يوم"))
-        Field(tr("Statement date","تاريخ الكشف"),date,{date=it;error=null},leftToRight=true);Field(tr("Payment due date","تاريخ الاستحقاق"),due,{due=it;error=null},leftToRight=true);Field(tr("Statement balance","رصيد الكشف")+" · $currency",balance,{balance=it;error=null},numeric=true);Field(tr("Bank minimum","الحد الأدنى من البنك"),minimum,{minimum=it;error=null},numeric=true)
+        DateField(tr("Statement date","تاريخ الكشف"),date,{date=it;error=null});DateField(tr("Payment due date","تاريخ الاستحقاق"),due,{due=it;error=null});Field(tr("Statement balance","رصيد الكشف")+" · $currency",balance,{balance=it;error=null},numeric=true);Field(tr("Bank minimum","الحد الأدنى من البنك"),minimum,{minimum=it;error=null},numeric=true)
         Caption(tr("Leave the minimum blank unless the bank provides it.","اترك الحد الأدنى فارغاً إذا لم يذكره البنك."))
         Caption(tr("This records statement information without changing your account balance. Match an actual recorded repayment separately.","يحفظ معلومات الكشف دون تغيير رصيد الحساب. طابق السداد الفعلي المسجل بشكل منفصل."))
     }

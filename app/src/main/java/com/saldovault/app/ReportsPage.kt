@@ -27,7 +27,7 @@ private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTim
     var from by rememberSaveable { mutableStateOf(today.withDayOfMonth(1).toString()) };var through by rememberSaveable { mutableStateOf(today.toString()) }
     var account by rememberSaveable { mutableStateOf("") };var category by rememberSaveable { mutableStateOf("") };var count by rememberSaveable(from,through,account,category) { mutableIntStateOf(50) }
     val currency=Currency.valueOf(s.setting("currency","EGP"))
-    Field(tr("From · YYYY-MM-DD","من · سنة-شهر-يوم"),from,{from=it});Field(tr("Through · YYYY-MM-DD","حتى · سنة-شهر-يوم"),through,{through=it})
+    DateField(tr("From · YYYY-MM-DD","من · سنة-شهر-يوم"),from,{from=it});DateField(tr("Through · YYYY-MM-DD","حتى · سنة-شهر-يوم"),through,{through=it})
     Choice(tr("Account","الحساب"),account,listOf("" to tr("All accounts","كل الحسابات"))+s.userAccounts().map { it.id to (it.name+" · "+it.currency) }){account=it}
     if(reportKind=="spending")Choice(tr("Category","الفئة"),category,listOf("" to tr("All categories","كل الفئات"))+categoryOptions(s,true)){category=it}
     var tag by rememberSaveable { mutableStateOf("") };val tags=s.entries.flatMap { s.tags(it.id) }.distinctBy(EntryTags::key).sorted()
@@ -81,7 +81,7 @@ private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTim
     } }
     val title=if(ar)"تقرير SaldoVault"else"SaldoVault report"
     Button(onClick={
-        val lines=mutableListOf(title,"\u2066$from\u2069 — \u2066$through\u2069",if(ar)"العملة: $currency"else"Currency: $currency",if(complete)""else if(ar)"تحذير: التقرير غير مكتمل"else"Warning: incomplete historical conversion")
+        val lines=mutableListOf(title,"\u2066${scope.from}\u2069 — \u2066${scope.through}\u2069",if(ar)"العملة: $currency"else"Currency: $currency",if(complete)""else if(ar)"تحذير: التقرير غير مكتمل"else"Warning: incomplete historical conversion")
         lines+=if(ar)"الدخل: ${money(income.amount.minor,currency)}"else"Income: ${money(income.amount.minor,currency)}"
         lines+=if(ar)"المصروفات: ${money(expense.amount.minor,currency)}"else"Expenses: ${money(expense.amount.minor,currency)}"
         lines+=data.map { (c,total)->categoryName(c,ar)+": "+money(total.amount.minor,currency) }

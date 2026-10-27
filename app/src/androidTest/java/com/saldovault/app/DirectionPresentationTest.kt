@@ -73,6 +73,7 @@ class DirectionPresentationTest {
                                 "money"->{Currency.entries.forEach { currency->for(value in listOf(-123456L,123456L))Text(money(value,currency,signed=true)) };Text("مطعم Cairo · A-7 / 123")}
                                 "chart"->ReportsPage(state,activity)
                                 "balances"->BalanceHistorySection(state,LocalDate.parse("2026-10-20"),LocalDate.now(state.homeZone()),balanceAccount)
+                                "date-entry"->EntryEditor(state,model){}
                             }
                         }
                     }
@@ -89,6 +90,8 @@ class DirectionPresentationTest {
         val node=ui.onNode(matcher,useUnmergedTree=true).performScrollTo().assertIsDisplayed().fetchSemanticsNode()
         val layouts=mutableListOf<TextLayoutResult>();check(node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts))
         val raw=layouts.single();val input=raw.layoutInput
+        // Editable fields expose the painted result directly, unlike String text semantics.
+        if(node.config.contains(androidx.compose.ui.semantics.SemanticsProperties.EditableText))return raw
         // shortcut: Compose 1.9.4 omits RTL defaults in semantic String re-layout; remove when it matches paint.
         return TextLayoutResult(input,MultiParagraph(
             MultiParagraphIntrinsics(input.text,resolveDefaults(input.style,input.layoutDirection),input.placeholders,input.density,input.fontFamilyResolver),
@@ -160,5 +163,37 @@ class DirectionPresentationTest {
             val day=LocalDate.now(state.homeZone()).toString();val date=text(hasText(day));val at=date.layoutInput.text.text.indexOf(day)
             order("balance-day-$account",date,listOf(at,at+5,at+8))
         }
+    }
+    @Test fun dateEntryNormalizesKeyboardDigitsWithoutChangingNotesOrSaving()=modes("date-entry") {
+        val more=if(arabic)"تفاصيل إضافية"else"More details"
+        if(ui.onAllNodesWithText(more).fetchSemanticsNodes().isNotEmpty())ui.onNodeWithText(more).performScrollTo().performClick()
+        fun field(label:String)=ui.onNode(hasSetTextAction() and hasText(label))
+        val amount=if(arabic)"المبلغ · EGP"else"Amount · EGP"
+        val note=if(arabic)"التاجر أو ملاحظة"else"Merchant or note"
+        val date=if(arabic)"التاريخ · سنة-شهر-يوم"else"Date · YYYY-MM-DD"
+        val originalNote="Cafe القاهرة 123 / A-7"
+        field(amount).performScrollTo().performTextReplacement("12.5")
+        field(note).performScrollTo().performTextReplacement(originalNote)
+        for((script,input,expected) in listOf(Triple("arabic","٢٠٢٦-١٠-٢٠","2026-10-20"),Triple("persian","۲۰۲۶-۱۰-۲۰","2026-10-20"),Triple("latin","2026-10-20","2026-10-20"),Triple("invalid","٢٠٢٦-١٣-٤٠","2026-13-40"))) {
+            field(date).performScrollTo().performTextReplacement(input)
+            field(date).performImeAction()
+            capture("${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}-$script-date")
+            assertEquals("Date rendering must preserve the original IME input",input,field(date).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.InputText].text)
+            field(date).assertTextContains(expected)
+            val layout=text(hasSetTextAction() and hasText(input))
+            assertEquals(expected,layout.layoutInput.text.text)
+            order("date-entry-$script",layout,listOf(0,5,8))
+            field(amount).assertTextContains("12.5");field(note).assertTextContains(originalNote)
+        }
+        field(date).performScrollTo().performTextReplacement("2026-10-20")
+        field(date).performTextInputSelection(androidx.compose.ui.text.TextRange(5,7))
+        field(date).performTextInput("١١")
+        field(date).assertTextContains("2026-11-20")
+        assertEquals("2026-١١-20",field(date).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.InputText].text)
+        assertEquals(androidx.compose.ui.text.TextRange(7),field(date).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.TextSelectionRange])
+        field(date).performImeAction()
+        order("date-entry-middle-edit",text(hasSetTextAction() and hasText("2026-11-20")),listOf(0,5,8))
+        field(note).assertTextContains(originalNote)
+        capture("${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}-middle-date")
     }
 }

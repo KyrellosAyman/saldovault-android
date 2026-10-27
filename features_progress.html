@@ -50,13 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-27T22:10:48.983468+00:00",
+  "updatedAt": "2026-10-27T23:17:21.842501+00:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "Development25 candidate: F02 language audit in progress",
-  "currentTicket": "L10N-03",
+  "currentTicket": "UX-F02",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "F02 / L10N-03 active: Arabic Android permission, picker, real keyboard and print-provider acceptance. L10N-02 scoped acceptance25 is verified with real TalkBack at normal/200%, UI language persistence and exact recovered wallet readback.",
+    "F02 / UX-F02 active: compare retained before/after findings and complete shared native design checks. L10N-01/02/03 now have scoped emulator acceptance; current source32/fixture36 verifies actualArabicOS, Gboard rawdate/mixednotes, realproviderPDF and exactwallet/readback. Finalintegration/lint/PR remain pending.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
     "UX-F04 has bounded first-launch design acceptance: language choice, individual optional access and nearby retry guidance.21 successful native invocations,2 actual setup/cold GUI flows,8 final TalkBack keyboard modes and exact1234minorEUR opening/seed preservation pass.206 JVM tests;lint0errors15warnings. The exact shell UI-dump crash and other failed controls stay retained; physical/signed/full lifecycle and final gates remain open. This requested feature is finished within that scope; UX-01 retains its prior selection.",
     "Earlier checkpoint: UX-F06 ledger design now has bounded debug emulator acceptance. Final financial110.415/115.314s and deep TalkBack133.889/151.534s pass across four modes at normal/200%, with retained-history recovery,320dp/landscape140% and20 inspected originals.205 JVM reports;lint0errors24warnings. Earlier failures and all independent gates remain. UX-01 returns as the selected unfinished ticket.",
@@ -1714,7 +1714,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "L10N-03",
           "title": "Check native system surfaces on Arabic Android",
-          "status": "active",
+          "status": "verified",
           "accept": [
             "Use an Arabic-OS emulator for permission dialogs, file pickers, keyboards and print providers.",
             "Distinguish OS-owned text from app text; do not claim Arabic OS acceptance from an English-OS screenshot."
@@ -1722,28 +1722,50 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "L10N-03.1",
-              "status": "active",
+              "status": "verified",
               "check": "Set the emulator OS to Arabic; exercise permission and DocumentsUI return/cancel",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/arabic-system26/system-config-ar.txt",
+                "docs/evidence/f02-languages/system-native26.json",
+                "docs/evidence/f02-languages/permission-host-restore26.json",
+                "docs/evidence/f02-languages/wallet-after-system26.json"
+              ]
             },
             {
               "id": "L10N-03.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Use Arabic and English keyboards for amounts, dates and multiline notes; verify actions and retained text",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/date-raw-red31.json",
+                "docs/evidence/f02-languages/date-green32.json",
+                "docs/evidence/f02-languages/date-large32.json",
+                "docs/evidence/f02-languages/arabic-system26/keyboard-acceptance32.json",
+                "docs/evidence/f02-languages/wallet-after-keyboard32.json"
+              ]
             },
             {
               "id": "L10N-03.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Print/save Arabic output through the actual system provider; distinguish OS-owned and app-owned labels",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/print-native36.json",
+                "docs/evidence/f02-languages/print-native36-output.pdf",
+                "docs/evidence/f02-languages/print-native36-extraction.json",
+                "docs/evidence/f02-languages/wallet-after-print36.json",
+                "docs/evidence/f02-languages/postflight36.json"
+              ]
             }
-          ]
+          ],
+          "note": "Scoped acceptance36: actual ArabicOS permissions/DocumentsUI26, exact hostpermission restore/readback; source32 date-input raw/paint/cursor20cells each normal/200%; actualArabic/EnglishGboard decimal/date/mixedmultiline, switches/Done/newline/hide/cancel; actualPrint36 explicitPDFdestination/ArabicDownloadsSave/appreturn and one renderedpage inspected,10ISOdates/3currencies/originalnotes/incompleteFXwarning. Exactwallet/source/APK pins pass. Original failures and lostlegacy4preference timestamp qualification remain explicit; hardware/signed/acoustic/finalrelease scopes are separate.",
+          "evidence": [
+            "docs/evidence/f02-languages/l10n03-acceptance36.json"
+          ],
+          "scope": "Synthetic API36 x86_64 actualar-EG,en-US RTL, production32/fixture36; bounded app/OS/keyboard/one-page provider output."
         },
         {
           "id": "UX-F02",
           "title": "Refine English/Arabic text and layouts",
-          "status": "queued",
+          "status": "active",
           "accept": [
             "Edit short labels and error copy for natural Arabic/English rather than transliterated technical terms.",
             "Align mixed-direction money and merchant text consistently without mirroring numeric tokens.",
@@ -1752,7 +1774,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F02.1",
-              "status": "queued",
+              "status": "active",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
               "evidence": []
             },

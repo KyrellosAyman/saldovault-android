@@ -46,7 +46,7 @@ import java.util.UUID
         } }
         OutlinedButton(colors=readableOutlinedButtonColors(),enabled=parts.size<100,onClick={val rows=JSONArray(encoded);rows.put(JSONObject().put("id",UUID.randomUUID().toString()).put("category",s.categoryRows().firstOrNull { it.archivedAt==null }?.id?:"food").put("amount",""));encoded=rows.toString();saveError=null}){Text(tr("Add category part","إضافة جزء لفئة"))}
         runCatching { parts.fold(0L){n,p->Math.addExact(n,Money.parse(p.getString("amount"),currency).minor)} }.getOrNull()?.let { Text(tr("One total debit: ","إجمالي خصم واحد: ")+money(it,currency)) }
-        Field(tr("Merchant or note","التاجر أو ملاحظة"),note,{note=it;saveError=null});Field(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it;saveError=null});Field(tr("Tags · optional · comma separated","وسوم · اختياري · مفصولة بفاصلة"),tags,{tags=it;saveError=null})
+        Field(tr("Merchant or note","التاجر أو ملاحظة"),note,{note=it;saveError=null});DateField(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it;saveError=null});Field(tr("Tags · optional · comma separated","وسوم · اختياري · مفصولة بفاصلة"),tags,{tags=it;saveError=null})
         if(original!=null)Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it;saveError=null})
         Caption(tr("All category parts and the account debit save together. Correcting retains the original and its evidence.","تُحفظ كل الأجزاء وخصم الحساب معاً. يحتفظ التصحيح بالأصل ودليله."))
     }
