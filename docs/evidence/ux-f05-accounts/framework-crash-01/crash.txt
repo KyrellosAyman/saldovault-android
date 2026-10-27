@@ -1,0 +1,39 @@
+--------- beginning of crash
+10-27 14:21:05.754  1210  1210 F libc    : Unwind request: crash_dump helper failed to exec, or was killed
+10-27 14:21:13.742   659   712 F libc    : Unwind request: crash_dump helper failed to exec, or was killed
+10-27 14:22:25.747  1210  1210 F libc    : Unwind request: crash_dump helper failed to exec, or was killed
+10-27 14:22:48.908  1210  1210 E AndroidRuntime: FATAL EXCEPTION: main
+10-27 14:22:48.908  1210  1210 E AndroidRuntime: Process: com.android.phone, PID: 1210
+10-27 14:22:48.908  1210  1210 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+10-27 14:23:06.542 13413 13413 E AndroidRuntime: *** FATAL EXCEPTION IN SYSTEM PROCESS: main
+10-27 14:23:06.542 13413 13413 E AndroidRuntime: java.lang.RuntimeException: Failed to boot service com.android.server.display.DisplayManagerService: onBootPhase threw an exception during phase 100
+10-27 14:23:06.542 13413 13413 E AndroidRuntime: 	at com.android.server.SystemServiceManager.startBootPhase(SystemServiceManager.java:321)
+10-27 14:23:06.542 13413 13413 E AndroidRuntime: 	at com.android.server.SystemServer.startBootstrapServices(SystemServer.java:1308)
+10-27 14:23:06.542 13413 13413 E AndroidRuntime: 	at com.android.server.SystemServer.run(SystemServer.java:986)
+10-27 14:23:06.542 13413 13413 E AndroidRuntime: 	at com.android.server.SystemServer.main(SystemServer.java:689)
+10-27 14:23:06.542 13413 13413 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+10-27 14:23:06.542 13413 13413 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+10-27 14:23:06.542 13413 13413 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:910)
+10-27 14:23:06.542 13413 13413 E AndroidRuntime: Caused by: java.lang.RuntimeException: Timeout waiting for default display to be initialized. DefaultDisplay=null, mVirtualDisplayAdapter=com.android.server.display.VirtualDisplayAdapter@8aa41dd
+10-27 14:23:06.542 13413 13413 E AndroidRuntime: 	at com.android.server.display.DisplayManagerService.onBootPhase(DisplayManagerService.java:747)
+10-27 14:23:06.542 13413 13413 E AndroidRuntime: 	at com.android.server.SystemServiceManager.startBootPhase(SystemServiceManager.java:318)
+10-27 14:23:06.542 13413 13413 E AndroidRuntime: 	... 6 more
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: Couldn't report crash. Here's the crash:
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: java.lang.RuntimeException: Failed to boot service com.android.server.display.DisplayManagerService: onBootPhase threw an exception during phase 100
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: 	at com.android.server.SystemServiceManager.startBootPhase(SystemServiceManager.java:321)
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: 	at com.android.server.SystemServer.startBootstrapServices(SystemServer.java:1308)
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: 	at com.android.server.SystemServer.run(SystemServer.java:986)
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: 	at com.android.server.SystemServer.main(SystemServer.java:689)
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:910)
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: Caused by: java.lang.RuntimeException: Timeout waiting for default display to be initialized. DefaultDisplay=null, mVirtualDisplayAdapter=com.android.server.display.VirtualDisplayAdapter@8aa41dd
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: 	at com.android.server.display.DisplayManagerService.onBootPhase(DisplayManagerService.java:747)
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: 	at com.android.server.SystemServiceManager.startBootPhase(SystemServiceManager.java:318)
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: 	... 6 more
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: Error reporting crash. Here's the error:
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke interface method 'void android.app.IActivityManager.handleApplicationCrash(android.os.IBinder, android.app.ApplicationErrorReport$ParcelableCrashInfo)' on a null object reference
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+10-27 14:23:06.558 13413 13413 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)

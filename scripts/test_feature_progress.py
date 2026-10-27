@@ -18,7 +18,7 @@ class FeatureProgressChecks(unittest.TestCase):
 
     def rejected(self, mutate, message):
         data = copy.deepcopy(self.data)
-        ticket = next(t for f in data["features"] for t in f["tickets"] if t.get("steps"))
+        ticket = next(t for f in data["features"] for t in f["tickets"] if t.get("steps") and t["status"] != "verified")
         mutate(data, ticket)
         html = re.sub(self.pattern, lambda m: m[1] + json.dumps(data) + m[3], self.html, flags=re.S)
         with patch.object(Path, "read_text", return_value=html), contextlib.redirect_stdout(io.StringIO()):
@@ -32,7 +32,7 @@ class FeatureProgressChecks(unittest.TestCase):
         self.rejected(lambda d, t: t.update(steps=[]), "bounded steps")
 
     def test_verified_step_without_evidence(self):
-        self.rejected(lambda d, t: t["steps"][0].update(status="verified"), "step lacks evidence")
+        self.rejected(lambda d, t: t["steps"][0].update(status="verified", evidence=[]), "step lacks evidence")
 
     def test_verified_parent_with_unfinished_steps(self):
         self.rejected(lambda d, t: t.update(status="verified", scope="control", evidence=["docs/FEATURE_PROGRESS.md"]), "unfinished step")

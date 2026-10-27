@@ -12,6 +12,7 @@ if sys.flags.optimize:
 
 ADB = pathlib.Path.home() / "AppData/Local/Android/Sdk/platform-tools/adb.exe"
 SERIAL = "emulator-18556"
+AVD = "SaldoVault_QA_API36"
 PACKAGE = "com.saldovault.app"
 DEVICE = "/dev/input/event13"
 KEYS = {22: 106, 66: 28}
@@ -20,7 +21,7 @@ KEYS = {22: 106, 66: 28}
 def adb(*args, data=None, missing_ok=False):
     identity = subprocess.run([str(ADB), "-s", SERIAL, "emu", "avd", "name"],
                               capture_output=True, check=True, timeout=15).stdout
-    if b"SaldoVault_QA_API36" not in identity.splitlines():
+    if AVD.encode() not in identity.splitlines():
         raise RuntimeError("Refusing an unverified debug QA emulator")
     result = subprocess.run([str(ADB), "-s", SERIAL, *args], input=data,
                             capture_output=True, timeout=30)
@@ -72,10 +73,14 @@ def shortcut(code):
 
 
 def main():
+    global SERIAL, AVD
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=pathlib.Path)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--phase", choices=("settings", "accounts"), default="settings")
     args = parser.parse_args()
+    if args.phase == "accounts":
+        SERIAL, AVD = "emulator-18586", "SaldoVault_Accounts_API36"
     if args.self_test:
         assert request_key({"runId": "r", "sequence": 1, "key": 22}, "r", 0) == 106
         assert request_key({"runId": "r", "sequence": 2, "key": 66}, "r", 1) == 28
@@ -126,7 +131,7 @@ def main():
     with (args.output_dir / "instrumentation.txt").open("wb") as log:
         process = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "am", "instrument", "-w", "-r",
                                     "-e", "qaRunId", run_id, "-e", "class",
-                                    PACKAGE + ".TalkBackKeyboardPhase", PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
+                                    PACKAGE + ".TalkBackKeyboardPhase#" + ("talkBackKeyboardOpensAccountRenameAndCancelsInFourModes" if args.phase == "accounts" else "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes"), PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
                                    stdout=log, stderr=subprocess.STDOUT)
         deadline = time.monotonic() + 300
         try:
@@ -186,6 +191,11 @@ def main():
     result = json.loads((args.output_dir / "result.json").read_text(encoding="utf-8"))
     assert {(r["language"], r["theme"]) for r in result} == {
         (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
+    if args.phase == "accounts":
+        assert len(result) == 4 and all(r["keyboardOpenedRenameAndCancelled"] and r["focusMoves"] > 0
+                                      and all(n["movedFromPrevious"] for n in r["focusTrace"]) for r in result)
+        print("TalkBack account rename keyboard phase passed in all four modes")
+        return
     assert len(result) == 4 and all(r["keyboardEnabledThenDisabled"] and r["focusMoves"] > 0
                                   and all(n["movedFromPrevious"] for n in r["focusTrace"])
                                   and any(n["namedSwitch"] for n in r["focusTrace"]) for r in result)

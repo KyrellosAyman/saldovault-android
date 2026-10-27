@@ -9,6 +9,13 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.cancel
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.room.withTransaction
 import com.saldovault.app.data.*
@@ -21,16 +28,38 @@ import java.util.UUID
 @Composable internal fun AccountDetails(s:VaultState,model:VaultModel,id:String,close:()->Unit) {
     val a=s.accounts.firstOrNull { it.id==id }?:return
     val currency=Currency.valueOf(a.currency);val card=s.documents.firstOrNull { it.id=="card:$id" }?.let { JSONObject(it.payload) }
+    var rename by rememberSaveable(id) { mutableStateOf(false) }
     var name by rememberSaveable(id) { mutableStateOf(a.name) }
+    var nameError by rememberSaveable(id) { mutableStateOf<String?>(null) }
+    val renameScope=rememberCoroutineScope();val arabic=LocalArabic.current
     var statementDay by rememberSaveable(id) { mutableStateOf(card?.getInt("statementDay")?.toString()?:"25") };var dueDay by rememberSaveable(id) { mutableStateOf(card?.getInt("dueDay")?.toString()?:"15") }
     var limit by rememberSaveable(id) { mutableStateOf(card?.takeUnless { it.isNull("limit") }?.getLong("limit")?.let { java.math.BigDecimal.valueOf(it,2).toPlainString() }?:"") }
     var statementEditor by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedPayment by rememberSaveable { mutableStateOf("") };var selectedStatement by rememberSaveable { mutableStateOf("") }
     var instrumentEditor by rememberSaveable { mutableStateOf<String?>(null) }
-    AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest=close,title={Text(a.name)},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Text(money(s.balance(id),currency));Field(tr("Account name","اسم الحساب"),name,{name=it})
-        OutlinedButton(onClick={model.execute { require(name.isNotBlank()&&name.length<=80);model.repo.dao.updateAccount(a.copy(name=name.trim())) }}){Text(tr("Save name","حفظ الاسم"))}
-        s.docs("instrument").filter { JSONObject(it.payload).getString("account")==id }.forEach { row->
+    val renameFocus=remember(id) { FocusRequester() }
+    var returnRenameFocus by remember(id) { mutableStateOf(false) }
+    val busy=LocalBusy.current
+    val closeRename={rename=false;nameError=null;returnRenameFocus=true}
+    AlertDialog(modifier=Modifier.safeDrawingPadding().widthIn(max=LocalConfiguration.current.screenWidthDp.dp-48.dp),properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false),onDismissRequest={if(rename)closeRename()else close()},title={Text(a.name)},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        val windowFocused=LocalWindowInfo.current.isWindowFocused
+        LaunchedEffect(rename,returnRenameFocus,busy,windowFocused) {
+            if(!rename&&returnRenameFocus&&!busy&&windowFocused) {
+                renameFocus.requestFocus();returnRenameFocus=false
+            }
+        }
+        if(!rename) {
+        Text(money(s.balance(id),currency),style=MaterialTheme.typography.headlineSmall)
+        Caption(if(a.type=="LIABILITY")tr("Liability · native balance","التزام · الرصيد بعملة الحساب")else tr("Asset · native balance","أصل · الرصيد بعملة الحساب"))
+        if(a.archived)Caption(tr("Archived account","حساب مؤرشف"))
+        }
+        TextButton(modifier=Modifier.focusRequester(renameFocus).focusProperties { canFocus=!busy },colors=readableTextButtonColors(),enabled=!busy,onClick={if(rename)closeRename()else {name=a.name;nameError=null;rename=true}}){Text(if(rename)tr("Cancel rename","إلغاء تغيير الاسم")else tr("Rename account","تغيير اسم الحساب"))}
+        if(rename)Field(tr("Account name","اسم الحساب"),name,{name=it;nameError=null},error=nameError)else {
+        HorizontalDivider()
+        Text(tr("Payment methods","طرق الدفع"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
+        val instruments=s.docs("instrument").filter { JSONObject(it.payload).getString("account")==id }
+        if(instruments.isEmpty())Caption(tr("No payment methods yet.","لم تُضف طرق دفع بعد."))
+        instruments.forEach { row->
             val j=JSONObject(row.payload);val method=PaymentMethod.valueOf(j.getString("method"));val suffix=j.optional("suffix")
             val nickname=j.optJSONArray("aliases")?.optString(0)?.takeIf { it.isNotBlank() }
             TextButton(colors=readableTextButtonColors(),enabled=!a.archived&&!LocalBusy.current,onClick={instrumentEditor=row.id}) {
@@ -38,6 +67,7 @@ import java.util.UUID
             }
         }
         TextButton(colors=readableTextButtonColors(),enabled=!a.archived&&!LocalBusy.current,onClick={instrumentEditor="new"}){Text(tr("Add payment method","إضافة طريقة دفع"))}
+        HorizontalDivider()
         if(a.type=="LIABILITY") {
             val debt=java.math.BigInteger.valueOf(s.balance(id)).negate().max(java.math.BigInteger.ZERO)
             Text(tr("Current debt: ","الدين الحالي: ")+money(debt,currency))
@@ -70,7 +100,11 @@ import java.util.UUID
         }
         TextButton(onClick={model.execute(onSuccess=close) { model.repo.archiveAccount(id,!a.archived) }}){Text(if(a.archived)tr("Restore account","استعادة الحساب")else tr("Archive account","أرشفة الحساب"))}
         Caption(tr("Archived accounts retain their history and remain in combined totals.","تحتفظ الحسابات المؤرشفة بتاريخها وتظل ضمن الإجماليات."))
-    }},confirmButton={TextButton(onClick=close){Text(tr("Done","تم"))}})
+        }
+    }},confirmButton={if(rename)Button(colors=readableButtonColors(),enabled=!busy,onClick={
+        val draft=name;nameError=null;model.clearMessage()
+        model.execute(reportFailure={!rename||!renameScope.isActive},onSuccess=closeRename,onFailure={if(rename&&renameScope.isActive)nameError=operationFailureMessage(it.message,arabic)}) { model.repo.renameAccount(id,draft) }
+    }){Text(tr("Save","حفظ"))}else TextButton(onClick=close){Text(tr("Done","تم"))}},dismissButton={if(rename)TextButton(onClick=closeRename){Text(tr("Cancel","إلغاء"))}})
     statementEditor?.let { selected->CardStatementEditor(s,model,id,selected.takeUnless { it=="new" }){statementEditor=null} }
     instrumentEditor?.let { selected->InstrumentEditor(s,model,id,selected.takeUnless { it=="new" }){instrumentEditor=null} }
 }

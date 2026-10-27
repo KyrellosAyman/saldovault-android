@@ -1,0 +1,68 @@
+appId: com.saldovault.app
+name: Focused account rename and payment-method validation without changing money
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: '(Settings|الإعدادات)'
+- tapOn: '(Language|اللغة)'
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- tapOn: Accounts
+- tapOn: '.*Daily bank.*'
+- assertVisible: Payment methods
+- takeScreenshot: ${ARTIFACT_DIR}/en-details
+- tapOn: Rename account
+- tapOn: Account name
+- eraseText: 80
+- hideKeyboard
+- tapOn: Save
+- assertVisible: Use an account name from 1 to 80 characters.
+- takeScreenshot: ${ARTIFACT_DIR}/en-rename-error
+- tapOn: Account name
+- inputText: Travel wallet
+- hideKeyboard
+- tapOn: Cancel
+- assertVisible: '.*Daily bank.*'
+- tapOn: Add payment method
+- tapOn: Last 4 digits · optional
+- inputText: '12345'
+- hideKeyboard
+- tapOn: Save
+- assertVisible: Use only the last four card digits.
+- takeScreenshot: ${ARTIFACT_DIR}/en-instrument-error
+- tapOn: Cancel
+- tapOn: Done
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: الحسابات
+- tapOn: '.*Daily bank.*'
+- assertVisible: طرق الدفع
+- tapOn: تغيير اسم الحساب
+- tapOn: اسم الحساب
+- eraseText: 80
+- hideKeyboard
+- tapOn: حفظ
+- assertVisible: استخدم اسماً للحساب من حرف إلى ٨٠ حرفاً.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-rename-error
+- tapOn: إلغاء
+- tapOn: تم
+- tapOn: '.*Euro savings.*'
+- assertVisible: لم تُضف طرق دفع بعد.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-empty-methods
+- tapOn: تم
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- tapOn: Accounts
+- assertVisible: '(Partial total|Net worth)'

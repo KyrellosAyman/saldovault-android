@@ -237,6 +237,26 @@ class PersistenceTest {
         assertTrue(runCatching { repo.saveInstrument("instrument:acc02-edit",instrument) }.isFailure)
         assertEquals(archived,repo.fingerprint());assertEquals(history,repo.snapshot().entries)
     }
+    @Test fun renameOnlyChangesCurrentUserAccountNameAndRejectsInvalidInputAtomically()=runBlocking {
+        val repo=VaultRepository(db);repo.seed()
+        repo.createAccount("Bank",Currency.EUR,AccountType.ASSET,12345,PaymentMethod.DEBIT,"4821","rename-bank")
+        repo.archiveAccount("rename-bank",true)
+        val before=repo.snapshot();val fingerprint=repo.fingerprint()
+        for((id,name)in listOf("rename-bank" to "", "rename-bank" to "  ", "rename-bank" to "a".repeat(81), "missing" to "New", "equity:EUR" to "New")) {
+            assertTrue(runCatching { repo.renameAccount(id,name) }.isFailure)
+            assertEquals(fingerprint,repo.fingerprint())
+        }
+        repo.renameAccount("rename-bank","  Travel · السفر  ")
+        val after=repo.snapshot()
+        assertEquals(before.accounts.map { if(it.id=="rename-bank")it.copy(name="Travel · السفر")else it }.toSet(),after.accounts.toSet())
+        assertEquals(before.entries,after.entries);assertEquals(before.documents,after.documents)
+        assertEquals(12345L,after.balance("rename-bank"));assertTrue(after.accounts.single { it.id=="rename-bank" }.archived)
+        repo.renameAccount("rename-bank","x".repeat(80))
+        db.close();db=open()
+        val reopened=VaultRepository(db).snapshot()
+        assertEquals("x".repeat(80),reopened.accounts.single { it.id=="rename-bank" }.name)
+        assertEquals(before.entries,reopened.entries);assertEquals(before.documents,reopened.documents)
+    }
     @Test fun reconciliationMatrixKeepsNativeHistoryAndReportingCurrencyIndependent()=runBlocking {
         var repo=VaultRepository(db);repo.seed()
         val expected=mutableMapOf<String,Long>()

@@ -149,6 +149,11 @@ class VaultRepository(val db:VaultDatabase) {
         require(s.docs("occurrence").none { e.idempotencyKey.startsWith(it.id+":") }){"Correct the actual installment allocation before reversing this payment"}
         postInside(e.reversal("reverse:$entryId",e.occurredAt).copy(note="Reversed: $reason"))
     }
+    suspend fun renameAccount(id:String,name:String)=db.withTransaction {
+        require(name.isNotBlank()&&name.length<=80) { "Use an account name from 1 to 80 characters." }
+        val a=dao.accounts().first { it.id==id };require(a.type in listOf("ASSET","LIABILITY"))
+        dao.updateAccount(a.copy(name=name.trim()))
+    }
     suspend fun archiveAccount(id:String,archived:Boolean)=db.withTransaction {
         val a=dao.accounts().first { it.id==id };require(a.type in listOf("ASSET","LIABILITY"))
         require(!archived||snapshot().docs("recurring").none { JSONObject(it.payload).getString("account")==id&&JSONObject(it.payload).optBoolean("active",true) }){"Pause recurring expenses before archiving their account"}
