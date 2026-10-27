@@ -1,6 +1,9 @@
 package com.saldovault.app
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -9,6 +12,7 @@ import kotlinx.coroutines.cancel
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.room.withTransaction
 import com.saldovault.app.data.*
@@ -92,7 +96,14 @@ import java.util.UUID
     if(s.docs("candidate").isEmpty())Caption(tr("All caught up. No entries waiting for review.","تمت المراجعة. لا توجد معاملات معلقة."))
     s.docs("candidate").forEach { row -> key(row.id,row.payload) {
         val j=JSONObject(row.payload)
-        val source by produceState<JSONObject?>(null,j.getString("evidence")) { value=withContext(Dispatchers.IO){model.repo.dao.document(j.getString("evidence"))?.let { JSONObject(it.payload) }} }
+        var retry by remember { mutableIntStateOf(0) }
+        val original by produceState<Result<JSONObject?>?>(null,j.getString("evidence"),retry) { value=null;value=withContext(Dispatchers.IO){runCatching { model.repo.dao.document(j.getString("evidence"))?.let { JSONObject(it.payload) } }} }
+        val source=original?.getOrNull()
+        val editorScope=rememberCoroutineScope()
+        val arabic=LocalArabic.current
+        var saveError by rememberSaveable { mutableStateOf<String?>(null) }
+        val decision=remember { BringIntoViewRequester() }
+        LaunchedEffect(saveError) { if(saveError!=null){withFrameNanos { };decision.bringIntoView()} }
         var approve by rememberSaveable { mutableStateOf(false) }
         var account by rememberSaveable { mutableStateOf(j.optional("account")?:"") }
         var category by rememberSaveable { mutableStateOf(j.optional("category")?.takeIf { it!="income" }?:"food") }
@@ -105,27 +116,58 @@ import java.util.UUID
         val matches=if(value!=null&&type in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&at!=null)RecordMatcher.possible(s.entries,account,value,type!!,at)else emptyList()
         var existing by rememberSaveable(account,amount,kind,date) { mutableStateOf("") }
         var separate by rememberSaveable(account,amount,kind,date) { mutableStateOf(false) }
+        var details by rememberSaveable { mutableStateOf(false) }
         SurfaceCard {
-            PagedEvidence(j.getString("text"),row.id)
+            Text(tr("Original source","المصدر الأصلي"),style=MaterialTheme.typography.titleSmall)
+            if(source!=null) {
+                Caption(source.optional("sender")?.let { tr("SMS · ","رسالة نصية · ")+it }?:when {
+                    source.optString("sourceId").startsWith("voice:")->tr("Voice diary","اليومية الصوتية")
+                    source.optString("sourceId").startsWith("manual-text:")->tr("Written diary","اليومية المكتوبة")
+                    else->tr("Captured source","مصدر مسجل")
+                })
+                PagedEvidence(source.getString("text"),row.id)
+            }else if(original==null)Caption(tr("Loading original…","جارٍ تحميل الأصل…"))
+            else {
+                Text(tr("Original unavailable. Retry before confirming.","الأصل غير متاح. أعد المحاولة قبل التأكيد."),color=MaterialTheme.colorScheme.error)
+                TextButton(onClick={retry++}){Text(tr("Retry","إعادة المحاولة"))}
+            }
+            if(source!=null&&source.getString("text")!=j.getString("text")) {
+                Text(tr("Reviewing this part","مراجعة هذا الجزء"),style=MaterialTheme.typography.titleSmall)
+                PagedEvidence(j.getString("text"),"candidate:${row.id}")
+            }
             if(j.optBoolean("provisional",false))Caption(tr("Live draft · stop recording to confirm the full diary","مسودة مباشرة · أوقف التسجيل لتأكيد اليومية كاملة"))
             if(j.getJSONArray("issues").length()>0)Caption(tr("Check the amount, date, intent, account and category carefully.","راجع المبلغ والتاريخ ونوع المعاملة والحساب والفئة بعناية."))
-            Choice(tr("Type","نوع المعاملة"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","مبلغ مسترد"))){kind=it}
-            Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it}
-            Field(tr("Actual amount · account currency","المبلغ الفعلي · بعملة الحساب"),amount,{amount=it},numeric=true)
-            Field(tr("Payment date · YYYY-MM-DD","تاريخ المعاملة · سنة-شهر-يوم"),date,{date=it})
-            if(kind!="INCOME")Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it}
+            if(matches.isNotEmpty())TextButton(onClick={details=!details}){Text(if(details)tr("Fewer details","تفاصيل أقل")else tr("Review details","مراجعة التفاصيل"))}
+            if(matches.isEmpty()||details) {
+                Choice(tr("Type","نوع المعاملة"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","مبلغ مسترد"))){kind=it;saveError=null}
+                Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it;saveError=null}
+                Field(tr("Actual amount · account currency","المبلغ الفعلي · بعملة الحساب"),amount,{amount=it;saveError=null},numeric=true)
+                Field(tr("Payment date · YYYY-MM-DD","تاريخ المعاملة · سنة-شهر-يوم"),date,{date=it;saveError=null})
+                if(kind!="INCOME")Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it;saveError=null}
+            }
             if(matches.isNotEmpty()) {
-                Notice(tr("A similar payment is already in your ledger. Is this the same payment?","توجد معاملة مشابهة في السجل. هل هذه هي نفس المعاملة؟"))
+                Text(tr("Possible match","مطابقة محتملة"),style=MaterialTheme.typography.titleSmall)
+                Caption(tr("Same account, currency and amount, within 24 hours. This is a suggestion, not proof.","نفس الحساب والعملة والمبلغ خلال ٢٤ ساعة. هذا اقتراح وليس دليلاً مؤكداً."))
                 Choice(tr("Link an existing record","ربط بمعاملة موجودة"),existing,listOf("" to tr("Choose a record","اختر معاملة"))+matches.map { it.id to (it.occurredAt.atZone(s.homeZone()).toLocalDate().toString()+" · "+it.note) }){existing=it;separate=false}
-                Row { Checkbox(checked=separate,onCheckedChange={separate=it;if(it)existing=""});Text(tr("This was a separate payment","هذه معاملة أخرى مستقلة"),modifier=Modifier.weight(1f)) }
+                matches.firstOrNull { it.id==existing }?.let { entry->
+                    Text(tr("Existing record","المعاملة الموجودة"),style=MaterialTheme.typography.titleSmall)
+                    Text(entry.note)
+                    Text(money(requireNotNull(value).minor,value.currency)+" · "+s.accounts.first { it.id==account }.name)
+                    Caption(displayDateTime(entry.occurredAt,s.homeZone(),arabic))
+                    Caption(tr("Only the source is linked. No money is added; you can undo the link in transaction details.","يُربط المصدر فقط دون إضافة مبلغ. يمكنك إلغاء الربط من تفاصيل المعاملة."))
+                }
+                Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=separate,role=Role.Checkbox,onValueChange={separate=it;if(it)existing=""}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Checkbox(checked=separate,onCheckedChange=null);Text(tr("This was a separate payment","هذه معاملة أخرى مستقلة"),modifier=Modifier.weight(1f)) }
             }
             if(source?.optional("sender")!=null)Row{Checkbox(checked=approve,onCheckedChange={approve=it});Text(tr("Automatically recognize this exact bank template next time","التعرف التلقائي على نفس صيغة رسالة البنك لاحقاً"),modifier=Modifier.weight(1f))}
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                Button(colors=readableButtonColors(),enabled=!j.optBoolean("provisional",false)&&value!=null&&type!=null&&at!=null&&(matches.isEmpty()||existing.isNotBlank()||separate),onClick={model.execute {
+            Column(Modifier.bringIntoViewRequester(decision),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+              FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&source!=null&&!j.optBoolean("provisional",false)&&value!=null&&type!=null&&at!=null&&(matches.isEmpty()||existing.isNotBlank()||separate),onClick={saveError=null;model.execute(reportFailure={!editorScope.isActive},onFailure={saveError=operationFailureMessage(it.message,arabic)}) {
                     require(LocalDate.parse(Digits.normalize(date))<=LocalDate.now(s.homeZone()))
                     CaptureService(model.repo).confirm(row.id,account,category,requireNotNull(value),requireNotNull(type),requireNotNull(at),existing.ifBlank { null },separate,approve)
                 }}){Text(if(existing.isNotBlank())tr("Link without adding money","ربط دون تكرار المبلغ")else tr("Confirm actual entry","تأكيد المعاملة الفعلية"))}
-                TextButton(onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Ignore","تجاهل"))}
+                TextButton(enabled=!LocalBusy.current,onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Ignore","تجاهل"))}
+              }
+              saveError?.let { Text(it,color=MaterialTheme.colorScheme.error) }
             }
         }
     } }

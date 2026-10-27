@@ -2,6 +2,8 @@ package com.saldovault.app
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,7 +25,8 @@ import kotlinx.coroutines.withContext
     var tags by rememberSaveable(id) { mutableStateOf(s.tags(id).joinToString(", ")) }
     val links=s.docs("captureLink").filter { JSONObject(it.payload).getString("entry")==id }
     val sourceIds=(listOfNotNull(entry.evidenceId)+links.map { JSONObject(it.payload).getString("evidence") }).distinct()
-    val evidence by produceState<Map<String,JSONObject>>(emptyMap(),sourceIds) { value=withContext(Dispatchers.IO){sourceIds.mapNotNull { sourceId->model.repo.dao.document(sourceId)?.let { sourceId to JSONObject(it.payload) } }.toMap()} }
+    // Read the loaded snapshot in the dialog owner so its content refreshes.
+    val evidence=produceState<Map<String,JSONObject>>(emptyMap(),sourceIds) { value=withContext(Dispatchers.IO){sourceIds.mapNotNull { sourceId->model.repo.dao.document(sourceId)?.let { sourceId to JSONObject(it.payload) } }.toMap()} }.value
     var unlinkId by rememberSaveable(id) { mutableStateOf<String?>(null) }
     var unlinkError by rememberSaveable(id) { mutableStateOf<String?>(null) }
     var details by rememberSaveable(id) { mutableStateOf(false) }
@@ -34,7 +37,7 @@ import kotlinx.coroutines.withContext
     val reversed=s.entries.any { it.reversesId==id }
     val accounts=s.userAccounts().map { it.id }.toSet()
     val category=s.categoryRows().firstOrNull { c->entry.postings.any { it.accountId=="${c.id}:${it.currency}" } }
-    AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest={if(reversing)reversing=false else close()},title={Text(tr("Transaction details","تفاصيل المعاملة"))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest={if(unlinkId!=null)unlinkId=null else if(reversing)reversing=false else close()},title={Text(tr("Transaction details","تفاصيل المعاملة"))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         entry.postings.filter { it.accountId in accounts }.forEach { p->
             Text(money(p.signedMinor,p.currency,signed=true),style=MaterialTheme.typography.headlineSmall,modifier=Modifier.testTag("detail-amount-${p.accountId}"))
             Text(s.accounts.first { it.id==p.accountId }.name,style=MaterialTheme.typography.titleSmall)
@@ -42,8 +45,8 @@ import kotlinx.coroutines.withContext
         category?.let { Text(categoryName(it,arabic)) }
         Caption(displayDateTime(entry.occurredAt,s.homeZone(),arabic))
         if(reversed)Notice(tr("Reversed · original retained in history","معكوس · الأصل محفوظ في التاريخ"))
-        if(!reversed&&entry.kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))OutlinedButton(enabled=!reversing&&!LocalBusy.current,colors=readableOutlinedButtonColors(),onClick=correct){Text(tr("Correct transaction","تصحيح المعاملة"))}
-        if(!reversed&&entry.kind!=EntryKind.REVERSAL)TextButton(enabled=!LocalBusy.current,onClick={reason="";reverseError=null;reversing=!reversing}){Text(if(reversing)tr("Cancel reversal","إلغاء عكس القيد")else tr("Reverse record","عكس القيد"))}
+        if(!reversed&&entry.kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))OutlinedButton(enabled=unlinkId==null&&!reversing&&!LocalBusy.current,colors=readableOutlinedButtonColors(),onClick=correct){Text(tr("Correct transaction","تصحيح المعاملة"))}
+        if(!reversed&&entry.kind!=EntryKind.REVERSAL)TextButton(enabled=unlinkId==null&&!LocalBusy.current,onClick={reason="";reverseError=null;reversing=!reversing}){Text(if(reversing)tr("Cancel reversal","إلغاء عكس القيد")else tr("Reverse record","عكس القيد"))}
         if(reversing) {
             Text(tr("Reverse this record?","عكس هذا القيد؟"),style=MaterialTheme.typography.titleSmall)
             Text(tr("An opposite record restores the balance. The original and its evidence stay in history.","يعيد قيد عكسي الرصيد. يظل الأصل ودليله في التاريخ."))
@@ -63,17 +66,27 @@ import kotlinx.coroutines.withContext
             PagedEvidence(source.optString("text"),"evidence:$id:$sourceId")
             links.filter { JSONObject(it.payload).getString("evidence")==sourceId }.forEach { link->
                 if(JSONObject(link.payload).optBoolean("voided"))Caption(tr("Link undone · original retained","أُلغي الربط · الأصل محفوظ"))
-                else TextButton(enabled=!LocalBusy.current,onClick={unlinkError=null;unlinkId=link.id}){Text(tr("Undo link","إلغاء الربط"))}
+                else key(link.id) {
+                    val confirmation=remember { BringIntoViewRequester() }
+                    LaunchedEffect(unlinkId==link.id,unlinkError) { if(unlinkId==link.id){withFrameNanos { };confirmation.bringIntoView()} }
+                    Column(Modifier.bringIntoViewRequester(confirmation),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                        if(unlinkId==link.id) {
+                            Text(tr("Undo evidence link?","إلغاء ربط الدليل؟"),style=MaterialTheme.typography.titleSmall)
+                            Text(tr("The evidence returns to Review. Your balances and original records stay unchanged.","يعود الدليل إلى المراجعة. تظل الأرصدة والمعاملات الأصلية دون تغيير."))
+                            unlinkError?.let { Text(it,color=MaterialTheme.colorScheme.error) }
+                        }
+                        TextButton(modifier=Modifier.testTag(if(unlinkId==link.id)"confirm-unlink"else"unlink-${link.id}"),colors=if(unlinkId==link.id)readableButtonColors()else readableTextButtonColors(),enabled=!reversing&&!LocalBusy.current&&(unlinkId==null||unlinkId==link.id),onClick={
+                            unlinkError=null
+                            if(unlinkId==link.id)model.execute(reportFailure={!editorScope.isActive||unlinkId!=link.id},onSuccess={unlinkId=null},onFailure={unlinkError=if(arabic)"تعذر إلغاء الربط. حاول مجدداً."else"Could not undo the link. Try again."},failureMessage={if(arabic)"تعذر إلغاء الربط. حاول مجدداً."else"Could not undo the link. Try again."}){CaptureService(model.repo).unlink(link.id)}
+                            else unlinkId=link.id
+                        }){Text(if(unlinkId==link.id)tr("Confirm unlink","تأكيد إلغاء الربط")else tr("Undo link","إلغاء الربط"))}
+                    }
+                }
             }
         } }
     }},confirmButton={if(reversing)Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={reverseError=null;model.execute(reportFailure={!editorScope.isActive||!reversing},onSuccess={reversing=false},onFailure={reverseError=operationFailureMessage(it.message,arabic)}) {
         require(reason.isNotBlank()&&reason.length<=500){"Enter a correction reason, up to 500 characters."};model.repo.reverse(id,reason)
-    }}){Text(tr("Confirm reversal","تأكيد عكس القيد"))}else TextButton(onClick=close){Text(tr("Done","تم"))}},dismissButton={if(reversing)TextButton(onClick={reversing=false}){Text(tr("Cancel","إلغاء"))}})
-    unlinkId?.let { selected->AlertDialog(onDismissRequest={unlinkId=null},title={Text(tr("Undo evidence link?","إلغاء ربط الدليل؟"))},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Text(tr("The evidence returns to Review. Your balances and original records stay unchanged.","يعود الدليل إلى المراجعة. تظل الأرصدة والمعاملات الأصلية دون تغيير."))
-        links.firstOrNull { it.id==selected }?.let { evidence[JSONObject(it.payload).getString("evidence")]?.let { source->Text(source.optString("text"),maxLines=4,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
-        unlinkError?.let { Text(it,color=MaterialTheme.colorScheme.error) }
-    }},confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={model.execute(reportFailure={!editorScope.isActive||unlinkId!=selected},onSuccess={unlinkId=null},onFailure={unlinkError=if(arabic)"تعذر إلغاء الربط. حاول مجدداً."else"Could not undo the link. Try again."},failureMessage={if(arabic)"تعذر إلغاء الربط. حاول مجدداً."else"Could not undo the link. Try again."}){CaptureService(model.repo).unlink(selected)}}){Text(tr("Undo link","إلغاء الربط"))}},dismissButton={TextButton(onClick={unlinkId=null}){Text(tr("Cancel","إلغاء"))}}) }
+    }}){Text(tr("Confirm reversal","تأكيد عكس القيد"))}else TextButton(onClick=close){Text(tr("Done","تم"))}},dismissButton={if(unlinkId!=null||reversing)TextButton(onClick={unlinkId=null;reversing=false}){Text(tr("Cancel","إلغاء"))}})
 }
 
 @Composable internal fun CategoriesPage(s:VaultState,model:VaultModel,edit:(String?)->Unit) {
