@@ -332,7 +332,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
                         Text(s.accounts.first { it.id==p.accountId }.name,style=MaterialTheme.typography.bodyMedium)
                     }
                 }
-                Caption(listOfNotNull(category?.let { categoryName(it,LocalArabic.current) },e.occurredAt.atZone(s.homeZone()).toLocalDate().toString()).joinToString(" · "))
+                Caption(listOfNotNull(category?.let { categoryName(it,LocalArabic.current) },"\u2066${e.occurredAt.atZone(s.homeZone()).toLocalDate()}\u2069").joinToString(" · "))
                 Text(entryDisplayNote(e,LocalArabic.current),style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
         }

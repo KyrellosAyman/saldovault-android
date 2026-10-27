@@ -1,0 +1,164 @@
+package com.saldovault.app
+
+import android.graphics.Bitmap
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.MultiParagraph
+import androidx.compose.ui.text.MultiParagraphIntrinsics
+import androidx.compose.ui.text.resolveDefaults
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import com.saldovault.app.data.*
+import com.saldovault.core.*
+import kotlinx.coroutines.*
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.*
+import org.junit.Assert.*
+import java.io.File
+import java.time.YearMonth
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/** Native glyph positions, using original financial rows without posting or editing them. */
+class DirectionPresentationTest {
+    @get:Rule val ui=createEmptyComposeRule()
+    @get:Rule val testName=org.junit.rules.TestName()
+    private val instrumentation get()=InstrumentationRegistry.getInstrumentation()
+    private val context get()=instrumentation.targetContext
+    private val repo get()=(context.applicationContext as VaultApp).repository
+    private lateinit var scenario:ActivityScenario<MainActivity>
+    private lateinit var state:VaultState
+    private lateinit var original:String
+    private lateinit var folder:File
+    private var arabic by mutableStateOf(false)
+    private var dark by mutableStateOf(true)
+    private var screen by mutableStateOf("record")
+    private var balanceAccount by mutableStateOf("f02-egp")
+    private val observations=JSONArray()
+    private val failures=mutableListOf<String>()
+    @Before fun setup():Unit=runBlocking {
+        check(android.os.Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        withTimeout(20000){(context.applicationContext as VaultApp).scope.coroutineContext[Job]!!.children.toList().forEach { it.join() }}
+        state=repo.snapshot();check(state.userAccounts().map { it.id }.toSet()==setOf("f02-egp","f02-eur","f02-usd","f02-card")&&state.entries.size==8)
+        check(state.setting("privacyScreen","true")=="false") { "Synthetic captures require the existing screenshot setting to be off" }
+        original=repo.fingerprint()
+        val label=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"));require(Regex("[a-z0-9-]{1,24}").matches(label))
+        folder=File(context.filesDir,"qa-f02/$label/direction/${testName.methodName}");check(!folder.exists());check(folder.mkdirs())
+        scenario=ActivityScenario.launch(MainActivity::class.java)
+        scenario.onActivity { activity->
+            activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+            val model=ViewModelProvider(activity)[VaultModel::class.java];activity.setContent {
+            CompositionLocalProvider(LocalArabic provides arabic,LocalLayoutDirection provides if(arabic)LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                MaterialTheme(colorScheme=vaultColorScheme(dark),typography=compactTypography(arabic)) {
+                    Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
+                        if(screen=="card")AccountDetails(state,model,"f02-card"){}
+                        else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                            when(screen) {
+                                "record"->EntryCard(state,state.entries.single { it.idempotencyKey=="f02-lunch" })
+                                "money"->{Currency.entries.forEach { currency->for(value in listOf(-123456L,123456L))Text(money(value,currency,signed=true)) };Text("مطعم Cairo · A-7 / 123")}
+                                "chart"->ReportsPage(state,activity)
+                                "balances"->BalanceHistorySection(state,LocalDate.parse("2026-10-20"),LocalDate.now(state.homeZone()),balanceAccount)
+                            }
+                        }
+                    }
+                }
+            }
+        } }
+    }
+    @After fun close()=runBlocking {
+        if(::folder.isInitialized)File(folder,"observations.json").writeText(JSONObject().put("fontScale",context.resources.configuration.fontScale).put("observations",observations).put("failures",JSONArray(failures)).toString(2))
+        if(::scenario.isInitialized)scenario.close()
+        if(::original.isInitialized)assertEquals("Presentation changed original financial/configuration rows",original,repo.fingerprint())
+    }
+    private fun text(matcher:SemanticsMatcher):TextLayoutResult {
+        val node=ui.onNode(matcher,useUnmergedTree=true).performScrollTo().assertIsDisplayed().fetchSemanticsNode()
+        val layouts=mutableListOf<TextLayoutResult>();check(node.config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layouts))
+        val raw=layouts.single();val input=raw.layoutInput
+        // shortcut: Compose 1.9.4 omits RTL defaults in semantic String re-layout; remove when it matches paint.
+        return TextLayoutResult(input,MultiParagraph(
+            MultiParagraphIntrinsics(input.text,resolveDefaults(input.style,input.layoutDirection),input.placeholders,input.density,input.fontFamilyResolver),
+            input.constraints,input.maxLines,input.overflow
+        ),raw.size)
+    }
+    private fun order(label:String,layout:TextLayoutResult,offsets:List<Int>) {
+        val boxes=offsets.map(layout::getBoundingBox)
+        val ordered=boxes.zipWithNext().all { (a,b)->a.center.x<b.center.x&&kotlin.math.abs(a.center.y-b.center.y)<1f }
+        observations.put(JSONObject().put("case",label).put("arabic",arabic).put("dark",dark).put("text",layout.layoutInput.text.text).put("layoutDirection",layout.layoutInput.layoutDirection.toString()).put("textDirection",layout.layoutInput.style.textDirection.toString()).put("offsets",JSONArray(offsets)).put("bounds",JSONArray(boxes.map { it.toString() })).put("ordered",ordered))
+        if(!ordered)failures+="$label/$arabic/$dark"
+    }
+    private fun capture(name:String) {
+        scenario.onActivity { check(it.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE==0) }
+        val image=ui.stableNativeScreenshot(instrumentation.uiAutomation)
+        try {
+            check((image.height/8 until image.height*7/8 step 20).any { y->(image.width/8 until image.width*7/8 step 20).any { x->image.getPixel(x,y) and 0xFFFFFF!=0 } }) { "Protected black frames are not visual evidence" }
+            File(folder,"$name.png").outputStream().use { check(image.compress(Bitmap.CompressFormat.PNG,100,it)) }
+        }finally { image.recycle() }
+        File(folder,"$name.txt").writeText(ui.onAllNodes(isRoot(),useUnmergedTree=true).printToString(maxDepth=40))
+    }
+    private fun modes(target:String,check:()->Unit) {
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            ui.runOnUiThread { screen=target;arabic=ar;dark=theme };ui.waitForIdle()
+            ui.stableNativeScreenshot(instrumentation.uiAutomation).recycle()
+            check();capture("${if(ar)"ar"else"en"}-${if(theme)"dark"else"light"}")
+        }
+        assertTrue("Native direction failures: $failures",failures.isEmpty())
+    }
+    @Test fun datesAndMixedMerchantsKeepTheirLogicalTokenOrder()=modes("record") {
+        val date=text(hasText("2026-10-20",substring=true));val at=date.layoutInput.text.text.indexOf("2026-10-20")
+        order("year-month-day",date,listOf(at,at+5,at+8))
+        val merchant=text(hasText("Cafe القاهرة 123 / A-7",substring=true));val value=merchant.layoutInput.text.text
+        order("merchant-original",merchant,listOf(value.indexOf("Cafe"),value.indexOf("A-7")))
+        val name=text(hasText("Cash القاهرة",substring=true));val label=name.layoutInput.text.text
+        order("mixed-account",name,listOf(label.indexOf("Cash"),label.indexOf("القاهرة")))
+    }
+    @Test fun signedAmountsKeepSignDigitsAndCurrencyTogether()=modes("money") {
+        for(currency in Currency.entries)for(value in listOf(-123456L,123456L)) {
+            val layout=text(hasText(money(value,currency,signed=true)));val token=layout.layoutInput.text.text
+            order("$value-$currency",layout,listOf(token.indexOf(if(value<0)'-'else'+'),token.indexOf('1'),token.indexOf(currency.name)))
+        }
+        val mixed=text(hasText("مطعم Cairo · A-7 / 123"));val value=mixed.layoutInput.text.text
+        order("arabic-first-latin-code",mixed,listOf(value.indexOf("A-7"),value.indexOf("A-7")+2))
+        order("arabic-first-number",mixed,listOf(value.indexOf("123"),value.indexOf("123")+2))
+    }
+    @Test fun cardSuffixAndStatementDatesStayLeftToRight()=modes("card") {
+        val suffix=text(hasText("5678",substring=true));val start=suffix.layoutInput.text.text.indexOf("5678")
+        order("last-four",suffix,listOf(start,start+3));capture("${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}-suffix")
+        val statement=text(hasText("2026-10-20",substring=true));val value=statement.layoutInput.text.text;val at=value.indexOf("2026-10-20")
+        order("statement-date",statement,listOf(at,at+5,at+8))
+        val due=value.indexOf("2026-11-15");check(due>=0);order("due-date",statement,listOf(due,due+5,due+8))
+    }
+    @Test fun chartMonthLabelsUseTheCurrentLanguage()=modes("chart") {
+        ui.onNodeWithText(if(arabic)"الدخل والإنفاق الشهري"else"Monthly income & spending").performScrollTo().assertIsDisplayed()
+        val expected=YearMonth.now(state.homeZone()).format(DateTimeFormatter.ofPattern("LLLL uuuu",Locale.forLanguageTag(if(arabic)"ar"else"en")))
+        val present=ui.onAllNodesWithText(expected).fetchSemanticsNodes().isNotEmpty()
+        observations.put(JSONObject().put("case","chart-month").put("arabic",arabic).put("dark",dark).put("expected",expected).put("present",present))
+        if(!present)failures+="chart-month/$arabic/$dark"else ui.onNodeWithText(expected).performScrollTo().assertIsDisplayed()
+    }
+    @Test fun balanceHistoryLabelsKeepDatesAndPositiveNegativeValuesLegible()=modes("balances") {
+        for(account in listOf("f02-egp","f02-card")) {
+            ui.runOnUiThread { balanceAccount=account }
+            val expected=(if(arabic)"آخر رصيد معلوم: "else"Last known: ")+money(state.balance(account),Currency.EGP)
+            ui.waitUntil(10000){ui.onAllNodesWithText(expected).fetchSemanticsNodes().isNotEmpty()}
+            val last=text(hasText(expected));val value=last.layoutInput.text.text;val digit=value.indexOfFirst { it in '0'..'9' }
+            order("balance-$account",last,if(state.balance(account)<0)listOf(value.indexOf('-'),digit,value.indexOf("EGP"))else listOf(digit,value.indexOf("EGP")))
+            capture("${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}-$account-chart")
+            val day=LocalDate.now(state.homeZone()).toString();val date=text(hasText(day));val at=date.layoutInput.text.text.indexOf(day)
+            order("balance-day-$account",date,listOf(at,at+5,at+8))
+        }
+    }
+}

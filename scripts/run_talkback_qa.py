@@ -79,14 +79,25 @@ def shortcut(code, control=False):
         raise RuntimeError("; ".join(errors))
 
 
+def finish_instrumentation(process, errors):
+    if process.poll() is None:
+        try:
+            # Let the native acknowledgement timeout run its wallet-restoration finally block.
+            process.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            attempt(errors, "stop QA app after rollback deadline", lambda: adb("shell", "am", "force-stop", PACKAGE))
+            attempt(errors, "terminate owned adb", process.terminate)
+    attempt(errors, "wait owned adb", lambda: process.wait(timeout=10))
+
+
 def main():
     global SERIAL, AVD
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=pathlib.Path)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--serial")
-    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36"])
-    parser.add_argument("--phase", choices=["settings", "credit", "accounts", "first-launch"], default="settings")
+    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36"])
+    parser.add_argument("--phase", choices=["settings", "credit", "accounts", "first-launch", "languages"], default="settings")
     args = parser.parse_args()
     SERIAL = args.serial if args.serial is not None else ("emulator-18586" if args.phase == "accounts" else SERIAL)
     AVD = args.avd if args.avd is not None else ("SaldoVault_Accounts_API36" if args.phase == "accounts" else AVD)
@@ -117,7 +128,18 @@ def main():
         attempt(errors, "first", lambda: (_ for _ in ()).throw(ValueError("probe")))
         attempt(errors, "next", lambda: visited.append("next"))
         assert len(errors) == 1 and visited == ["next"]
-        from unittest.mock import patch
+        from unittest.mock import patch, Mock
+        process=Mock();process.poll.return_value=None
+        with patch(__name__ + ".adb") as stop:
+            errors=[];finish_instrumentation(process,errors)
+            assert not errors and not stop.called and not process.terminate.called
+            assert process.wait.call_args_list[0].kwargs == {"timeout": 60}
+        process=Mock();process.poll.return_value=None
+        process.wait.side_effect=[subprocess.TimeoutExpired(["instrumentation"],60),0]
+        with patch(__name__ + ".adb") as stop:
+            errors=[];finish_instrumentation(process,errors)
+            assert not errors and process.terminate.called
+            stop.assert_called_once_with("shell","am","force-stop",PACKAGE)
         calls = []
         def failing_key(code, value):
             calls.append((code, value))
@@ -158,14 +180,16 @@ def main():
     primary = None
     cleanup_errors = []
     adb("shell", "am", "force-stop", PACKAGE)
-    with (args.output_dir / "instrumentation.txt").open("wb") as log:
+    with (args.output_dir / "instrumentation.txt").open("wb") as log, (args.output_dir / "kernel-keys.log").open("wb") as kernel:
         process = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "am", "instrument", "-w", "-r",
                                     "-e", "qaRunId", run_id, "-e", "class",
-                                    PACKAGE + ".TalkBackKeyboardPhase#" + ("firstLaunchChoicesUseTalkBackKeyboardInFourModes" if args.phase == "first-launch" else "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes" if args.phase == "credit" else "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes" if args.phase == "accounts" else "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes"), PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
+                                    PACKAGE + ".TalkBackKeyboardPhase#" + ("mixedRecordsAmountsAndChartUseActualTalkBackOrder" if args.phase == "languages" else "firstLaunchChoicesUseTalkBackKeyboardInFourModes" if args.phase == "first-launch" else "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes" if args.phase == "credit" else "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes" if args.phase == "accounts" else "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes"), PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
                                    stdout=log, stderr=subprocess.STDOUT)
-        limit = 480 if args.phase in ("credit", "first-launch") else 300
+        trace = None
+        limit = 480 if args.phase in ("credit", "first-launch", "languages") else 300
         deadline = time.monotonic() + limit
         try:
+            trace = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "getevent", "-lt", DEVICE], stdout=kernel, stderr=subprocess.STDOUT)
             while process.poll() is None:
                 if time.monotonic() > deadline:
                     raise TimeoutError(f"TalkBack phase exceeded{limit} seconds")
@@ -194,10 +218,10 @@ def main():
         finally:
             for code in (28, 105, 106, 56, 29):
                 attempt(cleanup_errors, f"release {code}", lambda: key(code, 0))
-            if process.poll() is None:
-                attempt(cleanup_errors, "stop QA app", lambda: adb("shell", "am", "force-stop", PACKAGE))
-                attempt(cleanup_errors, "terminate owned adb", process.terminate)
-            attempt(cleanup_errors, "wait owned adb", lambda: process.wait(timeout=10))
+            finish_instrumentation(process, cleanup_errors)
+            if trace is not None:
+                attempt(cleanup_errors, "stop kernel trace", trace.terminate)
+                attempt(cleanup_errors, "wait kernel trace", lambda: trace.wait(timeout=10))
             attempt(cleanup_errors, "write keyboard", lambda:
                 (args.output_dir / "keyboard.json").write_text(json.dumps({"runId": run_id,
                     "device": DEVICE, "events": events}, indent=2) + "\n", encoding="utf-8"))
@@ -227,6 +251,14 @@ def main():
     result = json.loads((args.output_dir / "result.json").read_text(encoding="utf-8"))
     assert {(r["language"], r["theme"]) for r in result} == {
         (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
+    if args.phase == "languages":
+        assert len(result) == 4 and all(r["mixedRecordAndSixSignedAmountsRead"] and r["chartOrderRead"] and r["walletUnchanged"] and r["focusMoves"] > 0 for r in result)
+        focus = json.loads((args.output_dir / "focus.json").read_text(encoding="utf-8"))
+        assert focus and all(row["movedFromPrevious"] for row in focus)
+        kernel = (args.output_dir / "kernel-keys.log").read_text(encoding="utf-8")
+        assert sum("KEY_RIGHT" in line.split() and "DOWN" in line.split() for line in kernel.splitlines()) == sum(e["key"] == 22 for e in events)
+        print("TalkBack mixed records, six signed amounts and chart order passed in four modes")
+        return
     if args.phase == "first-launch":
         assert len(result) == 4 and all(r["choicesToggledAndSkipped"] and r["settingsGuidanceRead"] and r["focusMoves"] > 0 for r in result)
         print("TalkBack first-launch choices, keyboard skip and Settings guidance passed in all four modes")
