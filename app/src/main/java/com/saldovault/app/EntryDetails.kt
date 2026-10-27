@@ -33,7 +33,7 @@ import kotlinx.coroutines.withContext
     var reversing by rememberSaveable(id) { mutableStateOf(false) }
     var reason by rememberSaveable(id) { mutableStateOf("") }
     var reverseError by rememberSaveable(id) { mutableStateOf<String?>(null) }
-    val arabic=LocalArabic.current
+    val arabic by rememberUpdatedState(LocalArabic.current)
     val reversed=s.entries.any { it.reversesId==id }
     val accounts=s.userAccounts().map { it.id }.toSet()
     val category=s.categoryRows().firstOrNull { c->entry.postings.any { it.accountId=="${c.id}:${it.currency}" } }
@@ -54,8 +54,10 @@ import kotlinx.coroutines.withContext
         }
         TextButton(onClick={details=!details}){Text(if(details)tr("Fewer details","تفاصيل أقل")else tr("More details","تفاصيل إضافية"))}
         if(details) {
-            Text(entry.note)
-            entry.postings.forEach { p->Text((s.accounts.firstOrNull { it.id==p.accountId }?.name?:p.accountId)+" · "+money(p.signedMinor,p.currency,signed=true)) }
+            val displayNote=entryDisplayNote(entry,arabic)
+            Text(displayNote)
+            if(displayNote!=entry.note)Caption(tr("Original note: ","الملاحظة الأصلية: ")+entry.note)
+            entry.postings.forEach { p->Text(accountDisplayName(s,p.accountId,arabic)+" · "+money(p.signedMinor,p.currency,signed=true)) }
             entry.fxSnapshotId?.let { rate->s.fxSnapshots().firstOrNull { it.id==rate }?.let { Caption(tr("Saved rate: ","السعر المحفوظ: ")+it.provider+" · "+it.effectiveAt) } }
             Field(tr("Tags · comma separated","وسوم · مفصولة بفاصلة"),tags,{tags=it})
             OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={model.execute { model.repo.setEntryTags(id,tags.split(',', '،').map(String::trim).filter(String::isNotBlank)) }}){Text(tr("Save tags","حفظ الوسوم"))}
@@ -77,7 +79,7 @@ import kotlinx.coroutines.withContext
                         }
                         TextButton(modifier=Modifier.testTag(if(unlinkId==link.id)"confirm-unlink"else"unlink-${link.id}").bringIntoViewRequester(confirmation),colors=if(unlinkId==link.id)readableButtonColors()else readableTextButtonColors(),enabled=!reversing&&!LocalBusy.current&&(unlinkId==null||unlinkId==link.id),onClick={
                             unlinkError=null
-                            if(unlinkId==link.id)model.execute(reportFailure={!editorScope.isActive||unlinkId!=link.id},onSuccess={unlinkId=null},onFailure={unlinkError=if(arabic)"تعذر إلغاء الربط. حاول مجدداً."else"Could not undo the link. Try again."},failureMessage={if(arabic)"تعذر إلغاء الربط. حاول مجدداً."else"Could not undo the link. Try again."}){CaptureService(model.repo).unlink(link.id)}
+                            if(unlinkId==link.id)model.execute(reportFailure={!editorScope.isActive||unlinkId!=link.id},onSuccess={unlinkId=null},onFailure={unlinkError=if(arabic)"تعذر إلغاء الربط. حاول مجدداً."else"Could not undo the link. Try again."},failureMessage={_,currentArabic->if(currentArabic)"تعذر إلغاء الربط. حاول مجدداً."else"Could not undo the link. Try again."}){CaptureService(model.repo).unlink(link.id)}
                             else unlinkId=link.id
                         }){Text(if(unlinkId==link.id)tr("Confirm unlink","تأكيد إلغاء الربط")else tr("Undo link","إلغاء الربط"))}
                     }

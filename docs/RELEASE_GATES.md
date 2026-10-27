@@ -1,5 +1,7 @@
 # Release gates — final release withheld
 
+F02 L10N-01 bounded debug acceptance: candidate07 production/fixture11 passes61 app JVM cases and reuses155 unchanged core reports. Complete normal08 has11/12 passing cases; corrected category11 passes1/1 with16 validation cells, and changed feedback/record surfaces pass5/5 at200%. Independent readback preserves all financial SQL rows, four account IDs/eight journals and the explicitly qualified recovered checkpoint. Legacy setup lost four preference timestamps; the original oracle and failed runs remain retained. Direction, Arabic OS, TalkBack/keyboard, final lint and full-feature/release gates remain pending. See [F02 evidence](F02_LANGUAGES.md) and [acceptance11](evidence/f02-languages/l10n01-acceptance11.json).
+
 UX-F04 has bounded development25/API36/x86_64/debug/4KB/SwiftShader first-launch
 design acceptance. Language choice, individual optional access, nearby retry
 guidance, actual selected/all/none/refusal Android dialogs, recreation and

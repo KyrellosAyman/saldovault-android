@@ -83,7 +83,7 @@ import java.time.*
         lines+=data.map { (c,total)->categoryName(c,ar)+": "+money(total.amount.minor,currency) }
         lines+=trend.map { (month,inc,spent)->month.toString()+" · "+(if(ar)"الدخل: "else"Income: ")+money(inc.amount.minor,currency)+" · "+(if(ar)"الإنفاق: "else"Spending: ")+money(spent.amount.minor,currency) }
         lines+=if(ar)"تفاصيل المعاملات"else"Transaction details"
-        selected.forEach { e->lines+=e.occurredAt.atZone(s.homeZone()).toLocalDate().toString()+" · "+e.note;e.postings.filter { p->s.userAccounts().any { it.id==p.accountId } }.forEach { p->lines+=(s.accounts.first { it.id==p.accountId }.name+": "+money(p.signedMinor,p.currency)) } }
+        selected.forEach { e->lines+=e.occurredAt.atZone(s.homeZone()).toLocalDate().toString()+" · "+entryDisplayNote(e,ar);e.postings.filter { p->s.userAccounts().any { it.id==p.accountId } }.forEach { p->lines+=(s.accounts.first { it.id==p.accountId }.name+": "+money(p.signedMinor,p.currency)) } }
         activity.printReport(title,lines,ar)
     }){Text(tr("Print / save report as PDF","طباعة / حفظ التقرير PDF"))}
     Title(tr("Transactions in this report","المعاملات في هذا التقرير"))

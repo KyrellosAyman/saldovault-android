@@ -49,7 +49,7 @@ internal fun MainActivity.printReport(title:String,lines:List<String>,arabic:Boo
                 }
                 FileOutputStream(destination.fileDescriptor).use { pdf.writeTo(it) }
                 if(signal.isCanceled)callback.onWriteCancelled()else callback.onWriteFinished(written.toTypedArray())
-            }catch(e:Exception){callback.onWriteFailed("Report could not be printed")}
+            }catch(e:Exception){callback.onWriteFailed(if(arabic)"تعذرت طباعة التقرير. حاول مجدداً."else"Report could not be printed. Try again.")}
             finally { pdf.close() }
         }
     },PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).setColorMode(PrintAttributes.COLOR_MODE_COLOR).build())

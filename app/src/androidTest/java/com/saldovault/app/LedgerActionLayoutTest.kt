@@ -58,8 +58,17 @@ class LedgerActionLayoutTest {
                 ui.onNodeWithText(if(ar)"الفئات والأيقونات"else"Categories & icons").performScrollTo().performClick()
                 for(kind in listOf("empty","duplicate","arabic-duplicate","color")) {
                     val before=runBlocking { repo.fingerprint() }
-                    ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").performClick()
+                    val newCategory=ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").performScrollTo().assertIsDisplayed()
+                    ui.stableNativeScreenshot(instrumentation.uiAutomation).recycle()
+                    newCategory.performClick()
                     val english=if(ar)"الاسم بالإنجليزية"else"English name"
+                    val actualName=ui.onNodeWithText(english).fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+                    if(actualName.isNotEmpty()) {
+                        val image=ui.stableNativeScreenshot(instrumentation.uiAutomation)
+                        try { File(folder,"$suffix-$language-$theme-$kind-wrong-editor.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
+                        File(folder,"$suffix-$language-$theme-$kind-wrong-editor.txt").writeText(ui.onAllNodes(isRoot(),useUnmergedTree=true).printToString())
+                    }
+                    assertEquals("New-category validation must never save an existing category","",actualName)
                     val accent=if(ar)"لون التمييز · \u2066#RRGGBB\u2069"else"Accent · #RRGGBB"
                     val name=when(kind){"duplicate"->duplicate.english;"color","arabic-duplicate"->controlName;else->""}
                     if(name.isNotEmpty())ui.onNodeWithText(english).performTextInput(name)

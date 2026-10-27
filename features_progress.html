@@ -47,14 +47,16 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
   <section id="features" aria-label="Features and acceptance tickets"></section>
   <footer class="footer"><p id="updated"></p><p id="connection" role="status">Loading saved progress…</p><p>This is an evidence register, not an editable completion checklist. Status changes belong in the saved data after the work is checked. Filters, theme and expanded sections are saved on this browser. The local preview checks for file updates every 15 seconds.</p><details><summary>Scope rules and constraints</summary><ul id="constraints"></ul></details><details><summary>Explicitly outside the current delivery</summary><ul id="exclusions"></ul></details><details><summary>Sources and status definitions</summary><ul id="sources"></ul><p>Verified means the ticket's stated outcome was demonstrated on its named build. Needs verification means implementation/evidence exists but the complete current acceptance is open. Queued is planned work, not an assertion that code is missing. Open findings preserve observed failures without assuming a cause. External blockers cannot be closed by emulator tests. Rejected experiments are finished research, not adopted product improvements.</p></details></footer>
 </main></div>
-<script type="application/json" id="feature-data">{
+<script type="application/json" id="feature-data">
+{
   "schema": 1,
-  "updatedAt": "2026-10-27T19:41:55+03:00",
+  "updatedAt": "2026-10-27T23:21:49+03:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "Development25 candidate: UX-F08 verified; UX-01 remains open",
-  "currentTicket": "UX-01",
+  "working": "Development25 candidate: F02 language audit in progress",
+  "currentTicket": "L10N-02",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "F02 / L10N-01 scoped acceptance11 recorded:61 app/155 core JVM;normal08 11/12 plus corrected category11 1/1;200%5/5;exact financial/full recovered checkpoint readback. Original oracle/timestamp qualification retained. L10N-02 now selected for dates, EGP/EUR/USD, suffixes, mixed merchants, charts and real reader order.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
     "UX-F04 has bounded first-launch design acceptance: language choice, individual optional access and nearby retry guidance.21 successful native invocations,2 actual setup/cold GUI flows,8 final TalkBack keyboard modes and exact1234minorEUR opening/seed preservation pass.206 JVM tests;lint0errors15warnings. The exact shell UI-dump crash and other failed controls stay retained; physical/signed/full lifecycle and final gates remain open. This requested feature is finished within that scope; UX-01 retains its prior selection.",
     "Earlier checkpoint: UX-F06 ledger design now has bounded debug emulator acceptance. Final financial110.415/115.314s and deep TalkBack133.889/151.534s pass across four modes at normal/200%, with retained-history recovery,320dp/landscape140% and20 inspected originals.205 JVM reports;lint0errors24warnings. Earlier failures and all independent gates remain. UX-01 returns as the selected unfinished ticket.",
@@ -939,7 +941,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-01",
           "title": "Audit every page and dialog in the native APK",
-          "status": "active",
+          "status": "review",
           "accept": [
             "Capture English/Arabic, dark/light and normal/enlarged fonts for every page and dialog, including selected, disabled, empty, loading and error states.",
             "Fix clipping, excessive spacing, duplicate headings and contrast problems without shrinking text or disabling font scaling."
@@ -1529,7 +1531,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F02",
       "name": "English, Arabic and mixed-direction text",
-      "implementation": "Implemented; message audit incomplete",
+      "implementation": "Message audit verified in scoped debug; direction and Arabic OS acceptance in progress",
       "code": "app/src/main/java/com/saldovault/app/Ui.kt",
       "summary": "English by default, Arabic by choice, with natural localized actions and stable numeric/currency direction.",
       "tickets": [
@@ -1555,7 +1557,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "L10N-01",
           "title": "Audit all actionable and failure messages",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "Review validation, workers, notification channels, auth failures, permissions, dialogs, fallback errors and model states in both app languages.",
             "No raw implementation exception or financial input leaks through a translated message."
@@ -1572,29 +1574,54 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/led04-stress/visual-review-07.json",
             "docs/evidence/card01-statements/visual-review-01.json",
             "docs/evidence/card03-matching/visual-review-02.json",
-            "docs/evidence/link02-evidence/visual-review-04.json"
+            "docs/evidence/link02-evidence/visual-review-04.json",
+            "docs/F02_LANGUAGES.md",
+            "docs/evidence/f02-languages/jvm-red01/TEST-com.saldovault.app.SetupAndAuthorizationTest.xml",
+            "docs/evidence/f02-languages/feedback-green02.json",
+            "docs/evidence/f02-languages/records-red02.json",
+            "docs/evidence/f02-languages/wallet-prepare02.json",
+            "docs/evidence/f02-languages/l10n01-acceptance11.json",
+            "docs/evidence/f02-languages/l10n01-normal08.json",
+            "docs/evidence/f02-languages/category-frame11.json",
+            "docs/evidence/f02-languages/l10n01-large11.json",
+            "docs/evidence/f02-languages/wallet-after-large11.json",
+            "docs/evidence/f02-languages/postflight11.json"
           ],
-          "note": " Signed21 native corruption-ar screenshot shows a previously stored English Restore complete status on Arabic page. Current wrong-secret/corruption dialogs localize correctly; persisted status localization remains open. ACC-03 Arabic audit original also shows persisted English Reversed and Opening balance prefixes; actionable controls and the corrected missing-reason message are Arabic. Persisted audit labels remain unverified localization scope. LED-01 Arabic records original also retains the English Transfer prefix in persisted transfer notes; this stays in the localization audit. LED-02 Arabic/light transaction details still display the built-in expense-account name Food & dining in English; original financial rows must stay intact while the display is localized. User-entered English fixture notes/tags are not translation failures. LED-03 Arabic/light originals retain the persisted Reversed: prefix and Food & dining category name. These display findings stay open; user-entered English notes are intentional. CARD-01 Arabic originals show unisolated ISO due dates visually reordered day-month-year beside year-month-day statement dates; include date direction in the display audit without rewriting financial originals. CARD03 Arabic Review shows the stored Transfer note in English; existing evidence text is intentionally original, but generated record-note localization still needs acceptance.",
+          "note": " Signed21 native corruption-ar screenshot shows a previously stored English Restore complete status on Arabic page. Current wrong-secret/corruption dialogs localize correctly; persisted status localization remains open. ACC-03 Arabic audit original also shows persisted English Reversed and Opening balance prefixes; actionable controls and the corrected missing-reason message are Arabic. Persisted audit labels remain unverified localization scope. LED-01 Arabic records original also retains the English Transfer prefix in persisted transfer notes; this stays in the localization audit. LED-02 Arabic/light transaction details still display the built-in expense-account name Food & dining in English; original financial rows must stay intact while the display is localized. User-entered English fixture notes/tags are not translation failures. LED-03 Arabic/light originals retain the persisted Reversed: prefix and Food & dining category name. These display findings stay open; user-entered English notes are intentional. CARD-01 Arabic originals show unisolated ISO due dates visually reordered day-month-year beside year-month-day statement dates; include date direction in the display audit without rewriting financial originals. CARD03 Arabic Review shows the stored Transfer note in English; existing evidence text is intentionally original, but generated record-note localization still needs acceptance. Current candidate07/fixture11 resolves generated labels, category names, saved diagnostics, channels and pending default/custom feedback.61 app/155 core JVM;normal08 11/12 plus corrected category11 1/1;200%5/5;exact recovered wallet readback. Original failures and four lost preference timestamps remain explicitly qualified in acceptance11. Direction/system/reader acceptance is separate.",
           "steps": [
             {
               "id": "L10N-01.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Inventory visible strings and worker/notification/auth errors against English and Arabic resources",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/message-inventory.json",
+                "docs/F02_LANGUAGES.md"
+              ]
             },
             {
               "id": "L10N-01.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Trigger each missing/error path in both languages; require actionable localized text without raw exceptions or financial input",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/l10n01-acceptance11.json",
+                "docs/evidence/f02-languages/l10n01-normal08.json",
+                "docs/evidence/f02-languages/category-frame11.json",
+                "docs/evidence/f02-languages/l10n01-large11.json"
+              ]
             },
             {
               "id": "L10N-01.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Switch language with a pending action; verify fresh feedback uses the current language",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/l10n01-acceptance11.json",
+                "docs/evidence/f02-languages/l10n01-normal08.json",
+                "docs/evidence/f02-languages/category-frame11.json",
+                "docs/evidence/f02-languages/l10n01-large11.json"
+              ]
             }
-          ]
+          ],
+          "scope": "Synthetic API36 x86_64 debug candidate07/fixture11, EN/AR both themes, normal/200%; exact financial rows and qualified recovered full fingerprint. No final feature/release claim."
         },
         {
           "id": "L10N-01A",
@@ -1626,7 +1653,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "L10N-02",
           "title": "Verify RTL amounts, dates and currencies",
-          "status": "review",
+          "status": "active",
           "accept": [
             "Negative/positive amounts, EGP/EUR/USD, card suffixes, dates, mixed merchants and graph axes stay legible in RTL.",
             "Language changes persist without changing stored IDs, account currency or amounts."
@@ -1634,7 +1661,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "L10N-02.1",
-              "status": "queued",
+              "status": "active",
               "check": "Render positive/negative amounts, currency codes, dates and card suffixes in both directions",
               "evidence": []
             },
@@ -6051,7 +6078,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
       "Do not launch parallel agents, new worktrees or services merely to render this plan. Live Google and unavailable hardware remain explicit gates; no current status is upgraded by a dependency diagram."
     ]
   }
-}</script>
+}
+</script>
 <script>
 'use strict';
 const statuses={verified:'Verified in scope',active:'In progress',review:'Needs verification',queued:'Queued',blocked:'External blocker',finding:'Open finding',rejected:'Closed experiment'};

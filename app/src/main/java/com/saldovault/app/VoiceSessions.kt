@@ -13,7 +13,7 @@ import org.json.JSONObject
 import java.time.*
 
 @Composable internal fun VoiceSessions(s:VaultState,model:VaultModel,activity:MainActivity,ready:Boolean) {
-    val ar=LocalArabic.current
+    val ar by rememberUpdatedState(LocalArabic.current)
     val scope=rememberCoroutineScope();var player by remember { mutableStateOf<Job?>(null) };var playing by remember { mutableStateOf<String?>(null) }
     var visible by rememberSaveable { mutableIntStateOf(10) };var removal by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }

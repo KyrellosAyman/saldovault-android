@@ -1,0 +1,2332 @@
+[
+  {
+    "file": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+    "line": 72,
+    "text": "        if(rename)Field(tr(\"Account name\",\"اسم الحساب\"),name,{name=it;nameError=null},error=nameError)else {"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+    "line": 147,
+    "text": "    Editor(tr(\"Payment method\",\"طريقة الدفع\"),closeEditor,{error=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={error=operationFailureMessage(it.message,arabic)}) {"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+    "line": 153,
+    "text": "        Choice(tr(\"Type\",\"النوع\"),method,allowed.map { it.name to paymentMethodName(it) }){method=it;error=null}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+    "line": 154,
+    "text": "        if(method!=\"CASH\")Field(tr(\"Last 4 digits · optional\",\"آخر ٤ أرقام · اختياري\"),suffix,{suffix=it;error=null},numeric=true)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+    "line": 155,
+    "text": "        Field(tr(\"Nicknames · comma separated\",\"أسماء مختصرة · مفصولة بفاصلة\"),aliases,{aliases=it;error=null},lines=2)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+    "line": 168,
+    "text": "        error=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={error=operationFailureMessage(if(it is java.time.format.DateTimeParseException)\"Enter a valid date in YYYY-MM-DD format.\"else it.message,arabic)}) {"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+    "line": 171,
+    "text": "    },error=error,scrollTitle=androidx.compose.ui.platform.LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE) {"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+    "line": 173,
+    "text": "        Field(tr(\"Statement date\",\"تاريخ الكشف\"),date,{date=it;error=null},leftToRight=true);Field(tr(\"Payment due date\",\"تاريخ الاستحقاق\"),due,{due=it;error=null},leftToRight=true);Field(tr(\"Statement balance\",\"رصيد الكشف\")+\" · $currency\",balance,{balance=it;error=null},numeric=true);Field(tr(\"Bank minimum\",\"الحد الأدنى من البنك\"),minimum,{minimum=it;error=null},numeric=true)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/CategoryStudio.kt",
+    "line": 32,
+    "text": "        require(saved.size==2)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/CategoryStudio.kt",
+    "line": 74,
+    "text": "            while(true){val n=stream.read(buffer);if(n<0)break;require(out.size()+n<=CategoryAssets.MAX_INPUT){\"Choose an image smaller than 4 MB\"};out.write(buffer,0,n)}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/CategoryStudio.kt",
+    "line": 82,
+    "text": "    }},error=saveError?.takeIf { englishError==null&&arabicError==null&&duplicateError==null&&accentError==null }?.let { operationFailureMessage(it,LocalArabic.current) }) {"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/CategoryStudio.kt",
+    "line": 83,
+    "text": "        Field(tr(\"English name\",\"الاسم بالإنجليزية\"),english,{english=it;saveError=null},error=englishError);Field(tr(\"Arabic name\",\"الاسم بالعربية\"),arabic,{arabic=it;saveError=null},error=arabicError)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/CategoryStudio.kt",
+    "line": 92,
+    "text": "        Field(tr(\"Accent · #RRGGBB\",\"لون التمييز · \\u2066#RRGGBB\\u2069\"),color,{color=it;saveError=null},error=accentError,leftToRight=true)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "line": 37,
+    "text": "    Editor(tr(\"New account\",\"حساب جديد\"),closeEditor,{saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=operationFailureMessage(it.message,arabic)}) { val money=Money.parse(opening,Currency.valueOf(currency));val type=if(kind==\"CREDIT\")AccountType.LIABILITY else AccountType.ASSET;require(type!=AccountType.LIABILITY||money.minor>=0);model.repo.createAccount(name,money.currency,type,if(type==AccountType.LIABILITY)Math.negateExact(money.minor)else money.minor,PaymentMethod.valueOf(kind),suffix.ifBlank { null },accountKey) }}) {"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "line": 61,
+    "text": "        val a=s.accounts.first { it.id==account };val value=Money.parse(amount,Currency.valueOf(a.currency));require(value.minor>0)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "line": 62,
+    "text": "        val day=LocalDate.parse(Digits.normalize(date));require(day<=LocalDate.now(zone))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "line": 68,
+    "text": "    }},error=saveError) {"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "line": 86,
+    "text": "    Editor(tr(\"Transfer / card repayment\",\"تحويل / سداد بطاقة\"),close,{model.execute(onSuccess=close) { require(a!=null&&b!=null);val from=a.domain();val to=b.domain();val total=Money.parse(debit,from.currency);val fee=Money.parse(fees,from.currency);val amounts=TransferAmounts.fromTotal(total,fee,to.currency,if(from.currency==to.currency)null else Money.parse(credit,to.currency));val out=amounts.principal;val into=amounts.received;val feeAccount=s.accounts.first { it.id==\"interest:${a.currency}\" }.domain();val at=Instant.now();val quote=s.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot>{it.effectiveAt}.thenBy{it.fetchedAt});model.repo.post(Ledger.transfer(UUID.randomUUID().toString(),transferKey,from,to,out,into,at,\"Transfer · ${a.name} → ${b.name}\",fee,feeAccount,quote?.id)) }}) {"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "line": 93,
+    "text": "    Editor(tr(\"Tell your day\",\"احكِ يومك\"),close,{model.execute(onSuccess=onSaved) { require(text.isNotBlank());CaptureService(model.repo).ingest(text,\"manual-text:\"+captureKey) }}) { Field(tr(\"Arabic + English\",\"عربي + English\"),text,{text=it},lines=3);Caption(tr(\"Review details before posting.\",\"راجع التفاصيل قبل الحفظ.\")) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "line": 165,
+    "text": "                    require(LocalDate.parse(Digits.normalize(date))<=LocalDate.now(s.homeZone()))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "line": 197,
+    "text": "        require(name.isNotBlank()) { \"Enter a recurring expense name.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "line": 199,
+    "text": "        require(money.minor>0) { \"Enter an amount greater than zero.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "line": 200,
+    "text": "        val interval=Digits.normalize(every).toIntOrNull();require(interval!=null&&interval in 1..365) { \"Enter a repeat interval from 1 to 365.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "line": 201,
+    "text": "        val firstDate=try { LocalDate.parse(Digits.normalize(date)) }catch(_:java.time.format.DateTimeParseException){throw IllegalArgumentException(\"Enter a valid date in YYYY-MM-DD format.\")}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "line": 202,
+    "text": "        val at=try { LocalTime.parse(Digits.normalize(time)) }catch(_:java.time.format.DateTimeParseException){throw IllegalArgumentException(\"Enter a valid time in HH:mm format.\")}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "line": 203,
+    "text": "        val reminder=Digits.normalize(lead).toIntOrNull();require(reminder!=null&&reminder in 0..90) { \"Enter reminder days from 0 to 90.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "line": 206,
+    "text": "    }},error=saveError) {"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "line": 218,
+    "text": "        require(LocalDate.parse(Digits.normalize(date))<=LocalDate.now(s.homeZone()))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "line": 278,
+    "text": "    }},error=saveError) {"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/EntryDetails.kt",
+    "line": 53,
+    "text": "            Field(tr(\"Correction reason\",\"سبب التصحيح\"),reason,{reason=it;reverseError=null},error=reverseError)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/EntryDetails.kt",
+    "line": 88,
+    "text": "        require(reason.isNotBlank()&&reason.length<=500){\"Enter a correction reason, up to 500 characters.\"};model.repo.reverse(id,reason)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/ImportPage.kt",
+    "line": 38,
+    "text": "    }},confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&p.issues.isEmpty()&&p.transactions.isNotEmpty(),onClick={val text=csv?:return@Button;failure=null;model.execute(reportFailure={!editorScope.isActive||preview!==p},onSuccess={preview=null;csv=null;failure=null},onFailure={if(preview===p)failure=csvImportFeedback(it.message,arabic)},failureMessage={csvImportFeedback(it.message,arabic)}) { val n=CsvImport(model.repo).commit(text,separate);model.report(csvImportSuccess(n,arabic)) }}){Text(tr(\"Import reviewed rows\",\"استيراد الصفوف المراجعة\"))}},dismissButton={TextButton(onClick={preview=null;csv=null;failure=null}){Text(tr(\"Cancel\",\"إلغاء\"))}}) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+    "line": 24,
+    "text": "    Button(onClick={model.execute { require(sender.isNotBlank());model.repo.dao.document(DocumentRow(\"sender:\"+com.saldovault.core.FinancialParser.fingerprint(sender),\"sender\",JSONObject().put(\"sender\",sender.trim()).put(\"enabled\",true).toString())) };sender=\"\"}){Text(tr(\"Enable sender\",\"تفعيل المصدر\"))}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+    "line": 26,
+    "text": "    Button(onClick={model.execute { val count=CaptureService(model.repo).importEnabledMessages(activity);model.report(\"$count message candidates processed from enabled senders in the last 30 days.\") }}){Text(tr(\"Import last 30 days · enabled senders\",\"استيراد آخر ٣٠ يوماً · المصادر المفعلة\"))}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+    "line": 63,
+    "text": "            if(!resumed)try { DriveBackup(model.repo).retain(token,id,privacy=privacy);model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting(\"backupRetentionError\",\"\") } }catch(e:kotlinx.coroutines.CancellationException){throw e}catch(e:BackupPrivacyChanged){throw e}catch(e:Exception){model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting(\"backupRetentionError\",e.message?:\"Older copies were preserved\") } }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+    "line": 65,
+    "text": "            model.report(if(arabic)\"تم التحقق من النسخة وحفظها في Drive.\"else\"Backup verified and saved to Drive.\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+    "line": 76,
+    "text": "        s.setting(\"backupLastError\",\"\").takeIf { it.isNotBlank() }?.let { Caption(when(it) { BACKUP_SECRET_UNAVAILABLE->tr(\"Scheduled backup is off. Enter your recovery secret and enable it again.\",\"النسخ المجدول متوقف. اكتب سر الاستعادة وفعّله من جديد.\");BACKUP_SCHEDULE_INTERRUPTED->tr(\"Scheduled backup was interrupted. Review the schedule and enable it again.\",\"توقف النسخ المجدول. راجع الجدول وفعّله من جديد.\");restoreCompleteMessage(false),restoreCompleteMessage(true)->restoreCompleteMessage(arabic);else->it }) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+    "line": 83,
+    "text": "    Field(tr(\"Recovery secret · 12+ characters\",\"سر الاستعادة · ١٢ حرفاً أو أكثر\"),password,{password=it;if(secretError!=null)secretError=recoverySecretError(it,arabic)},password=true,error=secretError)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+    "line": 134,
+    "text": "            val n=every.toIntOrNull()?:throw IllegalArgumentException(if(arabic)\"اكتب عدداً صحيحاً للفترات.\"else\"Enter a whole number of periods.\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+    "line": 136,
+    "text": "            catch(e:IllegalArgumentException){if(e is DriveAccountChanged||e is BackupPrivacyChanged)throw e;throw IllegalArgumentException(if(arabic)\"تحقق من وقت النسخ والتكرار واليوم.\"else\"Check the backup time, interval and day.\",e)}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+    "line": 140,
+    "text": "        s.setting(\"backupRetentionError\",\"\").takeIf { it.isNotBlank() }?.let { Caption(it) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 49,
+    "text": "    private fun authFailure(e:Exception?=null,cancelled:Boolean=false) { onToken=null;error=googleAuthorizationMessage((e as? ApiException)?.statusCode,cancelled,arabicAppearance) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 56,
+    "text": "        else if(action==null)error=trDeviceMessage(arabicAppearance,\"Connection was interrupted. Tap Connect again.\",\"توقف الاتصال. اضغط ربط مجدداً.\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 64,
+    "text": "        else if(grants.values.any { !it })error=PERMISSION_DENIED"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 82,
+    "text": "        if(uri!=null&&file==null)error=EXPORT_INTERRUPTED"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 85,
+    "text": "            catch(e:Exception){withContext(Dispatchers.Main){error=trDeviceMessage(arabicAppearance,\"Backup file could not be saved. Try another location.\",\"تعذر حفظ ملف النسخة. جرّب مكاناً آخر.\")}}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 91,
+    "text": "        if(uri!=null&&action==null)error=IMPORT_INTERRUPTED"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 101,
+    "text": "                        require(total<=com.saldovault.core.FramedBackup.MAX_BYTES+4*1024*1024)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 106,
+    "text": "            }catch(e:Exception){file.delete();withContext(Dispatchers.Main){error=trDeviceMessage(arabicAppearance,\"Backup could not be opened. The local ledger is unchanged.\",\"تعذر فتح النسخة. لم يتغير السجل المحلي.\")}}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 111,
+    "text": "        if(uri!=null&&data==null)error=EXPORT_INTERRUPTED"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 114,
+    "text": "                .onFailure { error=trDeviceMessage(arabicAppearance,\"File could not be saved. Try another location.\",\"تعذر حفظ الملف. جرّب مكاناً آخر.\") }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 120,
+    "text": "        if(uri!=null&&action==null)error=FILE_IMPORT_INTERRUPTED"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 122,
+    "text": "            runCatching { withContext(Dispatchers.IO){requireNotNull(contentResolver.openInputStream(uri)).use { stream -> val out=java.io.ByteArrayOutputStream();val b=ByteArray(8192);while(true){val n=stream.read(b);if(n<0)break;require(out.size()+n<=inputLimit){\"File exceeds supported size\"};out.write(b,0,n)};out.toByteArray() }} }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 123,
+    "text": "                .onSuccess { action.invoke(it) }.onFailure { error=trDeviceMessage(arabicAppearance,\"File could not be opened. The local ledger is unchanged.\",\"تعذر فتح الملف. لم يتغير السجل المحلي.\") }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 129,
+    "text": "            EXPORT_INTERRUPTED,IMPORT_INTERRUPTED,FILE_IMPORT_INTERRUPTED->error=saved"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 130,
+    "text": "            else->if(savedInstanceState?.getBoolean(\"exportInterrupted\")==true)error=EXPORT_INTERRUPTED"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 140,
+    "text": "            error?.let { message->AlertDialog(onDismissRequest={error=null},title={Text(\"SaldoVault\")},text={Text(when(message) {"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 146,
+    "text": "            })},dismissButton={if(message==PERMISSION_DENIED)TextButton(onClick={error=null;appPermissionSettings()}){Text(trDeviceMessage(arabicAppearance,\"Android settings\",\"إعدادات أندرويد\"))}},confirmButton={TextButton(onClick={error=null}){Text(if(arabicAppearance)\"حسناً\"else\"OK\")}}) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+    "line": 222,
+    "text": "    fun importCsv(action:(String)->Unit){inputLimit=8*1024*1024;inputHandler={bytes->try { action(java.nio.charset.StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()) }catch(e:java.nio.charset.CharacterCodingException){error=\"This CSV must use UTF-8 text. Export it as UTF-8 and try again. / يجب حفظ ملف CSV بترميز UTF-8 ثم المحاولة مجددًا.\"}finally{bytes.fill(0)}};openBackup.launch(arrayOf(\"text/csv\",\"text/comma-separated-values\",\"text/plain\",\"application/csv\",\"*/*\"))}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/ReportPrinter.kt",
+    "line": 52,
+    "text": "            }catch(e:Exception){callback.onWriteFailed(\"Report could not be printed\")}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/ReportsPage.kt",
+    "line": 31,
+    "text": "    val scope=runCatching { ReportScope(LocalDate.parse(Digits.normalize(from)),LocalDate.parse(Digits.normalize(through)),account.ifBlank { null },category.ifBlank { null }).also { require(java.time.temporal.ChronoUnit.DAYS.between(it.from,it.through)<=3660) } }.getOrNull()"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/SplitEditor.kt",
+    "line": 33,
+    "text": "        val amounts=parts.map { it.getString(\"category\") to Money.parse(it.getString(\"amount\"),currency).minor };require(note.isNotBlank()){\"Enter a merchant or note.\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/SplitEditor.kt",
+    "line": 34,
+    "text": "        val day=try { LocalDate.parse(Digits.normalize(date)) }catch(_:DateTimeParseException){throw IllegalArgumentException(\"Enter a valid date in YYYY-MM-DD format.\")}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/SplitEditor.kt",
+    "line": 35,
+    "text": "        require(day<=LocalDate.now(zone)){\"Choose today or an earlier date.\"};val at=if(original!=null&&day==original.occurredAt.atZone(zone).toLocalDate())original.occurredAt else if(day==LocalDate.now(zone))Instant.now()else day.atTime(12,0).atZone(zone).toInstant()"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/SplitEditor.kt",
+    "line": 39,
+    "text": "    }},error=saveError) {"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Ui.kt",
+    "line": 83,
+    "text": "    val scheme=if(dark)darkColorScheme(primaryContainer=Color(0xFF302817),onPrimaryContainer=Color(0xFFD9B76A),secondary=Color(0xFF66D0AE),onSecondary=Color(0xFF071F18),secondaryContainer=Color(0xFF302817),onSecondaryContainer=Color(0xFFD9B76A),tertiary=Color(0xFF8DB7F2),onTertiary=Color(0xFF101C33),tertiaryContainer=Color(0xFF1C2B43),onTertiaryContainer=Color(0xFFD2E3FF),primary=Color(0xFFD9B76A),onPrimary=Color(0xFF241B0C),background=Color(0xFF0B0C0F),onBackground=Color(0xFFF4F3EF),surface=Color(0xFF15171D),onSurface=Color(0xFFF4F3EF),surfaceVariant=Color(0xFF302817),onSurfaceVariant=Color(0xFFA7ADBB),outline=Color(0xFFA7ADBB),error=Color(0xFFF08E82))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Ui.kt",
+    "line": 84,
+    "text": "    else lightColorScheme(primaryContainer=Color(0xFFF4EBD7),onPrimaryContainer=Color(0xFF4B350B),secondary=Color(0xFF206F57),onSecondary=Color.White,secondaryContainer=Color(0xFFF4EBD7),onSecondaryContainer=Color(0xFF4B350B),tertiary=Color(0xFF315D96),onTertiary=Color.White,tertiaryContainer=Color(0xFFE1EBFA),onTertiaryContainer=Color(0xFF16345B),primary=Color(0xFF7E5D1C),onPrimary=Color.White,background=Color(0xFFF4F6FA),onBackground=Color(0xFF191C24),surface=Color.White,onSurface=Color(0xFF191C24),surfaceVariant=Color(0xFFF4EBD7),onSurfaceVariant=Color(0xFF5B6475),outline=Color(0xFF5B6475),error=Color(0xFFA33E34))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/Ui.kt",
+    "line": 368,
+    "text": "        SettingToggle(tr(\"App lock\",\"قفل التطبيق\"),tr(\"Lock when leaving the app\",\"قفل عند مغادرة التطبيق\"),s.setting(\"appLock\",\"false\")==\"true\") { enabled->if(!enabled||activity.deviceHasLock()){val token=activity.beginAppLockPreference(enabled);model.execute(onSuccess={activity.finishAppLockPreference(token,true)},onFailure={activity.finishAppLockPreference(token,false)}){model.repo.setting(\"appLock\",enabled.toString())}}else model.report(trDeviceMessage(s.setting(\"language\",\"en\")==\"ar\",\"Set a device PIN or biometric lock first.\",\"فعّل رمز قفل الهاتف أو البصمة أولاً.\")) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/VaultApp.kt",
+    "line": 21,
+    "text": "            if(it is CancellationException)throw it"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/VaultApp.kt",
+    "line": 28,
+    "text": "                    if(status==\"processing\")j.put(\"processingError\",\"Processing paused. Saved audio can be resumed.\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/VaultApp.kt",
+    "line": 35,
+    "text": "            if(it is CancellationException)throw it"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/VaultModel.kt",
+    "line": 32,
+    "text": "        try { withContext(Dispatchers.IO){task()};onSuccess?.invoke() } catch(e:CancellationException){throw e} catch(e:Exception) { val ar=state.value?.setting(\"language\",\"en\")==\"ar\";if(reportFailure())_message.value=failureMessage?.invoke(e)?:when(e){is BackupUnlockFailure->backupUnlockMessage(ar);is DriveConnectionRequired->driveConnectionMessage(ar);is DriveAccountChanged->driveAccountChangedMessage(ar);is BackupPrivacyChanged->if(ar)\"تغيرت البيانات أو خيارات النسخ. راجع النسخة قبل المحاولة مجدداً.\"else\"Records or backup choices changed. Review the backup before trying again.\";is PendingDriveBackupChanged->if(ar)\"تغيرت النسخة غير المكتملة أو حساب جوجل. اضغط نسخ الآن لمراجعتها مجدداً.\"else\"The unfinished copy or Google account changed. Tap Back up now to review it again.\";else->operationFailureMessage(e.message,ar)};onFailure?.invoke(e) } finally { _busy.value=active.decrementAndGet()>0 }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+    "line": 24,
+    "text": "    OutlinedButton(onClick={model.execute { val days=retention.toInt();require(days in 0..3650);model.repo.setting(\"audioRetentionDays\",days.toString());DiaryAudio.prune(activity,model.repo,days) }}){Text(tr(\"Save audio retention\",\"حفظ مدة الاحتفاظ بالصوت\"))}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+    "line": 44,
+    "text": "                    try { DiaryAudio.play(activity,model.repo,row.id) }catch(e:CancellationException){throw e}catch(e:Exception){model.report(voiceFailureMessage(e.message?:\"Playback failed\",ar))}finally{playing=null}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+    "line": 48,
+    "text": "            if(status==\"interrupted\"&&hasAudio)OutlinedButton(colors=readableOutlinedButtonColors(),onClick={scope.launch { player?.cancelAndJoin();try { activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction(\"resume\").putExtra(\"session\",row.id).putExtra(\"arabic\",ar)) }catch(e:Exception){model.report(voiceFailureMessage(e.message?:\"Saved audio could not resume\",ar))} }},enabled=ready&&!recording){Text(tr(\"Resume saved audio\",\"استكمال الصوت المحفوظ\"))}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/CategoryAssets.kt",
+    "line": 16,
+    "text": "        require(input.size in 1..MAX_INPUT) { \"Choose an image smaller than 4 MB\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/CategoryAssets.kt",
+    "line": 18,
+    "text": "        require(bounds.outWidth in 1..16000&&bounds.outHeight in 1..16000&&bounds.outMimeType in setOf(\"image/png\",\"image/webp\",\"image/jpeg\")) { \"Choose a PNG, WebP or JPEG image\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/CategoryAssets.kt",
+    "line": 24,
+    "text": "        val bytes=try { ByteArrayOutputStream().use { out->check(resized.compress(Bitmap.CompressFormat.PNG,100,out));out.toByteArray() } }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/CategoryAssets.kt",
+    "line": 26,
+    "text": "        require(bytes.size<=MAX_STORED)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/CategoryAssets.kt",
+    "line": 30,
+    "text": "        require(row.kind==\"categoryasset\"&&row.payload.length<=MAX_STORED*4/3+8)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/CategoryAssets.kt",
+    "line": 31,
+    "text": "        return Base64.decode(row.payload,Base64.NO_WRAP).also { require(it.size in 1..MAX_STORED&&key(it)==row.id) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/CategoryAssets.kt",
+    "line": 35,
+    "text": "        require(bytes.take(8).toByteArray().contentEquals(byteArrayOf(-119,80,78,71,13,10,26,10))) { \"Personal icon must be a PNG\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/CategoryAssets.kt",
+    "line": 37,
+    "text": "        require(bounds.outWidth==256&&bounds.outHeight==256&&bounds.outMimeType==\"image/png\") { \"Invalid personal icon dimensions\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt",
+    "line": 25,
+    "text": "    fun unseal(bytes:ByteArray):ByteArray { require(bytes.size>=28);return Cipher.getInstance(\"AES/GCM/NoPadding\").run { init(Cipher.DECRYPT_MODE,wrappingKey(),GCMParameterSpec(128,bytes.copyOfRange(0,12)));doFinal(bytes,12,bytes.size-12) } }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt",
+    "line": 33,
+    "text": "            throw IllegalArgumentException(\"Database key format is invalid\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt",
+    "line": 39,
+    "text": "            check(!backup.exists()) { \"Database key recovery could not finish\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt",
+    "line": 42,
+    "text": "        require(!context.getDatabasePath(\"saldovault.db\").exists()) { \"Database key is missing. Restore an encrypted backup; never replace the key over an existing database.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt",
+    "line": 44,
+    "text": "        try { out.write(seal(raw));file.finishWrite(out) } catch(e:Exception) { file.failWrite(out);throw e }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt",
+    "line": 49,
+    "text": "        try { out.write(seal(String(password).toByteArray()));file.finishWrite(out) } catch(e:Exception) { file.failWrite(out);throw e }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt",
+    "line": 58,
+    "text": "        check(!backup.exists()) { \"Recovery secret recovery could not finish\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+    "line": 18,
+    "text": "    require(reason.isNotBlank()&&reason.length<=500) { \"Enter a correction reason, up to 500 characters.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+    "line": 20,
+    "text": "    require(old.kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&s.entries.none { it.reversesId==original }) { \"This record needs its original correction workflow\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+    "line": 21,
+    "text": "    require(old.postings.count { p->s.accounts.any { it.id==p.accountId&&it.type==\"EXPENSE\" } }<=1) { \"Use split correction to retain all categories\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+    "line": 22,
+    "text": "    if(kind==EntryKind.EXPENSE)require(s.categoryRows().any { it.id==category&&(it.archivedAt==null||old.postings.any { p->p.accountId==\"$category:${p.currency}\" }) }) { \"Choose an active category\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+    "line": 25,
+    "text": "    require(kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&amount>0)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+    "line": 39,
+    "text": "    require(reason.isNotBlank()&&reason.length<=500) { \"Enter a correction reason, up to 500 characters.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+    "line": 40,
+    "text": "    require(parts.size in 1..100)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+    "line": 42,
+    "text": "    require(old.kind==EntryKind.EXPENSE&&s.entries.none { it.reversesId==original })"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+    "line": 43,
+    "text": "    require(parts.all { (id,_)->s.categoryRows().any { it.id==id&&(it.archivedAt==null||old.postings.any { p->p.accountId==\"$id:${p.currency}\" }) } }) { \"Choose an active category\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt",
+    "line": 77,
+    "text": "        require(j.keys().asSequence().all { it in listOf(\"account\",\"method\",\"suffix\",\"aliases\") }) { \"Use short nicknames, without card numbers, PINs or passwords.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 28,
+    "text": "            require(dao.accountAmounts(account).sumOf { BigInteger.valueOf(it) }.bitLength()<=63) { \"Balance exceeds supported integer range\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 78,
+    "text": "        if(c.icon.startsWith(\"asset:\"))require(dao.document(c.icon)?.kind==\"categoryasset\") { \"Personal icon is missing\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 83,
+    "text": "        if(asset!=null){require(asset.id==c.icon) { \"Personal icon is missing\" };CategoryAssets.validate(asset);dao.document(asset)}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 89,
+    "text": "        require(!archived||s.docs(\"recurring\").none { JSONObject(it.payload).getString(\"category\")==id&&JSONObject(it.payload).optBoolean(\"active\",true) }) { \"Pause recurring expenses before archiving their category\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 93,
+    "text": "        require(name.isNotBlank()&&name.length<=80) { \"Use an account name from 1 to 80 characters.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 94,
+    "text": "        require(id.isNotBlank()&&type in Ledger.userTypes)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 96,
+    "text": "        require(cleanSuffix==null||Regex(\"\\\\d{4}\").matches(cleanSuffix)) { \"Use only the last four card digits.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 104,
+    "text": "            require(existing.copy(archived=false)==row&&sameOpening&&sameInstrument) { \"This account was already saved with different details. Open it from Accounts.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 115,
+    "text": "        require(id.startsWith(\"instrument:\")&&id.length>\"instrument:\".length)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 117,
+    "text": "        require(existing==null||existing.kind==\"instrument\"&&JSONObject(existing.payload).getString(\"account\")==instrument.accountId)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 119,
+    "text": "        require(!account.archived) { \"Restore the account before editing its payment methods.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 135,
+    "text": "        require(parts.all { part->s.categoryRows().any { it.id==part.first&&it.archivedAt==null } }) { \"Choose an active category\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 141,
+    "text": "        require(reason.isNotBlank()){\"A statement reference or reason is required\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 146,
+    "text": "        require(reason.isNotBlank())"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 148,
+    "text": "        require(e.kind!=EntryKind.REVERSAL && s.entries.none { it.reversesId==entryId }){\"This record has already been reversed\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 149,
+    "text": "        require(s.docs(\"occurrence\").none { e.idempotencyKey.startsWith(it.id+\":\") }){\"Correct the actual installment allocation before reversing this payment\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 153,
+    "text": "        require(name.isNotBlank()&&name.length<=80) { \"Use an account name from 1 to 80 characters.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 154,
+    "text": "        val a=dao.accounts().first { it.id==id };require(a.type in listOf(\"ASSET\",\"LIABILITY\"))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 158,
+    "text": "        val a=dao.accounts().first { it.id==id };require(a.type in listOf(\"ASSET\",\"LIABILITY\"))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 159,
+    "text": "        require(!archived||snapshot().docs(\"recurring\").none { JSONObject(it.payload).getString(\"account\")==id&&JSONObject(it.payload).optBoolean(\"active\",true) }){\"Pause recurring expenses before archiving their account\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 164,
+    "text": "        val state=metadata(listOf(\"fx\",\"category\"));if(kind==EntryKind.EXPENSE)require(state.categoryRows().any { it.id==categoryId&&it.archivedAt==null }) { \"Choose an active category\" };val a=state.accounts.first { it.id==accountId }.domain();val id=if(kind==EntryKind.INCOME)\"income:${a.currency}\" else \"$categoryId:${a.currency}\""
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 171,
+    "text": "        require(f.acceptsAfter(metadata(listOf(\"fx\")).latestFx())) { \"Older FX snapshot rejected\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 187,
+    "text": "        if(expectedFingerprint!=null)require(fingerprint()==expectedFingerprint) { \"Your records changed while the backup was being checked. Nothing was replaced. Retry restore.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 188,
+    "text": "        val j=JSONObject(String(bytes,Charsets.UTF_8));require(j.getInt(\"schema\")==1&&j.getString(\"package\")==\"com.saldovault.app\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 191,
+    "text": "        require(accounts.map { it.id }.distinct().size==accounts.size&&entries.map { it.idempotencyKey }.distinct().size==entries.size&&entries.map { it.id }.distinct().size==entries.size)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 195,
+    "text": "        require(balances.values.all { it.bitLength()<=63 }) { \"Balance exceeds supported integer range\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 197,
+    "text": "        require(docs.map { it.id }.distinct().size==docs.size&&docs.none { it.kind==\"device\"||it.id.startsWith(\"device:\") })"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 200,
+    "text": "        require(restored.docs(\"fx\").all { it.id==JsonCodec.readFx(JSONObject(it.payload)).id })"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 201,
+    "text": "        require(entries.all { it.fxSnapshotId==null||it.fxSnapshotId in fxIds }){\"Backup references missing exchange rates\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 206,
+    "text": "            if(c.icon.startsWith(\"asset:\"))require(c.icon in assetIds) { \"Backup references a missing personal icon\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 207,
+    "text": "            Currency.entries.forEach { cur->require(map[\"${c.id}:$cur\"]?.type==AccountType.EXPENSE) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 209,
+    "text": "        require(restored.setting(\"currency\",\"EGP\") in Currency.entries.map { it.name }&&restored.setting(\"language\",\"en\") in listOf(\"en\",\"ar\")&&restored.setting(\"theme\",\"dark\") in listOf(\"dark\",\"light\",\"system\"))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 211,
+    "text": "        docs.forEach { row->require(row.id.isNotBlank()&&row.kind.isNotBlank());when(row.kind){"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 214,
+    "text": "            \"recurring\"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString(\"account\")]);require(a.currency.name==p.getString(\"currency\")&&p.getLong(\"minor\")>0&&p.getString(\"category\") in categoryIds);com.saldovault.app.integration.PlanCodec.recurrence(row.id,p).dateAt(0)}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 215,
+    "text": "            \"occurrence\"->{val p=JSONObject(row.payload);val a=requireNotNull(map[p.getString(\"account\")]);require(a.currency.name==p.getString(\"currency\")&&p.getString(\"category\") in categoryIds);com.saldovault.app.integration.PlanCodec.installment(row.id,p).remaining()}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 216,
+    "text": "            \"budgets\",\"goals\"->{val p=JSONObject(row.payload);Currency.valueOf(p.getString(\"currency\"));require(p.getLong(\"target\")>0&&p.getString(\"name\").isNotBlank());p.optional(\"account\")?.let { account->require(map[account]?.type in Ledger.userTypes);if(row.kind==\"goals\")require(map[account]?.currency?.name==p.getString(\"currency\")&&map[account]?.type==AccountType.ASSET) };p.optional(\"category\")?.let { require(it in categoryIds) };if(row.kind==\"goals\")require(p.optLong(\"allocated\",0) in 0..p.getLong(\"target\"))}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 219,
+    "text": "                require(entries.any { it.id==p.getString(\"entry\") }&&docs.any { it.id==p.getString(\"evidence\")&&it.kind==\"source\" })"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 221,
+    "text": "                    require(row.id==\"capture-link:$candidate\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 223,
+    "text": "                        require(learning.kind==\"captureLearning\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 224,
+    "text": "                        val l=JSONObject(learning.payload);require(l.getString(\"entry\")==p.getString(\"entry\")&&l.getString(\"evidence\")==p.getString(\"evidence\")&&l.optBoolean(\"voided\")==p.optBoolean(\"voided\"))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 227,
+    "text": "                if(p.has(\"voided\")){require(p.get(\"voided\") is Boolean);if(p.getBoolean(\"voided\"))require(p.getLong(\"voidedAt\")>=0)}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 230,
+    "text": "                    require(p.getString(\"candidate\").isNotBlank()&&a.currency.name==r.getString(\"currency\")&&r.getLong(\"minor\")>0&&r.getString(\"kind\") in listOf(\"EXPENSE\",\"INCOME\",\"REFUND\")&&!r.has(\"text\"))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 231,
+    "text": "                    r.getLong(\"occurredAt\");if(r.getString(\"kind\")==\"EXPENSE\")require(r.getString(\"category\") in categoryIds)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 236,
+    "text": "                require(entries.any { it.id==p.getString(\"entry\") }&&p.getString(\"category\") in categoryIds&&p.getString(\"phrase\").isNotBlank()&&p.getString(\"phrase\")==CategoryResolver.normalize(p.getString(\"phrase\"))&&docs.any { it.id==p.getString(\"evidence\")&&it.kind==\"source\" }&&row.updatedAt>=0&&row.updatedAt<Long.MAX_VALUE-1)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 237,
+    "text": "                if(p.has(\"voided\")){require(p.get(\"voided\") is Boolean);if(p.getBoolean(\"voided\"))require(p.getLong(\"voidedAt\")>=0)}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 239,
+    "text": "            \"entrymeta\"->{val p=JSONObject(row.payload);require(p.getString(\"entry\") in entries.map { it.id });val a=p.getJSONArray(\"tags\");EntryTags.validate((0 until a.length()).map(a::getString))}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 240,
+    "text": "            \"correction\"->{val p=JSONObject(row.payload);require(entries.any { it.id==p.getString(\"original\") }&&entries.any { it.id==p.getString(\"corrected\") })}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+    "line": 241,
+    "text": "            \"voicechunk\"->error(\"Device-specific audio paths are not a portable backup\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/BudgetPlans.kt",
+    "line": 24,
+    "text": "        val j=JSONObject(row.payload);require(j.getLong(\"target\")>0&&j.getString(\"name\").isNotBlank());Currency.valueOf(j.getString(\"currency\"))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/BudgetPlans.kt",
+    "line": 25,
+    "text": "        val rules=rules(row);require(rules.isNotEmpty()&&rules.map { it.effective }.distinct().size==rules.size&&rules.minOf { it.effective }==start(row))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+    "line": 65,
+    "text": "        require(row.kind==\"candidate\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+    "line": 67,
+    "text": "        val j=JSONObject(row.payload);require(!j.optBoolean(\"provisional\",false));require(amount.minor>0&&kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+    "line": 68,
+    "text": "        if(kind==EntryKind.EXPENSE)require(repo.metadata(listOf(\"category\")).categoryRows().any { it.id==category&&it.archivedAt==null }) { \"Choose an active category\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+    "line": 69,
+    "text": "        val a=repo.dao.accounts().first { it.id==account };require(a.currency==amount.currency.name&&!a.archived)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+    "line": 70,
+    "text": "        require(at<=Instant.now().plusSeconds(60))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+    "line": 73,
+    "text": "            require(matches.any { it.id==existingEntryId }){\"The selected record changed. Review it again.\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+    "line": 77,
+    "text": "            require(matches.isEmpty()||separatePayment){\"A similar payment already exists. Link it or confirm this was a separate payment.\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+    "line": 84,
+    "text": "            val savedAt=maxOf(System.currentTimeMillis(),Math.incrementExact(previous));require(savedAt<Long.MAX_VALUE-1)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+    "line": 90,
+    "text": "        val row=requireNotNull(repo.dao.document(linkId));require(row.kind==\"captureLink\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+    "line": 93,
+    "text": "        link.optional(\"candidate\")?.let { require(linkId==\"capture-link:$it\") }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+    "line": 94,
+    "text": "        val evidence=link.getString(\"evidence\");val source=requireNotNull(repo.dao.document(evidence));require(source.kind==\"source\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+    "line": 100,
+    "text": "        require(repo.dao.document(candidate)==null)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+    "line": 105,
+    "text": "            require(learning.kind==\"captureLearning\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+    "line": 106,
+    "text": "            val p=JSONObject(learning.payload);require(p.getString(\"entry\")==link.getString(\"entry\")&&p.getString(\"evidence\")==evidence)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+    "line": 111,
+    "text": "        check(context.checkSelfPermission(android.Manifest.permission.READ_SMS)==PackageManager.PERMISSION_GRANTED){\"SMS read permission is required\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 13,
+    "text": "        require(repo.dao.accounts().any { it.id==account&&it.type==\"LIABILITY\" })"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 17,
+    "text": "        require(date<=LocalDate.now(repo.metadata(listOf(\"setting\")).homeZone())) { \"Statement date cannot be in the future.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 18,
+    "text": "        require(due>date) { \"Due date must be after the statement date.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 19,
+    "text": "        require(total>=0&&(minimum==null||minimum in 0..total)) { \"Use a non-negative statement balance and a minimum no greater than that balance.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 20,
+    "text": "        val a=repo.dao.accounts().first { it.id==account };require(a.type==\"LIABILITY\"&&!a.archived)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 21,
+    "text": "        val old=repo.dao.document(id);require(old==null||old.kind==\"statement\"&&JSONObject(old.payload).getString(\"account\")==account) { \"Statement identity belongs to another account\" };val allocations=old?.let { JSONObject(it.payload).getJSONArray(\"allocations\") }?:JSONArray()"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 23,
+    "text": "        require(paid(repo.snapshot(),j)<=total) { \"Undo excess statement allocations before reducing this balance\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 28,
+    "text": "        val s=repo.snapshot();val row=requireNotNull(repo.dao.document(statement));require(row.kind==\"statement\");val j=JSONObject(row.payload)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 31,
+    "text": "            require(expectedMinor==null||existing.getLong(\"minor\")==expectedMinor&&paymentCredit(s,j.getString(\"account\"),entry)>0) { \"Repayment details changed. Cancel and review the allocation again.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 34,
+    "text": "        val credit=paymentCredit(s,j.getString(\"account\"),entry);require(credit>0) { \"Choose a confirmed card repayment\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 35,
+    "text": "        val amount=allocationAmount(s,j,entry);require(amount>0) { \"This payment is already allocated\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 36,
+    "text": "        require(expectedMinor==null||expectedMinor==amount) { \"Repayment details changed. Cancel and review the allocation again.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 41,
+    "text": "        val row=requireNotNull(repo.dao.document(statement));require(row.kind==\"statement\");val j=JSONObject(row.payload)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 62,
+    "text": "            s.docs(\"card\").forEach { row->val j=JSONObject(row.payload);require(s.accounts.any { it.id==j.getString(\"account\")&&it.type==\"LIABILITY\" });CardCycle(j.getInt(\"statementDay\"),j.getInt(\"dueDay\"),if(j.isNull(\"limit\"))null else j.getLong(\"limit\")) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 64,
+    "text": "                val j=JSONObject(row.payload);val a=s.accounts.first { it.id==j.getString(\"account\") };require(a.type==\"LIABILITY\"&&a.currency==j.getString(\"currency\"));require(LocalDate.parse(j.getString(\"due\"))>LocalDate.parse(j.getString(\"date\")))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 65,
+    "text": "                require(j.getLong(\"total\")>=0&&(j.isNull(\"minimum\")||j.getLong(\"minimum\") in 0..j.getLong(\"total\")))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 67,
+    "text": "                    require(p.getLong(\"minor\")>0&&s.entries.any { it.id==p.getString(\"entry\") })"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 69,
+    "text": "                        val entry=p.getString(\"entry\");val original=s.entries.first { it.id==entry };require(original.kind in setOf(EntryKind.TRANSFER,EntryKind.INCOME,EntryKind.INSTALLMENT));val originalCredit=original.postings.filter { it.accountId==a.id&&it.signedMinor>0 }.fold(0L){n,posting->Math.addExact(n,posting.signedMinor)};require(p.getLong(\"minor\")<=originalCredit)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 71,
+    "text": "                        if(credit>0){used[key]=Math.addExact(used[key]?:0,p.getLong(\"minor\"));require(used.getValue(key)<=credit)}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+    "line": 74,
+    "text": "                require(paid(s,j)<=j.getLong(\"total\"))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CsvImport.kt",
+    "line": 15,
+    "text": "        val preview=preview(text);require(preview.issues.isEmpty()) { \"Fix every row error before importing\" };require(preview.transactions.isNotEmpty()) { \"No transactions to import\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/CsvImport.kt",
+    "line": 21,
+    "text": "            require(matches.isEmpty()||separatePayments) { \"Row ${row.row} resembles an existing payment. Review it before choosing separate payments.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DiaryEdits.kt",
+    "line": 12,
+    "text": "    require(reason.isNotBlank()&&reason.length<=500&&text.length<=2_000_000)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DiaryEdits.kt",
+    "line": 13,
+    "text": "    val row=requireNotNull(repo.dao.document(id));require(row.kind==\"voice\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DiaryEdits.kt",
+    "line": 14,
+    "text": "    val voice=JSONObject(row.payload);require(voice.optString(\"status\") in setOf(\"ready\",\"restored\",\"partial\")) { \"Finish processing before editing the transcript\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 34,
+    "text": "        if(settings.setting(\"backupEnabled\",\"false\")!=\"true\"||settings.setting(\"backupGeneration\",\"\")!=generation)throw kotlinx.coroutines.CancellationException(\"Backup schedule was disabled or replaced\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 50,
+    "text": "        require(payload.length<=256);val j=JSONObject(payload);val account=j.getString(\"account\");val revision=j.getString(\"revision\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 51,
+    "text": "        require(Regex(\"[a-f0-9]{64}\").matches(account)&&UUID.fromString(revision).toString()==revision);return account"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 52,
+    "text": "    }catch(e:Exception){throw DriveAccountChanged()}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 54,
+    "text": "internal fun BackupPrivacy.requireDriveConnection() { if(driveBindingAccount(driveAccount)==null)throw DriveConnectionRequired() }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 57,
+    "text": "    if(driveAccount!=null&&driveBindingAccount(driveAccount)!=account)throw DriveAccountChanged()"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 65,
+    "text": "    if(current.driveAccount!=expected.driveAccount)throw DriveAccountChanged()"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 66,
+    "text": "    if(current!=expected)throw BackupPrivacyChanged()"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 79,
+    "text": "            repo.setting(\"backupLastError\",restoreCompleteMessage(repo.metadata(listOf(\"setting\")).setting(\"language\",\"en\")==\"ar\"))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 91,
+    "text": "        require(java.security.MessageDigest.isEqual(java.security.MessageDigest.getInstance(\"SHA-256\").digest(bytes),java.security.MessageDigest.getInstance(\"SHA-256\").digest(remote))) { \"Uploaded backup verification failed\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 113,
+    "text": "            require(result.size<=10000) { \"Too many Drive copies to list safely\" };page=response.optional(\"nextPageToken\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 126,
+    "text": "        require(remove.all { Regex(\"[A-Za-z0-9_-]+\").matches(it) }){\"Invalid backup ID; existing copies preserved\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 131,
+    "text": "    suspend fun download(token:String,id:String)=withContext(Dispatchers.IO) { require(Regex(\"[A-Za-z0-9_-]+\").matches(id));SafeHttp.request(\"https://www.googleapis.com/drive/v3/files/$id?alt=media\",token=token,maxBytes=128*1024*1024+52) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 137,
+    "text": "        require(Regex(\"[a-f0-9]{64}\").matches(account))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 165,
+    "text": "                    repo.setting(\"backupLastError\",BACKUP_SCHEDULE_INTERRUPTED)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 180,
+    "text": "            require(password.size>=12)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 191,
+    "text": "                        catch(e:DateTimeException){throw IllegalArgumentException(\"Invalid backup schedule\",e)}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 204,
+    "text": "                    throw e"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 239,
+    "text": "            catch(e:kotlinx.coroutines.CancellationException){throw e}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 240,
+    "text": "            catch(_:Exception){throw BackupSecretUnavailable()}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 246,
+    "text": "                repo.db.withTransaction { guard();repo.setting(\"backupLastError\",\"Reconnect Google Drive in Backup & restore\") }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 252,
+    "text": "            try { DriveBackup(repo).retain(token,id,generation=generation,privacy=privacy);repo.db.withTransaction { guard();repo.setting(\"backupRetentionError\",\"\") } }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 253,
+    "text": "            catch(e:kotlinx.coroutines.CancellationException){throw e}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 254,
+    "text": "            catch(e:BackupPrivacyChanged){throw e}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 255,
+    "text": "            catch(e:Exception){repo.db.withTransaction { guard();repo.setting(\"backupRetentionError\",e.message?:\"Older copies were preserved\") } }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 256,
+    "text": "            repo.db.withTransaction { guard();repo.setting(\"backupLastError\",\"\") };scheduleNext();Result.success()"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 257,
+    "text": "        }catch(e:kotlinx.coroutines.CancellationException){throw e}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 258,
+    "text": "        catch(e:BackupPrivacyChanged){throw e}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 260,
+    "text": "            if(e is DriveConnectionRequired||e is DriveAccountChanged)throw e"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 265,
+    "text": "                    repo.setting(\"backupLastError\",BACKUP_SECRET_UNAVAILABLE)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 269,
+    "text": "            repo.db.withTransaction { guard();repo.setting(\"backupLastError\",e.message?:\"The latest copy was not verified\") }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 282,
+    "text": "                    repo.setting(\"backupLastError\",if(e is DriveConnectionRequired)driveConnectionMessage(ar)else driveAccountChangedMessage(ar))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "line": 284,
+    "text": "                else->throw e"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 51,
+    "text": "        if(account!=expected.account)throw PendingDriveBackupChanged()"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 63,
+    "text": "            if(expectedPending!=null&&(!resumePending||expectedPending.account!=account||store.pending(account)!=expectedPending))throw PendingDriveBackupChanged()"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 65,
+    "text": "            require(!resumePending||row!=null) { \"No unfinished backup remains. Start a new backup explicitly.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 67,
+    "text": "                require(resumePending) { \"An unfinished backup needs review before it can resume\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 68,
+    "text": "                require(row.audio==audio&&row.epoch==epoch) { \"Unfinished backup no longer matches this wallet or audio choice\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 78,
+    "text": "                require(result.status==200||result.status==201)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 79,
+    "text": "                val id=JSONObject(String(result.bytes,Charsets.UTF_8)).getString(\"id\");require(Regex(\"[A-Za-z0-9_-]+\").matches(id))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 83,
+    "text": "                require(result.status==308) { \"Unexpected upload status\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 86,
+    "text": "                require(end>=0&&end<checkpoint.size);return end+1"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 94,
+    "text": "                }catch(e:RemoteFailure) { if(e.status!=404)throw e;guard();save(checkpoint.copy(session=null)) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 101,
+    "text": "                guard();require(start.status in 200..299);val session=requireNotNull(start.header(\"Location\"));DriveUploadCheckpoint.checkSession(session);save(checkpoint.copy(session=session));at=0"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 108,
+    "text": "                    if(e is kotlinx.coroutines.CancellationException)throw e"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 109,
+    "text": "                    require(++attempts<=5) { \"Drive upload interrupted. Retry when connected.\" };guard()"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 114,
+    "text": "                    val next=offset(result);require(next in at..minOf(at+size,checkpoint.size)) { \"Invalid upload acknowledgement\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 115,
+    "text": "                    if(next==at)require(++attempts<=5) { \"Drive upload made no progress\" }else attempts=0"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 121,
+    "text": "                guard();require(DriveUploadCheckpoint.hash(remote)==checkpoint.sha256) { \"Uploaded backup verification failed\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 135,
+    "text": "            if(expectedFingerprint!=null)require(repo.fingerprint()==expected) { \"Your records changed while the backup was being checked. Nothing was replaced. Retry restore.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 145,
+    "text": "            require(Regex(\"[A-Za-z0-9_-]+\").matches(id));val file=File.createTempFile(\"drive-\",\".svbackup\",context.cacheDir).also { owned=it }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 148,
+    "text": "                val buffer=ByteArray(65536);var size=0L;while(true){execution.ensureActive();val n=input.read(buffer);if(n<0)break;size+=n;require(size<=FramedBackup.MAX_BYTES+4*1024*1024){\"Backup exceeds limit\"};out.write(buffer,0,n)}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+    "line": 150,
+    "text": "        } }catch(e:Exception){owned?.delete();throw e}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveFolder.kt",
+    "line": 39,
+    "text": "    private fun checkedId(id:String):String { require(Regex(\"[A-Za-z0-9_-]+\").matches(id)){\"Invalid Drive folder ID\"};return id }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 24,
+    "text": "    private val root=File(context.noBackupFilesDir,\"drive-upload\").apply { check(isDirectory||mkdir()) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 27,
+    "text": "        require(Regex(\"[a-f0-9]{64}\").matches(account))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 31,
+    "text": "        require(UUID.fromString(row.payload.removeSuffix(\".svbackup\")).toString()+\".svbackup\"==row.payload)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 32,
+    "text": "        return File(root,row.payload).also { require(it.canonicalFile.parentFile==root.canonicalFile&&!java.nio.file.Files.isSymbolicLink(it.toPath())) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 37,
+    "text": "        listOf(file.baseFile,File(file.baseFile.path+\".bak\")).filter { it.exists() }.forEach { require(it.length() in 28..16384) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 40,
+    "text": "            require(plain.size<=8192);val j=JSONObject(String(plain,Charsets.UTF_8));require(j.getInt(\"schema\")==1)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 42,
+    "text": "                require(it.account==account);validate(it)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 50,
+    "text": "            require(plain.size<=8192) { \"Upload checkpoint exceeds its supported metadata size\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 52,
+    "text": "            try { out.write(secrets.seal(plain));file.finishWrite(out) }catch(e:Exception){file.failWrite(out);throw e}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 57,
+    "text": "        require(row.size in 57..FramedBackup.MAX_BYTES+4*1024*1024&&Regex(\"[a-f0-9]{64}\").matches(row.sha256))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 58,
+    "text": "        Instant.parse(row.snapshotAt);require(UUID.fromString(row.epoch).toString()==row.epoch)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 59,
+    "text": "        require(Regex(\"[A-Za-z0-9_-]+\").matches(row.folder))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 60,
+    "text": "        row.session?.let(::checkSession);row.remoteId?.let { require(Regex(\"[A-Za-z0-9_-]+\").matches(it)) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 69,
+    "text": "            throw e"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 73,
+    "text": "        val file=payload(row);require(file.isFile&&file.length()==row.size&&hash(file)==row.sha256) { \"Unfinished backup data is missing or damaged\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 74,
+    "text": "        try { file.inputStream().buffered().use { raw->FramedBackup.decrypt(raw,password).use { require(it.read()>=0) } } }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 75,
+    "text": "        catch(e:Exception){if(backupAuthenticationFailed(e))throw BackupUnlockFailure(e);throw e}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 78,
+    "text": "        require(load(row.account)==row) { \"Unfinished backup changed\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 95,
+    "text": "        if(revision(expected.account)!=expected.revision)throw PendingDriveBackupChanged()"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 98,
+    "text": "        check(!file.baseFile.exists()&&!File(file.baseFile.path+\".bak\").exists()) { \"Unfinished backup could not be cleared\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 100,
+    "text": "        row?.let { val payload=payload(it);check(!payload.exists()||payload.delete()) { \"Unfinished backup could not be cleared\" } }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 105,
+    "text": "            require(permissionId.isNotBlank()&&permissionId.length<=256&&permissionId.none { it.isISOControl() })"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 109,
+    "text": "            require(value.length<=8192);val url=URL(value)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt",
+    "line": 110,
+    "text": "            require(url.protocol==\"https\"&&url.host==\"www.googleapis.com\"&&url.path==\"/upload/drive/v3/files\"&&url.port in listOf(-1,443)&&url.userInfo==null&&url.ref==null) { \"Unexpected Drive upload endpoint\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Networking.kt",
+    "line": 17,
+    "text": "        val parsed=URL(url);require(parsed.protocol==\"https\"&&parsed.host==\"www.googleapis.com\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Networking.kt",
+    "line": 25,
+    "text": "            if(status !in 200..299&&status!=308)throw RemoteFailure(status)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Networking.kt",
+    "line": 29,
+    "text": "                while(true){val n=input.read(b);if(n<0)break;require(out.size()+n<=2*1024*1024);out.write(b,0,n)};bytes=out.toByteArray()"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Networking.kt",
+    "line": 35,
+    "text": "        val parsed=URL(url);require(parsed.protocol==\"https\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Networking.kt",
+    "line": 42,
+    "text": "            if(c.responseCode !in 200..299)throw RemoteFailure(c.responseCode)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Networking.kt",
+    "line": 43,
+    "text": "            return c.inputStream.use { input -> val out=java.io.ByteArrayOutputStream();val buffer=ByteArray(8192);var size=0;while(true){val n=input.read(buffer);if(n<0)break;size+=n;require(size<=maxBytes){\"Response exceeds limit\"};out.write(buffer,0,n)};out.toByteArray() }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Networking.kt",
+    "line": 51,
+    "text": "            require(j.getString(\"result\")==\"success\"&&j.getString(\"base_code\")==\"USD\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+    "line": 17,
+    "text": "        require(name.isNotBlank()&&amount>0&&lead in 0..90)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+    "line": 18,
+    "text": "        val a=repo.dao.accounts().first { it.id==account };require(a.type in listOf(\"ASSET\",\"LIABILITY\"))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+    "line": 19,
+    "text": "        if(loanAccount!=null){val loan=repo.dao.accounts().first { it.id==loanAccount };require(loan.id!=a.id&&loan.currency==a.currency&&loan.type==\"LIABILITY\"&&!loan.archived)}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+    "line": 38,
+    "text": "        require(paidAt<=Instant.now().plusSeconds(60))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+    "line": 40,
+    "text": "        require(j.getJSONArray(\"allocations\").objects().none { it.getString(\"id\")==paymentId&&it.optBoolean(\"voided\",false) }){\"A voided payment identity cannot be reused\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+    "line": 49,
+    "text": "            require(e!=null&&e.kind==EntryKind.EXPENSE){\"Choose an unreversed expense with this exact payment amount and date\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+    "line": 50,
+    "text": "            require(e.postings.filter { it.accountId!=account }.all { p->s.accounts.first { it.id==p.accountId }.type==\"EXPENSE\" })"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+    "line": 51,
+    "text": "            require(s.docs(\"occurrence\").none { other->JSONObject(other.payload).getJSONArray(\"allocations\").objects().any { !it.optBoolean(\"voided\",false)&&it.optional(\"matchedEntry\")==selected } }){\"This bank record is already matched to an installment\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+    "line": 55,
+    "text": "        require(matches.isEmpty()||original!=null||separatePayment){\"A similar payment exists. Match it or confirm a separate payment.\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+    "line": 64,
+    "text": "        require(reason.isNotBlank())"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+    "line": 69,
+    "text": "        require(original.isNotEmpty()){\"Original payment journals are missing\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 46,
+    "text": "                    if(before.st_size>=minimum&&unchanged(file,before)) { execution.ensureActive();check(file.delete()) { \"Backup staging cleanup could not finish\" } }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 82,
+    "text": "                if(includeAudio)require(s.docs(\"voice\").none { JSONObject(it.payload).optString(\"status\") in setOf(\"recording\",\"processing\") }) { \"Stop recording and processing before backing up original audio\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 85,
+    "text": "            require(chunks.size<=20000)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 86,
+    "text": "            require(json.size<=128*1024*1024) { \"Ledger metadata exceeds the supported backup size\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 93,
+    "text": "                    val j=JSONObject(row.payload);val session=j.getString(\"session\");val seq=j.getInt(\"sequence\");require(seq in 0..19999)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 97,
+    "text": "                        val start=positions.getOrDefault(session,0L)-overlap;require(start>=0&&fresh>0)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 105,
+    "text": "                require(manifestBytes.size<=16*1024*1024) { \"Audio manifest exceeds the supported backup size\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 109,
+    "text": "        } } }catch(e:Exception){owned?.delete();throw e}finally{password.fill('\\u0000')}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 116,
+    "text": "            check(root.mkdirs())"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 119,
+    "text": "            require(repo.metadata(listOf(\"voice\")).docs(\"voice\").none { JSONObject(it.payload).optString(\"status\") in setOf(\"recording\",\"processing\") }) { \"Stop audio capture and processing before restoring\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 122,
+    "text": "                require(file.length()<=128*1024*1024+52);DriveBackup(repo).restore(file.readBytes(),password,expected,privacy);return@withLock"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 131,
+    "text": "                    require(seen.add(entry.name)&&!entry.isDirectory&&seen.size<=20002) { \"Invalid or duplicate backup entry\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 133,
+    "text": "                    val limit=when(entry.name){\"data.json\"->128*1024*1024;\"manifest.json\"->16*1024*1024;else->{require(match!=null);288000}}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 139,
+    "text": "                            require(out.size()+n<=limit)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 141,
+    "text": "                            require(total<=FramedBackup.MAX_BYTES)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 149,
+    "text": "                        else->{require(bytes.size>=2&&bytes.size%2==0);val output=File(root,UUID.randomUUID().toString()+\".aes\");output.writeBytes(secrets.seal(bytes));audio[entry.name]=output to sha(bytes);sizes[entry.name]=bytes.size;bytes.fill(0)}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 159,
+    "text": "            val m=requireNotNull(manifest);require(m.getInt(\"format\")==2)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 162,
+    "text": "            require(items.map { it.getString(\"name\") }.toSet()==audio.keys&&items.map { it.getString(\"name\") }.distinct().size==items.size)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 166,
+    "text": "                val session=item.getString(\"session\");val seq=item.getInt(\"sequence\");val name=\"audio/$session/$seq.pcm\";require(name==item.getString(\"name\")&&session in voices&&seq in 0..19999)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 171,
+    "text": "                require(timing==0||timing==3&&item.getLong(\"startSample\")==start&&item.getInt(\"newSamples\")==fresh&&item.getInt(\"overlapSamples\")==overlap) { \"Invalid original-audio timeline\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 172,
+    "text": "                val (source,hash)=audio.getValue(name);require(hash==item.getString(\"sha256\")&&sizes[name]==item.getInt(\"size\"));require(item.getString(\"status\") in setOf(\"done\",\"queued\"))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 173,
+    "text": "                val folder=File(context.noBackupFilesDir,\"voice/$session/restored-${root.name}\").apply { check(mkdirs()||isDirectory) };if(folder !in staged)staged+=folder"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 174,
+    "text": "                val target=File(folder,\"$seq.pcm.aes\");check(source.renameTo(target))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 185,
+    "text": "                repo.setting(\"backupEnabled\",\"false\");repo.setting(\"driveConnected\",\"false\");repo.setting(\"appLock\",\"false\");repo.setting(\"backupLastError\",restoreCompleteMessage(repo.metadata(listOf(\"setting\")).setting(\"language\",\"en\")==\"ar\"))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 189,
+    "text": "            if(e !is kotlinx.coroutines.CancellationException&&backupAuthenticationFailed(e))throw BackupUnlockFailure(e)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "line": 190,
+    "text": "            throw e"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+    "line": 10,
+    "text": "        require(name.isNotBlank()&&name.length<=80) { \"Use a name from 1 to 80 characters.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+    "line": 11,
+    "text": "        require(target.minor>0) { \"Enter an amount greater than zero.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+    "line": 13,
+    "text": "        val now=java.time.YearMonth.now(s.homeZone());val month=effective?:now;require(month in now..now.plusMonths(1))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+    "line": 14,
+    "text": "        if(account!=null)require(s.accounts.any { it.id==account&&it.type in listOf(\"ASSET\",\"LIABILITY\")&&!it.archived })"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+    "line": 15,
+    "text": "        if(category!=null)require(s.categoryRows().any { it.id==category&&it.archivedAt==null })"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+    "line": 18,
+    "text": "        if(old!=null)require(old.getString(\"currency\")==target.currency.name&&old.optional(\"account\")==account&&old.optional(\"category\")==category) { \"Create a separate budget to change its currency or scope\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+    "line": 27,
+    "text": "        val row=requireNotNull(repo.dao.document(id));require(row.kind in setOf(\"budgets\",\"goals\"))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+    "line": 32,
+    "text": "            require(j.optLong(\"allocated\",0)<=FinancialReports.goalCapacity(s.balance(account),other)) { \"Review savings allocations before restoring this goal\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+    "line": 38,
+    "text": "        require(name.isNotBlank()&&name.length<=80) { \"Use a name from 1 to 80 characters.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+    "line": 39,
+    "text": "        require(target.minor>0) { \"Enter an amount greater than zero.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+    "line": 40,
+    "text": "        require(allocated in 0..target.minor) { \"Allocate between zero and the target amount.\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+    "line": 41,
+    "text": "        val s=repo.snapshot();require(s.accounts.any { it.id==account&&it.type==\"ASSET\"&&!it.archived&&it.currency==target.currency.name })"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+    "line": 43,
+    "text": "        require(allocated<=FinancialReports.goalCapacity(s.balance(account),other)){\"This account does not have enough unallocated savings\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/integration/VaultJobs.kt",
+    "line": 32,
+    "text": "        val manager=context.getSystemService(NotificationManager::class.java);manager.createNotificationChannel(NotificationChannel(\"finance\",\"Financial reminders\",NotificationManager.IMPORTANCE_DEFAULT))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/BoundaryModel.kt",
+    "line": 13,
+    "text": "        val folder=File(context.noBackupFilesDir,\"models\").apply { check(mkdirs()||isDirectory) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/BoundaryModel.kt",
+    "line": 17,
+    "text": "        val bytes=context.assets.open(name).use { it.readBytes() };check(valid(bytes)) { \"Bundled speech boundary model failed validation\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/BoundaryModel.kt",
+    "line": 19,
+    "text": "        try { out.write(bytes);file.finishWrite(out) }catch(e:Exception){file.failWrite(out);throw e}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/BundledSpeech.kt",
+    "line": 17,
+    "text": "                while(true) { val n=input.read(buffer);if(n<0)break;count+=n;check(count<=bytes);digest.update(buffer,0,n) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/BundledSpeech.kt",
+    "line": 19,
+    "text": "            check(count==bytes&&digest.digest().joinToString(\"\"){\"%02x\".format(it)}==sha){\"Bundled speech model failed validation\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+    "line": 20,
+    "text": "        require(Regex(\"[a-f0-9-]{36}\").matches(session))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+    "line": 22,
+    "text": "        require(file.path.startsWith(File(context.noBackupFilesDir,\"voice/$session\").canonicalPath+File.separator)) { \"Invalid audio path\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+    "line": 27,
+    "text": "        require(bytes.size in 2..288000&&bytes.size%2==0) { \"Invalid audio window\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+    "line": 32,
+    "text": "        require(rows.isNotEmpty()) { \"No original audio on this phone\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+    "line": 36,
+    "text": "        require(manager.requestAudioFocus(focus)==AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { \"Audio is in use by another app\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+    "line": 45,
+    "text": "                    while(offset<bytes.size){ensureActive();val n=player.write(bytes,offset,minOf(8000,bytes.size-offset),AudioTrack.WRITE_BLOCKING);require(n>0){\"Audio playback failed\"};offset+=n}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+    "line": 54,
+    "text": "        require(j.optString(\"status\") !in setOf(\"recording\",\"processing\",\"interrupted\")) { \"Finish processing before removing original audio\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+    "line": 57,
+    "text": "                val p=JSONObject(row.payload);val file=path(context,session,p.getString(\"path\"));if(file.exists())check(file.delete()) { \"Audio file could not be removed\" }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+    "line": 64,
+    "text": "        require(days in 0..3650);if(days==0)return"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryRecognizer.kt",
+    "line": 19,
+    "text": "    private val handle=BundledSpeech.open(context).also { check(it!=0L){\"Bundled speech could not load\"} }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryRecognizer.kt",
+    "line": 23,
+    "text": "        check(pins.length()==8)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryRecognizer.kt",
+    "line": 26,
+    "text": "            require(Regex(\"[a-z_.]+\").matches(name))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryRecognizer.kt",
+    "line": 28,
+    "text": "            check(bytes.size.toLong()==pin.getLong(\"bytes\")&&MessageDigest.getInstance(\"SHA-256\").digest(bytes).joinToString(\"\"){\"%02x\".format(it)}==pin.getString(\"sha256\")){\"Bundled Arabic speech failed validation\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryRecognizer.kt",
+    "line": 36,
+    "text": "                    check(transcriber.isLoaded);transcriber"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryRecognizer.kt",
+    "line": 37,
+    "text": "                }catch(e:Throwable){transcriber.close();throw e}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryRecognizer.kt",
+    "line": 41,
+    "text": "    }catch(e:Throwable){WhisperNative.close(handle);throw e}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+    "line": 65,
+    "text": "        manager.createNotificationChannel(NotificationChannel(\"voice\",trDeviceMessage(arabic,\"Voice diary\",\"اليومية الصوتية\"),NotificationManager.IMPORTANCE_LOW))"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+    "line": 77,
+    "text": "            if(id!=null)repo.db.withTransaction { repo.dao.document(id)?.let { row->repo.dao.document(row.copy(payload=JSONObject(row.payload).put(\"status\",\"interrupted\").put(\"processingError\",reason).toString())) } }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+    "line": 85,
+    "text": "        val dir=File(noBackupFilesDir,\"voice/$id\").apply { check(mkdirs()||isDirectory) }"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+    "line": 96,
+    "text": "            catch(e:Exception){file.failWrite(out);throw e}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+    "line": 106,
+    "text": "            if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED)throw SecurityException(\"Microphone permission was revoked\")"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+    "line": 108,
+    "text": "            require(min>0)"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+    "line": 110,
+    "text": "            audio=recorder;require(recorder.state==AudioRecord.STATE_INITIALIZED);recorder.startRecording()"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+    "line": 116,
+    "text": "                    if(n<0){if(!recording)break else error(\"Microphone capture interrupted\")}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+    "line": 129,
+    "text": "        }catch(e:CancellationException){throw e}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+    "line": 168,
+    "text": "                require(file.path.startsWith(File(noBackupFilesDir,\"voice/$id\").canonicalPath+File.separator)){\"Invalid saved audio path\"}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+    "line": 189,
+    "text": "        }catch(e:CancellationException){throw e}"
+  },
+  {
+    "file": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+    "line": 190,
+    "text": "        catch(e:Exception){recording=false;runCatching { audio?.stop() };val j=JSONObject(repo.dao.document(id)?.payload?:\"{}\");val ar=repo.metadata(listOf(\"setting\")).setting(\"language\",\"en\")==\"ar\";j.put(\"status\",\"interrupted\").put(\"processingError\",trDeviceMessage(ar,\"Speech processing stopped. Saved audio is retained; try Resume saved audio.\",\"توقفت معالجة الصوت. الصوت المحفوظ متاح؛ حاول استكماله.\"));repo.dao.document(DocumentRow(id,\"voice\",j.toString()))}"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/AudioManifest.kt",
+    "line": 6,
+    "text": "        require(windows.size<=20000)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/AudioManifest.kt",
+    "line": 8,
+    "text": "            require(Regex(\"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\").matches(session))"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/AudioManifest.kt",
+    "line": 10,
+    "text": "            require(sorted.map { it.sequence }==(0 until sorted.size).toList()) { \"Original audio has a missing or duplicate window\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/AudioManifest.kt",
+    "line": 13,
+    "text": "                require(row.bytes in 2..288000&&row.bytes%2==0&&(row.sequence==0||row.bytes>32000)) { \"Invalid original audio window\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/AudioManifest.kt",
+    "line": 14,
+    "text": "                require(Regex(\"[a-f0-9]{64}\").matches(row.sha256))"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/AudioManifest.kt",
+    "line": 15,
+    "text": "                require(row.status in setOf(\"queued\",\"done\"))"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/AudioManifest.kt",
+    "line": 16,
+    "text": "                if(row.status==\"queued\")queued=true else require(!queued) { \"Processed audio is out of order\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/BackupCadence.kt",
+    "line": 8,
+    "text": "    private fun validate(unit:String,every:Int,day:Int){require(unit in listOf(\"daily\",\"weekly\",\"monthly\")&&every in 1..365&&day in 1..31)}"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/BackupCrypto.kt",
+    "line": 17,
+    "text": "        require(password.size>=12) { \"Use at least 12 characters for the recovery secret\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/BackupCrypto.kt",
+    "line": 22,
+    "text": "        require(plain.size<=maxBytes)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/BackupCrypto.kt",
+    "line": 28,
+    "text": "        require(bytes.size in 52..maxBytes+52 && bytes.copyOfRange(0,8).contentEquals(magic)) { \"Invalid backup envelope\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/BackupRetention.kt",
+    "line": 8,
+    "text": "    init { require(daily in 0..365&&weekly in 0..104&&monthly in 0..120&&maxAgeDays in 0..3650) }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/BackupRetention.kt",
+    "line": 13,
+    "text": "        require(copies.map { it.id }.distinct().size==copies.size)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/BackupRetention.kt",
+    "line": 29,
+    "text": "        require(keep>=1)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/BackupRetention.kt",
+    "line": 30,
+    "text": "        require(copies.map { it.id }.distinct().size==copies.size){\"Duplicate backup IDs; existing copies preserved\"}"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/BackupRetention.kt",
+    "line": 32,
+    "text": "        require(verified.any { it.id==newlyVerifiedId }){\"New verified backup is missing; existing copies preserved\"}"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/BackupRetention.kt",
+    "line": 34,
+    "text": "        require(newlyVerifiedId in newest){\"New backup order changed; existing copies preserved\"}"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/BalanceHistory.kt",
+    "line": 10,
+    "text": "        require(through>=from&&ChronoUnit.DAYS.between(from,through)<=3660)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/BalanceHistory.kt",
+    "line": 12,
+    "text": "        require(accountId==null||selected.isNotEmpty())"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/BalanceHistory.kt",
+    "line": 22,
+    "text": "            val result=Valuator.total(selected.map { Money(balances.getValue(it.id).let { n->if(n.bitLength()>63)throw ArithmeticException(\"Balance exceeds supported integer range\");n.toLong() },it.currency) },target,current)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Budgets.kt",
+    "line": 7,
+    "text": "    init { require(target>0) }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Budgets.kt",
+    "line": 15,
+    "text": "        require(through>=start&&java.time.temporal.ChronoUnit.MONTHS.between(start,through)<=1200)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Budgets.kt",
+    "line": 16,
+    "text": "        require(rules.isNotEmpty()&&rules.map { it.effective }.distinct().size==rules.size)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Budgets.kt",
+    "line": 17,
+    "text": "        val sorted=rules.sortedBy { it.effective };require(sorted.first().effective<=start)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Capture.kt",
+    "line": 38,
+    "text": "        require(supports(account)) { \"Use cash or debit with an asset account, and credit with a liability.\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Capture.kt",
+    "line": 39,
+    "text": "        require(suffix.isNullOrBlank()||Digits.normalize(suffix).matches(Regex(\"\\\\d{4}\"))) { \"Use only the last four card digits.\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Capture.kt",
+    "line": 40,
+    "text": "        require(aliases.size<=100&&aliases.all { alias->"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/CardCycle.kt",
+    "line": 7,
+    "text": "    init { require(statementDay in 1..31&&dueDay in 1..31&&(creditLimit==null||creditLimit>0)) }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/CategoryRules.kt",
+    "line": 6,
+    "text": "        require(category.id.isNotBlank()&&category.id.length<=160)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/CategoryRules.kt",
+    "line": 7,
+    "text": "        require(category.english.isNotBlank()&&category.english.length<=60) { \"Enter an English name of 1 to 60 characters.\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/CategoryRules.kt",
+    "line": 8,
+    "text": "        require(category.arabic.isNotBlank()&&category.arabic.length<=60) { \"Enter an Arabic name of 1 to 60 characters.\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/CategoryRules.kt",
+    "line": 9,
+    "text": "        require(category.icon.isNotBlank()&&category.icon.length<=160&&category.notes.length<=1000)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/CategoryRules.kt",
+    "line": 10,
+    "text": "        require(category.revision>=1&&(category.archivedAt==null||category.archivedAt>=0))"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/CategoryRules.kt",
+    "line": 11,
+    "text": "        require(Regex(\"#[0-9a-fA-F]{6}\").matches(category.accent)) { \"Enter a colour as #RRGGBB, for example #D9B76A.\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/CategoryRules.kt",
+    "line": 12,
+    "text": "        require(category.aliases.size<=100&&category.aliases.all { it.isNotBlank()&&it.length<=100 })"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/CategoryRules.kt",
+    "line": 14,
+    "text": "        require(existing.filter { it.id!=category.id }.none { other->listOf(other.english,other.arabic).map(CategoryResolver::normalize).any { it in names } }) { \"A category with this name already exists\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/CategoryRules.kt",
+    "line": 18,
+    "text": "            require(seen.add(parent)) { \"Category parents cannot form a cycle\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/CategoryRules.kt",
+    "line": 23,
+    "text": "        require(categories.map { it.id }.distinct().size==categories.size)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/EntryTags.kt",
+    "line": 14,
+    "text": "        require(values.size<=20) { \"Use up to 20 tags per transaction\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/EntryTags.kt",
+    "line": 15,
+    "text": "        return values.map { it.trim().removePrefix(\"#\").trim() }.onEach { tag->require(tag.isNotBlank()&&tag.length<=40&&tag.none(Char::isISOControl)) { \"Tags need 1–40 visible characters\" } }.distinctBy(::key)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/FramedBackup.kt",
+    "line": 16,
+    "text": "        require(password.size>=12) { \"Use at least 12 characters for the recovery secret\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/FramedBackup.kt",
+    "line": 33,
+    "text": "                check(!closed);require(off>=0&&len>=0&&off<=b.size-len);require(total+len<=MAX_BYTES){\"Backup exceeds 4 GB\"};total+=len"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/FramedBackup.kt",
+    "line": 42,
+    "text": "        val source=DataInputStream(input);val header=ByteArray(32);source.readFully(header);require(isFormat(header)) { \"Invalid streaming backup\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/FramedBackup.kt",
+    "line": 49,
+    "text": "                require(sequence==index&&size in 0..BLOCK&&terminal in 0..1&&((terminal==1&&size==0)||(terminal==0&&size>0))) { \"Invalid backup frame\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/FramedBackup.kt",
+    "line": 50,
+    "text": "                require(total+size<=MAX_BYTES){\"Backup exceeds 4 GB\"}"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/FramedBackup.kt",
+    "line": 54,
+    "text": "                if(terminal==1){require(source.read()==-1){\"Trailing backup data\"};ended=true;derived.fill(0);return false}"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/FramedBackup.kt",
+    "line": 59,
+    "text": "                check(!closed);require(off>=0&&len>=0&&off<=b.size-len);if(len==0)return 0"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 17,
+    "text": "        require(id.isNotBlank() && idempotencyKey.isNotBlank() && postings.size >= 2)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 18,
+    "text": "        require(postings.any { it.signedMinor != 0L })"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 22,
+    "text": "            require(a.currency == p.currency) { \"Posting currency does not match native account\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 23,
+    "text": "            require(!a.archived || kind == EntryKind.REVERSAL) { \"Archived account\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 26,
+    "text": "        require(totals.values.all { it.signum() == 0 }) { \"Journal does not balance per currency\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 36,
+    "text": "        require(from.type in userTypes&&principal>=0&&charges>=0&&Math.addExact(principal,charges)>0)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 37,
+    "text": "        require(principalAccount.id!=from.id&&principalAccount.type in setOf(AccountType.EXPENSE,AccountType.LIABILITY)&&chargesAccount.type==AccountType.EXPENSE)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 38,
+    "text": "        require(listOf(principalAccount,chargesAccount).all { it.currency==from.currency&&!it.archived })"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 45,
+    "text": "        require(account.type in userTypes && parts.isNotEmpty())"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 46,
+    "text": "        require(parts.all { (category,amount)->category.type==AccountType.EXPENSE&&!category.archived&&category.currency==account.currency&&amount.currency==account.currency&&amount.minor>0 })"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 51,
+    "text": "        require(account.type in userTypes && equity.type==AccountType.EQUITY && actual.currency==account.currency && equity.currency==account.currency)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 58,
+    "text": "        require(amount.minor > 0 && amount.currency == account.currency && amount.currency == categoryAccount.currency)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 59,
+    "text": "        require(account.type in setOf(AccountType.ASSET, AccountType.LIABILITY))"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 60,
+    "text": "        require(kind in setOf(EntryKind.EXPENSE, EntryKind.INCOME, EntryKind.REFUND, EntryKind.OPENING))"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 61,
+    "text": "        require(when(kind) { EntryKind.EXPENSE, EntryKind.REFUND -> categoryAccount.type == AccountType.EXPENSE"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 72,
+    "text": "        require(from.id != to.id && from.type in userTypes && to.type in userTypes)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 73,
+    "text": "        require(debit.currency == from.currency && credit.currency == to.currency && debit.minor > 0 && credit.minor > 0)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 75,
+    "text": "        if(debit.currency == credit.currency) require(debit.minor == credit.minor)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 78,
+    "text": "            require(fee.minor > 0 && fee.currency == from.currency && feeAccount?.type == AccountType.EXPENSE && feeAccount.currency == fee.currency)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "line": 85,
+    "text": "            if(it.bitLength()>63)throw ArithmeticException(\"Balance exceeds supported integer range\")"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Money.kt",
+    "line": 12,
+    "text": "        require(currency == other.currency) { \"Cannot add different native currencies\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Money.kt",
+    "line": 18,
+    "text": "            require(normalized.matches(Regex(\"[+-]?\\\\d+(?:\\\\.\\\\d{1,2})?\"))) { \"Use an exact amount with at most two decimal places\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Money.kt",
+    "line": 41,
+    "text": "        require(id.isNotBlank() && provider.isNotBlank())"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Money.kt",
+    "line": 42,
+    "text": "        require(perUsd.keys.containsAll(Currency.entries)) { \"One complete snapshot is required\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Money.kt",
+    "line": 43,
+    "text": "        require(perUsd.values.all { it.signum() > 0 && it.precision() <= 30 && it.scale() <= 20 })"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Money.kt",
+    "line": 44,
+    "text": "        require(perUsd.getValue(Currency.USD).compareTo(BigDecimal.ONE) == 0)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Money.kt",
+    "line": 45,
+    "text": "        require(effectiveAt <= fetchedAt.plusSeconds(300)) { \"Future rate snapshot\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Money.kt",
+    "line": 46,
+    "text": "        require(nextUpdateAt == null || nextUpdateAt > effectiveAt)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/RecordMatcher.kt",
+    "line": 9,
+    "text": "        require(amount.minor>0&&kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Recurrence.kt",
+    "line": 13,
+    "text": "    init { require(id.isNotBlank() && every in 1..365 && nth in listOf(-1,1,2,3,4)); require(end == null || end >= anchor); require(maxCount == null || maxCount > 0) }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Recurrence.kt",
+    "line": 15,
+    "text": "        require(index >= 0)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Recurrence.kt",
+    "line": 29,
+    "text": "        require(endInclusive >= start && limit in 1..10000)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Recurrence.kt",
+    "line": 38,
+    "text": "            if(d>=anchor) { require(out.size<limit) { \"Occurrence window exceeds batch limit\" }; out+=Occurrence(\"$id:$d:$time\",d,d.atTime(time).atZone(zone).toInstant()) }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Recurrence.kt",
+    "line": 46,
+    "text": "    init { require(id.isNotBlank() && principalMinor>=0 && interestMinor>=0 && feesMinor>=0); require(total()>0) }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Recurrence.kt",
+    "line": 51,
+    "text": "    init { require(expectedMinor>0); require(allocations.map { it.id }.distinct().size==allocations.size); require(principalPaid()<=expectedMinor) }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Recurrence.kt",
+    "line": 55,
+    "text": "        if(allocations.any { it.id==a.id }) { require(allocations.first { it.id==a.id }==a); return this }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Recurrence.kt",
+    "line": 56,
+    "text": "        require(a.principalMinor<=remaining());return copy(allocations=allocations+a)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Recurrence.kt",
+    "line": 66,
+    "text": "        require(earlierCommitments>=0)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Reports.kt",
+    "line": 6,
+    "text": "    init { require(through>=from) }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Reports.kt",
+    "line": 11,
+    "text": "        require(type in setOf(AccountType.INCOME,AccountType.EXPENSE))"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/Reports.kt",
+    "line": 24,
+    "text": "        require(otherAllocations.all { it>=0 });val reserved=otherAllocations.fold(0L,Math::addExact)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/SpeechWindows.kt",
+    "line": 15,
+    "text": "        check(!finished);require(frame.size==512)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/SpeechWindows.kt",
+    "line": 22,
+    "text": "        require(tail.size<512)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt",
+    "line": 15,
+    "text": "        require(text.length<=8*1024*1024) { \"CSV exceeds 8 MB\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt",
+    "line": 16,
+    "text": "        val rows=read(text.removePrefix(\"\\uFEFF\"));require(rows.isNotEmpty()&&rows[0].map { it.trim().lowercase() }==columns) { \"Use columns: \"+columns.joinToString(\", \") }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt",
+    "line": 23,
+    "text": "                require(values.size==columns.size) { \"Expected seven columns\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt",
+    "line": 24,
+    "text": "                val date=LocalDate.parse(Digits.normalize(values[0].trim()));require(date<=today) { \"Future date needs a recurring plan\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt",
+    "line": 25,
+    "text": "                val kind=EntryKind.valueOf(values[1].trim().uppercase());require(kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)) { \"Type must be EXPENSE, INCOME or REFUND\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt",
+    "line": 26,
+    "text": "                val currency=Currency.valueOf(values[3].trim().uppercase());val rawAmount=Digits.normalize(values[2].trim());val normalizedAmount=if(rawAmount.matches(Regex(\"[+]?\\\\d{1,3}(?:,\\\\d{3})+(?:\\\\.\\\\d{1,2})?\")))rawAmount.replace(\",\",\"\")else rawAmount;val amount=Money.parse(normalizedAmount,currency);require(amount.minor>0) { \"Amount must be positive\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt",
+    "line": 28,
+    "text": "                require(account!=null&&account.currency==currency) { \"Account must match one active account in this currency\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt",
+    "line": 30,
+    "text": "                require(kind==EntryKind.INCOME||category!=null) { \"Category must match one existing category\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt",
+    "line": 31,
+    "text": "                require(values[6].length<=2000) { \"Note exceeds 2,000 characters\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt",
+    "line": 41,
+    "text": "        fun endRow(){endField();result+=row;row=mutableListOf();require(result.size<=MAX_ROWS+1) { \"CSV exceeds 10,000 rows\" }}"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt",
+    "line": 48,
+    "text": "                '\"'->{require(field.isEmpty()&&!closed) { \"Unexpected quote in CSV\" };quoted=true}"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt",
+    "line": 51,
+    "text": "                '\\r'->{require(i+1<text.length&&text[i+1]=='\\n') { \"Use LF or CRLF line endings\" };i++;endRow()}"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt",
+    "line": 52,
+    "text": "                else->{require(!closed) { \"Unexpected text after a quoted field\" };field.append(c)}"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt",
+    "line": 56,
+    "text": "        require(!quoted) { \"Unclosed quoted CSV field\" }"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransferAmounts.kt",
+    "line": 7,
+    "text": "            require(total.currency==fee.currency&&fee.minor>=0)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransferAmounts.kt",
+    "line": 8,
+    "text": "            val principal=Money(Math.subtractExact(total.minor,fee.minor),total.currency);require(principal.minor>0)"
+  },
+  {
+    "file": "core/src/main/kotlin/com/saldovault/core/TransferAmounts.kt",
+    "line": 10,
+    "text": "            require(credit.currency==destination&&credit.minor>0)"
+  }
+]

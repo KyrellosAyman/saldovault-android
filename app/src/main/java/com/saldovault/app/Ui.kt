@@ -310,7 +310,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     }
     if(period=="total")SurfaceCard { Caption(tr("Net worth · current rates","صافي الثروة · بالأسعار الحالية"));val value=s.currentValuation(main);Text(money(value.total.minor,main),fontSize=24.sp);if(!value.complete)Text(tr("Incomplete · exchange rates unavailable","غير مكتمل · أسعار الصرف غير متاحة"),color=MaterialTheme.colorScheme.error);s.latestFx()?.let { Caption(it.provider+" · "+it.effectiveAt.toString()) } }
     else {
-        val shown=current.filter { (period!="calendar"||it.occurredAt.atZone(s.homeZone()).dayOfMonth==day)&&(it.note.contains(search,ignoreCase=true)||s.tags(it.id).any { tag->tag.contains(search,ignoreCase=true) }) }
+        val shown=current.filter { (period!="calendar"||it.occurredAt.atZone(s.homeZone()).dayOfMonth==day)&&(it.note.contains(search,ignoreCase=true)||entryDisplayNote(it,LocalArabic.current).contains(search,ignoreCase=true)||s.tags(it.id).any { tag->tag.contains(search,ignoreCase=true) }) }
         if(shown.isEmpty())Caption(tr("No entries for this period.","لا توجد معاملات لهذه الفترة."))
         if(period=="weekly")shown.groupBy { it.occurredAt.atZone(s.homeZone()).toLocalDate().with(java.time.temporal.TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) }.forEach { (date,rows)->SurfaceCard{Text(date.toString());Text(tr("Expenses: ","المصروفات: ")+money(report(s,rows,"EXPENSE",main).first,main));Caption("${rows.size} "+tr("entries","معاملات"))} }
         else if(period=="monthly")StatisticsPage(s,current)
@@ -333,7 +333,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
                     }
                 }
                 Caption(listOfNotNull(category?.let { categoryName(it,LocalArabic.current) },e.occurredAt.atZone(s.homeZone()).toLocalDate().toString()).joinToString(" · "))
-                Text(e.note.ifBlank { e.kind.name },style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Text(entryDisplayNote(e,LocalArabic.current),style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
         }
     }
