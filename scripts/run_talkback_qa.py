@@ -85,8 +85,8 @@ def main():
     parser.add_argument("--output-dir", type=pathlib.Path)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--serial")
-    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36"])
-    parser.add_argument("--phase", choices=["settings", "credit", "accounts"], default="settings")
+    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36"])
+    parser.add_argument("--phase", choices=["settings", "credit", "accounts", "first-launch"], default="settings")
     args = parser.parse_args()
     SERIAL = args.serial if args.serial is not None else ("emulator-18586" if args.phase == "accounts" else SERIAL)
     AVD = args.avd if args.avd is not None else ("SaldoVault_Accounts_API36" if args.phase == "accounts" else AVD)
@@ -161,9 +161,9 @@ def main():
     with (args.output_dir / "instrumentation.txt").open("wb") as log:
         process = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "am", "instrument", "-w", "-r",
                                     "-e", "qaRunId", run_id, "-e", "class",
-                                    PACKAGE + ".TalkBackKeyboardPhase#" + ("creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes" if args.phase == "credit" else "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes" if args.phase == "accounts" else "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes"), PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
+                                    PACKAGE + ".TalkBackKeyboardPhase#" + ("firstLaunchChoicesUseTalkBackKeyboardInFourModes" if args.phase == "first-launch" else "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes" if args.phase == "credit" else "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes" if args.phase == "accounts" else "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes"), PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
                                    stdout=log, stderr=subprocess.STDOUT)
-        limit = 480 if args.phase == "credit" else 300
+        limit = 480 if args.phase in ("credit", "first-launch") else 300
         deadline = time.monotonic() + limit
         try:
             while process.poll() is None:
@@ -227,6 +227,10 @@ def main():
     result = json.loads((args.output_dir / "result.json").read_text(encoding="utf-8"))
     assert {(r["language"], r["theme"]) for r in result} == {
         (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
+    if args.phase == "first-launch":
+        assert len(result) == 4 and all(r["choicesToggledAndSkipped"] and r["settingsGuidanceRead"] and r["focusMoves"] > 0 for r in result)
+        print("TalkBack first-launch choices, keyboard skip and Settings guidance passed in all four modes")
+        return
     if args.phase == "accounts":
         assert len(result) == 4 and all(r["keyboardOpenedRenameAndCancelled"] and r["focusMoves"] > 0
                                       and all(n["movedFromPrevious"] for n in r["focusTrace"]) for r in result)

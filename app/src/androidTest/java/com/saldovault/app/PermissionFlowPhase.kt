@@ -60,6 +60,23 @@ class PermissionFlowPhase {
         ui.waitUntil(120000){ui.onAllNodesWithTag("nav-home").fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithTag("setup-allow").assertDoesNotExist()
     }
+    @Test fun deselectedAccessNeverReachesAndroidDialogs() {
+        ui.onNode(isToggleable() and hasText("Bank SMS")).performScrollTo().performClick()
+        ui.onNode(isToggleable() and hasText("Notifications")).performScrollTo().performClick()
+        scenario.recreate()
+        ui.waitUntil(30000){ui.onAllNodesWithTag("setup-allow").fetchSemanticsNodes().isNotEmpty()}
+        ui.onNodeWithTag("setup-allow").performScrollTo().performClick()
+        nativeClick("permission_allow_foreground_only_button","record audio")
+        finished()
+        assertEquals(PackageManager.PERMISSION_GRANTED,context.checkSelfPermission(Manifest.permission.RECORD_AUDIO))
+        names.filter { it!=Manifest.permission.RECORD_AUDIO }.forEach { assertNotEquals("Unselected permission granted: $it",PackageManager.PERMISSION_GRANTED,context.checkSelfPermission(it)) }
+    }
+    @Test fun noSelectedAccessCompletesWithoutAnySystemDialog() {
+        for(name in listOf("Bank SMS","Microphone","Notifications"))ui.onNode(isToggleable() and hasText(name)).performScrollTo().performClick()
+        ui.onNodeWithTag("setup-allow").performScrollTo().performClick()
+        finished()
+        names.forEach { assertNotEquals(PackageManager.PERMISSION_GRANTED,context.checkSelfPermission(it)) }
+    }
     @Test fun denialAndOneTimeMicrophoneCompleteSetupAndPermanentDenialOpensSettings() {
         ui.onNodeWithTag("setup-allow").performClick()
         nativeClick("permission_deny_button","SMS")

@@ -64,9 +64,9 @@ class MainActivity:FragmentActivity() {
         else if(grants.values.any { !it })error=PERMISSION_DENIED
     }
     internal fun finishAccessSetup(){getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).edit().putInt("completed",AccessPlan.version).apply();needsAccessSetup=false;accessSetupBusy=false;accessStep=-1}
-    internal fun beginAccessSetup(){if(accessSetupBusy)return;accessSetupBusy=true;accessStep=0;launchNextAccess()}
+    internal fun beginAccessSetup(selected:Set<String>){if(accessSetupBusy)return;getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).edit().putStringSet("selected",selected).apply();accessSetupBusy=true;accessStep=0;launchNextAccess()}
     private fun launchNextAccess() {
-        val groups=AccessPlan.groups(android.os.Build.VERSION.SDK_INT)
+        val groups=AccessPlan.groups(android.os.Build.VERSION.SDK_INT,getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).getStringSet("selected",null))
         while(accessStep<groups.size&&groups[accessStep].all { checkSelfPermission(it)==PackageManager.PERMISSION_GRANTED })accessStep++
         if(accessStep>=groups.size){finishAccessSetup();return}
         rememberRequested(groups[accessStep])

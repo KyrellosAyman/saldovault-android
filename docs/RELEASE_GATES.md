@@ -1,5 +1,18 @@
 # Release gates — final release withheld
 
+UX-F04 has bounded development25/API36/x86_64/debug/4KB/SwiftShader first-launch
+design acceptance. Language choice, individual optional access, nearby retry
+guidance, actual selected/all/none/refusal Android dialogs, recreation and
+originating tabs pass. Final EN/AR dark/light normal/200% layout checks and eight
+actual TalkBack hardware-keyboard modes cover the changed surfaces. Two GUI
+flows and independent cold readback retain one1234minorEUR opening and original
+seed rows.206 JVM scope and lint0errors15warnings pass. The crash buffer retains
+one classified shell uiautomator failure; app events show no ANR/crash and app
+exits are USER REQUESTED. No physical installer, full current revocation/capture,
+signed/minified runtime, ARM, audible speech, live Google or final release
+acceptance is transferred. See [scope](UX_F04_FIRST_LAUNCH.md) and
+[acceptance](evidence/ux-f04/acceptance.json).
+
 UX-F06 has bounded development25 debug/API36 x86_64 design acceptance: amount/account-first entry, optional draft details, signed compact rows and a single detail/correction/reversal path. Final normal/200% financial cases pass110.415/115.314s across four modes; interrupted reversal recovery1/1 retains all history. Deep actual TalkBack keyboard checks pass133.889/151.534s,78/76 evdev shortcuts, with exact wallet preservation and focus return after traversing confirmation controls. Compact320dp and landscape140% pass;20 selected originals inspected.205 JVM reports pass,lint0errors24warnings;37 bundled/native inputs unchanged. Exact hashes and earlier73/8-case scopes remain recorded. Original failures and rejected focus experiments are retained. No owner-signed/minified/ARM/consumer-size/speech/liveGoogle/final acceptance is transferred. See [UX-F06](UX_F06_LEDGER_LIFECYCLE.md) and [acceptance](evidence/ux-f06-ledger/acceptance.json).
 
 UX-E11 bounded date acceptance on BUILD120/test118: red119 fails all8 empty/impossible-date cells in56.914s,showing raw English parser text in both languages. SplitEditor now catches only DateTimeParseException and supplies a localized instruction;strict parsing,future guard,transaction and storage remain. Identical native method passes normal121 (54.967s) and200%122 (56.2s),16 useful date cells. Existing note/future method123 also passes64.862s,8 cells. Actual bilingual normal Maestro124 passes209s,rejects empty/2026-02-30,checks exact2026-01-01 correction/error clearance and cancels to965EGP.3 selected native cases and30 current originals inspected of42 retained;other12 mode frames are not claimed visually reviewed. Full native wallet/appearance guards restore.
