@@ -47,15 +47,15 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
   <section id="features" aria-label="Features and acceptance tickets"></section>
   <footer class="footer"><p id="updated"></p><p id="connection" role="status">Loading saved progress…</p><p>This is an evidence register, not an editable completion checklist. Status changes belong in the saved data after the work is checked. Filters, theme and expanded sections are saved on this browser. The local preview checks for file updates every 15 seconds.</p><details><summary>Scope rules and constraints</summary><ul id="constraints"></ul></details><details><summary>Explicitly outside the current delivery</summary><ul id="exclusions"></ul></details><details><summary>Sources and status definitions</summary><ul id="sources"></ul><p>Verified means the ticket's stated outcome was demonstrated on its named build. Needs verification means implementation/evidence exists but the complete current acceptance is open. Queued is planned work, not an assertion that code is missing. Open findings preserve observed failures without assuming a cause. External blockers cannot be closed by emulator tests. Rejected experiments are finished research, not adopted product improvements.</p></details></footer>
 </main></div>
-<script type="application/json" id="feature-data">
-{
+<script type="application/json" id="feature-data">{
   "schema": 1,
-  "updatedAt": "2026-10-27T18:45:28+03:00",
+  "updatedAt": "2026-10-27T19:41:55+03:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "Development25 candidate: UX-F08 evidence and duplicate prevention",
-  "currentTicket": "UX-F08",
+  "working": "Development25 candidate: UX-F08 verified; UX-01 remains open",
+  "currentTicket": "UX-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
     "UX-F04 has bounded first-launch design acceptance: language choice, individual optional access and nearby retry guidance.21 successful native invocations,2 actual setup/cold GUI flows,8 final TalkBack keyboard modes and exact1234minorEUR opening/seed preservation pass.206 JVM tests;lint0errors15warnings. The exact shell UI-dump crash and other failed controls stay retained; physical/signed/full lifecycle and final gates remain open. This requested feature is finished within that scope; UX-01 retains its prior selection.",
     "Earlier checkpoint: UX-F06 ledger design now has bounded debug emulator acceptance. Final financial110.415/115.314s and deep TalkBack133.889/151.534s pass across four modes at normal/200%, with retained-history recovery,320dp/landscape140% and20 inspected originals.205 JVM reports;lint0errors24warnings. Earlier failures and all independent gates remain. UX-01 returns as the selected unfinished ticket.",
     "Earlier checkpoint: Current app ticket: UX-01 / UX-E27 Statistics, still unfinished. Build418 native normal/200% checks and normal Maestro421 pass in scope. Enlarged422 failed with an Android system_server watchdog; retry429 lost the emulator connection. Root cause and clean enlarged-runtime acceptance remain unresolved. This register review adds design work for every feature, including historically verified ones.",
@@ -707,7 +707,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F08",
           "title": "Refine evidence and duplicate prevention UI and journeys",
-          "status": "active",
+          "status": "verified",
           "accept": [
             "Show original source beside the proposed match and the specific reason for linking.",
             "Offer one obvious keep/link/review decision and reversible unlink without implying deleted money.",
@@ -727,23 +727,37 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             },
             {
               "id": "UX-F08.2",
-              "status": "active",
+              "status": "verified",
               "check": "Show original source beside the proposed match and the specific reason for linking. Offer one obvious keep/link/review decision and reversible unlink without implying deleted money. Change one surface at a time using existing native components.",
               "evidence": [
                 "docs/UX_F08_EVIDENCE.md",
-                "docs/evidence/ux-f08-evidence/build-final15.log",
-                "docs/evidence/ux-f08-evidence/native-normal15.json"
+                "docs/evidence/ux-f08-evidence/source-pins-final20.json",
+                "docs/evidence/ux-f08-evidence/native-normal21.json",
+                "docs/evidence/ux-f08-evidence/native-landscape20.json"
               ]
             },
             {
               "id": "UX-F08.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
-              "evidence": []
+              "evidence": [
+                "docs/UX_F08_EVIDENCE.md",
+                "docs/evidence/ux-f08-evidence/acceptance.json",
+                "docs/evidence/ux-f08-evidence/source-pins-integrated22.json",
+                "docs/evidence/ux-f08-evidence/visual-review.json",
+                "docs/evidence/ux-f08-evidence/runtime-closed22.json"
+              ]
             }
           ],
-          "evidence": [],
-          "note": "Production20 passes both four-mode landscape methods in77.595s using the identical test APK that fails on old production16. Current combined normal20 completes88/89: all evidence/finance/persistence cases pass; one credit minimum-validation wait times out. Isolated unchanged credit replay passes44.098s in all four modes. Full normal21 replay and enlarged/reader/GUI acceptance are running. Original failures and the explicit synthetic-fixture reset are retained."
+          "evidence": [
+            "docs/UX_F08_EVIDENCE.md",
+            "docs/evidence/ux-f08-evidence/acceptance.json",
+            "docs/evidence/ux-f08-evidence/source-pins-integrated22.json",
+            "docs/evidence/ux-f08-evidence/visual-review.json",
+            "docs/evidence/ux-f08-evidence/runtime-closed22.json"
+          ],
+          "note": "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
+          "scope": "Bounded debug API36/x86_64 design acceptance for Review and reversible evidence unlink: EN/AR, light/dark, normal/200%, compact/landscape, real TalkBack keyboard, failure/retry and independent persisted financial/source readback. Production20 full matrix and separate integrated22 checks retain exact APK/source identities. Physical/ARM, acoustic/live services, owner-signed/minified update/recovery and whole-app release remain open."
         }
       ],
       "simplify": "Explain duplicates and evidence links in plain language.",
@@ -925,7 +939,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-01",
           "title": "Audit every page and dialog in the native APK",
-          "status": "review",
+          "status": "active",
           "accept": [
             "Capture English/Arabic, dark/light and normal/enlarged fonts for every page and dialog, including selected, disabled, empty, loading and error states.",
             "Fix clipping, excessive spacing, duplicate headings and contrast problems without shrinking text or disabling font scaling."
@@ -6037,8 +6051,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
       "Do not launch parallel agents, new worktrees or services merely to render this plan. Live Google and unavailable hardware remain explicit gates; no current status is upgraded by a dependency diagram."
     ]
   }
-}
-</script>
+}</script>
 <script>
 'use strict';
 const statuses={verified:'Verified in scope',active:'In progress',review:'Needs verification',queued:'Queued',blocked:'External blocker',finding:'Open finding',rejected:'Closed experiment'};

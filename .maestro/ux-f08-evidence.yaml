@@ -5,11 +5,8 @@ name: Review match explanation and cancel reversible unlink in both languages
     clearState: false
     permissions:
       all: deny
-- tapOn: Records
-- scrollUntilVisible:
-    element: Review inbox.*
-    direction: DOWN
-- tapOn: Review inbox.*
+- tapOn: More
+- tapOn: Review inbox
 - assertVisible: Original source
 - assertVisible: SMS · MYBANK
 - scrollUntilVisible:
@@ -27,6 +24,7 @@ name: Review match explanation and cancel reversible unlink in both languages
 - assertVisible: Existing record
 - takeScreenshot: ${ARTIFACT_DIR}/en-match
 - back
+- tapOn: Records
 - scrollUntilVisible:
     element: Search entries
     direction: DOWN
@@ -53,11 +51,8 @@ name: Review match explanation and cancel reversible unlink in both languages
 - tapOn: المظهر
 - tapOn: أبيض لؤلؤي
 - back
-- tapOn: السجل
-- scrollUntilVisible:
-    element: مراجعة المعاملات.*
-    direction: DOWN
-- tapOn: مراجعة المعاملات.*
+- tapOn: المزيد
+- tapOn: مراجعة المعاملات
 - assertVisible: المصدر الأصلي
 - scrollUntilVisible:
     element: مطابقة محتملة
@@ -72,6 +67,7 @@ name: Review match explanation and cancel reversible unlink in both languages
     direction: DOWN
 - takeScreenshot: ${ARTIFACT_DIR}/ar-match
 - back
+- tapOn: السجل
 - scrollUntilVisible:
     element: البحث في المعاملات
     direction: DOWN

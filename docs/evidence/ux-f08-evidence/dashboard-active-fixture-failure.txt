@@ -1,0 +1,19 @@
+.......F.
+======================================================================
+FAIL: test_verified_parent_with_unfinished_steps (__main__.FeatureProgressChecks.test_verified_parent_with_unfinished_steps)
+----------------------------------------------------------------------
+ValueError: Exactly the selected ticket may be active
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\sv-evidence\scripts\test_feature_progress.py", line 38, in test_verified_parent_with_unfinished_steps
+    self.rejected(lambda d, t: t.update(status="verified", scope="control", evidence=["docs/FEATURE_PROGRESS.md"]), "unfinished step")
+  File "D:\sv-evidence\scripts\test_feature_progress.py", line 25, in rejected
+    with self.assertRaisesRegex(ValueError, message):
+AssertionError: "unfinished step" does not match "Exactly the selected ticket may be active"
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.469s
+
+FAILED (failures=1)

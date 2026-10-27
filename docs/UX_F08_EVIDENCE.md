@@ -41,49 +41,55 @@ Retry reloads it without losing the draft. Confirmation errors stay inline.
 Undo keeps the source and financial record visible in one details dialog. The
 original link button becomes the explicit confirmation action, with a warning that
 the evidence returns to Review and balances stay unchanged. Cancel/Back restores
-that same control. The existing bring-into-view pattern exposes the confirmation
-at enlarged text and scrolls the error/retry group into view after a failure. No focus-request workaround or nested confirmation window remains.
+that same control. The existing bring-into-view requester targets the actual confirmation
+button after opening or failure, keeping it reachable in short viewports. No focus-request workaround or nested confirmation window remains.
 
 ## Evidence
 
-The original normal/200% baselines pass29.162/30.410s across four language/theme
-modes with unchanged wallet fingerprints. The explanation regression fails on
-the missing Original source label. Earlier successful runs retain their original
-APK/source scope and do not qualify later changes automatically.
+Production20 contains the final F08 code. The identical test APK fails on old
+production16 when Confirm unlink is off-screen, then passes the corrected
+landscape journey. Integrated22 merges main44b5c4f9's first-launch lifecycle.
+All five F08 files, matching/storage/financial services, and dependencies are
+unchanged. Ui's only merge delta passes language into FirstRunSetup; the shared
+keyboard protocol is unchanged by AST comparison. See integration22-dependencies.json.
 
-The pre-fix production APK is integrated16, built after merging latest main
-c6c4cf0a into56bf113d. The only merge conflicts were the raw-evidence attributes
-and dashboard. Both evidence patterns and all155 ticket criteria are preserved.
-Test17 changes only the portrait co-visibility assertion; test18 changes only the
-reader setup route. Both production APKs remain byte-identical to integrated16.
-Their exact source/staged/APK identities are in source-pins-integrated16.json,
-source-pins-layout17.json and source-pins-reader18.json.
+The independent read-only reviews report no actionable P1/P2 findings. Earlier
+production20 results keep their exact APK identity; they are not relabelled as
+integrated22 runtime results. Current22 qualification covers cold launch and
+fingerprint, a real four-mode link/cancel/unlink/relink, enlarged/landscape
+confirmation visibility, and explicit first-launch language/skip/recreation.
 
-| Check | Result | Receipt |
+| Production20 check | Result | Receipt |
 | --- | --- | --- |
-| Integrated build | Success,3m34s | build-integrated16.log |
-| App JVM / unchanged core reports |50/155 pass; core last executed at baseline | jvm-integrated16-app/ and jvm-integrated16-core/ |
-| Lint |0errors,13warnings | lint-integrated16.xml |
-| Native normal, test16 |89/89,436.966s | native-normal16.json |
-| Native200%, test16 |7/7,552.410s | native-large16.json |
-|320dp portrait140%, test16 |2/2,170.002s | native-compact16.json |
-| Compact landscape100%, test17 |2/2,122.957s; actual960x420 PNG | native-landscape17.json and landscape17-display.json |
-| Native confirmation/Cancel bounds |All16 measured actions meet48dp at210dpi; minimum63px | geometry-verification18.json |
-| Actual TalkBack keyboard, test18 |In progress, both fonts and four modes required | talkback-normal18/ and talkback-large18/ |
-| Bilingual Maestro and ordered wallet readbacks |Pending both fonts | maestro-normal18/ and maestro-large18/ |
+| Build / app JVM / unchanged core reports |4m4s;50/155 pass; core last executed at baseline | source-pins-final20.json |
+| Lint |0errors,13warnings | lint-final20.xml |
+| Native normal replay |89/89,524.556s | native-normal21.json |
+| Native200% |7/7,311.195s | native-large20.json |
+|320dp portrait140% |2/2,110.723s | native-compact20.json |
+| Compact landscape100% |2/2,77.595s; actual960x420 PNG | native-landscape20.json |
+| Actual TalkBack keyboard100% |Four modes pass509.360s;326 real requests | talkback-normal20/ |
+| Actual TalkBack keyboard200% |Four modes pass419.072s;286 real requests | talkback-large20/ |
+| Bilingual Maestro / ordered wallet readbacks |Normal142s passes; enlarged route timeout retained; current22 rerun below passes | maestro-normal20/ and maestro-large20/ |
 
-Every link/cancel/unlink/relink financial readback compares immutable journals,
-accounts and retained originals. Each explicit separate-payment Save adds exactly
-one balanced1250-minor EGP expense. Unlink's injected failure restores the exact
-owned source in finally, proves the complete fingerprint unchanged, and retries
+Integrated22 builds in8m34s, executes51 app JVM cases and reuses the155 unchanged
+core reports. Lint has0errors/15warnings; the two added warnings are inherited
+InlinedApi/UseKtx findings in the first-launch merge. Exact sources and both ABI
+APKs/test APK are bound in source-pins-integrated22.json. Current22 runtime,
+privacy/cold-start, final geometry and cleanup qualification remain pending.
+
+Every link/cancel/unlink/relink readback compares immutable journals, accounts
+and retained originals. Each explicit separate-payment Save adds exactly one
+balanced1250-minor EGP expense. The injected unlink failure restores its exact
+owned source in finally, proves the full fingerprint unchanged, and retries
 successfully. A missing original can be retried without posting. Native captures
-precede error/primary visibility assertions, so a testing scroll cannot conceal
-an off-screen retry action.
+precede error/primary visibility assertions, so testing scroll cannot conceal
+an off-screen retry action. Selected originals are listed in visual-review.json;
+reviewed frames are distinguished from all retained captures.
 
-Selected original before/after screenshots are listed in visual-review.json;
-that receipt distinguishes reviewed originals from all retained captures. The
-continuous crash/event collector spans the final13–18 work; final runtime,
-cold-start,privacy and cleanup qualification remain pending.
+The original normal/200% baselines pass29.162/30.410s in four modes. The explanation
+regression fails on the missing Original source label. Intermediate successes
+remain scoped to their own hashes. A continuous crash/event collector spans the
+final13–22 work; the closed raw window and final buffers show no new app crash/ANR; lastanr reports none since boot.
 
 ## Retained failures
 
@@ -116,8 +122,9 @@ cold-start,privacy and cleanup qualification remain pending.
   both are visible. No testing scroll masks the failure.
 - During the active UX-F08 selection, one dashboard test picks that active ticket
   as its invalid fixture, then fails on the earlier sole-active invariant instead
-  of its intended unfinished-step check. Final register validation must be rerun
-  after restoring the existing UX-01 selection. No validator rule is weakened.
+  of its intended unfinished-step check. The restored UX-01 selection exposes the same fixture issue. The negative
+  fixture now selects a non-active unfinished ticket, so it tests its intended
+  unfinished-parent invariant without changing the live validator. All9 tests pass.
 
 - Landscape16 runs both methods and retains a1/2 result: the co-visibility check
   assumed the entire original and primary action fit a short landscape viewport.
@@ -141,6 +148,12 @@ cold-start,privacy and cleanup qualification remain pending.
   archived before resetting only the dedicated synthetic debug fixture. Earlier
   preservation is proved before that explicit reset; final20 uses a new epoch.
 
+- The first production20 combined normal run passes88/89. One unchanged credit
+  presentation case times out waiting for its minimum-validation message. Its
+  full-wallet teardown succeeds. The isolated case passes44.098s across four
+  modes, and the unchanged full89 replay passes524.556s. The timeout and diagnostic
+  native frames are retained; its precise cause is not independently established.
+
 ## Boundaries
 
 All new financial fixtures are synthetic and confined to the dedicated debug AVD.
@@ -151,3 +164,26 @@ gates. No new consumer APK is published. Docker is not used.
 Codex accepted the progress-file open requests and its tab inventory shows the
 worktree register. Browser automation refuses the file URL protocol, so a live
 browser refresh/render claim is not made and that refusal is not bypassed.
+
+## Integrated22 delivery
+
+The integrated APK passes the real four-mode link/cancel/unlink/relink journey
+in75.207s, enlarged baseline in58.492s and actual960x420 landscape in58.287s.
+The exact durations remain authoritative in their raw logs. Two explicit first-launch
+language/skip/recreation tests pass. Bilingual Maestro normal/200% pass135/156s
+with exact ordered full-wallet readbacks. The existing More-to-Review shortcut
+avoids the unrelated growing Records list; all feature assertions remain. The
+earlier enlarged GUI route timeout and its successful readback remain retained.
+
+Cold launch reports Status ok/LaunchState COLD and preserves the full wallet
+fingerprint. Both privacy checks verify the real FLAG_SECURE window and unchanged
+entries/originals. Installed app/test hashes match integrated22 source pins.
+The closed continuous collector, final crash/events, last-ANR and exit history
+show no new app crash/ANR in the covered window; expected test force-stops remain.
+See acceptance.json, postflight22.json, runtime-closed22.json and visual-review.json.
+
+The final source review found no actionable integration issue. The merge changes
+only first-launch activity/access handling and its language argument outside F08.
+The full production20 feature matrix retains its exact APK scope; integrated22
+receipts independently qualify the combined changes. Source and evidence hashes
+are preserved without normalizing raw receipts.

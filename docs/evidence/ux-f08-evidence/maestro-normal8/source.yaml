@@ -1,0 +1,89 @@
+appId: com.saldovault.app
+name: Review match explanation and cancel reversible unlink in both languages
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Records
+- scrollUntilVisible:
+    element: Review inbox.*
+    direction: DOWN
+- tapOn: Review inbox.*
+- assertVisible: Original source
+- assertVisible: SMS · MYBANK
+- scrollUntilVisible:
+    element: Possible match
+    direction: DOWN
+- assertVisible: Same account, currency and amount, within 24 hours. This is a suggestion, not proof.
+- tapOn: Link an existing record
+- tapOn: .*Manual lunch.*
+- scrollUntilVisible:
+    element: Link without adding money
+    direction: DOWN
+- assertVisible: Existing record
+- takeScreenshot: ${ARTIFACT_DIR}/en-match
+- back
+- scrollUntilVisible:
+    element: Search entries
+    direction: DOWN
+- tapOn: Search entries
+- inputText: Manual lunch
+- hideKeyboard
+- scrollUntilVisible:
+    element: Manual lunch غداء · 12.50 EGP
+    direction: DOWN
+- tapOn: Manual lunch غداء · 12.50 EGP
+- scrollUntilVisible:
+    element: Undo link
+    direction: DOWN
+- tapOn:
+    text: Undo link
+    index: 0
+- assertVisible: Confirm unlink
+- takeScreenshot: ${ARTIFACT_DIR}/en-unlink
+- tapOn: Cancel
+- tapOn: Done
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: السجل
+- scrollUntilVisible:
+    element: مراجعة المعاملات.*
+    direction: DOWN
+- tapOn: مراجعة المعاملات.*
+- assertVisible: المصدر الأصلي
+- scrollUntilVisible:
+    element: مطابقة محتملة
+    direction: DOWN
+- tapOn: ربط بمعاملة موجودة
+- tapOn: .*Manual lunch.*
+- scrollUntilVisible:
+    element: ربط دون تكرار المبلغ
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/ar-match
+- back
+- scrollUntilVisible:
+    element: البحث في المعاملات
+    direction: DOWN
+- tapOn: البحث في المعاملات
+- inputText: Manual lunch
+- hideKeyboard
+- scrollUntilVisible:
+    element: Manual lunch غداء · 12.50 EGP
+    direction: DOWN
+- tapOn: Manual lunch غداء · 12.50 EGP
+- scrollUntilVisible:
+    element: إلغاء الربط
+    direction: DOWN
+- tapOn:
+    text: إلغاء الربط
+    index: 0
+- assertVisible: تأكيد إلغاء الربط
+- takeScreenshot: ${ARTIFACT_DIR}/ar-unlink
+- back
+- assertVisible: تم
+- tapOn: تم

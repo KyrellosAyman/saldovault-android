@@ -1,0 +1,38 @@
+[
+  {
+    "command": [
+      "python",
+      "scripts/check_feature_progress.py"
+    ],
+    "exit": 0,
+    "stdout": "{\r\n  \"features\": 27,\r\n  \"tickets\": 155,\r\n  \"statuses\": {\r\n    \"verified\": 53,\r\n    \"active\": 1,\r\n    \"finding\": 7,\r\n    \"queued\": 48,\r\n    \"review\": 37,\r\n    \"blocked\": 9\r\n  },\r\n  \"references\": 1335,\r\n  \"executionSteps\": 318,\r\n  \"roadmapLanes\": 6,\r\n  \"dependencyEdges\": 47\r\n}\r\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "node",
+      "scripts/check_feature_progress.mjs"
+    ],
+    "exit": 0,
+    "stdout": "{\"featureStates\":{\"done\":5,\"working\":1,\"unfinished\":21},\"ruleControls\":8,\"queueControls\":7,\"designScopes\":27,\"current\":\"UX-01\",\"remaining\":102}\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "python",
+      "scripts/test_feature_progress.py"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ".........\r\n----------------------------------------------------------------------\r\nRan 9 tests in 0.443s\r\n\r\nOK\r\n"
+  },
+  {
+    "command": [
+      "python",
+      "docs\\evidence\\ux-f08-evidence\\verify_delivery.py"
+    ],
+    "exit": 0,
+    "stdout": "F08 bounded delivery receipts verified\r\n",
+    "stderr": ""
+  }
+]

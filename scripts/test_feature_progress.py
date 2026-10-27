@@ -18,7 +18,7 @@ class FeatureProgressChecks(unittest.TestCase):
 
     def rejected(self, mutate, message):
         data = copy.deepcopy(self.data)
-        ticket = next(t for f in data["features"] for t in f["tickets"] if t.get("steps") and t["status"] != "verified")
+        ticket = next(t for f in data["features"] for t in f["tickets"] if t.get("steps") and t["status"] not in {"verified", "active"})
         mutate(data, ticket)
         html = re.sub(self.pattern, lambda m: m[1] + json.dumps(data) + m[3], self.html, flags=re.S)
         with patch.object(Path, "read_text", return_value=html), contextlib.redirect_stdout(io.StringIO()):
