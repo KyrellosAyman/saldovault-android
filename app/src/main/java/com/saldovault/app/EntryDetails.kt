@@ -69,13 +69,13 @@ import kotlinx.coroutines.withContext
                 else key(link.id) {
                     val confirmation=remember { BringIntoViewRequester() }
                     LaunchedEffect(unlinkId==link.id,unlinkError) { if(unlinkId==link.id){withFrameNanos { };confirmation.bringIntoView()} }
-                    Column(Modifier.bringIntoViewRequester(confirmation),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                    Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         if(unlinkId==link.id) {
                             Text(tr("Undo evidence link?","إلغاء ربط الدليل؟"),style=MaterialTheme.typography.titleSmall)
                             Text(tr("The evidence returns to Review. Your balances and original records stay unchanged.","يعود الدليل إلى المراجعة. تظل الأرصدة والمعاملات الأصلية دون تغيير."))
                             unlinkError?.let { Text(it,color=MaterialTheme.colorScheme.error) }
                         }
-                        TextButton(modifier=Modifier.testTag(if(unlinkId==link.id)"confirm-unlink"else"unlink-${link.id}"),colors=if(unlinkId==link.id)readableButtonColors()else readableTextButtonColors(),enabled=!reversing&&!LocalBusy.current&&(unlinkId==null||unlinkId==link.id),onClick={
+                        TextButton(modifier=Modifier.testTag(if(unlinkId==link.id)"confirm-unlink"else"unlink-${link.id}").bringIntoViewRequester(confirmation),colors=if(unlinkId==link.id)readableButtonColors()else readableTextButtonColors(),enabled=!reversing&&!LocalBusy.current&&(unlinkId==null||unlinkId==link.id),onClick={
                             unlinkError=null
                             if(unlinkId==link.id)model.execute(reportFailure={!editorScope.isActive||unlinkId!=link.id},onSuccess={unlinkId=null},onFailure={unlinkError=if(arabic)"تعذر إلغاء الربط. حاول مجدداً."else"Could not undo the link. Try again."},failureMessage={if(arabic)"تعذر إلغاء الربط. حاول مجدداً."else"Could not undo the link. Try again."}){CaptureService(model.repo).unlink(link.id)}
                             else unlinkId=link.id

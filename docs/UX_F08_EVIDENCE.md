@@ -30,7 +30,7 @@ original documents, never inferred from displayed totals.
 ## Implemented behavior
 
 Review labels the retained original and its source, then explains that the matcher
-uses the same account, currency and amount within24 hours. It explicitly calls this
+uses the same account, currency and amount within 24 hours. It explicitly calls this
 a suggestion, not proof. The selected record shows its note, exact native amount,
 account and time. Reviewed fields use the existing disclosure pattern when there
 are suggestions; unresolved drafts keep their fields visible. Editing matching
@@ -42,29 +42,48 @@ Undo keeps the source and financial record visible in one details dialog. The
 original link button becomes the explicit confirmation action, with a warning that
 the evidence returns to Review and balances stay unchanged. Cancel/Back restores
 that same control. The existing bring-into-view pattern exposes the confirmation
-at enlarged text. No focus-request workaround or nested confirmation window remains.
+at enlarged text and scrolls the error/retry group into view after a failure. No focus-request workaround or nested confirmation window remains.
 
 ## Evidence
 
-The original normal and200% baselines pass29.162/30.410s across four language/theme
-modes, with unchanged wallet fingerprints. The explanation regression fails on the
-missing Original source label. Green5 design checks pass4/4 at normal76.542s and
-200%75.291s, including invalid amount/date, missing-source retry and explicit consent.
-Green3's separate financial phase passes2/2 in32.100s; test6 enlarged passes2/2 in37.690s
-and measures native48dp confirmation actions. These earlier APK identities remain
-separately scoped in their receipts and do not automatically qualify the focus fix.
+The original normal/200% baselines pass29.162/30.410s across four language/theme
+modes with unchanged wallet fingerprints. The explanation regression fails on
+the missing Original source label. Earlier successful runs retain their original
+APK/source scope and do not qualify later changes automatically.
 
-Focus7 actual TalkBack at200% passes293.468s in four modes with349 real evdev
-requests, unchanged wallets and exact opener focus return. Its ordered native
-readback also passes. Final8's bilingual normal Maestro journey passes99s and
-its full-wallet readback passes; the failed first GUI attempt is retained.
+The pre-fix production APK is integrated16, built after merging latest main
+c6c4cf0a into56bf113d. The only merge conflicts were the raw-evidence attributes
+and dashboard. Both evidence patterns and all155 ticket criteria are preserved.
+Test17 changes only the portrait co-visibility assertion; test18 changes only the
+reader setup route. Both production APKs remain byte-identical to integrated16.
+Their exact source/staged/APK identities are in source-pins-integrated16.json,
+source-pins-layout17.json and source-pins-reader18.json.
 
-Final13 rebuild passes2m31s. The current normal suite passes76/76 in159.832s:
-seven UI methods across four modes and69 evidence/finance/persistence cases.
-There are50 fresh app JVM tests and155 unchanged core reports from the fresh
-baseline, all passing. Lint reports0errors/13warnings. Exact current source/APK
-hashes are in [source pins](evidence/ux-f08-evidence/source-pins-final13.json).
-Current enlarged, reader, GUI, compact-layout and integrated acceptance remain open.
+| Check | Result | Receipt |
+| --- | --- | --- |
+| Integrated build | Success,3m34s | build-integrated16.log |
+| App JVM / unchanged core reports |50/155 pass; core last executed at baseline | jvm-integrated16-app/ and jvm-integrated16-core/ |
+| Lint |0errors,13warnings | lint-integrated16.xml |
+| Native normal, test16 |89/89,436.966s | native-normal16.json |
+| Native200%, test16 |7/7,552.410s | native-large16.json |
+|320dp portrait140%, test16 |2/2,170.002s | native-compact16.json |
+| Compact landscape100%, test17 |2/2,122.957s; actual960x420 PNG | native-landscape17.json and landscape17-display.json |
+| Native confirmation/Cancel bounds |All16 measured actions meet48dp at210dpi; minimum63px | geometry-verification18.json |
+| Actual TalkBack keyboard, test18 |In progress, both fonts and four modes required | talkback-normal18/ and talkback-large18/ |
+| Bilingual Maestro and ordered wallet readbacks |Pending both fonts | maestro-normal18/ and maestro-large18/ |
+
+Every link/cancel/unlink/relink financial readback compares immutable journals,
+accounts and retained originals. Each explicit separate-payment Save adds exactly
+one balanced1250-minor EGP expense. Unlink's injected failure restores the exact
+owned source in finally, proves the complete fingerprint unchanged, and retries
+successfully. A missing original can be retried without posting. Native captures
+precede error/primary visibility assertions, so a testing scroll cannot conceal
+an off-screen retry action.
+
+Selected original before/after screenshots are listed in visual-review.json;
+that receipt distinguishes reviewed originals from all retained captures. The
+continuous crash/event collector spans the final13–18 work; final runtime,
+cold-start,privacy and cleanup qualification remain pending.
 
 ## Retained failures
 
@@ -90,6 +109,37 @@ Current enlarged, reader, GUI, compact-layout and integrated acceptance remain o
 - The first GUI flow assumes the manual record is already visible in a growing
   match list. Scrolling the actual native picker fixes the harness; the99s GUI and
   unchanged-wallet readback pass on the same production APK.
+
+- Final14 tests scrolled error text into view before checking it. Screenshot review
+  showed that the retry action could remain below the viewport. Final15 scrolls the
+  full decision/error group, and the strengthened test captures before asserting
+  both are visible. No testing scroll masks the failure.
+- During the active UX-F08 selection, one dashboard test picks that active ticket
+  as its invalid fixture, then fails on the earlier sole-active invariant instead
+  of its intended unfinished-step check. Final register validation must be rerun
+  after restoring the existing UX-01 selection. No validator rule is weakened.
+
+- Landscape16 runs both methods and retains a1/2 result: the co-visibility check
+  assumed the entire original and primary action fit a short landscape viewport.
+  Test17 limits that additional check to normal portrait; every source/record,
+  decision,48dp and wallet assertion remains. Its exact two-line replacement and
+  unchanged production APKs are checked in layout-oracle17.json.
+- Reader16 reaches its65-key Records navigation bound before Review after repeated
+  synthetic expense fixtures grow the entry list. Its real kernel/focus traces and
+  unchanged-wallet readback remain. Reader18 uses the existing More → Review
+  shortcut and leaves the actual source,decision,checkbox,confirmation and exact
+  Back-focus oracles unchanged.
+
+- Original landscape screenshot review exposes a real product defect after the
+  initial layout methods pass: group-based scrolling can leave Confirm unlink
+  below a short dialog viewport. The stronger native test19 fails on production16
+  in45.655s. Production20 attaches the existing scroll requester to the actual
+  confirmation button. No error/focus/financial oracle is weakened.
+- Normal reader18 passes508.139s in all four modes. Large18 is intentionally
+  interrupted for the landscape fix; its key cleanup and exact-wallet readback
+  pass. Neither result qualifies production20 automatically.1569 QA files are
+  archived before resetting only the dedicated synthetic debug fixture. Earlier
+  preservation is proved before that explicit reset; final20 uses a new epoch.
 
 ## Boundaries
 

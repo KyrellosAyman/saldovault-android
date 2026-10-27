@@ -93,8 +93,8 @@ class EvidenceAccessibilityPhase {
                 runBlocking { repo.setting("language",language);repo.setting("theme",theme) }
                 waitFor("Appearance not loaded") { var ready=false;scenario.onActivity { val state=ViewModelProvider(it)[VaultModel::class.java].state.value;ready=state?.setting("language","en")==language&&state.setting("theme","dark")==theme };ready }
                 val before=runBlocking { repo.fingerprint() }
-                waitFor("Records tab unavailable") { click(text("Records","السجل")) }
-                activate(text("Review inbox","مراجعة المعاملات")+" · 1")
+                waitFor("More tab unavailable") { click(text("More","المزيد")) }
+                activate(text("Review inbox","مراجعة المعاملات"))
                 traverse(text("Original source","المصدر الأصلي"))
                 activate(text("Review details","مراجعة التفاصيل"))
                 waitFor("Reviewed fields not disclosed") { find(automation.rootInActiveWindow){it.text?.contains(text("Actual amount","المبلغ الفعلي"))==true}!=null }
@@ -103,7 +103,7 @@ class EvidenceAccessibilityPhase {
                 activate(text("This was a separate payment","هذه معاملة أخرى مستقلة"))
                 waitFor("Separate-payment state not announced") { focus()?.isChecked==true }
                 key(66);waitFor("Separate-payment state not cleared") { focus()?.isChecked==false }
-                back();waitFor("Records did not return") { find(automation.rootInActiveWindow){it.isEditable}!=null }
+                back();waitFor("Records did not return") { click(text("Records","السجل"))&&find(automation.rootInActiveWindow){it.isEditable}!=null }
                 val search=find(automation.rootInActiveWindow){it.isEditable}!!
                 search.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,android.os.Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,"Manual lunch") })
                 waitFor("Original record unavailable") {

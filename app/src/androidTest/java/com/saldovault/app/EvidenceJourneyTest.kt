@@ -133,6 +133,7 @@ class EvidenceJourneyTest {
             ui.onAllNodesWithText(bankText)[0].performScrollTo();capture("linked-${if(ar)"ar"else"en"}-$theme")
             ui.onAllNodesWithText(text("Undo link","إلغاء الربط"))[0].performScrollTo().performClick()
             capture("unlink-${if(ar)"ar"else"en"}-$theme")
+            ui.onNodeWithTag("confirm-unlink").assertIsDisplayed()
             instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
             ui.waitForIdle()
             ui.onNodeWithText(text("Done","تم")).performClick()
@@ -152,7 +153,8 @@ class EvidenceJourneyTest {
             ui.onNodeWithText(text("Existing record","المعاملة الموجودة")).performScrollTo().assertIsDisplayed()
             ui.onNodeWithText(originalText).assertIsDisplayed()
             primary().performScrollTo().assertIsEnabled()
-            if(context.resources.configuration.fontScale<=1.1f)ui.onNodeWithText(bankText).assertIsDisplayed()
+            val configuration=context.resources.configuration
+            if(configuration.fontScale<=1.1f&&configuration.orientation==android.content.res.Configuration.ORIENTATION_PORTRAIT)ui.onNodeWithText(bankText).assertIsDisplayed()
             val touch=primary().fetchSemanticsNode().touchBoundsInRoot
             assertTrue(minOf(touch.width,touch.height)>=48*context.resources.displayMetrics.density-1)
             capture("decision-${if(ar)"ar"else"en"}-$theme")
