@@ -174,6 +174,8 @@ class TalkBackKeyboardPhase {
                 }
                 fun returnedFromIcons() {
                     waitFor("Icon selection did not return to the originating category editor") { automation.rootInActiveWindow?.let { it.windowId==editorWindow&&named(it,editorTitle)&&!named(it,iconsTitle) }==true }
+                    automation.waitForIdle(500,5000)
+                    alt(KeyEvent.KEYCODE_DPAD_LEFT,true)
                     walkTo(trace){it.windowId==editorWindow&&it.isClickable&&named(it,chooseLabel)}
                     assertEquals(coffeeLabel,focus()!!.stateDescription?.toString())
                 }
