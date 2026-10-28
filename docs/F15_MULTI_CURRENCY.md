@@ -51,8 +51,13 @@ alignment does not establish execution on a 16 KB physical device.
 The final mirror candidate passes 74 selected native regression cases and five
 UI cases at each of normal and 200% text. Real TalkBack and evdev keyboard runs
 pass four language/theme modes at each text size, with 78 acknowledged shortcuts
-and exact financial-state restoration. Connectivity phases verify actual unique
-startup/resume jobs, CONNECTED dispatch, exponential 30-minute backoff, the
+and exact financial-state restoration. The reader and worker scopes are
+candidate20, before the endpoint-only mirror change. Final23 reran all74 selected
+native and both five-case UI matrices; the offline reader journey exercises
+unchanged UI/finance code, not the endpoint.
+
+Connectivity phases verify actual unique startup/resume jobs, CONNECTED
+dispatch, exponential 30-minute backoff, the
 stored 12-hour periodic interval, offline cache preservation and live reconnect.
 Three actual worker-success records accompany the settled periodic cycle. The
 rollover case supplies controlled UTC/Cairo instants without changing the OS
