@@ -1,0 +1,86 @@
+const {chromium}=require('C:/Users/User/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const fs=require('fs');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ const errors=[],requests=[],checks=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>requests.push(r.url()));
+ const ok=(name,value)=>{assert(value,name);checks.push(name)};
+ const url='http://127.0.0.1:18714/features_progress.html';
+ const raw=fs.readFileSync('features_progress.html','utf8');
+ const model=JSON.parse(raw.match(/<script type="application\/json" id="feature-data">([\s\S]*?)<\/script>/)[1]);
+ const tickets=model.features.flatMap(f=>f.tickets);
+ const count=status=>tickets.filter(t=>t.status===status).length;
+ const featureCount=id=>model.features.find(f=>f.id===id).tickets.length;
+ try{
+  await page.goto(url,{waitUntil:'networkidle'});
+  await page.evaluate(()=>document.fonts.ready);
+  ok('27 features render',await page.locator('.feature').count()===27);
+  ok('Canonical tickets render',await page.locator('.ticket').count()===tickets.length);
+  ok('Scoped historical and unfinished counts',await page.locator('#verifiedCount').textContent()===String(count('verified'))&&await page.locator('#openCount').textContent()===String(tickets.length-count('verified')));
+  await page.screenshot({path:'docs/evidence/f14-categories/dashboard-desktop-dark-28.png'});
+  await page.locator('#search').fill('QA-08R1');
+  ok('Search reveals exact ticket and acceptance',await page.locator('.ticket').count()===1&&await page.locator('.ticket[open]').count()===1&&await page.locator('.ticket-body').isVisible());
+  await page.locator('#reset').click();
+  await page.locator('#status').selectOption('blocked');
+  ok('Blocked filter',await page.locator('.ticket').count()===count('blocked'));
+  await page.locator('#status').selectOption('verified');
+  ok('Verified filter',await page.locator('.ticket').count()===count('verified'));
+  await page.locator('#reset').click();
+  await page.locator('#feature').selectOption('F23');
+  ok('Feature filter',await page.locator('.feature').count()===1&&await page.locator('.ticket').count()===featureCount('F23'));
+  await page.reload({waitUntil:'networkidle'});
+  ok('Filter survives reload',await page.locator('#feature').inputValue()==='F23'&&await page.locator('.ticket').count()===featureCount('F23'));
+  await page.locator('#expand').click();
+  ok('Expand all',await page.locator('.ticket[open]').count()===featureCount('F23'));
+  await page.locator('#collapse').click();
+  ok('Collapse all',await page.locator('.feature[open],.ticket[open]').count()===0);
+  await page.locator('#navigation a[href="#F14"]').click();
+  ok('Sidebar clears filters and opens requested feature',await page.locator('#feature').inputValue()==='all'&&await page.locator('#F14').getAttribute('open')!==null);
+  await page.locator('#search').fill('unmatched-zq869');
+  ok('Empty state',await page.locator('.empty').isVisible());
+  await page.locator('#reset').click();
+  await page.locator('#theme').click();
+  ok('Light theme',await page.locator('html').getAttribute('data-theme')==='light');
+  await page.reload({waitUntil:'networkidle'});
+  ok('Theme survives reload',await page.locator('html').getAttribute('data-theme')==='light');
+  await page.locator('#collapse').click();
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await page.screenshot({path:'docs/evidence/f14-categories/dashboard-desktop-light-28.png'});
+  for(const width of [390,760,1024,1440]){
+   await page.setViewportSize({width,height:900});
+   ok('No horizontal overflow at '+width,await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  await page.setViewportSize({width:390,height:900});
+  await page.locator('#feature').selectOption('F23');
+  await page.locator('#expand').click();
+  ok('Expanded narrow layout has no overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.screenshot({path:'docs/evidence/f14-categories/dashboard-narrow-28.png',fullPage:true});
+  await page.locator('#reset').click();
+  await page.setViewportSize({width:1440,height:1000});
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  ok('200 percent text layout has no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.evaluate(()=>document.documentElement.style.fontSize='');
+  await page.locator('#search').fill('QA-08');
+  await page.route('**/features_progress.html',async route=>{
+   const response=await route.fetch();
+   const original=await response.text();
+   await route.fulfill({response,body:original.replace('"working": "','"working": "Refresh verification: ')});
+  });
+  await page.waitForFunction(()=>document.getElementById('workingIdentity').textContent.startsWith('Refresh verification:'),{},{timeout:20000});
+  ok('Saved-data refresh updates without page reload',true);
+  ok('Refresh preserves current filter',await page.locator('#search').inputValue()==='QA-08');
+  await page.unroute('**/features_progress.html');
+  await page.reload({waitUntil:'networkidle'});
+  ok('Reload returns to actual saved data',!(await page.locator('#workingIdentity').textContent()).startsWith('Refresh verification:'));
+  ok('No JavaScript errors',errors.length===0);
+  ok('No remote asset or API requests',requests.every(u=>u.startsWith('http://127.0.0.1:18714/')));
+  const links=await page.locator('a[href]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')).filter(h=>/^(docs|app|core|scripts|\.maestro)\//.test(h)));
+  for(const link of new Set(links)){const response=await page.request.get(new URL(link,url).href);assert(response.ok(),link)}
+  ok('Visible local evidence links resolve',true);
+  fs.writeFileSync('docs/evidence/f14-categories/dashboard-browser-result-28.json',JSON.stringify({timestamp:new Date().toISOString(),browser:await browser.version(),checks,errors,features:27,tickets:tickets.length},null,2)+'\n');
+  console.log(JSON.stringify({passed:checks.length,checks},null,2));
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

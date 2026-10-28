@@ -47,15 +47,16 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
   <section id="features" aria-label="Features and acceptance tickets"></section>
   <footer class="footer"><p id="updated"></p><p id="connection" role="status">Loading saved progress…</p><p>This is an evidence register, not an editable completion checklist. Status changes belong in the saved data after the work is checked. Filters, theme and expanded sections are saved on this browser. The local preview checks for file updates every 15 seconds.</p><details><summary>Scope rules and constraints</summary><ul id="constraints"></ul></details><details><summary>Explicitly outside the current delivery</summary><ul id="exclusions"></ul></details><details><summary>Sources and status definitions</summary><ul id="sources"></ul><p>Verified means the ticket's stated outcome was demonstrated on its named build. Needs verification means implementation/evidence exists but the complete current acceptance is open. Queued is planned work, not an assertion that code is missing. Open findings preserve observed failures without assuming a cause. External blockers cannot be closed by emulator tests. Rejected experiments are finished research, not adopted product improvements.</p></details></footer>
 </main></div>
-<script type="application/json" id="feature-data">{
+<script type="application/json" id="feature-data">
+{
   "schema": 1,
-  "updatedAt": "2026-10-28T01:54:23.462794+00:00",
+  "updatedAt": "2026-10-28T04:31:22.345342+00:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "Development25 candidate: F02 verified in scope; UX-01 remains open",
-  "currentTicket": "UX-F14",
+  "working": "F14 actionable tickets verified in debug emulator scope; QA-08R1 blocked. Development25 candidate: F02 verified in scope; UX-01 remains open",
+  "currentTicket": "UX-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "F14: functional tickets, eight TalkBack modes, enlarged errors and guarded OS GUI/process journeys pass in scope. Final normal matrix6/9 remains under diagnosis; integrate concurrent F02 main changes before final acceptance. QA-08R1 remains blocked.",
+    "F14 actionable work finished: six scoped tickets verified; QA-08R1 blocked because its original failing state is unavailable. Current native matrices, eight actual TalkBack modes/428 exact shortcuts, OS Save/cold exact-wallet readback,222 JVM scope and lint0errors18warnings pass. UX-01 retains the prior main selection; no whole-feature or release completion claim.",
     "F02 has all six tickets verified in their recorded emulator scopes. Final native, bilingual GUI, visual, consumer packaging and exact state evidence is in acceptance49. UX-01 returns as the previously selected unfinished ticket; no additional UX-01 work is started here.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
     "UX-F04 has bounded first-launch design acceptance: language choice, individual optional access and nearby retry guidance.21 successful native invocations,2 actual setup/cold GUI flows,8 final TalkBack keyboard modes and exact1234minorEUR opening/seed preservation pass.206 JVM tests;lint0errors15warnings. The exact shell UI-dump crash and other failed controls stay retained; physical/signed/full lifecycle and final gates remain open. This requested feature is finished within that scope; UX-01 retains its prior selection.",
@@ -941,7 +942,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-01",
           "title": "Audit every page and dialog in the native APK",
-          "status": "review",
+          "status": "active",
           "accept": [
             "Capture English/Arabic, dark/light and normal/enlarged fonts for every page and dialog, including selected, disabled, empty, loading and error states.",
             "Fix clipping, excessive spacing, duplicate headings and contrast problems without shrinking text or disabling font scaling."
@@ -1972,7 +1973,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F14",
       "name": "Categories, icons and personal vocabulary",
-      "implementation": "Hierarchy, images and vocabulary verified in scope; final category UX under test",
+      "implementation": "Six tickets verified in declared emulator scopes; historical save-timeout diagnosis blocked",
       "code": "app/src/main/java/com/saldovault/app/CategoryStudio.kt",
       "summary": "Practical unlimited custom categories with hierarchy, bilingual aliases, original bundled icons, emoji and safe images.",
       "tickets": [
@@ -2278,7 +2279,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F14",
           "title": "Refine categories UI and journeys",
-          "status": "active",
+          "status": "verified",
           "accept": [
             "Use a compact searchable tree with a consistent licensed icon/emoji/image preview.",
             "Combine name/icon/color basics in one editor; disclose aliases/archive details and keep errors inline.",
@@ -2297,21 +2298,37 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             },
             {
               "id": "UX-F14.2",
-              "status": "active",
+              "status": "verified",
               "check": "Use a compact searchable tree with a consistent licensed icon/emoji/image preview. Combine name/icon/color basics in one editor; disclose aliases/archive details and keep errors inline. Change one surface at a time using existing native components.",
               "evidence": [
                 "docs/evidence/f14-categories/ux-landscape09.json",
                 "docs/evidence/f14-categories/reader-normal04/summary.json",
                 "docs/evidence/f14-categories/reader-large01/summary.json",
                 "docs/evidence/f14-categories/validation-large02.json",
-                "docs/evidence/f14-categories/os-new01/receipt.json"
+                "docs/evidence/f14-categories/os-new01/receipt.json",
+                "docs/evidence/f14-categories/final-large24.json",
+                "docs/evidence/f14-categories/final-compact25.json",
+                "docs/evidence/f14-categories/final-landscape25.json",
+                "docs/evidence/f14-categories/final-domain25.json"
               ]
             },
             {
               "id": "UX-F14.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f14-categories/acceptance-final27.json",
+                "docs/evidence/f14-categories/final-parent25.json",
+                "docs/evidence/f14-categories/final-photo25.json",
+                "docs/evidence/f14-categories/reader-normal27/acceptance.json",
+                "docs/evidence/f14-categories/reader-large27/acceptance.json",
+                "docs/evidence/f14-categories/os-final27/receipt.json",
+                "docs/evidence/f14-categories/final-owning27.json",
+                "docs/evidence/f14-categories/postflight-before-owning27.json",
+                "docs/evidence/f14-categories/postflight-diagnostics27.json",
+                "docs/evidence/f14-categories/visual-review24.json",
+                "docs/evidence/f14-categories/review-final27.json"
+              ]
             }
           ],
           "evidence": [
@@ -2343,9 +2360,44 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/f14-categories/final-normal01.json",
             "docs/evidence/f14-categories/integrated-validation13.json",
             "docs/evidence/f14-categories/integrated-normal13.json",
-            "docs/evidence/f14-categories/progress-main-merge01.json"
+            "docs/evidence/f14-categories/progress-main-merge01.json",
+            "docs/evidence/f14-categories/integrated-normal15.json",
+            "docs/evidence/f14-categories/integrated-large15.json",
+            "docs/evidence/f14-categories/integrated-large16.json",
+            "docs/evidence/f14-categories/integrated-large17.json",
+            "docs/evidence/f14-categories/picker-fixtures18.json",
+            "docs/evidence/f14-categories/final-large18.json",
+            "docs/evidence/f14-categories/final-compact18.json",
+            "docs/evidence/f14-categories/final-landscape18.json",
+            "docs/evidence/f14-categories/actions-probe19.json",
+            "docs/evidence/f14-categories/dialog-ime-probe21.json",
+            "docs/evidence/f14-categories/save-ime-probe20.json",
+            "docs/evidence/f14-categories/final-large21.json",
+            "docs/evidence/f14-categories/whole-field-red22.json",
+            "docs/evidence/f14-categories/final-batch21.json",
+            "docs/evidence/f14-categories/whole-field-green24.json",
+            "docs/evidence/f14-categories/final-large24.json",
+            "docs/evidence/f14-categories/final-validation24.json",
+            "docs/evidence/f14-categories/final-compact24.json",
+            "docs/evidence/f14-categories/final-compact25.json",
+            "docs/evidence/f14-categories/final-landscape25.json",
+            "docs/evidence/f14-categories/final-large-survey25.json",
+            "docs/evidence/f14-categories/final-domain25.json",
+            "docs/evidence/f14-categories/visual-review24.json",
+            "docs/evidence/f14-categories/final-parent25.json",
+            "docs/evidence/f14-categories/final-photo25.json",
+            "docs/evidence/f14-categories/reader-normal25/summary.json",
+            "docs/evidence/f14-categories/reader-normal27/acceptance.json",
+            "docs/evidence/f14-categories/reader-large27/acceptance.json",
+            "docs/evidence/f14-categories/acceptance-final27.json",
+            "docs/evidence/f14-categories/os-final27/receipt.json",
+            "docs/evidence/f14-categories/final-owning27.json",
+            "docs/evidence/f14-categories/postflight-before-owning27.json",
+            "docs/evidence/f14-categories/postflight-diagnostics27.json",
+            "docs/evidence/f14-categories/review-final27.json"
           ],
-          "note": "All16 enlarged inline cases now pass, as do OS-input Save/revisit, two bilingual image Saves and actual draft process death with exact cold-wallet restoration. Eight real TalkBack modes pass. Final normal matrix6/9: two non-scrollable visible-control harness failures and one disclosure-expansion failure before recreation remain under diagnosis. Main advanced with F02 shared UI changes; integrate and validate the combined candidate before delivery. Historical QA08 stays blocked. Merged candidate build13 passes222 JVM cases and lint0errors18warnings; current normal native validation is running. The first host invocation used the wrong runner component and ran0tests, retained as integrated-normal13."
+          "note": "Current production24 passes enlarged11/11, compact6/6, landscape6/6, updated200% survey1/1, normal/domain/shared34/34 and both affected chooser callers1/1 in four modes each. Actual normal/200% reader passes eight modes with220/208 exact hardware shortcuts, vector/emoji selection, disclosure, cancellation/focus return and exact full-wallet restoration. Actual OS Save/revisit and cold-process independent readback preserve both names/icon and restore the full original wallet. Unchanged20-second owning oracle passes1/1 in11.253s. All failed controls remain retained; no historical QA08 cause fix claimed.",
+          "scope": "Unpublished0.1.0-dev.25 debug; production57ffe209 and reader/testde481354, owned API36 x86_64/4KB synthetic wallet. EN/AR light/dark, normal/200%, compact320dp140%, landscape140%, actual TalkBack hardware keyboard and OS Save/cold readback. Physical/audio/signed-release and whole-app gates independent."
         }
       ],
       "simplify": "Make category organization fast and personal.",
@@ -6273,7 +6325,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
       "Do not launch parallel agents, new worktrees or services merely to render this plan. Live Google and unavailable hardware remain explicit gates; no current status is upgraded by a dependency diagram."
     ]
   }
-}</script>
+}
+</script>
 <script>
 'use strict';
 const statuses={verified:'Verified in scope',active:'In progress',review:'Needs verification',queued:'Queued',blocked:'External blocker',finding:'Open finding',rejected:'Closed experiment'};
