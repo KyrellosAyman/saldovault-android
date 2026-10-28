@@ -50,13 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T09:07:25+03:00",
+  "updatedAt": "2026-10-28T10:51:17+03:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "F03 / A11Y-02: verify combined category/accessibility keyboard, scaling and touch behavior",
-  "currentTicket": "A11Y-02",
+  "working": "F03 / A11Y-03: verify actual chart contrast, stored colors and system-theme changes",
+  "currentTicket": "A11Y-03",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "F03 scaling and keyboard work remains active while integrating category main38cb6e6c. Shared-dialog repair154 passes its isolated scope; combined source acceptance remains pending.",
+    "F03 A11Y02 verified in API36 debug scope after26 current native runs. A11Y03 actual contrast/system-theme work is selected; UX-F03 and final reader/release gates remain open.",
     "F14 actionable work finished: six scoped tickets verified; QA-08R1 blocked because its original failing state is unavailable. Current native matrices, eight actual TalkBack modes/428 exact shortcuts, OS Save/cold exact-wallet readback,222 JVM scope and lint0errors18warnings pass. UX-01 retains the prior main selection; no whole-feature or release completion claim.",
     "F02 has all six tickets verified in their recorded emulator scopes. Final native, bilingual GUI, visual, consumer packaging and exact state evidence is in acceptance49. UX-01 returns as the previously selected unfinished ticket; no additional UX-01 work is started here.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
@@ -1824,7 +1824,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F03",
       "name": "Accessibility, themes and typography",
-      "implementation": "Accessibility audit verified; adaptive scaling and keyboard layouts in progress",
+      "implementation": "Accessibility and adaptive scaling verified; contrast and system-theme checks in progress",
       "code": "app/src/main/java/com/saldovault/app/Ui.kt",
       "summary": "Black with restrained gold, premium light surfaces, readable category accents, bundled fonts and usable controls.",
       "tickets": [
@@ -1953,7 +1953,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "A11Y-02",
           "title": "Verify scaling through 200% and compact widths",
-          "status": "active",
+          "status": "verified",
           "accept": [
             "Review normal, 140% and 200% fonts with long labels, keyboards, dialogs and charts.",
             "Preserve font scaling and readable text; measure actual touch targets rather than only painted bounds."
@@ -1980,12 +1980,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
                 "docs/evidence/accessibility/whole-label-compact79/result.json",
                 "docs/evidence/accessibility/layout-compact80/result.json",
                 "docs/evidence/accessibility/layout-compact80/page-layout.json",
-                "docs/evidence/accessibility/font-matrix-acceptance136.json"
+                "docs/evidence/accessibility/font-matrix-acceptance136.json",
+                "docs/evidence/accessibility/a11y02-acceptance169.json"
               ]
             },
             {
               "id": "A11Y-02.2",
-              "status": "active",
+              "status": "verified",
               "check": "Open each editor with the keyboard; verify focused field and primary/cancel actions remain reachable",
               "evidence": [
                 "docs/evidence/accessibility/editor-double65/result.json",
@@ -1994,19 +1995,21 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
                 "docs/evidence/accessibility/editor-compact83/editor-last-observation.txt",
                 "docs/evidence/accessibility/editor-landscape84/result.json",
                 "docs/evidence/accessibility/editor-landscape92/result.json",
-                "docs/evidence/accessibility/editor-landscape92/editor-last-observation.txt"
+                "docs/evidence/accessibility/editor-landscape92/editor-last-observation.txt",
+                "docs/evidence/accessibility/a11y02-acceptance169.json"
               ]
             },
             {
               "id": "A11Y-02.3",
-              "status": "active",
+              "status": "verified",
               "check": "Measure actual 48dp touch bounds and verify scrolling without disabling font scaling",
               "evidence": [
-                "docs/evidence/accessibility/calendar-compact75/result.json"
+                "docs/evidence/accessibility/calendar-compact75/result.json",
+                "docs/evidence/accessibility/touch-label-controls165.json"
               ]
             }
           ],
-          "note": "133 page/font matrix passes9/9 (540 views/11160 text/6516 touch).145 core editors pass three200%viewports in147 (540 fields); header return146 passes four modes. Nested compact147/isolated151 reproduce dialog inset/layout feedback before bounds.153 bases compact mode on stable screen/IME visibility; unchanged-test154 passes all four reversal modes22.507s, full field/native48dp actions/Cancel and automatic cleanup. Original before/after reviewed. Main38cb6e6c merge and remaining current matrix/font/calibration checks stay pending. All completed runs retain full wallet441e8bce and restored device settings.",
+          "note": "Current156 merged acceptance:157 matrix17/17 and159 affected category9/9 pass,1440 editor/primary records. All200% viewport profiles, normal/140% core fonts, real IME/OSCancel,48dp/disjoint touch bounds, whole labels and negative calibration pass. Category follow-ups cover compact/landscape search+invalidSave, all three font touch controls, disclosure/recreation and tree/empty state. Exact full wallet441e8bce and device restoration pass every run. Paired151/154 proves stable dialog-mode repair. Prior133 page/font9/9 retains source scope; final reader/release gates remain separate.",
           "evidence": [
             "docs/evidence/accessibility/editor-landscape105/result.json",
             "docs/evidence/accessibility/editor-landscape105/editor-layout.json",
@@ -2054,13 +2057,47 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/accessibility/reversal-compact151/result.json",
             "docs/evidence/accessibility/reversal-compact154/result.json",
             "docs/evidence/accessibility/reversal-paired154.json",
-            "docs/evidence/accessibility/selected-originals149.json"
-          ]
+            "docs/evidence/accessibility/selected-originals149.json",
+            "docs/evidence/accessibility/category-cleanup156.json",
+            "docs/evidence/accessibility/matrix157.json",
+            "docs/evidence/accessibility/nested-c-157/result.json",
+            "docs/evidence/accessibility/core-c-157/result.json",
+            "docs/evidence/accessibility/core-n-157/result.json",
+            "docs/evidence/accessibility/core-l-157/result.json",
+            "docs/evidence/accessibility/nested-n-157/result.json",
+            "docs/evidence/accessibility/nested-l-157/result.json",
+            "docs/evidence/accessibility/inline-c-157/result.json",
+            "docs/evidence/accessibility/inline-n-157/result.json",
+            "docs/evidence/accessibility/inline-l-157/result.json",
+            "docs/evidence/accessibility/pages-c-157/result.json",
+            "docs/evidence/accessibility/pages-n-157/result.json",
+            "docs/evidence/accessibility/pages-l-157/result.json",
+            "docs/evidence/accessibility/calendar-final157/result.json",
+            "docs/evidence/accessibility/labels-final157/result.json",
+            "docs/evidence/accessibility/calibration-final157/result.json",
+            "docs/evidence/accessibility/core-normal100-157/result.json",
+            "docs/evidence/accessibility/scaling-current-matrix167.json",
+            "docs/evidence/accessibility/touch-label-controls165.json",
+            "docs/evidence/accessibility/normal-original166.json",
+            "docs/evidence/accessibility/category-matrix159.json",
+            "docs/evidence/accessibility/cat-key-c159/result.json",
+            "docs/evidence/accessibility/cat-edit-c159/result.json",
+            "docs/evidence/accessibility/cat-key-l159/result.json",
+            "docs/evidence/accessibility/cat-edit-l159/result.json",
+            "docs/evidence/accessibility/cat-touch100159/result.json",
+            "docs/evidence/accessibility/cat-touch140159/result.json",
+            "docs/evidence/accessibility/cat-touch200159/result.json",
+            "docs/evidence/accessibility/cat-vocab-c159/result.json",
+            "docs/evidence/accessibility/cat-tree-c159/result.json",
+            "docs/evidence/accessibility/a11y02-acceptance169.json",
+            "docs/evidence/accessibility/category-error-originals168.json"
+          ],
+          "scope": "API36/x86_64 debug synthetic emulator, EN/AR dark/light; normal/140%/200% text, compact320dp and landscape. No acoustic/physical or release acceptance inferred."
         },
         {
           "id": "A11Y-03",
           "title": "Check contrast, custom colors and system theme",
-          "status": "review",
+          "status": "active",
           "accept": [
             "Check every text/control state and chart in dark, light and changing system themes, including native expanded choices.",
             "Retain original color choices while ensuring readable display tones and non-color status labels."
@@ -2068,7 +2105,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "A11Y-03.1",
-              "status": "queued",
+              "status": "active",
               "check": "Measure text/control/chart contrast for both themes including selected, disabled and error states",
               "evidence": []
             },

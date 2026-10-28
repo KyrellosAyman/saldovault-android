@@ -1,0 +1,23 @@
+{
+  "scope": "Mock host-controller failure controls only. No emulator commands, native test, wallet check or screenshot acceptance is claimed.",
+  "controls": [
+    {
+      "control": "native timeout plus export drift",
+      "expectedNativeExceptionCaught": true,
+      "nightRestoreCalls": 2,
+      "finalNight": "no",
+      "finalFont": "1.0",
+      "deviceCalls": 0
+    },
+    {
+      "control": "night drift during export",
+      "expectedNativeExceptionCaught": false,
+      "nightRestoreCalls": 2,
+      "finalNight": "no",
+      "finalFont": "1.0",
+      "deviceCalls": 0
+    }
+  ],
+  "precedingControls": "Initial161/162 controls rejected the host cleanup: export occurred inside the outer finally, while second restoration was outside it and skipped when native instrumentation raised.163 moves the second pass into export finally and passes both controls.",
+  "helperSha256": "04cacd815683db17ecc0d19dcabb956d94e792b8c6403774d7881eb822b46f46"
+}
