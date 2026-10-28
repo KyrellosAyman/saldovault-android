@@ -24,7 +24,7 @@ import java.util.UUID
     var note by rememberSaveable { mutableStateOf(original?.note?:"") }
     var date by rememberSaveable { mutableStateOf(original?.occurredAt?.atZone(zone)?.toLocalDate()?.toString()?:LocalDate.now(zone).toString()) }
     var tags by rememberSaveable { mutableStateOf(original?.let { s.tags(it.id).joinToString(", ") }?:"") };var reason by rememberSaveable { mutableStateOf("") }
-    var saveError by rememberSaveable { mutableStateOf<String?>(null) };val arabic=LocalArabic.current
+    var saveError by rememberSaveable { mutableStateOf<String?>(null) };val arabic by rememberUpdatedState(LocalArabic.current)
     var encoded by rememberSaveable { mutableStateOf(JSONArray((original?.postings?.filter { p->s.accounts.any { it.id==p.accountId&&it.type=="EXPENSE" } }?.map { p->(s.categoryRows().first { "${it.id}:${p.currency}"==p.accountId }.id) to BigDecimal.valueOf(p.signedMinor,2).toPlainString() }?:listOf("food" to "","transport" to "")).map { (category,amount)->JSONObject().put("id",UUID.randomUUID().toString()).put("category",category).put("amount",amount) }).toString()) }
     val parts=JSONArray(encoded).objects();val operationKey=rememberSaveable { UUID.randomUUID().toString() }
     val currency=Currency.valueOf(s.accounts.firstOrNull { it.id==account }?.currency?:"EGP")
@@ -46,7 +46,7 @@ import java.util.UUID
         } }
         OutlinedButton(colors=readableOutlinedButtonColors(),enabled=parts.size<100,onClick={val rows=JSONArray(encoded);rows.put(JSONObject().put("id",UUID.randomUUID().toString()).put("category",s.categoryRows().firstOrNull { it.archivedAt==null }?.id?:"food").put("amount",""));encoded=rows.toString();saveError=null}){Text(tr("Add category part","إضافة جزء لفئة"))}
         runCatching { parts.fold(0L){n,p->Math.addExact(n,Money.parse(p.getString("amount"),currency).minor)} }.getOrNull()?.let { Text(tr("One total debit: ","إجمالي خصم واحد: ")+money(it,currency)) }
-        Field(tr("Merchant or note","التاجر أو ملاحظة"),note,{note=it;saveError=null});Field(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it;saveError=null});Field(tr("Tags · optional · comma separated","وسوم · اختياري · مفصولة بفاصلة"),tags,{tags=it;saveError=null})
+        Field(tr("Merchant or note","التاجر أو ملاحظة"),note,{note=it;saveError=null});DateField(tr("Date · YYYY-MM-DD","التاريخ · سنة-شهر-يوم"),date,{date=it;saveError=null});Field(tr("Tags · optional · comma separated","وسوم · اختياري · مفصولة بفاصلة"),tags,{tags=it;saveError=null})
         if(original!=null)Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it;saveError=null})
         Caption(tr("All category parts and the account debit save together. Correcting retains the original and its evidence.","تُحفظ كل الأجزاء وخصم الحساب معاً. يحتفظ التصحيح بالأصل ودليله."))
     }

@@ -1,0 +1,116 @@
+{
+  "at": "2026-10-28T00:33:59.226353+00:00",
+  "ticket": "UX-F02",
+  "scope": "Evidence-only review of category42 and date40 at landscape640x320dp,140% font,EN/AR dark/light on the dedicated synthetic debug emulator. No whole-feature acceptance.",
+  "verdict": "pass within the stated error/action and date-field scope",
+  "viewport": {
+    "pixels": [
+      960,
+      480
+    ],
+    "configurationDp": [
+      640,
+      320
+    ],
+    "density": 1.5,
+    "fontScale": 1.4
+  },
+  "sourcePins": {
+    "receipt": "candidate42-source.json",
+    "selectedSourcesMatch": [
+      "app/src/androidTest/java/com/saldovault/app/DirectionPresentationTest.kt",
+      "app/src/androidTest/java/com/saldovault/app/LedgerActionLayoutTest.kt",
+      "app/src/main/java/com/saldovault/app/Editors.kt",
+      "app/src/main/java/com/saldovault/app/Ui.kt"
+    ]
+  },
+  "category42": {
+    "runner": "landscape42.json",
+    "runnerPassed": 1,
+    "caseReceipt": "landscape42-originals/category/57981208-result.json",
+    "cases": 16,
+    "kinds": [
+      "empty",
+      "duplicate",
+      "arabic-duplicate",
+      "color"
+    ],
+    "allErrorsCompleteAndFullyVisibleByOwningBoundsCheck": true,
+    "allErrorsCorrectlyAttributed": true,
+    "allPerCaseFingerprintsUnchanged": true,
+    "physicalEntryTaps": 16,
+    "physicalInvalidSaveTaps": 16,
+    "saveCancelBounds": 32,
+    "allActionsFullyVisibleNativeAndCompose": true,
+    "allActionsTouchAtLeast48dp": true,
+    "minimumTouchWidthPixels": 87,
+    "minimumTouchHeightPixels": 72,
+    "allActionObservationsImeAbsent": true,
+    "rawDiagnostics": {
+      "actualLinesFitFalse": 8,
+      "falseModes": "All Arabic cells; raw line coordinates extend beyond the reported text size. No claim that this diagnostic passes.",
+      "paragraphOverflowTrue": 16,
+      "acceptanceBasis": "The owning test checks complete unellipsized text and visible bounds covering reported text size; representative original pixels were independently viewed."
+    }
+  },
+  "date40": {
+    "runner": "landscape40.json",
+    "owningDateMethodPassed": true,
+    "batchPassed": false,
+    "caseReceipt": "landscape40-originals/direction/direction/dateEntryNormalizesKeyboardDigitsWithoutChangingNotesOrSaving/observations.json",
+    "orderedGlyphObservations": 20,
+    "fullBoundsObservations": 12,
+    "dateFields": 4,
+    "saveCancelActions": 8,
+    "allFullBoundsAndActionsPass": true,
+    "arabicVisibleFieldHeightPixels": 135,
+    "arabicFullFieldHeightPixels": 135,
+    "visuallyReviewedMiddleEditInAllFourModes": true,
+    "nativeMethodAlsoAsserts": "Exact raw Arabic/Persian input, middle-edit raw selection and mixed note preservation; no Save invoked.",
+    "independentWalletReadback": "wallet-after-landscape40.json"
+  },
+  "additionalRunnerOnly": "landscape-final42.json completed all three selected Direction methods; this review does not substitute date40 metric originals for uninspected final42 originals.",
+  "reviewedOriginals": [
+    {
+      "path": "landscape42-originals/category/57981208-en-dark-empty.png",
+      "sha256": "616f97194f24eaf8fdbec6ef861260562d46754beded45da84d913269fa24323"
+    },
+    {
+      "path": "landscape42-originals/category/57981208-en-light-arabic-duplicate.png",
+      "sha256": "76ef85c8a48b64767fc2185c0ea9a286f73dbd6770e0a9484b6213e4ed5d5757"
+    },
+    {
+      "path": "landscape42-originals/category/57981208-ar-dark-duplicate.png",
+      "sha256": "f61cb4d8b9c54be986667958a98a9f49c7bc48edb1874c5298db87dcc08f7e9d"
+    },
+    {
+      "path": "landscape42-originals/category/57981208-ar-light-color.png",
+      "sha256": "669dd880d6f1912ba4af21bd47602f8f2d84d75eed37bbe5098ab208aed4ac0a"
+    },
+    {
+      "path": "landscape40-originals/direction/direction/dateEntryNormalizesKeyboardDigitsWithoutChangingNotesOrSaving/en-dark-middle-date.png",
+      "sha256": "4914ab2117662478117c456302a9b91c4a398f48e1a8d2a3587702a142a1fa52"
+    },
+    {
+      "path": "landscape40-originals/direction/direction/dateEntryNormalizesKeyboardDigitsWithoutChangingNotesOrSaving/en-light-middle-date.png",
+      "sha256": "093c5847a97deb38bf535b2a62c7da044cdc8899ca4fb7713643ba1872f8b84f"
+    },
+    {
+      "path": "landscape40-originals/direction/direction/dateEntryNormalizesKeyboardDigitsWithoutChangingNotesOrSaving/ar-dark-middle-date.png",
+      "sha256": "6575f4aa630d28d761e6ece577f4ea1c3871d6a9dfda04c9efc1c2d2830be91f"
+    },
+    {
+      "path": "landscape40-originals/direction/direction/dateEntryNormalizesKeyboardDigitsWithoutChangingNotesOrSaving/ar-light-middle-date.png",
+      "sha256": "ea9854c7b1bcc33c3899cde034fc0779f36fd68b5b3f806a8c215bac51362c7a"
+    }
+  ],
+  "qualifications": [
+    "Category captures intentionally show the error after scrolling. Partial preceding fields in these frames do not establish that those fields are unreachable. No complete-form pass or new category-field defect is inferred.",
+    "Date scope is the scrolled date field and fixed Save/Cancel after IME closure; offscreen neighbouring fields are not claimed visible.",
+    "Earlier category39/40 fixture failures and date39 clipping remain retained; their historical batch failures are not relabelled as passes.",
+    "Category42 per-case preservation and successful guarded teardown are covered by its completed native method; no later independent wallet readback is inferred here.",
+    "Compact42, chart-series originals, guarded Maestro, reader, final build/lint and integration acceptance are outside this review.",
+    "No physical device, signed/minified runtime, release or whole-feature approval."
+  ],
+  "release_authorized": false
+}

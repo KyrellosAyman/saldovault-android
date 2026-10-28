@@ -48,6 +48,10 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.text.input.ImeAction
@@ -180,7 +184,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
 @Composable internal fun Caption(text:String)=Text(text,fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
 @Composable internal fun Notice(text:String)=SurfaceCard { Text(text,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant) }
 @Composable internal fun SurfaceCard(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit)=Card(shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)}
-@Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1,error:String?=null,leftToRight:Boolean=false,minLines:Int=lines) {
+@Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1,error:String?=null,leftToRight:Boolean=false,visualTransformation:VisualTransformation=VisualTransformation.None,minLines:Int=lines) {
     val keyboard=LocalSoftwareKeyboardController.current
     val errorTarget=remember { BringIntoViewRequester() }
     val fieldTarget=remember { BringIntoViewRequester() }
@@ -195,9 +199,14 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
             autoCorrectEnabled=if(password)false else null,
             imeAction=if(lines==1)ImeAction.Done else ImeAction.Default),
         keyboardActions=KeyboardActions(onDone={keyboard?.hide()}),
-        visualTransformation=if(password)PasswordVisualTransformation()else androidx.compose.ui.text.input.VisualTransformation.None,
+        visualTransformation=if(password)PasswordVisualTransformation()else visualTransformation,
         colors=OutlinedTextFieldDefaults.colors(focusedTextColor=MaterialTheme.colorScheme.onSurface,unfocusedTextColor=MaterialTheme.colorScheme.onSurface,focusedLabelColor=MaterialTheme.colorScheme.primary,unfocusedLabelColor=MaterialTheme.colorScheme.onSurfaceVariant,cursorColor=MaterialTheme.colorScheme.primary))
 }
+
+// Keep IME input intact: rewriting Arabic digits restarts Gboard's numeric layout.
+private val dateVisualTransformation=VisualTransformation { text->TransformedText(AnnotatedString(Digits.normalize(text.text)),OffsetMapping.Identity) }
+@Composable internal fun DateField(label:String,value:String,onChange:(String)->Unit)=
+    Field(label,value,onChange,leftToRight=true,visualTransformation=dateVisualTransformation)
 
 @Composable internal fun Choice(label:String,value:String,options:List<Pair<String,String>>,onChange:(String)->Unit) {
     val focus=remember { FocusRequester() }
@@ -312,7 +321,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     }
     if(period=="total")SurfaceCard { Caption(tr("Net worth · current rates","صافي الثروة · بالأسعار الحالية"));val value=s.currentValuation(main);Text(money(value.total.minor,main),fontSize=24.sp);if(!value.complete)Text(tr("Incomplete · exchange rates unavailable","غير مكتمل · أسعار الصرف غير متاحة"),color=MaterialTheme.colorScheme.error);s.latestFx()?.let { Caption(it.provider+" · "+it.effectiveAt.toString()) } }
     else {
-        val shown=current.filter { (period!="calendar"||it.occurredAt.atZone(s.homeZone()).dayOfMonth==day)&&(it.note.contains(search,ignoreCase=true)||s.tags(it.id).any { tag->tag.contains(search,ignoreCase=true) }) }
+        val shown=current.filter { (period!="calendar"||it.occurredAt.atZone(s.homeZone()).dayOfMonth==day)&&(it.note.contains(search,ignoreCase=true)||entryDisplayNote(it,LocalArabic.current).contains(search,ignoreCase=true)||s.tags(it.id).any { tag->tag.contains(search,ignoreCase=true) }) }
         if(shown.isEmpty())Caption(tr("No entries for this period.","لا توجد معاملات لهذه الفترة."))
         if(period=="weekly")shown.groupBy { it.occurredAt.atZone(s.homeZone()).toLocalDate().with(java.time.temporal.TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) }.forEach { (date,rows)->SurfaceCard{Text(date.toString());Text(tr("Expenses: ","المصروفات: ")+money(report(s,rows,"EXPENSE",main).first,main));Caption("${rows.size} "+tr("entries","معاملات"))} }
         else if(period=="monthly")StatisticsPage(s,current)
@@ -334,8 +343,8 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
                         Text(s.accounts.first { it.id==p.accountId }.name,style=MaterialTheme.typography.bodyMedium)
                     }
                 }
-                Caption(listOfNotNull(category?.let { categoryName(it,LocalArabic.current) },e.occurredAt.atZone(s.homeZone()).toLocalDate().toString()).joinToString(" · "))
-                Text(e.note.ifBlank { e.kind.name },style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Caption(listOfNotNull(category?.let { categoryName(it,LocalArabic.current) },"\u2066${e.occurredAt.atZone(s.homeZone()).toLocalDate()}\u2069").joinToString(" · "))
+                Text(entryDisplayNote(e,LocalArabic.current),style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
         }
     }

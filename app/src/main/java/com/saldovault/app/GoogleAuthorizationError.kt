@@ -14,48 +14,111 @@ internal fun googleAuthorizationMessage(code:Int?,cancelled:Boolean,arabic:Boole
 }
 internal fun recoverySecretError(secret:String,arabic:Boolean):String? = if(secret.length>=12)null else if(arabic)"اكتب سر استعادة من ١٢ حرفاً على الأقل."else"Enter a recovery secret of at least 12 characters."
 
-internal fun operationFailureMessage(raw:String?,arabic:Boolean):String = when {
-    arabic&&raw=="Statement date cannot be in the future."->"لا يمكن أن يكون تاريخ الكشف في المستقبل."
-    arabic&&raw=="Due date must be after the statement date."->"يجب أن يكون تاريخ الاستحقاق بعد تاريخ الكشف."
-    arabic&&raw=="Use a non-negative statement balance and a minimum no greater than that balance."->"أدخل رصيد كشف غير سالب وحداً أدنى لا يتجاوز هذا الرصيد."
-    arabic&&raw=="Repayment details changed. Cancel and review the allocation again."->"تغيرت بيانات السداد. ألغِ العملية وراجع التخصيص مجدداً."
-    arabic&&raw=="Choose a confirmed card repayment"->"اختر سداداً مؤكداً للبطاقة."
-    arabic&&raw=="This payment is already allocated"->"خُصص هذا السداد بالفعل. اختر سداداً آخر."
-    arabic&&raw=="Undo excess statement allocations before reducing this balance"->"ألغِ التخصيصات الزائدة قبل تخفيض رصيد الكشف."
-    raw=="Personal icon is missing"->trDeviceMessage(arabic,"Choose your personal image again.","اختر صورتك الشخصية مجدداً.")
-    raw=="Category identity conflicts with existing data"->trDeviceMessage(arabic,"This category conflicts with existing data. No changes were saved.","تتعارض هذه الفئة مع بيانات موجودة. لم تُحفظ أي تغييرات.")
-    raw=="Document identity conflicts with existing data"->trDeviceMessage(arabic,"This item conflicts with existing data. No changes were saved.","يتعارض هذا العنصر مع بيانات موجودة. لم تُحفظ أي تغييرات.")
-    arabic&&raw=="Category parents cannot form a cycle"->"اختر فئة رئيسية خارج الفئات الفرعية لهذه الفئة."
-    arabic&&raw=="Parent category does not exist"->"اختر فئة رئيسية موجودة أو اختر بدون."
-    raw=="Use an exact amount with at most two decimal places"->csvImportFeedback(raw,arabic)
-    raw.isNullOrBlank()||raw=="Failed requirement."->trDeviceMessage(arabic,"Check the details and try again.","تحقق من البيانات وحاول مجدداً.")
-    raw in listOf("long overflow","BigInteger out of long range","Balance exceeds supported integer range")->trDeviceMessage(arabic,"This amount exceeds the supported range. Use a smaller amount.","المبلغ يتجاوز الحد المتاح. استخدم مبلغاً أصغر.")
-    arabic&&raw=="Enter an English name of 1 to 60 characters."->"اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً."
-    arabic&&raw=="Enter an Arabic name of 1 to 60 characters."->"اكتب اسماً بالعربية من حرف إلى ٦٠ حرفاً."
-    arabic&&raw=="Use an account name from 1 to 80 characters."->"استخدم اسماً للحساب من حرف إلى ٨٠ حرفاً."
-    arabic&&raw=="Enter a colour as #RRGGBB, for example #D9B76A."->"اكتب لوناً بصيغة \u2066#RRGGBB\u2069، مثل \u2066#D9B76A\u2069."
-    arabic&&raw=="A category with this name already exists"->"توجد فئة بهذا الاسم بالفعل. اختر اسماً آخر."
-    arabic&&raw=="Choose an image smaller than 4 MB"->"اختر صورة أصغر من ٤ ميجابايت."
-    arabic&&raw=="Choose a PNG, WebP or JPEG image"->"اختر صورة بصيغة PNG أو WebP أو JPEG."
-    arabic&&raw=="Image could not be decoded"->"تعذر قراءة الصورة. اختر صورة أخرى."
-    arabic&&raw=="This account was already saved with different details. Open it from Accounts."->"حُفظ هذا الحساب ببيانات مختلفة. افتحه من الحسابات."
-    arabic&&raw=="Use cash or debit with an asset account, and credit with a liability."->"اربط النقد أو الخصم بحساب أصول، والائتمان بحساب التزام."
-    arabic&&raw=="Use only the last four card digits."->"اكتب آخر أربعة أرقام للبطاقة فقط."
-    arabic&&raw=="Use short nicknames, without card numbers, PINs or passwords."->"استخدم أسماء مختصرة، دون أرقام بطاقات أو رموز سرية أو كلمات مرور."
-    arabic&&raw=="Restore the account before editing its payment methods."->"استعد الحساب قبل تعديل طرق الدفع الخاصة به."
-    arabic&&raw=="A statement reference or reason is required"->"اكتب مرجع كشف الحساب أو سبب المطابقة."
-    arabic&&raw=="Use a name from 1 to 80 characters."->"استخدم اسماً من حرف إلى ٨٠ حرفاً."
-    arabic&&raw=="Allocate between zero and the target amount."->"خصص مبلغاً من صفر حتى المبلغ المستهدف."
-    arabic&&raw=="Enter a recurring expense name."->"اكتب اسماً للمصروف المتكرر."
-    arabic&&raw=="Enter an amount greater than zero."->"اكتب مبلغاً أكبر من صفر."
-    arabic&&raw=="Enter a repeat interval from 1 to 365."->"اكتب فترة تكرار من ١ إلى ٣٦٥."
-    arabic&&raw=="Enter a valid time in HH:mm format."->"اكتب وقتاً صحيحاً بصيغة ساعة:دقيقة."
-    arabic&&raw=="Enter reminder days from 0 to 90."->"اكتب مهلة تنبيه من ٠ إلى ٩٠ يوماً."
-    arabic&&raw=="Enter a merchant or note."->"اكتب اسم التاجر أو ملاحظة."
-    arabic&&raw=="Choose today or an earlier date."->"اختر تاريخ اليوم أو تاريخاً سابقاً."
-    arabic&&raw=="Enter a valid date in YYYY-MM-DD format."->"أدخل تاريخاً صحيحاً بصيغة سنة-شهر-يوم."
-    arabic&&raw=="Enter a correction reason, up to 500 characters."->"اكتب سبب التصحيح، حتى ٥٠٠ حرف."
-    arabic&&raw=="Choose an active category"->"اختر فئة نشطة."
-    arabic&&raw=="Your records changed while the backup was being checked. Nothing was replaced. Retry restore."->"تغيرت بياناتك أثناء التحقق من النسخة. لم تُستبدل أي بيانات. أعد محاولة الاستعادة."
-    else->raw
+/** Only exact app-owned messages may reach the UI; unknown exceptions can contain financial input. */
+private val operationFailureTranslations=listOf(
+    "Statement date cannot be in the future." to "لا يمكن أن يكون تاريخ الكشف في المستقبل.",
+    "Due date must be after the statement date." to "يجب أن يكون تاريخ الاستحقاق بعد تاريخ الكشف.",
+    "Use a non-negative statement balance and a minimum no greater than that balance." to "أدخل رصيد كشف غير سالب وحداً أدنى لا يتجاوز هذا الرصيد.",
+    "Repayment details changed. Cancel and review the allocation again." to "تغيرت بيانات السداد. ألغِ العملية وراجع التخصيص مجدداً.",
+    "Choose a confirmed card repayment" to "اختر سداداً مؤكداً للبطاقة.",
+    "This payment is already allocated" to "خُصص هذا السداد بالفعل. اختر سداداً آخر.",
+    "Undo excess statement allocations before reducing this balance" to "ألغِ التخصيصات الزائدة قبل تخفيض رصيد الكشف.",
+    "Enter an English name of 1 to 60 characters." to "اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً.",
+    "Enter an Arabic name of 1 to 60 characters." to "اكتب اسماً بالعربية من حرف إلى ٦٠ حرفاً.",
+    "Use an account name from 1 to 80 characters." to "استخدم اسماً للحساب من حرف إلى ٨٠ حرفاً.",
+    "Enter a colour as #RRGGBB, for example #D9B76A." to "اكتب لوناً بصيغة ⁦#RRGGBB⁩، مثل ⁦#D9B76A⁩.",
+    "A category with this name already exists" to "توجد فئة بهذا الاسم بالفعل. اختر اسماً آخر.",
+    "Choose an image smaller than 4 MB" to "اختر صورة أصغر من ٤ ميجابايت.",
+    "Choose a PNG, WebP or JPEG image" to "اختر صورة بصيغة PNG أو WebP أو JPEG.",
+    "Image could not be decoded" to "تعذر قراءة الصورة. اختر صورة أخرى.",
+    "This account was already saved with different details. Open it from Accounts." to "حُفظ هذا الحساب ببيانات مختلفة. افتحه من الحسابات.",
+    "Use cash or debit with an asset account, and credit with a liability." to "اربط النقد أو الخصم بحساب أصول، والائتمان بحساب التزام.",
+    "Use only the last four card digits." to "اكتب آخر أربعة أرقام للبطاقة فقط.",
+    "Use short nicknames, without card numbers, PINs or passwords." to "استخدم أسماء مختصرة، دون أرقام بطاقات أو رموز سرية أو كلمات مرور.",
+    "Restore the account before editing its payment methods." to "استعد الحساب قبل تعديل طرق الدفع الخاصة به.",
+    "A statement reference or reason is required" to "اكتب مرجع كشف الحساب أو سبب المطابقة.",
+    "Use a name from 1 to 80 characters." to "استخدم اسماً من حرف إلى ٨٠ حرفاً.",
+    "Allocate between zero and the target amount." to "خصص مبلغاً من صفر حتى المبلغ المستهدف.",
+    "Enter a recurring expense name." to "اكتب اسماً للمصروف المتكرر.",
+    "Enter an amount greater than zero." to "اكتب مبلغاً أكبر من صفر.",
+    "Enter a repeat interval from 1 to 365." to "اكتب فترة تكرار من ١ إلى ٣٦٥.",
+    "Enter a valid time in HH:mm format." to "اكتب وقتاً صحيحاً بصيغة ساعة:دقيقة.",
+    "Enter reminder days from 0 to 90." to "اكتب مهلة تنبيه من ٠ إلى ٩٠ يوماً.",
+    "Enter a merchant or note." to "اكتب اسم التاجر أو ملاحظة.",
+    "Choose today or an earlier date." to "اختر تاريخ اليوم أو تاريخاً سابقاً.",
+    "Enter a valid date in YYYY-MM-DD format." to "أدخل تاريخاً صحيحاً بصيغة سنة-شهر-يوم.",
+    "Enter a correction reason, up to 500 characters." to "اكتب سبب التصحيح، حتى ٥٠٠ حرف.",
+    "Choose an active category" to "اختر فئة نشطة.",
+    "Your records changed while the backup was being checked. Nothing was replaced. Retry restore." to "تغيرت بياناتك أثناء التحقق من النسخة. لم تُستبدل أي بيانات. أعد محاولة الاستعادة.",
+    "Use an exact amount with at most two decimal places" to "استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر.",
+    "This category conflicts with existing data. No changes were saved." to "تتعارض هذه الفئة مع بيانات موجودة. لم تُحفظ أي تغييرات.",
+    "This item conflicts with existing data. No changes were saved." to "يتعارض هذا العنصر مع بيانات موجودة. لم تُحفظ أي تغييرات.",
+    "Choose your personal image again." to "اختر صورتك الشخصية مجدداً.",
+    "Check the details and try again." to "تحقق من البيانات وحاول مجدداً.",
+    "This amount exceeds the supported range. Use a smaller amount." to "المبلغ يتجاوز الحد المتاح. استخدم مبلغاً أصغر.",
+    "Choose an account" to "اختر حساباً.",
+    "Transaction no longer exists" to "لم تعد المعاملة موجودة. ارجع إلى السجل وراجعه مجدداً.",
+    "This record needs its original correction workflow" to "استخدم طريقة التصحيح الأصلية لهذا القيد.",
+    "Use split correction to retain all categories" to "استخدم تصحيح المصروف المقسم للاحتفاظ بكل الفئات.",
+    "Pause recurring expenses before archiving their category" to "أوقف المصروفات المتكررة مؤقتاً قبل أرشفة فئتها.",
+    "This record has already been reversed" to "عُكس هذا القيد بالفعل. راجع السجل قبل المحاولة مجدداً.",
+    "Correct the actual installment allocation before reversing this payment" to "صحح تخصيص سداد القسط الفعلي قبل عكس هذه الدفعة.",
+    "Pause recurring expenses before archiving their account" to "أوقف المصروفات المتكررة مؤقتاً قبل أرشفة حسابها.",
+    "The selected record changed. Review it again." to "تغير القيد المحدد. راجعه مجدداً.",
+    "A similar payment already exists. Link it or confirm this was a separate payment." to "توجد دفعة مشابهة بالفعل. اربطها أو أكد أنها دفعة مستقلة.",
+    "SMS read permission is required" to "اسمح بقراءة الرسائل النصية قبل استيرادها.",
+    "Finish processing before editing the transcript" to "انتظر انتهاء المعالجة قبل تعديل النص.",
+    "A voided payment identity cannot be reused" to "لا يمكن إعادة استخدام دفعة أُلغي تسجيلها. راجع القسط وسجل دفعة جديدة.",
+    "Choose an unreversed expense with this exact payment amount and date" to "اختر مصروفاً لم يُعكس، بنفس مبلغ الدفعة وتاريخها تماماً.",
+    "This bank record is already matched to an installment" to "رُبط هذا القيد البنكي بقسط بالفعل. راجع القسط المرتبط.",
+    "A similar payment exists. Match it or confirm a separate payment." to "توجد دفعة مشابهة. طابقها أو أكد أنها دفعة مستقلة.",
+    "Original payment journals are missing" to "قيود الدفعة الأصلية غير متاحة. راجع القسط قبل المحاولة مجدداً.",
+    "Create a separate budget to change its currency or scope" to "أنشئ ميزانية منفصلة لتغيير العملة أو نطاق الحساب والفئة.",
+    "Review savings allocations before restoring this goal" to "راجع تخصيصات الادخار قبل استعادة هذا الهدف.",
+    "This account does not have enough unallocated savings" to "لا يحتوي هذا الحساب على مدخرات غير مخصصة تكفي لهذا المبلغ.",
+    "Category parents cannot form a cycle" to "اختر فئة رئيسية لا تكون فرعاً من هذه الفئة.",
+    "Parent category does not exist" to "الفئة الرئيسية غير موجودة. اختر فئة أخرى.",
+    "Use up to 20 tags per transaction" to "استخدم حتى ٢٠ وسماً لكل معاملة.",
+    "Tags need 1–40 visible characters" to "اكتب لكل وسم من حرف ظاهر إلى ٤٠ حرفاً ظاهراً.",
+    "No unfinished backup remains. Start a new backup explicitly." to "لم تعد هناك نسخة غير مكتملة. اختر بدء نسخة جديدة.",
+    "An unfinished backup needs review before it can resume" to "راجع النسخة غير المكتملة قبل استكمالها.",
+    "Unfinished backup no longer matches this wallet or audio choice" to "لم تعد النسخة غير المكتملة تطابق هذه المحفظة أو خيار الصوت. راجعها وابدأ نسخة جديدة.",
+    "Drive upload interrupted. Retry when connected." to "توقف رفع النسخة إلى Drive. تحقق من الاتصال وحاول مجدداً.",
+    "Drive upload made no progress" to "لم يتقدم رفع النسخة إلى Drive. تحقق من الاتصال وحاول مجدداً.",
+    "Unfinished backup data is missing or damaged" to "بيانات النسخة غير المكتملة مفقودة أو تالفة. ابدأ نسخة جديدة.",
+    "Unfinished backup changed" to "تغيرت النسخة غير المكتملة. راجعها مجدداً.",
+    "Unfinished backup could not be cleared" to "تعذر حذف النسخة غير المكتملة. حاول مجدداً قبل بدء نسخة جديدة.",
+    "Backup staging cleanup could not finish" to "تعذر تنظيف ملفات النسخ المؤقتة. تحقق من المساحة وحاول مجدداً.",
+    "Stop recording and processing before backing up original audio" to "أوقف التسجيل والمعالجة قبل نسخ الصوت الأصلي.",
+    "Ledger metadata exceeds the supported backup size" to "بيانات السجل تتجاوز حجم النسخ المتاح. راجع البيانات قبل المحاولة مجدداً.",
+    "Audio manifest exceeds the supported backup size" to "بيانات الصوت تتجاوز حجم النسخ المتاح. جرّب نسخة دون الصوت الأصلي.",
+    "Stop audio capture and processing before restoring" to "أوقف تسجيل الصوت ومعالجته قبل الاستعادة.",
+    "Finish processing before removing original audio" to "انتظر انتهاء المعالجة قبل إزالة الصوت الأصلي.",
+    "Audio file could not be removed" to "تعذر إزالة ملف الصوت. حاول مجدداً.",
+    "Enter a whole number of periods." to "اكتب عدداً صحيحاً للفترات.",
+    "Check the backup time, interval and day." to "تحقق من وقت النسخ والتكرار واليوم.",
+    "Use at least 12 characters for the recovery secret" to "استخدم ١٢ حرفاً على الأقل لسر الاستعادة.",
+    "The uploaded backup could not be verified. Retry the backup." to "تعذر التحقق من النسخة المرفوعة. أعد محاولة النسخ.",
+    "This backup is incomplete or damaged. Choose another backup." to "هذه النسخة غير مكتملة أو تالفة. اختر نسخة أخرى.",
+    "This backup exceeds the supported size. Use a smaller backup." to "حجم هذه النسخة يتجاوز الحد المتاح. استخدم نسخة أصغر.",
+    "The saved audio could not be opened. Try another recording." to "تعذر فتح الصوت المحفوظ. جرّب تسجيلاً آخر."
+)
+
+internal fun operationFailureMessage(raw:String?,arabic:Boolean):String {
+    val known=when(raw) {
+        "Category identity conflicts with existing data"->"This category conflicts with existing data. No changes were saved."
+        "Document identity conflicts with existing data"->"This item conflicts with existing data. No changes were saved."
+        "Personal icon is missing","Invalid personal icon dimensions"->"Choose your personal image again."
+        "Personal icon must be a PNG"->"Choose a PNG, WebP or JPEG image"
+        "long overflow","BigInteger out of long range","Balance exceeds supported integer range","Overflow"->"This amount exceeds the supported range. Use a smaller amount."
+        "Uploaded backup verification failed"->"The uploaded backup could not be verified. Retry the backup."
+        "Unexpected upload status","Invalid upload acknowledgement","Unexpected Drive upload endpoint"->"Drive upload interrupted. Retry when connected."
+        "Backup references missing exchange rates","Backup references a missing personal icon","Device-specific audio paths are not a portable backup","Invalid or duplicate backup entry","Invalid original-audio timeline","Invalid backup envelope","Invalid streaming backup","Invalid backup frame","Trailing backup data","Original audio has a missing or duplicate window","Invalid original audio window","Processed audio is out of order"->"This backup is incomplete or damaged. Choose another backup."
+        "Backup exceeds limit","Backup exceeds 4 GB"->"This backup exceeds the supported size. Use a smaller backup."
+        "Invalid audio path","Invalid saved audio path","Invalid audio window"->"The saved audio could not be opened. Try another recording."
+        else->raw
+    }
+    val translated=operationFailureTranslations.firstOrNull { known==it.first||known==it.second }
+    return translated?.let { if(arabic)it.second else it.first }
+        ?:trDeviceMessage(arabic,"Check the details and try again.","تحقق من البيانات وحاول مجدداً.")
 }

@@ -1,0 +1,96 @@
+appId: com.saldovault.app
+name: Read English and Arabic records and charts without changing money
+---
+# The host captures the durable preimage and launches the existing F02 wallet.
+- assertVisible: Records
+- scrollUntilVisible:
+    element:
+      text: 'Cafe القاهرة 123 / A-7'
+    direction: DOWN
+- tapOn: 'Cafe القاهرة 123 / A-7'
+- assertVisible: Transaction details
+- scrollUntilVisible:
+    element:
+      text: 'Reversed · original retained in history'
+    direction: DOWN
+    visibilityPercentage: 100
+- takeScreenshot: ${ARTIFACT_DIR}/en-record-details
+- tapOn: Done
+- assertNotVisible: Transaction details
+- tapOn: Statistics
+- scrollUntilVisible:
+    element:
+      text: 'Monthly income & spending'
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      text: October 2026
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/en-month-chart
+- scrollUntilVisible:
+    element:
+      text: '^Income · .*0 EGP.*$'
+      below: '^October 2026$'
+    direction: DOWN
+    visibilityPercentage: 100
+    centerElement: true
+- takeScreenshot: ${ARTIFACT_DIR}/en-chart-income
+- scrollUntilVisible:
+    element:
+      text: '^Net spending · .*0 EGP.*$'
+    direction: DOWN
+    visibilityPercentage: 100
+    centerElement: true
+- takeScreenshot: ${ARTIFACT_DIR}/en-chart-spending
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- tapOn: السجل
+- scrollUntilVisible:
+    element:
+      text: 'Cafe القاهرة 123 / A-7'
+    direction: DOWN
+- tapOn: 'Cafe القاهرة 123 / A-7'
+- assertVisible: تفاصيل المعاملة
+- scrollUntilVisible:
+    element:
+      text: 'معكوس · الأصل محفوظ في التاريخ'
+    direction: DOWN
+    visibilityPercentage: 100
+- takeScreenshot: ${ARTIFACT_DIR}/ar-record-details
+- tapOn: تم
+- assertNotVisible: تفاصيل المعاملة
+- tapOn: الإحصائيات
+- scrollUntilVisible:
+    element:
+      text: الدخل والإنفاق الشهري
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      text: أكتوبر 2026
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/ar-month-chart
+- scrollUntilVisible:
+    element:
+      text: '^الدخل · .*0 EGP.*$'
+      below: '^أكتوبر 2026$'
+    direction: DOWN
+    visibilityPercentage: 100
+    centerElement: true
+- takeScreenshot: ${ARTIFACT_DIR}/ar-chart-income
+- scrollUntilVisible:
+    element:
+      text: '^صافي الإنفاق · .*0 EGP.*$'
+    direction: DOWN
+    visibilityPercentage: 100
+    centerElement: true
+- takeScreenshot: ${ARTIFACT_DIR}/ar-chart-spending
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- tapOn: Records
+- assertVisible: Add entry

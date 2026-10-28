@@ -18,12 +18,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable internal fun compactTypography(arabic:Boolean):Typography {
     val font=remember(arabic) { if(arabic)FontFamily(Font(R.font.noto_arabic_400),Font(R.font.noto_arabic_500,FontWeight.Medium),Font(R.font.noto_arabic_600,FontWeight.SemiBold),Font(R.font.noto_arabic_700,FontWeight.Bold))else FontFamily(Font(R.font.manrope_400),Font(R.font.manrope_500,FontWeight.Medium),Font(R.font.manrope_600,FontWeight.SemiBold),Font(R.font.manrope_700,FontWeight.Bold)) }
-    fun style(size:Int,line:Int,weight:FontWeight=FontWeight.Normal)=TextStyle(fontFamily=font,fontSize=size.sp,lineHeight=line.sp,fontWeight=weight)
+    fun style(size:Int,line:Int,weight:FontWeight=FontWeight.Normal)=TextStyle(fontFamily=font,fontSize=size.sp,lineHeight=line.sp,fontWeight=weight,textDirection=TextDirection.Content)
     return Typography(displayLarge=style(32,40,FontWeight.Bold),displayMedium=style(28,36,FontWeight.Bold),displaySmall=style(24,32,FontWeight.Bold),headlineLarge=style(24,32,FontWeight.Bold),headlineMedium=style(22,30,FontWeight.Bold),headlineSmall=style(20,28,FontWeight.SemiBold),titleLarge=style(18,26,FontWeight.Bold),titleMedium=style(15,23,FontWeight.SemiBold),titleSmall=style(14,22,FontWeight.SemiBold),bodyLarge=style(14,22),bodyMedium=style(13,21),bodySmall=style(12,20),labelLarge=style(13,21,FontWeight.SemiBold),labelMedium=style(12,20,FontWeight.Medium),labelSmall=style(11,18,FontWeight.Medium))
 }
 

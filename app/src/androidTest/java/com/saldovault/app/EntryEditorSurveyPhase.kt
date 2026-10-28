@@ -269,6 +269,7 @@ class EntryEditorSurveyPhase {
     private fun captureKeyboard(name:String,labels:List<String> = listOf(if(arabic)"حفظ"else"Save",if(arabic)"إلغاء"else"Cancel")) {
         instrumentation.uiAutomation.waitForIdle(500,5000)
         val automation=instrumentation.uiAutomation
+        if(category)ui.stableNativeScreenshot(automation).recycle()
         val width=context.resources.displayMetrics.widthPixels;val height=context.resources.displayMetrics.heightPixels
         fun visuals()=labels.map { label->
             val node=ui.onNode(hasText(label) and hasClickAction()).fetchSemanticsNode()
@@ -824,8 +825,8 @@ class EntryEditorSurveyPhase {
             ui.waitUntil(10000){ui.onAllNodesWithText(nameError).fetchSemanticsNodes().isNotEmpty()}
             ui.onNodeWithText(nameError).assertIsDisplayed();assertNull(model.message.value);capture("category-name-error")
             for((index,c)in listOf(english to "QA category",arabicName to "فئة تجريبية",aliases to "coffee, قهوة",notes to "English and عربي").withIndex()) {
-                if(index==2)ui.onNodeWithText(if(ar)"تفاصيل إضافية"else"More details").performScrollTo().performClick()
-                val field=ui.onNode(hasText(c.first) and hasSetTextAction()).performScrollTo();tap(field)
+                if(index==2)ui.onNodeWithText(if(ar)"تفاصيل إضافية"else"More details").revealCategoryControl().performClick()
+                val field=ui.onNode(hasText(c.first) and hasSetTextAction()).revealCategoryControl();tap(field)
                 field.performTextReplacement(c.second);captureKeyboard("category-field-$index-keyboard")
                 val node=field.fetchSemanticsNode();val at=node.positionOnScreen
                 val fieldBounds=android.graphics.RectF(at.x,at.y,at.x+node.size.width,at.y+node.size.height)
@@ -841,24 +842,24 @@ class EntryEditorSurveyPhase {
             }
             ui.onNodeWithText(nameError).assertDoesNotExist()
             val accent=if(ar)"لون التمييز · \u2066#RRGGBB\u2069"else"Accent · #RRGGBB"
-            val accentField=ui.onNode(hasText(accent) and hasSetTextAction()).performScrollTo()
+            val accentField=ui.onNode(hasText(accent) and hasSetTextAction()).revealCategoryControl()
             accentField.performTextReplacement("wrong")
             ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
             val colourError=if(ar)"اكتب لوناً بصيغة \u2066#RRGGBB\u2069، مثل \u2066#D9B76A\u2069."else"Enter a colour as #RRGGBB, for example #D9B76A."
             ui.waitUntil(10000){ui.onAllNodesWithText(colourError).fetchSemanticsNodes().isNotEmpty()}
             ui.onNodeWithText(colourError).assertIsDisplayed();assertNull(model.message.value);capture("category-colour-error")
-            accentField.performScrollTo().performTextReplacement("#88AABB");ui.onNodeWithText(colourError).assertDoesNotExist()
-            ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").performScrollTo().performClick()
+            accentField.revealCategoryControl().performTextReplacement("#88AABB");ui.onNodeWithText(colourError).assertDoesNotExist()
+            ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").revealCategoryControl().performClick()
             ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_APPLICATION&&it.isFocused&&findNative(it.root,if(ar)"أيقونات الفئات"else"Category icons")!=null }}
             val search=ui.onNode(hasText(if(ar)"ابحث بالعربية أو الإنجليزية"else"Search in Arabic or English") and hasSetTextAction());tap(search)
             search.assertIsFocused()
             captureKeyboard("category-icons-open-keyboard",listOf(if(ar)"إغلاق"else"Close"))
             File(context.filesDir,"qa-ux01-category-focus-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: nativeWindowFocused=true,searchFocusedAfterTouch=true,keyboardShownBeforeInput=true\n")
             search.performTextReplacement("zz_no_icon")
-            ui.onNodeWithText(if(ar)"لا توجد أيقونات مطابقة"else"No matching icons").performScrollTo().assertIsDisplayed()
+            ui.onNodeWithText(if(ar)"لا توجد أيقونات مطابقة"else"No matching icons").revealCategoryControl().assertIsDisplayed()
             captureKeyboard("category-icons-empty-keyboard",listOf(if(ar)"إغلاق"else"Close"))
-            search.performScrollTo().performTextReplacement("coffee")
-            val coffee=ui.onNode(hasText(if(ar)"قهوة"else"Coffee") and hasClickAction() and !hasSetTextAction()).performScrollTo().assertIsDisplayed()
+            search.revealCategoryControl().performTextReplacement("coffee")
+            val coffee=ui.onNode(hasText(if(ar)"قهوة"else"Coffee") and hasClickAction() and !hasSetTextAction()).revealCategoryControl().assertIsDisplayed()
             captureKeyboard("category-icons-match-keyboard",listOf(if(ar)"إغلاق"else"Close"))
             tap(coffee)
             ui.onNodeWithText(if(ar)"أيقونات الفئات"else"Category icons").assertDoesNotExist()

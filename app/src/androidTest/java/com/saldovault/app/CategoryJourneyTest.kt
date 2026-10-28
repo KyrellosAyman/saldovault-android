@@ -16,6 +16,20 @@ import org.junit.rules.TestName
 import java.io.File
 import java.util.UUID
 
+internal fun SemanticsNodeInteraction.revealCategoryControl():SemanticsNodeInteraction {
+    val target=fetchSemanticsNode()
+    if(isDisplayed()&&target.boundsInRoot.width+1>=target.size.width&&target.boundsInRoot.height+1>=target.size.height) {
+        assertIsDisplayed()
+        return this
+    }
+    var ancestor=target.parent
+    while(ancestor!=null&&!ancestor.config.contains(SemanticsProperties.VerticalScrollAxisRange))ancestor=ancestor.parent
+    val viewport=requireNotNull(ancestor) { "No vertical scroll container" }.boundsInRoot.height
+    assertTrue("Scroll viewport is empty",viewport>0)
+    assertTrue("Control cannot fit the scroll viewport: ${target.size.height}/$viewport",target.size.height<=viewport+1)
+    return performScrollTo().assertIsDisplayed()
+}
+
 /** Dedicated synthetic emulator only; every journey restores its complete starting wallet. */
 class CategoryJourneyTest {
     @get:Rule val ui=createEmptyComposeRule()
@@ -27,14 +41,6 @@ class CategoryJourneyTest {
     private lateinit var before:VaultState
     private lateinit var fingerprint:String
     private val prefix="f14-${UUID.randomUUID()}"
-    private fun SemanticsNodeInteraction.reveal():SemanticsNodeInteraction {
-        val target=fetchSemanticsNode();var ancestor=target.parent
-        while(ancestor!=null&&!ancestor.config.contains(SemanticsProperties.VerticalScrollAxisRange))ancestor=ancestor.parent
-        val viewport=requireNotNull(ancestor) { "No vertical scroll container" }.boundsInRoot.height
-        assertTrue("Scroll viewport is empty",viewport>0)
-        assertTrue("Control cannot fit the scroll viewport: ${target.size.height}/$viewport",target.size.height<=viewport+1)
-        return performScrollTo()
-    }
     private fun findNative(node:android.view.accessibility.AccessibilityNodeInfo?,predicate:(android.view.accessibility.AccessibilityNodeInfo)->Boolean):android.view.accessibility.AccessibilityNodeInfo? {
         if(node==null)return null
         if(predicate(node))return node
@@ -72,6 +78,7 @@ class CategoryJourneyTest {
                 File(evidenceFolder(),"failure-owned-categories.json").writeText(org.json.JSONArray(runBlocking { repo.snapshot().categoryRows() }.filter { it.id.startsWith(prefix)||it.english.startsWith(prefix) }.map { org.json.JSONObject().put("id",it.id).put("english",it.english).put("arabic",it.arabic).put("icon",it.icon) }).toString(2))
                 val image=instrumentation.uiAutomation.takeScreenshot()
                 image?.let { bitmap->try { File(evidenceFolder(),"failure-raw.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) } }finally { bitmap.recycle() } }
+                File(evidenceFolder(),"failure-semantics.txt").writeText(ui.onAllNodes(isRoot(),useUnmergedTree=true).printToString())
                 File(evidenceFolder(),"failure-windows.json").writeText(org.json.JSONArray(instrumentation.uiAutomation.windows.map {
                     org.json.JSONObject().put("type",it.type).put("active",it.isActive).put("focused",it.isFocused).put("package",it.root?.packageName)
                 }).toString(2))
@@ -121,7 +128,7 @@ class CategoryJourneyTest {
         scenario.recreate()
         ui.waitUntil(120000){ui.onAllNodesWithTag("nav-more").fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithTag("nav-more").performClick()
-        ui.onNodeWithText(if(ar)"الفئات والأيقونات"else"Categories & icons").reveal().performClick()
+        ui.onNodeWithText(if(ar)"الفئات والأيقونات"else"Categories & icons").revealCategoryControl().performClick()
         ui.onNodeWithText(if(ar)"الفئات"else"Categories",substring=false).assertIsDisplayed()
         ui.waitUntil(10000){instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString()==context.packageName}
     }
@@ -130,7 +137,7 @@ class CategoryJourneyTest {
             categories(ar,dark)
             val mode="${if(ar)"ar"else"en"}-${if(dark)"dark"else"light"}"
             capture("$mode-page")
-            ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").reveal().performClick()
+            ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").revealCategoryControl().performClick()
             ui.onNodeWithText(if(ar)"تصميم الفئة"else"Category studio").assertIsDisplayed();capture("$mode-editor")
             assertEquals("",ui.onNode(hasText(if(ar)"الاسم بالإنجليزية"else"English name") and hasSetTextAction() and hasAnyAncestor(isDialog())).fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
             ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
@@ -164,7 +171,7 @@ class CategoryJourneyTest {
     @Test fun categoryEditorValidatesSavesAndReopensAcrossFourModes()=keepFailure {
         for(ar in listOf(false,true))for(dark in listOf(true,false)) {
             categories(ar,dark)
-            ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").reveal().performClick()
+            ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").revealCategoryControl().performClick()
             val name="$prefix-${if(ar)"ar"else"en"}-${if(dark)"dark"else"light"}"
             val en=if(ar)"الاسم بالإنجليزية"else"English name"
             assertEquals("",ui.onNodeWithText(en).fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
@@ -174,14 +181,14 @@ class CategoryJourneyTest {
             ui.onNodeWithText(error,useUnmergedTree=true).assertIsDisplayed()
             ui.onNodeWithText(en).performTextInput(name)
             ui.onNodeWithText(if(ar)"الاسم بالعربية"else"Arabic name").performTextInput("رحلة ${if(ar)"عربية"else"إنجليزية"} ${if(dark)"داكنة"else"فاتحة"}")
-            ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").reveal().performClick()
+            ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").revealCategoryControl().performClick()
             val expectedIcon=if(dark)"lucide:coffee"else"☕"
             if(dark) {
                 ui.onNodeWithText(if(ar)"ابحث بالعربية أو الإنجليزية"else"Search in Arabic or English").performTextInput(if(ar)"قهوة"else"Coffee")
-                ui.onNode(hasText(if(ar)"قهوة"else"Coffee") and hasClickAction() and !hasSetTextAction()).reveal().assertIsDisplayed().performClick()
+                ui.onNode(hasText(if(ar)"قهوة"else"Coffee") and hasClickAction() and !hasSetTextAction()).revealCategoryControl().assertIsDisplayed().performClick()
             }else {
-                ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction()).reveal().assertIsDisplayed().performClick()
-                ui.onNode(hasText(if(ar)"☕ · قهوة"else"☕ · Coffee") and isSelectable()).reveal().performClick()
+                ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction()).revealCategoryControl().assertIsDisplayed().performClick()
+                ui.onNode(hasText(if(ar)"☕ · قهوة"else"☕ · Coffee") and isSelectable()).revealCategoryControl().performClick()
             }
             ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,if(ar)"قهوة"else"Coffee"))
             ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
@@ -202,7 +209,7 @@ class CategoryJourneyTest {
     @Test fun vocabularyDisclosureKeepsDraftAcrossCollapseAndRecreationInFourModes()=keepFailure {
         for(ar in listOf(false,true))for(dark in listOf(true,false)) {
             categories(ar,dark)
-            ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").reveal().performClick()
+            ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").revealCategoryControl().performClick()
             fun field(label:String)=ui.onNode(hasText(label) and hasSetTextAction() and hasAnyAncestor(isDialog()))
             val aliases=if(ar)"كلمات بنفس المعنى · اختياري"else"Also understand · optional synonyms"
             val notes=if(ar)"ملاحظات شخصية"else"Personal notes"
@@ -212,20 +219,25 @@ class CategoryJourneyTest {
             val mode="${if(ar)"ar"else"en"}-${if(dark)"dark"else"light"}"
             capture("$mode-basics")
             field(if(ar)"الاسم بالإنجليزية"else"English name").performTextReplacement("F14 draft")
-            if(instrumentation.uiAutomation.windows.any { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD })instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
             ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
-            ui.onNodeWithText(more).reveal().performClick()
-            field(aliases).reveal().performTextReplacement("coffee, قهوة")
-            field(notes).reveal().performTextReplacement("English and عربي")
+            ui.stableNativeScreenshot(instrumentation.uiAutomation).recycle()
+            check(instrumentation.uiAutomation.windows.none { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD })
+            ui.onNodeWithText(more).revealCategoryControl().performClick()
+            ui.waitUntil(10000){ui.onAllNodes(hasText(aliases) and hasSetTextAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()}
+            field(aliases).revealCategoryControl().performTextReplacement("coffee, قهوة")
+            field(notes).revealCategoryControl().performTextReplacement("English and عربي")
             scenario.recreate()
-            ui.waitUntil(10000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty()}
-            field(aliases).reveal().assertTextContains("coffee, قهوة")
-            field(notes).reveal().assertTextContains("English and عربي");capture("$mode-details-restored")
-            ui.onNodeWithText(less).reveal().performClick()
+            ui.waitUntil(10000){ui.onAllNodes(hasText(aliases) and hasSetTextAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()}
+            field(aliases).revealCategoryControl().assertTextContains("coffee, قهوة")
+            field(notes).revealCategoryControl().assertTextContains("English and عربي");capture("$mode-details-restored")
+            ui.onNodeWithText(less).revealCategoryControl().performClick()
             field(aliases).assertDoesNotExist();field(notes).assertDoesNotExist()
-            ui.onNodeWithText(more).reveal().performClick()
-            field(aliases).reveal().assertTextContains("coffee, قهوة")
-            field(notes).reveal().assertTextContains("English and عربي")
+            ui.onNodeWithText(more).revealCategoryControl().performClick()
+            ui.waitUntil(10000){ui.onAllNodes(hasText(aliases) and hasSetTextAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()}
+            field(aliases).revealCategoryControl().assertTextContains("coffee, قهوة")
+            field(notes).revealCategoryControl().assertTextContains("English and عربي")
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
             ui.waitUntil(10000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
         }
@@ -250,24 +262,24 @@ class CategoryJourneyTest {
         for(ar in listOf(false,true))for(dark in listOf(true,false)) {
             categories(ar,dark);mode="${if(ar)"ar"else"en"}-${if(dark)"dark"else"light"}"
             val new=if(ar)"فئة جديدة"else"New category"
-            val create=ui.onNodeWithText(new).reveal();target(new,create)
+            val create=ui.onNodeWithText(new).revealCategoryControl();target(new,create)
             val searchLabel=if(ar)"ابحث في الفئات"else"Search categories"
             target(searchLabel,search())
             val archived=if(ar)"عرض الفئات المؤرشفة"else"Show archived categories"
-            target(archived,ui.onNode(hasText(archived) and isToggleable()).reveal())
+            target(archived,ui.onNode(hasText(archived) and isToggleable()).revealCategoryControl())
             ui.onNodeWithTag("category-list").performScrollToIndex(0)
-            ui.onNodeWithText(new).reveal().performClick()
+            ui.onNodeWithText(new).revealCategoryControl().performClick()
             val choose=if(ar)"اختر أيقونة"else"Choose an icon"
-            target(choose,ui.onNodeWithText(choose).reveal());ui.onNodeWithText(choose).performClick()
+            target(choose,ui.onNodeWithText(choose).revealCategoryControl());ui.onNodeWithText(choose).performClick()
             val iconSearch=ui.onNode(hasText(if(ar)"ابحث بالعربية أو الإنجليزية"else"Search in Arabic or English") and hasSetTextAction())
             iconSearch.performTextReplacement(if(ar)"قهوة"else"Coffee");iconSearch.performImeAction()
             ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
             val coffee=if(ar)"قهوة"else"Coffee"
-            val icon=ui.onNode(hasText(coffee) and hasClickAction() and !hasSetTextAction()).reveal()
+            val icon=ui.onNode(hasText(coffee) and hasClickAction() and !hasSetTextAction()).revealCategoryControl()
             target(coffee,icon);capture("${if(ar)"ar"else"en"}-${if(dark)"dark"else"light"}-icon-target")
             icon.performClick()
             val more=if(ar)"تفاصيل إضافية"else"More details"
-            target(more,ui.onNodeWithText(more).reveal())
+            target(more,ui.onNodeWithText(more).revealCategoryControl())
             for(label in listOf(if(ar)"حفظ"else"Save",if(ar)"إلغاء"else"Cancel"))target(label,ui.onNodeWithText(label))
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
             ui.waitUntil(10000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
@@ -311,9 +323,9 @@ class CategoryJourneyTest {
         }
         for(ar in listOf(false,true))for(dark in listOf(true,false)) {
             categories(ar,dark);val mode="${if(ar)"ar"else"en"}-${if(dark)"dark"else"light"}"
-            ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").reveal().performClick()
+            ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").revealCategoryControl().performClick()
             val label=if(ar)"الاسم بالإنجليزية"else"English name"
-            val field=ui.onNode(hasText(label) and hasSetTextAction() and hasAnyAncestor(isDialog())).reveal()
+            val field=ui.onNode(hasText(label) and hasSetTextAction() and hasAnyAncestor(isDialog())).revealCategoryControl()
             assertEquals("",field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
             tap(bounds(label))
             ui.waitUntil(10000){automation.windows.any { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
