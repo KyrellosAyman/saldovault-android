@@ -4,7 +4,7 @@ Use JDK 17, Gradle 8.13, Android platform 36, NDK 27.0.12077973 and CMake 3.22.1
 
 ```
 ./scripts/build_android.sh :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
-./scripts/build_android.sh :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=com.saldovault.app.UpgradeAndSpeechTest,com.saldovault.app.SmsDeviceFlowTest,com.saldovault.app.LargeTextScreensTest,com.saldovault.app.SecondDeviceRecoveryPhase,com.saldovault.app.PermissionFlowPhase,com.saldovault.app.NativeScreenSurveyPhase,com.saldovault.app.TalkBackKeyboardPhase,com.saldovault.app.AccountsJourneyPhase,com.saldovault.app.SmallSpeechModelPhase,com.saldovault.app.BundledSpeechPhase,com.saldovault.app.NativeUserJourneyPhase,com.saldovault.app.LiveCapturePhase,com.saldovault.app.RestoreStagingPhase,com.saldovault.app.BackupStartupPhase,com.saldovault.app.FxOfflinePhase,com.saldovault.app.LedgerActionPhase,com.saldovault.app.AccountMaestroPhase,com.saldovault.app.LedgerUndoMaestroPhase,com.saldovault.app.LedgerStressPhase,com.saldovault.app.LedgerScaleMaestroPhase,com.saldovault.app.CardRepaymentMaestroPhase,com.saldovault.app.EntryEvidencePresentationTest,com.saldovault.app.InitialSetupPhase,com.saldovault.app.EditorFocusMaestroPhase,com.saldovault.app.RecordDatePresentationPhase,com.saldovault.app.EntryEditorSurveyPhase,com.saldovault.app.LedgerLifecycleUiTest,com.saldovault.app.LedgerAccessibilityPhase,com.saldovault.app.LocalizationWalletPhase,com.saldovault.app.RecordLocalizationTest,com.saldovault.app.LocalizationFeedbackTest,com.saldovault.app.BackupFixtureRecoveryPhase,com.saldovault.app.DirectionPresentationTest
+./scripts/build_android.sh :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=com.saldovault.app.UpgradeAndSpeechTest,com.saldovault.app.SmsDeviceFlowTest,com.saldovault.app.LargeTextScreensTest,com.saldovault.app.SecondDeviceRecoveryPhase,com.saldovault.app.PermissionFlowPhase,com.saldovault.app.NativeScreenSurveyPhase,com.saldovault.app.TalkBackKeyboardPhase,com.saldovault.app.AccountsJourneyPhase,com.saldovault.app.SmallSpeechModelPhase,com.saldovault.app.BundledSpeechPhase,com.saldovault.app.NativeUserJourneyPhase,com.saldovault.app.LiveCapturePhase,com.saldovault.app.RestoreStagingPhase,com.saldovault.app.BackupStartupPhase,com.saldovault.app.FxOfflinePhase,com.saldovault.app.FxConnectivityPhase,com.saldovault.app.FxRatesUiPhase,com.saldovault.app.LedgerActionPhase,com.saldovault.app.AccountMaestroPhase,com.saldovault.app.LedgerUndoMaestroPhase,com.saldovault.app.LedgerStressPhase,com.saldovault.app.LedgerScaleMaestroPhase,com.saldovault.app.CardRepaymentMaestroPhase,com.saldovault.app.EntryEvidencePresentationTest,com.saldovault.app.InitialSetupPhase,com.saldovault.app.EditorFocusMaestroPhase,com.saldovault.app.RecordDatePresentationPhase,com.saldovault.app.EntryEditorSurveyPhase,com.saldovault.app.LedgerLifecycleUiTest,com.saldovault.app.LedgerAccessibilityPhase,com.saldovault.app.LocalizationWalletPhase,com.saldovault.app.RecordLocalizationTest,com.saldovault.app.LocalizationFeedbackTest,com.saldovault.app.BackupFixtureRecoveryPhase,com.saldovault.app.DirectionPresentationTest
 ```
 
 Never run the complete UpgradeAndSpeechTest class blindly: its installation phases must be selected explicitly. On version 1 install the current test APK and run seedUpgradeMarker. Install version 2 with the same debug certificate and without clearing data, then run verifyUpgradeMarker. The fixture uses synthetic data only. A debug signer upgrade does not establish production-signature custody or a schema migration.
@@ -16,6 +16,35 @@ InitialSetupPhase is explicit and excluded from ordinary discovery. On the retai
 The native Whisper test uses the public whisper.cpp JFK fixture and the multilingual base model only to test Android JNI/inference. Stage ggml-base.bin and jfk.wav inside the test application's files directory using adb run-as. These are test assets, not the production default. Accurate/Turbo and ARM Vulkan remain separate hardware acceptance tests.
 
 PaymentEvidenceTest covers independent source linking, separate-payment confirmation, mortgage reclassification/undo, bank messages arriving after settlement, goal capacity, budget scopes and relative dates. PersistenceTest covers encrypted restart, idempotence, portable restore, validation rollback, SQLCipher plaintext checks, immutable FX and recovery-secret cleanup. IntegrationFlowTest navigates both language/theme selectors and saves synthetic-data screenshots for all four theme/language combinations.
+
+## F15 explicit FX phases
+
+`FxConnectivityPhase` and `FxRatesUiPhase` must be excluded from ordinary test
+discovery alongside `FxOfflinePhase` and `TalkBackKeyboardPhase`. Use only an
+owned, empty synthetic debug AVD and verify its actual serial/AVD before every
+network, install or keyboard operation. Never run these phases on an owner wallet.
+
+For connectivity, disable networking, select only
+`prepareExpiredOfflineAndUniqueStartupResumeWork`, then
+`crossControlledUtcAndHomeMidnightOfflineWithoutLosingNativeState`. Keep the
+original-row checkpoint app-private. Reconnect before selecting
+`verifyReconnectPublishesOneCompleteLiveSnapshotAndRestore`; require its exact
+full fingerprint restore and checkpoint removal. Do not repeat preparation or
+delete a pending checkpoint to bypass its guard. Select
+`liveApprovedFreeFallbackIsCompleteWithoutPublishingItsFeed` separately online.
+It requires the live public service and exports metadata only. Controlled
+reference instants verify expiry boundaries without changing the device clock.
+
+For `FxRatesUiPhase`, disconnect networking and supply a fresh lowercase
+`evaluationLabel` of at most32 characters. Its five methods create guarded
+synthetic fixtures, export method-specific originals/trees and restore exact
+preimages. Run the class at normal and200% text, restoring system settings
+afterward. `qaStage=before` selects the original-UI visual control only; label
+that source/artifact scope accurately. For actual reader journeys use
+`scripts/run_talkback_qa.py --help` and the explicit `fx` phase at both sizes.
+The F15 host used native OS/evdev journeys because Maestro's shared gRPC port
+was unsafe with concurrent emulators; no Maestro pass is claimed. See
+[the F15 evidence](F15_MULTI_CURRENCY.md) for exact runs and limitations.
 
 ## F02 explicit language phases
 

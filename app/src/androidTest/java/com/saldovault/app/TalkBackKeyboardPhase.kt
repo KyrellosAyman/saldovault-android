@@ -916,6 +916,58 @@ class TalkBackKeyboardPhase {
             runBlocking { repo.db.withTransaction { prior.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) } };assertEquals(original,repo.fingerprint()) }
         }
     }
+    @Test fun fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes() {
+        check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        automation=instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+        val manager=context.getSystemService(AccessibilityManager::class.java)
+        waitFor("Enable TalkBack") { manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN).any { it.id.startsWith("com.google.android.marvin.talkback/") } }
+        dismissSuiteNotificationPrompt()
+        val before=runBlocking { repo.snapshot() };val original=runBlocking { repo.fingerprint() }
+        val keys=setOf("setting:language","setting:theme","setting:appLock","setting:privacyScreen","setting:currency")
+        val saved=before.documents.filter { it.id in keys };val results=org.json.JSONArray()
+        fun named(node:AccessibilityNodeInfo?,label:String)=find(node){it.text?.toString()==label||it.contentDescription?.toString()==label}!=null
+        fun click(label:String) {
+            var target:AccessibilityNodeInfo?=null
+            waitFor("Missing setup action: $label") { target=find(automation.rootInActiveWindow){it.isClickable&&named(it,label)};target!=null }
+            assertTrue(target!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        }
+        try {
+            for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
+                runBlocking { repo.setting("language",language);repo.setting("theme",theme);repo.setting("currency","EGP");repo.setting("appLock","false");repo.setting("privacyScreen","false") }
+                val ar=language=="ar";val scenario=ActivityScenario.launch(MainActivity::class.java)
+                try {
+                    val trace=org.json.JSONArray()
+                    fun walkTo(label:String) {
+                        repeat(35) {
+                            if(named(focus(),label))return
+                            val previous=focus()
+                            automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)}, { event->event.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&event.packageName?.toString()==context.packageName&&event.source?.let { it!=previous&&it==focus() }==true },5000)
+                            val current=requireNotNull(focus());trace.put(JSONObject().put("text",current.text).put("description",current.contentDescription).put("movedFromPrevious",current!=previous))
+                        }
+                        fail("Keyboard did not reach $label")
+                    }
+                    click(if(ar)"الحسابات"else"Accounts");click(if(ar)"أسعار الصرف"else"Rates")
+                    val back=if(ar)"رجوع"else"Back"
+                    waitFor("Rate screen Back unavailable") {
+                        var start=find(automation.rootInActiveWindow){it.contentDescription?.toString()==back}
+                        while(start!=null&&!start.isClickable)start=start.parent
+                        start?.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)==true&&focus()==start
+                    }
+                    walkTo(if(ar)"العملة الرئيسية"else"Main currency");alt(KeyEvent.KEYCODE_ENTER)
+                    waitFor("Currency dialog unavailable") { find(automation.rootInActiveWindow){it.text?.toString()=="EUR"}!=null }
+                    alt(KeyEvent.KEYCODE_DPAD_LEFT,control=true);walkTo("EUR");alt(KeyEvent.KEYCODE_ENTER)
+                    waitFor("Reporting currency not saved") { runBlocking { repo.metadata(listOf("setting")).setting("currency","EGP")=="EUR" } }
+                    alt(KeyEvent.KEYCODE_DPAD_LEFT,control=true);walkTo(back);alt(KeyEvent.KEYCODE_ENTER)
+                    waitFor("Rates Back did not return to Accounts") { find(automation.rootInActiveWindow){it.text?.toString()==if(ar)"أسعار الصرف"else"Rates"}!=null }
+                    val current=runBlocking { repo.snapshot() };assertEquals(before.accounts,current.accounts);assertEquals(before.entries,current.entries)
+                    results.put(JSONObject().put("language",language).put("theme",theme).put("reportingCurrencyChosenByKeyboard",true).put("backByKeyboard",true).put("financialRowsUnchanged",true).put("focusMoves",trace.length()).put("focusTrace",trace))
+                    java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
+                }finally { scenario.close() }
+            }
+        }finally { runBlocking {
+            repo.db.withTransaction { keys.forEach { repo.dao.deleteDocument(it) };saved.forEach { repo.dao.document(it) };assertEquals(original,repo.fingerprint()) }
+        } }
+    }
     @Test fun talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes() {
         assertTrue("Dedicated emulator only",Build.HARDWARE in listOf("ranchu","goldfish"))
         assertTrue("Debug QA only",context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)

@@ -19,6 +19,7 @@ PACKAGE = "com.saldovault.app"
 DEVICE = "/dev/input/event13"
 KEYS = {21: 105, 22: 106, 66: 28}
 METHODS = {
+    "fx": "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes",
     "categories": "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
     "languages": "mixedRecordsAmountsAndChartUseActualTalkBackOrder",
     "settings": "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
@@ -156,7 +157,7 @@ def main():
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--serial")
     parser.add_argument("--adb-server-port", type=int, help="Already-started owned localhost server; never starts or stops a server")
-    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_Accessibility_API36", "SaldoVault_Categories_API36"])
+    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_Accessibility_API36", "SaldoVault_Categories_API36", "SaldoVault_FX_API36_20261028"])
     parser.add_argument("--phase", choices=METHODS, default="settings")
     args = parser.parse_args()
     SERIAL = args.serial if args.serial is not None else ("emulator-18586" if args.phase == "accounts" else SERIAL)
@@ -453,6 +454,12 @@ def main():
         assert sum("KEY_LEFTCTRL" in line and "DOWN" in line for line in kernel_lines) == sum(e.get("control", False) for e in events)
         print("TalkBack secondary-dialog focus return passed in all four modes" if args.phase=="accessibility-secondary-dialogs" else "TalkBack nested-dialog focus return passed in all four modes" if args.phase=="accessibility-dialogs" else "TalkBack More-link focus return passed in all four modes" if args.phase == "accessibility-focus"
               else "TalkBack keyboard main-page routes passed in all four modes")
+        return
+    if args.phase == "fx":
+        assert len(result) == 4 and all(r["reportingCurrencyChosenByKeyboard"] and r["backByKeyboard"] and r["financialRowsUnchanged"] and r["focusMoves"] > 0 and all(n["movedFromPrevious"] for n in r["focusTrace"]) for r in result)
+        kernel = (args.output_dir / "kernel-keys.log").read_text(encoding="utf-8")
+        assert sum("KEY_RIGHT" in line.split() and "DOWN" in line.split() for line in kernel.splitlines()) == sum(e["key"] == 22 for e in events)
+        print("TalkBack FX currency choice and Back passed in all four modes")
         return
     if args.phase == "categories":
         assert len(result) == 4 and all(r["searchRead"] and r["archiveToggled"] and r["detailsRead"]

@@ -1,5 +1,16 @@
 # Release gates — final release withheld
 
+F15 completes all seven multi-currency/automatic-FX tickets in their recorded
+scopes. Final debug25/API36 x86_64 acceptance passes 226 JVM, 74 selected native,
+five normal and five enlarged UI cases, eight actual TalkBack modes/78 keyboard
+shortcuts, offline constrained workers and live primary/fallback recovery.
+Financial fingerprints are restored. Lint has zero errors/18 warnings; both
+unsigned consumer APKs remain below150MB and pass16KB alignment. Provider
+cooldowns, immutable quote revisions and historical/as-of boundaries have
+regressions. Failed controls are retained. Physical ARM, minified runtime,
+signing/distribution and independent final gates remain open. See
+[F15 scope](F15_MULTI_CURRENCY.md) and [acceptance](evidence/f15-fx/acceptance.json).
+
 F14 actionable work has scoped debug acceptance with concurrent F02 main integrated: six tickets verified, QA-08R1 blocked by unavailable original failing state. Current enlarged11/11, compact6/6, landscape6/6, normal/domain/shared34/34, both chooser callers, eight actual reader modes/428 exact shortcuts, OS Save/cold exact-wallet readback and unchanged owning1/1 pass.222 JVM scope and lint0errors18warnings pass;16KB debug package checks and37 unchanged x86 payload inputs retain exact pins. Failed controls and system diagnostics remain separate. Published TEST24, physical, owner signing, acoustic and whole-app gates remain open. See [F14 acceptance](evidence/f14-categories/acceptance-final27.json) and [scope](F14_CATEGORIES.md).
 
 F02 acceptance49 completes all six feature tickets in their declared synthetic emulator scopes. Final native, reader, GUI, physical-visibility and exact recovered-checkpoint checks pass. All 61 app JVM tests and 155 unchanged core reports pass, with lint 0 errors and 15 warnings. Both unsigned consumer APKs remain below150MB and pass16KB alignment. Original failures and the legacy preference-timestamp qualification remain retained. Physical phones, owner signing, ARM/minified runtime, acoustic and independent release gates remain open. See [F02 final acceptance](evidence/f02-languages/ux-f02-acceptance49.json).
