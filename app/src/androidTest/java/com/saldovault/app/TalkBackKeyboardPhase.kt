@@ -164,25 +164,40 @@ class TalkBackKeyboardPhase {
                 val chooseLabel=if(ar)"اختر أيقونة"else"Choose an icon"
                 val emojiLabel=if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji"
                 val coffeeLabel=if(ar)"قهوة"else"Coffee"
-                fun openIcons() {
-                    walkTo(trace){it.isClickable&&named(it,chooseLabel)};alt(KeyEvent.KEYCODE_ENTER)
-                    waitFor("Active icon picker did not open") { automation.rootInActiveWindow?.let { it.windowId!=editorWindow&&named(it,iconsTitle) }==true }
+                fun openIcons():Int {
+                    walkTo(trace){it.windowId==editorWindow&&it.isClickable&&named(it,chooseLabel)};alt(KeyEvent.KEYCODE_ENTER)
+                    waitFor("Active icon picker did not open") { automation.rootInActiveWindow?.let { it.packageName?.toString()==context.packageName&&it.windowId!=editorWindow&&named(it,iconsTitle) }==true }
+                    val pickerWindow=requireNotNull(automation.rootInActiveWindow).windowId
                     alt(KeyEvent.KEYCODE_DPAD_LEFT,true)
-                    walkTo(trace){it.isEditable&&named(it,if(ar)"ابحث بالعربية أو الإنجليزية"else"Search in Arabic or English")}
+                    walkTo(trace){it.windowId==pickerWindow&&it.isEditable&&named(it,if(ar)"ابحث بالعربية أو الإنجليزية"else"Search in Arabic or English")}
+                    return pickerWindow
                 }
                 fun returnedFromIcons() {
                     waitFor("Icon selection did not return to the originating category editor") { automation.rootInActiveWindow?.let { it.windowId==editorWindow&&named(it,editorTitle)&&!named(it,iconsTitle) }==true }
-                    walkTo(trace){it.isClickable&&named(it,chooseLabel)}
+                    walkTo(trace){it.windowId==editorWindow&&it.isClickable&&named(it,chooseLabel)}
                     assertEquals(coffeeLabel,focus()!!.stateDescription?.toString())
                 }
-                openIcons()
-                walkTo(trace){it.isClickable&&!it.isEditable&&named(it,coffeeLabel)};alt(KeyEvent.KEYCODE_ENTER)
-                returnedFromIcons()
-                openIcons()
-                walkTo(trace){it.isClickable&&named(it,emojiLabel)};alt(KeyEvent.KEYCODE_ENTER)
+                val vectorWindow=openIcons()
+                walkTo(trace){it.windowId==vectorWindow&&it.isClickable&&!it.isEditable&&named(it,coffeeLabel)}
+                assertTrue(automation.rootInActiveWindow?.let { it.windowId==vectorWindow&&named(it,iconsTitle) }==true)
+                alt(KeyEvent.KEYCODE_ENTER);returnedFromIcons()
+                val pickerWindow=openIcons()
+                walkTo(trace){it.windowId==pickerWindow&&it.isClickable&&named(it,emojiLabel)};alt(KeyEvent.KEYCODE_ENTER)
                 val emojiCoffee="☕ · $coffeeLabel"
-                waitFor("Emoji radio options did not open") { find(automation.rootInActiveWindow){it.isClickable&&it.className?.toString()=="android.widget.RadioButton"&&named(it,emojiCoffee)}!=null }
-                walkTo(trace){it.isClickable&&it.className?.toString()=="android.widget.RadioButton"&&named(it,emojiCoffee)};alt(KeyEvent.KEYCODE_ENTER)
+                var choiceWindow=-1
+                waitFor("Active emoji options did not open") {
+                    automation.rootInActiveWindow?.let { root->
+                        val ready=root.packageName?.toString()==context.packageName&&root.windowId!=pickerWindow&&root.windowId!=editorWindow&&named(root,emojiLabel)&&find(root){it.isClickable&&!it.isEditable&&named(it,emojiCoffee)}!=null
+                        if(ready)choiceWindow=root.windowId
+                        ready
+                    }==true
+                }
+                walkTo(trace){it.windowId==choiceWindow&&it.isClickable&&!it.isEditable&&named(it,emojiCoffee)}
+                val option=requireNotNull(focus())
+                assertTrue(automation.rootInActiveWindow?.let { it.packageName?.toString()==context.packageName&&it.windowId==choiceWindow&&named(it,emojiLabel) }==true)
+                assertEquals(choiceWindow,option.windowId)
+                val emojiObservation=JSONObject().put("window",choiceWindow).put("pickerWindow",pickerWindow).put("editorWindow",editorWindow).put("class",option.className).put("checkable",option.isCheckable).put("checked",option.isChecked).put("selected",option.isSelected)
+                alt(KeyEvent.KEYCODE_ENTER)
                 returnedFromIcons()
                 assertNotNull("Chosen emoji preview is missing",find(automation.rootInActiveWindow){it.text?.toString()=="☕"})
                 walkTo(trace){it.isClickable&&named(it,if(ar)"تفاصيل إضافية"else"More details")};alt(KeyEvent.KEYCODE_ENTER)
@@ -194,7 +209,7 @@ class TalkBackKeyboardPhase {
                 walkTo(trace){it.isClickable&&named(it,if(ar)"إلغاء"else"Cancel")};alt(KeyEvent.KEYCODE_ENTER)
                 waitFor("Category editor remained open") { !named(automation.rootInActiveWindow,if(ar)"تصميم الفئة"else"Category studio") }
                 waitFor("Reader did not return to the originating New category button") { focus()?.let { it.isClickable&&named(it,if(ar)"فئة جديدة"else"New category") }==true }
-                results.put(org.json.JSONObject().put("language",language).put("theme",theme).put("searchRead",true).put("archiveToggled",true).put("detailsRead",true).put("nativeIconChosen",true).put("emojiChosen",true).put("cancelledByKeyboard",true).put("focusReturned",true).put("focusTrace",trace))
+                results.put(org.json.JSONObject().put("language",language).put("theme",theme).put("searchRead",true).put("archiveToggled",true).put("detailsRead",true).put("nativeIconChosen",true).put("emojiChosen",true).put("emojiOption",emojiObservation).put("cancelledByKeyboard",true).put("focusReturned",true).put("focusTrace",trace))
                 java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
             }
         }catch(failure:Throwable) { primary=failure;throw failure }finally {
