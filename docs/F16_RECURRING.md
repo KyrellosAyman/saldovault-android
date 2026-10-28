@@ -55,3 +55,35 @@ time into the past previously created a retroactive overdue obligation; the
 original same-day row now remains intact while later dates update. See
 [current receipt](evidence/f16-recurring/rec02-acceptance-02.json). UI edit controls
 and whole-feature acceptance remain open.
+
+## Native design scope
+
+REC-03 acceptance covers twenty current native cases, including real worker
+rechecks after committed financial changes, notification refusal and later grant,
+exact string identities and silent migration of colliding legacy alerts. Funding
+uses stable due order and only the selected account's native balance. All seven
+actual-wallet fixtures restore their exact fingerprints. Four readable EN/AR
+theme renders verify the shared funding caption at normal text size; complete
+journey/accessibility acceptance remains UX-F16 scope. Original failures and the
+earlier frozen service receipt remain retained. See the
+[current receipt](evidence/f16-recurring/rec03-acceptance.json).
+
+Keep unpaid due-date rows ahead of schedule controls and paid history. Every row
+names its account and shows the exact remaining native amount with a pending,
+partial or overdue text label. A partially paid overdue installment needs both
+facts. Empty states explain the next action. Schedule toggles reuse the existing
+accessible `SettingToggle`; editing reuses the same schedule identity and the
+future-only service contract.
+
+The editor keeps common recurrence presets and the first date visible, previews
+the next three dates, and discloses advanced interval/time/end/count controls.
+Pattern-specific weekday controls appear when selected. Automatic preparation is
+an explicit opt-in with an explanation that an expected record is unconfirmed.
+Actual payment shows principal, interest, fees and total cash paid. Existing
+native controls, typography, inline errors and the actual payment/correction
+workflows are reused. These are planned changes, not visual acceptance.
+
+The initial OS screenshot is a protected black frame; its XML can establish
+navigation only. It is retained as a failed visual capture. Readable before/after
+originals must use an explicitly guarded synthetic fixture and restore its exact
+privacy preference and wallet afterward.

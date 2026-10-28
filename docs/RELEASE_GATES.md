@@ -1,5 +1,13 @@
 # Release gates — final release withheld
 
+F16 REC-03, 28 October 2026: twenty current development25 debug native cases
+pass on the dedicated API36 x86_64 emulator. Same-account due ordering, committed
+balance/payment rechecks, denied/granted delivery, collision-safe notification
+identities and legacy migration are implemented and tested. Seven actual-wallet
+fixtures restore exactly; four normal-text EN/AR theme renders cover only the
+shared funding caption. REC-04–05, complete UX and independent release gates
+remain open. See [acceptance](evidence/f16-recurring/rec03-acceptance.json).
+
 F16 REC-02,28 October2026: current encrypted scheduling7/7 and actual reboot
 prepare/verify1/1 each pass on their pinned development25 debug APKs. Future-only
 edits preserve audited history and original slot IDs; a same-day backward-time

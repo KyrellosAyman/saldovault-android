@@ -50,13 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T14:35:23.900471+03:00",
+  "updatedAt": "2026-10-28T19:26:35.873194+03:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "F16 REC-02 verified: seven encrypted scheduling cases and two current reboot phases pass; future edits preserve original history and IDs. REC-03 funding warnings in progress. Other feature and release gates remain open.",
-  "currentTicket": "REC-03",
+  "working": "F16 REC-03 has bounded 20-case native acceptance, with exact wallet restoration. REC-04 payment accounting and corrections is selected next; REC-05 and full UX remain open.",
+  "currentTicket": "REC-04",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "F16 REC-02 verified: seven encrypted scheduling cases and two current reboot phases pass; future edits preserve original history and IDs. REC-03 funding warnings in progress. Other feature and release gates remain open.",
+    "F16 REC-03 has bounded 20-case native acceptance, with exact wallet restoration. REC-04 payment accounting and corrections is selected next; REC-05 and full UX remain open.",
     "F14 actionable work finished: six scoped tickets verified; QA-08R1 blocked because its original failing state is unavailable. Current native matrices, eight actual TalkBack modes/428 exact shortcuts, OS Save/cold exact-wallet readback,222 JVM scope and lint0errors18warnings pass. UX-01 retains the prior main selection; no whole-feature or release completion claim.",
     "F02 has all six tickets verified in their recorded emulator scopes. Final native, bilingual GUI, visual, consumer packaging and exact state evidence is in acceptance49. UX-01 returns as the previously selected unfinished ticket; no additional UX-01 work is started here.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
@@ -2734,7 +2734,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "REC-03",
           "title": "Verify seven-day same-account funding warnings",
-          "status": "active",
+          "status": "verified",
           "accept": [
             "Deduct earlier unpaid obligations from the selected native account; do not treat other currency/account balances as spendable.",
             "In-app status remains when notifications are denied; deduplicate warnings and recheck after balance/payment changes."
@@ -2742,28 +2742,39 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "REC-03.1",
-              "status": "active",
+              "status": "verified",
               "check": "Build a seven-day same-account obligation list and calculate exact remaining funds by due order",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/rec03-acceptance.json"
+              ]
             },
             {
               "id": "REC-03.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Change balance or make a partial payment; verify the warning recalculates in native currency",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/rec03-acceptance.json"
+              ]
             },
             {
               "id": "REC-03.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Deny notifications and retry the worker; retain in-app warning without duplicate notifications",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/rec03-acceptance.json"
+              ]
             }
+          ],
+          "scope": "Debug API36 x86_64 on the dedicated synthetic emulator. Twenty current native cases: seven actual DueWorker/notification/capture, four private encrypted funding/commit-hook, seven recurrence regressions, one real BillsPage component method rendering EN/AR in both themes at font 1, and one existing localized notification method. Component evidence validates the shared funding caption only.",
+          "evidence": [
+            "docs/F16_RECURRING.md",
+            "docs/evidence/f16-recurring/rec03-acceptance.json"
           ]
         },
         {
           "id": "REC-04",
           "title": "Verify partial payments and mortgage accounting",
-          "status": "review",
+          "status": "active",
           "accept": [
             "Actual principal reduces the tracked liability; interest/fees remain expenses and total cash outflow is exact.",
             "Partial/unpaid remainder stays visible; never infer penalties or fabricate a paid installment from the due date."
@@ -2771,7 +2782,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "REC-04.1",
-              "status": "queued",
+              "status": "active",
               "check": "Allocate an actual installment to principal, interest and fees; reconcile liability and cashflow",
               "evidence": []
             },

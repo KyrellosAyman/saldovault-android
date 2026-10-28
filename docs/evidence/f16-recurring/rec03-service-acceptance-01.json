@@ -1,0 +1,177 @@
+{
+  "ticket": "REC-03",
+  "scope": "Development25 debug API36 x86_64, dedicated synthetic emulator. Sixteen current native cases: five actual DueWorker/notification/capture cases plus four private encrypted funding and after-commit hook cases and seven recurrence regressions. Shared service calculation and Android notifications only; bills UI wiring, full-app regression, signed/physical release remain parent scope.",
+  "verifiedAt": "2026-10-28T15:03:50.427978+03:00",
+  "native": {
+    "rec03-current": {
+      "log": "docs\\evidence\\f16-recurring\\rec03-current.log",
+      "expected": 5,
+      "completed_cases": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#aSameInstantObligationsDeductByIdentityAndDoNotBorrowOtherBalances",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#bWarningRefreshesAfterBalancePartialPaymentAndReconciliation",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#cPermissionGrantDeliversOnceAndResolvedWarningsDoNotRepeat",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#dCaptureAndReconciliationAutomaticallyRefreshWarningsAfterCommit",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#eNotifiedFutureSlotRemovedByEditIsCancelledWithResolvedAudit",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "rec03-current-private-regression": {
+      "log": "docs\\evidence\\f16-recurring\\rec03-current-private-regression.log",
+      "expected": 11,
+      "completed_cases": 11,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringFundingCalculationTest#overflowAndForeignAccountCurrencyFailWithoutChangingMoney",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingCalculationTest#financialInvalidationsArriveAfterCommitAndNeverForRolledBackWrites",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingCalculationTest#sharedFundingKeepsExactDueOrderAndPaidPrincipalOutOfCommitments",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingCalculationTest#sevenDayCalendarBoundaryAndOverdueRemainderAreExplicit",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#changingPatternRemovesOnlyObsoleteFutureForecastsWithoutPastBackfill",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#recurrenceCountAndWeekdaysSurviveEncryptedStorageAndReopen",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#editsKeepOverduePaidPartialAndVoidedHistoryAndRescheduleFutureSlots",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#replayTimeChangesReopenAndEncryptedRestoreKeepOccurrenceAndPostingIdentities",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#earlierSameDayTimePreservesOriginalSlotAndUpdatesLaterDates",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#pausedScheduleStopsPreparationAndResumeKeepsOriginalAnchor",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#invalidEditIsAtomicAndDoesNotUnpauseSchedule",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    }
+  },
+  "sha256": {
+    "app/build/outputs/apk/debug/app-x86_64-debug.apk": "4ae56197021c504ab4c9650e52593b8334e83430d93386f2cb3d34747fe34c29",
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "a44538aa0aa9a371ce263e7d5d8d313fbe5782fad8b3476e8c12d0678352eb18",
+    "app/src/main/java/com/saldovault/app/integration/Planning.kt": "7c8562671861d1eae917e1d475b86746f3d4b9c8637429f61648489fa316dace",
+    "app/src/main/java/com/saldovault/app/integration/VaultJobs.kt": "598e03980a123e7caaf94170f5c143af2fd5d90875a01ef0bc21874599c4d583",
+    "app/src/main/java/com/saldovault/app/data/VaultRepository.kt": "1793216a93a2abfc55d37c6c5819a03c1bb4573daf2f2b774151bc6c3a3c18fe",
+    "app/src/main/java/com/saldovault/app/VaultApp.kt": "c4f0c6fd83ab91f4f8c349b2f256e37a151906405af9c5fa4ecbd25e63fc3b25",
+    "app/src/androidTest/java/com/saldovault/app/RecurringFundingTest.kt": "863c942716038b7b748308bf33b4b6f52fa8b55a6e47263dad7bd2c8e3fe11de"
+  },
+  "installedSHA256": {
+    "com.saldovault.app": "4ae56197021c504ab4c9650e52593b8334e83430d93386f2cb3d34747fe34c29",
+    "com.saldovault.app.test": "a44538aa0aa9a371ce263e7d5d8d313fbe5782fad8b3476e8c12d0678352eb18"
+  },
+  "wallets": {
+    "rec03-current-aSameInstantObligationsDeductByIdentityAndDoNotBorrowOtherBalances-wallet.json": {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    },
+    "rec03-current-bWarningRefreshesAfterBalancePartialPaymentAndReconciliation-wallet.json": {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    },
+    "rec03-current-cPermissionGrantDeliversOnceAndResolvedWarningsDoNotRepeat-wallet.json": {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    },
+    "rec03-current-dCaptureAndReconciliationAutomaticallyRefreshWarningsAfterCommit-wallet.json": {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    },
+    "rec03-current-eNotifiedFutureSlotRemovedByEditIsCancelledWithResolvedAudit-wallet.json": {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    }
+  },
+  "device": {
+    "serial": "emulator-18820",
+    "avd": "SaldoVault_Recurring_API36",
+    "notificationGrantedBefore": false,
+    "airplaneBefore": "0",
+    "wifiBefore": "1",
+    "notificationGrantedAfter": false,
+    "airplaneAfter": "0",
+    "wifiAfter": "1"
+  },
+  "temporaryQAArtifactsRemoved": true,
+  "sharedAPI": "PlanCodec.funding(state,now): List<Funding>; Funding.row, installment, shortfallMinor, warningDue. VaultJobs.recheckDue(context) enqueues unique REPLACE work.",
+  "implementation": [
+    "Sort dueAt then stable occurrence ID; deduct only prior unpaid principal from the same native account.",
+    "Refresh and resolve durable notices after financial changes; preserve denied delivery for later permission grant; deduplicate by occurrence and stage.",
+    "Actual Room2.8.3 financial-table invalidation triggers after commit, with no callback for rolled-back writes; capture and reconciliation automatically refresh current warnings.",
+    "Document-only schedule and FX saves request rechecks after completed operations. Application enqueue failure is logged without changing committed financial results.",
+    "Keep removed forecast notice audits so delivered Android warnings are cancelled and resolved."
+  ],
+  "red": [
+    "docs/evidence/f16-recurring/rec03-red.json",
+    "docs/evidence/f16-recurring/rec03-edit-red.json"
+  ],
+  "remaining": "Parent bills UI uses shared funding API; other feature tickets, broader release and physical device gates remain separate."
+}

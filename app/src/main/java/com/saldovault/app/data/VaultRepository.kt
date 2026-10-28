@@ -42,7 +42,13 @@ data class VaultState(val accounts:List<AccountRow> = emptyList(),val entries:Li
     fun currentValuation(target:Currency)=Valuator.total(accounts.filter { it.type in listOf("ASSET","LIABILITY") }.map { Money(balance(it.id),Currency.valueOf(it.currency)) },target,latestFx())
     fun categoryRows():List<Category> = docs("category").map { val j=JSONObject(it.payload);Category(it.id,j.getString("en"),j.getString("ar"),j.getString("icon"),j.getString("accent"),(0 until j.getJSONArray("aliases").length()).map { n->j.getJSONArray("aliases").getString(n) },j.optional("parent"),j.optString("notes"),if(j.has("archivedAt")&&!j.isNull("archivedAt"))j.getLong("archivedAt")else null,j.optInt("revision",1)) }
 }
-class VaultRepository(val db:VaultDatabase) {
+class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Unit)?=null) {
+    init {
+        if(onFinancialChange!=null)db.invalidationTracker.addObserver(object:androidx.room.InvalidationTracker.Observer("accounts","entries","postings") {
+            override fun onInvalidated(tables:Set<String>) { onFinancialChange.invoke() }
+        })
+    }
+    internal fun recheckFunding() { onFinancialChange?.invoke() }
     val dao=db.dao()
     val state=combine(dao.observeAccounts(),dao.observeEntries(),dao.observeDocuments()) { a,e,d -> VaultState(a,e.map { it.domain() },d) }
     suspend fun snapshot()=VaultState(dao.accounts(),dao.entries().map { it.domain() },dao.documents())
@@ -181,7 +187,7 @@ class VaultRepository(val db:VaultDatabase) {
         val stored=if(previous!=null)f.copy(id=f.id+":revision:"+FinancialParser.fingerprint(f.perUsd.entries.sortedBy { it.key.name }.joinToString { "${it.key}:${it.value.toPlainString()}" }).take(16))else f
         val existing=dao.document(stored.id)
         if(existing==null)dao.document(DocumentRow(stored.id,"fx",JsonCodec.fx(stored).toString()))
-    }
+    }.also { recheckFunding() }
     suspend fun restoreEpoch():String=db.withTransaction {
         dao.document("device:restoreEpoch")?.payload?:UUID.randomUUID().toString().also { dao.document(DocumentRow("device:restoreEpoch","device",it)) }
     }

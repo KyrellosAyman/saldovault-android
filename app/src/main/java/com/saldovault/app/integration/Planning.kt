@@ -1,5 +1,7 @@
 package com.saldovault.app.integration
 
+import android.app.NotificationManager
+import android.content.Context
 import androidx.room.withTransaction
 import com.saldovault.app.data.*
 import com.saldovault.core.*
@@ -11,7 +13,21 @@ import java.util.UUID
 object PlanCodec {
     fun recurrence(id:String,j:JSONObject)=Recurrence(id,LocalDate.parse(j.getString("anchor")),LocalTime.parse(j.getString("time")),ZoneId.of(j.getString("zone")),j.getInt("every"),RepeatUnit.valueOf(j.getString("unit")),DayOfWeek.of(j.optInt("weekday",5)),j.optInt("nth",-1),j.optional("end")?.let(LocalDate::parse),j.optional("maxCount")?.toInt(),j.optJSONArray("weekdays")?.let { days->(0 until days.length()).map { DayOfWeek.of(days.getInt(it)) }.toSet() }?:setOf(DayOfWeek.of(j.optInt("weekday",5))))
     fun installment(id:String,j:JSONObject)=Installment(id,j.getLong("expectedMinor"),Instant.ofEpochMilli(j.getLong("dueAt")),j.getJSONArray("allocations").objects().filter { !it.optBoolean("voided",false) }.map { Allocation(it.getString("id"),it.getLong("principal"),it.getLong("interest"),it.getLong("fees")) })
+    fun funding(s:VaultState,now:Instant):List<Funding> {
+        val balances=mutableMapOf<String,Long>();val earlier=mutableMapOf<String,Long>()
+        val accounts=s.accounts.associateBy { it.id };val rules=s.docs("recurring").associateBy { it.id }
+        return s.docs("occurrence").sortedWith(compareBy<DocumentRow> { JSONObject(it.payload).getLong("dueAt") }.thenBy { it.id }).map { row->
+            val j=JSONObject(row.payload);val account=j.getString("account");val installment=installment(row.id,j)
+            require(accounts.getValue(account).currency==j.getString("currency"))
+            val committed=earlier[account]?:0L
+            val shortfall=if(installment.remaining()==0L)0L else installment.shortfall(balances.getOrPut(account){s.balance(account)},committed)
+            earlier[account]=Math.addExact(committed,installment.remaining())
+            val warning=rules[j.getString("rule")]?.let { rule->val r=JSONObject(rule.payload);val lead=r.getInt("lead");require(lead in 0..90);installment.warningDue(now,ZoneId.of(r.getString("zone")),lead.toLong()) }?:false
+            Funding(row,installment,shortfall,warning)
+        }
+    }
 }
+data class Funding(val row:DocumentRow,val installment:Installment,val shortfallMinor:Long,val warningDue:Boolean)
 class PlanningService(private val repo:VaultRepository) {
     suspend fun create(name:String,account:String,category:String,amount:Long,r:Recurrence,lead:Int=7,auto:Boolean=true,loanAccount:String?=null)=repo.db.withTransaction {
         require(name.isNotBlank()&&amount>0&&lead in 0..90)
@@ -28,20 +44,18 @@ class PlanningService(private val repo:VaultRepository) {
             if(old!=null)j.put("effectiveFrom",now.toEpochMilli())
             repo.dao.document(DocumentRow(r.id,"recurring",j.toString()))
             if(old!=null) {
-                val removed=mutableSetOf<String>()
                 for(row in repo.dao.documents().filter { it.kind=="occurrence" }) {
                     val occurrence=JSONObject(row.payload)
                     if(occurrence.getString("rule")!=r.id||occurrence.getLong("dueAt")<=now.toEpochMilli()||occurrence.getJSONArray("allocations").length()>0)continue
                     val date=LocalDate.parse(occurrence.getString("localDate"));val replacement=r.between(date,date).singleOrNull()
-                    if(replacement==null){repo.dao.deleteDocument(row.id);removed+=row.id}
+                    if(replacement==null)repo.dao.deleteDocument(row.id)
                     else if(!replacement.dueAt.isBefore(now))repo.dao.document(row.copy(payload=occurrencePayload(r.id,j,replacement),updatedAt=System.currentTimeMillis()))
                 }
-                repo.dao.documents().filter { it.kind=="notice"&&JSONObject(it.payload).optString("occurrence") in removed }.forEach { repo.dao.deleteDocument(it.id) }
                 repo.dao.document(DocumentRow("cursor:${r.id}","cursor",now.atZone(r.zone).toLocalDate().minusDays(1).toString()))
             }
         }
         sync(now)
-    }
+    }.also { repo.recheckFunding() }
     private fun occurrencePayload(rule:String,j:JSONObject,o:Occurrence)=JSONObject().put("rule",rule).put("ruleVersion",j.optInt("version",1)).put("name",j.getString("name")).put("account",j.getString("account")).put("loanAccount",j.optional("loanAccount")).put("category",j.getString("category")).put("currency",j.getString("currency")).put("expectedMinor",j.getLong("minor")).put("dueAt",o.dueAt.toEpochMilli()).put("localDate",o.date.toString()).put("allocations",JSONArray()).toString()
     suspend fun sync(now:Instant)=repo.db.withTransaction {
         val rules=repo.dao.documents().filter { it.kind=="recurring" }
@@ -59,6 +73,30 @@ class PlanningService(private val repo:VaultRepository) {
                 }
                 repo.dao.document(DocumentRow("cursor:${r.id}","cursor",stop.toString()));start=stop.plusDays(1)
             }
+        }
+    }
+    suspend fun checkFunding(context:Context,now:Instant)=repo.db.withTransaction {
+        val active=PlanCodec.funding(repo.snapshot(),now).filter { it.warningDue&&(it.shortfallMinor>0||now>it.installment.dueAt) }.associateBy {
+            "notice:${it.row.id}:${if(now>it.installment.dueAt)"overdue"else"warning"}"
+        }
+        val manager=context.getSystemService(NotificationManager::class.java)
+        // Snapshot before cancellation so every colliding legacy identity can migrate.
+        val legacy=manager.activeNotifications.filter { it.tag==null&&it.notification.channelId=="finance" }.map { it.id }.toSet()
+        for(old in repo.dao.documentsOfKinds(listOf("notice"))) {
+            val j=JSONObject(old.payload)
+            if(!j.has("occurrence")||old.id in active)continue
+            manager.cancel(old.id,0)
+            if(old.id.hashCode() in legacy)manager.cancel(old.id.hashCode())
+            val payload=j.put("resolved",true).put("shortfallMinor",0).toString()
+            if(payload!=old.payload)repo.dao.document(old.copy(payload=payload,updatedAt=System.currentTimeMillis()))
+        }
+        for((key,funding)in active) {
+            val old=repo.dao.document(key);val j=old?.let { JSONObject(it.payload) }?:JSONObject()
+            val notified=j.optBoolean("notified",false)
+            val delivered=if(key.hashCode() in legacy)VaultJobs.notice(context,key,"Installment needs attention","Open SaldoVault to review funding and actual payment",silentMigration=true)||notified
+                else notified||VaultJobs.notice(context,key,"Installment needs attention","Open SaldoVault to review funding and actual payment")
+            val payload=j.put("occurrence",funding.row.id).put("stage",if(now>funding.installment.dueAt)"overdue"else"warning").put("shortfallMinor",funding.shortfallMinor).put("resolved",false).put("notified",delivered).toString()
+            if(payload!=old?.payload)repo.dao.document(DocumentRow(key,"notice",payload))
         }
     }
     suspend fun settle(id:String,paymentId:String,principal:Long,interest:Long,fees:Long,paidAt:Instant,existingEntryId:String?=null,separatePayment:Boolean=false)=repo.ledgerTransaction {
