@@ -581,12 +581,12 @@ class EntryEditorSurveyPhase {
             val transport=transportLabels[if(ar)1 else 0];option(transport).performScrollTo().performClick()
             ui.onAllNodes(role).assertCountEquals(0);ui.onNode(hasText(parent) and hasClickAction()).assert(hasText(transport));capture("parent-selected")
             ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").performScrollTo().performClick()
-            ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction()).performClick()
+            ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction()).revealCategoryControl().assertIsDisplayed().performClick()
             for((index,label)in emojiLabels.withIndex()) { row(label,"emoji",index);if(index==0)frame("emoji-first");if(index==emojiLabels.lastIndex)frame("emoji-last") }
             closeChoice()
             val emojiChoice=ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction())
-            emojiChoice.assert(hasText(if(ar)"اختر"else"Choose"));capture("emoji-closed")
-            emojiChoice.performClick()
+            emojiChoice.revealCategoryControl().assert(hasText(if(ar)"اختر"else"Choose"));capture("emoji-closed")
+            emojiChoice.revealCategoryControl().performClick()
             option(emojiLabels[1]).performScrollTo().performClick()
             ui.onAllNodes(role).assertCountEquals(0);ui.onNodeWithText(if(ar)"أيقونات الفئات"else"Category icons").assertDoesNotExist();ui.onNodeWithText("☕").assertIsDisplayed();capture("emoji-selected")
             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
@@ -709,7 +709,7 @@ class EntryEditorSurveyPhase {
                 ui.waitUntil(30000){ui.onAllNodesWithText(if(ar)"تصميم الفئة"else"Category studio").fetchSemanticsNodes().isNotEmpty()}
                 assertBlueCategoryPreview("valid-photo-recreated")
                 ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").performScrollTo().performClick()
-                ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction()).assertIsDisplayed().performClick()
+                ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction()).revealCategoryControl().assertIsDisplayed().performClick()
                 val role=SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role,androidx.compose.ui.semantics.Role.RadioButton)
                 ui.onNode(hasText(if(ar)"☕ · قهوة"else"☕ · Coffee") and role).performScrollTo().performClick()
                 ui.waitUntil(10000){ui.onAllNodesWithText("☕").fetchSemanticsNodes().isNotEmpty()}

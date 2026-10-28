@@ -41,12 +41,20 @@ name: Category parent and emoji choices, cancellation and selection
     element: Choose an icon
     direction: UP
 - tapOn: Choose an icon
+- scrollUntilVisible:
+    element: Or choose an emoji
+    direction: DOWN
+    visibilityPercentage: 100
 - tapOn: Or choose an emoji
 - assertVisible: '^☕ · Coffee$'
 - back
 - assertVisible: Category icons
 - assertVisible: '^Choose$'
 - takeScreenshot: ${ARTIFACT_DIR}/en-emoji-cancelled
+- scrollUntilVisible:
+    element: Or choose an emoji
+    direction: DOWN
+    visibilityPercentage: 100
 - tapOn: Or choose an emoji
 - tapOn: '^☕ · Coffee$'
 - assertNotVisible: Category icons
@@ -86,12 +94,20 @@ name: Category parent and emoji choices, cancellation and selection
     element: اختر أيقونة
     direction: UP
 - tapOn: اختر أيقونة
+- scrollUntilVisible:
+    element: أو اختر رمزاً تعبيرياً
+    direction: DOWN
+    visibilityPercentage: 100
 - tapOn: أو اختر رمزاً تعبيرياً
 - assertVisible: '^☕ · قهوة$'
 - back
 - assertVisible: أيقونات الفئات
 - assertVisible: '^اختر$'
 - takeScreenshot: ${ARTIFACT_DIR}/ar-emoji-cancelled
+- scrollUntilVisible:
+    element: أو اختر رمزاً تعبيرياً
+    direction: DOWN
+    visibilityPercentage: 100
 - tapOn: أو اختر رمزاً تعبيرياً
 - tapOn: '^☕ · قهوة$'
 - assertNotVisible: أيقونات الفئات

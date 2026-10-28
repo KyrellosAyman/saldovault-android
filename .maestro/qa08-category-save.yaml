@@ -24,10 +24,15 @@ name: Save a category with a searched native icon
 - tapOn: Search in Arabic or English
 - inputText: Wallet
 - hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: Wallet
+      below: Or choose an emoji
+    direction: DOWN
+    visibilityPercentage: 100
 - tapOn:
     text: Wallet
-    below: Search in Arabic or English
-    above: Or choose an emoji
+    below: Or choose an emoji
 - takeScreenshot: ${ARTIFACT_DIR}/selected-icon
 - tapOn: Save
 - scrollUntilVisible:

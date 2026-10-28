@@ -162,9 +162,8 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
         } }
         val closeIcons={choose=false}
         CategorySideActionDialog(iconsTitle,closeIcons,actions={TextButton(onClick=closeIcons){Text(tr("Close","إغلاق"))}}) {
-            search();found.indices.forEach { option(it) }
+            search();emoji();found.indices.forEach { option(it) }
             if(found.isEmpty())Caption(tr("No matching icons","لا توجد أيقونات مطابقة"))
-            emoji()
         }
     }
 }
