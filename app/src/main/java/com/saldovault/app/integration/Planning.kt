@@ -13,23 +13,50 @@ object PlanCodec {
     fun installment(id:String,j:JSONObject)=Installment(id,j.getLong("expectedMinor"),Instant.ofEpochMilli(j.getLong("dueAt")),j.getJSONArray("allocations").objects().filter { !it.optBoolean("voided",false) }.map { Allocation(it.getString("id"),it.getLong("principal"),it.getLong("interest"),it.getLong("fees")) })
 }
 class PlanningService(private val repo:VaultRepository) {
-    suspend fun create(name:String,account:String,category:String,amount:Long,r:Recurrence,lead:Int=7,auto:Boolean=true,loanAccount:String?=null) {
+    suspend fun create(name:String,account:String,category:String,amount:Long,r:Recurrence,lead:Int=7,auto:Boolean=true,loanAccount:String?=null)=repo.db.withTransaction {
         require(name.isNotBlank()&&amount>0&&lead in 0..90)
-        val a=repo.dao.accounts().first { it.id==account };require(a.type in listOf("ASSET","LIABILITY"))
+        val a=repo.dao.accounts().first { it.id==account };require(a.type in listOf("ASSET","LIABILITY")&&!a.archived)
+        require(repo.metadata(listOf("category")).categoryRows().any { it.id==category&&it.archivedAt==null }) { "Choose an active category" }
         if(loanAccount!=null){val loan=repo.dao.accounts().first { it.id==loanAccount };require(loan.id!=a.id&&loan.currency==a.currency&&loan.type=="LIABILITY"&&!loan.archived)}
-        repo.dao.document(DocumentRow(r.id,"recurring",JSONObject().put("name",name).put("account",account).put("loanAccount",loanAccount).put("category",category).put("minor",amount).put("currency",a.currency).put("anchor",r.anchor.toString()).put("time",r.time.toString()).put("zone",r.zone.id).put("every",r.every).put("unit",r.unit.name).put("weekday",r.weekday.value).put("nth",r.nth).put("end",r.end?.toString()).put("maxCount",r.maxCount).put("weekdays",JSONArray(r.weekdays.sorted().map { it.value })).put("lead",lead).put("auto",auto).put("active",true).toString()))
-        sync(Instant.now())
+        val previous=repo.dao.document(r.id);require(previous==null||previous.kind=="recurring")
+        val old=previous?.let { JSONObject(it.payload) };val now=Instant.now()
+        val j=JSONObject().put("name",name).put("account",account).put("loanAccount",loanAccount).put("category",category).put("minor",amount).put("currency",a.currency).put("anchor",r.anchor.toString()).put("time",r.time.toString()).put("zone",r.zone.id).put("every",r.every).put("unit",r.unit.name).put("weekday",r.weekday.value).put("nth",r.nth).put("end",r.end?.toString()).put("maxCount",r.maxCount).put("weekdays",JSONArray(r.weekdays.sorted().map { it.value })).put("lead",lead).put("auto",auto).put("active",old?.optBoolean("active",true)?:true)
+        val fields=j.keys().asSequence().toSet()
+        val unchanged=old!=null&&fields==old.keys().asSequence().filter { it !in setOf("version","effectiveFrom") }.toSet()&&fields.all { j.opt(it).toString()==old.opt(it).toString() }
+        if(!unchanged) {
+            j.put("version",Math.addExact(old?.optInt("version",1)?:0,1))
+            if(old!=null)j.put("effectiveFrom",now.toEpochMilli())
+            repo.dao.document(DocumentRow(r.id,"recurring",j.toString()))
+            if(old!=null) {
+                val removed=mutableSetOf<String>()
+                for(row in repo.dao.documents().filter { it.kind=="occurrence" }) {
+                    val occurrence=JSONObject(row.payload)
+                    if(occurrence.getString("rule")!=r.id||occurrence.getLong("dueAt")<=now.toEpochMilli()||occurrence.getJSONArray("allocations").length()>0)continue
+                    val date=LocalDate.parse(occurrence.getString("localDate"));val replacement=r.between(date,date).singleOrNull()
+                    if(replacement==null){repo.dao.deleteDocument(row.id);removed+=row.id}
+                    else if(!replacement.dueAt.isBefore(now))repo.dao.document(row.copy(payload=occurrencePayload(r.id,j,replacement),updatedAt=System.currentTimeMillis()))
+                }
+                repo.dao.documents().filter { it.kind=="notice"&&JSONObject(it.payload).optString("occurrence") in removed }.forEach { repo.dao.deleteDocument(it.id) }
+                repo.dao.document(DocumentRow("cursor:${r.id}","cursor",now.atZone(r.zone).toLocalDate().minusDays(1).toString()))
+            }
+        }
+        sync(now)
     }
+    private fun occurrencePayload(rule:String,j:JSONObject,o:Occurrence)=JSONObject().put("rule",rule).put("ruleVersion",j.optInt("version",1)).put("name",j.getString("name")).put("account",j.getString("account")).put("loanAccount",j.optional("loanAccount")).put("category",j.getString("category")).put("currency",j.getString("currency")).put("expectedMinor",j.getLong("minor")).put("dueAt",o.dueAt.toEpochMilli()).put("localDate",o.date.toString()).put("allocations",JSONArray()).toString()
     suspend fun sync(now:Instant)=repo.db.withTransaction {
         val rules=repo.dao.documents().filter { it.kind=="recurring" }
         for(row in rules) {
             val j=JSONObject(row.payload);if(!j.optBoolean("active",true))continue
             val r=PlanCodec.recurrence(row.id,j);val horizon=now.atZone(r.zone).toLocalDate().plusDays(90)
             val cursor=repo.dao.document("cursor:${r.id}")?.payload?.let(LocalDate::parse)?:r.anchor.minusDays(1)
+            val dates=repo.dao.documents().filter { it.kind=="occurrence"&&JSONObject(it.payload).getString("rule")==r.id }.map { JSONObject(it.payload).getString("localDate") }.toMutableSet()
             var start=cursor.plusDays(1);var batches=0
             while(start<=horizon&&batches++<24) {
                 val stop=minOf(horizon,start.plusDays(89))
-                for(o in r.between(start,stop))if(repo.dao.document(o.key)==null)repo.dao.document(DocumentRow(o.key,"occurrence",JSONObject().put("rule",r.id).put("name",j.getString("name")).put("account",j.getString("account")).put("loanAccount",j.optional("loanAccount")).put("category",j.getString("category")).put("currency",j.getString("currency")).put("expectedMinor",j.getLong("minor")).put("dueAt",o.dueAt.toEpochMilli()).put("localDate",o.date.toString()).put("allocations",JSONArray()).toString()))
+                for(o in r.between(start,stop))if(o.dueAt.toEpochMilli()>=j.optLong("effectiveFrom",Long.MIN_VALUE)&&dates.add(o.date.toString())) {
+                    require(repo.dao.document(o.key)==null) { "Occurrence identity conflicts with existing data" }
+                    repo.dao.document(DocumentRow(o.key,"occurrence",occurrencePayload(r.id,j,o)))
+                }
                 repo.dao.document(DocumentRow("cursor:${r.id}","cursor",stop.toString()));start=stop.plusDays(1)
             }
         }

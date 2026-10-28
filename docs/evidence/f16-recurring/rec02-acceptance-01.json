@@ -1,0 +1,103 @@
+{
+  "ticket": "REC-02",
+  "scope": "Development25 debug API36 x86_64 dedicated synthetic emulator. Eight native invocations/cases: six encrypted scheduling cases including two REC01 regressions, plus prepare and verification across an actual emulator reboot. Private database only; no application-wallet UI acceptance.",
+  "native": {
+    "rec02-green": {
+      "log": "docs\\evidence\\f16-recurring\\rec02-green.log",
+      "expected": 6,
+      "completed_cases": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#changingPatternRemovesOnlyObsoleteFutureForecastsWithoutPastBackfill",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#recurrenceCountAndWeekdaysSurviveEncryptedStorageAndReopen",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#editsKeepOverduePaidPartialAndVoidedHistoryAndRescheduleFutureSlots",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#replayTimeChangesReopenAndEncryptedRestoreKeepOccurrenceAndPostingIdentities",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#pausedScheduleStopsPreparationAndResumeKeepsOriginalAnchor",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#invalidEditIsAtomicAndDoesNotUnpauseSchedule",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "rec02-reboot-prepare": {
+      "log": "docs\\evidence\\f16-recurring\\rec02-reboot-prepare.log",
+      "expected": 1,
+      "completed_cases": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringRebootPhase#prepare",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "rec02-reboot-verify": {
+      "log": "docs\\evidence\\f16-recurring\\rec02-reboot-verify.log",
+      "expected": 1,
+      "completed_cases": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringRebootPhase#verifyAfterReboot",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    }
+  },
+  "actualReboot": {
+    "serial": "emulator-18820",
+    "avd": "SaldoVault_Recurring_API36",
+    "beforeBootId": "1c301778-0679-4c5f-a1b1-de8acfe786ad",
+    "rebootRequestedAt": "2026-10-28T10:43:24.562248+00:00",
+    "afterBootId": "a710882e-ae82-47ce-83da-66e52378b721",
+    "bootCompleted": true
+  },
+  "sha256": {
+    "app/build/outputs/apk/debug/app-x86_64-debug.apk": "bff6d6fdd00d346a0a9dae0966f0d92c71298ebd9e6eb45f5afae60cd15705aa",
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "ee8b906915457c63a5948d04f4544737ef419c670ee019e395c669c3153ad937",
+    "app/src/main/java/com/saldovault/app/integration/Planning.kt": "3a542e948f82be318d7abfaef3b2d4ce4f02797ce7323a2b0670efd9a26145d2",
+    "app/src/androidTest/java/com/saldovault/app/RecurringPlanningTest.kt": "fb0a3d4d942a7adfa32e3e38fdc00491044b0f38ea5b2e567ada850a720cc8aa"
+  },
+  "privateRebootFixtureRemoved": true,
+  "red": "rec02-red.json",
+  "remaining": "Parent UI edit wiring, broader final regression and independent release gates remain open.",
+  "verifiedAt": "2026-10-28T10:46:29.824858+00:00"
+}

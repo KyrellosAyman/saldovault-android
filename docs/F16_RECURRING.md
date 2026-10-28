@@ -45,3 +45,13 @@ The first native build failed because the nested Vulkan compiler probe exceeded
 Windows path limits. Its original log is retained. An unused `R:` mapping points
 to this same worktree for shorter native build paths; product build files are
 unchanged.
+
+REC-02 service acceptance: seven current encrypted scheduling cases and two
+fresh phases around an actual emulator reboot pass. The full private database
+fingerprint survives reboot and replay; its temporary key/database are removed.
+Template changes preserve overdue, paid, partial and corrected history and keep
+same-date occurrence IDs. A retained red test proves that moving today's future
+time into the past previously created a retroactive overdue obligation; the
+original same-day row now remains intact while later dates update. See
+[current receipt](evidence/f16-recurring/rec02-acceptance-02.json). UI edit controls
+and whole-feature acceptance remain open.

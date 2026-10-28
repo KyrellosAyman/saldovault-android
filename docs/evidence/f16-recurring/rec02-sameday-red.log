@@ -1,0 +1,71 @@
+INSTRUMENTATION_STATUS: class=com.saldovault.app.RecurringPlanningTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.saldovault.app.RecurringPlanningTest:
+INSTRUMENTATION_STATUS: test=earlierSameDayTimePreservesOriginalSlotAndUpdatesLaterDates
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.RecurringPlanningTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Editing a future slot must not make it retroactively overdue expected:<DocumentRow(id=earlier-time:2026-10-28:23:59:59.999999999, kind=occurrence, payload={"rule":"earlier-time","ruleVersion":1,"name":"Later today","account":"bank","category":"housing","currency":"EGP","expectedMinor":1000,"dueAt":1793231999999,"localDate":"2026-10-28","allocations":[]}, updatedAt=1793186916211)> but was:<DocumentRow(id=earlier-time:2026-10-28:23:59:59.999999999, kind=occurrence, payload={"rule":"earlier-time","ruleVersion":2,"name":"Earlier time","account":"bank","category":"utilities","currency":"EGP","expectedMinor":2000,"dueAt":1793145600000,"localDate":"2026-10-28","allocations":[]}, updatedAt=1793186916857)>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.RecurringPlanningTest$earlierSameDayTimePreservesOriginalSlotAndUpdatesLaterDates$1.invokeSuspend(RecurringPlanningTest.kt:160)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.RecurringPlanningTest.earlierSameDayTimePreservesOriginalSlotAndUpdatesLaterDates(RecurringPlanningTest.kt:150)
+
+INSTRUMENTATION_STATUS: stream=
+Error in earlierSameDayTimePreservesOriginalSlotAndUpdatesLaterDates(com.saldovault.app.RecurringPlanningTest):
+java.lang.AssertionError: Editing a future slot must not make it retroactively overdue expected:<DocumentRow(id=earlier-time:2026-10-28:23:59:59.999999999, kind=occurrence, payload={"rule":"earlier-time","ruleVersion":1,"name":"Later today","account":"bank","category":"housing","currency":"EGP","expectedMinor":1000,"dueAt":1793231999999,"localDate":"2026-10-28","allocations":[]}, updatedAt=1793186916211)> but was:<DocumentRow(id=earlier-time:2026-10-28:23:59:59.999999999, kind=occurrence, payload={"rule":"earlier-time","ruleVersion":2,"name":"Earlier time","account":"bank","category":"utilities","currency":"EGP","expectedMinor":2000,"dueAt":1793145600000,"localDate":"2026-10-28","allocations":[]}, updatedAt=1793186916857)>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.RecurringPlanningTest$earlierSameDayTimePreservesOriginalSlotAndUpdatesLaterDates$1.invokeSuspend(RecurringPlanningTest.kt:160)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.RecurringPlanningTest.earlierSameDayTimePreservesOriginalSlotAndUpdatesLaterDates(RecurringPlanningTest.kt:150)
+
+INSTRUMENTATION_STATUS: test=earlierSameDayTimePreservesOriginalSlotAndUpdatesLaterDates
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 1.827
+There was 1 failure:
+1) earlierSameDayTimePreservesOriginalSlotAndUpdatesLaterDates(com.saldovault.app.RecurringPlanningTest)
+java.lang.AssertionError: Editing a future slot must not make it retroactively overdue expected:<DocumentRow(id=earlier-time:2026-10-28:23:59:59.999999999, kind=occurrence, payload={"rule":"earlier-time","ruleVersion":1,"name":"Later today","account":"bank","category":"housing","currency":"EGP","expectedMinor":1000,"dueAt":1793231999999,"localDate":"2026-10-28","allocations":[]}, updatedAt=1793186916211)> but was:<DocumentRow(id=earlier-time:2026-10-28:23:59:59.999999999, kind=occurrence, payload={"rule":"earlier-time","ruleVersion":2,"name":"Earlier time","account":"bank","category":"utilities","currency":"EGP","expectedMinor":2000,"dueAt":1793145600000,"localDate":"2026-10-28","allocations":[]}, updatedAt=1793186916857)>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.saldovault.app.RecurringPlanningTest$earlierSameDayTimePreservesOriginalSlotAndUpdatesLaterDates$1.invokeSuspend(RecurringPlanningTest.kt:160)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.RecurringPlanningTest.earlierSameDayTimePreservesOriginalSlotAndUpdatesLaterDates(RecurringPlanningTest.kt:150)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

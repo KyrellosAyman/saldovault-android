@@ -1,5 +1,12 @@
 # Release gates — final release withheld
 
+F16 REC-02,28 October2026: current encrypted scheduling7/7 and actual reboot
+prepare/verify1/1 each pass on their pinned development25 debug APKs. Future-only
+edits preserve audited history and original slot IDs; a same-day backward-time
+regression is fixed after a retained failure. Implemented/tested service scope
+is separate from pending UI edit controls, REC-03–05, UX-F16 and final release.
+See [current receipt](evidence/f16-recurring/rec02-acceptance-02.json).
+
 28 October 2026, F16: REC-01 is implemented and verified only for development25
 debug recurrence scope:164 fresh core tests and2 API36 x86_64 encrypted-storage
 cases pass. Selected weekdays/count persist; month-end/nth anchors, DST gap and

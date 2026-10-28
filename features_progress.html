@@ -50,13 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T11:13:26.347751+03:00",
+  "updatedAt": "2026-10-28T14:35:23.900471+03:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "F16 REC-01 verified in scoped emulator tests; REC-02 replay and future edits in progress.",
-  "currentTicket": "REC-02",
+  "working": "F16 REC-02 verified: seven encrypted scheduling cases and two current reboot phases pass; future edits preserve original history and IDs. REC-03 funding warnings in progress. Other feature and release gates remain open.",
+  "currentTicket": "REC-03",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "F16 REC-01:164 current core tests and2 encrypted native cases pass; nth weekday count, DST gap and persisted count/weekdays defects fixed. REC-02 replay, restore and future unpaid edits is next. Failed builds and red tests retained; no whole-feature or release acceptance.",
+    "F16 REC-02 verified: seven encrypted scheduling cases and two current reboot phases pass; future edits preserve original history and IDs. REC-03 funding warnings in progress. Other feature and release gates remain open.",
     "F14 actionable work finished: six scoped tickets verified; QA-08R1 blocked because its original failing state is unavailable. Current native matrices, eight actual TalkBack modes/428 exact shortcuts, OS Save/cold exact-wallet readback,222 JVM scope and lint0errors18warnings pass. UX-01 retains the prior main selection; no whole-feature or release completion claim.",
     "F02 has all six tickets verified in their recorded emulator scopes. Final native, bilingual GUI, visual, consumer packaging and exact state evidence is in acceptance49. UX-01 returns as the previously selected unfinished ticket; no additional UX-01 work is started here.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
@@ -2694,7 +2694,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "REC-02",
           "title": "Verify unique occurrences after retries and time changes",
-          "status": "active",
+          "status": "verified",
           "accept": [
             "Worker replay, reboot, clock/timezone changes and restore do not duplicate occurrence or posting IDs.",
             "Edits affect intended future unpaid occurrences while preserving overdue and paid history."
@@ -2702,28 +2702,39 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "REC-02.1",
-              "status": "active",
+              "status": "verified",
               "check": "Replay the occurrence worker after reboot, retries and clock/timezone changes; assert stable unique IDs",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/rec02-acceptance-02.json"
+              ]
             },
             {
               "id": "REC-02.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Edit a template's future unpaid occurrences and verify paid/overdue history is unchanged",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/rec02-acceptance-02.json"
+              ]
             },
             {
               "id": "REC-02.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Restore a wallet and rerun scheduling; assert no duplicate occurrence or posting",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/rec02-acceptance-02.json"
+              ]
             }
+          ],
+          "scope": "Development25 debug API36 x86_64 dedicated synthetic emulator. Nine current native cases: seven encrypted scheduling cases including two REC01 regressions, plus prepare and verification across an actual emulator reboot. Same-day edits cannot move existing future obligations into the past; later dates update. Private database only; no application-wallet UI acceptance.",
+          "evidence": [
+            "docs/F16_RECURRING.md",
+            "docs/evidence/f16-recurring/rec02-acceptance-02.json"
           ]
         },
         {
           "id": "REC-03",
           "title": "Verify seven-day same-account funding warnings",
-          "status": "queued",
+          "status": "active",
           "accept": [
             "Deduct earlier unpaid obligations from the selected native account; do not treat other currency/account balances as spendable.",
             "In-app status remains when notifications are denied; deduplicate warnings and recheck after balance/payment changes."
@@ -2731,7 +2742,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "REC-03.1",
-              "status": "queued",
+              "status": "active",
               "check": "Build a seven-day same-account obligation list and calculate exact remaining funds by due order",
               "evidence": []
             },
