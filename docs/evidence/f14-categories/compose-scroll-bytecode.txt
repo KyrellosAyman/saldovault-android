@@ -1,0 +1,1736 @@
+Compiled from "Actions.kt"
+public final class androidx.compose.ui.test.ActionsKt {
+  public static final androidx.compose.ui.test.SemanticsNodeInteraction performClick(androidx.compose.ui.test.SemanticsNodeInteraction);
+    Code:
+       0: aload_0
+       1: invokestatic  #12                 // Method androidx/compose/ui/test/AndroidActions.performClickImpl:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+       4: areturn
+
+  public static final androidx.compose.ui.test.SemanticsNodeInteraction performScrollTo(androidx.compose.ui.test.SemanticsNodeInteraction);
+    Code:
+       0: aload_0
+       1: invokestatic  #18                 // Method androidx/compose/ui/test/AndroidActions.tryPerformAccessibilityChecks:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+       4: pop
+       5: aload_0
+       6: ldc           #20                 // String Action performScrollTo() failed.
+       8: invokevirtual #26                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.fetchSemanticsNode:(Ljava/lang/String;)Landroidx/compose/ui/semantics/SemanticsNode;
+      11: aload_0
+      12: invokevirtual #30                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.getTestContext$ui_test_release:()Landroidx/compose/ui/test/TestContext;
+      15: invokevirtual #36                 // Method androidx/compose/ui/test/TestContext.getTestOwner$ui_test_release:()Landroidx/compose/ui/test/TestOwner;
+      18: invokestatic  #40                 // Method scrollToNode:(Landroidx/compose/ui/semantics/SemanticsNode;Landroidx/compose/ui/test/TestOwner;)Z
+      21: istore_1
+      22: iload_1
+      23: ifne          5
+      26: aload_0
+      27: areturn
+
+  private static final boolean scrollToNode(androidx.compose.ui.semantics.SemanticsNode, androidx.compose.ui.test.TestOwner);
+    Code:
+       0: aload_0
+       1: iconst_0
+       2: invokedynamic #63,  0             // InvokeDynamic #0:invoke:()Lkotlin/jvm/functions/Function1;
+       7: iconst_1
+       8: aconst_null
+       9: invokestatic  #69                 // Method androidx/compose/ui/test/UtilsKt.findClosestParentNode$default:(Landroidx/compose/ui/semantics/SemanticsNode;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Landroidx/compose/ui/semantics/SemanticsNode;
+      12: dup
+      13: ifnonnull     27
+      16: pop
+      17: new           #71                 // class java/lang/AssertionError
+      20: dup
+      21: ldc           #73                 // String Semantic Node has no parent layout with a Scroll SemanticsAction
+      23: invokespecial #77                 // Method java/lang/AssertionError."<init>":(Ljava/lang/Object;)V
+      26: athrow
+      27: astore_2
+      28: aload_2
+      29: invokevirtual #83                 // Method androidx/compose/ui/semantics/SemanticsNode.getLayoutInfo:()Landroidx/compose/ui/layout/LayoutInfo;
+      32: invokeinterface #89,  1           // InterfaceMethod androidx/compose/ui/layout/LayoutInfo.getCoordinates:()Landroidx/compose/ui/layout/LayoutCoordinates;
+      37: invokestatic  #95                 // Method androidx/compose/ui/layout/LayoutCoordinatesKt.boundsInParent:(Landroidx/compose/ui/layout/LayoutCoordinates;)Landroidx/compose/ui/geometry/Rect;
+      40: astore_3
+      41: aload_2
+      42: invokevirtual #83                 // Method androidx/compose/ui/semantics/SemanticsNode.getLayoutInfo:()Landroidx/compose/ui/layout/LayoutInfo;
+      45: invokeinterface #89,  1           // InterfaceMethod androidx/compose/ui/layout/LayoutInfo.getCoordinates:()Landroidx/compose/ui/layout/LayoutCoordinates;
+      50: invokeinterface #100,  1          // InterfaceMethod androidx/compose/ui/layout/LayoutCoordinates.getParentLayoutCoordinates:()Landroidx/compose/ui/layout/LayoutCoordinates;
+      55: dup
+      56: ifnull        65
+      59: invokestatic  #104                // Method androidx/compose/ui/layout/LayoutCoordinatesKt.positionInRoot:(Landroidx/compose/ui/layout/LayoutCoordinates;)J
+      62: goto          72
+      65: pop
+      66: getstatic     #110                // Field androidx/compose/ui/geometry/Offset.Companion:Landroidx/compose/ui/geometry/Offset$Companion;
+      69: invokevirtual #116                // Method androidx/compose/ui/geometry/Offset$Companion."getZero-F1C5BW0":()J
+      72: lstore        4
+      74: aload_3
+      75: lload         4
+      77: invokevirtual #122                // Method androidx/compose/ui/geometry/Rect."translate-k-4lQ0M":(J)Landroidx/compose/ui/geometry/Rect;
+      80: astore        6
+      82: aload_0
+      83: invokevirtual #125                // Method androidx/compose/ui/semantics/SemanticsNode."getPositionInRoot-F1C5BW0":()J
+      86: aload_0
+      87: invokevirtual #128                // Method androidx/compose/ui/semantics/SemanticsNode."getSize-YbymL2g":()J
+      90: invokestatic  #134                // Method androidx/compose/ui/unit/IntSizeKt."toSize-ozmzZPI":(J)J
+      93: invokestatic  #140                // Method androidx/compose/ui/geometry/RectKt."Rect-tz77jQw":(JJ)Landroidx/compose/ui/geometry/Rect;
+      96: astore        7
+      98: new           #142                // class kotlin/jvm/internal/Ref$FloatRef
+     101: dup
+     102: invokespecial #145                // Method kotlin/jvm/internal/Ref$FloatRef."<init>":()V
+     105: astore        8
+     107: aload         8
+     109: aload         7
+     111: invokevirtual #149                // Method androidx/compose/ui/geometry/Rect.getLeft:()F
+     114: aload         6
+     116: invokevirtual #149                // Method androidx/compose/ui/geometry/Rect.getLeft:()F
+     119: fsub
+     120: aload         7
+     122: invokevirtual #152                // Method androidx/compose/ui/geometry/Rect.getRight:()F
+     125: aload         6
+     127: invokevirtual #152                // Method androidx/compose/ui/geometry/Rect.getRight:()F
+     130: fsub
+     131: invokestatic  #156                // Method scrollToNode$scrollDelta:(FF)F
+     134: putfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F
+     137: aload_2
+     138: invokestatic  #163                // Method isReversedHorizontally:(Landroidx/compose/ui/semantics/SemanticsNode;)Z
+     141: ifeq          155
+     144: aload         8
+     146: aload         8
+     148: getfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F
+     151: fneg
+     152: putfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F
+     155: aload_2
+     156: invokestatic  #166                // Method isRtl:(Landroidx/compose/ui/semantics/SemanticsNode;)Z
+     159: ifeq          173
+     162: aload         8
+     164: aload         8
+     166: getfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F
+     169: fneg
+     170: putfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F
+     173: new           #142                // class kotlin/jvm/internal/Ref$FloatRef
+     176: dup
+     177: invokespecial #145                // Method kotlin/jvm/internal/Ref$FloatRef."<init>":()V
+     180: astore        9
+     182: aload         9
+     184: aload         7
+     186: invokevirtual #169                // Method androidx/compose/ui/geometry/Rect.getTop:()F
+     189: aload         6
+     191: invokevirtual #169                // Method androidx/compose/ui/geometry/Rect.getTop:()F
+     194: fsub
+     195: aload         7
+     197: invokevirtual #172                // Method androidx/compose/ui/geometry/Rect.getBottom:()F
+     200: aload         6
+     202: invokevirtual #172                // Method androidx/compose/ui/geometry/Rect.getBottom:()F
+     205: fsub
+     206: invokestatic  #156                // Method scrollToNode$scrollDelta:(FF)F
+     209: putfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F
+     212: aload_2
+     213: invokestatic  #175                // Method isReversedVertically:(Landroidx/compose/ui/semantics/SemanticsNode;)Z
+     216: ifeq          230
+     219: aload         9
+     221: aload         9
+     223: getfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F
+     226: fneg
+     227: putfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F
+     230: aload         8
+     232: getfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F
+     235: fconst_0
+     236: fcmpg
+     237: ifne          244
+     240: iconst_1
+     241: goto          245
+     244: iconst_0
+     245: ifne          255
+     248: aload_2
+     249: invokestatic  #179                // Method getHorizontalScrollAxis:(Landroidx/compose/ui/semantics/SemanticsNode;)Landroidx/compose/ui/semantics/ScrollAxisRange;
+     252: ifnonnull     280
+     255: aload         9
+     257: getfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F
+     260: fconst_0
+     261: fcmpg
+     262: ifne          269
+     265: iconst_1
+     266: goto          270
+     269: iconst_0
+     270: ifne          299
+     273: aload_2
+     274: invokestatic  #182                // Method getVerticalScrollAxis:(Landroidx/compose/ui/semantics/SemanticsNode;)Landroidx/compose/ui/semantics/ScrollAxisRange;
+     277: ifnull        299
+     280: aload_1
+     281: aload_2
+     282: aload         8
+     284: aload         9
+     286: invokedynamic #194,  0            // InvokeDynamic #1:invoke:(Landroidx/compose/ui/semantics/SemanticsNode;Lkotlin/jvm/internal/Ref$FloatRef;Lkotlin/jvm/internal/Ref$FloatRef;)Lkotlin/jvm/functions/Function0;
+     291: invokeinterface #200,  2          // InterfaceMethod androidx/compose/ui/test/TestOwner.runOnUiThread:(Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+     296: pop
+     297: iconst_1
+     298: ireturn
+     299: iconst_0
+     300: ireturn
+
+  public static final androidx.compose.ui.test.SemanticsNodeInteraction performScrollToIndex(androidx.compose.ui.test.SemanticsNodeInteraction, int);
+    Code:
+       0: aload_0
+       1: invokestatic  #18                 // Method androidx/compose/ui/test/AndroidActions.tryPerformAccessibilityChecks:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+       4: pop
+       5: aload_0
+       6: new           #218                // class java/lang/StringBuilder
+       9: dup
+      10: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+      13: ldc           #221                // String Failed: performScrollToIndex(
+      15: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      18: iload_1
+      19: invokevirtual #228                // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+      22: bipush        41
+      24: invokevirtual #231                // Method java/lang/StringBuilder.append:(C)Ljava/lang/StringBuilder;
+      27: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      30: invokevirtual #26                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.fetchSemanticsNode:(Ljava/lang/String;)Landroidx/compose/ui/semantics/SemanticsNode;
+      33: iload_1
+      34: aload_0
+      35: invokestatic  #239                // Method scrollToIndex:(Landroidx/compose/ui/semantics/SemanticsNode;ILandroidx/compose/ui/test/SemanticsNodeInteraction;)V
+      38: aload_0
+      39: areturn
+
+  private static final void scrollToIndex(androidx.compose.ui.semantics.SemanticsNode, int, androidx.compose.ui.test.SemanticsNodeInteraction);
+    Code:
+       0: aload_2
+       1: aload_0
+       2: iconst_1
+       3: anewarray     #244                // class androidx/compose/ui/semantics/SemanticsPropertyKey
+       6: astore_3
+       7: aload_3
+       8: iconst_0
+       9: getstatic     #250                // Field androidx/compose/ui/semantics/SemanticsActions.INSTANCE:Landroidx/compose/ui/semantics/SemanticsActions;
+      12: invokevirtual #254                // Method androidx/compose/ui/semantics/SemanticsActions.getScrollToIndex:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      15: aastore
+      16: aload_3
+      17: iload_1
+      18: invokedynamic #263,  0            // InvokeDynamic #2:invoke:(I)Lkotlin/jvm/functions/Function0;
+      23: invokestatic  #267                // Method requireSemantics:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/semantics/SemanticsNode;[Landroidx/compose/ui/semantics/SemanticsPropertyKey;Lkotlin/jvm/functions/Function0;)V
+      26: aload_2
+      27: invokevirtual #30                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.getTestContext$ui_test_release:()Landroidx/compose/ui/test/TestContext;
+      30: invokevirtual #36                 // Method androidx/compose/ui/test/TestContext.getTestOwner$ui_test_release:()Landroidx/compose/ui/test/TestOwner;
+      33: aload_0
+      34: iload_1
+      35: invokedynamic #275,  0            // InvokeDynamic #3:invoke:(Landroidx/compose/ui/semantics/SemanticsNode;I)Lkotlin/jvm/functions/Function0;
+      40: invokeinterface #200,  2          // InterfaceMethod androidx/compose/ui/test/TestOwner.runOnUiThread:(Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+      45: pop
+      46: return
+
+  public static final androidx.compose.ui.test.SemanticsNodeInteraction performScrollToKey(androidx.compose.ui.test.SemanticsNodeInteraction, java.lang.Object);
+    Code:
+       0: aload_0
+       1: invokestatic  #18                 // Method androidx/compose/ui/test/AndroidActions.tryPerformAccessibilityChecks:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+       4: pop
+       5: aload_0
+       6: new           #218                // class java/lang/StringBuilder
+       9: dup
+      10: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+      13: ldc_w         #281                // String Failed: performScrollToKey(\"
+      16: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      19: aload_1
+      20: invokevirtual #284                // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+      23: ldc_w         #286                // String \")
+      26: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      29: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      32: invokevirtual #26                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.fetchSemanticsNode:(Ljava/lang/String;)Landroidx/compose/ui/semantics/SemanticsNode;
+      35: astore_2
+      36: aload_0
+      37: aload_2
+      38: iconst_2
+      39: anewarray     #244                // class androidx/compose/ui/semantics/SemanticsPropertyKey
+      42: astore_3
+      43: aload_3
+      44: iconst_0
+      45: getstatic     #291                // Field androidx/compose/ui/semantics/SemanticsProperties.INSTANCE:Landroidx/compose/ui/semantics/SemanticsProperties;
+      48: invokevirtual #294                // Method androidx/compose/ui/semantics/SemanticsProperties.getIndexForKey:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      51: aastore
+      52: aload_3
+      53: iconst_1
+      54: getstatic     #250                // Field androidx/compose/ui/semantics/SemanticsActions.INSTANCE:Landroidx/compose/ui/semantics/SemanticsActions;
+      57: invokevirtual #254                // Method androidx/compose/ui/semantics/SemanticsActions.getScrollToIndex:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      60: aastore
+      61: aload_3
+      62: aload_1
+      63: invokedynamic #302,  0            // InvokeDynamic #4:invoke:(Ljava/lang/Object;)Lkotlin/jvm/functions/Function0;
+      68: invokestatic  #267                // Method requireSemantics:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/semantics/SemanticsNode;[Landroidx/compose/ui/semantics/SemanticsPropertyKey;Lkotlin/jvm/functions/Function0;)V
+      71: aload_2
+      72: invokevirtual #306                // Method androidx/compose/ui/semantics/SemanticsNode.getConfig:()Landroidx/compose/ui/semantics/SemanticsConfiguration;
+      75: getstatic     #291                // Field androidx/compose/ui/semantics/SemanticsProperties.INSTANCE:Landroidx/compose/ui/semantics/SemanticsProperties;
+      78: invokevirtual #294                // Method androidx/compose/ui/semantics/SemanticsProperties.getIndexForKey:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      81: invokevirtual #312                // Method androidx/compose/ui/semantics/SemanticsConfiguration.get:(Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Ljava/lang/Object;
+      84: checkcast     #314                // class kotlin/jvm/functions/Function1
+      87: aload_1
+      88: invokeinterface #316,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+      93: checkcast     #318                // class java/lang/Number
+      96: invokevirtual #322                // Method java/lang/Number.intValue:()I
+      99: istore_3
+     100: iload_3
+     101: iflt          108
+     104: iconst_1
+     105: goto          109
+     108: iconst_0
+     109: ifne          156
+     112: iconst_0
+     113: istore        4
+     115: new           #218                // class java/lang/StringBuilder
+     118: dup
+     119: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+     122: ldc_w         #324                // String Failed to scroll to the item identified by \"
+     125: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     128: aload_1
+     129: invokevirtual #284                // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+     132: ldc_w         #326                // String \", couldn\'t find the key.
+     135: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     138: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     141: astore        4
+     143: new           #328                // class java/lang/IllegalArgumentException
+     146: dup
+     147: aload         4
+     149: invokevirtual #329                // Method java/lang/Object.toString:()Ljava/lang/String;
+     152: invokespecial #332                // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+     155: athrow
+     156: aload_0
+     157: invokevirtual #30                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.getTestContext$ui_test_release:()Landroidx/compose/ui/test/TestContext;
+     160: invokevirtual #36                 // Method androidx/compose/ui/test/TestContext.getTestOwner$ui_test_release:()Landroidx/compose/ui/test/TestOwner;
+     163: aload_2
+     164: iload_3
+     165: invokedynamic #337,  0            // InvokeDynamic #5:invoke:(Landroidx/compose/ui/semantics/SemanticsNode;I)Lkotlin/jvm/functions/Function0;
+     170: invokeinterface #200,  2          // InterfaceMethod androidx/compose/ui/test/TestOwner.runOnUiThread:(Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+     175: pop
+     176: aload_0
+     177: areturn
+
+  public static final androidx.compose.ui.test.SemanticsNodeInteraction performScrollToNode(androidx.compose.ui.test.SemanticsNodeInteraction, androidx.compose.ui.test.SemanticsMatcher);
+    Code:
+       0: aload_0
+       1: invokestatic  #18                 // Method androidx/compose/ui/test/AndroidActions.tryPerformAccessibilityChecks:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+       4: pop
+       5: aload_0
+       6: aload_1
+       7: invokestatic  #348                // Method scrollToMatchingDescendantOrReturnScrollable:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/test/SemanticsMatcher;)Landroidx/compose/ui/semantics/SemanticsNode;
+      10: dup
+      11: ifnonnull     17
+      14: pop
+      15: aload_0
+      16: areturn
+      17: astore_2
+      18: aload_2
+      19: invokestatic  #351                // Method isLazyList:(Landroidx/compose/ui/semantics/SemanticsNode;)Z
+      22: ifne          72
+      25: new           #218                // class java/lang/StringBuilder
+      28: dup
+      29: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+      32: ldc_w         #353                // String No node found that matches
+      35: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      38: aload_1
+      39: invokevirtual #358                // Method androidx/compose/ui/test/SemanticsMatcher.getDescription:()Ljava/lang/String;
+      42: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      45: ldc_w         #360                // String  in scrollable container
+      48: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      51: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      54: astore_3
+      55: new           #71                 // class java/lang/AssertionError
+      58: dup
+      59: aload_3
+      60: aload_0
+      61: invokevirtual #364                // Method androidx/compose/ui/test/SemanticsNodeInteraction.getSelector$ui_test_release:()Landroidx/compose/ui/test/SemanticsSelector;
+      64: aload_2
+      65: invokestatic  #370                // Method androidx/compose/ui/test/ErrorMessagesKt.buildGeneralErrorMessage:(Ljava/lang/String;Landroidx/compose/ui/test/SemanticsSelector;Landroidx/compose/ui/semantics/SemanticsNode;)Ljava/lang/String;
+      68: invokespecial #77                 // Method java/lang/AssertionError."<init>":(Ljava/lang/Object;)V
+      71: athrow
+      72: aload_2
+      73: invokestatic  #179                // Method getHorizontalScrollAxis:(Landroidx/compose/ui/semantics/SemanticsNode;)Landroidx/compose/ui/semantics/ScrollAxisRange;
+      76: invokestatic  #374                // Method isAtStart:(Landroidx/compose/ui/semantics/ScrollAxisRange;)Z
+      79: ifeq          92
+      82: aload_2
+      83: invokestatic  #182                // Method getVerticalScrollAxis:(Landroidx/compose/ui/semantics/SemanticsNode;)Landroidx/compose/ui/semantics/ScrollAxisRange;
+      86: invokestatic  #374                // Method isAtStart:(Landroidx/compose/ui/semantics/ScrollAxisRange;)Z
+      89: ifne          98
+      92: aload_2
+      93: iconst_0
+      94: aload_0
+      95: invokestatic  #239                // Method scrollToIndex:(Landroidx/compose/ui/semantics/SemanticsNode;ILandroidx/compose/ui/test/SemanticsNodeInteraction;)V
+      98: nop
+      99: aload_0
+     100: aload_1
+     101: invokestatic  #348                // Method scrollToMatchingDescendantOrReturnScrollable:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/test/SemanticsMatcher;)Landroidx/compose/ui/semantics/SemanticsNode;
+     104: dup
+     105: ifnonnull     111
+     108: pop
+     109: aload_0
+     110: areturn
+     111: astore_3
+     112: aload_3
+     113: invokestatic  #179                // Method getHorizontalScrollAxis:(Landroidx/compose/ui/semantics/SemanticsNode;)Landroidx/compose/ui/semantics/ScrollAxisRange;
+     116: invokestatic  #377                // Method isAtEnd:(Landroidx/compose/ui/semantics/ScrollAxisRange;)Z
+     119: ifeq          181
+     122: aload_3
+     123: invokestatic  #182                // Method getVerticalScrollAxis:(Landroidx/compose/ui/semantics/SemanticsNode;)Landroidx/compose/ui/semantics/ScrollAxisRange;
+     126: invokestatic  #377                // Method isAtEnd:(Landroidx/compose/ui/semantics/ScrollAxisRange;)Z
+     129: ifeq          181
+     132: new           #218                // class java/lang/StringBuilder
+     135: dup
+     136: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+     139: ldc_w         #353                // String No node found that matches
+     142: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     145: aload_1
+     146: invokevirtual #358                // Method androidx/compose/ui/test/SemanticsMatcher.getDescription:()Ljava/lang/String;
+     149: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     152: ldc_w         #360                // String  in scrollable container
+     155: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     158: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     161: astore        4
+     163: new           #71                 // class java/lang/AssertionError
+     166: dup
+     167: aload         4
+     169: aload_0
+     170: invokevirtual #364                // Method androidx/compose/ui/test/SemanticsNodeInteraction.getSelector$ui_test_release:()Landroidx/compose/ui/test/SemanticsSelector;
+     173: aload_3
+     174: invokestatic  #370                // Method androidx/compose/ui/test/ErrorMessagesKt.buildGeneralErrorMessage:(Ljava/lang/String;Landroidx/compose/ui/test/SemanticsSelector;Landroidx/compose/ui/semantics/SemanticsNode;)Ljava/lang/String;
+     177: invokespecial #77                 // Method java/lang/AssertionError."<init>":(Ljava/lang/Object;)V
+     180: athrow
+     181: aload_3
+     182: invokevirtual #83                 // Method androidx/compose/ui/semantics/SemanticsNode.getLayoutInfo:()Landroidx/compose/ui/layout/LayoutInfo;
+     185: invokeinterface #89,  1           // InterfaceMethod androidx/compose/ui/layout/LayoutInfo.getCoordinates:()Landroidx/compose/ui/layout/LayoutCoordinates;
+     190: invokestatic  #95                 // Method androidx/compose/ui/layout/LayoutCoordinatesKt.boundsInParent:(Landroidx/compose/ui/layout/LayoutCoordinates;)Landroidx/compose/ui/geometry/Rect;
+     193: invokevirtual #380                // Method androidx/compose/ui/geometry/Rect."getSize-NH-jbRc":()J
+     196: lstore        4
+     198: aload_3
+     199: invokestatic  #179                // Method getHorizontalScrollAxis:(Landroidx/compose/ui/semantics/SemanticsNode;)Landroidx/compose/ui/semantics/ScrollAxisRange;
+     202: dup
+     203: ifnull        244
+     206: astore        8
+     208: iconst_0
+     209: istore        9
+     211: iconst_0
+     212: istore        10
+     214: lload         4
+     216: lstore        11
+     218: iconst_0
+     219: istore        13
+     221: lload         11
+     223: bipush        32
+     225: lshr
+     226: l2i
+     227: istore        14
+     229: iconst_0
+     230: istore        15
+     232: iload         14
+     234: invokestatic  #386                // Method java/lang/Float.intBitsToFloat:(I)F
+     237: nop
+     238: nop
+     239: nop
+     240: nop
+     241: goto          246
+     244: pop
+     245: fconst_0
+     246: fstore        6
+     248: aload_3
+     249: invokestatic  #182                // Method getVerticalScrollAxis:(Landroidx/compose/ui/semantics/SemanticsNode;)Landroidx/compose/ui/semantics/ScrollAxisRange;
+     252: dup
+     253: ifnull        295
+     256: astore        9
+     258: iconst_0
+     259: istore        10
+     261: iconst_0
+     262: istore        11
+     264: lload         4
+     266: lstore        12
+     268: iconst_0
+     269: istore        14
+     271: lload         12
+     273: ldc2_w        #387                // long 4294967295l
+     276: land
+     277: l2i
+     278: istore        15
+     280: iconst_0
+     281: istore        16
+     283: iload         15
+     285: invokestatic  #386                // Method java/lang/Float.intBitsToFloat:(I)F
+     288: nop
+     289: nop
+     290: nop
+     291: nop
+     292: goto          297
+     295: pop
+     296: fconst_0
+     297: fstore        7
+     299: aload_0
+     300: invokevirtual #30                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.getTestContext$ui_test_release:()Landroidx/compose/ui/test/TestContext;
+     303: invokevirtual #36                 // Method androidx/compose/ui/test/TestContext.getTestOwner$ui_test_release:()Landroidx/compose/ui/test/TestOwner;
+     306: aload_3
+     307: fload         6
+     309: fload         7
+     311: invokedynamic #396,  0            // InvokeDynamic #6:invoke:(Landroidx/compose/ui/semantics/SemanticsNode;FF)Lkotlin/jvm/functions/Function0;
+     316: invokeinterface #200,  2          // InterfaceMethod androidx/compose/ui/test/TestOwner.runOnUiThread:(Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+     321: pop
+     322: goto          98
+
+  private static final androidx.compose.ui.semantics.SemanticsNode scrollToMatchingDescendantOrReturnScrollable(androidx.compose.ui.test.SemanticsNodeInteraction, androidx.compose.ui.test.SemanticsMatcher);
+    Code:
+       0: aload_0
+       1: new           #218                // class java/lang/StringBuilder
+       4: dup
+       5: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+       8: ldc_w         #418                // String Failed: performScrollToNode(
+      11: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      14: aload_1
+      15: invokevirtual #358                // Method androidx/compose/ui/test/SemanticsMatcher.getDescription:()Ljava/lang/String;
+      18: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      21: bipush        41
+      23: invokevirtual #231                // Method java/lang/StringBuilder.append:(C)Ljava/lang/StringBuilder;
+      26: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      29: invokevirtual #26                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.fetchSemanticsNode:(Ljava/lang/String;)Landroidx/compose/ui/semantics/SemanticsNode;
+      32: astore_2
+      33: aload_1
+      34: aload_2
+      35: invokestatic  #422                // Method matchDescendant:(Landroidx/compose/ui/test/SemanticsMatcher;Landroidx/compose/ui/semantics/SemanticsNode;)Landroidx/compose/ui/semantics/SemanticsNode;
+      38: astore_3
+      39: aload_3
+      40: ifnull        105
+      43: aload_3
+      44: aload_0
+      45: invokevirtual #30                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.getTestContext$ui_test_release:()Landroidx/compose/ui/test/TestContext;
+      48: invokevirtual #36                 // Method androidx/compose/ui/test/TestContext.getTestOwner$ui_test_release:()Landroidx/compose/ui/test/TestOwner;
+      51: invokestatic  #40                 // Method scrollToNode:(Landroidx/compose/ui/semantics/SemanticsNode;Landroidx/compose/ui/test/TestOwner;)Z
+      54: istore        4
+      56: iload         4
+      58: ifne          63
+      61: aconst_null
+      62: areturn
+      63: aload_0
+      64: new           #218                // class java/lang/StringBuilder
+      67: dup
+      68: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+      71: ldc_w         #418                // String Failed: performScrollToNode(
+      74: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      77: aload_1
+      78: invokevirtual #358                // Method androidx/compose/ui/test/SemanticsMatcher.getDescription:()Ljava/lang/String;
+      81: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      84: bipush        41
+      86: invokevirtual #231                // Method java/lang/StringBuilder.append:(C)Ljava/lang/StringBuilder;
+      89: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      92: invokevirtual #26                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.fetchSemanticsNode:(Ljava/lang/String;)Landroidx/compose/ui/semantics/SemanticsNode;
+      95: astore_2
+      96: aload_1
+      97: aload_2
+      98: invokestatic  #422                // Method matchDescendant:(Landroidx/compose/ui/test/SemanticsMatcher;Landroidx/compose/ui/semantics/SemanticsNode;)Landroidx/compose/ui/semantics/SemanticsNode;
+     101: astore_3
+     102: goto          39
+     105: aload_2
+     106: areturn
+
+  private static final androidx.compose.ui.semantics.SemanticsNode matchDescendant(androidx.compose.ui.test.SemanticsMatcher, androidx.compose.ui.semantics.SemanticsNode);
+    Code:
+       0: aload_1
+       1: invokevirtual #428                // Method androidx/compose/ui/semantics/SemanticsNode.getChildren:()Ljava/util/List;
+       4: checkcast     #430                // class java/lang/Iterable
+       7: astore_2
+       8: iconst_0
+       9: istore_3
+      10: aload_2
+      11: invokeinterface #434,  1          // InterfaceMethod java/lang/Iterable.iterator:()Ljava/util/Iterator;
+      16: astore        4
+      18: aload         4
+      20: invokeinterface #440,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      25: ifeq          68
+      28: aload         4
+      30: invokeinterface #443,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      35: astore        5
+      37: aload         5
+      39: checkcast     #79                 // class androidx/compose/ui/semantics/SemanticsNode
+      42: astore        6
+      44: iconst_0
+      45: istore        7
+      47: aload_0
+      48: aload         6
+      50: invokestatic  #446                // Method matchNodeOrDescendant:(Landroidx/compose/ui/test/SemanticsMatcher;Landroidx/compose/ui/semantics/SemanticsNode;)Landroidx/compose/ui/semantics/SemanticsNode;
+      53: astore        8
+      55: aload         8
+      57: dup
+      58: ifnull        62
+      61: areturn
+      62: pop
+      63: nop
+      64: nop
+      65: goto          18
+      68: nop
+      69: aconst_null
+      70: areturn
+
+  private static final androidx.compose.ui.semantics.SemanticsNode matchNodeOrDescendant(androidx.compose.ui.test.SemanticsMatcher, androidx.compose.ui.semantics.SemanticsNode);
+    Code:
+       0: aload_1
+       1: ifnull        16
+       4: aload_1
+       5: invokevirtual #83                 // Method androidx/compose/ui/semantics/SemanticsNode.getLayoutInfo:()Landroidx/compose/ui/layout/LayoutInfo;
+       8: invokeinterface #457,  1          // InterfaceMethod androidx/compose/ui/layout/LayoutInfo.isPlaced:()Z
+      13: ifne          18
+      16: aconst_null
+      17: areturn
+      18: aload_0
+      19: aload_1
+      20: invokevirtual #460                // Method androidx/compose/ui/test/SemanticsMatcher.matches:(Landroidx/compose/ui/semantics/SemanticsNode;)Z
+      23: ifeq          28
+      26: aload_1
+      27: areturn
+      28: aload_1
+      29: invokevirtual #428                // Method androidx/compose/ui/semantics/SemanticsNode.getChildren:()Ljava/util/List;
+      32: checkcast     #430                // class java/lang/Iterable
+      35: astore_2
+      36: iconst_0
+      37: istore_3
+      38: aload_2
+      39: invokeinterface #434,  1          // InterfaceMethod java/lang/Iterable.iterator:()Ljava/util/Iterator;
+      44: astore        4
+      46: aload         4
+      48: invokeinterface #440,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      53: ifeq          96
+      56: aload         4
+      58: invokeinterface #443,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      63: astore        5
+      65: aload         5
+      67: checkcast     #79                 // class androidx/compose/ui/semantics/SemanticsNode
+      70: astore        6
+      72: iconst_0
+      73: istore        7
+      75: aload_0
+      76: aload         6
+      78: invokestatic  #446                // Method matchNodeOrDescendant:(Landroidx/compose/ui/test/SemanticsMatcher;Landroidx/compose/ui/semantics/SemanticsNode;)Landroidx/compose/ui/semantics/SemanticsNode;
+      81: astore        8
+      83: aload         8
+      85: dup
+      86: ifnull        90
+      89: areturn
+      90: pop
+      91: nop
+      92: nop
+      93: goto          46
+      96: nop
+      97: aconst_null
+      98: areturn
+
+  public static final androidx.compose.ui.test.SemanticsNodeInteraction performGesture(androidx.compose.ui.test.SemanticsNodeInteraction, kotlin.jvm.functions.Function1<? super androidx.compose.ui.test.GestureScope, kotlin.Unit>);
+    Code:
+       0: aload_0
+       1: ldc_w         #476                // String Failed to perform a gesture.
+       4: invokevirtual #26                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.fetchSemanticsNode:(Ljava/lang/String;)Landroidx/compose/ui/semantics/SemanticsNode;
+       7: astore_2
+       8: new           #478                // class androidx/compose/ui/test/GestureScope
+      11: dup
+      12: aload_2
+      13: aload_0
+      14: invokevirtual #30                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.getTestContext$ui_test_release:()Landroidx/compose/ui/test/TestContext;
+      17: invokespecial #481                // Method androidx/compose/ui/test/GestureScope."<init>":(Landroidx/compose/ui/semantics/SemanticsNode;Landroidx/compose/ui/test/TestContext;)V
+      20: astore_3
+      21: iconst_0
+      22: istore        4
+      24: nop
+      25: aload_1
+      26: aload_3
+      27: invokeinterface #316,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+      32: pop
+      33: aload_3
+      34: invokevirtual #484                // Method androidx/compose/ui/test/GestureScope.dispose$ui_test_release:()V
+      37: goto          49
+      40: astore        5
+      42: aload_3
+      43: invokevirtual #484                // Method androidx/compose/ui/test/GestureScope.dispose$ui_test_release:()V
+      46: aload         5
+      48: athrow
+      49: nop
+      50: nop
+      51: aload_0
+      52: areturn
+    Exception table:
+       from    to  target type
+          24    33    40   any
+          40    42    40   any
+
+  public static final androidx.compose.ui.test.SemanticsNodeInteraction performTouchInput(androidx.compose.ui.test.SemanticsNodeInteraction, kotlin.jvm.functions.Function1<? super androidx.compose.ui.test.TouchInjectionScope, kotlin.Unit>);
+    Code:
+       0: aload_0
+       1: invokestatic  #18                 // Method androidx/compose/ui/test/AndroidActions.tryPerformAccessibilityChecks:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+       4: pop
+       5: aload_0
+       6: ldc_w         #496                // String Failed to inject touch input.
+       9: invokevirtual #26                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.fetchSemanticsNode:(Ljava/lang/String;)Landroidx/compose/ui/semantics/SemanticsNode;
+      12: astore_2
+      13: new           #498                // class androidx/compose/ui/test/MultiModalInjectionScopeImpl
+      16: dup
+      17: aload_2
+      18: aload_0
+      19: invokevirtual #30                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.getTestContext$ui_test_release:()Landroidx/compose/ui/test/TestContext;
+      22: invokespecial #499                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl."<init>":(Landroidx/compose/ui/semantics/SemanticsNode;Landroidx/compose/ui/test/TestContext;)V
+      25: astore_3
+      26: iconst_0
+      27: istore        4
+      29: nop
+      30: aload_3
+      31: aload_1
+      32: invokevirtual #503                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl.touch:(Lkotlin/jvm/functions/Function1;)V
+      35: aload_3
+      36: invokevirtual #504                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl.dispose$ui_test_release:()V
+      39: goto          51
+      42: astore        5
+      44: aload_3
+      45: invokevirtual #504                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl.dispose$ui_test_release:()V
+      48: aload         5
+      50: athrow
+      51: nop
+      52: nop
+      53: aload_0
+      54: areturn
+    Exception table:
+       from    to  target type
+          29    35    42   any
+          42    44    42   any
+
+  public static final androidx.compose.ui.test.SemanticsNodeInteraction performMouseInput(androidx.compose.ui.test.SemanticsNodeInteraction, kotlin.jvm.functions.Function1<? super androidx.compose.ui.test.MouseInjectionScope, kotlin.Unit>);
+    Code:
+       0: aload_0
+       1: invokestatic  #18                 // Method androidx/compose/ui/test/AndroidActions.tryPerformAccessibilityChecks:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+       4: pop
+       5: aload_0
+       6: ldc_w         #512                // String Failed to inject mouse input.
+       9: invokevirtual #26                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.fetchSemanticsNode:(Ljava/lang/String;)Landroidx/compose/ui/semantics/SemanticsNode;
+      12: astore_2
+      13: new           #498                // class androidx/compose/ui/test/MultiModalInjectionScopeImpl
+      16: dup
+      17: aload_2
+      18: aload_0
+      19: invokevirtual #30                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.getTestContext$ui_test_release:()Landroidx/compose/ui/test/TestContext;
+      22: invokespecial #499                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl."<init>":(Landroidx/compose/ui/semantics/SemanticsNode;Landroidx/compose/ui/test/TestContext;)V
+      25: astore_3
+      26: iconst_0
+      27: istore        4
+      29: nop
+      30: aload_3
+      31: aload_1
+      32: invokevirtual #515                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl.mouse:(Lkotlin/jvm/functions/Function1;)V
+      35: aload_3
+      36: invokevirtual #504                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl.dispose$ui_test_release:()V
+      39: goto          51
+      42: astore        5
+      44: aload_3
+      45: invokevirtual #504                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl.dispose$ui_test_release:()V
+      48: aload         5
+      50: athrow
+      51: nop
+      52: nop
+      53: aload_0
+      54: areturn
+    Exception table:
+       from    to  target type
+          29    35    42   any
+          42    44    42   any
+
+  public static final androidx.compose.ui.test.SemanticsNodeInteraction performKeyInput(androidx.compose.ui.test.SemanticsNodeInteraction, kotlin.jvm.functions.Function1<? super androidx.compose.ui.test.KeyInjectionScope, kotlin.Unit>);
+    Code:
+       0: aload_0
+       1: invokestatic  #18                 // Method androidx/compose/ui/test/AndroidActions.tryPerformAccessibilityChecks:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+       4: pop
+       5: aload_0
+       6: ldc_w         #523                // String Failed to inject key input.
+       9: invokevirtual #26                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.fetchSemanticsNode:(Ljava/lang/String;)Landroidx/compose/ui/semantics/SemanticsNode;
+      12: astore_2
+      13: new           #498                // class androidx/compose/ui/test/MultiModalInjectionScopeImpl
+      16: dup
+      17: aload_2
+      18: aload_0
+      19: invokevirtual #30                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.getTestContext$ui_test_release:()Landroidx/compose/ui/test/TestContext;
+      22: invokespecial #499                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl."<init>":(Landroidx/compose/ui/semantics/SemanticsNode;Landroidx/compose/ui/test/TestContext;)V
+      25: astore_3
+      26: iconst_0
+      27: istore        4
+      29: nop
+      30: aload_3
+      31: aload_1
+      32: invokevirtual #525                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl.key:(Lkotlin/jvm/functions/Function1;)V
+      35: aload_3
+      36: invokevirtual #504                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl.dispose$ui_test_release:()V
+      39: goto          51
+      42: astore        5
+      44: aload_3
+      45: invokevirtual #504                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl.dispose$ui_test_release:()V
+      48: aload         5
+      50: athrow
+      51: nop
+      52: nop
+      53: aload_0
+      54: areturn
+    Exception table:
+       from    to  target type
+          29    35    42   any
+          42    44    42   any
+
+  public static final androidx.compose.ui.test.SemanticsNodeInteraction performMultiModalInput(androidx.compose.ui.test.SemanticsNodeInteraction, kotlin.jvm.functions.Function1<? super androidx.compose.ui.test.MultiModalInjectionScope, kotlin.Unit>);
+    Code:
+       0: aload_0
+       1: ldc_w         #532                // String Failed to inject multi-modal input.
+       4: invokevirtual #26                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.fetchSemanticsNode:(Ljava/lang/String;)Landroidx/compose/ui/semantics/SemanticsNode;
+       7: astore_2
+       8: new           #498                // class androidx/compose/ui/test/MultiModalInjectionScopeImpl
+      11: dup
+      12: aload_2
+      13: aload_0
+      14: invokevirtual #30                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.getTestContext$ui_test_release:()Landroidx/compose/ui/test/TestContext;
+      17: invokespecial #499                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl."<init>":(Landroidx/compose/ui/semantics/SemanticsNode;Landroidx/compose/ui/test/TestContext;)V
+      20: astore_3
+      21: iconst_0
+      22: istore        4
+      24: nop
+      25: aload_1
+      26: aload_3
+      27: invokeinterface #316,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+      32: pop
+      33: aload_3
+      34: invokevirtual #504                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl.dispose$ui_test_release:()V
+      37: goto          49
+      40: astore        5
+      42: aload_3
+      43: invokevirtual #504                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl.dispose$ui_test_release:()V
+      46: aload         5
+      48: athrow
+      49: nop
+      50: nop
+      51: aload_0
+      52: areturn
+    Exception table:
+       from    to  target type
+          24    33    40   any
+          40    42    40   any
+
+  public static final androidx.compose.ui.test.SemanticsNodeInteraction requestFocus(androidx.compose.ui.test.SemanticsNodeInteraction);
+    Code:
+       0: aload_0
+       1: getstatic     #250                // Field androidx/compose/ui/semantics/SemanticsActions.INSTANCE:Landroidx/compose/ui/semantics/SemanticsActions;
+       4: invokevirtual #539                // Method androidx/compose/ui/semantics/SemanticsActions.getRequestFocus:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+       7: invokestatic  #543                // Method performSemanticsAction:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      10: areturn
+
+  public static final void performSemanticsAction(androidx.compose.ui.test.SemanticsNodeInteraction, androidx.compose.ui.semantics.SemanticsPropertyKey, kotlin.jvm.functions.Function1);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: invokestatic  #554                // Method performSemanticsAction:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/semantics/SemanticsPropertyKey;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+       6: pop
+       7: return
+
+  public static final <T extends kotlin.Function<? extends java.lang.Boolean>> androidx.compose.ui.test.SemanticsNodeInteraction performSemanticsAction(androidx.compose.ui.test.SemanticsNodeInteraction, androidx.compose.ui.semantics.SemanticsPropertyKey<androidx.compose.ui.semantics.AccessibilityAction<T>>, kotlin.jvm.functions.Function1<? super T, kotlin.Unit>);
+    Code:
+       0: aload_0
+       1: new           #218                // class java/lang/StringBuilder
+       4: dup
+       5: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+       8: ldc_w         #560                // String Failed to perform
+      11: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      14: aload_1
+      15: invokevirtual #563                // Method androidx/compose/ui/semantics/SemanticsPropertyKey.getName:()Ljava/lang/String;
+      18: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      21: ldc_w         #565                // String  action.
+      24: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      27: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      30: invokevirtual #26                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.fetchSemanticsNode:(Ljava/lang/String;)Landroidx/compose/ui/semantics/SemanticsNode;
+      33: astore_3
+      34: aload_0
+      35: aload_3
+      36: iconst_1
+      37: anewarray     #244                // class androidx/compose/ui/semantics/SemanticsPropertyKey
+      40: astore        4
+      42: aload         4
+      44: iconst_0
+      45: aload_1
+      46: aastore
+      47: aload         4
+      49: aload_1
+      50: invokedynamic #573,  0            // InvokeDynamic #7:invoke:(Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Lkotlin/jvm/functions/Function0;
+      55: invokestatic  #267                // Method requireSemantics:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/semantics/SemanticsNode;[Landroidx/compose/ui/semantics/SemanticsPropertyKey;Lkotlin/jvm/functions/Function0;)V
+      58: aload_0
+      59: invokevirtual #30                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.getTestContext$ui_test_release:()Landroidx/compose/ui/test/TestContext;
+      62: invokevirtual #36                 // Method androidx/compose/ui/test/TestContext.getTestOwner$ui_test_release:()Landroidx/compose/ui/test/TestOwner;
+      65: aload_3
+      66: aload_1
+      67: aload_2
+      68: invokedynamic #583,  0            // InvokeDynamic #8:invoke:(Landroidx/compose/ui/semantics/SemanticsNode;Landroidx/compose/ui/semantics/SemanticsPropertyKey;Lkotlin/jvm/functions/Function1;)Lkotlin/jvm/functions/Function0;
+      73: invokeinterface #200,  2          // InterfaceMethod androidx/compose/ui/test/TestOwner.runOnUiThread:(Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+      78: pop
+      79: aload_0
+      80: areturn
+
+  public static final void performSemanticsAction(androidx.compose.ui.test.SemanticsNodeInteraction, androidx.compose.ui.semantics.SemanticsPropertyKey);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokestatic  #543                // Method performSemanticsAction:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+       5: pop
+       6: return
+
+  public static final androidx.compose.ui.test.SemanticsNodeInteraction performSemanticsAction(androidx.compose.ui.test.SemanticsNodeInteraction, androidx.compose.ui.semantics.SemanticsPropertyKey<androidx.compose.ui.semantics.AccessibilityAction<kotlin.jvm.functions.Function0<java.lang.Boolean>>>);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokedynamic #593,  0            // InvokeDynamic #9:invoke:()Lkotlin/jvm/functions/Function1;
+       7: invokestatic  #554                // Method performSemanticsAction:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Landroidx/compose/ui/semantics/SemanticsPropertyKey;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      10: areturn
+
+  public static final androidx.compose.ui.test.SemanticsNodeInteraction performRotaryScrollInput(androidx.compose.ui.test.SemanticsNodeInteraction, kotlin.jvm.functions.Function1<? super androidx.compose.ui.test.RotaryInjectionScope, kotlin.Unit>);
+    Code:
+       0: aload_0
+       1: invokestatic  #18                 // Method androidx/compose/ui/test/AndroidActions.tryPerformAccessibilityChecks:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+       4: pop
+       5: aload_0
+       6: ldc_w         #597                // String Failed to send rotary Event
+       9: invokevirtual #26                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.fetchSemanticsNode:(Ljava/lang/String;)Landroidx/compose/ui/semantics/SemanticsNode;
+      12: astore_2
+      13: new           #498                // class androidx/compose/ui/test/MultiModalInjectionScopeImpl
+      16: dup
+      17: aload_2
+      18: aload_0
+      19: invokevirtual #30                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.getTestContext$ui_test_release:()Landroidx/compose/ui/test/TestContext;
+      22: invokespecial #499                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl."<init>":(Landroidx/compose/ui/semantics/SemanticsNode;Landroidx/compose/ui/test/TestContext;)V
+      25: astore_3
+      26: iconst_0
+      27: istore        4
+      29: nop
+      30: aload_3
+      31: aload_1
+      32: invokevirtual #600                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl.rotary:(Lkotlin/jvm/functions/Function1;)V
+      35: aload_3
+      36: invokevirtual #504                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl.dispose$ui_test_release:()V
+      39: goto          51
+      42: astore        5
+      44: aload_3
+      45: invokevirtual #504                // Method androidx/compose/ui/test/MultiModalInjectionScopeImpl.dispose$ui_test_release:()V
+      48: aload         5
+      50: athrow
+      51: nop
+      52: nop
+      53: aload_0
+      54: areturn
+    Exception table:
+       from    to  target type
+          29    35    42   any
+          42    44    42   any
+
+  public static final androidx.compose.ui.test.SemanticsNodeInteraction performCustomAccessibilityActionWithLabel(androidx.compose.ui.test.SemanticsNodeInteraction, java.lang.String);
+    Code:
+       0: aload_0
+       1: new           #218                // class java/lang/StringBuilder
+       4: dup
+       5: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+       8: ldc_w         #607                // String label is \"
+      11: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      14: aload_1
+      15: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      18: bipush        34
+      20: invokevirtual #231                // Method java/lang/StringBuilder.append:(C)Ljava/lang/StringBuilder;
+      23: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      26: aload_1
+      27: invokedynamic #617,  0            // InvokeDynamic #10:invoke:(Ljava/lang/String;)Lkotlin/jvm/functions/Function1;
+      32: invokestatic  #621                // Method performCustomAccessibilityActionWithLabelMatching:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      35: areturn
+
+  public static final androidx.compose.ui.test.SemanticsNodeInteraction performCustomAccessibilityActionWithLabelMatching(androidx.compose.ui.test.SemanticsNodeInteraction, java.lang.String, kotlin.jvm.functions.Function1<? super java.lang.String, java.lang.Boolean>);
+    Code:
+       0: aload_0
+       1: aconst_null
+       2: iconst_1
+       3: aconst_null
+       4: invokestatic  #629                // Method androidx/compose/ui/test/SemanticsNodeInteraction.fetchSemanticsNode$default:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Ljava/lang/String;ILjava/lang/Object;)Landroidx/compose/ui/semantics/SemanticsNode;
+       7: astore_3
+       8: aload_3
+       9: invokevirtual #306                // Method androidx/compose/ui/semantics/SemanticsNode.getConfig:()Landroidx/compose/ui/semantics/SemanticsConfiguration;
+      12: getstatic     #250                // Field androidx/compose/ui/semantics/SemanticsActions.INSTANCE:Landroidx/compose/ui/semantics/SemanticsActions;
+      15: invokevirtual #632                // Method androidx/compose/ui/semantics/SemanticsActions.getCustomActions:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      18: invokevirtual #312                // Method androidx/compose/ui/semantics/SemanticsConfiguration.get:(Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Ljava/lang/Object;
+      21: checkcast     #634                // class java/util/List
+      24: astore        4
+      26: aload         4
+      28: checkcast     #430                // class java/lang/Iterable
+      31: astore        6
+      33: iconst_0
+      34: istore        7
+      36: aload         6
+      38: astore        8
+      40: new           #636                // class java/util/ArrayList
+      43: dup
+      44: invokespecial #637                // Method java/util/ArrayList."<init>":()V
+      47: checkcast     #639                // class java/util/Collection
+      50: astore        9
+      52: iconst_0
+      53: istore        10
+      55: aload         8
+      57: invokeinterface #434,  1          // InterfaceMethod java/lang/Iterable.iterator:()Ljava/util/Iterator;
+      62: astore        11
+      64: aload         11
+      66: invokeinterface #440,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      71: ifeq          126
+      74: aload         11
+      76: invokeinterface #443,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      81: astore        12
+      83: aload         12
+      85: checkcast     #641                // class androidx/compose/ui/semantics/CustomAccessibilityAction
+      88: astore        13
+      90: iconst_0
+      91: istore        14
+      93: aload_2
+      94: aload         13
+      96: invokevirtual #644                // Method androidx/compose/ui/semantics/CustomAccessibilityAction.getLabel:()Ljava/lang/String;
+      99: invokeinterface #316,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+     104: checkcast     #646                // class java/lang/Boolean
+     107: invokevirtual #649                // Method java/lang/Boolean.booleanValue:()Z
+     110: ifeq          64
+     113: aload         9
+     115: aload         12
+     117: invokeinterface #653,  2          // InterfaceMethod java/util/Collection.add:(Ljava/lang/Object;)Z
+     122: pop
+     123: goto          64
+     126: aload         9
+     128: checkcast     #634                // class java/util/List
+     131: nop
+     132: astore        5
+     134: aload         5
+     136: invokeinterface #656,  1          // InterfaceMethod java/util/List.isEmpty:()Z
+     141: ifeq          186
+     144: new           #71                 // class java/lang/AssertionError
+     147: dup
+     148: new           #218                // class java/lang/StringBuilder
+     151: dup
+     152: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+     155: ldc_w         #658                // String No custom accessibility actions matched [
+     158: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     161: aload_1
+     162: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     165: ldc_w         #660                // String ].
+     168: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     171: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     174: aload_0
+     175: invokevirtual #364                // Method androidx/compose/ui/test/SemanticsNodeInteraction.getSelector$ui_test_release:()Landroidx/compose/ui/test/SemanticsSelector;
+     178: aload_3
+     179: invokestatic  #370                // Method androidx/compose/ui/test/ErrorMessagesKt.buildGeneralErrorMessage:(Ljava/lang/String;Landroidx/compose/ui/test/SemanticsSelector;Landroidx/compose/ui/semantics/SemanticsNode;)Ljava/lang/String;
+     182: invokespecial #77                 // Method java/lang/AssertionError."<init>":(Ljava/lang/Object;)V
+     185: athrow
+     186: aload         5
+     188: invokeinterface #663,  1          // InterfaceMethod java/util/List.size:()I
+     193: iconst_1
+     194: if_icmple     254
+     197: new           #71                 // class java/lang/AssertionError
+     200: dup
+     201: new           #218                // class java/lang/StringBuilder
+     204: dup
+     205: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+     208: ldc_w         #665                // String Expected exactly one custom accessibility action to match [
+     211: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     214: aload_1
+     215: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     218: ldc_w         #667                // String ], but found
+     221: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     224: aload         5
+     226: invokeinterface #663,  1          // InterfaceMethod java/util/List.size:()I
+     231: invokevirtual #228                // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+     234: bipush        46
+     236: invokevirtual #231                // Method java/lang/StringBuilder.append:(C)Ljava/lang/StringBuilder;
+     239: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     242: aload_0
+     243: invokevirtual #364                // Method androidx/compose/ui/test/SemanticsNodeInteraction.getSelector$ui_test_release:()Landroidx/compose/ui/test/SemanticsSelector;
+     246: aload_3
+     247: invokestatic  #370                // Method androidx/compose/ui/test/ErrorMessagesKt.buildGeneralErrorMessage:(Ljava/lang/String;Landroidx/compose/ui/test/SemanticsSelector;Landroidx/compose/ui/semantics/SemanticsNode;)Ljava/lang/String;
+     250: invokespecial #77                 // Method java/lang/AssertionError."<init>":(Ljava/lang/Object;)V
+     253: athrow
+     254: aload         5
+     256: iconst_0
+     257: invokeinterface #670,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+     262: checkcast     #641                // class androidx/compose/ui/semantics/CustomAccessibilityAction
+     265: invokevirtual #674                // Method androidx/compose/ui/semantics/CustomAccessibilityAction.getAction:()Lkotlin/jvm/functions/Function0;
+     268: invokeinterface #678,  1          // InterfaceMethod kotlin/jvm/functions/Function0.invoke:()Ljava/lang/Object;
+     273: pop
+     274: aload_0
+     275: areturn
+
+  public static androidx.compose.ui.test.SemanticsNodeInteraction performCustomAccessibilityActionWithLabelMatching$default(androidx.compose.ui.test.SemanticsNodeInteraction, java.lang.String, kotlin.jvm.functions.Function1, int, java.lang.Object);
+    Code:
+       0: iload_3
+       1: iconst_1
+       2: iand
+       3: ifeq          8
+       6: aconst_null
+       7: astore_1
+       8: aload_0
+       9: aload_1
+      10: aload_2
+      11: invokestatic  #621                // Method performCustomAccessibilityActionWithLabelMatching:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      14: areturn
+
+  public static final androidx.compose.ui.test.SemanticsNodeInteraction performFirstLinkClick(androidx.compose.ui.test.SemanticsNodeInteraction, kotlin.jvm.functions.Function1<? super androidx.compose.ui.text.AnnotatedString$Range<androidx.compose.ui.text.LinkAnnotation>, java.lang.Boolean>);
+    Code:
+       0: aload_0
+       1: invokestatic  #18                 // Method androidx/compose/ui/test/AndroidActions.tryPerformAccessibilityChecks:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+       4: pop
+       5: ldc_w         #701                // String Failed to click the link.
+       8: astore_2
+       9: aload_0
+      10: aload_2
+      11: invokevirtual #26                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.fetchSemanticsNode:(Ljava/lang/String;)Landroidx/compose/ui/semantics/SemanticsNode;
+      14: astore_3
+      15: aload_3
+      16: invokevirtual #306                // Method androidx/compose/ui/semantics/SemanticsNode.getConfig:()Landroidx/compose/ui/semantics/SemanticsConfiguration;
+      19: getstatic     #291                // Field androidx/compose/ui/semantics/SemanticsProperties.INSTANCE:Landroidx/compose/ui/semantics/SemanticsProperties;
+      22: invokevirtual #704                // Method androidx/compose/ui/semantics/SemanticsProperties.getText:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      25: invokestatic  #710                // Method androidx/compose/ui/semantics/SemanticsConfigurationKt.getOrNull:(Landroidx/compose/ui/semantics/SemanticsConfiguration;Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Ljava/lang/Object;
+      28: checkcast     #634                // class java/util/List
+      31: astore        4
+      33: aload         4
+      35: checkcast     #639                // class java/util/Collection
+      38: astore        5
+      40: aload         5
+      42: ifnull        55
+      45: aload         5
+      47: invokeinterface #711,  1          // InterfaceMethod java/util/Collection.isEmpty:()Z
+      52: ifeq          59
+      55: iconst_1
+      56: goto          60
+      59: iconst_0
+      60: ifeq          91
+      63: new           #71                 // class java/lang/AssertionError
+      66: dup
+      67: new           #218                // class java/lang/StringBuilder
+      70: dup
+      71: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+      74: aload_2
+      75: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      78: ldc_w         #713                // String \n Reason: No text found on node.
+      81: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      84: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      87: invokespecial #77                 // Method java/lang/AssertionError."<init>":(Ljava/lang/Object;)V
+      90: athrow
+      91: aload         4
+      93: astore        6
+      95: iconst_0
+      96: istore        7
+      98: new           #636                // class java/util/ArrayList
+     101: dup
+     102: aload         6
+     104: invokeinterface #663,  1          // InterfaceMethod java/util/List.size:()I
+     109: invokespecial #716                // Method java/util/ArrayList."<init>":(I)V
+     112: astore        8
+     114: aload         6
+     116: astore        9
+     118: iconst_0
+     119: istore        10
+     121: iconst_0
+     122: istore        11
+     124: aload         9
+     126: checkcast     #639                // class java/util/Collection
+     129: invokeinterface #717,  1          // InterfaceMethod java/util/Collection.size:()I
+     134: istore        12
+     136: iload         11
+     138: iload         12
+     140: if_icmpge     206
+     143: aload         9
+     145: iload         11
+     147: invokeinterface #670,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+     152: astore        13
+     154: aload         13
+     156: astore        14
+     158: iconst_0
+     159: istore        15
+     161: aload         14
+     163: checkcast     #719                // class androidx/compose/ui/text/AnnotatedString
+     166: astore        16
+     168: iconst_0
+     169: istore        17
+     171: aload         16
+     173: iconst_0
+     174: aload         16
+     176: invokevirtual #722                // Method androidx/compose/ui/text/AnnotatedString.length:()I
+     179: invokevirtual #726                // Method androidx/compose/ui/text/AnnotatedString.getLinkAnnotations:(II)Ljava/util/List;
+     182: checkcast     #430                // class java/lang/Iterable
+     185: astore        16
+     187: aload         8
+     189: checkcast     #639                // class java/util/Collection
+     192: aload         16
+     194: invokestatic  #732                // Method kotlin/collections/CollectionsKt.addAll:(Ljava/util/Collection;Ljava/lang/Iterable;)Z
+     197: pop
+     198: nop
+     199: nop
+     200: iinc          11, 1
+     203: goto          136
+     206: nop
+     207: aload         8
+     209: checkcast     #634                // class java/util/List
+     212: astore        5
+     214: aload_3
+     215: invokevirtual #428                // Method androidx/compose/ui/semantics/SemanticsNode.getChildren:()Ljava/util/List;
+     218: astore        7
+     220: iconst_0
+     221: istore        8
+     223: new           #636                // class java/util/ArrayList
+     226: dup
+     227: aload         7
+     229: invokeinterface #663,  1          // InterfaceMethod java/util/List.size:()I
+     234: invokespecial #716                // Method java/util/ArrayList."<init>":(I)V
+     237: astore        9
+     239: aload         7
+     241: astore        10
+     243: iconst_0
+     244: istore        11
+     246: iconst_0
+     247: istore        12
+     249: aload         10
+     251: checkcast     #639                // class java/util/Collection
+     254: invokeinterface #717,  1          // InterfaceMethod java/util/Collection.size:()I
+     259: istore        13
+     261: iload         12
+     263: iload         13
+     265: if_icmpge     325
+     268: aload         10
+     270: iload         12
+     272: invokeinterface #670,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+     277: astore        14
+     279: aload         14
+     281: astore        15
+     283: iconst_0
+     284: istore        16
+     286: aload         15
+     288: checkcast     #79                 // class androidx/compose/ui/semantics/SemanticsNode
+     291: astore        17
+     293: iconst_0
+     294: istore        18
+     296: aload         17
+     298: invokestatic  #735                // Method isLink:(Landroidx/compose/ui/semantics/SemanticsNode;)Z
+     301: ifeq          317
+     304: aload         9
+     306: checkcast     #639                // class java/util/Collection
+     309: aload         15
+     311: invokeinterface #653,  2          // InterfaceMethod java/util/Collection.add:(Ljava/lang/Object;)Z
+     316: pop
+     317: nop
+     318: nop
+     319: iinc          12, 1
+     322: goto          261
+     325: nop
+     326: aload         9
+     328: checkcast     #634                // class java/util/List
+     331: astore        6
+     333: aload         5
+     335: astore        8
+     337: iconst_0
+     338: istore        9
+     340: iconst_0
+     341: istore        10
+     343: aload         8
+     345: invokeinterface #736,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+     350: astore        11
+     352: aload         11
+     354: invokeinterface #440,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+     359: ifeq          399
+     362: aload         11
+     364: invokeinterface #443,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     369: astore        12
+     371: aload_1
+     372: aload         12
+     374: invokeinterface #316,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+     379: checkcast     #646                // class java/lang/Boolean
+     382: invokevirtual #649                // Method java/lang/Boolean.booleanValue:()Z
+     385: ifeq          393
+     388: iload         10
+     390: goto          400
+     393: iinc          10, 1
+     396: goto          352
+     399: iconst_m1
+     400: istore        7
+     402: iload         7
+     404: iconst_m1
+     405: if_icmpeq     465
+     408: aload         6
+     410: iload         7
+     412: invokeinterface #670,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+     417: checkcast     #79                 // class androidx/compose/ui/semantics/SemanticsNode
+     420: invokevirtual #306                // Method androidx/compose/ui/semantics/SemanticsNode.getConfig:()Landroidx/compose/ui/semantics/SemanticsConfiguration;
+     423: getstatic     #250                // Field androidx/compose/ui/semantics/SemanticsActions.INSTANCE:Landroidx/compose/ui/semantics/SemanticsActions;
+     426: invokevirtual #739                // Method androidx/compose/ui/semantics/SemanticsActions.getOnClick:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+     429: invokestatic  #710                // Method androidx/compose/ui/semantics/SemanticsConfigurationKt.getOrNull:(Landroidx/compose/ui/semantics/SemanticsConfiguration;Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Ljava/lang/Object;
+     432: checkcast     #741                // class androidx/compose/ui/semantics/AccessibilityAction
+     435: dup
+     436: ifnull        461
+     439: invokevirtual #744                // Method androidx/compose/ui/semantics/AccessibilityAction.getAction:()Lkotlin/Function;
+     442: checkcast     #676                // class kotlin/jvm/functions/Function0
+     445: dup
+     446: ifnull        461
+     449: invokeinterface #678,  1          // InterfaceMethod kotlin/jvm/functions/Function0.invoke:()Ljava/lang/Object;
+     454: checkcast     #646                // class java/lang/Boolean
+     457: pop
+     458: goto          493
+     461: pop
+     462: goto          493
+     465: new           #71                 // class java/lang/AssertionError
+     468: dup
+     469: new           #218                // class java/lang/StringBuilder
+     472: dup
+     473: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+     476: aload_2
+     477: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     480: ldc_w         #746                // String \n Reason: No link found that matches the predicate.
+     483: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     486: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     489: invokespecial #77                 // Method java/lang/AssertionError."<init>":(Ljava/lang/Object;)V
+     492: athrow
+     493: aload_0
+     494: areturn
+
+  public static androidx.compose.ui.test.SemanticsNodeInteraction performFirstLinkClick$default(androidx.compose.ui.test.SemanticsNodeInteraction, kotlin.jvm.functions.Function1, int, java.lang.Object);
+    Code:
+       0: iload_2
+       1: iconst_1
+       2: iand
+       3: ifeq          12
+       6: invokedynamic #786,  0            // InvokeDynamic #11:invoke:()Lkotlin/jvm/functions/Function1;
+      11: astore_1
+      12: aload_0
+      13: aload_1
+      14: invokestatic  #788                // Method performFirstLinkClick:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+      17: areturn
+
+  public static final androidx.compose.ui.test.SemanticsNodeInteractionCollection tryPerformAccessibilityChecks(androidx.compose.ui.test.SemanticsNodeInteractionCollection);
+    Code:
+       0: aload_0
+       1: invokestatic  #795                // Method androidx/compose/ui/test/SelectorsKt.onFirst:(Landroidx/compose/ui/test/SemanticsNodeInteractionCollection;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+       4: invokestatic  #18                 // Method androidx/compose/ui/test/AndroidActions.tryPerformAccessibilityChecks:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;
+       7: pop
+       8: aload_0
+       9: areturn
+
+  private static final boolean isLink(androidx.compose.ui.semantics.SemanticsNode);
+    Code:
+       0: aload_0
+       1: invokevirtual #306                // Method androidx/compose/ui/semantics/SemanticsNode.getConfig:()Landroidx/compose/ui/semantics/SemanticsConfiguration;
+       4: getstatic     #291                // Field androidx/compose/ui/semantics/SemanticsProperties.INSTANCE:Landroidx/compose/ui/semantics/SemanticsProperties;
+       7: invokevirtual #800                // Method androidx/compose/ui/semantics/SemanticsProperties.getLinkTestMarker:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      10: invokevirtual #804                // Method androidx/compose/ui/semantics/SemanticsConfiguration.contains:(Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Z
+      13: ireturn
+
+  private static final boolean isLazyList(androidx.compose.ui.semantics.SemanticsNode);
+    Code:
+       0: aload_0
+       1: invokevirtual #306                // Method androidx/compose/ui/semantics/SemanticsNode.getConfig:()Landroidx/compose/ui/semantics/SemanticsConfiguration;
+       4: getstatic     #250                // Field androidx/compose/ui/semantics/SemanticsActions.INSTANCE:Landroidx/compose/ui/semantics/SemanticsActions;
+       7: invokevirtual #808                // Method androidx/compose/ui/semantics/SemanticsActions.getScrollBy:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      10: invokevirtual #804                // Method androidx/compose/ui/semantics/SemanticsConfiguration.contains:(Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Z
+      13: ifeq          36
+      16: aload_0
+      17: invokevirtual #306                // Method androidx/compose/ui/semantics/SemanticsNode.getConfig:()Landroidx/compose/ui/semantics/SemanticsConfiguration;
+      20: getstatic     #250                // Field androidx/compose/ui/semantics/SemanticsActions.INSTANCE:Landroidx/compose/ui/semantics/SemanticsActions;
+      23: invokevirtual #254                // Method androidx/compose/ui/semantics/SemanticsActions.getScrollToIndex:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      26: invokevirtual #804                // Method androidx/compose/ui/semantics/SemanticsConfiguration.contains:(Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Z
+      29: ifeq          36
+      32: iconst_1
+      33: goto          37
+      36: iconst_0
+      37: ireturn
+
+  private static final androidx.compose.ui.semantics.ScrollAxisRange getHorizontalScrollAxis(androidx.compose.ui.semantics.SemanticsNode);
+    Code:
+       0: aload_0
+       1: invokevirtual #306                // Method androidx/compose/ui/semantics/SemanticsNode.getConfig:()Landroidx/compose/ui/semantics/SemanticsConfiguration;
+       4: getstatic     #291                // Field androidx/compose/ui/semantics/SemanticsProperties.INSTANCE:Landroidx/compose/ui/semantics/SemanticsProperties;
+       7: invokevirtual #812                // Method androidx/compose/ui/semantics/SemanticsProperties.getHorizontalScrollAxisRange:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      10: invokestatic  #710                // Method androidx/compose/ui/semantics/SemanticsConfigurationKt.getOrNull:(Landroidx/compose/ui/semantics/SemanticsConfiguration;Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Ljava/lang/Object;
+      13: checkcast     #416                // class androidx/compose/ui/semantics/ScrollAxisRange
+      16: areturn
+
+  private static final androidx.compose.ui.semantics.ScrollAxisRange getVerticalScrollAxis(androidx.compose.ui.semantics.SemanticsNode);
+    Code:
+       0: aload_0
+       1: invokevirtual #306                // Method androidx/compose/ui/semantics/SemanticsNode.getConfig:()Landroidx/compose/ui/semantics/SemanticsConfiguration;
+       4: getstatic     #291                // Field androidx/compose/ui/semantics/SemanticsProperties.INSTANCE:Landroidx/compose/ui/semantics/SemanticsProperties;
+       7: invokevirtual #816                // Method androidx/compose/ui/semantics/SemanticsProperties.getVerticalScrollAxisRange:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      10: invokestatic  #710                // Method androidx/compose/ui/semantics/SemanticsConfigurationKt.getOrNull:(Landroidx/compose/ui/semantics/SemanticsConfiguration;Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Ljava/lang/Object;
+      13: checkcast     #416                // class androidx/compose/ui/semantics/ScrollAxisRange
+      16: areturn
+
+  private static final boolean isReversedHorizontally(androidx.compose.ui.semantics.SemanticsNode);
+    Code:
+       0: aload_0
+       1: invokestatic  #179                // Method getHorizontalScrollAxis:(Landroidx/compose/ui/semantics/SemanticsNode;)Landroidx/compose/ui/semantics/ScrollAxisRange;
+       4: dup
+       5: ifnull        14
+       8: invokevirtual #820                // Method androidx/compose/ui/semantics/ScrollAxisRange.getReverseScrolling:()Z
+      11: goto          16
+      14: pop
+      15: iconst_0
+      16: ireturn
+
+  private static final boolean isReversedVertically(androidx.compose.ui.semantics.SemanticsNode);
+    Code:
+       0: aload_0
+       1: invokestatic  #182                // Method getVerticalScrollAxis:(Landroidx/compose/ui/semantics/SemanticsNode;)Landroidx/compose/ui/semantics/ScrollAxisRange;
+       4: dup
+       5: ifnull        14
+       8: invokevirtual #820                // Method androidx/compose/ui/semantics/ScrollAxisRange.getReverseScrolling:()Z
+      11: goto          16
+      14: pop
+      15: iconst_0
+      16: ireturn
+
+  private static final boolean isAtStart(androidx.compose.ui.semantics.ScrollAxisRange);
+    Code:
+       0: aload_0
+       1: dup
+       2: ifnull        37
+       5: astore_1
+       6: iconst_0
+       7: istore_2
+       8: aload_0
+       9: invokevirtual #825                // Method androidx/compose/ui/semantics/ScrollAxisRange.getValue:()Lkotlin/jvm/functions/Function0;
+      12: invokeinterface #678,  1          // InterfaceMethod kotlin/jvm/functions/Function0.invoke:()Ljava/lang/Object;
+      17: checkcast     #318                // class java/lang/Number
+      20: invokevirtual #828                // Method java/lang/Number.floatValue:()F
+      23: fconst_0
+      24: fcmpg
+      25: ifne          32
+      28: iconst_1
+      29: goto          33
+      32: iconst_0
+      33: nop
+      34: goto          39
+      37: pop
+      38: iconst_1
+      39: ireturn
+
+  private static final boolean isAtEnd(androidx.compose.ui.semantics.ScrollAxisRange);
+    Code:
+       0: aload_0
+       1: dup
+       2: ifnull        51
+       5: astore_1
+       6: iconst_0
+       7: istore_2
+       8: aload_0
+       9: invokevirtual #825                // Method androidx/compose/ui/semantics/ScrollAxisRange.getValue:()Lkotlin/jvm/functions/Function0;
+      12: invokeinterface #678,  1          // InterfaceMethod kotlin/jvm/functions/Function0.invoke:()Ljava/lang/Object;
+      17: checkcast     #318                // class java/lang/Number
+      20: invokevirtual #828                // Method java/lang/Number.floatValue:()F
+      23: aload_0
+      24: invokevirtual #833                // Method androidx/compose/ui/semantics/ScrollAxisRange.getMaxValue:()Lkotlin/jvm/functions/Function0;
+      27: invokeinterface #678,  1          // InterfaceMethod kotlin/jvm/functions/Function0.invoke:()Ljava/lang/Object;
+      32: checkcast     #318                // class java/lang/Number
+      35: invokevirtual #828                // Method java/lang/Number.floatValue:()F
+      38: fcmpg
+      39: ifne          46
+      42: iconst_1
+      43: goto          47
+      46: iconst_0
+      47: nop
+      48: goto          53
+      51: pop
+      52: iconst_1
+      53: ireturn
+
+  private static final boolean isRtl(androidx.compose.ui.semantics.SemanticsNode);
+    Code:
+       0: aload_0
+       1: invokevirtual #83                 // Method androidx/compose/ui/semantics/SemanticsNode.getLayoutInfo:()Landroidx/compose/ui/layout/LayoutInfo;
+       4: invokeinterface #839,  1          // InterfaceMethod androidx/compose/ui/layout/LayoutInfo.getLayoutDirection:()Landroidx/compose/ui/unit/LayoutDirection;
+       9: getstatic     #845                // Field androidx/compose/ui/unit/LayoutDirection.Rtl:Landroidx/compose/ui/unit/LayoutDirection;
+      12: if_acmpne     19
+      15: iconst_1
+      16: goto          20
+      19: iconst_0
+      20: ireturn
+
+  private static final void requireSemantics(androidx.compose.ui.test.SemanticsNodeInteraction, androidx.compose.ui.semantics.SemanticsNode, androidx.compose.ui.semantics.SemanticsPropertyKey<?>[], kotlin.jvm.functions.Function0<java.lang.String>);
+    Code:
+       0: aload_2
+       1: astore        5
+       3: iconst_0
+       4: istore        6
+       6: aload         5
+       8: astore        7
+      10: new           #636                // class java/util/ArrayList
+      13: dup
+      14: invokespecial #637                // Method java/util/ArrayList."<init>":()V
+      17: checkcast     #639                // class java/util/Collection
+      20: astore        8
+      22: iconst_0
+      23: istore        9
+      25: iconst_0
+      26: istore        10
+      28: aload         7
+      30: arraylength
+      31: istore        11
+      33: iload         10
+      35: iload         11
+      37: if_icmpge     90
+      40: aload         7
+      42: iload         10
+      44: aaload
+      45: astore        12
+      47: aload         12
+      49: astore        13
+      51: iconst_0
+      52: istore        14
+      54: aload_1
+      55: invokevirtual #306                // Method androidx/compose/ui/semantics/SemanticsNode.getConfig:()Landroidx/compose/ui/semantics/SemanticsConfiguration;
+      58: aload         13
+      60: invokevirtual #804                // Method androidx/compose/ui/semantics/SemanticsConfiguration.contains:(Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Z
+      63: ifne          70
+      66: iconst_1
+      67: goto          71
+      70: iconst_0
+      71: ifeq          84
+      74: aload         8
+      76: aload         12
+      78: invokeinterface #653,  2          // InterfaceMethod java/util/Collection.add:(Ljava/lang/Object;)Z
+      83: pop
+      84: iinc          10, 1
+      87: goto          33
+      90: aload         8
+      92: checkcast     #634                // class java/util/List
+      95: nop
+      96: astore        4
+      98: aload         4
+     100: checkcast     #639                // class java/util/Collection
+     103: invokeinterface #711,  1          // InterfaceMethod java/util/Collection.isEmpty:()Z
+     108: ifne          115
+     111: iconst_1
+     112: goto          116
+     115: iconst_0
+     116: ifeq          196
+     119: new           #218                // class java/lang/StringBuilder
+     122: dup
+     123: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+     126: aload_3
+     127: invokeinterface #678,  1          // InterfaceMethod kotlin/jvm/functions/Function0.invoke:()Ljava/lang/Object;
+     132: checkcast     #695                // class java/lang/String
+     135: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     138: ldc_w         #849                // String , the node is missing [
+     141: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     144: aload         4
+     146: checkcast     #430                // class java/lang/Iterable
+     149: aconst_null
+     150: aconst_null
+     151: aconst_null
+     152: iconst_0
+     153: aconst_null
+     154: invokedynamic #856,  0            // InvokeDynamic #12:invoke:()Lkotlin/jvm/functions/Function1;
+     159: bipush        31
+     161: aconst_null
+     162: invokestatic  #860                // Method kotlin/collections/CollectionsKt.joinToString$default:(Ljava/lang/Iterable;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;ILjava/lang/CharSequence;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/String;
+     165: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     168: bipush        93
+     170: invokevirtual #231                // Method java/lang/StringBuilder.append:(C)Ljava/lang/StringBuilder;
+     173: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     176: astore        5
+     178: new           #71                 // class java/lang/AssertionError
+     181: dup
+     182: aload         5
+     184: aload_0
+     185: invokevirtual #364                // Method androidx/compose/ui/test/SemanticsNodeInteraction.getSelector$ui_test_release:()Landroidx/compose/ui/test/SemanticsSelector;
+     188: aload_1
+     189: invokestatic  #370                // Method androidx/compose/ui/test/ErrorMessagesKt.buildGeneralErrorMessage:(Ljava/lang/String;Landroidx/compose/ui/test/SemanticsSelector;Landroidx/compose/ui/semantics/SemanticsNode;)Ljava/lang/String;
+     192: invokespecial #77                 // Method java/lang/AssertionError."<init>":(Ljava/lang/Object;)V
+     195: athrow
+     196: return
+
+  private static final boolean scrollToNode$lambda$0(androidx.compose.ui.semantics.SemanticsNode);
+    Code:
+       0: invokestatic  #874                // Method androidx/compose/ui/test/FiltersKt.hasScrollAction:()Landroidx/compose/ui/test/SemanticsMatcher;
+       3: aload_0
+       4: invokevirtual #460                // Method androidx/compose/ui/test/SemanticsMatcher.matches:(Landroidx/compose/ui/semantics/SemanticsNode;)Z
+       7: ireturn
+
+  private static final float scrollToNode$scrollDelta(float, float);
+    Code:
+       0: fload_0
+       1: invokestatic  #880                // Method java/lang/Math.signum:(F)F
+       4: fload_1
+       5: invokestatic  #880                // Method java/lang/Math.signum:(F)F
+       8: fcmpg
+       9: ifne          16
+      12: iconst_1
+      13: goto          17
+      16: iconst_0
+      17: ifeq          40
+      20: fload_0
+      21: invokestatic  #883                // Method java/lang/Math.abs:(F)F
+      24: fload_1
+      25: invokestatic  #883                // Method java/lang/Math.abs:(F)F
+      28: fcmpg
+      29: ifge          36
+      32: fload_0
+      33: goto          41
+      36: fload_1
+      37: goto          41
+      40: fconst_0
+      41: freturn
+
+  private static final java.lang.Boolean scrollToNode$lambda$1(androidx.compose.ui.semantics.SemanticsNode, kotlin.jvm.internal.Ref$FloatRef, kotlin.jvm.internal.Ref$FloatRef);
+    Code:
+       0: aload_0
+       1: invokevirtual #306                // Method androidx/compose/ui/semantics/SemanticsNode.getConfig:()Landroidx/compose/ui/semantics/SemanticsConfiguration;
+       4: getstatic     #250                // Field androidx/compose/ui/semantics/SemanticsActions.INSTANCE:Landroidx/compose/ui/semantics/SemanticsActions;
+       7: invokevirtual #808                // Method androidx/compose/ui/semantics/SemanticsActions.getScrollBy:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      10: invokevirtual #312                // Method androidx/compose/ui/semantics/SemanticsConfiguration.get:(Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Ljava/lang/Object;
+      13: checkcast     #741                // class androidx/compose/ui/semantics/AccessibilityAction
+      16: invokevirtual #744                // Method androidx/compose/ui/semantics/AccessibilityAction.getAction:()Lkotlin/Function;
+      19: checkcast     #887                // class kotlin/jvm/functions/Function2
+      22: dup
+      23: ifnull        51
+      26: aload_1
+      27: getfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F
+      30: invokestatic  #891                // Method java/lang/Float.valueOf:(F)Ljava/lang/Float;
+      33: aload_2
+      34: getfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F
+      37: invokestatic  #891                // Method java/lang/Float.valueOf:(F)Ljava/lang/Float;
+      40: invokeinterface #894,  3          // InterfaceMethod kotlin/jvm/functions/Function2.invoke:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      45: checkcast     #646                // class java/lang/Boolean
+      48: goto          53
+      51: pop
+      52: aconst_null
+      53: areturn
+
+  private static final java.lang.String scrollToIndex$lambda$2(int);
+    Code:
+       0: new           #218                // class java/lang/StringBuilder
+       3: dup
+       4: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+       7: ldc_w         #899                // String Failed to scroll to index
+      10: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      13: iload_0
+      14: invokevirtual #228                // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+      17: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      20: areturn
+
+  private static final boolean scrollToIndex$lambda$3(androidx.compose.ui.semantics.SemanticsNode, int);
+    Code:
+       0: aload_0
+       1: invokevirtual #306                // Method androidx/compose/ui/semantics/SemanticsNode.getConfig:()Landroidx/compose/ui/semantics/SemanticsConfiguration;
+       4: getstatic     #250                // Field androidx/compose/ui/semantics/SemanticsActions.INSTANCE:Landroidx/compose/ui/semantics/SemanticsActions;
+       7: invokevirtual #254                // Method androidx/compose/ui/semantics/SemanticsActions.getScrollToIndex:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      10: invokevirtual #312                // Method androidx/compose/ui/semantics/SemanticsConfiguration.get:(Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Ljava/lang/Object;
+      13: checkcast     #741                // class androidx/compose/ui/semantics/AccessibilityAction
+      16: invokevirtual #744                // Method androidx/compose/ui/semantics/AccessibilityAction.getAction:()Lkotlin/Function;
+      19: dup
+      20: invokestatic  #905                // Method kotlin/jvm/internal/Intrinsics.checkNotNull:(Ljava/lang/Object;)V
+      23: checkcast     #314                // class kotlin/jvm/functions/Function1
+      26: iload_1
+      27: invokestatic  #910                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      30: invokeinterface #316,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+      35: checkcast     #646                // class java/lang/Boolean
+      38: invokevirtual #649                // Method java/lang/Boolean.booleanValue:()Z
+      41: ireturn
+
+  private static final java.lang.String performScrollToKey$lambda$4(java.lang.Object);
+    Code:
+       0: new           #218                // class java/lang/StringBuilder
+       3: dup
+       4: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+       7: ldc_w         #324                // String Failed to scroll to the item identified by \"
+      10: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      13: aload_0
+      14: invokevirtual #284                // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+      17: bipush        34
+      19: invokevirtual #231                // Method java/lang/StringBuilder.append:(C)Ljava/lang/StringBuilder;
+      22: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      25: areturn
+
+  private static final boolean performScrollToKey$lambda$6(androidx.compose.ui.semantics.SemanticsNode, int);
+    Code:
+       0: aload_0
+       1: invokevirtual #306                // Method androidx/compose/ui/semantics/SemanticsNode.getConfig:()Landroidx/compose/ui/semantics/SemanticsConfiguration;
+       4: getstatic     #250                // Field androidx/compose/ui/semantics/SemanticsActions.INSTANCE:Landroidx/compose/ui/semantics/SemanticsActions;
+       7: invokevirtual #254                // Method androidx/compose/ui/semantics/SemanticsActions.getScrollToIndex:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      10: invokevirtual #312                // Method androidx/compose/ui/semantics/SemanticsConfiguration.get:(Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Ljava/lang/Object;
+      13: checkcast     #741                // class androidx/compose/ui/semantics/AccessibilityAction
+      16: invokevirtual #744                // Method androidx/compose/ui/semantics/AccessibilityAction.getAction:()Lkotlin/Function;
+      19: dup
+      20: invokestatic  #905                // Method kotlin/jvm/internal/Intrinsics.checkNotNull:(Ljava/lang/Object;)V
+      23: checkcast     #314                // class kotlin/jvm/functions/Function1
+      26: iload_1
+      27: invokestatic  #910                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+      30: invokeinterface #316,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+      35: checkcast     #646                // class java/lang/Boolean
+      38: invokevirtual #649                // Method java/lang/Boolean.booleanValue:()Z
+      41: ireturn
+
+  private static final java.lang.Boolean performScrollToNode$lambda$9(androidx.compose.ui.semantics.SemanticsNode, float, float);
+    Code:
+       0: aload_0
+       1: invokevirtual #306                // Method androidx/compose/ui/semantics/SemanticsNode.getConfig:()Landroidx/compose/ui/semantics/SemanticsConfiguration;
+       4: getstatic     #250                // Field androidx/compose/ui/semantics/SemanticsActions.INSTANCE:Landroidx/compose/ui/semantics/SemanticsActions;
+       7: invokevirtual #808                // Method androidx/compose/ui/semantics/SemanticsActions.getScrollBy:()Landroidx/compose/ui/semantics/SemanticsPropertyKey;
+      10: invokevirtual #312                // Method androidx/compose/ui/semantics/SemanticsConfiguration.get:(Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Ljava/lang/Object;
+      13: checkcast     #741                // class androidx/compose/ui/semantics/AccessibilityAction
+      16: invokevirtual #744                // Method androidx/compose/ui/semantics/AccessibilityAction.getAction:()Lkotlin/Function;
+      19: checkcast     #887                // class kotlin/jvm/functions/Function2
+      22: dup
+      23: ifnull        45
+      26: fload_1
+      27: invokestatic  #891                // Method java/lang/Float.valueOf:(F)Ljava/lang/Float;
+      30: fload_2
+      31: invokestatic  #891                // Method java/lang/Float.valueOf:(F)Ljava/lang/Float;
+      34: invokeinterface #894,  3          // InterfaceMethod kotlin/jvm/functions/Function2.invoke:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+      39: checkcast     #646                // class java/lang/Boolean
+      42: goto          47
+      45: pop
+      46: aconst_null
+      47: areturn
+
+  private static final java.lang.String performSemanticsAction$lambda$17(androidx.compose.ui.semantics.SemanticsPropertyKey);
+    Code:
+       0: new           #218                // class java/lang/StringBuilder
+       3: dup
+       4: invokespecial #219                // Method java/lang/StringBuilder."<init>":()V
+       7: ldc_w         #916                // String Failed to perform action
+      10: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      13: aload_0
+      14: invokevirtual #563                // Method androidx/compose/ui/semantics/SemanticsPropertyKey.getName:()Ljava/lang/String;
+      17: invokevirtual #225                // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      20: invokevirtual #235                // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      23: areturn
+
+  private static final kotlin.Unit performSemanticsAction$lambda$18(androidx.compose.ui.semantics.SemanticsNode, androidx.compose.ui.semantics.SemanticsPropertyKey, kotlin.jvm.functions.Function1);
+    Code:
+       0: aload_0
+       1: invokevirtual #306                // Method androidx/compose/ui/semantics/SemanticsNode.getConfig:()Landroidx/compose/ui/semantics/SemanticsConfiguration;
+       4: aload_1
+       5: invokevirtual #312                // Method androidx/compose/ui/semantics/SemanticsConfiguration.get:(Landroidx/compose/ui/semantics/SemanticsPropertyKey;)Ljava/lang/Object;
+       8: checkcast     #741                // class androidx/compose/ui/semantics/AccessibilityAction
+      11: invokevirtual #744                // Method androidx/compose/ui/semantics/AccessibilityAction.getAction:()Lkotlin/Function;
+      14: dup
+      15: ifnull        32
+      18: aload_2
+      19: swap
+      20: invokeinterface #316,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+      25: pop
+      26: getstatic     #921                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+      29: goto          34
+      32: pop
+      33: aconst_null
+      34: areturn
+
+  private static final kotlin.Unit performSemanticsAction$lambda$19(kotlin.jvm.functions.Function0);
+    Code:
+       0: aload_0
+       1: invokeinterface #678,  1          // InterfaceMethod kotlin/jvm/functions/Function0.invoke:()Ljava/lang/Object;
+       6: pop
+       7: getstatic     #921                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+      10: areturn
+
+  private static final boolean performCustomAccessibilityActionWithLabel$lambda$21(java.lang.String, java.lang.String);
+    Code:
+       0: aload_1
+       1: aload_0
+       2: invokestatic  #928                // Method kotlin/jvm/internal/Intrinsics.areEqual:(Ljava/lang/Object;Ljava/lang/Object;)Z
+       5: ireturn
+
+  private static final boolean performFirstLinkClick$lambda$23(androidx.compose.ui.text.AnnotatedString$Range);
+    Code:
+       0: iconst_1
+       1: ireturn
+
+  private static final java.lang.CharSequence requireSemantics$lambda$29(androidx.compose.ui.semantics.SemanticsPropertyKey);
+    Code:
+       0: aload_0
+       1: invokevirtual #563                // Method androidx/compose/ui/semantics/SemanticsPropertyKey.getName:()Ljava/lang/String;
+       4: checkcast     #932                // class java/lang/CharSequence
+       7: areturn
+}

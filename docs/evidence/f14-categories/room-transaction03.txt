@@ -1,0 +1,6 @@
+  public Object document(final DocumentRow row, final Continuation<? super Unit> $completion) {
+    return DBUtil.performInTransactionSuspending(__db, (_cont) -> {
+      return VaultDao.super.document(row, _cont);
+    }, $completion);
+  }
+
