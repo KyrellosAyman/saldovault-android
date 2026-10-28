@@ -847,8 +847,20 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
             val colourError=if(ar)"اكتب لوناً بصيغة \u2066#RRGGBB\u2069، مثل \u2066#D9B76A\u2069."else"Enter a colour as #RRGGBB, for example #D9B76A."
             ui.waitUntil(10000){ui.onAllNodesWithText(colourError).fetchSemanticsNodes().isNotEmpty()}
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
             ui.onNodeWithText(colourError).assertIsDisplayed();assertNull(model.message.value);capture("category-colour-error")
-            accentField.revealCategoryControl().performTextReplacement("#88AABB");ui.onNodeWithText(colourError).assertDoesNotExist()
+            accentField.revealCategoryControl();tap(accentField)
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            ui.onNodeWithText(colourError).assertIsDisplayed()
+            accentField.revealCategoryControl();tap(accentField)
+            ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+            accentField.performTextReplacement("#88AABB");ui.onNodeWithText(colourError).assertDoesNotExist()
+            captureKeyboard("category-colour-corrected-keyboard")
+            val corrected=accentField.fetchSemanticsNode()
+            val correctedIme=android.graphics.Rect().also { instrumentation.uiAutomation.windows.single { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }.getBoundsInScreen(it) }
+            assertTrue("Corrected accent field must fit above the actual keyboard",corrected.boundsInRoot.height+1>=corrected.size.height&&corrected.boundsInRoot.width+1>=corrected.size.width&&corrected.positionOnScreen.y>=0&&corrected.positionOnScreen.y+corrected.size.height<=correctedIme.top+1)
             ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").revealCategoryControl().performClick()
             ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_APPLICATION&&it.isFocused&&findNative(it.root,if(ar)"أيقونات الفئات"else"Category icons")!=null }}
             val search=ui.onNode(hasText(if(ar)"ابحث بالعربية أو الإنجليزية"else"Search in Arabic or English") and hasSetTextAction());tap(search)

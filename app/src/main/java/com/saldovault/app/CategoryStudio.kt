@@ -22,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.SoftwareKeyboardController
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -93,6 +95,7 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
 }
 @Composable fun CategoryEditor(s:VaultState,model:VaultModel,id:String?,close:()->Unit) {
     val editorScope=rememberCoroutineScope()
+    var keyboard by remember { mutableStateOf<SoftwareKeyboardController?>(null) }
     val closeEditor={editorScope.cancel();close()}
     val context=LocalContext.current
     val imageSaver=remember(context){categoryImageSaver(DeviceSecrets(context))}
@@ -121,13 +124,15 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
         val asset=CategoryAssets.prepare(input)
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main){pendingAsset=asset;icon=asset.id}
     } } }
-    val save:()->Unit={saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=it.message.orEmpty()}) {
+    val save:()->Unit={keyboard?.hide();saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=it.message.orEmpty()}) {
         model.repo.saveCategory(Category(categoryKey,english.trim(),arabic.trim().ifBlank { english.trim() },icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() }.distinct(),parent.ifBlank { null },notes.trim(),old?.archivedAt,old?.revision?:1),pendingAsset?.takeIf { it.id==icon })
     }}
     val title=tr("Category studio","تصميم الفئة")
     val error=saveError?.takeIf { englishError==null&&arabicError==null&&duplicateError==null&&accentError==null }?.let { operationFailureMessage(it,LocalArabic.current) }
     val landscape=LocalConfiguration.current.screenHeightDp<LocalConfiguration.current.screenWidthDp
     val content:@Composable ColumnScope.()->Unit={
+        val dialogKeyboard=LocalSoftwareKeyboardController.current
+        SideEffect { keyboard=dialogKeyboard }
         Field(tr("English name","الاسم بالإنجليزية"),english,{english=it;saveError=null},error=englishError);Field(tr("Arabic name","الاسم بالعربية"),arabic,{arabic=it;saveError=null},error=arabicError)
         if(duplicateError!=null)Text(duplicateError,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall,modifier=Modifier.bringIntoViewRequester(duplicateTarget))
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
