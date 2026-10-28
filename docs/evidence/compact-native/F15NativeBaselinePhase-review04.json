@@ -1,0 +1,142 @@
+{
+  "kind": "UX-F15 noncompiled fixture preparation review04",
+  "date": "2026-10-28",
+  "acceptance": false,
+  "proposal": "docs/evidence/compact-native/F15NativeBaselinePhase-review04.kt.txt",
+  "proposalSha256": "d8d4f2368f2f7a8d6d0a73019b83418038d1998596e9aa436ede7d042bcf8c01",
+  "originalProposal": {
+    "path": "docs/evidence/compact-native/F15NativeBaselinePhase.kt.txt",
+    "sha256": "4103d38f77987a6cb3ebf7718720c96d10416c422d34a9178da1e27367cc25fc",
+    "changedByThisReview": false
+  },
+  "criteria": {
+    "source": "features_progress.html#feature-data",
+    "ticket": "UX-F15",
+    "statusAtRead": "queued",
+    "accept": [
+      "Keep native balances prominent and converted totals secondary with date and missing/stale status.",
+      "Put provider details behind Rates; show historical versus current valuation only where relevant.",
+      "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+    ]
+  },
+  "reusedOracles": [
+    {
+      "source": {
+        "path": "app/src/androidTest/java/com/saldovault/app/CompactAuditNavigationPhase.kt",
+        "line": 162
+      },
+      "sha256": "901c5928194ba8aac7723238974750714a00ef3a319606ee95fa484ac8c94306",
+      "scope": "Scroll-ancestor reveal; cached native geometry; focus and system-inset viewport; stable >=48dp OS touch; full raw pre/post guard."
+    },
+    {
+      "source": {
+        "path": "app/src/androidTest/java/com/saldovault/app/LedgerViewsPhase.kt",
+        "line": 235
+      },
+      "sha256": "696144ffe011774ec586bc0478347cfa5fdb8ee8f3a4f86aababebbb62afbea5",
+      "scope": "Pinned installed Compose String paint/defaults/direction/intrinsic clamp checks. No SDK/paint predicate weakened."
+    }
+  ],
+  "preimage": {
+    "path": "docs/evidence/compact-native/audit-context17-normal/context/before.json",
+    "sha256": "504e99b8531fa0e06fcb5fd242f01937e6a4c1dc9f4afb9b51b426c7c884fe3a",
+    "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "accounts": 34,
+    "entries": 2,
+    "documents": 14,
+    "rawRetainedGuardVerified": "docs/evidence/compact-native/audit-context17-normal/context/guard.json"
+  },
+  "proposedChecks": [
+    "API36 x86_64 debuggable synthetic emulator only; activeNetwork absent; spoken reader disabled; optional SMS/audio/notification permissions denied.",
+    "Explicit original09d fingerprint admission plus full raw accounts, journals with raw posting IDs, and documents including updatedAt; compare all raw arrays after each cell, after currency Close and finally; retain full final after state.",
+    "16 EN/AR x light/dark x missing/fresh/stale/fallback in-memory cells per externally selected font scale; Compact bank remains two persisted journals and8750minor; synthetic EUR opening/quotes never enter repository.",
+    "Whole converted total and native EUR balance; missing/stale/date labels; Rates empty text, EUR quote, provider, effective date and attribution; per-text original PNG and complete pinned paint diagnostics.",
+    "Static text leaves and real actions selected unmerged throughout; editable layouts, values and bounds recorded separately with no String-paint reconstruction exemption for static Text.",
+    "Fresh-only currency picker: native focused/active app window must contain Main currency title and Close; dialog semantics scope; selected EGP; whole title/currency/Close Text; physical Close with >=48dp touch dimensions and strict visual/touch viewport containment.",
+    "Geometry uses actual window bounds minus system bar and cutout insets, native window containment, complete unclipped semantic bounds, cleared UiAutomation cache, no IME and100ms stable OS tap coordinates; only reveal targets with a ScrollBy ancestor.",
+    "Fresh-only held nonfinancial model job: Refresh must be visibly contained and disabled; record failure if enabled; never activate Refresh; cancel/join held job and await busy false.",
+    "Paint oracle retains resolved defaults/direction, ceil(maxIntrinsicWidth) clamp and exact raw measured-width agreement; exact text, no width/height overflow, complete last visible end, no ellipsis, all left/right/bottom bounds."
+  ],
+  "productFindings": [
+    {
+      "status": "source-confirmed, native baseline pending",
+      "finding": "Refresh lacks enabled=!LocalBusy.current; held execute() makes busy true but does not prevent another launch. The fixture reports enabled Refresh without activating it.",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+          "line": 417
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/VaultModel.kt",
+          "line": 31
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/VaultModel.kt",
+          "line": 32
+        }
+      ]
+    },
+    {
+      "status": "source-supported hierarchy concern, native original review required",
+      "finding": "Converted Net worth/Partial total is rendered first using headlineMedium; native balances follow in account rows using titleLarge. This is likely the concrete UX-F15 native-prominence issue.",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+          "line": 246
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+          "line": 247
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+          "line": 259
+        }
+      ]
+    },
+    {
+      "status": "source-confirmed display, policy/design decision remains",
+      "finding": "Rates always paints primary Exchange Rate API attribution even when the synthetic snapshot provider is Fawaz exchange-api. Record provider and attribution separately; do not claim live fallback/provider correctness.",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+          "line": 416
+        }
+      ]
+    },
+    {
+      "status": "diagnostic only, not a newly invented acceptance failure",
+      "finding": "Rates displays raw effectiveAt and provider but no fetchedAt label. Fixture records fetched timestamp presence; exact UX-F15 criteria do not require fetchedAt, so absence is not asserted as a failure.",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+          "line": 416
+        }
+      ]
+    }
+  ],
+  "staticVerification": {
+    "passed": true,
+    "checks": [
+      "Original rawWallet function preserved exactly.",
+      "Exactly one performScrollTo call, guarded by ScrollBy ancestry.",
+      "All selectors use unmerged tree; picker title/Close are dialog-scoped.",
+      "Required viewport/focus/touch/paint/full-wallet predicates retained.",
+      "No repository writes, FX client calls, input edits, deletes or Refresh tap.",
+      "Original09d retained before/guard JSON agree on full raw rows.",
+      "Embedded feature-data JSON parses and UX-F15 remains queued."
+    ],
+    "kotlinCompiled": false,
+    "deviceExecuted": false
+  },
+  "notCovered": [
+    "Kotlin compilation and installed test APK binding, deferred until parent integration/build owner selects this proposal.",
+    "Physical device/ARM, TalkBack/keyboard/speech, live providers, refresh/network/failure/reconnect and persisted currency change.",
+    "Enlarged text,320dp and landscape require separately bound native runs; this file only uses the externally selected font scale.",
+    "Visual hierarchy acceptance needs retained original native screenshots and design comparison; no acceptance or dashboard status changes."
+  ],
+  "writeScope": [
+    "docs/evidence/compact-native/F15NativeBaselinePhase-review04.kt.txt",
+    "docs/evidence/compact-native/F15NativeBaselinePhase-review04.json"
+  ]
+}

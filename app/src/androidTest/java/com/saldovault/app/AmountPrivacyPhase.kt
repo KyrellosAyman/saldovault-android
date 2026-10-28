@@ -86,26 +86,60 @@ class AmountPrivacyPhase {
             ui.onNodeWithTag("nav-stats").performClick()
             ui.onNodeWithText(if(ar)"أظهر المبالغ لفتح التفاصيل أو تعديلها."else"Show amounts to open or edit financial details.").assertIsDisplayed()
             ui.onNodeWithTag("nav-home").performClick();scenario!!.recreate()
-            ui.waitUntil(30000){ui.onAllNodesWithContentDescription(show).fetchSemanticsNodes().isNotEmpty()};assertHidden()
+            ui.waitUntil(30000){ui.onAllNodesWithContentDescription(show).fetchSemanticsNodes(atLeastOneRootRequired=false).isNotEmpty()};assertHidden()
             scenario!!.onActivity { assertTrue(it.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE!=0) }
-            assertTrue(instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS))
-            instrumentation.uiAutomation.waitForIdle(300,5000)
-            val image=requireNotNull(instrumentation.uiAutomation.takeScreenshot())
-            try { File(folder,"recents-$ar-$dark.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
-            assertTrue(instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK))
-            scenario!!.onActivity { activity->activity.startActivity(android.content.Intent(activity,MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
+            captureRecentsAndReturn(folder,"recents-$ar-$dark")
             awaitAppWindow()
-            ui.waitUntil(30000){ui.onAllNodesWithContentDescription(show).fetchSemanticsNodes().isNotEmpty()}
+            ui.waitUntil(30000){ui.onAllNodesWithContentDescription(show).fetchSemanticsNodes(atLeastOneRootRequired=false).isNotEmpty()}
+            awaitAppWindow()
             ui.onNodeWithContentDescription(show).performClick()
             ui.waitUntil(30000){runBlocking { repo.snapshot().setting("hideAmounts","false")=="false" }}
             ui.onNodeWithTag("nav-accounts").performClick()
             ui.onNodeWithTag("accounts-total").assertTextEquals(money(8750,Currency.EGP))
             scenario!!.onActivity { assertEquals(0,it.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE) }
             capture(folder,"accounts-revealed-$ar-$dark")
-            observations.put(JSONObject().put("arabic",ar).put("dark",dark).put("fontScale",context.resources.configuration.fontScale).put("masked",true).put("secureEvenWithScreenshotsAllowed",true).put("testOnlyPixelCaptureFlagOverrideRestored",true).put("recreated",true).put("returnedViaOwnedActivityIntent",true).put("revealedMinor",8750))
+            observations.put(JSONObject().put("arabic",ar).put("dark",dark).put("fontScale",context.resources.configuration.fontScale).put("masked",true).put("secureEvenWithScreenshotsAllowed",true).put("testOnlyPixelCaptureFlagOverrideRestored",true).put("recreated",true).put("returnedViaNativeRecentsCardTap",true).put("revealedMinor",8750))
             scenario!!.close();scenario=null
         }
         File(folder,"observations.json").writeText(observations.toString(2))
+    }
+    private fun captureRecentsAndReturn(folder:File,name:String) {
+        val automation=instrumentation.uiAutomation
+        // The app-filtered package query can return Settings' fallback home instead of the actual launcher.
+        val home=android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME")).use { it.readBytes().toString(Charsets.UTF_8) }
+        val launcher=home.lineSequence().map { it.trim() }.single { Regex("""[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+""").matches(it) }.substringBefore('/')
+        fun find(root:android.view.accessibility.AccessibilityNodeInfo?,label:String):android.view.accessibility.AccessibilityNodeInfo? {
+            if(root==null)return null
+            if(root.text?.toString()==label||root.contentDescription?.toString()==label)return root
+            for(i in 0 until root.childCount)find(root.getChild(i),label)?.let { return it }
+            return null
+        }
+        var lastWindows=JSONArray()
+        fun current():Pair<android.graphics.Rect,JSONObject>? {
+            automation.clearCache()
+            val windows=automation.windows
+            lastWindows=JSONArray(windows.map { w->val r=w.root;JSONObject().put("type",w.type).put("active",w.isActive).put("focused",w.isFocused).put("package",r?.packageName).put("appCard",find(r,"SaldoVault")!=null).put("screenshot",find(r,"Screenshot")!=null).put("select",find(r,"Select")!=null) })
+            val window=windows.singleOrNull { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION&&it.isActive&&it.isFocused&&it.root?.packageName?.toString()==launcher }?:return null
+            val root=window.root;val app=find(root,"SaldoVault")?:return null
+            if(find(root,"Screenshot")==null||find(root,"Select")==null)return null
+            val card=android.graphics.Rect().also(app::getBoundsInScreen);val bounds=android.graphics.Rect().also(window::getBoundsInScreen)
+            if(card.isEmpty||!bounds.contains(card))return null
+            return card to JSONObject().put("package",launcher).put("windowId",window.id).put("active",window.isActive).put("focused",window.isFocused).put("windowBounds",bounds.toShortString()).put("appCard",card.toShortString()).put("screenshotAndSelectPresent",true)
+        }
+        android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input keyevent 187")).use { check(it.readBytes().isEmpty()) }
+        var before:Pair<android.graphics.Rect,JSONObject>?=null
+        try { ui.waitUntil(10000){before=current();before!=null} }catch(failure:Throwable) {
+            File(folder,"$name-failure-window.json").writeText(JSONObject().put("expectedLauncher",launcher).put("windows",lastWindows).put("activePackage",automation.rootInActiveWindow?.packageName).toString(2))
+            automation.takeScreenshot()?.let { image->try { File(folder,"$name-failure.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() } }
+            throw failure
+        }
+        val image=ui.stableNativeScreenshot(automation)
+        try { File(folder,"$name.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
+        val after=requireNotNull(current()) { "Recents lost native ownership during capture" };assertEquals(before!!.first,after.first)
+        val hit=after.first;val minimum=48*context.resources.displayMetrics.density
+        check(hit.width()>=minimum&&hit.height()>=minimum)
+        File(folder,"$name-window.json").writeText(JSONObject().put("before",before!!.second).put("after",after.second).put("returnAction","OS tap on observed SaldoVault Recents card").toString(2))
+        android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input tap ${hit.centerX()} ${hit.centerY()}")).use { check(it.readBytes().isEmpty()) }
     }
     private fun assertHidden() {
         for(minor in listOf(1250L,-1250L,8750L,10000L))ui.onAllNodesWithText(money(minor,Currency.EGP),substring=true).assertCountEquals(0)

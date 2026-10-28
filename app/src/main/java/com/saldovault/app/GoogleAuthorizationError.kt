@@ -51,6 +51,8 @@ private val operationFailureTranslations=listOf(
     "Choose an active category" to "اختر فئة نشطة.",
     "Your records changed while the backup was being checked. Nothing was replaced. Retry restore." to "تغيرت بياناتك أثناء التحقق من النسخة. لم تُستبدل أي بيانات. أعد محاولة الاستعادة.",
     "Use an exact amount with at most two decimal places" to "استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر.",
+    "This category conflicts with existing data. No changes were saved." to "تتعارض هذه الفئة مع بيانات موجودة. لم تُحفظ أي تغييرات.",
+    "This item conflicts with existing data. No changes were saved." to "يتعارض هذا العنصر مع بيانات موجودة. لم تُحفظ أي تغييرات.",
     "Choose your personal image again." to "اختر صورتك الشخصية مجدداً.",
     "Check the details and try again." to "تحقق من البيانات وحاول مجدداً.",
     "This amount exceeds the supported range. Use a smaller amount." to "المبلغ يتجاوز الحد المتاح. استخدم مبلغاً أصغر.",
@@ -104,6 +106,8 @@ private val operationFailureTranslations=listOf(
 
 internal fun operationFailureMessage(raw:String?,arabic:Boolean):String {
     val known=when(raw) {
+        "Category identity conflicts with existing data"->"This category conflicts with existing data. No changes were saved."
+        "Document identity conflicts with existing data"->"This item conflicts with existing data. No changes were saved."
         "Personal icon is missing","Invalid personal icon dimensions"->"Choose your personal image again."
         "Personal icon must be a PNG"->"Choose a PNG, WebP or JPEG image"
         "long overflow","BigInteger out of long range","Balance exceeds supported integer range","Overflow"->"This amount exceeds the supported range. Use a smaller amount."

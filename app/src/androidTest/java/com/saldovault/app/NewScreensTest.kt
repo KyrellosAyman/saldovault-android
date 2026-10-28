@@ -42,7 +42,10 @@ class NewScreensTest {
             }.getOrElse { "Diagnostic failed: ${it.javaClass.simpleName}" }
             throw AssertionError("Category save timed out: expected=$name/$arabic/lucide:wallet; $diagnostic",failure)
         }
-        ui.onNodeWithText(name).performScrollTo().assertIsDisplayed()
+        ui.waitUntil(10000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
+        ui.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("category-search"))).performTextReplacement(name)
+        ui.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("category-search"))).performImeAction()
+        ui.onNode(hasText(name) and !hasSetTextAction()).assertIsDisplayed()
     }
     @Test fun historicalReportConvertsEuroAndShowsAccountFilter() {
         runBlocking {

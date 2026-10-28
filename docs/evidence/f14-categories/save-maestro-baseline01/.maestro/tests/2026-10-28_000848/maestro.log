@@ -1,0 +1,41 @@
+00:08:49.051 [ INFO] maestro.cli.report.TestDebugReporter.logSystemInfo: Debug output path: T:\docs\evidence\f14-categories\save-maestro-baseline01\.maestro\tests\2026-10-28_000848
+00:08:49.055 [ INFO] MAESTRO.logSystemInfo: ---- System Info ----
+00:08:49.057 [ INFO] MAESTRO.logSystemInfo: Maestro Version: 2.3.0
+00:08:49.061 [ INFO] MAESTRO.logSystemInfo: CI: Undefined
+00:08:49.061 [ INFO] MAESTRO.logSystemInfo: OS Name: Windows 11
+00:08:49.062 [ INFO] MAESTRO.logSystemInfo: OS Version: 10.0
+00:08:49.062 [ INFO] MAESTRO.logSystemInfo: Architecture: amd64
+00:08:49.063 [ INFO] MAESTRO.logSystemInfo: Java Version: 17
+00:08:49.068 [ INFO] MAESTRO.logSystemInfo: Xcode Version: null
+00:08:49.079 [ INFO] MAESTRO.logSystemInfo: Flutter Version: Undefined
+00:08:49.090 [ INFO] MAESTRO.logSystemInfo: Flutter Channel: Undefined
+00:08:49.090 [ INFO] MAESTRO.logSystemInfo: ---------------------
+00:08:50.357 [DEBUG] io.micrometer.common.util.internal.logging.InternalLoggerFactory.newDefaultFactory: Using SLF4J as the default logging framework
+00:08:51.104 [ INFO] maestro.cli.command.TestCommand.runShardSuite: [shard 1] Selected device emulator-18680 using port 7001 with execution plan ExecutionPlan(flowsToRun=[T:\.maestro\qa08-category-save.yaml], sequence=FlowSequence(flows=[], continueOnFailure=true), workspaceConfig=WorkspaceConfig(flows=null, includeTags=null, excludeTags=null, executionOrder=null, baselineBranch=null, notifications=null, disableRetries=false, platform=PlatformConfiguration(android=AndroidConfiguration(disableAnimations=false), ios=IOSConfiguration(disableAnimations=false, snapshotKeyHonorModalViews=null)), testOutputDir=null))
+00:08:56.083 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow:  Running flow Save a category with a searched native icon
+00:08:56.096 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Getting device info
+00:08:56.599 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Got device info: DeviceInfo(platform=ANDROID, widthPixels=480, heightPixels=1000, widthGrid=480, heightGrid=1000)
+00:08:56.716 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Define variables RUNNING
+00:08:56.719 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Define variables COMPLETED
+00:08:56.719 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Apply configuration RUNNING
+00:08:56.719 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Apply configuration COMPLETED
+00:08:56.721 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Launch app "com.saldovault.app" RUNNING
+00:08:59.664 [ INFO] maestro.Maestro.launchApp: Launching app com.saldovault.app
+00:08:59.665 [ INFO] maestro.Maestro.launchApp: Stopping com.saldovault.app app during launch
+00:08:59.764 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Launch app "com.saldovault.app" COMPLETED
+00:08:59.765 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Tap on "Settings|?????????" RUNNING
+00:09:16.839 [ERROR] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandFailed: Element not found: Text matching regex: Settings|?????????
+00:09:16.839 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$9: Tap on "Settings|?????????" FAILED
+00:09:16.844 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+00:09:16.845 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+00:09:17.483 [ INFO] maestro.cli.report.TestDebugReporter.deleteOldFiles: Performing purge of logs older than 14 days from T:\docs\evidence\f14-categories\save-maestro-baseline01\.maestro\tests
+00:09:17.548 [ERROR] maestro.cli.session.MaestroSessionManager.newSession$lambda$0: Failed to record heartbeat
+java.lang.InterruptedException: sleep interrupted
+	at java.base/java.lang.Thread.sleep(Native Method)
+	at maestro.cli.session.MaestroSessionManager.newSession$lambda$0(MaestroSessionManager.kt:95)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)

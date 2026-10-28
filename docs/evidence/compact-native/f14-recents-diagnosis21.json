@@ -1,0 +1,54 @@
+{
+  "scope": "Harness diagnosis and actual OS overview identity; not privacy acceptance. Probe used restored synthetic wallet with amounts visible.",
+  "retainedFailures": [
+    "f14-private-normal19",
+    "f14-private-normal20"
+  ],
+  "bothWalletsRestored": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+  "evidence": [
+    "f14-private-failure20-events.txt",
+    "f14-private-failure20-system.txt",
+    "f14-recents-probe21.xml"
+  ],
+  "observation": "Old Recents images were black without overview-window proof. Events20 show an app-request Activity finish and another Activity creation during the return sequence; old ActivityScenario loses its Activity. Exact causal timing remains bounded by retained event window.",
+  "correction": "Await focused/active launcher containing SaldoVault card and observed Screenshot/Select controls; capture stable native image; revalidate same card/window and tap card through OS input. Remove Back/intent fallback from this journey. Keep zero-root availability wait and every privacy/financial assertion.",
+  "nativeObservedLabels": [
+    {
+      "package": "com.google.android.apps.nexuslauncher",
+      "text": "",
+      "content-desc": "com.saldovault.app.test androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity",
+      "class": "android.view.View",
+      "bounds": "[0,172][66,985]"
+    },
+    {
+      "package": "com.google.android.apps.nexuslauncher",
+      "text": "",
+      "content-desc": "SaldoVault",
+      "class": "android.view.View",
+      "bounds": "[87,172][453,985]"
+    },
+    {
+      "package": "com.google.android.apps.nexuslauncher",
+      "text": "",
+      "content-desc": "Home",
+      "class": "android.view.View",
+      "bounds": "[0,32][540,1168]"
+    },
+    {
+      "package": "com.google.android.apps.nexuslauncher",
+      "text": "Screenshot",
+      "content-desc": "",
+      "class": "android.widget.Button",
+      "bounds": "[109,1017][267,1080]"
+    },
+    {
+      "package": "com.google.android.apps.nexuslauncher",
+      "text": "Select",
+      "content-desc": "",
+      "class": "android.widget.Button",
+      "bounds": "[314,1017][431,1080]"
+    }
+  ],
+  "candidateSourceSha256": "d722a25b26d573a5383a7fb647758bf9de7d50e2a1fe066f6487e4d254f2a48b",
+  "nativeAcceptancePending": true
+}

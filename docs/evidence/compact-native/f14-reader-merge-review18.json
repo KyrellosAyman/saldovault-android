@@ -1,0 +1,68 @@
+{
+  "scope": "Host mocked protocols only; no device/reader acceptance",
+  "phases": [
+    {
+      "phase": "settings",
+      "exit": 0,
+      "stdout": "Keyboard request checks passed\n",
+      "stderr": ""
+    },
+    {
+      "phase": "credit",
+      "exit": 0,
+      "stdout": "Keyboard request checks passed\n",
+      "stderr": ""
+    },
+    {
+      "phase": "accounts",
+      "exit": 0,
+      "stdout": "Keyboard request checks passed\n",
+      "stderr": ""
+    },
+    {
+      "phase": "first-launch",
+      "exit": 0,
+      "stdout": "Keyboard request checks passed\n",
+      "stderr": ""
+    },
+    {
+      "phase": "languages",
+      "exit": 0,
+      "stdout": "Keyboard request checks passed\n",
+      "stderr": ""
+    },
+    {
+      "phase": "categories",
+      "exit": 0,
+      "stdout": "Keyboard request checks passed\n",
+      "stderr": ""
+    },
+    {
+      "phase": "compact",
+      "exit": 0,
+      "stdout": "Keyboard request checks passed\n",
+      "stderr": ""
+    },
+    {
+      "phase": "compact-privacy",
+      "exit": 0,
+      "stdout": "Keyboard request checks passed\n",
+      "stderr": ""
+    }
+  ],
+  "optimizedRefusal": {
+    "exit": 1,
+    "stderr": "Run without -O: QA assertions are required\n"
+  },
+  "files": [
+    {
+      "path": "scripts/run_talkback_qa.py",
+      "sha256": "1c4384b7620fd4365bcc168b8a08bebc60e55f9ed8e6a886a5eaafd401436948"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "sha256": "9973f1f6d968b6f5971ee23ce9b95331a2cbe0c37f3f54528a336792d4ca1794"
+    }
+  ],
+  "independentReview": "All eight Kotlin method bodies exactly preserve owning sides; reviewed by capture_review. Category CompactEntry reader reservation remains."
+}

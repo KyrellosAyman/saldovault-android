@@ -5,6 +5,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import kotlinx.coroutines.isActive
@@ -91,12 +99,47 @@ import kotlinx.coroutines.withContext
     }}){Text(tr("Confirm reversal","تأكيد عكس القيد"))}else TextButton(onClick=close){Text(tr("Done","تم"))}},dismissButton={if(unlinkId!=null||reversing)TextButton(onClick={unlinkId=null;reversing=false}){Text(tr("Cancel","إلغاء"))}})
 }
 
-@Composable internal fun CategoriesPage(s:VaultState,model:VaultModel,edit:(String?)->Unit) {
+@Composable internal fun ColumnScope.CategoriesPage(s:VaultState,model:VaultModel,edit:(String?)->Unit) {
     var archived by rememberSaveable { mutableStateOf(false) }
-    Button(onClick={edit(null)}){Text(tr("New category","فئة جديدة"))}
-    Row { Checkbox(checked=archived,onCheckedChange={archived=it});Text(tr("Show archived categories","عرض الفئات المؤرشفة"),modifier=Modifier.weight(1f)) }
-    s.categoryRows().filter { archived||it.archivedAt==null }.forEach { c->SurfaceCard {
-        Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) { CategoryIcon(c,s);Column(Modifier.weight(1f)){Text(categoryName(c,LocalArabic.current));if(c.archivedAt!=null)Caption(tr("Archived · history retained","مؤرشفة · التاريخ محفوظ"));Caption(c.aliases.joinToString(" · "))} }
-        FlowRow { TextButton(onClick={edit(c.id)}){Text(tr("Edit","تعديل"))};TextButton(onClick={model.execute { model.repo.archiveCategory(c.id,c.archivedAt==null) }}){Text(if(c.archivedAt==null)tr("Archive","أرشفة")else tr("Restore category","استعادة الفئة"))} }
-    } }
+    var query by rememberSaveable { mutableStateOf("") }
+    val categories=remember(s.documents){s.categoryRows()}
+    val tree=remember(categories){categoryTree(categories)}
+    val names=categories.associateBy { it.id }
+    val normalized=CategoryResolver.normalize(query)
+    val shown=tree.filter { (c,_)->(archived||c.archivedAt==null)&&(normalized.isBlank()||CategoryResolver.normalize((listOf(c.english,c.arabic)+c.aliases).joinToString(" ")).contains(normalized)) }
+    LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("category-list")) {
+        item {
+            Button(modifier=Modifier.padding(bottom=12.dp),onClick={edit(null)}){Text(tr("New category","فئة جديدة"))}
+        }
+        item {
+            Box(Modifier.padding(bottom=12.dp).testTag("category-search")){Field(tr("Search categories","ابحث في الفئات"),query,{query=it})}
+        }
+        item {
+            Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(archived,role=Role.Checkbox,onValueChange={archived=it}),verticalAlignment=Alignment.CenterVertically) {
+                Checkbox(checked=archived,onCheckedChange=null);Text(tr("Show archived categories","عرض الفئات المؤرشفة"),modifier=Modifier.weight(1f))
+            }
+        }
+        if(shown.isEmpty())item { Caption(tr("No matching categories","لا توجد فئات مطابقة")) }
+        items(shown,key={it.first.id}) { (c,depth)->
+            val name=categoryName(c,LocalArabic.current)
+            val level=tr("Level ","المستوى ")+(depth+1)
+            val editLabel=tr("Edit category: ","تعديل الفئة: ")+name
+            Column(Modifier.fillMaxWidth().padding(start=(minOf(depth,4)*12).dp,top=8.dp).testTag("category-row-${c.id}")) {
+                Row(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                    CategoryIcon(c,s)
+                    Column(Modifier.weight(1f)) {
+                        Text(name,style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { stateDescription=level })
+                        c.parentId?.let { names[it] }?.let { Caption(tr("Within: ","ضمن: ")+categoryName(it,LocalArabic.current)) }
+                        if(c.archivedAt!=null)Caption(tr("Archived · history retained","مؤرشفة · التاريخ محفوظ"))
+                    }
+                }
+                FlowRow {
+                    TextButton(modifier=Modifier.semantics { contentDescription=editLabel },onClick={edit(c.id)}){Text(tr("Edit","تعديل"))}
+                    val action=if(c.archivedAt==null)tr("Archive","أرشفة")else tr("Restore category","استعادة الفئة")
+                    TextButton(modifier=Modifier.semantics { contentDescription=action+": "+name },onClick={model.execute { model.repo.archiveCategory(c.id,c.archivedAt==null) }}){Text(action)}
+                }
+                HorizontalDivider()
+            }
+        }
+    }
 }

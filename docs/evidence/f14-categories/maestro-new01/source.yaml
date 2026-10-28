@@ -1,0 +1,51 @@
+appId: com.saldovault.app
+name: Save a category with a searched native icon
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: 'Settings|الإعدادات'
+- tapOn: 'Language|اللغة'
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- tapOn: More
+- scrollUntilVisible:
+    element: Categories & icons
+    direction: DOWN
+- tapOn: Categories & icons
+- tapOn: New category
+- tapOn: English name
+- inputText: ${CATEGORY_NAME}
+- hideKeyboard
+- tapOn: Choose an icon
+- tapOn: Search in Arabic or English
+- inputText: Wallet
+- hideKeyboard
+- tapOn:
+    text: Wallet
+    below: Search in Arabic or English
+    above: Or choose an emoji
+- takeScreenshot: ${ARTIFACT_DIR}/selected-icon
+- tapOn: Save
+- scrollUntilVisible:
+    element: ${CATEGORY_NAME}
+    direction: DOWN
+    timeout: 60000
+- assertVisible: ${CATEGORY_NAME}
+- takeScreenshot: ${ARTIFACT_DIR}/saved-category
+- tapOn: Records
+- tapOn: More
+- scrollUntilVisible:
+    element: Categories & icons
+    direction: DOWN
+- tapOn: Categories & icons
+- scrollUntilVisible:
+    element: ${CATEGORY_NAME}
+    direction: DOWN
+    timeout: 60000
+- assertVisible: ${CATEGORY_NAME}
+- takeScreenshot: ${ARTIFACT_DIR}/returned-category
+- tapOn: Records

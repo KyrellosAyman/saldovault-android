@@ -1,0 +1,184 @@
+{
+  "scope": "Exactly selected15 completed native methods; no release or all-feature acceptance",
+  "runs": [
+    "f14-tree-normal19",
+    "f14-draft-normal19",
+    "f14-scope-normal19",
+    "f14-private-normal23",
+    "f14-search-large23",
+    "f14-editor-large23",
+    "f14-private-large23",
+    "f14-domain23",
+    "f14-audit-large23",
+    "f14-search-land23",
+    "f14-editor-land23"
+  ],
+  "nativeMethods": 15,
+  "uiLanguageThemeCells": 37,
+  "manifestFiles": 179,
+  "guardFiles": [
+    {
+      "path": "docs/evidence/compact-native/f14-tree-normal19/searchableTreeKeepsParentContextAndEmptyStateInFourModes/1.0/guard.json",
+      "keys": [
+        "before",
+        "after",
+        "rawPostingRowsUnchanged",
+        "rawPostings"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f14-draft-normal19/vocabularyDisclosureKeepsDraftAcrossCollapseAndRecreationInFourModes/1.0/guard.json",
+      "keys": [
+        "before",
+        "after",
+        "rawPostingRowsUnchanged",
+        "rawPostings"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f14-scope-normal19/actual-scope-return/guard.json",
+      "keys": [
+        "before",
+        "after",
+        "walletUnchanged"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f14-private-normal23/f14-private-normal23-guard.json",
+      "keys": [
+        "before",
+        "after",
+        "walletUnchanged"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f14-search-large23/actualKeyboardKeepsCategorySearchVisibleInFourModes/2.0/guard.json",
+      "keys": [
+        "before",
+        "after",
+        "rawPostingRowsUnchanged",
+        "rawPostings"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f14-editor-large23/actualKeyboardKeepsBlankEditorAndActionsVisibleInFourModes/2.0/guard.json",
+      "keys": [
+        "before",
+        "after",
+        "rawPostingRowsUnchanged",
+        "rawPostings"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f14-private-large23/f14-private-large23-guard.json",
+      "keys": [
+        "before",
+        "after",
+        "walletUnchanged"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f14-audit-large23/context/guard.json",
+      "keys": [
+        "beforeFingerprint",
+        "after",
+        "rawRowsUnchanged"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f14-search-land23/actualKeyboardKeepsCategorySearchVisibleInFourModes/1.4/guard.json",
+      "keys": [
+        "before",
+        "after",
+        "rawPostingRowsUnchanged",
+        "rawPostings"
+      ]
+    },
+    {
+      "path": "docs/evidence/compact-native/f14-editor-land23/actualKeyboardKeepsBlankEditorAndActionsVisibleInFourModes/1.4/guard.json",
+      "keys": [
+        "before",
+        "after",
+        "rawPostingRowsUnchanged",
+        "rawPostings"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "test": "com.saldovault.app.CategoryJourneyTest#searchableTreeKeepsParentContextAndEmptyStateInFourModes",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.CategoryJourneyTest#vocabularyDisclosureKeepsDraftAcrossCollapseAndRecreationInFourModes",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.LedgerViewsPhase#actualCombinedScopeSurvivesSettingsRecreationAndTabs",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.AmountPrivacyPhase#hiddenAmountsProtectRecordsAccountsEditorsAndRecents",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.CategoryJourneyTest#actualKeyboardKeepsCategorySearchVisibleInFourModes",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.CategoryJourneyTest#actualKeyboardKeepsBlankEditorAndActionsVisibleInFourModes",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.AmountPrivacyPhase#hiddenAmountsProtectRecordsAccountsEditorsAndRecents",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.PersonalFinanceIntegrationTest#wrongCurrencyCategoryBackupLeavesEveryRowUnchanged",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.PersonalFinanceIntegrationTest#categoryIdentityCollisionsRollBackEveryRow",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.PersonalFinanceIntegrationTest#categoryTreeRevisionsAndHistorySurviveFreshKeyRestore",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.PersonalFinanceIntegrationTest#otherMetadataWritersCannotReplaceCategoriesOrTheirHistory",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.LedgerUndoTest#merchantCorrectionsStayScopedAndArchivedChoicesRemainReviewable",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.CompactAuditNavigationPhase#auditRowsAndReversalConfirmationsIdentifyExactRecord",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.CategoryJourneyTest#actualKeyboardKeepsCategorySearchVisibleInFourModes",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.CategoryJourneyTest#actualKeyboardKeepsBlankEditorAndActionsVisibleInFourModes",
+      "status_code": 0,
+      "passed": true
+    }
+  ]
+}

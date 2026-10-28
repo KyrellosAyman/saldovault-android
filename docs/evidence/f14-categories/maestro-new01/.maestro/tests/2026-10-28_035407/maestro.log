@@ -1,0 +1,72 @@
+03:54:07.619 [ INFO] maestro.cli.report.TestDebugReporter.logSystemInfo: Debug output path: D:\_Personal_Apps\SaldoVault\worktrees\categories-vocabulary\docs\evidence\f14-categories\maestro-new01\.maestro\tests\2026-10-28_035407
+03:54:07.622 [ INFO] MAESTRO.logSystemInfo: ---- System Info ----
+03:54:07.623 [ INFO] MAESTRO.logSystemInfo: Maestro Version: 2.3.0
+03:54:07.624 [ INFO] MAESTRO.logSystemInfo: CI: Undefined
+03:54:07.625 [ INFO] MAESTRO.logSystemInfo: OS Name: Windows 11
+03:54:07.626 [ INFO] MAESTRO.logSystemInfo: OS Version: 10.0
+03:54:07.626 [ INFO] MAESTRO.logSystemInfo: Architecture: amd64
+03:54:07.627 [ INFO] MAESTRO.logSystemInfo: Java Version: 17
+03:54:07.633 [ INFO] MAESTRO.logSystemInfo: Xcode Version: null
+03:54:07.647 [ INFO] MAESTRO.logSystemInfo: Flutter Version: Undefined
+03:54:07.660 [ INFO] MAESTRO.logSystemInfo: Flutter Channel: Undefined
+03:54:07.660 [ INFO] MAESTRO.logSystemInfo: ---------------------
+03:54:08.544 [DEBUG] io.micrometer.common.util.internal.logging.InternalLoggerFactory.newDefaultFactory: Using SLF4J as the default logging framework
+03:54:09.065 [ INFO] maestro.cli.command.TestCommand.runShardSuite: [shard 1] Selected device emulator-18680 using port 7001 with execution plan ExecutionPlan(flowsToRun=[T:\.maestro\qa08-category-save.yaml], sequence=FlowSequence(flows=[], continueOnFailure=true), workspaceConfig=WorkspaceConfig(flows=null, includeTags=null, excludeTags=null, executionOrder=null, baselineBranch=null, notifications=null, disableRetries=false, platform=PlatformConfiguration(android=AndroidConfiguration(disableAnimations=false), ios=IOSConfiguration(disableAnimations=false, snapshotKeyHonorModalViews=null)), testOutputDir=null))
+03:54:09.691 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow:  Running flow Save a category with a searched native icon
+03:54:09.702 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Getting device info
+03:54:10.351 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Got device info: DeviceInfo(platform=ANDROID, widthPixels=960, heightPixels=480, widthGrid=960, heightGrid=480)
+03:54:10.429 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Define variables RUNNING
+03:54:10.433 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Define variables COMPLETED
+03:54:10.433 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Apply configuration RUNNING
+03:54:10.434 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Apply configuration COMPLETED
+03:54:10.434 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Launch app "com.saldovault.app" RUNNING
+03:54:13.645 [ INFO] maestro.Maestro.launchApp: Launching app com.saldovault.app
+03:54:13.645 [ INFO] maestro.Maestro.launchApp: Stopping com.saldovault.app app during launch
+03:54:18.696 [ERROR] maestro.orchestra.Orchestra.launchAppCommand: Failed to launch app
+java.util.concurrent.TimeoutException
+	at dadb.forwarding.TcpForwarder.waitFor(TcpForwarder.kt:153)
+	at dadb.forwarding.TcpForwarder.start(TcpForwarder.kt:49)
+	at dadb.Dadb$DefaultImpls.tcpForward(Dadb.kt:244)
+	at dadb.adbserver.AdbServerDadb.tcpForward(AdbServer.kt:122)
+	at maestro.drivers.AndroidDriver.allocateForwarder(AndroidDriver.kt:152)
+	at maestro.drivers.AndroidDriver.open(AndroidDriver.kt:101)
+	at maestro.drivers.AndroidDriver.launchApp$lambda$7(AndroidDriver.kt:230)
+	at maestro.utils.Metrics.measured(Metrics.kt:48)
+	at maestro.drivers.AndroidDriver.launchApp(AndroidDriver.kt:228)
+	at maestro.Maestro.launchApp(Maestro.kt:70)
+	at maestro.orchestra.Orchestra.launchAppCommand(Orchestra.kt:1141)
+	at maestro.orchestra.Orchestra.executeCommand(Orchestra.kt:356)
+	at maestro.orchestra.Orchestra.executeCommands(Orchestra.kt:263)
+	at maestro.orchestra.Orchestra.runFlow(Orchestra.kt:181)
+	at maestro.cli.runner.TestSuiteInteractor.runFlow(TestSuiteInteractor.kt:243)
+	at maestro.cli.runner.TestSuiteInteractor.runTestSuite(TestSuiteInteractor.kt:98)
+	at maestro.cli.command.TestCommand.runMultipleFlows(TestCommand.kt:619)
+	at maestro.cli.command.TestCommand.access$runMultipleFlows(TestCommand.kt:80)
+	at maestro.cli.command.TestCommand$runShardSuite$1$1.invokeSuspend(TestCommand.kt:502)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:104)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:277)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+	at maestro.cli.command.TestCommand.runShardSuite$lambda$10(TestCommand.kt:501)
+	at maestro.cli.session.MaestroSessionManager.newSession(MaestroSessionManager.kt:132)
+	at maestro.cli.session.MaestroSessionManager.newSession$default(MaestroSessionManager.kt:66)
+	at maestro.cli.command.TestCommand.runShardSuite(TestCommand.kt:476)
+	at maestro.cli.command.TestCommand.access$runShardSuite(TestCommand.kt:80)
+	at maestro.cli.command.TestCommand$handleSessions$1$results$1$1.invokeSuspend(TestCommand.kt:435)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:104)
+	at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:111)
+	at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:99)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:585)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:802)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:706)
+	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:693)
+03:54:18.698 [ERROR] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandFailed: Unable to launch app com.saldovault.app
+03:54:18.698 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$9: Launch app "com.saldovault.app" FAILED
+03:54:18.700 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+03:54:18.700 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+03:54:19.301 [ INFO] maestro.cli.report.TestDebugReporter.deleteOldFiles: Performing purge of logs older than 14 days from D:\_Personal_Apps\SaldoVault\worktrees\categories-vocabulary\docs\evidence\f14-categories\maestro-new01\.maestro\tests
