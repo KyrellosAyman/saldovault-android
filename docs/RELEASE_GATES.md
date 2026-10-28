@@ -1,5 +1,14 @@
 # Release gates — final release withheld
 
+F16 REC-05, 28 October 2026: explicit default-off consent and funded due
+preparation are implemented without ledger/payment initiation. Current native
+qualification passes 67 executions across 60 distinct methods, including
+preparation, accounting, matching, funding, actual worker and four-mode minimal
+UI checks. Exact wallet, private cleanup and restored host settings pass. Failed
+product tests and harness diagnostics remain retained. Actual save/edit/opt-out,
+full UX/accessibility, FX-02 integration and independent release gates remain
+open. See [acceptance](evidence/f16-recurring/rec05-acceptance.json).
+
 F16 REC-04, 28 October 2026: eleven focused encrypted native cases and twenty-four
 existing regressions pass on development25/API36/x86_64/debug. Principal,
 interest/fees, partial and overdue history, all three native currencies, immutable

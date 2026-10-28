@@ -15,12 +15,13 @@ object PlanCodec {
     fun installment(id:String,j:JSONObject)=Installment(id,j.getLong("expectedMinor"),Instant.ofEpochMilli(j.getLong("dueAt")),j.getJSONArray("allocations").objects().filter { !it.optBoolean("voided",false) }.map { Allocation(it.getString("id"),it.getLong("principal"),it.getLong("interest"),it.getLong("fees")) })
     fun funding(s:VaultState,now:Instant):List<Funding> {
         val balances=mutableMapOf<String,Long>();val earlier=mutableMapOf<String,Long>()
+        val currentEntries=s.entries.filter { it.occurredAt<=now }
         val accounts=s.accounts.associateBy { it.id };val rules=s.docs("recurring").associateBy { it.id }
         return s.docs("occurrence").sortedWith(compareBy<DocumentRow> { JSONObject(it.payload).getLong("dueAt") }.thenBy { it.id }).map { row->
             val j=JSONObject(row.payload);val account=j.getString("account");val installment=installment(row.id,j)
             require(accounts.getValue(account).currency==j.getString("currency"))
             val committed=earlier[account]?:0L
-            val shortfall=if(installment.remaining()==0L)0L else installment.shortfall(balances.getOrPut(account){s.balance(account)},committed)
+            val shortfall=if(installment.remaining()==0L)0L else installment.shortfall(balances.getOrPut(account){Ledger.balance(account,currentEntries)},committed)
             earlier[account]=Math.addExact(committed,installment.remaining())
             val warning=rules[j.getString("rule")]?.let { rule->val r=JSONObject(rule.payload);val lead=r.getInt("lead");require(lead in 0..90);installment.warningDue(now,ZoneId.of(r.getString("zone")),lead.toLong()) }?:false
             Funding(row,installment,shortfall,warning)
@@ -29,14 +30,14 @@ object PlanCodec {
 }
 data class Funding(val row:DocumentRow,val installment:Installment,val shortfallMinor:Long,val warningDue:Boolean)
 class PlanningService(private val repo:VaultRepository) {
-    suspend fun create(name:String,account:String,category:String,amount:Long,r:Recurrence,lead:Int=7,auto:Boolean=true,loanAccount:String?=null)=repo.db.withTransaction {
+    suspend fun create(name:String,account:String,category:String,amount:Long,r:Recurrence,lead:Int=7,auto:Boolean=false,loanAccount:String?=null)=repo.db.withTransaction {
         require(name.isNotBlank()&&amount>0&&lead in 0..90)
         val a=repo.dao.accounts().first { it.id==account };require(a.type in listOf("ASSET","LIABILITY")&&!a.archived)
         require(repo.metadata(listOf("category")).categoryRows().any { it.id==category&&it.archivedAt==null }) { "Choose an active category" }
         if(loanAccount!=null){val loan=repo.dao.accounts().first { it.id==loanAccount };require(loan.id!=a.id&&loan.currency==a.currency&&loan.type=="LIABILITY"&&!loan.archived)}
         val previous=repo.dao.document(r.id);require(previous==null||previous.kind=="recurring")
         val old=previous?.let { JSONObject(it.payload) };val now=Instant.now()
-        val j=JSONObject().put("name",name).put("account",account).put("loanAccount",loanAccount).put("category",category).put("minor",amount).put("currency",a.currency).put("anchor",r.anchor.toString()).put("time",r.time.toString()).put("zone",r.zone.id).put("every",r.every).put("unit",r.unit.name).put("weekday",r.weekday.value).put("nth",r.nth).put("end",r.end?.toString()).put("maxCount",r.maxCount).put("weekdays",JSONArray(r.weekdays.sorted().map { it.value })).put("lead",lead).put("auto",auto).put("active",old?.optBoolean("active",true)?:true)
+        val j=JSONObject().put("name",name).put("account",account).put("loanAccount",loanAccount).put("category",category).put("minor",amount).put("currency",a.currency).put("anchor",r.anchor.toString()).put("time",r.time.toString()).put("zone",r.zone.id).put("every",r.every).put("unit",r.unit.name).put("weekday",r.weekday.value).put("nth",r.nth).put("end",r.end?.toString()).put("maxCount",r.maxCount).put("weekdays",JSONArray(r.weekdays.sorted().map { it.value })).put("lead",lead).put("auto",auto).put("autoConsent",auto).put("active",old?.optBoolean("active",true)?:true)
         val fields=j.keys().asSequence().toSet()
         val unchanged=old!=null&&fields==old.keys().asSequence().filter { it !in setOf("version","effectiveFrom") }.toSet()&&fields.all { j.opt(it).toString()==old.opt(it).toString() }
         if(!unchanged) {
@@ -46,7 +47,7 @@ class PlanningService(private val repo:VaultRepository) {
             if(old!=null) {
                 for(row in repo.dao.documents().filter { it.kind=="occurrence" }) {
                     val occurrence=JSONObject(row.payload)
-                    if(occurrence.getString("rule")!=r.id||occurrence.getLong("dueAt")<=now.toEpochMilli()||occurrence.getJSONArray("allocations").length()>0)continue
+                    if(occurrence.getString("rule")!=r.id||occurrence.getLong("dueAt")<=now.toEpochMilli()||occurrence.has("preparedAt")||occurrence.getJSONArray("allocations").length()>0)continue
                     val date=LocalDate.parse(occurrence.getString("localDate"));val replacement=r.between(date,date).singleOrNull()
                     if(replacement==null)repo.dao.deleteDocument(row.id)
                     else if(!replacement.dueAt.isBefore(now))repo.dao.document(row.copy(payload=occurrencePayload(r.id,j,replacement),updatedAt=System.currentTimeMillis()))
@@ -56,7 +57,7 @@ class PlanningService(private val repo:VaultRepository) {
         }
         sync(now)
     }.also { repo.recheckFunding() }
-    private fun occurrencePayload(rule:String,j:JSONObject,o:Occurrence)=JSONObject().put("rule",rule).put("ruleVersion",j.optInt("version",1)).put("name",j.getString("name")).put("account",j.getString("account")).put("loanAccount",j.optional("loanAccount")).put("category",j.getString("category")).put("currency",j.getString("currency")).put("expectedMinor",j.getLong("minor")).put("dueAt",o.dueAt.toEpochMilli()).put("localDate",o.date.toString()).put("allocations",JSONArray()).toString()
+    private fun occurrencePayload(rule:String,j:JSONObject,o:Occurrence)=JSONObject().put("rule",rule).put("ruleVersion",j.optInt("version",1)).put("autoConsent",j.optBoolean("auto",false)&&j.opt("autoConsent")==true).put("name",j.getString("name")).put("account",j.getString("account")).put("loanAccount",j.optional("loanAccount")).put("category",j.getString("category")).put("currency",j.getString("currency")).put("expectedMinor",j.getLong("minor")).put("dueAt",o.dueAt.toEpochMilli()).put("localDate",o.date.toString()).put("allocations",JSONArray()).toString()
     suspend fun sync(now:Instant)=repo.db.withTransaction {
         val rules=repo.dao.documents().filter { it.kind=="recurring" }
         for(row in rules) {
@@ -73,6 +74,18 @@ class PlanningService(private val repo:VaultRepository) {
                 }
                 repo.dao.document(DocumentRow("cursor:${r.id}","cursor",stop.toString()));start=stop.plusDays(1)
             }
+        }
+        val s=repo.snapshot()
+        // Legacy auto=true was a default, so both the rule and its original occurrence need consent.
+        val enabled=rules.filter { JSONObject(it.payload).let { j->j.optBoolean("active",true)&&j.optBoolean("auto",false)&&j.opt("autoConsent")==true } }.map { it.id }.toSet()
+        val eligible=s.docs("occurrence").filter { JSONObject(it.payload).let { j->
+            j.getString("rule") in enabled&&j.opt("autoConsent")==true&&!j.has("preparedAt")&&
+                j.getLong("dueAt")<=now.toEpochMilli()&&j.getJSONArray("allocations").length()==0&&
+                s.accounts.any { it.id==j.getString("account")&&!it.archived }
+        } }.map { it.id }.toSet()
+        if(eligible.isNotEmpty())for(funding in PlanCodec.funding(s,now))if(funding.row.id in eligible&&funding.shortfallMinor==0L) {
+            val row=funding.row
+            repo.dao.document(row.copy(payload=JSONObject(row.payload).put("preparedAt",now.toEpochMilli()).toString(),updatedAt=System.currentTimeMillis()))
         }
     }
     suspend fun checkFunding(context:Context,now:Instant)=repo.db.withTransaction {

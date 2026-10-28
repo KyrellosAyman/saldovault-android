@@ -50,13 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T19:46:25.802892+03:00",
+  "updatedAt": "2026-10-28T20:14:35.227806+03:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "F16 REC-04 has 35-case bounded native acceptance for allocation accounting and safe correction. REC-05 explicit unconfirmed record preparation and bank matching is selected next; full UX remains open.",
-  "currentTicket": "REC-05",
+  "working": "F16 REC-01 through REC-05 have bounded native acceptance. FX-02 transfer/fee integration is selected before UX-F16; full save/edit, enlarged text and reader journeys remain open.",
+  "currentTicket": "FX-02",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "F16 REC-04 has 35-case bounded native acceptance for allocation accounting and safe correction. REC-05 explicit unconfirmed record preparation and bank matching is selected next; full UX remains open.",
+    "F16 REC-01 through REC-05 have bounded native acceptance. FX-02 transfer/fee integration is selected before UX-F16; full save/edit, enlarged text and reader journeys remain open.",
     "F14 actionable work finished: six scoped tickets verified; QA-08R1 blocked because its original failing state is unavailable. Current native matrices, eight actual TalkBack modes/428 exact shortcuts, OS Save/cold exact-wallet readback,222 JVM scope and lint0errors18warnings pass. UX-01 retains the prior main selection; no whole-feature or release completion claim.",
     "F02 has all six tickets verified in their recorded emulator scopes. Final native, bilingual GUI, visual, consumer packaging and exact state evidence is in acceptance49. UX-01 returns as the previously selected unfinished ticket; no additional UX-01 work is started here.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
@@ -2451,7 +2451,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "FX-02",
           "title": "Verify cross-currency transfers and fees",
-          "status": "review",
+          "status": "active",
           "accept": [
             "Store actual debited/credited amounts and explicit fees, balancing separately per currency.",
             "Use exact decimal/rational rates and one complete snapshot; never substitute bank settlement prices with reference quotes."
@@ -2459,7 +2459,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "FX-02.1",
-              "status": "queued",
+              "status": "active",
               "check": "Post a cross-currency transfer with actual debited/credited amounts and an explicit fee",
               "evidence": []
             },
@@ -2814,7 +2814,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "REC-05",
           "title": "Verify explicit record automation and bank matching",
-          "status": "active",
+          "status": "verified",
           "accept": [
             "Automatic record creation has an explicit, defined opt-in; expected records stay distinguishable from confirmed payments.",
             "Manual payment and later bank evidence link safely without duplicate expenses or payment initiation."
@@ -2822,22 +2822,33 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "REC-05.1",
-              "status": "active",
+              "status": "verified",
               "check": "Enable/disable explicit automatic-record opt-in; distinguish expected and confirmed records",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/rec05-acceptance.json"
+              ]
             },
             {
               "id": "REC-05.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Record a manual payment then ingest matching bank evidence; assert one financial event",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/rec05-acceptance.json"
+              ]
             },
             {
               "id": "REC-05.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Exercise mismatched amount/account/currency and retries; route uncertainty to Review without payment initiation",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/rec05-acceptance.json"
+              ]
             }
+          ],
+          "scope": "Bounded debug x86_64/API36 native qualification on SaldoVault_Recurring_API36. Twelve new private SQLCipher preparation/evidence cases, existing allocation/payment/scheduling/funding/actual DueWorker regressions, and two native component methods rendering EN/AR in both themes at font1.0. 67 selected executions / 60 distinct methods, all complete/pass/zero skip. Reopen means the private encrypted database; restore means repository JSON export/restore, not the encrypted backup envelope. This is service and minimal create-toggle/caption qualification, not UX-F16 or release acceptance.",
+          "evidence": [
+            "docs/F16_RECURRING.md",
+            "docs/evidence/f16-recurring/rec05-acceptance.json"
           ]
         },
         {

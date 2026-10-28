@@ -58,6 +58,23 @@ and whole-feature acceptance remain open.
 
 ## Native design scope
 
+REC-05 prepares an unconfirmed expected record only after explicit consent, at
+its due time and with current same-account funds covering earlier obligations.
+Older unused automation flags do not establish consent. Preparation updates the
+existing occurrence identity and never posts a payment. Prepared and payment
+history survives template edits and clock changes. Future-dated journals do not
+count as current funding; stored financial rows remain unchanged.
+
+Current bounded acceptance has 67 successful native executions across 60 distinct
+methods, including twelve new encrypted preparation/matching cases, existing
+accounting/funding/worker regressions and two native component methods in four
+language/theme modes. Twelve private database/key cleanups, seven actual-wallet
+restorations and both component wallet guards pass. Reopen covers the encrypted
+database; restore covers repository JSON. Minimal create-toggle/caption evidence
+does not qualify actual Save, existing-rule edit/opt-out, enlarged text or reader
+journeys, which remain UX-F16 scope. See
+[acceptance](evidence/f16-recurring/rec05-acceptance.json).
+
 REC-04 adds exact settlement identity and ownership checks before financial
 writes. A payment correction must resolve to one installment journal and one
 historical allocation, with the original source, principal and charge postings.
