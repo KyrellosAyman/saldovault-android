@@ -55,7 +55,7 @@ class PlanningService(private val repo:VaultRepository) {
         require(matches.isEmpty()||original!=null||separatePayment){"A similar payment exists. Match it or confirm a separate payment."}
         val principalAccount=s.accounts.first { it.id==(j.optional("loanAccount")?:"${j.getString("category")}:${from.currency}") }.domain()
         val chargesAccount=s.accounts.first { it.id=="interest:${from.currency}" }.domain()
-        val fx=original?.fxSnapshotId?:s.fxSnapshots().filter { it.effectiveAt<=paidAt.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })?.id
+        val fx=original?.fxSnapshotId?:s.fxAt(paidAt)?.id
         repo.post(Ledger.installment(UUID.randomUUID().toString(),"$id:$paymentId:settlement",from,principalAccount,chargesAccount,principal,Math.addExact(interest,fees),paidAt,name,fx,original?.evidenceId))
         j.getJSONArray("allocations").put(JSONObject().put("id",paymentId).put("principal",principal).put("interest",interest).put("fees",fees).put("paidAt",paidAt.toEpochMilli()).put("matchedEntry",original?.id))
         repo.dao.document(row.copy(payload=j.toString(),updatedAt=System.currentTimeMillis()))

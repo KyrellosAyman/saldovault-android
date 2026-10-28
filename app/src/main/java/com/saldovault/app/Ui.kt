@@ -365,8 +365,33 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     Choice(tr("Main currency","العملة الرئيسية"),s.setting("currency","EGP"),Currency.entries.map { it.name to it.name }){model.setting("currency",it)}
     val q=s.latestFx();val main=Currency.valueOf(s.setting("currency","EGP"))
     if(q==null)Notice(tr("No rate snapshot yet. Native balances are available; combined foreign totals remain incomplete.","لا توجد أسعار صرف بعد. الأرصدة الأصلية متاحة والإجمالي بعملات أخرى غير مكتمل."))
-    else SurfaceCard { Currency.entries.filter { it!=main }.forEach { c->Text("1 $c ≈ "+q.convert(Money(100,c),main).decimal().toPlainString()+" $main",style=LocalTextStyle.current.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr)) };Caption(q.provider);Caption(q.effectiveAt.toString());if(q.staleAt(Instant.now()))Text(tr("Stale cached rates","أسعار محفوظة قديمة"),color=MaterialTheme.colorScheme.error);Caption("Rates By Exchange Rate API · exchangerate-api.com") }
-    Button(onClick={model.execute { model.repo.saveFx(FxClient().latest()) }}){Text(tr("Refresh rates","تحديث الأسعار"))};Caption(tr("Automatic daily reference rates. Your bank may use a different rate and fees.","أسعار مرجعية تُحدّث تلقائياً يومياً. قد يستخدم البنك سعراً ورسومًا مختلفة."))
+    else SurfaceCard {
+        Currency.entries.filter { it!=main }.forEach { c->
+            val rate=q.perUsd.getValue(main).divide(q.perUsd.getValue(c),8,RoundingMode.HALF_EVEN)
+            val value=if(rate.signum()==0)"< 0.00000001"else"≈ "+rate.stripTrailingZeros().toPlainString()
+            Text("1 $c $value $main",style=LocalTextStyle.current.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr))
+        }
+        Caption(tr("Rate date: ","تاريخ السعر: ")+displayDateTime(q.effectiveAt,s.homeZone(),LocalArabic.current))
+        Caption(tr("Checked: ","آخر تحقق: ")+displayDateTime(q.fetchedAt,s.homeZone(),LocalArabic.current))
+        if(q.staleAt(Instant.now()))Text(tr("Stale cached rates","أسعار محفوظة قديمة"),color=MaterialTheme.colorScheme.error)
+        Caption(q.provider)
+    }
+    if(fxOffline())Notice(tr("Offline · saved rates remain available","غير متصل · الأسعار المحفوظة متاحة"))
+    Button(onClick={model.execute(failureMessage={error,ar->fxRefreshFailureMessage(error,ar,s.homeZone())}) { refreshFx(model.repo) }},enabled=!LocalBusy.current,colors=readableButtonColors()){Text(tr("Refresh rates","تحديث الأسعار"))};Caption(tr("Automatic daily reference rates. Your bank may use a different rate and fees.","أسعار مرجعية تُحدّث تلقائياً يومياً. قد يستخدم البنك سعراً ورسومًا مختلفة."))
+}
+@Composable private fun fxOffline():Boolean {
+    val context=androidx.compose.ui.platform.LocalContext.current
+    val manager=remember(context){context.getSystemService(android.net.ConnectivityManager::class.java)}
+    var offline by remember(manager){mutableStateOf(manager.activeNetwork==null)}
+    DisposableEffect(manager) {
+        val callback=object:android.net.ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network:android.net.Network){offline=manager.activeNetwork==null}
+            override fun onLost(network:android.net.Network){offline=manager.activeNetwork==null}
+        }
+        manager.registerDefaultNetworkCallback(callback)
+        onDispose { manager.unregisterNetworkCallback(callback) }
+    }
+    return offline
 }
 @Composable internal fun SettingsPage(s:VaultState,model:VaultModel,activity:MainActivity) {
     SectionLabel(tr("Preferences","التفضيلات"))

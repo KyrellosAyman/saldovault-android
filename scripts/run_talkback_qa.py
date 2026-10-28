@@ -70,7 +70,11 @@ def adb(*args, data=None, missing_ok=False):
                             capture_output=True, timeout=30, env=ADB_ENV)
     if missing_ok and result.returncode and b"No such file" in result.stderr + result.stdout:
         return b""
-    result.check_returncode()
+    try:
+        result.check_returncode()
+    except subprocess.CalledProcessError as error:
+        error.add_note("ADB stderr: " + (result.stderr or b"").decode(errors="replace")[-1000:])
+        raise
     return result.stdout
 
 
@@ -141,8 +145,8 @@ def main():
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--serial")
     parser.add_argument("--adb-server-port", type=int, help="Already-started owned localhost server; never starts or stops a server")
-    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_Categories_API36"])
-    parser.add_argument("--phase", choices=["settings", "credit", "accounts", "first-launch", "languages", "categories"], default="settings")
+    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_Categories_API36", "SaldoVault_FX_API36_20261028"])
+    parser.add_argument("--phase", choices=["settings", "credit", "accounts", "first-launch", "languages", "categories", "fx"], default="settings")
     args = parser.parse_args()
     SERIAL = args.serial if args.serial is not None else ("emulator-18586" if args.phase == "accounts" else SERIAL)
     AVD = args.avd if args.avd is not None else ("SaldoVault_Accounts_API36" if args.phase == "accounts" else AVD)
@@ -317,7 +321,7 @@ def main():
         guard_boot_identity()
         process = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "am", "instrument", "-w", "-r",
                                     "-e", "qaRunId", run_id, "-e", "class",
-                                    PACKAGE + ".TalkBackKeyboardPhase#" + ("categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes" if args.phase == "categories" else "mixedRecordsAmountsAndChartUseActualTalkBackOrder" if args.phase == "languages" else "firstLaunchChoicesUseTalkBackKeyboardInFourModes" if args.phase == "first-launch" else "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes" if args.phase == "credit" else "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes" if args.phase == "accounts" else "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes"), PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
+                                    PACKAGE + ".TalkBackKeyboardPhase#" + ("fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes" if args.phase == "fx" else "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes" if args.phase == "categories" else "mixedRecordsAmountsAndChartUseActualTalkBackOrder" if args.phase == "languages" else "firstLaunchChoicesUseTalkBackKeyboardInFourModes" if args.phase == "first-launch" else "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes" if args.phase == "credit" else "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes" if args.phase == "accounts" else "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes"), PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
                                    stdout=log, stderr=subprocess.STDOUT, env=ADB_ENV)
         trace = None
         limit = 480 if args.phase in ("credit", "first-launch", "languages", "categories") else 300
@@ -385,6 +389,12 @@ def main():
     result = json.loads((args.output_dir / "result.json").read_text(encoding="utf-8"))
     assert {(r["language"], r["theme"]) for r in result} == {
         (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
+    if args.phase == "fx":
+        assert len(result) == 4 and all(r["reportingCurrencyChosenByKeyboard"] and r["backByKeyboard"] and r["financialRowsUnchanged"] and r["focusMoves"] > 0 and all(n["movedFromPrevious"] for n in r["focusTrace"]) for r in result)
+        kernel = (args.output_dir / "kernel-keys.log").read_text(encoding="utf-8")
+        assert sum("KEY_RIGHT" in line.split() and "DOWN" in line.split() for line in kernel.splitlines()) == sum(e["key"] == 22 for e in events)
+        print("TalkBack FX currency choice and Back passed in all four modes")
+        return
     if args.phase == "categories":
         assert len(result) == 4 and all(r["searchRead"] and r["archiveToggled"] and r["detailsRead"]
                                       and r["nativeIconChosen"] and r["emojiChosen"]

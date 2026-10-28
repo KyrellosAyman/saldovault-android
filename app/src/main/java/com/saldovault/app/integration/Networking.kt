@@ -6,9 +6,19 @@ import java.net.URL
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.time.Clock
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import com.saldovault.app.data.VaultRepository
 import javax.net.ssl.HttpsURLConnection
 
-class RemoteFailure(val status:Int):Exception("Remote request failed ($status)")
+class RemoteFailure(val status:Int,val retryAt:Instant?=null):Exception("Remote request failed ($status)")
+internal fun retryAfter(value:String?,now:Instant):Instant?=value?.trim()?.let { text->
+    runCatching { text.toLongOrNull()?.takeIf { it>=0 }?.let { now.plusSeconds(it) }?:ZonedDateTime.parse(text,DateTimeFormatter.RFC_1123_DATE_TIME).toInstant() }.getOrNull()?.let { maxOf(now,it) }
+}
 object SafeHttp {
     data class Response(val status:Int,val headers:Map<String,List<String>>,val bytes:ByteArray) {
         fun header(name:String)=headers.entries.firstOrNull { it.key.equals(name,true) }?.value?.firstOrNull()
@@ -39,22 +49,55 @@ object SafeHttp {
             if(token!=null)c.setRequestProperty("Authorization","Bearer $token")
             if(contentType!=null)c.setRequestProperty("Content-Type",contentType)
             if(body!=null){c.doOutput=true;c.setFixedLengthStreamingMode(body.size);c.outputStream.use { it.write(body) }}
-            if(c.responseCode !in 200..299)throw RemoteFailure(c.responseCode)
+            if(c.responseCode !in 200..299)throw RemoteFailure(c.responseCode,retryAfter(c.getHeaderField("Retry-After"),Instant.now()))
             return c.inputStream.use { input -> val out=java.io.ByteArrayOutputStream();val buffer=ByteArray(8192);var size=0;while(true){val n=input.read(buffer);if(n<0)break;size+=n;require(size<=maxBytes){"Response exceeds limit"};out.write(buffer,0,n)};out.toByteArray() }
         }finally { c.disconnect() }
     }
 }
-class FxClient {
+class FxClient(private val request:(String)->ByteArray={SafeHttp.request(it)},private val clock:Clock=Clock.systemUTC()) {
+    internal var primaryRetryAt:Instant?=null
     fun latest():FxSnapshot {
         return try {
-            val j=JSONObject(String(SafeHttp.request("https://open.er-api.com/v6/latest/USD")))
+            primaryRetryAt?.takeIf { clock.instant()<it }?.let { throw RemoteFailure(429,it) }
+            val j=JSONObject(String(request("https://open.er-api.com/v6/latest/USD"),Charsets.UTF_8))
             require(j.getString("result")=="success"&&j.getString("base_code")=="USD")
-            val now=Instant.now();val effective=Instant.ofEpochSecond(j.getLong("time_last_update_unix"));val quotes=j.getJSONObject("rates")
-            FxSnapshot("fx:exchangerate-api:${effective.epochSecond}","ExchangeRate-API",effective,now,Instant.ofEpochSecond(j.getLong("time_next_update_unix")),Currency.entries.associateWith { quotes.get(it.name).toString().toBigDecimal() })
+            val now=clock.instant();val effective=Instant.ofEpochSecond(j.getLong("time_last_update_unix"));val quotes=j.getJSONObject("rates")
+            FxSnapshot("fx:exchangerate-api:${effective.epochSecond}","ExchangeRate-API",effective,now,Instant.ofEpochSecond(j.getLong("time_next_update_unix")),Currency.entries.associateWith { quotes.get(it.name).toString().toBigDecimal() }).also { primaryRetryAt=null }
         } catch(primary:Exception) {
-            val j=JSONObject(String(SafeHttp.request("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json")))
-            val effective=LocalDate.parse(j.getString("date")).atStartOfDay(ZoneOffset.UTC).toInstant();val quotes=j.getJSONObject("usd")
-            FxSnapshot("fx:fawaz:${effective.epochSecond}","Fawaz exchange-api",effective,Instant.now(),null,Currency.entries.associateWith { quotes.get(it.name.lowercase()).toString().toBigDecimal() })
+            if(primary is CancellationException)throw primary
+            if(primary is RemoteFailure)primaryRetryAt=primary.retryAt?:if(primary.status==429)clock.instant().plusSeconds(1200)else primaryRetryAt
+            try {
+                // The npm latest alias can lag beyond the daily cache window; use the maintainer's mirror.
+                val j=JSONObject(String(request("https://latest.currency-api.pages.dev/v1/currencies/usd.json"),Charsets.UTF_8))
+                val effective=LocalDate.parse(j.getString("date")).atStartOfDay(ZoneOffset.UTC).toInstant();val quotes=j.getJSONObject("usd")
+                FxSnapshot("fx:fawaz:${effective.epochSecond}","Fawaz exchange-api",effective,clock.instant(),null,Currency.entries.associateWith { quotes.get(it.name.lowercase()).toString().toBigDecimal() })
+            }catch(fallback:Exception) {
+                if(fallback is CancellationException)throw fallback
+                throw fallback.apply { addSuppressed(primary) }
+            }
         }
+    }
+}
+
+private val fxRefreshLock=Mutex()
+internal suspend fun refreshFx(repo:VaultRepository,client:FxClient=FxClient(),now:Instant=Instant.now())=fxRefreshLock.withLock {
+    val state=repo.metadata(listOf("fx","setting"))
+    if(state.latestFx()?.refreshDueAt(now)==false)return@withLock
+    val retry=state.setting("fxRetryAfter","0").toLongOrNull()?.let(Instant::ofEpochMilli)
+    if(retry!=null&&now<retry)throw RemoteFailure(429,retry)
+    client.primaryRetryAt=state.setting("fxPrimaryRetryAfter","0").toLongOrNull()?.let(Instant::ofEpochMilli)
+    suspend fun savePrimaryDeadline() {
+        val deadline=client.primaryRetryAt?.takeIf { it>now }
+        if(deadline==null)repo.dao.deleteDocument("setting:fxPrimaryRetryAfter")else repo.setting("fxPrimaryRetryAfter",deadline.toEpochMilli().toString())
+    }
+    try {
+        val fresh=client.latest();savePrimaryDeadline();repo.saveFx(fresh)
+        repo.dao.deleteDocument("setting:fxRetryAfter")
+    }catch(failure:Exception) {
+        if(failure is CancellationException)throw failure
+        savePrimaryDeadline()
+        val deadline=maxOf(now.plusSeconds(1800),(failure as? RemoteFailure)?.retryAt?:now)
+        repo.setting("fxRetryAfter",deadline.toEpochMilli().toString())
+        throw failure
     }
 }
