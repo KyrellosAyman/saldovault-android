@@ -50,7 +50,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T06:32:29+03:00",
+  "updatedAt": "2026-10-28T09:06:38+03:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "F03 / A11Y-02: verify adaptive keyboard layouts and remaining font/viewport matrix",
   "currentTicket": "A11Y-02",
@@ -1960,7 +1960,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "A11Y-02.1",
-              "status": "active",
+              "status": "verified",
               "check": "Survey normal/140%/200% text at compact width and landscape; record every clipping or overlap",
               "evidence": [
                 "docs/evidence/accessibility/font-normal54.json",
@@ -1978,7 +1978,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
                 "docs/evidence/accessibility/whole-label-compact73/result.json",
                 "docs/evidence/accessibility/whole-label-compact79/result.json",
                 "docs/evidence/accessibility/layout-compact80/result.json",
-                "docs/evidence/accessibility/layout-compact80/page-layout.json"
+                "docs/evidence/accessibility/layout-compact80/page-layout.json",
+                "docs/evidence/accessibility/font-matrix-acceptance136.json"
               ]
             },
             {
@@ -2004,14 +2005,55 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               ]
             }
           ],
-          "note": "105 passes13 main editor types/180 fields;114 passes seven nested branches in EN/AR dark/light at200% landscape after fixing Account rename/card settings and icon-search clipping. Strict full-field/native48dp action bounds, OS Cancel while IME remains open, wallet441e8bce and device restoration pass. Inline/expanded page fields and remaining font/viewport matrix remain active; no full-ticket acceptance yet.",
+          "note": "133 page/font matrix passes9/9 (540 views/11160 text/6516 touch).145 core editors pass three200%viewports in147 (540 fields); header return146 passes four modes. Nested compact147/isolated151 reproduce dialog inset/layout feedback before bounds.153 bases compact mode on stable screen/IME visibility; unchanged-test154 passes all four reversal modes22.507s, full field/native48dp actions/Cancel and automatic cleanup. Original before/after reviewed. Main38cb6e6c merge and remaining current matrix/font/calibration checks stay pending. All completed runs retain full wallet441e8bce and restored device settings.",
           "evidence": [
             "docs/evidence/accessibility/editor-landscape105/result.json",
             "docs/evidence/accessibility/editor-landscape105/editor-layout.json",
             "docs/evidence/accessibility/nested-landscape107/result.json",
             "docs/evidence/accessibility/nested-landscape112/result.json",
             "docs/evidence/accessibility/nested-landscape114/result.json",
-            "docs/evidence/accessibility/nested-landscape114/editor-layout.json"
+            "docs/evidence/accessibility/nested-landscape114/editor-layout.json",
+            "docs/evidence/accessibility/localization-merge119.json",
+            "docs/evidence/accessibility/pages-landscape120/result.json",
+            "docs/evidence/accessibility/inline-landscape122/editor-failure-native.json",
+            "docs/evidence/accessibility/pages-landscape128/result.json",
+            "docs/evidence/accessibility/pages-landscape128/page-ime.json",
+            "docs/evidence/accessibility/inline-landscape130/result.json",
+            "docs/evidence/accessibility/inline-landscape130/editor-layout.json",
+            "docs/evidence/accessibility/editors-compact131/result.json",
+            "docs/evidence/accessibility/editors-compact131/editor-last-observation.txt",
+            "docs/evidence/accessibility/editors-compact134/result.json",
+            "docs/evidence/accessibility/multiline-paired134.json",
+            "docs/evidence/accessibility/matrix-l2-132/result.json",
+            "docs/evidence/accessibility/matrix-l1-132/result.json",
+            "docs/evidence/accessibility/matrix-l14-132/result.json",
+            "docs/evidence/accessibility/matrix-c2-132/result.json",
+            "docs/evidence/accessibility/matrix-c1-132/result.json",
+            "docs/evidence/accessibility/matrix-c14-132/result.json",
+            "docs/evidence/accessibility/matrix-n2-132/result.json",
+            "docs/evidence/accessibility/matrix-n1-132/result.json",
+            "docs/evidence/accessibility/matrix-n14-132/result.json",
+            "docs/evidence/accessibility/editors-landscape-132/result.json",
+            "docs/evidence/accessibility/editors-normal-132/result.json",
+            "docs/evidence/accessibility/nested-landscape-132/result.json",
+            "docs/evidence/accessibility/nested-compact-132/result.json",
+            "docs/evidence/accessibility/inline-compact-132/result.json",
+            "docs/evidence/accessibility/inline-compact140/result.json",
+            "docs/evidence/accessibility/inline-paired140.json",
+            "docs/evidence/accessibility/opener-landscape142/result.json",
+            "docs/evidence/accessibility/opener-landscape142/header-opener.json",
+            "docs/evidence/accessibility/opener-paired144.json",
+            "docs/evidence/accessibility/opener-landscape146/result.json",
+            "docs/evidence/accessibility/opener-landscape146/header-opener.json",
+            "docs/evidence/accessibility/concurrent-main148.json",
+            "docs/evidence/accessibility/matrix147.json",
+            "docs/evidence/accessibility/nested-c-147/result.json",
+            "docs/evidence/accessibility/nested-c-147-live/cleanup-back.json",
+            "docs/evidence/accessibility/reversal-feedback151.json",
+            "docs/evidence/accessibility/reversal-compact151/result.json",
+            "docs/evidence/accessibility/reversal-compact154/result.json",
+            "docs/evidence/accessibility/reversal-paired154.json",
+            "docs/evidence/accessibility/selected-originals149.json"
           ]
         },
         {

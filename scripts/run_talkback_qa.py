@@ -64,8 +64,14 @@ def verify_device(hardware, uid, input_name, package):
 
 
 def adb(*args, data=None, missing_ok=False):
-    identity = subprocess.run([str(ADB), "-s", SERIAL, "shell", "getprop", "ro.boot.qemu.avd_name"],
-                              capture_output=True, check=True, timeout=15, env=ADB_ENV).stdout
+    for retry in range(2):
+        try:
+            identity = subprocess.run([str(ADB), "-s", SERIAL, "shell", "getprop", "ro.boot.qemu.avd_name"],
+                                      capture_output=True, check=True, timeout=15, env=ADB_ENV).stdout
+            break
+        except subprocess.TimeoutExpired:
+            if retry:
+                raise
     verify_boot_identity(identity)
     result = subprocess.run([str(ADB), "-s", SERIAL, *args], input=data,
                             capture_output=True, timeout=30, env=ADB_ENV)
@@ -229,7 +235,11 @@ def main():
                     pass
                 else:
                     raise AssertionError("Failed boot guard permitted an operation")
-                assert blocked.call_count == 1
+                assert blocked.call_count == (2 if isinstance(failure, subprocess.TimeoutExpired) else 1)
+                assert all(call.args[0][-2:] == ["getprop", "ro.boot.qemu.avd_name"] for call in blocked.call_args_list)
+        with patch(__name__ + ".subprocess.run", side_effect=[subprocess.TimeoutExpired(["identity"],15),subprocess.CompletedProcess([],0,AVD.encode()),subprocess.CompletedProcess([],0,b"probe")]) as recovered:
+            assert adb("shell", "id") == b"probe" and recovered.call_count == 3
+            assert all(call.kwargs["env"] is ADB_ENV for call in recovered.call_args_list)
         with patch(__name__ + ".subprocess.run", return_value=subprocess.CompletedProcess([],0,b"other-avd")) as blocked:
             try:
                 adb("shell", "sendevent", DEVICE, "1", "106", "1")

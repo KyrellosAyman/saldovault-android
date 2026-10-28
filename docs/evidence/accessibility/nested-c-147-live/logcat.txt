@@ -1,0 +1,149 @@
+--------- beginning of crash
+E/AndroidRuntime( 3716): FATAL EXCEPTION: main
+E/AndroidRuntime( 3716): PID: 3716
+E/AndroidRuntime( 3716): java.lang.IllegalStateException: UiAutomationService android.accessibilityservice.IAccessibilityServiceClient$Stub$Proxy@53e064aalready registered!
+E/AndroidRuntime( 3716): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3348)
+E/AndroidRuntime( 3716): 	at android.os.Parcel.createException(Parcel.java:3324)
+E/AndroidRuntime( 3716): 	at android.os.Parcel.readException(Parcel.java:3307)
+E/AndroidRuntime( 3716): 	at android.os.Parcel.readException(Parcel.java:3249)
+E/AndroidRuntime( 3716): 	at android.view.accessibility.IAccessibilityManager$Stub$Proxy.registerUiTestAutomationService(IAccessibilityManager.java:1154)
+E/AndroidRuntime( 3716): 	at android.app.UiAutomationConnection.registerUiTestAutomationServiceLocked(UiAutomationConnection.java:688)
+E/AndroidRuntime( 3716): 	at android.app.UiAutomationConnection.connect(UiAutomationConnection.java:117)
+E/AndroidRuntime( 3716): 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:386)
+E/AndroidRuntime( 3716): 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+E/AndroidRuntime( 3716): 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+E/AndroidRuntime( 3716): 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+E/AndroidRuntime( 3716): 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+E/AndroidRuntime( 3716): 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+E/AndroidRuntime( 3716): 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+E/AndroidRuntime( 3716): Caused by: android.os.RemoteException: Remote stack trace:
+E/AndroidRuntime( 3716): 	at com.android.server.accessibility.UiAutomationManager.registerUiTestAutomationServiceLocked(UiAutomationManager.java:109)
+E/AndroidRuntime( 3716): 	at com.android.server.accessibility.AccessibilityManagerService.registerUiTestAutomationService(AccessibilityManagerService.java:1643)
+E/AndroidRuntime( 3716): 	at android.view.accessibility.IAccessibilityManager$Stub.onTransact(IAccessibilityManager.java:571)
+E/AndroidRuntime( 3716): 	at android.os.Binder.execTransactInternal(Binder.java:1421)
+E/AndroidRuntime( 3716): 	at android.os.Binder.execTransact(Binder.java:1365)
+E/AndroidRuntime( 3716): 
+E/AndroidRuntime( 3716): Couldn't report crash. Here's the crash:
+E/AndroidRuntime( 3716): java.lang.IllegalStateException: UiAutomationService android.accessibilityservice.IAccessibilityServiceClient$Stub$Proxy@53e064aalready registered!
+E/AndroidRuntime( 3716): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3348)
+E/AndroidRuntime( 3716): 	at android.os.Parcel.createException(Parcel.java:3324)
+E/AndroidRuntime( 3716): 	at android.os.Parcel.readException(Parcel.java:3307)
+E/AndroidRuntime( 3716): 	at android.os.Parcel.readException(Parcel.java:3249)
+E/AndroidRuntime( 3716): 	at android.view.accessibility.IAccessibilityManager$Stub$Proxy.registerUiTestAutomationService(IAccessibilityManager.java:1154)
+E/AndroidRuntime( 3716): 	at android.app.UiAutomationConnection.registerUiTestAutomationServiceLocked(UiAutomationConnection.java:688)
+E/AndroidRuntime( 3716): 	at android.app.UiAutomationConnection.connect(UiAutomationConnection.java:117)
+E/AndroidRuntime( 3716): 	at android.app.UiAutomation.connectWithTimeout(UiAutomation.java:386)
+E/AndroidRuntime( 3716): 	at android.app.UiAutomation.connect(UiAutomation.java:331)
+E/AndroidRuntime( 3716): 	at com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:36)
+E/AndroidRuntime( 3716): 	at com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:78)
+E/AndroidRuntime( 3716): 	at com.android.commands.uiautomator.Launcher.main(Launcher.java:83)
+E/AndroidRuntime( 3716): 	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+E/AndroidRuntime( 3716): 	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:371)
+E/AndroidRuntime( 3716): Caused by: android.os.RemoteException: Remote stack trace:
+E/AndroidRuntime( 3716): 	at com.android.server.accessibility.UiAutomationManager.registerUiTestAutomationServiceLocked(UiAutomationManager.java:109)
+E/AndroidRuntime( 3716): 	at com.android.server.accessibility.AccessibilityManagerService.registerUiTestAutomationService(AccessibilityManagerService.java:1643)
+E/AndroidRuntime( 3716): 	at android.view.accessibility.IAccessibilityManager$Stub.onTransact(IAccessibilityManager.java:571)
+E/AndroidRuntime( 3716): 	at android.os.Binder.execTransactInternal(Binder.java:1421)
+E/AndroidRuntime( 3716): 	at android.os.Binder.execTransact(Binder.java:1365)
+E/AndroidRuntime( 3716): 
+E/AndroidRuntime( 3716): Error reporting crash. Here's the error:
+E/AndroidRuntime( 3716): java.lang.RuntimeException: Bad file descriptor
+E/AndroidRuntime( 3716): 	at android.os.BinderProxy.transactNative(Native Method)
+E/AndroidRuntime( 3716): 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+E/AndroidRuntime( 3716): 	at android.app.IActivityManager$Stub$Proxy.handleApplicationCrash(IActivityManager.java:6016)
+E/AndroidRuntime( 3716): 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:170)
+E/AndroidRuntime( 3716): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+E/AndroidRuntime( 3716): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+E/AndroidRuntime( 3716): 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2442)
+--------- beginning of system
+I/ActivityManager(  661): Start proc 19632:com.saldovault.app.test/u0a217 for next-top-activity {com.saldovault.app.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity}
+I/ActivityManager(  661): ProcessObserver broadcast disabled
+D/ActivityManager(  661): sync unfroze 3776 com.google.android.marvin.talkback for 6
+I/ActivityManager(  661): Force stopping com.saldovault.app appid=10216 user=0: finished inst
+E/ActivityManager(  661): Unable to freeze binder for 19362: -11
+I/ActivityManager(  661): Killing 19362:com.saldovault.app/u0a216 (adj 0): stop com.saldovault.app due to finished inst
+V/ActivityManager(  661): Got obituary of 19362:com.saldovault.app
+W/ActivityManager(  661): setHasOverlayUi called on unknown pid: 19362
+D/ActivityManager(  661): sync unfroze 2539 com.google.android.tts for 6
+D/ActivityManager(  661): sync unfroze 5398 android.process.acore for 7
+W/ActivityManager(  661): Unable to start service Intent { xflg=0x4 cmp=com.google.android.aicore/com.google.android.apps.aicore.service.multiuser.AiCoreMultiUserService } U=0: not found
+W/ActivityManager(  661): Unbind failed: could not find connection for android.os.BinderProxy@b9005f1
+W/ActivityManager(  661): Unable to start service Intent { xflg=0x4 cmp=com.google.android.aicore/com.google.android.apps.aicore.service.AiCoreService } U=0: not found
+W/ActivityManager(  661): Unbind failed: could not find connection for android.os.BinderProxy@78825d6
+D/ActivityManager(  661): quick sync unfreeze 1026 for 1
+D/ActivityManager(  661): sync unfroze 1026 com.google.android.permissioncontroller for 1
+D/ActivityManager(  661): sync unfroze 4781 com.google.android.googlequicksearchbox:search for 6
+I/ActivityManager(  661): updateOomAdj start time is before than pendingPid added, don't delete it
+I/ActivityManager(  661): Force stopping com.saldovault.app.test appid=10217 user=-1: installPackageLI
+I/ActivityManager(  661): Killing 19632:com.saldovault.app.test/u0a217 (adj 900): stop com.saldovault.app.test due to installPackageLI
+W/ActivityManager(  661): setHasOverlayUi called on unknown pid: 19632
+V/ActivityManager(  661): Got obituary of 19632:com.saldovault.app.test
+I/ActivityManager(  661): Force stopping com.saldovault.app.test appid=10217 user=0: pkg removed
+D/ActivityManager(  661): sync unfroze 2467 com.google.android.documentsui for 3
+D/ActivityManager(  661): sync unfroze 1867 com.android.keychain for 10
+D/ActivityManager(  661): sync unfroze 1233 com.android.settings for 10
+D/ActivityManager(  661): sync unfroze 2961 com.android.dynsystem:dynsystem for 10
+D/ActivityManager(  661): sync unfroze 2939 com.android.dynsystem for 10
+D/ActivityManager(  661): sync unfroze 2005 com.android.localtransport for 10
+I/ActivityManager(  661): Force stopping com.saldovault.app appid=10216 user=0: start instr
+I/ActivityManager(  661): Start proc 20224:com.saldovault.app/u0a216 for added application com.saldovault.app
+I/ActivityManager(  661): ProcessObserver broadcast disabled
+D/ActivityManager(  661): freezing 2467 com.google.android.documentsui
+D/ActivityManager(  661): freezing 4781 com.google.android.googlequicksearchbox:search
+D/ActivityManager(  661): freezing 3776 com.google.android.marvin.talkback
+D/ActivityManager(  661): freezing 2539 com.google.android.tts
+D/ActivityManager(  661): freezing 1026 com.google.android.permissioncontroller
+D/ActivityManager(  661): freezing 5398 android.process.acore
+D/ActivityManager(  661): freezing 1867 com.android.keychain
+D/ActivityManager(  661): freezing 1233 com.android.settings
+D/ActivityManager(  661): freezing 2961 com.android.dynsystem:dynsystem
+D/ActivityManager(  661): freezing 2939 com.android.dynsystem
+D/ActivityManager(  661): freezing 2005 com.android.localtransport
+I/ActivityManager(  661): Start proc 20512:com.saldovault.app.test/u0a217 for next-top-activity {com.saldovault.app.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity}
+I/ActivityManager(  661): ProcessObserver broadcast disabled
+D/ActivityManager(  661): sync unfroze 3776 com.google.android.marvin.talkback for 6
+I/ActivityManager(  661): Force stopping com.saldovault.app appid=10216 user=0: finished inst
+E/ActivityManager(  661): Unable to freeze binder for 20224: -11
+I/ActivityManager(  661): Killing 20224:com.saldovault.app/u0a216 (adj 0): stop com.saldovault.app due to finished inst
+V/ActivityManager(  661): Got obituary of 20224:com.saldovault.app
+W/ActivityManager(  661): setHasOverlayUi called on unknown pid: 20224
+W/ActivityManager(  661): pid 661 system sent binder code 4 with flags 1 to frozen apps and got error -32
+D/ActivityManager(  661): sync unfroze 2539 com.google.android.tts for 6
+W/ActivityManager(  661): Unable to start service Intent { xflg=0x4 cmp=com.google.android.aicore/com.google.android.apps.aicore.service.multiuser.AiCoreMultiUserService } U=0: not found
+W/ActivityManager(  661): Unbind failed: could not find connection for android.os.BinderProxy@6b36d72
+W/ActivityManager(  661): Unable to start service Intent { xflg=0x4 cmp=com.google.android.aicore/com.google.android.apps.aicore.service.AiCoreService } U=0: not found
+W/ActivityManager(  661): Unbind failed: could not find connection for android.os.BinderProxy@dea85c3
+D/ActivityManager(  661): quick sync unfreeze 1026 for 1
+D/ActivityManager(  661): sync unfroze 1026 com.google.android.permissioncontroller for 1
+D/ActivityManager(  661): sync unfroze 5398 android.process.acore for 7
+D/ActivityManager(  661): sync unfroze 4781 com.google.android.googlequicksearchbox:search for 6
+I/ActivityManager(  661): Force stopping com.saldovault.app.test appid=10217 user=-1: installPackageLI
+I/ActivityManager(  661): Killing 20512:com.saldovault.app.test/u0a217 (adj 900): stop com.saldovault.app.test due to installPackageLI
+V/ActivityManager(  661): Got obituary of 20512:com.saldovault.app.test
+W/ActivityManager(  661): setHasOverlayUi called on unknown pid: 20512
+I/ActivityManager(  661): Force stopping com.saldovault.app.test appid=10217 user=0: pkg removed
+D/ActivityManager(  661): sync unfroze 2467 com.google.android.documentsui for 3
+D/ActivityManager(  661): sync unfroze 1867 com.android.keychain for 10
+D/ActivityManager(  661): sync unfroze 1233 com.android.settings for 10
+D/ActivityManager(  661): sync unfroze 2961 com.android.dynsystem:dynsystem for 10
+D/ActivityManager(  661): sync unfroze 2939 com.android.dynsystem for 10
+D/ActivityManager(  661): sync unfroze 2005 com.android.localtransport for 10
+I/ActivityManager(  661): Force stopping com.saldovault.app appid=10216 user=0: start instr
+I/ActivityManager(  661): Start proc 21150:com.saldovault.app/u0a216 for added application com.saldovault.app
+I/ActivityManager(  661): ProcessObserver broadcast disabled
+D/ActivityManager(  661): freezing 2467 com.google.android.documentsui
+D/ActivityManager(  661): freezing 4781 com.google.android.googlequicksearchbox:search
+D/ActivityManager(  661): freezing 3776 com.google.android.marvin.talkback
+D/ActivityManager(  661): freezing 2539 com.google.android.tts
+D/ActivityManager(  661): freezing 1026 com.google.android.permissioncontroller
+D/ActivityManager(  661): freezing 5398 android.process.acore
+D/ActivityManager(  661): freezing 1867 com.android.keychain
+D/ActivityManager(  661): freezing 1233 com.android.settings
+D/ActivityManager(  661): freezing 2961 com.android.dynsystem:dynsystem
+D/ActivityManager(  661): freezing 2939 com.android.dynsystem
+D/ActivityManager(  661): freezing 2005 com.android.localtransport
+D/ActivityManager(  661): freezing 5419 com.google.android.gms
+D/ActivityManager(  661): sync unfroze 2082 com.google.android.partnersetup for 6
+D/ActivityManager(  661): sync unfroze 3411 com.google.android.apps.messaging for 6
+D/ActivityManager(  661): freezing 3411 com.google.android.apps.messaging
+D/ActivityManager(  661): freezing 2082 com.google.android.partnersetup
