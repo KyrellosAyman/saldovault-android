@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -96,6 +97,7 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
 @Composable fun CategoryEditor(s:VaultState,model:VaultModel,id:String?,close:()->Unit) {
     val editorScope=rememberCoroutineScope()
     var keyboard by remember { mutableStateOf<SoftwareKeyboardController?>(null) }
+    var saveAttempt by remember { mutableIntStateOf(0) }
     val closeEditor={editorScope.cancel();close()}
     val context=LocalContext.current
     val imageSaver=remember(context){categoryImageSaver(DeviceSecrets(context))}
@@ -111,7 +113,7 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
     val englishError=saveError?.takeIf { it=="Enter an English name of 1 to 60 characters." }?.let { operationFailureMessage(it,LocalArabic.current) }
     val duplicateError=saveError?.takeIf { it=="A category with this name already exists" }?.let { operationFailureMessage(it,LocalArabic.current) }
     val duplicateTarget=remember { BringIntoViewRequester() }
-    LaunchedEffect(duplicateError) { if(duplicateError!=null){withFrameNanos { };duplicateTarget.bringIntoView()} }
+    LaunchedEffect(duplicateError,saveAttempt) { if(duplicateError!=null){withFrameNanos { };duplicateTarget.bringIntoView()} }
     val arabicError=saveError?.takeIf { it=="Enter an Arabic name of 1 to 60 characters." }?.let { operationFailureMessage(it,LocalArabic.current) }
     val accentError=saveError?.takeIf { it=="Enter a colour as #RRGGBB, for example #D9B76A." }?.let { operationFailureMessage(it,LocalArabic.current) }
     val categoryKey=rememberSaveable { id?:UUID.randomUUID().toString() }
@@ -124,23 +126,31 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
         val asset=CategoryAssets.prepare(input)
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main){pendingAsset=asset;icon=asset.id}
     } } }
-    val save:()->Unit={keyboard?.hide();saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=it.message.orEmpty()}) {
+    val save:()->Unit={saveAttempt++;keyboard?.hide();saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=it.message.orEmpty()}) {
         model.repo.saveCategory(Category(categoryKey,english.trim(),arabic.trim().ifBlank { english.trim() },icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() }.distinct(),parent.ifBlank { null },notes.trim(),old?.archivedAt,old?.revision?:1),pendingAsset?.takeIf { it.id==icon })
     }}
     val title=tr("Category studio","تصميم الفئة")
     val error=saveError?.takeIf { englishError==null&&arabicError==null&&duplicateError==null&&accentError==null }?.let { operationFailureMessage(it,LocalArabic.current) }
     val landscape=LocalConfiguration.current.screenHeightDp<LocalConfiguration.current.screenWidthDp
+    val fieldErrorTarget=remember { BringIntoViewRequester() }
     val content:@Composable ColumnScope.()->Unit={
         val dialogKeyboard=LocalSoftwareKeyboardController.current
         SideEffect { keyboard=dialogKeyboard }
-        Field(tr("English name","الاسم بالإنجليزية"),english,{english=it;saveError=null},error=englishError);Field(tr("Arabic name","الاسم بالعربية"),arabic,{arabic=it;saveError=null},error=arabicError)
+        val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)
+        LaunchedEffect(saveAttempt,saveError,imeBottom) {
+            if(imeBottom==0&&(englishError!=null||arabicError!=null||accentError!=null)) {
+                withFrameNanos { };fieldErrorTarget.bringIntoView()
+            }
+        }
+        Box(if(englishError!=null)Modifier.bringIntoViewRequester(fieldErrorTarget)else Modifier) { Field(tr("English name","الاسم بالإنجليزية"),english,{english=it;saveError=null},error=englishError) }
+        Box(if(arabicError!=null)Modifier.bringIntoViewRequester(fieldErrorTarget)else Modifier) { Field(tr("Arabic name","الاسم بالعربية"),arabic,{arabic=it;saveError=null},error=arabicError) }
         if(duplicateError!=null)Text(duplicateError,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall,modifier=Modifier.bringIntoViewRequester(duplicateTarget))
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             CategoryIcon(Category(categoryKey,english,arabic,icon,color,emptyList()),s,previewAsset=pendingAsset)
             val selectedIcon=categoryIcons.firstOrNull { it.key==icon||it.emoji==icon }?.let { tr(it.english,it.arabic) }?:if(icon.startsWith("asset:"))tr("Personal image","صورة شخصية")else icon
             OutlinedButton(modifier=Modifier.semantics { stateDescription=selectedIcon },onClick={choose=true}){Text(tr("Choose an icon","اختر أيقونة"))}
         }
-        Field(tr("Accent · #RRGGBB","لون التمييز · \u2066#RRGGBB\u2069"),color,{color=it;saveError=null},error=accentError,leftToRight=true)
+        Box(if(accentError!=null)Modifier.bringIntoViewRequester(fieldErrorTarget)else Modifier) { Field(tr("Accent · #RRGGBB","لون التمييز · \u2066#RRGGBB\u2069"),color,{color=it;saveError=null},error=accentError,leftToRight=true) }
         OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={picker.launch(arrayOf("image/png","image/webp","image/jpeg"))}){Text(tr("Use a personal image","استخدام صورة شخصية"))}
         Caption(tr("PNG, WebP or JPEG · up to 4 MB · center cropped. Personal icons are encrypted and included in backups.","PNG أو WebP أو JPEG · حتى ٤ ميجابايت · قص من المنتصف. الأيقونات الشخصية مشفرة ومشمولة في النسخ."))
         Choice(tr("Parent category · optional","الفئة الرئيسية · اختياري"),parent,listOf("" to tr("None","بدون"))+s.categoryRows().filter { it.id!=categoryKey }.map { it.id to categoryName(it,LocalArabic.current) }){parent=it}

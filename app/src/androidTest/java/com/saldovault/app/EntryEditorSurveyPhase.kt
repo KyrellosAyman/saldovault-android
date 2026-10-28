@@ -849,6 +849,8 @@ class EntryEditorSurveyPhase {
             ui.waitUntil(10000){ui.onAllNodesWithText(colourError).fetchSemanticsNodes().isNotEmpty()}
             ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
             ui.onNodeWithText(colourError).assertIsDisplayed();assertNull(model.message.value);capture("category-colour-error")
+            val invalid=accentField.fetchSemanticsNode()
+            assertTrue("Full invalid accent field and label must be visible after Save",invalid.boundsInRoot.height+1>=invalid.size.height&&invalid.boundsInRoot.width+1>=invalid.size.width&&accentField.isDisplayed())
             accentField.revealCategoryControl();tap(accentField)
             ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
             ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
