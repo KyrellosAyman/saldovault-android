@@ -79,6 +79,154 @@ class TalkBackKeyboardPhase {
             waitFor("Accessibility Suite notification prompt remained") { find(automation.rootInActiveWindow){it.viewIdResourceName?.endsWith("/permission_message")==true}?.text?.contains("Android Accessibility Suite")!=true }
         }
     }
+    @Test fun categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes() {
+        check(Build.HARDWARE in listOf("ranchu","goldfish"))
+        require(Regex("[a-zA-Z0-9-]{1,64}").matches(runId))
+        check(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        automation=instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+        val manager=context.getSystemService(AccessibilityManager::class.java)
+        waitFor("Enable installed TalkBack") { manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN).any { it.id.startsWith("com.google.android.marvin.talkback/") } }
+        dismissSuiteNotificationPrompt()
+        val before=runBlocking { repo.snapshot() };val original=runBlocking { repo.fingerprint() }
+        val settings=listOf("language","theme","appLock","privacyScreen").associateWith { key->before.documents.singleOrNull { it.id=="setting:$key" } }
+        val checkpoint=java.io.File(context.filesDir,"qa03-$runId-preimage.json")
+        check(!checkpoint.exists())
+        checkpoint.writeText(JSONObject().put("fingerprint",original).put("settings",JSONObject().also { all->settings.forEach { (key,row)->all.put(key,row?.let { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt) }?:JSONObject.NULL) } }).toString())
+        val scenario=ActivityScenario.launch(MainActivity::class.java);val results=org.json.JSONArray()
+        fun named(node:AccessibilityNodeInfo?,label:String)=find(node){it.text?.toString()==label||it.contentDescription?.toString()==label}!=null
+        fun click(label:String) {
+            var target:AccessibilityNodeInfo?=null
+            waitFor("Missing action: $label") { target=find(automation.rootInActiveWindow){it.isClickable&&named(it,label)};target!=null }
+            assertTrue(requireNotNull(target).performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        }
+        fun walkTo(trace:org.json.JSONArray,predicate:(AccessibilityNodeInfo)->Boolean) {
+            try {
+            repeat(50) {
+                focus()?.let { if(predicate(it))return }
+                val previous=focus()
+                automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)}, {
+                    it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.packageName?.toString()==context.packageName&&it.source?.let { source->source!=previous&&source==focus() }==true
+                },5000)
+                val current=requireNotNull(focus())
+                trace.put(org.json.JSONObject().put("text",current.text).put("hint",current.hintText).put("editable",current.isEditable).put("description",current.contentDescription).put("role",current.className).put("stateDescription",current.stateDescription).put("movedFromPrevious",current!=previous))
+                java.io.File(context.filesDir,"qa03-$runId-focus.json").writeText(trace.toString(2))
+            }
+            fail("TalkBack did not reach the named category control")
+            }catch(failure:Throwable) {
+                runCatching {
+                    val nodes=org.json.JSONArray()
+                    fun record(node:AccessibilityNodeInfo?) {
+                        if(node==null)return
+                        nodes.put(JSONObject().put("node",node.toString()).put("hint",node.hintText).put("editable",node.isEditable))
+                        for(i in 0 until node.childCount)record(node.getChild(i))
+                    }
+                    record(automation.rootInActiveWindow)
+                    java.io.File(context.filesDir,"qa03-$runId-failure.json").writeText(JSONObject().put("focus",focus()?.toString()).put("nodes",nodes).toString(2))
+                    val image=requireNotNull(automation.takeScreenshot())
+                    try { java.io.File(context.filesDir,"qa03-$runId-failure.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
+                }.exceptionOrNull()?.let(failure::addSuppressed)
+                throw failure
+            }
+        }
+        var primary:Throwable?=null
+        try {
+            for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
+                val ar=language=="ar";val trace=org.json.JSONArray()
+                runBlocking { repo.setting("language",language);repo.setting("theme",theme);repo.setting("appLock","false");repo.setting("privacyScreen","false") }
+                scenario.recreate()
+                waitFor("Requested category appearance not observed") {
+                    var ready=false
+                    scenario.onActivity { val state=androidx.lifecycle.ViewModelProvider(it)[VaultModel::class.java].state.value;ready=state?.setting("language","en")==language&&state.setting("theme","dark")==theme }
+                    ready
+                }
+                if(results.length()>0)click(if(ar)"رجوع"else"Back")else click(if(ar)"المزيد"else"More")
+                click(if(ar)"الفئات والأيقونات"else"Categories & icons")
+                waitFor("Category page unavailable") { find(automation.rootInActiveWindow){it.isEditable}!=null }
+                val initialSearch=requireNotNull(find(automation.rootInActiveWindow){it.isEditable})
+                assertTrue("Category search must be visible before reader navigation",initialSearch.isVisibleToUser)
+                val initialBounds=android.graphics.Rect().also(initialSearch::getBoundsInScreen)
+                assertFalse(initialBounds.isEmpty)
+                java.io.File(context.filesDir,"qa03-$runId-$language-$theme-start.json").writeText(JSONObject().put("search",initialSearch.toString()).put("bounds",initialBounds.toShortString()).put("focus",focus()?.toString()).toString(2))
+                alt(KeyEvent.KEYCODE_DPAD_LEFT,true)
+                walkTo(trace){it.isEditable&&named(it,if(ar)"ابحث في الفئات"else"Search categories")}
+                val search=focus();assertNotNull(search)
+                walkTo(trace){it.isCheckable&&named(it,if(ar)"عرض الفئات المؤرشفة"else"Show archived categories")}
+                assertFalse(focus()!!.isChecked);alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("Archive switch did not enable") { focus()?.isChecked==true }
+                alt(KeyEvent.KEYCODE_ENTER);waitFor("Archive switch did not disable") { focus()?.isChecked==false }
+                alt(KeyEvent.KEYCODE_DPAD_LEFT,true)
+                walkTo(trace){it.isClickable&&named(it,if(ar)"فئة جديدة"else"New category")};alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("Category editor did not open") { named(automation.rootInActiveWindow,if(ar)"تصميم الفئة"else"Category studio") }
+                walkTo(trace){it.isEditable}
+                val editorWindow=requireNotNull(automation.rootInActiveWindow).windowId
+                val editorTitle=if(ar)"تصميم الفئة"else"Category studio"
+                val iconsTitle=if(ar)"أيقونات الفئات"else"Category icons"
+                val chooseLabel=if(ar)"اختر أيقونة"else"Choose an icon"
+                val emojiLabel=if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji"
+                val coffeeLabel=if(ar)"قهوة"else"Coffee"
+                fun openIcons():Int {
+                    walkTo(trace){it.windowId==editorWindow&&it.isClickable&&named(it,chooseLabel)};alt(KeyEvent.KEYCODE_ENTER)
+                    waitFor("Active icon picker did not open") { automation.rootInActiveWindow?.let { it.packageName?.toString()==context.packageName&&it.windowId!=editorWindow&&named(it,iconsTitle) }==true }
+                    val pickerWindow=requireNotNull(automation.rootInActiveWindow).windowId
+                    alt(KeyEvent.KEYCODE_DPAD_LEFT,true)
+                    walkTo(trace){it.windowId==pickerWindow&&it.isEditable&&named(it,if(ar)"ابحث بالعربية أو الإنجليزية"else"Search in Arabic or English")}
+                    return pickerWindow
+                }
+                fun returnedFromIcons() {
+                    waitFor("Icon selection did not return to the originating category editor") { automation.rootInActiveWindow?.let { it.windowId==editorWindow&&named(it,editorTitle)&&!named(it,iconsTitle) }==true }
+                    automation.waitForIdle(500,5000)
+                    alt(KeyEvent.KEYCODE_DPAD_LEFT,true)
+                    walkTo(trace){it.windowId==editorWindow&&it.isClickable&&named(it,chooseLabel)}
+                    assertEquals(coffeeLabel,focus()!!.stateDescription?.toString())
+                }
+                val vectorWindow=openIcons()
+                walkTo(trace){it.windowId==vectorWindow&&it.isClickable&&!it.isEditable&&named(it,coffeeLabel)}
+                assertTrue(automation.rootInActiveWindow?.let { it.windowId==vectorWindow&&named(it,iconsTitle) }==true)
+                alt(KeyEvent.KEYCODE_ENTER);returnedFromIcons()
+                val pickerWindow=openIcons()
+                walkTo(trace){it.windowId==pickerWindow&&it.isClickable&&named(it,emojiLabel)};alt(KeyEvent.KEYCODE_ENTER)
+                val emojiCoffee="☕ · $coffeeLabel"
+                var choiceWindow=-1
+                waitFor("Active emoji options did not open") {
+                    automation.rootInActiveWindow?.let { root->
+                        val ready=root.packageName?.toString()==context.packageName&&root.windowId!=pickerWindow&&root.windowId!=editorWindow&&named(root,emojiLabel)&&find(root){it.isClickable&&!it.isEditable&&named(it,emojiCoffee)}!=null
+                        if(ready)choiceWindow=root.windowId
+                        ready
+                    }==true
+                }
+                walkTo(trace){it.windowId==choiceWindow&&it.isClickable&&!it.isEditable&&named(it,emojiCoffee)}
+                val option=requireNotNull(focus())
+                assertTrue(automation.rootInActiveWindow?.let { it.packageName?.toString()==context.packageName&&it.windowId==choiceWindow&&named(it,emojiLabel) }==true)
+                assertEquals(choiceWindow,option.windowId)
+                val emojiObservation=JSONObject().put("window",choiceWindow).put("pickerWindow",pickerWindow).put("editorWindow",editorWindow).put("class",option.className).put("checkable",option.isCheckable).put("checked",option.isChecked).put("selected",option.isSelected)
+                alt(KeyEvent.KEYCODE_ENTER)
+                returnedFromIcons()
+                assertNotNull("Chosen emoji preview is missing",find(automation.rootInActiveWindow){it.text?.toString()=="☕"})
+                walkTo(trace){it.isClickable&&named(it,if(ar)"تفاصيل إضافية"else"More details")};alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("Vocabulary disclosure did not expose its expanded state") { find(automation.rootInActiveWindow){it.isClickable&&named(it,if(ar)"إخفاء التفاصيل"else"Hide details")&&it.stateDescription?.toString()==if(ar)"موسعة"else"Expanded"}!=null }
+                walkTo(trace){it.isEditable&&named(it,if(ar)"كلمات بنفس المعنى · اختياري"else"Also understand · optional synonyms")}
+                automation.waitForIdle(500,5000)
+                val image=requireNotNull(automation.takeScreenshot())
+                try { java.io.File(context.filesDir,"qa03-$runId-$language-$theme.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
+                walkTo(trace){it.isClickable&&named(it,if(ar)"إلغاء"else"Cancel")};alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("Category editor remained open") { !named(automation.rootInActiveWindow,if(ar)"تصميم الفئة"else"Category studio") }
+                waitFor("Reader did not return to the originating New category button") { focus()?.let { it.isClickable&&named(it,if(ar)"فئة جديدة"else"New category") }==true }
+                results.put(org.json.JSONObject().put("language",language).put("theme",theme).put("searchRead",true).put("archiveToggled",true).put("detailsRead",true).put("nativeIconChosen",true).put("emojiChosen",true).put("emojiOption",emojiObservation).put("cancelledByKeyboard",true).put("focusReturned",true).put("focusTrace",trace))
+                java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
+            }
+        }catch(failure:Throwable) { primary=failure;throw failure }finally {
+            val rollback=runCatching {
+            val closing=runCatching { scenario.close() }
+            try { runBlocking { repo.db.withTransaction {
+                settings.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) }
+                assertEquals("TalkBack category journey changed wallet",original,repo.fingerprint())
+                java.io.File(context.filesDir,"qa03-$runId-wallet.json").writeText(JSONObject().put("before",original).put("after",repo.fingerprint()).put("exactWalletRestored",true).toString())
+            } } }catch(failure:Throwable) { closing.exceptionOrNull()?.let(failure::addSuppressed);throw failure }
+            closing.getOrThrow()
+            }
+            rollback.exceptionOrNull()?.let { failure->primary?.addSuppressed(failure)?:throw failure }
+        }
+    }
     @Test fun mixedRecordsAmountsAndChartUseActualTalkBackOrder() {
         check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         automation=instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)

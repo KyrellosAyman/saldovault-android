@@ -124,16 +124,17 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
             LaunchedEffect(message){message?.let { snackbar.showSnackbar(it,actionLabel=if(ar)"إغلاق"else"Dismiss",duration=SnackbarDuration.Long);model.clearMessage() }}
             LaunchedEffect(route){model.clearMessage()}
             LaunchedEffect(dark,ar){activity.updateUiAppearance(dark,ar)}
+            val categoryKeyboard=route=="categories"&&LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE&&WindowInsets.ime.getBottom(LocalDensity.current)>0
             Scaffold(modifier=Modifier.imePadding(),containerColor=colors.background,
                 snackbarHost={SnackbarHost(snackbar)},
-                topBar={TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.3f)72.dp else 56.dp,
+                topBar={if(!categoryKeyboard)TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.3f)72.dp else 56.dp,
                     navigationIcon={if(route !in listOf("home","stats","accounts","more"))IconButton(onClick={route=parentRoute}){Icon(Icons.AutoMirrored.Filled.ArrowBack,tr("Back","رجوع"))}},
                     title={Text(if(route=="home")"SaldoVault"else when(route){"stats"->tr("Statistics","الإحصائيات");"accounts"->tr("Accounts","الحسابات");"more"->tr("More","المزيد");"bills"->tr("Recurring expenses","المصروفات المتكررة");"categories"->tr("Categories","الفئات");"review"->tr("Review inbox","مراجعة المعاملات");"voice"->tr("Voice diary","اليومية الصوتية");"backup"->tr("Backup & restore","النسخ والاستعادة");"settings"->tr("Settings","الإعدادات");"rates"->tr("Currencies & rates","العملات وأسعار الصرف");"rules"->tr("Message rules","قواعد الرسائل");"audit"->tr("Corrections & history","التصحيح والتاريخ");"budgets"->tr("Budgets","الميزانيات");else->tr("Savings goals","أهداف الادخار")},style=MaterialTheme.typography.titleLarge,maxLines=2,overflow=TextOverflow.Ellipsis)},
                     colors=TopAppBarDefaults.topAppBarColors(containerColor=colors.surface),
                     actions={if(route=="home")IconButton(onClick={editor="entry"}){Icon(Icons.Default.Add,tr("Add entry","إضافة معاملة"),tint=colors.primary)};if(route!="settings")IconButton(onClick={route="settings"}){Icon(Icons.Default.Settings,tr("Settings","الإعدادات"),modifier=Modifier.size(21.dp))}})},
-                bottomBar={WalletNavigation(if(route in listOf("home","stats","accounts","more"))route else parentRoute){route=it}}
+                bottomBar={if(!categoryKeyboard)WalletNavigation(if(route in listOf("home","stats","accounts","more"))route else parentRoute){route=it}}
             ) { padding ->
-                Column(Modifier.padding(padding).fillMaxSize().verticalScroll(pageScroll).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.padding(padding).fillMaxSize().then(if(route=="categories")Modifier else Modifier.verticalScroll(pageScroll)).padding(horizontal=16.dp,vertical=if(categoryKeyboard)0.dp else 12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
                     if(state.userAccounts().isEmpty()&&route in listOf("home","accounts")){Title(tr("Your money, in balance.","أموالك، في توازن."));Text(tr("Create your first account. Your records stay on this device.","أنشئ حسابك الأول. بياناتك تبقى على هذا الجهاز."));Button(onClick={editor="account"}){Text(tr("Create account","إنشاء حساب"))}}
                     when(route) {
@@ -156,7 +157,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                         val uri=androidx.compose.ui.platform.LocalUriHandler.current
                         TextButton(onClick={uri.openUri("https://www.exchangerate-api.com")}){Text("Rates By Exchange Rate API",fontSize=12.sp)}
                     }
-                    Spacer(Modifier.height(if(route=="home")72.dp else 8.dp))
+                    if(route!="categories")Spacer(Modifier.height(if(route=="home")72.dp else 8.dp))
                 }
             }
             FirstRunSetup(activity,state.setting("language","en")){model.setting("language",it)}
@@ -183,15 +184,15 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
 @Composable internal fun Caption(text:String)=Text(text,fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
 @Composable internal fun Notice(text:String)=SurfaceCard { Text(text,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant) }
 @Composable internal fun SurfaceCard(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit)=Card(shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)}
-@Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1,error:String?=null,leftToRight:Boolean=false,visualTransformation:VisualTransformation=VisualTransformation.None) {
+@Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1,error:String?=null,leftToRight:Boolean=false,visualTransformation:VisualTransformation=VisualTransformation.None,minLines:Int=lines) {
     val keyboard=LocalSoftwareKeyboardController.current
     val errorTarget=remember { BringIntoViewRequester() }
     val fieldTarget=remember { BringIntoViewRequester() }
     var focused by remember { mutableStateOf(false) }
     val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)
-    LaunchedEffect(focused,imeBottom) { if(focused&&imeBottom>0){withFrameNanos { };fieldTarget.bringIntoView()} }
+    LaunchedEffect(focused,imeBottom,value,error) { if(focused&&imeBottom>0&&error==null){withFrameNanos { };fieldTarget.bringIntoView()} }
     LaunchedEffect(error) { if(error!=null){withFrameNanos { };errorTarget.bringIntoView()} }
-    OutlinedTextField(value=value,onValueChange=onChange,label={Text(label)},singleLine=lines==1,minLines=lines,
+    OutlinedTextField(value=value,onValueChange=onChange,label={Text(label)},singleLine=lines==1,minLines=minLines,
         modifier=Modifier.fillMaxWidth().bringIntoViewRequester(fieldTarget).onFocusChanged { focused=it.isFocused },textStyle=if(leftToRight)MaterialTheme.typography.bodyLarge.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr)else MaterialTheme.typography.bodyLarge,shape=RoundedCornerShape(10.dp),isError=error!=null,supportingText=if(error!=null)({Text(error,modifier=Modifier.bringIntoViewRequester(errorTarget))})else null,
         keyboardOptions=KeyboardOptions(
             keyboardType=when { password->KeyboardType.Password;numeric->KeyboardType.Decimal;else->KeyboardType.Text },
@@ -209,8 +210,9 @@ private val dateVisualTransformation=VisualTransformation { text->TransformedTex
 
 @Composable internal fun Choice(label:String,value:String,options:List<Pair<String,String>>,onChange:(String)->Unit) {
     val focus=remember { FocusRequester() }
+    val keyboard=LocalSoftwareKeyboardController.current
     var expanded by remember { mutableStateOf(false) }
-    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { focus.requestFocus();expanded=true }) {
+    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { keyboard?.hide();focus.requestFocus();expanded=true }) {
         FlowRow(Modifier.heightIn(min=52.dp).padding(horizontal=12.dp,vertical=10.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalArrangement=Arrangement.spacedBy(4.dp)) {
             Text(label,modifier=Modifier.padding(end=12.dp).width(IntrinsicSize.Max))
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {

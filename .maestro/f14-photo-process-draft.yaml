@@ -1,0 +1,33 @@
+appId: com.saldovault.app
+name: Prepare an unsaved image for a background process-death check
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: 'Settings|الإعدادات'
+- tapOn: 'Language|اللغة'
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- tapOn: More
+- scrollUntilVisible:
+    element: Categories & icons
+    direction: DOWN
+- tapOn: Categories & icons
+- scrollUntilVisible:
+    element: 'Edit category: Transport'
+    direction: DOWN
+- tapOn: 'Edit category: Transport'
+- scrollUntilVisible:
+    element: Use a personal image
+    direction: DOWN
+- tapOn: Use a personal image
+- tapOn: Show roots
+- tapOn:
+    text: '^Downloads$'
+    id: android:id/title
+- tapOn: '^SaldoVault-QA-valid-287\.png,.*$'
+- assertVisible: Category studio
+- takeScreenshot: ${ARTIFACT_DIR}/unsaved-image-preview

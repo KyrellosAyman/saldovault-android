@@ -41,7 +41,12 @@ interface VaultDao {
     @Update suspend fun updateAccount(row:AccountRow)
     @Insert(onConflict=OnConflictStrategy.ABORT) suspend fun entry(row:EntryRow)
     @Insert(onConflict=OnConflictStrategy.ABORT) suspend fun postings(rows:List<PostingRow>)
-    @Upsert suspend fun document(row:DocumentRow)
+    @Upsert suspend fun upsertDocument(row:DocumentRow)
+    @Transaction suspend fun document(row:DocumentRow) {
+        val previous=document(row.id)
+        require(previous==null||previous.kind==row.kind) { "Document identity conflicts with existing data" }
+        upsertDocument(row)
+    }
     @Query("SELECT * FROM entries WHERE idempotencyKey=:key") suspend fun entryByKey(key:String):EntryRow?
     @Transaction @Query("SELECT * FROM entries WHERE idempotencyKey=:key") suspend fun entryWithPostingsByKey(key:String):EntryWithPostings?
     @Query("SELECT * FROM entries WHERE id=:id") suspend fun entryById(id:String):EntryRow?
