@@ -1,0 +1,163 @@
+Subject: Process ProcessRecord{b1d3f9c 2115:com.google.android.gms/u0a144} failed to complete startup
+RssHwmKb: 148184
+RssKb: 148184
+RssAnonKb: 58316
+RssShmemKb: 640
+VmSwapKb: 0
+
+
+--- CriticalEventLog ---
+capacity: 20
+events <
+  timestamp_ms: 1793133384674
+  half_watchdog <
+    subject: "Blocked in handler on main thread (main) for 15s"
+  >
+>
+events <
+  timestamp_ms: 1793133394224
+  system_server_started <
+  >
+>
+events <
+  timestamp_ms: 1793133413685
+  anr <
+    pid: 1370
+    process: "com.android.phone"
+    process_class: 2
+    subject: "Process ProcessRecord{f9fe091 1370:com.android.phone/1001} failed to complete startup"
+    uid: 1001
+  >
+>
+events <
+  timestamp_ms: 1793133425456
+  anr <
+    pid: 1182
+    process: "com.android.systemui"
+    process_class: 2
+    subject: "executing service com.android.systemui/.SystemUIService, waited 20322ms"
+    uid: 10182
+  >
+>
+events <
+  timestamp_ms: 1793133444040
+  half_watchdog <
+    subject: "Blocked in handler on main thread (main) for 16s, Blocked in handler on ActivityManager (ActivityManager) for 16s"
+  >
+>
+events <
+  timestamp_ms: 1793133449377
+  anr <
+    pid: 1632
+    process: "com.google.android.gms.persistent"
+    process_class: 2
+    subject: "Process ProcessRecord{e9b1bd1 1632:com.google.android.gms.persistent/u0a144} failed to complete startup"
+    uid: 10144
+  >
+>
+events <
+  timestamp_ms: 1793133471347
+  anr <
+    pid: 1795
+    process: "com.android.phone"
+    process_class: 2
+    subject: "Process ProcessRecord{f9fe091 1795:com.android.phone/1001} failed to complete startup"
+    uid: 1001
+  >
+>
+events <
+  timestamp_ms: 1793133473045
+  anr <
+    pid: 1796
+    process: "com.google.android.providers.media.module"
+    process_class: 2
+    subject: "Process ProcessRecord{42546e5 1796:com.google.android.providers.media.module/u0a207} failed to complete startup"
+    uid: 10207
+  >
+>
+events <
+  timestamp_ms: 1793133473070
+  anr <
+    pid: 1679
+    process: "com.google.android.inputmethod.latin"
+    process_class: 2
+    subject: "Process ProcessRecord{7e9fee 1679:com.google.android.inputmethod.latin/u0a154} failed to complete startup"
+    uid: 10154
+  >
+>
+events <
+  timestamp_ms: 1793133474597
+  anr <
+    pid: 1825
+    process: "com.google.android.googlequicksearchbox:interactor"
+    process_class: 2
+    subject: "Process ProcessRecord{68a0579 1825:com.google.android.googlequicksearchbox:interactor/u0a147} failed to complete startup"
+    uid: 10147
+  >
+>
+events <
+  timestamp_ms: 1793133501045
+  anr <
+    pid: 2008
+    process: "com.android.phone"
+    process_class: 2
+    subject: "Process ProcessRecord{f9fe091 2008:com.android.phone/1001} failed to complete startup"
+    uid: 1001
+  >
+>
+events <
+  timestamp_ms: 1793133525113
+  half_watchdog <
+    subject: "Blocked in handler on main thread (main) for 15s"
+  >
+>
+timestamp_ms: 1793133537553
+window_ms: 300000
+
+----- dumping pid: 2115 at 396439
+libdebuggerd_client: failed to read status response from tombstoned: timeout reached?
+
+----- Waiting Channels: pid 2115 at 2026-10-27 23:38:32.103494914+0300 -----
+Cmd line: com.google.android.gms
+
+sysTid=2115      0
+sysTid=2120      do_sigtimedwait
+sysTid=2121      pipe_read
+sysTid=2122      futex_wait_queue
+sysTid=2123      futex_wait_queue
+sysTid=2124      futex_wait_queue
+sysTid=2125      futex_wait_queue
+sysTid=2126      futex_wait_queue
+sysTid=2127      binder_ioctl_write_read
+sysTid=2128      binder_ioctl_write_read
+sysTid=2144      binder_ioctl_write_read
+sysTid=2161      futex_wait_queue
+sysTid=2165      futex_wait_queue
+
+----- end 2115 -----
+
+libdebuggerd_client: failed to read status response from tombstoned: Try again
+
+----- Waiting Channels: pid 2115 at 2026-10-27 23:38:42.846260397+0300 -----
+Cmd line: com.google.android.gms
+
+sysTid=2115      futex_wait_queue
+sysTid=2120      0
+sysTid=2121      pipe_read
+sysTid=2122      futex_wait_queue
+sysTid=2123      0
+sysTid=2124      futex_wait_queue
+sysTid=2125      futex_wait_queue
+sysTid=2126      futex_wait_queue
+sysTid=2127      binder_ioctl_write_read
+sysTid=2128      binder_ioctl_write_read
+sysTid=2144      binder_ioctl_write_read
+sysTid=2161      futex_wait_queue
+sysTid=2165      futex_wait_queue
+sysTid=2285      do_epoll_wait
+
+----- end 2115 -----
+
+DurationsV5: 394162,0,0,27952,1251,572,0,0,1249,0,0,0,0,0,0,1,17977,0,2,0,4,1,0,0,0
+
+----- dumping ended at 423366

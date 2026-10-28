@@ -1,0 +1,691 @@
+Subject: Input dispatching timed out (25970d5 Application Not Responding: com.android.systemui is not responding. Waited 13841ms for FocusEvent(hasFocus=true)).
+RssHwmKb: 603528
+RssKb: 511036
+RssAnonKb: 158152
+RssShmemKb: 2104
+VmSwapKb: 0
+
+
+--- CriticalEventLog ---
+capacity: 20
+events <
+  timestamp_ms: 1793133384674
+  half_watchdog <
+    subject: "Blocked in handler on main thread (main) for 15s"
+  >
+>
+events <
+  timestamp_ms: 1793133394224
+  system_server_started <
+  >
+>
+events <
+  timestamp_ms: 1793133413685
+  anr <
+    pid: 1370
+    process: "com.android.phone"
+    process_class: 2
+    subject: "Process ProcessRecord{f9fe091 1370:com.android.phone/1001} failed to complete startup"
+    uid: 1001
+  >
+>
+events <
+  timestamp_ms: 1793133425456
+  anr <
+    pid: 1182
+    process: "com.android.systemui"
+    process_class: 2
+    subject: "executing service com.android.systemui/.SystemUIService, waited 20322ms"
+    uid: 10182
+  >
+>
+events <
+  timestamp_ms: 1793133444040
+  half_watchdog <
+    subject: "Blocked in handler on main thread (main) for 16s, Blocked in handler on ActivityManager (ActivityManager) for 16s"
+  >
+>
+events <
+  timestamp_ms: 1793133449377
+  anr <
+    pid: 1632
+    process: "com.google.android.gms.persistent"
+    process_class: 2
+    subject: "Process ProcessRecord{e9b1bd1 1632:com.google.android.gms.persistent/u0a144} failed to complete startup"
+    uid: 10144
+  >
+>
+events <
+  timestamp_ms: 1793133471347
+  anr <
+    pid: 1795
+    process: "com.android.phone"
+    process_class: 2
+    subject: "Process ProcessRecord{f9fe091 1795:com.android.phone/1001} failed to complete startup"
+    uid: 1001
+  >
+>
+events <
+  timestamp_ms: 1793133473045
+  anr <
+    pid: 1796
+    process: "com.google.android.providers.media.module"
+    process_class: 2
+    subject: "Process ProcessRecord{42546e5 1796:com.google.android.providers.media.module/u0a207} failed to complete startup"
+    uid: 10207
+  >
+>
+events <
+  timestamp_ms: 1793133473070
+  anr <
+    pid: 1679
+    process: "com.google.android.inputmethod.latin"
+    process_class: 2
+    subject: "Process ProcessRecord{7e9fee 1679:com.google.android.inputmethod.latin/u0a154} failed to complete startup"
+    uid: 10154
+  >
+>
+events <
+  timestamp_ms: 1793133474597
+  anr <
+    pid: 1825
+    process: "com.google.android.googlequicksearchbox:interactor"
+    process_class: 2
+    subject: "Process ProcessRecord{68a0579 1825:com.google.android.googlequicksearchbox:interactor/u0a147} failed to complete startup"
+    uid: 10147
+  >
+>
+events <
+  timestamp_ms: 1793133501045
+  anr <
+    pid: 2008
+    process: "com.android.phone"
+    process_class: 2
+    subject: "Process ProcessRecord{f9fe091 2008:com.android.phone/1001} failed to complete startup"
+    uid: 1001
+  >
+>
+events <
+  timestamp_ms: 1793133525113
+  half_watchdog <
+    subject: "Blocked in handler on main thread (main) for 15s"
+  >
+>
+events <
+  timestamp_ms: 1793133538802
+  anr <
+    pid: 2115
+    process: "com.google.android.gms"
+    process_class: 2
+    subject: "Process ProcessRecord{b1d3f9c 2115:com.google.android.gms/u0a144} failed to complete startup"
+    uid: 10144
+  >
+>
+events <
+  timestamp_ms: 1793133542649
+  anr <
+    pid: 2149
+    process: "com.google.android.as.oss"
+    process_class: 2
+    subject: "Process ProcessRecord{8da84f3 2149:com.google.android.as.oss/u0a142} failed to complete startup"
+    uid: 10142
+  >
+>
+events <
+  timestamp_ms: 1793133548256
+  anr <
+    pid: 729
+    process: "system"
+    process_class: 3
+    subject: "Broadcast of Intent { act=android.intent.action.LOCKED_BOOT_COMPLETED flg=0x89000010 cmp=android/com.android.server.pm.DexOptHelper$1 (has extras) }"
+    uid: 1000
+  >
+>
+events <
+  timestamp_ms: 1793133556955
+  anr <
+    pid: 2251
+    process: "com.google.android.gms.persistent"
+    process_class: 2
+    subject: "Process ProcessRecord{13e223 2251:com.google.android.gms.persistent/u0a144} failed to complete startup"
+    uid: 10144
+  >
+>
+events <
+  timestamp_ms: 1793133558540
+  anr <
+    pid: 2273
+    process: "com.google.android.providers.media.module"
+    process_class: 2
+    subject: "Process ProcessRecord{ec34074 2273:com.google.android.providers.media.module/u0a207} failed to complete startup"
+    uid: 10207
+  >
+>
+timestamp_ms: 1793133572237
+window_ms: 300000
+
+----- dumping pid: 729 at 456783
+proc 729
+context hwbinder
+  buffer 26035: 0 size 8:0:0 delivered
+  buffer 18129: 18 size 8:0:0 delivered
+  buffer 62188: 20 size 2004:288:1936 delivered
+libdebuggerd_client: failed to read status response from tombstoned: timeout reached?
+
+----- Waiting Channels: pid 729 at 2026-10-27 23:39:32.251680533+0300 -----
+Cmd line: system_server
+
+sysTid=729       futex_wait_queue
+sysTid=741       futex_wait_queue
+sysTid=742       pipe_read
+sysTid=743       0
+sysTid=744       futex_wait_queue
+sysTid=745       0
+sysTid=746       futex_wait_queue
+sysTid=747       futex_wait_queue
+sysTid=748       futex_wait_queue
+sysTid=749       futex_wait_queue
+sysTid=750       binder_ioctl_write_read
+sysTid=751       do_sys_poll
+sysTid=754       futex_wait_queue
+sysTid=755       do_epoll_wait
+sysTid=756       0
+sysTid=757       futex_wait_queue
+sysTid=758       do_epoll_wait
+sysTid=759       futex_wait_queue
+sysTid=760       do_epoll_wait
+sysTid=761       do_epoll_wait
+sysTid=762       futex_wait_queue
+sysTid=765       do_epoll_wait
+sysTid=766       futex_wait_queue
+sysTid=767       futex_wait_queue
+sysTid=768       futex_wait_queue
+sysTid=769       do_epoll_wait
+sysTid=771       do_epoll_wait
+sysTid=772       do_epoll_wait
+sysTid=773       do_epoll_wait
+sysTid=774       do_epoll_wait
+sysTid=775       do_wait_intr_irq
+sysTid=777       do_epoll_wait
+sysTid=778       do_epoll_wait
+sysTid=779       do_epoll_wait
+sysTid=780       wait_woken
+sysTid=781       futex_wait_queue
+sysTid=782       do_epoll_wait
+sysTid=783       do_epoll_wait
+sysTid=786       futex_wait_queue
+sysTid=787       futex_wait_queue
+sysTid=788       futex_wait_queue
+sysTid=789       do_epoll_wait
+sysTid=791       do_epoll_wait
+sysTid=792       futex_wait_queue
+sysTid=794       do_epoll_wait
+sysTid=796       do_epoll_wait
+sysTid=797       futex_wait_queue
+sysTid=798       do_epoll_wait
+sysTid=889       do_epoll_wait
+sysTid=890       binder_ioctl_write_read
+sysTid=893       do_epoll_wait
+sysTid=898       futex_wait_queue
+sysTid=901       do_epoll_wait
+sysTid=903       do_epoll_wait
+sysTid=904       futex_wait_queue
+sysTid=906       do_epoll_wait
+sysTid=907       futex_wait_queue
+sysTid=908       do_epoll_wait
+sysTid=909       do_epoll_wait
+sysTid=910       do_epoll_wait
+sysTid=911       do_epoll_wait
+sysTid=912       do_epoll_wait
+sysTid=913       do_epoll_wait
+sysTid=914       do_epoll_wait
+sysTid=915       do_epoll_wait
+sysTid=916       do_epoll_wait
+sysTid=917       futex_wait_queue
+sysTid=918       do_epoll_wait
+sysTid=919       do_sys_poll
+sysTid=920       futex_wait_queue
+sysTid=921       do_epoll_wait
+sysTid=922       futex_wait_queue
+sysTid=923       do_epoll_wait
+sysTid=925       do_epoll_wait
+sysTid=926       binder_ioctl_write_read
+sysTid=927       binder_ioctl_write_read
+sysTid=928       do_epoll_wait
+sysTid=929       do_epoll_wait
+sysTid=930       0
+sysTid=931       do_epoll_wait
+sysTid=932       do_epoll_wait
+sysTid=933       do_epoll_wait
+sysTid=934       do_epoll_wait
+sysTid=935       do_epoll_wait
+sysTid=936       do_epoll_wait
+sysTid=937       do_epoll_wait
+sysTid=938       do_epoll_wait
+sysTid=939       0
+sysTid=942       do_epoll_wait
+sysTid=969       do_epoll_wait
+sysTid=973       futex_wait_queue
+sysTid=1082      0
+sysTid=1083      do_epoll_wait
+sysTid=1084      do_epoll_wait
+sysTid=1085      do_epoll_wait
+sysTid=1086      do_sys_poll
+sysTid=1087      do_epoll_wait
+sysTid=1088      do_epoll_wait
+sysTid=1089      jbd2_log_wait_commit
+sysTid=1090      do_epoll_wait
+sysTid=1091      do_epoll_wait
+sysTid=1092      do_epoll_wait
+sysTid=1093      do_epoll_wait
+sysTid=1094      do_epoll_wait
+sysTid=1095      do_epoll_wait
+sysTid=1096      do_epoll_wait
+sysTid=1097      do_epoll_wait
+sysTid=1098      do_epoll_wait
+sysTid=1099      do_epoll_wait
+sysTid=1100      do_epoll_wait
+sysTid=1101      do_epoll_wait
+sysTid=1102      do_epoll_wait
+sysTid=1103      do_epoll_wait
+sysTid=1104      do_epoll_wait
+sysTid=1105      do_epoll_wait
+sysTid=1106      futex_wait_queue
+sysTid=1107      do_epoll_wait
+sysTid=1108      do_epoll_wait
+sysTid=1109      do_epoll_wait
+sysTid=1110      do_epoll_wait
+sysTid=1111      do_epoll_wait
+sysTid=1112      do_epoll_wait
+sysTid=1113      do_epoll_wait
+sysTid=1114      futex_wait_queue
+sysTid=1116      futex_wait_queue
+sysTid=1117      do_epoll_wait
+sysTid=1121      do_sys_poll
+sysTid=1123      do_epoll_wait
+sysTid=1124      do_epoll_wait
+sysTid=1125      do_epoll_wait
+sysTid=1126      do_epoll_wait
+sysTid=1127      do_epoll_wait
+sysTid=1128      futex_wait_queue
+sysTid=1129      do_epoll_wait
+sysTid=1130      do_epoll_wait
+sysTid=1132      futex_wait_queue
+sysTid=1133      do_epoll_wait
+sysTid=1134      do_epoll_wait
+sysTid=1135      do_epoll_wait
+sysTid=1138      do_epoll_wait
+sysTid=1140      0
+sysTid=1141      do_epoll_wait
+sysTid=1142      do_epoll_wait
+sysTid=1145      do_epoll_wait
+sysTid=1146      do_epoll_wait
+sysTid=1149      do_epoll_wait
+sysTid=1150      do_epoll_wait
+sysTid=1151      do_epoll_wait
+sysTid=1152      do_epoll_wait
+sysTid=1153      do_epoll_wait
+sysTid=1154      vsock_connectible_wait_data
+sysTid=1155      do_epoll_wait
+sysTid=1156      futex_wait_queue
+sysTid=1157      do_epoll_wait
+sysTid=1161      futex_wait_queue
+sysTid=1162      do_epoll_wait
+sysTid=1165      do_epoll_wait
+sysTid=1169      do_epoll_wait
+sysTid=1170      do_epoll_wait
+sysTid=1172      do_epoll_wait
+sysTid=1174      futex_wait_queue
+sysTid=1175      do_epoll_wait
+sysTid=1178      futex_wait_queue
+sysTid=1180      do_epoll_wait
+sysTid=1181      futex_wait_queue
+sysTid=1206      __skb_wait_for_more_packets
+sysTid=1210      futex_wait_queue
+sysTid=1214      futex_wait_queue
+sysTid=1215      futex_wait_queue
+sysTid=1227      binder_ioctl_write_read
+sysTid=1229      binder_ioctl_write_read
+sysTid=1247      binder_ioctl_write_read
+sysTid=1285      binder_ioctl_write_read
+sysTid=1288      do_epoll_wait
+sysTid=1289      binder_ioctl_write_read
+sysTid=1292      binder_ioctl_write_read
+sysTid=1294      do_epoll_wait
+sysTid=1312      do_epoll_wait
+sysTid=1316      binder_ioctl_write_read
+sysTid=1412      binder_ioctl_write_read
+sysTid=1460      binder_ioctl_write_read
+sysTid=1471      binder_ioctl_write_read
+sysTid=1472      binder_ioctl_write_read
+sysTid=1477      do_epoll_wait
+sysTid=1541      0
+sysTid=1589      do_epoll_wait
+sysTid=1597      do_epoll_wait
+sysTid=1599      do_epoll_wait
+sysTid=1600      do_epoll_wait
+sysTid=1601      do_epoll_wait
+sysTid=1603      do_epoll_wait
+sysTid=1605      do_epoll_wait
+sysTid=1607      do_epoll_wait
+sysTid=1666      do_epoll_wait
+sysTid=1674      futex_wait_queue
+sysTid=1676      do_epoll_wait
+sysTid=1693      do_epoll_wait
+sysTid=1699      __skb_wait_for_more_packets
+sysTid=1702      do_epoll_wait
+sysTid=1703      futex_wait_queue
+sysTid=1723      do_epoll_wait
+sysTid=1755      futex_wait_queue
+sysTid=1770      binder_ioctl_write_read
+sysTid=1776      0
+sysTid=1793      futex_wait_queue
+sysTid=1821      futex_wait_queue
+sysTid=1822      futex_wait_queue
+sysTid=1823      futex_wait_queue
+sysTid=1824      futex_wait_queue
+sysTid=1827      futex_wait_queue
+sysTid=1870      futex_wait_queue
+sysTid=1875      futex_wait_queue
+sysTid=1885      futex_wait_queue
+sysTid=1886      futex_wait_queue
+sysTid=1887      do_epoll_wait
+sysTid=1912      do_epoll_wait
+sysTid=1928      binder_ioctl_write_read
+sysTid=1970      binder_ioctl_write_read
+sysTid=2020      futex_wait_queue
+sysTid=2022      binder_ioctl_write_read
+sysTid=2028      futex_wait_queue
+sysTid=2069      binder_ioctl_write_read
+sysTid=2111      binder_ioctl_write_read
+sysTid=2112      binder_ioctl_write_read
+sysTid=2150      futex_wait_queue
+sysTid=2188      futex_wait_queue
+sysTid=2267      binder_ioctl_write_read
+sysTid=2286      futex_wait_queue
+sysTid=2305      futex_wait_queue
+sysTid=2354      futex_wait_queue
+sysTid=2369      binder_ioctl_write_read
+sysTid=2371      futex_wait_queue
+sysTid=2379      futex_wait_queue
+sysTid=2395      do_epoll_wait
+sysTid=2416      futex_wait_queue
+sysTid=2461      binder_ioctl_write_read
+sysTid=2465      binder_ioctl_write_read
+sysTid=2467      binder_ioctl_write_read
+sysTid=2491      futex_wait_queue
+sysTid=2506      futex_wait_queue
+sysTid=2510      futex_wait_queue
+sysTid=2518      binder_ioctl_write_read
+sysTid=2523      binder_ioctl_write_read
+sysTid=2525      0
+sysTid=2526      0
+sysTid=2527      0
+
+----- end 729 -----
+
+libdebuggerd_client: failed to read status response from tombstoned: Try again
+
+----- Waiting Channels: pid 729 at 2026-10-27 23:39:42.291890753+0300 -----
+Cmd line: system_server
+
+sysTid=729       0
+sysTid=741       futex_wait_queue
+sysTid=742       pipe_read
+sysTid=743       futex_wait_queue
+sysTid=744       futex_wait_queue
+sysTid=745       0
+sysTid=746       futex_wait_queue
+sysTid=747       futex_wait_queue
+sysTid=748       futex_wait_queue
+sysTid=749       binder_ioctl_write_read
+sysTid=750       0
+sysTid=751       do_sys_poll
+sysTid=754       futex_wait_queue
+sysTid=755       do_epoll_wait
+sysTid=756       do_epoll_wait
+sysTid=757       do_epoll_wait
+sysTid=758       do_epoll_wait
+sysTid=759       do_epoll_wait
+sysTid=760       do_epoll_wait
+sysTid=761       do_epoll_wait
+sysTid=762       futex_wait_queue
+sysTid=765       do_epoll_wait
+sysTid=766       0
+sysTid=767       do_epoll_wait
+sysTid=768       do_epoll_wait
+sysTid=769       do_epoll_wait
+sysTid=771       do_epoll_wait
+sysTid=772       do_epoll_wait
+sysTid=773       do_epoll_wait
+sysTid=774       do_epoll_wait
+sysTid=775       do_wait_intr_irq
+sysTid=777       do_epoll_wait
+sysTid=778       do_epoll_wait
+sysTid=779       do_epoll_wait
+sysTid=780       wait_woken
+sysTid=781       futex_wait_queue
+sysTid=782       do_epoll_wait
+sysTid=783       do_epoll_wait
+sysTid=786       futex_wait_queue
+sysTid=787       futex_wait_queue
+sysTid=788       futex_wait_queue
+sysTid=789       do_epoll_wait
+sysTid=791       do_epoll_wait
+sysTid=792       futex_wait_queue
+sysTid=794       do_epoll_wait
+sysTid=796       do_epoll_wait
+sysTid=797       do_epoll_wait
+sysTid=798       do_epoll_wait
+sysTid=889       do_epoll_wait
+sysTid=890       binder_ioctl_write_read
+sysTid=893       do_epoll_wait
+sysTid=898       futex_wait_queue
+sysTid=901       do_epoll_wait
+sysTid=903       do_epoll_wait
+sysTid=904       futex_wait_queue
+sysTid=906       do_epoll_wait
+sysTid=907       do_epoll_wait
+sysTid=908       do_epoll_wait
+sysTid=909       do_epoll_wait
+sysTid=910       do_epoll_wait
+sysTid=911       do_epoll_wait
+sysTid=912       do_epoll_wait
+sysTid=913       0
+sysTid=914       do_epoll_wait
+sysTid=915       do_epoll_wait
+sysTid=916       do_epoll_wait
+sysTid=917       futex_wait_queue
+sysTid=918       do_epoll_wait
+sysTid=919       do_sys_poll
+sysTid=920       futex_wait_queue
+sysTid=921       do_epoll_wait
+sysTid=922       futex_wait_queue
+sysTid=923       do_epoll_wait
+sysTid=925       do_epoll_wait
+sysTid=926       binder_ioctl_write_read
+sysTid=927       binder_ioctl_write_read
+sysTid=928       do_epoll_wait
+sysTid=929       do_epoll_wait
+sysTid=930       0
+sysTid=931       do_epoll_wait
+sysTid=932       do_epoll_wait
+sysTid=933       do_epoll_wait
+sysTid=934       do_epoll_wait
+sysTid=935       do_epoll_wait
+sysTid=936       do_epoll_wait
+sysTid=937       do_epoll_wait
+sysTid=938       do_epoll_wait
+sysTid=939       futex_wait_queue
+sysTid=942       do_epoll_wait
+sysTid=969       do_epoll_wait
+sysTid=973       futex_wait_queue
+sysTid=1082      0
+sysTid=1083      do_epoll_wait
+sysTid=1084      do_epoll_wait
+sysTid=1085      do_epoll_wait
+sysTid=1086      do_sys_poll
+sysTid=1087      do_epoll_wait
+sysTid=1088      do_epoll_wait
+sysTid=1089      do_epoll_wait
+sysTid=1090      do_epoll_wait
+sysTid=1091      do_epoll_wait
+sysTid=1092      do_epoll_wait
+sysTid=1093      do_epoll_wait
+sysTid=1094      do_epoll_wait
+sysTid=1095      do_epoll_wait
+sysTid=1096      do_epoll_wait
+sysTid=1097      do_epoll_wait
+sysTid=1098      do_epoll_wait
+sysTid=1099      do_epoll_wait
+sysTid=1100      do_epoll_wait
+sysTid=1101      do_epoll_wait
+sysTid=1102      do_epoll_wait
+sysTid=1103      do_epoll_wait
+sysTid=1104      do_epoll_wait
+sysTid=1105      do_epoll_wait
+sysTid=1106      futex_wait_queue
+sysTid=1107      do_epoll_wait
+sysTid=1108      do_epoll_wait
+sysTid=1109      do_epoll_wait
+sysTid=1110      do_epoll_wait
+sysTid=1111      do_epoll_wait
+sysTid=1112      do_epoll_wait
+sysTid=1113      do_epoll_wait
+sysTid=1114      futex_wait_queue
+sysTid=1116      futex_wait_queue
+sysTid=1117      do_epoll_wait
+sysTid=1121      do_sys_poll
+sysTid=1123      do_epoll_wait
+sysTid=1124      do_epoll_wait
+sysTid=1125      do_epoll_wait
+sysTid=1126      do_epoll_wait
+sysTid=1127      do_epoll_wait
+sysTid=1128      futex_wait_queue
+sysTid=1129      do_epoll_wait
+sysTid=1130      do_epoll_wait
+sysTid=1132      futex_wait_queue
+sysTid=1133      do_epoll_wait
+sysTid=1134      do_epoll_wait
+sysTid=1135      do_epoll_wait
+sysTid=1138      do_epoll_wait
+sysTid=1140      0
+sysTid=1141      do_epoll_wait
+sysTid=1142      do_epoll_wait
+sysTid=1145      do_epoll_wait
+sysTid=1146      do_epoll_wait
+sysTid=1149      do_epoll_wait
+sysTid=1150      0
+sysTid=1151      do_epoll_wait
+sysTid=1152      do_epoll_wait
+sysTid=1153      do_epoll_wait
+sysTid=1154      vsock_connectible_wait_data
+sysTid=1155      do_epoll_wait
+sysTid=1156      futex_wait_queue
+sysTid=1157      do_epoll_wait
+sysTid=1161      futex_wait_queue
+sysTid=1162      do_epoll_wait
+sysTid=1165      do_epoll_wait
+sysTid=1169      do_epoll_wait
+sysTid=1170      do_epoll_wait
+sysTid=1172      do_epoll_wait
+sysTid=1174      futex_wait_queue
+sysTid=1175      do_epoll_wait
+sysTid=1178      futex_wait_queue
+sysTid=1180      do_epoll_wait
+sysTid=1181      futex_wait_queue
+sysTid=1206      __skb_wait_for_more_packets
+sysTid=1210      futex_wait_queue
+sysTid=1214      futex_wait_queue
+sysTid=1215      futex_wait_queue
+sysTid=1227      binder_ioctl_write_read
+sysTid=1229      binder_ioctl_write_read
+sysTid=1247      binder_ioctl_write_read
+sysTid=1285      binder_ioctl_write_read
+sysTid=1288      do_epoll_wait
+sysTid=1289      binder_ioctl_write_read
+sysTid=1292      binder_ioctl_write_read
+sysTid=1294      __wait_rcu_gp
+sysTid=1312      do_epoll_wait
+sysTid=1316      binder_ioctl_write_read
+sysTid=1412      binder_ioctl_write_read
+sysTid=1460      binder_ioctl_write_read
+sysTid=1471      binder_ioctl_write_read
+sysTid=1472      binder_ioctl_write_read
+sysTid=1477      do_epoll_wait
+sysTid=1541      binder_ioctl_write_read
+sysTid=1589      do_epoll_wait
+sysTid=1597      do_epoll_wait
+sysTid=1599      do_epoll_wait
+sysTid=1600      do_epoll_wait
+sysTid=1601      do_epoll_wait
+sysTid=1603      do_epoll_wait
+sysTid=1605      do_epoll_wait
+sysTid=1607      do_epoll_wait
+sysTid=1666      do_epoll_wait
+sysTid=1674      futex_wait_queue
+sysTid=1676      do_epoll_wait
+sysTid=1693      do_epoll_wait
+sysTid=1699      __skb_wait_for_more_packets
+sysTid=1702      do_epoll_wait
+sysTid=1703      futex_wait_queue
+sysTid=1723      do_epoll_wait
+sysTid=1755      futex_wait_queue
+sysTid=1770      binder_ioctl_write_read
+sysTid=1776      binder_ioctl_write_read
+sysTid=1793      futex_wait_queue
+sysTid=1821      futex_wait_queue
+sysTid=1822      futex_wait_queue
+sysTid=1823      futex_wait_queue
+sysTid=1824      futex_wait_queue
+sysTid=1827      futex_wait_queue
+sysTid=1870      binder_ioctl_write_read
+sysTid=1875      binder_ioctl_write_read
+sysTid=1885      futex_wait_queue
+sysTid=1886      futex_wait_queue
+sysTid=1887      do_epoll_wait
+sysTid=1912      do_epoll_wait
+sysTid=1928      binder_ioctl_write_read
+sysTid=1970      binder_ioctl_write_read
+sysTid=2020      binder_ioctl_write_read
+sysTid=2022      binder_ioctl_write_read
+sysTid=2028      futex_wait_queue
+sysTid=2069      binder_ioctl_write_read
+sysTid=2111      binder_ioctl_write_read
+sysTid=2112      binder_ioctl_write_read
+sysTid=2150      futex_wait_queue
+sysTid=2188      binder_ioctl_write_read
+sysTid=2267      binder_ioctl_write_read
+sysTid=2286      futex_wait_queue
+sysTid=2305      futex_wait_queue
+sysTid=2354      futex_wait_queue
+sysTid=2369      binder_ioctl_write_read
+sysTid=2371      futex_wait_queue
+sysTid=2379      futex_wait_queue
+sysTid=2416      futex_wait_queue
+sysTid=2461      binder_ioctl_write_read
+sysTid=2465      binder_ioctl_write_read
+sysTid=2467      binder_ioctl_write_read
+sysTid=2491      futex_wait_queue
+sysTid=2506      futex_wait_queue
+sysTid=2510      futex_wait_queue
+sysTid=2518      binder_ioctl_write_read
+sysTid=2523      binder_ioctl_write_read
+sysTid=2525      0
+sysTid=2526      futex_wait_queue
+sysTid=2527      futex_wait_queue
+sysTid=2548      do_epoll_wait
+sysTid=2549      futex_wait_queue
+sysTid=2584      futex_wait_queue
+sysTid=2619      futex_wait_queue
+sysTid=2645      futex_wait_queue
+sysTid=2649      futex_wait_queue
+sysTid=2665      futex_wait_queue
+sysTid=2668      futex_wait_queue
+sysTid=2669      do_epoll_wait
+
+----- end 729 -----
+
+DurationsV5: 448554,8220,7,1,323,171,191,2046,115,0,0,711,0,0,0,0,12331,8,1,12009,4,1,7509,0,8228
+
+----- dumping ended at 469114

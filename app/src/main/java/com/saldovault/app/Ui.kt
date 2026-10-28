@@ -141,7 +141,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
             LaunchedEffect(message){message?.let { snackbar.showSnackbar(it,actionLabel=if(ar)"إغلاق"else"Dismiss",duration=SnackbarDuration.Long);model.clearMessage() }}
             LaunchedEffect(route){model.clearMessage()}
             LaunchedEffect(dark,ar){activity.updateUiAppearance(dark,ar)}
-            val shortIme=editor==null&&LocalConfiguration.current.screenHeightDp<480&&WindowInsets.ime.getBottom(LocalDensity.current)>0
+            val shortIme=editor==null&&(LocalConfiguration.current.screenHeightDp<480||route=="categories"&&LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE)&&WindowInsets.ime.getBottom(LocalDensity.current)>0
             Scaffold(modifier=Modifier.imePadding(),containerColor=colors.background,
                 snackbarHost={SnackbarHost(snackbar)},
                 topBar={if(!shortIme)TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.3f)72.dp else 56.dp,
@@ -151,7 +151,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                     actions={if(route=="home")IconButton(onClick={editor="entry"}){Icon(Icons.Default.Add,tr("Add entry","إضافة معاملة"),tint=colors.primary)};if(route!="settings")IconButton(onClick={route="settings"}){Icon(Icons.Default.Settings,tr("Settings","الإعدادات"),modifier=Modifier.size(21.dp))}})},
                 bottomBar={if(!shortIme)WalletNavigation(if(route in listOf("home","stats","accounts","more"))route else parentRoute){moreReturn=null;route=it}}
             ) { padding ->
-                Column(Modifier.padding(padding).fillMaxSize().verticalScroll(if(route=="more")moreScroll else pageScroll).padding(horizontal=16.dp,vertical=if(shortIme)4.dp else 12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.padding(padding).fillMaxSize().then(if(route=="categories")Modifier else Modifier.verticalScroll(if(route=="more")moreScroll else pageScroll)).padding(horizontal=16.dp,vertical=if(shortIme){if(route=="categories")0.dp else 4.dp}else 12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
                     if(state.userAccounts().isEmpty()&&route in listOf("home","accounts")){Title(tr("Your money, in balance.","أموالك، في توازن."));Text(tr("Create your first account. Your records stay on this device.","أنشئ حسابك الأول. بياناتك تبقى على هذا الجهاز."));Button(onClick={editor="account"}){Text(tr("Create account","إنشاء حساب"))}}
                     when(route) {
@@ -174,7 +174,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                         val uri=androidx.compose.ui.platform.LocalUriHandler.current
                         TextButton(onClick={uri.openUri("https://www.exchangerate-api.com")}){Text("Rates By Exchange Rate API",fontSize=12.sp)}
                     }
-                    Spacer(Modifier.height(if(route=="home")72.dp else 8.dp))
+                    if(route!="categories")Spacer(Modifier.height(if(route=="home")72.dp else 8.dp))
                 }
             }
             FirstRunSetup(activity,state.setting("language","en")){model.setting("language",it)}
@@ -201,15 +201,15 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
 @Composable internal fun Caption(text:String)=Text(text,fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
 @Composable internal fun Notice(text:String)=SurfaceCard { Text(text,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant) }
 @Composable internal fun SurfaceCard(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit)=Card(shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)}
-@Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1,error:String?=null,leftToRight:Boolean=false,visualTransformation:VisualTransformation=VisualTransformation.None) {
+@Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1,error:String?=null,leftToRight:Boolean=false,visualTransformation:VisualTransformation=VisualTransformation.None,minLines:Int=lines) {
     val keyboard=LocalSoftwareKeyboardController.current
     val errorTarget=remember { BringIntoViewRequester() }
     val fieldTarget=remember { BringIntoViewRequester() }
     var focused by remember { mutableStateOf(false) }
     val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)
-    LaunchedEffect(focused,imeBottom) { if(focused&&imeBottom>0){withFrameNanos { };fieldTarget.bringIntoView()} }
+    LaunchedEffect(focused,imeBottom,value,error) { if(focused&&imeBottom>0&&error==null){withFrameNanos { };fieldTarget.bringIntoView()} }
     LaunchedEffect(error) { if(error!=null){withFrameNanos { };errorTarget.bringIntoView()} }
-    OutlinedTextField(value=value,onValueChange=onChange,label={Text(label)},singleLine=lines==1,minLines=if(imeBottom>0)1 else lines,
+    OutlinedTextField(value=value,onValueChange=onChange,label={Text(label)},singleLine=lines==1,minLines=if(imeBottom>0)1 else minLines,
         maxLines=if(imeBottom>0&&lines>1){if(LocalConfiguration.current.screenHeightDp<480)1 else 2}else Int.MAX_VALUE,
         modifier=Modifier.fillMaxWidth().bringIntoViewRequester(fieldTarget).onFocusChanged { focused=it.isFocused }.semantics { if(error!=null)this.error(error) },textStyle=if(leftToRight)MaterialTheme.typography.bodyLarge.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr)else MaterialTheme.typography.bodyLarge,shape=RoundedCornerShape(10.dp),isError=error!=null,supportingText=if(error!=null)({Text(error,modifier=Modifier.bringIntoViewRequester(errorTarget).semantics { liveRegion=LiveRegionMode.Polite })})else null,
         keyboardOptions=KeyboardOptions(
@@ -233,9 +233,10 @@ private val dateVisualTransformation=VisualTransformation { text->TransformedTex
 
 @Composable internal fun Choice(label:String,value:String,options:List<Pair<String,String>>,onChange:(String)->Unit) {
     val focus=remember { FocusRequester() }
+    val keyboard=LocalSoftwareKeyboardController.current
     var expanded by remember { mutableStateOf(false) }
     val displayValue=options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر")
-    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { focus.requestFocus();expanded=true }.clearAndSetSemantics {
+    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { keyboard?.hide();focus.requestFocus();expanded=true }.clearAndSetSemantics {
         contentDescription=label;stateDescription=displayValue
         this[SemanticsProperties.Text]=listOf(AnnotatedString(label),AnnotatedString(displayValue))
     }) {

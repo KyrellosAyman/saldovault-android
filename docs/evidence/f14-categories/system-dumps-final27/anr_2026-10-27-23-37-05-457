@@ -1,0 +1,167 @@
+Subject: executing service com.android.systemui/.SystemUIService, waited 20322ms
+RssHwmKb: 204340
+RssKb: 204192
+RssAnonKb: 78032
+RssShmemKb: 1280
+VmSwapKb: 0
+
+
+--- CriticalEventLog ---
+capacity: 20
+events <
+  timestamp_ms: 1793133384674
+  half_watchdog <
+    subject: "Blocked in handler on main thread (main) for 15s"
+  >
+>
+events <
+  timestamp_ms: 1793133394224
+  system_server_started <
+  >
+>
+events <
+  timestamp_ms: 1793133413685
+  anr <
+    pid: 1370
+    process: "com.android.phone"
+    process_class: 2
+    subject: "Process ProcessRecord{f9fe091 1370:com.android.phone/1001} failed to complete startup"
+    uid: 1001
+  >
+>
+timestamp_ms: 1793133425258
+window_ms: 300000
+
+----- dumping pid: 1182 at 306018
+proc 1182
+context binder
+  thread 1334: l 10 need_return 0 tr 0
+    outgoing transaction 37925: 0000000000000000 from 1182:1334 to 729:750 code 23 flags 10 pri 0:130 r1 elapsed 496ms
+    transaction complete
+libdebuggerd_client: failed to read status response from tombstoned: Try again
+
+----- Waiting Channels: pid 1182 at 2026-10-27 23:37:01.464971418+0300 -----
+Cmd line: com.android.systemui
+
+sysTid=1182      futex_wait_queue
+sysTid=1185      do_sigtimedwait
+sysTid=1186      pipe_read
+sysTid=1187      do_sys_poll
+sysTid=1188      futex_wait_queue
+sysTid=1189      futex_wait_queue
+sysTid=1190      futex_wait_queue
+sysTid=1191      futex_wait_queue
+sysTid=1192      futex_wait_queue
+sysTid=1201      binder_ioctl_write_read
+sysTid=1202      binder_ioctl_write_read
+sysTid=1205      binder_ioctl_write_read
+sysTid=1219      futex_wait_queue
+sysTid=1224      do_sys_poll
+sysTid=1275      do_epoll_wait
+sysTid=1281      futex_wait_queue
+sysTid=1296      do_epoll_wait
+sysTid=1297      do_epoll_wait
+sysTid=1310      do_epoll_wait
+sysTid=1314      do_epoll_wait
+sysTid=1321      do_epoll_wait
+sysTid=1322      do_epoll_wait
+sysTid=1324      do_epoll_wait
+sysTid=1332      0
+sysTid=1333      binder_ioctl_write_read
+sysTid=1334      binder_ioctl_write_read
+sysTid=1335      futex_wait_queue
+sysTid=1338      do_epoll_wait
+sysTid=1339      futex_wait_queue
+sysTid=1340      futex_wait_queue
+sysTid=1342      do_epoll_wait
+sysTid=1343      do_epoll_wait
+sysTid=1369      binder_ioctl_write_read
+sysTid=1372      binder_ioctl_write_read
+sysTid=1398      futex_wait_queue
+sysTid=1403      do_epoll_wait
+sysTid=1413      do_epoll_wait
+sysTid=1415      do_epoll_wait
+sysTid=1425      futex_wait_queue
+sysTid=1426      do_epoll_wait
+sysTid=1437      do_epoll_wait
+sysTid=1455      futex_wait_queue
+sysTid=1457      do_epoll_wait
+sysTid=1475      do_epoll_wait
+sysTid=1482      binder_ioctl_write_read
+sysTid=1484      do_epoll_wait
+sysTid=1485      do_epoll_wait
+sysTid=1486      do_epoll_wait
+sysTid=1492      do_epoll_wait
+sysTid=1504      binder_ioctl_write_read
+sysTid=1582      do_epoll_wait
+sysTid=1695      do_epoll_wait
+sysTid=1704      do_epoll_wait
+sysTid=1721      do_epoll_wait
+
+----- end 1182 -----
+
+libdebuggerd_client: failed to read status response from tombstoned: Try again
+
+----- Waiting Channels: pid 1182 at 2026-10-27 23:37:13.228267857+0300 -----
+Cmd line: com.android.systemui
+
+sysTid=1182      0
+sysTid=1185      futex_wait_queue
+sysTid=1186      pipe_read
+sysTid=1187      do_sys_poll
+sysTid=1188      futex_wait_queue
+sysTid=1189      futex_wait_queue
+sysTid=1190      futex_wait_queue
+sysTid=1191      futex_wait_queue
+sysTid=1192      futex_wait_queue
+sysTid=1201      binder_ioctl_write_read
+sysTid=1202      binder_ioctl_write_read
+sysTid=1205      binder_ioctl_write_read
+sysTid=1219      futex_wait_queue
+sysTid=1224      do_sys_poll
+sysTid=1275      do_epoll_wait
+sysTid=1281      futex_wait_queue
+sysTid=1296      do_epoll_wait
+sysTid=1297      do_epoll_wait
+sysTid=1310      do_epoll_wait
+sysTid=1314      do_epoll_wait
+sysTid=1321      do_epoll_wait
+sysTid=1322      do_epoll_wait
+sysTid=1324      do_epoll_wait
+sysTid=1332      futex_wait_queue
+sysTid=1333      binder_ioctl_write_read
+sysTid=1334      do_epoll_wait
+sysTid=1335      futex_wait_queue
+sysTid=1338      do_epoll_wait
+sysTid=1339      futex_wait_queue
+sysTid=1340      futex_wait_queue
+sysTid=1342      do_epoll_wait
+sysTid=1343      do_epoll_wait
+sysTid=1369      binder_ioctl_write_read
+sysTid=1372      binder_ioctl_write_read
+sysTid=1398      futex_wait_queue
+sysTid=1403      do_epoll_wait
+sysTid=1413      do_epoll_wait
+sysTid=1415      do_epoll_wait
+sysTid=1425      futex_wait_queue
+sysTid=1426      do_epoll_wait
+sysTid=1437      do_epoll_wait
+sysTid=1455      futex_wait_queue
+sysTid=1457      do_epoll_wait
+sysTid=1475      do_epoll_wait
+sysTid=1482      0
+sysTid=1484      do_epoll_wait
+sysTid=1485      do_epoll_wait
+sysTid=1486      do_epoll_wait
+sysTid=1492      do_epoll_wait
+sysTid=1504      binder_ioctl_write_read
+sysTid=1582      do_epoll_wait
+sysTid=1695      do_epoll_wait
+sysTid=1704      do_epoll_wait
+sysTid=1721      do_epoll_wait
+
+----- end 1182 -----
+
+DurationsV5: 304429,0,0,4821,769,1,1,10514,198,0,0,15,554,0,0,1159,16113,0,2,10670,4,1,0,0,0
+
+----- dumping ended at 321849

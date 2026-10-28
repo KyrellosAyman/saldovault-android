@@ -1,0 +1,193 @@
+Subject: Process ProcessRecord{f9fe091 2008:com.android.phone/1001} failed to complete startup
+RssHwmKb: 149924
+RssKb: 146008
+RssAnonKb: 59608
+RssShmemKb: 896
+VmSwapKb: 0
+
+
+--- CriticalEventLog ---
+capacity: 20
+events <
+  timestamp_ms: 1793133384674
+  half_watchdog <
+    subject: "Blocked in handler on main thread (main) for 15s"
+  >
+>
+events <
+  timestamp_ms: 1793133394224
+  system_server_started <
+  >
+>
+events <
+  timestamp_ms: 1793133413685
+  anr <
+    pid: 1370
+    process: "com.android.phone"
+    process_class: 2
+    subject: "Process ProcessRecord{f9fe091 1370:com.android.phone/1001} failed to complete startup"
+    uid: 1001
+  >
+>
+events <
+  timestamp_ms: 1793133425456
+  anr <
+    pid: 1182
+    process: "com.android.systemui"
+    process_class: 2
+    subject: "executing service com.android.systemui/.SystemUIService, waited 20322ms"
+    uid: 10182
+  >
+>
+events <
+  timestamp_ms: 1793133444040
+  half_watchdog <
+    subject: "Blocked in handler on main thread (main) for 16s, Blocked in handler on ActivityManager (ActivityManager) for 16s"
+  >
+>
+events <
+  timestamp_ms: 1793133449377
+  anr <
+    pid: 1632
+    process: "com.google.android.gms.persistent"
+    process_class: 2
+    subject: "Process ProcessRecord{e9b1bd1 1632:com.google.android.gms.persistent/u0a144} failed to complete startup"
+    uid: 10144
+  >
+>
+events <
+  timestamp_ms: 1793133471347
+  anr <
+    pid: 1795
+    process: "com.android.phone"
+    process_class: 2
+    subject: "Process ProcessRecord{f9fe091 1795:com.android.phone/1001} failed to complete startup"
+    uid: 1001
+  >
+>
+events <
+  timestamp_ms: 1793133473045
+  anr <
+    pid: 1796
+    process: "com.google.android.providers.media.module"
+    process_class: 2
+    subject: "Process ProcessRecord{42546e5 1796:com.google.android.providers.media.module/u0a207} failed to complete startup"
+    uid: 10207
+  >
+>
+events <
+  timestamp_ms: 1793133473070
+  anr <
+    pid: 1679
+    process: "com.google.android.inputmethod.latin"
+    process_class: 2
+    subject: "Process ProcessRecord{7e9fee 1679:com.google.android.inputmethod.latin/u0a154} failed to complete startup"
+    uid: 10154
+  >
+>
+events <
+  timestamp_ms: 1793133474597
+  anr <
+    pid: 1825
+    process: "com.google.android.googlequicksearchbox:interactor"
+    process_class: 2
+    subject: "Process ProcessRecord{68a0579 1825:com.google.android.googlequicksearchbox:interactor/u0a147} failed to complete startup"
+    uid: 10147
+  >
+>
+timestamp_ms: 1793133500992
+window_ms: 300000
+
+----- dumping pid: 2008 at 395684
+proc 2008
+context binder
+  thread 2008: l 10 need_return 0 tr 0
+    outgoing transaction 60629: 0000000000000000 from 2008:2008 to 729:1285 code 1 flags 12 pri 0:120 r1 elapsed 551ms
+    node work 60630: u000074db4fd0b780 c000074dc0fcde510
+    transaction complete
+libdebuggerd_client: failed to read status response from tombstoned: Try again
+
+----- Waiting Channels: pid 2008 at 2026-10-27 23:38:33.136033689+0300 -----
+Cmd line: com.android.phone
+
+sysTid=2008      binder_ioctl_write_read
+sysTid=2010      do_sigtimedwait
+sysTid=2011      pipe_read
+sysTid=2012      futex_wait_queue
+sysTid=2013      futex_wait_queue
+sysTid=2014      futex_wait_queue
+sysTid=2015      futex_wait_queue
+sysTid=2016      futex_wait_queue
+sysTid=2017      binder_ioctl_write_read
+sysTid=2018      binder_ioctl_write_read
+sysTid=2040      futex_wait_queue
+sysTid=2056      do_epoll_wait
+sysTid=2060      0
+sysTid=2066      do_epoll_wait
+sysTid=2067      do_epoll_wait
+sysTid=2068      do_epoll_wait
+sysTid=2070      binder_ioctl_write_read
+sysTid=2075      binder_ioctl_write_read
+sysTid=2081      do_epoll_wait
+sysTid=2090      do_epoll_wait
+sysTid=2091      do_epoll_wait
+sysTid=2095      do_epoll_wait
+sysTid=2097      do_epoll_wait
+sysTid=2098      do_epoll_wait
+sysTid=2107      do_epoll_wait
+sysTid=2119      do_epoll_wait
+sysTid=2176      do_epoll_wait
+sysTid=2227      do_epoll_wait
+sysTid=2228      do_epoll_wait
+sysTid=2229      do_epoll_wait
+sysTid=2230      binder_ioctl_write_read
+sysTid=2232      do_epoll_wait
+sysTid=2235      futex_wait_queue
+
+----- end 2008 -----
+
+libdebuggerd_client: failed to read status response from tombstoned: Try again
+
+----- Waiting Channels: pid 2008 at 2026-10-27 23:38:47.007586923+0300 -----
+Cmd line: com.android.phone
+
+sysTid=2008      0
+sysTid=2010      0
+sysTid=2011      pipe_read
+sysTid=2012      futex_wait_queue
+sysTid=2013      futex_wait_queue
+sysTid=2014      futex_wait_queue
+sysTid=2015      futex_wait_queue
+sysTid=2016      futex_wait_queue
+sysTid=2017      binder_ioctl_write_read
+sysTid=2018      binder_ioctl_write_read
+sysTid=2040      futex_wait_queue
+sysTid=2056      do_epoll_wait
+sysTid=2060      do_epoll_wait
+sysTid=2066      do_epoll_wait
+sysTid=2067      do_epoll_wait
+sysTid=2068      futex_wait_queue
+sysTid=2070      binder_ioctl_write_read
+sysTid=2075      binder_ioctl_write_read
+sysTid=2081      do_epoll_wait
+sysTid=2090      do_epoll_wait
+sysTid=2091      do_epoll_wait
+sysTid=2095      do_epoll_wait
+sysTid=2097      do_epoll_wait
+sysTid=2098      do_epoll_wait
+sysTid=2107      do_epoll_wait
+sysTid=2119      do_epoll_wait
+sysTid=2176      do_epoll_wait
+sysTid=2227      do_epoll_wait
+sysTid=2228      do_epoll_wait
+sysTid=2229      do_epoll_wait
+sysTid=2230      binder_ioctl_write_read
+sysTid=2232      do_epoll_wait
+sysTid=2287      binder_ioctl_write_read
+sysTid=2304      do_epoll_wait
+
+----- end 2008 -----
+
+DurationsV5: 385478,0,1,74,58,264,1,0,53,0,0,0,0,0,0,11480,28942,67,1,17734,4,1,0,0,0
+
+----- dumping ended at 414825

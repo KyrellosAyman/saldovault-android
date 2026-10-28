@@ -19,6 +19,7 @@ PACKAGE = "com.saldovault.app"
 DEVICE = "/dev/input/event13"
 KEYS = {21: 105, 22: 106, 66: 28}
 METHODS = {
+    "categories": "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
     "languages": "mixedRecordsAmountsAndChartUseActualTalkBackOrder",
     "settings": "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
     "credit": "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
@@ -33,7 +34,7 @@ ADB_ENV = None
 
 
 def qa_serial(serial):
-    return (serial.startswith("emulator-") and serial[9:].isdigit()
+    return (re.fullmatch(r"emulator-[0-9]+", serial) is not None
             or re.fullmatch(r"127\.0\.0\.1:[0-9]+", serial) is not None
             and 1024 <= int(serial.rsplit(":", 1)[1]) <= 65535)
 
@@ -63,7 +64,7 @@ def verify_device(hardware, uid, input_name, package):
         raise RuntimeError("Refusing an unverified input device or non-debug app")
 
 
-def adb(*args, data=None, missing_ok=False):
+def guard_boot_identity():
     for retry in range(2):
         try:
             identity = subprocess.run([str(ADB), "-s", SERIAL, "shell", "getprop", "ro.boot.qemu.avd_name"],
@@ -73,6 +74,10 @@ def adb(*args, data=None, missing_ok=False):
             if retry:
                 raise
     verify_boot_identity(identity)
+
+
+def adb(*args, data=None, missing_ok=False):
+    guard_boot_identity()
     result = subprocess.run([str(ADB), "-s", SERIAL, *args], input=data,
                             capture_output=True, timeout=30, env=ADB_ENV)
     if missing_ok and result.returncode and b"No such file" in result.stderr + result.stdout:
@@ -133,14 +138,15 @@ def shortcut(code, control=False):
 
 
 def finish_instrumentation(process, errors):
-    if process.poll() is None:
-        try:
-            # Let the native acknowledgement timeout run its wallet-restoration finally block.
-            process.wait(timeout=60)
-        except subprocess.TimeoutExpired:
-            attempt(errors, "stop QA app after rollback deadline", lambda: adb("shell", "am", "force-stop", PACKAGE))
-            attempt(errors, "terminate owned adb", process.terminate)
-    attempt(errors, "wait owned adb", lambda: process.wait(timeout=10))
+    if process.poll() is not None:
+        return
+    try:
+        process.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        errors.append("Native rollback deadline expired; forced stop cannot prove restoration")
+        attempt(errors, "stop QA app after rollback deadline", lambda: adb("shell", "am", "force-stop", PACKAGE))
+        attempt(errors, "terminate owned adb", process.terminate)
+        attempt(errors, "wait owned adb", lambda: process.wait(timeout=10))
 
 
 def main():
@@ -150,7 +156,7 @@ def main():
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--serial")
     parser.add_argument("--adb-server-port", type=int, help="Already-started owned localhost server; never starts or stops a server")
-    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_Accessibility_API36"])
+    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_Accessibility_API36", "SaldoVault_Categories_API36"])
     parser.add_argument("--phase", choices=METHODS, default="settings")
     args = parser.parse_args()
     SERIAL = args.serial if args.serial is not None else ("emulator-18586" if args.phase == "accounts" else SERIAL)
@@ -165,15 +171,15 @@ def main():
         parser.error("Loopback emulator transport requires an explicit owned --adb-server-port")
     if args.self_test:
         assert all(qa_serial(s) for s in ("emulator-18640", "127.0.0.1:18641"))
-        assert not any(qa_serial(s) for s in ("device", "192.168.0.1:5555", "127.0.0.1:0", "127.0.0.1:65536", "127.0.0.1:18641;id"))
-        for wrong in (b"", AVD.encode() + b"-other", AVD.encode() + b"\nother"):
+        assert not any(qa_serial(s) for s in ("device", "emulator-", "emulator-١٢٣", "192.168.0.1:5555", "localhost:5555", "127.0.0.1:0", "127.0.0.1:65536", "127.0.0.1:18641;id"))
+        for wrong in (b"", b"Other_AVD", AVD.lower().encode(), b"prefix-" + AVD.encode(), AVD.encode() + b"-other", AVD.encode() + b"\nother"):
             try:
                 verify_boot_identity(wrong)
             except RuntimeError:
                 pass
             else:
                 raise AssertionError("Wrong boot identity accepted")
-        verify_boot_identity(AVD.encode() + b"\n")
+        verify_boot_identity(AVD.encode() + b"\r\n")
         valid = [b"ranchu", b"uid=0(root)", b"qwerty2", b"DEBUGGABLE"]
         verify_device(*valid)
         for index, wrong in enumerate((b"physical", b"uid=2000(shell)", b"other-keyboard", b"release")):
@@ -227,7 +233,7 @@ def main():
                     pass
                 else:
                     raise AssertionError("Remote or malformed ADB server accepted")
-        for failure in (subprocess.TimeoutExpired(["identity"],15), subprocess.CalledProcessError(1,["identity"])):
+        for failure in (subprocess.CalledProcessError(1, ["identity"]), subprocess.TimeoutExpired(["identity"], 15)):
             with patch(__name__ + ".subprocess.run", side_effect=failure) as blocked:
                 try:
                     adb("shell", "id")
@@ -246,31 +252,36 @@ def main():
             except RuntimeError:
                 pass
             else:
-                raise AssertionError("Wrong boot identity permitted a key write")
+                raise AssertionError("Wrong identity permitted a key write")
             assert blocked.call_count == 1
-        with patch(__name__ + ".subprocess.run", side_effect=[subprocess.CompletedProcess([],0,AVD.encode()),subprocess.TimeoutExpired(["sendevent"],30)]) as uncertain:
+        mutation = [str(ADB), "-s", SERIAL, "shell", "sendevent", DEVICE, "1", "106", "1"]
+        with patch(__name__ + ".subprocess.run", side_effect=[subprocess.CompletedProcess([], 0, AVD.encode()),
+                subprocess.TimeoutExpired(mutation, 30)]) as failed:
             try:
                 adb("shell", "sendevent", DEVICE, "1", "106", "1")
             except subprocess.TimeoutExpired:
                 pass
             else:
-                raise AssertionError("Uncertain key delivery was not surfaced")
-            assert uncertain.call_count == 2
+                raise AssertionError("Key write timeout was swallowed")
+            assert failed.call_count == 2 and failed.call_args.args[0] == mutation
         with patch(__name__ + ".subprocess.run", side_effect=[subprocess.CompletedProcess([],0,AVD.encode()),subprocess.CompletedProcess([],0,b"probe")]) as routed:
             assert adb("shell", "id") == b"probe"
             assert all(call.kwargs["env"] is ADB_ENV for call in routed.call_args_list)
             assert all(call.args[0][1:3] == ["-s", SERIAL] for call in routed.call_args_list)
-        process=Mock();process.poll.return_value=None
-        with patch(__name__ + ".adb") as stop:
-            errors=[];finish_instrumentation(process,errors)
-            assert not errors and not stop.called and not process.terminate.called
-            assert process.wait.call_args_list[0].kwargs == {"timeout": 60}
-        process=Mock();process.poll.return_value=None
-        process.wait.side_effect=[subprocess.TimeoutExpired(["instrumentation"],60),0]
-        with patch(__name__ + ".adb") as stop:
-            errors=[];finish_instrumentation(process,errors)
-            assert not errors and process.terminate.called
-            stop.assert_called_once_with("shell","am","force-stop",PACKAGE)
+        process = Mock(); process.poll.return_value = None
+        errors = []
+        with patch(__name__ + ".adb") as transport:
+            finish_instrumentation(process, errors)
+            transport.assert_not_called()
+        process.wait.assert_called_once_with(timeout=60)
+        assert not errors
+        process = Mock(); process.poll.return_value = None
+        process.wait.side_effect = [subprocess.TimeoutExpired("native", 60), 0]
+        with patch(__name__ + ".adb") as transport:
+            finish_instrumentation(process, errors)
+            transport.assert_called_once_with("shell", "am", "force-stop", PACKAGE)
+        process.terminate.assert_called_once()
+        assert len(errors) == 1 and "cannot prove restoration" in errors[0]
         calls = []
         def failing_key(code, value):
             calls.append((code, value))
@@ -318,12 +329,13 @@ def main():
     cleanup_errors = []
     adb("shell", "am", "force-stop", PACKAGE)
     with (args.output_dir / "instrumentation.txt").open("wb") as log, (args.output_dir / "kernel-keys.log").open("wb") as kernel:
+        guard_boot_identity()
         process = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "am", "instrument", "-w", "-r",
                                     "-e", "qaRunId", run_id, "-e", "class",
                                     PACKAGE + ".TalkBackKeyboardPhase#" + METHODS[args.phase], PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
                                    stdout=log, stderr=subprocess.STDOUT, env=ADB_ENV)
         trace = None
-        limit = 1800 if args.phase == "accessibility" else 900 if args.phase == "accessibility-secondary-dialogs" else 480 if args.phase in ("credit", "first-launch", "languages", "accessibility-focus", "accessibility-dialogs") else 300
+        limit = 1800 if args.phase == "accessibility" else 900 if args.phase == "accessibility-secondary-dialogs" else 480 if args.phase in ("credit", "first-launch", "languages", "categories", "accessibility-focus", "accessibility-dialogs") else 300
         deadline = time.monotonic() + limit
         trace = None
         try:
@@ -367,7 +379,7 @@ def main():
             attempt(cleanup_errors, "write keyboard", lambda:
                 (args.output_dir / "keyboard.json").write_text(json.dumps({"runId": run_id,
                     "device": DEVICE, "events": events}, indent=2) + "\n", encoding="utf-8"))
-            for suffix in ("result", "focus", "failure", "focus-timeout", "events", "preimage", "guard"):
+            for suffix in ("result", "focus", "failure", "focus-timeout", "events", "preimage", "guard", "wallet"):
                 raw = attempt(cleanup_errors, f"read {suffix}", lambda: adb("exec-out", "run-as", PACKAGE,
                     "cat", f"files/qa03-{run_id}-{suffix}.json", missing_ok=True))
                 if not raw:
@@ -440,6 +452,15 @@ def main():
         assert sum("KEY_LEFTCTRL" in line and "DOWN" in line for line in kernel_lines) == sum(e.get("control", False) for e in events)
         print("TalkBack secondary-dialog focus return passed in all four modes" if args.phase=="accessibility-secondary-dialogs" else "TalkBack nested-dialog focus return passed in all four modes" if args.phase=="accessibility-dialogs" else "TalkBack More-link focus return passed in all four modes" if args.phase == "accessibility-focus"
               else "TalkBack keyboard main-page routes passed in all four modes")
+        return
+    if args.phase == "categories":
+        assert len(result) == 4 and all(r["searchRead"] and r["archiveToggled"] and r["detailsRead"]
+                                      and r["nativeIconChosen"] and r["emojiChosen"]
+                                      and r["cancelledByKeyboard"] and r["focusReturned"] and r["focusTrace"]
+                                      and all(n["movedFromPrevious"] for n in r["focusTrace"]) for r in result)
+        wallet = json.loads((args.output_dir / "wallet.json").read_text(encoding="utf-8"))
+        assert wallet["exactWalletRestored"] and wallet["before"] == wallet["after"]
+        print("TalkBack category search, disclosure and keyboard cancellation passed in all four modes")
         return
     if args.phase == "languages":
         assert len(result) == 4 and all(r["mixedRecordAndSixSignedAmountsRead"] and r["dateFieldValueRead"] and r["chartOrderRead"] and r["walletUnchanged"] and r["focusMoves"] > 0 for r in result)

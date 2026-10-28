@@ -57,6 +57,66 @@ class PortableFeaturesTest {
         repo.dao.document(DocumentRow("chunk:$id:0","voicechunk",JSONObject().put("session",id).put("sequence",0).put("path",file.absolutePath).put("status","done").put("transcript","دفعت 25 euro for coffee").toString()))
         return id to bytes
     }
+    @Test fun supportedPersonalImageFormatsCropStripMetadataAndRecoverWithFreshKey()=runBlocking {
+        val marker="F14 private image metadata"
+        val images=mutableListOf<DocumentRow>()
+        for(format in listOf(Bitmap.CompressFormat.PNG,Bitmap.CompressFormat.JPEG,Bitmap.CompressFormat.WEBP)) {
+            val bitmap=Bitmap.createBitmap(80,40,Bitmap.Config.ARGB_8888)
+            bitmap.eraseColor(android.graphics.Color.RED)
+            android.graphics.Canvas(bitmap).drawRect(20f,0f,60f,40f,android.graphics.Paint().apply { color=android.graphics.Color.BLUE })
+            var input=ByteArrayOutputStream().also { check(bitmap.compress(format,100,it)) }.toByteArray();bitmap.recycle()
+            if(format==Bitmap.CompressFormat.PNG) {
+                val type="tEXt".toByteArray();val text="Comment\u0000$marker".toByteArray()
+                val chunk=ByteArrayOutputStream().also { output->java.io.DataOutputStream(output).use { out->
+                    out.writeInt(text.size);out.write(type);out.write(text)
+                    out.writeInt(java.util.zip.CRC32().apply { update(type);update(text) }.value.toInt())
+                } }.toByteArray()
+                input=input.copyOfRange(0,input.size-12)+chunk+input.copyOfRange(input.size-12,input.size)
+            }else if(format==Bitmap.CompressFormat.JPEG) {
+                val text=marker.toByteArray()
+                val comment=ByteArrayOutputStream().also { output->java.io.DataOutputStream(output).use { out->
+                    out.writeShort(0xfffe);out.writeShort(text.size+2);out.write(text)
+                } }.toByteArray()
+                input=input.copyOfRange(0,2)+comment+input.copyOfRange(2,input.size)
+            }else {
+                fun chunk(type:String,body:ByteArray)=type.toByteArray()+java.nio.ByteBuffer.allocate(4).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(body.size).array()+body+if(body.size%2==1)byteArrayOf(0)else byteArrayOf()
+                val extended=chunk("VP8X",byteArrayOf(4,0,0,0,79,0,0,39,0,0))
+                if(String(input,12,4,Charsets.US_ASCII)=="VP8X")input[20]=(input[20].toInt() or 4).toByte()
+                else input=input.copyOfRange(0,12)+extended+input.copyOfRange(12,input.size)
+                input+=chunk("XMP ","<metadata>$marker</metadata>".toByteArray())
+                java.nio.ByteBuffer.wrap(input,4,4).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(input.size-8)
+            }
+            val bounds=android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds=true }
+            android.graphics.BitmapFactory.decodeByteArray(input,0,input.size,bounds)
+            File(context.filesDir,"qa-f14-image-${format.name}.bin").writeBytes(input)
+            assertTrue("Metadata fixture ${format.name}: ${bounds.outMimeType} ${bounds.outWidth}x${bounds.outHeight}",bounds.outWidth==80&&bounds.outHeight==40)
+            assertTrue(String(input,Charsets.ISO_8859_1).contains(marker))
+            val row=CategoryAssets.prepare(input);CategoryAssets.validate(row);images+=row
+            val bytes=CategoryAssets.bytes(row);assertFalse(String(bytes,Charsets.ISO_8859_1).contains(marker))
+            val decoded=requireNotNull(android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.size))
+            assertEquals(256,decoded.width);assertEquals(256,decoded.height)
+            for(x in listOf(16,128,239)) {
+                assertTrue("Center crop must exclude red source edges",android.graphics.Color.blue(decoded.getPixel(x,128))>240)
+                assertTrue(android.graphics.Color.red(decoded.getPixel(x,128))<20)
+            };decoded.recycle()
+            repo.saveCategory(Category("format-${format.name}","Image ${format.name}","صورة ${format.name}",row.id,"#12AB34",emptyList()),row)
+        }
+        val unchanged=repo.fingerprint()
+        for(input in listOf(ByteArray(CategoryAssets.MAX_INPUT+1),byteArrayOf(1,2,3))) {
+            assertTrue(runCatching { CategoryAssets.prepare(input) }.isFailure);assertEquals(unchanged,repo.fingerprint())
+        }
+        val archive=PortableBackup(context,repo).create(password.toCharArray(),false).also { files+=it }
+        val secondName="image-key-${UUID.randomUUID()}.db"
+        val second=Room.databaseBuilder(context,VaultDatabase::class.java,secondName).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){79})).build()
+        try {
+            val restored=VaultRepository(second);PortableBackup(context,restored).restore(archive,password.toCharArray())
+            assertEquals(repo.snapshot().entries,restored.snapshot().entries)
+            for(row in images)assertArrayEquals(CategoryAssets.bytes(row),CategoryAssets.bytes(requireNotNull(restored.dao.document(row.id))))
+            assertEquals(3,restored.snapshot().categoryRows().count { it.id.startsWith("format-") })
+            second.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)").use { it.moveToFirst() }
+            assertFalse(String(context.getDatabasePath(secondName).readBytes(),Charsets.ISO_8859_1).contains(images.first().payload.take(100)))
+        }finally { second.close();context.deleteDatabase(secondName) }
+    }
     @Test fun personalImageAndOriginalAudioSurvivePortableRestore()=runBlocking {
         val bitmap=Bitmap.createBitmap(40,80,Bitmap.Config.ARGB_8888);bitmap.eraseColor(android.graphics.Color.BLUE)
         val input=ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }.toByteArray();bitmap.recycle()

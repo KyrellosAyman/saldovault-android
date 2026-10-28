@@ -1,0 +1,35 @@
+{
+  "sourceSha256": "7afdf5bc4de2792f06908cdcf625584ba80abedcadd3396c7e69f40f344f19f2",
+  "invocations": [
+    {
+      "args": [
+        "--self-test"
+      ],
+      "exitCode": 0,
+      "stdout": "Keyboard request checks passed\n"
+    },
+    {
+      "args": [
+        "--phase",
+        "categories",
+        "--serial",
+        "127.0.0.1:18681",
+        "--avd",
+        "SaldoVault_Categories_API36",
+        "--self-test"
+      ],
+      "exitCode": 0,
+      "stdout": "Keyboard request checks passed\n"
+    },
+    {
+      "args": [
+        "-O",
+        "scripts/run_talkback_qa.py",
+        "--self-test"
+      ],
+      "exitCode": 1,
+      "expectedRefusal": true,
+      "stderr": "Run without -O: QA assertions are required\n"
+    }
+  ]
+}

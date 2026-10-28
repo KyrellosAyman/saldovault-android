@@ -666,7 +666,7 @@ class AccessibilityDesignTest {
                                 p.y>=0&&p.y+it.size.height<=keyboard.top+1&&
                                 it.boundsInRoot.width+1>=it.size.width&&it.boundsInRoot.height+1>=it.size.height&&!smallTouch(it.touchBoundsInRoot)
                         }
-                if(kind=="entry")ui.onNodeWithText(if(ar)"تفاصيل إضافية"else"More details").performScrollTo().performClick()
+                if(kind in listOf("entry","category"))ui.onNodeWithText(if(ar)"تفاصيل إضافية"else"More details").performScrollTo().performClick()
                 val fields=ui.onAllNodes(hasSetTextAction() and activeRoot).fetchSemanticsNodes().map { it.id }
                 val expected=mapOf("entry" to 4,"correction" to 5,"split" to 5,"account" to 3,"transfer" to 3,"capture" to 1,"category" to 5,"reconcile" to 2,"recurring" to 6,"budgets" to 2,"goals" to 3,"settle" to 4,"transcript" to 2,"split-correction" to 6,"instrument" to 2,"statement" to 4,"rename" to 1,"terms" to 3,"icon-search" to 1,"audit-reversal" to 1,"detail-tags" to 1,"detail-reverse" to 1,"payment-correction" to 1,"timezone" to 1,"split-third" to 6)
                 assertEquals("Editable branch coverage for $kind",expected.getValue(kind),fields.size)
