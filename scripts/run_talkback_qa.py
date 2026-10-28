@@ -26,6 +26,7 @@ METHODS = {
     "credit": "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
     "accounts": "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes",
     "first-launch": "firstLaunchChoicesUseTalkBackKeyboardInFourModes",
+    "languages": "mixedRecordsAmountsAndChartUseActualTalkBackOrder",
     "compact": "compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
     "compact-privacy": "compactPrivacyControlsUseActualTalkBackKeyboardInFourModes",
 }
@@ -67,6 +68,35 @@ def verify_identity(identity):
         raise RuntimeError("Refusing an unverified debug QA emulator")
 
 
+verify_boot_identity = verify_identity
+
+
+def qa_serial(serial):
+    return (serial.startswith("emulator-") and serial[9:].isdigit()
+            or re.fullmatch(r"127\.0\.0\.1:[0-9]+", serial) is not None
+            and 1024 <= int(serial.rsplit(":", 1)[1]) <= 65535)
+
+
+def adb_environment(port):
+    environment = os.environ.copy()
+    if port is not None:
+        if not 1024 <= port <= 65535 or port == 5037:
+            raise ValueError("Use an owned non-default localhost ADB server port")
+        environment["ADB_SERVER_SOCKET"] = f"tcp:127.0.0.1:{port}"
+    socket = environment.get("ADB_SERVER_SOCKET")
+    if socket is not None:
+        if not socket.startswith("tcp:127.0.0.1:") or not qa_serial(socket[4:]) or socket == "tcp:127.0.0.1:5037":
+            raise ValueError("Refusing a remote or default inherited ADB server socket")
+    return environment
+
+
+def verify_device(hardware, uid, input_name, package):
+    if hardware.strip() not in (b"ranchu", b"goldfish") or b"uid=0(root)" not in uid:
+        raise RuntimeError("Root only the dedicated synthetic emulator first")
+    if input_name.strip() != b"qwerty2" or b"DEBUGGABLE" not in package:
+        raise RuntimeError("Refusing an unverified input device or non-debug app")
+
+
 def device_event(device):
     match = re.fullmatch(r"/dev/input/(event[0-9]+)", device)
     if match is None:
@@ -80,11 +110,8 @@ def loopback_endpoint(serial):
 
 
 def server_environment(port):
-    if port is None:
-        return None
-    if not 1024 <= port <= 65535 or port == 5037:
-        raise ValueError("Use an owned local ADB server port1024..65535 other than shared5037")
-    return dict(os.environ, ADB_SERVER_SOCKET=f"tcp:127.0.0.1:{port}")
+    environment = adb_environment(port)
+    return environment if port is not None or "ADB_SERVER_SOCKET" in environment else None
 
 
 def validate_png(raw):
@@ -213,7 +240,7 @@ def main():
     parser.add_argument("--output-dir", type=pathlib.Path)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--serial")
-    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_CompactEntry_API36"])
+    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_CompactEntry_API36"])
     parser.add_argument("--phase", choices=METHODS, default="settings")
     parser.add_argument("--device", default=DEVICE)
     parser.add_argument("--adb-server-port",type=int,help="Existing owned loopback server; caller owns its startup/connect/cleanup")
@@ -424,15 +451,151 @@ def main():
                 invalid[0].pop("startReadWithoutActivation")
             invalid[0][field]=value
             assert not privacy_results_valid(invalid)
+        # Incoming F02 controls, exercised against the merged atomic delivery and rollback grace.
+        assert all(qa_serial(s) for s in ("emulator-18640", "127.0.0.1:18641"))
+        assert not any(qa_serial(s) for s in ("device", "192.168.0.1:5555", "127.0.0.1:0", "127.0.0.1:65536", "127.0.0.1:18641;id"))
+        for wrong in (b"", AVD.encode() + b"-other", AVD.encode() + b"\nother"):
+            try:
+                verify_boot_identity(wrong)
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError("Wrong boot identity accepted")
+        verify_boot_identity(AVD.encode() + b"\n")
+        valid = [b"ranchu", b"uid=0(root)", b"qwerty2", b"DEBUGGABLE"]
+        verify_device(*valid)
+        for index, wrong in enumerate((b"physical", b"uid=2000(shell)", b"other-keyboard", b"release")):
+            values = valid.copy();values[index] = wrong
+            try:
+                verify_device(*values)
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError("Wrong emulator/root/input/app identity accepted")
+        assert request_key({"runId": "r", "sequence": 1, "key": 22}, "r", 0) == 106
+        assert request_key({"runId": "r", "sequence": 2, "key": 66}, "r", 1) == 28
+        assert request_key({"runId": "r", "sequence": 3, "key": 21}, "r", 2) == 105
+        assert request_key({"runId": "r", "sequence": 3, "key": 21, "control": True}, "r", 2) == 105
+        for modifier in ("yes", 1, None):
+            try:
+                request_key({"runId": "r", "sequence": 1, "key": 21, "control": modifier}, "r", 0)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Invalid modifier accepted")
+        assert request_key({"runId": "old"}, "r", 0) is None
+        assert request_key({"runId": "r", "sequence": 1}, "r", 1) is None
+        for seq, code in [(3, 22), (1, 3), (True, 22)]:
+            try:
+                request_key({"runId": "r", "sequence": seq, "key": code}, "r", 0)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Invalid request accepted")
+        errors, visited = [], []
+        attempt(errors, "first", lambda: (_ for _ in ()).throw(ValueError("probe")))
+        attempt(errors, "next", lambda: visited.append("next"))
+        assert len(errors) == 1 and visited == ["next"]
+        from unittest.mock import patch, Mock
+        with patch.dict(os.environ, {}, clear=True):
+            assert adb_environment(5046)["ADB_SERVER_SOCKET"] == "tcp:127.0.0.1:5046"
+            assert "ADB_SERVER_SOCKET" not in os.environ
+            for port in (0, 5037, 65536):
+                try:
+                    adb_environment(port)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("Unowned/default ADB server port accepted")
+        for socket in ("tcp:192.168.0.1:5046", "tcp:127.0.0.1:5037", "tcp:emulator-18640", "tcp:127.0.0.1:5046;id"):
+            with patch.dict(os.environ, {"ADB_SERVER_SOCKET": socket}):
+                try:
+                    adb_environment(None)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("Remote or malformed ADB server accepted")
+        for failure in (subprocess.TimeoutExpired(["identity"],15), subprocess.CalledProcessError(1,["identity"])):
+            with patch(__name__ + ".subprocess.run", side_effect=failure) as blocked:
+                try:
+                    adb("shell", "id")
+                except type(failure):
+                    pass
+                else:
+                    raise AssertionError("Failed boot guard permitted an operation")
+                assert blocked.call_count == 1
+        with patch(__name__ + ".subprocess.run", return_value=subprocess.CompletedProcess([],0,b"other-avd")) as blocked:
+            try:
+                adb("shell", "sendevent", DEVICE, "1", "106", "1")
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError("Wrong boot identity permitted a key write")
+            assert blocked.call_count == 1
+        with patch(__name__ + ".subprocess.run", side_effect=[subprocess.CompletedProcess([],0,AVD.encode()),subprocess.TimeoutExpired(["sendevent"],30)]) as uncertain:
+            try:
+                adb("shell", "sendevent", DEVICE, "1", "106", "1")
+            except subprocess.TimeoutExpired:
+                pass
+            else:
+                raise AssertionError("Uncertain key delivery was not surfaced")
+            assert uncertain.call_count == 2
+        with patch(__name__ + ".subprocess.run", side_effect=[subprocess.CompletedProcess([],0,AVD.encode()),subprocess.CompletedProcess([],0,b"probe")]) as routed:
+            assert adb("shell", "id") == b"probe"
+            assert all(call.kwargs["env"] is ADB_ENV for call in routed.call_args_list)
+            assert all(call.args[0][1:3] == ["-s", SERIAL] for call in routed.call_args_list)
+        process=Mock();process.poll.return_value=None
+        with patch(__name__ + ".adb") as stop:
+            errors=[];finish_instrumentation(process,errors)
+            assert not errors and not stop.called and not process.terminate.called
+            assert process.wait.call_args_list[0].kwargs == {"timeout": 45}
+        process=Mock();process.poll.return_value=None
+        process.wait.side_effect=[subprocess.TimeoutExpired(["instrumentation"],45),0]
+        with patch(__name__ + ".adb") as stop:
+            errors=[];finish_instrumentation(process,errors)
+            assert not errors and process.terminate.called
+            stop.assert_called_once_with("shell","am","force-stop",PACKAGE)
+        calls = []
+        def failing_key(code, value):
+            calls.append((code, value))
+            if value:
+                raise ValueError("primary down failure")
+            if code != 56:
+                raise OSError("secondary release failure")
+        with patch(__name__ + ".key", failing_key), patch(__name__ + ".adb", side_effect=ValueError("primary down failure")):
+            try:
+                shortcut(106)
+            except ValueError as error:
+                assert str(error) == "primary down failure"
+                assert "secondary release failure" in error.__notes__[0]
+            else:
+                raise AssertionError("Primary failure lost")
+        assert calls == [(106, 0), (56, 0)]
+        calls.clear()
+        with patch(__name__ + ".key", failing_key), patch(__name__ + ".adb", side_effect=ValueError("primary down failure")):
+            try:
+                shortcut(105, control=True)
+            except ValueError as error:
+                assert str(error) == "primary down failure"
+                assert "secondary release failure" in error.__notes__[0]
+            else:
+                raise AssertionError("Ctrl shortcut primary failure lost")
+        assert calls == [(105, 0), (56, 0), (29, 0)]
+        assert METHODS["languages"] == "mixedRecordsAmountsAndChartUseActualTalkBackOrder"
         print("Keyboard request checks passed")
         return
     if args.output_dir is None:
         parser.error("--output-dir is required")
-    assert b"uid=0(root)" in adb("shell", "id"), "Root only the dedicated debug AVD first"
-    assert adb("shell","getprop","ro.hardware").strip() in (b"ranchu",b"goldfish")
-    assert adb("shell", "cat", f"/sys/class/input/{event}/device/name").strip() == b"qwerty2"
-    assert b"DEBUGGABLE" in adb("shell", "dumpsys", "package", PACKAGE)
+    hardware = adb("shell", "getprop", "ro.hardware")
+    uid = adb("shell", "id")
+    input_name = adb("shell", "cat", f"/sys/class/input/{event}/device/name")
+    package = adb("shell", "dumpsys", "package", PACKAGE)
+    verify_device(hardware, uid, input_name, package)
     args.output_dir.mkdir(parents=True, exist_ok=False)
+    (args.output_dir / "identity.json").write_text(json.dumps({"serial": SERIAL, "avd": AVD,
+        "serverSocket": (ADB_ENV or os.environ).get("ADB_SERVER_SOCKET"), "hardware": hardware.decode().strip(),
+        "root": True, "debugApp": True, "inputDevice": DEVICE, "inputName": input_name.decode().strip(),
+        "perCommandGuard": "ro.boot.qemu.avd_name exact equality; no operation retries"}, indent=2) + "\n", encoding="utf-8")
     run_id = str(uuid.uuid4())
     events = []
     previous = 0
@@ -442,14 +605,15 @@ def main():
     completion = {"forcedStopFallback": False, "restorationStatus": "awaiting_native_guard"}
     adb("shell", "am", "force-stop", PACKAGE)
     trace = process = None
-    with (args.output_dir / "instrumentation.txt").open("wb") as log, (args.output_dir / "kernel-events.txt").open("wb") as kernel:
+    kernel_name = "kernel-keys.log" if args.phase == "languages" else "kernel-events.txt"
+    with (args.output_dir / "instrumentation.txt").open("wb") as log, (args.output_dir / kernel_name).open("wb") as kernel:
         try:
             trace = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "getevent", "-lt", DEVICE], stdout=kernel, stderr=subprocess.STDOUT,env=ADB_ENV)
             process = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "am", "instrument", "-w", "-r",
                                         "-e", "qaRunId", run_id, "-e", "class",
                                         PACKAGE + ".TalkBackKeyboardPhase#" + METHODS[args.phase], PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
                                        stdout=log, stderr=subprocess.STDOUT,env=ADB_ENV)
-            limit = 480 if args.phase in ("credit", "first-launch", *COMPACT_PHASES) else 300
+            limit = 480 if args.phase in ("credit", "first-launch", "languages", *COMPACT_PHASES) else 300
             deadline = time.monotonic() + limit
             while process.poll() is None:
                 if time.monotonic() > deadline:
@@ -572,6 +736,14 @@ def main():
         kernel = (args.output_dir / "kernel-events.txt").read_text(encoding="utf-8")
         assert "KEY_LEFTALT" in kernel and "KEY_ENTER" in kernel and "EV_KEY" in kernel, "Real kernel key trace is missing"
         print("TalkBack compact capture named controls, Save traversal, Cancel and origin focus passed in four modes; exact wallet restored")
+        return
+    if args.phase == "languages":
+        assert len(result) == 4 and all(r["mixedRecordAndSixSignedAmountsRead"] and r["dateFieldValueRead"] and r["chartOrderRead"] and r["walletUnchanged"] and r["focusMoves"] > 0 for r in result)
+        focus = json.loads((args.output_dir / "focus.json").read_text(encoding="utf-8"))
+        assert focus and all(row["movedFromPrevious"] for row in focus)
+        kernel = (args.output_dir / "kernel-keys.log").read_text(encoding="utf-8")
+        assert sum("KEY_RIGHT" in line.split() and "DOWN" in line.split() for line in kernel.splitlines()) == sum(e["key"] == 22 for e in events)
+        print("TalkBack mixed records, six signed amounts, canonical date field and chart order passed in four modes")
         return
     if args.phase == "first-launch":
         assert len(result) == 4 and all(r["choicesToggledAndSkipped"] and r["settingsGuidanceRead"] and r["focusMoves"] > 0 for r in result)

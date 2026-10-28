@@ -45,7 +45,7 @@ class MainActivity:FragmentActivity() {
     internal var accessSetupBusy by mutableStateOf(false);private set
     internal var permissionRevision by mutableIntStateOf(0);private set
     private var accessStep=-1
-    internal fun updateUiAppearance(dark:Boolean,arabic:Boolean){darkAppearance=dark;arabicAppearance=arabic}
+    internal fun updateUiAppearance(dark:Boolean,arabic:Boolean){darkAppearance=dark;arabicAppearance=arabic;updateNotificationChannelNames(this,arabic)}
     private fun authFailure(e:Exception?=null,cancelled:Boolean=false) { onToken=null;error=googleAuthorizationMessage((e as? ApiException)?.statusCode,cancelled,arabicAppearance) }
     private val authorize=registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         val action=onToken;onToken=null
@@ -134,8 +134,8 @@ class MainActivity:FragmentActivity() {
         // Hide financial content in screenshots, screen sharing and task-switcher previews by default.
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContent { MaterialTheme(colorScheme=vaultColorScheme(darkAppearance),typography=compactTypography(arabicAppearance)) {
-            if(opening)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){CircularProgressIndicator();Spacer(Modifier.height(24.dp));Text("Opening your ledger · جارٍ فتح السجل")}}
-            else if(locked)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){Text("SaldoVault",style=MaterialTheme.typography.headlineLarge);Text("Your private ledger · سجلك المالي الخاص");Spacer(Modifier.height(24.dp));Button(onClick=::unlock){Text("Unlock / فتح")};lockError?.let { Text(it) }}}
+            if(opening)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){CircularProgressIndicator();Spacer(Modifier.height(24.dp));Text(trDeviceMessage(arabicAppearance,"Opening your ledger","جارٍ فتح السجل"))}}
+            else if(locked)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){Text("SaldoVault",style=MaterialTheme.typography.headlineLarge);Text(trDeviceMessage(arabicAppearance,"Your private ledger","سجلك المالي الخاص"));Spacer(Modifier.height(24.dp));Button(onClick=::unlock){Text(trDeviceMessage(arabicAppearance,"Unlock","فتح"))};lockError?.let { Text(it) }}}
             else VaultUi(this)
             error?.let { message->AlertDialog(onDismissRequest={error=null},title={Text("SaldoVault")},text={Text(when(message) {
                 EXPORT_INTERRUPTED->trDeviceMessage(arabicAppearance,"Export interrupted. Export again.","توقّف التصدير. صدّر الملف من جديد.")
@@ -178,9 +178,9 @@ class MainActivity:FragmentActivity() {
         val device=BiometricManager.Authenticators.DEVICE_CREDENTIAL
         if(android.os.Build.VERSION.SDK_INT>=30&&BiometricManager.from(this).canAuthenticate(strong or device)==BiometricManager.BIOMETRIC_SUCCESS) {
             BiometricPrompt(this,ContextCompat.getMainExecutor(this),object:BiometricPrompt.AuthenticationCallback(){override fun onAuthenticationSucceeded(result:BiometricPrompt.AuthenticationResult){locked=false;lockError=null};override fun onAuthenticationError(code:Int,message:CharSequence){lockError=message.toString()}})
-                .authenticate(BiometricPrompt.PromptInfo.Builder().setTitle("Unlock SaldoVault / فتح").setAllowedAuthenticators(strong or device).build())
+                .authenticate(BiometricPrompt.PromptInfo.Builder().setTitle(trDeviceMessage(arabicAppearance,"Unlock SaldoVault","فتح SaldoVault")).setAllowedAuthenticators(strong or device).build())
         }else {
-            @Suppress("DEPRECATION") val intent=getSystemService(KeyguardManager::class.java).createConfirmDeviceCredentialIntent("SaldoVault","Unlock your private ledger / فتح السجل الخاص")
+            @Suppress("DEPRECATION") val intent=getSystemService(KeyguardManager::class.java).createConfirmDeviceCredentialIntent("SaldoVault",trDeviceMessage(arabicAppearance,"Unlock your private ledger","فتح السجل الخاص"))
             if(intent!=null)credential.launch(intent)else lockError=trDeviceMessage(arabicAppearance,"Set a device PIN or biometric lock in Android settings first.","فعّل رمز قفل الهاتف أو البصمة في إعدادات أندرويد أولاً.")
         }
     }
@@ -219,7 +219,7 @@ class MainActivity:FragmentActivity() {
     fun exportFile(bytes:ByteArray,name:String){lifecycleScope.launch { outputBytes=bytes;createBackup.launch(name) }}
     fun exportBackup(bytes:ByteArray)=exportFile(bytes,"SaldoVault-${java.time.LocalDate.now()}.svbackup")
     fun importBackup(action:(ByteArray)->Unit){inputLimit=128*1024*1024+52;inputHandler=action;openBackup.launch(arrayOf("application/octet-stream","*/*"))}
-    fun importCsv(action:(String)->Unit){inputLimit=8*1024*1024;inputHandler={bytes->try { action(java.nio.charset.StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()) }catch(e:java.nio.charset.CharacterCodingException){error="This CSV must use UTF-8 text. Export it as UTF-8 and try again. / يجب حفظ ملف CSV بترميز UTF-8 ثم المحاولة مجددًا."}finally{bytes.fill(0)}};openBackup.launch(arrayOf("text/csv","text/comma-separated-values","text/plain","application/csv","*/*"))}
+    fun importCsv(action:(String)->Unit){inputLimit=8*1024*1024;inputHandler={bytes->try { action(java.nio.charset.StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()) }catch(e:java.nio.charset.CharacterCodingException){error=trDeviceMessage(arabicAppearance,"This CSV must use UTF-8 text. Export it as UTF-8 and try again.","يجب حفظ ملف CSV بترميز UTF-8 ثم المحاولة مجدداً.")}finally{bytes.fill(0)}};openBackup.launch(arrayOf("text/csv","text/comma-separated-values","text/plain","application/csv","*/*"))}
     fun exportArchive(file:java.io.File,zone:java.time.ZoneId){lifecycleScope.launch { outputFile?.delete();outputFile=file;createArchive.launch("SaldoVault-${java.time.LocalDate.now(zone)}.svbackup") }}
     fun importArchive(action:(java.io.File)->Unit){fileHandler=action;openArchive.launch(arrayOf("application/octet-stream","*/*"))}
 }

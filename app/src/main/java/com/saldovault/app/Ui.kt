@@ -49,6 +49,10 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.text.input.ImeAction
@@ -185,7 +189,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
 @Composable internal fun Caption(text:String)=Text(text,fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
 @Composable internal fun Notice(text:String)=SurfaceCard { Text(text,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant) }
 @Composable internal fun SurfaceCard(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit)=Card(shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)}
-@Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1,error:String?=null,leftToRight:Boolean=false) {
+@Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1,error:String?=null,leftToRight:Boolean=false,visualTransformation:VisualTransformation=VisualTransformation.None) {
     val keyboard=LocalSoftwareKeyboardController.current
     val errorTarget=remember { BringIntoViewRequester() }
     val fieldTarget=remember { BringIntoViewRequester() }
@@ -200,9 +204,14 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
             autoCorrectEnabled=if(password)false else null,
             imeAction=if(lines==1)ImeAction.Done else ImeAction.Default),
         keyboardActions=KeyboardActions(onDone={keyboard?.hide()}),
-        visualTransformation=if(password)PasswordVisualTransformation()else androidx.compose.ui.text.input.VisualTransformation.None,
+        visualTransformation=if(password)PasswordVisualTransformation()else visualTransformation,
         colors=OutlinedTextFieldDefaults.colors(focusedTextColor=MaterialTheme.colorScheme.onSurface,unfocusedTextColor=MaterialTheme.colorScheme.onSurface,focusedLabelColor=MaterialTheme.colorScheme.primary,unfocusedLabelColor=MaterialTheme.colorScheme.onSurfaceVariant,cursorColor=MaterialTheme.colorScheme.primary))
 }
+
+// Keep IME input intact: rewriting Arabic digits restarts Gboard's numeric layout.
+private val dateVisualTransformation=VisualTransformation { text->TransformedText(AnnotatedString(Digits.normalize(text.text)),OffsetMapping.Identity) }
+@Composable internal fun DateField(label:String,value:String,onChange:(String)->Unit,error:String?=null)=
+    Field(label,value,onChange,leftToRight=true,error=error,visualTransformation=dateVisualTransformation)
 
 @Composable internal fun Choice(label:String,value:String,options:List<Pair<String,String>>,onChange:(String)->Unit) {
     val focus=remember { FocusRequester() }
@@ -272,7 +281,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     LaunchedEffect(month){day=minOf(day,month.lengthOfMonth())}
     val selectedDay=minOf(day,month.lengthOfMonth());val zone=s.homeZone();val ar=LocalArabic.current
     val main=Currency.valueOf(s.setting("currency","EGP"));val scope=runCatching { RecordsSelection.scope(month,from,through,account) }.getOrNull()
-    val shown=scope?.let { RecordsSelection.select(s.entries,s::tags,month,zone,it,tag,search,if(period=="calendar")selectedDay else null) }
+    val shown=scope?.let { RecordsSelection.select(s.entries,s::tags,month,zone,it,tag,search,if(period=="calendar")selectedDay else null,displayNote={entry->entryDisplayNote(entry,ar)}) }
         .orEmpty().sortedWith(compareByDescending<JournalEntry> { it.occurredAt }.thenBy { it.id })
     val income=report(s,shown,"INCOME",main);val expense=report(s,shown,"EXPENSE",main)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -310,9 +319,9 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
       Field(tr("Search entries","البحث في المعاملات"),search,{search=it})
       TextButton(onClick={filtersExpanded=!filtersExpanded},modifier=Modifier.testTag("records-filters")){Text(if(filtersExpanded)tr("Hide filters","إخفاء الفلاتر")else tr("Filters","الفلاتر"))}
       if(filtersExpanded||scope==null) {
-        Field(tr("From · YYYY-MM-DD","من · سنة-شهر-يوم"),from,{from=it},leftToRight=true)
+        DateField(tr("From · YYYY-MM-DD","من · سنة-شهر-يوم"),from,{from=it})
         Box(Modifier.testTag("records-through-field")) {
-            Field(tr("Through · YYYY-MM-DD","حتى · سنة-شهر-يوم"),through,{through=it},leftToRight=true,error=if(scope==null)tr("Use valid dates, with From on or before Through.","استخدم تواريخ صحيحة، بحيث تكون البداية قبل النهاية أو مساوية لها.")else null)
+            DateField(tr("Through · YYYY-MM-DD","حتى · سنة-شهر-يوم"),through,{through=it},error=if(scope==null)tr("Use valid dates, with From on or before Through.","استخدم تواريخ صحيحة، بحيث تكون البداية قبل النهاية أو مساوية لها.")else null)
         }
         Caption(tr("Blank dates use the selected month's bounds.","التواريخ الفارغة تستخدم بداية الشهر المحدد ونهايته."))
         Choice(tr("Account","الحساب"),account,listOf("" to tr("All accounts","كل الحسابات"))+s.userAccounts().map { it.id to (it.name+" · "+it.currency) }){account=it}
@@ -380,8 +389,8 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
                         Text(s.accounts.first { it.id==p.accountId }.name,style=MaterialTheme.typography.bodyMedium)
                     }
                 }
-                Caption(listOfNotNull(category?.let { categoryName(it,LocalArabic.current) },e.occurredAt.atZone(s.homeZone()).toLocalDate().toString()).joinToString(" · "))
-                Text(if(LocalAmountsHidden.current)tr("Details hidden","التفاصيل مخفية")else e.note.ifBlank { e.kind.name },style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Caption(listOfNotNull(category?.let { categoryName(it,LocalArabic.current) },"\u2066${e.occurredAt.atZone(s.homeZone()).toLocalDate()}\u2069").joinToString(" · "))
+                Text(if(LocalAmountsHidden.current)tr("Details hidden","التفاصيل مخفية")else entryDisplayNote(e,LocalArabic.current),style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
         }
     }

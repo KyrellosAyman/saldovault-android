@@ -53,4 +53,24 @@ class RecordsSelectionTest {
         assertEquals(listOf(boundary),RecordsSelection.select(listOf(boundary),{emptyList()},month,local,RecordsSelection.scope(month),day=31))
         assertTrue(RecordsSelection.select(listOf(boundary),{emptyList()},month,ZoneOffset.UTC,RecordsSelection.scope(month)).isEmpty())
     }
+    @Test fun localizedDisplaySearchKeepsRawNotesTagsAndMatchedReversals() {
+        val original=entries.toList()
+        fun localized(entry:JournalEntry)=if(entry.id=="old")"القيد الأصلي"else entry.note
+        fun search(query:String,tag:String="")=RecordsSelection.select(entries,{tags[it].orEmpty()},month,zone,RecordsSelection.scope(month,"","","a"),tag,query,displayNote=::localized)
+        assertEquals(listOf("old","reverse"),search("الأصلي","work").map { it.id })
+        assertEquals(listOf("old","reverse"),search("Original token","work").map { it.id })
+        assertEquals(listOf("old","reverse","work","salary"),search("WORK").map { it.id })
+        assertTrue(search("الأصلي","Holiday").isEmpty())
+        assertEquals(0L,FinancialReports.total(listOf(a,b,food,income),search("الأصلي"),emptyList(),AccountType.EXPENSE,Currency.EGP).amount.minor)
+        assertEquals(original,entries);assertEquals("Original token",old.note)
+    }
+    @Test fun localizedOriginalSearchRetainsItsInPeriodReversal() {
+        val original=old.copy(occurredAt=at(1).minusSeconds(86400))
+        val correction=old.reversal("correction",at(2)).copy(id="correction",note="Different correction reason")
+        val selected=RecordsSelection.select(listOf(original,correction),{tags[it].orEmpty()},month,zone,RecordsSelection.scope(month),"work","الأصلي",
+            displayNote={if(it.id==original.id)"القيد الأصلي"else it.note})
+        assertEquals(listOf(correction),selected)
+        assertEquals(-1000L,FinancialReports.total(listOf(a,b,food,income),selected,emptyList(),AccountType.EXPENSE,Currency.EGP).amount.minor)
+        assertEquals("Original token",original.note);assertEquals("Different correction reason",correction.note)
+    }
 }

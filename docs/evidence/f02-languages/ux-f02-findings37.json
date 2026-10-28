@@ -1,0 +1,81 @@
+{
+  "at": "2026-10-27T23:24:11.863612+00:00",
+  "ticket": "UX-F02",
+  "stages": "Existing valid native before/after findings and functional fixes are reused in their exact recorded scopes. No further cosmetic product change is justified.",
+  "findings": [
+    {
+      "id": "record-direction",
+      "problem": "RTL paragraph defaults reverse English-first merchant/account runs and ISO components.",
+      "before": "direction-red17-originals/direction/datesAndMixedMerchantsKeepTheirLogicalTokenOrder/ar-dark.png",
+      "after": "direction-green18-originals/direction/datesAndMixedMerchantsKeepTheirLogicalTokenOrder/ar-dark.png",
+      "retainedFix": "Shared content-based typography plus isolated ISO date tokens; original stored note/account strings unchanged.",
+      "proof": [
+        "direction-red17.json",
+        "direction-green18.json",
+        "direction-large23.json",
+        "reader-normal25/result.json",
+        "reader-large25/result.json"
+      ]
+    },
+    {
+      "id": "monthly-label",
+      "problem": "Numeric YearMonth labels do not provide natural localized month names.",
+      "before": "direction-red17-originals/direction/chartMonthLabelsUseTheCurrentLanguage/ar-dark.png",
+      "after": "direction-green18-originals/direction/chartMonthLabelsUseTheCurrentLanguage/ar-dark.png",
+      "retainedFix": "One locale formatter reused by screen and PDF; code/currency/date numeric tokens remain stable.",
+      "proof": [
+        "direction-red17.json",
+        "direction-green18.json",
+        "print-native36-extraction.json"
+      ]
+    },
+    {
+      "id": "inline-error",
+      "problem": "At200% Arabic duplicate-category error loses12/25pixels below its viewport while keyboard is open.",
+      "before": "category-large23-originals/24c0f573-ar-dark-duplicate.png",
+      "after": "category-large24-originals/2a04ce91-ar-dark-duplicate.png",
+      "retainedFix": "Reuse existing bring-into-view behavior for the duplicate message; no validation/writer change.",
+      "proof": [
+        "category-large24.json",
+        "category-normal24.json"
+      ]
+    },
+    {
+      "id": "date-keyboard",
+      "problem": "Arabic-Indic date segments reverse visually; callback normalization also restarts actual Gboard numeric mode.",
+      "before": "arabic-system26/keyboard-english-selected.png",
+      "after": "arabic-system26/keyboard-display-date-typed.png",
+      "retainedFix": "Date-only display transformation with identity offsets, exact raw IME input and existing strict parsers; notes untouched.",
+      "proof": [
+        "date-raw-red31.json",
+        "date-green32.json",
+        "date-large32.json",
+        "arabic-system26/keyboard-acceptance32.json",
+        "wallet-after-keyboard32.json"
+      ]
+    },
+    {
+      "id": "short-landscape-date-label",
+      "problem": "Fixed entry-editor title leaves114pixels of scroll viewport for135pixel Arabic date field at640x320dp/140%; floating label loses21pixels.",
+      "before": "landscape39-originals/direction/direction/dateEntryNormalizesKeyboardDigitsWithoutChangingNotesOrSaving/ar-dark-middle-date.png",
+      "retainedFix": "Reuse existing Editor scrollTitle option for EntryEditor in landscape; date/font/input/writer unchanged.",
+      "verification": "landscape40: date method passes all4modes/20rawpaintcursorcells/12fullfieldandactionbounds; originalstrictoracle unchanged.",
+      "after": "landscape40-originals/direction/direction/dateEntryNormalizesKeyboardDigitsWithoutChangingNotesOrSaving/ar-dark-middle-date.png"
+    }
+  ],
+  "copyReview": [
+    "Localized action/failure guidance uses natural English/Arabic and safe unknown feedback; no raw implementation diagnostics or financial input.",
+    "Generated labels are translated for display; original user notes, account names and immutable financial rows remain intact.",
+    "ISO date format is explicit; Arabic numeric input is preserved and displayed canonically without rewriting the IME value."
+  ],
+  "unchangedDesignInputs": "Existing fonts, icons, palettes and native components. EntryEditor reuses the existing landscape scrollable heading; no dependency or user-facing option added.",
+  "remainingAcceptance": [],
+  "release_authorized": false,
+  "additionalFixtureFinding": {
+    "before": "landscape39-originals/category/e7b1a459-en-dark-duplicate-wait-failure.png",
+    "problem": "Semantic Save click while actual IME leaves zero visible bounds; no financial change, wallet-after-landscape39passes.",
+    "correction": "Dismiss IME and require full action visibility before dispatch; retain original failure.",
+    "followup": "Corrected helper awaits actual typed-field IME before Back; category42 passes all16 cells perviewport with physical Save and exact restoration."
+  },
+  "completionEvidence": "ux-f02-acceptance49.json"
+}

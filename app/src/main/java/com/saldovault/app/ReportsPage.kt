@@ -21,6 +21,10 @@ import com.saldovault.core.*
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.*
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTimeFormatter.ofPattern("LLLL uuuu",Locale.forLanguageTag(if(arabic)"ar"else"en")))
 
 @Composable internal fun ReportsPage(s:VaultState,activity:MainActivity,onEntry:(String)->Unit = {}) {
     var reportKind by rememberSaveable { mutableStateOf("spending") }
@@ -42,7 +46,7 @@ import java.time.*
         if(activeFilters.isNotEmpty())Text(activeFilters.joinToString(" · "),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.testTag("report-active-filters"))
     }
     if(showFilters) {
-        Field(tr("From · YYYY-MM-DD","من · سنة-شهر-يوم"),from,{from=it},leftToRight=true);Field(tr("Through · YYYY-MM-DD","حتى · سنة-شهر-يوم"),through,{through=it},leftToRight=true)
+        DateField(tr("From · YYYY-MM-DD","من · سنة-شهر-يوم"),from,{from=it});DateField(tr("Through · YYYY-MM-DD","حتى · سنة-شهر-يوم"),through,{through=it})
         Choice(tr("Account","الحساب"),account,listOf("" to tr("All accounts","كل الحسابات"))+s.userAccounts().map { it.id to (it.name+" · "+it.currency) }){account=it}
         if(reportKind=="spending")Choice(tr("Category","الفئة"),category,listOf("" to tr("All categories","كل الفئات"))+categoryOptions(s,true)){category=it}
         if(reportKind=="spending"&&tags.isNotEmpty())Choice(tr("Tag","الوسم"),tag,listOf("" to tr("All tags","كل الوسوم"))+tags.map { it to it }){tag=it}
@@ -92,19 +96,19 @@ import java.time.*
     val minimum=minOf(0.0,values.minOrNull()?:0.0);val maximum=maxOf(0.0,values.maxOrNull()?:0.0)
     Caption(tr("Bars start at zero. Refunds can make net spending negative. Exact amounts are shown beside each series.","تبدأ الأعمدة من الصفر. قد تجعل الاستردادات صافي الإنفاق سالباً. تظهر القيم الدقيقة مع كل سلسلة."))
     trend.forEach { (month,inc,spent)->SurfaceCard {
-        Text(month.toString())
+        Text(reportMonthName(month,ar))
         CashflowBar(tr("Income","الدخل"),inc,currency,minimum,maximum,MaterialTheme.colorScheme.secondary)
         CashflowBar(tr("Net spending","صافي الإنفاق"),spent,currency,minimum,maximum,MaterialTheme.colorScheme.error)
     } }
     val title=if(ar)"تقرير SaldoVault"else"SaldoVault report"
     Button(onClick={
-        val lines=mutableListOf(title,"$from — $through",if(ar)"العملة: $currency"else"Currency: $currency",if(complete)""else if(ar)"تحذير: التقرير غير مكتمل"else"Warning: incomplete historical conversion")
+        val lines=mutableListOf(title,"\u2066${scope.from}\u2069 — \u2066${scope.through}\u2069",if(ar)"العملة: $currency"else"Currency: $currency",if(complete)""else if(ar)"تحذير: التقرير غير مكتمل"else"Warning: incomplete historical conversion")
         lines+=if(ar)"الدخل: ${money(income.amount.minor,currency)}"else"Income: ${money(income.amount.minor,currency)}"
         lines+=if(ar)"المصروفات: ${money(expense.amount.minor,currency)}"else"Expenses: ${money(expense.amount.minor,currency)}"
         lines+=data.map { (c,total)->categoryName(c,ar)+": "+money(total.amount.minor,currency) }
-        lines+=trend.map { (month,inc,spent)->month.toString()+" · "+(if(ar)"الدخل: "else"Income: ")+money(inc.amount.minor,currency)+" · "+(if(ar)"الإنفاق: "else"Spending: ")+money(spent.amount.minor,currency) }
+        lines+=trend.map { (month,inc,spent)->reportMonthName(month,ar)+" · "+(if(ar)"الدخل: "else"Income: ")+money(inc.amount.minor,currency)+" · "+(if(ar)"الإنفاق: "else"Spending: ")+money(spent.amount.minor,currency) }
         lines+=if(ar)"تفاصيل المعاملات"else"Transaction details"
-        selected.forEach { e->lines+=e.occurredAt.atZone(s.homeZone()).toLocalDate().toString()+" · "+e.note;e.postings.filter { p->s.userAccounts().any { it.id==p.accountId } }.forEach { p->lines+=(s.accounts.first { it.id==p.accountId }.name+": "+money(p.signedMinor,p.currency)) } }
+        selected.forEach { e->lines+="\u2066${e.occurredAt.atZone(s.homeZone()).toLocalDate()}\u2069 · "+entryDisplayNote(e,ar);e.postings.filter { p->s.userAccounts().any { it.id==p.accountId } }.forEach { p->lines+=(s.accounts.first { it.id==p.accountId }.name+": "+money(p.signedMinor,p.currency)) } }
         activity.printReport(title,lines,ar)
     }){Text(tr("Print / save report as PDF","طباعة / حفظ التقرير PDF"))}
     Title(tr("Transactions in this report","المعاملات في هذا التقرير"))

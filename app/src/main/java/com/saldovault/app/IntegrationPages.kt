@@ -23,9 +23,9 @@ import kotlinx.coroutines.withContext
     Field(tr("Bank sender ID · exact name","مصدر البنك · الاسم كما يظهر"),sender,{sender=it})
     Button(onClick={model.execute { require(sender.isNotBlank());model.repo.dao.document(DocumentRow("sender:"+com.saldovault.core.FinancialParser.fingerprint(sender),"sender",JSONObject().put("sender",sender.trim()).put("enabled",true).toString())) };sender=""}){Text(tr("Enable sender","تفعيل المصدر"))}
     s.docs("sender").forEach { row -> val j=JSONObject(row.payload);SurfaceCard { Text(j.getString("sender"));TextButton(onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Disable sender","إيقاف المصدر"))} } }
-    Button(onClick={model.execute { val count=CaptureService(model.repo).importEnabledMessages(activity);model.report("$count message candidates processed from enabled senders in the last 30 days.") }}){Text(tr("Import last 30 days · enabled senders","استيراد آخر ٣٠ يوماً · المصادر المفعلة"))}
+    Button(onClick={model.execute { val count=CaptureService(model.repo).importEnabledMessages(activity);model.report("Messages processed from enabled senders in the last 30 days: $count.","الرسائل التي تمت معالجتها من المصادر المفعلة خلال آخر ٣٠ يوماً: $count.") }}){Text(tr("Import last 30 days · enabled senders","استيراد آخر ٣٠ يوماً · المصادر المفعلة"))}
     s.docs("smsTemplate").forEach { row->val j=JSONObject(row.payload);SurfaceCard { Text(j.getString("sender"));Caption((s.accounts.firstOrNull { it.id==j.getString("account") }?.name?:tr("Account unavailable","الحساب غير متاح"))+" · "+j.getString("currency"));Row { Switch(checked=j.optBoolean("enabled"),onCheckedChange={ enabled->model.execute { model.repo.dao.document(row.copy(payload=j.put("enabled",enabled).toString())) } });Text(tr("Automatic recognition","التعرف التلقائي")) } } }
-    s.documents.firstOrNull { it.id=="setting:captureAttention" }?.let { Notice(it.payload) }
+    s.documents.firstOrNull { it.id=="setting:captureAttention"&&it.payload.isNotBlank() }?.let { Notice(tr("A financial message could not be processed. Check the source message before entering it manually.","تعذرت معالجة رسالة مالية. راجع الرسالة الأصلية قبل إدخالها يدوياً.")) }
     Caption(tr("Card suffixes and currencies are mapped when creating accounts. Unclear cards, amounts or categories stay in Review.","تُربط أرقام البطاقة والعملات عند إنشاء الحساب. البطاقات أو المبالغ أو الفئات غير الواضحة تظل للمراجعة."))
 }
 @Composable fun BackupPage(s:VaultState,model:VaultModel,activity:MainActivity) {
@@ -37,7 +37,7 @@ import kotlinx.coroutines.withContext
     var selected by remember { mutableStateOf<Pair<ReviewedDriveCopy,String>?>(null) }
     var localConfirmation by remember { mutableStateOf(false) }
     var restart by remember { mutableStateOf<PendingDriveBackup?>(null) }
-    val arabic=LocalArabic.current
+    val arabic by rememberUpdatedState(LocalArabic.current)
     fun valid():Boolean { secretError=recoverySecretError(password,arabic);return secretError==null }
     fun connectedDrive(expected:BackupPrivacy?=null,action:(String,BackupPrivacy)->Unit) { model.execute {
         val privacy=expected?:model.repo.backupPrivacy();privacy.requireDriveConnection();model.repo.guardBackupPrivacy(privacy)
@@ -62,7 +62,7 @@ import kotlinx.coroutines.withContext
             model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("driveConnected","true") };model.reviewBackup(null)
             if(!resumed)try { DriveBackup(model.repo).retain(token,id,privacy=privacy);model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("backupRetentionError","") } }catch(e:kotlinx.coroutines.CancellationException){throw e}catch(e:BackupPrivacyChanged){throw e}catch(e:Exception){model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("backupRetentionError",e.message?:"Older copies were preserved") } }
             model.repo.guardBackupPrivacy(privacy)
-            model.report(if(arabic)"تم التحقق من النسخة وحفظها في Drive."else"Backup verified and saved to Drive.")
+            model.report("Backup verified and saved to Drive.","تم التحقق من النسخة وحفظها في Drive.")
         }
     }
     SurfaceCard {
@@ -73,7 +73,7 @@ import kotlinx.coroutines.withContext
             files.folder(token,privacy);model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("driveConnected","true") };model.reviewBackup(files.pending(token))
         } }}){Text(if(s.setting("driveConnected","false")=="true")tr("Reconnect Google Drive","إعادة ربط Google Drive")else tr("Connect Google Drive","ربط Google Drive"))}
         Caption(tr("Last backup: ","آخر نسخة: ")+s.setting("backupLastSuccess","").takeIf { it.isNotBlank() }.orEmpty().ifEmpty { tr("None","لا يوجد") })
-        s.setting("backupLastError","").takeIf { it.isNotBlank() }?.let { Caption(when(it) { BACKUP_SECRET_UNAVAILABLE->tr("Scheduled backup is off. Enter your recovery secret and enable it again.","النسخ المجدول متوقف. اكتب سر الاستعادة وفعّله من جديد.");BACKUP_SCHEDULE_INTERRUPTED->tr("Scheduled backup was interrupted. Review the schedule and enable it again.","توقف النسخ المجدول. راجع الجدول وفعّله من جديد.");restoreCompleteMessage(false),restoreCompleteMessage(true)->restoreCompleteMessage(arabic);else->it }) }
+        s.setting("backupLastError","").takeIf { it.isNotBlank() }?.let { Caption(backupStatusMessage(it,arabic)) }
     }
     if(backupRun!=BackupRun.IDLE) {
         Caption(if(backupRun==BackupRun.STOPPING)tr("Stopping backup…","جارٍ إيقاف النسخ…")else tr("Backing up…","جارٍ النسخ…"))
@@ -127,7 +127,7 @@ import kotlinx.coroutines.withContext
         Field(tr("Time · HH:mm · ","الوقت · ساعة:دقيقة · ")+timeZoneLabel(scheduleZone,arabic),time,{time=it})
         Field(tr("Every N periods","كل عدد من الفترات"),every,{every=it},numeric=true)
         if(frequency=="monthly")Field(tr("Day of month","اليوم من الشهر"),day,{day=it},numeric=true)
-        if(frequency=="weekly")Choice(tr("Weekday · Monday=1","اليوم · الاثنين=١"),weekday,(1..7).map { it.toString() to DayOfWeek.of(it).name }){weekday=it}
+        if(frequency=="weekly")Choice(tr("Weekday","اليوم"),weekday,(1..7).map { it.toString() to DayOfWeek.of(it).getDisplayName(java.time.format.TextStyle.FULL,java.util.Locale.forLanguageTag(if(arabic)"ar"else"en")) }){weekday=it}
         SettingToggle(tr("Wi-Fi only","واي فاي فقط"),checked=wifi){wifi=it}
         Button(onClick={if(valid())connectedDrive { token,privacy->model.execute {
             DriveFiles(activity.applicationContext,model.repo).folder(token,privacy)
@@ -135,9 +135,9 @@ import kotlinx.coroutines.withContext
             try { BackupSchedule.enable(activity.applicationContext,model.repo,time=time,unit=frequency,every=n,weekday=weekday.toInt(),day=day.toInt(),wifi=wifi,password=password.toCharArray(),privacy=privacy) }
             catch(e:IllegalArgumentException){if(e is DriveAccountChanged||e is BackupPrivacyChanged)throw e;throw IllegalArgumentException(if(arabic)"تحقق من وقت النسخ والتكرار واليوم."else"Check the backup time, interval and day.",e)}
         } }}){Text(tr("Enable scheduled backup","تفعيل النسخ المجدول"))}
-        TextButton(colors=readableTextButtonColors(),enabled=scheduled&&!LocalBusy.current,onClick={model.execute(failureMessage={if(arabic)"تعذر إيقاف النسخ المجدول. حاول مجدداً."else"Could not disable scheduled backup. Try again."}) { BackupSchedule.disable(activity.applicationContext,model.repo) }}){Text(if(scheduled)tr("Disable scheduled backup","إيقاف النسخ المجدول")else tr("Scheduled backup is off","النسخ المجدول متوقف"))}
+        TextButton(colors=readableTextButtonColors(),enabled=scheduled&&!LocalBusy.current,onClick={model.execute(failureMessage={_,currentArabic->if(currentArabic)"تعذر إيقاف النسخ المجدول. حاول مجدداً."else"Could not disable scheduled backup. Try again."}) { BackupSchedule.disable(activity.applicationContext,model.repo) }}){Text(if(scheduled)tr("Disable scheduled backup","إيقاف النسخ المجدول")else tr("Scheduled backup is off","النسخ المجدول متوقف"))}
         Caption(tr("Android may delay background work. Failed uploads preserve existing copies.","قد يؤخر أندرويد النسخ بالخلفية. لا تحذف المحاولات الفاشلة النسخ المحفوظة."))
-        s.setting("backupRetentionError","").takeIf { it.isNotBlank() }?.let { Caption(it) }
+        s.setting("backupRetentionError","").takeIf { it.isNotBlank() }?.let { Caption(backupStatusMessage(it,arabic,retention=true)) }
     }
     HelpDetails(tr("Import & export","الاستيراد والتصدير")) {
         OutlinedButton(onClick={model.execute { val snapshot=model.repo.snapshot();activity.exportFile(com.saldovault.core.LedgerCsv.export(snapshot.entries,snapshot.accounts.map { it.domain() }.associateBy { it.id }).toByteArray(),"SaldoVault-ledger.csv") }}){Text(tr("Export ledger CSV","تصدير السجل بصيغة CSV"))}
