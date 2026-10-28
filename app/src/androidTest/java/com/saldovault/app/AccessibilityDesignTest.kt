@@ -902,6 +902,16 @@ class AccessibilityDesignTest {
         fun reveal(id:Int,unmerged:Boolean):SemanticsNodeInteraction {
             val target=ui.onNode(SemanticsMatcher("node $id") { it.id==id },useUnmergedTree=unmerged)
             val node=target.fetchSemanticsNode()
+            val categoryItem=generateSequence(node){it.parent}.mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag) }
+                .firstOrNull { it.startsWith("category-row-") }
+            if(categoryItem!=null) {
+                // Lazy prefetch nodes have semantics before their row is placed.
+                val index=ui.onNodeWithTag("category-list").fetchSemanticsNode()
+                    .config[SemanticsProperties.IndexForKey](categoryItem.removePrefix("category-row-"))
+                check(index>=0)
+                ui.onNodeWithTag("category-list").performScrollToIndex(index)
+                target.performScrollTo()
+            }
             if((node.boundsInRoot.isEmpty||node.boundsInRoot.width+1<node.size.width||node.boundsInRoot.height+1<node.size.height)&&
                 generateSequence(node.parent){it.parent}.any { it.config.contains(SemanticsActions.ScrollBy) })target.performScrollTo()
             return target.assertIsDisplayed()
@@ -951,7 +961,7 @@ class AccessibilityDesignTest {
             }
             }catch(failure:Throwable) {
                 runCatching {
-                    java.io.File(evidenceDir,"layout-failure-$page.txt").writeText(ui.onAllNodes(isRoot(),useUnmergedTree=true).printToString(maxDepth=40))
+                    java.io.File(evidenceDir,"layout-failure-${page.lowercase().replace(Regex("[^a-z0-9]+"),"-")}.txt").writeText(ui.onAllNodes(isRoot(),useUnmergedTree=true).printToString(maxDepth=40))
                     capture("layout-failure-"+page.lowercase().replace(Regex("[^a-z0-9]+"),"-"))
                 }.exceptionOrNull()?.let(failure::addSuppressed)
                 throw failure

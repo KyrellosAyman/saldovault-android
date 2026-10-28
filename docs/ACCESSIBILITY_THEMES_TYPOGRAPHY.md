@@ -1,5 +1,20 @@
 # Accessibility, themes and typography
 
+F03 is verified in its recorded API36/x86_64 debug emulator scope. All five tickets are verified, including the retained historical QA-03 scope. [Final acceptance247](evidence/accessibility/acceptance247.json) binds the current merged main861 production and qualified earlier matrices; it does not make every earlier case a current-build rerun.
+
+| Acceptance area | Evidence and limits |
+| --- | --- |
+| Reader journeys | Source192 primary205 traverses all15 bodies in four modes with2024 evdev shortcuts; secondary206 covers three nested/parent journeys with800. Current More232 and Rates245 each pass four enlarged modes with exact full-wallet restoration. Rates245 traverses the populated FX body and returns focus to its opener. |
+| Typography and actions | Acceptance169 retains normal/140/200 and compact/landscape scope. Current243 passes60 compact200 page/mode views,1124 text and680 touch measurements.235 passes180 real-IME landscape editor records. |
+| Contrast and native states | Acceptance227 retains unchanged-test contrast corrections. Current236–240 verify selected native OS touches, geometric focus, system-theme recreation,16 custom chart cases and unavailable actions in EN/AR light/dark. Original stored category colors remain intact. |
+| Build checks | Fresh230 executes226 JVM cases; current244 lint has0errors21warnings.231 checks unsigned ARM/x86 consumer size, matching assets and11 ELF libraries per ABI with ZIP/ELF16KB alignment. Packaging is not runtime qualification. |
+
+All completed current fixtures restore the exact full wallet441e8bce… and device settings. Failed controls,234 lazy-prefetch/export failure and233 host acknowledgement timeout remain retained.245 repeats the same reader/controller and deadlines after builds; the timeout's cause remains unestablished. Physical/ARM/acoustic, signing/minified runtime and independent whole-app release gates remain open. No Docker was used.
+
+The chronological working record below preserves earlier pending states and their original source scopes. Current reader endpoint is127.0.0.1:18661 through owned ADB5041; the earlier console serial identifies the same dedicated AVD.
+
+## Historical working record
+
 Work starts from `bad057c6` in `feature/accessibility-themes-typography`.
 The dedicated synthetic device is `SaldoVault_Accessibility_API36`, serial
 `emulator-18660`, API 36/x86_64, 540×1200 at 210 dpi, software graphics.
@@ -380,3 +395,6 @@ A11Y02 is verified in its stated API36/debug scope: current156 matrix15717/17 pl
 A11Y03 acceptance188 records16 native chart cases, real system-theme recreation with editor drafts and expanded choices, and focused shared-control contrast at200% in EN/AR light/dark. Three unchanged-test pairs demonstrate the actual-background caller fix, saveable Choice expansion and neutral Cancel foreground. Fresh palette185 executes3 app and2 core JVM cases. Chart175 native pass is retained with its export error and verified complete recovery. UX185 establishes missing geometric focus cues; unavailable actions and final current-source regression remain pending.
 
 Acceptance227 supersedes the earlier shared-focus scope with default popup coverage:212 reproduces4.498809:1 in both normal-font light-language cases;213 darkens only the light primary/inverse tone by two RGB levels, and exact unchanged-test214 passes at4.634059:1. Current disabled, focused, error and selected checks pass.221 proves actual keyboard radio activation;225 adds OS DOWN/UP with full native48dp and measured keyboard clearance at normal/200% compact, then reopens to verify selection.216 direct-coordinate failure remains retained without a successful-pointer claim;222 catches a lookup collision with the editable Wallet query, fixed in224. Producer APK stays bit-identical through these test-only changes. Quality218 freshly passes222 JVM cases; lint2260errors21warnings. Consumer219 repeats both-ABI size/16KB/asset checks. Primary2054/4 and enlarged secondary2064/4 pass2024/800 real keys on192. More207 retains an EN/light event timeout, reproduced210 after saved viewport; the bounded backward-search candidate still needs live verification. Incoming main861c06ca must be integrated before final F03 acceptance.
+
+
+Combined main861 integrates in6c7a6374. Source review228 finds no blocker;229 builds current debug/test.230 freshly executes226 JVM cases (65 app,161 core), zero failures/skips, lint0errors21warnings.242 changes only the native survey: place prefetched category rows by their existing lazy key before strict display/48dp measurement;234 original missing-placement and export-name failures stay retained with14 byte-checked recovered originals.241 compiler failure (IndexForKey is a property) is retained before242.244 freshly checks revised native-source lint0errors21warnings and controller self-test.231 unsigned R8 ARM/x86 packaging passes asset equality, size and11 ELF/ABI with ZIP16KB checks.232 real More return passes four enlarged modes,175 evdev shortcuts, three retained-viewport backward witnesses and exact wallet441.233 rates-only native body slice stops at host acknowledgement42; all42 keys and the eventual exact acknowledgement remain recorded, and the cause is not established. Full wallet and host settings restore. An idle repeat and the current native queue remain pending.

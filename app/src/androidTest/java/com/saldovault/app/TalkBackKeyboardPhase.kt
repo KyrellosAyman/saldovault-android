@@ -81,9 +81,10 @@ class TalkBackKeyboardPhase {
     }
     @Test fun allMainPagesHaveNamedKeyboardRoutesInFourModes()=auditMainPages(false)
     @Test fun moreBackRestoresReaderFocusInFourModes()=auditMainPages(true)
+    @Test fun ratesBodyAndBackUseActualReaderInFourModes()=auditMainPages(false,ratesOnly=true)
     @Test fun nestedDialogReaderFocusReturnsInFourModes()=auditMainPages(false,true)
     @Test fun secondaryDialogReaderFocusReturnsInFourModes()=auditMainPages(false,true,true)
-    private fun auditMainPages(focusOnly:Boolean,dialogsOnly:Boolean=false,secondaryDialogs:Boolean=false) {
+    private fun auditMainPages(focusOnly:Boolean,dialogsOnly:Boolean=false,secondaryDialogs:Boolean=false,ratesOnly:Boolean=false) {
         check(Build.HARDWARE in listOf("ranchu", "goldfish"))
         check(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
         automation = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
@@ -107,6 +108,8 @@ class TalkBackKeyboardPhase {
         val budgetId=if(secondaryDialogs)"a11y-reader-budget:$runId" else null
         if(budgetId!=null)check(runBlocking { repo.dao.document(budgetId) }==null&&ledger.docs("budgets").isEmpty())
         var createdBudget=false
+        val fxId=if(ratesOnly)"a11y-reader-fx:$runId"else null
+        if(fxId!=null)check(runBlocking { repo.dao.document(fxId) }==null)
         val preimage=JSONObject().put("fingerprint",before)
             .put("ownedBudgetId",budgetId)
             .put("accounts",org.json.JSONArray(ledger.accounts.sortedBy { it.id }.map { a->JSONObject()
@@ -182,6 +185,12 @@ class TalkBackKeyboardPhase {
             error("Reader did not traverse $page to its final navigation tab")
         }
         try {
+            if(fxId!=null)runBlocking {
+                val now=java.time.Instant.now()
+                val quote=FxSnapshot(fxId,"Accessibility integration fixture",now,now,null,mapOf(
+                    Currency.USD to java.math.BigDecimal.ONE,Currency.EGP to java.math.BigDecimal("50"),Currency.EUR to java.math.BigDecimal("0.92")))
+                repo.dao.document(com.saldovault.app.data.DocumentRow(fxId,"fx",JsonCodec.fx(quote).toString()))
+            }
             if(budgetId!=null)runBlocking {
                 com.saldovault.app.integration.SavingsPlans(repo).budget(budgetId,"Accessibility reader budget",Money(100000,Currency.EGP),"survey-egp","food")
                 createdBudget=true
@@ -225,7 +234,7 @@ class TalkBackKeyboardPhase {
                     "Read-only bank messages" to "رسائل البنك للقراءة فقط", "Recurring expenses" to "المصروفات المتكررة",
                     "Categories & icons" to "الفئات والأيقونات", "Budgets" to "الميزانيات", "Savings goals" to "أهداف الادخار",
                     "Currencies & rates" to "العملات وأسعار الصرف", "Backup & restore" to "النسخ والاستعادة",
-                    "Corrections & history" to "التصحيح والتاريخ", "Settings" to "الإعدادات").filter { !dialogsOnly&&(!focusOnly||it.first in listOf("Voice diary","Settings")) }) {
+                    "Corrections & history" to "التصحيح والتاريخ", "Settings" to "الإعدادات").filter { !dialogsOnly&&(!focusOnly||it.first in listOf("Voice diary","Settings"))&&(!ratesOnly||it.first=="Currencies & rates") }) {
                     val label = if (ar) arabic else en
                     keyboardTo(label,textOnly=true)
                     val opener=focus()?.toString()
@@ -267,7 +276,7 @@ class TalkBackKeyboardPhase {
                     java.io.File(context.filesDir,"qa03-$runId-focus.json").writeText(pages.toString(2))
                 }
                 val primaryPages=org.json.JSONArray()
-                if(!focusOnly&&!dialogsOnly)for (pair in listOf("Records" to "السجل", "Statistics" to "الإحصائيات", "Accounts" to "الحسابات", "More" to "المزيد")) {
+                if(!focusOnly&&!dialogsOnly&&!ratesOnly)for (pair in listOf("Records" to "السجل", "Statistics" to "الإحصائيات", "Accounts" to "الحسابات", "More" to "المزيد")) {
                     val label=if(ar)pair.second else pair.first
                     click(label)
                     waitFor("Selected tab state missing: $label") { find(automation.rootInActiveWindow){it.isSelected&&named(it,label)}!=null }
@@ -276,7 +285,7 @@ class TalkBackKeyboardPhase {
                         .put("selectionNode",selected).put("readerTrace",readPage(pair.first,more)))
                 }
                 val dialogs=org.json.JSONArray()
-                if(!focusOnly&&!secondaryDialogs) {
+                if(!focusOnly&&!secondaryDialogs&&!ratesOnly) {
                     click(if(ar)"الحسابات"else"Accounts")
                     val add=if(ar)"إضافة حساب"else"Add account"
                     click(add)
@@ -391,13 +400,14 @@ class TalkBackKeyboardPhase {
                         .put("parentReturn",methodReturn).put("cancelFocusReturned",true).put("cancelReturn",focus()?.toString()))
                 }
                 results.put(JSONObject().put("language", if (ar) "ar" else "en").put("theme", theme)
-                    .put("pages", pages).put("primaryPages",primaryPages).put("dialogs",dialogs).put("secondaryDialogs",secondary).put("keyboardRoutes", if(dialogsOnly)0 else if(focusOnly)2 else 15).put("fontScale", context.resources.configuration.fontScale))
+                    .put("pages", pages).put("primaryPages",primaryPages).put("dialogs",dialogs).put("secondaryDialogs",secondary).put("keyboardRoutes", if(ratesOnly)1 else if(dialogsOnly)0 else if(focusOnly)2 else 15).put("fontScale", context.resources.configuration.fontScale))
                 java.io.File(context.filesDir, "qa03-$runId-result.json").writeText(results.toString(2))
             }
         } finally {
             try { runBlocking {
                 repo.db.withTransaction {
                     if(createdBudget)repo.dao.deleteDocument(checkNotNull(budgetId))
+                    if(fxId!=null)repo.dao.deleteDocument(fxId)
                     for ((key, row) in settings) if (row == null) repo.dao.deleteDocument("setting:$key") else repo.dao.document(row)
                 }
                 val after=repo.fingerprint()

@@ -19,6 +19,7 @@ PACKAGE = "com.saldovault.app"
 DEVICE = "/dev/input/event13"
 KEYS = {21: 105, 22: 106, 66: 28}
 METHODS = {
+    "accessibility-rates": "ratesBodyAndBackUseActualReaderInFourModes",
     "fx": "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes",
     "categories": "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
     "languages": "mixedRecordsAmountsAndChartUseActualTalkBackOrder",
@@ -319,7 +320,7 @@ def main():
     package = adb("shell", "dumpsys", "package", PACKAGE)
     verify_device(hardware, uid, input_name, package)
     # Shared-host evdev latency is measured separately from each native 45s acknowledgement guard.
-    limit = 3600 if args.phase == "accessibility" else 1800 if args.phase == "accessibility-secondary-dialogs" else 480 if args.phase in ("credit", "first-launch", "languages", "categories", "accessibility-focus", "accessibility-dialogs") else 300
+    limit = 3600 if args.phase == "accessibility" else 1800 if args.phase == "accessibility-secondary-dialogs" else 480 if args.phase in ("credit", "first-launch", "languages", "categories", "accessibility-focus", "accessibility-dialogs", "accessibility-rates") else 300
     args.output_dir.mkdir(parents=True, exist_ok=False)
     (args.output_dir / "identity.json").write_text(json.dumps({"serial": SERIAL, "avd": AVD,
         "serverSocket": ADB_ENV.get("ADB_SERVER_SOCKET"), "phase": args.phase, "limitSeconds": limit, "hardware": hardware.decode().strip(),
@@ -422,16 +423,18 @@ def main():
     assert {(r["language"], r["theme"]) for r in result} == {
         (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
     if args.phase.startswith("accessibility"):
-        assert len(screenshots)=={"accessibility":44,"accessibility-focus":8,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
+        assert len(screenshots)=={"accessibility-rates":4,"accessibility":44,"accessibility-focus":8,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
         assert all((args.output_dir/name).read_bytes().startswith(b"\x89PNG\r\n\x1a\n") for name in screenshots)
         guard=json.loads((args.output_dir / "guard.json").read_text(encoding="utf-8"))
         assert guard["before"] == guard["after"] and guard["walletUnchanged"]
         assert json.loads((args.output_dir / "events.json").read_text(encoding="utf-8"))["dropped"] == 0
-        routes={"accessibility":15,"accessibility-focus":2,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
-        pages={"accessibility":11,"accessibility-focus":2,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
+        routes={"accessibility-rates":1,"accessibility":15,"accessibility-focus":2,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
+        pages={"accessibility-rates":1,"accessibility":11,"accessibility-focus":2,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
         assert len(result) == 4 and all(r["keyboardRoutes"] == routes
                                       and len(r["pages"]) == pages
                                       and all(p["focusReturnedToOpener"] for p in r["pages"]) for r in result)
+        if args.phase=="accessibility-rates":
+            assert all(not r["primaryPages"] and not r["dialogs"] and all(p["page"]=="Currencies & rates" and len(p["readerTrace"])>3 for p in r["pages"]) for r in result)
         if args.phase=="accessibility":
             assert all(len(r["primaryPages"])==4 and {p["page"] for p in r["primaryPages"]}=={
                 "Records","Statistics","Accounts","More"} and all(len(p["readerTrace"])>3
