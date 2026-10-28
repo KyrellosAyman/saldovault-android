@@ -12,6 +12,7 @@ import androidx.work.*
 import com.saldovault.app.*
 import com.saldovault.app.data.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.util.concurrent.TimeUnit
@@ -21,9 +22,9 @@ object VaultJobs {
         val work=WorkManager.getInstance(context)
         work.enqueueUniquePeriodicWork("fx-refresh",ExistingPeriodicWorkPolicy.KEEP,PeriodicWorkRequestBuilder<FxWorker>(12,TimeUnit.HOURS).setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.MINUTES).build())
         work.enqueueUniquePeriodicWork("financial-due-check",ExistingPeriodicWorkPolicy.KEEP,PeriodicWorkRequestBuilder<DueWorker>(1,TimeUnit.HOURS).build())
-        work.enqueueUniqueWork("fx-startup",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<FxWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build())
+        work.enqueueUniqueWork("fx-startup",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<FxWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.MINUTES).build())
     }
-    fun refreshNow(context:Context) { WorkManager.getInstance(context).enqueueUniqueWork("fx-foreground",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<FxWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()) }
+    fun refreshNow(context:Context) { WorkManager.getInstance(context).enqueueUniqueWork("fx-foreground",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<FxWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.MINUTES).build()) }
     fun recheckDue(context:Context) { WorkManager.getInstance(context).enqueueUniqueWork("financial-due-refresh",ExistingWorkPolicy.REPLACE,OneTimeWorkRequestBuilder<DueWorker>().build()) }
     suspend fun notice(context:Context,key:String,title:String,message:String,silentMigration:Boolean=false):Boolean {
         if(Build.VERSION.SDK_INT>=33&&context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return false
@@ -40,11 +41,9 @@ object VaultJobs {
 class FxWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params) {
     override suspend fun doWork():Result=withContext(Dispatchers.IO) {
         try {
-            val repo=(applicationContext as VaultApp).repository;val old=repo.snapshot().latestFx()
-            if(old?.refreshDueAt(Instant.now())==false)return@withContext Result.success()
-            val fresh=FxClient().latest();if(fresh.acceptsAfter(old))repo.saveFx(fresh)
+            refreshFx((applicationContext as VaultApp).repository)
             Result.success()
-        }catch(e:Exception){if(runAttemptCount<5)Result.retry()else Result.failure()}
+        }catch(e:Exception){if(e is CancellationException)throw e;if(runAttemptCount<5)Result.retry()else Result.failure()}
     }
 }
 class DueWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params) {

@@ -1,0 +1,581 @@
+diff --git a/app/src/androidTest/java/com/saldovault/app/AccessibilityDesignTest.kt b/app/src/androidTest/java/com/saldovault/app/AccessibilityDesignTest.kt
+index dcfa2fd9..c9810cf1 100644
+--- a/app/src/androidTest/java/com/saldovault/app/AccessibilityDesignTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/AccessibilityDesignTest.kt
+@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.ViewConfiguration
+ import androidx.compose.ui.unit.DpSize
+ import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.Modifier
++import androidx.compose.ui.graphics.toArgb
+ import androidx.compose.ui.draw.clipToBounds
+ import androidx.compose.ui.text.style.TextOverflow
+ import androidx.compose.ui.unit.dp
+@@ -196,9 +197,17 @@ class AccessibilityDesignTest {
+             ui.onNodeWithText(search).performTextReplacement(wallet.english)
+             ui.onNode(hasText(if(ar)wallet.arabic else wallet.english) and radio).assertIsSelected()
+             ui.onNodeWithText(search).performTextReplacement(target.english)
+-            ui.onNode(hasText(if(ar)target.arabic else target.english) and radio).assertIsNotSelected().performClick()
++            val option=hasText(if(ar)target.arabic else target.english) and radio
++            ui.onNode(option).assertIsNotSelected()
++            focusByTab(option)
++            capture("icon-before-activate-$ar-$theme")
++            InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_ENTER)
++            val pickerHeading=hasText(if(ar)"أيقونات الفئات"else"Category icons") and heading
++            ui.waitUntil(10000) { ui.onAllNodes(pickerHeading).fetchSemanticsNodes().isEmpty() }
++            capture("icon-after-activate-$ar-$theme")
+             ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").performScrollTo().performClick()
+-            ui.onNode(hasText(if(ar)target.arabic else target.english) and radio).assertIsSelected()
++            focusByTab(option)
++            ui.onNode(option).assertIsSelected().assertIsDisplayed()
+             capture("selected-icon-$ar-$theme")
+             ui.onNodeWithText(if(ar)"إغلاق"else"Close").performClick()
+             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
+@@ -977,4 +986,373 @@ class AccessibilityDesignTest {
+         }finally {java.io.File(evidenceDir,"header-opener.json").writeText(records.toString(2))}
+     }
+ 
++
++    @Test fun customChartTonesContrastWithTheirActualPaintedBackground() {
++        val fixture=runBlocking { repo.snapshot() }
++        check(fixture.entries.map { it.idempotencyKey }.toSet()==setOf("opening:survey-egp","opening:survey-eur","survey-lunch-v1"))
++        val positive=fixture.categoryRows().map { category->
++            val ids=fixture.accounts.filter { it.id=="${category.id}:${it.currency}" }.map { it.id }.toSet()
++            category.id to report(fixture,fixture.entries.map { it.copy(postings=it.postings.filter { posting->posting.accountId in ids }) },"EXPENSE",com.saldovault.core.Currency.EGP).first
++        }.filter { it.second>0 }
++        check(positive==listOf("food" to 3500L)) { "Arc sample requires exactly one positive food slice: $positive" }
++        val lunch=fixture.entries.single { it.idempotencyKey=="survey-lunch-v1" }.occurredAt.atZone(fixture.homeZone()).toLocalDate()
++        check(java.time.YearMonth.from(lunch)==java.time.YearMonth.now(fixture.homeZone())&&lunch<=java.time.LocalDate.now(fixture.homeZone()))
++        val original=runBlocking { requireNotNull(repo.dao.document("food")) }
++        java.io.File(evidenceDir,"category-preimage.json").writeText(org.json.JSONObject()
++            .put("id",original.id).put("kind",original.kind).put("payload",original.payload).put("updatedAt",original.updatedAt).toString(2))
++        val records=org.json.JSONArray()
++        val failures=mutableListOf<String>()
++        try {
++            for(ar in listOf(false,true))for(theme in listOf("light","dark"))for(raw in listOf("#FFFFFF","#000000")) {
++                mode(ar,theme)
++                runBlocking { repo.dao.document(original.copy(payload=org.json.JSONObject(original.payload).put("accent",raw).toString())) }
++                ui.waitUntil(30000) {
++                    var ready=false
++                    scenario.onActivity { ready=androidx.lifecycle.ViewModelProvider(it)[VaultModel::class.java].state.value?.categoryRows()?.first { it.id=="food" }?.accent==raw }
++                    ready
++                }
++                for(surface in listOf("monthly","reports")) {
++                    ui.onNodeWithTag(if(surface=="monthly")"nav-home"else"nav-stats").performClick()
++                    if(surface=="monthly")ui.onNode(hasText(if(ar)"شهري"else"Monthly") and hasClickAction()).performScrollTo().performClick()
++                    val chart=ui.onNodeWithTag("category-chart-$surface")
++                    chart.performScrollTo().assertIsDisplayed()
++                    val chartNode=chart.fetchSemanticsNode()
++                    val bounds=androidx.compose.ui.geometry.Rect(chartNode.positionOnScreen,androidx.compose.ui.geometry.Size(chartNode.size.width.toFloat(),chartNode.size.height.toFloat()))
++                    val bitmap=ui.stableNativeScreenshot(InstrumentationRegistry.getInstrumentation().uiAutomation)
++                    val cx=bounds.center.x.toInt();val cy=bounds.center.y.toInt()
++                    val stroke=if(surface=="monthly")36f else 32f
++                    val radius=(minOf(bounds.width,bounds.height)-stroke)/2f
++                    val background=bitmap.getPixel(cx,cy)
++                    val mark=bitmap.getPixel((cx+radius).toInt(),cy)
++                    val contrast=com.saldovault.core.ChartColors.contrast(mark,background)
++                    val row=org.json.JSONObject().put("arabic",ar).put("theme",theme).put("rawAccent",raw).put("surface",surface)
++                        .put("background",String.format("#%08X",background)).put("mark",String.format("#%08X",mark)).put("contrast",contrast).put("bounds",bounds.toString())
++                    records.put(row)
++                    try {
++                        val target=java.io.File(evidenceDir,"chart-$surface-$ar-$theme-${raw.drop(1)}.png")
++                        check(!target.exists());target.outputStream().use { check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) }
++                    }finally { bitmap.recycle() }
++                    val expected=vaultColorScheme(theme=="dark").background
++                    val expectedArgb=expected.toArgb()
++                    assertEquals("The chart hole is not the app background: $row",expectedArgb,background)
++                    assertEquals("Presentation changed the saved custom color",raw,runBlocking { org.json.JSONObject(requireNotNull(repo.dao.document("food")).payload).getString("accent") })
++                    if(contrast<3.0)failures.add(row.toString())
++                    ui.onNodeWithText(org.json.JSONObject(original.payload).getString(if(ar)"ar"else"en")).performScrollTo().assertIsDisplayed()
++                    assertTrue("Missing textual chart amount",ui.onAllNodesWithText(money(3500,com.saldovault.core.Currency.EGP)).fetchSemanticsNodes().isNotEmpty())
++                }
++            }
++        }finally {
++            runBlocking { repo.dao.document(original) }
++            java.io.File(evidenceDir,"chart-contrast.json").writeText(records.toString(2))
++        }
++        assertTrue("Chart contrast below 3:1: $failures",failures.isEmpty())
++        assertEquals(16,records.length())
++    }
++
++    @Test fun systemThemeRetainsEditorDraftAndExpandedChoice() {
++        val instrumentation=InstrumentationRegistry.getInstrumentation()
++        val automation=instrumentation.uiAutomation
++        fun shell(command:String)=android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).bufferedReader().use { it.readText().trim() }
++        val initialNight=shell("cmd uimode night")
++        check(initialNight=="Night mode: no") { "Requires authoritative original system night mode: $initialNight" }
++        val records=org.json.JSONArray()
++        fun switch(dark:Boolean) {
++            shell("cmd uimode night "+if(dark)"yes"else"no")
++            assertEquals("Requested system night mode",if(dark)"Night mode: yes"else"Night mode: no",shell("cmd uimode night"))
++            ui.waitUntil(30000) {
++                var ready=false
++                scenario.onActivity { activity->
++                    val night=activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
++                    ready=night==if(dark)android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_NO
++                }
++                ready
++            }
++            ui.waitForIdle()
++        }
++        try {
++            for(ar in listOf(false,true)) {
++                switch(false);mode(ar,"system")
++                ui.onNodeWithTag("nav-accounts").performClick()
++                ui.onNodeWithText(if(ar)"إضافة حساب"else"Add account").performScrollTo().performClick()
++                val name=hasText(if(ar)"اسم الحساب"else"Account name") and hasSetTextAction()
++                val draft=if(ar)"مسودة المظهر ١٢٣"else"Theme draft 123"
++                ui.onNode(name).performTextReplacement(draft)
++                ui.onNode(name).performClick()
++                ui.waitUntil(10000) { automation.windows.any { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD } }
++                capture("system-light-editor-$ar")
++                switch(true)
++                ui.waitUntil(30000) { ui.onAllNodes(name).fetchSemanticsNodes().size==1 }
++                ui.onNode(name).assertTextContains(draft)
++                ui.onNode(name).performClick()
++                ui.waitUntil(10000) { automation.windows.any { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD } }
++                val fieldNode=ui.onNode(name).fetchSemanticsNode()
++                val field=androidx.compose.ui.geometry.Rect(fieldNode.positionOnScreen,androidx.compose.ui.geometry.Size(fieldNode.size.width.toFloat(),fieldNode.size.height.toFloat()))
++                val keyboard=android.graphics.Rect().also { rect->requireNotNull(automation.windows.firstOrNull { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }).getBoundsInScreen(rect) }
++                assertTrue("Theme editor field beneath keyboard: $field/$keyboard",field.bottom<=keyboard.top)
++                for(label in listOf(if(ar)"حفظ"else"Save",if(ar)"إلغاء"else"Cancel")) {
++                    check(Build.VERSION.SDK_INT>=34&&automation.clearCache())
++                    val node=requireNotNull(nativeAction(automation.rootInActiveWindow,label))
++                    val rect=android.graphics.Rect().also(node::getBoundsInScreen)
++                    assertTrue("Theme editor action beneath keyboard: $label/$rect/$keyboard",rect.bottom<=keyboard.top)
++                    val minimum=48*context.resources.displayMetrics.density
++                    assertTrue("Small native theme action: $label/$rect",rect.width()+1>=minimum&&rect.height()+1>=minimum)
++                }
++                capture("system-dark-editor-$ar")
++                instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
++                ui.waitUntil(10000) { automation.windows.none { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD } }
++                val currency=if(ar)"العملة"else"Currency"
++                ui.onNode(hasText(currency) and hasClickAction()).performScrollTo().performClick()
++                val radio=SemanticsMatcher.expectValue(SemanticsProperties.Role,androidx.compose.ui.semantics.Role.RadioButton)
++                ui.onNode(hasText("EGP") and radio).assertIsSelected()
++                capture("system-dark-expanded-$ar")
++                switch(false)
++                ui.waitUntil(30000) { ui.onAllNodesWithTag("nav-accounts").fetchSemanticsNodes().isNotEmpty() }
++                capture("system-light-after-switch-$ar")
++                ui.onNode(hasText(currency) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)).assertIsDisplayed()
++                ui.onNode(hasText("EGP") and radio).assertIsSelected()
++                capture("system-light-expanded-$ar")
++                ui.onNodeWithText(if(ar)"إغلاق"else"Close").performClick()
++                ui.onNode(name).assertTextContains(draft)
++                ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
++                for(dark in listOf(true,false)) {
++                    switch(dark)
++                    var appearance=0
++                    scenario.onActivity { appearance=it.window.insetsController!!.systemBarsAppearance }
++                    val lightBars=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
++                    assertEquals("System bar icon contrast",if(dark)0 else lightBars,appearance and lightBars)
++                    ui.onNodeWithTag("nav-stats").performClick()
++                    val chart=ui.onNodeWithTag("category-chart-reports")
++                    chart.performScrollTo().assertIsDisplayed()
++                    val chartNode=chart.fetchSemanticsNode()
++                    val bounds=androidx.compose.ui.geometry.Rect(chartNode.positionOnScreen,androidx.compose.ui.geometry.Size(chartNode.size.width.toFloat(),chartNode.size.height.toFloat()))
++                    val bitmap=ui.stableNativeScreenshot(automation)
++                    val cx=bounds.center.x.toInt();val cy=bounds.center.y.toInt()
++                    val radius=(minOf(bounds.width,bounds.height)-32f)/2f
++                    val background=bitmap.getPixel(cx,cy)
++                    val contrast=com.saldovault.core.ChartColors.contrast(bitmap.getPixel((cx+radius).toInt(),cy),background)
++                    bitmap.recycle()
++                    assertEquals("System-theme chart background",vaultColorScheme(dark).background.toArgb(),background)
++                    assertTrue("System-theme chart contrast $contrast",contrast>=3.0)
++                    capture("system-chart-$ar-$dark")
++                    records.put(org.json.JSONObject().put("arabic",ar).put("dark",dark).put("barAppearance",appearance).put("draftRetained",true).put("expandedChoiceRetained",true).put("chartContrast",contrast))
++                }
++            }
++        }finally {
++            try { switch(false) }finally {
++                val restoredNight=shell("cmd uimode night")
++                java.io.File(evidenceDir,"system-theme.json").writeText(org.json.JSONObject().put("originalNight",initialNight).put("restoredNight",restoredNight).put("observations",records).toString(2))
++                assertEquals("System night mode restoration",initialNight,restoredNight)
++            }
++        }
++        assertEquals(4,records.length())
++    }
++
++
++    @Test fun focusedControlTextHasReadableContrast() = inspectKeyboardControlStates(false)
++
++    @Test fun keyboardFocusHasGeometricChoiceAndEditorActionCues() = inspectKeyboardControlStates(true)
++
++    private fun focusByTab(target:SemanticsMatcher) {
++        var moves=0
++        while(ui.onAllNodes(target and isFocused()).fetchSemanticsNodes().isEmpty()&&moves++<100) {
++            InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_TAB);ui.waitForIdle()
++        }
++        ui.onNode(target and isFocused()).assertIsDisplayed()
++    }
++
++    private fun inspectKeyboardControlStates(requireFocusCue:Boolean) {
++        val instrumentation=InstrumentationRegistry.getInstrumentation()
++        val records=org.json.JSONArray();val failures=mutableListOf<String>()
++        try {
++            for(ar in listOf(false,true))for(dark in listOf(false,true)) {
++                mode(ar,if(dark)"dark"else"light")
++                ui.onNodeWithTag("nav-accounts").performClick()
++                ui.onNodeWithText(if(ar)"إضافة حساب"else"Add account").performScrollTo().performClick()
++                for((kind,label)in listOf("choice" to if(ar)"العملة"else"Currency","save" to if(ar)"حفظ"else"Save","cancel" to if(ar)"إلغاء"else"Cancel")) {
++                    val matcher=hasText(label) and hasClickAction()
++                    val target=ui.onNode(matcher)
++                    if(generateSequence(target.fetchSemanticsNode().parent){it.parent}.any { it.config.contains(SemanticsActions.ScrollBy) })target.performScrollTo()
++                    val other=hasText(if(kind=="cancel")if(ar)"حفظ"else"Save"else if(ar)"إلغاء"else"Cancel") and hasClickAction()
++                    focusByTab(other)
++                    target.assertIsNotFocused()
++                    capture("focus-before-$kind-$ar-$dark")
++                    val tone=when(kind){"save"->vaultColorScheme(dark).onPrimary;"cancel"->vaultColorScheme(dark).primary;else->vaultColorScheme(dark).onSurface}
++                    val textLayouts=mutableListOf<TextLayoutResult>()
++                    if(kind!="choice")target.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(textLayouts)}
++                    val foreground=if(kind=="choice")tone else textLayouts.single().layoutInput.style.color
++                    check(foreground!=androidx.compose.ui.graphics.Color.Unspecified)
++                    val expected=foreground.toArgb()
++                    val beforeNode=target.fetchSemanticsNode()
++                    val beforeBounds=androidx.compose.ui.geometry.Rect(beforeNode.positionOnScreen,androidx.compose.ui.geometry.Size(beforeNode.size.width.toFloat(),beforeNode.size.height.toFloat()))
++                    val beforeImage=requireNotNull(android.graphics.BitmapFactory.decodeFile(java.io.File(evidenceDir,"focus-before-$kind-$ar-$dark-${context.resources.configuration.fontScale}.png").path))
++                    val beforeBackground=beforeImage.getPixel(beforeBounds.left.toInt()+(8*context.resources.displayMetrics.density).toInt(),beforeBounds.center.y.toInt())
++                    val beforePixels=try { (1..3).sumOf { dx->(-5..5).count { dy->beforeImage.getPixel(beforeBounds.left.toInt()+dx,beforeBounds.center.y.toInt()+dy)==expected } } }finally { beforeImage.recycle() }
++                    focusByTab(matcher)
++                    val bitmap=ui.stableNativeScreenshot(instrumentation.uiAutomation)
++                    ui.waitForIdle()
++                    val focusedNode=target.fetchSemanticsNode()
++                    val bounds=androidx.compose.ui.geometry.Rect(focusedNode.positionOnScreen,androidx.compose.ui.geometry.Size(focusedNode.size.width.toFloat(),focusedNode.size.height.toFloat()))
++                    val y=bounds.center.y.toInt()
++                    val pixels=(1..3).sumOf { dx->(-5..5).count { dy->bitmap.getPixel(bounds.left.toInt()+dx,y+dy)==expected } }
++                    val background=bitmap.getPixel(bounds.left.toInt()+(8*context.resources.displayMetrics.density).toInt(),y)
++                    val beforeContrast=com.saldovault.core.ChartColors.contrast(expected,beforeBackground)
++                    val focusedContrast=com.saldovault.core.ChartColors.contrast(expected,background)
++                    val row=org.json.JSONObject().put("foreground",String.format("#%08X",expected)).put("beforeBackground",String.format("#%08X",beforeBackground)).put("focusedBackground",String.format("#%08X",background)).put("beforeContrast",beforeContrast).put("focusedContrast",focusedContrast).put("arabic",ar).put("dark",dark).put("kind",kind).put("bounds",bounds.toString()).put("beforeBorderPixels",beforePixels).put("expectedBorderPixels",pixels).put("beforeBounds",beforeBounds.toString())
++                    records.put(row)
++                    try {
++                        val output=java.io.File(evidenceDir,"focus-after-$kind-$ar-$dark.png")
++                        check(!output.exists());output.outputStream().use { check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) }
++                    }finally { bitmap.recycle() }
++                    if(beforeContrast<4.5||focusedContrast<4.5||(kind=="choice"&&(com.saldovault.core.ChartColors.contrast(vaultColorScheme(dark).onSurfaceVariant.toArgb(),beforeBackground)<4.5||com.saldovault.core.ChartColors.contrast(vaultColorScheme(dark).onSurfaceVariant.toArgb(),background)<4.5))||(requireFocusCue&&(beforePixels>=10||pixels<10)))failures.add(row.toString())
++                }
++                instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_ENTER)
++                ui.waitUntil(10000) { ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
++            }
++        }finally { java.io.File(evidenceDir,"focus-cues.json").writeText(records.toString(2)) }
++        assertTrue("Unreadable control text or missing requested geometric keyboard-focus cues: $failures",failures.isEmpty())
++        assertEquals(12,records.length())
++    }
++
++
++    @Test fun unavailableActionsHaveVisibleReasonsAndRejectTouch() {
++        val original=runBlocking { repo.snapshot() }
++        val one=original.userAccounts().first().id
++        val fixture=original.copy(accounts=original.accounts.filter { it.id==one||it.type !in listOf("ASSET","LIABILITY") })
++        check(fixture.userAccounts().size==1)
++        val records=org.json.JSONArray()
++        var invoked=0
++        try {
++            for(ar in listOf(false,true))for(dark in listOf(false,true)) {
++                scenario.onActivity { activity->activity.setContent {
++                    CompositionLocalProvider(LocalArabic provides ar,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) {
++                        MaterialTheme(colorScheme=vaultColorScheme(dark),typography=compactTypography(ar)) {
++                            Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background) {
++                                Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp)) {
++                                    AccountsPage(fixture,onAdd={},onRates={},onTransfer={invoked++})
++                                }
++                            }
++                        }
++                    }
++                } }
++                val transfer=ui.onNodeWithText(if(ar)"تحويل بين الحسابات"else"Transfer between accounts")
++                transfer.performScrollTo().assertIsNotEnabled().performTouchInput { click() }
++                assertEquals("Disabled transfer accepted touch",0,invoked)
++                val reason=if(ar)"يتطلب التحويل حسابين على الأقل."else"Transfers need at least two accounts."
++                val explanation=ui.onNodeWithText(reason).performScrollTo().assertIsDisplayed()
++                val layouts=mutableListOf<TextLayoutResult>()
++                explanation.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
++                assertTrue("Unavailable reason clipped",layouts.isNotEmpty()&&layouts.none { clippedText(measuredLayout(it,false),false) })
++                assertTrue("Reason does not use the actual system font scale",layouts.all { kotlin.math.abs(it.layoutInput.density.fontScale-context.resources.configuration.fontScale)<0.001f })
++                capture("unavailable-transfer-$ar-$dark")
++                scenario.onActivity { activity->activity.setContent {
++                    CompositionLocalProvider(LocalArabic provides ar,LocalBusy provides true,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) {
++                        MaterialTheme(colorScheme=vaultColorScheme(dark),typography=compactTypography(ar)) {
++                            Editor(if(ar)"مسودة"else"Draft",onClose={},onSave={invoked++}) { Field(if(ar)"الاسم"else"Name","Read-only fixture",{}) }
++                        }
++                    }
++                } }
++                val busy=ui.onNodeWithText(if(ar)"جارٍ العمل…"else"Working…").assertIsNotEnabled()
++                val busyLayouts=mutableListOf<TextLayoutResult>()
++                busy.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(busyLayouts)}
++                assertTrue("Busy label clipped",busyLayouts.isNotEmpty()&&busyLayouts.none { clippedText(measuredLayout(it,false),false) })
++                busy.performTouchInput { click() }
++                ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").assertIsEnabled()
++                assertEquals("Busy save accepted touch",0,invoked)
++                capture("unavailable-save-$ar-$dark")
++                records.put(org.json.JSONObject().put("arabic",ar).put("dark",dark).put("transferReasonVisible",true).put("busySaveLabelVisible",true).put("disabledActivations",invoked).put("scope","Copied one-account state and busy shared Editor; no financial writes"))
++            }
++        }finally { java.io.File(evidenceDir,"unavailable-actions.json").writeText(records.toString(2)) }
++        assertEquals(4,records.length())
++    }
++
++
++    @Test fun disabledTextActionsRemainReadableAndRejectTouch() {
++        val instrumentation=InstrumentationRegistry.getInstrumentation()
++        val records=org.json.JSONArray();var activations=0
++        try {
++            for(ar in listOf(false,true))for(dark in listOf(false,true)) {
++                val label=if(ar)"إجراء نصي غير متاح"else"Unavailable text action"
++                scenario.onActivity { activity->activity.setContent {
++                    CompositionLocalProvider(LocalArabic provides ar,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) {
++                        MaterialTheme(colorScheme=vaultColorScheme(dark),typography=compactTypography(ar)) {
++                            Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.surface) {
++                                Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
++                                    val readable=readableTextButtonColors()
++                                    val defaults=androidx.compose.material3.ButtonDefaults.textButtonColors()
++                                    assertEquals("Enabled text color must stay unchanged",defaults.contentColor,readable.contentColor)
++                                    assertEquals("Enabled container must stay unchanged",defaults.containerColor,readable.containerColor)
++                                    androidx.compose.material3.TextButton(colors=readable,enabled=false,onClick={activations++}) { Text(label) }
++                                }
++                            }
++                        }
++                    }
++                } }
++                val action=ui.onNodeWithText(label).assertIsDisplayed().assertIsNotEnabled()
++                val layouts=mutableListOf<TextLayoutResult>()
++                action.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
++                val layout=layouts.single()
++                assertFalse("Disabled text action clipped",clippedText(measuredLayout(layout,false),false))
++                assertEquals(context.resources.configuration.fontScale,layout.layoutInput.density.fontScale,.001f)
++                val foreground=layout.layoutInput.style.color
++                assertEquals("Disabled text must retain full readable opacity",1f,foreground.alpha,.001f)
++                val bitmap=ui.stableNativeScreenshot(instrumentation.uiAutomation)
++                ui.waitForIdle()
++                val node=action.fetchSemanticsNode()
++                val bounds=androidx.compose.ui.geometry.Rect(node.positionOnScreen,androidx.compose.ui.geometry.Size(node.size.width.toFloat(),node.size.height.toFloat()))
++                val background=bitmap.getPixel((bounds.left+4*context.resources.displayMetrics.density).toInt(),bounds.center.y.toInt())
++                val contrast=com.saldovault.core.ChartColors.contrast(foreground.toArgb(),background)
++                try {
++                    val target=java.io.File(evidenceDir,"disabled-text-$ar-$dark.png")
++                    check(!target.exists());target.outputStream().use { check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) }
++                }finally { bitmap.recycle() }
++                assertEquals(vaultColorScheme(dark).surface.toArgb(),background)
++                assertTrue("Disabled text contrast $contrast",contrast>=4.5)
++                action.performTouchInput { click() }
++                assertEquals("Disabled text action activated",0,activations)
++                records.put(org.json.JSONObject().put("arabic",ar).put("dark",dark).put("fontScale",layout.layoutInput.density.fontScale)
++                    .put("foreground",String.format("#%08X",foreground.toArgb())).put("background",String.format("#%08X",background)).put("contrast",contrast).put("activations",activations)
++                    .put("scope","Shared readable TextButton family; three existing callers change only their disabled foreground"))
++            }
++        }finally { java.io.File(evidenceDir,"disabled-text-actions.json").writeText(records.toString(2)) }
++        assertEquals(4,records.length())
++    }
++
++
++    @Test fun expandedChoiceCloseRetainsReadableKeyboardFocus() {
++        val instrumentation=InstrumentationRegistry.getInstrumentation()
++        val records=org.json.JSONArray();val failures=mutableListOf<String>()
++        try {
++            for(ar in listOf(false,true))for(dark in listOf(false,true)) {
++                mode(ar,if(dark)"dark"else"light")
++                ui.onNodeWithTag("nav-accounts").performClick()
++                ui.onNodeWithText(if(ar)"إضافة حساب"else"Add account").performScrollTo().performClick()
++                ui.onNode(hasText(if(ar)"العملة"else"Currency")and hasClickAction()).performScrollTo().performClick()
++                val matcher=hasText(if(ar)"إغلاق"else"Close")and hasClickAction()
++                var moves=0
++                while(ui.onAllNodes(matcher and isFocused()).fetchSemanticsNodes().isEmpty()&&moves++<80) {
++                    instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_TAB);ui.waitForIdle()
++                }
++                val action=ui.onNode(matcher and isFocused()).assertIsDisplayed()
++                val bitmap=ui.stableNativeScreenshot(instrumentation.uiAutomation);ui.waitForIdle()
++                val node=action.fetchSemanticsNode()
++                val bounds=androidx.compose.ui.geometry.Rect(node.positionOnScreen,androidx.compose.ui.geometry.Size(node.size.width.toFloat(),node.size.height.toFloat()))
++                val layouts=mutableListOf<TextLayoutResult>();action.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
++                val foreground=layouts.single().layoutInput.style.color.toArgb()
++                val background=bitmap.getPixel((bounds.left+8*context.resources.displayMetrics.density).toInt(),bounds.center.y.toInt())
++                val contrast=com.saldovault.core.ChartColors.contrast(foreground,background)
++                val row=org.json.JSONObject().put("arabic",ar).put("dark",dark).put("foreground",String.format("#%08X",foreground)).put("background",String.format("#%08X",background)).put("contrast",contrast)
++                records.put(row)
++                try {
++                    val target=java.io.File(evidenceDir,"focused-choice-close-$ar-$dark.png")
++                    check(!target.exists());target.outputStream().use { check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) }
++                }finally { bitmap.recycle() }
++                if(contrast<4.5)failures.add(row.toString())
++                instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_ENTER);ui.waitForIdle()
++                ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
++            }
++        }finally { java.io.File(evidenceDir,"focused-choice-close.json").writeText(records.toString(2)) }
++        assertTrue("Focused expanded-choice Close contrast: $failures",failures.isEmpty())
++        assertEquals(4,records.length())
++    }
++
+ }
+diff --git a/app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt b/app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt
+index 253d4675..bcabeded 100644
+--- a/app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt
++++ b/app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt
+@@ -120,6 +120,7 @@ class TalkBackKeyboardPhase {
+         java.io.File(context.filesDir,"qa03-$runId-preimage.json").writeText(preimage.toString(2))
+         val results = org.json.JSONArray()
+         val nativeEvents=mutableListOf<JSONObject>()
++        val searchDirections=org.json.JSONArray()
+         var droppedEvents=0
+         var scenario: ActivityScenario<MainActivity>? = null
+         fun named(node: AccessibilityNodeInfo?, label: String) = find(node) {
+@@ -139,8 +140,18 @@ class TalkBackKeyboardPhase {
+             alt(KeyEvent.KEYCODE_DPAD_LEFT, control = true)
+             waitFor("Reader initial focus missing") { focus() != null }
+             var moves = 0
++            var backwards=false
+             while (!target() && moves++ < 100) {
+-                advance(KeyEvent.KEYCODE_DPAD_RIGHT)
++                val node=focus()
++                val window=automation.rootInActiveWindow?.window?.title?.toString()
++                // Jump-first preserves a scrolled viewport; walk back from its last navigation item.
++                if(!backwards&&window in listOf("More","المزيد")&&node?.isSelected==true&&node.isVisibleToUser&&
++                    (named(node,"More")||named(node,"المزيد"))) {
++                    backwards=true
++                    searchDirections.put(JSONObject().put("target",label).put("window",window)
++                        .put("direction","previous").put("afterSequence",keySequence).put("from",node.toString()))
++                }
++                advance(if(backwards)KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT)
+             }
+             check(target()) { "Keyboard did not reach $label" }
+         }
+@@ -396,6 +407,7 @@ class TalkBackKeyboardPhase {
+             } } finally {
+                 try {
+                     automation.setOnAccessibilityEventListener(null)
++                    java.io.File(context.filesDir,"qa03-$runId-search-directions.json").writeText(searchDirections.toString(2))
+                     synchronized(nativeEvents) {
+                         java.io.File(context.filesDir,"qa03-$runId-events.json").writeText(JSONObject()
+                             .put("dropped",droppedEvents).put("events",org.json.JSONArray(nativeEvents)).toString(2))
+diff --git a/app/src/main/java/com/saldovault/app/AccountDetails.kt b/app/src/main/java/com/saldovault/app/AccountDetails.kt
+index d81be4e8..efe49fd8 100644
+--- a/app/src/main/java/com/saldovault/app/AccountDetails.kt
++++ b/app/src/main/java/com/saldovault/app/AccountDetails.kt
+@@ -127,7 +127,7 @@ import java.util.UUID
+     }){Text(tr("Confirm allocation","تأكيد التخصيص"))}else if(rename)Button(colors=readableButtonColors(),enabled=!busy,onClick={
+         val draft=name;nameError=null;model.clearMessage()
+         model.execute(reportFailure={!rename||!renameScope.isActive},onSuccess=closeRename,onFailure={if(rename&&renameScope.isActive)nameError=operationFailureMessage(it.message,arabic)}) { model.repo.renameAccount(id,draft) }
+-    }){Text(tr("Save","حفظ"))}else TextButton(onClick=close){Text(tr("Done","تم"))}},dismissButton={if(reviewing)TextButton(enabled=!busy,onClick=cancelReview){Text(tr("Cancel","إلغاء"))}else if(rename)TextButton(onClick=closeRename){Text(tr("Cancel","إلغاء"))}})
++    }){Text(tr("Save","حفظ"))}else TextButton(onClick=close){Text(tr("Done","تم"))}},dismissButton={if(reviewing)TextButton(colors=readableTextButtonColors(),enabled=!busy,onClick=cancelReview){Text(tr("Cancel","إلغاء"))}else if(rename)TextButton(onClick=closeRename){Text(tr("Cancel","إلغاء"))}})
+     statementEditor?.let { selected->CardStatementEditor(s,model,id,selected.takeUnless { it=="new" }){statementEditor=null} }
+     instrumentEditor?.let { selected->InstrumentEditor(s,model,id,selected.takeUnless { it=="new" }){instrumentEditor=null} }
+ }
+diff --git a/app/src/main/java/com/saldovault/app/Editors.kt b/app/src/main/java/com/saldovault/app/Editors.kt
+index cbee146a..4bdcec7a 100644
+--- a/app/src/main/java/com/saldovault/app/Editors.kt
++++ b/app/src/main/java/com/saldovault/app/Editors.kt
+@@ -167,7 +167,7 @@ import java.util.UUID
+                     require(LocalDate.parse(Digits.normalize(date))<=LocalDate.now(s.homeZone()))
+                     CaptureService(model.repo).confirm(row.id,account,category,requireNotNull(value),requireNotNull(type),requireNotNull(at),existing.ifBlank { null },separate,approve)
+                 }}){Text(if(existing.isNotBlank())tr("Link without adding money","ربط دون تكرار المبلغ")else tr("Confirm actual entry","تأكيد المعاملة الفعلية"))}
+-                TextButton(enabled=!LocalBusy.current,onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Ignore","تجاهل"))}
++                TextButton(colors=readableTextButtonColors(),enabled=!LocalBusy.current,onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Ignore","تجاهل"))}
+               }
+               saveError?.let { Text(it,color=MaterialTheme.colorScheme.error) }
+             }
+diff --git a/app/src/main/java/com/saldovault/app/EntryDetails.kt b/app/src/main/java/com/saldovault/app/EntryDetails.kt
+index e9f334da..0ec55d1b 100644
+--- a/app/src/main/java/com/saldovault/app/EntryDetails.kt
++++ b/app/src/main/java/com/saldovault/app/EntryDetails.kt
+@@ -55,7 +55,7 @@ import kotlinx.coroutines.withContext
+         Caption(displayDateTime(entry.occurredAt,s.homeZone(),arabic))
+         if(reversed)Notice(tr("Reversed · original retained in history","معكوس · الأصل محفوظ في التاريخ"))
+         if(!reversed&&entry.kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))OutlinedButton(enabled=unlinkId==null&&!reversing&&!LocalBusy.current,colors=readableOutlinedButtonColors(),onClick=correct){Text(tr("Correct transaction","تصحيح المعاملة"))}
+-        if(!reversed&&entry.kind!=EntryKind.REVERSAL)TextButton(enabled=unlinkId==null&&!LocalBusy.current,onClick={reason="";reverseError=null;reversing=!reversing}){Text(if(reversing)tr("Cancel reversal","إلغاء عكس القيد")else tr("Reverse record","عكس القيد"))}
++        if(!reversed&&entry.kind!=EntryKind.REVERSAL)TextButton(colors=readableTextButtonColors(),enabled=unlinkId==null&&!LocalBusy.current,onClick={reason="";reverseError=null;reversing=!reversing}){Text(if(reversing)tr("Cancel reversal","إلغاء عكس القيد")else tr("Reverse record","عكس القيد"))}
+         if(reversing) {
+             Text(tr("Reverse this record?","عكس هذا القيد؟"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
+             Text(tr("An opposite record restores the balance. The original and its evidence stay in history.","يعيد قيد عكسي الرصيد. يظل الأصل ودليله في التاريخ."))
+diff --git a/app/src/main/java/com/saldovault/app/ReportsPage.kt b/app/src/main/java/com/saldovault/app/ReportsPage.kt
+index b97d47bb..dcbcc04f 100644
+--- a/app/src/main/java/com/saldovault/app/ReportsPage.kt
++++ b/app/src/main/java/com/saldovault/app/ReportsPage.kt
+@@ -8,6 +8,7 @@ import androidx.compose.material3.*
+ import androidx.compose.runtime.*
+ import androidx.compose.runtime.saveable.rememberSaveable
+ import androidx.compose.ui.Modifier
++import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.semantics.Role
+ import androidx.compose.ui.graphics.toArgb
+ import androidx.compose.ui.graphics.Color
+@@ -53,8 +54,8 @@ private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTim
+     val data=s.categoryRows().filter { category.isBlank()||it.id==category }.map { c->c to FinancialReports.total(accounts,reportEntries,snapshots,AccountType.EXPENSE,currency,scope.copy(categoryId=c.id),s.homeZone()) }.filter { it.second.amount.minor!=0L }.sortedByDescending { it.second.amount.minor }
+     val sum=data.filter { it.second.amount.minor>0 }.sumOf { it.second.amount.minor }
+     Title(tr("Spending by category","المصروفات حسب الفئة"))
+-    val chartSurface=MaterialTheme.colorScheme.surface.toArgb()
+-    if(sum>0)Canvas(Modifier.fillMaxWidth().height(180.dp)) {
++    val chartSurface=MaterialTheme.colorScheme.background.toArgb()
++    if(sum>0)Canvas(Modifier.fillMaxWidth().height(180.dp).testTag("category-chart-reports")) {
+         val stroke=minOf(32f,size.width,size.height)
+         var start=-90f;val diameter=minOf(size.width,size.height)-stroke;val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,(size.height-diameter)/2)
+         data.filter { it.second.amount.minor>0 }.forEach { (c,total)->val sweep=(total.amount.minor.toDouble()/sum*360).toFloat();drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));start+=sweep }
+diff --git a/app/src/main/java/com/saldovault/app/Ui.kt b/app/src/main/java/com/saldovault/app/Ui.kt
+index ddfebba2..39f9f2ea 100644
+--- a/app/src/main/java/com/saldovault/app/Ui.kt
++++ b/app/src/main/java/com/saldovault/app/Ui.kt
+@@ -4,6 +4,7 @@ import android.content.Intent
+ import androidx.activity.enableEdgeToEdge
+ import androidx.activity.SystemBarStyle
+ import androidx.compose.foundation.ScrollState
++import androidx.compose.foundation.BorderStroke
+ import androidx.compose.foundation.Canvas
+ import androidx.compose.foundation.clickable
+ import androidx.compose.foundation.selection.selectable
+@@ -98,8 +99,8 @@ internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
+ 
+ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
+     val scheme=if(dark)darkColorScheme(primaryContainer=Color(0xFF302817),onPrimaryContainer=Color(0xFFD9B76A),secondary=Color(0xFF66D0AE),onSecondary=Color(0xFF071F18),secondaryContainer=Color(0xFF302817),onSecondaryContainer=Color(0xFFD9B76A),tertiary=Color(0xFF8DB7F2),onTertiary=Color(0xFF101C33),tertiaryContainer=Color(0xFF1C2B43),onTertiaryContainer=Color(0xFFD2E3FF),primary=Color(0xFFD9B76A),onPrimary=Color(0xFF241B0C),background=Color(0xFF0B0C0F),onBackground=Color(0xFFF4F3EF),surface=Color(0xFF15171D),onSurface=Color(0xFFF4F3EF),surfaceVariant=Color(0xFF302817),onSurfaceVariant=Color(0xFFA7ADBB),outline=Color(0xFFA7ADBB),error=Color(0xFFF08E82))
+-    else lightColorScheme(primaryContainer=Color(0xFFF4EBD7),onPrimaryContainer=Color(0xFF4B350B),secondary=Color(0xFF206F57),onSecondary=Color.White,secondaryContainer=Color(0xFFF4EBD7),onSecondaryContainer=Color(0xFF4B350B),tertiary=Color(0xFF315D96),onTertiary=Color.White,tertiaryContainer=Color(0xFFE1EBFA),onTertiaryContainer=Color(0xFF16345B),primary=Color(0xFF7E5D1C),onPrimary=Color.White,background=Color(0xFFF4F6FA),onBackground=Color(0xFF191C24),surface=Color.White,onSurface=Color(0xFF191C24),surfaceVariant=Color(0xFFF4EBD7),onSurfaceVariant=Color(0xFF5B6475),outline=Color(0xFF5B6475),error=Color(0xFFA33E34))
+-    return scheme.copy(surfaceTint=scheme.primary,outlineVariant=if(dark)Color(0xFF707887)else Color(0xFF929BAA),inverseSurface=if(dark)Color(0xFFF4F3EF)else Color(0xFF191C24),inverseOnSurface=if(dark)Color(0xFF191C24)else Color(0xFFF4F3EF),inversePrimary=if(dark)Color(0xFF7E5D1C)else Color(0xFFD9B76A),surfaceDim=if(dark)Color(0xFF0B0C0F)else Color(0xFFDDE2EA),surfaceBright=if(dark)Color(0xFF30343D)else Color.White,surfaceContainerLowest=if(dark)Color(0xFF090A0D)else Color.White,surfaceContainerLow=if(dark)Color(0xFF111319)else Color(0xFFF7F8FB),surfaceContainer=if(dark)Color(0xFF191C23)else Color(0xFFF0F2F7),surfaceContainerHigh=if(dark)Color(0xFF232730)else Color(0xFFE9EDF4),surfaceContainerHighest=if(dark)Color(0xFF30343D)else Color(0xFFE1E5EC),errorContainer=if(dark)Color(0xFF4A211D)else Color(0xFFFBE5E1),onErrorContainer=if(dark)Color(0xFFFFDAD4)else Color(0xFF6B211B))
++    else lightColorScheme(primaryContainer=Color(0xFFF4EBD7),onPrimaryContainer=Color(0xFF4B350B),secondary=Color(0xFF206F57),onSecondary=Color.White,secondaryContainer=Color(0xFFF4EBD7),onSecondaryContainer=Color(0xFF4B350B),tertiary=Color(0xFF315D96),onTertiary=Color.White,tertiaryContainer=Color(0xFFE1EBFA),onTertiaryContainer=Color(0xFF16345B),primary=Color(0xFF7C5B1A),onPrimary=Color.White,background=Color(0xFFF4F6FA),onBackground=Color(0xFF191C24),surface=Color.White,onSurface=Color(0xFF191C24),surfaceVariant=Color(0xFFF4EBD7),onSurfaceVariant=Color(0xFF5B6475),outline=Color(0xFF5B6475),error=Color(0xFFA33E34))
++    return scheme.copy(surfaceTint=scheme.primary,outlineVariant=if(dark)Color(0xFF707887)else Color(0xFF929BAA),inverseSurface=if(dark)Color(0xFFF4F3EF)else Color(0xFF191C24),inverseOnSurface=if(dark)Color(0xFF191C24)else Color(0xFFF4F3EF),inversePrimary=if(dark)Color(0xFF7C5B1A)else Color(0xFFD9B76A),surfaceDim=if(dark)Color(0xFF0B0C0F)else Color(0xFFDDE2EA),surfaceBright=if(dark)Color(0xFF30343D)else Color.White,surfaceContainerLowest=if(dark)Color(0xFF090A0D)else Color.White,surfaceContainerLow=if(dark)Color(0xFF111319)else Color(0xFFF7F8FB),surfaceContainer=if(dark)Color(0xFF191C23)else Color(0xFFF0F2F7),surfaceContainerHigh=if(dark)Color(0xFF232730)else Color(0xFFE9EDF4),surfaceContainerHighest=if(dark)Color(0xFF30343D)else Color(0xFFE1E5EC),errorContainer=if(dark)Color(0xFF4A211D)else Color(0xFFFBE5E1),onErrorContainer=if(dark)Color(0xFFFFDAD4)else Color(0xFF6B211B))
+ }
+ 
+ // Disabled actions retain readable labels without changing their enabled state.
+@@ -233,10 +234,11 @@ private val dateVisualTransformation=VisualTransformation { text->TransformedTex
+ 
+ @Composable internal fun Choice(label:String,value:String,options:List<Pair<String,String>>,onChange:(String)->Unit) {
+     val focus=remember { FocusRequester() }
++    var focused by remember { mutableStateOf(false) }
+     val keyboard=LocalSoftwareKeyboardController.current
+-    var expanded by remember { mutableStateOf(false) }
++    var expanded by rememberSaveable { mutableStateOf(false) }
+     val displayValue=options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر")
+-    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { keyboard?.hide();focus.requestFocus();expanded=true }.clearAndSetSemantics {
++    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,border=if(focused)BorderStroke(2.dp,MaterialTheme.colorScheme.onSurface)else null,modifier=Modifier.fillMaxWidth().onFocusChanged { focused=it.isFocused }.focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { keyboard?.hide();focus.requestFocus();expanded=true }.clearAndSetSemantics {
+         contentDescription=label;stateDescription=displayValue
+         this[SemanticsProperties.Text]=listOf(AnnotatedString(label),AnnotatedString(displayValue))
+     }) {
+@@ -253,12 +255,14 @@ private val dateVisualTransformation=VisualTransformation { text->TransformedTex
+ }
+ @Composable internal fun Editor(title:String,onClose:()->Unit,onSave:()->Unit,error:String?=null,scrollTitle:Boolean=false,content:@Composable ColumnScope.()->Unit) {
+     val scroll=rememberScrollState()
++    var saveFocused by remember { mutableStateOf(false) }
++    var cancelFocused by remember { mutableStateOf(false) }
+     LaunchedEffect(error) { if(error!=null)scroll.scrollTo(0) }
+     VaultDialog(onDismissRequest=onClose,scrollTitle=scrollTitle,scroll=scroll,title={
+         Column { DialogHeading(title,MaterialTheme.typography.headlineSmall);error?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite }) } }
+     },text={Column(verticalArrangement=Arrangement.spacedBy(12.dp),content=content)},dismissButton={
+-        TextButton(onClick=onClose){Text(tr("Cancel","إلغاء"))}
+-    },confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick=onSave){Text(tr("Save","حفظ"))}})
++        TextButton(modifier=Modifier.onFocusChanged { cancelFocused=it.isFocused },border=if(cancelFocused)BorderStroke(2.dp,MaterialTheme.colorScheme.onSurface)else null,colors=ButtonDefaults.textButtonColors(contentColor=MaterialTheme.colorScheme.onSurface),onClick=onClose){Text(tr("Cancel","إلغاء"))}
++    },confirmButton={Button(modifier=Modifier.onFocusChanged { saveFocused=it.isFocused },border=if(saveFocused)BorderStroke(2.dp,MaterialTheme.colorScheme.onPrimary)else null,colors=readableButtonColors(),enabled=!LocalBusy.current,onClick=onSave){Text(if(LocalBusy.current)tr("Working…","جارٍ العمل…")else tr("Save","حفظ"))}})
+ }
+ 
+ @OptIn(ExperimentalMaterial3Api::class,ExperimentalLayoutApi::class)
+@@ -341,6 +345,7 @@ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { !it.archived
+     FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+         Button(onClick=onAdd){Text(tr("Add account","إضافة حساب"))}
+         OutlinedButton(onClick=onTransfer,enabled=s.userAccounts().size>=2,colors=readableOutlinedButtonColors()){Text(tr("Transfer between accounts","تحويل بين الحسابات"))}
++        if(s.userAccounts().size<2)Caption(tr("Transfers need at least two accounts.","يتطلب التحويل حسابين على الأقل."))
+     }
+ }
+ 
+@@ -452,8 +457,8 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
+     if(data.isEmpty())Caption(tr("Your categories appear after your first expense.","تظهر الفئات بعد أول مصروف."))
+     if(!report(s,entries,"EXPENSE",main).second)Notice(tr("Some historical conversions are missing; this report is incomplete.","بعض التحويلات التاريخية غير متاحة؛ التقرير غير مكتمل."))
+     val sum=data.filter { it.second>0 }.fold(0L) { n,p->Math.addExact(n,p.second) }
+-    val chartSurface=MaterialTheme.colorScheme.surface.toArgb()
+-    if(sum>0)Canvas(Modifier.fillMaxWidth().height(190.dp)){val stroke=minOf(36f,size.width,size.height);var start=-90f;val diameter=minOf(size.width,size.height)-stroke;val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,(size.height-diameter)/2);data.filter { it.second>0 }.forEach { (c,n)->val sweep=n.toFloat()/sum*360;drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));start+=sweep} }
++    val chartSurface=MaterialTheme.colorScheme.background.toArgb()
++    if(sum>0)Canvas(Modifier.fillMaxWidth().height(190.dp).testTag("category-chart-monthly")){val stroke=minOf(36f,size.width,size.height);var start=-90f;val diameter=minOf(size.width,size.height)-stroke;val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,(size.height-diameter)/2);data.filter { it.second>0 }.forEach { (c,n)->val sweep=n.toFloat()/sum*360;drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));start+=sweep} }
+     data.forEach { (c,n)->SurfaceCard{Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(8.dp)){CategoryIcon(c,s);Text(categoryName(c,ar),modifier=Modifier.weight(1f))};Text(money(n,main))};LinearProgressIndicator(progress={if(sum>0)(n.toFloat()/sum).coerceIn(0f,1f)else 0f},modifier=Modifier.fillMaxWidth());if(n>0&&sum>0)Caption("${BigDecimal.valueOf(n).multiply(BigDecimal(100)).divide(BigDecimal.valueOf(sum),1,RoundingMode.HALF_EVEN)}%")else Caption(tr("Net refund · excluded from positive spending chart","صافي استرداد · خارج رسم المصروفات الموجبة")) } }
+ }
+ 

@@ -3,6 +3,8 @@ package com.saldovault.app
 import android.content.Intent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.SystemBarStyle
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
@@ -11,6 +13,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -27,13 +39,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -48,7 +63,6 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.OffsetMapping
@@ -85,8 +99,8 @@ internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
 
 internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     val scheme=if(dark)darkColorScheme(primaryContainer=Color(0xFF302817),onPrimaryContainer=Color(0xFFD9B76A),secondary=Color(0xFF66D0AE),onSecondary=Color(0xFF071F18),secondaryContainer=Color(0xFF302817),onSecondaryContainer=Color(0xFFD9B76A),tertiary=Color(0xFF8DB7F2),onTertiary=Color(0xFF101C33),tertiaryContainer=Color(0xFF1C2B43),onTertiaryContainer=Color(0xFFD2E3FF),primary=Color(0xFFD9B76A),onPrimary=Color(0xFF241B0C),background=Color(0xFF0B0C0F),onBackground=Color(0xFFF4F3EF),surface=Color(0xFF15171D),onSurface=Color(0xFFF4F3EF),surfaceVariant=Color(0xFF302817),onSurfaceVariant=Color(0xFFA7ADBB),outline=Color(0xFFA7ADBB),error=Color(0xFFF08E82))
-    else lightColorScheme(primaryContainer=Color(0xFFF4EBD7),onPrimaryContainer=Color(0xFF4B350B),secondary=Color(0xFF206F57),onSecondary=Color.White,secondaryContainer=Color(0xFFF4EBD7),onSecondaryContainer=Color(0xFF4B350B),tertiary=Color(0xFF315D96),onTertiary=Color.White,tertiaryContainer=Color(0xFFE1EBFA),onTertiaryContainer=Color(0xFF16345B),primary=Color(0xFF7E5D1C),onPrimary=Color.White,background=Color(0xFFF4F6FA),onBackground=Color(0xFF191C24),surface=Color.White,onSurface=Color(0xFF191C24),surfaceVariant=Color(0xFFF4EBD7),onSurfaceVariant=Color(0xFF5B6475),outline=Color(0xFF5B6475),error=Color(0xFFA33E34))
-    return scheme.copy(surfaceTint=scheme.primary,outlineVariant=if(dark)Color(0xFF707887)else Color(0xFF929BAA),inverseSurface=if(dark)Color(0xFFF4F3EF)else Color(0xFF191C24),inverseOnSurface=if(dark)Color(0xFF191C24)else Color(0xFFF4F3EF),inversePrimary=if(dark)Color(0xFF7E5D1C)else Color(0xFFD9B76A),surfaceDim=if(dark)Color(0xFF0B0C0F)else Color(0xFFDDE2EA),surfaceBright=if(dark)Color(0xFF30343D)else Color.White,surfaceContainerLowest=if(dark)Color(0xFF090A0D)else Color.White,surfaceContainerLow=if(dark)Color(0xFF111319)else Color(0xFFF7F8FB),surfaceContainer=if(dark)Color(0xFF191C23)else Color(0xFFF0F2F7),surfaceContainerHigh=if(dark)Color(0xFF232730)else Color(0xFFE9EDF4),surfaceContainerHighest=if(dark)Color(0xFF30343D)else Color(0xFFE1E5EC),errorContainer=if(dark)Color(0xFF4A211D)else Color(0xFFFBE5E1),onErrorContainer=if(dark)Color(0xFFFFDAD4)else Color(0xFF6B211B))
+    else lightColorScheme(primaryContainer=Color(0xFFF4EBD7),onPrimaryContainer=Color(0xFF4B350B),secondary=Color(0xFF206F57),onSecondary=Color.White,secondaryContainer=Color(0xFFF4EBD7),onSecondaryContainer=Color(0xFF4B350B),tertiary=Color(0xFF315D96),onTertiary=Color.White,tertiaryContainer=Color(0xFFE1EBFA),onTertiaryContainer=Color(0xFF16345B),primary=Color(0xFF7C5B1A),onPrimary=Color.White,background=Color(0xFFF4F6FA),onBackground=Color(0xFF191C24),surface=Color.White,onSurface=Color(0xFF191C24),surfaceVariant=Color(0xFFF4EBD7),onSurfaceVariant=Color(0xFF5B6475),outline=Color(0xFF5B6475),error=Color(0xFFA33E34))
+    return scheme.copy(surfaceTint=scheme.primary,outlineVariant=if(dark)Color(0xFF707887)else Color(0xFF929BAA),inverseSurface=if(dark)Color(0xFFF4F3EF)else Color(0xFF191C24),inverseOnSurface=if(dark)Color(0xFF191C24)else Color(0xFFF4F3EF),inversePrimary=if(dark)Color(0xFF7C5B1A)else Color(0xFFD9B76A),surfaceDim=if(dark)Color(0xFF0B0C0F)else Color(0xFFDDE2EA),surfaceBright=if(dark)Color(0xFF30343D)else Color.White,surfaceContainerLowest=if(dark)Color(0xFF090A0D)else Color.White,surfaceContainerLow=if(dark)Color(0xFF111319)else Color(0xFFF7F8FB),surfaceContainer=if(dark)Color(0xFF191C23)else Color(0xFFF0F2F7),surfaceContainerHigh=if(dark)Color(0xFF232730)else Color(0xFFE9EDF4),surfaceContainerHighest=if(dark)Color(0xFF30343D)else Color(0xFFE1E5EC),errorContainer=if(dark)Color(0xFF4A211D)else Color(0xFFFBE5E1),onErrorContainer=if(dark)Color(0xFFFFDAD4)else Color(0xFF6B211B))
 }
 
 // Disabled actions retain readable labels without changing their enabled state.
@@ -113,35 +127,39 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     val colors=vaultColorScheme(dark)
     var route by rememberSaveable { mutableStateOf("home") };var editor by rememberSaveable { mutableStateOf<String?>(null) };var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var parentRoute by rememberSaveable { mutableStateOf("more") }
+    var moreReturn by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(route){if(route in listOf("home","stats","accounts","more"))parentRoute=route}
     androidx.activity.compose.BackHandler(enabled=route!="home") { route=if(route in listOf("stats","accounts","more"))"home"else parentRoute }
     val pageScroll=rememberScrollState()
-    LaunchedEffect(route){pageScroll.scrollTo(0)}
+    val moreScroll=rememberScrollState()
+    LaunchedEffect(route){if(route=="more"){if(moreReturn==null)moreScroll.scrollTo(0)}else pageScroll.scrollTo(0)}
     CompositionLocalProvider(LocalBusy provides busy,LocalArabic provides ar,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) {
         val typography=compactTypography(ar)
         MaterialTheme(colorScheme=colors,typography=typography) {
+            val pageTitle=if(route=="home")"SaldoVault"else when(route){"stats"->tr("Statistics","الإحصائيات");"accounts"->tr("Accounts","الحسابات");"more"->tr("More","المزيد");"bills"->tr("Recurring expenses","المصروفات المتكررة");"categories"->tr("Categories","الفئات");"review"->tr("Review inbox","مراجعة المعاملات");"voice"->tr("Voice diary","اليومية الصوتية");"backup"->tr("Backup & restore","النسخ والاستعادة");"settings"->tr("Settings","الإعدادات");"rates"->tr("Currencies & rates","العملات وأسعار الصرف");"rules"->tr("Message rules","قواعد الرسائل");"audit"->tr("Corrections & history","التصحيح والتاريخ");"budgets"->tr("Budgets","الميزانيات");else->tr("Savings goals","أهداف الادخار")}
+            SideEffect { activity.title=pageTitle }
             val snackbar=remember { SnackbarHostState() }
             LaunchedEffect(message){message?.let { snackbar.showSnackbar(it,actionLabel=if(ar)"إغلاق"else"Dismiss",duration=SnackbarDuration.Long);model.clearMessage() }}
             LaunchedEffect(route){model.clearMessage()}
             LaunchedEffect(dark,ar){activity.updateUiAppearance(dark,ar)}
-            val categoryKeyboard=route=="categories"&&LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE&&WindowInsets.ime.getBottom(LocalDensity.current)>0
+            val shortIme=editor==null&&(LocalConfiguration.current.screenHeightDp<480||route=="categories"&&LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE)&&WindowInsets.ime.getBottom(LocalDensity.current)>0
             Scaffold(modifier=Modifier.imePadding(),containerColor=colors.background,
                 snackbarHost={SnackbarHost(snackbar)},
-                topBar={if(!categoryKeyboard)TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.3f)72.dp else 56.dp,
+                topBar={if(!shortIme)TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.3f)72.dp else 56.dp,
                     navigationIcon={if(route !in listOf("home","stats","accounts","more"))IconButton(onClick={route=parentRoute}){Icon(Icons.AutoMirrored.Filled.ArrowBack,tr("Back","رجوع"))}},
-                    title={Text(if(route=="home")"SaldoVault"else when(route){"stats"->tr("Statistics","الإحصائيات");"accounts"->tr("Accounts","الحسابات");"more"->tr("More","المزيد");"bills"->tr("Recurring expenses","المصروفات المتكررة");"categories"->tr("Categories","الفئات");"review"->tr("Review inbox","مراجعة المعاملات");"voice"->tr("Voice diary","اليومية الصوتية");"backup"->tr("Backup & restore","النسخ والاستعادة");"settings"->tr("Settings","الإعدادات");"rates"->tr("Currencies & rates","العملات وأسعار الصرف");"rules"->tr("Message rules","قواعد الرسائل");"audit"->tr("Corrections & history","التصحيح والتاريخ");"budgets"->tr("Budgets","الميزانيات");else->tr("Savings goals","أهداف الادخار")},style=MaterialTheme.typography.titleLarge,maxLines=2,overflow=TextOverflow.Ellipsis)},
+                    title={Text(pageTitle,style=MaterialTheme.typography.titleLarge,maxLines=2,overflow=TextOverflow.Ellipsis,modifier=Modifier.semantics { heading() })},
                     colors=TopAppBarDefaults.topAppBarColors(containerColor=colors.surface),
                     actions={if(route=="home")IconButton(onClick={editor="entry"}){Icon(Icons.Default.Add,tr("Add entry","إضافة معاملة"),tint=colors.primary)};if(route!="settings")IconButton(onClick={route="settings"}){Icon(Icons.Default.Settings,tr("Settings","الإعدادات"),modifier=Modifier.size(21.dp))}})},
-                bottomBar={if(!categoryKeyboard)WalletNavigation(if(route in listOf("home","stats","accounts","more"))route else parentRoute){route=it}}
+                bottomBar={if(!shortIme)WalletNavigation(if(route in listOf("home","stats","accounts","more"))route else parentRoute){moreReturn=null;route=it}}
             ) { padding ->
-                Column(Modifier.padding(padding).fillMaxSize().then(if(route=="categories")Modifier else Modifier.verticalScroll(pageScroll)).padding(horizontal=16.dp,vertical=if(categoryKeyboard)0.dp else 12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.padding(padding).fillMaxSize().then(if(route=="categories")Modifier else Modifier.verticalScroll(if(route=="more")moreScroll else pageScroll)).padding(horizontal=16.dp,vertical=if(shortIme){if(route=="categories")0.dp else 4.dp}else 12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
                     if(state.userAccounts().isEmpty()&&route in listOf("home","accounts")){Title(tr("Your money, in balance.","أموالك، في توازن."));Text(tr("Create your first account. Your records stay on this device.","أنشئ حسابك الأول. بياناتك تبقى على هذا الجهاز."));Button(onClick={editor="account"}){Text(tr("Create account","إنشاء حساب"))}}
                     when(route) {
+                        "more"->MorePage(moreReturn) { moreReturn=it;route=it }
                         "home"->TransactionPage(state,{editor="entry"},{editor="capture"},{route="voice"},{route="review"}){selectedId=it;editor="detail"}
                         "stats"->ReportsPage(state,activity){selectedId=it;editor="detail"}
                         "accounts"->{AccountsPage(state,{editor="account"},{route="rates"},{editor="transfer"}){selectedId=it;editor="accountDetail"};FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){TextButton(onClick={editor="reconcile"}){Text(tr("Reconcile a statement","مطابقة كشف حساب"))};TextButton(onClick={editor="split"}){Text(tr("Split purchase","تقسيم مصروف"))}}}
-                        "more"->MorePage { route=it }
                         "rates"->RatesPage(state,model)
                         "settings"->SettingsPage(state,model,activity)
                         "categories"->CategoriesPage(state,model){selectedId=it;editor="category"}
@@ -180,7 +198,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     }
 }
 
-@Composable internal fun Title(text:String)=Text(text,fontSize=18.sp,fontWeight=FontWeight.Bold)
+@Composable internal fun Title(text:String)=Text(text,fontSize=18.sp,fontWeight=FontWeight.Bold,modifier=Modifier.semantics { heading() })
 @Composable internal fun Caption(text:String)=Text(text,fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
 @Composable internal fun Notice(text:String)=SurfaceCard { Text(text,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant) }
 @Composable internal fun SurfaceCard(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit)=Card(shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)}
@@ -192,8 +210,9 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)
     LaunchedEffect(focused,imeBottom,value,error) { if(focused&&imeBottom>0&&error==null){withFrameNanos { };fieldTarget.bringIntoView()} }
     LaunchedEffect(error) { if(error!=null){withFrameNanos { };errorTarget.bringIntoView()} }
-    OutlinedTextField(value=value,onValueChange=onChange,label={Text(label)},singleLine=lines==1,minLines=minLines,
-        modifier=Modifier.fillMaxWidth().bringIntoViewRequester(fieldTarget).onFocusChanged { focused=it.isFocused },textStyle=if(leftToRight)MaterialTheme.typography.bodyLarge.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr)else MaterialTheme.typography.bodyLarge,shape=RoundedCornerShape(10.dp),isError=error!=null,supportingText=if(error!=null)({Text(error,modifier=Modifier.bringIntoViewRequester(errorTarget))})else null,
+    OutlinedTextField(value=value,onValueChange=onChange,label={Text(label)},singleLine=lines==1,minLines=if(imeBottom>0)1 else minLines,
+        maxLines=if(imeBottom>0&&lines>1){if(LocalConfiguration.current.screenHeightDp<480)1 else 2}else Int.MAX_VALUE,
+        modifier=Modifier.fillMaxWidth().bringIntoViewRequester(fieldTarget).onFocusChanged { focused=it.isFocused }.semantics { if(error!=null)this.error(error) },textStyle=if(leftToRight)MaterialTheme.typography.bodyLarge.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr)else MaterialTheme.typography.bodyLarge,shape=RoundedCornerShape(10.dp),isError=error!=null,supportingText=if(error!=null)({Text(error,modifier=Modifier.bringIntoViewRequester(errorTarget).semantics { liveRegion=LiveRegionMode.Polite })})else null,
         keyboardOptions=KeyboardOptions(
             keyboardType=when { password->KeyboardType.Password;numeric->KeyboardType.Decimal;else->KeyboardType.Text },
             autoCorrectEnabled=if(password)false else null,
@@ -203,6 +222,11 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
         colors=OutlinedTextFieldDefaults.colors(focusedTextColor=MaterialTheme.colorScheme.onSurface,unfocusedTextColor=MaterialTheme.colorScheme.onSurface,focusedLabelColor=MaterialTheme.colorScheme.primary,unfocusedLabelColor=MaterialTheme.colorScheme.onSurfaceVariant,cursorColor=MaterialTheme.colorScheme.primary))
 }
 
+@Composable internal fun DialogHeading(text:String,style:androidx.compose.ui.text.TextStyle=LocalTextStyle.current,windowTitle:String=text) {
+    val window=(LocalView.current.parent as DialogWindowProvider).window
+    SideEffect { window.setTitle(windowTitle) }
+    Text(text,style=style,modifier=Modifier.semantics { heading() })
+}
 // Keep IME input intact: rewriting Arabic digits restarts Gboard's numeric layout.
 private val dateVisualTransformation=VisualTransformation { text->TransformedText(AnnotatedString(Digits.normalize(text.text)),OffsetMapping.Identity) }
 @Composable internal fun DateField(label:String,value:String,onChange:(String)->Unit)=
@@ -210,27 +234,88 @@ private val dateVisualTransformation=VisualTransformation { text->TransformedTex
 
 @Composable internal fun Choice(label:String,value:String,options:List<Pair<String,String>>,onChange:(String)->Unit) {
     val focus=remember { FocusRequester() }
+    var focused by remember { mutableStateOf(false) }
     val keyboard=LocalSoftwareKeyboardController.current
-    var expanded by remember { mutableStateOf(false) }
-    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { keyboard?.hide();focus.requestFocus();expanded=true }) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val displayValue=options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر")
+    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,border=if(focused)BorderStroke(2.dp,MaterialTheme.colorScheme.onSurface)else null,modifier=Modifier.fillMaxWidth().onFocusChanged { focused=it.isFocused }.focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { keyboard?.hide();focus.requestFocus();expanded=true }.clearAndSetSemantics {
+        contentDescription=label;stateDescription=displayValue
+        this[SemanticsProperties.Text]=listOf(AnnotatedString(label),AnnotatedString(displayValue))
+    }) {
         FlowRow(Modifier.heightIn(min=52.dp).padding(horizontal=12.dp,vertical=10.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalArrangement=Arrangement.spacedBy(4.dp)) {
             Text(label,modifier=Modifier.padding(end=12.dp).width(IntrinsicSize.Max))
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                Text(options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر"),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f,fill=false).width(IntrinsicSize.Max),textAlign=TextAlign.End)
+                Text(displayValue,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f,fill=false).width(IntrinsicSize.Max),textAlign=TextAlign.End)
                 Text("⌄",color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
-    if(expanded)AlertDialog(onDismissRequest={expanded=false},title={Text(label)},text={Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()){options.forEach { (key,text)->Row(Modifier.fillMaxWidth().heightIn(min=48.dp).selectable(selected=key==value,role=Role.RadioButton,onClick={onChange(key);expanded=false}).padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically){RadioButton(selected=key==value,onClick=null);Text(text,color=MaterialTheme.colorScheme.onSurface,modifier=Modifier.weight(1f))}}}},confirmButton={TextButton(onClick={expanded=false}){Text(tr("Close","إغلاق"))}})
+    // Native window titles preserve reader history across nested windows; a second pane title can lose that history.
+    if(expanded)AlertDialog(modifier=Modifier.semantics { paneTitle="" },onDismissRequest={expanded=false},title={DialogHeading(label)},text={Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()){options.forEach { (key,text)->Row(Modifier.fillMaxWidth().heightIn(min=48.dp).selectable(selected=key==value,role=Role.RadioButton,onClick={onChange(key);expanded=false}).padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically){RadioButton(selected=key==value,onClick=null);Text(text,color=MaterialTheme.colorScheme.onSurface,modifier=Modifier.weight(1f))}}}},confirmButton={TextButton(onClick={expanded=false}){Text(tr("Close","إغلاق"))}})
 }
 @Composable internal fun Editor(title:String,onClose:()->Unit,onSave:()->Unit,error:String?=null,scrollTitle:Boolean=false,content:@Composable ColumnScope.()->Unit) {
     val scroll=rememberScrollState()
-    LaunchedEffect(error,scrollTitle) { if(scrollTitle&&error!=null)scroll.scrollTo(0) }
-    val heading:@Composable ()->Unit={Column { Text(title,style=MaterialTheme.typography.headlineSmall);error?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall) } }}
-    AlertDialog(properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false),modifier=Modifier.safeDrawingPadding().widthIn(max=LocalConfiguration.current.screenWidthDp.dp-48.dp),onDismissRequest=onClose,title=if(scrollTitle)null else heading,text={
-        Column(Modifier.verticalScroll(scroll),verticalArrangement=Arrangement.spacedBy(12.dp)) { if(scrollTitle)heading();content() }
-    },confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick=onSave){Text(tr("Save","حفظ"))}},dismissButton={TextButton(onClick=onClose){Text(tr("Cancel","إلغاء"))}})
+    var saveFocused by remember { mutableStateOf(false) }
+    var cancelFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(error) { if(error!=null)scroll.scrollTo(0) }
+    VaultDialog(onDismissRequest=onClose,scrollTitle=scrollTitle,scroll=scroll,title={
+        Column { DialogHeading(title,MaterialTheme.typography.headlineSmall);error?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite }) } }
+    },text={Column(verticalArrangement=Arrangement.spacedBy(12.dp),content=content)},dismissButton={
+        TextButton(modifier=Modifier.onFocusChanged { cancelFocused=it.isFocused },border=if(cancelFocused)BorderStroke(2.dp,MaterialTheme.colorScheme.onSurface)else null,colors=ButtonDefaults.textButtonColors(contentColor=MaterialTheme.colorScheme.onSurface),onClick=onClose){Text(tr("Cancel","إلغاء"))}
+    },confirmButton={Button(modifier=Modifier.onFocusChanged { saveFocused=it.isFocused },border=if(saveFocused)BorderStroke(2.dp,MaterialTheme.colorScheme.onPrimary)else null,colors=readableButtonColors(),enabled=!LocalBusy.current,onClick=onSave){Text(if(LocalBusy.current)tr("Working…","جارٍ العمل…")else tr("Save","حفظ"))}})
 }
+
+@OptIn(ExperimentalMaterial3Api::class,ExperimentalLayoutApi::class)
+@Composable internal fun VaultDialog(onDismissRequest:()->Unit,title:@Composable ()->Unit,text:@Composable ()->Unit,confirmButton:@Composable ()->Unit,dismissButton:@Composable ()->Unit={},scrollTitle:Boolean=false,scroll:ScrollState=rememberScrollState()) {
+    val heading:@Composable ()->Unit={ProvideTextStyle(MaterialTheme.typography.headlineSmall) { CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface){title()} }}
+    val configuration=LocalConfiguration.current
+    val dialogWidth=configuration.screenWidthDp.dp-48.dp
+    val wideShort=configuration.screenHeightDp<480&&configuration.screenWidthDp>=600
+    BasicAlertDialog(properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false),modifier=Modifier.safeDrawingPadding().widthIn(min=if(wideShort)dialogWidth else 0.dp,max=dialogWidth).semantics { paneTitle="" },onDismissRequest=onDismissRequest) {
+        BoxWithConstraints {
+            // Dialog-local inset constraints depend on its centered size; do not feed them back into its layout mode.
+            val compact=configuration.screenHeightDp<480||WindowInsets.isImeVisible
+            val scrollHeading=scrollTitle||compact
+            val sideActions=compact&&maxWidth>600.dp
+            Surface(shape=AlertDialogDefaults.shape,color=AlertDialogDefaults.containerColor) {
+                // Keep the editable subtree stable while the actions move beside it.
+                Layout(modifier=Modifier.padding(if(compact)4.dp else 24.dp),content={
+                    Box { if(!scrollHeading)heading() }
+                    ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
+                        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
+                            Column(Modifier.verticalScroll(scroll),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                                if(scrollHeading)heading()
+                                text()
+                            }
+                        }
+                    }
+                    FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp,Alignment.End)) {
+                        dismissButton()
+                        confirmButton()
+                    }
+                }) { children,limits->
+                    val loose=limits.copy(minWidth=0,minHeight=0)
+                    val actions=children[2].measure(loose.copy(maxWidth=if(sideActions)limits.maxWidth/2 else limits.maxWidth))
+                    val gap=(if(compact)4.dp else 16.dp).roundToPx()
+                    val bodyWidth=if(sideActions)(limits.maxWidth-actions.width-gap).coerceAtLeast(0) else limits.maxWidth
+                    val titleBudget=if(sideActions)0 else (limits.maxHeight-actions.height-gap-16.dp.roundToPx()).coerceAtLeast(0)
+                    val titleBox=children[0].measure(loose.copy(maxWidth=bodyWidth,maxHeight=titleBudget))
+                    val titleGap=if(titleBox.height>0)16.dp.roundToPx() else 0
+                    val bodyHeight=if(sideActions)limits.maxHeight else (limits.maxHeight-titleBox.height-titleGap-actions.height-gap).coerceAtLeast(0)
+                    val body=children[1].measure(loose.copy(maxWidth=bodyWidth,maxHeight=bodyHeight))
+                    val height=if(sideActions)maxOf(body.height,actions.height) else titleBox.height+titleGap+body.height+gap+actions.height
+                    val finalHeight=height.coerceIn(limits.minHeight,limits.maxHeight)
+                    layout(limits.maxWidth,finalHeight) {
+                        titleBox.placeRelative(0,0)
+                        body.placeRelative(0,titleBox.height+titleGap)
+                        actions.placeRelative(limits.maxWidth-actions.width,if(sideActions)(finalHeight-actions.height)/2 else finalHeight-actions.height)
+                    }
+                }
+            }
+        }
+    }
+}
+
 internal fun accountOptions(s:VaultState)=s.userAccounts().filter { !it.archived }.map { it.id to "${it.name} · ${it.currency}" }
 @Composable internal fun categoryOptions(s:VaultState,includeArchived:Boolean=false)=s.categoryRows().filter { includeArchived||it.archivedAt==null }.map { it.id to categoryName(it,LocalArabic.current) }
 
@@ -260,6 +345,7 @@ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { !it.archived
     FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         Button(onClick=onAdd){Text(tr("Add account","إضافة حساب"))}
         OutlinedButton(onClick=onTransfer,enabled=s.userAccounts().size>=2,colors=readableOutlinedButtonColors()){Text(tr("Transfer between accounts","تحويل بين الحسابات"))}
+        if(s.userAccounts().size<2)Caption(tr("Transfers need at least two accounts.","يتطلب التحويل حسابين على الأقل."))
     }
 }
 
@@ -274,16 +360,24 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     val main=Currency.valueOf(s.setting("currency","EGP"));val current=s.entries.filter { YearMonth.from(it.occurredAt.atZone(s.homeZone()))==month };val income=report(s,current,"INCOME",main);val expense=report(s,current,"EXPENSE",main)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         IconButton(onClick={month=month.minusMonths(1)}) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft,tr("Previous month","الشهر السابق")) }
-        Text(month.format(DateTimeFormatter.ofPattern("LLLL yyyy",java.util.Locale.forLanguageTag(if(LocalArabic.current)"ar"else"en"))),style=MaterialTheme.typography.titleLarge,textAlign=TextAlign.Center,modifier=Modifier.weight(1f).testTag("records-month"))
+        Text(month.format(DateTimeFormatter.ofPattern("LLLL yyyy",java.util.Locale.forLanguageTag(if(LocalArabic.current)"ar"else"en"))),style=MaterialTheme.typography.titleLarge,textAlign=TextAlign.Center,modifier=Modifier.weight(1f).testTag("records-month").semantics { heading() })
         IconButton(onClick={month=month.plusMonths(1)}) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight,tr("Next month","الشهر التالي")) }
     }
-    FlowRow(Modifier.fillMaxWidth().selectableGroup(),maxItemsInEachRow=if(LocalDensity.current.fontScale>1.2f)3 else 5) {
-        listOf("daily" to tr("Daily","يومي"),"calendar" to tr("Calendar","تقويم"),"weekly" to tr("Weekly","أسبوعي"),"monthly" to tr("Monthly","شهري"),"total" to tr("Total","الإجمالي")).forEach { (p,label)->
+    val periods=listOf("daily" to tr("Daily","يومي"),"calendar" to tr("Calendar","تقويم"),"weekly" to tr("Weekly","أسبوعي"),"monthly" to tr("Monthly","شهري"),"total" to tr("Total","الإجمالي"))
+    val textMeasurer=rememberTextMeasurer()
+    val minimumPeriodWidth=with(LocalDensity.current) {
+        (periods.maxOf { textMeasurer.measure(it.second,MaterialTheme.typography.labelMedium,softWrap=false).size.width }+2).toDp()
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val columns=minOf(if(LocalDensity.current.fontScale>1.2f)3 else 5,(maxWidth/minimumPeriodWidth).toInt().coerceAtLeast(1))
+    FlowRow(Modifier.fillMaxWidth().selectableGroup(),maxItemsInEachRow=columns) {
+        periods.forEach { (p,label)->
             Column(Modifier.weight(1f).selectable(selected=period==p,role=Role.Tab,onClick={period=p}).testTag("records-period-$p"),horizontalAlignment=Alignment.CenterHorizontally) {
                 Box(Modifier.heightIn(min=48.dp).fillMaxWidth(),contentAlignment=Alignment.Center) { Text(label,style=MaterialTheme.typography.labelMedium,textAlign=TextAlign.Center,color=if(period==p)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
                 HorizontalDivider(Modifier.padding(horizontal=8.dp),thickness=2.dp,color=if(period==p)MaterialTheme.colorScheme.primary else Color.Transparent)
             }
         }
+    }
     }
     SurfaceCard {
         val expanded=LocalDensity.current.fontScale>1.3f
@@ -303,7 +397,11 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     Field(tr("Search entries","البحث في المعاملات"),search,{search=it})
     if(period=="calendar") {
         val locale=java.util.Locale.forLanguageTag(if(LocalArabic.current)"ar"else"en")
-        val weekdayStyle=if(LocalArabic.current)java.time.format.TextStyle.NARROW else java.time.format.TextStyle.SHORT
+        val weekdayStyle=if(LocalArabic.current||LocalDensity.current.fontScale>1.6f)java.time.format.TextStyle.NARROW else java.time.format.TextStyle.SHORT
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val calendarWidth=maxOf(maxWidth,336.dp)
+        Column(Modifier.horizontalScroll(rememberScrollState())) {
+        Column(Modifier.width(calendarWidth)) {
         Row(Modifier.fillMaxWidth().padding(vertical=4.dp)) {
             DayOfWeek.values().forEach { weekday->Text(weekday.getDisplayName(weekdayStyle,locale),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,textAlign=TextAlign.Center,modifier=Modifier.weight(1f).testTag("records-weekday-${weekday.value}").semantics { contentDescription=weekday.getDisplayName(java.time.format.TextStyle.FULL,locale) }) }
         }
@@ -318,6 +416,9 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
             }
             repeat(7-week.size){Spacer(Modifier.weight(1f))}
         } }
+        }
+        }
+        }
     }
     if(period=="total")SurfaceCard { Caption(tr("Net worth · current rates","صافي الثروة · بالأسعار الحالية"));val value=s.currentValuation(main);Text(money(value.total.minor,main),fontSize=24.sp);if(!value.complete)Text(tr("Incomplete · exchange rates unavailable","غير مكتمل · أسعار الصرف غير متاحة"),color=MaterialTheme.colorScheme.error);s.latestFx()?.let { Caption(it.provider+" · "+it.effectiveAt.toString()) } }
     else {
@@ -356,8 +457,8 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     if(data.isEmpty())Caption(tr("Your categories appear after your first expense.","تظهر الفئات بعد أول مصروف."))
     if(!report(s,entries,"EXPENSE",main).second)Notice(tr("Some historical conversions are missing; this report is incomplete.","بعض التحويلات التاريخية غير متاحة؛ التقرير غير مكتمل."))
     val sum=data.filter { it.second>0 }.fold(0L) { n,p->Math.addExact(n,p.second) }
-    val chartSurface=MaterialTheme.colorScheme.surface.toArgb()
-    if(sum>0)Canvas(Modifier.fillMaxWidth().height(190.dp)){val stroke=minOf(36f,size.width,size.height);var start=-90f;val diameter=minOf(size.width,size.height)-stroke;val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,(size.height-diameter)/2);data.filter { it.second>0 }.forEach { (c,n)->val sweep=n.toFloat()/sum*360;drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));start+=sweep} }
+    val chartSurface=MaterialTheme.colorScheme.background.toArgb()
+    if(sum>0)Canvas(Modifier.fillMaxWidth().height(190.dp).testTag("category-chart-monthly")){val stroke=minOf(36f,size.width,size.height);var start=-90f;val diameter=minOf(size.width,size.height)-stroke;val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,(size.height-diameter)/2);data.filter { it.second>0 }.forEach { (c,n)->val sweep=n.toFloat()/sum*360;drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));start+=sweep} }
     data.forEach { (c,n)->SurfaceCard{Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(8.dp)){CategoryIcon(c,s);Text(categoryName(c,ar),modifier=Modifier.weight(1f))};Text(money(n,main))};LinearProgressIndicator(progress={if(sum>0)(n.toFloat()/sum).coerceIn(0f,1f)else 0f},modifier=Modifier.fillMaxWidth());if(n>0&&sum>0)Caption("${BigDecimal.valueOf(n).multiply(BigDecimal(100)).divide(BigDecimal.valueOf(sum),1,RoundingMode.HALF_EVEN)}%")else Caption(tr("Net refund · excluded from positive spending chart","صافي استرداد · خارج رسم المصروفات الموجبة")) } }
 }
 
@@ -365,8 +466,33 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     Choice(tr("Main currency","العملة الرئيسية"),s.setting("currency","EGP"),Currency.entries.map { it.name to it.name }){model.setting("currency",it)}
     val q=s.latestFx();val main=Currency.valueOf(s.setting("currency","EGP"))
     if(q==null)Notice(tr("No rate snapshot yet. Native balances are available; combined foreign totals remain incomplete.","لا توجد أسعار صرف بعد. الأرصدة الأصلية متاحة والإجمالي بعملات أخرى غير مكتمل."))
-    else SurfaceCard { Currency.entries.filter { it!=main }.forEach { c->Text("1 $c ≈ "+q.convert(Money(100,c),main).decimal().toPlainString()+" $main",style=LocalTextStyle.current.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr)) };Caption(q.provider);Caption(q.effectiveAt.toString());if(q.staleAt(Instant.now()))Text(tr("Stale cached rates","أسعار محفوظة قديمة"),color=MaterialTheme.colorScheme.error);Caption("Rates By Exchange Rate API · exchangerate-api.com") }
-    Button(onClick={model.execute { model.repo.saveFx(FxClient().latest()) }}){Text(tr("Refresh rates","تحديث الأسعار"))};Caption(tr("Automatic daily reference rates. Your bank may use a different rate and fees.","أسعار مرجعية تُحدّث تلقائياً يومياً. قد يستخدم البنك سعراً ورسومًا مختلفة."))
+    else SurfaceCard {
+        Currency.entries.filter { it!=main }.forEach { c->
+            val rate=q.perUsd.getValue(main).divide(q.perUsd.getValue(c),8,RoundingMode.HALF_EVEN)
+            val value=if(rate.signum()==0)"< 0.00000001"else"≈ "+rate.stripTrailingZeros().toPlainString()
+            Text("1 $c $value $main",style=LocalTextStyle.current.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr))
+        }
+        Caption(tr("Rate date: ","تاريخ السعر: ")+displayDateTime(q.effectiveAt,s.homeZone(),LocalArabic.current))
+        Caption(tr("Checked: ","آخر تحقق: ")+displayDateTime(q.fetchedAt,s.homeZone(),LocalArabic.current))
+        if(q.staleAt(Instant.now()))Text(tr("Stale cached rates","أسعار محفوظة قديمة"),color=MaterialTheme.colorScheme.error)
+        Caption(q.provider)
+    }
+    if(fxOffline())Notice(tr("Offline · saved rates remain available","غير متصل · الأسعار المحفوظة متاحة"))
+    Button(onClick={model.execute(failureMessage={error,ar->fxRefreshFailureMessage(error,ar,s.homeZone())}) { refreshFx(model.repo) }},enabled=!LocalBusy.current,colors=readableButtonColors()){Text(tr("Refresh rates","تحديث الأسعار"))};Caption(tr("Automatic daily reference rates. Your bank may use a different rate and fees.","أسعار مرجعية تُحدّث تلقائياً يومياً. قد يستخدم البنك سعراً ورسومًا مختلفة."))
+}
+@Composable private fun fxOffline():Boolean {
+    val context=androidx.compose.ui.platform.LocalContext.current
+    val manager=remember(context){context.getSystemService(android.net.ConnectivityManager::class.java)}
+    var offline by remember(manager){mutableStateOf(manager.activeNetwork==null)}
+    DisposableEffect(manager) {
+        val callback=object:android.net.ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network:android.net.Network){offline=manager.activeNetwork==null}
+            override fun onLost(network:android.net.Network){offline=manager.activeNetwork==null}
+        }
+        manager.registerDefaultNetworkCallback(callback)
+        onDispose { manager.unregisterNetworkCallback(callback) }
+    }
+    return offline
 }
 @Composable internal fun SettingsPage(s:VaultState,model:VaultModel,activity:MainActivity) {
     SectionLabel(tr("Preferences","التفضيلات"))

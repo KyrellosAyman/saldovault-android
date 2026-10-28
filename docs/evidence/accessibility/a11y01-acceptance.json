@@ -1,0 +1,72 @@
+{
+  "ticket": "A11Y-01",
+  "status": "verified",
+  "scope": "Bounded API36 x86_64 emulator acceptance, EN/AR dark/light at normal system font. Scaling, contrast, UX and independent final release gates remain separate.",
+  "baseCommit": "bad057c6",
+  "sourceBindings": [
+    "native-window-history-pins30.json",
+    "search-field-guard-pins44.json",
+    "a11y01-final-pins51.json",
+    "report-error-probe-pins47.json"
+  ],
+  "fullBodyReader": {
+    "evidence": "full-reader33/result.json",
+    "seconds": 1470.101,
+    "shortcuts": 2052,
+    "modes": 4,
+    "secondaryBodiesPerMode": 11,
+    "primaryBodiesPerMode": 4,
+    "production": "product30; complete body traversal and nested account returns"
+  },
+  "secondaryReader": {
+    "evidence": "secondary-dialog-reader45/result.json",
+    "seconds": 599.745,
+    "shortcuts": 840,
+    "modes": 4,
+    "flows": [
+      "Budget Month dismissal",
+      "Icon/emoji dismissal and category cancellation",
+      "Account payment Type Cash draft and cancellation"
+    ],
+    "production": "product44"
+  },
+  "finalMoreReader": {
+    "evidence": "final-more-reader52/result.json",
+    "seconds": 121.159,
+    "shortcuts": 98,
+    "modes": 4,
+    "production": "product51; only51 delta is lint-compliant MenuRow parameter order and named icon callers"
+  },
+  "nativeRegression": {
+    "evidence": "native-regression49.json",
+    "cases": 8,
+    "seconds": 118.436,
+    "production": "product44/test47"
+  },
+  "errorProvider": {
+    "evidence": "scoped-report-error48.json",
+    "cases": 2,
+    "modesPerCase": 4,
+    "checks": "Exact actionable native field error plus polite live-region publication; report/icon role-state journey"
+  },
+  "jvm": {
+    "evidence": "a11y01-jvm-lint50.json",
+    "appExecuted": 51,
+    "unchangedCoreReportsReused": 155
+  },
+  "lint": {
+    "evidence": "a11y01-final-lint51.json",
+    "errors": 0,
+    "warnings": 15
+  },
+  "visualReview": "full-reader33/visual-review.json",
+  "walletFingerprint": "441e8bce7a57a4fd4a702c458210bf6bd1101a8c870e24f95856d4a008d6d129",
+  "review": "Independent read-only source review found no actionable P1/P2 before the lint-only signature reorder; compilation/lint and actual More returns verify that reorder.",
+  "retainedQualification": "Native46 report-filter timeout has no captured failure frame; scoped48 and full49 pass with diagnostic capture enabled. No product cause or repair is claimed for that timeout. Interrupted14 retains its original configuration-timestamp qualification.",
+  "notChecked": [
+    "Acoustic pronunciation or physical hardware",
+    "Whole-feature scaling/theme/UX acceptance",
+    "Independent owner-signing/minified/ARM/live-service/final-release gates"
+  ],
+  "releaseAuthorized": false
+}

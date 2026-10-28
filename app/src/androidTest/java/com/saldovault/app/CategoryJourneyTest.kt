@@ -74,11 +74,12 @@ class CategoryJourneyTest {
     }
     private fun keepFailure(action:()->Unit) {
         try { action() }catch(failure:Throwable) {
+            runCatching { File(evidenceFolder(),"failure-cause.txt").writeText(failure.stackTraceToString()) }.exceptionOrNull()?.let(failure::addSuppressed)
             runCatching {
                 File(evidenceFolder(),"failure-owned-categories.json").writeText(org.json.JSONArray(runBlocking { repo.snapshot().categoryRows() }.filter { it.id.startsWith(prefix)||it.english.startsWith(prefix) }.map { org.json.JSONObject().put("id",it.id).put("english",it.english).put("arabic",it.arabic).put("icon",it.icon) }).toString(2))
                 val image=instrumentation.uiAutomation.takeScreenshot()
                 image?.let { bitmap->try { File(evidenceFolder(),"failure-raw.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) } }finally { bitmap.recycle() } }
-                File(evidenceFolder(),"failure-semantics.txt").writeText(ui.onAllNodes(isRoot(),useUnmergedTree=true).printToString())
+                if(failure !is java.util.concurrent.TimeoutException)File(evidenceFolder(),"failure-semantics.txt").writeText(ui.onAllNodes(isRoot(),useUnmergedTree=true).printToString())
                 File(evidenceFolder(),"failure-windows.json").writeText(org.json.JSONArray(instrumentation.uiAutomation.windows.map {
                     org.json.JSONObject().put("type",it.type).put("active",it.isActive).put("focused",it.isFocused).put("package",it.root?.packageName)
                 }).toString(2))
@@ -89,7 +90,11 @@ class CategoryJourneyTest {
     @Before fun setup()=runBlocking {
         check(android.os.Build.HARDWARE in listOf("ranchu","goldfish"))
         check(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
-        check(InstrumentationRegistry.getArguments().getString("f14OwnedAvd")=="SaldoVault_Categories_API36")
+        val owned=InstrumentationRegistry.getArguments().getString("f14OwnedAvd")
+        check(owned in setOf("SaldoVault_Categories_API36","SaldoVault_Accessibility_API36"))
+        val actual=android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("getprop ro.boot.qemu.avd_name")).bufferedReader().use { it.readText().trim() }
+        check(actual==owned) { "Category audit device identity mismatch" }
+        kotlinx.coroutines.withTimeout(20000) { (context.applicationContext as VaultApp).scope.coroutineContext[kotlinx.coroutines.Job]!!.children.toList().forEach { it.join() } }
         instrumentation.uiAutomation.serviceInfo=instrumentation.uiAutomation.serviceInfo.apply { flags=flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
         repo.seed();before=repo.snapshot();fingerprint=repo.fingerprint()
         val run=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
@@ -103,9 +108,12 @@ class CategoryJourneyTest {
         scenario=ActivityScenario.launch(MainActivity::class.java)
     }
     @After fun cleanup()=runBlocking {
-        val closing=runCatching { if(::scenario.isInitialized)scenario.close() }
-        if(!::before.isInitialized||!::fingerprint.isInitialized){closing.getOrThrow();return@runBlocking}
-        try { repo.db.withTransaction {
+        if(!::before.isInitialized||!::fingerprint.isInitialized) {
+            if(::scenario.isInitialized)scenario.close()
+            return@runBlocking
+        }
+        val cleanup=runCatching {
+            try { repo.db.withTransaction {
             val current=repo.snapshot()
             assertEquals("Category journey changed journals",before.entries,current.entries)
             before.accounts.forEach { row->assertEquals(row,current.accounts.single { it.id==row.id }) }
@@ -119,8 +127,24 @@ class CategoryJourneyTest {
                 repo.db.openHelper.writableDatabase.execSQL("DELETE FROM accounts WHERE id = ?",arrayOf(row.id))
             }
             repo.dao.clearDocuments();before.documents.forEach { repo.dao.document(it) }
-            assertEquals(fingerprint,repo.fingerprint())
-        } }catch(failure:Throwable) { closing.exceptionOrNull()?.let(failure::addSuppressed);throw failure }
+            } }finally { repo.db.withTransaction {
+                for(key in listOf("language","theme","appLock","privacyScreen")) {
+                    repo.dao.deleteDocument("setting:$key")
+                    before.documents.firstOrNull { it.id=="setting:$key" }?.let { repo.dao.document(it) }
+                }
+            } }
+            val after=repo.fingerprint()
+            val run=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
+            File(context.filesDir,"qa-f14/$run/${testName.methodName}/cleanup.json").writeText(org.json.JSONObject().put("before",fingerprint).put("after",after).put("exactWalletRestored",fingerprint==after).toString())
+            assertEquals(fingerprint,after)
+        }
+        val closing=runCatching {
+            val automation=instrumentation.uiAutomation
+            if(automation.windows.any { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD })
+                android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input keyevent 4")).use { it.readBytes() }
+            if(::scenario.isInitialized)scenario.close()
+        }
+        cleanup.exceptionOrNull()?.let { failure->closing.exceptionOrNull()?.let(failure::addSuppressed);throw failure }
         closing.getOrThrow()
     }
     private fun categories(ar:Boolean,dark:Boolean) {

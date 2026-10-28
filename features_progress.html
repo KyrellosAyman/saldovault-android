@@ -50,13 +50,15 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-29T01:05:58.885951+03:00",
+  "updatedAt": "2026-10-29T01:15:22.013007+03:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "F16 native UI is implemented and source-reviewed. Normal component checks have scoped passes; integration with the new accessibility/FX main, full viewport matrix, actual OS Save/cold readback and TalkBack remain in progress.",
   "currentTicket": "UX-F16",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
     "F16 native UI is implemented and source-reviewed. Normal component checks have scoped passes; integration with the new accessibility/FX main, full viewport matrix, actual OS Save/cold readback and TalkBack remain in progress.",
+    "F03 complete in declared emulator scope: all five tickets verified. Current native2437/7 (60 compact200 views,180 landscape real-IME records), four-mode enlarged actual More232/Rates245,226 fresh JVM,lint0errors21warnings and both-ABI unsigned consumer packaging pass. Exact full wallet/device restored. Earlier all-body/nested/font evidence retains its actual build scope; physical/acoustic/signing/minified runtime and independent release gates stay open. UX-01 returns to the prior main selection.",
+    "F15 complete in declared scope: all seven tickets verified, including unchanged historical FX-03A. Final23 passes226 JVM,74 selected native,5 normal and5 enlarged UI cases,8 actual TalkBack modes/78 keyboard shortcuts, constrained offline workers and live primary/fallback recovery. Exact financial state restored. Physical ARM, minified runtime and final-release gates remain open. UX-01 retains the prior selection.",
     "F14 actionable work finished: six scoped tickets verified; QA-08R1 blocked because its original failing state is unavailable. Current native matrices, eight actual TalkBack modes/428 exact shortcuts, OS Save/cold exact-wallet readback,222 JVM scope and lint0errors18warnings pass. UX-01 retains the prior main selection; no whole-feature or release completion claim.",
     "F02 has all six tickets verified in their recorded emulator scopes. Final native, bilingual GUI, visual, consumer packaging and exact state evidence is in acceptance49. UX-01 returns as the previously selected unfinished ticket; no additional UX-01 work is started here.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
@@ -68,6 +70,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     "Published24 remains the verified private experimental TEST; working25 is separate. Keep APKs below150MB with bundled free offline speech, no extra downloads, no paid services and no phone actions."
   ],
   "checks": [
+    "F15 complete in declared scope: all seven tickets verified, including unchanged historical FX-03A. Final23 passes226 JVM,74 selected native,5 normal and5 enlarged UI cases,8 actual TalkBack modes/78 keyboard shortcuts, constrained offline workers and live primary/fallback recovery. Exact financial state restored. Physical ARM, minified runtime and final-release gates remain open. UX-01 retains the prior selection.",
     "UX-F04 has bounded first-launch design acceptance: language choice, individual optional access and nearby retry guidance.21 successful native invocations,2 actual setup/cold GUI flows,8 final TalkBack keyboard modes and exact1234minorEUR opening/seed preservation pass.206 JVM tests;lint0errors15warnings. The exact shell UI-dump crash and other failed controls stay retained; physical/signed/full lifecycle and final gates remain open.",
     "UX-F07 / combined52–58:115 selected native cases;8 actual TalkBack language/theme/font modes; bilingual read-only Maestro71/78s; exact wallet and installed APK hashes verified. Eight selected current originals reviewed; retained failed controls remain failed. Bounded debug emulator acceptance, no final-release claim.",
     "Register review only: all 27 feature areas mapped; 128 original tickets and 48 scoped verified records preserved. Added26 unverified feature-design tickets and REL-NEXT. No app QA, APK or release acceptance is created by editing this register.",
@@ -1824,7 +1827,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F03",
       "name": "Accessibility, themes and typography",
-      "implementation": "Partial acceptance",
+      "implementation": "Verified in bounded emulator scope; physical and independent final-release gates remain separate",
       "code": "app/src/main/java/com/saldovault/app/Ui.kt",
       "summary": "Black with restrained gold, premium light surfaces, readable category accents, bundled fonts and usable controls.",
       "tickets": [
@@ -1845,7 +1848,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "A11Y-01",
           "title": "Audit every screen with TalkBack and keyboard",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Check spoken labels, traversal order, focus restoration, roles, state, headings and real actions in EN/AR.",
             "No unlabeled icon action, keyboard trap or action reachable only by gesture."
@@ -1853,28 +1856,108 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "A11Y-01.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Walk each primary journey with TalkBack: name, role, state, order, headings and announcements",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/full-reader33/result.json",
+                "docs/evidence/accessibility/scoped-report-error48.json"
+              ]
             },
             {
               "id": "A11Y-01.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Repeat dialogs and primary journeys using keyboard only; verify visible focus, dismissal and focus return",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/secondary-dialog-reader45/result.json",
+                "docs/evidence/accessibility/native-regression49.json",
+                "docs/evidence/accessibility/final-more-reader52/result.json"
+              ]
             },
             {
               "id": "A11Y-01.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Check accessible alternatives for chart taps, swipe actions and icon-only controls in both languages",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/native-regression49.json",
+                "docs/evidence/accessibility/a11y01-acceptance.json"
+              ]
             }
-          ]
+          ],
+          "note": "Bounded API36/x86 normal-font acceptance: full-reader33 traverses all15 bodies in four modes with2052 real shortcuts; secondary45 verifies three nested/parent dialog journeys with840 shortcuts; current51 More return52 passes121.159s. Native49 passes8/8; scoped48 proves actionable field error and polite native announcement region. Exact full wallet unchanged.51 app JVM cases execute,155 unchanged core reports reused; lint0errors15warnings and source review pass. Native46 initial filter timeout remains retained and unreproduced in48/49; interrupted14 stays qualified. No acoustic/physical, scaling/theme/UX or final-release acceptance. Current combined-main acceptance247 adds the seven-run native queue, actual enlarged More/Rates reader and fresh226 JVM/lint/consumer packaging. Earlier source scopes and independent release limitations remain explicit.",
+          "evidence": [
+            "docs/ACCESSIBILITY_THEMES_TYPOGRAPHY.md",
+            "docs/evidence/accessibility/heading-red02.json",
+            "docs/evidence/accessibility/before-survey.json",
+            "docs/evidence/accessibility/baseline-production-pins.json",
+            "docs/evidence/accessibility/heading-green.json",
+            "docs/evidence/accessibility/headings-production-pins.json",
+            "docs/evidence/accessibility/talkback-normal01/instrumentation.txt",
+            "docs/evidence/accessibility/talkback-normal01/failure.json",
+            "docs/evidence/accessibility/retained-input09.json",
+            "docs/evidence/accessibility/retained-normal09/instrumentation.txt",
+            "docs/evidence/accessibility/retained-pins09.json",
+            "docs/evidence/accessibility/retained-input09-geometry.json",
+            "docs/evidence/accessibility/retained-normal10/instrumentation.txt",
+            "docs/evidence/accessibility/retained-normal10/failure.json",
+            "docs/evidence/accessibility/named-actions-red12.json",
+            "docs/evidence/accessibility/named-controls-native13.json",
+            "docs/evidence/accessibility/named-controls-pins13.json",
+            "docs/evidence/accessibility/window-title-normal13/events.json",
+            "docs/evidence/accessibility/reader-focus-normal14/controller.json",
+            "docs/evidence/accessibility/reader-focus-normal16/result.json",
+            "docs/evidence/accessibility/reader-focus-normal16/guard.json",
+            "docs/evidence/accessibility/reader-focus-normal16/images.json",
+            "docs/evidence/accessibility/title-only-normal17/result.json",
+            "docs/evidence/accessibility/title-only-pins17.json",
+            "docs/evidence/accessibility/field-error-green17.json",
+            "docs/evidence/accessibility/field-error-same-apk-bindings17.json",
+            "docs/evidence/accessibility/primary-native20.json",
+            "docs/evidence/accessibility/full-reader-pins20.json",
+            "docs/evidence/accessibility/full-reader-normal20/instrumentation.txt",
+            "docs/evidence/accessibility/full-reader-normal20/events.json",
+            "docs/evidence/accessibility/full-reader-normal20/guard.json",
+            "docs/evidence/accessibility/named-dialogs-pins21.json",
+            "docs/evidence/accessibility/dialog-reader-normal21/instrumentation.txt",
+            "docs/evidence/accessibility/dialog-reader-stable24/instrumentation.txt",
+            "docs/evidence/accessibility/choice-action-pins25.json",
+            "docs/evidence/accessibility/dialog-reader-action25/controller.json",
+            "docs/evidence/accessibility/dialog-reader-action25/guard.json",
+            "docs/evidence/accessibility/window-history-reader30/result.json",
+            "docs/evidence/accessibility/window-history-reader30/guard.json",
+            "docs/evidence/accessibility/window-history-reader30/events.json",
+            "docs/evidence/accessibility/native-window-history-pins30.json",
+            "docs/evidence/accessibility/dialog-native-title29/instrumentation.txt",
+            "docs/evidence/accessibility/dialog-native-title29/guard.json",
+            "docs/evidence/accessibility/native-regression31.json",
+            "docs/evidence/accessibility/window-history-more32/result.json",
+            "docs/evidence/accessibility/window-history-more32/guard.json",
+            "docs/evidence/accessibility/secondary-reader-test-pins34.json",
+            "docs/evidence/accessibility/secondary-layout-test-pins36.json",
+            "docs/evidence/accessibility/full-reader33/result.json",
+            "docs/evidence/accessibility/full-reader33/guard.json",
+            "docs/evidence/accessibility/full-reader33/installed-apks.json",
+            "docs/evidence/accessibility/secondary-dialog-red39/instrumentation.txt",
+            "docs/evidence/accessibility/direct-heading-red40.json",
+            "docs/evidence/accessibility/direct-heading-green43.json",
+            "docs/evidence/accessibility/secondary-dialog-reader45/result.json",
+            "docs/evidence/accessibility/secondary-dialog-reader45/guard.json",
+            "docs/evidence/accessibility/native-regression46.json",
+            "docs/evidence/accessibility/search-field-guard-pins44.json",
+            "docs/evidence/accessibility/a11y01-acceptance.json",
+            "docs/evidence/accessibility/native-regression49.json",
+            "docs/evidence/accessibility/scoped-report-error48.json",
+            "docs/evidence/accessibility/a11y01-jvm-lint50.json",
+            "docs/evidence/accessibility/a11y01-final-lint51.json",
+            "docs/evidence/accessibility/final-more-reader52/result.json",
+            "docs/evidence/accessibility/final-more-reader52/guard.json",
+            "docs/evidence/accessibility/acceptance247.json"
+          ],
+          "scope": "Bounded API36/x86_64 debug acceptance: EN/AR dark/light at normal system font; source30 body traversal,44 secondary/native and51 final More returns. Acoustic/physical, scaling/theme/UX and final release gates remain separate."
         },
         {
           "id": "A11Y-02",
           "title": "Verify scaling through 200% and compact widths",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "Review normal, 140% and 200% fonts with long labels, keyboards, dialogs and charts.",
             "Preserve font scaling and readable text; measure actual touch targets rather than only painted bounds."
@@ -1882,28 +1965,144 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "A11Y-02.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Survey normal/140%/200% text at compact width and landscape; record every clipping or overlap",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/font-normal54.json",
+                "docs/evidence/accessibility/font-normal54-layout.json",
+                "docs/evidence/accessibility/font-normal54-preview/guard-visiblePageTextAndTouchTargetsFit-1.json",
+                "docs/evidence/accessibility/font-control58/result.json",
+                "docs/evidence/accessibility/font-control58/calibration.json",
+                "docs/evidence/accessibility/font-large59/result.json",
+                "docs/evidence/accessibility/font-large59/page-layout.json",
+                "docs/evidence/accessibility/font-double62/result.json",
+                "docs/evidence/accessibility/calendar-compact64/result.json",
+                "docs/evidence/accessibility/calendar-compact64/calendar-touch.json",
+                "docs/evidence/accessibility/calendar-compact75/result.json",
+                "docs/evidence/accessibility/calendar-compact75/calendar-touch.json",
+                "docs/evidence/accessibility/whole-label-compact73/result.json",
+                "docs/evidence/accessibility/whole-label-compact79/result.json",
+                "docs/evidence/accessibility/layout-compact80/result.json",
+                "docs/evidence/accessibility/layout-compact80/page-layout.json",
+                "docs/evidence/accessibility/font-matrix-acceptance136.json",
+                "docs/evidence/accessibility/a11y02-acceptance169.json"
+              ]
             },
             {
               "id": "A11Y-02.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Open each editor with the keyboard; verify focused field and primary/cancel actions remain reachable",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/editor-double65/result.json",
+                "docs/evidence/accessibility/editor-double65/editor-layout.json",
+                "docs/evidence/accessibility/editor-compact83/result.json",
+                "docs/evidence/accessibility/editor-compact83/editor-last-observation.txt",
+                "docs/evidence/accessibility/editor-landscape84/result.json",
+                "docs/evidence/accessibility/editor-landscape92/result.json",
+                "docs/evidence/accessibility/editor-landscape92/editor-last-observation.txt",
+                "docs/evidence/accessibility/a11y02-acceptance169.json"
+              ]
             },
             {
               "id": "A11Y-02.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Measure actual 48dp touch bounds and verify scrolling without disabling font scaling",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/calendar-compact75/result.json",
+                "docs/evidence/accessibility/touch-label-controls165.json"
+              ]
             }
-          ]
+          ],
+          "note": "Current156 merged acceptance:157 matrix17/17 and159 affected category9/9 pass,1440 editor/primary records. All200% viewport profiles, normal/140% core fonts, real IME/OSCancel,48dp/disjoint touch bounds, whole labels and negative calibration pass. Category follow-ups cover compact/landscape search+invalidSave, all three font touch controls, disclosure/recreation and tree/empty state. Exact full wallet441e8bce and device restoration pass every run. Paired151/154 proves stable dialog-mode repair. Prior133 page/font9/9 retains source scope; final reader/release gates remain separate. Current combined-main acceptance247 adds the seven-run native queue, actual enlarged More/Rates reader and fresh226 JVM/lint/consumer packaging. Earlier source scopes and independent release limitations remain explicit.",
+          "evidence": [
+            "docs/evidence/accessibility/editor-landscape105/result.json",
+            "docs/evidence/accessibility/editor-landscape105/editor-layout.json",
+            "docs/evidence/accessibility/nested-landscape107/result.json",
+            "docs/evidence/accessibility/nested-landscape112/result.json",
+            "docs/evidence/accessibility/nested-landscape114/result.json",
+            "docs/evidence/accessibility/nested-landscape114/editor-layout.json",
+            "docs/evidence/accessibility/localization-merge119.json",
+            "docs/evidence/accessibility/pages-landscape120/result.json",
+            "docs/evidence/accessibility/inline-landscape122/editor-failure-native.json",
+            "docs/evidence/accessibility/pages-landscape128/result.json",
+            "docs/evidence/accessibility/pages-landscape128/page-ime.json",
+            "docs/evidence/accessibility/inline-landscape130/result.json",
+            "docs/evidence/accessibility/inline-landscape130/editor-layout.json",
+            "docs/evidence/accessibility/editors-compact131/result.json",
+            "docs/evidence/accessibility/editors-compact131/editor-last-observation.txt",
+            "docs/evidence/accessibility/editors-compact134/result.json",
+            "docs/evidence/accessibility/multiline-paired134.json",
+            "docs/evidence/accessibility/matrix-l2-132/result.json",
+            "docs/evidence/accessibility/matrix-l1-132/result.json",
+            "docs/evidence/accessibility/matrix-l14-132/result.json",
+            "docs/evidence/accessibility/matrix-c2-132/result.json",
+            "docs/evidence/accessibility/matrix-c1-132/result.json",
+            "docs/evidence/accessibility/matrix-c14-132/result.json",
+            "docs/evidence/accessibility/matrix-n2-132/result.json",
+            "docs/evidence/accessibility/matrix-n1-132/result.json",
+            "docs/evidence/accessibility/matrix-n14-132/result.json",
+            "docs/evidence/accessibility/editors-landscape-132/result.json",
+            "docs/evidence/accessibility/editors-normal-132/result.json",
+            "docs/evidence/accessibility/nested-landscape-132/result.json",
+            "docs/evidence/accessibility/nested-compact-132/result.json",
+            "docs/evidence/accessibility/inline-compact-132/result.json",
+            "docs/evidence/accessibility/inline-compact140/result.json",
+            "docs/evidence/accessibility/inline-paired140.json",
+            "docs/evidence/accessibility/opener-landscape142/result.json",
+            "docs/evidence/accessibility/opener-landscape142/header-opener.json",
+            "docs/evidence/accessibility/opener-paired144.json",
+            "docs/evidence/accessibility/opener-landscape146/result.json",
+            "docs/evidence/accessibility/opener-landscape146/header-opener.json",
+            "docs/evidence/accessibility/concurrent-main148.json",
+            "docs/evidence/accessibility/matrix147.json",
+            "docs/evidence/accessibility/nested-c-147/result.json",
+            "docs/evidence/accessibility/nested-c-147-live/cleanup-back.json",
+            "docs/evidence/accessibility/reversal-feedback151.json",
+            "docs/evidence/accessibility/reversal-compact151/result.json",
+            "docs/evidence/accessibility/reversal-compact154/result.json",
+            "docs/evidence/accessibility/reversal-paired154.json",
+            "docs/evidence/accessibility/selected-originals149.json",
+            "docs/evidence/accessibility/category-cleanup156.json",
+            "docs/evidence/accessibility/matrix157.json",
+            "docs/evidence/accessibility/nested-c-157/result.json",
+            "docs/evidence/accessibility/core-c-157/result.json",
+            "docs/evidence/accessibility/core-n-157/result.json",
+            "docs/evidence/accessibility/core-l-157/result.json",
+            "docs/evidence/accessibility/nested-n-157/result.json",
+            "docs/evidence/accessibility/nested-l-157/result.json",
+            "docs/evidence/accessibility/inline-c-157/result.json",
+            "docs/evidence/accessibility/inline-n-157/result.json",
+            "docs/evidence/accessibility/inline-l-157/result.json",
+            "docs/evidence/accessibility/pages-c-157/result.json",
+            "docs/evidence/accessibility/pages-n-157/result.json",
+            "docs/evidence/accessibility/pages-l-157/result.json",
+            "docs/evidence/accessibility/calendar-final157/result.json",
+            "docs/evidence/accessibility/labels-final157/result.json",
+            "docs/evidence/accessibility/calibration-final157/result.json",
+            "docs/evidence/accessibility/core-normal100-157/result.json",
+            "docs/evidence/accessibility/scaling-current-matrix167.json",
+            "docs/evidence/accessibility/touch-label-controls165.json",
+            "docs/evidence/accessibility/normal-original166.json",
+            "docs/evidence/accessibility/category-matrix159.json",
+            "docs/evidence/accessibility/cat-key-c159/result.json",
+            "docs/evidence/accessibility/cat-edit-c159/result.json",
+            "docs/evidence/accessibility/cat-key-l159/result.json",
+            "docs/evidence/accessibility/cat-edit-l159/result.json",
+            "docs/evidence/accessibility/cat-touch100159/result.json",
+            "docs/evidence/accessibility/cat-touch140159/result.json",
+            "docs/evidence/accessibility/cat-touch200159/result.json",
+            "docs/evidence/accessibility/cat-vocab-c159/result.json",
+            "docs/evidence/accessibility/cat-tree-c159/result.json",
+            "docs/evidence/accessibility/a11y02-acceptance169.json",
+            "docs/evidence/accessibility/category-error-originals168.json",
+            "docs/evidence/accessibility/acceptance247.json"
+          ],
+          "scope": "API36/x86_64 debug synthetic emulator, EN/AR dark/light; normal/140%/200% text, compact320dp and landscape. No acoustic/physical or release acceptance inferred."
         },
         {
           "id": "A11Y-03",
           "title": "Check contrast, custom colors and system theme",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "Check every text/control state and chart in dark, light and changing system themes, including native expanded choices.",
             "Retain original color choices while ensuring readable display tones and non-color status labels."
@@ -1911,28 +2110,51 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "A11Y-03.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Measure text/control/chart contrast for both themes including selected, disabled and error states",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/control-contrast182/result.json",
+                "docs/evidence/accessibility/contrast-final187/result.json",
+                "docs/evidence/accessibility/palette-jvm185.json",
+                "docs/evidence/accessibility/a11y03-acceptance188.json",
+                "docs/evidence/accessibility/close-baseline212/result.json",
+                "docs/evidence/accessibility/a11y03-acceptance227.json"
+              ]
             },
             {
               "id": "A11Y-03.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Switch system theme while a dialog is open; inspect the dialog, bars, keyboard boundary and charts",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/theme-baseline176/result.json",
+                "docs/evidence/accessibility/theme-green178/result.json",
+                "docs/evidence/accessibility/theme-green178/system-theme.json"
+              ]
             },
             {
               "id": "A11Y-03.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Use a custom category color with poor contrast; preserve stored color while providing readable labels and non-color status cues",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/chart-baseline173/result.json",
+                "docs/evidence/accessibility/chart-green175/result.json",
+                "docs/evidence/accessibility/chart-green175/export-recovery.json",
+                "docs/evidence/accessibility/chart-green175/chart-contrast.json"
+              ]
             }
-          ]
+          ],
+          "note": "227 accepts production213: normal-font focused popup2124.498809:1 is corrected to4.634059:1 by two RGB levels in the shared light primary/inverse tone, with exact unchanged-test pairing214. Current compact/default focus, disabled text-family, native selected/error, system-theme and custom-chart checks pass; OS pointer225 verifies whole native48dp radio targets and selection persistence.222 fresh JVM cases and lint0errors21warnings pass.213 producer remains unchanged through test-only224; original216/222 input/lookup failures remain qualified. Incoming main861 integration is pending; physical/acoustic/release gates stay separate. Current combined-main acceptance247 adds the seven-run native queue, actual enlarged More/Rates reader and fresh226 JVM/lint/consumer packaging. Earlier source scopes and independent release limitations remain explicit.",
+          "evidence": [
+            "docs/evidence/accessibility/a11y03-acceptance188.json",
+            "docs/evidence/accessibility/a11y03-acceptance227.json",
+            "docs/evidence/accessibility/acceptance247.json"
+          ],
+          "scope": "API36/x86_64 debug production213 before F13 integration; normal/200% compact EN/AR light/dark, actual system transition and native pointer/keyboard checks; acceptance227 binds exact producer/test scopes."
         },
         {
           "id": "UX-F03",
           "title": "Refine accessibility UI and journeys",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Give focus, selected, disabled and error states a clear non-color cue.",
             "Use adaptive rows and wrapping at enlarged fonts, keeping 48dp actions and chart alternatives.",
@@ -1941,25 +2163,64 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F03.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/focus-baseline185/focus-cues.json",
+                "docs/evidence/accessibility/unavailable-red189/result.json"
+              ]
             },
             {
               "id": "UX-F03.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Give focus, selected, disabled and error states a clear non-color cue. Use adaptive rows and wrapping at enlarged fonts, keeping 48dp actions and chart alternatives. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/focus-stable193/result.json",
+                "docs/evidence/accessibility/unavailable-green194/result.json"
+              ]
             },
             {
               "id": "UX-F03.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/acceptance247.json",
+                "docs/evidence/accessibility/ux-f03-native202.json",
+                "docs/evidence/accessibility/merged-native243.json",
+                "docs/evidence/accessibility/more-merged232/result.json",
+                "docs/evidence/accessibility/rates-idle245/result.json"
+              ]
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/evidence/accessibility/focus-baseline185/result.json",
+            "docs/evidence/accessibility/focus-baseline185/focus-cues.json",
+            "docs/evidence/accessibility/final-matrix195.json",
+            "docs/evidence/accessibility/quality196/result.json",
+            "docs/evidence/accessibility/review201.json",
+            "docs/evidence/accessibility/ux-f03-native202.json",
+            "docs/evidence/accessibility/consumer-packaging200/result.json",
+            "docs/evidence/accessibility/final-reader197.json",
+            "docs/evidence/accessibility/reader-cancel204.json",
+            "docs/evidence/accessibility/reader-deadline204.json",
+            "docs/evidence/accessibility/reader-final205/result.json",
+            "docs/evidence/accessibility/reader-final205/guard.json",
+            "docs/evidence/accessibility/reader-final205/controller.json",
+            "docs/evidence/accessibility/final-reader205.json",
+            "docs/evidence/accessibility/secondary-final206/result.json",
+            "docs/evidence/accessibility/secondary-final206/guard.json",
+            "docs/evidence/accessibility/more-final207/result.json",
+            "docs/evidence/accessibility/more-final207/events.json",
+            "docs/evidence/accessibility/more-final207/guard.json",
+            "docs/evidence/accessibility/more-merged232/result.json",
+            "docs/evidence/accessibility/more-merged232/search-directions.json",
+            "docs/evidence/accessibility/quality230/result.json",
+            "docs/evidence/accessibility/lint244/result.json",
+            "docs/evidence/accessibility/consumer-packaging231/result.json",
+            "docs/evidence/accessibility/acceptance247.json"
+          ],
+          "note": "Accepted bounded native design improvement: geometric focus, selected radio/check cues, readable unavailable reasons and actionable error text, adaptive native dialogs/navigation and preserved chart alternatives. Current7/7 native runs and four-mode enlarged More/Rates actual-reader journeys pass with exact wallet/device restoration. Before/after comparisons202/227 and all original failures remain retained. Physical/acoustic and independent final release gates stay open.",
+          "scope": "Combined main861 production, native build242, API36/x86_64 debug EN/AR light/dark; current200% compact/landscape with normal/140% and broader reader cases qualified to their recorded earlier sources."
         }
       ],
       "simplify": "Make the compact layout readable and operable.",
@@ -2415,14 +2676,14 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F15",
       "name": "Multi-currency valuation and automatic FX",
-      "implementation": "Implemented; worker/offline and source review open",
+      "implementation": "Implemented; all scoped FX and design checks verified",
       "code": "app/src/main/java/com/saldovault/app/integration/Networking.kt",
       "summary": "EGP/EUR/USD native balances, one reporting currency, dated cashflow rates and automatically refreshed reference wealth.",
       "tickets": [
         {
           "id": "FX-01",
           "title": "Verify native EUR salary and 50→55 revaluation",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "EUR1000 remains EUR1000 in its account while EGP wealth changes from50000 to55000 under complete dated snapshots.",
             "No second salary or rewrite of historical cashflow; changing main currency changes presentation only."
@@ -2430,22 +2691,41 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "FX-01.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Post EUR1000 salary into a EUR account and assert native balance and income",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/fx01-native.log",
+                "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt",
+                "docs/evidence/f15-fx/build-01.log"
+              ]
             },
             {
               "id": "FX-01.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Apply complete 50 then 55 EGP/EUR snapshots; assert 50000 then 55000 EGP wealth",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/fx01-native.log",
+                "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt",
+                "docs/evidence/f15-fx/build-01.log"
+              ]
             },
             {
               "id": "FX-01.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Change reporting currency; verify historical cashflow, source amounts and journal count unchanged",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/fx01-native.log",
+                "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt",
+                "docs/evidence/f15-fx/build-01.log"
+              ]
             }
+          ],
+          "note": "API36 x86_64 development25 debug: encrypted salary/revaluation/reporting-currency/reopen contract passes 1/1 in1.682s. Native EUR1000, one salary and historical50 rate unchanged while current EGP wealth becomes55000. Physical/minified acceptance separate.",
+          "scope": "API36 x86_64 development25 debug: encrypted salary/revaluation/reporting-currency/reopen contract passes 1/1 in1.682s. Native EUR1000, one salary and historical50 rate unchanged while current EGP wealth becomes55000. Physical/minified acceptance separate.",
+          "evidence": [
+            "docs/evidence/f15-fx/fx01-native.log",
+            "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt",
+            "docs/evidence/f15-fx/build-01.log"
           ]
         },
         {
@@ -2462,6 +2742,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "status": "verified",
               "check": "Post a cross-currency transfer with actual debited/credited amounts and an explicit fee",
               "evidence": [
+                "docs/evidence/f15-fx/fx02-native.log",
+                "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt",
                 "docs/evidence/f16-recurring/fx02-acceptance.json"
               ]
             },
@@ -2470,6 +2752,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "status": "verified",
               "check": "Reconcile per-currency postings and exact rounding using one immutable snapshot",
               "evidence": [
+                "docs/evidence/f15-fx/fx02-native.log",
+                "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt",
                 "docs/evidence/f16-recurring/fx02-acceptance.json"
               ]
             },
@@ -2478,12 +2762,17 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "status": "verified",
               "check": "Reverse/correct the transfer; confirm no extra income and no reference quote presented as bank settlement",
               "evidence": [
+                "docs/evidence/f15-fx/fx02-native.log",
+                "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt",
                 "docs/evidence/f16-recurring/fx02-acceptance.json"
               ]
             }
           ],
-          "scope": "Bounded FX-02.1/.2/.3 native integration prerequisite for F16 on the dedicated x86_64 emulator. No production code change. This is not full FX UI, full UX-F16 or release acceptance.",
+          "note": "API36 x86_64 development25 debug: actual settlement, explicit fee, per-currency balance, reversal/correction and immutable reference snapshot pass1/1 in0.845s. No extra income; credited5478.91 differs deliberately from reference5000. Physical/minified acceptance separate.",
+          "scope": "API36 x86_64 development25 debug: actual settlement, explicit fee, per-currency balance, reversal/correction and immutable reference snapshot pass1/1 in0.845s. No extra income; credited5478.91 differs deliberately from reference5000. Physical/minified acceptance separate.",
           "evidence": [
+            "docs/evidence/f15-fx/fx02-native.log",
+            "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt",
             "docs/F16_RECURRING.md",
             "docs/evidence/f16-recurring/fx02-acceptance.json"
           ]
@@ -2491,37 +2780,69 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "FX-03",
           "title": "Verify refresh workers, rollover and reconnection",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "Exercise startup/resume, provider cadence, unique background work, timezone/day rollover and automatic offline restoration.",
             "Do not overwrite newer quotes with regressing, malformed or future snapshots."
           ],
-          "note": "FX-03A has bounded acceptance for daily fallback cache/expiry policy on green02. Unique jobs, provider publication rollover/reconnection, device-clock/timezone and live quote acceptance remain open. Parked in the ordered backlog; still unfinished, with prior evidence and limits unchanged.",
+          "note": "Candidate20 debug: current74/74 finance/persistence/provider/worker regressions include future/stale/racing A-to-B-to-A observation guards. Actual Activity startup/resume and unique CONNECTED jobs, exponential30m backoff and12h periodic policy pass; controlled UTC/Cairo reference-time rollover remains offline, then real reconnect publishes one complete primary snapshot and restores the exact wallet. Native logs retain three worker SUCCESS results. Controlled clocks, not an OS-clock mutation; physical/minified runtime separate.",
           "steps": [
             {
               "id": "FX-03.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Exercise startup/resume and unique scheduled refresh at provider cadence",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-01.log",
+                "docs/evidence/f15-fx/worker-offline-final-01.log",
+                "docs/evidence/f15-fx/worker-rollover-final-01.log",
+                "docs/evidence/f15-fx/worker-reconnect-final-01.log",
+                "docs/evidence/f15-fx/worker-live-summary-final-01.log"
+              ]
             },
             {
               "id": "FX-03.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Cross UTC/home-timezone day rollover offline, then restore connectivity; require one fresh complete snapshot",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-01.log",
+                "docs/evidence/f15-fx/worker-offline-final-01.log",
+                "docs/evidence/f15-fx/worker-rollover-final-01.log",
+                "docs/evidence/f15-fx/worker-reconnect-final-01.log",
+                "docs/evidence/f15-fx/worker-live-summary-final-01.log"
+              ]
             },
             {
               "id": "FX-03.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Reject malformed/future/regressing snapshots and racing stale responses without replacing newer data",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-01.log",
+                "docs/evidence/f15-fx/worker-offline-final-01.log",
+                "docs/evidence/f15-fx/worker-rollover-final-01.log",
+                "docs/evidence/f15-fx/worker-reconnect-final-01.log",
+                "docs/evidence/f15-fx/worker-live-summary-final-01.log"
+              ]
             }
+          ],
+          "scope": "Candidate20 debug: current74/74 finance/persistence/provider/worker regressions include future/stale/racing A-to-B-to-A observation guards. Actual Activity startup/resume and unique CONNECTED jobs, exponential30m backoff and12h periodic policy pass; controlled UTC/Cairo reference-time rollover remains offline, then real reconnect publishes one complete primary snapshot and restores the exact wallet. Native logs retain three worker SUCCESS results. Controlled clocks, not an OS-clock mutation; physical/minified runtime separate.",
+          "evidence": [
+            "docs/evidence/f15-fx/fx03-green.log",
+            "docs/evidence/f15-fx/fx03-offline-02.log",
+            "docs/evidence/f15-fx/fx03-reconnect.log",
+            "docs/evidence/f15-fx/fx03-live-summary.log",
+            "docs/evidence/f15-fx/build-04-test.log",
+            "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+            "docs/evidence/f15-fx/regression-final-01.log",
+            "docs/evidence/f15-fx/worker-offline-final-01.log",
+            "docs/evidence/f15-fx/worker-rollover-final-01.log",
+            "docs/evidence/f15-fx/worker-reconnect-final-01.log",
+            "docs/evidence/f15-fx/worker-live-summary-final-01.log"
           ]
         },
         {
           "id": "FX-04",
           "title": "Verify stale, missing, historical and zero cases",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "Show effective/check time, stale/offline/missing state and incomplete totals; no fabricated 1:1 or zero quote.",
             "Past dates without a saved valid rate remain unresolved; zero/negative balances and reports stay exact."
@@ -2529,55 +2850,111 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "FX-04.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Open wealth and historical reports with stale, offline, missing and partial snapshots",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-01.log",
+                "docs/evidence/f15-fx/ui-final-normal-02.log",
+                "docs/evidence/f15-fx/ui-final-large-01.log",
+                "docs/evidence/f15-fx/build-20-final-candidate.log"
+              ]
             },
             {
               "id": "FX-04.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Assert zero/negative balances and exact rounding without fabricated 1:1 rates or zero-filled gaps",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-01.log",
+                "docs/evidence/f15-fx/ui-final-normal-02.log",
+                "docs/evidence/f15-fx/ui-final-large-01.log",
+                "docs/evidence/f15-fx/build-20-final-candidate.log"
+              ]
             },
             {
               "id": "FX-04.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Backdate a record without a valid rate; show unresolved valuation and preserve native balances",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-01.log",
+                "docs/evidence/f15-fx/ui-final-normal-02.log",
+                "docs/evidence/f15-fx/ui-final-large-01.log",
+                "docs/evidence/f15-fx/build-20-final-candidate.log"
+              ]
             }
+          ],
+          "note": "Current debug candidate: encrypted after-expiry payment/split/date-correction and immutable history controls pass; closed-day expiry plus current New-York asOf/future-posting controls pass in161 core tests. Native income and balance-history missing-rate views, rate states, tiny quotes and recovery feedback pass5/5 normal and5/5 at200percent with exact fixture restoration. No fabricated zero quote or historical conversion. Physical/minified runtime separate.",
+          "scope": "Current debug candidate: encrypted after-expiry payment/split/date-correction and immutable history controls pass; closed-day expiry plus current New-York asOf/future-posting controls pass in161 core tests. Native income and balance-history missing-rate views, rate states, tiny quotes and recovery feedback pass5/5 normal and5/5 at200percent with exact fixture restoration. No fabricated zero quote or historical conversion. Physical/minified runtime separate.",
+          "evidence": [
+            "docs/evidence/f15-fx/fx04-native.log",
+            "docs/evidence/f15-fx/ui-status-green.log",
+            "docs/evidence/f15-fx/small-rate-red.log",
+            "docs/evidence/f15-fx/small-rate-green.log",
+            "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+            "docs/evidence/f15-fx/regression-final-01.log",
+            "docs/evidence/f15-fx/ui-final-normal-02.log",
+            "docs/evidence/f15-fx/ui-final-large-01.log",
+            "docs/evidence/f15-fx/build-20-final-candidate.log"
           ]
         },
         {
           "id": "FX-05",
           "title": "Review provider fallback, limits and attribution",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Audit the approved free fallback against actual implementation, complete-snapshot consistency, 429/Retry-After and bounded backoff.",
             "Recheck current official terms and attribution on rate-using screens; never activate paid failover or redistribute a raw feed."
           ],
           "evidence": [
-            "docs/API_AND_COST_REVIEW.md"
+            "docs/API_AND_COST_REVIEW.md",
+            "docs/evidence/f15-fx/regression-final-02.log",
+            "docs/evidence/f15-fx/live-fallback-final-02.log",
+            "docs/evidence/f15-fx/fallback-live-summary-final-02.log",
+            "docs/evidence/f15-fx/build-23-final-mirror.log",
+            "docs/evidence/f15-fx/consumer-apks.json"
           ],
           "steps": [
             {
               "id": "FX-05.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Check current official provider quotas, attribution and permitted use; record date and source",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-02.log",
+                "docs/evidence/f15-fx/live-fallback-final-02.log",
+                "docs/evidence/f15-fx/fallback-live-summary-final-02.log",
+                "docs/evidence/f15-fx/build-23-final-mirror.log",
+                "docs/evidence/f15-fx/consumer-apks.json",
+                "docs/API_AND_COST_REVIEW.md"
+              ]
             },
             {
               "id": "FX-05.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Fail primary and recover via approved free fallback using one complete snapshot",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-02.log",
+                "docs/evidence/f15-fx/live-fallback-final-02.log",
+                "docs/evidence/f15-fx/fallback-live-summary-final-02.log",
+                "docs/evidence/f15-fx/build-23-final-mirror.log",
+                "docs/evidence/f15-fx/consumer-apks.json",
+                "docs/API_AND_COST_REVIEW.md"
+              ]
             },
             {
               "id": "FX-05.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Inject 429/Retry-After and exhaustion; verify bounded backoff, cache preservation and no paid failover",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-02.log",
+                "docs/evidence/f15-fx/live-fallback-final-02.log",
+                "docs/evidence/f15-fx/fallback-live-summary-final-02.log",
+                "docs/evidence/f15-fx/build-23-final-mirror.log",
+                "docs/evidence/f15-fx/consumer-apks.json",
+                "docs/API_AND_COST_REVIEW.md"
+              ]
             }
-          ]
+          ],
+          "note": "Final candidate23: 429 and503 Retry-After, independent persistent primary/fallback cooldowns, bounded worker exhaustion, complete no-mixing fallback and concurrent recovery pass in74/74 native regression. Official free/CC0 terms rechecked28Oct. Live primary reconnect and fresh28Oct Cloudflare-mirror fallback pass; stale jsDelivr alias failure retained.226 JVM and lint/R8 pass; consumer ARM137857941/x86139042324bytes,11ELF/ZIP16KB each. No key/paid failover/feed export.",
+          "scope": "Final candidate23: 429 and503 Retry-After, independent persistent primary/fallback cooldowns, bounded worker exhaustion, complete no-mixing fallback and concurrent recovery pass in74/74 native regression. Official free/CC0 terms rechecked28Oct. Live primary reconnect and fresh28Oct Cloudflare-mirror fallback pass; stale jsDelivr alias failure retained.226 JVM and lint/R8 pass; consumer ARM137857941/x86139042324bytes,11ELF/ZIP16KB each. No key/paid failover/feed export."
         },
         {
           "id": "FX-03A",
@@ -2612,7 +2989,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F15",
           "title": "Refine multi-currency valuation and automatic fx UI and journeys",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Keep native balances prominent and converted totals secondary with date and missing/stale status.",
             "Put provider details behind Rates; show historical versus current valuation only where relevant.",
@@ -2621,25 +2998,66 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F15.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/ui-mirror-normal-01.log",
+                "docs/evidence/f15-fx/ui-mirror-large-01.log",
+                "docs/evidence/f15-fx/talkback-normal-02/instrumentation.txt",
+                "docs/evidence/f15-fx/talkback-normal-02/result.json",
+                "docs/evidence/f15-fx/talkback-large-01/instrumentation.txt",
+                "docs/evidence/f15-fx/talkback-large-01/result.json",
+                "docs/evidence/f15-fx/ui-before-02.log",
+                "docs/evidence/f15-fx/ui-before-large-01.log",
+                "docs/evidence/f15-fx/before-large-source.json"
+              ]
             },
             {
               "id": "UX-F15.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Keep native balances prominent and converted totals secondary with date and missing/stale status. Put provider details behind Rates; show historical versus current valuation only where relevant. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/ui-mirror-normal-01.log",
+                "docs/evidence/f15-fx/ui-mirror-large-01.log",
+                "docs/evidence/f15-fx/talkback-normal-02/instrumentation.txt",
+                "docs/evidence/f15-fx/talkback-normal-02/result.json",
+                "docs/evidence/f15-fx/talkback-large-01/instrumentation.txt",
+                "docs/evidence/f15-fx/talkback-large-01/result.json",
+                "docs/evidence/f15-fx/ui-before-02.log",
+                "docs/evidence/f15-fx/ui-before-large-01.log",
+                "docs/evidence/f15-fx/before-large-source.json"
+              ]
             },
             {
               "id": "UX-F15.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/ui-mirror-normal-01.log",
+                "docs/evidence/f15-fx/ui-mirror-large-01.log",
+                "docs/evidence/f15-fx/talkback-normal-02/instrumentation.txt",
+                "docs/evidence/f15-fx/talkback-normal-02/result.json",
+                "docs/evidence/f15-fx/talkback-large-01/instrumentation.txt",
+                "docs/evidence/f15-fx/talkback-large-01/result.json",
+                "docs/evidence/f15-fx/ui-before-02.log",
+                "docs/evidence/f15-fx/ui-before-large-01.log",
+                "docs/evidence/f15-fx/before-large-source.json"
+              ]
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/evidence/f15-fx/ui-mirror-normal-01.log",
+            "docs/evidence/f15-fx/ui-mirror-large-01.log",
+            "docs/evidence/f15-fx/talkback-normal-02/instrumentation.txt",
+            "docs/evidence/f15-fx/talkback-normal-02/result.json",
+            "docs/evidence/f15-fx/talkback-large-01/instrumentation.txt",
+            "docs/evidence/f15-fx/talkback-large-01/result.json",
+            "docs/evidence/f15-fx/ui-before-02.log",
+            "docs/evidence/f15-fx/ui-before-large-01.log",
+            "docs/evidence/f15-fx/before-large-source.json"
+          ],
+          "note": "Final23 native rate/wealth and historical-report/failure-state matrix5/5 normal38.262s and5/5 at200percent40.721s. Actual evdev TalkBack reporting-currency/Back journeys pass all4 modes at each font scale with exact financial/settings restoration; initial ADB SYN failure retained. Before originals at normal and200percent use original Ui.kt. Native balances stay primary; localized dates/check time, offline/stale/missing, tiny positive quotes and useful retry feedback improve Rates. Existing palette and actions reused; no new account hierarchy.226 JVM/lint/R8 pass. Scoped API36 x86_64; physical/minified runtime separate.",
+          "scope": "Final23 native rate/wealth and historical-report/failure-state matrix5/5 normal38.262s and5/5 at200percent40.721s. Actual evdev TalkBack reporting-currency/Back journeys pass all4 modes at each font scale with exact financial/settings restoration; initial ADB SYN failure retained. Before originals at normal and200percent use original Ui.kt. Native balances stay primary; localized dates/check time, offline/stale/missing, tiny positive quotes and useful retry feedback improve Rates. Existing palette and actions reused; no new account hierarchy.226 JVM/lint/R8 pass. Scoped API36 x86_64; physical/minified runtime separate."
         }
       ],
       "simplify": "Explain exchange-rate effects with little reading.",

@@ -17,6 +17,41 @@ class FinanceTest {
     @Test fun liabilitiesReduceNetWorth() { assertEquals(140000L,Valuator.total(listOf(Money(100000,Currency.EGP),Money(1000,Currency.EUR),Money(-10000,Currency.EGP)),Currency.EGP,fx("50")).total.minor) }
     @Test fun missingRatesAreNotZeroSilently() { val x=Valuator.total(listOf(Money(500,Currency.EGP),Money(100,Currency.EUR)),Currency.EGP,null);assertFalse(x.complete);assertEquals(setOf(Currency.EUR),x.missingCurrencies);assertEquals(500L,x.total.minor) }
     @Test fun snapshotFreshnessAndRegression() { val q=fx("50");assertFalse(q.staleAt(now));assertTrue(q.staleAt(now.plusSeconds(31*3600)));assertFalse(q.copy(effectiveAt=now.minusSeconds(1)).acceptsAfter(q)) }
+    @Test fun unfinishedWesternHomeDayUsesCurrentTimeRatherThanAFutureClosingTime() {
+        val at=Instant.parse("2026-10-28T12:00:00Z");val start=Instant.parse("2026-10-28T00:00:00Z");val day=LocalDate.parse("2026-10-28")
+        val q=fx("50").copy(effectiveAt=start,fetchedAt=at,nextUpdateAt=start.plusSeconds(86400))
+        val bank=Account("eur","Euro",Currency.EUR,AccountType.ASSET);val equity=Account("equity","Opening",Currency.EUR,AccountType.EQUITY)
+        val entry=Ledger.payment("opening","opening",bank,equity,Money(10000,Currency.EUR),EntryKind.OPENING,"Opening",at.minusSeconds(1))
+        val later=entry.copy(id="future",idempotencyKey="future",occurredAt=at.plusSeconds(6*3600))
+        val point=BalanceHistory.daily(listOf(bank,equity),listOf(entry,later),listOf(q),Currency.EGP,day,day,zone=ZoneId.of("America/New_York"),asOf=at).single()
+        assertTrue("Current fresh reference rates remain usable before UTC expiry",point.complete);assertEquals(500000L,point.total.minor)
+    }
+    @Test fun historicalWealthDoesNotCarryAnExpiredQuoteIntoAnUnresolvedDay() {
+        val day=LocalDate.parse("2026-10-20");val start=day.atStartOfDay(ZoneOffset.UTC).toInstant()
+        val q=fx("50").copy(effectiveAt=start,fetchedAt=start,nextUpdateAt=start.plusSeconds(86400))
+        val bank=Account("eur","Euro",Currency.EUR,AccountType.ASSET);val equity=Account("equity","Opening",Currency.EUR,AccountType.EQUITY)
+        val entry=Ledger.payment("opening","opening",bank,equity,Money(10000,Currency.EUR),EntryKind.OPENING,"Opening",start.plusSeconds(3600))
+        val points=BalanceHistory.daily(listOf(bank,equity),listOf(entry),listOf(q),Currency.EGP,day,day.plusDays(1),zone=ZoneOffset.UTC)
+        assertTrue(points.first().complete);assertEquals(500000L,points.first().total.minor)
+        assertFalse("A later day without a valid saved quote remains unresolved",points.last().complete)
+        assertNull(points.last().fxId)
+        val native=BalanceHistory.daily(listOf(bank,equity),listOf(entry),listOf(q),Currency.EUR,day.plusDays(1),day.plusDays(1),zone=ZoneOffset.UTC).single()
+        assertTrue(native.complete);assertEquals(10000L,native.total.minor)
+    }
+    @Test fun utcPublicationDeadlineSurvivesHomeDayAndDstRollover() {
+        val effective=Instant.parse("2026-10-29T00:00:00Z")
+        val q=fx("50").copy(effectiveAt=effective,fetchedAt=effective,nextUpdateAt=null)
+        val deadline=effective.plusSeconds(86400)
+        for(zone in listOf("UTC","Africa/Cairo","America/New_York","Pacific/Auckland")) {
+            val home=ZoneId.of(zone)
+            val homeMidnight=LocalDate.parse("2026-10-30").atStartOfDay(home).toInstant()
+            assertEquals(homeMidnight>=deadline,q.refreshDueAt(homeMidnight))
+            assertFalse(q.refreshDueAt(deadline.minusMillis(1)))
+            assertTrue(q.refreshDueAt(deadline))
+            assertTrue(q.refreshDueAt(deadline.plusSeconds(86400)))
+            assertFalse(q.refreshDueAt(effective.minusSeconds(86400)))
+        }
+    }
     @Test fun dailyRefreshBoundaryAndDeclaredProviderDeadline() {
         val fallback=fx("50").copy(effectiveAt=Instant.parse("2026-10-20T00:00:00Z"),nextUpdateAt=null)
         val midnight=Instant.parse("2026-10-21T00:00:00Z")

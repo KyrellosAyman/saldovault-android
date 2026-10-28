@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\scripts\run_talkback_qa.py", line 272, in <module>
+    main()
+  File "D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\scripts\run_talkback_qa.py", line 229, in main
+    raise primary
+  File "D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\scripts\run_talkback_qa.py", line 191, in main
+    shortcut(code, request.get("control", False))
+  File "D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\scripts\run_talkback_qa.py", line 76, in shortcut
+    raise primary
+  File "D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\scripts\run_talkback_qa.py", line 63, in shortcut
+    key(29, 1)
+  File "D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\scripts\run_talkback_qa.py", line 49, in key
+    adb("shell", f"sendevent {DEVICE} 1 {code} {value} && sendevent {DEVICE} 0 0 0")
+  File "D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\scripts\run_talkback_qa.py", line 30, in adb
+    result.check_returncode()
+  File "C:\Program Files\Python311\Lib\subprocess.py", line 501, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe', '-s', 'emulator-18660', 'shell', 'sendevent /dev/input/event13 1 29 1 && sendevent /dev/input/event13 0 0 0']' returned non-zero exit status 1.

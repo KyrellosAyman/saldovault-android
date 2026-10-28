@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\scripts\run_talkback_qa.py", line 373, in <module>
+    main()
+  File "D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\scripts\run_talkback_qa.py", line 314, in main
+    raise primary
+  File "D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\scripts\run_talkback_qa.py", line 251, in main
+    raw = adb("exec-out", "run-as", PACKAGE, "cat", "files/qa03-key-request.json", missing_ok=True)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\scripts\run_talkback_qa.py", line 50, in adb
+    result.check_returncode()
+  File "C:\Program Files\Python311\Lib\subprocess.py", line 501, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe', '-s', 'emulator-18660', 'exec-out', 'run-as', 'com.saldovault.app', 'cat', 'files/qa03-key-request.json']' returned non-zero exit status 4294967295.
+* daemon not running; starting now at tcp:5037
+
+could not read ok from ADB Server
+
+* failed to start daemon
+
+error: cannot connect to daemon

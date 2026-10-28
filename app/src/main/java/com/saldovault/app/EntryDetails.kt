@@ -1,13 +1,13 @@
 package com.saldovault.app
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -18,6 +18,7 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.isActive
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.saldovault.app.data.*
@@ -45,7 +46,7 @@ import kotlinx.coroutines.withContext
     val reversed=s.entries.any { it.reversesId==id }
     val accounts=s.userAccounts().map { it.id }.toSet()
     val category=s.categoryRows().firstOrNull { c->entry.postings.any { it.accountId=="${c.id}:${it.currency}" } }
-    AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest={if(unlinkId!=null)unlinkId=null else if(reversing)reversing=false else close()},title={Text(tr("Transaction details","تفاصيل المعاملة"))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    VaultDialog(onDismissRequest={if(unlinkId!=null)unlinkId=null else if(reversing)reversing=false else close()},title={DialogHeading(tr("Transaction details","تفاصيل المعاملة"))},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
         entry.postings.filter { it.accountId in accounts }.forEach { p->
             Text(money(p.signedMinor,p.currency,signed=true),style=MaterialTheme.typography.headlineSmall,modifier=Modifier.testTag("detail-amount-${p.accountId}"))
             Text(s.accounts.first { it.id==p.accountId }.name,style=MaterialTheme.typography.titleSmall)
@@ -54,9 +55,9 @@ import kotlinx.coroutines.withContext
         Caption(displayDateTime(entry.occurredAt,s.homeZone(),arabic))
         if(reversed)Notice(tr("Reversed · original retained in history","معكوس · الأصل محفوظ في التاريخ"))
         if(!reversed&&entry.kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))OutlinedButton(enabled=unlinkId==null&&!reversing&&!LocalBusy.current,colors=readableOutlinedButtonColors(),onClick=correct){Text(tr("Correct transaction","تصحيح المعاملة"))}
-        if(!reversed&&entry.kind!=EntryKind.REVERSAL)TextButton(enabled=unlinkId==null&&!LocalBusy.current,onClick={reason="";reverseError=null;reversing=!reversing}){Text(if(reversing)tr("Cancel reversal","إلغاء عكس القيد")else tr("Reverse record","عكس القيد"))}
+        if(!reversed&&entry.kind!=EntryKind.REVERSAL)TextButton(colors=readableTextButtonColors(),enabled=unlinkId==null&&!LocalBusy.current,onClick={reason="";reverseError=null;reversing=!reversing}){Text(if(reversing)tr("Cancel reversal","إلغاء عكس القيد")else tr("Reverse record","عكس القيد"))}
         if(reversing) {
-            Text(tr("Reverse this record?","عكس هذا القيد؟"),style=MaterialTheme.typography.titleSmall)
+            Text(tr("Reverse this record?","عكس هذا القيد؟"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
             Text(tr("An opposite record restores the balance. The original and its evidence stay in history.","يعيد قيد عكسي الرصيد. يظل الأصل ودليله في التاريخ."))
             Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it;reverseError=null},error=reverseError)
         }
@@ -81,7 +82,7 @@ import kotlinx.coroutines.withContext
                     LaunchedEffect(unlinkId==link.id,unlinkError) { if(unlinkId==link.id){withFrameNanos { };confirmation.bringIntoView()} }
                     Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         if(unlinkId==link.id) {
-                            Text(tr("Undo evidence link?","إلغاء ربط الدليل؟"),style=MaterialTheme.typography.titleSmall)
+                            Text(tr("Undo evidence link?","إلغاء ربط الدليل؟"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
                             Text(tr("The evidence returns to Review. Your balances and original records stay unchanged.","يعود الدليل إلى المراجعة. تظل الأرصدة والمعاملات الأصلية دون تغيير."))
                             unlinkError?.let { Text(it,color=MaterialTheme.colorScheme.error) }
                         }

@@ -1,5 +1,12 @@
 # Feature tracking
 
+28 October2026: all seven F15 tickets are verified in their declared scopes;
+the historical FX-03A object is unchanged. The register has67 verified and88
+unfinished tickets across the same27 features,155 ticket IDs and318 steps.
+Every non-F15 feature object is preserved, and UX-01 returns as the selected
+unfinished ticket. See [F15 scope](F15_MULTI_CURRENCY.md). Feature completion
+does not close the independent final-release gates.
+
 28 October2026: F14 has six scoped verified tickets; QA-08R1 is blocked by its unavailable original failing window/state. UX-F14 current native matrices, eight actual TalkBack modes, OS Save/cold readback and exact wallet preservation pass. The register has61 verified and94 unfinished tickets; every non-F14 feature and historical CAT-01A/B object is preserved from main, andUX-01 retains the prior selection. Whole F14 completion and independent release gates remain open. See [F14 acceptance](F14_CATEGORIES.md).
 
 28 October2026: all six F02 tickets have scoped verification, including UX-F02 acceptance49. The register has 57 verified and 98 unfinished tickets. Every non-F02 feature object is preserved; UX-01 returns as the selected unfinished ticket. Published/release identities remain unchanged and the working build remains Development25. See [F02 evidence](F02_LANGUAGES.md).

@@ -1,0 +1,1502 @@
+diff --git a/app/src/androidTest/java/com/saldovault/app/AccessibilityDesignTest.kt b/app/src/androidTest/java/com/saldovault/app/AccessibilityDesignTest.kt
+index 2e07b801..dcfa2fd9 100644
+--- a/app/src/androidTest/java/com/saldovault/app/AccessibilityDesignTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/AccessibilityDesignTest.kt
+@@ -666,7 +666,7 @@ class AccessibilityDesignTest {
+                                 p.y>=0&&p.y+it.size.height<=keyboard.top+1&&
+                                 it.boundsInRoot.width+1>=it.size.width&&it.boundsInRoot.height+1>=it.size.height&&!smallTouch(it.touchBoundsInRoot)
+                         }
+-                if(kind=="entry")ui.onNodeWithText(if(ar)"تفاصيل إضافية"else"More details").performScrollTo().performClick()
++                if(kind in listOf("entry","category"))ui.onNodeWithText(if(ar)"تفاصيل إضافية"else"More details").performScrollTo().performClick()
+                 val fields=ui.onAllNodes(hasSetTextAction() and activeRoot).fetchSemanticsNodes().map { it.id }
+                 val expected=mapOf("entry" to 4,"correction" to 5,"split" to 5,"account" to 3,"transfer" to 3,"capture" to 1,"category" to 5,"reconcile" to 2,"recurring" to 6,"budgets" to 2,"goals" to 3,"settle" to 4,"transcript" to 2,"split-correction" to 6,"instrument" to 2,"statement" to 4,"rename" to 1,"terms" to 3,"icon-search" to 1,"audit-reversal" to 1,"detail-tags" to 1,"detail-reverse" to 1,"payment-correction" to 1,"timezone" to 1,"split-third" to 6)
+                 assertEquals("Editable branch coverage for $kind",expected.getValue(kind),fields.size)
+diff --git a/app/src/androidTest/java/com/saldovault/app/CategoryJourneyTest.kt b/app/src/androidTest/java/com/saldovault/app/CategoryJourneyTest.kt
+new file mode 100644
+index 00000000..3540dbbe
+--- /dev/null
++++ b/app/src/androidTest/java/com/saldovault/app/CategoryJourneyTest.kt
+@@ -0,0 +1,377 @@
++package com.saldovault.app
++
++import android.graphics.Bitmap
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createEmptyComposeRule
++import androidx.test.core.app.ActivityScenario
++import androidx.test.platform.app.InstrumentationRegistry
++import androidx.room.withTransaction
++import androidx.compose.ui.semantics.SemanticsProperties
++import com.saldovault.app.data.*
++import com.saldovault.core.*
++import kotlinx.coroutines.runBlocking
++import org.junit.*
++import org.junit.Assert.*
++import org.junit.rules.TestName
++import java.io.File
++import java.util.UUID
++
++internal fun SemanticsNodeInteraction.revealCategoryControl():SemanticsNodeInteraction {
++    val target=fetchSemanticsNode()
++    if(isDisplayed()&&target.boundsInRoot.width+1>=target.size.width&&target.boundsInRoot.height+1>=target.size.height) {
++        assertIsDisplayed()
++        return this
++    }
++    var ancestor=target.parent
++    while(ancestor!=null&&!ancestor.config.contains(SemanticsProperties.VerticalScrollAxisRange))ancestor=ancestor.parent
++    val viewport=requireNotNull(ancestor) { "No vertical scroll container" }.boundsInRoot.height
++    assertTrue("Scroll viewport is empty",viewport>0)
++    assertTrue("Control cannot fit the scroll viewport: ${target.size.height}/$viewport",target.size.height<=viewport+1)
++    return performScrollTo().assertIsDisplayed()
++}
++
++/** Dedicated synthetic emulator only; every journey restores its complete starting wallet. */
++class CategoryJourneyTest {
++    @get:Rule val ui=createEmptyComposeRule()
++    @get:Rule val testName=TestName()
++    private val instrumentation get()=InstrumentationRegistry.getInstrumentation()
++    private val context get()=instrumentation.targetContext
++    private val repo get()=(context.applicationContext as VaultApp).repository
++    private lateinit var scenario:ActivityScenario<MainActivity>
++    private lateinit var before:VaultState
++    private lateinit var fingerprint:String
++    private val prefix="f14-${UUID.randomUUID()}"
++    private fun findNative(node:android.view.accessibility.AccessibilityNodeInfo?,predicate:(android.view.accessibility.AccessibilityNodeInfo)->Boolean):android.view.accessibility.AccessibilityNodeInfo? {
++        if(node==null)return null
++        if(predicate(node))return node
++        for(i in 0 until node.childCount)findNative(node.getChild(i),predicate)?.let { return it }
++        return null
++    }
++    private fun search():SemanticsNodeInteraction {
++        ui.onNodeWithTag("category-list").performScrollToIndex(1)
++        return ui.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("category-search")))
++    }
++    private fun categoryRow(id:String):SemanticsNodeInteraction {
++        val list=ui.onNodeWithTag("category-list")
++        assertTrue("Category list has no viewport",list.fetchSemanticsNode().size.height>0)
++        list.performScrollToKey(id)
++        return ui.onNodeWithTag("category-row-$id")
++    }
++    private fun finishSearch() {
++        search().performImeAction()
++        ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
++        ui.waitForIdle()
++    }
++    private fun evidenceFolder():File {
++        val run=InstrumentationRegistry.getArguments().getString("evaluationLabel")?:"category"
++        require(Regex("[a-z0-9-]{1,24}").matches(run))
++        return File(context.filesDir,"qa-f14/$run/${testName.methodName}/${context.resources.configuration.fontScale}").apply { mkdirs() }
++    }
++    private fun capture(label:String) {
++        val folder=evidenceFolder()
++        val image=ui.stableNativeScreenshot(instrumentation.uiAutomation)
++        File(folder,"$label.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG,100,it) };image.recycle()
++    }
++    private fun keepFailure(action:()->Unit) {
++        try { action() }catch(failure:Throwable) {
++            runCatching {
++                File(evidenceFolder(),"failure-owned-categories.json").writeText(org.json.JSONArray(runBlocking { repo.snapshot().categoryRows() }.filter { it.id.startsWith(prefix)||it.english.startsWith(prefix) }.map { org.json.JSONObject().put("id",it.id).put("english",it.english).put("arabic",it.arabic).put("icon",it.icon) }).toString(2))
++                val image=instrumentation.uiAutomation.takeScreenshot()
++                image?.let { bitmap->try { File(evidenceFolder(),"failure-raw.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) } }finally { bitmap.recycle() } }
++                File(evidenceFolder(),"failure-semantics.txt").writeText(ui.onAllNodes(isRoot(),useUnmergedTree=true).printToString())
++                File(evidenceFolder(),"failure-windows.json").writeText(org.json.JSONArray(instrumentation.uiAutomation.windows.map {
++                    org.json.JSONObject().put("type",it.type).put("active",it.isActive).put("focused",it.isFocused).put("package",it.root?.packageName)
++                }).toString(2))
++            }.exceptionOrNull()?.let(failure::addSuppressed)
++            throw failure
++        }
++    }
++    @Before fun setup()=runBlocking {
++        check(android.os.Build.HARDWARE in listOf("ranchu","goldfish"))
++        check(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
++        val owned=InstrumentationRegistry.getArguments().getString("f14OwnedAvd")
++        check(owned in setOf("SaldoVault_Categories_API36","SaldoVault_Accessibility_API36"))
++        val actual=android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("getprop ro.boot.qemu.avd_name")).bufferedReader().use { it.readText().trim() }
++        check(actual==owned) { "Category audit device identity mismatch" }
++        kotlinx.coroutines.withTimeout(20000) { (context.applicationContext as VaultApp).scope.coroutineContext[kotlinx.coroutines.Job]!!.children.toList().forEach { it.join() } }
++        instrumentation.uiAutomation.serviceInfo=instrumentation.uiAutomation.serviceInfo.apply { flags=flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
++        repo.seed();before=repo.snapshot();fingerprint=repo.fingerprint()
++        val run=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
++        require(Regex("[a-z0-9-]{1,24}").matches(run))
++        val checkpoint=File(context.filesDir,"qa-f14/$run/${testName.methodName}/baseline.json")
++        check(!checkpoint.exists());check(checkpoint.parentFile!!.mkdirs())
++        checkpoint.writeText(org.json.JSONObject().put("ownerPrefix",prefix).put("fingerprint",fingerprint).put("documents",org.json.JSONArray(before.documents.map {
++            org.json.JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt)
++        })).put("financialPreimage",org.json.JSONObject(String(repo.exportJson())).let { org.json.JSONObject().put("accounts",it.getJSONArray("accounts")).put("entries",it.getJSONArray("entries")) }).toString())
++        repo.setting("appLock","false");repo.setting("privacyScreen","false")
++        scenario=ActivityScenario.launch(MainActivity::class.java)
++    }
++    @After fun cleanup()=runBlocking {
++        val closing=runCatching { if(::scenario.isInitialized)scenario.close() }
++        if(!::before.isInitialized||!::fingerprint.isInitialized){closing.getOrThrow();return@runBlocking}
++        try {
++            try { repo.db.withTransaction {
++            val current=repo.snapshot()
++            assertEquals("Category journey changed journals",before.entries,current.entries)
++            before.accounts.forEach { row->assertEquals(row,current.accounts.single { it.id==row.id }) }
++            val added=current.categoryRows().filter { c->before.categoryRows().none { it.id==c.id } }.map { it.id }.toSet()
++            check(current.categoryRows().filter { it.id in added }.all { it.id.startsWith("$prefix-")||it.english.startsWith("$prefix-") })
++            val appearance=setOf("setting:language","setting:theme","setting:appLock","setting:privacyScreen")
++            assertEquals("Category journey changed unrelated documents",before.documents.filterNot { it.id in appearance }.toSet(),current.documents.filterNot { it.id in appearance||it.id in added }.toSet())
++            current.accounts.filter { row->before.accounts.none { it.id==row.id } }.forEach { row->
++                check(row.type=="EXPENSE"&&Currency.entries.any { cur->row.currency==cur.name&&added.any { id->row.id=="$id:$cur" } })
++                check(current.entries.none { entry->entry.postings.any { it.accountId==row.id } })
++                repo.db.openHelper.writableDatabase.execSQL("DELETE FROM accounts WHERE id = ?",arrayOf(row.id))
++            }
++            repo.dao.clearDocuments();before.documents.forEach { repo.dao.document(it) }
++            } }finally { repo.db.withTransaction {
++                for(key in listOf("language","theme","appLock","privacyScreen")) {
++                    repo.dao.deleteDocument("setting:$key")
++                    before.documents.firstOrNull { it.id=="setting:$key" }?.let { repo.dao.document(it) }
++                }
++            } }
++            val after=repo.fingerprint()
++            val run=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"))
++            File(context.filesDir,"qa-f14/$run/${testName.methodName}/cleanup.json").writeText(org.json.JSONObject().put("before",fingerprint).put("after",after).put("exactWalletRestored",fingerprint==after).toString())
++            assertEquals(fingerprint,after)
++        }catch(failure:Throwable) { closing.exceptionOrNull()?.let(failure::addSuppressed);throw failure }
++        closing.getOrThrow()
++    }
++    private fun categories(ar:Boolean,dark:Boolean) {
++        runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",if(dark)"dark"else"light") }
++        scenario.recreate()
++        ui.waitUntil(120000){ui.onAllNodesWithTag("nav-more").fetchSemanticsNodes().isNotEmpty()}
++        ui.onNodeWithTag("nav-more").performClick()
++        ui.onNodeWithText(if(ar)"الفئات والأيقونات"else"Categories & icons").revealCategoryControl().performClick()
++        ui.onNodeWithText(if(ar)"الفئات"else"Categories",substring=false).assertIsDisplayed()
++        ui.waitUntil(10000){instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString()==context.packageName}
++    }
++    @Test fun captureExistingCategoryPageInFourModes() {
++        for(ar in listOf(false,true))for(dark in listOf(true,false)) {
++            categories(ar,dark)
++            val mode="${if(ar)"ar"else"en"}-${if(dark)"dark"else"light"}"
++            capture("$mode-page")
++            ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").revealCategoryControl().performClick()
++            ui.onNodeWithText(if(ar)"تصميم الفئة"else"Category studio").assertIsDisplayed();capture("$mode-editor")
++            assertEquals("",ui.onNode(hasText(if(ar)"الاسم بالإنجليزية"else"English name") and hasSetTextAction() and hasAnyAncestor(isDialog())).fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
++            ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
++            val error=if(ar)"اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً."else"Enter an English name of 1 to 60 characters."
++            ui.waitUntil(10000){ui.onAllNodesWithText(error,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()}
++            ui.onNodeWithText(error,useUnmergedTree=true).assertIsDisplayed();capture("$mode-error")
++            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
++            ui.waitUntil(10000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
++        }
++    }
++    @Test fun searchableTreeKeepsParentContextAndEmptyStateInFourModes()=keepFailure {
++        runBlocking {
++            repo.saveCategory(Category("$prefix-root","Journey tree","شجرة الرحلات","lucide:plane","#12AB34",emptyList()))
++            repo.saveCategory(Category("$prefix-child","Rail journey","رحلة القطار","🚆","#12AB34",listOf("railway","سكة حديد"),"$prefix-root"))
++        }
++        for(ar in listOf(false,true))for(dark in listOf(true,false)) {
++            categories(ar,dark);val mode="${if(ar)"ar"else"en"}-${if(dark)"dark"else"light"}"
++            capture("$mode-before-search")
++            search().assertExists().performTextReplacement(if(ar)"سكة حديد"else"railway")
++            finishSearch()
++            categoryRow("$prefix-child").assertIsDisplayed()
++            ui.onNodeWithText(if(ar)"شجرة الرحلات"else"Journey tree",substring=true).assertIsDisplayed()
++            capture("$mode-tree")
++            search().performTextReplacement("no-matching-category-xyz")
++            finishSearch()
++            ui.onNodeWithTag("category-list").performScrollToIndex(3)
++            ui.onNodeWithText(if(ar)"لا توجد فئات مطابقة"else"No matching categories").assertIsDisplayed();capture("$mode-empty")
++            search().performTextClearance()
++        }
++    }
++    @Test fun categoryEditorValidatesSavesAndReopensAcrossFourModes()=keepFailure {
++        for(ar in listOf(false,true))for(dark in listOf(true,false)) {
++            categories(ar,dark)
++            ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").revealCategoryControl().performClick()
++            val name="$prefix-${if(ar)"ar"else"en"}-${if(dark)"dark"else"light"}"
++            val en=if(ar)"الاسم بالإنجليزية"else"English name"
++            assertEquals("",ui.onNodeWithText(en).fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
++            ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
++            val error=if(ar)"اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً."else"Enter an English name of 1 to 60 characters."
++            ui.waitUntil(10000){ui.onAllNodesWithText(error,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()}
++            ui.onNodeWithText(error,useUnmergedTree=true).assertIsDisplayed()
++            ui.onNodeWithText(en).performTextInput(name)
++            ui.onNodeWithText(if(ar)"الاسم بالعربية"else"Arabic name").performTextInput("رحلة ${if(ar)"عربية"else"إنجليزية"} ${if(dark)"داكنة"else"فاتحة"}")
++            ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").revealCategoryControl().performClick()
++            val expectedIcon=if(dark)"lucide:coffee"else"☕"
++            if(dark) {
++                ui.onNodeWithText(if(ar)"ابحث بالعربية أو الإنجليزية"else"Search in Arabic or English").performTextInput(if(ar)"قهوة"else"Coffee")
++                ui.onNode(hasText(if(ar)"قهوة"else"Coffee") and hasClickAction() and !hasSetTextAction()).revealCategoryControl().assertIsDisplayed().performClick()
++            }else {
++                ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction()).revealCategoryControl().assertIsDisplayed().performClick()
++                ui.onNode(hasText(if(ar)"☕ · قهوة"else"☕ · Coffee") and isSelectable()).revealCategoryControl().performClick()
++            }
++            ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,if(ar)"قهوة"else"Coffee"))
++            ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
++            ui.waitUntil(20000){runBlocking { repo.snapshot().categoryRows().any { it.english==name&&it.icon==expectedIcon } }}
++            ui.waitUntil(10000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
++            val saved=runBlocking { repo.snapshot().categoryRows().single { it.english==name } }
++            search().performTextReplacement(name)
++            finishSearch()
++            categoryRow(saved.id).assertIsDisplayed()
++            ui.onNodeWithText(if(ar)"تعديل"else"Edit").performClick()
++            ui.onNodeWithText(en).assertTextContains(name)
++            if(!dark)ui.onNode(hasText("☕") and hasAnyAncestor(isDialog())).assertIsDisplayed()
++            capture("saved-${saved.id}")
++            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
++            ui.waitUntil(10000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
++        }
++    }
++    @Test fun vocabularyDisclosureKeepsDraftAcrossCollapseAndRecreationInFourModes()=keepFailure {
++        for(ar in listOf(false,true))for(dark in listOf(true,false)) {
++            categories(ar,dark)
++            ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").revealCategoryControl().performClick()
++            fun field(label:String)=ui.onNode(hasText(label) and hasSetTextAction() and hasAnyAncestor(isDialog()))
++            val aliases=if(ar)"كلمات بنفس المعنى · اختياري"else"Also understand · optional synonyms"
++            val notes=if(ar)"ملاحظات شخصية"else"Personal notes"
++            val more=if(ar)"تفاصيل إضافية"else"More details"
++            val less=if(ar)"إخفاء التفاصيل"else"Hide details"
++            field(aliases).assertDoesNotExist();field(notes).assertDoesNotExist()
++            val mode="${if(ar)"ar"else"en"}-${if(dark)"dark"else"light"}"
++            capture("$mode-basics")
++            field(if(ar)"الاسم بالإنجليزية"else"English name").performTextReplacement("F14 draft")
++            ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
++            instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
++            ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
++            ui.stableNativeScreenshot(instrumentation.uiAutomation).recycle()
++            check(instrumentation.uiAutomation.windows.none { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD })
++            ui.onNodeWithText(more).revealCategoryControl().performClick()
++            ui.waitUntil(10000){ui.onAllNodes(hasText(aliases) and hasSetTextAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()}
++            field(aliases).revealCategoryControl().performTextReplacement("coffee, قهوة")
++            field(notes).revealCategoryControl().performTextReplacement("English and عربي")
++            scenario.recreate()
++            ui.waitUntil(10000){ui.onAllNodes(hasText(aliases) and hasSetTextAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()}
++            field(aliases).revealCategoryControl().assertTextContains("coffee, قهوة")
++            field(notes).revealCategoryControl().assertTextContains("English and عربي");capture("$mode-details-restored")
++            ui.onNodeWithText(less).revealCategoryControl().performClick()
++            field(aliases).assertDoesNotExist();field(notes).assertDoesNotExist()
++            ui.onNodeWithText(more).revealCategoryControl().performClick()
++            ui.waitUntil(10000){ui.onAllNodes(hasText(aliases) and hasSetTextAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()}
++            field(aliases).revealCategoryControl().assertTextContains("coffee, قهوة")
++            field(notes).revealCategoryControl().assertTextContains("English and عربي")
++            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
++            ui.waitUntil(10000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
++        }
++    }
++    @Test fun changedCategoryControlsExposeNative48dpTargetsInFourModes()=keepFailure {
++        val measurements=org.json.JSONArray();var mode=""
++        fun target(label:String,node:SemanticsNodeInteraction) {
++            node.assertIsDisplayed();instrumentation.uiAutomation.waitForIdle(300,5000)
++            var bounds=android.graphics.Rect()
++            ui.waitUntil(10000) {
++                instrumentation.uiAutomation.clearCache()
++                val native=findNative(instrumentation.uiAutomation.rootInActiveWindow){candidate->candidate.isClickable&&findNative(candidate){it.text?.toString()==label||it.contentDescription?.toString()==label}!=null}?:return@waitUntil false
++                native.getBoundsInScreen(bounds);!bounds.isEmpty
++            }
++            val minimum=48*context.resources.displayMetrics.density
++            val screen=context.resources.displayMetrics
++            measurements.put(org.json.JSONObject().put("mode",mode).put("label",label).put("bounds",bounds.toShortString()).put("minimumPixels",minimum).put("fontScale",context.resources.configuration.fontScale))
++            File(evidenceFolder(),"targets.json").writeText(measurements.toString(2))
++            assertTrue("Native target smaller than48dp: $label $bounds/$minimum",bounds.width()+1>=minimum&&bounds.height()+1>=minimum)
++            assertTrue("Native target outside the screen: $label $bounds",bounds.left>=0&&bounds.top>=0&&bounds.right<=screen.widthPixels&&bounds.bottom<=screen.heightPixels)
++        }
++        for(ar in listOf(false,true))for(dark in listOf(true,false)) {
++            categories(ar,dark);mode="${if(ar)"ar"else"en"}-${if(dark)"dark"else"light"}"
++            val new=if(ar)"فئة جديدة"else"New category"
++            val create=ui.onNodeWithText(new).revealCategoryControl();target(new,create)
++            val searchLabel=if(ar)"ابحث في الفئات"else"Search categories"
++            target(searchLabel,search())
++            val archived=if(ar)"عرض الفئات المؤرشفة"else"Show archived categories"
++            target(archived,ui.onNode(hasText(archived) and isToggleable()).revealCategoryControl())
++            ui.onNodeWithTag("category-list").performScrollToIndex(0)
++            ui.onNodeWithText(new).revealCategoryControl().performClick()
++            val choose=if(ar)"اختر أيقونة"else"Choose an icon"
++            target(choose,ui.onNodeWithText(choose).revealCategoryControl());ui.onNodeWithText(choose).performClick()
++            val iconSearch=ui.onNode(hasText(if(ar)"ابحث بالعربية أو الإنجليزية"else"Search in Arabic or English") and hasSetTextAction())
++            iconSearch.performTextReplacement(if(ar)"قهوة"else"Coffee");iconSearch.performImeAction()
++            ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
++            val coffee=if(ar)"قهوة"else"Coffee"
++            val icon=ui.onNode(hasText(coffee) and hasClickAction() and !hasSetTextAction()).revealCategoryControl()
++            target(coffee,icon);capture("${if(ar)"ar"else"en"}-${if(dark)"dark"else"light"}-icon-target")
++            icon.performClick()
++            val more=if(ar)"تفاصيل إضافية"else"More details"
++            target(more,ui.onNodeWithText(more).revealCategoryControl())
++            for(label in listOf(if(ar)"حفظ"else"Save",if(ar)"إلغاء"else"Cancel"))target(label,ui.onNodeWithText(label))
++            ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
++            ui.waitUntil(10000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
++        }
++    }
++    @Test fun actualKeyboardKeepsCategorySearchVisibleInFourModes()=keepFailure {
++        val automation=instrumentation.uiAutomation
++        for(ar in listOf(false,true))for(dark in listOf(true,false)) {
++            categories(ar,dark)
++            val field=search();val label=if(ar)"ابحث في الفئات"else"Search categories"
++            automation.clearCache()
++            val native=requireNotNull(findNative(automation.rootInActiveWindow){it.isEditable&&findNative(it){child->child.text?.toString()==label||child.contentDescription?.toString()==label}!=null})
++            val box=android.graphics.Rect().also(native::getBoundsInScreen);assertFalse(box.isEmpty)
++            android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input tap ${box.centerX()} ${box.centerY()}")).use { check(it.readBytes().isEmpty()) }
++            ui.waitUntil(10000){automation.windows.any { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
++            capture("${if(ar)"ar"else"en"}-${if(dark)"dark"else"light"}-search-keyboard")
++            val current=field.fetchSemanticsNode()
++            var ancestor:androidx.compose.ui.semantics.SemanticsNode?=current
++            while(ancestor!=null){File(evidenceFolder(),"search-geometry.txt").appendText("$ar/$dark/${ancestor.id}: size=${ancestor.size},clipped=${ancestor.boundsInRoot},screen=${ancestor.positionOnScreen}\n");ancestor=ancestor.parent}
++            assertTrue("Search field clipped by navigation chrome",current.boundsInRoot.height+1>=current.size.height)
++            val ime=android.graphics.Rect().also { rect->automation.windows.single { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }.getBoundsInScreen(rect) }
++            assertTrue("Search field is behind the real IME",current.positionOnScreen.y+current.size.height<=ime.top+1)
++            android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input keyevent 4")).use { check(it.readBytes().isEmpty()) }
++            ui.waitUntil(10000){automation.windows.none { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
++        }
++    }
++    @Test fun actualKeyboardKeepsBlankEditorAndActionsVisibleInFourModes()=keepFailure {
++        val automation=instrumentation.uiAutomation;val observed=org.json.JSONArray()
++        fun bounds(label:String):android.graphics.Rect {
++            var selected:android.view.accessibility.AccessibilityNodeInfo?=null
++            ui.waitUntil(10000) {
++                automation.clearCache()
++                selected=findNative(automation.rootInActiveWindow){it.isClickable&&it.isEnabled&&it.isVisibleToUser&&findNative(it){child->child.text?.toString()==label||child.contentDescription?.toString()==label}!=null}
++                selected!=null
++            }
++            return android.graphics.Rect().also(requireNotNull(selected)::getBoundsInScreen)
++        }
++        fun tap(rect:android.graphics.Rect) {
++            assertFalse(rect.isEmpty)
++            android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input tap ${rect.centerX()} ${rect.centerY()}" )).use { check(it.readBytes().isEmpty()) }
++        }
++        for(ar in listOf(false,true))for(dark in listOf(true,false)) {
++            categories(ar,dark);val mode="${if(ar)"ar"else"en"}-${if(dark)"dark"else"light"}"
++            ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").revealCategoryControl().performClick()
++            val label=if(ar)"الاسم بالإنجليزية"else"English name"
++            val field=ui.onNode(hasText(label) and hasSetTextAction() and hasAnyAncestor(isDialog())).revealCategoryControl()
++            assertEquals("",field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
++            tap(bounds(label))
++            ui.waitUntil(10000){automation.windows.any { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
++            capture("$mode-keyboard")
++            val ime=android.graphics.Rect().also { rect->automation.windows.single { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }.getBoundsInScreen(rect) }
++            val visible=field.fetchSemanticsNode()
++            assertTrue("Focused field clipped by editor chrome",visible.boundsInRoot.height+1>=visible.size.height)
++            val save=if(ar)"حفظ"else"Save";val cancel=if(ar)"إلغاء"else"Cancel"
++            for(action in listOf(save,cancel)) {
++                val box=bounds(action);val min=48*context.resources.displayMetrics.density
++                observed.put(org.json.JSONObject().put("mode",mode).put("action",action).put("bounds",box.toShortString()).put("keyboard",ime.toShortString()))
++                File(evidenceFolder(),"keyboard-actions.json").writeText(observed.toString(2))
++                assertTrue("Action is clipped or behind the real IME",box.height()+1>=min&&box.width()+1>=min&&box.bottom<=ime.top)
++            }
++            tap(bounds(save))
++            val error=if(ar)"اكتب اسماً بالإنجليزية من حرف إلى ٦٠ حرفاً."else"Enter an English name of 1 to 60 characters."
++            ui.waitUntil(10000){ui.onAllNodesWithText(error,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()}
++            val text=ui.onNodeWithText(error,useUnmergedTree=true).assertIsDisplayed().fetchSemanticsNode()
++            assertTrue("Inline error text clipped",text.boundsInRoot.height+1>=text.size.height)
++            capture("$mode-keyboard-error")
++            tap(bounds(cancel))
++            ui.waitUntil(10000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()&&automation.windows.none { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
++        }
++    }
++    @Test fun largeTreeCanFindItsLastCategoryWithoutACategoryLimit() {
++        runBlocking { repo.db.withTransaction {
++            repeat(256) { n->repo.saveCategory(Category("$prefix-$n","Library $n","مكتبة $n","lucide:book-open","#12AB34",emptyList(),if(n==0)null else"$prefix-0")) }
++        } }
++        categories(false,true)
++        search().performTextReplacement("Library 255")
++        finishSearch()
++        categoryRow("$prefix-255").assertIsDisplayed();capture("large-last-category")
++        assertEquals(256,runBlocking { repo.snapshot().categoryRows().count { it.id.startsWith(prefix) } })
++    }
++}
+diff --git a/app/src/androidTest/java/com/saldovault/app/CategoryPhotoMaestroPhase.kt b/app/src/androidTest/java/com/saldovault/app/CategoryPhotoMaestroPhase.kt
+index f804da55..50421297 100644
+--- a/app/src/androidTest/java/com/saldovault/app/CategoryPhotoMaestroPhase.kt
++++ b/app/src/androidTest/java/com/saldovault/app/CategoryPhotoMaestroPhase.kt
+@@ -30,6 +30,7 @@ class CategoryPhotoMaestroPhase {
+             check(state.entries.map { it.idempotencyKey }.toSet()==setOf("opening:survey-egp","opening:survey-eur","survey-lunch-v1"))
+             check(state.balance("survey-egp")==96500L&&state.balance("survey-eur")==10000L)
+             check(state.setting("appLock","true")=="false"&&state.setting("privacyScreen","true")=="false")
++            InstrumentationRegistry.getArguments().getString("categoryName")?.let { name->check(name.startsWith("F14 GUI ")&&name.length<=60&&state.categoryRows().none { it.english==name }) }
+             val old=state.documents.single { it.id=="transport"&&it.kind=="category" };val revision=state.categoryRows().single { it.id=="transport" }.revision
+             check(state.documents.none { it.id==asset().id||it.id in (revision..revision+1).map { n->"categoryRevision:transport:$n" } })
+             val settings=JSONObject();for(key in listOf("language","theme"))settings.put(key,repo.dao.document("setting:$key")?.let(::rowJson)?:JSONObject.NULL)
+@@ -58,6 +59,70 @@ class CategoryPhotoMaestroPhase {
+         File(context.filesDir,file.nameWithoutExtension+"-result.json").writeText(JSONObject().put("saves",saves).put("fullWalletRestored",true).put("fingerprint",baseline.getString("fingerprint")).toString())
+         check(file.delete());assertEquals("Expected both actual GUI Saves;baseline restored even after an incomplete flow",2,saves)
+     }
++    @Test fun verifyCreatedCategoryAndRestore():Unit=runBlocking {
++        val file=fixture();val baseline=JSONObject(file.readText())
++        val name=requireNotNull(InstrumentationRegistry.getArguments().getString("categoryName"));require(name.startsWith("F14 GUI ")&&name.length<=60)
++        var created=0
++        repo.db.withTransaction {
++            val state=repo.snapshot();val saved=state.categoryRows().filter { it.english==name };check(saved.size<=1);created=saved.size
++            saved.singleOrNull()?.let { category->
++                assertEquals(com.saldovault.core.Category(category.id,name,name,"lucide:wallet","#D9B76A",emptyList()),category)
++                for(currency in com.saldovault.core.Currency.entries) {
++                    val id="${category.id}:$currency";val account=state.accounts.single { it.id==id }
++                    check(account.type=="EXPENSE"&&account.currency==currency.name&&state.entries.none { entry->entry.postings.any { it.accountId==id } })
++                    repo.db.openHelper.writableDatabase.execSQL("DELETE FROM accounts WHERE id = ?",arrayOf(id))
++                }
++                repo.dao.deleteDocument(category.id)
++            }
++            val appearance=baseline.getJSONObject("appearance")
++            for(key in listOf("language","theme"))if(appearance.isNull(key))repo.dao.deleteDocument("setting:$key")else repo.dao.document(row(appearance.getJSONObject(key)))
++            assertEquals("New category GUI changed unrelated wallet rows",baseline.getString("fingerprint"),repo.fingerprint())
++        }
++        File(context.filesDir,file.nameWithoutExtension+"-result.json").writeText(JSONObject().put("created",created).put("fullWalletRestored",true).put("fingerprint",baseline.getString("fingerprint")).toString())
++        check(file.delete());assertEquals("Expected one actual GUI category Save; baseline restored",1,created)
++    }
++    @Test fun restoreOwnedTreeJourneyCheckpoint():Unit=runBlocking {
++        check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
++        val args=InstrumentationRegistry.getArguments()
++        check(args.getString("f14OwnedAvd")=="SaldoVault_Categories_API36")
++        val label=requireNotNull(args.getString("recoveryLabel"));require(Regex("[a-z0-9-]{1,24}").matches(label))
++        val prefix=requireNotNull(args.getString("ownerPrefix"));require(Regex("f14-[a-f0-9-]{36}").matches(prefix))
++        val source=File(context.filesDir,"qa-f14/$label/searchableTreeKeepsParentContextAndEmptyStateInFourModes/baseline.json")
++        val original=JSONObject(source.readText());val output=File(context.filesDir,"qa-f14-recovery-$label.json");check(!output.exists())
++        val owned=setOf("$prefix-root","$prefix-child")
++        val documents=original.getJSONArray("documents").let { rows->(0 until rows.length()).map { row(rows.getJSONObject(it)) } }
++        val appearance=setOf("setting:language","setting:theme","setting:appLock","setting:privacyScreen")
++        fun records(rows:org.json.JSONArray)=(0 until rows.length()).map { rows.getJSONObject(it) }.associate { it.getString("id") to it.toString() }
++        repo.db.withTransaction {
++            val state=repo.snapshot();val exported=JSONObject(String(repo.exportJson()))
++            val money=original.getJSONObject("financialPreimage");val accounts=records(money.getJSONArray("accounts"))
++            assertEquals(records(money.getJSONArray("entries")),records(exported.getJSONArray("entries")))
++            assertEquals(accounts,records(exported.getJSONArray("accounts")).filterKeys { it in accounts })
++            assertEquals(documents.filterNot { it.id in appearance }.toSet(),state.documents.filterNot { it.id in appearance||it.id in owned }.toSet())
++            assertEquals(owned,state.categoryRows().filter { it.id !in documents.map { row->row.id } }.map { it.id }.toSet())
++            val extra=state.accounts.filter { it.id !in accounts }
++            assertEquals(owned.flatMap { id->com.saldovault.core.Currency.entries.map { "$id:$it" } }.toSet(),extra.map { it.id }.toSet())
++            extra.forEach { account->
++                check(account.type=="EXPENSE"&&state.entries.none { entry->entry.postings.any { it.accountId==account.id } })
++                repo.db.openHelper.writableDatabase.execSQL("DELETE FROM accounts WHERE id = ?",arrayOf(account.id))
++            }
++            repo.dao.clearDocuments();documents.forEach { repo.dao.document(it) }
++            assertEquals(original.getString("fingerprint"),repo.fingerprint())
++        }
++        output.writeText(JSONObject().put("baseline",original.getString("fingerprint")).put("after",repo.fingerprint()).put("ownedCategoriesRemoved",2).put("ownedExpenseAccountsRemoved",6).put("exactWalletRestored",true).toString())
++    }
++    @Test fun verifyAbandonedEditorAndRestore():Unit=runBlocking {
++        val file=fixture();val baseline=JSONObject(file.readText())
++        repo.db.withTransaction {
++            assertEquals(row(baseline.getJSONObject("category")),repo.dao.document("transport"))
++            assertNull("Unsaved image reached the vault",repo.dao.document(asset().id))
++            val appearance=baseline.getJSONObject("appearance")
++            for(key in listOf("language","theme"))if(appearance.isNull(key))repo.dao.deleteDocument("setting:$key")else repo.dao.document(row(appearance.getJSONObject(key)))
++        }
++        assertEquals("Abandoned editor changed wallet",baseline.getString("fingerprint"),repo.fingerprint())
++        File(context.filesDir,file.nameWithoutExtension+"-result.json").writeText(JSONObject().put("unsavedImageAbsent",true).put("fullWalletRestored",true).put("fingerprint",baseline.getString("fingerprint")).toString())
++        check(file.delete())
++    }
+     @Test fun restorationSurvivesUnrelatedRowMismatch():Unit=runBlocking {
+         prepare()
+         val file=fixture();val baseline=JSONObject(file.readText());val old=row(baseline.getJSONObject("category"))
+diff --git a/app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt b/app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt
+index 3e7d190c..ead2fdd3 100644
+--- a/app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt
++++ b/app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt
+@@ -223,7 +223,8 @@ class EntryEditorSurveyPhase {
+         }
+         else if(category) {
+             ui.onNodeWithText(if(ar)"الفئات والأيقونات"else"Categories & icons").performScrollTo().performClick()
+-            ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").performScrollTo().performClick()
++            ui.onNodeWithText(if(ar)"فئة جديدة"else"New category").performScrollTo().assertIsDisplayed().performClick()
++            assertEquals("",ui.onNodeWithText(if(ar)"الاسم بالإنجليزية"else"English name").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text)
+         }
+         else if(recurring) {
+             ui.onNodeWithText(if(ar)"المصروفات المتكررة"else"Recurring expenses").performScrollTo().performClick()
+@@ -237,6 +238,7 @@ class EntryEditorSurveyPhase {
+         else ui.onNodeWithContentDescription(if(ar)"إضافة معاملة"else"Add entry").performClick()
+     }
+     private fun assertClosed() {
++        if(category)ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+         val title=if(account){if(arabic)"حساب جديد"else"New account"}else if(reconciliation){if(arabic)"مطابقة كشف حساب"else"Reconcile a statement"}else if(transfer){if(arabic)"تحويل / سداد بطاقة"else"Transfer / card repayment"}else if(diary){if(arabic)"احكِ يومك"else"Tell your day"}else if(arabic)"إضافة معاملة"else"Add transaction"
+         if(reconciliation||split||recurring||category||plan!=null)ui.onNodeWithText(if(arabic)"حفظ"else"Save").assertDoesNotExist()
+         else ui.onNodeWithText(title).assertDoesNotExist()
+@@ -267,6 +269,7 @@ class EntryEditorSurveyPhase {
+     private fun captureKeyboard(name:String,labels:List<String> = listOf(if(arabic)"حفظ"else"Save",if(arabic)"إلغاء"else"Cancel")) {
+         instrumentation.uiAutomation.waitForIdle(500,5000)
+         val automation=instrumentation.uiAutomation
++        if(category)ui.stableNativeScreenshot(automation).recycle()
+         val width=context.resources.displayMetrics.widthPixels;val height=context.resources.displayMetrics.heightPixels
+         fun visuals()=labels.map { label->
+             val node=ui.onNode(hasText(label) and hasClickAction()).fetchSemanticsNode()
+@@ -578,12 +581,12 @@ class EntryEditorSurveyPhase {
+             val transport=transportLabels[if(ar)1 else 0];option(transport).performScrollTo().performClick()
+             ui.onAllNodes(role).assertCountEquals(0);ui.onNode(hasText(parent) and hasClickAction()).assert(hasText(transport));capture("parent-selected")
+             ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").performScrollTo().performClick()
+-            ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction()).performClick()
++            ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction()).revealCategoryControl().assertIsDisplayed().performClick()
+             for((index,label)in emojiLabels.withIndex()) { row(label,"emoji",index);if(index==0)frame("emoji-first");if(index==emojiLabels.lastIndex)frame("emoji-last") }
+             closeChoice()
+             val emojiChoice=ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction())
+-            emojiChoice.assert(hasText(if(ar)"اختر"else"Choose"));capture("emoji-closed")
+-            emojiChoice.performClick()
++            emojiChoice.revealCategoryControl().assert(hasText(if(ar)"اختر"else"Choose"));capture("emoji-closed")
++            emojiChoice.revealCategoryControl().performClick()
+             option(emojiLabels[1]).performScrollTo().performClick()
+             ui.onAllNodes(role).assertCountEquals(0);ui.onNodeWithText(if(ar)"أيقونات الفئات"else"Category icons").assertDoesNotExist();ui.onNodeWithText("☕").assertIsDisplayed();capture("emoji-selected")
+             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+@@ -706,7 +709,7 @@ class EntryEditorSurveyPhase {
+                 ui.waitUntil(30000){ui.onAllNodesWithText(if(ar)"تصميم الفئة"else"Category studio").fetchSemanticsNodes().isNotEmpty()}
+                 assertBlueCategoryPreview("valid-photo-recreated")
+                 ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").performScrollTo().performClick()
+-                ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction()).assertIsDisplayed().performClick()
++                ui.onNode(hasText(if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji") and hasClickAction()).revealCategoryControl().assertIsDisplayed().performClick()
+                 val role=SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.Role,androidx.compose.ui.semantics.Role.RadioButton)
+                 ui.onNode(hasText(if(ar)"☕ · قهوة"else"☕ · Coffee") and role).performScrollTo().performClick()
+                 ui.waitUntil(10000){ui.onAllNodesWithText("☕").fetchSemanticsNodes().isNotEmpty()}
+@@ -724,12 +727,18 @@ class EntryEditorSurveyPhase {
+     }
+ 
+     private fun openTransportEditor() {
++        ui.onNodeWithTag("category-list").performScrollToIndex(0)
+         val label=transportLabels[if(arabic)1 else 0]
++        ui.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("category-search"))).performTextReplacement(label)
++        ui.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("category-search"))).performImeAction()
++        ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
++        ui.waitForIdle()
++        val result=hasText(label) and !hasSetTextAction()
+         val edit=hasText(if(arabic)"تعديل"else"Edit") and hasClickAction()
+         fun edits(node:androidx.compose.ui.semantics.SemanticsNode):List<androidx.compose.ui.semantics.SemanticsNode> =
+             (if(edit.matches(node))listOf(node)else emptyList())+node.children.flatMap(::edits)
+-        ui.onNodeWithText(label).performScrollTo()
+-        var parent=ui.onNodeWithText(label).fetchSemanticsNode().parent
++        ui.onNode(result).performScrollTo()
++        var parent=ui.onNode(result).fetchSemanticsNode().parent
+         var target:Int?=null
+         while(parent!=null) {
+             val found=edits(parent)
+@@ -800,6 +809,15 @@ class EntryEditorSurveyPhase {
+     @Test fun categoryDraftAndIconPickerRemainUsable() {
+         category=true
+         val hidden=mutableListOf<String>()
++        fun tap(field:SemanticsNodeInteraction,supporting:SemanticsNodeInteraction?=null) {
++            val node=field.fetchSemanticsNode();val at=node.positionOnScreen
++            assertTrue("Touch field is clipped",node.boundsInRoot.height+1>=node.size.height)
++            val inputBottom=supporting?.assertIsDisplayed()?.fetchSemanticsNode()?.positionOnScreen?.y?:at.y+node.size.height
++            assertTrue("Supporting text must follow the input area",inputBottom>at.y&&inputBottom<=at.y+node.size.height)
++            val x=(at.x+node.size.width/2).toInt();val y=((at.y+inputBottom)/2).toInt()
++            android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("input tap $x $y")).use { assertTrue(it.readBytes().isEmpty()) }
++            if(supporting!=null)File(context.filesDir,"qa-ux01-category-focus-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$arabic/$dark: actual error-input tap=$x/$y,fieldTop=${at.y},supportTop=$inputBottom\n")
++        }
+         for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+             openInMode(ar,theme);capture("category-empty")
+             val english=if(ar)"الاسم بالإنجليزية"else"English name"
+@@ -811,13 +829,15 @@ class EntryEditorSurveyPhase {
+             ui.waitUntil(10000){ui.onAllNodesWithText(nameError).fetchSemanticsNodes().isNotEmpty()}
+             ui.onNodeWithText(nameError).assertIsDisplayed();assertNull(model.message.value);capture("category-name-error")
+             for((index,c)in listOf(english to "QA category",arabicName to "فئة تجريبية",aliases to "coffee, قهوة",notes to "English and عربي").withIndex()) {
+-                val field=ui.onNode(hasText(c.first) and hasSetTextAction()).performScrollTo().performTouchInput { click() }
++                if(index==2)ui.onNodeWithText(if(ar)"تفاصيل إضافية"else"More details").revealCategoryControl().performClick()
++                val field=ui.onNode(hasText(c.first) and hasSetTextAction()).revealCategoryControl();tap(field)
+                 field.performTextReplacement(c.second);captureKeyboard("category-field-$index-keyboard")
+                 val node=field.fetchSemanticsNode();val at=node.positionOnScreen
+-                val top=ui.onNode(hasText(if(ar)"تصميم الفئة"else"Category studio") and !hasClickAction()).fetchSemanticsNode().let { it.positionOnScreen.y+it.size.height }
+-                val bottom=listOf(if(ar)"حفظ"else"Save",if(ar)"إلغاء"else"Cancel").minOf { ui.onNode(hasText(it) and hasClickAction()).fetchSemanticsNode().positionOnScreen.y }
+-                val fits=at.y>=top&&at.y+node.size.height<=bottom
+-                File(context.filesDir,"qa-ux01-category-fields-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme/$index: field=$at/${node.size},body=$top..$bottom,full=$fits\n")
++                val fieldBounds=android.graphics.RectF(at.x,at.y,at.x+node.size.width,at.y+node.size.height)
++                val keyboard=android.graphics.Rect().also { instrumentation.uiAutomation.windows.single { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }.getBoundsInScreen(it) }
++                val actions=listOf(if(ar)"حفظ"else"Save",if(ar)"إلغاء"else"Cancel").map { ui.onNode(hasText(it) and hasClickAction()).fetchSemanticsNode() }.map { android.graphics.RectF(it.positionOnScreen.x,it.positionOnScreen.y,it.positionOnScreen.x+it.size.width,it.positionOnScreen.y+it.size.height) }
++                val fits=node.boundsInRoot.height+1>=node.size.height&&node.boundsInRoot.width+1>=node.size.width&&fieldBounds.top>=0&&fieldBounds.bottom<=keyboard.top+1&&actions.none { android.graphics.RectF.intersects(fieldBounds,it) }
++                File(context.filesDir,"qa-ux01-category-fields-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme/$index: field=$fieldBounds,clipped=${node.boundsInRoot},keyboard=$keyboard,actions=$actions,full=$fits\n")
+                 if(!fits)hidden+="$ar/$theme/$index"
+                 ui.onNode(hasText(c.second) and hasSetTextAction()).assertExists()
+                 if(index<2)field.performImeAction()else instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+@@ -826,26 +846,40 @@ class EntryEditorSurveyPhase {
+             }
+             ui.onNodeWithText(nameError).assertDoesNotExist()
+             val accent=if(ar)"لون التمييز · \u2066#RRGGBB\u2069"else"Accent · #RRGGBB"
+-            val accentField=ui.onNode(hasText(accent) and hasSetTextAction()).performScrollTo()
++            val accentField=ui.onNode(hasText(accent) and hasSetTextAction()).revealCategoryControl()
+             accentField.performTextReplacement("wrong")
+             ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
+             val colourError=if(ar)"اكتب لوناً بصيغة \u2066#RRGGBB\u2069، مثل \u2066#D9B76A\u2069."else"Enter a colour as #RRGGBB, for example #D9B76A."
+             ui.waitUntil(10000){ui.onAllNodesWithText(colourError).fetchSemanticsNodes().isNotEmpty()}
++            ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+             ui.onNodeWithText(colourError).assertIsDisplayed();assertNull(model.message.value);capture("category-colour-error")
+-            accentField.performScrollTo().performTextReplacement("#88AABB");ui.onNodeWithText(colourError).assertDoesNotExist()
+-            ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").performScrollTo().performClick()
++            val invalid=accentField.fetchSemanticsNode()
++            assertTrue("Full invalid accent field and label must be visible after Save",invalid.boundsInRoot.height+1>=invalid.size.height&&invalid.boundsInRoot.width+1>=invalid.size.width&&accentField.isDisplayed())
++            accentField.revealCategoryControl();tap(accentField,ui.onNodeWithText(colourError,useUnmergedTree=true))
++            ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
++            ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
++            ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
++            ui.onNodeWithText(colourError).assertIsDisplayed()
++            accentField.revealCategoryControl();tap(accentField,ui.onNodeWithText(colourError,useUnmergedTree=true))
++            ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
++            accentField.performTextReplacement("#88AABB");ui.onNodeWithText(colourError).assertDoesNotExist()
++            captureKeyboard("category-colour-corrected-keyboard")
++            val corrected=accentField.fetchSemanticsNode()
++            val correctedIme=android.graphics.Rect().also { instrumentation.uiAutomation.windows.single { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }.getBoundsInScreen(it) }
++            assertTrue("Corrected accent field must fit above the actual keyboard",corrected.boundsInRoot.height+1>=corrected.size.height&&corrected.boundsInRoot.width+1>=corrected.size.width&&corrected.positionOnScreen.y>=0&&corrected.positionOnScreen.y+corrected.size.height<=correctedIme.top+1)
++            ui.onNodeWithText(if(ar)"اختر أيقونة"else"Choose an icon").revealCategoryControl().performClick()
+             ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_APPLICATION&&it.isFocused&&findNative(it.root,if(ar)"أيقونات الفئات"else"Category icons")!=null }}
+-            val search=ui.onNode(hasText(if(ar)"ابحث بالعربية أو الإنجليزية"else"Search in Arabic or English") and hasSetTextAction()).performTouchInput { click() }
++            val search=ui.onNode(hasText(if(ar)"ابحث بالعربية أو الإنجليزية"else"Search in Arabic or English") and hasSetTextAction());tap(search)
+             search.assertIsFocused()
+             captureKeyboard("category-icons-open-keyboard",listOf(if(ar)"إغلاق"else"Close"))
+             File(context.filesDir,"qa-ux01-category-focus-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$ar/$theme: nativeWindowFocused=true,searchFocusedAfterTouch=true,keyboardShownBeforeInput=true\n")
+             search.performTextReplacement("zz_no_icon")
+-            ui.onNodeWithText(if(ar)"لا توجد أيقونات مطابقة"else"No matching icons").assertIsDisplayed()
++            ui.onNodeWithText(if(ar)"لا توجد أيقونات مطابقة"else"No matching icons").revealCategoryControl().assertIsDisplayed()
+             captureKeyboard("category-icons-empty-keyboard",listOf(if(ar)"إغلاق"else"Close"))
+-            search.performTextReplacement("coffee")
+-            ui.onNodeWithText(if(ar)"قهوة"else"Coffee").assertIsDisplayed()
++            search.revealCategoryControl().performTextReplacement("coffee")
++            val coffee=ui.onNode(hasText(if(ar)"قهوة"else"Coffee") and hasClickAction() and !hasSetTextAction()).revealCategoryControl().assertIsDisplayed()
+             captureKeyboard("category-icons-match-keyboard",listOf(if(ar)"إغلاق"else"Close"))
+-            ui.onNode(hasText(if(ar)"قهوة"else"Coffee") and hasClickAction()).performClick()
++            tap(coffee)
+             ui.onNodeWithText(if(ar)"أيقونات الفئات"else"Category icons").assertDoesNotExist()
+             ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick();assertClosed()
+         }
+diff --git a/app/src/androidTest/java/com/saldovault/app/LedgerUndoTest.kt b/app/src/androidTest/java/com/saldovault/app/LedgerUndoTest.kt
+index 8f843d8e..946eab3c 100644
+--- a/app/src/androidTest/java/com/saldovault/app/LedgerUndoTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/LedgerUndoTest.kt
+@@ -29,6 +29,37 @@ class LedgerUndoTest {
+     private fun open() { db=Room.databaseBuilder(context,VaultDatabase::class.java,name).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){43})).build();repo=VaultRepository(db) }
+     @Before fun setup()=runBlocking { System.loadLibrary("sqlcipher");open();repo.seed();repo.createAccount("Undo cash",Currency.EGP,AccountType.ASSET,100000,null,null,"bank") }
+     @After fun cleanup() { db.close();context.deleteDatabase(name) }
++    @Test fun merchantCorrectionsStayScopedAndArchivedChoicesRemainReviewable()=runBlocking {
++        val capture=CaptureService(repo);var source=0
++        suspend fun pending(phrase:String):DocumentRow {
++            CaptureService(repo).ingest(phrase,"vocabulary-${source++}")
++            return repo.snapshot().docs("candidate").single()
++        }
++        suspend fun inferred(phrase:String):JSONObject {
++            val candidate=pending(phrase);repo.dao.deleteDocument(candidate.id);return JSONObject(candidate.payload)
++        }
++        val meal="Paid EGP 20 at Carrefour";val groceries="Paid EGP 30 for groceries at Carrefour"
++        val first=pending(meal);assertEquals("groceries",JSONObject(first.payload).getString("category"))
++        capture.confirm(first.id,"bank","food",Money(2000,Currency.EGP),EntryKind.EXPENSE,Instant.now(),separatePayment=true)
++        val originalSource=requireNotNull(repo.dao.document(JSONObject(first.payload).getString("evidence")))
++        val second=pending(groceries)
++        capture.confirm(second.id,"bank","groceries",Money(3000,Currency.EGP),EntryKind.EXPENSE,Instant.now(),separatePayment=true)
++        val original=repo.snapshot().entries;assertEquals(95000L,repo.snapshot().balance("bank"))
++        assertEquals("food",inferred(meal).getString("category"));assertEquals("groceries",inferred(groceries).getString("category"))
++        assertEquals("groceries",inferred("Paid EGP 40 at Carrefour").getString("category"))
++        assertEquals("food",inferred("دفعت ٤٠ جنيه مقابل قهوة من كارفور").getString("category"))
++        val competing=inferred("Paid EGP 40 for groceries and dinner")
++        assertFalse(competing.has("category"));assertTrue(competing.getJSONArray("issues").toString().contains("category_unknown"))
++        val food=repo.snapshot().categoryRows().single { it.id=="food" }
++        repo.saveCategory(food.copy(english="Personal meals",notes="Use for meals"));repo.archiveCategory("food",true)
++        val archived=inferred(meal);assertFalse(archived.has("category"));assertTrue(archived.getJSONArray("issues").toString().contains("category_unknown"))
++        assertEquals(original,repo.snapshot().entries);assertEquals(originalSource,repo.dao.document(originalSource.id))
++        db.close();open()
++        assertFalse(inferred(meal).has("category"));assertEquals(original,repo.snapshot().entries)
++        repo.archiveCategory("food",false);assertEquals("food",inferred(meal).getString("category"))
++        assertEquals("groceries",inferred(groceries).getString("category"));assertEquals(95000L,repo.snapshot().balance("bank"))
++        assertEquals(originalSource,repo.dao.document(originalSource.id))
++    }
+     private val text="Paid EGP 5 for amber"
+     private suspend fun review(source:String,category:String):JournalEntry {
+         val capture=CaptureService(repo);capture.ingest(text,source)
+diff --git a/app/src/androidTest/java/com/saldovault/app/NativeScreenSurveyPhase.kt b/app/src/androidTest/java/com/saldovault/app/NativeScreenSurveyPhase.kt
+index d8483561..f395f785 100644
+--- a/app/src/androidTest/java/com/saldovault/app/NativeScreenSurveyPhase.kt
++++ b/app/src/androidTest/java/com/saldovault/app/NativeScreenSurveyPhase.kt
+@@ -61,6 +61,12 @@ class NativeScreenSurveyPhase {
+         val file=File(context.filesDir,"qa-ux01-survey/$label/$scale/$name.png");file.parentFile!!.mkdirs()
+         try { file.outputStream().use { assertTrue(image.compress(Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
+     }
++    @Test fun categoryFixtureIsReady()=runBlocking {
++        val state=repo.snapshot()
++        assertEquals(setOf("survey-egp","survey-eur"),state.userAccounts().map { it.id }.toSet())
++        assertEquals(3,state.entries.size);assertEquals(96500L,state.balance("survey-egp"));assertEquals(10000L,state.balance("survey-eur"))
++        File(context.filesDir,"qa-f14-fixture-$label.json").writeText(org.json.JSONObject().put("fingerprint",repo.fingerprint()).put("entries",3).put("egp",96500).put("eur",10000).toString())
++    }
+     @Test fun nativePagesAndCurrencyDialogInBothLanguagesAndThemes() {
+         val pages=listOf(
+             Triple("voice","Voice diary","اليومية الصوتية"),Triple("review","Review inbox","مراجعة المعاملات"),
+diff --git a/app/src/androidTest/java/com/saldovault/app/NewScreensTest.kt b/app/src/androidTest/java/com/saldovault/app/NewScreensTest.kt
+index 64e94fa5..2ff20339 100644
+--- a/app/src/androidTest/java/com/saldovault/app/NewScreensTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/NewScreensTest.kt
+@@ -42,7 +42,10 @@ class NewScreensTest {
+             }.getOrElse { "Diagnostic failed: ${it.javaClass.simpleName}" }
+             throw AssertionError("Category save timed out: expected=$name/$arabic/lucide:wallet; $diagnostic",failure)
+         }
+-        ui.onNodeWithText(name).performScrollTo().assertIsDisplayed()
++        ui.waitUntil(10000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
++        ui.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("category-search"))).performTextReplacement(name)
++        ui.onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("category-search"))).performImeAction()
++        ui.onNode(hasText(name) and !hasSetTextAction()).assertIsDisplayed()
+     }
+     @Test fun historicalReportConvertsEuroAndShowsAccountFilter() {
+         runBlocking {
+diff --git a/app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt b/app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt
+index 8d98227f..658288d6 100644
+--- a/app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt
+@@ -33,6 +33,84 @@ class PersonalFinanceIntegrationTest {
+         repo.createAccount("Credit card",Currency.EGP,AccountType.LIABILITY,-30000,PaymentMethod.CREDIT,null,"card")
+     }
+     @After fun cleanup(){db.close();context.deleteDatabase(name)}
++    @Test fun categoryIdentityCollisionsRollBackEveryRow()=runBlocking {
++        val food=repo.snapshot().categoryRows().single { it.id=="food" }
++        val payload=repo.dao.document("food")!!.payload
++        for((id,kind,data)in listOf(Triple("setting:language","setting","{\"retained\":true}"),Triple("categoryRevision:food:1","categoryRevision",payload),Triple("categoryRevision:food:1","category",JSONObject(payload).put("en","History collision").put("ar","تعارض التاريخ").toString()))) {
++            repo.dao.document(DocumentRow(id,kind,data))
++            val before=repo.fingerprint()
++            val candidate=if(id.startsWith("setting:"))food.copy(id=id,english="Collision",arabic="تعارض")else food.copy(notes="Revision")
++            assertTrue("Refuse overwriting $id",runCatching { repo.saveCategory(candidate) }.isFailure)
++            assertEquals(before,repo.fingerprint())
++            repo.dao.deleteDocument(id)
++        }
++        val asset=CategoryAssets.prepare(InstrumentationRegistry.getInstrumentation().context.assets.open("qa-category-blue.png").use { it.readBytes() })
++        repo.dao.document(DocumentRow(asset.id,"source","retained source"))
++        val before=repo.fingerprint()
++        assertTrue(runCatching { repo.saveCategory(food.copy(icon=asset.id),asset) }.isFailure)
++        assertEquals(before,repo.fingerprint())
++        assertTrue(runCatching { repo.saveCategory(food.copy(id="income",english="Reserved",arabic="محجوز")) }.isFailure)
++        assertEquals(before,repo.fingerprint())
++    }
++    @Test fun categoryTreeRevisionsAndHistorySurviveFreshKeyRestore()=runBlocking {
++        val parent=Category("parent","Trips","رحلات","lucide:plane","#12AB34",listOf("holiday","عطلة"))
++        val child=Category("child","Train trips","رحلات القطار","🚆","#12AB34",listOf("rail","سكة حديد"),parent.id,"Keep the original note")
++        repo.saveCategory(parent);repo.saveCategory(child)
++        repo.postPayment("bank",child.id,1234,EntryKind.EXPENSE,"Original journey",Instant.now(),"category-history")
++        val original=repo.snapshot().entries
++        val before=repo.fingerprint()
++        for(invalid in listOf(parent.copy(parentId=child.id),child.copy(parentId="absent"),child.copy(english=" "))) {
++            assertTrue(runCatching { repo.saveCategory(invalid) }.isFailure);assertEquals(before,repo.fingerprint())
++        }
++        repo.saveCategory(parent.copy(english="Travel",arabic="سفر"))
++        repo.saveCategory(child.copy(english="Rail travel",notes="Changed note"))
++        repo.archiveCategory(child.id,true)
++        assertEquals(original,repo.snapshot().entries)
++        val categoryHistory=repo.snapshot().documents.filter { it.kind in listOf("category","categoryRevision") }
++        val archive=repo.exportJson();val secondName="categories-${UUID.randomUUID()}.db"
++        val second=Room.databaseBuilder(context,VaultDatabase::class.java,secondName).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){71})).build()
++        try {
++            val restored=VaultRepository(second);restored.restoreJson(archive);val s=restored.snapshot()
++            assertEquals(original,s.entries);assertEquals(98766L,s.balance("bank"))
++            assertEquals(categoryHistory.toSet(),s.documents.filter { it.kind in listOf("category","categoryRevision") }.toSet())
++            val saved=s.categoryRows().single { it.id==child.id }
++            assertEquals(parent.id,saved.parentId);assertEquals(child.aliases,saved.aliases);assertEquals("Changed note",saved.notes);assertNotNull(saved.archivedAt)
++            assertEquals(3,saved.revision);assertEquals(3,s.docs("categoryRevision").size)
++            val today=original.single { it.idempotencyKey=="category-history" }.occurredAt.atZone(s.homeZone()).toLocalDate()
++            assertEquals(1234L,FinancialReports.total(s.accounts.map { it.domain() },s.entries,emptyList(),AccountType.EXPENSE,Currency.EGP,ReportScope(today,today,categoryId=child.id),s.homeZone()).amount.minor)
++            val unchanged=restored.fingerprint()
++            assertTrue(runCatching { restored.postPayment("bank",child.id,1,EntryKind.EXPENSE,"Refused",Instant.now()) }.isFailure)
++            assertEquals(unchanged,restored.fingerprint());restored.archiveCategory(child.id,false)
++            assertEquals(original,restored.snapshot().entries);assertNull(restored.snapshot().categoryRows().single { it.id==child.id }.archivedAt)
++        }finally { second.close();context.deleteDatabase(secondName) }
++    }
++    @Test fun wrongCurrencyCategoryBackupLeavesEveryRowUnchanged()=runBlocking {
++        val original=repo.snapshot()
++        assertTrue(original.entries.none { entry->entry.postings.any { it.accountId=="food:EUR" } })
++        val before=repo.fingerprint()
++        val backup=JSONObject(String(repo.exportJson(),Charsets.UTF_8))
++        val account=backup.getJSONArray("accounts").objects().single { it.getString("id")=="food:EUR" }
++        assertEquals("EXPENSE",account.getString("type"));assertEquals("EUR",account.getString("currency"))
++        account.put("currency","USD")
++        assertTrue("Reject the wrong currency on unused food:EUR",runCatching { repo.restoreJson(backup.toString().toByteArray(Charsets.UTF_8),before) }.exceptionOrNull() is IllegalArgumentException)
++        assertEquals(before,repo.fingerprint())
++    }
++    @Test fun otherMetadataWritersCannotReplaceCategoriesOrTheirHistory()=runBlocking {
++        val food=repo.snapshot().categoryRows().single { it.id=="food" }
++        repo.saveCategory(food.copy(notes="Retained revision"))
++        for(id in listOf("food","categoryRevision:food:1")) {
++            val before=repo.fingerprint()
++            assertTrue("A goal must not replace $id",runCatching { SavingsPlans(repo).goal(id,"Conflicting goal",Money(100,Currency.EGP),0,"bank") }.isFailure)
++            assertEquals(before,repo.fingerprint())
++        }
++        repo.saveCategory(food.copy(id="setting:language",english="Settings collision",arabic="تعارض الإعدادات"))
++        val before=repo.fingerprint()
++        assertTrue("A setting must not replace a category",runCatching { repo.setting("language","ar") }.isFailure)
++        assertEquals(before,repo.fingerprint())
++        val row=DocumentRow("same-kind","setting","first")
++        repo.dao.document(row);repo.dao.document(row.copy(payload="second"))
++        assertEquals("second",repo.dao.document(row.id)!!.payload)
++    }
+     @Test fun arabicZoneLabelsResolvePlatformAliases() {
+         assertEquals("سيدني",timeZoneLabel(ZoneId.of("Australia/ACT"),true))
+         assertEquals("لندن",timeZoneLabel(ZoneId.of("Europe/Belfast"),true))
+diff --git a/app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt b/app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt
+index fd201f93..9942717f 100644
+--- a/app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt
+@@ -57,6 +57,66 @@ class PortableFeaturesTest {
+         repo.dao.document(DocumentRow("chunk:$id:0","voicechunk",JSONObject().put("session",id).put("sequence",0).put("path",file.absolutePath).put("status","done").put("transcript","دفعت 25 euro for coffee").toString()))
+         return id to bytes
+     }
++    @Test fun supportedPersonalImageFormatsCropStripMetadataAndRecoverWithFreshKey()=runBlocking {
++        val marker="F14 private image metadata"
++        val images=mutableListOf<DocumentRow>()
++        for(format in listOf(Bitmap.CompressFormat.PNG,Bitmap.CompressFormat.JPEG,Bitmap.CompressFormat.WEBP)) {
++            val bitmap=Bitmap.createBitmap(80,40,Bitmap.Config.ARGB_8888)
++            bitmap.eraseColor(android.graphics.Color.RED)
++            android.graphics.Canvas(bitmap).drawRect(20f,0f,60f,40f,android.graphics.Paint().apply { color=android.graphics.Color.BLUE })
++            var input=ByteArrayOutputStream().also { check(bitmap.compress(format,100,it)) }.toByteArray();bitmap.recycle()
++            if(format==Bitmap.CompressFormat.PNG) {
++                val type="tEXt".toByteArray();val text="Comment\u0000$marker".toByteArray()
++                val chunk=ByteArrayOutputStream().also { output->java.io.DataOutputStream(output).use { out->
++                    out.writeInt(text.size);out.write(type);out.write(text)
++                    out.writeInt(java.util.zip.CRC32().apply { update(type);update(text) }.value.toInt())
++                } }.toByteArray()
++                input=input.copyOfRange(0,input.size-12)+chunk+input.copyOfRange(input.size-12,input.size)
++            }else if(format==Bitmap.CompressFormat.JPEG) {
++                val text=marker.toByteArray()
++                val comment=ByteArrayOutputStream().also { output->java.io.DataOutputStream(output).use { out->
++                    out.writeShort(0xfffe);out.writeShort(text.size+2);out.write(text)
++                } }.toByteArray()
++                input=input.copyOfRange(0,2)+comment+input.copyOfRange(2,input.size)
++            }else {
++                fun chunk(type:String,body:ByteArray)=type.toByteArray()+java.nio.ByteBuffer.allocate(4).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(body.size).array()+body+if(body.size%2==1)byteArrayOf(0)else byteArrayOf()
++                val extended=chunk("VP8X",byteArrayOf(4,0,0,0,79,0,0,39,0,0))
++                if(String(input,12,4,Charsets.US_ASCII)=="VP8X")input[20]=(input[20].toInt() or 4).toByte()
++                else input=input.copyOfRange(0,12)+extended+input.copyOfRange(12,input.size)
++                input+=chunk("XMP ","<metadata>$marker</metadata>".toByteArray())
++                java.nio.ByteBuffer.wrap(input,4,4).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(input.size-8)
++            }
++            val bounds=android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds=true }
++            android.graphics.BitmapFactory.decodeByteArray(input,0,input.size,bounds)
++            File(context.filesDir,"qa-f14-image-${format.name}.bin").writeBytes(input)
++            assertTrue("Metadata fixture ${format.name}: ${bounds.outMimeType} ${bounds.outWidth}x${bounds.outHeight}",bounds.outWidth==80&&bounds.outHeight==40)
++            assertTrue(String(input,Charsets.ISO_8859_1).contains(marker))
++            val row=CategoryAssets.prepare(input);CategoryAssets.validate(row);images+=row
++            val bytes=CategoryAssets.bytes(row);assertFalse(String(bytes,Charsets.ISO_8859_1).contains(marker))
++            val decoded=requireNotNull(android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.size))
++            assertEquals(256,decoded.width);assertEquals(256,decoded.height)
++            for(x in listOf(16,128,239)) {
++                assertTrue("Center crop must exclude red source edges",android.graphics.Color.blue(decoded.getPixel(x,128))>240)
++                assertTrue(android.graphics.Color.red(decoded.getPixel(x,128))<20)
++            };decoded.recycle()
++            repo.saveCategory(Category("format-${format.name}","Image ${format.name}","صورة ${format.name}",row.id,"#12AB34",emptyList()),row)
++        }
++        val unchanged=repo.fingerprint()
++        for(input in listOf(ByteArray(CategoryAssets.MAX_INPUT+1),byteArrayOf(1,2,3))) {
++            assertTrue(runCatching { CategoryAssets.prepare(input) }.isFailure);assertEquals(unchanged,repo.fingerprint())
++        }
++        val archive=PortableBackup(context,repo).create(password.toCharArray(),false).also { files+=it }
++        val secondName="image-key-${UUID.randomUUID()}.db"
++        val second=Room.databaseBuilder(context,VaultDatabase::class.java,secondName).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){79})).build()
++        try {
++            val restored=VaultRepository(second);PortableBackup(context,restored).restore(archive,password.toCharArray())
++            assertEquals(repo.snapshot().entries,restored.snapshot().entries)
++            for(row in images)assertArrayEquals(CategoryAssets.bytes(row),CategoryAssets.bytes(requireNotNull(restored.dao.document(row.id))))
++            assertEquals(3,restored.snapshot().categoryRows().count { it.id.startsWith("format-") })
++            second.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(FULL)").use { it.moveToFirst() }
++            assertFalse(String(context.getDatabasePath(secondName).readBytes(),Charsets.ISO_8859_1).contains(images.first().payload.take(100)))
++        }finally { second.close();context.deleteDatabase(secondName) }
++    }
+     @Test fun personalImageAndOriginalAudioSurvivePortableRestore()=runBlocking {
+         val bitmap=Bitmap.createBitmap(40,80,Bitmap.Config.ARGB_8888);bitmap.eraseColor(android.graphics.Color.BLUE)
+         val input=ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }.toByteArray();bitmap.recycle()
+diff --git a/app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt b/app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt
+index 0009e714..253d4675 100644
+--- a/app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt
++++ b/app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt
+@@ -405,6 +405,155 @@ class TalkBackKeyboardPhase {
+         }
+     }
+ 
++    @Test fun categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes() {
++        check(Build.HARDWARE in listOf("ranchu","goldfish"))
++        require(Regex("[a-zA-Z0-9-]{1,64}").matches(runId))
++        check(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
++        automation=instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
++        val manager=context.getSystemService(AccessibilityManager::class.java)
++        waitFor("Enable installed TalkBack") { manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN).any { it.id.startsWith("com.google.android.marvin.talkback/") } }
++        dismissSuiteNotificationPrompt()
++        val before=runBlocking { repo.snapshot() };val original=runBlocking { repo.fingerprint() }
++        val settings=listOf("language","theme","appLock","privacyScreen").associateWith { key->before.documents.singleOrNull { it.id=="setting:$key" } }
++        val checkpoint=java.io.File(context.filesDir,"qa03-$runId-preimage.json")
++        check(!checkpoint.exists())
++        checkpoint.writeText(JSONObject().put("fingerprint",original).put("settings",JSONObject().also { all->settings.forEach { (key,row)->all.put(key,row?.let { JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt) }?:JSONObject.NULL) } }).toString())
++        val scenario=ActivityScenario.launch(MainActivity::class.java);val results=org.json.JSONArray()
++        fun named(node:AccessibilityNodeInfo?,label:String)=find(node){it.text?.toString()==label||it.contentDescription?.toString()==label}!=null
++        fun click(label:String) {
++            var target:AccessibilityNodeInfo?=null
++            waitFor("Missing action: $label") { target=find(automation.rootInActiveWindow){it.isClickable&&named(it,label)};target!=null }
++            assertTrue(requireNotNull(target).performAction(AccessibilityNodeInfo.ACTION_CLICK))
++        }
++        fun walkTo(trace:org.json.JSONArray,predicate:(AccessibilityNodeInfo)->Boolean) {
++            try {
++            repeat(50) {
++                focus()?.let { if(predicate(it))return }
++                val previous=focus()
++                automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)}, {
++                    it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.packageName?.toString()==context.packageName&&it.source?.let { source->source!=previous&&source==focus() }==true
++                },5000)
++                val current=requireNotNull(focus())
++                trace.put(org.json.JSONObject().put("text",current.text).put("hint",current.hintText).put("editable",current.isEditable).put("description",current.contentDescription).put("role",current.className).put("stateDescription",current.stateDescription).put("movedFromPrevious",current!=previous))
++                java.io.File(context.filesDir,"qa03-$runId-focus.json").writeText(trace.toString(2))
++            }
++            fail("TalkBack did not reach the named category control")
++            }catch(failure:Throwable) {
++                runCatching {
++                    val nodes=org.json.JSONArray()
++                    fun record(node:AccessibilityNodeInfo?) {
++                        if(node==null)return
++                        nodes.put(JSONObject().put("node",node.toString()).put("hint",node.hintText).put("editable",node.isEditable))
++                        for(i in 0 until node.childCount)record(node.getChild(i))
++                    }
++                    record(automation.rootInActiveWindow)
++                    java.io.File(context.filesDir,"qa03-$runId-failure.json").writeText(JSONObject().put("focus",focus()?.toString()).put("nodes",nodes).toString(2))
++                    val image=requireNotNull(automation.takeScreenshot())
++                    try { java.io.File(context.filesDir,"qa03-$runId-failure.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
++                }.exceptionOrNull()?.let(failure::addSuppressed)
++                throw failure
++            }
++        }
++        var primary:Throwable?=null
++        try {
++            for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
++                val ar=language=="ar";val trace=org.json.JSONArray()
++                runBlocking { repo.setting("language",language);repo.setting("theme",theme);repo.setting("appLock","false");repo.setting("privacyScreen","false") }
++                scenario.recreate()
++                waitFor("Requested category appearance not observed") {
++                    var ready=false
++                    scenario.onActivity { val state=androidx.lifecycle.ViewModelProvider(it)[VaultModel::class.java].state.value;ready=state?.setting("language","en")==language&&state.setting("theme","dark")==theme }
++                    ready
++                }
++                if(results.length()>0)click(if(ar)"رجوع"else"Back")else click(if(ar)"المزيد"else"More")
++                click(if(ar)"الفئات والأيقونات"else"Categories & icons")
++                waitFor("Category page unavailable") { find(automation.rootInActiveWindow){it.isEditable}!=null }
++                val initialSearch=requireNotNull(find(automation.rootInActiveWindow){it.isEditable})
++                assertTrue("Category search must be visible before reader navigation",initialSearch.isVisibleToUser)
++                val initialBounds=android.graphics.Rect().also(initialSearch::getBoundsInScreen)
++                assertFalse(initialBounds.isEmpty)
++                java.io.File(context.filesDir,"qa03-$runId-$language-$theme-start.json").writeText(JSONObject().put("search",initialSearch.toString()).put("bounds",initialBounds.toShortString()).put("focus",focus()?.toString()).toString(2))
++                alt(KeyEvent.KEYCODE_DPAD_LEFT,true)
++                walkTo(trace){it.isEditable&&named(it,if(ar)"ابحث في الفئات"else"Search categories")}
++                val search=focus();assertNotNull(search)
++                walkTo(trace){it.isCheckable&&named(it,if(ar)"عرض الفئات المؤرشفة"else"Show archived categories")}
++                assertFalse(focus()!!.isChecked);alt(KeyEvent.KEYCODE_ENTER)
++                waitFor("Archive switch did not enable") { focus()?.isChecked==true }
++                alt(KeyEvent.KEYCODE_ENTER);waitFor("Archive switch did not disable") { focus()?.isChecked==false }
++                alt(KeyEvent.KEYCODE_DPAD_LEFT,true)
++                walkTo(trace){it.isClickable&&named(it,if(ar)"فئة جديدة"else"New category")};alt(KeyEvent.KEYCODE_ENTER)
++                waitFor("Category editor did not open") { named(automation.rootInActiveWindow,if(ar)"تصميم الفئة"else"Category studio") }
++                walkTo(trace){it.isEditable}
++                val editorWindow=requireNotNull(automation.rootInActiveWindow).windowId
++                val editorTitle=if(ar)"تصميم الفئة"else"Category studio"
++                val iconsTitle=if(ar)"أيقونات الفئات"else"Category icons"
++                val chooseLabel=if(ar)"اختر أيقونة"else"Choose an icon"
++                val emojiLabel=if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji"
++                val coffeeLabel=if(ar)"قهوة"else"Coffee"
++                fun openIcons():Int {
++                    walkTo(trace){it.windowId==editorWindow&&it.isClickable&&named(it,chooseLabel)};alt(KeyEvent.KEYCODE_ENTER)
++                    waitFor("Active icon picker did not open") { automation.rootInActiveWindow?.let { it.packageName?.toString()==context.packageName&&it.windowId!=editorWindow&&named(it,iconsTitle) }==true }
++                    val pickerWindow=requireNotNull(automation.rootInActiveWindow).windowId
++                    alt(KeyEvent.KEYCODE_DPAD_LEFT,true)
++                    walkTo(trace){it.windowId==pickerWindow&&it.isEditable&&named(it,if(ar)"ابحث بالعربية أو الإنجليزية"else"Search in Arabic or English")}
++                    return pickerWindow
++                }
++                fun returnedFromIcons() {
++                    waitFor("Icon selection did not return to the originating category editor") { automation.rootInActiveWindow?.let { it.windowId==editorWindow&&named(it,editorTitle)&&!named(it,iconsTitle) }==true }
++                    automation.waitForIdle(500,5000)
++                    alt(KeyEvent.KEYCODE_DPAD_LEFT,true)
++                    walkTo(trace){it.windowId==editorWindow&&it.isClickable&&named(it,chooseLabel)}
++                    assertEquals(coffeeLabel,focus()!!.stateDescription?.toString())
++                }
++                val vectorWindow=openIcons()
++                walkTo(trace){it.windowId==vectorWindow&&it.isClickable&&!it.isEditable&&named(it,coffeeLabel)}
++                assertTrue(automation.rootInActiveWindow?.let { it.windowId==vectorWindow&&named(it,iconsTitle) }==true)
++                alt(KeyEvent.KEYCODE_ENTER);returnedFromIcons()
++                val pickerWindow=openIcons()
++                walkTo(trace){it.windowId==pickerWindow&&it.isClickable&&named(it,emojiLabel)};alt(KeyEvent.KEYCODE_ENTER)
++                val emojiCoffee="☕ · $coffeeLabel"
++                var choiceWindow=-1
++                waitFor("Active emoji options did not open") {
++                    automation.rootInActiveWindow?.let { root->
++                        val ready=root.packageName?.toString()==context.packageName&&root.windowId!=pickerWindow&&root.windowId!=editorWindow&&named(root,emojiLabel)&&find(root){it.isClickable&&!it.isEditable&&named(it,emojiCoffee)}!=null
++                        if(ready)choiceWindow=root.windowId
++                        ready
++                    }==true
++                }
++                walkTo(trace){it.windowId==choiceWindow&&it.isClickable&&!it.isEditable&&named(it,emojiCoffee)}
++                val option=requireNotNull(focus())
++                assertTrue(automation.rootInActiveWindow?.let { it.packageName?.toString()==context.packageName&&it.windowId==choiceWindow&&named(it,emojiLabel) }==true)
++                assertEquals(choiceWindow,option.windowId)
++                val emojiObservation=JSONObject().put("window",choiceWindow).put("pickerWindow",pickerWindow).put("editorWindow",editorWindow).put("class",option.className).put("checkable",option.isCheckable).put("checked",option.isChecked).put("selected",option.isSelected)
++                alt(KeyEvent.KEYCODE_ENTER)
++                returnedFromIcons()
++                assertNotNull("Chosen emoji preview is missing",find(automation.rootInActiveWindow){it.text?.toString()=="☕"})
++                walkTo(trace){it.isClickable&&named(it,if(ar)"تفاصيل إضافية"else"More details")};alt(KeyEvent.KEYCODE_ENTER)
++                waitFor("Vocabulary disclosure did not expose its expanded state") { find(automation.rootInActiveWindow){it.isClickable&&named(it,if(ar)"إخفاء التفاصيل"else"Hide details")&&it.stateDescription?.toString()==if(ar)"موسعة"else"Expanded"}!=null }
++                walkTo(trace){it.isEditable&&named(it,if(ar)"كلمات بنفس المعنى · اختياري"else"Also understand · optional synonyms")}
++                automation.waitForIdle(500,5000)
++                val image=requireNotNull(automation.takeScreenshot())
++                try { java.io.File(context.filesDir,"qa03-$runId-$language-$theme.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
++                walkTo(trace){it.isClickable&&named(it,if(ar)"إلغاء"else"Cancel")};alt(KeyEvent.KEYCODE_ENTER)
++                waitFor("Category editor remained open") { !named(automation.rootInActiveWindow,if(ar)"تصميم الفئة"else"Category studio") }
++                waitFor("Reader did not return to the originating New category button") { focus()?.let { it.isClickable&&named(it,if(ar)"فئة جديدة"else"New category") }==true }
++                results.put(org.json.JSONObject().put("language",language).put("theme",theme).put("searchRead",true).put("archiveToggled",true).put("detailsRead",true).put("nativeIconChosen",true).put("emojiChosen",true).put("emojiOption",emojiObservation).put("cancelledByKeyboard",true).put("focusReturned",true).put("focusTrace",trace))
++                java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
++            }
++        }catch(failure:Throwable) { primary=failure;throw failure }finally {
++            val rollback=runCatching {
++            val closing=runCatching { scenario.close() }
++            try { runBlocking {
++                repo.db.withTransaction { settings.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) } }
++                val after=repo.fingerprint()
++                java.io.File(context.filesDir,"qa03-$runId-wallet.json").writeText(JSONObject().put("before",original).put("after",after).put("exactWalletRestored",original==after).toString())
++                assertEquals("TalkBack category journey changed wallet",original,after)
++            } }catch(failure:Throwable) { closing.exceptionOrNull()?.let(failure::addSuppressed);throw failure }
++            closing.getOrThrow()
++            }
++            rollback.exceptionOrNull()?.let { failure->primary?.addSuppressed(failure)?:throw failure }
++        }
++    }
+     @Test fun mixedRecordsAmountsAndChartUseActualTalkBackOrder() {
+         check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+         automation=instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+diff --git a/app/src/main/java/com/saldovault/app/CategoryStudio.kt b/app/src/main/java/com/saldovault/app/CategoryStudio.kt
+index d9946735..9707fc10 100644
+--- a/app/src/main/java/com/saldovault/app/CategoryStudio.kt
++++ b/app/src/main/java/com/saldovault/app/CategoryStudio.kt
+@@ -19,19 +19,40 @@ import androidx.compose.runtime.saveable.rememberSaveable
+ import androidx.compose.runtime.saveable.listSaver
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+-import androidx.compose.ui.semantics.Role
+-import androidx.compose.ui.semantics.semantics
+-import androidx.compose.ui.semantics.paneTitle
+ import androidx.compose.ui.graphics.asImageBitmap
+ import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.platform.SoftwareKeyboardController
++import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+ import androidx.compose.ui.platform.LocalContext
++import androidx.compose.ui.platform.LocalDensity
++import androidx.compose.ui.platform.LocalConfiguration
+ import androidx.compose.ui.res.painterResource
+ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.unit.sp
++import androidx.compose.ui.semantics.Role
++import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.semantics.stateDescription
++import androidx.compose.ui.semantics.paneTitle
++import androidx.compose.ui.semantics.heading
+ import com.saldovault.app.data.*
+ import com.saldovault.core.*
+ import java.util.UUID
+ 
++internal fun categoryTree(categories:List<Category>):List<Pair<Category,Int>> {
++    val children=categories.groupBy { it.parentId };val ids=categories.map { it.id }.toHashSet()
++    val stack=ArrayDeque<Pair<Category,Int>>()
++    categories.filter { it.parentId !in ids }.asReversed().forEach { stack.addLast(it to 0) }
++    val result=mutableListOf<Pair<Category,Int>>();val seen=mutableSetOf<String>()
++    while(stack.isNotEmpty()) {
++        val (category,depth)=stack.removeLast()
++        if(!seen.add(category.id))continue
++        result+=category to depth
++        children[category.id].orEmpty().asReversed().forEach { stack.addLast(it to depth+1) }
++    }
++    categories.filter { it.id !in seen }.forEach { result+=it to 0 }
++    return result
++}
++
+ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,String>(
+     save={row->row?.let { listOf(it.id,android.util.Base64.encodeToString(secrets.seal(CategoryAssets.bytes(it)),android.util.Base64.NO_WRAP)) }?:emptyList()},
+     restore={saved->runCatching {
+@@ -58,6 +79,8 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
+ }
+ @Composable fun CategoryEditor(s:VaultState,model:VaultModel,id:String?,close:()->Unit) {
+     val editorScope=rememberCoroutineScope()
++    var keyboard by remember { mutableStateOf<SoftwareKeyboardController?>(null) }
++    var saveAttempt by remember { mutableIntStateOf(0) }
+     val closeEditor={editorScope.cancel();close()}
+     val context=LocalContext.current
+     val imageSaver=remember(context){categoryImageSaver(DeviceSecrets(context))}
+@@ -68,11 +91,12 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
+     var aliases by rememberSaveable { mutableStateOf(old?.aliases?.joinToString(", ")?:"") };var notes by rememberSaveable { mutableStateOf(old?.notes?:"") }
+     var parent by rememberSaveable { mutableStateOf(old?.parentId?:"") };var query by rememberSaveable { mutableStateOf("") }
+     var choose by rememberSaveable { mutableStateOf(false) }
++    var details by rememberSaveable { mutableStateOf(false) }
+     var saveError by rememberSaveable { mutableStateOf<String?>(null) }
+     val englishError=saveError?.takeIf { it=="Enter an English name of 1 to 60 characters." }?.let { operationFailureMessage(it,LocalArabic.current) }
+     val duplicateError=saveError?.takeIf { it=="A category with this name already exists" }?.let { operationFailureMessage(it,LocalArabic.current) }
+     val duplicateTarget=remember { BringIntoViewRequester() }
+-    LaunchedEffect(duplicateError) { if(duplicateError!=null){withFrameNanos { };duplicateTarget.bringIntoView()} }
++    LaunchedEffect(duplicateError,saveAttempt) { if(duplicateError!=null){withFrameNanos { };duplicateTarget.bringIntoView()} }
+     val arabicError=saveError?.takeIf { it=="Enter an Arabic name of 1 to 60 characters." }?.let { operationFailureMessage(it,LocalArabic.current) }
+     val accentError=saveError?.takeIf { it=="Enter a colour as #RRGGBB, for example #D9B76A." }?.let { operationFailureMessage(it,LocalArabic.current) }
+     val categoryKey=rememberSaveable { id?:UUID.randomUUID().toString() }
+@@ -85,25 +109,46 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
+         val asset=CategoryAssets.prepare(input)
+         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main){pendingAsset=asset;icon=asset.id}
+     } } }
+-    Editor(tr("Category studio","تصميم الفئة"),closeEditor,{saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=it.message.orEmpty()}) {
++    val save:()->Unit={saveAttempt++;keyboard?.hide();saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=it.message.orEmpty()}) {
+         model.repo.saveCategory(Category(categoryKey,english.trim(),arabic.trim().ifBlank { english.trim() },icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() }.distinct(),parent.ifBlank { null },notes.trim(),old?.archivedAt,old?.revision?:1),pendingAsset?.takeIf { it.id==icon })
+-    }},error=saveError?.takeIf { englishError==null&&arabicError==null&&duplicateError==null&&accentError==null }?.let { operationFailureMessage(it,LocalArabic.current) }) {
+-        Field(tr("English name","الاسم بالإنجليزية"),english,{english=it;saveError=null},error=englishError);Field(tr("Arabic name","الاسم بالعربية"),arabic,{arabic=it;saveError=null},error=arabicError)
+-        if(duplicateError!=null)Text(duplicateError,modifier=Modifier.bringIntoViewRequester(duplicateTarget),color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
++    }}
++    val title=tr("Category studio","تصميم الفئة")
++    val error=saveError?.takeIf { englishError==null&&arabicError==null&&duplicateError==null&&accentError==null }?.let { operationFailureMessage(it,LocalArabic.current) }
++    val landscape=LocalConfiguration.current.screenHeightDp<LocalConfiguration.current.screenWidthDp
++    val fieldErrorTarget=remember { BringIntoViewRequester() }
++    val content:@Composable ColumnScope.()->Unit={
++        val dialogKeyboard=LocalSoftwareKeyboardController.current
++        SideEffect { keyboard=dialogKeyboard }
++        val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)
++        LaunchedEffect(saveAttempt,saveError,imeBottom) {
++            if(imeBottom==0&&(englishError!=null||arabicError!=null||accentError!=null)) {
++                withFrameNanos { };fieldErrorTarget.bringIntoView()
++            }
++        }
++        Box(if(englishError!=null)Modifier.bringIntoViewRequester(fieldErrorTarget)else Modifier) { Field(tr("English name","الاسم بالإنجليزية"),english,{english=it;saveError=null},error=englishError) }
++        Box(if(arabicError!=null)Modifier.bringIntoViewRequester(fieldErrorTarget)else Modifier) { Field(tr("Arabic name","الاسم بالعربية"),arabic,{arabic=it;saveError=null},error=arabicError) }
++        if(duplicateError!=null)Text(duplicateError,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall,modifier=Modifier.bringIntoViewRequester(duplicateTarget))
+         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+             CategoryIcon(Category(categoryKey,english,arabic,icon,color,emptyList()),s,previewAsset=pendingAsset)
+-            OutlinedButton(onClick={choose=true}){Text(tr("Choose an icon","اختر أيقونة"))}
++            val selectedIcon=categoryIcons.firstOrNull { it.key==icon||it.emoji==icon }?.let { tr(it.english,it.arabic) }?:if(icon.startsWith("asset:"))tr("Personal image","صورة شخصية")else icon
++            OutlinedButton(modifier=Modifier.semantics { stateDescription=selectedIcon },onClick={choose=true}){Text(tr("Choose an icon","اختر أيقونة"))}
+         }
++        Box(if(accentError!=null)Modifier.bringIntoViewRequester(fieldErrorTarget)else Modifier) { Field(tr("Accent · #RRGGBB","لون التمييز · \u2066#RRGGBB\u2069"),color,{color=it;saveError=null},error=accentError,leftToRight=true) }
+         OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={picker.launch(arrayOf("image/png","image/webp","image/jpeg"))}){Text(tr("Use a personal image","استخدام صورة شخصية"))}
+         Caption(tr("PNG, WebP or JPEG · up to 4 MB · center cropped. Personal icons are encrypted and included in backups.","PNG أو WebP أو JPEG · حتى ٤ ميجابايت · قص من المنتصف. الأيقونات الشخصية مشفرة ومشمولة في النسخ."))
+         Choice(tr("Parent category · optional","الفئة الرئيسية · اختياري"),parent,listOf("" to tr("None","بدون"))+s.categoryRows().filter { it.id!=categoryKey }.map { it.id to categoryName(it,LocalArabic.current) }){parent=it}
+-        Field(tr("Accent · #RRGGBB","لون التمييز · \u2066#RRGGBB\u2069"),color,{color=it;saveError=null},error=accentError,leftToRight=true)
+-        Field(tr("Also understand · optional synonyms","كلمات بنفس المعنى · اختياري"),aliases,{aliases=it},lines=2)
+-        Field(tr("Personal notes","ملاحظات شخصية"),notes,{notes=it},lines=2)
++        val detailState=if(details)tr("Expanded","موسعة")else tr("Collapsed","مطوية")
++        TextButton(modifier=Modifier.semantics { stateDescription=detailState },onClick={details=!details}) { Text(if(details)tr("Hide details","إخفاء التفاصيل")else tr("More details","تفاصيل إضافية")) }
++        if(details) {
++            Field(tr("Also understand · optional synonyms","كلمات بنفس المعنى · اختياري"),aliases,{aliases=it},lines=2,minLines=if(landscape)1 else 2)
++            Field(tr("Personal notes","ملاحظات شخصية"),notes,{notes=it},lines=2,minLines=if(landscape)1 else 2)
++        }
+     }
++    Editor(title,closeEditor,save,error=error,content=content)
+     if(choose)VaultDialog(onDismissRequest={choose=false},title={DialogHeading(tr("Category icons","أيقونات الفئات"))},text={
+         Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+             Field(tr("Search in Arabic or English","ابحث بالعربية أو الإنجليزية"),query,{query=it})
++            Choice(tr("Or choose an emoji","أو اختر رمزاً تعبيرياً"),icon,categoryIcons.filter { it.emoji.isNotEmpty() }.map { it.emoji to (it.emoji+" · "+tr(it.english,it.arabic)) }){icon=it;choose=false}
+             androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max=330.dp)) {
+                 val q=CategoryResolver.normalize(query)
+                 val found=categoryIcons.filter { q.isBlank()||CategoryResolver.normalize(it.english+" "+it.arabic).contains(q) }
+@@ -114,7 +159,6 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
+                 } }
+                 if(found.isEmpty())item { Caption(tr("No matching icons","لا توجد أيقونات مطابقة")) }
+             }
+-            Choice(tr("Or choose an emoji","أو اختر رمزاً تعبيرياً"),icon,categoryIcons.filter { it.emoji.isNotEmpty() }.map { it.emoji to (it.emoji+" · "+tr(it.english,it.arabic)) }){icon=it;choose=false}
+         }
+     },confirmButton={TextButton(onClick={choose=false}){Text(tr("Close","إغلاق"))}})
+ }
+diff --git a/app/src/main/java/com/saldovault/app/EntryDetails.kt b/app/src/main/java/com/saldovault/app/EntryDetails.kt
+index 285ac5ec..e9f334da 100644
+--- a/app/src/main/java/com/saldovault/app/EntryDetails.kt
++++ b/app/src/main/java/com/saldovault/app/EntryDetails.kt
+@@ -6,14 +6,19 @@ import androidx.compose.foundation.rememberScrollState
+ import androidx.compose.foundation.relocation.BringIntoViewRequester
+ import androidx.compose.foundation.relocation.bringIntoViewRequester
+ import androidx.compose.foundation.verticalScroll
++import androidx.compose.foundation.lazy.LazyColumn
++import androidx.compose.foundation.lazy.items
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.semantics.Role
++import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.semantics.contentDescription
++import androidx.compose.ui.semantics.stateDescription
+ import androidx.compose.material3.*
+ import androidx.compose.runtime.*
+ import kotlinx.coroutines.isActive
+ import androidx.compose.runtime.saveable.rememberSaveable
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.semantics.heading
+-import androidx.compose.ui.semantics.semantics
+-import androidx.compose.ui.semantics.Role
+ import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.unit.dp
+ import com.saldovault.app.data.*
+@@ -95,12 +100,47 @@ import kotlinx.coroutines.withContext
+     }}){Text(tr("Confirm reversal","تأكيد عكس القيد"))}else TextButton(onClick=close){Text(tr("Done","تم"))}},dismissButton={if(unlinkId!=null||reversing)TextButton(onClick={unlinkId=null;reversing=false}){Text(tr("Cancel","إلغاء"))}})
+ }
+ 
+-@Composable internal fun CategoriesPage(s:VaultState,model:VaultModel,edit:(String?)->Unit) {
++@Composable internal fun ColumnScope.CategoriesPage(s:VaultState,model:VaultModel,edit:(String?)->Unit) {
+     var archived by rememberSaveable { mutableStateOf(false) }
+-    Button(onClick={edit(null)}){Text(tr("New category","فئة جديدة"))}
+-    Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=archived,role=Role.Checkbox,onValueChange={archived=it}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Checkbox(checked=archived,onCheckedChange=null);Text(tr("Show archived categories","عرض الفئات المؤرشفة"),modifier=Modifier.weight(1f)) }
+-    s.categoryRows().filter { archived||it.archivedAt==null }.forEach { c->SurfaceCard {
+-        Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) { CategoryIcon(c,s);Column(Modifier.weight(1f)){Text(categoryName(c,LocalArabic.current));if(c.archivedAt!=null)Caption(tr("Archived · history retained","مؤرشفة · التاريخ محفوظ"));Caption(c.aliases.joinToString(" · "))} }
+-        FlowRow { TextButton(onClick={edit(c.id)}){Text(tr("Edit","تعديل"))};TextButton(onClick={model.execute { model.repo.archiveCategory(c.id,c.archivedAt==null) }}){Text(if(c.archivedAt==null)tr("Archive","أرشفة")else tr("Restore category","استعادة الفئة"))} }
+-    } }
++    var query by rememberSaveable { mutableStateOf("") }
++    val categories=remember(s.documents){s.categoryRows()}
++    val tree=remember(categories){categoryTree(categories)}
++    val names=categories.associateBy { it.id }
++    val normalized=CategoryResolver.normalize(query)
++    val shown=tree.filter { (c,_)->(archived||c.archivedAt==null)&&(normalized.isBlank()||CategoryResolver.normalize((listOf(c.english,c.arabic)+c.aliases).joinToString(" ")).contains(normalized)) }
++    LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("category-list")) {
++        item {
++            Button(modifier=Modifier.padding(bottom=12.dp),onClick={edit(null)}){Text(tr("New category","فئة جديدة"))}
++        }
++        item {
++            Box(Modifier.padding(bottom=12.dp).testTag("category-search")){Field(tr("Search categories","ابحث في الفئات"),query,{query=it})}
++        }
++        item {
++            Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(archived,role=Role.Checkbox,onValueChange={archived=it}),verticalAlignment=Alignment.CenterVertically) {
++                Checkbox(checked=archived,onCheckedChange=null);Text(tr("Show archived categories","عرض الفئات المؤرشفة"),modifier=Modifier.weight(1f))
++            }
++        }
++        if(shown.isEmpty())item { Caption(tr("No matching categories","لا توجد فئات مطابقة")) }
++        items(shown,key={it.first.id}) { (c,depth)->
++            val name=categoryName(c,LocalArabic.current)
++            val level=tr("Level ","المستوى ")+(depth+1)
++            val editLabel=tr("Edit category: ","تعديل الفئة: ")+name
++            Column(Modifier.fillMaxWidth().padding(start=(minOf(depth,4)*12).dp,top=8.dp).testTag("category-row-${c.id}")) {
++                Row(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
++                    CategoryIcon(c,s)
++                    Column(Modifier.weight(1f)) {
++                        Text(name,style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { stateDescription=level })
++                        c.parentId?.let { names[it] }?.let { Caption(tr("Within: ","ضمن: ")+categoryName(it,LocalArabic.current)) }
++                        if(c.archivedAt!=null)Caption(tr("Archived · history retained","مؤرشفة · التاريخ محفوظ"))
++                    }
++                }
++                FlowRow {
++                    TextButton(modifier=Modifier.semantics { contentDescription=editLabel },onClick={edit(c.id)}){Text(tr("Edit","تعديل"))}
++                    val action=if(c.archivedAt==null)tr("Archive","أرشفة")else tr("Restore category","استعادة الفئة")
++                    TextButton(modifier=Modifier.semantics { contentDescription=action+": "+name },onClick={model.execute { model.repo.archiveCategory(c.id,c.archivedAt==null) }}){Text(action)}
++                }
++                HorizontalDivider()
++            }
++        }
++    }
+ }
+diff --git a/app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt b/app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt
+index 6da399ae..f4a50644 100644
+--- a/app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt
++++ b/app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt
+@@ -51,6 +51,8 @@ private val operationFailureTranslations=listOf(
+     "Choose an active category" to "اختر فئة نشطة.",
+     "Your records changed while the backup was being checked. Nothing was replaced. Retry restore." to "تغيرت بياناتك أثناء التحقق من النسخة. لم تُستبدل أي بيانات. أعد محاولة الاستعادة.",
+     "Use an exact amount with at most two decimal places" to "استخدم مبلغاً دقيقاً بمنزلتين عشريتين على الأكثر.",
++    "This category conflicts with existing data. No changes were saved." to "تتعارض هذه الفئة مع بيانات موجودة. لم تُحفظ أي تغييرات.",
++    "This item conflicts with existing data. No changes were saved." to "يتعارض هذا العنصر مع بيانات موجودة. لم تُحفظ أي تغييرات.",
+     "Choose your personal image again." to "اختر صورتك الشخصية مجدداً.",
+     "Check the details and try again." to "تحقق من البيانات وحاول مجدداً.",
+     "This amount exceeds the supported range. Use a smaller amount." to "المبلغ يتجاوز الحد المتاح. استخدم مبلغاً أصغر.",
+@@ -104,6 +106,8 @@ private val operationFailureTranslations=listOf(
+ 
+ internal fun operationFailureMessage(raw:String?,arabic:Boolean):String {
+     val known=when(raw) {
++        "Category identity conflicts with existing data"->"This category conflicts with existing data. No changes were saved."
++        "Document identity conflicts with existing data"->"This item conflicts with existing data. No changes were saved."
+         "Personal icon is missing","Invalid personal icon dimensions"->"Choose your personal image again."
+         "Personal icon must be a PNG"->"Choose a PNG, WebP or JPEG image"
+         "long overflow","BigInteger out of long range","Balance exceeds supported integer range","Overflow"->"This amount exceeds the supported range. Use a smaller amount."
+diff --git a/app/src/main/java/com/saldovault/app/Ui.kt b/app/src/main/java/com/saldovault/app/Ui.kt
+index b7617b74..ddfebba2 100644
+--- a/app/src/main/java/com/saldovault/app/Ui.kt
++++ b/app/src/main/java/com/saldovault/app/Ui.kt
+@@ -141,7 +141,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
+             LaunchedEffect(message){message?.let { snackbar.showSnackbar(it,actionLabel=if(ar)"إغلاق"else"Dismiss",duration=SnackbarDuration.Long);model.clearMessage() }}
+             LaunchedEffect(route){model.clearMessage()}
+             LaunchedEffect(dark,ar){activity.updateUiAppearance(dark,ar)}
+-            val shortIme=editor==null&&LocalConfiguration.current.screenHeightDp<480&&WindowInsets.ime.getBottom(LocalDensity.current)>0
++            val shortIme=editor==null&&(LocalConfiguration.current.screenHeightDp<480||route=="categories"&&LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE)&&WindowInsets.ime.getBottom(LocalDensity.current)>0
+             Scaffold(modifier=Modifier.imePadding(),containerColor=colors.background,
+                 snackbarHost={SnackbarHost(snackbar)},
+                 topBar={if(!shortIme)TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.3f)72.dp else 56.dp,
+@@ -151,7 +151,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
+                     actions={if(route=="home")IconButton(onClick={editor="entry"}){Icon(Icons.Default.Add,tr("Add entry","إضافة معاملة"),tint=colors.primary)};if(route!="settings")IconButton(onClick={route="settings"}){Icon(Icons.Default.Settings,tr("Settings","الإعدادات"),modifier=Modifier.size(21.dp))}})},
+                 bottomBar={if(!shortIme)WalletNavigation(if(route in listOf("home","stats","accounts","more"))route else parentRoute){moreReturn=null;route=it}}
+             ) { padding ->
+-                Column(Modifier.padding(padding).fillMaxSize().verticalScroll(if(route=="more")moreScroll else pageScroll).padding(horizontal=16.dp,vertical=if(shortIme)4.dp else 12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
++                Column(Modifier.padding(padding).fillMaxSize().then(if(route=="categories")Modifier else Modifier.verticalScroll(if(route=="more")moreScroll else pageScroll)).padding(horizontal=16.dp,vertical=if(shortIme){if(route=="categories")0.dp else 4.dp}else 12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                     if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+                     if(state.userAccounts().isEmpty()&&route in listOf("home","accounts")){Title(tr("Your money, in balance.","أموالك، في توازن."));Text(tr("Create your first account. Your records stay on this device.","أنشئ حسابك الأول. بياناتك تبقى على هذا الجهاز."));Button(onClick={editor="account"}){Text(tr("Create account","إنشاء حساب"))}}
+                     when(route) {
+@@ -174,7 +174,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
+                         val uri=androidx.compose.ui.platform.LocalUriHandler.current
+                         TextButton(onClick={uri.openUri("https://www.exchangerate-api.com")}){Text("Rates By Exchange Rate API",fontSize=12.sp)}
+                     }
+-                    Spacer(Modifier.height(if(route=="home")72.dp else 8.dp))
++                    if(route!="categories")Spacer(Modifier.height(if(route=="home")72.dp else 8.dp))
+                 }
+             }
+             FirstRunSetup(activity,state.setting("language","en")){model.setting("language",it)}
+@@ -201,15 +201,15 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
+ @Composable internal fun Caption(text:String)=Text(text,fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+ @Composable internal fun Notice(text:String)=SurfaceCard { Text(text,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant) }
+ @Composable internal fun SurfaceCard(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit)=Card(shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)}
+-@Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1,error:String?=null,leftToRight:Boolean=false,visualTransformation:VisualTransformation=VisualTransformation.None) {
++@Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1,error:String?=null,leftToRight:Boolean=false,visualTransformation:VisualTransformation=VisualTransformation.None,minLines:Int=lines) {
+     val keyboard=LocalSoftwareKeyboardController.current
+     val errorTarget=remember { BringIntoViewRequester() }
+     val fieldTarget=remember { BringIntoViewRequester() }
+     var focused by remember { mutableStateOf(false) }
+     val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)
+-    LaunchedEffect(focused,imeBottom) { if(focused&&imeBottom>0){withFrameNanos { };fieldTarget.bringIntoView()} }
++    LaunchedEffect(focused,imeBottom,value,error) { if(focused&&imeBottom>0&&error==null){withFrameNanos { };fieldTarget.bringIntoView()} }
+     LaunchedEffect(error) { if(error!=null){withFrameNanos { };errorTarget.bringIntoView()} }
+-    OutlinedTextField(value=value,onValueChange=onChange,label={Text(label)},singleLine=lines==1,minLines=if(imeBottom>0)1 else lines,
++    OutlinedTextField(value=value,onValueChange=onChange,label={Text(label)},singleLine=lines==1,minLines=if(imeBottom>0)1 else minLines,
+         maxLines=if(imeBottom>0&&lines>1){if(LocalConfiguration.current.screenHeightDp<480)1 else 2}else Int.MAX_VALUE,
+         modifier=Modifier.fillMaxWidth().bringIntoViewRequester(fieldTarget).onFocusChanged { focused=it.isFocused }.semantics { if(error!=null)this.error(error) },textStyle=if(leftToRight)MaterialTheme.typography.bodyLarge.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr)else MaterialTheme.typography.bodyLarge,shape=RoundedCornerShape(10.dp),isError=error!=null,supportingText=if(error!=null)({Text(error,modifier=Modifier.bringIntoViewRequester(errorTarget).semantics { liveRegion=LiveRegionMode.Polite })})else null,
+         keyboardOptions=KeyboardOptions(
+@@ -233,9 +233,10 @@ private val dateVisualTransformation=VisualTransformation { text->TransformedTex
+ 
+ @Composable internal fun Choice(label:String,value:String,options:List<Pair<String,String>>,onChange:(String)->Unit) {
+     val focus=remember { FocusRequester() }
++    val keyboard=LocalSoftwareKeyboardController.current
+     var expanded by remember { mutableStateOf(false) }
+     val displayValue=options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر")
+-    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { focus.requestFocus();expanded=true }.clearAndSetSemantics {
++    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { keyboard?.hide();focus.requestFocus();expanded=true }.clearAndSetSemantics {
+         contentDescription=label;stateDescription=displayValue
+         this[SemanticsProperties.Text]=listOf(AnnotatedString(label),AnnotatedString(displayValue))
+     }) {
+diff --git a/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt b/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt
+index 631bf81b..e66b7c48 100644
+--- a/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt
++++ b/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt
+@@ -41,7 +41,12 @@ interface VaultDao {
+     @Update suspend fun updateAccount(row:AccountRow)
+     @Insert(onConflict=OnConflictStrategy.ABORT) suspend fun entry(row:EntryRow)
+     @Insert(onConflict=OnConflictStrategy.ABORT) suspend fun postings(rows:List<PostingRow>)
+-    @Upsert suspend fun document(row:DocumentRow)
++    @Upsert suspend fun upsertDocument(row:DocumentRow)
++    @Transaction suspend fun document(row:DocumentRow) {
++        val previous=document(row.id)
++        require(previous==null||previous.kind==row.kind) { "Document identity conflicts with existing data" }
++        upsertDocument(row)
++    }
+     @Query("SELECT * FROM entries WHERE idempotencyKey=:key") suspend fun entryByKey(key:String):EntryRow?
+     @Transaction @Query("SELECT * FROM entries WHERE idempotencyKey=:key") suspend fun entryWithPostingsByKey(key:String):EntryWithPostings?
+     @Query("SELECT * FROM entries WHERE id=:id") suspend fun entryById(id:String):EntryRow?
+diff --git a/app/src/main/java/com/saldovault/app/data/VaultRepository.kt b/app/src/main/java/com/saldovault/app/data/VaultRepository.kt
+index ba3ca2b5..f7c191b3 100644
+--- a/app/src/main/java/com/saldovault/app/data/VaultRepository.kt
++++ b/app/src/main/java/com/saldovault/app/data/VaultRepository.kt
+@@ -77,12 +77,18 @@ class VaultRepository(val db:VaultDatabase) {
+         CategoryRules.validate(normalized,metadata(listOf("category")).categoryRows())
+         if(c.icon.startsWith("asset:"))require(dao.document(c.icon)?.kind=="categoryasset") { "Personal icon is missing" }
+         dao.document(DocumentRow(c.id,"category",JSONObject().put("en",c.english).put("ar",c.arabic.ifBlank { c.english }).put("icon",c.icon).put("accent",c.accent).put("aliases",JSONArray(c.aliases)).put("parent",c.parentId).put("notes",c.notes).put("archivedAt",c.archivedAt).put("revision",c.revision).toString()))
+-        for(cur in Currency.entries)if(dao.accounts().none { it.id=="${c.id}:$cur" })dao.account(AccountRow("${c.id}:$cur",c.english,cur.name,"EXPENSE"))
++        val accounts=dao.accounts().associateBy { it.id }
++        for(cur in Currency.entries) {
++            val account=accounts["${c.id}:$cur"]
++            require(account==null||account.type=="EXPENSE"&&account.currency==cur.name) { "Category identity conflicts with existing data" }
++            if(account==null)dao.account(AccountRow("${c.id}:$cur",c.english,cur.name,"EXPENSE"))
++        }
+     }
+     suspend fun saveCategory(c:Category,asset:DocumentRow?=null)=db.withTransaction {
+-        if(asset!=null){require(asset.id==c.icon) { "Personal icon is missing" };CategoryAssets.validate(asset);dao.document(asset)}
++        if(asset!=null){require(asset.id==c.icon) { "Personal icon is missing" };CategoryAssets.validate(asset);require(dao.document(asset.id)?.kind in listOf(null,"categoryasset")) { "Category identity conflicts with existing data" };dao.document(asset)}
+         val old=dao.document(c.id)
+-        if(old!=null){val previous=JSONObject(old.payload);val revision=previous.optInt("revision",1);dao.document(DocumentRow("categoryRevision:${c.id}:$revision","categoryRevision",old.payload));saveCategoryInside(c.copy(revision=Math.incrementExact(revision)))}else saveCategoryInside(c)
++        require(old==null||old.kind=="category") { "Category identity conflicts with existing data" }
++        if(old!=null){val previous=JSONObject(old.payload);val revision=previous.optInt("revision",1);val history="categoryRevision:${c.id}:$revision";require(dao.document(history)==null) { "Category identity conflicts with existing data" };dao.document(DocumentRow(history,"categoryRevision",old.payload));saveCategoryInside(c.copy(revision=Math.incrementExact(revision)))}else saveCategoryInside(c)
+     }
+     suspend fun archiveCategory(id:String,archived:Boolean)=db.withTransaction {
+         val s=metadata(listOf("category","recurring"));val category=s.categoryRows().first { it.id==id }
+@@ -204,7 +210,7 @@ class VaultRepository(val db:VaultDatabase) {
+         val assetIds=docs.filter { it.kind=="categoryasset" }.map { it.id }.toSet()
+         val categoryIds=categories.onEach { c->
+             if(c.icon.startsWith("asset:"))require(c.icon in assetIds) { "Backup references a missing personal icon" }
+-            Currency.entries.forEach { cur->require(map["${c.id}:$cur"]?.type==AccountType.EXPENSE) }
++            Currency.entries.forEach { cur->require(map["${c.id}:$cur"]?.let { it.type==AccountType.EXPENSE&&it.currency==cur }==true) }
+         }.map { it.id }.toSet()
+         require(restored.setting("currency","EGP") in Currency.entries.map { it.name }&&restored.setting("language","en") in listOf("en","ar")&&restored.setting("theme","dark") in listOf("dark","light","system"))
+         restored.homeZone();java.time.ZoneId.of(restored.setting("backupZone","Africa/Cairo"))
+diff --git a/app/src/test/java/com/saldovault/app/CategoryTreeTest.kt b/app/src/test/java/com/saldovault/app/CategoryTreeTest.kt
+new file mode 100644
+index 00000000..1fc5336a
+--- /dev/null
++++ b/app/src/test/java/com/saldovault/app/CategoryTreeTest.kt
+@@ -0,0 +1,27 @@
++package com.saldovault.app
++
++import com.saldovault.core.Category
++import org.junit.Assert.*
++import org.junit.Test
++
++class CategoryTreeTest {
++    private fun category(id:String,parent:String?=null)=Category(id,id,"فئة $id","lucide:wallet","#12AB34",emptyList(),parent)
++    @Test fun treeKeepsParentsBeforeChildrenAndEveryStableIdentity() {
++        val rows=listOf(category("child","parent"),category("other"),category("parent"),category("grandchild","child"))
++        val tree=categoryTree(rows)
++        assertEquals(listOf("other","parent","child","grandchild"),tree.map { it.first.id })
++        assertEquals(listOf(0,0,1,2),tree.map { it.second });assertEquals(rows.toSet(),tree.map { it.first }.toSet())
++    }
++    @Test fun deepTreesHaveNoRecursionOrProductCapAndInvalidOrphansRemainVisible() {
++        val rows=(0..2000).map { category("c$it",if(it==0)null else"c${it-1}") }
++        val tree=categoryTree(rows)
++        assertEquals(2001,tree.size);assertEquals(2000,tree.last().second)
++        assertEquals(2,categoryTree(listOf(category("a","b"),category("b","a"))).size)
++        assertEquals(0,categoryTree(listOf(category("orphan","absent"))).single().second)
++    }
++    @Test fun hierarchyAndIdentityErrorsHaveUsefulArabicFeedback() {
++        for(raw in listOf("Category identity conflicts with existing data","Category parents cannot form a cycle","Parent category does not exist")) {
++            assertFalse(operationFailureMessage(raw,true).contains(raw));assertTrue(operationFailureMessage(raw,true).any { it in '\u0600'..'\u06ff' })
++        }
++    }
++}
+diff --git a/core/src/main/kotlin/com/saldovault/core/Capture.kt b/core/src/main/kotlin/com/saldovault/core/Capture.kt
+index 136d8f41..958bdbe6 100644
+--- a/core/src/main/kotlin/com/saldovault/core/Capture.kt
++++ b/core/src/main/kotlin/com/saldovault/core/Capture.kt
+@@ -20,15 +20,22 @@ object CategoryResolver {
+     }
+     fun resolve(text: String,categories: List<Category>,learned: Map<String,String> = emptyMap()): CategoryMatch {
+         val n=normalize(text)
+-        learned[n]?.let { id -> if(categories.any { it.id==id&&it.archivedAt==null }) return CategoryMatch(id,listOf(id),n) }
++        learned[n]?.let { id ->
++            return if(categories.any { it.id==id&&it.archivedAt==null })CategoryMatch(id,listOf(id),n)
++            else CategoryMatch(null,emptyList(),n)
++        }
+         val search=searchForm(text)
+-        val matches=categories.filter { it.archivedAt==null }.mapNotNull { c ->
+-            (c.aliases+listOf(c.english,c.arabic)).map(::searchForm).filter { it.isNotBlank() }
++        // Seeded merchant aliases are fallbacks; competing explicit meanings need review.
++        val merchants=setOf("carrefour","كارفور","uber","اوبر","netflix")
++        val active=categories.filter { it.archivedAt==null }
++        fun matches(generic:Boolean)=active.mapNotNull { c ->
++            val phrases=c.aliases.filter { (searchForm(it) in merchants)==generic }+if(generic)emptyList()else listOf(c.english,c.arabic)
++            phrases.map(::searchForm).filter { it.isNotBlank() }
+                 .filter { Regex("(?:^| )${Regex.escape(it)}(?: |$)").containsMatchIn(search) }.maxByOrNull { it.length }?.let { c.id to it }
+         }.sortedByDescending { it.second.length }
+-        if(matches.isEmpty()) return CategoryMatch(null,emptyList(),null)
+-        val best=matches.filter { it.second.length==matches.first().second.length }
+-        return CategoryMatch(if(best.size==1)best[0].first else null,best.map { it.first },matches.first().second)
++        val found=matches(false).ifEmpty { matches(true) }
++        val alternatives=found.map { it.first }.distinct()
++        return CategoryMatch(alternatives.singleOrNull(),alternatives,found.firstOrNull()?.second)
+     }
+ }
+ enum class PaymentMethod { CASH, DEBIT, CREDIT }
+diff --git a/core/src/test/kotlin/com/saldovault/core/CategoryVocabularyTest.kt b/core/src/test/kotlin/com/saldovault/core/CategoryVocabularyTest.kt
+new file mode 100644
+index 00000000..5959b5b7
+--- /dev/null
++++ b/core/src/test/kotlin/com/saldovault/core/CategoryVocabularyTest.kt
+@@ -0,0 +1,42 @@
++package com.saldovault.core
++
++import org.junit.Assert.*
++import org.junit.Test
++
++class CategoryVocabularyTest {
++    private val categories=listOf(
++        Category("food","Food","طعام","🍽","#12AB34",listOf("dinner","coffee","عشاء","قهوة")),
++        Category("groceries","Groceries","بقالة","🛒","#12AB34",listOf("supermarket","carrefour","سوبر ماركت","كارفور")),
++        Category("transport","Transport","مواصلات","🚗","#12AB34",listOf("uber","اوبر","taxi","تاكسي")),
++        Category("subscriptions","Subscriptions","اشتراكات","↻","#12AB34",listOf("netflix"))
++    )
++    @Test fun explicitMeaningOverridesGenericMerchantsInBothLanguages() {
++        for(text in listOf("Food at Carrefour","dinner at Carrefour","قهوة من كارفور","Transport at Carrefour","المواصلات من كارفور")) {
++            assertEquals(text,if(text.startsWith("Transport")||text.startsWith("المواصلات"))"transport"else"food",CategoryResolver.resolve(text,categories).categoryId)
++        }
++        for((text,id)in listOf("Carrefour" to "groceries","كارفور" to "groceries","Uber" to "transport","اوبر" to "transport","Netflix" to "subscriptions","dinner coffee" to "food"))assertEquals(id,CategoryResolver.resolve(text,categories).categoryId)
++    }
++    @Test fun competingMeaningsStayReviewableRegardlessOfPhraseLength() {
++        for(text in listOf("Transport at supermarket","المواصلات في سوبر ماركت","Groceries and dinner","Uber Carrefour")) {
++            val match=CategoryResolver.resolve(text,categories)
++            assertNull(text,match.categoryId);assertEquals(2,match.alternatives.size)
++        }
++        val account=Account("cash","Cash",Currency.EGP,AccountType.ASSET)
++        val parsed=FinancialParser.parse("I paid 20 EGP cash for groceries and dinner",listOf(account),listOf(Instrument("cash",PaymentMethod.CASH)),categories).single()
++        assertTrue("category_unknown" in parsed.issues);assertFalse(parsed.canAutoPost(true,true,false))
++    }
++    @Test fun learnedCorrectionIsExactActiveAndDoesNotChangeOriginalCategories() {
++        val phrase="I paid 20 EGP cash at shared shop"
++        val learned=mapOf(CategoryResolver.normalize(phrase) to "food")
++        assertEquals("food",CategoryResolver.resolve(phrase,categories,learned).categoryId)
++        assertNull(CategoryResolver.resolve("I paid 30 EGP cash at shared shop",categories,learned).categoryId)
++        assertNull(CategoryResolver.resolve(phrase,categories.map { if(it.id=="food")it.copy(archivedAt=1)else it },learned).categoryId)
++        for(merchant in listOf("Carrefour","كارفور")) {
++            val correction=mapOf(CategoryResolver.normalize(merchant) to "food")
++            assertEquals("food",CategoryResolver.resolve(merchant,categories,correction).categoryId)
++            assertNull(CategoryResolver.resolve(merchant,categories,mapOf(CategoryResolver.normalize(merchant) to "missing-category")).categoryId)
++            assertNull("Archived correction must not silently fall back to a generic merchant",CategoryResolver.resolve(merchant,categories.map { if(it.id=="food")it.copy(archivedAt=1)else it },correction).categoryId)
++        }
++        assertEquals(listOf("dinner","coffee","عشاء","قهوة"),categories.first().aliases)
++    }
++}

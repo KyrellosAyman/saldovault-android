@@ -1,5 +1,37 @@
 # Runtime dependency and cost review
 
+## FX provider recheck, 28 October 2026
+
+The [official Open Access documentation](https://www.exchangerate-api.com/docs/free)
+still permits personal/commercial conversion and local caching, requires a linked
+attribution on pages using its rates, updates daily and forbids feed
+redistribution. It suggests daily requests, documents HTTP429 and a twenty-minute
+rate-limit recovery, and supplies the next publication timestamp. The keyless
+endpoint is distinct from its account-based free and paid plans; this app uses
+only the keyless endpoint. No numerical unlimited quota or availability guarantee
+is inferred.
+
+The [fallback maintainer](https://github.com/fawazahmed0/exchange-api) describes
+daily, keyless rates, no rate limits and a CC0 license. Its complete USD snapshot
+is used independently when the primary fails validation or transport. Those are
+the maintainer's current claims, not an app guarantee. No rate feed is exported
+by the app. Tests use invented quotes; live acceptance records only provider and
+timestamps, without publishing the raw response.
+
+The FX-05 implementation and acceptance are recorded in
+[F15_MULTI_CURRENCY.md](F15_MULTI_CURRENCY.md). Native account amounts and actual
+bank settlement/fees remain separate from these reference valuations.
+
+The live 28 October check found jsDelivr's `latest` alias dated27October at
+12:21UTC, with a twelve-hour shared cache and a seven-day public cache header.
+It exceeded the existing36-hour stale grace. The maintainer's documented free
+Cloudflare mirror and the explicitly dated jsDelivr package both returned
+28October. The app now uses the maintainer's `latest.currency-api.pages.dev`
+mirror as its sole secondary source, preserving the two-request bound and
+complete-snapshot policy. This is the same CC0 provider, without a new paid
+failover, key, account or raw-feed export. Source:
+[maintainer URL formats and mirror](https://github.com/fawazahmed0/exchange-api#additional-fallback-url-on-cloudflare).
+
 Reviewed against primary documentation on 20 October 2026. This app does not use a paid speech, language-model, bank-linking or analytics API. Free availability does not mean unlimited quotas, permanent terms or guaranteed accuracy.
 
 | Component | Current choice | Cost boundary and operational requirements |
