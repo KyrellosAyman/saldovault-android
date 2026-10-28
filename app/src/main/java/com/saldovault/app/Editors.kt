@@ -13,6 +13,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.room.withTransaction
 import com.saldovault.app.data.*
@@ -172,60 +174,176 @@ import java.util.UUID
         }
     } }
 }
-@Composable fun BillsPage(s:VaultState,model:VaultModel,onAdd:()->Unit,onSettle:(String)->Unit) {
+@Composable fun BillsPage(s:VaultState,model:VaultModel,onAdd:()->Unit,onSettle:(String)->Unit,onEdit:(String)->Unit={}) {
     LaunchedEffect(Unit){model.execute { PlanningService(model.repo).sync(Instant.now()) }}
-    Button(onClick=onAdd){Text(tr("New recurring expense","مصروف متكرر جديد"))};Notice(tr("Schedules show expected obligations. Optional automatic preparation keeps records unconfirmed. Confirm actual payments or match bank evidence. This app does not transfer money.","تعرض الجداول الالتزامات المتوقعة. التجهيز التلقائي اختياري وتبقى قيوده غير مؤكدة. أكّد السداد الفعلي أو طابق دليل البنك. التطبيق لا يحوّل أموالاً."))
-    s.docs("recurring").forEach { row->val j=JSONObject(row.payload);SurfaceCard{Text(j.getString("name"));Row{Switch(checked=j.optBoolean("active",true),onCheckedChange={active->model.execute { model.repo.dao.document(row.copy(payload=j.put("active",active).toString())) } });Text(tr("Prepare future occurrences","تجهيز الاستحقاقات القادمة"))}} }
-    var correction by remember { mutableStateOf<Pair<String,String>?>(null) };var correctionReason by rememberSaveable { mutableStateOf("") }
-    correction?.let { (occurrence,payment)->Editor(tr("Correct actual payment","تصحيح السداد الفعلي"),{correction=null},{model.execute(onSuccess={correction=null}){PlanningService(model.repo).voidPayment(occurrence,payment,correctionReason)}}){Field(tr("Correction reason","سبب التصحيح"),correctionReason,{correctionReason=it});Caption(tr("The allocation is reversed and the installment reopens. A matched bank payment stays in the ledger. Original details remain visible.","يُعكس التخصيص ويُفتح القسط مجدداً. تظل المعاملة البنكية المطابقة في السجل وتظل التفاصيل الأصلية ظاهرة."))} }
-    val funding=PlanCodec.funding(s,Instant.now());val rows=funding.map { it.row }
-    rows.filter { JSONObject(it.payload).getJSONArray("allocations").length()>0 }.takeLast(12).forEach { row->val j=JSONObject(row.payload);SurfaceCard { Text(j.getString("name")+" · "+tr("Payment history","تاريخ السداد"));j.getJSONArray("allocations").objects().forEach { p->Caption(tr("Principal ","الأصل ")+money(p.getLong("principal"),Currency.valueOf(j.getString("currency")))+" · "+tr("Interest ","الفائدة ")+money(p.getLong("interest"),Currency.valueOf(j.getString("currency")))+" · "+tr("Fees ","الرسوم ")+money(p.getLong("fees"),Currency.valueOf(j.getString("currency"))));if(!p.optBoolean("voided",false))TextButton(onClick={correction=row.id to p.getString("id")}){Text(tr("Correct this payment","تصحيح هذا السداد"))}else Caption(tr("Reversed · audit retained","معكوس · محفوظ للمراجعة"))} } }
-    funding.filter { it.installment.remaining()>0 }.take(30).forEach { item ->val row=item.row;val j=JSONObject(row.payload);val o=item.installment;val status=o.status(Instant.now());val account=j.getString("account");val currency=Currency.valueOf(j.getString("currency"));val short=item.shortfallMinor
-        SurfaceCard { Text(j.getString("name"),fontWeight=androidx.compose.ui.text.font.FontWeight.Bold);Text(money(o.remaining(),currency),color=if(status in listOf(InstallmentStatus.OVERDUE,InstallmentStatus.PARTIAL))MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface);Caption(j.getString("localDate")+" · "+(s.accounts.firstOrNull { it.id==account }?.name?:account));Text(when(status){InstallmentStatus.OVERDUE->tr("Overdue · unpaid","متأخر · غير مسدد");InstallmentStatus.PARTIAL->tr("Partially paid","سداد جزئي");else->tr("Upcoming","قادم")},color=if(status in listOf(InstallmentStatus.OVERDUE,InstallmentStatus.PARTIAL))MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+    val now=Instant.now();val arabic=LocalArabic.current
+    val funding=runCatching { PlanCodec.funding(s,now).associateBy { it.row.id } }
+    val rows=s.docs("occurrence").sortedWith(compareBy<DocumentRow> { JSONObject(it.payload).getLong("dueAt") }.thenBy { it.id })
+    val unpaid=rows.filter { PlanCodec.installment(it.id,JSONObject(it.payload)).remaining()>0 }
+    var unpaidLimit by rememberSaveable { mutableStateOf(30) };var historyLimit by rememberSaveable { mutableStateOf(12) }
+    Button(enabled=s.userAccounts().any { !it.archived },onClick=onAdd){Text(tr("New recurring expense","مصروف متكرر جديد"))}
+    if(s.userAccounts().none { !it.archived })Notice(tr("Add an account from Accounts before creating a recurring expense.","أضف حساباً من الحسابات قبل إنشاء مصروف متكرر."))
+    if(funding.isFailure)Text(operationFailureMessage(funding.exceptionOrNull()?.message,arabic),color=MaterialTheme.colorScheme.error)
+    SectionLabel(tr("Unpaid obligations","التزامات غير مسددة"))
+    if(unpaid.isEmpty())Notice(if(s.docs("recurring").isEmpty())tr("No recurring expenses yet. Create a schedule to see upcoming obligations.","لا توجد مصروفات متكررة بعد. أنشئ جدولاً لعرض الالتزامات القادمة.")else tr("No unpaid obligations. Your schedules and actual payment history are below.","لا توجد التزامات غير مسددة. الجداول وتاريخ السداد الفعلي بالأسفل."))
+    unpaid.take(unpaidLimit).forEach { row ->val j=JSONObject(row.payload);val o=PlanCodec.installment(row.id,j);val account=j.getString("account");val currency=Currency.valueOf(j.getString("currency"));val short=funding.getOrNull()?.get(row.id)?.shortfallMinor
+        val rule=s.docs("recurring").firstOrNull { it.id==j.getString("rule") }?.let { JSONObject(it.payload) }
+        val zone=rule?.getString("zone")?.let(ZoneId::of)?:s.homeZone()
+        val overdue=now>o.dueAt;val partial=o.allocations.isNotEmpty();val today=LocalDate.parse(j.getString("localDate"))==LocalDate.now(zone)
+        SurfaceCard {
+            Text(j.getString("name"),fontWeight=androidx.compose.ui.text.font.FontWeight.Bold)
+            Text(tr("Remaining: ","المتبقي: ")+money(o.remaining(),currency),color=if(overdue||partial)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+            Caption(j.getString("localDate")+" · "+(s.accounts.firstOrNull { it.id==account }?.name?:account))
+            Text(when {partial&&overdue->tr("Partially paid · overdue","سداد جزئي · متأخر");partial->tr("Partially paid","سداد جزئي");overdue->tr("Overdue · unpaid","متأخر · غير مسدد");today->tr("Due today · unpaid","مستحق اليوم · غير مسدد");else->tr("Upcoming · unpaid","قادم · غير مسدد")},color=if(overdue||partial)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
             if(j.getJSONArray("allocations").length()==0)Caption(if(j.has("preparedAt"))tr("Prepared expected record · unconfirmed","قيد متوقع مُجهز · غير مؤكد")else tr("Expected obligation · no confirmed payment","التزام متوقع · لا يوجد سداد مؤكد"))
-            if(short>0)Caption(tr("Funding shortfall after earlier commitments: ","العجز بعد الالتزامات السابقة: ")+money(short,currency));Caption(tr("Warning seven days before due, based on tracked account balances.","تنبيه قبل الاستحقاق بسبعة أيام بناءً على الرصيد المسجل."));Button(onClick={onSettle(row.id)}){Text(tr("Record actual payment","تسجيل السداد الفعلي"))}
+            if(short!=null&&short>0)Caption(tr("Funding shortfall after earlier commitments: ","العجز بعد الالتزامات السابقة: ")+money(short,currency))
+            Button(onClick={onSettle(row.id)}){Text(tr("Record actual payment","تسجيل السداد الفعلي"))}
         }
     }
+    if(unpaid.size>unpaidLimit)TextButton(onClick={unpaidLimit+=30}){Text(tr("Show more unpaid obligations","عرض المزيد من الالتزامات غير المسددة"))}
+    SectionLabel(tr("Schedules","الجداول"))
+    Notice(tr("Schedules show expected obligations. Optional automatic preparation keeps records unconfirmed. Confirm actual payments or match bank evidence. This app does not transfer money.","تعرض الجداول الالتزامات المتوقعة. التجهيز التلقائي اختياري وتبقى قيوده غير مؤكدة. أكّد السداد الفعلي أو طابق دليل البنك. التطبيق لا يحوّل أموالاً."))
+    s.docs("recurring").forEach { row->val j=JSONObject(row.payload);SurfaceCard {
+        Text(j.getString("name"))
+        SettingToggle(tr("Prepare future occurrences","تجهيز الاستحقاقات القادمة"),tr("Pausing stops new occurrences. Existing dues and payment history remain.","الإيقاف المؤقت يمنع الاستحقاقات الجديدة. تبقى الاستحقاقات الحالية وتاريخ السداد."),j.optBoolean("active",true)){active->model.execute {
+            model.repo.db.withTransaction {
+                val current=requireNotNull(model.repo.dao.document(row.id));require(current.kind=="recurring")
+                model.repo.dao.document(current.copy(payload=JSONObject(current.payload).put("active",active).toString(),updatedAt=System.currentTimeMillis()))
+            }
+            model.repo.recheckFunding()
+        }}
+        TextButton(onClick={onEdit(row.id)}){Text(tr("Edit schedule","تعديل الجدول"))}
+    } }
+    var correction by remember { mutableStateOf<Pair<String,String>?>(null) }
+    correction?.let { (occurrence,payment)->key(occurrence,payment) {
+        val scope=rememberCoroutineScope();val currentArabic by rememberUpdatedState(arabic)
+        var reason by rememberSaveable { mutableStateOf("") };var error by rememberSaveable { mutableStateOf<String?>(null) }
+        val dismiss={scope.cancel();correction=null}
+        Editor(tr("Correct actual payment","تصحيح السداد الفعلي"),dismiss,{error=null;model.clearMessage();model.execute(reportFailure={!scope.isActive},onSuccess=dismiss,onFailure={error=operationFailureMessage(it.message,currentArabic)}) {
+            require(reason.isNotBlank()&&reason.length<=500){"Enter a correction reason, up to 500 characters."}
+            PlanningService(model.repo).voidPayment(occurrence,payment,reason)
+        }},error=error,scrollTitle=androidx.compose.ui.platform.LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
+            Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it;error=null})
+            Caption(tr("The allocation is reversed and the installment reopens. A matched bank payment stays in the ledger. Original details remain visible.","يُعكس التخصيص ويُفتح القسط مجدداً. تظل المعاملة البنكية المطابقة في السجل وتظل التفاصيل الأصلية ظاهرة."))
+        }
+    } }
+    val history=rows.flatMap { row->JSONObject(row.payload).getJSONArray("allocations").objects().map { row to it } }.sortedByDescending { runCatching { it.second.getLong("paidAt") }.getOrNull() }
+    if(history.isNotEmpty())SectionLabel(tr("Actual payment history","تاريخ السداد الفعلي"))
+    history.take(historyLimit).forEach { (row,p)->val j=JSONObject(row.payload);val currency=Currency.valueOf(j.getString("currency"));SurfaceCard {
+        Text(j.getString("name")+" · "+tr("Payment history","تاريخ السداد"))
+        Caption(runCatching { p.getLong("paidAt") }.getOrNull()?.let { displayDateTime(Instant.ofEpochMilli(it),s.homeZone(),arabic) }?:tr("Payment date unavailable","تاريخ السداد غير متاح"))
+        Caption(tr("Principal ","الأصل ")+money(p.getLong("principal"),currency)+" · "+tr("Interest ","الفائدة ")+money(p.getLong("interest"),currency)+" · "+tr("Fees ","الرسوم ")+money(p.getLong("fees"),currency))
+        val total=runCatching { Math.addExact(Math.addExact(p.getLong("principal"),p.getLong("interest")),p.getLong("fees")) }
+        Caption(total.getOrNull()?.let { tr("Total cash paid: ","إجمالي النقد المسدد: ")+money(it,currency) }?:operationFailureMessage(total.exceptionOrNull()?.message,arabic))
+        if(!p.optBoolean("voided",false))TextButton(onClick={correction=row.id to p.getString("id")}){Text(tr("Correct this payment","تصحيح هذا السداد"))}
+        else {Caption(tr("Reversed · audit retained","معكوس · محفوظ للمراجعة"));Caption(p.optString("voidReason"))}
+    } }
+    if(history.size>historyLimit)TextButton(onClick={historyLimit+=12}){Text(tr("Show more payment history","عرض المزيد من تاريخ السداد"))}
 }
-@Composable fun RecurringEditor(s:VaultState,model:VaultModel,close:()->Unit) {
+internal fun recurringPreview(r:Recurrence,today:LocalDate):List<Occurrence> {
+    val start=maxOf(r.anchor,today);val count=3L*r.every+1
+    val end=when(r.unit){RepeatUnit.DAYS->start.plusDays(count);RepeatUnit.WEEKS,RepeatUnit.SELECTED_WEEKDAYS->start.plusWeeks(count);RepeatUnit.YEARS->start.plusYears(count);else->start.plusMonths(count)}
+    return r.between(start,end).take(3)
+}
+@Composable fun RecurringEditor(s:VaultState,model:VaultModel,id:String?=null,close:()->Unit) {
     val editorScope=rememberCoroutineScope()
     val closeEditor={editorScope.cancel();close()}
+    val original=remember(id){s.docs("recurring").firstOrNull { it.id==id }?.let { JSONObject(it.payload) }}
+    val saved=remember(id){original?.let { PlanCodec.recurrence(requireNotNull(id),it) }}
+    val zone=saved?.zone?:s.homeZone()
     var saveError by rememberSaveable { mutableStateOf<String?>(null) };val arabic by rememberUpdatedState(LocalArabic.current)
     val weekdayLocale=if(LocalArabic.current)Locale("ar")else Locale.ENGLISH
-    var name by rememberSaveable { mutableStateOf("") };var account by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var category by rememberSaveable { mutableStateOf("housing") };var amount by rememberSaveable { mutableStateOf("") };var every by rememberSaveable { mutableStateOf("1") };var unit by rememberSaveable { mutableStateOf("MONTHS") };var date by rememberSaveable { mutableStateOf(LocalDate.now(s.homeZone()).toString()) };var time by rememberSaveable { mutableStateOf("09:00") };var lead by rememberSaveable { mutableStateOf("7") };var nth by rememberSaveable { mutableStateOf("-1") };var weekday by rememberSaveable { mutableStateOf("5") };var loan by rememberSaveable { mutableStateOf("") }
-    val ruleKey=rememberSaveable { UUID.randomUUID().toString() }
-    var automatic by rememberSaveable { mutableStateOf(false) }
-    Editor(tr("Recurring expense","مصروف متكرر"),closeEditor,{saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=operationFailureMessage(it.message,arabic)}) {
-        require(name.isNotBlank()) { "Enter a recurring expense name." }
-        val a=s.accounts.first { it.id==account };val money=Money.parse(amount,Currency.valueOf(a.currency))
-        require(money.minor>0) { "Enter an amount greater than zero." }
+    var name by rememberSaveable { mutableStateOf(original?.getString("name")?:"") };var account by rememberSaveable { mutableStateOf(original?.getString("account")?:s.userAccounts().firstOrNull { !it.archived }?.id?:"") };var category by rememberSaveable { mutableStateOf(original?.getString("category")?:"housing") };var amount by rememberSaveable { mutableStateOf(original?.getLong("minor")?.let { BigDecimal.valueOf(it,2).toPlainString() }?:"") }
+    var every by rememberSaveable { mutableStateOf(saved?.every?.toString()?:"1") };var unit by rememberSaveable { mutableStateOf(saved?.unit?.name?:"MONTHS") };var date by rememberSaveable { mutableStateOf(saved?.anchor?.toString()?:LocalDate.now(zone).toString()) };var time by rememberSaveable { mutableStateOf(saved?.time?.toString()?:"09:00") };var lead by rememberSaveable { mutableStateOf(original?.getInt("lead")?.toString()?:"7") };var nth by rememberSaveable { mutableStateOf(saved?.nth?.toString()?:"-1") };var weekday by rememberSaveable { mutableStateOf(saved?.weekday?.value?.toString()?:"5") };var loan by rememberSaveable { mutableStateOf(original?.optional("loanAccount")?:"") }
+    var end by rememberSaveable { mutableStateOf(saved?.end?.toString()?:"") };var maxCount by rememberSaveable { mutableStateOf(saved?.maxCount?.toString()?:"") };var weekdays by rememberSaveable { mutableStateOf(saved?.weekdays?.map { it.value }?.sorted()?:listOf(5)) }
+    var advanced by rememberSaveable { mutableStateOf(false) }
+    val ruleKey=rememberSaveable { id?:UUID.randomUUID().toString() }
+    var automatic by rememberSaveable { mutableStateOf(original?.let { it.optBoolean("auto",false)&&it.opt("autoConsent")==true }?:false) }
+    fun recurrence():Recurrence {
         val interval=Digits.normalize(every).toIntOrNull();require(interval!=null&&interval in 1..365) { "Enter a repeat interval from 1 to 365." }
         val firstDate=try { LocalDate.parse(Digits.normalize(date)) }catch(_:java.time.format.DateTimeParseException){throw IllegalArgumentException("Enter a valid date in YYYY-MM-DD format.")}
         val at=try { LocalTime.parse(Digits.normalize(time)) }catch(_:java.time.format.DateTimeParseException){throw IllegalArgumentException("Enter a valid time in HH:mm format.")}
+        val last=if(end.isBlank())null else try { LocalDate.parse(Digits.normalize(end)) }catch(_:java.time.format.DateTimeParseException){throw IllegalArgumentException("Enter a valid date in YYYY-MM-DD format.")}
+        require(last==null||last>=firstDate){"End date must be on or after the first date."}
+        val count=if(maxCount.isBlank())null else Digits.normalize(maxCount).toIntOrNull().also { require(it!=null&&it>0){"Enter a whole occurrence count greater than zero."} }
+        require(unit!="SELECTED_WEEKDAYS"||weekdays.isNotEmpty()){"Choose at least one weekday."}
+        return Recurrence(ruleKey,firstDate,at,zone,interval,RepeatUnit.valueOf(unit),DayOfWeek.of(weekday.toInt()),nth.toInt(),last,count,weekdays.map { DayOfWeek.of(it) }.toSet())
+    }
+    val preview=runCatching { recurringPreview(recurrence(),LocalDate.now(zone)) }
+    val currency=s.accounts.firstOrNull { it.id==account }?.currency
+    Editor(if(id==null)tr("Recurring expense","مصروف متكرر")else tr("Edit recurring expense","تعديل المصروف المتكرر"),closeEditor,{saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=operationFailureMessage(it.message,arabic)}) {
+        require(name.isNotBlank()) { "Enter a recurring expense name." }
+        val a=s.accounts.firstOrNull { it.id==account&&!it.archived };require(a!=null){"Choose an account"}
+        val money=Money.parse(amount,Currency.valueOf(a.currency));require(money.minor>0) { "Enter an amount greater than zero." }
+        val r=recurrence()
         val reminder=Digits.normalize(lead).toIntOrNull();require(reminder!=null&&reminder in 0..90) { "Enter reminder days from 0 to 90." }
-        val r=Recurrence(ruleKey,firstDate,at,s.homeZone(),interval,RepeatUnit.valueOf(unit),DayOfWeek.of(weekday.toInt()),nth.toInt())
         PlanningService(model.repo).create(name,account,category,money.minor,r,reminder,auto=automatic,loanAccount=loan.ifBlank { null })
-    }},error=saveError) {
-        Field(tr("Name","الاسم"),name,{name=it;saveError=null});Choice(tr("Source account","حساب الخصم"),account,accountOptions(s)){account=it;saveError=null};Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it;saveError=null};Field(tr("Amount · account currency","المبلغ · بعملة الحساب"),amount,{amount=it;saveError=null},numeric=true);Field(tr("Every","كل"),every,{every=it;saveError=null},numeric=true);Choice(tr("Period","الفترة"),unit,listOf("DAYS" to tr("Days","أيام"),"WEEKS" to tr("Weeks","أسابيع"),"MONTHS" to tr("Months","أشهر"),"YEARS" to tr("Years","سنوات"),"MONTH_WEEKDAY" to tr("Weekday each month","يوم محدد كل شهر"))){unit=it;saveError=null};if(unit=="MONTH_WEEKDAY"){Choice(tr("Occurrence","ترتيب اليوم"),nth,listOf("1" to "1","2" to "2","3" to "3","4" to "4","-1" to tr("Last","الأخير"))){nth=it;saveError=null};Choice(tr("Weekday","اليوم"),weekday,(1..7).map { it.toString() to DayOfWeek.of(it).getDisplayName(TextStyle.FULL,weekdayLocale) }){weekday=it;saveError=null}};Choice(tr("Principal reduces debt · optional","الأصل يقلل ديناً · اختياري"),loan,listOf("" to tr("Record as expense","تسجيل كمصروف"))+s.userAccounts().filter { it.type=="LIABILITY"&&it.id!=account&&it.currency==s.accounts.firstOrNull { a->a.id==account }?.currency }.map { it.id to it.name }){loan=it;saveError=null};DateField(tr("First date · YYYY-MM-DD","أول تاريخ · سنة-شهر-يوم"),date,{date=it;saveError=null});Field(tr("Time · HH:mm · ","الوقت · ساعة:دقيقة · ")+timeZoneLabel(s.homeZone(),LocalArabic.current),time,{time=it;saveError=null});Field(tr("Warn before · days","التنبيه قبل · أيام"),lead,{lead=it;saveError=null},numeric=true)
-        SettingToggle(tr("Automatically prepare expected records","تجهيز القيود المتوقعة تلقائياً"),tr("At the due time, prepare an unconfirmed record only when this account covers this and earlier unpaid obligations. Confirm actual payment or match bank evidence. No money is transferred.","عند الاستحقاق يُجهز قيد غير مؤكد فقط إذا كفى هذا الحساب لهذا الالتزام وما سبقه من التزامات غير مسددة. أكّد السداد الفعلي أو طابق دليل البنك. لا تُحوّل أموال."),automatic){automatic=it}
+    }},error=saveError,scrollTitle=androidx.compose.ui.platform.LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
+        if(id!=null)Caption(tr("Changes apply to future unpaid occurrences. Past, partial, prepared and paid records remain. Paused schedules stay paused.","تطبق التغييرات على الاستحقاقات القادمة غير المسددة. تبقى القيود السابقة والجزئية والمجهزة والمسددة. يظل الجدول المتوقف مؤقتاً متوقفاً."))
+        Field(tr("Name","الاسم"),name,{name=it;saveError=null})
+        Choice(tr("Source account","حساب الخصم"),account,accountOptions(s)){selected->
+            account=selected
+            val debt=s.accounts.firstOrNull { it.id==loan }
+            if(debt==null||debt.archived||debt.type!="LIABILITY"||debt.id==selected||debt.currency!=s.accounts.firstOrNull { it.id==selected }?.currency)loan=""
+            saveError=null
+        }
+        Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it;saveError=null}
+        Field(tr("Amount · ","المبلغ · ")+(currency?:tr("Choose an account","اختر حساباً")),amount,{amount=it;saveError=null},numeric=true)
+        Caption(if(loan.isNotBlank())tr("Principal reduces debt: ","الأصل يقلل الدين: ")+(s.accounts.firstOrNull { it.id==loan }?.name?:loan)else tr("Principal recorded as expense: ","تسجيل الأصل كمصروف: ")+(s.categoryRows().firstOrNull { it.id==category }?.let { categoryName(it,LocalArabic.current) }?:category))
+        Choice(tr("Period","الفترة"),unit,listOf("DAYS" to tr("Days","أيام"),"WEEKS" to tr("Weeks","أسابيع"),"MONTHS" to tr("Months","أشهر"),"YEARS" to tr("Years","سنوات"),"MONTH_WEEKDAY" to tr("Weekday each month","يوم محدد كل شهر"),"SELECTED_WEEKDAYS" to tr("Selected weekdays","أيام أسبوع محددة"),"MONTH_LAST_DAY" to tr("Last day of month","آخر يوم في الشهر"))){unit=it;saveError=null}
+        DateField(tr("First date · YYYY-MM-DD","أول تاريخ · سنة-شهر-يوم"),date,{date=it;saveError=null})
+        SectionLabel(tr("Next dates","التواريخ القادمة"))
+        Caption(time+" · "+timeZoneLabel(zone,LocalArabic.current))
+        if(preview.isSuccess) {
+            if(preview.getOrThrow().isEmpty())Caption(tr("No dates remain within these limits.","لا توجد تواريخ متبقية ضمن هذه الحدود."))
+            preview.getOrThrow().forEach { Caption(it.date.toString()) }
+        }else Caption(operationFailureMessage(preview.exceptionOrNull()?.message,LocalArabic.current))
+        val expandedState=if(advanced)tr("Expanded","موسع")else tr("Collapsed","مطوي")
+        TextButton(modifier=Modifier.heightIn(min=48.dp).semantics { stateDescription=expandedState },onClick={advanced=!advanced}){Text(tr("Advanced schedule","خيارات الجدول المتقدمة"))}
+        if(advanced) {
+            Field(tr("Every","كل"),every,{every=it;saveError=null},numeric=true)
+            Field(tr("Time · HH:mm · ","الوقت · ساعة:دقيقة · ")+timeZoneLabel(zone,LocalArabic.current),time,{time=it;saveError=null})
+            Field(tr("Warn before · days","التنبيه قبل · أيام"),lead,{lead=it;saveError=null},numeric=true)
+            DateField(tr("End date · optional","تاريخ الانتهاء · اختياري"),end,{end=it;saveError=null})
+            Field(tr("Maximum occurrences · optional","أقصى عدد للاستحقاقات · اختياري"),maxCount,{maxCount=it;saveError=null},numeric=true)
+            Choice(tr("Principal reduces debt · optional","الأصل يقلل ديناً · اختياري"),loan,listOf("" to tr("Record as expense","تسجيل كمصروف"))+s.userAccounts().filter { !it.archived&&it.type=="LIABILITY"&&it.id!=account&&it.currency==currency }.map { it.id to it.name }){loan=it;saveError=null}
+        }
+        if(unit=="MONTH_WEEKDAY") {
+            Choice(tr("Occurrence","ترتيب اليوم"),nth,listOf("1" to "1","2" to "2","3" to "3","4" to "4","-1" to tr("Last","الأخير"))){nth=it;saveError=null}
+            Choice(tr("Weekday","اليوم"),weekday,(1..7).map { it.toString() to DayOfWeek.of(it).getDisplayName(TextStyle.FULL,weekdayLocale) }){weekday=it;saveError=null}
+        }
+        if(unit=="SELECTED_WEEKDAYS")DayOfWeek.entries.forEach { day->
+            SettingToggle(day.getDisplayName(TextStyle.FULL,weekdayLocale),checked=day.value in weekdays){checked->weekdays=if(checked)(weekdays+day.value).sorted()else weekdays-day.value;saveError=null}
+        }
+        SettingToggle(tr("Automatically prepare expected records","تجهيز القيود المتوقعة تلقائياً"),tr("At the due time, prepare an unconfirmed record only when this account covers this and earlier unpaid obligations. Confirm actual payment or match bank evidence. No money is transferred.","عند الاستحقاق يُجهز قيد غير مؤكد فقط إذا كفى هذا الحساب لهذا الالتزام وما سبقه من التزامات غير مسددة. أكّد السداد الفعلي أو طابق دليل البنك. لا تُحوّل أموال."),automatic){automatic=it;saveError=null}
     }
 }
 @Composable fun SettleEditor(s:VaultState,model:VaultModel,id:String,close:()->Unit) {
+    val editorScope=rememberCoroutineScope();val closeEditor={editorScope.cancel();close()}
+    var saveError by rememberSaveable { mutableStateOf<String?>(null) };val arabic by rememberUpdatedState(LocalArabic.current)
     val row=s.documents.firstOrNull { it.id==id }?:return;val j=JSONObject(row.payload);val o=PlanCodec.installment(id,j);val currency=Currency.valueOf(j.getString("currency"));val paymentId=rememberSaveable { UUID.randomUUID().toString() }
     var principal by rememberSaveable { mutableStateOf(BigDecimal.valueOf(o.remaining(),2).toPlainString()) };var interest by rememberSaveable { mutableStateOf("0") };var fees by rememberSaveable { mutableStateOf("0") };var date by rememberSaveable { mutableStateOf(LocalDate.now(s.homeZone()).toString()) }
     val total=runCatching { Allocation(paymentId,Money.parse(principal,currency).minor,Money.parse(interest,currency).minor,Money.parse(fees,currency).minor).total() }.getOrNull()
     val at=runCatching { LocalDate.parse(Digits.normalize(date)).atTime(12,0).atZone(s.homeZone()).toInstant().let { minOf(it,Instant.now()) } }.getOrNull()
     val matches=if(total!=null&&at!=null)RecordMatcher.possible(s.entries,j.getString("account"),Money(total,currency),EntryKind.EXPENSE,at)else emptyList()
     var existing by rememberSaveable(principal,interest,fees,date) { mutableStateOf("") };var separate by rememberSaveable(principal,interest,fees,date) { mutableStateOf(false) }
-    Editor(tr("Actual payment","السداد الفعلي"),close,{model.execute(onSuccess=close) {
-        require(LocalDate.parse(Digits.normalize(date))<=LocalDate.now(s.homeZone()))
-        PlanningService(model.repo).settle(id,paymentId,Money.parse(principal,currency).minor,Money.parse(interest,currency).minor,Money.parse(fees,currency).minor,requireNotNull(at),existing.ifBlank { null },separate)
-    }}) {
-        Text(j.getString("name"));Field(tr("Actual installment paid","المبلغ المسدد من القسط")+" · $currency",principal,{principal=it},numeric=true);Field(tr("Actual interest","الفائدة الفعلية"),interest,{interest=it},numeric=true);Field(tr("Actual fees","الرسوم الفعلية"),fees,{fees=it},numeric=true);DateField(tr("Payment date","تاريخ السداد"),date,{date=it})
+    Editor(tr("Actual payment","السداد الفعلي"),closeEditor,{saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=operationFailureMessage(it.message,arabic)}) {
+        val day=try { LocalDate.parse(Digits.normalize(date)) }catch(_:java.time.format.DateTimeParseException){throw IllegalArgumentException("Enter a valid date in YYYY-MM-DD format.")}
+        require(day<=LocalDate.now(s.homeZone())){"Choose today or an earlier date."}
+        val p=Money.parse(principal,currency).minor;val i=Money.parse(interest,currency).minor;val f=Money.parse(fees,currency).minor
+        require(p>=0&&i>=0&&f>=0){"Use non-negative principal, interest and fees."}
+        require(Math.addExact(Math.addExact(p,i),f)>0){"Enter a total payment greater than zero."}
+        require(p<=o.remaining()){"Principal cannot exceed the remaining installment."}
+        PlanningService(model.repo).settle(id,paymentId,p,i,f,requireNotNull(at),existing.ifBlank { null },separate)
+    }},error=saveError,scrollTitle=androidx.compose.ui.platform.LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
+        Text(j.getString("name"));Caption(tr("Principal remaining: ","أصل القسط المتبقي: ")+money(o.remaining(),currency))
+        Caption(j.optional("loanAccount")?.let { loan->tr("Principal reduces debt: ","الأصل يقلل الدين: ")+(s.accounts.firstOrNull { it.id==loan }?.name?:loan) }?: (tr("Principal recorded as expense: ","تسجيل الأصل كمصروف: ")+(s.categoryRows().firstOrNull { it.id==j.getString("category") }?.let { categoryName(it,LocalArabic.current) }?:j.getString("category"))))
+        Field(tr("Actual installment paid","المبلغ المسدد من القسط")+" · $currency",principal,{principal=it;saveError=null},numeric=true);Field(tr("Actual interest","الفائدة الفعلية")+" · $currency",interest,{interest=it;saveError=null},numeric=true);Field(tr("Actual fees","الرسوم الفعلية")+" · $currency",fees,{fees=it;saveError=null},numeric=true);DateField(tr("Payment date","تاريخ السداد"),date,{date=it;saveError=null})
+        if(total!=null)Text(tr("Total cash paid: ","إجمالي النقد المسدد: ")+money(total,currency))
         if(matches.isNotEmpty()) {
             Notice(tr("A payment with this total already exists. Matching preserves the bank debit and assigns principal and fees correctly.","توجد معاملة بنفس الإجمالي. المطابقة تحافظ على خصم البنك وتوزع الأصل والرسوم بشكل صحيح."))
-            Choice(tr("Match a bank expense","مطابقة مصروف بنكي"),existing,listOf("" to tr("Choose a record","اختر معاملة"))+matches.filter { it.kind==EntryKind.EXPENSE }.map { it.id to (it.occurredAt.atZone(s.homeZone()).toLocalDate().toString()+" · "+entryDisplayNote(it,LocalArabic.current)) }){existing=it;separate=false}
-            Row { Checkbox(checked=separate,onCheckedChange={separate=it;if(it)existing=""});Text(tr("This was a separate payment","هذه معاملة أخرى مستقلة"),modifier=Modifier.weight(1f)) }
+            Choice(tr("Match a bank expense","مطابقة مصروف بنكي"),existing,listOf("" to tr("Choose a record","اختر معاملة"))+matches.filter { it.kind==EntryKind.EXPENSE }.map { it.id to (it.occurredAt.atZone(s.homeZone()).toLocalDate().toString()+" · "+entryDisplayNote(it,LocalArabic.current)) }){existing=it;separate=false;saveError=null}
+            SettingToggle(tr("This was a separate payment","هذه معاملة أخرى مستقلة"),checked=separate){separate=it;if(it)existing="";saveError=null}
         }
         Caption(tr("Interest and fees do not reduce the remaining installment. Partial payment stays open.","الفوائد والرسوم لا تقلل المتبقي من القسط. السداد الجزئي يظل مفتوحاً."))
     }

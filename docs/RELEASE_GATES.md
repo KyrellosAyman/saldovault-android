@@ -1,5 +1,13 @@
 # Release gates — final release withheld
 
+F16 UI implementation, 29 October 2026: candidate07 implements the bills,
+schedule-edit and actual-payment refinements. Source review and 70 fresh app
+JVM tests pass. Thirteen normal-text component methods have scoped passing
+results across retained test versions on the same app APK; this does not qualify
+the final whole class or enlarged matrix. Exact empty-wallet guards pass.
+Parallel F15/F03 integration, full viewport and actual OS/reader journeys remain
+pending. See [presentation scope](evidence/f16-recurring/ux-f16-presentation-acceptance.json).
+
 F16 prerequisite FX-02, 28 October 2026: 164 fresh core tests and two current
 API36/x86_64/debug native cases pass. Actual transfers and fees remain separate
 from reference quotes through mortgage allocation, reversal, correction and

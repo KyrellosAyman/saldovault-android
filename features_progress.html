@@ -50,13 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T20:32:22.497929+03:00",
+  "updatedAt": "2026-10-29T01:05:58.885951+03:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "F16 REC-01 through REC-05 and FX-02 integration have scoped native acceptance. UX-F16 save/edit, recurrence previews, failure states, enlarged text and actual reader journeys are selected next.",
+  "working": "F16 native UI is implemented and source-reviewed. Normal component checks have scoped passes; integration with the new accessibility/FX main, full viewport matrix, actual OS Save/cold readback and TalkBack remain in progress.",
   "currentTicket": "UX-F16",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "F16 REC-01 through REC-05 and FX-02 integration have scoped native acceptance. UX-F16 save/edit, recurrence previews, failure states, enlarged text and actual reader journeys are selected next.",
+    "F16 native UI is implemented and source-reviewed. Normal component checks have scoped passes; integration with the new accessibility/FX main, full viewport matrix, actual OS Save/cold readback and TalkBack remain in progress.",
     "F14 actionable work finished: six scoped tickets verified; QA-08R1 blocked because its original failing state is unavailable. Current native matrices, eight actual TalkBack modes/428 exact shortcuts, OS Save/cold exact-wallet readback,222 JVM scope and lint0errors18warnings pass. UX-01 retains the prior main selection; no whole-feature or release completion claim.",
     "F02 has all six tickets verified in their recorded emulator scopes. Final native, bilingual GUI, visual, consumer packaging and exact state evidence is in acceptance49. UX-01 returns as the previously selected unfinished ticket; no additional UX-01 work is started here.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
@@ -2656,7 +2656,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F16",
       "name": "Recurring bills, loans and mortgages",
-      "implementation": "Implemented; lifecycle and notification edges open",
+      "implementation": "Implemented; merged native journey and accessibility qualification in progress",
       "code": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
       "summary": "Expected obligations, reminders, principal/interest/fees and partial/overdue history, without initiating payment.",
       "tickets": [
@@ -2874,25 +2874,33 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F16.1",
-              "status": "active",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/ux-f16-baseline-acceptance.json"
+              ]
             },
             {
               "id": "UX-F16.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Use due-date rows with distinct pending/partial/overdue labels and exact remaining amount. Offer simple recurrence presets with a date preview; disclose advanced patterns and principal/interest/fees. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/ux-f16-presentation-acceptance.json"
+              ]
             },
             {
               "id": "UX-F16.3",
-              "status": "queued",
+              "status": "active",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
               "evidence": []
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/F16_RECURRING.md",
+            "docs/evidence/f16-recurring/ux-f16-baseline-acceptance.json",
+            "docs/evidence/f16-recurring/ux-f16-presentation-acceptance.json"
+          ],
+          "note": "Design requested 26 October 2026. Candidate07 implements the native journeys and has source review, 70 app JVM passes and 13 distinct normal-text component passes across retained runs. Merged font/viewport, actual OS Save/cold readback and TalkBack qualification remain open."
         }
       ],
       "simplify": "Separate upcoming obligations from actual payments.",

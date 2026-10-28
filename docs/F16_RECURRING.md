@@ -58,6 +58,31 @@ and whole-feature acceptance remain open.
 
 ## Native design scope
 
+Candidate07 implements due-first rows, accessible schedule editing/pause,
+bounded recurrence previews and advanced conditions, exact payment totals,
+inline validation and reachable correction history. Legacy undated and voided
+history remains readable; interest-only payments remain partial; compatible
+mortgage links survive source-account reselection. Source review and 70 fresh
+app JVM tests pass. Thirteen normal-text component methods have scoped passing
+results across retained test versions, with exact empty-wallet guards. The full
+final test class and enlarged/compact/landscape matrix are not accepted by that
+union. Actual IME clearance was observed in a normal-text capture; OS input and
+reader navigation remain separate. See
+[presentation handoff](evidence/f16-recurring/ux-f16-presentation-acceptance.json).
+The next integration uses main's parallel F15 and F03 changes before full native
+journey qualification. Evidence byte preservation is explicit in `.gitattributes`.
+
+UX-F16 baseline component captures now cover English/Arabic, both themes and
+normal/200% native text. Exact wallet guards pass. Retained failures establish
+that unpaid rows follow history, recurrence details lack disclosure, total cash
+is absent and a valid aggregate overflow crashes the bills component. Invalid
+payment presentation with an in-memory-only row is not financial validation.
+Source snapshots, binary hashes and original screenshots are recorded in
+[the baseline receipt](evidence/f16-recurring/ux-f16-baseline-acceptance.json).
+The local design catalog had no verified disclosure match; the approved native
+design and existing controls govern the refinement. Actual Save and reader
+qualification remain pending.
+
 FX-02 integration requires no production change. Two current native cases
 qualify actual transfer totals, fees, per-currency balancing, mortgage allocation
 and correction, and immutable reference snapshots distinct from bank settlement.
