@@ -3,6 +3,7 @@ package com.saldovault.app
 import android.content.Intent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.SystemBarStyle
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
@@ -19,6 +20,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -36,6 +38,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Color
@@ -202,7 +205,8 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)
     LaunchedEffect(focused,imeBottom) { if(focused&&imeBottom>0){withFrameNanos { };fieldTarget.bringIntoView()} }
     LaunchedEffect(error) { if(error!=null){withFrameNanos { };errorTarget.bringIntoView()} }
-    OutlinedTextField(value=value,onValueChange=onChange,label={Text(label)},singleLine=lines==1,minLines=lines,
+    OutlinedTextField(value=value,onValueChange=onChange,label={Text(label)},singleLine=lines==1,minLines=if(imeBottom>0)1 else lines,
+        maxLines=if(imeBottom>0&&lines>1){if(LocalConfiguration.current.screenHeightDp<480)1 else 3}else Int.MAX_VALUE,
         modifier=Modifier.fillMaxWidth().bringIntoViewRequester(fieldTarget).onFocusChanged { focused=it.isFocused }.semantics { if(error!=null)this.error(error) },textStyle=if(leftToRight)MaterialTheme.typography.bodyLarge.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr)else MaterialTheme.typography.bodyLarge,shape=RoundedCornerShape(10.dp),isError=error!=null,supportingText=if(error!=null)({Text(error,modifier=Modifier.bringIntoViewRequester(errorTarget).semantics { liveRegion=LiveRegionMode.Polite })})else null,
         keyboardOptions=KeyboardOptions(
             keyboardType=when { password->KeyboardType.Password;numeric->KeyboardType.Decimal;else->KeyboardType.Text },
@@ -239,12 +243,64 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
 }
 @Composable internal fun Editor(title:String,onClose:()->Unit,onSave:()->Unit,error:String?=null,scrollTitle:Boolean=false,content:@Composable ColumnScope.()->Unit) {
     val scroll=rememberScrollState()
-    LaunchedEffect(error,scrollTitle) { if(scrollTitle&&error!=null)scroll.scrollTo(0) }
-    val heading:@Composable ()->Unit={Column { DialogHeading(title,MaterialTheme.typography.headlineSmall);error?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite }) } }}
-    AlertDialog(properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false),modifier=Modifier.safeDrawingPadding().widthIn(max=LocalConfiguration.current.screenWidthDp.dp-48.dp).semantics { paneTitle="" },onDismissRequest=onClose,title=if(scrollTitle)null else heading,text={
-        Column(Modifier.verticalScroll(scroll),verticalArrangement=Arrangement.spacedBy(12.dp)) { if(scrollTitle)heading();content() }
-    },confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick=onSave){Text(tr("Save","حفظ"))}},dismissButton={TextButton(onClick=onClose){Text(tr("Cancel","إلغاء"))}})
+    LaunchedEffect(error) { if(error!=null)scroll.scrollTo(0) }
+    VaultDialog(onDismissRequest=onClose,scrollTitle=scrollTitle,scroll=scroll,title={
+        Column { DialogHeading(title,MaterialTheme.typography.headlineSmall);error?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite }) } }
+    },text={Column(verticalArrangement=Arrangement.spacedBy(12.dp),content=content)},dismissButton={
+        TextButton(onClick=onClose){Text(tr("Cancel","إلغاء"))}
+    },confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick=onSave){Text(tr("Save","حفظ"))}})
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable internal fun VaultDialog(onDismissRequest:()->Unit,title:@Composable ()->Unit,text:@Composable ()->Unit,confirmButton:@Composable ()->Unit,dismissButton:@Composable ()->Unit={},scrollTitle:Boolean=false,scroll:ScrollState=rememberScrollState()) {
+    val heading:@Composable ()->Unit={ProvideTextStyle(MaterialTheme.typography.headlineSmall) { CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface){title()} }}
+    val configuration=LocalConfiguration.current
+    val dialogWidth=configuration.screenWidthDp.dp-48.dp
+    val wideShort=configuration.screenHeightDp<480&&configuration.screenWidthDp>=600
+    BasicAlertDialog(properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false),modifier=Modifier.safeDrawingPadding().widthIn(min=if(wideShort)dialogWidth else 0.dp,max=dialogWidth).semantics { paneTitle="" },onDismissRequest=onDismissRequest) {
+        BoxWithConstraints {
+            val compact=maxHeight<360.dp
+            val scrollHeading=scrollTitle||compact
+            val sideActions=compact&&maxWidth>600.dp
+            Surface(shape=AlertDialogDefaults.shape,color=AlertDialogDefaults.containerColor) {
+                // Keep the editable subtree stable while the actions move beside it.
+                Layout(modifier=Modifier.padding(if(compact)4.dp else 24.dp),content={
+                    Box { if(!scrollHeading)heading() }
+                    ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
+                        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
+                            Column(Modifier.verticalScroll(scroll),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                                if(scrollHeading)heading()
+                                text()
+                            }
+                        }
+                    }
+                    FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp,Alignment.End)) {
+                        dismissButton()
+                        confirmButton()
+                    }
+                }) { children,limits->
+                    val loose=limits.copy(minWidth=0,minHeight=0)
+                    val actions=children[2].measure(loose.copy(maxWidth=if(sideActions)limits.maxWidth/2 else limits.maxWidth))
+                    val gap=(if(compact)4.dp else 16.dp).roundToPx()
+                    val bodyWidth=if(sideActions)(limits.maxWidth-actions.width-gap).coerceAtLeast(0) else limits.maxWidth
+                    val titleBudget=if(sideActions)0 else (limits.maxHeight-actions.height-gap-16.dp.roundToPx()).coerceAtLeast(0)
+                    val titleBox=children[0].measure(loose.copy(maxWidth=bodyWidth,maxHeight=titleBudget))
+                    val titleGap=if(titleBox.height>0)16.dp.roundToPx() else 0
+                    val bodyHeight=if(sideActions)limits.maxHeight else (limits.maxHeight-titleBox.height-titleGap-actions.height-gap).coerceAtLeast(0)
+                    val body=children[1].measure(loose.copy(maxWidth=bodyWidth,maxHeight=bodyHeight))
+                    val height=if(sideActions)maxOf(body.height,actions.height) else titleBox.height+titleGap+body.height+gap+actions.height
+                    val finalHeight=height.coerceIn(limits.minHeight,limits.maxHeight)
+                    layout(limits.maxWidth,finalHeight) {
+                        titleBox.placeRelative(0,0)
+                        body.placeRelative(0,titleBox.height+titleGap)
+                        actions.placeRelative(limits.maxWidth-actions.width,if(sideActions)(finalHeight-actions.height)/2 else finalHeight-actions.height)
+                    }
+                }
+            }
+        }
+    }
+}
+
 internal fun accountOptions(s:VaultState)=s.userAccounts().filter { !it.archived }.map { it.id to "${it.name} · ${it.currency}" }
 @Composable internal fun categoryOptions(s:VaultState,includeArchived:Boolean=false)=s.categoryRows().filter { includeArchived||it.archivedAt==null }.map { it.id to categoryName(it,LocalArabic.current) }
 
@@ -291,13 +347,21 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
         Text(month.format(DateTimeFormatter.ofPattern("LLLL yyyy",java.util.Locale.forLanguageTag(if(LocalArabic.current)"ar"else"en"))),style=MaterialTheme.typography.titleLarge,textAlign=TextAlign.Center,modifier=Modifier.weight(1f).testTag("records-month").semantics { heading() })
         IconButton(onClick={month=month.plusMonths(1)}) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight,tr("Next month","الشهر التالي")) }
     }
-    FlowRow(Modifier.fillMaxWidth().selectableGroup(),maxItemsInEachRow=if(LocalDensity.current.fontScale>1.2f)3 else 5) {
-        listOf("daily" to tr("Daily","يومي"),"calendar" to tr("Calendar","تقويم"),"weekly" to tr("Weekly","أسبوعي"),"monthly" to tr("Monthly","شهري"),"total" to tr("Total","الإجمالي")).forEach { (p,label)->
+    val periods=listOf("daily" to tr("Daily","يومي"),"calendar" to tr("Calendar","تقويم"),"weekly" to tr("Weekly","أسبوعي"),"monthly" to tr("Monthly","شهري"),"total" to tr("Total","الإجمالي"))
+    val textMeasurer=rememberTextMeasurer()
+    val minimumPeriodWidth=with(LocalDensity.current) {
+        (periods.maxOf { textMeasurer.measure(it.second,MaterialTheme.typography.labelMedium,softWrap=false).size.width }+2).toDp()
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val columns=minOf(if(LocalDensity.current.fontScale>1.2f)3 else 5,(maxWidth/minimumPeriodWidth).toInt().coerceAtLeast(1))
+    FlowRow(Modifier.fillMaxWidth().selectableGroup(),maxItemsInEachRow=columns) {
+        periods.forEach { (p,label)->
             Column(Modifier.weight(1f).selectable(selected=period==p,role=Role.Tab,onClick={period=p}).testTag("records-period-$p"),horizontalAlignment=Alignment.CenterHorizontally) {
                 Box(Modifier.heightIn(min=48.dp).fillMaxWidth(),contentAlignment=Alignment.Center) { Text(label,style=MaterialTheme.typography.labelMedium,textAlign=TextAlign.Center,color=if(period==p)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
                 HorizontalDivider(Modifier.padding(horizontal=8.dp),thickness=2.dp,color=if(period==p)MaterialTheme.colorScheme.primary else Color.Transparent)
             }
         }
+    }
     }
     SurfaceCard {
         val expanded=LocalDensity.current.fontScale>1.3f
@@ -317,7 +381,11 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     Field(tr("Search entries","البحث في المعاملات"),search,{search=it})
     if(period=="calendar") {
         val locale=java.util.Locale.forLanguageTag(if(LocalArabic.current)"ar"else"en")
-        val weekdayStyle=if(LocalArabic.current)java.time.format.TextStyle.NARROW else java.time.format.TextStyle.SHORT
+        val weekdayStyle=if(LocalArabic.current||LocalDensity.current.fontScale>1.6f)java.time.format.TextStyle.NARROW else java.time.format.TextStyle.SHORT
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val calendarWidth=maxOf(maxWidth,336.dp)
+        Column(Modifier.horizontalScroll(rememberScrollState())) {
+        Column(Modifier.width(calendarWidth)) {
         Row(Modifier.fillMaxWidth().padding(vertical=4.dp)) {
             DayOfWeek.values().forEach { weekday->Text(weekday.getDisplayName(weekdayStyle,locale),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,textAlign=TextAlign.Center,modifier=Modifier.weight(1f).testTag("records-weekday-${weekday.value}").semantics { contentDescription=weekday.getDisplayName(java.time.format.TextStyle.FULL,locale) }) }
         }
@@ -332,6 +400,9 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
             }
             repeat(7-week.size){Spacer(Modifier.weight(1f))}
         } }
+        }
+        }
+        }
     }
     if(period=="total")SurfaceCard { Caption(tr("Net worth · current rates","صافي الثروة · بالأسعار الحالية"));val value=s.currentValuation(main);Text(money(value.total.minor,main),fontSize=24.sp);if(!value.complete)Text(tr("Incomplete · exchange rates unavailable","غير مكتمل · أسعار الصرف غير متاحة"),color=MaterialTheme.colorScheme.error);s.latestFx()?.let { Caption(it.provider+" · "+it.effectiveAt.toString()) } }
     else {

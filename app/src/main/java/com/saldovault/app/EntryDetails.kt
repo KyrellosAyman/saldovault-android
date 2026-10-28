@@ -41,7 +41,7 @@ import kotlinx.coroutines.withContext
     val reversed=s.entries.any { it.reversesId==id }
     val accounts=s.userAccounts().map { it.id }.toSet()
     val category=s.categoryRows().firstOrNull { c->entry.postings.any { it.accountId=="${c.id}:${it.currency}" } }
-    AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest={if(unlinkId!=null)unlinkId=null else if(reversing)reversing=false else close()},title={Text(tr("Transaction details","تفاصيل المعاملة"),modifier=Modifier.semantics { heading() })},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    VaultDialog(onDismissRequest={if(unlinkId!=null)unlinkId=null else if(reversing)reversing=false else close()},title={DialogHeading(tr("Transaction details","تفاصيل المعاملة"))},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
         entry.postings.filter { it.accountId in accounts }.forEach { p->
             Text(money(p.signedMinor,p.currency,signed=true),style=MaterialTheme.typography.headlineSmall,modifier=Modifier.testTag("detail-amount-${p.accountId}"))
             Text(s.accounts.first { it.id==p.accountId }.name,style=MaterialTheme.typography.titleSmall)

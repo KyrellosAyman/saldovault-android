@@ -24,6 +24,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.TextAlign
@@ -77,13 +79,25 @@ import androidx.compose.ui.unit.sp
     MenuRow(tr("Settings","الإعدادات"),icon=R.drawable.lc_wrench,modifier=restore("settings")){open("settings")}
 }
 @Composable internal fun WalletNavigation(route:String,open:(String)->Unit) {
-    NavigationBar(containerColor=MaterialTheme.colorScheme.surface,tonalElevation=0.dp) {
-        Row(Modifier.fillMaxWidth()) {
-        val labels=listOf(tr("Records","السجل"),tr("Statistics","الإحصائيات"),tr("Accounts","الحسابات"),tr("More","المزيد"))
-        val icons=listOf(R.drawable.lc_receipt,R.drawable.lc_chart_no_axes_combined,R.drawable.lc_wallet,R.drawable.lc_receipt)
-        listOf("home","stats","accounts","more").forEachIndexed { i,key->
-            NavigationBarItem(selected=route==key||(key=="more"&&route !in listOf("home","stats","accounts")),onClick={open(key)},modifier=Modifier.testTag("nav-$key"),colors=NavigationBarItemDefaults.colors(selectedIconColor=MaterialTheme.colorScheme.primary,selectedTextColor=MaterialTheme.colorScheme.primary),icon={if(i==3)Icon(Icons.Default.Menu,null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))else Icon(painterResource(icons[i]),null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))},label={Text(labels[i],style=MaterialTheme.typography.labelSmall,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().testTag("nav-label-$key"))})
-        }
+    val labels=listOf(tr("Records","السجل"),tr("Statistics","الإحصائيات"),tr("Accounts","الحسابات"),tr("More","المزيد"))
+    val icons=listOf(R.drawable.lc_receipt,R.drawable.lc_chart_no_axes_combined,R.drawable.lc_wallet,R.drawable.lc_receipt)
+    val measurer=rememberTextMeasurer()
+    val minimumLabelWidth=with(LocalDensity.current) {
+        (labels.maxOf { measurer.measure(it,MaterialTheme.typography.labelSmall,softWrap=false).size.width }+2).toDp()
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns=if(maxWidth/4>=minimumLabelWidth)4 else 2
+        NavigationBar(containerColor=MaterialTheme.colorScheme.surface,tonalElevation=0.dp) {
+            Column {
+                (0..3).toList().chunked(columns).forEach { row->
+                    Row(Modifier.fillMaxWidth()) {
+                        row.forEach { i->
+                            val key=listOf("home","stats","accounts","more")[i]
+                            NavigationBarItem(selected=route==key||(key=="more"&&route !in listOf("home","stats","accounts")),onClick={open(key)},modifier=Modifier.testTag("nav-$key"),colors=NavigationBarItemDefaults.colors(selectedIconColor=MaterialTheme.colorScheme.primary,selectedTextColor=MaterialTheme.colorScheme.primary),icon={if(i==3)Icon(Icons.Default.Menu,null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))else Icon(painterResource(icons[i]),null,modifier=Modifier.size(21.dp).testTag("nav-icon-$key"))},label={Text(labels[i],style=MaterialTheme.typography.labelSmall,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth().testTag("nav-label-$key"))})
+                        }
+                    }
+                }
+            }
         }
     }
 }

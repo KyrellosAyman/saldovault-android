@@ -31,7 +31,7 @@ internal fun timeZoneLabel(zone:ZoneId,arabic:Boolean):String =
     var open by remember { mutableStateOf(false) };var query by remember { mutableStateOf("") }
     val title=tr("Home time zone","المنطقة الزمنية الأساسية")
     MenuRow(title,value=options.first { it.first==value.id }.second){query="";open=true}
-    if(open)AlertDialog(modifier=Modifier.safeDrawingPadding(),onDismissRequest={open=false},title={Text(title,modifier=Modifier.semantics { heading() })},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    if(open)VaultDialog(onDismissRequest={open=false},title={DialogHeading(title)},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Field(tr("Find a city","ابحث عن مدينة"),query,{query=it})
         val shown=options.filter { it.second.contains(query,ignoreCase=true)||it.first.contains(query,ignoreCase=true) }
         if(shown.isEmpty())Text(tr("No matching cities","لا توجد مدن مطابقة"))

@@ -50,9 +50,9 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T03:23:34+03:00",
+  "updatedAt": "2026-10-28T06:29:02+03:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "F03 / A11Y-02: measure real system text scaling and48dp targets",
+  "working": "F03 / A11Y-02: verify adaptive keyboard layouts and remaining font/viewport matrix",
   "currentTicket": "A11Y-02",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
@@ -1727,7 +1727,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F03",
       "name": "Accessibility, themes and typography",
-      "implementation": "Accessibility audit verified; scaling in progress",
+      "implementation": "Accessibility audit verified; adaptive scaling and keyboard layouts in progress",
       "code": "app/src/main/java/com/saldovault/app/Ui.kt",
       "summary": "Black with restrained gold, premium light surfaces, readable category accents, bundled fonts and usable controls.",
       "tickets": [
@@ -1866,22 +1866,57 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "id": "A11Y-02.1",
               "status": "active",
               "check": "Survey normal/140%/200% text at compact width and landscape; record every clipping or overlap",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/font-normal54.json",
+                "docs/evidence/accessibility/font-normal54-layout.json",
+                "docs/evidence/accessibility/font-normal54-preview/guard-visiblePageTextAndTouchTargetsFit-1.json",
+                "docs/evidence/accessibility/font-control58/result.json",
+                "docs/evidence/accessibility/font-control58/calibration.json",
+                "docs/evidence/accessibility/font-large59/result.json",
+                "docs/evidence/accessibility/font-large59/page-layout.json",
+                "docs/evidence/accessibility/font-double62/result.json",
+                "docs/evidence/accessibility/calendar-compact64/result.json",
+                "docs/evidence/accessibility/calendar-compact64/calendar-touch.json",
+                "docs/evidence/accessibility/calendar-compact75/result.json",
+                "docs/evidence/accessibility/calendar-compact75/calendar-touch.json",
+                "docs/evidence/accessibility/whole-label-compact73/result.json",
+                "docs/evidence/accessibility/whole-label-compact79/result.json",
+                "docs/evidence/accessibility/layout-compact80/result.json",
+                "docs/evidence/accessibility/layout-compact80/page-layout.json"
+              ]
             },
             {
               "id": "A11Y-02.2",
-              "status": "queued",
+              "status": "active",
               "check": "Open each editor with the keyboard; verify focused field and primary/cancel actions remain reachable",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/editor-double65/result.json",
+                "docs/evidence/accessibility/editor-double65/editor-layout.json",
+                "docs/evidence/accessibility/editor-compact83/result.json",
+                "docs/evidence/accessibility/editor-compact83/editor-last-observation.txt",
+                "docs/evidence/accessibility/editor-landscape84/result.json",
+                "docs/evidence/accessibility/editor-landscape92/result.json",
+                "docs/evidence/accessibility/editor-landscape92/editor-last-observation.txt"
+              ]
             },
             {
               "id": "A11Y-02.3",
-              "status": "queued",
+              "status": "active",
               "check": "Measure actual 48dp touch bounds and verify scrolling without disabling font scaling",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/calendar-compact75/result.json"
+              ]
             }
           ],
-          "note": "Real system-font and viewport measurement starts from the verified A11Y-01 candidate51. The strengthened probe compiles but has not yet run; no scaling/touch acceptance."
+          "note": "105 passes13 main editor types/180 fields;114 passes seven nested branches in EN/AR dark/light at200% landscape after fixing Account rename/card settings and icon-search clipping. Strict full-field/native48dp action bounds, OS Cancel while IME remains open, wallet441e8bce and device restoration pass. Inline/expanded page fields and remaining font/viewport matrix remain active; no full-ticket acceptance yet.",
+          "evidence": [
+            "docs/evidence/accessibility/editor-landscape105/result.json",
+            "docs/evidence/accessibility/editor-landscape105/editor-layout.json",
+            "docs/evidence/accessibility/nested-landscape107/result.json",
+            "docs/evidence/accessibility/nested-landscape112/result.json",
+            "docs/evidence/accessibility/nested-landscape114/result.json",
+            "docs/evidence/accessibility/nested-landscape114/editor-layout.json"
+          ]
         },
         {
           "id": "A11Y-03",
