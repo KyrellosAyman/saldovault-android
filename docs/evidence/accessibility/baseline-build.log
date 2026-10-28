@@ -1,0 +1,200 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.13/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:prepareArabicSpeech
+> Task :app:prepareBundledSpeech
+> Task :app:prepareMoonshineRuntime
+> Task :app:preBuild
+> Task :app:preDebugBuild
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:compileKotlin
+> Task :core:compileJava NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateDebugBuildConfig
+> Task :app:checkDebugAarMetadata
+> Task :app:processDebugNavigationResources
+> Task :app:compileDebugNavigationResources
+> Task :app:generateDebugResValues
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:mergeDebugResources
+> Task :app:packageDebugResources
+> Task :app:parseDebugLocalResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+> Task :app:kaptGenerateStubsDebugKotlin
+> Task :app:kaptDebugKotlin
+
+> Task :app:compileDebugKotlin
+w: file:///D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/app/src/main/java/com/saldovault/app/Editors.kt:193:46 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/app/src/main/java/com/saldovault/app/integration/Networking.kt:31:64 Condition is always 'true'.
+
+> Task :app:javaPreCompileDebug
+> Task :app:compileDebugJavaWithJavac
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:processDebugJavaRes
+> Task :app:mergeDebugJavaResource
+> Task :app:checkDebugDuplicateClasses
+> Task :app:mergeExtDexDebug
+> Task :app:mergeLibDexDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:configureCMakeDebug[arm64-v8a]
+> Task :app:buildCMakeDebug[arm64-v8a][moonshine-jni,vaultwhisper] FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:buildCMakeDebug[arm64-v8a][moonshine-jni,vaultwhisper]'.
+> com.android.ide.common.process.ProcessException: ninja: Entering directory `D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\app\.cxx\Debug\3k5x2845\arm64-v8a'
+  [0/2] Re-checking globbed directories...
+  [1/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o
+  [2/360] Building C object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-alloc.c.o
+  [3/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled-kernel.cpp.o
+  [4/360] Creating directories for 'vulkan-shaders-gen'
+  [5/360] Building C object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o
+  [6/360] Building C object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o
+  [7/360] No download step for 'vulkan-shaders-gen'
+  [8/360] Building C object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/ggml.c.o
+  [9/360] No update step for 'vulkan-shaders-gen'
+  [10/360] Building C object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/arm/quants.c.o
+  [11/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-threading.cpp.o
+  [12/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/ggml.cpp.o
+  [13/360] No patch step for 'vulkan-shaders-gen'
+  [14/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o
+  [15/360] Building C object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-quants.c.o
+  [16/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled.cpp.o
+  [17/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o
+  [18/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o
+  [19/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o
+  [20/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o
+  [21/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-opt.cpp.o
+  [22/360] Building CXX object CMakeFiles/moonshine-jni.dir/e1ff1e5b7fac7a7cc6b575b97db77191/accessibility-themes-typography/third_party/moonshine-jni/moonshine-jni.cpp.o
+  [23/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o
+  [24/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-backend.cpp.o
+  [25/360] Linking CXX shared library D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\app\build\intermediates\cxx\Debug\3k5x2845\obj\arm64-v8a\libmoonshine-jni.so
+  [26/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/arm/repack.cpp.o
+  [27/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o
+  [28/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/ggml-backend-meta.cpp.o
+  [29/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o
+  [30/360] Performing configure step for 'vulkan-shaders-gen'
+  FAILED: whisper-build/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-stamp/vulkan-shaders-gen-configure D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-stamp/vulkan-shaders-gen-configure 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan\vulkan-shaders-gen-prefix\src\vulkan-shaders-gen-build && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -DCMAKE_INSTALL_PREFIX=D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/app/.cxx/Debug/3k5x2845/arm64-v8a/Debug -DCMAKE_INSTALL_BINDIR=. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_TOOLCHAIN_FILE=D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/app/.cxx/Debug/3k5x2845/arm64-v8a/vault-shader-host.cmake -GNinja D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E touch D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-stamp/vulkan-shaders-gen-configure"
+  -- The C compiler identification is GNU 14.2.0
+  -- The CXX compiler identification is unknown
+  -- Detecting C compiler ABI info
+  CMake Warning in D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-build/CMakeFiles/CMakeTmp/CMakeLists.txt:
+    The object file directory
+  
+      D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-build/CMakeFiles/CMakeTmp/CMakeFiles/cmTC_ce58d.dir/./
+  
+    has 243 characters.  The maximum full path to an object file is 250
+    characters (see CMAKE_OBJECT_PATH_MAX).  Object file
+  
+      CMakeCCompilerABI.c.obj
+  
+    cannot be safely placed under this directory.  The build may not work
+    correctly.
+  
+  
+  -- Detecting C compiler ABI info - done
+  -- Check for working C compiler: D:/_Personal_Apps/SaldoVault/toolchains/winlibs14/mingw64/bin/gcc.exe - skipped
+  -- Detecting C compile features
+  -- Detecting C compile features - done
+  -- Detecting CXX compiler ABI info
+  CMake Warning in D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-build/CMakeFiles/CMakeTmp/CMakeLists.txt:
+    The object file directory
+  
+      D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-build/CMakeFiles/CMakeTmp/CMakeFiles/cmTC_e7c9a.dir/./
+  
+    has 243 characters.  The maximum full path to an object file is 250
+    characters (see CMAKE_OBJECT_PATH_MAX).  Object file
+  
+      CMakeCXXCompilerABI.cpp.obj
+  
+    cannot be safely placed under this directory.  The build may not work
+    correctly.
+  
+  
+  -- Detecting CXX compiler ABI info - done
+  -- Check for working CXX compiler: D:/_Personal_Apps/SaldoVault/toolchains/winlibs14/mingw64/bin/c++.exe - skipped
+  -- Detecting CXX compile features
+  -- Detecting CXX compile features - done
+  -- Looking for pthread.h
+  CMake Warning in D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-build/CMakeFiles/CMakeTmp/CMakeLists.txt:
+    The object file directory
+  
+      D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-build/CMakeFiles/CMakeTmp/CMakeFiles/cmTC_b71ee.dir/./
+  
+    has 243 characters.  The maximum full path to an object file is 250
+    characters (see CMAKE_OBJECT_PATH_MAX).  Object file
+  
+      CheckIncludeFile.c.obj
+  
+    cannot be safely placed under this directory.  The build may not work
+    correctly.
+  
+  
+  -- Looking for pthread.h - found
+  -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+  CMake Warning in D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-build/CMakeFiles/CMakeTmp/CMakeLists.txt:
+    The object file directory
+  
+      D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-build/CMakeFiles/CMakeTmp/CMakeFiles/cmTC_c8d66.dir/./
+  
+    has 243 characters.  The maximum full path to an object file is 250
+    characters (see CMAKE_OBJECT_PATH_MAX).  Object file
+  
+      src.c.obj
+  
+    cannot be safely placed under this directory.  The build may not work
+    correctly.
+  
+  
+  -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+  -- Found Threads: TRUE  
+  CMake Error at CMakeLists.txt:42 (target_compile_features):
+    target_compile_features no known features for CXX compiler
+  
+    ""
+  
+    version .
+  
+  
+  -- Configuring incomplete, errors occurred!
+  See also "D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-build/CMakeFiles/CMakeOutput.log".
+  See also "D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-build/CMakeFiles/CMakeError.log".
+  [31/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-base.dir/gguf.cpp.o
+  [32/360] Building CXX object whisper-build/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o
+  ninja: build stopped: subcommand failed.
+  
+  C++ build system [build] failed while executing:
+      @echo off
+      "C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\cmake\\3.22.1\\bin\\ninja.exe" ^
+        -C ^
+        "D:\\_Personal_Apps\\SaldoVault\\worktrees\\accessibility-themes-typography\\app\\.cxx\\Debug\\3k5x2845\\arm64-v8a" ^
+        moonshine-jni ^
+        vaultwhisper
+    from D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\app
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 2m 16s
+40 actionable tasks: 40 executed

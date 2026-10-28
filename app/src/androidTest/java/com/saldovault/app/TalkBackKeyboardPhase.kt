@@ -36,13 +36,13 @@ class TalkBackKeyboardPhase {
     private lateinit var automation:UiAutomation
     private val runId=InstrumentationRegistry.getArguments().getString("qaRunId")?:java.util.UUID.randomUUID().toString()
     private var keySequence=0
-    private fun waitFor(message:String,condition:()->Boolean) {
-        val deadline=SystemClock.uptimeMillis()+30000
+    private fun waitFor(message:String,timeoutMs:Long=30000,condition:()->Boolean) {
+        val deadline=SystemClock.uptimeMillis()+timeoutMs
         while(SystemClock.uptimeMillis()<deadline){if(condition())return;SystemClock.sleep(100)}
         val nodes=org.json.JSONArray()
         fun record(node:AccessibilityNodeInfo?) {
             if(node==null)return
-            nodes.put(org.json.JSONObject().put("package",node.packageName).put("text",node.text).put("description",node.contentDescription).put("clickable",node.isClickable).put("checkable",node.isCheckable).put("visible",node.isVisibleToUser).put("focused",node.isAccessibilityFocused).put("stateDescription",node.stateDescription).put("heading",node.isHeading).put("role",node.className).put("inputFocused",node.isFocused))
+            nodes.put(org.json.JSONObject().put("package",node.packageName).put("text",node.text).put("description",node.contentDescription).put("hint",node.hintText).put("editable",node.isEditable).put("windowId",node.windowId).put("clickable",node.isClickable).put("checkable",node.isCheckable).put("visible",node.isVisibleToUser).put("focused",node.isAccessibilityFocused).put("stateDescription",node.stateDescription).put("heading",node.isHeading).put("role",node.className).put("inputFocused",node.isFocused).put("native",node.toString()).put("paneTitle",node.paneTitle))
             for(i in 0 until node.childCount)record(node.getChild(i))
         }
         record(automation.rootInActiveWindow)
@@ -62,7 +62,7 @@ class TalkBackKeyboardPhase {
         val request=org.json.JSONObject().put("runId",runId).put("sequence",sequence).put("key",key).put("control",control)
         java.io.File(context.filesDir,"qa03-key-request.json").writeText(request.toString())
         // Android's UiAutomation key injection bypasses TalkBack's input filter; the host uses evdev.
-        waitFor("Host keyboard acknowledgement missing: $sequence") {
+        waitFor("Host keyboard acknowledgement missing: $sequence",45000) {
             runCatching {
                 val ack=org.json.JSONObject(java.io.File(context.filesDir,"qa03-key-ack.json").readText())
                 ack.getString("runId")==runId&&ack.getInt("sequence")==sequence&&ack.getInt("key")==key
@@ -79,6 +79,354 @@ class TalkBackKeyboardPhase {
             waitFor("Accessibility Suite notification prompt remained") { find(automation.rootInActiveWindow){it.viewIdResourceName?.endsWith("/permission_message")==true}?.text?.contains("Android Accessibility Suite")!=true }
         }
     }
+    @Test fun allMainPagesHaveNamedKeyboardRoutesInFourModes()=auditMainPages(false)
+    @Test fun moreBackRestoresReaderFocusInFourModes()=auditMainPages(true)
+    @Test fun ratesBodyAndBackUseActualReaderInFourModes()=auditMainPages(false,ratesOnly=true)
+    @Test fun nestedDialogReaderFocusReturnsInFourModes()=auditMainPages(false,true)
+    @Test fun secondaryDialogReaderFocusReturnsInFourModes()=auditMainPages(false,true,true)
+    private fun auditMainPages(focusOnly:Boolean,dialogsOnly:Boolean=false,secondaryDialogs:Boolean=false,ratesOnly:Boolean=false) {
+        check(Build.HARDWARE in listOf("ranchu", "goldfish"))
+        check(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
+        automation = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+        waitFor("Enable installed TalkBack") {
+            context.getSystemService(AccessibilityManager::class.java)
+                .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN)
+                .any { it.id.startsWith("com.google.android.marvin.talkback/") }
+        }
+        dismissSuiteNotificationPrompt()
+        runBlocking {
+            kotlinx.coroutines.withTimeout(20000) { (context.applicationContext as VaultApp).scope.coroutineContext[kotlinx.coroutines.Job]!!.children.toList().forEach { it.join() } }
+            repo.seed()
+        }
+        val before = runBlocking { repo.fingerprint() }
+        val ledger=runBlocking { repo.snapshot() }
+        check(ledger.userAccounts().map { it.id }.toSet()==setOf("survey-egp","survey-eur"))
+        check(ledger.entries.map { it.idempotencyKey }.toSet()==setOf("opening:survey-egp","opening:survey-eur","survey-lunch-v1"))
+        check(ledger.balance("survey-egp")==96500L&&ledger.balance("survey-eur")==10000L)
+        val keys = listOf("language", "theme", "privacyScreen", "appLock")
+        val settings = runBlocking { keys.associateWith { repo.dao.document("setting:$it") } }
+        val budgetId=if(secondaryDialogs)"a11y-reader-budget:$runId" else null
+        if(budgetId!=null)check(runBlocking { repo.dao.document(budgetId) }==null&&ledger.docs("budgets").isEmpty())
+        var createdBudget=false
+        val fxId=if(ratesOnly)"a11y-reader-fx:$runId"else null
+        if(fxId!=null)check(runBlocking { repo.dao.document(fxId) }==null)
+        val preimage=JSONObject().put("fingerprint",before)
+            .put("ownedBudgetId",budgetId)
+            .put("accounts",org.json.JSONArray(ledger.accounts.sortedBy { it.id }.map { a->JSONObject()
+                .put("id",a.id).put("name",a.name).put("currency",a.currency).put("type",a.type).put("archived",a.archived) }))
+            .put("entries",org.json.JSONArray(ledger.entries.sortedBy { it.id }.map { JsonCodec.entry(it) }))
+            .put("rows",org.json.JSONArray(keys.map { key->
+            val row=settings[key]
+            JSONObject().put("key",key).put("row",if(row==null)JSONObject.NULL else JSONObject()
+                .put("id",row.id).put("kind",row.kind).put("payload",row.payload).put("updatedAt",row.updatedAt))
+        }))
+        java.io.File(context.filesDir,"qa03-$runId-preimage.json").writeText(preimage.toString(2))
+        val results = org.json.JSONArray()
+        val nativeEvents=mutableListOf<JSONObject>()
+        val searchDirections=org.json.JSONArray()
+        var droppedEvents=0
+        var scenario: ActivityScenario<MainActivity>? = null
+        fun named(node: AccessibilityNodeInfo?, label: String) = find(node) {
+            it.text?.toString() == label || it.contentDescription?.toString() == label || it.hintText?.toString()==label
+        } != null
+        fun menuNamed(node: AccessibilityNodeInfo?,label:String)=find(node){it.text?.toString()==label}!=null
+        fun advance(key:Int) {
+            val previous=focus()
+            automation.executeAndWaitForEvent({alt(key)}, {
+                it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&
+                    it.packageName?.toString()==context.packageName&&
+                    it.source?.let { source->source!=previous&&source==focus() }==true
+            },5000)
+        }
+        fun keyboardTo(label: String,textOnly:Boolean=false) {
+            fun target()=focus()?.let { it.isClickable && if(textOnly)menuNamed(it,label)else named(it,label) }==true
+            alt(KeyEvent.KEYCODE_DPAD_LEFT, control = true)
+            waitFor("Reader initial focus missing") { focus() != null }
+            var moves = 0
+            var backwards=false
+            while (!target() && moves++ < 100) {
+                val node=focus()
+                val window=automation.rootInActiveWindow?.window?.title?.toString()
+                // Jump-first preserves a scrolled viewport; walk back from its last navigation item.
+                if(!backwards&&window in listOf("More","المزيد")&&node?.isSelected==true&&node.isVisibleToUser&&
+                    (named(node,"More")||named(node,"المزيد"))) {
+                    backwards=true
+                    searchDirections.put(JSONObject().put("target",label).put("window",window)
+                        .put("direction","previous").put("afterSequence",keySequence).put("from",node.toString()))
+                }
+                advance(if(backwards)KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT)
+            }
+            check(target()) { "Keyboard did not reach $label" }
+        }
+        fun click(label: String,textOnly:Boolean=false) { keyboardTo(label,textOnly); alt(KeyEvent.KEYCODE_ENTER) }
+        fun readPage(page:String,more:String):org.json.JSONArray {
+            alt(KeyEvent.KEYCODE_DPAD_LEFT,control=true)
+            automation.waitForIdle(100,5000)
+            waitFor("Reader focus unavailable on $page") { focus()?.isVisibleToUser==true }
+            val trace=org.json.JSONArray()
+            repeat(160) {
+                val node=checkNotNull(focus())
+                check(node.packageName?.toString()==context.packageName) { "Reader left app on $page" }
+                val bounds=android.graphics.Rect();node.getBoundsInScreen(bounds)
+                if(node.isClickable)check(find(node){
+                    (it.text?.toString().orEmpty()+it.contentDescription?.toString().orEmpty()+it.hintText?.toString().orEmpty()).any(Char::isLetterOrDigit)
+                }!=null) { "Unnamed reader action on $page: $node" }
+                trace.put(JSONObject().put("text",node.text).put("description",node.contentDescription).put("hint",node.hintText)
+                    .put("class",node.className).put("role",androidx.core.view.accessibility.AccessibilityNodeInfoCompat.wrap(node).roleDescription)
+                    .put("heading",node.isHeading).put("enabled",node.isEnabled).put("checkable",node.isCheckable)
+                    .put("checked",node.isChecked).put("selected",node.isSelected).put("state",node.stateDescription)
+                    .put("error",node.error).put("bounds",bounds.flattenToString()).put("native",node.toString()))
+                if(!node.isHeading&&named(node,more)) {
+                    check(trace.length()>3) { "Reader skipped the page body: $page" }
+                    return trace
+                }
+                advance(KeyEvent.KEYCODE_DPAD_RIGHT)
+            }
+            error("Reader did not traverse $page to its final navigation tab")
+        }
+        try {
+            if(fxId!=null)runBlocking {
+                val now=java.time.Instant.now()
+                val quote=FxSnapshot(fxId,"Accessibility integration fixture",now,now,null,mapOf(
+                    Currency.USD to java.math.BigDecimal.ONE,Currency.EGP to java.math.BigDecimal("50"),Currency.EUR to java.math.BigDecimal("0.92")))
+                repo.dao.document(com.saldovault.app.data.DocumentRow(fxId,"fx",JsonCodec.fx(quote).toString()))
+            }
+            if(budgetId!=null)runBlocking {
+                com.saldovault.app.integration.SavingsPlans(repo).budget(budgetId,"Accessibility reader budget",Money(100000,Currency.EGP),"survey-egp","food")
+                createdBudget=true
+            }
+            automation.serviceInfo=automation.serviceInfo.apply { flags=flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
+            automation.setOnAccessibilityEventListener { event->
+                if(event.packageName?.toString()==context.packageName&&event.eventType in listOf(
+                    AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED)) {
+                    val source=event.source
+                    synchronized(nativeEvents) {
+                        if(nativeEvents.size<5000)nativeEvents.add(JSONObject().put("time",event.eventTime)
+                            .put("type",event.eventType).put("contentChanges",event.contentChangeTypes)
+                            .put("windowId",event.windowId).put("text",event.text.toString())
+                            .put("windowTitle",source?.window?.title).put("paneTitle",source?.paneTitle)
+                            .put("source",source?.toString()))else droppedEvents++
+                    }
+                }
+            }
+            runBlocking { repo.setting("privacyScreen", "false"); repo.setting("appLock", "false") }
+            scenario = ActivityScenario.launch(MainActivity::class.java)
+            waitFor("Main app window missing") { automation.rootInActiveWindow?.packageName?.toString() == context.packageName }
+            for (ar in listOf(false, true)) for (theme in listOf("dark", "light")) {
+                runBlocking { repo.setting("language", if (ar) "ar" else "en"); repo.setting("theme", theme) }
+                waitFor("Requested reader mode not observed") {
+                    var ready=false
+                    checkNotNull(scenario).onActivity {
+                        val state=androidx.lifecycle.ViewModelProvider(it)[VaultModel::class.java].state.value
+                        ready=state?.setting("language","en")==if(ar)"ar"else"en"
+                        ready=ready&&state?.setting("theme","dark")==theme
+                    }
+                    ready
+                }
+                val more = if (ar) "المزيد" else "More"
+                waitFor("Localized navigation missing") { named(automation.rootInActiveWindow, more) }
+                val pages = org.json.JSONArray()
+                waitFor("More setup state unavailable") {
+                    if(automation.rootInActiveWindow?.window?.title?.toString()==more)true
+                    else { find(automation.rootInActiveWindow){it.isClickable&&named(it,more)}?.performAction(AccessibilityNodeInfo.ACTION_CLICK);false }
+                }
+                for ((en, arabic) in listOf("Voice diary" to "اليومية الصوتية", "Review inbox" to "مراجعة المعاملات",
+                    "Read-only bank messages" to "رسائل البنك للقراءة فقط", "Recurring expenses" to "المصروفات المتكررة",
+                    "Categories & icons" to "الفئات والأيقونات", "Budgets" to "الميزانيات", "Savings goals" to "أهداف الادخار",
+                    "Currencies & rates" to "العملات وأسعار الصرف", "Backup & restore" to "النسخ والاستعادة",
+                    "Corrections & history" to "التصحيح والتاريخ", "Settings" to "الإعدادات").filter { !dialogsOnly&&(!focusOnly||it.first in listOf("Voice diary","Settings"))&&(!ratesOnly||it.first=="Currencies & rates") }) {
+                    val label = if (ar) arabic else en
+                    keyboardTo(label,textOnly=true)
+                    val opener=focus()?.toString()
+                    alt(KeyEvent.KEYCODE_ENTER)
+                    val back = if (ar) "رجوع" else "Back"
+                    waitFor("Page did not open: $label") { named(automation.rootInActiveWindow, back) }
+                    val nodes = org.json.JSONArray()
+                    fun record(node: AccessibilityNodeInfo?) {
+                        if (node == null) return
+                        if (node.isVisibleToUser) {
+                            val bounds = android.graphics.Rect(); node.getBoundsInScreen(bounds)
+                            nodes.put(JSONObject().put("text", node.text).put("description", node.contentDescription).put("hint",node.hintText)
+                                .put("role", node.className).put("heading", node.isHeading).put("clickable", node.isClickable)
+                                .put("enabled", node.isEnabled).put("checked", node.isChecked).put("selected", node.isSelected)
+                                .put("bounds", bounds.flattenToString()))
+                            if (node.isClickable) check(find(node) {
+                                (it.text?.toString().orEmpty() + it.contentDescription?.toString().orEmpty()+it.hintText?.toString().orEmpty()).any(Char::isLetterOrDigit)
+                            } != null) { "Unnamed action on $label: $node" }
+                        }
+                        for (i in 0 until node.childCount) record(node.getChild(i))
+                    }
+                    record(automation.rootInActiveWindow)
+                    pages.put(JSONObject().put("page", en).put("opener",opener).put("nodes", nodes))
+                    if(!focusOnly)pages.getJSONObject(pages.length()-1).put("readerTrace",readPage(en,more))
+                    java.io.File(context.filesDir, "qa03-$runId-focus.json").writeText(pages.toString(2))
+                    click(back)
+                    waitFor("Back did not return to More") { automation.rootInActiveWindow?.window?.title?.toString()==more }
+                    waitFor("TalkBack did not return focus to $label") { menuNamed(focus(), label) }
+                    val restored = menuNamed(focus(), label)
+                    pages.getJSONObject(pages.length() - 1).put("focusReturnedToOpener", restored).put("returnFocus", focus()?.toString())
+                    java.io.File(context.filesDir, "qa03-$runId-focus.json").writeText(pages.toString(2))
+                    check(restored) { "TalkBack did not return focus to $label" }
+                    val imageName="qa03-$runId-focus-${if(ar)"ar"else"en"}-$theme-${en.lowercase().replace(Regex("[^a-z0-9]+"),"-")}.png"
+                    val image=checkNotNull(automation.takeScreenshot()) { "Native focus screenshot unavailable" }
+                    try { java.io.File(context.filesDir,imageName).outputStream().use {
+                        check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it))
+                    } }finally { image.recycle() }
+                    pages.getJSONObject(pages.length()-1).put("focusImage",imageName)
+                    java.io.File(context.filesDir,"qa03-$runId-focus.json").writeText(pages.toString(2))
+                }
+                val primaryPages=org.json.JSONArray()
+                if(!focusOnly&&!dialogsOnly&&!ratesOnly)for (pair in listOf("Records" to "السجل", "Statistics" to "الإحصائيات", "Accounts" to "الحسابات", "More" to "المزيد")) {
+                    val label=if(ar)pair.second else pair.first
+                    click(label)
+                    waitFor("Selected tab state missing: $label") { find(automation.rootInActiveWindow){it.isSelected&&named(it,label)}!=null }
+                    val selected=checkNotNull(find(automation.rootInActiveWindow){it.isSelected&&named(it,label)}).toString()
+                    primaryPages.put(JSONObject().put("page",pair.first).put("selectedTabObserved",true)
+                        .put("selectionNode",selected).put("readerTrace",readPage(pair.first,more)))
+                }
+                val dialogs=org.json.JSONArray()
+                if(!focusOnly&&!secondaryDialogs&&!ratesOnly) {
+                    click(if(ar)"الحسابات"else"Accounts")
+                    val add=if(ar)"إضافة حساب"else"Add account"
+                    click(add)
+                    waitFor("Account editor heading missing") { find(automation.rootInActiveWindow){
+                        it.isHeading&&it.text?.toString()==if(ar)"حساب جديد"else"New account"
+                    }!=null }
+                    val editorWindow=checkNotNull(automation.rootInActiveWindow).windowId
+                    val currency=if(ar)"العملة"else"Currency"
+                    keyboardTo(currency)
+                    val anchorBefore=checkNotNull(focus())
+                    check(anchorBefore.contentDescription?.toString()==currency&&anchorBefore.stateDescription?.toString()=="EGP") {
+                        "Currency anchor did not expose its stable label and current state: $anchorBefore"
+                    }
+                    val choiceBefore=anchorBefore.toString()
+                    alt(KeyEvent.KEYCODE_ENTER)
+                    waitFor("Currency selection role/state missing") { find(automation.rootInActiveWindow){
+                        it.isCheckable&&it.isChecked&&named(it,"EGP")
+                    }!=null }
+                    click("EUR")
+                    waitFor("Nested currency choice did not restore its opener") {
+                        automation.rootInActiveWindow?.windowId==editorWindow&&focus()?.contentDescription?.toString()==currency&&focus()?.stateDescription?.toString()=="EUR"
+                    }
+                    val choiceReturn=focus()?.toString()
+                    click(if(ar)"إلغاء"else"Cancel")
+                    waitFor("Editor cancellation did not restore Add account") { named(focus(),add) }
+                    dialogs.put(JSONObject().put("editor","Account").put("selectedRadioRoleAndState",true)
+                        .put("stableLabel",currency).put("stateBefore","EGP").put("stateAfter","EUR").put("anchorBefore",choiceBefore)
+                        .put("currencyChangedInDraftTo","EUR").put("nestedFocusReturned",true).put("nestedReturn",choiceReturn)
+                        .put("cancelFocusReturned",true).put("cancelReturn",focus()?.toString()))
+                }
+                val secondary=org.json.JSONArray()
+                if(secondaryDialogs) {
+                    val back=if(ar)"رجوع"else"Back"
+                    val close=if(ar)"إغلاق"else"Close"
+                    click(if(ar)"الميزانيات"else"Budgets")
+                    val history=if(ar)"تاريخ الميزانية والرسم"else"Budget history & graph"
+                    click(history)
+                    waitFor("Budget detail heading missing") { find(automation.rootInActiveWindow){it.isHeading&&it.text?.toString()=="Accessibility reader budget"}!=null }
+                    val budgetWindow=checkNotNull(automation.rootInActiveWindow).windowId
+                    val month=if(ar)"الشهر"else"Month"
+                    click(month)
+                    val currentMonth=java.time.YearMonth.now(ledger.homeZone()).toString()
+                    waitFor("Current budget month lacks checked radio state") { find(automation.rootInActiveWindow){it.isCheckable&&it.isChecked&&named(it,currentMonth)}!=null }
+                    click(close)
+                    waitFor("Month dismissal did not restore the budget opener") {
+                        automation.rootInActiveWindow?.windowId==budgetWindow&&focus()?.contentDescription?.toString()==month&&focus()?.stateDescription?.toString()==currentMonth
+                    }
+                    val monthReturn=focus()?.toString()
+                    click(if(ar)"تم"else"Done")
+                    waitFor("Budget dismissal did not restore history action") { named(focus(),history) }
+                    secondary.put(JSONObject().put("surface","Budget month").put("radioStateVerified",true)
+                        .put("nestedFocusReturned",true).put("nestedReturn",monthReturn).put("parentFocusReturned",true).put("parentReturn",focus()?.toString()))
+                    click(back)
+                    waitFor("Budget Back did not return to More") { automation.rootInActiveWindow?.window?.title?.toString()==more }
+                    click(if(ar)"الفئات والأيقونات"else"Categories & icons")
+                    val newCategory=if(ar)"فئة جديدة"else"New category"
+                    val chooseIcon=if(ar)"اختر أيقونة"else"Choose an icon"
+                    click(newCategory);click(chooseIcon)
+                    val search=if(ar)"ابحث بالعربية أو الإنجليزية"else"Search in Arabic or English"
+                    val iconWindow=checkNotNull(automation.rootInActiveWindow).windowId
+                    keyboardTo(search)
+                    val searchNode=checkNotNull(find(focus()){it.isEditable}) { "Named icon search did not expose an editable field" }
+                    alt(KeyEvent.KEYCODE_ENTER)
+                    waitFor("Icon search input did not gain input focus") {
+                        automation.rootInActiveWindow?.windowId==iconWindow&&searchNode.refresh()&&searchNode.isEditable&&searchNode.isFocused
+                    }
+                    android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input text Wallet")).use { it.readBytes() }
+                    waitFor("Real icon search text missing") { searchNode.refresh()&&searchNode.text?.toString()=="Wallet" }
+                    val emoji=if(ar)"أو اختر رمزاً تعبيرياً"else"Or choose an emoji"
+                    click(emoji)
+                    waitFor("Emoji choices lack unselected radio states") { find(automation.rootInActiveWindow){it.isCheckable&&!it.isChecked}!=null }
+                    click(close)
+                    waitFor("Emoji dismissal did not restore its icon-picker opener") {
+                        automation.rootInActiveWindow?.windowId==iconWindow&&focus()?.contentDescription?.toString()==emoji
+                    }
+                    val emojiReturn=focus()?.toString()
+                    click(close)
+                    waitFor("Icon-picker dismissal did not restore Choose an icon") { named(focus(),chooseIcon) }
+                    val iconReturn=focus()?.toString()
+                    click(if(ar)"إلغاء"else"Cancel")
+                    waitFor("Category cancellation did not restore New category") { named(focus(),newCategory) }
+                    secondary.put(JSONObject().put("surface","Category emoji").put("radioStateVerified",true)
+                        .put("nestedFocusReturned",true).put("nestedReturn",emojiReturn).put("parentFocusReturned",true)
+                        .put("parentReturn",iconReturn).put("cancelFocusReturned",true).put("cancelReturn",focus()?.toString()))
+                    click(if(ar)"الحسابات"else"Accounts")
+                    waitFor("Accounts page title missing") { automation.rootInActiveWindow?.window?.title?.toString()==if(ar)"الحسابات"else"Accounts" }
+                    val accountsWindow=checkNotNull(automation.rootInActiveWindow).windowId
+                    val accountName=ledger.userAccounts().single { it.id=="survey-egp" }.name
+                    click(accountName)
+                    val addMethod=if(ar)"إضافة طريقة دفع"else"Add payment method"
+                    click(addMethod)
+                    val type=if(ar)"النوع"else"Type"
+                    click(type)
+                    waitFor("Default debit method lacks checked radio state") { find(automation.rootInActiveWindow){
+                        it.isCheckable&&it.isChecked&&named(it,if(ar)"بطاقة خصم"else"Debit card")
+                    }!=null }
+                    val cash=if(ar)"نقدي"else"Cash"
+                    click(cash)
+                    waitFor("Payment type did not return its changed draft state") {
+                        focus()?.contentDescription?.toString()==type&&focus()?.stateDescription?.toString()==cash
+                    }
+                    val typeReturn=focus()?.toString()
+                    click(if(ar)"إلغاء"else"Cancel")
+                    waitFor("Payment method cancellation did not restore Add payment method") { named(focus(),addMethod) }
+                    val methodReturn=focus()?.toString()
+                    click(if(ar)"تم"else"Done")
+                    waitFor("Account dismissal did not restore its account row") {
+                        automation.rootInActiveWindow?.windowId==accountsWindow&&focus()?.isClickable==true&&named(focus(),accountName)
+                    }
+                    secondary.put(JSONObject().put("surface","Account payment method").put("radioStateVerified",true)
+                        .put("nestedFocusReturned",true).put("nestedReturn",typeReturn).put("parentFocusReturned",true)
+                        .put("parentReturn",methodReturn).put("cancelFocusReturned",true).put("cancelReturn",focus()?.toString()))
+                }
+                results.put(JSONObject().put("language", if (ar) "ar" else "en").put("theme", theme)
+                    .put("pages", pages).put("primaryPages",primaryPages).put("dialogs",dialogs).put("secondaryDialogs",secondary).put("keyboardRoutes", if(ratesOnly)1 else if(dialogsOnly)0 else if(focusOnly)2 else 15).put("fontScale", context.resources.configuration.fontScale))
+                java.io.File(context.filesDir, "qa03-$runId-result.json").writeText(results.toString(2))
+            }
+        } finally {
+            try { runBlocking {
+                repo.db.withTransaction {
+                    if(createdBudget)repo.dao.deleteDocument(checkNotNull(budgetId))
+                    if(fxId!=null)repo.dao.deleteDocument(fxId)
+                    for ((key, row) in settings) if (row == null) repo.dao.deleteDocument("setting:$key") else repo.dao.document(row)
+                }
+                val after=repo.fingerprint()
+                java.io.File(context.filesDir,"qa03-$runId-guard.json").writeText(JSONObject()
+                    .put("before",before).put("after",after).put("walletUnchanged",before==after).toString(2))
+                assertEquals("Reader audit changed the wallet", before, after)
+            } } finally {
+                try {
+                    automation.setOnAccessibilityEventListener(null)
+                    java.io.File(context.filesDir,"qa03-$runId-search-directions.json").writeText(searchDirections.toString(2))
+                    synchronized(nativeEvents) {
+                        java.io.File(context.filesDir,"qa03-$runId-events.json").writeText(JSONObject()
+                            .put("dropped",droppedEvents).put("events",org.json.JSONArray(nativeEvents)).toString(2))
+                    }
+                }finally { scenario?.close() }
+            }
+        }
+    }
+
     @Test fun categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes() {
         check(Build.HARDWARE in listOf("ranchu","goldfish"))
         require(Regex("[a-zA-Z0-9-]{1,64}").matches(runId))
@@ -217,11 +565,12 @@ class TalkBackKeyboardPhase {
         }catch(failure:Throwable) { primary=failure;throw failure }finally {
             val rollback=runCatching {
             val closing=runCatching { scenario.close() }
-            try { runBlocking { repo.db.withTransaction {
-                settings.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) }
-                assertEquals("TalkBack category journey changed wallet",original,repo.fingerprint())
-                java.io.File(context.filesDir,"qa03-$runId-wallet.json").writeText(JSONObject().put("before",original).put("after",repo.fingerprint()).put("exactWalletRestored",true).toString())
-            } } }catch(failure:Throwable) { closing.exceptionOrNull()?.let(failure::addSuppressed);throw failure }
+            try { runBlocking {
+                repo.db.withTransaction { settings.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) } }
+                val after=repo.fingerprint()
+                java.io.File(context.filesDir,"qa03-$runId-wallet.json").writeText(JSONObject().put("before",original).put("after",after).put("exactWalletRestored",original==after).toString())
+                assertEquals("TalkBack category journey changed wallet",original,after)
+            } }catch(failure:Throwable) { closing.exceptionOrNull()?.let(failure::addSuppressed);throw failure }
             closing.getOrThrow()
             }
             rollback.exceptionOrNull()?.let { failure->primary?.addSuppressed(failure)?:throw failure }

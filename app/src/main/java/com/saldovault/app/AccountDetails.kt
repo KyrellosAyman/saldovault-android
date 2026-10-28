@@ -44,7 +44,7 @@ import java.util.UUID
     val renameFocus=remember(id) { FocusRequester() };var returnRenameFocus by remember(id) { mutableStateOf(false) }
     val closeRename={rename=false;nameError=null;returnRenameFocus=true}
     val cancelReview={reviewing=false;allocationError=null}
-    AlertDialog(modifier=Modifier.safeDrawingPadding().widthIn(max=LocalConfiguration.current.screenWidthDp.dp-48.dp),properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false),onDismissRequest={if(reviewing){if(!busy)cancelReview()}else if(rename)closeRename()else close()},title={Text(if(reviewing)tr("Review payment allocation","مراجعة تخصيص السداد")else a.name,modifier=Modifier.semantics { heading() })},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    VaultDialog(onDismissRequest={if(reviewing){if(!busy)cancelReview()}else if(rename)closeRename()else close()},title={DialogHeading(if(reviewing)tr("Review payment allocation","مراجعة تخصيص السداد")else a.name,windowTitle=tr("Account details","تفاصيل الحساب"))},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
         val windowFocused=LocalWindowInfo.current.isWindowFocused
         LaunchedEffect(rename,reviewing,returnRenameFocus,busy,windowFocused) {
             if(!rename&&!reviewing&&returnRenameFocus&&!busy&&windowFocused) {renameFocus.requestFocus();returnRenameFocus=false}
@@ -127,7 +127,7 @@ import java.util.UUID
     }){Text(tr("Confirm allocation","تأكيد التخصيص"))}else if(rename)Button(colors=readableButtonColors(),enabled=!busy,onClick={
         val draft=name;nameError=null;model.clearMessage()
         model.execute(reportFailure={!rename||!renameScope.isActive},onSuccess=closeRename,onFailure={if(rename&&renameScope.isActive)nameError=operationFailureMessage(it.message,arabic)}) { model.repo.renameAccount(id,draft) }
-    }){Text(tr("Save","حفظ"))}else TextButton(onClick=close){Text(tr("Done","تم"))}},dismissButton={if(reviewing)TextButton(enabled=!busy,onClick=cancelReview){Text(tr("Cancel","إلغاء"))}else if(rename)TextButton(onClick=closeRename){Text(tr("Cancel","إلغاء"))}})
+    }){Text(tr("Save","حفظ"))}else TextButton(onClick=close){Text(tr("Done","تم"))}},dismissButton={if(reviewing)TextButton(colors=readableTextButtonColors(),enabled=!busy,onClick=cancelReview){Text(tr("Cancel","إلغاء"))}else if(rename)TextButton(onClick=closeRename){Text(tr("Cancel","إلغاء"))}})
     statementEditor?.let { selected->CardStatementEditor(s,model,id,selected.takeUnless { it=="new" }){statementEditor=null} }
     instrumentEditor?.let { selected->InstrumentEditor(s,model,id,selected.takeUnless { it=="new" }){instrumentEditor=null} }
 }

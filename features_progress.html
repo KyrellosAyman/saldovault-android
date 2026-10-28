@@ -50,12 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T16:33:55.669643+00:00",
+  "updatedAt": "2026-10-28T17:43:08.198123+00:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "Development25: F15 multi-currency and automatic FX verified in scope; F02 and F14 scoped results preserved; UX-01 remains open",
+  "working": "F03 accessibility, themes and typography complete in declared scope; UX-01 restored as prior main selection",
   "currentTicket": "UX-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "F03 complete in declared emulator scope: all five tickets verified. Current native2437/7 (60 compact200 views,180 landscape real-IME records), four-mode enlarged actual More232/Rates245,226 fresh JVM,lint0errors21warnings and both-ABI unsigned consumer packaging pass. Exact full wallet/device restored. Earlier all-body/nested/font evidence retains its actual build scope; physical/acoustic/signing/minified runtime and independent release gates stay open. UX-01 returns to the prior main selection.",
     "F15 complete in declared scope: all seven tickets verified, including unchanged historical FX-03A. Final23 passes226 JVM,74 selected native,5 normal and5 enlarged UI cases,8 actual TalkBack modes/78 keyboard shortcuts, constrained offline workers and live primary/fallback recovery. Exact financial state restored. Physical ARM, minified runtime and final-release gates remain open. UX-01 retains the prior selection.",
     "F14 actionable work finished: six scoped tickets verified; QA-08R1 blocked because its original failing state is unavailable. Current native matrices, eight actual TalkBack modes/428 exact shortcuts, OS Save/cold exact-wallet readback,222 JVM scope and lint0errors18warnings pass. UX-01 retains the prior main selection; no whole-feature or release completion claim.",
     "F02 has all six tickets verified in their recorded emulator scopes. Final native, bilingual GUI, visual, consumer packaging and exact state evidence is in acceptance49. UX-01 returns as the previously selected unfinished ticket; no additional UX-01 work is started here.",
@@ -1825,7 +1826,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F03",
       "name": "Accessibility, themes and typography",
-      "implementation": "Partial acceptance",
+      "implementation": "Verified in bounded emulator scope; physical and independent final-release gates remain separate",
       "code": "app/src/main/java/com/saldovault/app/Ui.kt",
       "summary": "Black with restrained gold, premium light surfaces, readable category accents, bundled fonts and usable controls.",
       "tickets": [
@@ -1846,7 +1847,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "A11Y-01",
           "title": "Audit every screen with TalkBack and keyboard",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Check spoken labels, traversal order, focus restoration, roles, state, headings and real actions in EN/AR.",
             "No unlabeled icon action, keyboard trap or action reachable only by gesture."
@@ -1854,28 +1855,108 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "A11Y-01.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Walk each primary journey with TalkBack: name, role, state, order, headings and announcements",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/full-reader33/result.json",
+                "docs/evidence/accessibility/scoped-report-error48.json"
+              ]
             },
             {
               "id": "A11Y-01.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Repeat dialogs and primary journeys using keyboard only; verify visible focus, dismissal and focus return",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/secondary-dialog-reader45/result.json",
+                "docs/evidence/accessibility/native-regression49.json",
+                "docs/evidence/accessibility/final-more-reader52/result.json"
+              ]
             },
             {
               "id": "A11Y-01.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Check accessible alternatives for chart taps, swipe actions and icon-only controls in both languages",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/native-regression49.json",
+                "docs/evidence/accessibility/a11y01-acceptance.json"
+              ]
             }
-          ]
+          ],
+          "note": "Bounded API36/x86 normal-font acceptance: full-reader33 traverses all15 bodies in four modes with2052 real shortcuts; secondary45 verifies three nested/parent dialog journeys with840 shortcuts; current51 More return52 passes121.159s. Native49 passes8/8; scoped48 proves actionable field error and polite native announcement region. Exact full wallet unchanged.51 app JVM cases execute,155 unchanged core reports reused; lint0errors15warnings and source review pass. Native46 initial filter timeout remains retained and unreproduced in48/49; interrupted14 stays qualified. No acoustic/physical, scaling/theme/UX or final-release acceptance. Current combined-main acceptance247 adds the seven-run native queue, actual enlarged More/Rates reader and fresh226 JVM/lint/consumer packaging. Earlier source scopes and independent release limitations remain explicit.",
+          "evidence": [
+            "docs/ACCESSIBILITY_THEMES_TYPOGRAPHY.md",
+            "docs/evidence/accessibility/heading-red02.json",
+            "docs/evidence/accessibility/before-survey.json",
+            "docs/evidence/accessibility/baseline-production-pins.json",
+            "docs/evidence/accessibility/heading-green.json",
+            "docs/evidence/accessibility/headings-production-pins.json",
+            "docs/evidence/accessibility/talkback-normal01/instrumentation.txt",
+            "docs/evidence/accessibility/talkback-normal01/failure.json",
+            "docs/evidence/accessibility/retained-input09.json",
+            "docs/evidence/accessibility/retained-normal09/instrumentation.txt",
+            "docs/evidence/accessibility/retained-pins09.json",
+            "docs/evidence/accessibility/retained-input09-geometry.json",
+            "docs/evidence/accessibility/retained-normal10/instrumentation.txt",
+            "docs/evidence/accessibility/retained-normal10/failure.json",
+            "docs/evidence/accessibility/named-actions-red12.json",
+            "docs/evidence/accessibility/named-controls-native13.json",
+            "docs/evidence/accessibility/named-controls-pins13.json",
+            "docs/evidence/accessibility/window-title-normal13/events.json",
+            "docs/evidence/accessibility/reader-focus-normal14/controller.json",
+            "docs/evidence/accessibility/reader-focus-normal16/result.json",
+            "docs/evidence/accessibility/reader-focus-normal16/guard.json",
+            "docs/evidence/accessibility/reader-focus-normal16/images.json",
+            "docs/evidence/accessibility/title-only-normal17/result.json",
+            "docs/evidence/accessibility/title-only-pins17.json",
+            "docs/evidence/accessibility/field-error-green17.json",
+            "docs/evidence/accessibility/field-error-same-apk-bindings17.json",
+            "docs/evidence/accessibility/primary-native20.json",
+            "docs/evidence/accessibility/full-reader-pins20.json",
+            "docs/evidence/accessibility/full-reader-normal20/instrumentation.txt",
+            "docs/evidence/accessibility/full-reader-normal20/events.json",
+            "docs/evidence/accessibility/full-reader-normal20/guard.json",
+            "docs/evidence/accessibility/named-dialogs-pins21.json",
+            "docs/evidence/accessibility/dialog-reader-normal21/instrumentation.txt",
+            "docs/evidence/accessibility/dialog-reader-stable24/instrumentation.txt",
+            "docs/evidence/accessibility/choice-action-pins25.json",
+            "docs/evidence/accessibility/dialog-reader-action25/controller.json",
+            "docs/evidence/accessibility/dialog-reader-action25/guard.json",
+            "docs/evidence/accessibility/window-history-reader30/result.json",
+            "docs/evidence/accessibility/window-history-reader30/guard.json",
+            "docs/evidence/accessibility/window-history-reader30/events.json",
+            "docs/evidence/accessibility/native-window-history-pins30.json",
+            "docs/evidence/accessibility/dialog-native-title29/instrumentation.txt",
+            "docs/evidence/accessibility/dialog-native-title29/guard.json",
+            "docs/evidence/accessibility/native-regression31.json",
+            "docs/evidence/accessibility/window-history-more32/result.json",
+            "docs/evidence/accessibility/window-history-more32/guard.json",
+            "docs/evidence/accessibility/secondary-reader-test-pins34.json",
+            "docs/evidence/accessibility/secondary-layout-test-pins36.json",
+            "docs/evidence/accessibility/full-reader33/result.json",
+            "docs/evidence/accessibility/full-reader33/guard.json",
+            "docs/evidence/accessibility/full-reader33/installed-apks.json",
+            "docs/evidence/accessibility/secondary-dialog-red39/instrumentation.txt",
+            "docs/evidence/accessibility/direct-heading-red40.json",
+            "docs/evidence/accessibility/direct-heading-green43.json",
+            "docs/evidence/accessibility/secondary-dialog-reader45/result.json",
+            "docs/evidence/accessibility/secondary-dialog-reader45/guard.json",
+            "docs/evidence/accessibility/native-regression46.json",
+            "docs/evidence/accessibility/search-field-guard-pins44.json",
+            "docs/evidence/accessibility/a11y01-acceptance.json",
+            "docs/evidence/accessibility/native-regression49.json",
+            "docs/evidence/accessibility/scoped-report-error48.json",
+            "docs/evidence/accessibility/a11y01-jvm-lint50.json",
+            "docs/evidence/accessibility/a11y01-final-lint51.json",
+            "docs/evidence/accessibility/final-more-reader52/result.json",
+            "docs/evidence/accessibility/final-more-reader52/guard.json",
+            "docs/evidence/accessibility/acceptance247.json"
+          ],
+          "scope": "Bounded API36/x86_64 debug acceptance: EN/AR dark/light at normal system font; source30 body traversal,44 secondary/native and51 final More returns. Acoustic/physical, scaling/theme/UX and final release gates remain separate."
         },
         {
           "id": "A11Y-02",
           "title": "Verify scaling through 200% and compact widths",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "Review normal, 140% and 200% fonts with long labels, keyboards, dialogs and charts.",
             "Preserve font scaling and readable text; measure actual touch targets rather than only painted bounds."
@@ -1883,28 +1964,144 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "A11Y-02.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Survey normal/140%/200% text at compact width and landscape; record every clipping or overlap",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/font-normal54.json",
+                "docs/evidence/accessibility/font-normal54-layout.json",
+                "docs/evidence/accessibility/font-normal54-preview/guard-visiblePageTextAndTouchTargetsFit-1.json",
+                "docs/evidence/accessibility/font-control58/result.json",
+                "docs/evidence/accessibility/font-control58/calibration.json",
+                "docs/evidence/accessibility/font-large59/result.json",
+                "docs/evidence/accessibility/font-large59/page-layout.json",
+                "docs/evidence/accessibility/font-double62/result.json",
+                "docs/evidence/accessibility/calendar-compact64/result.json",
+                "docs/evidence/accessibility/calendar-compact64/calendar-touch.json",
+                "docs/evidence/accessibility/calendar-compact75/result.json",
+                "docs/evidence/accessibility/calendar-compact75/calendar-touch.json",
+                "docs/evidence/accessibility/whole-label-compact73/result.json",
+                "docs/evidence/accessibility/whole-label-compact79/result.json",
+                "docs/evidence/accessibility/layout-compact80/result.json",
+                "docs/evidence/accessibility/layout-compact80/page-layout.json",
+                "docs/evidence/accessibility/font-matrix-acceptance136.json",
+                "docs/evidence/accessibility/a11y02-acceptance169.json"
+              ]
             },
             {
               "id": "A11Y-02.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Open each editor with the keyboard; verify focused field and primary/cancel actions remain reachable",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/editor-double65/result.json",
+                "docs/evidence/accessibility/editor-double65/editor-layout.json",
+                "docs/evidence/accessibility/editor-compact83/result.json",
+                "docs/evidence/accessibility/editor-compact83/editor-last-observation.txt",
+                "docs/evidence/accessibility/editor-landscape84/result.json",
+                "docs/evidence/accessibility/editor-landscape92/result.json",
+                "docs/evidence/accessibility/editor-landscape92/editor-last-observation.txt",
+                "docs/evidence/accessibility/a11y02-acceptance169.json"
+              ]
             },
             {
               "id": "A11Y-02.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Measure actual 48dp touch bounds and verify scrolling without disabling font scaling",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/calendar-compact75/result.json",
+                "docs/evidence/accessibility/touch-label-controls165.json"
+              ]
             }
-          ]
+          ],
+          "note": "Current156 merged acceptance:157 matrix17/17 and159 affected category9/9 pass,1440 editor/primary records. All200% viewport profiles, normal/140% core fonts, real IME/OSCancel,48dp/disjoint touch bounds, whole labels and negative calibration pass. Category follow-ups cover compact/landscape search+invalidSave, all three font touch controls, disclosure/recreation and tree/empty state. Exact full wallet441e8bce and device restoration pass every run. Paired151/154 proves stable dialog-mode repair. Prior133 page/font9/9 retains source scope; final reader/release gates remain separate. Current combined-main acceptance247 adds the seven-run native queue, actual enlarged More/Rates reader and fresh226 JVM/lint/consumer packaging. Earlier source scopes and independent release limitations remain explicit.",
+          "evidence": [
+            "docs/evidence/accessibility/editor-landscape105/result.json",
+            "docs/evidence/accessibility/editor-landscape105/editor-layout.json",
+            "docs/evidence/accessibility/nested-landscape107/result.json",
+            "docs/evidence/accessibility/nested-landscape112/result.json",
+            "docs/evidence/accessibility/nested-landscape114/result.json",
+            "docs/evidence/accessibility/nested-landscape114/editor-layout.json",
+            "docs/evidence/accessibility/localization-merge119.json",
+            "docs/evidence/accessibility/pages-landscape120/result.json",
+            "docs/evidence/accessibility/inline-landscape122/editor-failure-native.json",
+            "docs/evidence/accessibility/pages-landscape128/result.json",
+            "docs/evidence/accessibility/pages-landscape128/page-ime.json",
+            "docs/evidence/accessibility/inline-landscape130/result.json",
+            "docs/evidence/accessibility/inline-landscape130/editor-layout.json",
+            "docs/evidence/accessibility/editors-compact131/result.json",
+            "docs/evidence/accessibility/editors-compact131/editor-last-observation.txt",
+            "docs/evidence/accessibility/editors-compact134/result.json",
+            "docs/evidence/accessibility/multiline-paired134.json",
+            "docs/evidence/accessibility/matrix-l2-132/result.json",
+            "docs/evidence/accessibility/matrix-l1-132/result.json",
+            "docs/evidence/accessibility/matrix-l14-132/result.json",
+            "docs/evidence/accessibility/matrix-c2-132/result.json",
+            "docs/evidence/accessibility/matrix-c1-132/result.json",
+            "docs/evidence/accessibility/matrix-c14-132/result.json",
+            "docs/evidence/accessibility/matrix-n2-132/result.json",
+            "docs/evidence/accessibility/matrix-n1-132/result.json",
+            "docs/evidence/accessibility/matrix-n14-132/result.json",
+            "docs/evidence/accessibility/editors-landscape-132/result.json",
+            "docs/evidence/accessibility/editors-normal-132/result.json",
+            "docs/evidence/accessibility/nested-landscape-132/result.json",
+            "docs/evidence/accessibility/nested-compact-132/result.json",
+            "docs/evidence/accessibility/inline-compact-132/result.json",
+            "docs/evidence/accessibility/inline-compact140/result.json",
+            "docs/evidence/accessibility/inline-paired140.json",
+            "docs/evidence/accessibility/opener-landscape142/result.json",
+            "docs/evidence/accessibility/opener-landscape142/header-opener.json",
+            "docs/evidence/accessibility/opener-paired144.json",
+            "docs/evidence/accessibility/opener-landscape146/result.json",
+            "docs/evidence/accessibility/opener-landscape146/header-opener.json",
+            "docs/evidence/accessibility/concurrent-main148.json",
+            "docs/evidence/accessibility/matrix147.json",
+            "docs/evidence/accessibility/nested-c-147/result.json",
+            "docs/evidence/accessibility/nested-c-147-live/cleanup-back.json",
+            "docs/evidence/accessibility/reversal-feedback151.json",
+            "docs/evidence/accessibility/reversal-compact151/result.json",
+            "docs/evidence/accessibility/reversal-compact154/result.json",
+            "docs/evidence/accessibility/reversal-paired154.json",
+            "docs/evidence/accessibility/selected-originals149.json",
+            "docs/evidence/accessibility/category-cleanup156.json",
+            "docs/evidence/accessibility/matrix157.json",
+            "docs/evidence/accessibility/nested-c-157/result.json",
+            "docs/evidence/accessibility/core-c-157/result.json",
+            "docs/evidence/accessibility/core-n-157/result.json",
+            "docs/evidence/accessibility/core-l-157/result.json",
+            "docs/evidence/accessibility/nested-n-157/result.json",
+            "docs/evidence/accessibility/nested-l-157/result.json",
+            "docs/evidence/accessibility/inline-c-157/result.json",
+            "docs/evidence/accessibility/inline-n-157/result.json",
+            "docs/evidence/accessibility/inline-l-157/result.json",
+            "docs/evidence/accessibility/pages-c-157/result.json",
+            "docs/evidence/accessibility/pages-n-157/result.json",
+            "docs/evidence/accessibility/pages-l-157/result.json",
+            "docs/evidence/accessibility/calendar-final157/result.json",
+            "docs/evidence/accessibility/labels-final157/result.json",
+            "docs/evidence/accessibility/calibration-final157/result.json",
+            "docs/evidence/accessibility/core-normal100-157/result.json",
+            "docs/evidence/accessibility/scaling-current-matrix167.json",
+            "docs/evidence/accessibility/touch-label-controls165.json",
+            "docs/evidence/accessibility/normal-original166.json",
+            "docs/evidence/accessibility/category-matrix159.json",
+            "docs/evidence/accessibility/cat-key-c159/result.json",
+            "docs/evidence/accessibility/cat-edit-c159/result.json",
+            "docs/evidence/accessibility/cat-key-l159/result.json",
+            "docs/evidence/accessibility/cat-edit-l159/result.json",
+            "docs/evidence/accessibility/cat-touch100159/result.json",
+            "docs/evidence/accessibility/cat-touch140159/result.json",
+            "docs/evidence/accessibility/cat-touch200159/result.json",
+            "docs/evidence/accessibility/cat-vocab-c159/result.json",
+            "docs/evidence/accessibility/cat-tree-c159/result.json",
+            "docs/evidence/accessibility/a11y02-acceptance169.json",
+            "docs/evidence/accessibility/category-error-originals168.json",
+            "docs/evidence/accessibility/acceptance247.json"
+          ],
+          "scope": "API36/x86_64 debug synthetic emulator, EN/AR dark/light; normal/140%/200% text, compact320dp and landscape. No acoustic/physical or release acceptance inferred."
         },
         {
           "id": "A11Y-03",
           "title": "Check contrast, custom colors and system theme",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "Check every text/control state and chart in dark, light and changing system themes, including native expanded choices.",
             "Retain original color choices while ensuring readable display tones and non-color status labels."
@@ -1912,28 +2109,51 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "A11Y-03.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Measure text/control/chart contrast for both themes including selected, disabled and error states",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/control-contrast182/result.json",
+                "docs/evidence/accessibility/contrast-final187/result.json",
+                "docs/evidence/accessibility/palette-jvm185.json",
+                "docs/evidence/accessibility/a11y03-acceptance188.json",
+                "docs/evidence/accessibility/close-baseline212/result.json",
+                "docs/evidence/accessibility/a11y03-acceptance227.json"
+              ]
             },
             {
               "id": "A11Y-03.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Switch system theme while a dialog is open; inspect the dialog, bars, keyboard boundary and charts",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/theme-baseline176/result.json",
+                "docs/evidence/accessibility/theme-green178/result.json",
+                "docs/evidence/accessibility/theme-green178/system-theme.json"
+              ]
             },
             {
               "id": "A11Y-03.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Use a custom category color with poor contrast; preserve stored color while providing readable labels and non-color status cues",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/chart-baseline173/result.json",
+                "docs/evidence/accessibility/chart-green175/result.json",
+                "docs/evidence/accessibility/chart-green175/export-recovery.json",
+                "docs/evidence/accessibility/chart-green175/chart-contrast.json"
+              ]
             }
-          ]
+          ],
+          "note": "227 accepts production213: normal-font focused popup2124.498809:1 is corrected to4.634059:1 by two RGB levels in the shared light primary/inverse tone, with exact unchanged-test pairing214. Current compact/default focus, disabled text-family, native selected/error, system-theme and custom-chart checks pass; OS pointer225 verifies whole native48dp radio targets and selection persistence.222 fresh JVM cases and lint0errors21warnings pass.213 producer remains unchanged through test-only224; original216/222 input/lookup failures remain qualified. Incoming main861 integration is pending; physical/acoustic/release gates stay separate. Current combined-main acceptance247 adds the seven-run native queue, actual enlarged More/Rates reader and fresh226 JVM/lint/consumer packaging. Earlier source scopes and independent release limitations remain explicit.",
+          "evidence": [
+            "docs/evidence/accessibility/a11y03-acceptance188.json",
+            "docs/evidence/accessibility/a11y03-acceptance227.json",
+            "docs/evidence/accessibility/acceptance247.json"
+          ],
+          "scope": "API36/x86_64 debug production213 before F13 integration; normal/200% compact EN/AR light/dark, actual system transition and native pointer/keyboard checks; acceptance227 binds exact producer/test scopes."
         },
         {
           "id": "UX-F03",
           "title": "Refine accessibility UI and journeys",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Give focus, selected, disabled and error states a clear non-color cue.",
             "Use adaptive rows and wrapping at enlarged fonts, keeping 48dp actions and chart alternatives.",
@@ -1942,25 +2162,64 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F03.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/focus-baseline185/focus-cues.json",
+                "docs/evidence/accessibility/unavailable-red189/result.json"
+              ]
             },
             {
               "id": "UX-F03.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Give focus, selected, disabled and error states a clear non-color cue. Use adaptive rows and wrapping at enlarged fonts, keeping 48dp actions and chart alternatives. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/focus-stable193/result.json",
+                "docs/evidence/accessibility/unavailable-green194/result.json"
+              ]
             },
             {
               "id": "UX-F03.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/acceptance247.json",
+                "docs/evidence/accessibility/ux-f03-native202.json",
+                "docs/evidence/accessibility/merged-native243.json",
+                "docs/evidence/accessibility/more-merged232/result.json",
+                "docs/evidence/accessibility/rates-idle245/result.json"
+              ]
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/evidence/accessibility/focus-baseline185/result.json",
+            "docs/evidence/accessibility/focus-baseline185/focus-cues.json",
+            "docs/evidence/accessibility/final-matrix195.json",
+            "docs/evidence/accessibility/quality196/result.json",
+            "docs/evidence/accessibility/review201.json",
+            "docs/evidence/accessibility/ux-f03-native202.json",
+            "docs/evidence/accessibility/consumer-packaging200/result.json",
+            "docs/evidence/accessibility/final-reader197.json",
+            "docs/evidence/accessibility/reader-cancel204.json",
+            "docs/evidence/accessibility/reader-deadline204.json",
+            "docs/evidence/accessibility/reader-final205/result.json",
+            "docs/evidence/accessibility/reader-final205/guard.json",
+            "docs/evidence/accessibility/reader-final205/controller.json",
+            "docs/evidence/accessibility/final-reader205.json",
+            "docs/evidence/accessibility/secondary-final206/result.json",
+            "docs/evidence/accessibility/secondary-final206/guard.json",
+            "docs/evidence/accessibility/more-final207/result.json",
+            "docs/evidence/accessibility/more-final207/events.json",
+            "docs/evidence/accessibility/more-final207/guard.json",
+            "docs/evidence/accessibility/more-merged232/result.json",
+            "docs/evidence/accessibility/more-merged232/search-directions.json",
+            "docs/evidence/accessibility/quality230/result.json",
+            "docs/evidence/accessibility/lint244/result.json",
+            "docs/evidence/accessibility/consumer-packaging231/result.json",
+            "docs/evidence/accessibility/acceptance247.json"
+          ],
+          "note": "Accepted bounded native design improvement: geometric focus, selected radio/check cues, readable unavailable reasons and actionable error text, adaptive native dialogs/navigation and preserved chart alternatives. Current7/7 native runs and four-mode enlarged More/Rates actual-reader journeys pass with exact wallet/device restoration. Before/after comparisons202/227 and all original failures remain retained. Physical/acoustic and independent final release gates stay open.",
+          "scope": "Combined main861 production, native build242, API36/x86_64 debug EN/AR light/dark; current200% compact/landscape with normal/140% and broader reader cases qualified to their recorded earlier sources."
         }
       ],
       "simplify": "Make the compact layout readable and operable.",

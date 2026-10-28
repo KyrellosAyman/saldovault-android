@@ -1,0 +1,25 @@
+diff --git a/scripts/run_talkback_qa.py b/scripts/run_talkback_qa.py
+index c543fec7..a246b797 100644
+--- a/scripts/run_talkback_qa.py
++++ b/scripts/run_talkback_qa.py
+@@ -317,9 +317,11 @@ def main():
+     input_name = adb("shell", "cat", "/sys/class/input/event13/device/name")
+     package = adb("shell", "dumpsys", "package", PACKAGE)
+     verify_device(hardware, uid, input_name, package)
++    # Shared-host evdev latency is measured separately from each native 45s acknowledgement guard.
++    limit = 3600 if args.phase == "accessibility" else 1800 if args.phase == "accessibility-secondary-dialogs" else 480 if args.phase in ("credit", "first-launch", "languages", "categories", "accessibility-focus", "accessibility-dialogs") else 300
+     args.output_dir.mkdir(parents=True, exist_ok=False)
+     (args.output_dir / "identity.json").write_text(json.dumps({"serial": SERIAL, "avd": AVD,
+-        "serverSocket": ADB_ENV.get("ADB_SERVER_SOCKET"), "hardware": hardware.decode().strip(),
++        "serverSocket": ADB_ENV.get("ADB_SERVER_SOCKET"), "phase": args.phase, "limitSeconds": limit, "hardware": hardware.decode().strip(),
+         "root": True, "debugApp": True, "inputDevice": DEVICE, "inputName": input_name.decode().strip(),
+         "perCommandGuard": "ro.boot.qemu.avd_name exact equality; no operation retries"}, indent=2) + "\n", encoding="utf-8")
+     run_id = str(uuid.uuid4())
+@@ -335,7 +337,6 @@ def main():
+                                     PACKAGE + ".TalkBackKeyboardPhase#" + METHODS[args.phase], PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
+                                    stdout=log, stderr=subprocess.STDOUT, env=ADB_ENV)
+         trace = None
+-        limit = 1800 if args.phase == "accessibility" else 900 if args.phase == "accessibility-secondary-dialogs" else 480 if args.phase in ("credit", "first-launch", "languages", "categories", "accessibility-focus", "accessibility-dialogs") else 300
+         deadline = time.monotonic() + limit
+         trace = None
+         try:

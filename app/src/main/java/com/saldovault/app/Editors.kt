@@ -13,6 +13,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.room.withTransaction
 import com.saldovault.app.data.*
@@ -118,7 +120,7 @@ import java.util.UUID
         var separate by rememberSaveable(account,amount,kind,date) { mutableStateOf(false) }
         var details by rememberSaveable { mutableStateOf(false) }
         SurfaceCard {
-            Text(tr("Original source","المصدر الأصلي"),style=MaterialTheme.typography.titleSmall)
+            Text(tr("Original source","المصدر الأصلي"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
             if(source!=null) {
                 Caption(source.optional("sender")?.let { tr("SMS · ","رسالة نصية · ")+it }?:when {
                     source.optString("sourceId").startsWith("voice:")->tr("Voice diary","اليومية الصوتية")
@@ -132,7 +134,7 @@ import java.util.UUID
                 TextButton(onClick={retry++}){Text(tr("Retry","إعادة المحاولة"))}
             }
             if(source!=null&&source.getString("text")!=j.getString("text")) {
-                Text(tr("Reviewing this part","مراجعة هذا الجزء"),style=MaterialTheme.typography.titleSmall)
+                Text(tr("Reviewing this part","مراجعة هذا الجزء"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
                 PagedEvidence(j.getString("text"),"candidate:${row.id}")
             }
             if(j.optBoolean("provisional",false))Caption(tr("Live draft · stop recording to confirm the full diary","مسودة مباشرة · أوقف التسجيل لتأكيد اليومية كاملة"))
@@ -146,11 +148,11 @@ import java.util.UUID
                 if(kind!="INCOME")Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it;saveError=null}
             }
             if(matches.isNotEmpty()) {
-                Text(tr("Possible match","مطابقة محتملة"),style=MaterialTheme.typography.titleSmall)
+                Text(tr("Possible match","مطابقة محتملة"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
                 Caption(tr("Same account, currency and amount, within 24 hours. This is a suggestion, not proof.","نفس الحساب والعملة والمبلغ خلال ٢٤ ساعة. هذا اقتراح وليس دليلاً مؤكداً."))
                 Choice(tr("Link an existing record","ربط بمعاملة موجودة"),existing,listOf("" to tr("Choose a record","اختر معاملة"))+matches.map { it.id to (it.occurredAt.atZone(s.homeZone()).toLocalDate().toString()+" · "+entryDisplayNote(it,arabic)) }){existing=it;separate=false}
                 matches.firstOrNull { it.id==existing }?.let { entry->
-                    Text(tr("Existing record","المعاملة الموجودة"),style=MaterialTheme.typography.titleSmall)
+                    Text(tr("Existing record","المعاملة الموجودة"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
                     Text(entryDisplayNote(entry,arabic))
                     Text(money(requireNotNull(value).minor,value.currency)+" · "+s.accounts.first { it.id==account }.name)
                     Caption(displayDateTime(entry.occurredAt,s.homeZone(),arabic))
@@ -158,14 +160,14 @@ import java.util.UUID
                 }
                 Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=separate,role=Role.Checkbox,onValueChange={separate=it;if(it)existing=""}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Checkbox(checked=separate,onCheckedChange=null);Text(tr("This was a separate payment","هذه معاملة أخرى مستقلة"),modifier=Modifier.weight(1f)) }
             }
-            if(source?.optional("sender")!=null)Row{Checkbox(checked=approve,onCheckedChange={approve=it});Text(tr("Automatically recognize this exact bank template next time","التعرف التلقائي على نفس صيغة رسالة البنك لاحقاً"),modifier=Modifier.weight(1f))}
+            if(source?.optional("sender")!=null)Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=approve,role=Role.Checkbox,onValueChange={approve=it}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){Checkbox(checked=approve,onCheckedChange=null);Text(tr("Automatically recognize this exact bank template next time","التعرف التلقائي على نفس صيغة رسالة البنك لاحقاً"),modifier=Modifier.weight(1f))}
             Column(Modifier.bringIntoViewRequester(decision),verticalArrangement=Arrangement.spacedBy(6.dp)) {
               FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&source!=null&&!j.optBoolean("provisional",false)&&value!=null&&type!=null&&at!=null&&(matches.isEmpty()||existing.isNotBlank()||separate),onClick={saveError=null;model.execute(reportFailure={!editorScope.isActive},onFailure={saveError=operationFailureMessage(it.message,arabic)}) {
                     require(LocalDate.parse(Digits.normalize(date))<=LocalDate.now(s.homeZone()))
                     CaptureService(model.repo).confirm(row.id,account,category,requireNotNull(value),requireNotNull(type),requireNotNull(at),existing.ifBlank { null },separate,approve)
                 }}){Text(if(existing.isNotBlank())tr("Link without adding money","ربط دون تكرار المبلغ")else tr("Confirm actual entry","تأكيد المعاملة الفعلية"))}
-                TextButton(enabled=!LocalBusy.current,onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Ignore","تجاهل"))}
+                TextButton(colors=readableTextButtonColors(),enabled=!LocalBusy.current,onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Ignore","تجاهل"))}
               }
               saveError?.let { Text(it,color=MaterialTheme.colorScheme.error) }
             }
@@ -175,7 +177,7 @@ import java.util.UUID
 @Composable fun BillsPage(s:VaultState,model:VaultModel,onAdd:()->Unit,onSettle:(String)->Unit) {
     LaunchedEffect(Unit){model.execute { PlanningService(model.repo).sync(Instant.now()) }}
     Button(onClick=onAdd){Text(tr("New recurring expense","مصروف متكرر جديد"))};Notice(tr("Schedules prepare records. Money is not transferred by this app. Confirm actual payments or match their bank evidence.","الجداول تُجهز قيوداً. التطبيق لا يحوّل أموالاً. أكّد السداد الفعلي أو طابق دليل البنك."))
-    s.docs("recurring").forEach { row->val j=JSONObject(row.payload);SurfaceCard{Text(j.getString("name"));Row{Switch(checked=j.optBoolean("active",true),onCheckedChange={active->model.execute { model.repo.dao.document(row.copy(payload=j.put("active",active).toString())) } });Text(tr("Prepare future occurrences","تجهيز الاستحقاقات القادمة"))}} }
+    s.docs("recurring").forEach { row->val j=JSONObject(row.payload);SurfaceCard{Text(j.getString("name"));SettingToggle(tr("Prepare future occurrences","تجهيز الاستحقاقات القادمة"),checked=j.optBoolean("active",true),onChange={active->model.execute { model.repo.dao.document(row.copy(payload=j.put("active",active).toString())) } })} }
     var correction by remember { mutableStateOf<Pair<String,String>?>(null) };var correctionReason by rememberSaveable { mutableStateOf("") }
     correction?.let { (occurrence,payment)->Editor(tr("Correct actual payment","تصحيح السداد الفعلي"),{correction=null},{model.execute(onSuccess={correction=null}){PlanningService(model.repo).voidPayment(occurrence,payment,correctionReason)}}){Field(tr("Correction reason","سبب التصحيح"),correctionReason,{correctionReason=it});Caption(tr("The allocation is reversed and the installment reopens. A matched bank payment stays in the ledger. Original details remain visible.","يُعكس التخصيص ويُفتح القسط مجدداً. تظل المعاملة البنكية المطابقة في السجل وتظل التفاصيل الأصلية ظاهرة."))} }
     val rows=s.docs("occurrence").sortedBy { JSONObject(it.payload).getLong("dueAt") }
@@ -222,7 +224,7 @@ import java.util.UUID
         if(matches.isNotEmpty()) {
             Notice(tr("A payment with this total already exists. Matching preserves the bank debit and assigns principal and fees correctly.","توجد معاملة بنفس الإجمالي. المطابقة تحافظ على خصم البنك وتوزع الأصل والرسوم بشكل صحيح."))
             Choice(tr("Match a bank expense","مطابقة مصروف بنكي"),existing,listOf("" to tr("Choose a record","اختر معاملة"))+matches.filter { it.kind==EntryKind.EXPENSE }.map { it.id to (it.occurredAt.atZone(s.homeZone()).toLocalDate().toString()+" · "+entryDisplayNote(it,LocalArabic.current)) }){existing=it;separate=false}
-            Row { Checkbox(checked=separate,onCheckedChange={separate=it;if(it)existing=""});Text(tr("This was a separate payment","هذه معاملة أخرى مستقلة"),modifier=Modifier.weight(1f)) }
+            Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=separate,role=Role.Checkbox,onValueChange={separate=it;if(it)existing=""}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Checkbox(checked=separate,onCheckedChange=null);Text(tr("This was a separate payment","هذه معاملة أخرى مستقلة"),modifier=Modifier.weight(1f)) }
         }
         Caption(tr("Interest and fees do not reduce the remaining installment. Partial payment stays open.","الفوائد والرسوم لا تقلل المتبقي من القسط. السداد الجزئي يظل مفتوحاً."))
     }
@@ -233,7 +235,7 @@ import java.util.UUID
     var details by rememberSaveable { mutableStateOf<String?>(null) }
     details?.let { BudgetDetails(s,it){details=null} }
     var showArchived by rememberSaveable(kind) { mutableStateOf(false) }
-    Row { Checkbox(showArchived,{showArchived=it});Text(tr("Show archived plans","عرض الخطط المؤرشفة"),modifier=Modifier.weight(1f)) }
+    Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=showArchived,role=Role.Checkbox,onValueChange={showArchived=it}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Checkbox(showArchived,onCheckedChange=null);Text(tr("Show archived plans","عرض الخطط المؤرشفة"),modifier=Modifier.weight(1f)) }
     s.docs(kind).filter { showArchived||!JSONObject(it.payload).optBoolean("archived",false) }.forEach { row->
         val j=JSONObject(row.payload);val currency=Currency.valueOf(j.getString("currency"));val account=j.optional("account");val category=j.optional("category")
         val period=if(kind=="budgets")BudgetPlans.periods(s,row,month).lastOrNull()else null
