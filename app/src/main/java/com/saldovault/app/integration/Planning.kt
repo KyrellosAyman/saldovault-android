@@ -105,6 +105,7 @@ class PlanningService(private val repo:VaultRepository) {
         require(j.getJSONArray("allocations").objects().none { it.getString("id")==paymentId&&it.optBoolean("voided",false) }){"A voided payment identity cannot be reused"}
         val previous=PlanCodec.installment(id,j);val allocation=Allocation(paymentId,principal,interest,fees);val next=previous.allocate(allocation)
         if(next==previous)return@ledgerTransaction
+        require(repo.dao.countKey("$id:$paymentId:settlement")==0) { "Payment identity conflicts with an existing settlement" }
         val account=j.getString("account");val name=j.getString("name")
         val amount=Money(allocation.total(),Currency.valueOf(j.getString("currency")))
         val s=repo.snapshot();val from=s.accounts.first { it.id==account }.domain()
@@ -130,11 +131,21 @@ class PlanningService(private val repo:VaultRepository) {
         val row=requireNotNull(repo.dao.document(id));val j=JSONObject(row.payload)
         val allocation=j.getJSONArray("allocations").objects().first { it.getString("id")==paymentId }
         if(allocation.optBoolean("voided",false))return@ledgerTransaction
-        val original=repo.snapshot().entries.filter { it.idempotencyKey.startsWith("$id:$paymentId:") }
-        require(original.isNotEmpty()){"Original payment journals are missing"}
-        original.forEach { e->repo.post(e.reversal("void-allocation:${e.id}",e.occurredAt).copy(note="Payment correction: $reason")) }
+        val s=repo.snapshot();val key="$id:$paymentId:settlement"
+        val original=s.entries.singleOrNull { it.idempotencyKey==key }
+        require(original!=null&&original.kind==EntryKind.INSTALLMENT){"Original installment journal is missing"}
+        require(s.docs("occurrence").sumOf { other->JSONObject(other.payload).getJSONArray("allocations").objects().count { "${other.id}:${it.getString("id")}:settlement"==key } }==1){"Payment identity conflicts with another allocation"}
+        val accounts=s.accounts.associate { it.id to it.domain().copy(archived=false) }
+        val from=accounts.getValue(j.getString("account"));require(j.getString("currency")==from.currency.name)
+        val expected=Ledger.installment(original.id,key,from,
+            accounts.getValue(j.optional("loanAccount")?:"${j.getString("category")}:${from.currency}"),
+            accounts.getValue("interest:${from.currency}"),allocation.getLong("principal"),
+            Math.addExact(allocation.getLong("interest"),allocation.getLong("fees")),original.occurredAt,original.note,original.fxSnapshotId,original.evidenceId)
+        val order=compareBy<Posting>({it.accountId},{it.signedMinor},{it.currency.name},{it.categoryId})
+        require(original.postings.sortedWith(order)==expected.postings.sortedWith(order)){"Payment allocation does not match its original journal"}
+        repo.post(original.reversal("void-allocation:${original.id}",original.occurredAt).copy(note="Payment correction: $reason"))
         allocation.optional("matchedEntry")?.let { entryId->
-            val matched=repo.snapshot().entries.first { it.id==entryId }
+            val matched=s.entries.first { it.id==entryId }
             repo.post(matched.copy(id=UUID.randomUUID().toString(),idempotencyKey="restored-match:$id:$paymentId",note=matched.note+" · installment match undone"))
         }
         allocation.put("voided",true).put("voidReason",reason).put("voidedAt",System.currentTimeMillis())

@@ -50,13 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T19:26:35.873194+03:00",
+  "updatedAt": "2026-10-28T19:46:25.802892+03:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "F16 REC-03 has bounded 20-case native acceptance, with exact wallet restoration. REC-04 payment accounting and corrections is selected next; REC-05 and full UX remain open.",
-  "currentTicket": "REC-04",
+  "working": "F16 REC-04 has 35-case bounded native acceptance for allocation accounting and safe correction. REC-05 explicit unconfirmed record preparation and bank matching is selected next; full UX remains open.",
+  "currentTicket": "REC-05",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "F16 REC-03 has bounded 20-case native acceptance, with exact wallet restoration. REC-04 payment accounting and corrections is selected next; REC-05 and full UX remain open.",
+    "F16 REC-04 has 35-case bounded native acceptance for allocation accounting and safe correction. REC-05 explicit unconfirmed record preparation and bank matching is selected next; full UX remains open.",
     "F14 actionable work finished: six scoped tickets verified; QA-08R1 blocked because its original failing state is unavailable. Current native matrices, eight actual TalkBack modes/428 exact shortcuts, OS Save/cold exact-wallet readback,222 JVM scope and lint0errors18warnings pass. UX-01 retains the prior main selection; no whole-feature or release completion claim.",
     "F02 has all six tickets verified in their recorded emulator scopes. Final native, bilingual GUI, visual, consumer packaging and exact state evidence is in acceptance49. UX-01 returns as the previously selected unfinished ticket; no additional UX-01 work is started here.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
@@ -2774,7 +2774,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "REC-04",
           "title": "Verify partial payments and mortgage accounting",
-          "status": "active",
+          "status": "verified",
           "accept": [
             "Actual principal reduces the tracked liability; interest/fees remain expenses and total cash outflow is exact.",
             "Partial/unpaid remainder stays visible; never infer penalties or fabricate a paid installment from the due date."
@@ -2782,28 +2782,39 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "REC-04.1",
-              "status": "active",
+              "status": "verified",
               "check": "Allocate an actual installment to principal, interest and fees; reconcile liability and cashflow",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/rec04-acceptance.json"
+              ]
             },
             {
               "id": "REC-04.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Record partial payment and overdue remainder without inferred penalties or payment",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/rec04-acceptance.json"
+              ]
             },
             {
               "id": "REC-04.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Correct/reverse an allocation; preserve schedule and paid history with exact totals",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/rec04-acceptance.json"
+              ]
             }
+          ],
+          "scope": "Development25 debug API36 x86_64 dedicated synthetic emulator. Eleven encrypted allocation cases and twenty-four existing payment-evidence/scheduling regressions pass. Exact principal/liability, expenses, cashflow, partial/overdue history and atomic correction ownership are covered; actual application wallet remains unchanged. Full payment UI, physical and release qualification remain separate.",
+          "evidence": [
+            "docs/F16_RECURRING.md",
+            "docs/evidence/f16-recurring/rec04-acceptance.json"
           ]
         },
         {
           "id": "REC-05",
           "title": "Verify explicit record automation and bank matching",
-          "status": "review",
+          "status": "active",
           "accept": [
             "Automatic record creation has an explicit, defined opt-in; expected records stay distinguishable from confirmed payments.",
             "Manual payment and later bank evidence link safely without duplicate expenses or payment initiation."
@@ -2811,7 +2822,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "REC-05.1",
-              "status": "queued",
+              "status": "active",
               "check": "Enable/disable explicit automatic-record opt-in; distinguish expected and confirmed records",
               "evidence": []
             },

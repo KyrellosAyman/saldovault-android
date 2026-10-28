@@ -1,0 +1,68 @@
+{
+  "log": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\recurring-bills-loans-mortgages\\docs\\evidence\\f16-recurring\\rec04-legacy-red.log",
+  "expected": 11,
+  "completed_cases": 11,
+  "passed": 8,
+  "failed": 3,
+  "skipped": 0,
+  "runner_completed": true,
+  "all_passed": false,
+  "cases": [
+    {
+      "test": "com.saldovault.app.RecurringAllocationTest#invalidAmountsConflictingRetriesAndFuturePaymentsRollbackExactly",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.RecurringAllocationTest#malformedLegacyAllocationCannotReverseDifferentEconomicsAndArchivedDestinationsStillCorrect",
+      "status_code": -2,
+      "passed": false
+    },
+    {
+      "test": "com.saldovault.app.RecurringAllocationTest#ordinaryBillsPostAndReverseExactMinorUnitsInEverySupportedCurrency",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.RecurringAllocationTest#unrelatedJournalCannotBeReusedOrCorrectedAsAnInstallment",
+      "status_code": -2,
+      "passed": false
+    },
+    {
+      "test": "com.saldovault.app.RecurringAllocationTest#partialPaymentsKeepOverdueRemainderAndExactPrincipalChargesAndCash",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.RecurringAllocationTest#loanAndMortgageUseTheirOwnLiabilityAndNeverCreatePrincipalExpense",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.RecurringAllocationTest#distinctOccurrenceAndPaymentPairsCannotSilentlyShareASettlementJournal",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.RecurringAllocationTest#matchedPaymentCorrectionPreservesOriginalBankEvidenceAndOtherPayments",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.RecurringAllocationTest#legacyAliasesIncludingVoidedHistoryCannotReverseAnotherAllocation",
+      "status_code": -2,
+      "passed": false
+    },
+    {
+      "test": "com.saldovault.app.RecurringAllocationTest#correctingOneAllocationPreservesPrefixNamedOtherAllocationAndHistory",
+      "status_code": 0,
+      "passed": true
+    },
+    {
+      "test": "com.saldovault.app.RecurringAllocationTest#balanceOverflowRollsBackSettlementAndMatchedReclassification",
+      "status_code": 0,
+      "passed": true
+    }
+  ],
+  "release_authorized": false
+}

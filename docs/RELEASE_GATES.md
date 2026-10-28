@@ -1,5 +1,13 @@
 # Release gates — final release withheld
 
+F16 REC-04, 28 October 2026: eleven focused encrypted native cases and twenty-four
+existing regressions pass on development25/API36/x86_64/debug. Principal,
+interest/fees, partial and overdue history, all three native currencies, immutable
+bank evidence and allocation-specific correction are verified. New identity and
+economic ownership guards refuse ambiguous history atomically. Exact actual
+wallet and private cleanup guards pass. REC-05, full payment UX and independent
+release gates remain open. See [acceptance](evidence/f16-recurring/rec04-acceptance.json).
+
 F16 REC-03, 28 October 2026: twenty current development25 debug native cases
 pass on the dedicated API36 x86_64 emulator. Same-account due ordering, committed
 balance/payment rechecks, denied/granted delivery, collision-safe notification

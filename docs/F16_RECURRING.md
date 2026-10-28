@@ -58,6 +58,20 @@ and whole-feature acceptance remain open.
 
 ## Native design scope
 
+REC-04 adds exact settlement identity and ownership checks before financial
+writes. A payment correction must resolve to one installment journal and one
+historical allocation, with the original source, principal and charge postings.
+Ambiguous legacy aliases fail atomically; archived destinations remain eligible
+for correction. Retained failures demonstrate prefix selection, concatenated
+identity collisions and malformed historical allocation risks. Native acceptance
+is recorded separately from the remaining payment UI work.
+
+The current REC-04 candidate passes eleven focused encrypted cases and twenty-four
+existing payment-evidence/scheduling regressions. Private databases and in-memory
+keys are removed, and every actual-wallet fingerprint is unchanged. See
+[acceptance](evidence/f16-recurring/rec04-acceptance.json). Ambiguous restored
+history is refused without changing money; no repair migration is introduced.
+
 REC-03 acceptance covers twenty current native cases, including real worker
 rechecks after committed financial changes, notification refusal and later grant,
 exact string identities and silent migration of colliding legacy alerts. Funding
