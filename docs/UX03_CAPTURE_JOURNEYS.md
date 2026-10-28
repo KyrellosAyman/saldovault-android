@@ -1,5 +1,10 @@
 # UX-03 capture journeys
 
+On 28 October 2026 the owner explicitly instructed recording the real-user study as
+an external gate while implementation and emulator work continue. This does not
+waive the approved EN/AR study or its 90% unassisted-completion target. See the
+[recorded gate](evidence/compact-native/ux03-external-study-gate01.json).
+
 The automated native paths meet the measured targets on the API 36 x86_64
 CompactEntry emulator. Current English first entry takes 6.516 seconds and Arabic
 7.593 seconds. Both cold GUI journeys take six seconds, followed by independent

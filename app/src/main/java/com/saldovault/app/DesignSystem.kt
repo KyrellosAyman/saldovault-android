@@ -41,7 +41,8 @@ import androidx.compose.ui.unit.sp
             if(icon!=null)Icon(painterResource(icon),contentDescription=null,tint=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.size(20.dp))
             Text(label,modifier=Modifier.weight(1f))
             if(value!=null)Text(value,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(if(LocalArabic.current)"‹"else"›",color=MaterialTheme.colorScheme.onSurfaceVariant)
+            // Bidi mirrors this neutral glyph in RTL.
+            Text("›",color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -50,14 +50,14 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T02:39:23.045008+00:00",
+  "updatedAt": "2026-10-28T06:22:05.431557+00:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "Development25: UX-04 verified in scoped emulator acceptance; shared UX-01 audit active",
+  "working": "Development25 product16/test17: focused shared audit verified; F14 integration next",
   "currentTicket": "UX-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "UX-04 has bounded product11/test13 acceptance:226JVM,lint0errors15warnings,73 selected native methods, actual four-mode TalkBack and four due-notification modes, exact raw wallet restoration. Original failures and scope limits remain. UX-01 shared audit is active; the real-user study and remaining feature design passes stay open.",
-    "Merged F02 has all six tickets verified in their recorded emulator scopes, with acceptance49 and retained qualifications. UX-04 remains the selected active ticket during compact-feature integration.",
+    "UX-01 focused audit checkpoint17 is verified within its emulator scope; the broader audit remains active. Next integrate F14 from main, then continue the remaining design passes. UX-04 keeps its bounded acceptance and UX-03 real-user study is an owner-confirmed external gate.",
+    "F02 is integrated in its recorded scopes. F14 has merged to main at38cb6e6c with its acceptance evidence; F03 continues in its owner worktree. UX-01 remains selected during integration.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
     "UX-F04 has bounded first-launch design acceptance: language choice, individual optional access and nearby retry guidance.21 successful native invocations,2 actual setup/cold GUI flows,8 final TalkBack keyboard modes and exact1234minorEUR opening/seed preservation pass.206 JVM tests;lint0errors15warnings. The exact shell UI-dump crash and other failed controls stay retained; physical/signed/full lifecycle and final gates remain open. This requested feature is finished within that scope; UX-01 retains its prior selection.",
     "Earlier checkpoint: UX-F06 ledger design now has bounded debug emulator acceptance. Final financial110.415/115.314s and deep TalkBack133.889/151.534s pass across four modes at normal/200%, with retained-history recovery,320dp/landscape140% and20 inspected originals.205 JVM reports;lint0errors24warnings. Earlier failures and all independent gates remain. UX-01 returns as the selected unfinished ticket.",
@@ -1290,9 +1290,19 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/ux01-editors/accounts-static387.json",
             "docs/evidence/ux01-editors/accounts-postflight398b.json",
             ".maestro/ux01-accounts-design.yaml",
-            "docs/COMPACT_NATIVE_NAVIGATION.md"
+            "docs/COMPACT_NATIVE_NAVIGATION.md",
+            "docs/UX01_AUDIT_NAVIGATION.md",
+            "docs/evidence/compact-native/audit-red15.json",
+            "docs/evidence/compact-native/ux01-audit-pins15.json",
+            "docs/evidence/compact-native/audit-green16-normal.json",
+            "docs/evidence/compact-native/ux01-audit-pins16.json",
+            "docs/evidence/compact-native/audit-context17-normal.json",
+            "docs/evidence/compact-native/ux01-audit-pins17.json",
+            "docs/evidence/compact-native/ux01-audit-acceptance17.json",
+            "docs/evidence/compact-native/ux01-audit-independent-review17.json",
+            "docs/evidence/compact-native/audit-green17-large.json"
           ],
-          "note": "Statistics interrupted-runtime recovery and route inventory retain their verified scopes. Shared typography/editor/navigation audit is active, followed by the authorized21 remaining feature design passes. F02 is merged; F03/F14 have separate owners. Current focused work checks audit-row amount/account context and native RTL navigation indicators. No internal prerequisite is called an external blocker.",
+          "note": "Focused shared audit checkpoint17 passes: six selected native methods across EN/AR, both themes and normal/200% text; 48 exact contexts, 264 paint checks, 24 editable diagnostics and seven raw-wallet guards. Cancelled reasons reset and physical RTL arrows are correct. 63 app JVM tests plus 165 unchanged core reports, lint zero errors/15 warnings. Normal16 stays partial; failed harness attempts and live-IME context scrolling remain qualified. Shared typography remains with F03. F02 is integrated; F14 is next from main. The authorized design passes and whole-screen audit remain open.",
           "steps": [
             {
               "id": "UX-01.1",
@@ -1313,13 +1323,24 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             },
             {
               "id": "UX-01.3",
-              "status": "active",
+              "status": "review",
               "check": "Review shared typography, spacing, navigation and editor components against the design contract; fix one demonstrated defect at a time",
-              "evidence": []
+              "evidence": [
+                "docs/UX01_AUDIT_NAVIGATION.md",
+                "docs/evidence/compact-native/audit-red15.json",
+                "docs/evidence/compact-native/ux01-audit-pins15.json",
+                "docs/evidence/compact-native/audit-green16-normal.json",
+                "docs/evidence/compact-native/ux01-audit-pins16.json",
+                "docs/evidence/compact-native/audit-context17-normal.json",
+                "docs/evidence/compact-native/ux01-audit-pins17.json",
+                "docs/evidence/compact-native/ux01-audit-acceptance17.json",
+                "docs/evidence/compact-native/ux01-audit-independent-review17.json",
+                "docs/evidence/compact-native/audit-green17-large.json"
+              ]
             },
             {
               "id": "UX-01.4",
-              "status": "review",
+              "status": "active",
               "check": "Close the whole-screen audit only after each feature design ticket and the language/accessibility matrix have current evidence",
               "evidence": [
                 "docs/COMPACT_NATIVE_NAVIGATION.md"
@@ -1448,7 +1469,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Measure first entry without permissions against the 60-second target and a common reviewed purchase against the three-tap target.",
             "Use targeted missing-field choices, clear undo and visible alternatives to gestures; record formative EN/AR usability results."
           ],
-          "note": "Automated API36 scope passes current first entry6.516s EN/7.593s AR, denied optional permissions, exact cold readbacks, three OS-routed purchase actions, visible reversal and normal/200% keyboard geometry. Actual TalkBack reader03 passes all4 EN/AR dark/light modes with native button roles and exact wallet restoration. The approved page33 real-user EN/AR study with90% unassisted completion requires real participants; no such study result is available. Earlier controller failures/local-touch counts/malformed screenshots remain failed or unqualified.",
+          "note": "Automated API36 scope passes current first entry6.516s EN/7.593s AR, denied optional permissions, exact cold readbacks, three OS-routed purchase actions, visible reversal and normal/200% keyboard geometry. Actual TalkBack reader03 passes all4 EN/AR dark/light modes with native button roles and exact wallet restoration. The approved page 33 real-user EN/AR study with 90% unassisted completion requires real participants; no such study result is available. Earlier controller failures/local-touch counts/malformed screenshots remain failed or unqualified. On 28 October the owner explicitly instructed recording this as an external study gate while implementation and emulator work continue; the study is not waived.",
           "steps": [
             {
               "id": "UX-03.1",
@@ -1480,7 +1501,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
                 "docs/evidence/compact-native/review-ar-edges01.json",
                 "docs/evidence/compact-native/reader-compact03/result.json",
                 "docs/evidence/compact-native/reader-compact03/guard.json",
-                "docs/UX03_CAPTURE_JOURNEYS.md"
+                "docs/UX03_CAPTURE_JOURNEYS.md",
+                "docs/evidence/compact-native/ux03-external-study-gate01.json"
               ]
             }
           ],
@@ -1544,7 +1566,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/compact-native/reader-environment-restored03.json",
             "docs/evidence/compact-native/ux03-reader-partial-review01.json",
             "docs/evidence/compact-native/ux03-reader-acceptance03.json",
-            "docs/evidence/compact-native/ux03-automated-acceptance01.json"
+            "docs/evidence/compact-native/ux03-automated-acceptance01.json",
+            "docs/evidence/compact-native/ux03-external-study-gate01.json"
           ]
         },
         {
