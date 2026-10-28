@@ -23,6 +23,10 @@ internal fun operationFailureMessage(raw:String?,arabic:Boolean):String = when {
     arabic&&raw=="This payment is already allocated"->"خُصص هذا السداد بالفعل. اختر سداداً آخر."
     arabic&&raw=="Undo excess statement allocations before reducing this balance"->"ألغِ التخصيصات الزائدة قبل تخفيض رصيد الكشف."
     raw=="Personal icon is missing"->trDeviceMessage(arabic,"Choose your personal image again.","اختر صورتك الشخصية مجدداً.")
+    raw=="Category identity conflicts with existing data"->trDeviceMessage(arabic,"This category conflicts with existing data. No changes were saved.","تتعارض هذه الفئة مع بيانات موجودة. لم تُحفظ أي تغييرات.")
+    raw=="Document identity conflicts with existing data"->trDeviceMessage(arabic,"This item conflicts with existing data. No changes were saved.","يتعارض هذا العنصر مع بيانات موجودة. لم تُحفظ أي تغييرات.")
+    arabic&&raw=="Category parents cannot form a cycle"->"اختر فئة رئيسية خارج الفئات الفرعية لهذه الفئة."
+    arabic&&raw=="Parent category does not exist"->"اختر فئة رئيسية موجودة أو اختر بدون."
     raw=="Use an exact amount with at most two decimal places"->csvImportFeedback(raw,arabic)
     raw.isNullOrBlank()||raw=="Failed requirement."->trDeviceMessage(arabic,"Check the details and try again.","تحقق من البيانات وحاول مجدداً.")
     raw in listOf("long overflow","BigInteger out of long range","Balance exceeds supported integer range")->trDeviceMessage(arabic,"This amount exceeds the supported range. Use a smaller amount.","المبلغ يتجاوز الحد المتاح. استخدم مبلغاً أصغر.")

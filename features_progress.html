@@ -49,12 +49,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 </main></div>
 <script type="application/json" id="feature-data">{
   "schema": 1,
-  "updatedAt": "2026-10-27T19:41:55+03:00",
+  "updatedAt": "2026-10-28T01:37:52.463922+00:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "Development25 candidate: UX-F08 verified; UX-01 remains open",
-  "currentTicket": "UX-01",
+  "currentTicket": "UX-F14",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "F14: functional tickets, eight TalkBack modes, enlarged errors and guarded OS GUI/process journeys pass in scope. Final normal matrix6/9 remains under diagnosis; integrate concurrent F02 main changes before final acceptance. QA-08R1 remains blocked.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
     "UX-F04 has bounded first-launch design acceptance: language choice, individual optional access and nearby retry guidance.21 successful native invocations,2 actual setup/cold GUI flows,8 final TalkBack keyboard modes and exact1234minorEUR opening/seed preservation pass.206 JVM tests;lint0errors15warnings. The exact shell UI-dump crash and other failed controls stay retained; physical/signed/full lifecycle and final gates remain open. This requested feature is finished within that scope; UX-01 retains its prior selection.",
     "Earlier checkpoint: UX-F06 ledger design now has bounded debug emulator acceptance. Final financial110.415/115.314s and deep TalkBack133.889/151.534s pass across four modes at normal/200%, with retained-history recovery,320dp/landscape140% and20 inspected originals.205 JVM reports;lint0errors24warnings. Earlier failures and all independent gates remain. UX-01 returns as the selected unfinished ticket.",
@@ -939,7 +940,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-01",
           "title": "Audit every page and dialog in the native APK",
-          "status": "active",
+          "status": "review",
           "accept": [
             "Capture English/Arabic, dark/light and normal/enlarged fonts for every page and dialog, including selected, disabled, empty, loading and error states.",
             "Fix clipping, excessive spacing, duplicate headings and contrast problems without shrinking text or disabling font scaling."
@@ -1876,19 +1877,19 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F14",
       "name": "Categories, icons and personal vocabulary",
-      "implementation": "Implemented; new save finding open",
+      "implementation": "Hierarchy, images and vocabulary verified in scope; final category UX under test",
       "code": "app/src/main/java/com/saldovault/app/CategoryStudio.kt",
       "summary": "Practical unlimited custom categories with hierarchy, bilingual aliases, original bundled icons, emoji and safe images.",
       "tickets": [
         {
           "id": "QA-08R1",
           "title": "Diagnose category-save timeout",
-          "status": "finding",
+          "status": "blocked",
           "accept": [
             "Reproduce the exact English/Arabic/icon save condition with unchanged timeout; observe entered values, save feedback and persisted synthetic fixture.",
             "Fix only a supported cause and pass the owning case, relevant regression and native check."
           ],
-          "note": "Dev20 normal02 is 71/72; NewScreensTest category creation timed out at line29. The corrected diagnostic build passes its focused case1/1 and category case in normal03. Its earlier category failure is still unexplained; no category production fix is claimed. normal03 fails separately on budget loading. Current22 f9524ac: unchanged owning case 1/1 in 8.236s and original context 72/72 in 183.758s. New native category Save/icon/return Maestro 1/1 in 111s, three originals inspected. First two harness failures retained. All category source and APK hashes unchanged. Original cause remains unknown; finding stays open.",
+          "note": "Dev20 normal02 is 71/72; NewScreensTest category creation timed out at line29. The corrected diagnostic build passes its focused case1/1 and category case in normal03. Its earlier category failure is still unexplained; no category production fix is claimed. normal03 fails separately on budget loading. Current22 f9524ac: unchanged owning case 1/1 in 8.236s and original context 72/72 in 183.758s. New native category Save/icon/return Maestro 1/1 in 111s, three originals inspected. First two harness failures retained. All category source and APK hashes unchanged. Original cause remains unknown; finding stays open. F14 isolated replay: unchanged owning case1/1 in17.154s on baseline bad057c6; original72-method context running. No original timeout cause or category production fix established. Current assessment: blocked on unavailable original failing state. Isolated baseline original72 selection66/72; category case passes and six non-category failures are retained. No historical-cause fix is claimed.",
           "evidence": [
             "docs/evidence/qa08-snackbar/normal-02-summary.json",
             "app/src/androidTest/java/com/saldovault/app/NewScreensTest.kt",
@@ -1900,27 +1901,35 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/qa08r1-category/selection-01.json",
             "docs/evidence/qa08r1-category/bounded-result-03.json",
             "docs/evidence/qa08r1-category/maestro-03.xml",
-            ".maestro/qa08-category-save.yaml"
+            ".maestro/qa08-category-save.yaml",
+            "docs/F14_CATEGORIES.md",
+            "docs/evidence/f14-categories/save-focused-baseline01.json",
+            "docs/evidence/f14-categories/save-context-baseline01.json",
+            "docs/evidence/f14-categories/qa08r1-assessment.json"
           ],
           "steps": [
             {
               "id": "QA-08R1.1",
-              "status": "queued",
+              "status": "blocked",
               "check": "Reproduce the original category-save condition with unchanged timeout and capture entered values/state",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f14-categories/qa08r1-assessment.json"
+              ]
             },
             {
               "id": "QA-08R1.2",
-              "status": "queued",
+              "status": "blocked",
               "check": "Fix only a demonstrated cause; repeat the same persistence oracle and EN/AR icon-save controls",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f14-categories/qa08r1-assessment.json"
+              ]
             }
           ]
         },
         {
           "id": "CAT-01",
           "title": "Verify hierarchy, revision, archive and restore",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "Create, rename and archive categories without a product cap; block parent cycles and duplicate IDs.",
             "History, old postings, aliases and reports keep stable references; any merge requires an impact preview."
@@ -1928,33 +1937,59 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "CAT-01.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Create and edit a parent/child tree; reject cycles, duplicate IDs and invalid names without losing input",
-              "evidence": []
+              "evidence": [
+                "docs/F14_CATEGORIES.md",
+                "docs/evidence/f14-categories/category-large04.json",
+                "docs/evidence/f14-categories/category-ui-green02.json",
+                "docs/evidence/f14-categories/category-green01.json"
+              ]
             },
             {
               "id": "CAT-01.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Archive a referenced category and verify existing ledger/report history; preview any merge impact",
-              "evidence": []
+              "evidence": [
+                "docs/F14_CATEGORIES.md",
+                "docs/evidence/f14-categories/category-large04.json",
+                "docs/evidence/f14-categories/category-ui-green02.json",
+                "docs/evidence/f14-categories/category-green01.json"
+              ]
             },
             {
               "id": "CAT-01.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Export/restore the tree and references; verify practical large-category navigation without a product cap",
-              "evidence": []
+              "evidence": [
+                "docs/F14_CATEGORIES.md",
+                "docs/evidence/f14-categories/category-large04.json",
+                "docs/evidence/f14-categories/category-ui-green02.json",
+                "docs/evidence/f14-categories/category-green01.json"
+              ]
             }
-          ]
+          ],
+          "scope": "Isolated unpublished development25 debug source/APK pins; API36 x86 synthetic wallet. Native normal four-mode and200% journeys, encrypted Room atomicity/fresh-key history recovery,256-category lookup and JVM2001-level traversal. No merge action exists; physical and release gates independent.",
+          "evidence": [
+            "docs/F14_CATEGORIES.md",
+            "docs/evidence/f14-categories/category-large04.json",
+            "docs/evidence/f14-categories/category-ui-green02.json",
+            "docs/evidence/f14-categories/category-green01.json",
+            "docs/evidence/f14-categories/category-red01.json",
+            "docs/evidence/f14-categories/ownership-red01.json",
+            "docs/evidence/f14-categories/category-build03-pins.json"
+          ],
+          "note": "Cross-kind IDs, immutable revision destinations and reserved account collisions now fail atomically. Same-kind writes stay supported. Existing journals/report1234minor and balance98766 remain stable across rename/archive/recovery. Native keyboard transition failures are retained; native IME teardown synchronization passes unchanged persistence assertions5/5 at200%."
         },
         {
           "id": "CAT-02",
           "title": "Verify original icons and bounded personal images",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "Search the bundled licensed icon pack in EN/AR; emoji and bounded PNG/WebP/JPEG import remain readable.",
             "Crop/re-encode safely, strip metadata, encrypt assets and preserve them through portable recovery."
           ],
-          "note": "CAT-02A accepts the one-line ledger icon constraint removal on green01. Corrected baseline0/1 in51.830s catches12 clipped ledger modes while12 reference controls fit. Current focused1/1 in51.213s, selected UI5/5 in233.172s and real four-mode Maestro1/1 in120s pass; all16 current originals inspected. Emoji uses natural bounds with unchanged font/scaling; shared vectors/images use28dp. Build2m27s, app28 JVM/core142 unchangedreports reused, lint0errors24warnings/debug/test/R8 and freshpackage checks pass; consumer137.73/138.91MB, unchanged native/models. Parent remains review: custom image import/recovery and full accessibility/font matrix are not closed. Original category/budget/keyboard/performance findings remain open.",
+          "note": "CAT-02A accepts the one-line ledger icon constraint removal on green01. Corrected baseline0/1 in51.830s catches12 clipped ledger modes while12 reference controls fit. Current focused1/1 in51.213s, selected UI5/5 in233.172s and real four-mode Maestro1/1 in120s pass; all16 current originals inspected. Emoji uses natural bounds with unchanged font/scaling; shared vectors/images use28dp. Build2m27s, app28 JVM/core142 unchangedreports reused, lint0errors24warnings/debug/test/R8 and freshpackage checks pass; consumer137.73/138.91MB, unchanged native/models. Parent remains review: custom image import/recovery and full accessibility/font matrix are not closed. Original category/budget/keyboard/performance findings remain open. F14 current: domain formats/crop/metadata/fresh-key recovery4/4; six independently labelled native methods pass allfour EN/AR/theme cells, including actual chooser refusal/cancel, recreation, saves and wallet restoration. Cold-process GUI checks running; no full ticket acceptance yet. Final CAT-02: actual bilingual GUI90s, cold exact-wallet readback and draft saved-state background kill/relaunch/cancel pass. Distinct PID8086→8256, old PID absent, identical original blue previews1225pixels and no stored unsaved asset. Earlier too-early am-kill attempt is retained and not counted.",
           "evidence": [
             "docs/evidence/ux02-keyboard/images-compact-current-02.json",
             "docs/CAT02_ICON_LAYOUT.md",
@@ -1988,33 +2023,49 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/cat02-icons/maestro-ledger-01.xml",
             "docs/evidence/cat02-icons/visual-review-01.json",
             "docs/evidence/cat02-icons/acceptance-01.json",
-            "docs/evidence/cat02-icons/review-source-green-01.json"
+            "docs/evidence/cat02-icons/review-source-green-01.json",
+            "docs/F14_CATEGORIES.md",
+            "docs/evidence/f14-categories/images-domain03.json",
+            "docs/evidence/f14-categories/f14-image02-0.json",
+            "docs/evidence/f14-categories/f14-image02-1.json",
+            "docs/evidence/f14-categories/f14-image02-2.json",
+            "docs/evidence/f14-categories/f14-image02-3.json",
+            "docs/evidence/f14-categories/f14-image02-4.json",
+            "docs/evidence/f14-categories/f14-image02-5.json",
+            "docs/evidence/f14-categories/images-acceptance.json"
           ],
           "steps": [
             {
               "id": "CAT-02.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Search licensed icons in EN/AR and save/reopen emoji/icon choices",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f14-categories/images-acceptance.json"
+              ]
             },
             {
               "id": "CAT-02.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Import supported images, crop/re-encode, strip metadata and reject corrupt/oversized input safely",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f14-categories/images-acceptance.json"
+              ]
             },
             {
               "id": "CAT-02.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Cancel/kill the editor and recover encrypted assets; roundtrip saved images through a fresh backup restore",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f14-categories/images-acceptance.json"
+              ]
             }
-          ]
+          ],
+          "scope": "Unpublished development25 debug/API36 x86_64/4KB owned synthetic wallet. See images-acceptance.json for exact pins and native100/200%/GUI/process/recovery scope. Final UX/TalkBack, physical and signed-release gates remain independent."
         },
         {
           "id": "CAT-03",
           "title": "Verify category names, aliases and context",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Familiar merchants/synonyms resolve across both languages, with explicit words overriding conflicting generic merchant patterns.",
             "Category corrections, note changes and archive do not corrupt older entries or force uncertain automatic classification."
@@ -2022,23 +2073,59 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "CAT-03.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Score bilingual merchant/category synonyms and explicit-word overrides with fixed fixtures",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f14-categories/vocabulary-red02-results.xml",
+                "docs/evidence/f14-categories/vocabulary-native-red01.json",
+                "docs/evidence/f14-categories/vocabulary-green01.log",
+                "docs/evidence/f14-categories/vocabulary-green02.log",
+                "docs/evidence/f14-categories/vocabulary-jvm-green01.json",
+                "docs/evidence/f14-categories/vocabulary-native-green02.json",
+                "docs/evidence/f14-categories/vocabulary-green01-pins.json"
+              ]
             },
             {
               "id": "CAT-03.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Correct a merchant used for two purposes; verify scoped aliases do not rewrite prior records",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f14-categories/vocabulary-red02-results.xml",
+                "docs/evidence/f14-categories/vocabulary-native-red01.json",
+                "docs/evidence/f14-categories/vocabulary-green01.log",
+                "docs/evidence/f14-categories/vocabulary-green02.log",
+                "docs/evidence/f14-categories/vocabulary-jvm-green01.json",
+                "docs/evidence/f14-categories/vocabulary-native-green02.json",
+                "docs/evidence/f14-categories/vocabulary-green01-pins.json"
+              ]
             },
             {
               "id": "CAT-03.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Archive/rename categories and edit notes; uncertain matches remain reviewable",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f14-categories/vocabulary-red02-results.xml",
+                "docs/evidence/f14-categories/vocabulary-native-red01.json",
+                "docs/evidence/f14-categories/vocabulary-green01.log",
+                "docs/evidence/f14-categories/vocabulary-green02.log",
+                "docs/evidence/f14-categories/vocabulary-jvm-green01.json",
+                "docs/evidence/f14-categories/vocabulary-native-green02.json",
+                "docs/evidence/f14-categories/vocabulary-green01-pins.json"
+              ]
             }
-          ]
+          ],
+          "evidence": [
+            "docs/F14_CATEGORIES.md",
+            "docs/evidence/f14-categories/vocabulary-red02-results.xml",
+            "docs/evidence/f14-categories/vocabulary-native-red01.json",
+            "docs/evidence/f14-categories/vocabulary-green01.log",
+            "docs/evidence/f14-categories/vocabulary-green02.log",
+            "docs/evidence/f14-categories/vocabulary-jvm-green01.json",
+            "docs/evidence/f14-categories/vocabulary-native-green02.json",
+            "docs/evidence/f14-categories/vocabulary-green01-pins.json"
+          ],
+          "scope": "Unpublished development25 debug/API36 x86_64 synthetic database.158 core and54 app JVM cases;21 selected native cases in26.082s; exact scoped correction, rename/notes/archive/restart and fresh-key history/source recovery. Existing explicitly approved SMS-template authority is separate and unchanged.",
+          "note": "Names and nonmerchant aliases take precedence over the five existing seeded merchant aliases. Any competing categories stay unresolved regardless phrase length. Exact active learned choices remain scoped; archived/missing learned targets do not silently fall back. Original raw evidence, entries and95000minor balance are preserved. Original red controls and a closed-test-service fixture error are retained; no production workaround for that harness error."
         },
         {
           "id": "CAT-01A",
@@ -2096,7 +2183,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F14",
           "title": "Refine categories UI and journeys",
-          "status": "queued",
+          "status": "active",
           "accept": [
             "Use a compact searchable tree with a consistent licensed icon/emoji/image preview.",
             "Combine name/icon/color basics in one editor; disclose aliases/archive details and keep errors inline.",
@@ -2105,15 +2192,25 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F14.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f14-categories/native-epoch01/manifest.json",
+                "docs/evidence/f14-categories/ux-disclosure-red01.json",
+                "docs/evidence/f14-categories/ux-landscape-red01.json"
+              ]
             },
             {
               "id": "UX-F14.2",
-              "status": "queued",
+              "status": "active",
               "check": "Use a compact searchable tree with a consistent licensed icon/emoji/image preview. Combine name/icon/color basics in one editor; disclose aliases/archive details and keep errors inline. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f14-categories/ux-landscape09.json",
+                "docs/evidence/f14-categories/reader-normal04/summary.json",
+                "docs/evidence/f14-categories/reader-large01/summary.json",
+                "docs/evidence/f14-categories/validation-large02.json",
+                "docs/evidence/f14-categories/os-new01/receipt.json"
+              ]
             },
             {
               "id": "UX-F14.3",
@@ -2122,8 +2219,35 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "evidence": []
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/F14_CATEGORIES.md",
+            "docs/evidence/f14-categories/ux-disclosure-red01.json",
+            "docs/evidence/f14-categories/ux-landscape-red01.json",
+            "docs/evidence/f14-categories/landscape-red02-interruption.json",
+            "docs/evidence/f14-categories/ux-landscape-recovery01.json",
+            "docs/evidence/f14-categories/ux-landscape-wallet01.json",
+            "docs/evidence/f14-categories/ux-large01.json",
+            "docs/evidence/f14-categories/ux-keyboard-probe02.json",
+            "docs/evidence/f14-categories/ux-landscape02.json",
+            "docs/evidence/f14-categories/ux-landscape08.json",
+            "docs/evidence/f14-categories/ux-landscape09.json",
+            "docs/evidence/f14-categories/ux-installed10.json",
+            "docs/evidence/f14-categories/reader-normal01/summary.json",
+            "docs/evidence/f14-categories/reader-normal01/wallet.json",
+            "docs/evidence/f14-categories/reader-normal04/summary.json",
+            "docs/evidence/f14-categories/reader-normal04-kernel.json",
+            "docs/evidence/f14-categories/reader-large01/summary.json",
+            "docs/evidence/f14-categories/reader-large01-kernel.json",
+            "docs/evidence/f14-categories/validation-large01.json",
+            "docs/evidence/f14-categories/maestro-new01/receipt.json",
+            "docs/evidence/f14-categories/validation-large02.json",
+            "docs/evidence/f14-categories/os-new01/receipt.json",
+            "docs/evidence/f14-categories/os-photo01/receipt.json",
+            "docs/evidence/f14-categories/maestro-new01/ownership-exclusion.json",
+            "docs/evidence/f14-categories/os-draft01/receipt.json",
+            "docs/evidence/f14-categories/final-normal01.json"
+          ],
+          "note": "All16 enlarged inline cases now pass, as do OS-input Save/revisit, two bilingual image Saves and actual draft process death with exact cold-wallet restoration. Eight real TalkBack modes pass. Final normal matrix6/9: two non-scrollable visible-control harness failures and one disclosure/recreation failure remain under diagnosis. Main advanced with F02 shared UI changes; integrate and validate the combined candidate before delivery. Historical QA08 stays blocked."
         }
       ],
       "simplify": "Make category organization fast and personal.",

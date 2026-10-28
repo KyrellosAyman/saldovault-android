@@ -33,6 +33,84 @@ class PersonalFinanceIntegrationTest {
         repo.createAccount("Credit card",Currency.EGP,AccountType.LIABILITY,-30000,PaymentMethod.CREDIT,null,"card")
     }
     @After fun cleanup(){db.close();context.deleteDatabase(name)}
+    @Test fun categoryIdentityCollisionsRollBackEveryRow()=runBlocking {
+        val food=repo.snapshot().categoryRows().single { it.id=="food" }
+        val payload=repo.dao.document("food")!!.payload
+        for((id,kind,data)in listOf(Triple("setting:language","setting","{\"retained\":true}"),Triple("categoryRevision:food:1","categoryRevision",payload),Triple("categoryRevision:food:1","category",JSONObject(payload).put("en","History collision").put("ar","تعارض التاريخ").toString()))) {
+            repo.dao.document(DocumentRow(id,kind,data))
+            val before=repo.fingerprint()
+            val candidate=if(id.startsWith("setting:"))food.copy(id=id,english="Collision",arabic="تعارض")else food.copy(notes="Revision")
+            assertTrue("Refuse overwriting $id",runCatching { repo.saveCategory(candidate) }.isFailure)
+            assertEquals(before,repo.fingerprint())
+            repo.dao.deleteDocument(id)
+        }
+        val asset=CategoryAssets.prepare(InstrumentationRegistry.getInstrumentation().context.assets.open("qa-category-blue.png").use { it.readBytes() })
+        repo.dao.document(DocumentRow(asset.id,"source","retained source"))
+        val before=repo.fingerprint()
+        assertTrue(runCatching { repo.saveCategory(food.copy(icon=asset.id),asset) }.isFailure)
+        assertEquals(before,repo.fingerprint())
+        assertTrue(runCatching { repo.saveCategory(food.copy(id="income",english="Reserved",arabic="محجوز")) }.isFailure)
+        assertEquals(before,repo.fingerprint())
+    }
+    @Test fun categoryTreeRevisionsAndHistorySurviveFreshKeyRestore()=runBlocking {
+        val parent=Category("parent","Trips","رحلات","lucide:plane","#12AB34",listOf("holiday","عطلة"))
+        val child=Category("child","Train trips","رحلات القطار","🚆","#12AB34",listOf("rail","سكة حديد"),parent.id,"Keep the original note")
+        repo.saveCategory(parent);repo.saveCategory(child)
+        repo.postPayment("bank",child.id,1234,EntryKind.EXPENSE,"Original journey",Instant.now(),"category-history")
+        val original=repo.snapshot().entries
+        val before=repo.fingerprint()
+        for(invalid in listOf(parent.copy(parentId=child.id),child.copy(parentId="absent"),child.copy(english=" "))) {
+            assertTrue(runCatching { repo.saveCategory(invalid) }.isFailure);assertEquals(before,repo.fingerprint())
+        }
+        repo.saveCategory(parent.copy(english="Travel",arabic="سفر"))
+        repo.saveCategory(child.copy(english="Rail travel",notes="Changed note"))
+        repo.archiveCategory(child.id,true)
+        assertEquals(original,repo.snapshot().entries)
+        val categoryHistory=repo.snapshot().documents.filter { it.kind in listOf("category","categoryRevision") }
+        val archive=repo.exportJson();val secondName="categories-${UUID.randomUUID()}.db"
+        val second=Room.databaseBuilder(context,VaultDatabase::class.java,secondName).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){71})).build()
+        try {
+            val restored=VaultRepository(second);restored.restoreJson(archive);val s=restored.snapshot()
+            assertEquals(original,s.entries);assertEquals(98766L,s.balance("bank"))
+            assertEquals(categoryHistory.toSet(),s.documents.filter { it.kind in listOf("category","categoryRevision") }.toSet())
+            val saved=s.categoryRows().single { it.id==child.id }
+            assertEquals(parent.id,saved.parentId);assertEquals(child.aliases,saved.aliases);assertEquals("Changed note",saved.notes);assertNotNull(saved.archivedAt)
+            assertEquals(3,saved.revision);assertEquals(3,s.docs("categoryRevision").size)
+            val today=original.single { it.idempotencyKey=="category-history" }.occurredAt.atZone(s.homeZone()).toLocalDate()
+            assertEquals(1234L,FinancialReports.total(s.accounts.map { it.domain() },s.entries,emptyList(),AccountType.EXPENSE,Currency.EGP,ReportScope(today,today,categoryId=child.id),s.homeZone()).amount.minor)
+            val unchanged=restored.fingerprint()
+            assertTrue(runCatching { restored.postPayment("bank",child.id,1,EntryKind.EXPENSE,"Refused",Instant.now()) }.isFailure)
+            assertEquals(unchanged,restored.fingerprint());restored.archiveCategory(child.id,false)
+            assertEquals(original,restored.snapshot().entries);assertNull(restored.snapshot().categoryRows().single { it.id==child.id }.archivedAt)
+        }finally { second.close();context.deleteDatabase(secondName) }
+    }
+    @Test fun wrongCurrencyCategoryBackupLeavesEveryRowUnchanged()=runBlocking {
+        val original=repo.snapshot()
+        assertTrue(original.entries.none { entry->entry.postings.any { it.accountId=="food:EUR" } })
+        val before=repo.fingerprint()
+        val backup=JSONObject(String(repo.exportJson(),Charsets.UTF_8))
+        val account=backup.getJSONArray("accounts").objects().single { it.getString("id")=="food:EUR" }
+        assertEquals("EXPENSE",account.getString("type"));assertEquals("EUR",account.getString("currency"))
+        account.put("currency","USD")
+        assertTrue("Reject the wrong currency on unused food:EUR",runCatching { repo.restoreJson(backup.toString().toByteArray(Charsets.UTF_8),before) }.exceptionOrNull() is IllegalArgumentException)
+        assertEquals(before,repo.fingerprint())
+    }
+    @Test fun otherMetadataWritersCannotReplaceCategoriesOrTheirHistory()=runBlocking {
+        val food=repo.snapshot().categoryRows().single { it.id=="food" }
+        repo.saveCategory(food.copy(notes="Retained revision"))
+        for(id in listOf("food","categoryRevision:food:1")) {
+            val before=repo.fingerprint()
+            assertTrue("A goal must not replace $id",runCatching { SavingsPlans(repo).goal(id,"Conflicting goal",Money(100,Currency.EGP),0,"bank") }.isFailure)
+            assertEquals(before,repo.fingerprint())
+        }
+        repo.saveCategory(food.copy(id="setting:language",english="Settings collision",arabic="تعارض الإعدادات"))
+        val before=repo.fingerprint()
+        assertTrue("A setting must not replace a category",runCatching { repo.setting("language","ar") }.isFailure)
+        assertEquals(before,repo.fingerprint())
+        val row=DocumentRow("same-kind","setting","first")
+        repo.dao.document(row);repo.dao.document(row.copy(payload="second"))
+        assertEquals("second",repo.dao.document(row.id)!!.payload)
+    }
     @Test fun arabicZoneLabelsResolvePlatformAliases() {
         assertEquals("سيدني",timeZoneLabel(ZoneId.of("Australia/ACT"),true))
         assertEquals("لندن",timeZoneLabel(ZoneId.of("Europe/Belfast"),true))

@@ -1,0 +1,9 @@
+appId: com.saldovault.app
+name: Cancel the restored category image draft after process death
+---
+- assertVisible: Category studio
+- assertVisible: Transport
+- takeScreenshot: ${ARTIFACT_DIR}/restored-image-preview
+- tapOn: Cancel
+- assertNotVisible: Category studio
+- assertVisible: Categories

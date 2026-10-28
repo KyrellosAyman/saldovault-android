@@ -20,15 +20,22 @@ object CategoryResolver {
     }
     fun resolve(text: String,categories: List<Category>,learned: Map<String,String> = emptyMap()): CategoryMatch {
         val n=normalize(text)
-        learned[n]?.let { id -> if(categories.any { it.id==id&&it.archivedAt==null }) return CategoryMatch(id,listOf(id),n) }
+        learned[n]?.let { id ->
+            return if(categories.any { it.id==id&&it.archivedAt==null })CategoryMatch(id,listOf(id),n)
+            else CategoryMatch(null,emptyList(),n)
+        }
         val search=searchForm(text)
-        val matches=categories.filter { it.archivedAt==null }.mapNotNull { c ->
-            (c.aliases+listOf(c.english,c.arabic)).map(::searchForm).filter { it.isNotBlank() }
+        // Seeded merchant aliases are fallbacks; competing explicit meanings need review.
+        val merchants=setOf("carrefour","كارفور","uber","اوبر","netflix")
+        val active=categories.filter { it.archivedAt==null }
+        fun matches(generic:Boolean)=active.mapNotNull { c ->
+            val phrases=c.aliases.filter { (searchForm(it) in merchants)==generic }+if(generic)emptyList()else listOf(c.english,c.arabic)
+            phrases.map(::searchForm).filter { it.isNotBlank() }
                 .filter { Regex("(?:^| )${Regex.escape(it)}(?: |$)").containsMatchIn(search) }.maxByOrNull { it.length }?.let { c.id to it }
         }.sortedByDescending { it.second.length }
-        if(matches.isEmpty()) return CategoryMatch(null,emptyList(),null)
-        val best=matches.filter { it.second.length==matches.first().second.length }
-        return CategoryMatch(if(best.size==1)best[0].first else null,best.map { it.first },matches.first().second)
+        val found=matches(false).ifEmpty { matches(true) }
+        val alternatives=found.map { it.first }.distinct()
+        return CategoryMatch(alternatives.singleOrNull(),alternatives,found.firstOrNull()?.second)
     }
 }
 enum class PaymentMethod { CASH, DEBIT, CREDIT }

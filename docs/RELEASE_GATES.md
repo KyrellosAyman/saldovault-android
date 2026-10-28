@@ -1,5 +1,7 @@
 # Release gates — final release withheld
 
+F14 work is isolated on `feature/categories-vocabulary`. CAT-01 has bounded hierarchy/history/identity acceptance on the development25 debug/API36 x86_64 synthetic emulator. Native normal/200% checks and fresh-key recovery pass; conflicting document/revision/account identities roll back atomically. CAT-02 domain4/4, six four-mode chooser methods, icon/emoji save/reopen at100/200%, actual bilingual image GUI90s and independent cold readback pass. Unsaved-draft process-death, vocabulary and UX acceptance remain in progress. QA-08R1 is blocked because its original failing window/state was never captured. No historical timeout cause, physical, signed release or whole-app acceptance is claimed. See [F14 scope and retained failures](F14_CATEGORIES.md).
+
 UX-F04 has bounded development25/API36/x86_64/debug/4KB/SwiftShader first-launch
 design acceptance. Language choice, individual optional access, nearby retry
 guidance, actual selected/all/none/refusal Android dialogs, recreation and

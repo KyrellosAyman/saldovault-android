@@ -29,6 +29,37 @@ class LedgerUndoTest {
     private fun open() { db=Room.databaseBuilder(context,VaultDatabase::class.java,name).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){43})).build();repo=VaultRepository(db) }
     @Before fun setup()=runBlocking { System.loadLibrary("sqlcipher");open();repo.seed();repo.createAccount("Undo cash",Currency.EGP,AccountType.ASSET,100000,null,null,"bank") }
     @After fun cleanup() { db.close();context.deleteDatabase(name) }
+    @Test fun merchantCorrectionsStayScopedAndArchivedChoicesRemainReviewable()=runBlocking {
+        val capture=CaptureService(repo);var source=0
+        suspend fun pending(phrase:String):DocumentRow {
+            CaptureService(repo).ingest(phrase,"vocabulary-${source++}")
+            return repo.snapshot().docs("candidate").single()
+        }
+        suspend fun inferred(phrase:String):JSONObject {
+            val candidate=pending(phrase);repo.dao.deleteDocument(candidate.id);return JSONObject(candidate.payload)
+        }
+        val meal="Paid EGP 20 at Carrefour";val groceries="Paid EGP 30 for groceries at Carrefour"
+        val first=pending(meal);assertEquals("groceries",JSONObject(first.payload).getString("category"))
+        capture.confirm(first.id,"bank","food",Money(2000,Currency.EGP),EntryKind.EXPENSE,Instant.now(),separatePayment=true)
+        val originalSource=requireNotNull(repo.dao.document(JSONObject(first.payload).getString("evidence")))
+        val second=pending(groceries)
+        capture.confirm(second.id,"bank","groceries",Money(3000,Currency.EGP),EntryKind.EXPENSE,Instant.now(),separatePayment=true)
+        val original=repo.snapshot().entries;assertEquals(95000L,repo.snapshot().balance("bank"))
+        assertEquals("food",inferred(meal).getString("category"));assertEquals("groceries",inferred(groceries).getString("category"))
+        assertEquals("groceries",inferred("Paid EGP 40 at Carrefour").getString("category"))
+        assertEquals("food",inferred("دفعت ٤٠ جنيه مقابل قهوة من كارفور").getString("category"))
+        val competing=inferred("Paid EGP 40 for groceries and dinner")
+        assertFalse(competing.has("category"));assertTrue(competing.getJSONArray("issues").toString().contains("category_unknown"))
+        val food=repo.snapshot().categoryRows().single { it.id=="food" }
+        repo.saveCategory(food.copy(english="Personal meals",notes="Use for meals"));repo.archiveCategory("food",true)
+        val archived=inferred(meal);assertFalse(archived.has("category"));assertTrue(archived.getJSONArray("issues").toString().contains("category_unknown"))
+        assertEquals(original,repo.snapshot().entries);assertEquals(originalSource,repo.dao.document(originalSource.id))
+        db.close();open()
+        assertFalse(inferred(meal).has("category"));assertEquals(original,repo.snapshot().entries)
+        repo.archiveCategory("food",false);assertEquals("food",inferred(meal).getString("category"))
+        assertEquals("groceries",inferred(groceries).getString("category"));assertEquals(95000L,repo.snapshot().balance("bank"))
+        assertEquals(originalSource,repo.dao.document(originalSource.id))
+    }
     private val text="Paid EGP 5 for amber"
     private suspend fun review(source:String,category:String):JournalEntry {
         val capture=CaptureService(repo);capture.ingest(text,source)

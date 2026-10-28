@@ -21,15 +21,9 @@ name: Save a personal image and reopen its category in English and Arabic
     direction: DOWN
 - tapOn: Categories & icons
 - scrollUntilVisible:
-    element:
-      text: '^Edit$'
-      below: '^Transport$'
-      index: 0
+    element: 'Edit category: Transport'
     direction: DOWN
-- tapOn:
-    text: '^Edit$'
-    below: '^Transport$'
-    index: 0
+- tapOn: 'Edit category: Transport'
 - assertVisible: Category studio
 - scrollUntilVisible:
     element: Use a personal image
@@ -47,15 +41,9 @@ name: Save a personal image and reopen its category in English and Arabic
 - tapOn: '^Save$'
 - assertNotVisible: Category studio
 - scrollUntilVisible:
-    element:
-      text: '^Edit$'
-      below: '^Transport$'
-      index: 0
+    element: 'Edit category: Transport'
     direction: UP
-- tapOn:
-    text: '^Edit$'
-    below: '^Transport$'
-    index: 0
+- tapOn: 'Edit category: Transport'
 - assertVisible: Category studio
 - takeScreenshot: ${ARTIFACT_DIR}/en-photo-save-reopened
 - tapOn: '^Cancel$'
@@ -71,15 +59,9 @@ name: Save a personal image and reopen its category in English and Arabic
     direction: DOWN
 - tapOn: الفئات والأيقونات
 - scrollUntilVisible:
-    element:
-      text: '^تعديل$'
-      below: '^المواصلات$'
-      index: 0
+    element: 'تعديل الفئة: المواصلات'
     direction: DOWN
-- tapOn:
-    text: '^تعديل$'
-    below: '^المواصلات$'
-    index: 0
+- tapOn: 'تعديل الفئة: المواصلات'
 - assertVisible: تصميم الفئة
 - scrollUntilVisible:
     element: استخدام صورة شخصية
@@ -97,15 +79,9 @@ name: Save a personal image and reopen its category in English and Arabic
 - tapOn: '^حفظ$'
 - assertNotVisible: تصميم الفئة
 - scrollUntilVisible:
-    element:
-      text: '^تعديل$'
-      below: '^المواصلات$'
-      index: 0
+    element: 'تعديل الفئة: المواصلات'
     direction: UP
-- tapOn:
-    text: '^تعديل$'
-    below: '^المواصلات$'
-    index: 0
+- tapOn: 'تعديل الفئة: المواصلات'
 - assertVisible: تصميم الفئة
 - takeScreenshot: ${ARTIFACT_DIR}/ar-photo-save-reopened
 - tapOn: '^إلغاء$'

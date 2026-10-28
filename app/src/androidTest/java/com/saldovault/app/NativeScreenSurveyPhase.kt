@@ -61,6 +61,12 @@ class NativeScreenSurveyPhase {
         val file=File(context.filesDir,"qa-ux01-survey/$label/$scale/$name.png");file.parentFile!!.mkdirs()
         try { file.outputStream().use { assertTrue(image.compress(Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
     }
+    @Test fun categoryFixtureIsReady()=runBlocking {
+        val state=repo.snapshot()
+        assertEquals(setOf("survey-egp","survey-eur"),state.userAccounts().map { it.id }.toSet())
+        assertEquals(3,state.entries.size);assertEquals(96500L,state.balance("survey-egp"));assertEquals(10000L,state.balance("survey-eur"))
+        File(context.filesDir,"qa-f14-fixture-$label.json").writeText(org.json.JSONObject().put("fingerprint",repo.fingerprint()).put("entries",3).put("egp",96500).put("eur",10000).toString())
+    }
     @Test fun nativePagesAndCurrencyDialogInBothLanguagesAndThemes() {
         val pages=listOf(
             Triple("voice","Voice diary","اليومية الصوتية"),Triple("review","Review inbox","مراجعة المعاملات"),
