@@ -7,6 +7,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -69,6 +71,8 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
     var saveError by rememberSaveable { mutableStateOf<String?>(null) }
     val englishError=saveError?.takeIf { it=="Enter an English name of 1 to 60 characters." }?.let { operationFailureMessage(it,LocalArabic.current) }
     val duplicateError=saveError?.takeIf { it=="A category with this name already exists" }?.let { operationFailureMessage(it,LocalArabic.current) }
+    val duplicateTarget=remember { BringIntoViewRequester() }
+    LaunchedEffect(duplicateError) { if(duplicateError!=null){withFrameNanos { };duplicateTarget.bringIntoView()} }
     val arabicError=saveError?.takeIf { it=="Enter an Arabic name of 1 to 60 characters." }?.let { operationFailureMessage(it,LocalArabic.current) }
     val accentError=saveError?.takeIf { it=="Enter a colour as #RRGGBB, for example #D9B76A." }?.let { operationFailureMessage(it,LocalArabic.current) }
     val categoryKey=rememberSaveable { id?:UUID.randomUUID().toString() }
@@ -85,7 +89,7 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
         model.repo.saveCategory(Category(categoryKey,english.trim(),arabic.trim().ifBlank { english.trim() },icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() }.distinct(),parent.ifBlank { null },notes.trim(),old?.archivedAt,old?.revision?:1),pendingAsset?.takeIf { it.id==icon })
     }},error=saveError?.takeIf { englishError==null&&arabicError==null&&duplicateError==null&&accentError==null }?.let { operationFailureMessage(it,LocalArabic.current) }) {
         Field(tr("English name","الاسم بالإنجليزية"),english,{english=it;saveError=null},error=englishError);Field(tr("Arabic name","الاسم بالعربية"),arabic,{arabic=it;saveError=null},error=arabicError)
-        if(duplicateError!=null)Text(duplicateError,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
+        if(duplicateError!=null)Text(duplicateError,modifier=Modifier.bringIntoViewRequester(duplicateTarget),color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             CategoryIcon(Category(categoryKey,english,arabic,icon,color,emptyList()),s,previewAsset=pendingAsset)
             OutlinedButton(onClick={choose=true}){Text(tr("Choose an icon","اختر أيقونة"))}

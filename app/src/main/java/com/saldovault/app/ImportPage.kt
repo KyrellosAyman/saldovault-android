@@ -19,11 +19,11 @@ import com.saldovault.core.*
 
 @Composable internal fun ImportControls(model:VaultModel,activity:MainActivity) {
     val editorScope=rememberCoroutineScope()
-    val arabic=LocalArabic.current
+    val arabic by rememberUpdatedState(LocalArabic.current)
     var csv by remember { mutableStateOf<String?>(null) };var preview by remember { mutableStateOf<ImportPreview?>(null) };var separate by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<String?>(null) }
     OutlinedButton(onClick={activity.exportFile(TransactionCsv.template().toByteArray(),"SaldoVault-import-template.csv")}){Text(tr("Download transaction CSV template","تنزيل قالب CSV للمعاملات"))}
-    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={activity.importCsv { text->model.execute(failureMessage={csvImportFeedback(it.message,arabic)}) {
+    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={activity.importCsv { text->model.execute(failureMessage={error,currentArabic->csvImportFeedback(error.message,currentArabic)}) {
         val parsed=CsvImport(model.repo).preview(text)
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main){csv=text;preview=parsed;separate=false;failure=null}
     } }}){Text(tr("Import transaction CSV · preview first","استيراد CSV للمعاملات · معاينة أولاً"))}
@@ -37,5 +37,5 @@ import com.saldovault.core.*
         Text(tr("Reopening the same file skips previously imported rows. Similar existing payments block the whole import unless you explicitly confirm they are separate payments.","إعادة استيراد نفس الملف تتخطى الصفوف المحفوظة سابقاً. المعاملات المشابهة تمنع الاستيراد كله حتى تؤكد أنها مدفوعات مستقلة."))
         failure?.let { Text(it,color=MaterialTheme.colorScheme.error) }
         Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=separate,role=Role.Checkbox,onValueChange={separate=it;failure=null}),verticalAlignment=Alignment.CenterVertically) { Checkbox(checked=separate,onCheckedChange=null);Text(tr("I reviewed the rows; similar records are separate payments","راجعت الصفوف؛ القيود المشابهة مدفوعات مستقلة"),modifier=Modifier.weight(1f)) }
-    }},confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&p.issues.isEmpty()&&p.transactions.isNotEmpty(),onClick={val text=csv?:return@Button;failure=null;model.execute(reportFailure={!editorScope.isActive||preview!==p},onSuccess={preview=null;csv=null;failure=null},onFailure={if(preview===p)failure=csvImportFeedback(it.message,arabic)},failureMessage={csvImportFeedback(it.message,arabic)}) { val n=CsvImport(model.repo).commit(text,separate);model.report(csvImportSuccess(n,arabic)) }}){Text(tr("Import reviewed rows","استيراد الصفوف المراجعة"))}},dismissButton={TextButton(onClick={preview=null;csv=null;failure=null}){Text(tr("Cancel","إلغاء"))}}) }
+    }},confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&p.issues.isEmpty()&&p.transactions.isNotEmpty(),onClick={val text=csv?:return@Button;failure=null;model.execute(reportFailure={!editorScope.isActive||preview!==p},onSuccess={preview=null;csv=null;failure=null},onFailure={if(preview===p)failure=csvImportFeedback(it.message,arabic)},failureMessage={error,currentArabic->csvImportFeedback(error.message,currentArabic)}) { val n=CsvImport(model.repo).commit(text,separate);model.report(csvImportSuccess(n,false),csvImportSuccess(n,true)) }}){Text(tr("Import reviewed rows","استيراد الصفوف المراجعة"))}},dismissButton={TextButton(onClick={preview=null;csv=null;failure=null}){Text(tr("Cancel","إلغاء"))}}) }
 }

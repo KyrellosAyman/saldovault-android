@@ -36,7 +36,7 @@ import java.util.UUID
     var statementEditor by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedPayment by rememberSaveable { mutableStateOf("") };var selectedStatement by rememberSaveable { mutableStateOf("") }
     var reviewing by rememberSaveable { mutableStateOf(false) };var previewAmount by rememberSaveable { mutableLongStateOf(0L) }
-    var allocationError by rememberSaveable { mutableStateOf<String?>(null) };val arabic=LocalArabic.current;val busy=LocalBusy.current
+    var allocationError by rememberSaveable { mutableStateOf<String?>(null) };val arabic by rememberUpdatedState(LocalArabic.current);val busy=LocalBusy.current
     var showCardSettings by rememberSaveable { mutableStateOf(false) };var cardError by rememberSaveable { mutableStateOf<String?>(null) }
     val previewStatement=s.docs("statement").firstOrNull { it.id==selectedStatement }?.let { JSONObject(it.payload) }
     val previewValid=previewStatement!=null&&previewAmount>0&&CardStatements.allocationAmount(s,previewStatement,selectedPayment)==previewAmount
@@ -51,7 +51,7 @@ import java.util.UUID
         }
         if(reviewing) {
             Text(a.name)
-            s.entries.firstOrNull { it.id==selectedPayment }?.let { Text(tr("Recorded repayment: ","السداد المسجل: ")+it.note) }
+            s.entries.firstOrNull { it.id==selectedPayment }?.let { Text(tr("Recorded repayment: ","السداد المسجل: ")+entryDisplayNote(it,arabic)) }
             Text(tr("Amount to allocate: ","المبلغ المراد تخصيصه: ")+money(previewAmount,currency),style=MaterialTheme.typography.titleMedium)
             previewStatement?.let { j->
                 Text(tr("Statement date: ","تاريخ الكشف: ")+"\u2066${j.getString("date")}\u2069")
@@ -95,7 +95,7 @@ import java.util.UUID
                 Caption(if(j.isNull("minimum"))tr("Minimum payment not provided","لم يُدخل الحد الأدنى")else tr("Bank minimum: ","الحد الأدنى من البنك: ")+money(j.getLong("minimum"),currency))
                 if(remaining>0&&LocalDate.now(s.homeZone())>LocalDate.parse(j.getString("due")))Text(tr("Due date passed · review bank statement","مرّ الاستحقاق · راجع كشف البنك"),color=MaterialTheme.colorScheme.error)
                 TextButton(onClick={statementEditor=row.id}){Text(tr("Edit statement","تعديل الكشف"))}
-                val payments=s.entries.filter { CardStatements.allocationAmount(s,j,it.id)>0 }.map { it.id to ("\u2066${it.occurredAt.atZone(s.homeZone()).toLocalDate()}\u2069 · "+it.note+" · "+money(CardStatements.paymentCredit(s,id,it.id),currency)) }
+                val payments=s.entries.filter { CardStatements.allocationAmount(s,j,it.id)>0 }.map { it.id to ("\u2066${it.occurredAt.atZone(s.homeZone()).toLocalDate()}\u2069 · "+entryDisplayNote(it,arabic)+" · "+money(CardStatements.paymentCredit(s,id,it.id),currency)) }
                 if(remaining>0&&payments.isNotEmpty()) {
                     Choice(tr("Match an already recorded repayment","مطابقة سداد مسجل بالفعل"),if(selectedStatement==row.id)selectedPayment else"",listOf("" to tr("Choose repayment","اختر السداد"))+payments){selectedStatement=row.id;selectedPayment=it}
                     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=selectedStatement==row.id&&payments.any { it.first==selectedPayment }&&!LocalBusy.current,onClick={previewAmount=CardStatements.allocationAmount(s,j,selectedPayment);allocationError=null;returnRenameFocus=false;reviewing=true}){Text(tr("Allocate recorded payment","تخصيص السداد المسجل"))}
@@ -143,7 +143,7 @@ import java.util.UUID
     var method by rememberSaveable { mutableStateOf(old?.getString("method")?:if(account.type=="LIABILITY")"CREDIT"else"DEBIT") }
     var suffix by rememberSaveable { mutableStateOf(old?.optional("suffix").orEmpty()) }
     var aliases by rememberSaveable { mutableStateOf(old?.optJSONArray("aliases")?.let { a->(0 until a.length()).joinToString(", "){a.getString(it)} }.orEmpty()) }
-    var error by rememberSaveable { mutableStateOf<String?>(null) };val arabic=LocalArabic.current
+    var error by rememberSaveable { mutableStateOf<String?>(null) };val arabic by rememberUpdatedState(LocalArabic.current)
     Editor(tr("Payment method","طريقة الدفع"),closeEditor,{error=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={error=operationFailureMessage(it.message,arabic)}) {
         model.repo.saveInstrument(key,Instrument(accountId,PaymentMethod.valueOf(method),if(method=="CASH")null else suffix,aliases.split(',', '،')))
     }}) {
@@ -158,7 +158,7 @@ import java.util.UUID
 
 @Composable private fun CardStatementEditor(s:VaultState,model:VaultModel,account:String,id:String?,close:()->Unit) {
     val editorScope=rememberCoroutineScope();val closeEditor={editorScope.cancel();close()}
-    var error by rememberSaveable { mutableStateOf<String?>(null) };val arabic=LocalArabic.current
+    var error by rememberSaveable { mutableStateOf<String?>(null) };val arabic by rememberUpdatedState(LocalArabic.current)
     val a=s.accounts.first { it.id==account };val currency=Currency.valueOf(a.currency)
     val old=s.docs("statement").firstOrNull { it.id==id }?.let { JSONObject(it.payload) };val today=LocalDate.now(s.homeZone())
     var date by rememberSaveable { mutableStateOf(old?.getString("date")?:today.toString()) };var due by rememberSaveable { mutableStateOf(old?.getString("due")?:"") }
@@ -170,7 +170,7 @@ import java.util.UUID
         }
     },error=error,scrollTitle=androidx.compose.ui.platform.LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
         Caption(tr("Dates · YYYY-MM-DD","التواريخ · سنة-شهر-يوم"))
-        Field(tr("Statement date","تاريخ الكشف"),date,{date=it;error=null},leftToRight=true);Field(tr("Payment due date","تاريخ الاستحقاق"),due,{due=it;error=null},leftToRight=true);Field(tr("Statement balance","رصيد الكشف")+" · $currency",balance,{balance=it;error=null},numeric=true);Field(tr("Bank minimum","الحد الأدنى من البنك"),minimum,{minimum=it;error=null},numeric=true)
+        DateField(tr("Statement date","تاريخ الكشف"),date,{date=it;error=null});DateField(tr("Payment due date","تاريخ الاستحقاق"),due,{due=it;error=null});Field(tr("Statement balance","رصيد الكشف")+" · $currency",balance,{balance=it;error=null},numeric=true);Field(tr("Bank minimum","الحد الأدنى من البنك"),minimum,{minimum=it;error=null},numeric=true)
         Caption(tr("Leave the minimum blank unless the bank provides it.","اترك الحد الأدنى فارغاً إذا لم يذكره البنك."))
         Caption(tr("This records statement information without changing your account balance. Match an actual recorded repayment separately.","يحفظ معلومات الكشف دون تغيير رصيد الحساب. طابق السداد الفعلي المسجل بشكل منفصل."))
     }

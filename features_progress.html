@@ -50,12 +50,14 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T06:29:02+03:00",
+  "updatedAt": "2026-10-28T06:32:29+03:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "F03 / A11Y-02: verify adaptive keyboard layouts and remaining font/viewport matrix",
   "currentTicket": "A11Y-02",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "F03 scaling and keyboard checks remain active after integrating F02 main7721c2d4. Historical F03 evidence retains its original source scope; merged candidate acceptance remains pending.",
+    "F02 has all six tickets verified in their recorded emulator scopes. Final native, bilingual GUI, visual, consumer packaging and exact state evidence is in acceptance49. UX-01 returns as the previously selected unfinished ticket; no additional UX-01 work is started here.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
     "UX-F04 has bounded first-launch design acceptance: language choice, individual optional access and nearby retry guidance.21 successful native invocations,2 actual setup/cold GUI flows,8 final TalkBack keyboard modes and exact1234minorEUR opening/seed preservation pass.206 JVM tests;lint0errors15warnings. The exact shell UI-dump crash and other failed controls stay retained; physical/signed/full lifecycle and final gates remain open. This requested feature is finished within that scope; UX-01 retains its prior selection.",
     "Earlier checkpoint: UX-F06 ledger design now has bounded debug emulator acceptance. Final financial110.415/115.314s and deep TalkBack133.889/151.534s pass across four modes at normal/200%, with retained-history recovery,320dp/landscape140% and20 inspected originals.205 JVM reports;lint0errors24warnings. Earlier failures and all independent gates remain. UX-01 returns as the selected unfinished ticket.",
@@ -940,7 +942,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-01",
           "title": "Audit every page and dialog in the native APK",
-          "status": "review",
+          "status": "queued",
           "accept": [
             "Capture English/Arabic, dark/light and normal/enlarged fonts for every page and dialog, including selected, disabled, empty, loading and error states.",
             "Fix clipping, excessive spacing, duplicate headings and contrast problems without shrinking text or disabling font scaling."
@@ -1530,7 +1532,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F02",
       "name": "English, Arabic and mixed-direction text",
-      "implementation": "Implemented; message audit incomplete",
+      "implementation": "All six tickets verified in their recorded emulator scopes",
       "code": "app/src/main/java/com/saldovault/app/Ui.kt",
       "summary": "English by default, Arabic by choice, with natural localized actions and stable numeric/currency direction.",
       "tickets": [
@@ -1556,7 +1558,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "L10N-01",
           "title": "Audit all actionable and failure messages",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "Review validation, workers, notification channels, auth failures, permissions, dialogs, fallback errors and model states in both app languages.",
             "No raw implementation exception or financial input leaks through a translated message."
@@ -1573,29 +1575,54 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/led04-stress/visual-review-07.json",
             "docs/evidence/card01-statements/visual-review-01.json",
             "docs/evidence/card03-matching/visual-review-02.json",
-            "docs/evidence/link02-evidence/visual-review-04.json"
+            "docs/evidence/link02-evidence/visual-review-04.json",
+            "docs/F02_LANGUAGES.md",
+            "docs/evidence/f02-languages/jvm-red01/TEST-com.saldovault.app.SetupAndAuthorizationTest.xml",
+            "docs/evidence/f02-languages/feedback-green02.json",
+            "docs/evidence/f02-languages/records-red02.json",
+            "docs/evidence/f02-languages/wallet-prepare02.json",
+            "docs/evidence/f02-languages/l10n01-acceptance11.json",
+            "docs/evidence/f02-languages/l10n01-normal08.json",
+            "docs/evidence/f02-languages/category-frame11.json",
+            "docs/evidence/f02-languages/l10n01-large11.json",
+            "docs/evidence/f02-languages/wallet-after-large11.json",
+            "docs/evidence/f02-languages/postflight11.json"
           ],
-          "note": " Signed21 native corruption-ar screenshot shows a previously stored English Restore complete status on Arabic page. Current wrong-secret/corruption dialogs localize correctly; persisted status localization remains open. ACC-03 Arabic audit original also shows persisted English Reversed and Opening balance prefixes; actionable controls and the corrected missing-reason message are Arabic. Persisted audit labels remain unverified localization scope. LED-01 Arabic records original also retains the English Transfer prefix in persisted transfer notes; this stays in the localization audit. LED-02 Arabic/light transaction details still display the built-in expense-account name Food & dining in English; original financial rows must stay intact while the display is localized. User-entered English fixture notes/tags are not translation failures. LED-03 Arabic/light originals retain the persisted Reversed: prefix and Food & dining category name. These display findings stay open; user-entered English notes are intentional. CARD-01 Arabic originals show unisolated ISO due dates visually reordered day-month-year beside year-month-day statement dates; include date direction in the display audit without rewriting financial originals. CARD03 Arabic Review shows the stored Transfer note in English; existing evidence text is intentionally original, but generated record-note localization still needs acceptance.",
+          "note": " Signed21 native corruption-ar screenshot shows a previously stored English Restore complete status on Arabic page. Current wrong-secret/corruption dialogs localize correctly; persisted status localization remains open. ACC-03 Arabic audit original also shows persisted English Reversed and Opening balance prefixes; actionable controls and the corrected missing-reason message are Arabic. Persisted audit labels remain unverified localization scope. LED-01 Arabic records original also retains the English Transfer prefix in persisted transfer notes; this stays in the localization audit. LED-02 Arabic/light transaction details still display the built-in expense-account name Food & dining in English; original financial rows must stay intact while the display is localized. User-entered English fixture notes/tags are not translation failures. LED-03 Arabic/light originals retain the persisted Reversed: prefix and Food & dining category name. These display findings stay open; user-entered English notes are intentional. CARD-01 Arabic originals show unisolated ISO due dates visually reordered day-month-year beside year-month-day statement dates; include date direction in the display audit without rewriting financial originals. CARD03 Arabic Review shows the stored Transfer note in English; existing evidence text is intentionally original, but generated record-note localization still needs acceptance. Current candidate07/fixture11 resolves generated labels, category names, saved diagnostics, channels and pending default/custom feedback.61 app/155 core JVM;normal08 11/12 plus corrected category11 1/1;200%5/5;exact recovered wallet readback. Original failures and four lost preference timestamps remain explicitly qualified in acceptance11. Direction/system/reader acceptance is separate.",
           "steps": [
             {
               "id": "L10N-01.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Inventory visible strings and worker/notification/auth errors against English and Arabic resources",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/message-inventory.json",
+                "docs/F02_LANGUAGES.md"
+              ]
             },
             {
               "id": "L10N-01.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Trigger each missing/error path in both languages; require actionable localized text without raw exceptions or financial input",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/l10n01-acceptance11.json",
+                "docs/evidence/f02-languages/l10n01-normal08.json",
+                "docs/evidence/f02-languages/category-frame11.json",
+                "docs/evidence/f02-languages/l10n01-large11.json"
+              ]
             },
             {
               "id": "L10N-01.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Switch language with a pending action; verify fresh feedback uses the current language",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/l10n01-acceptance11.json",
+                "docs/evidence/f02-languages/l10n01-normal08.json",
+                "docs/evidence/f02-languages/category-frame11.json",
+                "docs/evidence/f02-languages/l10n01-large11.json"
+              ]
             }
-          ]
+          ],
+          "scope": "Synthetic API36 x86_64 debug candidate07/fixture11, EN/AR both themes, normal/200%; exact financial rows and qualified recovered full fingerprint. No final feature/release claim."
         },
         {
           "id": "L10N-01A",
@@ -1627,7 +1654,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "L10N-02",
           "title": "Verify RTL amounts, dates and currencies",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "Negative/positive amounts, EGP/EUR/USD, card suffixes, dates, mixed merchants and graph axes stay legible in RTL.",
             "Language changes persist without changing stored IDs, account currency or amounts."
@@ -1635,28 +1662,60 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "L10N-02.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Render positive/negative amounts, currency codes, dates and card suffixes in both directions",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/direction-red17.json",
+                "docs/evidence/f02-languages/compose-text-contract16.json",
+                "docs/evidence/f02-languages/direction-green18.json",
+                "docs/evidence/f02-languages/candidate18-source.json",
+                "docs/evidence/f02-languages/wallet-after-direction18.json",
+                "docs/evidence/f02-languages/direction-large23.json",
+                "docs/evidence/f02-languages/category-node21.json",
+                "docs/evidence/f02-languages/wallet-after-large23.json",
+                "docs/evidence/f02-languages/category-large24.json",
+                "docs/evidence/f02-languages/category-normal24.json",
+                "docs/evidence/f02-languages/candidate24-source.json"
+              ]
             },
             {
               "id": "L10N-02.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Render mixed merchant names and chart axes at 200%; inspect original pixels and spoken order",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/reader-normal25/result.json",
+                "docs/evidence/f02-languages/reader-large25/result.json",
+                "docs/evidence/f02-languages/l10n02-acceptance25.json"
+              ]
             },
             {
               "id": "L10N-02.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Change language and compare stored IDs, amounts and currencies byte-for-byte",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/settings-large25.json",
+                "docs/evidence/f02-languages/settings-large25-originals/settings-language/preservation.json",
+                "docs/evidence/f02-languages/wallet-final25.json"
+              ]
             }
-          ]
+          ],
+          "note": "Scoped acceptance25: shared content direction, isolated ISO dates and localized chart/PDF month labels. Five direction and five feedback/record regressions pass normal/200%; category24 correction exposes the full duplicate error in32 validation cells. Actual TalkBack96focus moves/100evdev requests at each scale; four real UI language choices/recreations at200% preserve raw financial/unrelated rows and restore exact preferences. Installed/source/readback pins pass. Retained failures and original timestamp qualification remain explicit; Arabic OS/PDF/final feature acceptance next.",
+          "evidence": [
+            "docs/F02_LANGUAGES.md",
+            "docs/evidence/f02-languages/direction-red17.json",
+            "docs/evidence/f02-languages/compose-text-contract16.json",
+            "docs/evidence/f02-languages/direction-green18.json",
+            "docs/evidence/f02-languages/candidate18-source.json",
+            "docs/evidence/f02-languages/wallet-after-direction18.json",
+            "docs/evidence/f02-languages/l10n02-acceptance25.json",
+            "docs/evidence/f02-languages/postflight25.json"
+          ],
+          "scope": "Synthetic API36 x86_64 candidate24 production/fixture25; EN AR both themes; normal/200%"
         },
         {
           "id": "L10N-03",
           "title": "Check native system surfaces on Arabic Android",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Use an Arabic-OS emulator for permission dialogs, file pickers, keyboards and print providers.",
             "Distinguish OS-owned text from app text; do not claim Arabic OS acceptance from an English-OS screenshot."
@@ -1664,28 +1723,50 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "L10N-03.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Set the emulator OS to Arabic; exercise permission and DocumentsUI return/cancel",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/arabic-system26/system-config-ar.txt",
+                "docs/evidence/f02-languages/system-native26.json",
+                "docs/evidence/f02-languages/permission-host-restore26.json",
+                "docs/evidence/f02-languages/wallet-after-system26.json"
+              ]
             },
             {
               "id": "L10N-03.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Use Arabic and English keyboards for amounts, dates and multiline notes; verify actions and retained text",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/date-raw-red31.json",
+                "docs/evidence/f02-languages/date-green32.json",
+                "docs/evidence/f02-languages/date-large32.json",
+                "docs/evidence/f02-languages/arabic-system26/keyboard-acceptance32.json",
+                "docs/evidence/f02-languages/wallet-after-keyboard32.json"
+              ]
             },
             {
               "id": "L10N-03.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Print/save Arabic output through the actual system provider; distinguish OS-owned and app-owned labels",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/print-native36.json",
+                "docs/evidence/f02-languages/print-native36-output.pdf",
+                "docs/evidence/f02-languages/print-native36-extraction.json",
+                "docs/evidence/f02-languages/wallet-after-print36.json",
+                "docs/evidence/f02-languages/postflight36.json"
+              ]
             }
-          ]
+          ],
+          "note": "Scoped acceptance36: actual ArabicOS permissions/DocumentsUI26, exact hostpermission restore/readback; source32 date-input raw/paint/cursor20cells each normal/200%; actualArabic/EnglishGboard decimal/date/mixedmultiline, switches/Done/newline/hide/cancel; actualPrint36 explicitPDFdestination/ArabicDownloadsSave/appreturn and one renderedpage inspected,10ISOdates/3currencies/originalnotes/incompleteFXwarning. Exactwallet/source/APK pins pass. Original failures and lostlegacy4preference timestamp qualification remain explicit; hardware/signed/acoustic/finalrelease scopes are separate.",
+          "evidence": [
+            "docs/evidence/f02-languages/l10n03-acceptance36.json"
+          ],
+          "scope": "Synthetic API36 x86_64 actualar-EG,en-US RTL, production32/fixture36; bounded app/OS/keyboard/one-page provider output."
         },
         {
           "id": "UX-F02",
           "title": "Refine English/Arabic text and layouts",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Edit short labels and error copy for natural Arabic/English rather than transliterated technical terms.",
             "Align mixed-direction money and merchant text consistently without mirroring numeric tokens.",
@@ -1694,25 +1775,40 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F02.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/ux-f02-findings37.json"
+              ]
             },
             {
               "id": "UX-F02.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Edit short labels and error copy for natural Arabic/English rather than transliterated technical terms. Align mixed-direction money and merchant text consistently without mirroring numeric tokens. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/ux-f02-findings37.json",
+                "docs/evidence/f02-languages/l10n02-acceptance25.json",
+                "docs/evidence/f02-languages/l10n03-acceptance36.json"
+              ]
             },
             {
               "id": "UX-F02.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/ux-f02-acceptance49.json",
+                "docs/evidence/f02-languages/ux-layout-acceptance42.json",
+                "docs/evidence/f02-languages/visual48/qualified-targets.json",
+                "docs/evidence/f02-languages/postflight49.json"
+              ]
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/F02_LANGUAGES.md",
+            "docs/evidence/f02-languages/ux-f02-acceptance49.json"
+          ],
+          "note": "Acceptance49 verifies five concrete fixes with existing components. Eight real TalkBack modes, the strict two-viewport matrix, bilingual Maestro journeys and native full-label visual checks pass. 61 app JVM tests and 155 unchanged core reports pass; lint has 0 errors and 15 warnings. Both unsigned consumer APKs remain below 150MB with 16KB alignment. Final source, installed APK, permission and wallet pins pass. Original failures, the qualified preference checkpoint and independent hardware/release limits remain explicit.",
+          "scope": "Synthetic API36 x86_64, production40/test42; EN/AR both themes, normal/200% and compact/landscape140%; unsigned consumer41 packaging."
         }
       ],
       "simplify": "Make English and Arabic equally natural.",

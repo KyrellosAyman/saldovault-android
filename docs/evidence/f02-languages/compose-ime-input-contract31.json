@@ -1,0 +1,8 @@
+{
+  "url": "https://dl.google.com/dl/android/maven2/androidx/compose/foundation/foundation-android/1.9.4/foundation-android-1.9.4-sources.jar",
+  "archiveSha256": "b9461ba878f67fc83110ced72da43d97e871f65f8e59f892498dc7644d43a62c",
+  "semanticsEntry": "commonMain/androidx/compose/foundation/text/input/internal/CoreTextFieldSemanticsModifier.kt",
+  "semanticsExcerpt": "inputText = value.annotatedString\n        this.editableText = transformedText.text\n        this.textSelectionRange = value.selection\n\n        // The developer will set `contentType`. CTF populates the other autofill-related\n        // semantics. And since we're in a TextField, set the `contentDataType` to be \"Text\".\n        this.contentDataType = ContentDataType.Text\n        onAutofillText { text ->\n            state.justAutofilled = true\n       ",
+  "basicTextFieldEntry": "commonMain/androidx/compose/foundation/text/BasicTextField.kt",
+  "valueRewriteExcerpt": "ollowing caveats apply:\n * - The new value must be provided to [BasicTextField] immediately (i.e. by the next frame), or the\n *   text field may appear to glitch, e.g. the cursor may jump around. For more information about\n *   this requirement, see\n *   [this article](https://developer.android.com/jetpack/compose/text/user-input#state-practices).\n * - The value fed back into the field may be different from the one passed to [onValueChange],\n *   although this may result in the input connection being restarted, which can make the keyboard\n *   flicker for the user. This is acceptable when you're using the callback to, for example, filter\n *   out certain types of input, but should probably not be done on every update whe"
+}

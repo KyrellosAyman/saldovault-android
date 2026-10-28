@@ -16,6 +16,9 @@ import com.saldovault.core.TranscriptJoiner
 import com.saldovault.core.SpeechWindows
 import com.saldovault.core.AudioSlice
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.collect
 import org.json.JSONObject
 import java.io.File
 import java.nio.ByteBuffer
@@ -34,6 +37,20 @@ class DiaryService:Service() {
     @Volatile private var activeRecognizer:DiaryRecognizer?=null
     private var latestStartId=0
     private var arabic=false
+    override fun onCreate() {
+        super.onCreate()
+        scope.launch {
+            (application as VaultApp).repository.dao.observeDocuments()
+                .map { rows->rows.firstOrNull { it.id=="setting:language" }?.payload=="ar" }
+                .distinctUntilChanged().collect { current->withContext(Dispatchers.Main) {
+                    if(arabic!=current) {
+                        arabic=current
+                        if(session!=null)runCatching { showForeground(captureFinished) }
+                            .onFailure { pauseProcessing("Speech could not start. Open the app to resume saved audio.") }
+                    }
+                } }
+        }
+    }
     override fun onBind(intent:Intent?):IBinder?=null
     override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
         latestStartId=startId
