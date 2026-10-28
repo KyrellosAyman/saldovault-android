@@ -1,0 +1,158 @@
+{
+  "at": "2026-10-28T22:13:27.015155+00:00",
+  "scope": "Final source/safety/criteria review of historical Development25 product10/source11 checkpoint at HEAD8e98e7a0, before incoming F03/FX integration. This reviewer made no build/device/source/tracker/staging/commit changes.",
+  "sourceAccepted": true,
+  "criteriaSufficientWithinRecordedEmulatorDesignScope": true,
+  "integrationMainAcceptance": false,
+  "releaseAcceptance": false,
+  "findings": [],
+  "production": {
+    "singleUiHunk": true,
+    "lines": "Ui.kt:413-424",
+    "change": "Reuse displayDateTime for localized effective date and saved/fetched time in wallet home zone; primary provider caption conditional on exact existing FxClient provider; Refresh uses existing LocalBusy/readableButtonColors and explicit48dp minimum height.",
+    "smallestComplete": "No new abstraction, dependency, service, schema, conversion, rate retrieval, provider-selection, persistence or money logic. Existing onClick/latest/saveFx remains intact; native currency and account/aggregate valuation hierarchy already meet the scoped baseline and remain intact.",
+    "attribution": "Primary FxClient identifier ExchangeRate-API matches the caption predicate; Fawaz identifier differs. Existing linked shell attribution on pages using primary rates is retained. Provider details on Rates do not remove that legal link. Link activation/destination is not newly qualified.",
+    "formatter": "Existing displayDateTime uses localized MEDIUM date/SHORT time, explicit locale and home zone. Saved uses fetchedAt, Rate date uses effectiveAt; stale indication remains separate.",
+    "moneySafety": "Quote conversion remains decimal on original Money(100,c); no financial state mutation is introduced."
+  },
+  "readerSource": {
+    "oldEightNativeMethodBodiesHeadByteExact": true,
+    "oldNineteenControllerHelpersHeadAstExact": [
+      "phase_binding",
+      "privacy_results_valid",
+      "verify_identity",
+      "qa_serial",
+      "adb_environment",
+      "verify_device",
+      "device_event",
+      "loopback_endpoint",
+      "server_environment",
+      "validate_png",
+      "guard_boot_identity",
+      "adb",
+      "request_key",
+      "key",
+      "attempt",
+      "shortcut_script",
+      "shortcut",
+      "finish_instrumentation",
+      "restoration_verified"
+    ],
+    "existingHelpersWithScopedExtension": [
+      "compact_original_names adds only newRates branch, old branch unchanged",
+      "main adds new phase schema/controls/export/validation and Rates-only aggregate1800 budget; existing eight protocols and caps preserved"
+    ],
+    "guards": "API36 x86 debug emulator/UUID/font1or2, official TalkBack retained, offline and four sensitive permissions denied. Exact original09d balances/postings/currency/docs/audio admission. Durable full raw preimage and exact owned language/theme rows saved before writes. Focused/active app window plus dialog binding, viewport/IME/secure checks and unchanged enabled48dp/ACTION_CLICK contract.",
+    "mutationScope": "Only owned language/theme settings are persisted and restored with exact prior payload/timestamp/absence. Copied quote states are in-memory; tests never activate Refresh, select currency, seed or post/settle money. Held busy job only awaits cancellation. Existing exact raw rows/posting IDs/fingerprint guards verify restoration.",
+    "teardown": "Separate attempts cancel+join held job, restore appearance, persist/assert authentic raw guard, close scenarios, persist events and restore automation flags. Primary failure retained with suppressed cleanup errors. Existing timeout tree preserved; failure capture independently attempted. Host natural-finally/native guard and owned key releases precede bounded fallback. Failed attempts remain failed.",
+    "limits": "Create-only files rely on unique runId/single controller. Failure PNG is best effort; compact-rates exporter does not retrieve a paired failure capture tree. These retained diagnostic limits do not invalidate completed selected runs."
+  },
+  "freshHostChecks": {
+    "normalSelfTest": {
+      "exit": 0,
+      "stdout": "Keyboard request checks passed",
+      "scope": "All retained eight protocol mocks plus new ninthRates controls; no native/device action"
+    },
+    "optimizedRefusal": {
+      "exit": 1,
+      "output": "Run without -O: QA assertions are required",
+      "beforeDeviceAction": true
+    },
+    "astParses": true
+  },
+  "currentBinding": {
+    "pinFile": "f15-reader-pins11.json",
+    "count": 268,
+    "allCurrentHashesMatch": true,
+    "uiSha256": "552337c983e3ea45968d31c3aa946a0ec17a2ac19669b6bd020d07d11803740c",
+    "productApkSha256": "948149cc2ee7d095dcbd7156f4f541c8a9b5d995be4d77d1fc323af885602ad8",
+    "test11ApkSha256": "7525086f2e0b93e399efb0466c5b801d8cd5a9f0441b46e79b48bbceab5236fb",
+    "normal10HistoricalProducerPreserved": true
+  },
+  "criteriaMap": [
+    {
+      "criterion": "Native balances prominent; converted values secondary, with date/missing/stale states",
+      "evidence": "Independent layout11 five-profile copied-state comparison; existing account native18sp versus converted12sp hierarchy retained, aggregate total intentionally prominent. New localized timestamps and retained missing/stale states qualified without changing valuation algorithms."
+    },
+    {
+      "criterion": "Provider details behind Rates, historical/current distinction where relevant",
+      "evidence": "Existing Accounts/More entry to Rates and existing valuation/account context retained; caption now correct for primary versus fallback. Legal shell linked attribution remains. No unrelated historical-cashflow redesign introduced."
+    },
+    {
+      "criterion": "Shared native design acceptance on changed surfaces",
+      "evidence": "Independent layout11 five profiles,80copied cells; selected normal10 plus large12 realTalkBack/keyboard8cells; actual original-wallet GUI13 Close/systemBack journey, exact raw/OS/installed binding. Scope is debug emulator presentation/control, not live retrieval or physical user validation."
+    }
+  ],
+  "evidenceReferences": [
+    "f15-reader-pins11.json",
+    "f15-target-validation10.json",
+    "f15-rates-independent-review11.json",
+    "f15-reader-independent-review12.json",
+    "f15-gui-independent-review13.json",
+    "f15-final-postflight13.json",
+    "f15-source-independent-review11.json",
+    "f15-reader-host-controls10.json",
+    "f15-acceptance13.json"
+  ],
+  "validationScope": "Product10 has66 fresh app JVM tests,168 retained unchanged core reports and lint0errors18warnings per validation10. Source11 test build is successful. These are retained source-bound results; no new build/JVM/device execution performed by this review.",
+  "limits": [
+    "Incoming main F03/FX integration requires its own merge, source binding and regression qualification; no evidence here claims integration-main success.",
+    "Actual routes cover missing persisted snapshot; copied quote presentation does not prove live network/fallback/error recovery, persistence, provider-link activation or automatic daily refresh.",
+    "No persisted currency-change exercise, physical phone, spoken audio assessment, human study, signed/minified/update/recovery or final release claim.",
+    "Failures10large oracle and11large transport plus earlier retained attempts stay historical failures; selected normal10 and large12 remain exact producer identities."
+  ],
+  "hashes": [
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "sha256": "552337c983e3ea45968d31c3aa946a0ec17a2ac19669b6bd020d07d11803740c"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "sha256": "a09535c4f50e751c441b2a3d72b1de87a0635dc64f2a8ebcc1ea7ff8c02b327c"
+    },
+    {
+      "path": "scripts/run_talkback_qa.py",
+      "sha256": "bc0bcd4d94d3adb9d1ac168296ff55bf3f790c8ab1d5631f3c406d06c59e4e85"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/Networking.kt",
+      "sha256": "fe52f6994859bd6f058771bcb8df67fe48c54d7f56ffbbc78e4d1c5d677b6fbd"
+    },
+    {
+      "path": "docs/evidence/compact-native/f15-reader-pins11.json",
+      "sha256": "7c9886d61954b0121773ee51e47bc0966c3a2989c5b0819a759b0d33821787f4"
+    },
+    {
+      "path": "docs/evidence/compact-native/f15-target-validation10.json",
+      "sha256": "cf05df94c5eb225faea22e2f2920d53ff3d75e7305de6cf7a77794381aadc32c"
+    },
+    {
+      "path": "docs/evidence/compact-native/f15-rates-independent-review11.json",
+      "sha256": "96ae1423390547bdd28e48e5067e7af1e7793926cfc37f15bad5b7df5bbb71c0"
+    },
+    {
+      "path": "docs/evidence/compact-native/f15-reader-independent-review12.json",
+      "sha256": "6cb8f657256de364e96ad7a52203c208c1dce9da86f927cffd414932a25507e3"
+    },
+    {
+      "path": "docs/evidence/compact-native/f15-gui-independent-review13.json",
+      "sha256": "1d41fc51d2beb7ce6670bce71eb785471c7f83ec07b5d759eaacc01d606e8bdb"
+    },
+    {
+      "path": "docs/evidence/compact-native/f15-final-postflight13.json",
+      "sha256": "fd9eb1381f13ba7dc08fb0802422612b6feab23ce9f7230a5da838fb4a802dd5"
+    },
+    {
+      "path": "docs/evidence/compact-native/f15-source-independent-review11.json",
+      "sha256": "47bd11c22702120e3b85e54cd8cbf1e2857c7de274072a9c8d087215c338111c"
+    },
+    {
+      "path": "docs/evidence/compact-native/f15-reader-host-controls10.json",
+      "sha256": "f1bedac443a402f41d67d73bcb2057c72a312e7cbb1d62af03ea4baf6275d109"
+    },
+    {
+      "path": "docs/evidence/compact-native/f15-acceptance13.json",
+      "sha256": "ccd65016a086068e7665599d31ea3c3e586dab69d90abbcc5e2edfe559161dc8"
+    }
+  ]
+}

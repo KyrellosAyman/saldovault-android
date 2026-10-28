@@ -413,8 +413,15 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     Choice(tr("Main currency","العملة الرئيسية"),s.setting("currency","EGP"),Currency.entries.map { it.name to it.name }){model.setting("currency",it)}
     val q=s.latestFx();val main=Currency.valueOf(s.setting("currency","EGP"))
     if(q==null)Notice(tr("No rate snapshot yet. Native balances are available; combined foreign totals remain incomplete.","لا توجد أسعار صرف بعد. الأرصدة الأصلية متاحة والإجمالي بعملات أخرى غير مكتمل."))
-    else SurfaceCard { Currency.entries.filter { it!=main }.forEach { c->Text("1 $c ≈ "+q.convert(Money(100,c),main).decimal().toPlainString()+" $main",style=LocalTextStyle.current.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr)) };Caption(q.provider);Caption(q.effectiveAt.toString());if(q.staleAt(Instant.now()))Text(tr("Stale cached rates","أسعار محفوظة قديمة"),color=MaterialTheme.colorScheme.error);Caption("Rates By Exchange Rate API · exchangerate-api.com") }
-    Button(onClick={model.execute { model.repo.saveFx(FxClient().latest()) }}){Text(tr("Refresh rates","تحديث الأسعار"))};Caption(tr("Automatic daily reference rates. Your bank may use a different rate and fees.","أسعار مرجعية تُحدّث تلقائياً يومياً. قد يستخدم البنك سعراً ورسومًا مختلفة."))
+    else SurfaceCard {
+        Currency.entries.filter { it!=main }.forEach { c->Text("1 $c ≈ "+q.convert(Money(100,c),main).decimal().toPlainString()+" $main",style=LocalTextStyle.current.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr)) }
+        Caption(q.provider)
+        Caption(tr("Rate date: ","تاريخ السعر: ")+displayDateTime(q.effectiveAt,s.homeZone(),LocalArabic.current))
+        Caption(tr("Saved: ","حُفظت: ")+displayDateTime(q.fetchedAt,s.homeZone(),LocalArabic.current))
+        if(q.staleAt(Instant.now()))Text(tr("Stale cached rates","أسعار محفوظة قديمة"),color=MaterialTheme.colorScheme.error)
+        if(q.provider=="ExchangeRate-API")Caption("Rates By Exchange Rate API · exchangerate-api.com")
+    }
+    Button(onClick={model.execute { model.repo.saveFx(FxClient().latest()) }},modifier=Modifier.heightIn(min=48.dp),enabled=!LocalBusy.current,colors=readableButtonColors()){Text(tr("Refresh rates","تحديث الأسعار"))};Caption(tr("Automatic daily reference rates. Your bank may use a different rate and fees.","أسعار مرجعية تُحدّث تلقائياً يومياً. قد يستخدم البنك سعراً ورسومًا مختلفة."))
 }
 @Composable internal fun SettingsPage(s:VaultState,model:VaultModel,activity:MainActivity) {
     SectionLabel(tr("Preferences","التفضيلات"))

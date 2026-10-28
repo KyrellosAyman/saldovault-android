@@ -1,0 +1,65 @@
+"""Owned F14 integration regression23; only completed frozen artifacts may run."""
+from pathlib import Path
+import hashlib, io, json, re, subprocess, sys
+from PIL import Image
+
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+root = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ev = root / 'docs/evidence/compact-native'
+prefix = [r'C:\Users\User\AppData\Local\Android\Sdk\platform-tools\adb.exe', '-P', '5071', '-s', '127.0.0.1:18711']
+
+def adb(*args):
+    return subprocess.check_output(prefix + list(args), timeout=40)
+
+def identity():
+    assert adb('shell', 'getprop', 'ro.boot.qemu.avd_name').strip() == b'SaldoVault_CompactEntry_API36'
+
+def export(remote_root, label, flat=False):
+    out = ev / label
+    out.mkdir(exist_ok=False)
+    records = []
+    paths = adb('exec-out', 'run-as', 'com.saldovault.app', 'find', remote_root, '-type', 'f').decode('utf-8').splitlines()
+    for remote in paths:
+        rel = Path(remote).relative_to(remote_root)
+        assert rel.parts and '..' not in rel.parts and not rel.is_absolute()
+        if flat and not (rel.parts[0] == label or rel.name.startswith(label + '-')):
+            continue
+        raw = adb('exec-out', 'run-as', 'com.saldovault.app', 'cat', remote)
+        dest = out / rel
+        if dest.suffix == '.json':
+            json.loads(raw)
+        elif dest.suffix == '.png':
+            with Image.open(io.BytesIO(raw)) as image:
+                image.verify()
+        elif dest.suffix in ('.txt', '.xml'):
+            raw.decode('utf-8')
+        else:
+            raise AssertionError('Unexpected original type: ' + str(rel))
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(raw)
+        records.append({'path':str(dest.relative_to(root)).replace('\\','/'), 'sha256':hashlib.sha256(raw).hexdigest(), 'bytes':len(raw)})
+    assert records
+    (out/'manifest.json').write_text(json.dumps(records, indent=2)+'\n', encoding='utf-8')
+
+def run(label, classes, count, remote, args=(), flat=False):
+    identity()
+    assert re.fullmatch('[a-z0-9-]{1,24}', label)
+    log = ev / (label + '.log')
+    assert not log.exists()
+    with log.open('wb') as stream:
+        result = subprocess.run(prefix + ['shell','am','instrument','-w','-r','-e','evaluationLabel',label,*args,'-e','class',classes,'com.saldovault.app.test/com.saldovault.app.VaultTestRunner'], stdout=stream, stderr=subprocess.STDOUT)
+    if remote is not None:
+        export(remote if flat else remote+'/'+label, label, flat)
+    summary = ev / (label + '.json')
+    subprocess.run([sys.executable,'scripts/summarize_android.py',str(log),'--output',str(summary)],cwd=root,check=True)
+    record = json.loads(summary.read_text(encoding='utf-8'))
+    assert result.returncode == 0 and record['expected'] == count and record['completed_cases'] == count and record['all_passed'], record
+    print(label, 'PASS', count, flush=True)
+
+identity()
+pins=json.loads((ev/'f15-baseline-pins03.json').read_text(encoding='utf-8'))
+for record in pins['files']:
+    assert hashlib.sha256((root/record['path']).read_bytes()).hexdigest()==record['sha256'],record['path']
+assert adb('shell','settings','get','system','font_scale').strip()==b'1.0'
+run('f15-baseline03','com.saldovault.app.F15NativeBaselinePhase#missingFreshStaleFallbackBusyAndCurrencyCancelPreserveCompactWallet',1,'files/qa-f15-baseline')

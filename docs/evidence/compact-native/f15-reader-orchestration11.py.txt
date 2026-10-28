@@ -1,0 +1,77 @@
+from pathlib import Path
+import subprocess,json,hashlib,time,datetime,shlex,sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+root=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation');ev=root/'docs/evidence/compact-native'
+prefix=[r'C:\Users\User\AppData\Local\Android\Sdk\platform-tools\adb.exe','-P','5071','-s','127.0.0.1:18711']
+keys=['enabled_accessibility_services','accessibility_enabled','touch_exploration_enabled','accessibility_shortcut_target_service']
+def adb(*args):return subprocess.check_output(prefix+list(args),timeout=35).decode('utf-8').strip()
+def identity():assert adb('shell','getprop','ro.boot.qemu.avd_name')=='SaldoVault_CompactEntry_API36'
+def rows():
+    values=dict(line.split('=',1)for line in adb('shell','settings','list','secure').splitlines()if '='in line)
+    return {key:{'exists':key in values,'value':values.get(key)}for key in keys}
+def store(name,data):
+    p=ev/name;assert not p.exists();p.write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8')
+def transport(uid):
+    deadline=time.monotonic()+30
+    while time.monotonic()<deadline:
+        try:
+            identity()
+            if adb('shell','id').startswith('uid='+uid+'('):return
+        except (subprocess.SubprocessError,AssertionError):
+            subprocess.run(prefix[:3]+['connect','127.0.0.1:18711'],capture_output=True,timeout=10)
+        time.sleep(.3)
+    raise RuntimeError('Owned ADB transport/UID did not settle')
+identity();before={'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'secureRows':rows(),'fontScale':adb('shell','settings','get','system','font_scale'),'uid':adb('shell','id')}
+assert before['fontScale']=='1.0'and before['uid'].startswith('uid=2000(')
+store('f15-reader-environment-before11.json',before)
+pins=json.loads((ev/'f15-reader-pins11.json').read_text(encoding='utf-8'))
+primary=None;cleanup=[];attempted=False
+try:
+    identity();attempted=True;root_output=adb('root');transport('0')
+    assert adb('shell','cat','/sys/class/input/event13/device/name')=='qwerty2'
+    package=adb('shell','dumpsys','package','com.google.android.marvin.talkback')
+    assert 'versionCode=60149353'in package
+    store('f15-reader-service11.json',{'root':root_output,'uid':adb('shell','id'),'inputName':'qwerty2','device':'/dev/input/event13','serviceVersionCode':60149353,'sourceBinding':'f15-reader-pins11.json'})
+    service='com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService'
+    for key,value in [('enabled_accessibility_services',service),('accessibility_enabled','1'),('touch_exploration_enabled','1')]:
+        identity();adb('shell','settings','put','secure',key,value)
+    assert adb('shell','settings','get','secure','enabled_accessibility_services')==service
+    for font,suffix in [('2.0','large')]:
+        identity()
+        for r in pins['files']:assert hashlib.sha256((root/r['path']).read_bytes()).hexdigest()==r['sha256'],r['path']
+        for package,artifact in [('com.saldovault.app','app/build/outputs/apk/debug/app-x86_64-debug.apk'),('com.saldovault.app.test','app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk')]:
+            path=adb('shell','pm','path',package);assert path.startswith('package:/data/app/')and path.endswith('/base.apk')
+            assert adb('shell','sha256sum',path[8:]).split()[0]==hashlib.sha256((root/artifact).read_bytes()).hexdigest()
+        adb('shell','settings','put','system','font_scale',font)
+        assert adb('shell','settings','get','system','font_scale')==font
+        out=ev/('reader-rates11-'+suffix);assert not out.exists()
+        print('Starting actual reader',suffix,flush=True)
+        result=subprocess.run([sys.executable,'scripts/run_talkback_qa.py','--serial','127.0.0.1:18711','--avd','SaldoVault_CompactEntry_API36','--adb-server-port','5071','--device','/dev/input/event13','--phase','compact-rates','--output-dir',str(out)],cwd=root)
+        assert result.returncode==0,('Reader failed',suffix,result.returncode)
+        print('Actual reader completed',suffix,flush=True)
+except BaseException as error:
+    primary=repr(error)
+    raise
+finally:
+    def attempt(label,action):
+        try:action()
+        except BaseException as error:cleanup.append({'action':label,'failure':repr(error)})
+    for key,row in before['secureRows'].items():
+        def restore(k=key,r=row):
+            identity()
+            if r['exists']:adb('shell','settings put secure '+k+' '+shlex.quote(r['value']))
+            else:adb('shell','settings','delete','secure',k)
+        attempt('restore '+key,restore)
+    attempt('restore font',lambda:adb('shell','settings','put','system','font_scale',before['fontScale']))
+    actual_rows=None
+    try:actual_rows=rows()
+    except BaseException as error:cleanup.append({'action':'read secure rows','failure':repr(error)})
+    if attempted:
+        attempt('owned unroot',lambda:(identity(),adb('unroot')))
+        attempt('settle shell UID',lambda:transport('2000'))
+    after={}
+    try:after={'secureRows':rows(),'fontScale':adb('shell','settings','get','system','font_scale'),'uid':adb('shell','id')}
+    except BaseException as error:cleanup.append({'action':'postflight','failure':repr(error)})
+    match=after.get('secureRows')==before['secureRows']and after.get('fontScale')==before['fontScale']and after.get('uid')==before['uid']
+    store('f15-reader-environment-restored11.json',{'before':before,'after':after,'matchesOriginal':match,'primaryFailure':primary,'cleanupErrors':cleanup})
+    if primary is None:assert match and not cleanup,(match,cleanup)

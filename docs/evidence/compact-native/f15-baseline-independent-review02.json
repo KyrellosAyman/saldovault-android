@@ -1,0 +1,224 @@
+{
+  "reviewedAtUtc": "2026-10-28T07:51:57.826159+00:00",
+  "status": "failed_baseline_reviewed_measurement_pending",
+  "acceptance": false,
+  "scope": "UX-F15 producer 02 only: 16 in-memory Accounts/Rates cells, English/Arabic and dark/light at font 1.0, four actual held nonfinancial jobs and four actual OS currency Close actions. Product 18 unchanged. No device, build, source or Git action by reviewer.",
+  "nativeResult": {
+    "expected": 1,
+    "completed_cases": 1,
+    "passed": 0,
+    "failed": 1,
+    "runner_completed": true,
+    "all_passed": false
+  },
+  "producerBinding": {
+    "pins": "docs\\evidence\\compact-native\\f15-baseline-pins02.json",
+    "pinsSha256": "f5cf97d43565dd06ad2dae9d73ee39ee52fee7c046171f2079491f033f510230",
+    "pinnedFiles": 268,
+    "currentMatchingFiles": 266,
+    "currentDifferences": [
+      "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "app/src/androidTest/java/com/saldovault/app/F15NativeBaselinePhase.kt"
+    ],
+    "qualification": "Current diagnostic compiler inputs differ only at these two paths; historical producer 02 remains bound to the archived source and pinned historical APK. No claim that the current test APK is producer 02.",
+    "archivedSource": "docs\\evidence\\compact-native\\F15NativeBaselinePhase-producer02.kt.txt",
+    "archivedSourceSha256": "dd2f7461c570e301fe974d5c724cd1bb3c13693463af03e16b9eed0523f8db56",
+    "archivedSourceMatchesPin": true,
+    "productApkSha256": "84fee65448611b4baa9db95a2d7547e1e6cace2e595e28622076beda30042e37",
+    "test02ApkSha256": "d9d86e2a62090bc8b8e9a6ab4266ab8b52241d5f7af51ac3c59d3b88adb66d5d"
+  },
+  "verifiedPayload": {
+    "manifestSha256": "a8f4ccbc0520fbd079f07592e155eb15cf3a99f6ebd51f2b4c3d6a7cf4d5b68d",
+    "manifestPayloadFiles": 197,
+    "pngFiles": 193,
+    "jsonFiles": 4,
+    "allPayloadHashesAndSizesMatched": true,
+    "individuallyInspectedOriginals": 20,
+    "observations": 208,
+    "recordedFindings": 60
+  },
+  "findings": [
+    {
+      "priority": "P2",
+      "id": "fetched-check-time",
+      "occurrences": 12,
+      "source": "app/src/main/java/com/saldovault/app/Ui.kt:416",
+      "finding": "Rates shows the provider and effective instant but no fetched/check time in all fresh, stale and fallback cells. Source contains no fetchedAt presentation.",
+      "action": "Show the localized fetched/check time separately from the effective rate date; use the decoded fixture precision in the exact native oracle."
+    },
+    {
+      "priority": "P2",
+      "id": "fallback-primary-attribution",
+      "occurrences": 4,
+      "source": "app/src/main/java/com/saldovault/app/Ui.kt:416",
+      "finding": "A fallback-only Fawaz exchange-api snapshot is followed by unconditional Rates By Exchange Rate API attribution. The selected originals show the conflicting provider and credit together.",
+      "action": "Tie Rates primary credit to the provider actually used; retain the primary-provider link on every page using its rates. Do not delete the real shell attribution solely because the direct fixture omits it."
+    },
+    {
+      "priority": "P2",
+      "id": "refresh-enabled-while-busy",
+      "occurrences": 4,
+      "source": "app/src/main/java/com/saldovault/app/Ui.kt:417",
+      "finding": "Refresh is visibly and semantically enabled while the actual VaultModel held job reports busy. VaultModel.execute has no duplicate-job admission guard. The fixture intentionally never activates Refresh or fetches quotes.",
+      "action": "Reuse the existing LocalBusy enabled-state pattern for Refresh and retain the held-job native assertion."
+    }
+  ],
+  "harnessFailures": {
+    "total": 40,
+    "classification": "Not established product layout or date failures. Baseline 02 stays failed; diagnostic 03 and later fixture corrections are separate producers.",
+    "widthEquality": {
+      "count": 28,
+      "breakdown": {
+        "accountsTotal": 16,
+        "currencyOptionLabels": 12
+      },
+      "site": "Archived F15NativeBaselinePhase.kt:155",
+      "cause": "The reconstructed intrinsic width differs from raw synthetic TextLayoutResult.size.width. No complete paint result was reached for these cases.",
+      "pending": "Retain the raw assertion and diagnostic widths; qualify any later paint-width correction on exact producer evidence."
+    },
+    "effectiveTimestampLookup": {
+      "count": 12,
+      "site": "Archived F15NativeBaselinePhase.kt:148",
+      "cause": "The fixture expects the nanosecond Instant while JsonCodec.fx/readFx serialize and decode epoch milliseconds. UI originals show .979Z while the fixture expects .979325Z. The lookup fails before any layout assertion.",
+      "source": "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt:88",
+      "pending": "Canonicalize the fixture instant to milliseconds; preserve the original failed lookups."
+    }
+  },
+  "alreadyCorrect": {
+    "nativeVersusOwnConversion": {
+      "observations": 12,
+      "nativeFontSize": "18.0.sp",
+      "convertedFontSize": "12.0.sp",
+      "allNativeProminent": true,
+      "scope": "Each native account balance versus its own secondary converted caption; the aggregate total is not compared. Selected originals independently agree."
+    },
+    "states": "Selected missing frames show partial total and unavailable EUR; selected stale frames show localized stale warnings. Native EUR remains 1000 EUR and its copied-state conversion is approximately 50000 EGP. No live market quote claim.",
+    "fixedLiteral": "Money.decimal uses BigDecimal.valueOf(minor,2); the exact 1 EUR approximately 50.00 EGP literal is correct in producer 02.",
+    "currencyClose": {
+      "physicalActions": 4,
+      "activeDialogTitleAndCloseMatched": true,
+      "completeTargetsContainedInSystemBarsExcludedViewport": true,
+      "selectedCurrency": "EGP remains selected; no option activated",
+      "scope": "Actual native open/Close protocol only; the 12 option paint measurements remain pending."
+    }
+  },
+  "walletGuard": {
+    "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "beforeAfterExact": true,
+    "rawRowsUnchanged": true,
+    "accounts": 34,
+    "journals": 2,
+    "documents": 14,
+    "rawPostingRows": 4,
+    "rawPostingIds": [
+      "3fdb18d7-c7fa-4936-a0a0-20650c90d2b7:0",
+      "3fdb18d7-c7fa-4936-a0a0-20650c90d2b7:1",
+      "6d5eafc2-6377-4915-8736-be1cd3368779:0",
+      "6d5eafc2-6377-4915-8736-be1cd3368779:1"
+    ],
+    "scope": "Full accounts, journal JSON, raw posting IDs/values and document payload/timestamps compare identically. Original opening 10000 minor and expense 1250 minor retain bank 8750 minor. EUR account, opening and FX snapshots are copied in memory only. No cleanup rewrite is used to manufacture equality.",
+    "preimageSha256": "dcda97a543f9cf050f77a32e6f7d3e740587cc9441f101645137e78117128573",
+    "guardSha256": "cd4d2f9f43ee46f5d04b9a9f5be93f668e81755bde9c5f2b6c15305ae04feab8"
+  },
+  "providerConstraint": {
+    "source": "https://www.exchangerate-api.com/docs/free",
+    "verified": "2026-10-28",
+    "requirement": "The open endpoint requires an attribution link on pages using its rates; a discreet link matching the application is permitted. A provider-details design does not remove that requirement.",
+    "scope": "Direct RatesPage fixture omits WalletScreen and its existing route attribution link. Actual shell placement, click destination and current-provider use require integrated proof; no legal-compliance acceptance is issued."
+  },
+  "actuallyInspectedOriginals": [
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\en-dark-missing-rates-original.png",
+      "sha256": "4b6412b2827beade192e69d038a9e7c701f3ee2f137cf255c141de17f0469635"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\ar-light-missing-rates-original.png",
+      "sha256": "77add545b5fb2103a8fc70c32c26849aa10e336e5aa0bda6ddac8e927fb7e7de"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\en-light-fresh-rates-original.png",
+      "sha256": "dbeb6c94156b61e9903b473710c0f38c4472e7b375961a0c035edddeb1a82aa6"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\ar-dark-fresh-rates-original.png",
+      "sha256": "0d3424724eb2aff650a793ce675d6ec798ecab29a68f97162b6e969d381a96b6"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\en-dark-stale-rates-original.png",
+      "sha256": "3f017560cc192b937949d42991f1066717fbb580dfd87d4ac862efa3d9c5c3c9"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\ar-light-stale-rates-original.png",
+      "sha256": "07ec2272a8a625f5a173242c2dfd8f96f3be3a9ee8db23aa02bdec4ac55a548f"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\en-light-fallback-rates-original.png",
+      "sha256": "bc7c9c149d17a6907d00bd813f703c8e3c66ec275c53e20ec3c4f6802103c3ed"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\ar-dark-fallback-rates-original.png",
+      "sha256": "cc16cdbe3f8bf6b8e629dd378a629a285743e691fa1df57236420ae6d1420099"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\en-dark-missing-accounts-original.png",
+      "sha256": "b253223769dec8d984d7995b245f59960acef5960552c181ce03df94604fa6f9"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\en-light-fresh-accounts-original.png",
+      "sha256": "ec4b2e28fa6d6092e0309b2c5ab97d8619ed78b59bd8f0ef88ee2b2587d830ba"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\ar-dark-stale-accounts-original.png",
+      "sha256": "6e664051a27d8beb15e0561a0e637495b973068c244402efc1c99c82644310f2"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\ar-light-fallback-accounts-original.png",
+      "sha256": "9b6714a1c7bed0e8409f89db02929b5b0d90096b5bbe062f06c2ffcb36a6f1a8"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\en-dark-fresh-busy.png",
+      "sha256": "35ba600389c8a9df6adfeda69a02f741447b687e93e767216aa2b941795f063f"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\en-light-fresh-busy.png",
+      "sha256": "de9c6b0b0c8aa62b656f3c0833c0758a6d2aa3d3ecff2019e229ce3a8cac8421"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\ar-dark-fresh-busy.png",
+      "sha256": "8f052bb2f912b868a952e8c3391dfa82ffc9f04258caa83f2ce2d32b2bc2e931"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\ar-light-fresh-busy.png",
+      "sha256": "40e93bfc58a9a8670604c61dc5f4ff0234074a37c2b2fac9bd19defaf08eb3ff"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\en-dark-fresh-currency-close-label.png",
+      "sha256": "4b8084c72556612d3de9eda06ce0ce3ac51670be57b35c279bc7566f9b6f2e4b"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\en-light-fresh-currency-close-label.png",
+      "sha256": "0b5e2c38c8dff2b945b557cb83fabcf7b9fb5a858c864dcc4157b19aeedd0846"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\ar-dark-fresh-currency-close-label.png",
+      "sha256": "d63b9e803659b97870f64059228b39c60c09111ca7d2030f9047e7f542534635"
+    },
+    {
+      "path": "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\ar-light-fresh-currency-close-label.png",
+      "sha256": "d0b5aefddc102e2549468781cea0c4bd662bbba157046dc9c72066eb70045f82"
+    }
+  ],
+  "receiptHashes": {
+    "docs\\evidence\\compact-native\\f15-baseline02.json": "1cf7b3b0cb8a1124ab27fab27acf7ccd9c2a7f8f49af9e1a30f3dc45f19a1796",
+    "docs\\evidence\\compact-native\\f15-baseline02.log": "4f1993234b90dc6ec8dd7481784ef0f2b51265098fc011ca461f829610ba0b3d",
+    "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\observations.json": "b80caf8ecd714ddc75d7b48e1e347286ba8418443a890acdaa0f5c543c80fc8b",
+    "docs\\evidence\\compact-native\\f15-baseline02\\1.0\\failure.json": "daead32870a67524c152c49bd8800d0948117d86702d73a273cde373021a10b1"
+  },
+  "limits": [
+    "Failed baseline only; no UX-F15 closure, passing native matrix or product clipping conclusion.",
+    "Only 20 selected originals were viewed individually; all 193 PNG payload hashes were checked.",
+    "Font 1.0, portrait synthetic ComponentActivity and copied financial/FX presentation only. No 200 percent, full application shell, reader, hardware typing, live worker/network, provider outage, physical phone or human qualification.",
+    "Refresh was inspected while an actual model job was held, not activated. Four currency Close actions were physical; no currency selection or persisted money/settings operation was exercised.",
+    "Historical runner summary and raw evidence were reviewed; no builds or emulator actions were performed."
+  ]
+}

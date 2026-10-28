@@ -1,0 +1,230 @@
+{
+  "kind": "Independent read-only source and native evidence review of Rates05",
+  "at": "2026-10-28T11:36:02.732969+00:00",
+  "scope": "Debug API36 x86_64 synthetic direct AccountsPage/RatesPage copied-state presentation at100/200%, EN/AR and both themes. No final UX-F15 or release claim.",
+  "finalTicketClaim": false,
+  "scopedFindings": [],
+  "sourceReview": {
+    "rates": {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 412,
+      "sha256": "9e4a228c06a9eb5c11625dae386f6dc2a11ddaf0251c03c91a4229838ca01abc"
+    },
+    "behavior": "Existing displayDateTime localizes rate and saved/fetched timestamps; primary-provider credit is conditional; Refresh observes LocalBusy. No new dependency, persistence behavior or network endpoint added.",
+    "accountHierarchy": "Already correct: measured native18sp versus secondary converted12sp in all12 quoted cells at each scale. Aggregate current wealth prominence is not a defect.",
+    "scopeBoundary": "Fixture mounts direct pages in ComponentActivity. It does not execute MainActivity navigation/chrome, actual reader traversal, live refresh or persisted currency change."
+  },
+  "binding": {
+    "pins": {
+      "path": "docs/evidence/compact-native/f15-rates-pins05.json",
+      "sha256": "ab925d41dfa86e7c699e69fb1c33c9765e9ec7b3a849f64092c0d6342e148894",
+      "currentSourceAndApkFilesMatching": 268
+    },
+    "postflight": {
+      "path": "docs/evidence/compact-native/f15-rates-postflight05.json",
+      "sha256": "cb0f18299ca9e2577e8a257025b1a5eac4368e876492020e88e0a44954106a04",
+      "installedPackagesMatchPinned05": true,
+      "scope": "Root orchestration retained installed-byte postflight after both completed runs and before reader adoption. This review verified the receipt against local hashes; did not query a device. Driver itself only checks local pins."
+    },
+    "buildLog": {
+      "path": "docs/evidence/compact-native/f15-rates-build05.log",
+      "sha256": "23a0dbf2440026c0445dfa53784d83f572172425f1a92ccacee527cf19870930",
+      "result": "BUILD SUCCESSFUL in3m52s"
+    },
+    "changedInputsFrom04": [
+      "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "app/build/outputs/apk/debug/app-x86_64-debug.apk",
+      "app/src/androidTest/java/com/saldovault/app/F15NativeBaselinePhase.kt",
+      "app/src/main/java/com/saldovault/app/Ui.kt"
+    ]
+  },
+  "matrices": [
+    {
+      "run": "f15-baseline04",
+      "fontScale": 1.0,
+      "manifest": {
+        "path": "docs/evidence/compact-native/f15-baseline04/manifest.json",
+        "sha256": "cf0e14a191bd08e7e98bdecfc555a2283046cb3f29e5dccf927bdb22eba0d39b",
+        "files": 197,
+        "validPngs": 193,
+        "allHashesSizesAndCoverageVerified": true,
+        "allPngDimensions": "540x1200"
+      },
+      "cells": 16,
+      "observations": 364,
+      "strictFullTextChecks": 156,
+      "findings": 20,
+      "quoteMetadataChecks": 12,
+      "primaryQuoteCells": 8,
+      "fallbackQuoteCells": 4,
+      "busyChecks": 4,
+      "busyDisabled": 0,
+      "osTaps": 24,
+      "realCurrencyCloses": 4,
+      "nativeProminentChecks": 12,
+      "rawWallet": {
+        "before": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+        "after": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+        "accounts": 34,
+        "journals": 2,
+        "documents": 14,
+        "allRawRowsUnchanged": true
+      }
+    },
+    {
+      "run": "f15-rates-normal05",
+      "fontScale": 1.0,
+      "manifest": {
+        "path": "docs/evidence/compact-native/f15-rates-normal05/manifest.json",
+        "sha256": "17c212da112202396da0f92bf6eb18a69d66ad970c99975067f608ee6bf52b2f",
+        "files": 203,
+        "validPngs": 200,
+        "allHashesSizesAndCoverageVerified": true,
+        "allPngDimensions": "540x1200"
+      },
+      "cells": 16,
+      "observations": 380,
+      "strictFullTextChecks": 164,
+      "findings": 0,
+      "quoteMetadataChecks": 12,
+      "primaryQuoteCells": 8,
+      "fallbackQuoteCells": 4,
+      "busyChecks": 4,
+      "busyDisabled": 4,
+      "osTaps": 24,
+      "realCurrencyCloses": 4,
+      "nativeProminentChecks": 12,
+      "rawWallet": {
+        "before": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+        "after": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+        "accounts": 34,
+        "journals": 2,
+        "documents": 14,
+        "allRawRowsUnchanged": true
+      }
+    },
+    {
+      "run": "f15-rates-large05",
+      "fontScale": 2.0,
+      "manifest": {
+        "path": "docs/evidence/compact-native/f15-rates-large05/manifest.json",
+        "sha256": "eb62a84cf7374ba051cb7897a120c47171e3f447f46009ae79965207781d5b03",
+        "files": 203,
+        "validPngs": 200,
+        "allHashesSizesAndCoverageVerified": true,
+        "allPngDimensions": "540x1200"
+      },
+      "cells": 16,
+      "observations": 380,
+      "strictFullTextChecks": 164,
+      "findings": 0,
+      "quoteMetadataChecks": 12,
+      "primaryQuoteCells": 8,
+      "fallbackQuoteCells": 4,
+      "busyChecks": 4,
+      "busyDisabled": 4,
+      "osTaps": 24,
+      "realCurrencyCloses": 4,
+      "nativeProminentChecks": 12,
+      "rawWallet": {
+        "before": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+        "after": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+        "accounts": 34,
+        "journals": 2,
+        "documents": 14,
+        "allRawRowsUnchanged": true
+      }
+    }
+  ],
+  "baselineComparison": {
+    "baseline04": "Calibrated genuine red,156 strict text checks and exactly20 product findings:12missing fetched/check times,4fallback misattributions,4busy Refresh enabled. Retained failure and original raw wallet preserved.",
+    "product05": "Both1/1 runner results; all20 baseline defect instances absent at each scale. Each has164 strict text checks,12exact saved-time leaves,8primary credits,4fallback credit absences,4disabled busy checks,4actual OS Close actions and zero findings.",
+    "noHierarchyRewriteRequired": true
+  },
+  "paintCalibration": {
+    "artifact": {
+      "path": "docs/evidence/compact-native/f15-text-width-calibration03.json",
+      "sha256": "630cad0a1670a0b83d74fb76e2435c125dcae882850a04920c07c9ce88df57c7"
+    },
+    "support": "Pinned Compose1.9.4 cached foundation/ui-unit binary hashes and runtime03 evidence hashes verified. Synthetic String semantics loses original minimum constraints; observed raw size equals semantic size. Test admits only witnessed intrinsic or full-parent allocations and keeps all full text/viewport/overflow/line/ellipsis predicates.",
+    "per05Scale": {
+      "diagnostics": 164,
+      "intrinsicAllocations": 136,
+      "fullParentAllocations": 28,
+      "rawSemanticSizeMatches": 164
+    },
+    "limit": "Intermediate forced widths remain unsupported and explicitly require recalibration."
+  },
+  "originalsViewed": {
+    "fontScale": 2.0,
+    "count": 18,
+    "folder": "docs/evidence/compact-native/f15-rates-large05/2.0",
+    "names": [
+      "en-dark-fresh-rates-original.png",
+      "en-light-fresh-rates-original.png",
+      "ar-dark-fresh-rates-original.png",
+      "ar-light-fresh-rates-original.png",
+      "en-dark-fallback-checked-0.png",
+      "en-light-fallback-checked-0.png",
+      "ar-dark-fallback-checked-0.png",
+      "ar-light-fallback-checked-0.png",
+      "en-dark-stale-rates-stale.png",
+      "ar-light-stale-rates-stale.png",
+      "en-light-missing-rates-empty.png",
+      "ar-dark-missing-rates-empty.png",
+      "en-dark-fresh-converted-eur.png",
+      "ar-light-fresh-converted-eur.png",
+      "en-light-fresh-currency-close-label.png",
+      "ar-dark-fresh-currency-close-label.png",
+      "en-dark-fresh-busy.png",
+      "ar-light-fresh-busy.png"
+    ],
+    "result": "No visible clipping or misleading provider credit in selected frames. Saved/rate times, stale/empty states, native versus converted amounts, picker title/options/Close and disabled Refresh are visible. Manifest validates each original; this is selected visual review, not manual inspection of all593 retained PNGs."
+  },
+  "otherValidation": {
+    "appJvm": {
+      "reports": 14,
+      "tests": 66,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "source": "docs/evidence/compact-native/f15-jvm05"
+    },
+    "coreRetained": {
+      "reports": 25,
+      "tests": 168,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "unchangedCoreSourcePins": 51,
+      "limit": "Retained XML reports parsed; Rates05 pins bind unchanged core inputs, not report XML bytes. Not a fresh core rerun."
+    },
+    "lint": {
+      "errors": 0,
+      "warnings": 18,
+      "source": "docs/evidence/compact-native/f15-lint05.xml"
+    },
+    "environment": "Postflight records font1.0 restored, reader disabled, shellUID2000 and all4optional permissions denied with original flags."
+  },
+  "preservedEvidence": {
+    "unusedBuild01": {
+      "path": "docs/evidence/compact-native/f15-unused-build01.json",
+      "sha256": "0810e451b3647e3b6112f0e56199eb41a2b7f4f589b04cd3807fe40afda3ff0c",
+      "producerPath": "docs/evidence/compact-native/F15NativeBaselinePhase-producer01.kt.txt",
+      "producerSha256": "f70b45078855da8fe8647d2a41f46977d4a9b12bf397527fe363082d891d1d58",
+      "compiledOnlyNotInstalledOrRun": true
+    },
+    "failures": [
+      "f15-baseline02",
+      "f15-baseline03",
+      "f15-baseline04"
+    ],
+    "note": "Historical50vs50.00 and nanosecond-codec harness failures remain separately recorded; not reclassified as product defects."
+  },
+  "pending": [
+    "Actual MainActivity routes/chrome and official actionable primary attribution link, including in-use fallback versus retained primary history.",
+    "Reader/keyboard and focus return acceptance, owned by a separate review.",
+    "Physical/ARM, live provider/network/refresh failures, compact/landscape and final feature/release acceptance."
+  ],
+  "reviewActions": "Read-only checks and18original image views; only this new review JSON was written. No source/device/build/Git changes; no reader candidate files reviewed."
+}

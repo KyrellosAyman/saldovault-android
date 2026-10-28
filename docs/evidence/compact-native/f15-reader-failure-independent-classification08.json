@@ -1,0 +1,726 @@
+{
+  "reviewedAtUtc": "2026-10-28T13:34:58.089294+00:00",
+  "status": "failed_reader08_retained_disabled_action_oracle_diagnosed",
+  "acceptance": false,
+  "scope": "Reader08 normal-font failure with frozen product08/test08, retained raw evidence and related completed native baseline geometry only. No source, device, build, tracker or Git mutation. No reader pass or global geometry calibration is claimed.",
+  "nativeResult": {
+    "testsRun": 1,
+    "failures": 1,
+    "seconds": 465.906,
+    "lastSequence": 433,
+    "failureStage": "ar-dark-copied-fresh",
+    "exportedCompletedModeRecords": [
+      [
+        "en",
+        "dark"
+      ],
+      [
+        "en",
+        "light"
+      ]
+    ],
+    "fourModeValidatorCorrectlyRejectsPartialResult": true,
+    "failureSite": "TalkBackKeyboardPhase.kt:948 physical action-size check, called at1025 for disabled Refresh"
+  },
+  "finding": {
+    "priority": "P2",
+    "kind": "harness_oracle_scope",
+    "id": "disabled-read-only-control-treated-as-activation-target",
+    "description": "The real reader reaches named disabled Refresh with native Button descendant, correct native ownership and complete viewport bounds. The test then unnecessarily invokes physical(current,true), applying enabled-action minimum target size to an unactivated disabled accessibility node whose integer bounds have no ACTION_CLICK.",
+    "productDefectEstablished": false,
+    "preserveFailure": true
+  },
+  "geometry": {
+    "densityDpi": 210,
+    "density": 1.3125,
+    "required48dpPx": 63,
+    "readerParentIntegerBounds": "[350,412][519,474]",
+    "readerParentIntegerWidthPx": 169,
+    "readerParentIntegerHeightPx": 62,
+    "assertionEvaluated": "62+0.5 >= 48*1.3125 is false",
+    "readerChildButtonBounds": "[350,414][519,472]",
+    "readerParentEnabled": false,
+    "readerParentClickable": true,
+    "readerParentActions": [
+      128
+    ],
+    "actionClick16Absent": true,
+    "readerViewport": "[0,32][540,1168]",
+    "readerNodeFullyContained": true,
+    "nativeBaselineArDarkFloatVisual": "[350.0,414.0][519.0,472.0]",
+    "nativeBaselineArDarkFloatTouch": "[350.0,411.5][519.0,474.5]",
+    "floatTouchHeightPx": 63,
+    "interpretation": "These are distinct observations from separate baseline and reader captures: the baseline exports a63px float touch extent, while the reader exports a62px native integer rectangle. They do not prove a direct conversion or rounding cause. The discrepancy could involve clipping, different intermediate bounds or another cross-run difference; its cause is unestablished. No product clipping or undersized activated-target defect is established, and no global fractional-density tolerance change is justified.",
+    "directConversionCaution": "As root audit notes, direct Math.round of the recorded baseline411.5..474.5 would produce412..475 (63px), not the reader412..474 (62px). This review does not equate those cross-run measurements or claim the renderer conversion was independently reproduced."
+  },
+  "minimalRecommendation": {
+    "change": "Remove only the extra physical(requireNotNull(current()),true) immediately after reach(refresh,false,false) in the disabled busy Refresh branch.",
+    "retain": [
+      "Actual held VaultModel busy=true and its cancel/join/re-enabled checks.",
+      "Exact named disabled reader focus, meaningful native Button descendant, no ACTION_CLICK/activation, full native app-window/viewport containment, no IME, strict observe and raw data guard.",
+      "Existing reach(refresh,false,false) already calls physical(n,false); observe repeats the full non-action bounds/ownership checks.",
+      "All enabled reach targets, activate(), currency Close and enabled Refresh continue to use physical(...true) with the unchanged48dp threshold and full ownership/containment checks.",
+      "Separate native baseline float touch geometry and its state/containment evidence."
+    ],
+    "avoid": "Do not globally increase the0.5px tolerance, remove enabled-action geometry assertions or change product padding to repair this disabled read-only oracle. If an enabled action later demonstrates the same discrepancy, qualify that conversion separately against pinned renderer/native geometry.",
+    "claimAfterNewRunOnly": "A later complete reader pass requires a new test producer, full normal/200percent summaries, originals and exact restoration.08 remains failed.",
+    "reasonIndependentOfGeometryCause": "The disabled node is intentionally read without activation and exposes no ACTION_CLICK. Removing only the extra activation-target check is justified by that test scope independently of why the two geometric observations differ. Full viewport/name/role/disabled-state checks and every enabled-action48dp guard remain."
+  },
+  "baselineCrossCheck": {
+    "runs": 5,
+    "manifests": [
+      {
+        "path": "docs\\evidence\\compact-native\\f15-rates-normal08\\manifest.json",
+        "sha256": "0ac96e0780e8b9da28c4f9443438d7219fb636586c96ff494f86f793307eaab7",
+        "verifiedPayloadFiles": 203,
+        "profileSha256": "d70851b174f12dacdcba2048d78585bc2514499d917ae9f1e30171398be96ea0",
+        "observationsSha256": "6c17078a95e4268b5e5616aa7bbef18aa595549f0524b7391a8adf0e4b737fcd"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\f15-rates-large08\\manifest.json",
+        "sha256": "5026dec8cfdf315b0f6d0a7b038a0637da44be992fb1189fdca8e9596d4a94af",
+        "verifiedPayloadFiles": 203,
+        "profileSha256": "e38fc0c6460d229d9f2001ee29f99c1b46d6242c6ecf4561a532d526b65ff88b",
+        "observationsSha256": "b78da56d46167366744355763255ee63e24cc8ded3eb4e5ae63e4417e1eeae69"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\f15-rates-14008\\manifest.json",
+        "sha256": "41ecf8a960e24f060be530b1e439b4088b7e4378601ac445a84b34268d3db9e5",
+        "verifiedPayloadFiles": 203,
+        "profileSha256": "207bc38c7bb11a1edfddca5b1dc1e8ecffea279d1eac0b1f8d2315af28c6df10",
+        "observationsSha256": "81164d02361c3891000f5e1ed0b05426fc71fd096ed4419d73074c95bbf99ec9"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\f15-rates-compact08\\manifest.json",
+        "sha256": "ec680be7073971538ad0f297af600b89f5bb614d9e75e196adfd56efba5ad0b2",
+        "verifiedPayloadFiles": 203,
+        "profileSha256": "031d63ae1efa6d7d598acf4617364e009b60e76035f70d9046f95b9eda8a29f6",
+        "observationsSha256": "4b155fb80af43a900a46963e95e4a6d170a0bfb3d1973522951399e299a79185"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\f15-rates-land08\\manifest.json",
+        "sha256": "b5858c326f07140e44e685d292683f0112e2fc196478f68df80fb647d355b4d5",
+        "verifiedPayloadFiles": 203,
+        "profileSha256": "35953f40c27afae00a1660531b4227fe11ca637aacfdaade584b92b7cadf2582",
+        "observationsSha256": "c5bedbe990eb8aa13976e5072c5baa742a21e95664825336cb917227781bdd85"
+      }
+    ],
+    "payloadFilesHashVerified": 1015,
+    "busyObservations": 20,
+    "geometry": [
+      {
+        "run": "f15-rates-normal08",
+        "case": "en-dark-fresh-busy",
+        "dpi": 210,
+        "floatVisual": "[21.0,372.0][194.0,425.0]",
+        "floatTouch": "[21.0,367.0][194.0,430.0]",
+        "touchWidthPx": 173.0,
+        "touchHeightPx": 63.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-normal08",
+        "case": "en-light-fresh-busy",
+        "dpi": 210,
+        "floatVisual": "[21.0,372.0][194.0,425.0]",
+        "floatTouch": "[21.0,367.0][194.0,430.0]",
+        "touchWidthPx": 173.0,
+        "touchHeightPx": 63.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-normal08",
+        "case": "ar-dark-fresh-busy",
+        "dpi": 210,
+        "floatVisual": "[350.0,414.0][519.0,472.0]",
+        "floatTouch": "[350.0,411.5][519.0,474.5]",
+        "touchWidthPx": 169.0,
+        "touchHeightPx": 63.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-normal08",
+        "case": "ar-light-fresh-busy",
+        "dpi": 210,
+        "floatVisual": "[350.0,414.0][519.0,472.0]",
+        "floatTouch": "[350.0,411.5][519.0,474.5]",
+        "touchWidthPx": 169.0,
+        "touchHeightPx": 63.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-large08",
+        "case": "en-dark-fresh-busy",
+        "dpi": 210,
+        "floatVisual": "[21.0,603.0][290.0,679.0]",
+        "floatTouch": "[21.0,603.0][290.0,679.0]",
+        "touchWidthPx": 269.0,
+        "touchHeightPx": 76.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-large08",
+        "case": "en-light-fresh-busy",
+        "dpi": 210,
+        "floatVisual": "[21.0,603.0][290.0,679.0]",
+        "floatTouch": "[21.0,603.0][290.0,679.0]",
+        "touchWidthPx": 269.0,
+        "touchHeightPx": 76.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-large08",
+        "case": "ar-dark-fresh-busy",
+        "dpi": 210,
+        "floatVisual": "[254.0,689.0][519.0,781.0]",
+        "floatTouch": "[254.0,689.0][519.0,781.0]",
+        "touchWidthPx": 265.0,
+        "touchHeightPx": 92.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-large08",
+        "case": "ar-light-fresh-busy",
+        "dpi": 210,
+        "floatVisual": "[254.0,689.0][519.0,781.0]",
+        "floatTouch": "[254.0,689.0][519.0,781.0]",
+        "touchWidthPx": 265.0,
+        "touchHeightPx": 92.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-14008",
+        "case": "en-dark-fresh-busy",
+        "dpi": 210,
+        "floatVisual": "[21.0,486.0][239.0,548.0]",
+        "floatTouch": "[21.0,485.5][239.0,548.5]",
+        "touchWidthPx": 218.0,
+        "touchHeightPx": 63.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-14008",
+        "case": "en-light-fresh-busy",
+        "dpi": 210,
+        "floatVisual": "[21.0,486.0][239.0,548.0]",
+        "floatTouch": "[21.0,485.5][239.0,548.5]",
+        "touchWidthPx": 218.0,
+        "touchHeightPx": 63.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-14008",
+        "case": "ar-dark-fresh-busy",
+        "dpi": 210,
+        "floatVisual": "[306.0,551.0][519.0,625.0]",
+        "floatTouch": "[306.0,551.0][519.0,625.0]",
+        "touchWidthPx": 213.0,
+        "touchHeightPx": 74.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-14008",
+        "case": "ar-light-fresh-busy",
+        "dpi": 210,
+        "floatVisual": "[306.0,551.0][519.0,625.0]",
+        "floatTouch": "[306.0,551.0][519.0,625.0]",
+        "touchWidthPx": 213.0,
+        "touchHeightPx": 74.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-compact08",
+        "case": "en-dark-fresh-busy",
+        "dpi": 240,
+        "floatVisual": "[24.0,554.0][267.0,624.0]",
+        "floatTouch": "[24.0,553.0][267.0,625.0]",
+        "touchWidthPx": 243.0,
+        "touchHeightPx": 72.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-compact08",
+        "case": "en-light-fresh-busy",
+        "dpi": 240,
+        "floatVisual": "[24.0,554.0][267.0,624.0]",
+        "floatTouch": "[24.0,553.0][267.0,625.0]",
+        "touchWidthPx": 243.0,
+        "touchHeightPx": 72.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-compact08",
+        "case": "ar-dark-fresh-busy",
+        "dpi": 240,
+        "floatVisual": "[214.0,633.0][456.0,717.0]",
+        "floatTouch": "[214.0,633.0][456.0,717.0]",
+        "touchWidthPx": 242.0,
+        "touchHeightPx": 84.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-compact08",
+        "case": "ar-light-fresh-busy",
+        "dpi": 240,
+        "floatVisual": "[214.0,633.0][456.0,717.0]",
+        "floatTouch": "[214.0,633.0][456.0,717.0]",
+        "touchWidthPx": 242.0,
+        "touchHeightPx": 84.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-land08",
+        "case": "en-dark-fresh-busy",
+        "dpi": 210,
+        "floatVisual": "[21.0,424.0][239.0,486.0]",
+        "floatTouch": "[21.0,423.5][239.0,486.5]",
+        "touchWidthPx": 218.0,
+        "touchHeightPx": 63.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-land08",
+        "case": "en-light-fresh-busy",
+        "dpi": 210,
+        "floatVisual": "[21.0,424.0][239.0,486.0]",
+        "floatTouch": "[21.0,423.5][239.0,486.5]",
+        "touchWidthPx": 218.0,
+        "touchHeightPx": 63.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-land08",
+        "case": "ar-dark-fresh-busy",
+        "dpi": 210,
+        "floatVisual": "[966.0,434.0][1179.0,508.0]",
+        "floatTouch": "[966.0,434.0][1179.0,508.0]",
+        "touchWidthPx": 213.0,
+        "touchHeightPx": 74.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      },
+      {
+        "run": "f15-rates-land08",
+        "case": "ar-light-fresh-busy",
+        "dpi": 210,
+        "floatVisual": "[966.0,434.0][1179.0,508.0]",
+        "floatTouch": "[966.0,434.0][1179.0,508.0]",
+        "touchWidthPx": 213.0,
+        "touchHeightPx": 74.0,
+        "reviewerCalculatedAtLeast48dp": true,
+        "nativeDisabledAndContainmentPassed": true
+      }
+    ],
+    "importantDistinction": "F15NativeBaselinePhase busy block271 asserts containment/IME and assertIsNotEnabled; it does not call the48dp tap helper. The explicit48dp assertion is at120 inside tap(). The20 minimum sizes above are reviewer calculations from exported float touch rectangles and actual profile densities, not20 executed busy48dp assertions.",
+    "scope": "Five completed native summaries were parsed and their manifests verified for this related geometry comparison. This does not substitute for full independent visual acceptance of their1015 payloads."
+  },
+  "readerIntegrity": {
+    "hardwareRequests": 433,
+    "entireOrderedKernelMatches": true,
+    "nativeEvents": 2190,
+    "droppedEvents": 0,
+    "focusWindowTraceEntries": 472,
+    "allRecordedTraceEntriesValidate": true,
+    "fullRawWalletArraysEqual": true,
+    "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "accounts": 34,
+    "journals": 2,
+    "documents": 14,
+    "rawPostingRows": 4,
+    "hostCleanupErrors": [],
+    "pendingHardwareRequest": null,
+    "forcedStopFallback": false,
+    "restorationStatus": "verified_native_guard",
+    "originalSecureRowsFontAndFullUidEqual": true,
+    "environmentCleanupErrors": []
+  },
+  "partialReturnObservations": [
+    {
+      "kind": "accounts-return",
+      "stage": "en-dark-actual-missing",
+      "sequence": 63,
+      "focusText": "Accounts",
+      "window": {
+        "stage": "en-dark-actual-missing",
+        "sequence": 63,
+        "windowId": 2497,
+        "nativeFocused": true,
+        "nativeActive": true,
+        "package": "com.saldovault.app",
+        "nativeWindow": "[0,0][540,1200]",
+        "viewport": "[0,32][540,1168]",
+        "bounds": "[21,53][126,85]",
+        "activityFocused": true,
+        "dialogScoped": false,
+        "nativeDialogContentMatches": false,
+        "flagSecure": false,
+        "imeClear": true,
+        "complete": true,
+        "target48dp": false
+      }
+    },
+    {
+      "kind": "more-return",
+      "stage": "en-dark-actual-missing",
+      "sequence": 95,
+      "focusText": "More",
+      "window": {
+        "stage": "en-dark-actual-missing",
+        "sequence": 95,
+        "windowId": 2497,
+        "nativeFocused": true,
+        "nativeActive": true,
+        "package": "com.saldovault.app",
+        "nativeWindow": "[0,0][540,1200]",
+        "viewport": "[0,32][540,1168]",
+        "bounds": "[21,53][78,85]",
+        "activityFocused": true,
+        "dialogScoped": false,
+        "nativeDialogContentMatches": false,
+        "flagSecure": false,
+        "imeClear": true,
+        "complete": true,
+        "target48dp": false
+      }
+    },
+    {
+      "kind": "accounts-return",
+      "stage": "en-light-actual-missing",
+      "sequence": 222,
+      "focusText": "Accounts",
+      "window": {
+        "stage": "en-light-actual-missing",
+        "sequence": 222,
+        "windowId": 2517,
+        "nativeFocused": true,
+        "nativeActive": true,
+        "package": "com.saldovault.app",
+        "nativeWindow": "[0,0][540,1200]",
+        "viewport": "[0,32][540,1168]",
+        "bounds": "[21,53][126,85]",
+        "activityFocused": true,
+        "dialogScoped": false,
+        "nativeDialogContentMatches": false,
+        "flagSecure": false,
+        "imeClear": true,
+        "complete": true,
+        "target48dp": false
+      }
+    },
+    {
+      "kind": "more-return",
+      "stage": "en-light-actual-missing",
+      "sequence": 254,
+      "focusText": "More",
+      "window": {
+        "stage": "en-light-actual-missing",
+        "sequence": 254,
+        "windowId": 2517,
+        "nativeFocused": true,
+        "nativeActive": true,
+        "package": "com.saldovault.app",
+        "nativeWindow": "[0,0][540,1200]",
+        "viewport": "[0,32][540,1168]",
+        "bounds": "[21,53][78,85]",
+        "activityFocused": true,
+        "dialogScoped": false,
+        "nativeDialogContentMatches": false,
+        "flagSecure": false,
+        "imeClear": true,
+        "complete": true,
+        "target48dp": false
+      }
+    },
+    {
+      "kind": "accounts-return",
+      "stage": "ar-dark-actual-missing",
+      "sequence": 380,
+      "focusText": "الحسابات",
+      "window": {
+        "stage": "ar-dark-actual-missing",
+        "sequence": 380,
+        "windowId": 2537,
+        "nativeFocused": true,
+        "nativeActive": true,
+        "package": "com.saldovault.app",
+        "nativeWindow": "[0,0][540,1200]",
+        "viewport": "[0,32][540,1168]",
+        "bounds": "[423,44][519,93]",
+        "activityFocused": true,
+        "dialogScoped": false,
+        "nativeDialogContentMatches": false,
+        "flagSecure": false,
+        "imeClear": true,
+        "complete": true,
+        "target48dp": false
+      }
+    },
+    {
+      "kind": "more-return",
+      "stage": "ar-dark-actual-missing",
+      "sequence": 409,
+      "focusText": "المزيد",
+      "window": {
+        "stage": "ar-dark-actual-missing",
+        "sequence": 409,
+        "windowId": 2537,
+        "nativeFocused": true,
+        "nativeActive": true,
+        "package": "com.saldovault.app",
+        "nativeWindow": "[0,0][540,1200]",
+        "viewport": "[0,32][540,1168]",
+        "bounds": "[461,44][519,93]",
+        "activityFocused": true,
+        "dialogScoped": false,
+        "nativeDialogContentMatches": false,
+        "flagSecure": false,
+        "imeClear": true,
+        "complete": true,
+        "target48dp": false
+      }
+    }
+  ],
+  "visualReview": {
+    "actuallyInspectedOriginals": [
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\originals\\failure.png",
+        "sha256": "d39a8774d66583e7cd00c23c22f17438e0c44fe84f865ff606b860f9d2aea2fb"
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\f15-rates-normal08\\1.0\\ar-dark-fresh-busy.png",
+        "sha256": "a29324bcc43d0da7bc42172c8ceebd2ea9776f83b5a21c45d7cea68b346b718c"
+      }
+    ],
+    "observation": "Both selected originals show the complete disabled Arabic Refresh control and readable current product08 styling. The reader failure original includes actual green accessibility focus; the native baseline original is a separate no-reader float-geometry capture. No clipping is established.",
+    "all13ReaderPngsValidatedAndDecoded": true,
+    "limit": "Only these two originals were individually viewed for this classification; other reader PNGs were decoded/hash-inventoried, not visually requalified."
+  },
+  "binding": {
+    "pins08Sha256": "e14a3c737f8a837f12b498e7e4cdbb9acced7d45ed5547c85259da2dca4661e3",
+    "archivedReader08Source": "docs\\evidence\\compact-native\\F15TalkBack-producer08.kt.txt",
+    "archivedReader08Sha256": "59d29833b83f60a01f6f4a2421e729120a11506fba759dfc8caaf149fd4d212b",
+    "archivedSourceMatchesPin": true,
+    "product08ApkSha256": "1b3e4ab742b703a155897d6718746702eaa0b3ffdc37dabfa93d9c18c3ae2fbd",
+    "test08ApkSha256": "ecdce863acd76f74c2d7e5c583f122495fe1e4cd1e183fabdaa819ba4c25420b",
+    "correctedRuntimeWrapper08bSha256": "9fc795bc455f730844a99ea4d5eeb049c37cbb9ec37b909e387e58527d501de1",
+    "qualification": "Wrong-port original08 preflight remains separate. Actual run used08b on5071/18711. Current later test source is not substituted for the archived08 producer."
+  },
+  "reviewSnapshotHashes": {
+    "qualification": "Fresh reviewer inventory of preserved exported run files, not an original producer manifest.",
+    "files": [
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\controller.json",
+        "sha256": "9837c9010f392ae9aa8ec7560fbda10c24a7576a14ce28ed71fd72730057a9a0",
+        "bytes": 380
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\events.json",
+        "sha256": "cd424a2d1c3bbb8d3b3f2c50a59ed166c018a02c877a96d20e8219bedf116119",
+        "bytes": 2264522
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\failure.json",
+        "sha256": "bb51ee5a808cd3a36b455aab1c79679a5ea857defb1d61c6a149f035dcfc62bb",
+        "bytes": 3993
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\focus.json",
+        "sha256": "f0a93cbd397eb2be13a879401744e52c6859234530d4596a70e1dca6724b2481",
+        "bytes": 835157
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\font.json",
+        "sha256": "1ff44b30e2653df3306b83e2533f1cee57e24de51a7ce9808caf662cbacbc29c",
+        "bytes": 20
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\guard.json",
+        "sha256": "964f432e24bbd16fee0d9e25293104ac7c8a864fc429622a726474d07c208947",
+        "bytes": 12583
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\identity.json",
+        "sha256": "797a452ad452837193dbafb117e14749b802ed8b719b4ecd9f67bd941d31f263",
+        "bytes": 335
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\instrumentation.txt",
+        "sha256": "08856cc81d53227e8ea6e887fca82f18e64bf4a9c865f2ddd7687226a9306ccb",
+        "bytes": 2222
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\kernel-events.txt",
+        "sha256": "aa5fa6561b4be6a7b1aaf574041dbd654e8b7f7870cf2fe2502b1c59edb495b9",
+        "bytes": 272912
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\keyboard.json",
+        "sha256": "5dea1c0a8f2593e28a1a8ba6a84dc6b09c30e563f4686271a91eb182dd3a3623",
+        "bytes": 59269
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\originals\\ar-dark-actual-currency.png",
+        "sha256": "2a3971fd56ea4e39d663beed9ebf0848fb67547d9b1d0123f3a41f7fedd8850a",
+        "bytes": 44022
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\originals\\ar-dark-actual-missing.png",
+        "sha256": "1ac97e5b859cc728cc2a8248c2192f88dbec5399e5257c4aaea0880a36e1ebae",
+        "bytes": 41672
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\originals\\en-dark-actual-currency.png",
+        "sha256": "8af267607c0623f6db92e5e79cf9d86ae9e3ec5e2d314aa44342d9b8185c966c",
+        "bytes": 45512
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\originals\\en-dark-actual-missing.png",
+        "sha256": "23caf7a3dca37485252054cbbdec5869e140e2edba7764f700844e3f04762a63",
+        "bytes": 38985
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\originals\\en-dark-copied-fallback.png",
+        "sha256": "1b93b4ef9dbdc4a4dd0b73822bb8bee08ca1e62d8f76f7ea4a150f4ed3ea7b35",
+        "bytes": 31903
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\originals\\en-dark-copied-fresh.png",
+        "sha256": "e5265dd055ace8907f463c9cf68fa88e6ccfeda8d3d9acf9e2715a95320017cc",
+        "bytes": 35999
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\originals\\en-dark-copied-stale.png",
+        "sha256": "364fa94890021428ac49554570c36f32405659c48994c795cc0e026957eb59be",
+        "bytes": 37888
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\originals\\en-light-actual-currency.png",
+        "sha256": "e77f0f60898504cfe141d9aa7627cdb1aaebc1ea41be6aad8fa9ac3f964b99da",
+        "bytes": 45729
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\originals\\en-light-actual-missing.png",
+        "sha256": "fba9a981bdfc09f04ecb60e999c4e2b561935bfa835b3cbb1824553ccad562af",
+        "bytes": 38759
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\originals\\en-light-copied-fallback.png",
+        "sha256": "377f84a32b4e2a84b4eb2b2c44fd9bc82feca2ac3a2fc391bf32ca297f569fed",
+        "bytes": 30867
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\originals\\en-light-copied-fresh.png",
+        "sha256": "78b286775fb5e9ccf6fbb137d7612033d79a1b191cb96e213c16024d736dd56d",
+        "bytes": 34393
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\originals\\en-light-copied-stale.png",
+        "sha256": "8366ac997f7c8e63f06a7fcf1370d09eda6e058d186f170c85442b7d84429360",
+        "bytes": 36845
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\originals\\failure.png",
+        "sha256": "d39a8774d66583e7cd00c23c22f17438e0c44fe84f865ff606b860f9d2aea2fb",
+        "bytes": 36622
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\preimage.json",
+        "sha256": "607b8bd51876e2afcb16694141ac5f433cc9e1fc54a1f229df60948948d633c8",
+        "bytes": 13044
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\result.json",
+        "sha256": "4cd8ac88685af6a16432f5b51e4c81415131dd6f97e4192ea8a2d8a6c5206a15",
+        "bytes": 10138
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\trees\\ar-dark-actual-currency.json",
+        "sha256": "ec6c67ebec6ee43b53d93467063b7c14ac8cb8c8390a6dc988088f37cb5c61a2",
+        "bytes": 18487
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\trees\\ar-dark-actual-missing.json",
+        "sha256": "8c7a8a9532eb4caf420ef20d32665a19d85fe181337d6425038b6aea8d895a03",
+        "bytes": 46693
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\trees\\en-dark-actual-currency.json",
+        "sha256": "38534b79723dc1692dda658fcda4bc019d851247e831cf7ed94c6dfbc36248d6",
+        "bytes": 18467
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\trees\\en-dark-actual-missing.json",
+        "sha256": "0d8d5b053565e54a4730e9f375638c026900b04d0cea48e150be1e6e27e3e996",
+        "bytes": 46449
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\trees\\en-dark-copied-fallback.json",
+        "sha256": "e589c0c7c7a0ed698d9d3f2e232c8dc737b8cb4183708e0d89ca42559539f8a6",
+        "bytes": 18617
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\trees\\en-dark-copied-fresh.json",
+        "sha256": "e49da63024be6731b17f67aa466ee0bd418dce76cc57b471f5130ce272749237",
+        "bytes": 18769
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\trees\\en-dark-copied-stale.json",
+        "sha256": "c4a25d7709d226b3f734dc90f10a013653cd735405503685ba5614378e3415ca",
+        "bytes": 20475
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\trees\\en-light-actual-currency.json",
+        "sha256": "e5794f04dee99c0d4ddd42dd076a3941960bd71276551f9c3415b0c9d9de4524",
+        "bytes": 18470
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\trees\\en-light-actual-missing.json",
+        "sha256": "4ca4ca862d660c484840468c639b44678be5c4d4bcb15cd29474c8b507e14d44",
+        "bytes": 46452
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\trees\\en-light-copied-fallback.json",
+        "sha256": "fa5b0249586acb80b41537f84be0440f7b31e95f3392076b860f7bde2f4106a6",
+        "bytes": 18619
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\trees\\en-light-copied-fresh.json",
+        "sha256": "99b0b077ecf29d44ac8255a1fb5861295902a2e8c57233a600a746ad07d98241",
+        "bytes": 18771
+      },
+      {
+        "path": "docs\\evidence\\compact-native\\reader-rates08-normal\\trees\\en-light-copied-stale.json",
+        "sha256": "0a93c07bd8ccab5e8dffd7a6d544216dd015cd8f848a7c0bcd1fc59c37ec505e",
+        "bytes": 20477
+      }
+    ],
+    "additional": {
+      "docs\\evidence\\compact-native\\f15-reader-environment-before08.json": "8f17953b4af1f0edcbb49dc72a24122aacf9611bcb332af9a362b02a97d79992",
+      "docs\\evidence\\compact-native\\f15-reader-environment-restored08.json": "2345b49cf52d2d1e3807fea54e628c619c77b64dd6b1dd16193552dc821c79e8",
+      "docs\\evidence\\compact-native\\f15-source-independent-review08.json": "6046453c634eab3899ae2e3fe99f33ca7da41eff13cf9f30cc9c79b2c0164f5b"
+    }
+  },
+  "limits": [
+    "Reader08 remains failed0/1. Two completed English records and Arabic partial route/focus evidence do not constitute all four modes or200percent acceptance.",
+    "Natural page-return observations in three appearance cells are partial trace evidence, not automatic origin-control restoration.",
+    "No exact renderer rounding calibration, enabled-target exception, product layout patch, live rates/worker, actual shell primary-link, physical phone, human-study or release claim."
+  ]
+}

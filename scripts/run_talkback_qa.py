@@ -30,8 +30,9 @@ METHODS = {
     "categories": "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
     "compact": "compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
     "compact-privacy": "compactPrivacyControlsUseActualTalkBackKeyboardInFourModes",
+    "compact-rates": "compactRatesRoutesAndCopiedQuotesUseActualTalkBackKeyboardInFourModes",
 }
-COMPACT_PHASES = ("compact", "compact-privacy")
+COMPACT_PHASES = ("compact", "compact-privacy", "compact-rates")
 
 
 def phase_binding(phase, avd, serial, owned_server):
@@ -43,6 +44,9 @@ def phase_binding(phase, avd, serial, owned_server):
 
 
 def compact_original_names(phase):
+    if phase == "compact-rates":
+        return [f"{language}-{theme}-{stage}" for language in ("en", "ar") for theme in ("dark", "light")
+                for stage in ("actual-missing", "actual-currency", "copied-fresh", "copied-stale", "copied-fallback")]
     suffix = "before-hide" if phase == "compact-privacy" else "save"
     return [f"{language}-{theme}-{suffix}" for language in ("en", "ar") for theme in ("dark", "light")]
 
@@ -62,6 +66,98 @@ def privacy_results_valid(result):
                     and r.get("startState", {}).get("enabled") is True
                     and r.get("stopState", {}).get("enabled") is False
                     and type(r.get("focusMoves")) is int and r["focusMoves"] > 0 for r in result))
+
+
+def rates_results_valid(result, font):
+    if type(font) not in (int, float) or font not in (1, 2) or not isinstance(result, list) or len(result) != 4:
+        return False
+    if any(not isinstance(row, dict) for row in result) or {(r.get("language"), r.get("theme")) for r in result} != {
+            (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}:
+        return False
+    def currency(value):
+        return isinstance(value, dict) and all(value.get(k) is True for k in (
+            "optionsRead", "egpSelected", "closedByKeyboard", "originFocusRestored"))
+    def button(value, enabled):
+        if not isinstance(value, dict) or value.get("enabled") is not enabled or value.get("visible") is not True:
+            return False
+        def role(node):
+            return (isinstance(node, dict) and (node.get("class") == "android.widget.Button" or
+                    isinstance(node.get("children"), list) and any(role(child) for child in node["children"])))
+        return role(value)
+    for row in result:
+        if (type(row.get("fontScale")) not in (int, float) or row["fontScale"] != font or
+                row.get("readerEnabled") is not True or row.get("financialAndUnownedRowsUnchanged") is not True or
+                type(row.get("focusMoves")) is not int or row["focusMoves"] <= 0 or
+                type(row.get("droppedEvents")) is not int or row["droppedEvents"] != 0 or
+                not isinstance(row.get("modeFingerprint"), str) or re.fullmatch(r"[0-9a-f]{64}", row["modeFingerprint"]) is None):
+            return False
+        route = row.get("actualRoute")
+        if (not isinstance(route, dict) or route.get("systemBackTested") is not False or
+                not currency(route.get("currency")) or not all(route.get(k) is True for k in (
+                "accountsEntry", "missingSnapshotRead", "refreshReadWithoutActivation", "accountsToolbarBack", "moreEntry", "moreToolbarBack"))):
+            return False
+        quotes = row.get("copiedQuotes")
+        if (not isinstance(quotes, list) or len(quotes) != 3 or any(not isinstance(q, dict) for q in quotes) or
+                {q.get("kind") for q in quotes} != {"fresh", "stale", "fallback"}):
+            return False
+        for quote in quotes:
+            if (not currency(quote.get("currency")) or not all(quote.get(k) is True for k in (
+                    "captionsRead", "mainCurrencyRead", "providerCorrect", "effectiveAndSavedRead", "staleStateCorrect", "attributionCorrect", "refreshReadWithoutActivation"))):
+                return False
+            if quote["kind"] == "fresh":
+                if not button(quote.get("busyDisabledState"), False) or not button(quote.get("reenabledState"), True):
+                    return False
+            elif quote.get("busyDisabledState") is not None or quote.get("reenabledState") is not None:
+                return False
+    return True
+
+
+def rates_kernel_valid(kernel, events, run_id):
+    if not isinstance(events, list) or not events:
+        return False
+    expected = []
+    names = {21: "KEY_LEFT", 22: "KEY_RIGHT", 66: "KEY_ENTER"}
+    for sequence, event in enumerate(events, 1):
+        if (not isinstance(event, dict) or event.get("runId") != run_id or type(event.get("sequence")) is not int or
+                event["sequence"] != sequence or type(event.get("key")) is not int or event["key"] not in names or
+                type(event.get("control", False)) is not bool or event.get("control", False) and event["key"] != 21):
+            return False
+        pressed = (["KEY_LEFTCTRL"] if event.get("control", False) else []) + ["KEY_LEFTALT", names[event["key"]]]
+        for key, direction in [(key, "DOWN") for key in pressed] + [(key, "UP") for key in reversed(pressed)]:
+            expected += [("EV_KEY", key, direction), ("EV_SYN", "SYN_REPORT", "00000000")]
+    actual = []
+    for line in kernel.splitlines():
+        if not line.strip():
+            continue
+        match = re.fullmatch(r"\[\s*[0-9]+\.[0-9]+\]\s+(EV_KEY|EV_SYN)\s+(\S+)\s+(\S+)\s*", line)
+        if match is None:
+            return False
+        actual.append(match.groups())
+    return actual == expected
+
+
+def rates_trace_valid(trace, native, requests):
+    if (not isinstance(trace, list) or not trace or not isinstance(native, dict) or
+            native.get("dropped") != 0 or type(native.get("dropped")) is not int or not isinstance(native.get("events"), list)):
+        return False
+    focus_sequences = {e.get("sequence") for e in native["events"] if isinstance(e, dict) and e.get("type") == 32768 and e.get("source")}
+    for entry in trace:
+        if not isinstance(entry, dict) or type(entry.get("sequence")) is not int or not 1 <= entry["sequence"] <= len(requests):
+            return False
+        w = entry.get("window")
+        if (not isinstance(w, dict) or not all(w.get(k) is True for k in ("complete", "imeClear", "nativeFocused", "nativeActive")) or
+                w.get("package") != PACKAGE or type(w.get("dialogScoped")) is not bool or w.get("flagSecure") is not False or
+                w.get("sequence") != entry["sequence"] or w.get("stage") != entry.get("stage") or not isinstance(entry.get("stage"), str) or
+                not isinstance(entry.get("focus"), dict) or entry["focus"].get("visible") is not True):
+            return False
+        if w.get("dialogScoped") is True:
+            if w.get("nativeDialogContentMatches") is not True:
+                return False
+        elif w.get("activityFocused") is not True:
+            return False
+        if entry.get("kind") == "advance" and entry["sequence"] not in focus_sequences:
+            return False
+    return any(entry.get("kind") == "advance" for entry in trace)
 
 
 def verify_identity(identity):
@@ -439,7 +535,7 @@ def main():
         for phase in COMPACT_PHASES:
             phase_binding(phase,"SaldoVault_CompactEntry_API36","emulator-18710",False)
             phase_binding(phase,"SaldoVault_CompactEntry_API36","127.0.0.1:18711",True)
-            assert len(compact_original_names(phase)) == 4
+            assert len(compact_original_names(phase)) == (20 if phase == "compact-rates" else 4)
         phase_binding("settings","SaldoVault_QA_API36","emulator-18556",False)
         for phase,avd,serial,owned in (("compact-privacy","SaldoVault_QA_API36","emulator-18710",False),
                 ("settings","SaldoVault_CompactEntry_API36","emulator-18710",False),
@@ -621,6 +717,51 @@ def main():
                 raise AssertionError("Ctrl shortcut primary failure lost")
         assert calls == [(105, 0), (56, 0), (29, 0)]
         assert METHODS["languages"] == "mixedRecordsAmountsAndChartUseActualTalkBackOrder"
+        # New phase only: all preceding eight-phase controls are retained.
+        import copy
+        assert len(METHODS) == 9 and len(set(METHODS.values())) == 9
+        assert compact_original_names("compact-rates") == [f"{language}-{theme}-{stage}" for language in ("en","ar") for theme in ("dark","light") for stage in ("actual-missing","actual-currency","copied-fresh","copied-stale","copied-fallback")]
+        phase_binding("compact-rates", "SaldoVault_CompactEntry_API36", "emulator-18710", False)
+        for avd,serial,owned in (("SaldoVault_QA_API36","emulator-18710",False),("SaldoVault_CompactEntry_API36","emulator-18556",False),("SaldoVault_CompactEntry_API36","127.0.0.1:18711",False)):
+            try:
+                phase_binding("compact-rates",avd,serial,owned)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Unowned rates phase accepted")
+        currency=dict(optionsRead=True,egpSelected=True,closedByKeyboard=True,originFocusRestored=True)
+        disabled=dict(enabled=False,visible=True,children=[{"class":"android.widget.Button"}])
+        enabled=dict(enabled=True,visible=True,children=[{"class":"android.widget.Button"}])
+        quotes=[dict(kind=kind,currency=currency,captionsRead=True,mainCurrencyRead=True,providerCorrect=True,effectiveAndSavedRead=True,staleStateCorrect=True,attributionCorrect=True,refreshReadWithoutActivation=True,busyDisabledState=disabled if kind=="fresh" else None,reenabledState=enabled if kind=="fresh" else None) for kind in ("fresh","stale","fallback")]
+        route=dict(accountsEntry=True,missingSnapshotRead=True,currency=currency,refreshReadWithoutActivation=True,accountsToolbarBack=True,moreEntry=True,moreToolbarBack=True,systemBackTested=False)
+        rates=[dict(language=language,theme=theme,fontScale=1,readerEnabled=True,actualRoute=route,copiedQuotes=quotes,financialAndUnownedRowsUnchanged=True,modeFingerprint="0"*64,focusMoves=10,droppedEvents=0) for language in ("en","ar") for theme in ("dark","light")]
+        assert rates_results_valid(rates,1)
+        large=copy.deepcopy(rates)
+        for row in large:
+            row["fontScale"]=2
+        assert rates_results_valid(large,2) and not rates_results_valid(large,1)
+        for mutate in (lambda r:r.pop(),lambda r:r[0].update(fontScale=True),lambda r:r[0].update(focusMoves=True),lambda r:r[0].update(droppedEvents=1),lambda r:r[0]["actualRoute"].update(moreToolbarBack=False),lambda r:r[0]["actualRoute"]["currency"].update(originFocusRestored=False),lambda r:r[0]["copiedQuotes"].pop(),lambda r:r[0]["copiedQuotes"][0].update(effectiveAndSavedRead=False),lambda r:r[0]["copiedQuotes"][0]["busyDisabledState"].update(enabled=True),lambda r:r[0].update(financialAndUnownedRowsUnchanged=False)):
+            invalid=copy.deepcopy(rates);mutate(invalid);assert not rates_results_valid(invalid,1)
+        requests=[dict(runId="r",sequence=i+1,key=key,control=control) for i,(key,control) in enumerate(((21,True),(22,False),(66,False)))]
+        lines=[]
+        for request in requests:
+            pressed=(["KEY_LEFTCTRL"] if request["control"] else [])+["KEY_LEFTALT",{21:"KEY_LEFT",22:"KEY_RIGHT",66:"KEY_ENTER"}[request["key"]]]
+            for key_name,direction in [(k,"DOWN") for k in pressed]+[(k,"UP") for k in reversed(pressed)]:
+                lines += [f"[ 1.000001] EV_KEY {key_name} {direction}","[ 1.000001] EV_SYN SYN_REPORT 00000000"]
+        kernel="\n".join(lines)
+        assert rates_kernel_valid(kernel,requests,"r")
+        for invalid in (kernel.replace("KEY_RIGHT DOWN","KEY_ENTER DOWN"),kernel.replace("EV_SYN SYN_REPORT 00000000","EV_SYN SYN_DROPPED 00000000",1),kernel+"\n[ 1.0] EV_KEY KEY_ENTER DOWN",kernel.replace("KEY_ENTER UP","KEY_ENTER DOWN"),"\n".join(lines[1:])):
+            assert not rates_kernel_valid(invalid,requests,"r")
+        assert not rates_kernel_valid(kernel,requests,"old")
+        native={"dropped":0,"events":[{"type":32768,"source":"actual-native-node","sequence":2}]}
+        trace=[{"kind":"advance","stage":"en-dark-copied-fresh","sequence":2,"focus":{"visible":True},"window":{"sequence":2,"stage":"en-dark-copied-fresh","complete":True,"imeClear":True,"nativeFocused":True,"nativeActive":True,"package":PACKAGE,"dialogScoped":False,"activityFocused":True,"flagSecure":False}}]
+        assert rates_trace_valid(trace,native,requests)
+        for field,value in (("nativeActive",False),("complete",False),("activityFocused",False),("package","other"),("flagSecure",True),("sequence",1),("stage","wrong"),("dialogScoped",None)):
+            invalid=copy.deepcopy(trace);invalid[0]["window"][field]=value;assert not rates_trace_valid(invalid,native,requests)
+        assert not rates_trace_valid(trace,{"dropped":0,"events":[]},requests)
+        invalid=copy.deepcopy(trace);invalid[0]["window"].update(dialogScoped=True,activityFocused=False,nativeDialogContentMatches=True);assert rates_trace_valid(invalid,native,requests)
+        invalid[0]["window"]["nativeDialogContentMatches"]=False;assert not rates_trace_valid(invalid,native,requests)
+        assert "key" not in main.__code__.co_cellvars + main.__code__.co_varnames, "Self-test bindings shadow the runtime key-release helper"
         print("Keyboard request checks passed")
         return
     if args.output_dir is None:
@@ -630,11 +771,18 @@ def main():
     input_name = adb("shell", "cat", f"/sys/class/input/{event}/device/name")
     package = adb("shell", "dumpsys", "package", PACKAGE)
     verify_device(hardware, uid, input_name, package)
+    rates_font = None
+    if args.phase == "compact-rates":
+        rates_font = float(adb("shell", "settings", "get", "system", "font_scale").decode().strip())
+        if rates_font not in (1, 2):
+            raise ValueError("Rates reader requires actual system font 1.0 or 2.0")
     args.output_dir.mkdir(parents=True, exist_ok=False)
     (args.output_dir / "identity.json").write_text(json.dumps({"serial": SERIAL, "avd": AVD,
         "serverSocket": (ADB_ENV or os.environ).get("ADB_SERVER_SOCKET"), "hardware": hardware.decode().strip(),
         "root": True, "debugApp": True, "inputDevice": DEVICE, "inputName": input_name.decode().strip(),
         "perCommandGuard": "ro.boot.qemu.avd_name exact equality; no operation retries"}, indent=2) + "\n", encoding="utf-8")
+    if args.phase == "compact-rates":
+        (args.output_dir / "font.json").write_text(json.dumps({"fontScale": rates_font}) + "\n", encoding="utf-8")
     run_id = str(uuid.uuid4())
     events = []
     previous = 0
@@ -654,7 +802,8 @@ def main():
                                         "-e", "qaRunId", run_id, "-e", "class",
                                         PACKAGE + ".TalkBackKeyboardPhase#" + METHODS[args.phase], PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
                                        stdout=log, stderr=subprocess.STDOUT,env=ADB_ENV)
-            limit = 480 if args.phase in ("credit", "first-launch", "languages", "categories", *COMPACT_PHASES) else 300
+            # F15 covers two route origins and three quote dialogs per mode, with aggregate headroom for shared hosts.
+            limit = 1800 if args.phase == "compact-rates" else (480 if args.phase in ("credit", "first-launch", "languages", "categories", *COMPACT_PHASES) else 300)
             deadline = time.monotonic() + limit
             while process.poll() is None:
                 if time.monotonic() > deadline:
@@ -733,6 +882,14 @@ def main():
                         "cat", f"files/qa-compact-talkback/{run_id}/{name}-tree.json", missing_ok=True))
                     if raw:
                         attempt(cleanup_errors, f"retain native tree {name}", lambda: (trees / f"{name}.json").write_bytes(raw))
+            if args.phase == "compact-rates":
+                trees = args.output_dir / "trees"
+                attempt(cleanup_errors, "create native rates tree folder", lambda: trees.mkdir(exist_ok=False))
+                for name in compact_original_names(args.phase):
+                    raw = attempt(cleanup_errors, f"read rates tree {name}", lambda: adb("exec-out", "run-as", PACKAGE,
+                        "cat", f"files/qa-compact-talkback/{run_id}/{name}-tree.json", missing_ok=True))
+                    if raw:
+                        attempt(cleanup_errors, f"retain rates tree {name}", lambda: (trees / f"{name}.json").write_bytes(raw))
             attempt(cleanup_errors, "write controller", lambda:
                 (args.output_dir / "controller.json").write_text(json.dumps({
                     "primaryFailure": str(primary) if primary else None,
@@ -751,6 +908,29 @@ def main():
     result = json.loads((args.output_dir / "result.json").read_text(encoding="utf-8"))
     assert {(r["language"], r["theme"]) for r in result} == {
         (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
+    if args.phase == "compact-rates":
+        assert completion["restorationStatus"] == "verified_native_guard", "Authentic rates wallet restoration missing"
+        assert rates_results_valid(result, rates_font), "Rates reader matrix or named control evidence incomplete"
+        guard = json.loads((args.output_dir / "guard.json").read_text(encoding="utf-8"))
+        assert guard.get("runId") == run_id and guard.get("rawRowsUnchanged") is True
+        assert isinstance(preimage.get("rawWallet"), dict) and isinstance(guard.get("rawWallet"), dict)
+        assert guard["rawWallet"] == preimage["rawWallet"], "Exact full raw wallet differs"
+        assert guard["before"] == "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d"
+        native = json.loads((args.output_dir / "events.json").read_text(encoding="utf-8"))
+        focus_trace = json.loads((args.output_dir / "focus.json").read_text(encoding="utf-8"))
+        assert rates_trace_valid(focus_trace, native, events), "Native focus/window evidence incomplete"
+        kernel = (args.output_dir / "kernel-events.txt").read_text(encoding="utf-8")
+        assert rates_kernel_valid(kernel, events, run_id), "Ordered hardware/kernel sequence mismatch"
+        for name in compact_original_names(args.phase):
+            validate_png((args.output_dir / "originals" / f"{name}.png").read_bytes())
+            tree = json.loads((args.output_dir / "trees" / f"{name}.json").read_text(encoding="utf-8"))
+            assert tree.get("runId") == run_id and tree.get("name") == name and tree.get("fontScale") == rates_font
+            w = tree.get("window", {})
+            assert w.get("complete") is True and w.get("imeClear") is True and w.get("flagSecure") is False
+            assert w.get("nativeActive") is True and w.get("nativeFocused") is True and w.get("package") == PACKAGE
+            assert tree.get("tree") and tree.get("focused")
+        print("Rates reader actual routes and copied quote presentation passed four modes at the recorded font; no rates fetched or currency selected")
+        return
     if args.phase == "compact-privacy":
         assert completion["restorationStatus"] == "verified_native_guard", "Authentic wallet restoration was not verified"
         assert privacy_results_valid(result), "Privacy reader controls or state evidence was incomplete"

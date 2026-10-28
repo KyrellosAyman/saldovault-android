@@ -1,0 +1,94 @@
+{
+  "at": "2026-10-28T22:09:50.256591+00:00",
+  "status": "passed",
+  "scope": "Tracker/docs-only UX-F15 closure. No source/build/device/Git action.",
+  "beforeHtmlSha256": "8fd61e85204d8c5764b0e429d9a24116fa05d2334e4a46c9ce4b8a33ee7fd257",
+  "beforeUxF15Sha256": "8163850fe3f0922f0b0e1345f9b6f86629a55f0fdcc92bbf8b52c5e16e49840a",
+  "historicalUxF15EvidenceCount": 47,
+  "historicalNotePreservedAsExactPrefix": true,
+  "ticketObjectsUnchangedExcept": [
+    "UX-F15",
+    "UX-01 status review -> active only"
+  ],
+  "unchangedTicketObjectCount": 153,
+  "allFeatureMetadataOutsideTheseTicketsUnchanged": true,
+  "allOtherRootMetadataUnchangedExcept": [
+    "updatedAt",
+    "working",
+    "currentTicket",
+    "current[0]"
+  ],
+  "previousCurrentFirstRetainedInAcceptance13": true,
+  "metadataLengths": {
+    "workingBefore": 124,
+    "workingAfter": 115,
+    "uxF15NoteBefore": 4280,
+    "uxF15NoteAfter": 4822
+  },
+  "htmlOutsideJsonUnchanged": true,
+  "prewriteControl": "First126-character working proposal refused before mutation against prior124-character length; shortened115-character proposal used. No cap widened.",
+  "completedAt": "2026-10-28T22:10:25.858682+00:00",
+  "commands": [
+    {
+      "command": "python scripts/check_feature_progress.py",
+      "exitCode": 0,
+      "stdout": "{\r\n  \"features\": 27,\r\n  \"tickets\": 155,\r\n  \"statuses\": {\r\n    \"verified\": 64,\r\n    \"active\": 1,\r\n    \"blocked\": 11,\r\n    \"queued\": 42,\r\n    \"review\": 32,\r\n    \"finding\": 5\r\n  },\r\n  \"references\": 1675,\r\n  \"executionSteps\": 318,\r\n  \"roadmapLanes\": 6,\r\n  \"dependencyEdges\": 47\r\n}\r\n",
+      "wallTimeSeconds": 0.8016213
+    },
+    {
+      "command": "node scripts/check_feature_progress.mjs",
+      "exitCode": 0,
+      "stdout": "{\"featureStates\":{\"done\":6,\"working\":1,\"unfinished\":20},\"ruleControls\":8,\"queueControls\":7,\"designScopes\":27,\"current\":\"UX-01\",\"remaining\":91}\n",
+      "wallTimeSeconds": 0.2853623
+    }
+  ],
+  "parsedResults": [
+    {
+      "features": 27,
+      "tickets": 155,
+      "statuses": {
+        "verified": 64,
+        "active": 1,
+        "blocked": 11,
+        "queued": 42,
+        "review": 32,
+        "finding": 5
+      },
+      "references": 1675,
+      "executionSteps": 318,
+      "roadmapLanes": 6,
+      "dependencyEdges": 47
+    },
+    {
+      "featureStates": {
+        "done": 6,
+        "working": 1,
+        "unfinished": 20
+      },
+      "ruleControls": 8,
+      "queueControls": 7,
+      "designScopes": 27,
+      "current": "UX-01",
+      "remaining": 91
+    }
+  ],
+  "changedFilesSha256": {
+    "features_progress.html": "0b672ee2cda9092c412a8c9efc7da0643200c8dee4d50aa909162b4283b6e599",
+    "docs/UX_F15_RATES_DESIGN.md": "4ec1f9c009c922ff40cefcb55efabf5fe20f615fb84d88190a9670a76df45997",
+    "docs/RELEASE_GATES.md": "e598b1fa808711bcaae552450be6153824c52d254a412a345a182ae83cf1a113",
+    "docs/evidence/compact-native/f15-acceptance13.json": "ccd65016a086068e7665599d31ea3c3e586dab69d90abbcc5e2edfe559161dc8"
+  },
+  "validatorSourceSha256": {
+    "scripts/check_feature_progress.py": "97eff5b99d5859ec32e16691a55445f5954211fcc5c4e156792ea310facc34d8",
+    "scripts/check_feature_progress.mjs": "68614c19f78c52b6b5e60a48d32f25dab8ce043ba5c7787a54a0a4d2d0648f07"
+  },
+  "currentSourceAndApkPinsRechecked": 268,
+  "acceptanceReferencesAndRetainedFailuresHashesRechecked": true,
+  "changedFiles": [
+    "features_progress.html",
+    "docs/UX_F15_RATES_DESIGN.md",
+    "docs/RELEASE_GATES.md",
+    "docs/evidence/compact-native/f15-acceptance13.json",
+    "docs/evidence/compact-native/f15-tracker-validation13.json"
+  ]
+}

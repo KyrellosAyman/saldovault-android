@@ -1,0 +1,273 @@
+{
+  "reviewedAtUtc": "2026-10-28T22:01:53.959944+00:00",
+  "scope": "Independent archived source/native/driver/original-pixel review of GUI13 on original09d, EN/light/font1. Read-only review; no device, build, source, tracker or Git action. Whole UX-F15 acceptance belongs to the root final review.",
+  "result": "No blocking finding within the GUI13 scope. Source and evidence qualifications retained below.",
+  "findings": [],
+  "sourceBinding": {
+    "pinFile": "f15-reader-pins11.json",
+    "pinSha256": "7c9886d61954b0121773ee51e47bc0966c3a2989c5b0819a759b0d33821787f4",
+    "currentFilesChecked": 268,
+    "mismatches": [],
+    "flowSha256": "ff469938183d54040ab56beac73f92c68f7763d1d8f496b70240e79a4671fb28",
+    "archiveEqualsInvokedAndCurrentFlow": true,
+    "productApkSha256": "948149cc2ee7d095dcbd7156f4f541c8a9b5d995be4d77d1fc323af885602ad8",
+    "testApkSha256": "7525086f2e0b93e399efb0466c5b801d8cd5a9f0441b46e79b48bbceab5236fb",
+    "installedEvidence": "preflight.json and root-owned f15-final-postflight13.json agree; this reviewer did not query installed bytes",
+    "finalPostflightSha256": "fd9eb1381f13ba7dc08fb0802422612b6feab23ce9f7230a5da838fb4a802dd5"
+  },
+  "actualExecution": {
+    "junitCases": 1,
+    "failures": 0,
+    "status": "SUCCESS",
+    "seconds": 41.0,
+    "nativeReadbacks": {
+      "before": "OK (1 test), 0.596s",
+      "after": "OK (1 test), 3.703s"
+    },
+    "driverCommandStatuses": {
+      "COMPLETED": 24
+    },
+    "commandKinds": {
+      "takeScreenshotCommand": 4,
+      "assertConditionCommand": 13,
+      "tapOnElement": 4,
+      "defineVariablesCommand": 1,
+      "applyConfigurationCommand": 1,
+      "backPressCommand": 1
+    },
+    "host": "127.0.0.1",
+    "port": 18711,
+    "driverIdentity": "Direct-endpoint Maestro hierarchy before taps matches unique Compact bank and both87.5 EGP native bounds",
+    "isolation": "Archived peer idle acknowledgement and independent0 listeners on7001/0host Maestro processes before; archived release receipt after exit repeats0/0 and delivered peer release. Session-specific coordination only."
+  },
+  "flowSafety": {
+    "taps": [
+      "Accounts",
+      "Rates",
+      "Main currency",
+      "Close"
+    ],
+    "systemBack": 1,
+    "screenshots": 4,
+    "assertions": 13,
+    "launchApp": false,
+    "permissionCommands": false,
+    "resetCommands": false,
+    "quoteRefresh": false,
+    "currencyOptionActivation": false,
+    "financialActions": false,
+    "sourceAnchors": [
+      ".maestro/compact-rates-readonly.yaml:1",
+      "app/src/main/java/com/saldovault/app/Ui.kt:119",
+      "app/src/main/java/com/saldovault/app/Ui.kt:123",
+      "app/src/main/java/com/saldovault/app/Ui.kt:149",
+      "app/src/main/java/com/saldovault/app/Ui.kt:151",
+      "app/src/main/java/com/saldovault/app/Ui.kt:413"
+    ]
+  },
+  "nativeRouteAndViewport": {
+    "displayPx": [
+      540,
+      1200
+    ],
+    "dpi": 210,
+    "fontScale": 1.0,
+    "focusedWindow": "start-window-full.txt mCurrentFocus and mFocusedApp both com.saldovault.app.MainActivity",
+    "statusBarPx": [
+      0,
+      0,
+      540,
+      32
+    ],
+    "navigationBarPx": [
+      0,
+      1168,
+      540,
+      1200
+    ],
+    "imeVisible": false,
+    "systemBarExcludedViewportPx": [
+      0,
+      32,
+      540,
+      1168
+    ],
+    "accountsHeaderPx": [
+      0,
+      32,
+      540,
+      106
+    ],
+    "accountsBodyScrollViewportPx": [
+      0,
+      106,
+      540,
+      1063
+    ],
+    "walletNavigationPx": [
+      0,
+      1063,
+      540,
+      1168
+    ],
+    "nativeSelectedRoute": "accounts.xml Accounts ancestor selected=true bounds[270,1063][405,1168]",
+    "ratesAndReturn": "Original Maestro frames show Currencies & rates header/back control, complete main-currency/empty-rate/Refresh/advisory body and selected Accounts navigation; system Back returns Accounts header, net worth and Compact bank87.5 EGP. No clipping/overlap observed in these originals.",
+    "nativeOsAccountsEntryTarget": {
+      "boundsPx": [
+        270,
+        1063,
+        405,
+        1168
+      ],
+      "sizePx": [
+        135,
+        105
+      ],
+      "sizeDp": [
+        102.85714285714286,
+        80.0
+      ],
+      "tapPx": [
+        337,
+        1115
+      ],
+      "minimum48dp": true
+    },
+    "nativeRatesTarget": {
+      "boundsPx": [
+        37,
+        223,
+        116,
+        286
+      ],
+      "sizePx": [
+        79,
+        63
+      ],
+      "sizeDp": [
+        60.19047619047619,
+        48.0
+      ],
+      "minimum48dp": true,
+      "labelLeafPx": [
+        53,
+        241,
+        100,
+        269
+      ]
+    },
+    "hierarchyAgreement": "66native XML nodes versus91driver hierarchy nodes. All native class/text/accessibility/bounds/clickable/selected tuples match except two balance strings: native XML retains literal bidi-isolate escapes and driver output replaces isolates with ?, while87.5 EGP and both bounds agree exactly. Selected Accounts ancestor, Compact bank and Rates match.",
+    "dialog": "Original shows Main currency title, EGP selected radio, EUR/USD unselected, visible Close. Completed Close then notVisible Close and visible Main currency establish dismissal."
+  },
+  "walletGuard": {
+    "reference": "audit-context17-normal/context/before.json",
+    "referenceSha256": "504e99b8531fa0e06fcb5fd242f01937e6a4c1dc9f4afb9b51b426c7c884fe3a",
+    "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "beforeEqualsAfterEntireJson": true,
+    "rawFinancialRowsStringExactlyEqual": true,
+    "allSqlColumnsIncluded": true,
+    "accounts": 34,
+    "entries": 2,
+    "postings": 4,
+    "documents": 14,
+    "originalReferenceAccountsEntriesRawPostingIdsAndValuesMatch": true,
+    "originalDocumentIdsKindsPayloadsUpdatedAtExact": true,
+    "compactBankBalanceMinor": 8750,
+    "persistedFxDocuments": 0,
+    "captureSource": "LocalizationWalletPhase.kt:26 SELECT* ordered byid and:66 captureCurrentWalletReadOnly, copies documents with updatedAt; only QA evidence file written"
+  },
+  "environmentEvidence": {
+    "provenance": "Archived root orchestration preflight/postflight/finalpostflight receipts; reviewer performed no live query.",
+    "optionalPermissionsBefore": {
+      "READ_SMS": {
+        "granted": false,
+        "flags": "[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]"
+      },
+      "RECEIVE_SMS": {
+        "granted": false,
+        "flags": "[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]"
+      },
+      "RECORD_AUDIO": {
+        "granted": false,
+        "flags": "[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
+      },
+      "POST_NOTIFICATIONS": {
+        "granted": false,
+        "flags": "[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
+      }
+    },
+    "afterPermissionFlagsOriginal": true,
+    "fontScale": 1.0,
+    "readerDisabled": true,
+    "uid2000": true,
+    "crashBufferUnchanged": true,
+    "secureRowsRestoredExactly": true,
+    "windowManagerOriginal": {
+      "size": "Physical size: 540x1200",
+      "density": "Physical density: 210",
+      "user-rotation": "free",
+      "fixed-to-user-rotation": "default"
+    },
+    "retainedAmAnrOrCrashEventsForApp": []
+  },
+  "originalsManuallyViewed": [
+    "maestro/accounts-before.png",
+    "maestro/rates-empty.png",
+    "maestro/currency-before-close.png",
+    "maestro/accounts-return.png",
+    "start.png",
+    "accounts-native.png",
+    "display-restored.png"
+  ],
+  "originalPixels": {
+    "maestroImages": 4,
+    "osPreconditionImages": 3,
+    "allSevenDimensionsPx": [
+      540,
+      1200
+    ],
+    "fourPostflightImageHashesVerified": true,
+    "observations": "Accounts before/return show complete header/body and native87.5 EGP. Rates shows empty-cache notice, enabled Refresh and reference-rate advisory. Picker shows complete title/options/Close. start.png is Records with original two entries; accounts-native.png is the later native entry. display-restored.png is earlier Accessibility Suite notification permission dialog and is not used as successful app-entry proof."
+  },
+  "qualifications": [
+    "GUI13 covers original EN/light/font1 empty-cache production route and currency cancellation. It does not populate fresh/stale/fallback/provider data, change language/theme or exercise live network refresh. Synthetic copied-state16-cell coverage and caption/contrast/minimum geometry belong to independently reviewed layout11 evidence.",
+    "GUI13 has fresh native XML for OS Accounts entry/Accounts page and a focused MainActivity entry window. It has no contemporaneous Rates/dialog native XML. No GUI13 native48dp claim is made for Main currency, Close, Refresh or back control; their functional visibility is supported by original images/driver assertions, and strict float layout measurements belong to layout11/reader receipts.",
+    "Final Accounts selected state is visible in the original return frame and source parentRoute behavior; no new post-return native XML is claimed.",
+    "The enabled Refresh original is visually readable; GUI13 has no captured enabled-label native geometry/strict TextLayout receipt. Busy contrast correction remains bound to the exact native ROIs and original pixels in layout11.",
+    "Production clickable primary-provider credit is source-conditional Ui.kt:162-164 and RatesPage caption is provider-conditional:422. Original GUI13 has no quote, so it does not demonstrate attribution click or fetched/saved captions.",
+    "The final installed binding is root orchestration evidence, not a capability claimed for the Maestro flow itself."
+  ],
+  "evidenceFileSha256": {
+    "f15-gui13/source.yaml": "ff469938183d54040ab56beac73f92c68f7763d1d8f496b70240e79a4671fb28",
+    "f15-gui13/invocation.json": "0e1a4d9c8185e106a2624a85d4dc8da474df0eb8b02505d6d5709cb197f61b48",
+    "f15-gui13/maestro-identity.json": "c1e4072234da249f4e64d4b27f144a7177d9dabd8a0099e0bcc88a40bd03ba47",
+    "f15-gui13/window-agreement.json": "6ba96259789a5f958394be7342a0692c0f1982f789932855b2d3eb861cb0bf61",
+    "f15-gui13/window-released.json": "178e92aa33c9e28b59d9c623b8b1028038b0251ff92e2a0fb2f2ba0bd91eac07",
+    "f15-gui13/preflight.json": "a014ffb50310a9d5444dfa94b97b40f749ba510dce566fc42e29b0ce416da018",
+    "f15-gui13/postflight.json": "92396b5374afb12067a98814d55c73796991368c40781d1314c150714a3a59c8",
+    "f15-gui13/result.xml": "21cb2b489b3e7e6c2ce4bf7a9e1e73bd8653b650bfcfbf6a87d5f2fc2ae6ab7a",
+    "f15-gui13/console.log": "07f1f3b7f88f09b22dc154e17b8f29bba0e586a4a4d0d3ae9cb002d8d86e7337",
+    "f15-gui13/before-native.log": "65e2e2a4c018ce87bf7c44f365505c739b855e04c3f12d71588f73936dba5140",
+    "f15-gui13/after-native.log": "ddcdc9cb9bff52018c6c610ec87719d47f91818620442738bea4f4289f480a06",
+    "f15-gui13/before-wallet.json": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+    "f15-gui13/after-wallet.json": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+    "f15-gui13/start.xml": "8a0373d4492c8d9f635572dd2e10e20a3b7caf8f1fa7ca07c4e9f02190fdbf5b",
+    "f15-gui13/accounts-entry.xml": "8a0373d4492c8d9f635572dd2e10e20a3b7caf8f1fa7ca07c4e9f02190fdbf5b",
+    "f15-gui13/accounts-entry-action.json": "77c79c92075890bd95dffc5f8dac23b59fa4407781c86cceb61d688fdb3b03d2",
+    "f15-gui13/accounts.xml": "a0f29d0d40d78729ecc6ca45c7a5177780ebf2c90ef45bba6588a038d14f1acd",
+    "f15-gui13/start-window.txt": "391b30472cce23b9384f18d0bfa8bb6acda59a2f49ee868e1039aca5a9471bb4",
+    "f15-gui13/start-window-full.txt": "47c737a54b6e8688e5692b85f3c27db39aa5b8eede8ee1f12505c42cfcbe8c22",
+    "f15-gui13/maestro-hierarchy.txt": "b8e7241a0919b4bb5600f6174e4060ade89e389d7b81cabab64604a2c43e2418",
+    "f15-gui13/launch.txt": "9f48152451acfc838405b88827fa429e47e1c50bf3b399ec9d98d066e5854ced",
+    "f15-gui13/postflight-crash.txt": "d37f64d890f47ac8eea32dd2c44827865f13e96f8ee62415d77d73a66bd4d90b",
+    "f15-gui13/postflight-events.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "f15-gui13/maestro/accounts-before.png": "76d3189c3050b7bea62c75fd31ec6abea9a4a3f4127352a10c50eff6664cce1b",
+    "f15-gui13/maestro/rates-empty.png": "9e0f2168906463ffa0c15d8702328edd358992f0e2b265366e1bc6b4633e9168",
+    "f15-gui13/maestro/currency-before-close.png": "b447925b738ed91cdaf71ef52a5ca2d605c9ff59c99403c67449f8bad9a84ca0",
+    "f15-gui13/maestro/accounts-return.png": "0af8f6d39ea33a07ce9338943c59e34767c91f2d898cb81761216fe5f29bf54a",
+    "f15-gui13/start.png": "6fca60ee224882708850784b7a09877f92d7a94b948cd04e9996a5e3679383ce",
+    "f15-gui13/accounts-native.png": "5477aaa8d85f4cb09513e317288b91d160b0d8daa1329054bf35820db81169c7",
+    "f15-gui13/display-restored.png": "bb7717f2763423cbb52353e377eeab5b65da61a2e5d05a8349a610d27617b2d0"
+  },
+  "skippedScopeAndRisk": "No whole-ticket acceptance, new reader verdict, live refresh, provider click, financial mutation, source edit, dependency, abstraction, build or device action. Historical failed baselines/readers remain intact."
+}

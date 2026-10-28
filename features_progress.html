@@ -50,12 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T07:30:36.576923+00:00",
+  "updatedAt": "2026-10-28T22:09:50.247072+00:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "Development25 product18/test23: F14 integration verified in scope; UX-F15 baseline next",
+  "working": "Development25 product10/source11: UX-F15 design verified in emulator scope; UX-01 selected for F03 integration next",
   "currentTicket": "UX-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "UX-F15 checkpoint13 is verified in its debug emulator design scope: five layout profiles,8 reader cells and actual read-only GUI13 pass; exact original09d/source/installed/OS guards pass. UX-01 is selected for F03 integration next. Historical failures and live/physical/signed/final gates remain open.",
     "F14 integration23 accepted:234 JVM cases, final lint0errors18warnings,15 selected native methods/37 UI cells and exact wallet restoration. Independent review verifies215 payload hashes,14 guards and79 originals. Earlier failed19–22 remain failed; no whole-feature/release claim.",
     "UX-01 focused audit checkpoint17 is verified within its emulator scope; the broader audit remains active. Next integrate F14 from main, then continue the remaining design passes. UX-04 keeps its bounded acceptance and UX-03 real-user study is an owner-confirmed external gate.",
     "F02 is integrated in its recorded scopes. F14 has merged to main at38cb6e6c with its acceptance evidence; F03 continues in its owner worktree. UX-01 remains selected during integration.",
@@ -2814,7 +2815,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F15",
           "title": "Refine multi-currency valuation and automatic fx UI and journeys",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Keep native balances prominent and converted totals secondary with date and missing/stale status.",
             "Put provider details behind Rates; show historical versus current valuation only where relevant.",
@@ -2823,25 +2824,98 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F15.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/compact-native/f15-clean-baseline04.json",
+                "docs/evidence/compact-native/f15-baseline-independent-review02.json",
+                "docs/evidence/compact-native/f15-text-width-calibration03.json"
+              ]
             },
             {
               "id": "UX-F15.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Keep native balances prominent and converted totals secondary with date and missing/stale status. Put provider details behind Rates; show historical versus current valuation only where relevant. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/compact-native/f15-rates-independent-review05.json",
+                "docs/evidence/compact-native/f15-rates-postflight05.json",
+                "docs/evidence/compact-native/f15-reader-independent-review12.json",
+                "docs/evidence/compact-native/f15-reader-pins11.json",
+                "docs/evidence/compact-native/f15-source-independent-review11.json",
+                "docs/evidence/compact-native/f15-target-validation10.json"
+              ]
             },
             {
               "id": "UX-F15.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/compact-native/f15-acceptance13.json",
+                "docs/evidence/compact-native/f15-rates-independent-review11.json",
+                "docs/evidence/compact-native/f15-reader-independent-review12.json",
+                "docs/evidence/compact-native/f15-gui-independent-review13.json",
+                "docs/evidence/compact-native/f15-final-postflight13.json",
+                "docs/evidence/compact-native/f15-layout-environment-restored11.json"
+              ]
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/evidence/compact-native/F15NativeBaselinePhase-review06.kt.txt",
+            "docs/evidence/compact-native/F15NativeBaselinePhase-review06.json",
+            "docs/evidence/compact-native/f15-provider-attribution-preparation01.json",
+            "docs/evidence/compact-native/f15-baseline02.json",
+            "docs/evidence/compact-native/f15-baseline-classification02.json",
+            "docs/evidence/compact-native/f15-baseline-pins03.json",
+            "docs/evidence/compact-native/f15-clean-baseline04.json",
+            "docs/evidence/compact-native/f15-validation05.json",
+            "docs/evidence/compact-native/f15-rates-pins05.json",
+            "docs/evidence/compact-native/f15-rates-independent-review05.json",
+            "docs/evidence/compact-native/f15-rates-postflight05.json",
+            "docs/evidence/compact-native/f15-reader-failure-classification06.json",
+            "docs/evidence/compact-native/f15-reader-pins07.json",
+            "docs/evidence/compact-native/f15-reader-host-controls07.json",
+            "docs/UX_F15_RATES_DESIGN.md",
+            "docs/evidence/compact-native/f15-reader-source-independent-review07.json",
+            "docs/evidence/compact-native/f15-reader-environment-restored07.json",
+            "docs/evidence/compact-native/f15-qualification-pins08.json",
+            "docs/evidence/compact-native/f15-qualification-validation08.json",
+            "docs/evidence/compact-native/f15-reader-failure-independent-classification07.json",
+            "docs/evidence/compact-native/f15-additional-layout-preparation01.md",
+            "docs/evidence/compact-native/f15-layout-environment-restored08.json",
+            "docs/evidence/compact-native/f15-reader-preflight-failure08.json",
+            "docs/evidence/compact-native/f15-maestro-isolation-preparation01.json",
+            "docs/evidence/compact-native/f15-rates-independent-review08.json",
+            "docs/evidence/compact-native/f15-source-independent-review08.json",
+            "docs/evidence/compact-native/f15-maestro-coordination-request08.json",
+            "docs/evidence/compact-native/f15-reader-failure-independent-classification08.json",
+            "docs/evidence/compact-native/f15-native-bounds-calibration08.json",
+            "docs/evidence/compact-native/f15-reader-pins09.json",
+            "docs/evidence/compact-native/f15-source-independent-review09.json",
+            "docs/evidence/compact-native/f15-gui-flow-preparation09.json",
+            "docs/evidence/compact-native/f15-reader-environment-restored09.json",
+            "docs/evidence/compact-native/f15-reader-host-controls10.json",
+            "docs/evidence/compact-native/f15-reader-failure-independent-classification09.json",
+            "docs/evidence/compact-native/f15-target-pins10.json",
+            "docs/evidence/compact-native/f15-target-validation10.json",
+            "docs/evidence/compact-native/reader-rates10-normal/controller.json",
+            "docs/evidence/compact-native/reader-rates10-large/controller.json",
+            "docs/evidence/compact-native/f15-reader-environment-restored10.json",
+            "docs/evidence/compact-native/f15-source-independent-review10.json",
+            "docs/evidence/compact-native/f15-reader-pins11.json",
+            "docs/evidence/compact-native/f15-reader-independent-review10.json",
+            "docs/evidence/compact-native/f15-source-independent-review11.json",
+            "docs/evidence/compact-native/f15-reader-failure-independent-classification11.json",
+            "docs/evidence/compact-native/f15-reader-retry-preflight12.json",
+            "docs/evidence/compact-native/f15-reader-independent-review12.json",
+            "docs/evidence/compact-native/f15-acceptance13.json",
+            "docs/evidence/compact-native/f15-rates-independent-review11.json",
+            "docs/evidence/compact-native/f15-gui-independent-review13.json",
+            "docs/evidence/compact-native/f15-final-postflight13.json",
+            "docs/evidence/compact-native/f15-layout-environment-restored11.json",
+            "docs/evidence/compact-native/f15-tracker-validation13.json"
+          ],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen. Selected after category integration8e98e7a0. Capture current16-cell native FX presentation, held-job Refresh state and currency-picker cancellation without persisting synthetic quotes or money; preserve original09d. Initial source preparation is not acceptance. Baseline02 completes16 copied-state cells and remains0/1 with exact raw09d restoration. It reproduces12 missing fetched timestamps,4 fallback misattributions and4 busy Refresh failures. Separate28 width and12 codec-precision oracle failures remain unqualified; diagnostic03 logs actual sizes before correction. Calibrated baseline04 has only20 product findings with156 strict paint checks and exact raw-wallet restoration. Product05 adds localized rate/saved dates, provider-conditional credit and busy Refresh protection;66 app JVM and lint0errors18warnings pass. Normal/200% native comparison is running; actual route/reader acceptance remains pending. Rates05 normal/200% each pass16 cells and164 strict text checks, with603 baseline/current payload hashes checked and exact raw-wallet restoration. Reader06 remains failed: checked-vs-selected radio assertion and host helper shadowing are diagnosed;07 corrects them. Native06 atomic51-shortcut trace and original environment/raw wallet are verified. Reader07 remains0/1 after two completed English modes: immediate toolbar-return observer saw transient null focus in Arabic;380 atomic requests match kernel, full raw wallet and OS restored. Independent pixels find disabled Refresh contrast below4.5 despite green palette tests. Product08 reuses readableButtonColors and test08 waits for settled natural return focus; all affected acceptance remains pending. All five08 layout profiles pass16cells each with zero findings and exact raw09d guards; normal/200%,140%,320dp and1200x540landscape are distinct scopes. Original font/display/rotation/reader/UID restored. Reader08 wrapper wrong-port preflight is retained; corrected08b verifies5071 explicitly before actual retry. Final reader/GUI acceptance stays open. Native reader08 remains0/1 with433 ordered requests and exact restoration. Disabled Refresh has no click action; separate native float geometry is recorded, but its reader integer-bounds discrepancy is unproven. Test09 retains all enabled48dp guards and verifies the disabled name/role/viewport/state/no-click instead. Product08 is unchanged;09 test compilation/lint0errors18warnings pass. Actual reader09 is running. Reader09 remains0/1: reenabled Refresh also exports62px height versus63px required, so enabled native target geometry is a reproduced product defect. Exact wallet and OS restored. Product10 adds explicit48dp minimum height; strict reader guard remains and Arabic runs first. Earlier08 layout/contrast acceptance retains its exact product scope; target10 comparison is pending. Target10 normal reader now passes all4modes with ordered kernel/original/fullraw validation;200% run is active. This is not final reader or ticket acceptance. Enlarged10 remains0/1 at148.555s: Back returns the actual More menu, but its Rates row is below the200% fold, invalidating the return predicate.91 ordered requests and fullraw/OS restoration pass. Test11 binds visible Capture/Voice diary content plus selected More, preserves existing failure evidence and captures independently. Product10 is unchanged; normal10 acceptance remains scoped, enlarged11 pending. Enlarged11 remains0/1 after an ACK transport timeout:390 acknowledged plus pending391 match391 complete kernel transactions, twoARmodes complete, fullraw/OS restored. No key replay or product finding; fresh identity reads31–63ms. Retry12 uses unchanged product10/test11 and guards, with a new run ID. Selected normal10+enlarged12 reader now independently accepted:8appearance/fontcells,40originals individually viewed,102runfiles hashed, exactwallet/OS restoration. Test11 differs only in reviewed oracle/diagnostic corrections; no normal11 run is claimed. Currentproduct10 layout/GUI acceptance stays open. Final checkpoint13 verifies UX-F15 only in its declared debug emulator design scope: final five-profile layout11 has80cells/820stricttextchecks,20busycontrols/20OScloses with48dp and5.5443/4.7156contrast; selected normal10+enlarged12 reader passes8cells/1256requests, and actual GUI13 passes1/1 in41s. All268pins/installedbytes, exact original09d/fullraw metadata and OS restoration pass. Historical failures remain retained; liveFX/physical/signed/release gates stay open. See f15-acceptance13.json. UX-01 selected for F03 integration next.",
+          "scope": "Development25 debug product10/source11 on owned API36 x86_64 Compact emulator: EN/AR dark/light normal/200%, five native layout profiles including140%/320dp/short landscape, selected normal10+enlarged12 real TalkBack/keyboard, actual original-wallet GUI13 cancellation/Back and exact raw09d/environment preservation. Live FX, persisted currency changes, physical/ARM, external study and independent release gates remain open."
         }
       ],
       "simplify": "Explain exchange-rate effects with little reading.",

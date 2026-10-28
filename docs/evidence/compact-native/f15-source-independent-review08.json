@@ -1,0 +1,325 @@
+{
+  "reviewedAtUtc": "2026-10-28T12:35:00.655636+00:00",
+  "status": "source08_reviewed_wrong_port_wrapper_rejected_08b_source_corrected_runtime_pending",
+  "sourceFindings": [
+    {
+      "priority": "P2",
+      "id": "wrong-owned-adb-server-port",
+      "file": "docs\\evidence\\compact-native\\f15-reader-orchestration08.py.txt",
+      "lines": [
+        5,
+        49
+      ],
+      "finding": "The reader08 wrapper changed both the outer ADB server port and inner controller port from the owned5071 to5081. The layout/previous reader ownership is5071; on5081 the required127.0.0.1:18711 transport was absent, so the wrapper failed emulator identity admission.",
+      "status": "Original08 wrapper remains rejected and preserved. Exact08b source correction verified; actual reader runtime remains pending.",
+      "action": "Use archived08b only: outer -P5071, inner --adb-server-port5071, unchanged127.0.0.1:18711 transport. Check these parsed operational fields separately from filename/run-label changes."
+    }
+  ],
+  "runtimeAcceptance": false,
+  "scope": "Frozen qualification08 product/test/source deltas, saved validation and host wrapper review, amended after the retained wrong-port08 preflight. Wrong wrapper08 is rejected; exact08b correction is qualified by read-only source/AST and optimized-refusal checks only. No source/device/build/tracker/Git mutation or native08 acceptance.",
+  "binding": {
+    "pins08": {
+      "path": "docs\\evidence\\compact-native\\f15-qualification-pins08.json",
+      "sha256": "e14a3c737f8a837f12b498e7e4cdbb9acced7d45ed5547c85259da2dca4661e3",
+      "all268CurrentPinnedBytesMatch": true
+    },
+    "exactDeltaFrom07": [
+      "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "app/build/outputs/apk/debug/app-x86_64-debug.apk",
+      "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "app/src/main/java/com/saldovault/app/Ui.kt"
+    ],
+    "sources": {
+      "app\\src\\androidTest\\java\\com\\saldovault\\app\\TalkBackKeyboardPhase.kt": "59d29833b83f60a01f6f4a2421e729120a11506fba759dfc8caaf149fd4d212b",
+      "app\\src\\main\\java\\com\\saldovault\\app\\Ui.kt": "67dbc9ce94b8c07c6c45202b0ca8f4ba1fa4de7528e91b3e6fa29ce530d5a786",
+      "scripts\\run_talkback_qa.py": "612588cefffcf4998b24eed1336ded8547b59274c763bdac4fb75564ca8f7c14"
+    },
+    "product08ApkSha256": "1b3e4ab742b703a155897d6718746702eaa0b3ffdc37dabfa93d9c18c3ae2fbd",
+    "test08ApkSha256": "ecdce863acd76f74c2d7e5c583f122495fe1e4cd1e183fabdaa819ba4c25420b",
+    "historicalArchives": {
+      "docs\\evidence\\compact-native\\F15TalkBack-producer07.kt.txt": "c904347cb3680b4b947174f5024dd0fd24de2b7f08006ea98038cfb13fc350d3",
+      "docs\\evidence\\compact-native\\F15Ui-producer05.kt.txt": "9e4a228c06a9eb5c11625dae386f6dc2a11ddaf0251c03c91a4229838ca01abc"
+    },
+    "archived07NativeAnd05UiMatchTheirOriginalPins": true
+  },
+  "exactDeltas": [
+    {
+      "file": "app\\src\\androidTest\\java\\com\\saldovault\\app\\TalkBackKeyboardPhase.kt",
+      "lines": [
+        1000,
+        1002
+      ],
+      "change": "Only two natural-return settlement additions: after the existing expected returned-tab wait, native accessibility idle200ms then bounded expected-tab-plus-visible-current focus wait; existing strict observe remains.",
+      "qualification": "No first-item shortcut, focus action or key is injected before the return observation. This observes actual page focus, not restoration to the original Rates/menu control. The demonstrated07 null-current window supports the added readiness condition.",
+      "remainingLimit": "There remains a short re-query gap between successful wait and observe; do not claim that source inspection proves an08 runtime pass. Preserve native failure if it recurs."
+    },
+    {
+      "file": "app\\src\\main\\java\\com\\saldovault\\app\\Ui.kt",
+      "line": 424,
+      "change": "Only colors=readableButtonColors() is added to Refresh. The enabled=!LocalBusy.current and real refresh callback are unchanged.",
+      "qualification": "Existing helper at Ui.kt:94 supplies disabled surfaceContainerHighest/onSurfaceVariant colors and leaves enabled defaults intact. No new helper, dependency, account valuation, quote, persistence or network logic is added. Actual normal/enlarged/profile pixel qualification remains a runtime obligation."
+    }
+  ],
+  "legacyReaderPreservation": {
+    "oldEightNativeBodiesAndHelpersUnchangedFromArchived07": true,
+    "currentNativeMethodCount": 9,
+    "controllerByteIdenticalTo07": true,
+    "controllerSha256": "612588cefffcf4998b24eed1336ded8547b59274c763bdac4fb75564ca8f7c14",
+    "allNineHostProtocolControlsReused": "Controller bytes match the independently tested07 producer. Existing method mappings, fixed key allowlist, atomic delivery/release, identity/sequence guards, ordered kernel parser, schema/PNG negatives and old acceptance branches are unchanged.",
+    "priorFreshChecks": "f15-reader-source-independent-review07.json records fresh temporary execution of all nine mocked phases and optimized refusal. No repeated ordinary controller run was necessary for identical bytes."
+  },
+  "wrapperReview": {
+    "reader": {
+      "file": "docs\\evidence\\compact-native\\f15-reader-orchestration08.py.txt",
+      "sha256": "6d4d93eb2ede20c70e61aa6c8206b0ca7cc0bc9653be1a3f7d93c56afb86b6be",
+      "preimage": "Queries the four secure-setting rows with exact existence/value, system font and full UID after exact CompactEntry identity. Requires original font1.0 and UID2000, then stores a unique UTF8 before receipt before root/service/font mutation.",
+      "admission": "Rooted transport must settle at UID0 on the same endpoint; input device event13 is checked qwerty2 and installed TalkBack version60149353. Before each font, every source/artifact pin and installed product/test APK hash must match qualification08.",
+      "restoration": "Finally attempts exact restoration or deletion of each authentic secure row, original font, owned unroot and UID2000 settlement. Full settings/font/UID are reread, compared exactly, and saved with primary failure/cleanup errors. A primary error is preserved; a successful body requires exact match and empty cleanup errors. No broad process kill or device reset.",
+      "scope": "The verified previously owned server is5071 at127.0.0.1:18711. Original08 incorrectly uses5081 and is not admitted. Corrected08b uses5071 for both wrapper and inner controller; its server lifecycle remains root-owned. The inner controller retains per-command identity checks. Wrapper identity gates protect mutation groups; this review does not assert a separate identity read before every wrapper read/cleanup command.",
+      "producerStatus": "Original08 wrapper rejected. The preimage/restoration logic described here is otherwise unchanged in08b; the corrected wrapper must be used for a future actual run.",
+      "corrected08b": {
+        "file": "docs\\evidence\\compact-native\\f15-reader-orchestration08b.py.txt",
+        "sha256": "9fc795bc455f730844a99ea4d5eeb049c37cbb9ec37b909e387e58527d501de1",
+        "exactRawByteDelta": "Exactly two occurrences of the single-quoted port token5081 become5071; all other bytes unchanged.",
+        "parsedOuterPrefix": [
+          "-P",
+          "5071",
+          "-s",
+          "127.0.0.1:18711"
+        ],
+        "parsedInnerControllerPort": "5071",
+        "parsedInnerSerial": "127.0.0.1:18711",
+        "no5081Remaining": true,
+        "optimizedRefusedBeforeDeviceCode": true,
+        "actualExecutionByReviewer": false
+      },
+      "retainedWrong08Preflight": {
+        "receipt": "docs\\evidence\\compact-native\\f15-reader-preflight-failure08.json",
+        "sha256": "91f31355c59c5c68dbcb58be0ba1d139833900b40a71d928116d212ef01a8ed5",
+        "originalWrapperSha256": "6d4d93eb2ede20c70e61aa6c8206b0ca7cc0bc9653be1a3f7d93c56afb86b6be",
+        "reportedResult": "ADB5081 started; the required127.0.0.1:18711 target was not found, and identity failed before environment/preimage export, root, service/font mutation or native instrumentation. This is not a claim that5081 had no other discovered transport.",
+        "independentSourceCheck": "The first identity call precedes before/environment storage, pins loading and the try block containing all root/service/font/native operations. This source ordering supports the no-native/no-device-mutation classification of the recorded preflight failure.",
+        "qualification": "The preserved preflight receipt wording no connected device is interpreted as absence of the explicitly selected18711 target. Root later clarified automatic5558 discovery without a device action. No reviewerADB action was issued.",
+        "rootReportedAdditionalScope": "Root reports5081daemonPID51924 (created15:30:52) auto-discovered emulator5558, but no device command was sent against5558. Root removed only that server after checking exactPID/start/listener/no-active-client identity, leaving otherADBservers intact. This cleanup was not executed or independently inspected by this reviewer."
+      },
+      "runtimeStatus": "Root reports actual08b reader started on5071/18711 after correction; completion, originals and final environment restoration are not included in this source review. No runtime pass is claimed."
+    },
+    "layout": {
+      "file": "docs\\evidence\\compact-native\\f15-layout-driver08.py.txt",
+      "sha256": "eb676f4734bc77a1af53d4a702a5d35c8529a6a930489f22f3d091f222d5d541",
+      "preimage": "Exact physical540x1200/density210/no overrides, free/default rotation, system row existence/values, disabled reader and UID2000 are admitted and stored before five profile mutations.",
+      "restoration": "Finally restores size/density reset, free/default window rotation and each original font/autosensor/user-rotation row, then compares the complete postflight snapshot with the authentic preimage. Original failures and cleanup errors are retained.",
+      "bindings": "Every profile verifies all frozen pins plus installed APK hashes before instrumentation. Completed summaries, expected counts, exported originals, actual PNG dimensions/font and findings determine pass; advancing into the next profile alone does not."
+    },
+    "readOnlyHostChecks": {
+      "bothWrappersAstParse": true,
+      "bothOptimizedExecutionsRefusedBeforeDeviceCode": true,
+      "executionLocation": "Temporary copied files, Python -B -O only; ordinary wrapper/device paths were not executed"
+    },
+    "executionDependency": "Start reader08 only after the layout driver has completed and f15-layout-environment-restored08.json establishes exact original display/density/rotation/font. Reader wrapper records secure settings/font/UID but does not independently gate all window-profile geometry; root explicitly retains this ordering obligation. Source review does not replace the required restored readback."
+  },
+  "validationReceipts": {
+    "freshApp": {
+      "xmlFiles": 14,
+      "tests": 66,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "retainedCore": {
+      "xmlFiles": 25,
+      "tests": 168,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "lint": {
+      "errors": 0,
+      "fatal": 0,
+      "warnings": 18
+    },
+    "qualification": "Read and summed actual XML reports; app test task is fresh in the08 build log, core reports are explicitly retained. Build log says BUILD SUCCESSFUL. No reviewer build or test invocation is implied.",
+    "files": {
+      "docs\\evidence\\compact-native\\f15-qualification-build08.log": "fee47e0bc87d9a2f774ee5feea1a3feec42799fd4dd35f7e6e8843855e02d9fb",
+      "docs\\evidence\\compact-native\\f15-qualification-validation08.json": "dd0083cb29dd2fe98196b4aa3542c24c55869f54e4f690a14ed1a2d52bb6da9b",
+      "docs\\evidence\\compact-native\\f15-lint08.xml": "8f5c998911ced76bf6a7558f4442e8f560de280cba54a28e40b06213851b41ab"
+    },
+    "xmlReportHashes": {
+      "freshApp": [
+        {
+          "path": "app\\build\\test-results\\testDebugUnitTest\\TEST-com.saldovault.app.BackupUnlockFailureTest.xml",
+          "sha256": "ce09219678d470ac18f978c57076a992bff065d3210e6556da45a3b02502e5e4"
+        },
+        {
+          "path": "app\\build\\test-results\\testDebugUnitTest\\TEST-com.saldovault.app.CategoryIconsTest.xml",
+          "sha256": "8b30ddf4fdd2f78db85c4f85cf4899d0473cc48a4a268b8da6141dcf458e4cee"
+        },
+        {
+          "path": "app\\build\\test-results\\testDebugUnitTest\\TEST-com.saldovault.app.CategoryTreeTest.xml",
+          "sha256": "10442edd9beb895c284d78f09eb9c801604b107628c59c2925e01509146149af"
+        },
+        {
+          "path": "app\\build\\test-results\\testDebugUnitTest\\TEST-com.saldovault.app.ColorContrastTest.xml",
+          "sha256": "746edc60f7f53ca795dacc5b49a41126817e303b0cdc6e44273a716fee8c5fbc"
+        },
+        {
+          "path": "app\\build\\test-results\\testDebugUnitTest\\TEST-com.saldovault.app.CsvFeedbackTest.xml",
+          "sha256": "0ac36cf80842f67b901eb168924f73e04ba73491bba4841117715ab3261fb478"
+        },
+        {
+          "path": "app\\build\\test-results\\testDebugUnitTest\\TEST-com.saldovault.app.DatePresentationTest.xml",
+          "sha256": "b7f3790dd10b48c2032295021a45ff2b50a431acc3e9be79600e201efb5a174b"
+        },
+        {
+          "path": "app\\build\\test-results\\testDebugUnitTest\\TEST-com.saldovault.app.HomeTimeZoneTest.xml",
+          "sha256": "da40e2ab6b160458780b0c6c6fd682ab2a3b00aac5d567e5013f0c389295e937"
+        },
+        {
+          "path": "app\\build\\test-results\\testDebugUnitTest\\TEST-com.saldovault.app.LocalizedFeedbackTest.xml",
+          "sha256": "789bc17d5f8aa8f8434b33abc54baa731ca54b4b184300bdafaa9bde293fc0a2"
+        },
+        {
+          "path": "app\\build\\test-results\\testDebugUnitTest\\TEST-com.saldovault.app.LockPreferenceStateTest.xml",
+          "sha256": "18f90270a9c87e8c900c5da5cd3614e64eab387ac48a3db32e5b9a30ddad1a66"
+        },
+        {
+          "path": "app\\build\\test-results\\testDebugUnitTest\\TEST-com.saldovault.app.MoneyPresentationTest.xml",
+          "sha256": "bf0fb90322ce290078f8ce22fc34cf0facab3aacab66d8fbc31d2be112477b85"
+        },
+        {
+          "path": "app\\build\\test-results\\testDebugUnitTest\\TEST-com.saldovault.app.RecordTextTest.xml",
+          "sha256": "14bbbc182d13e9d5cdba7b22b47c909bc353fcbcd7d8c7ac3ee4d25c0cd34ee6"
+        },
+        {
+          "path": "app\\build\\test-results\\testDebugUnitTest\\TEST-com.saldovault.app.SetupAndAuthorizationTest.xml",
+          "sha256": "00c2d8cc046960512d000ced48b182b0a6ee800600ac176eaf777eced635d386"
+        },
+        {
+          "path": "app\\build\\test-results\\testDebugUnitTest\\TEST-com.saldovault.app.SpeechForegroundTest.xml",
+          "sha256": "5e157c789f3129a859c67cbac73287229f33c34b5492b276da7b2d6f2b48ab98"
+        },
+        {
+          "path": "app\\build\\test-results\\testDebugUnitTest\\TEST-com.saldovault.app.VoiceErrorsTest.xml",
+          "sha256": "224b3d304954ef6831defd547aabd01271e9e4b2bcaca2af1a019ca00ecad605"
+        }
+      ],
+      "retainedCore": [
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.ArabicMatchingTest.xml",
+          "sha256": "13033aee9cd5a6d5986010bd714a116799f7830b4d5ebe9a0d25bedd4ee723a0"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.AudioManifestTest.xml",
+          "sha256": "2bb999fdf2be54cd8da765c2fd4c55a8db9afedb71cdbee5ad5aa56f6a5b4e58"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.BackupCadenceTest.xml",
+          "sha256": "f0eabba107e82c3b4e1a9da4c1b1ee4ce057e3b84d5dc34c67d4db6416042932"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.BackupRetentionTest.xml",
+          "sha256": "d0e846dec724aad140c3c219a091a011160d240063ecb60bdec80158a70c43e1"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.BudgetCalendarTest.xml",
+          "sha256": "30e6dd1a727018f0afa0ce87bc1af7a152e79e312114829c3349706db8883938"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.CaptureDatesTest.xml",
+          "sha256": "b1876d3151a52d9f46d1796bcba5b000f277a6990296d5e359785539400f9de3"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.CaptureSafetyTest.xml",
+          "sha256": "831077d56b1d6a7e4e3254ab127c8395edaf627a3b09c3df0239c29ecf35af17"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.CategoryRulesTest.xml",
+          "sha256": "e9a7d4b7d30d832a75cb8b2fb491c002f7f7cf03aaaf942f9ddfed995af6f2cd"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.CategoryVocabularyTest.xml",
+          "sha256": "c08b0999739e3818025ef5bef1ebe9d017cd0cd8f1b6cd0f0fb7c89fc9a8b9e4"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.ChartColorsTest.xml",
+          "sha256": "ec2f7a8c787c43b7854455a433482cbe81a04b63fb6a88d258bf87549c27cec5"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.FinanceTest.xml",
+          "sha256": "4ca6e2af1a5093fcfc0844b52b057565f6516d14237e80203fb565d73d1f2be2"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.FramedBackupTest.xml",
+          "sha256": "c976cccf8b1c6b3a2146a9f4a080f62c3b2df8571e3e8962f8d278c3059086be"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.JournalOperationsTest.xml",
+          "sha256": "855f40d7266b45a9610d02e749ae7028a2c90d87face9eb6e6563293edf191db"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.LatestBackupRetentionTest.xml",
+          "sha256": "b805219725362d358b47152deada57e0f89b2d514544d387f4472f8c506f4fc7"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.NumberWordsTest.xml",
+          "sha256": "c7d19d62a1d232bf812c8815d0302c2d558d96984a9995718922aee7c791efe4"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.PersonalFinanceTest.xml",
+          "sha256": "faa4420f38c82aaf5e2db6818dccfd78a0d0dfe8147e2c9bc5648511bd11985d"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.RecordsSelectionTest.xml",
+          "sha256": "c539624b2427221886cb4c8eb5a3bdb052dd97d08e6a6c24dc4661120c19e42b"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.ReportsTest.xml",
+          "sha256": "67cc7509869f7aba3b81d1092f291b44a365d045b26c9d54635e61c9762e4a65"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.SecurityCaptureTest.xml",
+          "sha256": "33431d2fe0db58ca1f0e3f3bcb14240e710e4367a1ad37619f7ed16213bfe7a3"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.SmsTemplateTest.xml",
+          "sha256": "3b6dfedb143b959f50f3b2853131f131ab921a53d5b225e5da935f9e316b7758"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.SpeechWindowsTest.xml",
+          "sha256": "09da41a45363d76f114ca6fa4f0f9846a8489c9ce23fb8a32549c939f529904c"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.TagReportTest.xml",
+          "sha256": "425e9768dd76f1585a5e2fd2daaf3d97c9748a420e6afb02c6e198d90c7e81f1"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.TransactionCsvTest.xml",
+          "sha256": "ef8451667a29c5b40b918c8bc78b051129b5d35cee759d457462c6d19ee8add8"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.TranscriptJoinerTest.xml",
+          "sha256": "5afbe5b4f01c8011730cc6b0320a72c048653bb301ae77b1490b0bf007a0f19a"
+        },
+        {
+          "path": "core\\build\\test-results\\test\\TEST-com.saldovault.core.TransferAmountsTest.xml",
+          "sha256": "b9b805000dac3351846481bcdefe34b8074b34297250ed1cb53b85453fcebc44"
+        }
+      ]
+    }
+  },
+  "limits": [
+    "No native08 layout, contrast, reader, environment restoration or full UX-F15/release acceptance is added here. Completed runtime receipts and original review remain separate.",
+    "Real MainActivity missing-state navigation is separate from copied quote presentation. Neither copied quotes nor source inspection establish real shell attribution-link placement/destination or live provider/scheduler behavior.",
+    "Toolbar Back observations do not qualify Android system Back or automatic origin-control restoration; currency Close keeps its separate exact origin focus check.",
+    "No physical phone, spoken audio quality or human-study qualification.",
+    "Wrong-port08 preflight is a retained failure, not native coverage. Corrected08b source qualification does not establish actual service startup, reader traversal or environment restoration."
+  ],
+  "reviewHistory": [
+    {
+      "priorReviewSha256": "f6901ed07056687a942b93d1b8db72201939514086847e96b123a0a6fd9d7a26",
+      "correction": "Initial wrapper ownership review missed the07-to08 operational port change. Its sourceFindings=[] and assertion that5081 was owned are withdrawn. Product/test deltas, pins, build counts and runtimeAcceptance=false remain supported.",
+      "withdrawnVerbatim": "Root owns the existing5081 server/loopback endpoint lifecycle. The inner controller retains per-command identity checks. Wrapper identity gates protect mutation groups; this source review does not assert a separate identity read before every wrapper read/cleanup command.",
+      "prevention": "Compare parsed transport/server operational fields against the established owned wrapper independently of filename substitutions. Preserve the failed producer and verify an exact operational-only correction before runtime."
+    }
+  ]
+}
