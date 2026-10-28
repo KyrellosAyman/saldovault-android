@@ -387,6 +387,7 @@ def main():
         (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
     if args.phase == "categories":
         assert len(result) == 4 and all(r["searchRead"] and r["archiveToggled"] and r["detailsRead"]
+                                      and r["nativeIconChosen"] and r["emojiChosen"]
                                       and r["cancelledByKeyboard"] and r["focusReturned"] and r["focusTrace"]
                                       and all(n["movedFromPrevious"] for n in r["focusTrace"]) for r in result)
         wallet = json.loads((args.output_dir / "wallet.json").read_text(encoding="utf-8"))

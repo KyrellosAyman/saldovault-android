@@ -75,7 +75,7 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
     }
 }
 /** Side actions leave the short landscape IME viewport available for the focused field. */
-@Composable private fun LandscapeCategoryDialog(title:String,close:()->Unit,error:String?=null,actions:@Composable RowScope.()->Unit,content:@Composable ColumnScope.()->Unit) {
+@Composable private fun CategorySideActionDialog(title:String,close:()->Unit,error:String?=null,actions:@Composable RowScope.()->Unit,content:@Composable ColumnScope.()->Unit) {
     val scroll=rememberScrollState();val errorTarget=remember { BringIntoViewRequester() }
     LaunchedEffect(error) { if(error!=null){withFrameNanos { };errorTarget.bringIntoView()} }
     androidx.compose.ui.window.Dialog(onDismissRequest=close,properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)) {
@@ -146,7 +146,7 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
             Field(tr("Personal notes","ملاحظات شخصية"),notes,{notes=it},lines=2,minLines=if(landscape)1 else 2)
         }
     }
-    if(landscape)LandscapeCategoryDialog(title,closeEditor,error,actions={
+    if(landscape)CategorySideActionDialog(title,closeEditor,error,actions={
         TextButton(onClick=closeEditor){Text(tr("Cancel","إلغاء"))}
         Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick=save){Text(tr("Save","حفظ"))}
     },content=content)else Editor(title,closeEditor,save,error=error,content=content)
@@ -161,19 +161,10 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
             Text(if(LocalArabic.current)item.arabic else item.english,color=MaterialTheme.colorScheme.onSurface)
         } }
         val closeIcons={choose=false}
-        if(landscape)LandscapeCategoryDialog(iconsTitle,closeIcons,actions={TextButton(onClick=closeIcons){Text(tr("Close","إغلاق"))}}) {
+        CategorySideActionDialog(iconsTitle,closeIcons,actions={TextButton(onClick=closeIcons){Text(tr("Close","إغلاق"))}}) {
             search();found.indices.forEach { option(it) }
             if(found.isEmpty())Caption(tr("No matching icons","لا توجد أيقونات مطابقة"))
             emoji()
-        }else AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest=closeIcons,title={Text(iconsTitle)},text={
-            Column(Modifier.heightIn(max=480.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                search()
-                androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f,fill=false).heightIn(max=330.dp)) {
-                    items(found.size){i->option(i)}
-                    if(found.isEmpty())item { Caption(tr("No matching icons","لا توجد أيقونات مطابقة")) }
-                }
-                emoji()
-            }
-        },confirmButton={TextButton(onClick=closeIcons){Text(tr("Close","إغلاق"))}})
+        }
     }
 }
