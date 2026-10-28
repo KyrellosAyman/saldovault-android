@@ -1,0 +1,94 @@
+{
+  "scope": "Independent read-only review of exported actual DueWorker notification08 payloads, four drawer originals, native result, raw preimages and cleanup. No reviewer build, device, service or financial action.",
+  "decision": "Accept bounded EN/AR by hideAmounts false/true DueWorker notification privacy evidence. No P1/P2 found in this scope.",
+  "producer": {
+    "combinedPin": "docs/evidence/compact-native/ux04-private-producer08.json",
+    "combinedPinSha256": "d442f948723e0ec1d85b296e82f05d750e8f1b4547d41a269a412bef4cc544ed",
+    "productSha256": "616497478510becb437cc8fb4d3b5ab0da682a6350c302a8aa0a894de15844ae",
+    "testApkSha256": "842f15903906392aee6dada6b86ab0ecf41bc704f8108aca89d9ff5c44210c2d",
+    "sequence": "Product07 from diagnostic-pins07 installed after the Large08 control. Test APK08 from resolved-pins08 remained installed. Both binary hashes reconcile with those historical pins.",
+    "sourceBoundary": "The combined pin includes UI/VoicePage product and Voice/app-privacy test sources. Notification source below is independently reviewed current source; do not infer every current source file was embedded from a matching binary name alone."
+  },
+  "reviewedSourcePins": {
+    "app/src/androidTest/java/com/saldovault/app/AmountPrivacyNotificationPhase.kt": "68a4bb5d87f81bb3ffa6533fd2896fbf93e2d0ea251991df79b93632dbadec36",
+    "app/src/main/java/com/saldovault/app/integration/VaultJobs.kt": "213bd3c72ff3942036168895965c892060cdba610c9385e2340172202e796582",
+    "app/src/main/java/com/saldovault/app/integration/Planning.kt": "766e72c0a94ee3bc12c9579390b1cbf51a17662ea7bf19b15a5a7be19bdb280f"
+  },
+  "manifest": {
+    "path": "docs/evidence/compact-native/ux04-notification08-files.json",
+    "sha256": "6c8e3058f38539a90f778b824713febb6163865f26b1b9f026873cc1133c6d09",
+    "filesVerified": 12,
+    "allHashesMatch": true
+  },
+  "nativeResult": {
+    "log": "docs/evidence/compact-native/ux04-notification08.log",
+    "methodsPassed": 1,
+    "methodsExpected": 1,
+    "seconds": 7.823,
+    "actualModes": 4,
+    "workerResults": "All four actual DueWorker calls returned Success."
+  },
+  "payloadReview": {
+    "modes": ["en-false", "en-true", "ar-false", "ar-true"],
+    "englishTitle": "Installment needs attention",
+    "englishBody": "Open SaldoVault to review funding and actual payment",
+    "arabicTitle": "مراجعة قسط مستحق",
+    "arabicBody": "افتح سالدوفولت لمراجعة الرصيد والسداد",
+    "channel": "finance",
+    "visibility": 0,
+    "visibilityMeaning": "Notification.VISIBILITY_PRIVATE",
+    "privateContent": "No fixture amount123456789, formatted amount, private installment name, Compact bank account name, UUID or transcript in actual notification title/body/extras/ticker/publicVersion. The retained receipt's separate in-app notice contains its expected shortfall, which is not notification text.",
+    "inAppNotice": {
+      "ownedRule": "119cd805-fa4b-4e42-acff-0ff31e88cd92",
+      "occurrence": "119cd805-fa4b-4e42-acff-0ff31e88cd92:2026-10-27:09:00",
+      "stage": "overdue",
+      "expectedMinor": 123456789,
+      "bankBalanceMinor": 8750,
+      "shortfallMinor": 123448039
+    }
+  },
+  "actuallyInspectedOriginals": [
+    {
+      "path": "docs/evidence/compact-native/ux04-notification08/en-false-drawer.png",
+      "sha256": "2d63f37258b9e6057cc15127786d50bf156d6a7672403f445cf0e73e8ec01175"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-notification08/en-true-drawer.png",
+      "sha256": "36c1fe55650163fd1340dcb86ce71bd358cdcb9ca5d79800ccb7bcf81111ab2d"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-notification08/ar-false-drawer.png",
+      "sha256": "52573056a72dc2d7753aaa4d7992a65225097c986dd87727c9cfc9aca244af1c"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-notification08/ar-true-drawer.png",
+      "sha256": "52573056a72dc2d7753aaa4d7992a65225097c986dd87727c9cfc9aca244af1c"
+    }
+  ],
+  "financialAndCleanupProof": {
+    "preimage": "docs/evidence/compact-native/ux04-notification08/preimage.json",
+    "after": "docs/evidence/compact-native/ux04-notification08/after.json",
+    "guard": "docs/evidence/compact-native/ux04-notification08/guard.json",
+    "beforeFingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "afterFingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "rawRowsCompared": "All original accounts, journals, raw posting identities/values and documents including payload bytes and timestamps exactly equal after cleanup. Raw preimage objects independently compared, beyond the fingerprint assertion.",
+    "entries": 2,
+    "balanceMinor": 8750,
+    "unrelatedAppNotificationsUnchanged": true,
+    "audioStillAbsent": true,
+    "ownedCleanup": "Source validates UUID-owned rule/cursor/occurrence/notice rows before deletion; only the owned notification hash ID is cancelled. No settlement, post, seed or broad database/notification sweep.",
+    "settings": "Exact original language/hideAmounts rows, timestamps or absence restored.",
+    "osChannelChange": "Standard finance channel was absent before and exists after the actual worker. This ordinary OS channel initialization is recorded and retained, not falsely claimed restored.",
+    "permission": "Independent before08 and after08 package receipts both show POST_NOTIFICATIONS granted=false. Root owned the temporary grant/revoke."
+  },
+  "preservedOther08Limits": [
+    "Voice08 six native semantic/control cases and guards pass, but all24 PNGs are identical secure black frames and confer no Voice layout acceptance.",
+    "Privacy08 four protected Recents cards are redaction proof only. Revealed EN-dark Accounts original remains in Recents and confers no full foreground Accounts layout acceptance.",
+    "Prior08 evidence remains bound to its producer; later palette/window fixture changes require fresh runs."
+  ],
+  "limits": [
+    "Actual DueWorker reminders only; no actual voice-service start/stop/pause or other notification caller execution accepted.",
+    "Unlocked emulator drawer and PRIVATE payload visibility only; no physical phone, lock-screen, audible TalkBack or human usability claim.",
+    "This review does not close whole UX04, F10 or release gates."
+  ]
+}

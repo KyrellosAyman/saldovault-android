@@ -1,0 +1,1853 @@
+{
+  "createdUtc": "2026-10-27T23:39:50.269584+00:00",
+  "scope": "Read-only inventory and proposed continuation of approved21 remaining feature design passes. No tracker status, product code, other-owner checkout or emulator changed. Requirements and historically verified status copied from canonical register; this inventory creates no acceptance.",
+  "sources": [
+    {
+      "path": "features_progress.html",
+      "sha256": "0aebd8b76b559d2cf4ac9be2033fe4dce13e6c06674b986181a319d214a48d7b"
+    },
+    {
+      "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+      "sha256": "672fc0eac4db4528cc254a9c3c839e046a14a0201e265053525cfe401e154064"
+    },
+    {
+      "path": "docs/COMPACT_NATIVE_NAVIGATION.md",
+      "sha256": "bbc635cf690caa6e1bb66b1d0d2cad4c419add7f030d1e44fe7dca65581ac986"
+    },
+    {
+      "path": "docs/FEATURE_REVIEW_20261026.md",
+      "sha256": "d06c3e87446c07840980e2293ffbff195fd4a9dde63ac1f6e1f89273d606464b"
+    },
+    {
+      "path": "docs/IMPLEMENTATION_ORDER.md",
+      "sha256": "dff7500957ccc4c6d9e8d50daca2ae3638462864b302c80674e177de955074dc"
+    },
+    {
+      "path": "docs/FEATURE_PROGRESS.md",
+      "sha256": "7fdb8523a628b5f9866b8bd0ed580df5b58593eb866930e03f70fa3ebbf4fafa"
+    },
+    {
+      "path": "docs/RELEASE_GATES.md",
+      "sha256": "b821d51c25abcc520478db786affb4e4beb5a1789f2abff0206c622c2bfaf968"
+    }
+  ],
+  "sourceBoundary": "Approved PDF edition3.3 supplies product/design scope; later user bundled/offline/sub150MB instructions supersede optional-download/model language. Browser-preview passes are not native APK or hardware evidence.",
+  "remainingDesignCount": 21,
+  "otherOwnerIntegrations": [
+    "UX-F02",
+    "UX-F03"
+  ],
+  "continueOnlyAfterCurrentScopes": [
+    "UX-03 actual reader completion",
+    "UX-04 period/search/filter/privacy acceptance"
+  ],
+  "proposedSequentialReuseOrder": [
+    "UX-F14",
+    "UX-F15",
+    "UX-F16",
+    "UX-F17",
+    "UX-F18",
+    "UX-F19",
+    "UX-F20",
+    "UX-F13",
+    "UX-F09",
+    "UX-F11",
+    "UX-F12",
+    "UX-F10",
+    "UX-F21",
+    "UX-F23",
+    "UX-F24",
+    "UX-F25",
+    "UX-F22",
+    "UX-F26",
+    "UX-F27"
+  ],
+  "orderReason": "Preserves current canonical features array order. F02/F03 integration stays with existing owners; do not reopen verified UX-F04–08 just to restyle them. Integration requirements gate affected contracts but do not prevent independent read-only design/fixture preparation.",
+  "perOwnerWorkflow": [
+    "Read exact canonical .1 criteria, existing implementation, named historical receipts/fixture guards; choose one concrete gap or justify no-change.",
+    "For .2 reuse current components and existing financial/lifecycle fixture. Fix a reproduced cause or measured hierarchy issue only; no broad redesign, new model/service or parallel UI.",
+    "For .3 compare actual originals and exercise the applicable EN/AR,dark/light,normal/200% controls/states. Verify48dp/contrast, actual reader/keyboard name-role-state-order-return, runtime logs and independent persisted invariants. Reuse unchanged pinned evidence only in its original scope.",
+    "Update the existing canonical ticket/step and owning validation note only when the concrete criterion has evidence. Preserve failures and exact source/APK/runner identity; commit coherently with configured user identity."
+  ],
+  "sharedDefinitionOfDone": [
+    "Pick one numbered step. Before editing, name its source/caller, fixture or prerequisite, expected result and evidence destination. Split a step again if it needs unrelated fixes; do not run an unbounded full-suite loop.",
+    "Exercise valid, empty, invalid, loading, cancellation, retry and success paths that apply. Double taps and replay must not duplicate money or destructive actions. Mark any non-applicable case with a reason.",
+    "Preserve integer-money/FX invariants, originals, history, encrypted data and backward recovery. Read back persisted state independently for financial or recovery changes; UI text alone is insufficient.",
+    "For a visible change, apply the native design acceptance below. For a nonvisual change, run its focused unit/integration check and affected user journey; do not repeat unrelated heavy suites.",
+    "Record exact source/APK/test identity, prerequisites, runner counts, original failures and evidence paths. A parent is verified only after every numbered step and acceptance criterion passes in its declared scope.",
+    "Update this register and the owning validation note, review the diff, then commit a coherent change. Current final-candidate QA, signer/update/recovery and live/hardware gates remain separate."
+  ],
+  "sharedNativeAcceptance": [
+    "Use the existing bundled fonts and licensed icons. Keep black/gold and a distinct light palette, aligned money, compact rows, one clear primary action and advanced options behind disclosure. Avoid decorative gradients, glass blur, repeated cards, oversized pills and redundant headings.",
+    "Capture before/after originals from the native APK for each changed surface in English/Arabic, dark/light and normal/200% fonts; include 140%, compact width, landscape and the keyboard where layout risk warrants it. Never disable scaling or shrink text to pass.",
+    "Verify 48dp actions, text contrast at least 4.5:1 (3:1 for genuinely large text), meaningful control/graph contrast, RTL numeric ordering, long labels and selected/disabled/error states. Retain precise measurements where claiming compliance.",
+    "Run actual TalkBack and keyboard navigation for changed controls: names, role, state, focus order, announcements, Back/dismiss and focus return. A semantic selector or screenshot alone does not prove accessibility.",
+    "Exercise the normal journey plus applicable empty/loading/denied/offline/error/cancel/retry states using Maestro and native assertions. Check persisted amounts and source evidence independently; inspect crash/ANR logs rather than accepting exit zero.",
+    "Keep the change only when a recorded defect is removed, hierarchy is clearer in original screenshots or actions/typing are measurably reduced, with no correctness/accessibility regression. A justified no-change review is valid; cosmetic churn is not required."
+  ],
+  "rows": [
+    {
+      "feature": "F02",
+      "name": "English, Arabic and mixed-direction text",
+      "designTicket": "UX-F02",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "other-owner integration only",
+      "canonicalAcceptance": [
+        "Edit short labels and error copy for natural Arabic/English rather than transliterated technical terms.",
+        "Align mixed-direction money and merchant text consistently without mirroring numeric tokens.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F02.1",
+        "UX-F02.2",
+        "UX-F02.3"
+      ],
+      "specPages": [
+        5,
+        19
+      ],
+      "historicallyVerifiedReuse": [
+        {
+          "id": "QA-08",
+          "title": "Keep one localized message dismissal action",
+          "statusAtSnapshot": "verified",
+          "scope": "Clean dev20 debug on API36 x86_64:72/72 normal and15/15 at140%; native Maestro on20 and all eight clean current native screenshots reviewed. Owner-signed qualification remains separate.",
+          "note": "One localized48dp touch action clears the message in both languages/themes at100% and140%. Earlier category and budget failures remain separate open findings.",
+          "evidence": [
+            "docs/QA08_SNACKBAR.md",
+            "docs/evidence/qa08-snackbar/normal-clean-01-summary.json",
+            "docs/evidence/qa08-snackbar/large-clean-01-summary.json",
+            "docs/evidence/qa08-snackbar/clean-capture-receipt-01.json",
+            "docs/evidence/qa08-snackbar/maestro-ar-01.xml",
+            "docs/evidence/qa08-snackbar/maestro-en-01.xml"
+          ]
+        },
+        {
+          "id": "L10N-01A",
+          "title": "Make saved restore guidance follow the selected language",
+          "statusAtSnapshot": "verified",
+          "scope": "Unpublisheddevelopment22,syntheticAPI36x86debugemulator: exacttwolegacyrestorestatuses only,ENARdarklight at100/140%,unknowncontrol/storage/fullfingerprintpreservation; selected7/7/nativeMaestro1/1. Parentfullaudit/signed22/ARM/publication unverified.",
+          "note": "Complete0/1 in10.955s;4wrong-languagecases/8matching-or-unknowncontrols, all12storedvalues preserved; restoredwalletfingerprint. Sameunchangedtest1/1 in11.960s,12combinations;140%1/1 in11.073s,12combinations; unchangedstoredstatus/fullfingerprint andnormalfont1.0restored. Explicit7/7 in45.992s, including existingunavailable-secretguidance, nativeConnectguard, emptysecret, Settingsreturn andlegacy/framedrestore/wrongsecretguards. No liveGoogle/networkclaim. UnchangednativeEnglish/Arabicbackupvalidation1/1 in36s; currentfont1.0/TalkBackoff/exactAVD/sourcehashverified. This isrelatednativeguidance coverage, notsamefixturecontrol.26currentoriginals inspected; currentbuild/payload/installedpins pass. No writer/schema/model/dependency change orpublished21 overwrite.",
+          "evidence": [
+            "docs/evidence/l10n01-status/plan-01.json",
+            "docs/evidence/l10n01-status/red-01.json",
+            "docs/evidence/l10n01-status/source-green-01.json",
+            "docs/evidence/l10n01-status/green-01.json",
+            "docs/evidence/l10n01-status/checks-green-01.json",
+            "docs/evidence/l10n01-status/unsigned-packaging-01.json",
+            "docs/L10N01_STATUS.md",
+            "docs/DEV22_VALIDATION.md",
+            "docs/evidence/l10n01-status/large-01.json",
+            "docs/evidence/l10n01-status/regression-01.json",
+            "docs/evidence/l10n01-status/maestro-validation-01.xml",
+            "docs/evidence/l10n01-status/visual-review-01.json",
+            "docs/evidence/l10n01-status/acceptance-01.json"
+          ]
+        }
+      ],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "L10N-01",
+          "status": "review",
+          "title": "Audit all actionable and failure messages",
+          "evidenceCandidates": [
+            "app/src/main/java/com/saldovault/app/CsvFeedback.kt",
+            "docs/evidence/dev21-owner/maestro-recovery-01/corruption-ar.png",
+            "docs/evidence/acc03-reconciliation/journey-01/ar-audit-retained.png"
+          ]
+        },
+        {
+          "id": "L10N-02",
+          "status": "review",
+          "title": "Verify RTL amounts, dates and currencies",
+          "evidenceCandidates": []
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/UX01_DATES.md",
+        "docs/UX01_EMOJI_LABELS.md"
+      ],
+      "nextSmallestScope": "Integrate the separate owner’s verified language/direction changes and exact evidence; do not repeat its audit.",
+      "integrationRequires": [],
+      "dependencyMeaning": "Translation and mixed-direction review can start from the existing screens.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F03",
+      "name": "Accessibility, themes and typography",
+      "designTicket": "UX-F03",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "other-owner integration only",
+      "canonicalAcceptance": [
+        "Give focus, selected, disabled and error states a clear non-color cue.",
+        "Use adaptive rows and wrapping at enlarged fonts, keeping 48dp actions and chart alternatives.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F03.1",
+        "UX-F03.2",
+        "UX-F03.3"
+      ],
+      "specPages": [
+        5,
+        19,
+        35
+      ],
+      "historicallyVerifiedReuse": [
+        {
+          "id": "QA-03",
+          "title": "Qualify named-switch TalkBack keyboard activation",
+          "statusAtSnapshot": "verified",
+          "scope": "Historical named-switch scope, QA03 builds only",
+          "note": "Accepted bounded check; not all-screen spoken pronunciation or current final-build acceptance.",
+          "evidence": [
+            "docs/QA03_VALIDATION.md"
+          ]
+        }
+      ],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "A11Y-02",
+          "status": "review",
+          "title": "Verify scaling through 200% and compact widths",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "A11Y-03",
+          "status": "review",
+          "title": "Check contrast, custom colors and system theme",
+          "evidenceCandidates": []
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/UX02_KEYBOARD.md",
+        "docs/QA03_VALIDATION.md"
+      ],
+      "nextSmallestScope": "Integrate separate accessibility owner’s exact changed-control evidence; share UX03 role/reader findings without duplicating its work.",
+      "integrationRequires": [],
+      "dependencyMeaning": "Accessibility can be reviewed now; rerun affected controls after UI changes land.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F14",
+      "name": "Categories, icons and personal vocabulary",
+      "designTicket": "UX-F14",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Use a compact searchable tree with a consistent licensed icon/emoji/image preview.",
+        "Combine name/icon/color basics in one editor; disclose aliases/archive details and keep errors inline.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F14.1",
+        "UX-F14.2",
+        "UX-F14.3"
+      ],
+      "specPages": [
+        31
+      ],
+      "historicallyVerifiedReuse": [
+        {
+          "id": "CAT-01A",
+          "title": "Show actionable category errors inside the editor",
+          "statusAtSnapshot": "verified",
+          "scope": "Green04 source/APK pins; unpublished debug23 API36x86_64/4KB synthetic emulator, EN/AR dark/light normal/140percent error Text. Domain oversized-name controls are JVM; Maestro full-wallet preservation is separate from valid-save regression fixtures.",
+          "note": "Actual-text red08 three hidden colours becomes32/32 visible/attributed/unchanged cases at100/140percent; all32 originals inspected. Relevant native7/7, native Maestro1/1 in157s, prepare/verifier1/1 and guarded full wallet preserved. Original typography retained; source/output/installed hashes match. Prior insufficient passes and prototype Save timeout retained; parent timeout cause remains open. CAT-01B has separate bounded acceptance.",
+          "evidence": [
+            "app/src/androidTest/java/com/saldovault/app/LedgerActionLayoutTest.kt",
+            "core/src/test/kotlin/com/saldovault/core/CategoryRulesTest.kt",
+            "app/src/test/java/com/saldovault/app/SetupAndAuthorizationTest.kt",
+            "docs/evidence/cat01a-validation/visual-withheld-green02.json",
+            "docs/evidence/cat01a-validation/green-identities-04.json",
+            "docs/evidence/cat01a-validation/native-green04-normal-summary.json",
+            "docs/evidence/cat01a-validation/native-green04-font14-summary.json",
+            "docs/evidence/cat01a-validation/visual-green04.json",
+            "docs/CAT01A_VALIDATION.md",
+            "docs/evidence/cat01a-validation/acceptance-01.json",
+            "docs/evidence/cat01a-validation/native-green04-regression-summary.json",
+            "docs/evidence/cat01a-validation/maestro-01.xml",
+            "docs/evidence/cat01a-validation/maestro-wallet-01.json"
+          ]
+        },
+        {
+          "id": "CAT-01B",
+          "title": "Keep category colour syntax readable in Arabic",
+          "statusAtSnapshot": "verified",
+          "scope": "Green01 frozen source/APKs, unpublished debug23/API36x86/4KB, four modes at100/140percent. Valid plain-hex persistence is English native; invalid direction/inline probes preserve wallet, separate ENdark/ARlight Maestro full-wallet guard.",
+          "note": "Eight wrong Arabic token rows become40/40 at100/140percent. Relevant native7/7 in324.261s, exact plain #12AB34 storage and16 inline-error controls pass. Maestro1/1 in160s, prepare/verifier1/1 and guarded fullwallet preserved. All44 current originals inspected; source/output/installed hashes match. Historical intermittent findings and independent final gates remain open.",
+          "evidence": [
+            "docs/evidence/cat01a-validation/visual-withheld-green02.json",
+            "docs/evidence/cat01b-direction/red-inputs-01.json",
+            "docs/evidence/cat01b-direction/native-red02-normal-summary.json",
+            "docs/evidence/cat01b-direction/red-identities-02.json",
+            "docs/evidence/cat01b-direction/green-inputs-01.json",
+            "docs/evidence/cat01b-direction/green-identities-01.json",
+            "docs/evidence/cat01b-direction/native-green01-normal-summary.json",
+            "docs/evidence/cat01b-direction/native-green01-font14-summary.json",
+            "docs/CAT01B_DIRECTION.md",
+            "docs/evidence/cat01b-direction/native-green01-regression-summary.json",
+            "docs/evidence/cat01b-direction/visual-inline-regression.json",
+            "docs/evidence/cat01b-direction/acceptance-01.json",
+            "docs/evidence/cat01b-direction/maestro-01.xml",
+            "docs/evidence/cat01b-direction/maestro-wallet-01.json"
+          ]
+        }
+      ],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "QA-08R1",
+          "status": "finding",
+          "title": "Diagnose category-save timeout",
+          "evidenceCandidates": [
+            "docs/evidence/qa08-snackbar/normal-02-summary.json",
+            "app/src/androidTest/java/com/saldovault/app/NewScreensTest.kt",
+            "docs/evidence/qa08r1-category/plan-01.json"
+          ]
+        },
+        {
+          "id": "CAT-01",
+          "status": "review",
+          "title": "Verify hierarchy, revision, archive and restore",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "CAT-02",
+          "status": "review",
+          "title": "Verify original icons and bounded personal images",
+          "evidenceCandidates": [
+            "docs/evidence/ux02-keyboard/images-compact-current-02.json",
+            "docs/CAT02_ICON_LAYOUT.md",
+            "docs/evidence/cat02-icons/source-red-01.json"
+          ]
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/UX01_CATEGORY_EDITOR.md",
+        "docs/UX01_CATEGORY_OPTIONS.md",
+        "docs/UX01_PHOTO_SAVE.md",
+        "docs/UX01_PHOTO_OVERSIZED.md",
+        "docs/UX01_EMOJI_LABELS.md"
+      ],
+      "nextSmallestScope": "Inspect category tree/editor and photo/emoji states against existing before/after frames; preserve category-save timeout and picker failures; fix only an uncovered defect.",
+      "integrationRequires": [
+        "LED-02"
+      ],
+      "dependencyMeaning": "Category revisions must preserve posted splits and historical references.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F15",
+      "name": "Multi-currency valuation and automatic FX",
+      "designTicket": "UX-F15",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Keep native balances prominent and converted totals secondary with date and missing/stale status.",
+        "Put provider details behind Rates; show historical versus current valuation only where relevant.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F15.1",
+        "UX-F15.2",
+        "UX-F15.3"
+      ],
+      "specPages": [
+        6,
+        37,
+        38
+      ],
+      "historicallyVerifiedReuse": [
+        {
+          "id": "FX-03A",
+          "title": "Reuse fresh daily fallback rates without an offline retry",
+          "statusAtSnapshot": "verified",
+          "scope": "Unpublished22 green02 source6pins: actual offline worker3/3, nine JVM boundary assertions, explicit75/75 regression and cached native ratepage EN/AR dark/light Maestro1/1; directworker only, no liveprovider/reconnect/ARM/minified acceptance.",
+          "note": "Bounded green02 source acceptance: baseline2/3 becomes unchanged native3/3 in1.845s. Nine fixed UTC boundary assertions cover fallback/earlier/later explicit deadlines. Current75/75 in252.799s and native Maestro1/1 in105s, all4 EN/AR dark/light originals inspected. Build3m17s executes core143/app28, lint0errors24warnings/debug/test/R8. Unsigned ARM137726125/x86138910524bytes,11ELF/ZIP16KB,37unchanged native/assets perABI and installed debug/test hashes pass. Green01 compiled only, never installed; original failure retained. No livequote/CONNECTEDdispatch/reconnect/fullrollover or minified/ARM acceptance. ParentFX-03 staysactive.",
+          "evidence": [
+            "docs/evidence/fx03-cache/plan-01.json",
+            "docs/evidence/fx03-cache/source-red-01.json",
+            "docs/evidence/fx03-cache/red-01.json",
+            "docs/evidence/fx03-cache/artifacts-red-01.json",
+            "docs/FX03_CACHE.md",
+            "docs/evidence/fx03-cache/source-green-02.json",
+            "docs/evidence/fx03-cache/artifacts-green-02.json",
+            "docs/evidence/fx03-cache/FinanceTest-green-02.xml",
+            "docs/evidence/fx03-cache/build-summary-02.json",
+            "docs/evidence/fx03-cache/green-02.json",
+            "docs/evidence/fx03-cache/regression-02.json",
+            "docs/evidence/fx03-cache/selection-02.json",
+            ".maestro/fx03-cached-rates.yaml",
+            "docs/evidence/fx03-cache/maestro-01.xml",
+            "docs/evidence/fx03-cache/visual-review-02.json",
+            "docs/evidence/fx03-cache/acceptance-02.json"
+          ]
+        }
+      ],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "FX-01",
+          "status": "review",
+          "title": "Verify native EUR salary and 50→55 revaluation",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "FX-02",
+          "status": "review",
+          "title": "Verify cross-currency transfers and fees",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "FX-03",
+          "status": "review",
+          "title": "Verify refresh workers, rollover and reconnection",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "FX-04",
+          "status": "review",
+          "title": "Verify stale, missing, historical and zero cases",
+          "evidenceCandidates": []
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/UX01_ACCOUNTS_DESIGN.md",
+        "docs/FX03_CACHE.md"
+      ],
+      "nextSmallestScope": "Reuse native account/rate-date and FX-cache checks; compare missing/stale/native-balance hierarchy before changing Rates/provider disclosure.",
+      "integrationRequires": [
+        "LED-01"
+      ],
+      "dependencyMeaning": "FX must preserve native amounts and balanced cross-currency postings.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F16",
+      "name": "Recurring bills, loans and mortgages",
+      "designTicket": "UX-F16",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Use due-date rows with distinct pending/partial/overdue labels and exact remaining amount.",
+        "Offer simple recurrence presets with a date preview; disclose advanced patterns and principal/interest/fees.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F16.1",
+        "UX-F16.2",
+        "UX-F16.3"
+      ],
+      "specPages": [
+        39,
+        40
+      ],
+      "historicallyVerifiedReuse": [],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "REC-01",
+          "status": "review",
+          "title": "Verify every supported recurrence pattern",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "REC-02",
+          "status": "review",
+          "title": "Verify unique occurrences after retries and time changes",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "REC-04",
+          "status": "review",
+          "title": "Verify partial payments and mortgage accounting",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "REC-05",
+          "status": "review",
+          "title": "Verify explicit record automation and bank matching",
+          "evidenceCandidates": []
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/UX01_RECURRING.md",
+        "docs/UX01_DATES.md"
+      ],
+      "nextSmallestScope": "Start from existing recurring editor/date/settlement cases; compare one due/partial/overdue row and exact remaining amount, then recurrence preview/disclosure.",
+      "integrationRequires": [
+        "FX-02",
+        "LINK-03"
+      ],
+      "dependencyMeaning": "Payment matching needs exact transfer/fee handling and safe event linkage.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F17",
+      "name": "Budgets and historical rollover",
+      "designTicket": "UX-F17",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Show spent, remaining or overspend and period before configuration controls.",
+        "Use readable allowance/spending plots with category accents and a direct matching-entry drill-down.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F17.1",
+        "UX-F17.2",
+        "UX-F17.3"
+      ],
+      "specPages": [
+        6
+      ],
+      "historicallyVerifiedReuse": [],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "QA-04C7-B1",
+          "status": "finding",
+          "title": "Diagnose the intermittent budget-loading failure",
+          "evidenceCandidates": [
+            "docs/QA04_BUDGET_LOADING.md",
+            "docs/evidence/qa08r1-category/context-01.json",
+            "docs/evidence/qa08r1-category/selection-01.json"
+          ]
+        },
+        {
+          "id": "BUD-01",
+          "status": "review",
+          "title": "Verify scope, dated target changes and rollover",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "BUD-02",
+          "status": "review",
+          "title": "Verify graph readability and drill-down",
+          "evidenceCandidates": []
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/QA04_BUDGET_LOADING.md",
+        "docs/UX01_PLANS.md"
+      ],
+      "nextSmallestScope": "Read retained budget-loading failure and unchanged oracle first; qualify spent/remaining/overspend and drill-down with fixed historical ledger before layout changes.",
+      "integrationRequires": [
+        "CAT-01",
+        "FX-04"
+      ],
+      "dependencyMeaning": "Budgets require stable categories and defined historical/missing-rate behavior.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F18",
+      "name": "Savings goals and account balance history",
+      "designTicket": "UX-F18",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Display target, backed allocation and remaining amount with a plain partial/completed state.",
+        "Keep account history period/native currency visible and make missing-rate gaps explicit.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F18.1",
+        "UX-F18.2",
+        "UX-F18.3"
+      ],
+      "specPages": [
+        6,
+        34
+      ],
+      "historicallyVerifiedReuse": [],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "GOAL-01",
+          "status": "review",
+          "title": "Verify goal allocation, completion and archive",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "HIST-01",
+          "status": "review",
+          "title": "Verify native daily closing balances",
+          "evidenceCandidates": []
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/UX01_PLAN_LABEL.md",
+        "docs/UX01_GOAL_FOCUS.md",
+        "docs/UX01_PLANS.md"
+      ],
+      "nextSmallestScope": "Reuse goal-label/focus cases; inspect backed allocation versus target, then native history period and missing-rate gaps with exact closing balances.",
+      "integrationRequires": [
+        "LED-01",
+        "FX-04"
+      ],
+      "dependencyMeaning": "Goals/history must reconcile native ledger balances and historical valuation gaps.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F19",
+      "name": "Valuations, reimbursements and reusable plans",
+      "designTicket": "UX-F19",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Place manual valuations, reimbursements and reusable plans in grouped More rows.",
+        "Use separate short editors and clear valuation/receivable labels; do not invent live market feeds.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F19.1",
+        "UX-F19.2",
+        "UX-F19.3"
+      ],
+      "specPages": [
+        10,
+        32,
+        34
+      ],
+      "historicallyVerifiedReuse": [],
+      "reviewOrFailureCandidatesNotAccepted": [],
+      "existingDesignOrValidationDocs": [
+        "docs/FEATURE_REVIEW_20261026.md",
+        "docs/COMPACT_NATIVE_NAVIGATION.md"
+      ],
+      "nextSmallestScope": "Audit existing model/service support and absent More destinations first; implement only required manual valuation, linked reimbursement and reusable-plan gaps with exact reversible money fixtures.",
+      "integrationRequires": [
+        "LED-02",
+        "FX-02"
+      ],
+      "dependencyMeaning": "Valuations and receivables need reversible postings and exact currency treatment.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F20",
+      "name": "Statistics, CSV and bilingual PDF reports",
+      "designTicket": "UX-F20",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Lead with aligned totals and a readable graph; collapse optional filters while keeping selected scope visible.",
+        "Make CSV preview and PDF export show scope, counts and a clear next action without technical prose.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F20.1",
+        "UX-F20.2",
+        "UX-F20.3"
+      ],
+      "specPages": [
+        6,
+        34
+      ],
+      "historicallyVerifiedReuse": [
+        {
+          "id": "QA-06",
+          "title": "Localize CSV import and duplicate consent",
+          "statusAtSnapshot": "verified",
+          "scope": "Development19 bounded CSV ticket",
+          "note": "Does not establish arbitrary bank-import mapping or all accessibility.",
+          "evidence": [
+            "docs/QA06_CSV.md",
+            "docs/DEV19_VALIDATION.md"
+          ]
+        }
+      ],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "REP-01",
+          "status": "review",
+          "title": "Verify report totals, scopes and drill-down",
+          "evidenceCandidates": []
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/UX01_STATISTICS_DESIGN.md",
+        "docs/QA06_CSV.md"
+      ],
+      "nextSmallestScope": "Reuse current Statistics scope and scoped CSV localization; inspect selected-filter visibility then CSV/PDF preview and actual native output separately.",
+      "integrationRequires": [
+        "FX-04",
+        "HIST-01",
+        "BUD-01"
+      ],
+      "dependencyMeaning": "Combined reports require agreed historical rates, closing balances and budget scope.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F13",
+      "name": "Local extraction, Review and learning",
+      "designTicket": "UX-F13",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Prioritize amount, currency, account and intent; reveal only missing or conflicting fields for correction.",
+        "Keep source evidence, duplicate warning, selected count and confirmation/undo clear with minimal typing.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F13.1",
+        "UX-F13.2",
+        "UX-F13.3"
+      ],
+      "specPages": [
+        14,
+        32,
+        33
+      ],
+      "historicallyVerifiedReuse": [],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "NLU-02",
+          "status": "review",
+          "title": "Verify multi-event and correction context",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "NLU-03",
+          "status": "review",
+          "title": "Verify Review, confirmation and trusted automation",
+          "evidenceCandidates": []
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/UX03_CAPTURE_JOURNEYS.md",
+        "docs/UX01_DIARY.md"
+      ],
+      "nextSmallestScope": "Reuse UX03 physical known/missing-account/source/undo evidence; inspect remaining amount/currency/account/intent conflict surfaces and targeted correction, without reposting sources.",
+      "integrationRequires": [
+        "LED-03",
+        "LINK-01",
+        "CAT-03"
+      ],
+      "dependencyMeaning": "Review/learning needs stable save identity, source replay and category vocabulary.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F09",
+      "name": "Read-only financial SMS",
+      "designTicket": "UX-F09",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Explain read-only access and sender/card mapping only where needed.",
+        "Present uncertain receipt fields and original text together; distinguish pending/failed/ignored messages.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F09.1",
+        "UX-F09.2",
+        "UX-F09.3"
+      ],
+      "specPages": [
+        11,
+        12,
+        18
+      ],
+      "historicallyVerifiedReuse": [],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "SMS-01",
+          "status": "review",
+          "title": "Run current read/receive and multipart phases",
+          "evidenceCandidates": [
+            "docs/QA_RUNBOOK.md"
+          ]
+        },
+        {
+          "id": "SMS-03",
+          "status": "review",
+          "title": "Verify mappings, aliases and trusted auto-save",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "SMS-05",
+          "status": "blocked",
+          "title": "Qualify the real supported installer path",
+          "evidenceCandidates": [
+            "docs/API_AND_COST_REVIEW.md"
+          ]
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/QA_RUNBOOK.md",
+        "docs/DEVICE_ACCEPTANCE.md"
+      ],
+      "nextSmallestScope": "Inspect sender/card mapping and uncertain Review source side by side using sanitized SMS fixtures; keep real restricted-installer SMS gate separate.",
+      "integrationRequires": [
+        "PERM-03",
+        "NLU-03",
+        "LINK-01"
+      ],
+      "dependencyMeaning": "SMS posting needs permission recovery, safe confirmation and replay protection.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F11",
+      "name": "Bundled compact offline speech",
+      "designTicket": "UX-F11",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Replace model jargon with concise availability and recording guidance; no download controls for bundled assets.",
+        "Show a useful failure/retry state; disclose CPU/GPU diagnostics only in an optional detail view.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F11.1",
+        "UX-F11.2",
+        "UX-F11.3"
+      ],
+      "specPages": [
+        14,
+        28,
+        29
+      ],
+      "historicallyVerifiedReuse": [
+        {
+          "id": "QA-04C7",
+          "title": "Integrate the measured bundled hybrid",
+          "statusAtSnapshot": "verified",
+          "scope": "Development 17 bounded integration and diagnostics",
+          "note": "Mixed/read-Arabic diagnostic edits improved to 58/98 and 11/69; English was 0/22. This is not held-out financial accuracy.",
+          "evidence": [
+            "docs/QA04_HYBRID_BUNDLED.md",
+            "docs/DEV17_VALIDATION.md"
+          ]
+        }
+      ],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "MODEL-01",
+          "status": "review",
+          "title": "Verify final APK payload, readiness and no downloads",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "MODEL-02",
+          "status": "review",
+          "title": "Verify supported GPU and CPU fallback paths",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "MODEL-03",
+          "status": "blocked",
+          "title": "Qualify ARM64, low-memory and 16KB execution",
+          "evidenceCandidates": []
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/QA04_HYBRID_BUNDLED.md",
+        "docs/QA04_GPU_RECOVERY.md"
+      ],
+      "nextSmallestScope": "Reuse pinned bundled-hybrid payload/backend evidence; inspect availability/failure/retry copy and optional details, no model change or download UI.",
+      "integrationRequires": [],
+      "dependencyMeaning": "Bundled model inspection and native readiness have no cloud or finance dependency.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F12",
+      "name": "Bilingual speech accuracy and speed",
+      "designTicket": "UX-F12",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Highlight unresolved financial fields and let users replay the relevant original segment.",
+        "Show processing progress honestly and make corrections quick; never show an invented accuracy percentage.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F12.1",
+        "UX-F12.2",
+        "UX-F12.3"
+      ],
+      "specPages": [
+        14,
+        15,
+        23,
+        35
+      ],
+      "historicallyVerifiedReuse": [],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "ASR-04",
+          "status": "blocked",
+          "title": "Run realistic 5/30/60/120-minute sessions",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "ASR-05",
+          "status": "review",
+          "title": "Retain rejected experiments and reproducible scoring",
+          "evidenceCandidates": [
+            "docs/QA04_MOONSHINE.md",
+            "docs/QA04_DUAL_SPEECH.md",
+            "docs/QA04_FINETUNED_SMALL.md"
+          ]
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/QA04_HYBRID_BUNDLED.md",
+        "docs/SMALL_SPEECH_REVIEW.md"
+      ],
+      "nextSmallestScope": "Reuse independent scorer/corpus infrastructure; inspect unresolved-field correction and relevant original-segment replay before any new paired speech candidate run.",
+      "integrationRequires": [
+        "MODEL-01"
+      ],
+      "dependencyMeaning": "Paired recognition results need a pinned APK with real native model execution.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F10",
+      "name": "Long voice capture and recovery",
+      "designTicket": "UX-F10",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Keep record/pause/stop, elapsed time and actual capture state visible; move technical details behind disclosure.",
+        "Separate live transcript, draft count and processing backlog; provide clear review/playback/recovery actions.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F10.1",
+        "UX-F10.2",
+        "UX-F10.3"
+      ],
+      "specPages": [
+        13,
+        19,
+        35
+      ],
+      "historicallyVerifiedReuse": [
+        {
+          "id": "QA-04C8",
+          "title": "Preserve saved-processing interruption meaning",
+          "statusAtSnapshot": "verified",
+          "scope": "Development 18 prepared-queue restart fixtures",
+          "note": "Live-microphone process death is a different open gate.",
+          "evidence": [
+            "docs/QA04_PROCESS_RECOVERY.md"
+          ]
+        }
+      ],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "VOICE-01",
+          "status": "review",
+          "title": "Verify live start, pause, resume, stop and cancel",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "VOICE-04",
+          "status": "review",
+          "title": "Verify transcript edits, playback and retention",
+          "evidenceCandidates": []
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/QA04_PROCESS_RECOVERY.md",
+        "docs/UX01_DIARY.md"
+      ],
+      "nextSmallestScope": "Reuse saved-processing interruption proof; inspect record/pause/stop/time/capture-state first, then distinguish transcript/draft/backlog/recovery with durable chunk fixtures.",
+      "integrationRequires": [
+        "PERM-03",
+        "MODEL-01",
+        "NLU-03"
+      ],
+      "dependencyMeaning": "End-to-end diary needs safe microphone lifecycle, real inference and review-only confirmation.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F21",
+      "name": "Encrypted portable backup and recovery",
+      "designTicket": "UX-F21",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Use one backup format with clear contents, date and size; separate secret setup from file selection.",
+        "Show restore impact and wrong-secret/corrupt-file feedback before replacement, with accessible retry/cancel.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F21.1",
+        "UX-F21.2",
+        "UX-F21.3"
+      ],
+      "specPages": [
+        17,
+        35
+      ],
+      "historicallyVerifiedReuse": [
+        {
+          "id": "BKP-03A",
+          "title": "Verify fresh local recovery and original PCM roundtrip",
+          "statusAtSnapshot": "verified",
+          "scope": "Exact signed22 x86 APK on a new offline API36/4KB emulator, English/dark/normal font; local recovery subset only.",
+          "note": "Maestro103s/39s, one64000-byte PCM entry equal. Three protected frames not content-reviewed. Playback, full fingerprint, Drive, positive lock/schedule reset and broad custom-image metadata remain open; parent BKP-03 remains review.",
+          "evidence": [
+            "docs/DEV22_FRESH_RECOVERY.md",
+            "docs/evidence/dev22-fresh/acceptance-02.json",
+            "docs/evidence/dev22-fresh/audio-comparison-01.json"
+          ]
+        }
+      ],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "BKP-01",
+          "status": "review",
+          "title": "Verify export and metadata inspection",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "BKP-02",
+          "status": "review",
+          "title": "Verify wrong secret, corruption and future schema",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "BKP-03",
+          "status": "review",
+          "title": "Verify independent-key recovery on a fresh install",
+          "evidenceCandidates": []
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/DEV22_FRESH_RECOVERY.md",
+        "docs/CLEAN01_RESTORE_STAGING.md",
+        "docs/QA09_REVIEWED_RESTORE.md"
+      ],
+      "nextSmallestScope": "Reuse independent-key fresh recovery and local wrong-secret/corruption fixtures; inspect contents/date/size, secret-before-preview and explicit replace/cancel without changing archive format.",
+      "integrationRequires": [
+        "LED-04",
+        "SEC-02"
+      ],
+      "dependencyMeaning": "Recovery must preserve concurrent writes and refuse replacing keys over an existing wallet.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F23",
+      "name": "Durable backup jobs and safe staging cleanup",
+      "designTicket": "UX-F23",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Show resumable progress with clear Resume/Cancel and truthful completion state.",
+        "Distinguish cancelled/interrupted/failed from a verified copy; keep internal checkpoint paths hidden.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F23.1",
+        "UX-F23.2",
+        "UX-F23.3"
+      ],
+      "specPages": [
+        16,
+        17,
+        19
+      ],
+      "historicallyVerifiedReuse": [
+        {
+          "id": "QA-09A",
+          "title": "Persist and recover an encrypted upload checkpoint",
+          "statusAtSnapshot": "verified",
+          "scope": "Development21 checkpoint source pinned by source-secret-green-01.json; API36 x86_64 synthetic transport",
+          "note": "14/14 current contracts in23.414s, process-03 prepare/resume1/1 each with different PIDs5446/5494 and same encrypted bytes/session/ledger, and72/72 normal in169.765s.27 app JVM tests executed;142 core reports reused; lint0errors/24warnings; debug/test/R8 compile. Owning failures retained. This stage does not establish native recovery controls, account/schedule integration, retention or live Drive.",
+          "evidence": [
+            "docs/DEV21_VALIDATION.md",
+            "docs/QA09_UPLOAD_RECOVERY.md",
+            "docs/evidence/qa09-upload-recovery/contract-secret-green-01-summary.json",
+            "docs/evidence/qa09-upload-recovery/process-result-03.json",
+            "docs/evidence/qa09-upload-recovery/normal-secret-green-01-summary.json",
+            "docs/evidence/qa09-upload-recovery/artifacts-secret-green-01.json"
+          ]
+        },
+        {
+          "id": "QA-09B",
+          "title": "Add native resume, cancel and confirmed restart controls",
+          "statusAtSnapshot": "verified",
+          "scope": "Development21 source-green-02, API36 x86_64 debug, synthetic Room/Keystore/WorkManager and native UI; live Google and signed/minified execution excluded",
+          "note": "Current7/7 focused,44/44 backup/restore,140%1/1 and native Maestro settings1/1 plus backup validation1/1 pass. All14 current native images inspected.27 app JVM tests executed/142 unchanged core reports reused; lint zero errors/24warnings; debug/test/R8 compile; both unsigned consumer APKs below150MB. Owning stale-enqueue and postcommit/validation failures retained. C/CLEAN, JOB-01, signed execution and live Google remain open.",
+          "evidence": [
+            "docs/QA09_BACKUP_CONTROLS.md",
+            "docs/evidence/qa09-backup-controls/normal-01-summary.json",
+            "docs/evidence/qa09-backup-controls/large-01-summary.json",
+            "docs/evidence/qa09-backup-controls/maestro-01.xml",
+            "docs/evidence/qa09-backup-controls/visual-review-01.json",
+            "docs/QA09_PENDING_COPY.md",
+            "docs/evidence/qa09-pending-copy/focused-02-summary.json",
+            "docs/evidence/qa09-pending-copy/controls-green-04-summary.json",
+            "docs/evidence/qa09-pending-copy/normal-01-summary.json",
+            "docs/evidence/qa09-pending-copy/large-01-summary.json",
+            "docs/evidence/qa09-pending-copy/maestro-01.xml",
+            "docs/evidence/qa09-pending-copy/visual-review-01.json",
+            "docs/QA09_SCHEDULE_STOP.md",
+            "docs/evidence/qa09-schedule-stop/red-01-summary.json",
+            "docs/evidence/qa09-schedule-stop/controls-01-summary.json",
+            "docs/evidence/qa09-schedule-stop/large-01-summary.json",
+            "docs/evidence/qa09-schedule-stop/visual-review-01.json",
+            "docs/QA09_SCHEDULE_GUARDS.md",
+            "docs/evidence/qa09-schedule-guards/green-01-summary.json",
+            "docs/evidence/qa09-schedule-guards/normal-02-summary.json",
+            "docs/evidence/qa09-schedule-guards/health-03-summary.json",
+            "docs/evidence/qa09-schedule-guards/normal-03-summary.json",
+            "docs/QA09_SCHEDULE_ORDER.md",
+            "docs/evidence/qa09-schedule-order/red-01-summary.json",
+            "docs/evidence/qa09-schedule-order/red-02-summary.json",
+            "docs/evidence/qa09-schedule-order/focused-01-summary.json",
+            "docs/evidence/qa09-schedule-order/focused-02-summary.json",
+            "docs/evidence/qa09-schedule-order/checks-green-02.json",
+            "docs/evidence/qa09-schedule-order/artifacts-green-02.json",
+            "docs/evidence/qa09-schedule-order/review-02.json",
+            "docs/evidence/qa09-schedule-order/normal-01-summary.json",
+            "docs/evidence/qa09-schedule-order/large-01-summary.json",
+            "docs/evidence/qa09-schedule-order/maestro-settings-01.xml",
+            "docs/evidence/qa09-schedule-order/maestro-backup-01.xml",
+            "docs/evidence/qa09-schedule-order/visual-review-01.json"
+          ]
+        },
+        {
+          "id": "QA-09B-IME1A",
+          "title": "Request keyboard explicitly in backup review test",
+          "statusAtSnapshot": "verified",
+          "scope": "Exact source/test pins in identities-02; unpublished debug23/API36x86/4KB/540x1200 normalfont. Control body fingerprint after standard setup; separate Maestro whole journey preservation after guarded appearance restore.",
+          "note": "Controlled1/1; focused2/2 in50.171s, explicit40/40 in365.050s, EN/AR dark Maestro1/1 in70s, prepare/verifier1/1/full fingerprint preserved,16 original images inspected. Test-only1m7s build; all production APKs unchanged. Parent historical cause remains unknown.",
+          "evidence": [
+            "docs/QA09B_IME_CONTROL.md",
+            "docs/evidence/qa09b-ime-control/acceptance-01.json",
+            "docs/evidence/qa09b-ime-control/identities-02.json",
+            "docs/evidence/qa09b-ime-control/visual-review-01.json"
+          ]
+        },
+        {
+          "id": "QA-09C",
+          "title": "Guard restored-wallet privacy and snapshot retention",
+          "statusAtSnapshot": "verified",
+          "scope": "Development21 green02 production/capture04 tests, synthetic debug API36 emulator and fake Drive only. Historical C1/C2/account stages retain their own source scopes; live Google and release acceptance remain open.",
+          "note": "Earlier C1/C2/C3a/C3b1/C3b2a/b/c/d retain their historical source scopes and evidence. Current C3b2e is accepted only in bounded debug/fake Drive scope: focused11/11, backup88/88, large-text2/2, Maestro2/2 and46 accepted current images. Complete149-case cohort is148pass/1IME failure under UX-02; watchdog-aborted original, premature captures and owning restore/audio/message failures remain preserved.28 app JVM,142 unchanged core reports reused, lint0errors/24warnings, debug/test/R8 compile. Three production hashes unchanged by test-only capture04; unsigned ARM/x86 remain below150MB. CLEAN-01/JOB-01/live Google/signed runtime and full UX/speech/hardware gates remain open.",
+          "evidence": [
+            "docs/QA09_SNAPSHOT_RETENTION.md",
+            "docs/evidence/qa09-snapshot-retention/red-01-summary.json",
+            "docs/evidence/qa09-snapshot-retention/focused-01-summary.json",
+            "docs/evidence/qa09-snapshot-retention/normal-01-summary.json",
+            "docs/evidence/qa09-snapshot-retention/checks-green-01.json",
+            "docs/evidence/qa09-snapshot-retention/artifacts-green-01.json",
+            "docs/evidence/qa09-snapshot-retention/maestro-backup-01.xml",
+            "docs/evidence/qa09-snapshot-retention/visual-review-01.json",
+            "docs/QA09_PRIVACY_GUARDS.md",
+            "docs/evidence/qa09-privacy-guards/red-01-summary.json",
+            "docs/evidence/qa09-privacy-guards/review-01.json",
+            "docs/evidence/qa09-privacy-guards/red-04-summary.json",
+            "docs/evidence/qa09-privacy-guards/focused-01-summary.json",
+            "docs/evidence/qa09-privacy-guards/normal-01-summary.json",
+            "docs/evidence/qa09-privacy-guards/large-01-summary.json",
+            "docs/evidence/qa09-privacy-guards/checks-green-02.json",
+            "docs/evidence/qa09-privacy-guards/artifacts-green-02.json",
+            "docs/evidence/qa09-privacy-guards/review-02.json",
+            "docs/evidence/qa09-privacy-guards/maestro-backup-01.xml",
+            "docs/evidence/qa09-privacy-guards/visual-review-01.json",
+            "docs/QA09_ACCOUNT_BINDING.md",
+            "docs/evidence/qa09-account-binding/red-01-summary.json",
+            "docs/evidence/qa09-account-binding/focused-green-01.json",
+            "docs/evidence/qa09-account-binding/normal-green-01.json",
+            "docs/evidence/qa09-account-binding/thread-red-01.json",
+            "docs/evidence/qa09-account-binding/source-green-02.json",
+            "docs/evidence/qa09-account-binding/checks-green-02.json",
+            "docs/evidence/qa09-account-binding/artifacts-green-02.json",
+            "docs/evidence/qa09-account-binding/review-02.json",
+            "docs/evidence/qa09-account-binding/focused-green-02.json",
+            "docs/evidence/qa09-account-binding/full-normal-green-02.json",
+            "docs/evidence/qa09-account-binding/large-green-02.json",
+            "docs/evidence/qa09-account-binding/maestro-settings-02.xml",
+            "docs/evidence/qa09-account-binding/maestro-backup-02.xml",
+            "docs/evidence/qa09-account-binding/visual-review-02.json",
+            "docs/QA09_CONNECT_GATE.md",
+            "docs/evidence/qa09-connect-gate/red-02.json",
+            "docs/evidence/qa09-connect-gate/review-01.json",
+            "docs/evidence/qa09-connect-gate/focused-green-02.json",
+            "docs/evidence/qa09-connect-gate/artifacts-green-02.json",
+            "docs/evidence/qa09-connect-gate/source-green-02.json",
+            "docs/evidence/qa09-connect-gate/checks-green-01.json",
+            "docs/evidence/qa09-connect-gate/review-02.json",
+            "docs/evidence/qa09-connect-gate/normal-green-02.json",
+            "docs/evidence/qa09-connect-gate/large-green-02.json",
+            "docs/evidence/qa09-connect-gate/maestro-connect-02.xml",
+            "docs/evidence/qa09-connect-gate/visual-review-02.json",
+            "docs/QA09_FOLDER_ACCOUNT.md",
+            "docs/evidence/qa09-folder-account/red-01.json",
+            "docs/evidence/qa09-folder-account/source-green-01.json",
+            "docs/evidence/qa09-folder-account/artifacts-green-01.json",
+            "docs/evidence/qa09-folder-account/checks-green-01.json",
+            "docs/evidence/qa09-folder-account/focused-green-01.json",
+            "docs/evidence/qa09-folder-account/normal-green-01.json",
+            "docs/evidence/qa09-folder-account/maestro-connect-01.xml",
+            "docs/evidence/qa09-folder-account/visual-review-01.json",
+            "docs/evidence/qa09-folder-account/review-01.json",
+            "docs/QA09_LIST_ACCOUNT.md",
+            "docs/evidence/qa09-list-account/red-01.json",
+            "docs/evidence/qa09-list-account/source-green-01.json",
+            "docs/evidence/qa09-list-account/artifacts-green-01.json",
+            "docs/evidence/qa09-list-account/checks-green-01.json",
+            "docs/evidence/qa09-list-account/normal-green-01.json",
+            "docs/evidence/qa09-list-account/review-01.json",
+            "docs/QA09_RETURNED_ACCOUNT.md",
+            "docs/evidence/qa09-returned-account/red-01.json",
+            "docs/evidence/qa09-returned-account/source-green-01.json",
+            "docs/evidence/qa09-returned-account/artifacts-green-01.json",
+            "docs/evidence/qa09-returned-account/checks-green-01.json",
+            "docs/evidence/qa09-returned-account/normal-green-01.json",
+            "docs/evidence/qa09-returned-account/review-01.json",
+            "docs/evidence/qa09-returned-account/maestro-connect-01.xml",
+            "docs/evidence/qa09-returned-account/visual-review-01.json",
+            "docs/QA09_CALLBACK_CONTEXT.md",
+            "docs/evidence/qa09-callback-context/red-01.json",
+            "docs/evidence/qa09-callback-context/source-green-01.json",
+            "docs/evidence/qa09-callback-context/artifacts-green-01.json",
+            "docs/evidence/qa09-callback-context/checks-green-01.json",
+            "docs/evidence/qa09-callback-context/normal-green-01.json",
+            "docs/evidence/qa09-callback-context/review-01.json",
+            "docs/evidence/qa09-callback-context/maestro-connect-01.xml",
+            "docs/evidence/qa09-callback-context/visual-review-01.json",
+            "docs/QA09_REVIEWED_RESTORE.md",
+            "docs/evidence/qa09-reviewed-restore/focused-green-02.json",
+            "docs/evidence/qa09-reviewed-restore/cancel-red-01.json",
+            "docs/evidence/qa09-reviewed-restore/checks-green-02.json",
+            "docs/evidence/qa09-reviewed-restore/normal-cohort-03.json",
+            "docs/evidence/qa09-reviewed-restore/backup-green-03.json",
+            "docs/evidence/qa09-reviewed-restore/large-green-03.json",
+            "docs/evidence/qa09-reviewed-restore/maestro-settings-04.xml",
+            "docs/evidence/qa09-reviewed-restore/maestro-connect-04.xml",
+            "docs/evidence/qa09-reviewed-restore/visual-review-04.json",
+            "docs/evidence/qa09-reviewed-restore/source-capture-04.json",
+            "docs/evidence/qa09-reviewed-restore/artifacts-capture-04.json",
+            "docs/evidence/qa09-reviewed-restore/installed-capture-04.json",
+            "docs/evidence/qa09-reviewed-restore/review-capture-04.json"
+          ]
+        },
+        {
+          "id": "CLEAN-01F",
+          "title": "Verify actual backup file-picker cancellation and retry",
+          "statusAtSnapshot": "verified",
+          "scope": "Unchanged FX03A green02 debug source/APKs on dedicated emulator: actual local Downloads picker cancellation30s and fresh retry46s, original5cache hashes/no staging BEFORE startup, both encrypted outputs authenticate; current ordinary callback1/1 20.303s. English/dark normalfont only; actualjourney fullfingerprint/restore/processdeath/otherproviders unverified.",
+          "note": "Bounded actual-provider acceptance: cancellation1/1 in30s and full fresh retry1/1 in46s. Firstcancel47s and savenavigation35s failures retained; saved01 was committed, hashmatches active source and remains unchanged. Fresh output02 uses distinct name and native scroll after IMEreturn. Both outputs authenticate with actual core, data+manifest/0audio, wrongsecret/corruption reject. All5original cache hashes survive with no staging BEFORE newstartup. Current six callback controls1/1 in20.303s; all4 current originalimages inspected. Source/APK/installedhashes unchanged, no rebuild. Independentreview no scopedP1/P2. No actualjourney ledgerfingerprint, restore, AR/light/largefont/TalkBack, providerfailure/processdeath/powerloss or Google claim; parentCLEAN remainsactive.",
+          "evidence": [
+            "docs/evidence/clean01-picker/plan-01.json",
+            "docs/evidence/clean01-picker/source-01.json",
+            "docs/evidence/clean01-picker/cache-before-01.json",
+            "docs/evidence/clean01-picker/cancel-01.xml",
+            "docs/evidence/clean01-picker/cancel-02.xml",
+            "docs/evidence/clean01-picker/cache-after-cancel-02.json",
+            "docs/evidence/clean01-picker/save-01.xml",
+            "docs/evidence/clean01-picker/saved-output-01.json",
+            "docs/evidence/clean01-picker/decrypted-inspection-01.json",
+            "docs/CLEAN01_PICKER.md",
+            ".maestro/clean01-cancel-export.yaml",
+            ".maestro/clean01-retry-export.yaml",
+            "docs/evidence/clean01-picker/retry-02.xml",
+            "docs/evidence/clean01-picker/saved-output-02.json",
+            "docs/evidence/clean01-picker/decrypted-inspection-02.json",
+            "docs/evidence/clean01-picker/decryptor-provenance-01.json",
+            "docs/evidence/clean01-picker/callback-controls-01.json",
+            "docs/evidence/clean01-picker/visual-review-02.json",
+            "docs/evidence/clean01-picker/acceptance-02.json",
+            "docs/evidence/clean01-picker/review-02.json"
+          ]
+        },
+        {
+          "id": "CLEAN-01G",
+          "title": "Check a real process death while the backup picker is open",
+          "statusAtSnapshot": "verified",
+          "scope": "Published owner-signed23/source2d1734f, API36 x86/4KB synthetic emulator, Englishdark/normalfont local Downloads. Real background-process death and native message/dismissal/retry/data checks only; dialog black region excluded from visual content, full-wallet fingerprint/orphan ownership/power loss remain open.",
+          "note": "Signed23 unchanged. Ready/backgroundPID2648 killed and absent while Save persists; resultPID3688 shows interruption/OK, preserves known975EUR/records/tags/icon. Picker26s/return14s/retry34s1/1; new archive authenticates3entries/1audio,64000PCMbytes exact; coldPID4223 retains known records.7visible originals inspected; black dialog region excluded from contrast. Independent review closed. Source/APK unchanged; parent CLEAN01 remains open.",
+          "evidence": [
+            "docs/evidence/clean01-process-picker/plan-01.json",
+            "docs/CLEAN01_PROCESS_PICKER.md",
+            "docs/evidence/clean01-process-picker/source-01.json",
+            "docs/evidence/clean01-process-picker/kill-01.json",
+            "docs/evidence/clean01-process-picker/acceptance-01.json",
+            "docs/evidence/clean01-process-picker/visual-review-01.json",
+            "docs/evidence/clean01-process-picker/review-final-01.json"
+          ]
+        },
+        {
+          "id": "CLEAN-01H",
+          "title": "Recover from background process death in the native import picker",
+          "statusAtSnapshot": "verified",
+          "scope": "QA-only published owner-signed development23, preserved synthetic API36 x86_64 emulator, English dark normal font, local Downloads provider",
+          "note": "Actual background process2123 dies while DocumentsUI remains; returned4167 explains interruption. Retry restores Black Gold from deliberate Porcelain marker, preserving checked records/tags/icon/975EUR. Maestro27/13/48/32s each1/1;3381-byte archive authenticates and preserves64000PCMbytes. Cold PID4971 retains known records. Ten visible current originals inspected; protected dialog excluded. Failed42s viewport run and guard refusals retained. No app/APK change or whole-wallet fingerprint.",
+          "evidence": [
+            "docs/evidence/clean01h-import-picker/plan-01.json",
+            "docs/CLEAN01H_IMPORT_PICKER.md",
+            "docs/evidence/clean01h-import-picker/preflight-01.json",
+            "docs/evidence/clean01h-import-picker/source-03.json",
+            "docs/evidence/clean01h-import-picker/kill-01.json",
+            "docs/evidence/clean01h-import-picker/return-result-01.json",
+            "docs/evidence/clean01h-import-picker/open-01-diagnosis.json",
+            "docs/evidence/clean01h-import-picker/open-02.xml",
+            "docs/evidence/clean01h-import-picker/return-01.xml",
+            "docs/evidence/clean01h-import-picker/retry-01.xml",
+            "docs/evidence/clean01h-import-picker/export-01.xml",
+            "docs/evidence/clean01h-import-picker/archive-cold-02.json",
+            "docs/evidence/clean01h-import-picker/visual-review-01.json",
+            "docs/evidence/clean01h-import-picker/acceptance-01.json",
+            ".maestro/clean01h-retry.yaml"
+          ]
+        },
+        {
+          "id": "CLEAN-01I",
+          "title": "Keep interrupted import guidance in the selected language",
+          "statusAtSnapshot": "verified",
+          "scope": "Development24 source5666a99, debug API36x86 EN/AR dark/light callback contracts and owner-signed preserved API36x86/4KB Downloads Arabic interruption and English recovery at font1.0. No whole-feature, final-release or ARM acceptance.",
+          "note": "Debug6/6 in72.168s; signed23-to24 preserves appId/first-install. Native safety36s, Arabic picker38s/return9s and marker recovery/audio export83s each1/1. Archive authenticates and retains64000 original PCM bytes; cold restart retains declared wallet. Sixteen debug and eight visible current signed originals inspected. Original23 failures retained; protected dialog pixels excluded. Parent gates remain open.",
+          "evidence": [
+            "docs/evidence/clean01i-import-language/plan-01.json",
+            "docs/evidence/clean01i-import-language/red-result-01.json",
+            "docs/evidence/clean01i-import-language/return-ar-red01.xml",
+            "docs/evidence/clean01i-import-language/native-red-01.json",
+            "docs/evidence/clean01i-import-language/source-green-01.json",
+            "docs/CLEAN01I_IMPORT_LANGUAGE.md",
+            "docs/evidence/clean01i-import-language/native-green01.json",
+            "docs/evidence/clean01i-import-language/build-summary-green01.json",
+            "docs/evidence/clean01i-import-language/unsigned-packaging-01.json",
+            "docs/evidence/clean01i-import-language/native-visual-review-01.json",
+            "docs/evidence/clean01i-import-language/debug-acceptance-01.json",
+            "docs/evidence/clean01i-import-language/owner-update-01.json",
+            "docs/evidence/clean01i-import-language/safety-before-update-01.json",
+            "docs/evidence/clean01i-import-language/return-signed-green01.json",
+            "docs/evidence/clean01i-import-language/signed-recovery-result-02.json",
+            "docs/evidence/clean01i-import-language/signed-visual-review-01.json",
+            "docs/evidence/clean01i-import-language/acceptance-01.json",
+            "docs/evidence/clean01i-import-language/review-final-01.json"
+          ]
+        },
+        {
+          "id": "CLEAN-01J",
+          "title": "Remove the owned payload when checkpoint creation fails",
+          "statusAtSnapshot": "verified",
+          "scope": "Development25 exact source patch/frozen debug APK on synthetic API36x86/4KB emulator. Owning failed-create cleanup plus selected upload contracts and EN/AR dark normal-font Maestro only. No signed25, ARM, historical-orphan or release acceptance.",
+          "note": "Retained24 baseline0/1 leaves new payload. Corrected25 native1/1 in1.026s covers invalid folder/epoch/date with existing file hashes/full ledger fingerprint preserved. Selected upload30/30 in44.266s, explicit restart phases excluded; unchanged Maestro1/1 in42s/two original images reviewed. Build2m55s/core144reused/app29executed/lint0errors24warnings/debug/test/R8, unsigned ARM137726125/x86138910524bytes,11ELF/ZIP16KB/37unchanged native-assets each. Independent review no scopedP1/P2. Published24 unchanged.",
+          "evidence": [
+            "docs/CLEAN01J_CHECKPOINT_CREATION.md",
+            "docs/DEV25_VALIDATION.md",
+            "docs/evidence/clean01j-checkpoint-create/baseline-pins-01.json",
+            "docs/evidence/clean01j-checkpoint-create/native-red-01.json",
+            "docs/evidence/clean01j-checkpoint-create/native-green01.json",
+            "docs/evidence/clean01j-checkpoint-create/upload-regression-green01.json",
+            "docs/evidence/clean01j-checkpoint-create/build-identities-green01.json",
+            "docs/evidence/clean01j-checkpoint-create/visual-green01.json",
+            "docs/evidence/clean01j-checkpoint-create/acceptance-01.json"
+          ]
+        }
+      ],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "QA-09B-IME1",
+          "status": "finding",
+          "title": "Diagnose the backup-review keyboard appearance timeout",
+          "evidenceCandidates": [
+            "docs/evidence/qa09b-ime/finding-01.json",
+            "docs/evidence/job01-reconcile/regression-green-02.json",
+            "docs/evidence/qa09b-ime/source-diagnostic-01.json"
+          ]
+        },
+        {
+          "id": "CLEAN-01",
+          "status": "review",
+          "title": "Remove only abandoned encrypted local staging",
+          "evidenceCandidates": [
+            "docs/CLEAN01_DOWNLOAD.md",
+            "docs/evidence/clean01-download/source-red-01.json",
+            "docs/evidence/clean01-download/red-01.json"
+          ]
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/QA09_UPLOAD_RECOVERY.md",
+        "docs/QA09_BACKUP_CONTROLS.md",
+        "docs/CLEAN01_PROCESS_PICKER.md",
+        "docs/CLEAN01J_CHECKPOINT_CREATION.md"
+      ],
+      "nextSmallestScope": "Reuse verified QA09/CLEAN checkpoint, picker, process-death and cancellation cases; inspect truthful Resume/Cancel/progress and exclude internal checkpoint paths from user copy.",
+      "integrationRequires": [
+        "BKP-01",
+        "BKP-04"
+      ],
+      "dependencyMeaning": "Staging cleanup/resume requires defined export ownership and atomic restore boundaries.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F24",
+      "name": "Privacy, encryption and local protection",
+      "designTicket": "UX-F24",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Group lock, screen privacy and evidence retention with concise consequences and current state.",
+        "Provide a calm key-loss/recovery screen that never offers a destructive reset as the default.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F24.1",
+        "UX-F24.2",
+        "UX-F24.3"
+      ],
+      "specPages": [
+        18,
+        35
+      ],
+      "historicallyVerifiedReuse": [],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "SEC-01",
+          "status": "review",
+          "title": "Verify app lock, screenshots and external return",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "SEC-02",
+          "status": "finding",
+          "title": "Verify key loss, invalidation and durable writes",
+          "evidenceCandidates": [
+            "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt",
+            "docs/JOB01_SECRET.md",
+            "docs/evidence/job01-secret/corrupt-red-03.json"
+          ]
+        },
+        {
+          "id": "SEC-04",
+          "status": "finding",
+          "title": "Investigate historical wallet-loss cause",
+          "evidenceCandidates": [
+            "docs/QA04_HYBRID_BUNDLED.md",
+            "docs/DEV17_VALIDATION.md"
+          ]
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/SEC02_KEY_ROLLBACK.md",
+        "docs/SEC02_DATABASE_REOPEN.md"
+      ],
+      "nextSmallestScope": "Reuse source-owned key-reopen/rollback failures and lock fixtures; inspect protection/retention consequences and calm key-loss recovery with no destructive default.",
+      "integrationRequires": [
+        "LED-04"
+      ],
+      "dependencyMeaning": "Key-loss and durability faults require guarded concurrent-write fixtures.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F25",
+      "name": "Background schedules, failures and notifications",
+      "designTicket": "UX-F25",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Use simple cadence choices with next expected run and an optional custom schedule editor.",
+        "Keep useful in-app status when notifications are denied and show actionable failures without repeat banners.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F25.1",
+        "UX-F25.2",
+        "UX-F25.3"
+      ],
+      "specPages": [
+        16,
+        18,
+        40
+      ],
+      "historicallyVerifiedReuse": [
+        {
+          "id": "JOB-01C1",
+          "title": "Detect interrupted scheduling at startup without starting a backup",
+          "statusAtSnapshot": "verified",
+          "scope": "Unpublished development22/code22, exact source-diagnostic-02 and current C1 production APK hashes. Real WorkManager helper contracts and native guidance; actual interrupted-process startup and parent JOB-01 remain open.",
+          "note": "Red 1/4 on an explicit no-op scaffold, green 5/5. Diagnostic-only current regression 40/40, 140% guidance 1/1 and unchanged bilingual Maestro 1/1 in 59 seconds. Fourteen originals inspected. First 39/40 remains a separate keyboard finding. No automatic backup/Google/secret read or model/dependency change.",
+          "evidence": [
+            "docs/evidence/job01-reconcile/plan-01.json",
+            "docs/evidence/job01-reconcile/inspection-01.json",
+            "docs/evidence/job01-reconcile/source-red-01.json",
+            "docs/JOB01_RECONCILE.md",
+            "docs/evidence/job01-reconcile/source-green-01.json",
+            "docs/evidence/qa09b-ime/source-diagnostic-02.json",
+            "docs/evidence/job01-reconcile/acceptance-04.json",
+            "docs/evidence/qa09b-ime/regression-diagnostic-02.json",
+            "docs/evidence/job01-reconcile/guide-large-03.json",
+            "docs/evidence/job01-reconcile/maestro-keyboard-04.xml",
+            "docs/evidence/job01-reconcile/visual-review-04.json",
+            "docs/evidence/job01-reconcile/installed-post-04.json"
+          ]
+        },
+        {
+          "id": "JOB-01C2",
+          "title": "Verify interrupted scheduling across an actual app-process stop",
+          "statusAtSnapshot": "verified",
+          "scope": "Unpublished22, source02/test-only producer and unchanged C1 production APK hashes. Injected orphan state plus real dedicated-emulator process stop/start; no real Enable crash boundary or powerloss acceptance.",
+          "note": "Ready PID7506 force-stopped/absent. Native Maestro restart PID7695 shows interruption/off before cleanup,1/1 in20s;2 originals inspected. Verifier PID7846 passes1/1 in0.883s without helper call; sealed ciphertext unchanged/full wallet fingerprint restored; related6/6. Prepare intentionally interrupted, not passed. Source01 race corrected before runtime.",
+          "evidence": [
+            "docs/evidence/job01-startup/plan-01.json",
+            "docs/evidence/job01-startup/source-01.json",
+            "docs/JOB01_STARTUP.md",
+            "docs/evidence/job01-startup/source-02.json",
+            "docs/evidence/job01-startup/stop-02.json",
+            "docs/evidence/job01-startup/restart-before-verify-02.json",
+            "docs/evidence/job01-startup/prepare-interrupted-02.json",
+            "docs/evidence/job01-startup/restoration-result-02.json",
+            "docs/evidence/job01-startup/verify-02.json",
+            "docs/evidence/job01-startup/regression-02.json",
+            "docs/evidence/job01-startup/maestro-02.xml",
+            "docs/evidence/job01-startup/visual-review-02.json",
+            "docs/evidence/job01-startup/acceptance-02.json",
+            ".maestro/job01-interrupted-schedule.yaml"
+          ]
+        }
+      ],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "JOB-01",
+          "status": "review",
+          "title": "Verify backup cadence and schedule changes",
+          "evidenceCandidates": [
+            "docs/JOB01_FOLLOWING.md",
+            "docs/evidence/job01-following/source-red-01.json",
+            "docs/evidence/job01-following/focused-selection-01.json"
+          ]
+        },
+        {
+          "id": "COST-01",
+          "status": "review",
+          "title": "Refresh dependency, model and service audit",
+          "evidenceCandidates": [
+            "docs/API_AND_COST_REVIEW.md"
+          ]
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/JOB01_RECONCILE.md",
+        "docs/JOB01_STARTUP.md",
+        "docs/QA09_SCHEDULE_ORDER.md",
+        "docs/API_AND_COST_REVIEW.md"
+      ],
+      "nextSmallestScope": "Reuse startup scheduling reconciliation/stop proofs; inspect cadence/next expected run, denied notification in-app state and nonrepeating actionable failures.",
+      "integrationRequires": [
+        "REC-02",
+        "QA-09C"
+      ],
+      "dependencyMeaning": "Schedules need stable occurrence identity and backup epoch/account guards.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F22",
+      "name": "Native Google Drive connection and copies",
+      "designTicket": "UX-F22",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Show account, connection state, latest verified backup and one Back up now action.",
+        "List copies by date/size and identify restore; explain account switch, empty/offline/full states briefly.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalStepIds": [
+        "UX-F22.1",
+        "UX-F22.2",
+        "UX-F22.3"
+      ],
+      "specPages": [
+        16,
+        17,
+        29
+      ],
+      "historicallyVerifiedReuse": [],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "QA-05A",
+          "status": "blocked",
+          "title": "Register and exercise native Google authorization",
+          "evidenceCandidates": [
+            "docs/OAUTH_SETUP.md"
+          ]
+        },
+        {
+          "id": "QA-05B",
+          "status": "blocked",
+          "title": "Verify live folder creation, reuse and account switch",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "QA-05C",
+          "status": "blocked",
+          "title": "Verify live upload, download hash and newest three",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "QA-05D",
+          "status": "blocked",
+          "title": "Verify live revoke, quota, offline and restore",
+          "evidenceCandidates": []
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/QA09_ACCOUNT_BINDING.md",
+        "docs/QA09_CONNECT_GATE.md",
+        "docs/OAUTH_SETUP.md"
+      ],
+      "nextSmallestScope": "Reuse fake transport/account-binding/recovery guards for design states; inspect account/latest verified copy/backup action and empty/offline/quota/switch copy. Live OAuth/Drive remains separate external gate.",
+      "integrationRequires": [
+        "BKP-03",
+        "QA-09A",
+        "QA-09C",
+        "SEC-03"
+      ],
+      "dependencyMeaning": "Live Drive needs portable recovery, resumable upload, account guards and privacy review.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F26",
+      "name": "Compatibility, performance and complete QA",
+      "designTicket": "UX-F26",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Use a route/state screenshot contact sheet and actual journeys, not a new diagnostics screen for users.",
+        "Record observable visual defects and exact before/after results; keep performance/debug data in QA evidence.",
+        "Use actual native APK originals and real journeys to cover all feature surfaces, including completed features; record missing states and unresolved findings without creating a new in-app QA screen."
+      ],
+      "canonicalStepIds": [
+        "UX-F26.1",
+        "UX-F26.2",
+        "UX-F26.3"
+      ],
+      "specPages": [
+        15,
+        23,
+        35
+      ],
+      "historicallyVerifiedReuse": [],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "QA-MATRIX-01",
+          "status": "review",
+          "title": "Run all eligible feature phases and Maestro journeys",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "QA-MATRIX-02",
+          "status": "blocked",
+          "title": "Verify supported OS and native ABI matrix",
+          "evidenceCandidates": []
+        },
+        {
+          "id": "PERF-01",
+          "status": "finding",
+          "title": "Measure large-wallet responsiveness and resource limits",
+          "evidenceCandidates": [
+            "docs/evidence/clean01-restore-staging/maestro-connect-02.xml",
+            "docs/evidence/clean01-restore-staging/maestro-preparation-commands-02.json",
+            "docs/evidence/clean01-restore-staging/maestro-preparation-failure-02.png"
+          ]
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/COMPACT_NATIVE_NAVIGATION.md",
+        "docs/QA_RUNBOOK.md",
+        "docs/DEVICE_ACCEPTANCE.md",
+        "docs/RELEASE_GATES.md"
+      ],
+      "nextSmallestScope": "Consolidate existing exact source/APK route/state originals into a gap matrix, including already-completed features; rerun only changed-contract scopes now and reserve final integrated suites for the final candidate.",
+      "integrationRequires": [
+        "UX-01",
+        "L10N-01",
+        "A11Y-01",
+        "REP-01",
+        "NLU-03",
+        "VOICE-03",
+        "BKP-04",
+        "QA-05D",
+        "MODEL-03"
+      ],
+      "dependencyMeaning": "Full candidate QA combines UI, money, capture, recovery, live Drive and hardware inputs.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    },
+    {
+      "feature": "F27",
+      "name": "Versioning, signing and delivery",
+      "designTicket": "UX-F27",
+      "designStatusAtSnapshot": "queued",
+      "ownership": "sequential continuation after F01 UX03/UX04",
+      "canonicalAcceptance": [
+        "Give the user a concise TEST/final label, version, size, checksum and plain-language known limits.",
+        "Provide understandable update/recovery instructions and verify the actual download; no marketing claims of perfection.",
+        "Inspect the actual release page and downloaded artifact metadata; verify readable TEST/final labels, working links, correct version/size/SHA256 and plain-language update/recovery guidance. Native app acceptance remains in REL-NEXT/REL-FINAL."
+      ],
+      "canonicalStepIds": [
+        "UX-F27.1",
+        "UX-F27.2",
+        "UX-F27.3"
+      ],
+      "specPages": [
+        22,
+        23,
+        35
+      ],
+      "historicallyVerifiedReuse": [
+        {
+          "id": "QA-07",
+          "title": "Verify owner-signed 18→19 emulator update and recovery",
+          "statusAtSnapshot": "verified",
+          "scope": "Exact development19 owner-signed x86 APK",
+          "note": "ARM remains BUILD-ONLY; same-install is not independent-device recovery.",
+          "evidence": [
+            "docs/QA07_SIGNED_UPDATE.md",
+            "docs/evidence/qa07-signed-update/result-01.json"
+          ]
+        },
+        {
+          "id": "REL-19",
+          "title": "Publish and verify the private development19 TEST",
+          "statusAtSnapshot": "verified",
+          "scope": "Tag 2cd200a38daf3e57a51fec8d15b098138771d04a",
+          "note": null,
+          "evidence": [
+            "docs/evidence/qa06-csv/publication-01.json"
+          ]
+        },
+        {
+          "id": "REL-20",
+          "title": "Qualify and deliver the next signed TEST APK",
+          "statusAtSnapshot": "verified",
+          "scope": "Exact development20 tag e087515ed3dbe00b1d5985e2711d821edc878b1d",
+          "note": "Private prerelease published with four actual authenticated download hashes verified; ARM64 remains BUILD-ONLY, signed x86 emulator update/recovery scoped independently.",
+          "evidence": [
+            "docs/DEV20_VALIDATION.md",
+            "docs/evidence/qa08-snackbar/publication-01.json"
+          ]
+        },
+        {
+          "id": "REL-21",
+          "title": "Qualify and deliver the development21 TEST update",
+          "statusAtSnapshot": "verified",
+          "scope": "Development21 experimental TEST only: exact source/tag and fourdownloadhashes verified; bounded signedx86 emulatorupdate/recovery/coldlaunch, normalfont fourmodes. ARM64 BUILD-ONLY; finalrelease/fullfeatureacceptance withheld.",
+          "note": "Private prerelease v0.1.0-dev.21 published asKyrellosAyman at82fcd601f77fe456df2dfcbb97cb902483c52cef. Both pinnedowner APKs137791484/138975195bytes andbothmetadata actuallydownloaded; exactsizes/hashes match. Signed20to21/walletMaestro50s/recoveryMaestro111s/coldrestart and13originals accepted only within DEV21_OWNER_TEST scope. Known storedstatus localization andremaining mandatorygates remainopen.",
+          "evidence": [
+            "docs/DEV21_VALIDATION.md",
+            "docs/evidence/dev21-owner/plan-01.json",
+            "docs/evidence/dev21-owner/candidates-02.json",
+            "docs/evidence/dev21-owner/before-02.json",
+            "docs/evidence/dev21-owner/safety-01.json",
+            "docs/evidence/dev21-owner/upgrade-01.json",
+            "docs/evidence/dev21-owner/maestro-source-01.json",
+            "docs/DEV21_OWNER_TEST.md",
+            "docs/evidence/dev21-owner/acceptance-01.json",
+            "docs/evidence/dev21-owner/cold-result-01.json",
+            "docs/evidence/dev21-owner/visual-review-01.json",
+            "docs/evidence/dev21-owner/maestro-recovery-01.xml",
+            "docs/evidence/dev21-owner/publication-01.json"
+          ]
+        },
+        {
+          "id": "REL-22",
+          "title": "Qualify and deliver the development22 TEST update",
+          "statusAtSnapshot": "verified",
+          "scope": "Development22 TEST tag qualification cae27dfff6a369181b87ed85cfb9afa176dd546e / APK code20b485e; four actual download hashes verified. Only bounded signed x86/API36/4KB emulator scopes accepted; ARM BUILD-ONLY, no final release.",
+          "note": "Private TEST published as KyrellosAyman; exact tag/author/uploader/private/prerelease verified. Current native wallet86s/recovery112s/fresh103s/re-export39s and64000-byte PCM equality accepted in documented scope. Failed53s safety controller run retained. ParentBKP03 and broad final gates remain open.",
+          "evidence": [
+            "docs/evidence/dev22-owner/plan-01.json",
+            "docs/evidence/dev22-owner/signed-identities-01.json",
+            "docs/evidence/dev22-owner/inspection-arm64-01.json",
+            "docs/evidence/dev22-owner/inspection-x86-01.json",
+            "docs/DEV22_OWNER_TEST.md",
+            "docs/DEV22_FRESH_RECOVERY.md",
+            "docs/evidence/dev22-owner/acceptance-02.json",
+            "docs/evidence/dev22-owner/signed-identities-02.json",
+            "docs/evidence/dev22-fresh/acceptance-02.json",
+            "docs/evidence/dev22-owner/publication-01.json",
+            "docs/DEV22_RELEASE_NOTES.md"
+          ]
+        },
+        {
+          "id": "REL-23",
+          "title": "Qualify and deliver the development23 TEST update",
+          "statusAtSnapshot": "verified",
+          "scope": "Development23 code2d1734f/qualificationb531574, pinned owner-signed x86 API36/4KB synthetic emulator update/UI/local recovery/cold scope; actual private four-asset downloads verified. ARM BUILD-ONLY; all independent final gates remain open.",
+          "note": "Private TEST published at qualificationb531574/code2d1734f. Both APKs/metadata actually downloaded, all4 exact hashes/sizes match; owner/private/prerelease/tag verified. Pinned signedARM137791484/x86138975195bytes.22to23 installation preserved, selected wallet/recovery/category/fresh/native-audio/cold checks pass. ARM BUILD-ONLY; final gates remain open.",
+          "evidence": [
+            "docs/evidence/dev23-owner/plan-01.json",
+            "docs/evidence/dev23-owner/signed-identities-01.json",
+            "docs/evidence/dev23-owner/safety-acceptance-01.json",
+            "docs/evidence/dev23-owner/upgrade-01.json",
+            "docs/evidence/dev23-owner/qualified-phases-01.json",
+            "docs/DEV23_OWNER_TEST.md",
+            "docs/evidence/dev23-owner/acceptance-01.json",
+            "docs/evidence/dev23-owner/fresh-visual-review-01.json",
+            "docs/evidence/dev23-owner/publication-01.json",
+            "docs/evidence/dev23-owner/published-build-identity-01.json"
+          ]
+        },
+        {
+          "id": "REL-24",
+          "title": "Qualify and deliver development24 as an experimental TEST",
+          "statusAtSnapshot": "verified",
+          "scope": "Pinned owner-signed24/code5666a99/qualification49ed2b8, bounded synthetic API36x86/4KB update and local recovery; exact four private TEST asset downloads verified. ARM BUILD-ONLY; no production acceptance.",
+          "note": "Private experimental prerelease24 published. Both APKs and both metadata files actually downloaded; exact sizes/SHA256, author/uploader, private visibility, body and tag verified. Consumer ARM137791484/x86138975195bytes. Signed24 results are independent of the working25 cleanup candidate.",
+          "evidence": [
+            "docs/DEV24_VALIDATION.md",
+            "docs/evidence/clean01i-import-language/signed-identities-01.json",
+            "docs/evidence/clean01i-import-language/acceptance-01.json",
+            "docs/evidence/clean01i-import-language/publication-01.json",
+            "docs/evidence/clean01i-import-language/published-build-identity-01.json"
+          ]
+        }
+      ],
+      "reviewOrFailureCandidatesNotAccepted": [
+        {
+          "id": "REL-FINAL",
+          "status": "blocked",
+          "title": "Close every mandatory final-release gate",
+          "evidenceCandidates": [
+            "docs/RELEASE_GATES.md",
+            "docs/DEVICE_ACCEPTANCE.md"
+          ]
+        }
+      ],
+      "existingDesignOrValidationDocs": [
+        "docs/DEV24_VALIDATION.md",
+        "docs/SIGNING_CUSTODY.md",
+        "docs/RELEASE_GATES.md"
+      ],
+      "nextSmallestScope": "Reuse prior owner-signed TEST publication/update/recovery evidence as history; inspect next actual release page, labels/keyboard links and downloaded version/size/hash against the newly qualified artifact.",
+      "integrationRequires": [
+        "QA-MATRIX-01",
+        "QA-MATRIX-02",
+        "PERF-01"
+      ],
+      "dependencyMeaning": "Final delivery needs current integrated regression, compatibility and performance evidence.",
+      "sharedAcceptanceStillRequired": true,
+      "newVerificationFromThisInventory": false
+    }
+  ],
+  "limits": [
+    "Historical verified records are register assertions with exact original scopes, not fresh reruns or final-candidate equivalence. Linked raw evidence was inventoried, not all images re-inspected in this inventory.",
+    "Absent F19 routes are implementation work; do not accept an empty destination survey.",
+    "Unknown category/budget/graphics/security failures remain retained and unresolved until their owning oracle passes.",
+    "Live OAuth/Drive, restricted SMS installer, ARM/low-memory/16KB and long physical speech remain independent external gates.",
+    "Actual reader4/4 and human usability remain open; the partial reader run is preserved as failure.",
+    "No new statuses, tickets or acceptance percentages were created."
+  ]
+}

@@ -158,7 +158,7 @@ class MainActivity:FragmentActivity() {
             darkAppearance=s.setting("theme","dark").let { it=="dark"||it=="system"&&(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES }
             // A delayed settings read must not undo a preference just changed in the UI.
             if(lockPreference.applySnapshot(revision,s.setting("appLock","false")=="true"))locked=lockPreference.enabled
-            if(s.setting("privacyScreen","true")=="true")window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            // WalletScreen applies protection from current observed state; this async snapshot can be stale.
             opening=false
         }
     }

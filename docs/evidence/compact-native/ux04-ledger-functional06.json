@@ -1,0 +1,36 @@
+{
+  "status": "passed_named_functional_scope_only",
+  "passedNativeCases": [
+    "com.saldovault.app.LedgerViewsPhase#weeklyHasExactNativeRecordDrill",
+    "com.saldovault.app.LedgerViewsPhase#combinedPresentationFiltersIntersectAndInvalidDatesReject",
+    "com.saldovault.app.LedgerViewsPhase#actualCombinedScopeSurvivesSettingsRecreationAndTabs",
+    "com.saldovault.app.LedgerViewsPhase#datedPresentationKeepsExactRowsAndReversalSearchAcrossFiveViews",
+    "com.saldovault.app.LedgerViewsPhase#blankDateBoundsFollowMonthAndEmptyPeriodsStayEmpty",
+    "com.saldovault.app.LedgerViewsPhase#totalKeepsCurrentWealthAndMatchingRecords",
+    "com.saldovault.app.LedgerViewsPhase#monthlySearchExcludesUnmatchedExpense"
+  ],
+  "totalNativeCases": 8,
+  "overallNativeRunPassed": false,
+  "walletGuardsPassed": 8,
+  "currentRealFixture": {
+    "entries": 2,
+    "balanceMinor": 8750,
+    "scope": "Actual native read-only rows plus one reversible owned tag metadata row; exact full restoration"
+  },
+  "datedFixture": "In-memory native UI only, no financial writes",
+  "reconciled": {
+    "incomeMinor": 4000,
+    "expenseMinor": 3750,
+    "netFlowMinor": 250,
+    "currentAllAccountWealthMinor": 29550
+  },
+  "scopeRetention": "Search/account/nonblank tag/from/through/Calendar day/period across Settings recreation and all three other tabs",
+  "remaining": [
+    "Large-negative text-layout assertion fails; precise diagnostics pending",
+    "Other font/language/theme matrices pending",
+    "Private previews/notification/capture controls acceptance pending"
+  ],
+  "producer": "docs/evidence/compact-native/ux04-green-pins06.json",
+  "run": "docs/evidence/compact-native/ux04-ledger-green06.json",
+  "originals": "docs/evidence/compact-native/ux04-ledger-green06-files.json"
+}

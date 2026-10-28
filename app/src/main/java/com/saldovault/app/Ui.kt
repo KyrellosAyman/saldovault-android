@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
@@ -104,20 +105,25 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     }
     val state=requireNotNull(loadedState);val message by model.message.collectAsStateWithLifecycle();val busy by model.busy.collectAsStateWithLifecycle()
     val ar=state.setting("language","en")=="ar";val appearance=state.setting("theme","dark");val dark=appearance=="dark"||appearance=="system"&&isSystemInDarkTheme()
-    LaunchedEffect(state.setting("privacyScreen","true")){if(state.setting("privacyScreen","true")=="true")activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)else activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)}
+    val amountsHidden=state.setting("hideAmounts","false")=="true"
+    DisposableEffect(state.setting("privacyScreen","true"),amountsHidden) {
+        if(state.setting("privacyScreen","true")=="true"||amountsHidden)activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)else activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose { }
+    }
     LaunchedEffect(dark){activity.enableEdgeToEdge(statusBarStyle=if(dark)SystemBarStyle.dark(0xFF0B0C0F.toInt())else SystemBarStyle.light(0xFFF4F6FA.toInt(),0xFF0B0C0F.toInt()),navigationBarStyle=if(dark)SystemBarStyle.dark(0xFF0B0C0F.toInt())else SystemBarStyle.light(0xFFF4F6FA.toInt(),0xFF0B0C0F.toInt()))}
     val colors=vaultColorScheme(dark)
     var route by rememberSaveable { mutableStateOf("home") };var editor by rememberSaveable { mutableStateOf<String?>(null) };var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var parentRoute by rememberSaveable { mutableStateOf("more") }
+    val pages=rememberSaveableStateHolder()
     LaunchedEffect(route){if(route in listOf("home","stats","accounts","more"))parentRoute=route}
     androidx.activity.compose.BackHandler(enabled=route!="home") { route=if(route in listOf("stats","accounts","more"))"home"else parentRoute }
     val pageScroll=rememberScrollState()
     LaunchedEffect(route){pageScroll.scrollTo(0)}
-    CompositionLocalProvider(LocalBusy provides busy,LocalArabic provides ar,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) {
+    CompositionLocalProvider(LocalBusy provides busy,LocalArabic provides ar,LocalAmountsHidden provides amountsHidden,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) {
         val typography=compactTypography(ar)
         MaterialTheme(colorScheme=colors,typography=typography) {
             val snackbar=remember { SnackbarHostState() }
-            LaunchedEffect(message){message?.let { snackbar.showSnackbar(it,actionLabel=if(ar)"إغلاق"else"Dismiss",duration=SnackbarDuration.Long);model.clearMessage() }}
+            LaunchedEffect(message,amountsHidden){message?.let { snackbar.showSnackbar(if(amountsHidden){if(ar)"أظهر المبالغ لمراجعة تفاصيل الرسالة."else"Show amounts to review message details."}else it,actionLabel=if(ar)"إغلاق"else"Dismiss",duration=SnackbarDuration.Long);model.clearMessage() }}
             LaunchedEffect(route){model.clearMessage()}
             LaunchedEffect(dark,ar){activity.updateUiAppearance(dark,ar)}
             Scaffold(modifier=Modifier.imePadding(),containerColor=colors.background,
@@ -126,13 +132,13 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                     navigationIcon={if(route !in listOf("home","stats","accounts","more"))IconButton(onClick={route=parentRoute}){Icon(Icons.AutoMirrored.Filled.ArrowBack,tr("Back","رجوع"))}},
                     title={Text(if(route=="home")"SaldoVault"else when(route){"stats"->tr("Statistics","الإحصائيات");"accounts"->tr("Accounts","الحسابات");"more"->tr("More","المزيد");"bills"->tr("Recurring expenses","المصروفات المتكررة");"categories"->tr("Categories","الفئات");"review"->tr("Review inbox","مراجعة المعاملات");"voice"->tr("Voice diary","اليومية الصوتية");"backup"->tr("Backup & restore","النسخ والاستعادة");"settings"->tr("Settings","الإعدادات");"rates"->tr("Currencies & rates","العملات وأسعار الصرف");"rules"->tr("Message rules","قواعد الرسائل");"audit"->tr("Corrections & history","التصحيح والتاريخ");"budgets"->tr("Budgets","الميزانيات");else->tr("Savings goals","أهداف الادخار")},style=MaterialTheme.typography.titleLarge,maxLines=2,overflow=TextOverflow.Ellipsis)},
                     colors=TopAppBarDefaults.topAppBarColors(containerColor=colors.surface),
-                    actions={if(route=="home")IconButton(onClick={editor="entry"}){Icon(Icons.Default.Add,tr("Add entry","إضافة معاملة"),tint=colors.primary)};if(route!="settings")IconButton(onClick={route="settings"}){Icon(Icons.Default.Settings,tr("Settings","الإعدادات"),modifier=Modifier.size(21.dp))}})},
+                    actions={if(route in listOf("home","accounts"))IconToggleButton(checked=amountsHidden,onCheckedChange={if(it)activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);model.setting("hideAmounts",it.toString())}){Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_amount_visibility),tr(if(amountsHidden)"Show amounts"else"Hide amounts",if(amountsHidden)"إظهار المبالغ"else"إخفاء المبالغ"),modifier=Modifier.size(24.dp))};if(route=="home")IconButton(onClick={editor="entry"}){Icon(Icons.Default.Add,tr("Add entry","إضافة معاملة"),tint=colors.primary)};if(route!="settings")IconButton(onClick={route="settings"}){Icon(Icons.Default.Settings,tr("Settings","الإعدادات"),modifier=Modifier.size(21.dp))}})},
                 bottomBar={WalletNavigation(if(route in listOf("home","stats","accounts","more"))route else parentRoute){route=it}}
             ) { padding ->
                 Column(Modifier.padding(padding).fillMaxSize().verticalScroll(pageScroll).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
                     if(state.userAccounts().isEmpty()&&route in listOf("home","accounts")){Title(tr("Your money, in balance.","أموالك، في توازن."));Text(tr("Create your first account. Your records stay on this device.","أنشئ حسابك الأول. بياناتك تبقى على هذا الجهاز."));Button(onClick={editor="account"}){Text(tr("Create account","إنشاء حساب"))}}
-                    when(route) {
+                    pages.SaveableStateProvider(route) { if(amountsHidden&&route !in listOf("home","accounts","more","settings","categories","rates","voice"))AmountPrivacyNotice({model.setting("hideAmounts","false")})else when(route) {
                         "home"->TransactionPage(state,{editor="entry"},{editor="capture"},{route="voice"},{route="review"}){selectedId=it;editor="detail"}
                         "stats"->ReportsPage(state,activity){selectedId=it;editor="detail"}
                         "accounts"->{AccountsPage(state,{editor="account"},{route="rates"},{editor="transfer"}){selectedId=it;editor="accountDetail"};FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){TextButton(onClick={editor="reconcile"}){Text(tr("Reconcile a statement","مطابقة كشف حساب"))};TextButton(onClick={editor="split"}){Text(tr("Split purchase","تقسيم مصروف"))}}}
@@ -147,7 +153,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                         "rules"->RulesPage(state,model,activity)
                         "backup"->BackupPage(state,model,activity)
                         "voice"->VoicePage(state,model,activity)
-                    }
+                    } }
                     if(route in listOf("home","stats","accounts","rates","budgets","goals")&&state.fxSnapshots().any { it.provider=="ExchangeRate-API" }) {
                         val uri=androidx.compose.ui.platform.LocalUriHandler.current
                         TextButton(onClick={uri.openUri("https://www.exchangerate-api.com")}){Text("Rates By Exchange Rate API",fontSize=12.sp)}
@@ -156,7 +162,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                 }
             }
             FirstRunSetup(activity,state.setting("language","en")){model.setting("language",it)}
-            when(editor) {
+            if(amountsHidden&&editor!=null)AmountPrivacyDialog({model.setting("hideAmounts","false")},{editor=null})else when(editor) {
                 "account"->AccountEditor(state,model){editor=null}
                 "accountDetail"->selectedId?.let { AccountDetails(state,model,it){editor=null} }
                 "entry"->EntryEditor(state,model){editor=null}
@@ -227,7 +233,7 @@ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { !it.archived
     val main=Currency.valueOf(s.setting("currency","EGP"));val valuation=s.currentValuation(main)
     SurfaceCard {
         Caption(if(valuation.complete)tr("Net worth","صافي الثروة")else tr("Partial total","إجمالي جزئي"))
-        Text(money(valuation.total.minor,main),style=MaterialTheme.typography.headlineMedium,modifier=Modifier.fillMaxWidth().testTag("accounts-total"))
+        Text(displayMoney(valuation.total.minor,main),style=MaterialTheme.typography.headlineMedium,modifier=Modifier.fillMaxWidth().testTag("accounts-total"))
         if(!valuation.complete)Text(tr("Missing rates: ","أسعار غير متاحة: ")+"\u2066"+valuation.missingCurrencies.joinToString(" · ")+"\u2069",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.error,modifier=Modifier.testTag("accounts-rates-missing"))
         s.latestFx()?.let { q->
             Text(tr("Rate date: ","تاريخ السعر: ")+displayDateTime(q.effectiveAt,s.homeZone(),LocalArabic.current),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.testTag("accounts-rate-date"))
@@ -239,8 +245,8 @@ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { !it.archived
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 Text(a.name,style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold)
-                Text(money(s.balance(a.id),Currency.valueOf(a.currency)),style=MaterialTheme.typography.titleLarge)
-                if(a.currency!=main.name)s.latestFx()?.let { Caption("≈ "+money(it.convert(Money(s.balance(a.id),Currency.valueOf(a.currency)),main).minor,main)) }
+                Text(displayMoney(s.balance(a.id),Currency.valueOf(a.currency)),style=MaterialTheme.typography.titleLarge)
+                if(a.currency!=main.name)s.latestFx()?.let { Caption("≈ "+displayMoney(it.convert(Money(s.balance(a.id),Currency.valueOf(a.currency)),main).minor,main)) }
                 if(a.type=="LIABILITY")Caption(tr("Liability · reduces total","التزام · يُخصم من الإجمالي"))
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight,null,tint=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.size(20.dp))
@@ -257,14 +263,22 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     return result.amount.minor to result.complete
 }
 @Composable internal fun TransactionPage(s:VaultState,onAdd:()->Unit,onCapture:()->Unit,onVoice:()->Unit,onReview:()->Unit,onEntry:(String)->Unit = {}) {
-    var month by remember { mutableStateOf(YearMonth.now(s.homeZone())) };var period by remember { mutableStateOf("daily") };var search by remember { mutableStateOf("") };var day by remember { mutableIntStateOf(LocalDate.now(s.homeZone()).dayOfMonth) }
-    var visible by rememberSaveable(month.toString(),period,day,search) { mutableIntStateOf(50) }
+    var monthText by rememberSaveable { mutableStateOf(YearMonth.now(s.homeZone()).toString()) }
+    val month=YearMonth.parse(monthText)
+    var period by rememberSaveable { mutableStateOf("daily") };var search by rememberSaveable { mutableStateOf("") };var day by rememberSaveable { mutableIntStateOf(LocalDate.now(s.homeZone()).dayOfMonth) }
+    var account by rememberSaveable { mutableStateOf("") };var tag by rememberSaveable { mutableStateOf("") }
+    var from by rememberSaveable { mutableStateOf("") };var through by rememberSaveable { mutableStateOf("") };var filtersExpanded by rememberSaveable { mutableStateOf(false) }
+    var visible by rememberSaveable(monthText,period,day,search,account,tag,from,through) { mutableIntStateOf(50) }
     LaunchedEffect(month){day=minOf(day,month.lengthOfMonth())}
-    val main=Currency.valueOf(s.setting("currency","EGP"));val current=s.entries.filter { YearMonth.from(it.occurredAt.atZone(s.homeZone()))==month };val income=report(s,current,"INCOME",main);val expense=report(s,current,"EXPENSE",main)
+    val selectedDay=minOf(day,month.lengthOfMonth());val zone=s.homeZone();val ar=LocalArabic.current
+    val main=Currency.valueOf(s.setting("currency","EGP"));val scope=runCatching { RecordsSelection.scope(month,from,through,account) }.getOrNull()
+    val shown=scope?.let { RecordsSelection.select(s.entries,s::tags,month,zone,it,tag,search,if(period=="calendar")selectedDay else null) }
+        .orEmpty().sortedWith(compareByDescending<JournalEntry> { it.occurredAt }.thenBy { it.id })
+    val income=report(s,shown,"INCOME",main);val expense=report(s,shown,"EXPENSE",main)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-        IconButton(onClick={month=month.minusMonths(1)}) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft,tr("Previous month","الشهر السابق")) }
+        IconButton(onClick={monthText=month.minusMonths(1).toString()}) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft,tr("Previous month","الشهر السابق")) }
         Text(month.format(DateTimeFormatter.ofPattern("LLLL yyyy",java.util.Locale.forLanguageTag(if(LocalArabic.current)"ar"else"en"))),style=MaterialTheme.typography.titleLarge,textAlign=TextAlign.Center,modifier=Modifier.weight(1f).testTag("records-month"))
-        IconButton(onClick={month=month.plusMonths(1)}) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight,tr("Next month","الشهر التالي")) }
+        IconButton(onClick={monthText=month.plusMonths(1).toString()}) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight,tr("Next month","الشهر التالي")) }
     }
     FlowRow(Modifier.fillMaxWidth().selectableGroup(),maxItemsInEachRow=if(LocalDensity.current.fontScale>1.2f)3 else 5) {
         listOf("daily" to tr("Daily","يومي"),"calendar" to tr("Calendar","تقويم"),"weekly" to tr("Weekly","أسبوعي"),"monthly" to tr("Monthly","شهري"),"total" to tr("Total","الإجمالي")).forEach { (p,label)->
@@ -274,22 +288,52 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
             }
         }
     }
-    SurfaceCard {
+    FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onClick=onCapture){Text(tr("Quick entry","إدخال سريع"))};OutlinedButton(onClick=onVoice){Text(tr("Speak","تحدث"))}}
+    OutlinedButton(onClick=onReview,modifier=Modifier.fillMaxWidth()){Text(tr("Review inbox","مراجعة المعاملات")+" · "+s.docs("candidate").size)}
+    if(scope!=null)SurfaceCard {
+        Caption(tr("Selected-period flow · transaction-date rates","التدفق للفترة المحددة · أسعار تاريخ المعاملة"))
         val expanded=LocalDensity.current.fontScale>1.3f
         FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp),maxItemsInEachRow=if(expanded)1 else 3) {
-            listOf(Triple(tr("Income","الدخل"),income.first,MaterialTheme.colorScheme.secondary),Triple(tr("Expenses","المصروفات"),expense.first,MaterialTheme.colorScheme.error),Triple(tr("Net change","صافي التغير"),income.first-expense.first,MaterialTheme.colorScheme.onSurface)).forEachIndexed { i,(label,value,color)->
+            listOf(Triple(tr("Income","الدخل"),income.first,MaterialTheme.colorScheme.secondary),Triple(tr("Expenses","المصروفات"),expense.first,MaterialTheme.colorScheme.error),Triple(tr("Net change","صافي التغير"),Math.subtractExact(income.first,expense.first),MaterialTheme.colorScheme.onSurface)).forEachIndexed { i,(label,value,color)->
                 if(expanded)Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                     Text(label,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f))
-                    Text(money(value,main),style=MaterialTheme.typography.titleLarge,color=color,textAlign=TextAlign.End,modifier=Modifier.weight(1f).testTag("records-amount-$i"))
+                    Text(displayMoney(value,main),style=MaterialTheme.typography.titleLarge,color=color,textAlign=TextAlign.End,modifier=Modifier.weight(1f).testTag("records-amount-$i"))
                 }else Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                     Text(label,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(money(value,main),style=MaterialTheme.typography.titleLarge,color=color,modifier=Modifier.testTag("records-amount-$i"))
+                    Text(displayMoney(value,main),style=MaterialTheme.typography.titleLarge,color=color,modifier=Modifier.testTag("records-amount-$i"))
                 }
             }
         }
     }
     if(!income.second||!expense.second)Notice(tr("Some historical conversions are unresolved. Native transactions are preserved.","بعض التحويلات التاريخية غير متاحة. المعاملات الأصلية محفوظة."))
-    Field(tr("Search entries","البحث في المعاملات"),search,{search=it})
+    if(!LocalAmountsHidden.current) {
+      Field(tr("Search entries","البحث في المعاملات"),search,{search=it})
+      TextButton(onClick={filtersExpanded=!filtersExpanded},modifier=Modifier.testTag("records-filters")){Text(if(filtersExpanded)tr("Hide filters","إخفاء الفلاتر")else tr("Filters","الفلاتر"))}
+      if(filtersExpanded||scope==null) {
+        Field(tr("From · YYYY-MM-DD","من · سنة-شهر-يوم"),from,{from=it},leftToRight=true)
+        Box(Modifier.testTag("records-through-field")) {
+            Field(tr("Through · YYYY-MM-DD","حتى · سنة-شهر-يوم"),through,{through=it},leftToRight=true,error=if(scope==null)tr("Use valid dates, with From on or before Through.","استخدم تواريخ صحيحة، بحيث تكون البداية قبل النهاية أو مساوية لها.")else null)
+        }
+        Caption(tr("Blank dates use the selected month's bounds.","التواريخ الفارغة تستخدم بداية الشهر المحدد ونهايته."))
+        Choice(tr("Account","الحساب"),account,listOf("" to tr("All accounts","كل الحسابات"))+s.userAccounts().map { it.id to (it.name+" · "+it.currency) }){account=it}
+        val tags=s.entries.flatMap { s.tags(it.id) }.distinctBy(EntryTags::key).sorted()
+        Choice(tr("Tag","الوسم"),tag,listOf("" to tr("All tags","كل الوسوم"))+tags.map { it to it }){tag=it}
+      }
+    }
+    if(scope!=null) {
+        val fromDay=maxOf(scope.from,month.atDay(1),if(period=="calendar")month.atDay(selectedDay)else month.atDay(1))
+        val throughDay=minOf(scope.through,month.atEndOfMonth(),if(period=="calendar")month.atDay(selectedDay)else month.atEndOfMonth())
+        Text((if(fromDay<=throughDay)"$fromDay · $throughDay"else tr("No dates overlap this view","لا توجد تواريخ متقاطعة مع هذا العرض")+"\n${scope.from} · ${scope.through}")+" · ${zone.id} · $main",style=MaterialTheme.typography.bodySmall.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr),modifier=Modifier.testTag("records-scope"))
+        val active=listOfNotNull(s.userAccounts().firstOrNull { it.id==account }?.let { it.name+" · "+it.currency },tag.takeIf { it.isNotBlank() }?.let { if(LocalAmountsHidden.current)tr("Tag filter applied","فلتر وسم مطبق")else "#$it" },search.takeIf { it.isNotBlank() }?.let { if(LocalAmountsHidden.current)tr("Search filter applied","فلتر بحث مطبق")else it })
+        if(active.isNotEmpty())Text(active.joinToString(" · "),style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("records-active-filters"))
+    }else Box(Modifier.testTag("records-date-error")){Notice(tr("Enter valid YYYY-MM-DD dates; From must not be after Through.","أدخل تواريخ صحيحة بصيغة سنة-شهر-يوم؛ يجب ألا تكون البداية بعد النهاية."))}
+    if(period=="total")SurfaceCard {
+        Caption(tr("Current net worth · all accounts · all dates · current rates","صافي الثروة الحالي · كل الحسابات · جميع التواريخ · الأسعار الحالية"))
+        val value=s.currentValuation(main);Text(displayMoney(value.total.minor,main),fontSize=24.sp,modifier=Modifier.testTag("records-current-valuation"))
+        if(!value.complete)Text(tr("Incomplete · exchange rates unavailable","غير مكتمل · أسعار الصرف غير متاحة"),color=MaterialTheme.colorScheme.error)
+        s.latestFx()?.let { Caption(it.provider+" · "+it.effectiveAt.toString()) }
+    }
+    if(scope==null)return
     if(period=="calendar") {
         val locale=java.util.Locale.forLanguageTag(if(LocalArabic.current)"ar"else"en")
         val weekdayStyle=if(LocalArabic.current)java.time.format.TextStyle.NARROW else java.time.format.TextStyle.SHORT
@@ -300,24 +344,28 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
         cells.chunked(7).forEach { week->Row(Modifier.fillMaxWidth()) {
             week.forEach { n->
                 if(n==0)Spacer(Modifier.weight(1f))
-                else TextButton(onClick={day=n},shape=RoundedCornerShape(8.dp),contentPadding=PaddingValues(0.dp),colors=ButtonDefaults.textButtonColors(containerColor=if(n==day)MaterialTheme.colorScheme.primaryContainer else Color.Transparent,contentColor=if(n==day)MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface),modifier=Modifier.weight(1f).heightIn(min=48.dp).testTag("records-day-$n").semantics {
-                    selected=n==day
+                else TextButton(onClick={day=n},shape=RoundedCornerShape(8.dp),contentPadding=PaddingValues(0.dp),colors=ButtonDefaults.textButtonColors(containerColor=if(n==selectedDay)MaterialTheme.colorScheme.primaryContainer else Color.Transparent,contentColor=if(n==selectedDay)MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface),modifier=Modifier.weight(1f).heightIn(min=48.dp).testTag("records-day-$n").semantics {
+                    selected=n==selectedDay
                     contentDescription=month.atDay(n).format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL).withLocale(locale))
-                }) { Text(n.toString(),fontWeight=if(n==day)FontWeight.Bold else FontWeight.Normal) }
+                }) { Text(n.toString(),fontWeight=if(n==selectedDay)FontWeight.Bold else FontWeight.Normal) }
             }
             repeat(7-week.size){Spacer(Modifier.weight(1f))}
         } }
     }
-    if(period=="total")SurfaceCard { Caption(tr("Net worth · current rates","صافي الثروة · بالأسعار الحالية"));val value=s.currentValuation(main);Text(money(value.total.minor,main),fontSize=24.sp);if(!value.complete)Text(tr("Incomplete · exchange rates unavailable","غير مكتمل · أسعار الصرف غير متاحة"),color=MaterialTheme.colorScheme.error);s.latestFx()?.let { Caption(it.provider+" · "+it.effectiveAt.toString()) } }
+    if(shown.isEmpty())Caption(tr("No entries for this period.","لا توجد معاملات لهذه الفترة."))
     else {
-        val shown=current.filter { (period!="calendar"||it.occurredAt.atZone(s.homeZone()).dayOfMonth==day)&&(it.note.contains(search,ignoreCase=true)||s.tags(it.id).any { tag->tag.contains(search,ignoreCase=true) }) }
-        if(shown.isEmpty())Caption(tr("No entries for this period.","لا توجد معاملات لهذه الفترة."))
-        if(period=="weekly")shown.groupBy { it.occurredAt.atZone(s.homeZone()).toLocalDate().with(java.time.temporal.TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) }.forEach { (date,rows)->SurfaceCard{Text(date.toString());Text(tr("Expenses: ","المصروفات: ")+money(report(s,rows,"EXPENSE",main).first,main));Caption("${rows.size} "+tr("entries","معاملات"))} }
-        else if(period=="monthly")StatisticsPage(s,current)
-        else { shown.take(visible).forEach { e->EntryCard(s,e){onEntry(e.id)} };if(shown.size>visible)OutlinedButton(onClick={visible+=50}){Text(tr("Show 50 more","عرض ٥٠ أخرى"))} }
+        if(period=="monthly")StatisticsPage(s,shown)
+        val rows=shown.take(visible)
+        if(period in listOf("daily","weekly")) {
+            val groups=rows.groupBy { it.occurredAt.atZone(zone).toLocalDate().let { date->if(period=="weekly")date.with(java.time.temporal.TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))else date } }
+            groups.forEach { (date,entries)->
+                val dateLabel=date.format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(java.util.Locale.forLanguageTag(if(ar)"ar"else"en")))
+                Text((if(period=="weekly")tr("Week of ","أسبوع ")else"")+dateLabel,style=MaterialTheme.typography.titleMedium,modifier=Modifier.testTag("records-date-$date"))
+                entries.forEach { entry->EntryCard(s,entry){onEntry(entry.id)} }
+            }
+        }else rows.forEach { entry->EntryCard(s,entry){onEntry(entry.id)} }
+        if(shown.size>visible)OutlinedButton(onClick={visible+=50}){Text(tr("Show 50 more","عرض ٥٠ أخرى"))}
     }
-    FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onClick=onCapture){Text(tr("Quick entry","إدخال سريع"))};OutlinedButton(onClick=onVoice){Text(tr("Speak","تحدث"))}}
-    OutlinedButton(onClick=onReview,modifier=Modifier.fillMaxWidth()){Text(tr("Review inbox","مراجعة المعاملات")+" · "+s.docs("candidate").size)}
 }
 @Composable internal fun EntryCard(s:VaultState,e:JournalEntry,onSelect:(()->Unit)?=null) {
     val ids=s.userAccounts().map { it.id }.toSet()
@@ -328,12 +376,12 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 e.postings.filter { it.accountId in ids }.forEach { p->
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                        Text(money(p.signedMinor,p.currency,signed=true),style=MaterialTheme.typography.titleMedium,color=when { p.signedMinor<0->MaterialTheme.colorScheme.error;p.signedMinor>0->MaterialTheme.colorScheme.secondary;else->MaterialTheme.colorScheme.onSurface })
+                        Text(displayMoney(p.signedMinor,p.currency,signed=true),style=MaterialTheme.typography.titleMedium,color=when { p.signedMinor<0->MaterialTheme.colorScheme.error;p.signedMinor>0->MaterialTheme.colorScheme.secondary;else->MaterialTheme.colorScheme.onSurface })
                         Text(s.accounts.first { it.id==p.accountId }.name,style=MaterialTheme.typography.bodyMedium)
                     }
                 }
                 Caption(listOfNotNull(category?.let { categoryName(it,LocalArabic.current) },e.occurredAt.atZone(s.homeZone()).toLocalDate().toString()).joinToString(" · "))
-                Text(e.note.ifBlank { e.kind.name },style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Text(if(LocalAmountsHidden.current)tr("Details hidden","التفاصيل مخفية")else e.note.ifBlank { e.kind.name },style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
         }
     }
@@ -347,7 +395,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     val sum=data.filter { it.second>0 }.fold(0L) { n,p->Math.addExact(n,p.second) }
     val chartSurface=MaterialTheme.colorScheme.surface.toArgb()
     if(sum>0)Canvas(Modifier.fillMaxWidth().height(190.dp)){val stroke=minOf(36f,size.width,size.height);var start=-90f;val diameter=minOf(size.width,size.height)-stroke;val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,(size.height-diameter)/2);data.filter { it.second>0 }.forEach { (c,n)->val sweep=n.toFloat()/sum*360;drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));start+=sweep} }
-    data.forEach { (c,n)->SurfaceCard{Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(8.dp)){CategoryIcon(c,s);Text(categoryName(c,ar),modifier=Modifier.weight(1f))};Text(money(n,main))};LinearProgressIndicator(progress={if(sum>0)(n.toFloat()/sum).coerceIn(0f,1f)else 0f},modifier=Modifier.fillMaxWidth());if(n>0&&sum>0)Caption("${BigDecimal.valueOf(n).multiply(BigDecimal(100)).divide(BigDecimal.valueOf(sum),1,RoundingMode.HALF_EVEN)}%")else Caption(tr("Net refund · excluded from positive spending chart","صافي استرداد · خارج رسم المصروفات الموجبة")) } }
+    data.forEach { (c,n)->SurfaceCard{Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(8.dp)){CategoryIcon(c,s);Text(categoryName(c,ar),modifier=Modifier.weight(1f))};Text(displayMoney(n,main))};LinearProgressIndicator(progress={if(sum>0)(n.toFloat()/sum).coerceIn(0f,1f)else 0f},modifier=Modifier.fillMaxWidth());if(n>0&&sum>0)Caption("${BigDecimal.valueOf(n).multiply(BigDecimal(100)).divide(BigDecimal.valueOf(sum),1,RoundingMode.HALF_EVEN)}%")else Caption(tr("Net refund · excluded from positive spending chart","صافي استرداد · خارج رسم المصروفات الموجبة")) } }
 }
 
 @Composable internal fun RatesPage(s:VaultState,model:VaultModel) {
@@ -365,6 +413,8 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     TimeZoneChoice(s.homeZone()){model.setting("homeTimezone",it)}
     SectionLabel(tr("Privacy","الخصوصية"))
     SurfaceCard {
+        SettingToggle(tr("Hide amounts","إخفاء المبالغ"),tr("Masks balances and protects previews; show amounts to open financial details","يخفي الأرصدة ويحمي المعاينات؛ أظهر المبالغ لفتح التفاصيل المالية"),s.setting("hideAmounts","false")=="true"){if(it)activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);model.setting("hideAmounts",it.toString())}
+        HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant.copy(alpha=0.3f))
         SettingToggle(tr("App lock","قفل التطبيق"),tr("Lock when leaving the app","قفل عند مغادرة التطبيق"),s.setting("appLock","false")=="true") { enabled->if(!enabled||activity.deviceHasLock()){val token=activity.beginAppLockPreference(enabled);model.execute(onSuccess={activity.finishAppLockPreference(token,true)},onFailure={activity.finishAppLockPreference(token,false)}){model.repo.setting("appLock",enabled.toString())}}else model.report(trDeviceMessage(s.setting("language","en")=="ar","Set a device PIN or biometric lock first.","فعّل رمز قفل الهاتف أو البصمة أولاً.")) }
         HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant.copy(alpha=0.3f))
         SettingToggle(tr("Hide screenshots","إخفاء لقطات الشاشة"),tr("Also hides the recent-app preview","ومعاينة التطبيقات الأخيرة"),s.setting("privacyScreen","true")=="true"){model.setting("privacyScreen",it.toString())}

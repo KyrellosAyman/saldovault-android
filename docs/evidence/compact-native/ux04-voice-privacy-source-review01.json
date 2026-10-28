@@ -1,0 +1,77 @@
+{
+  "scope": "Independent source review only. No product change, build, emulator action, service operation, or native acceptance.",
+  "sourcePins": {
+    "app/src/main/java/com/saldovault/app/Ui.kt": "8114c4a35643836466bfaf89e26a399c3b50d16055b450d1451f8fd8ccca9b40",
+    "app/src/main/java/com/saldovault/app/IntegrationPages.kt": "fe7c9f60bb9e86244c54df5a15cd4c2cb0c1ed0e3011222a154665ab96f51918",
+    "app/src/main/java/com/saldovault/app/VoiceSessions.kt": "7616fc4e86c43875b1c78d3558c6310ea7225587164b596befbd6725bf77954e",
+    "app/src/main/java/com/saldovault/app/PagedEvidence.kt": "edccb145156dbec1c7f9e7da1ef07c08992d2866d1b485213cf568b9df5bb3f6",
+    "app/src/main/java/com/saldovault/app/VoiceErrors.kt": "0f441ccc867992ebd6672c28d93dca4a3004310138dff2b7d82f2a7d0e666bbb",
+    "app/src/main/java/com/saldovault/app/speech/DiaryService.kt": "4e5ed69fe52d1e16d590de062f67abba69ddc703757e01f05e56b982fc1b5aa8"
+  },
+  "finding": {
+    "priority": "P2",
+    "title": "Keep generic voice Stop/Pause available while amounts are hidden",
+    "source": "Ui.kt root route gate, around line141; IntegrationPages.kt VoicePage, lines147-157",
+    "trigger": "Start recording or saved-audio processing; navigate Home and Hide amounts; then open Speak. The same blocked return can occur after changing privacy in Settings while Voice is its parent route.",
+    "sourceObservation": "Voice is absent from the hidden-route allowlist. AmountPrivacyNotice replaces all of VoicePage, including its existing in-app Stop recording/Pause processing control.",
+    "impact": "Regaining the in-app Stop/Pause control requires explicit reveal of financial content. Denied notification permission also removes the foreground notification action from the Android13+ notification drawer.",
+    "platformSource": "https://developer.android.com/develop/ui/compose/notifications/notification-permission",
+    "platformLimit": "Foreground-service notices remain in the OS Task Manager. This finding does not claim the app is impossible to stop through system controls.",
+    "runtimeReproduction": "Not performed; source-path defect only."
+  },
+  "smallestFix": [
+    "Add voice to the root hideAmounts route allowlist.",
+    "Retain VoicePage's generic captions, sanitized speechAttention, Start recording and Stop recording/Pause processing controls and their existing intents.",
+    "At the existing VoiceSessions call, render AmountPrivacyNotice with explicit reveal when LocalAmountsHidden is true; otherwise render existing VoiceSessions unchanged.",
+    "Omit the whole VoiceSessions subtree while hidden. Masking PagedEvidence alone leaves transcript editing, playback, removal/resume and local dialog paths. Uncomposition disposes the existing playback coroutine; it does not stop the recording or processing service."
+  ],
+  "retainedControls": [
+    {
+      "source": "IntegrationPages.kt:155",
+      "control": "Start recording / بدء التسجيل",
+      "action": "Existing RECORD_AUDIO check, requestMicrophone or startForegroundService(action=start).",
+      "enabled": "No active recording/processing and not busy."
+    },
+    {
+      "source": "IntegrationPages.kt:156",
+      "control": "Stop recording / إيقاف التسجيل; Pause processing / إيقاف التفريغ مؤقتاً",
+      "action": "Existing startService(DiaryService, action=stop).",
+      "enabled": "Any recording or processing session. Processing-only uses Pause; otherwise Stop."
+    },
+    {
+      "source": "IntegrationPages.kt:149 and VoiceErrors.kt voiceFailureMessage",
+      "control": "speechAttention guidance",
+      "privacy": "Known localized error mapping or generic fallback. Retain this sanitized output, never the arbitrary stored raw error."
+    }
+  ],
+  "hiddenSubtree": {
+    "source": "VoiceSessions.kt",
+    "contents": "Historical session rows; raw transcript preview and PagedEvidence pages; transcript editor; playback, removal and resume controls/dialogs; retention editor.",
+    "reason": "One caller gate covers all existing private evidence and local dialog state without duplicating voice UI."
+  },
+  "proposedReadOnlyNativeProof": {
+    "preconditions": "Debug emulator, exact two-journal8750 Compact bank wallet, POST_NOTIFICATIONS denied; authentic durable full DAO preimage and fingerprint before test content. Root owns permissions and device.",
+    "fixture": "ActivityScenario<MainActivity>; obtain existing VaultModel; replace test content with MaterialTheme and LocalAmountsHidden=true, LocalArabic and LocalBusy=false, calling the existing VoicePage(copiedWallet,model,activity). Only the copied in-memory state contains fixture voice/settings rows; do not persist them.",
+    "cases": [
+      "Closed: no active voice row; Start enabled and Stop disabled.",
+      "Recording: UUID in-memory voice row, status recording and sentinel transcript; Start disabled and Stop recording enabled.",
+      "Processing: UUID in-memory voice row, status processing and sentinel transcript; Start disabled and Pause processing enabled."
+    ],
+    "assertions": [
+      "For EN and AR, assert correct control names, enabled states and click actions before any Show amounts action.",
+      "Retain original frames and complete control bounds inside the native app window with at least48dp targets. Partial semantic display alone does not prove physical reachability.",
+      "Sentinel transcript and hostile raw speechAttention absent from merged and unmerged semantics; Edit, Play, Remove, Resume, retention and evidence paging/dialog nodes absent.",
+      "Optional visible-mode presentation positive control proves the sentinel source exists; no database writes.",
+      "Close Activity and verify exact original full fingerprint, raw entries/postings and all documents."
+    ],
+    "noActionBoundary": "Never click Start, Stop/Pause or Show in the synthetic-status test: these dispatch real service or preference operations. It proves native presentation availability and containment, not actual service interruption.",
+    "rootRouteBoundary": "Direct VoicePage content bypasses the root gate. Separately reuse AmountPrivacyPhase actual hidden-wallet navigation to Speak and assert generic controls appear before Show amounts. That class already restores exact preference preimages/timestamps and guards the whole wallet.",
+    "remainingGate": "Actual recording/processing Stop/Pause, microphone and saved-audio lifecycle remain F10 qualification; in-memory statuses are never actual service evidence."
+  },
+  "limits": [
+    "No native original or runtime reproduction inspected for this finding.",
+    "No financial, metadata, microphone, audio or service operation executed.",
+    "No UX04 or whole F10 acceptance conferred.",
+    "Known temporary SideEffect red control excluded from this finding."
+  ]
+}

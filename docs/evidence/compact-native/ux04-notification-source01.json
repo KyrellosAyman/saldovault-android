@@ -1,0 +1,44 @@
+{
+  "scope": "Current notification-source audit; no actual notification drawer, phone lock screen or service execution claimed",
+  "decision": "All existing notification call sites use generic action/status copy without stored amounts, account names, notes or transcripts. Existing VISIBILITY_PRIVATE remains. No notification product patch needed for amount hiding. Native payload checks are a separate remaining gate.",
+  "files": [
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/VaultJobs.kt",
+      "sha256": "213bd3c72ff3942036168895965c892060cdba610c9385e2340172202e796582",
+      "notificationLines": [
+        {
+          "line": 34,
+          "text": "manager.notify(key.hashCode(),NotificationCompat.Builder(context,\"finance\").setSmallIcon(com.saldovault.app.R.drawable.ic_vault).setContentTitle(title).setContentText(message).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(intent).setAutoCancel(true).build())"
+        },
+        {
+          "line": 63,
+          "text": "VaultJobs.notice(applicationContext,key,if(ar)\"مراجعة قسط مستحق\"else\"Installment needs attention\",if(ar)\"افتح سالدوفولت لمراجعة الرصيد والسداد\"else\"Open SaldoVault to review funding and actual payment\")"
+        }
+      ]
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+      "sha256": "c419d28ed430f4fcc3b6471d1a59799bff8c7e890918d431012d73381018a0ce",
+      "notificationLines": [
+        {
+          "line": 248,
+          "text": "VaultJobs.notice(applicationContext,\"backup-auth\",\"Backup needs attention\",\"Open SaldoVault to reconnect Google Drive\")"
+        },
+        {
+          "line": 272,
+          "text": "VaultJobs.notice(applicationContext,\"backup-failed\",\"Backup needs attention\",\"The latest copy was not verified. Open SaldoVault to retry.\")"
+        }
+      ]
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "sha256": "4e5ed69fe52d1e16d590de062f67abba69ddc703757e01f05e56b982fc1b5aa8",
+      "notificationLines": [
+        {
+          "line": 68,
+          "text": "val notification=NotificationCompat.Builder(this,\"voice\").setSmallIcon(R.drawable.ic_vault).setContentTitle(trDeviceMessage(arabic,\"Voice diary\",\"اليومية الصوتية\")).setContentText(if(processing)trDeviceMessage(arabic,\"Processing saved audio\",\"جارٍ تفريغ الصوت المحفوظ\")else trDeviceMessage(arabic,\"Recording on this phone\",\"جارٍ التسجيل على هذا الهاتف\")).setContentIntent(pending).addAction(0,if(processing)trDeviceMessage(arabic,\"Pause\",\"إيقاف مؤقت\")else trDeviceMessage(arabic,\"Stop\",\"إيقاف\"),stop).setOngoing(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).build()"
+        }
+      ]
+    }
+  ]
+}

@@ -6,22 +6,47 @@ name: Filter an empty category and reset without changing records
     permissions:
       all: deny
 - tapOn: Statistics
-- assertVisible: 'Expenses after refunds.*35 EGP.*'
+- assertVisible:
+    text: '^[\u2066-\u2069]*35 EGP[\u2066-\u2069]*$'
+    below: 'Income'
+    above: 'Income less expenses'
+- tapOn: Filters
+- scrollUntilVisible:
+    element: 'Category.*'
+    direction: DOWN
 - tapOn: 'Category.*'
 - scrollUntilVisible:
     element: Transport
     direction: DOWN
 - tapOn: Transport
-- assertVisible: 'Expenses after refunds.*0 EGP.*'
+- scrollUntilVisible:
+    element: Hide filters
+    direction: UP
+- tapOn: Hide filters
+- assertVisible:
+    text: '^[\u2066-\u2069]*0 EGP[\u2066-\u2069]*$'
+    below: 'Income'
+    above: 'Income less expenses'
 - scrollUntilVisible:
     element: No expenses in this scope.
     direction: DOWN
 - assertVisible: No expenses in this scope.
 - takeScreenshot: ${ARTIFACT_DIR}/en-empty-category
 - scrollUntilVisible:
-    element: 'Category.*'
+    element: Filters
     direction: UP
+- tapOn: Filters
+- scrollUntilVisible:
+    element: 'Category.*'
+    direction: DOWN
 - tapOn: 'Category.*'
 - tapOn: All categories
-- assertVisible: 'Expenses after refunds.*35 EGP.*'
+- scrollUntilVisible:
+    element: Hide filters
+    direction: UP
+- tapOn: Hide filters
+- assertVisible:
+    text: '^[\u2066-\u2069]*35 EGP[\u2066-\u2069]*$'
+    below: 'Income'
+    above: 'Income less expenses'
 - takeScreenshot: ${ARTIFACT_DIR}/en-reset-category

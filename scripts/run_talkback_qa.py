@@ -1,11 +1,15 @@
 """Run the explicit TalkBack test on the synthetic debug AVD with real evdev keys."""
 import argparse
 import json
+import os
 import pathlib
+import re
+import struct
 import subprocess
 import sys
 import time
 import uuid
+import zlib
 
 if sys.flags.optimize:
     raise SystemExit("Run without -O: QA assertions are required")
@@ -15,20 +19,103 @@ SERIAL = "emulator-18556"
 AVD = "SaldoVault_QA_API36"
 PACKAGE = "com.saldovault.app"
 DEVICE = "/dev/input/event13"
+ADB_ENV = None
 KEYS = {21: 105, 22: 106, 66: 28}
+METHODS = {
+    "settings": "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
+    "credit": "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
+    "accounts": "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes",
+    "first-launch": "firstLaunchChoicesUseTalkBackKeyboardInFourModes",
+    "compact": "compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
+    "compact-privacy": "compactPrivacyControlsUseActualTalkBackKeyboardInFourModes",
+}
+COMPACT_PHASES = ("compact", "compact-privacy")
+
+
+def phase_binding(phase, avd, serial, owned_server):
+    compact = phase in COMPACT_PHASES
+    if compact != (avd == "SaldoVault_CompactEntry_API36"):
+        raise ValueError("CompactEntry is reserved for compact reader phases")
+    if compact and serial != "emulator-18710" and not (owned_server and loopback_endpoint(serial)):
+        raise ValueError("Compact reader phases require emulator-18710 or an owned loopback endpoint")
+
+
+def compact_original_names(phase):
+    suffix = "before-hide" if phase == "compact-privacy" else "save"
+    return [f"{language}-{theme}-{suffix}" for language in ("en", "ar") for theme in ("dark", "light")]
+
+
+def privacy_results_valid(result):
+    fields = ("readerEnabled", "headerCheckableAndNamed", "hiddenTreeMasked", "hiddenFlagSecure",
+              "addGateReachedByKeyboard", "gateClosedByKeyboard", "addFocusRestored", "speakReachedByKeyboard",
+              "startReadWithoutActivation", "stopReadWithoutActivation", "rawVoiceWidgetsAbsent",
+              "shownAgainByKeyboard", "financialAndUnownedRowsUnchanged")
+    return (isinstance(result, list) and len(result) == 4 and all(isinstance(r, dict) for r in result)
+            and {(r.get("language"), r.get("theme")) for r in result} == {
+                (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
+            and all(all(r.get(field) is True for field in fields)
+                    and all(isinstance(r.get(field), dict) for field in ("hiddenCheckedState", "startState", "stopState"))
+                    and r.get("hiddenCheckedState", {}).get("checkable") is True
+                    and r.get("hiddenCheckedState", {}).get("checked") is True
+                    and r.get("startState", {}).get("enabled") is True
+                    and r.get("stopState", {}).get("enabled") is False
+                    and type(r.get("focusMoves")) is int and r["focusMoves"] > 0 for r in result))
+
+
+def verify_identity(identity):
+    if identity.strip() != AVD.encode():
+        raise RuntimeError("Refusing an unverified debug QA emulator")
+
+
+def device_event(device):
+    match = re.fullmatch(r"/dev/input/(event[0-9]+)", device)
+    if match is None:
+        raise ValueError("Use an explicit /dev/input/eventN device")
+    return match[1]
+
+
+def loopback_endpoint(serial):
+    match = re.fullmatch(r"127\.0\.0\.1:([0-9]+)", serial)
+    return match is not None and 1024 <= int(match[1]) <= 65535
+
+
+def server_environment(port):
+    if port is None:
+        return None
+    if not 1024 <= port <= 65535 or port == 5037:
+        raise ValueError("Use an owned local ADB server port1024..65535 other than shared5037")
+    return dict(os.environ, ADB_SERVER_SOCKET=f"tcp:127.0.0.1:{port}")
+
+
+def validate_png(raw):
+    if len(raw)<45 or raw[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR":
+        raise ValueError(f"Refusing non-PNG original: {len(raw)} bytes, prefix={raw[:32]!r}")
+    width,height=struct.unpack(">II",raw[16:24])
+    if not width or not height or zlib.crc32(raw[12:29]) != int.from_bytes(raw[29:33],"big") or not raw.endswith(b"\x00\x00\x00\x00IEND\xaeB\x60\x82"):
+        raise ValueError("Refusing original with invalid IHDR or incomplete PNG ending")
 
 
 def adb(*args, data=None, missing_ok=False):
-    identity = subprocess.run([str(ADB), "-s", SERIAL, "emu", "avd", "name"],
-                              capture_output=True, check=True, timeout=15).stdout
-    if AVD.encode() not in identity.splitlines():
-        raise RuntimeError("Refusing an unverified debug QA emulator")
-    result = subprocess.run([str(ADB), "-s", SERIAL, *args], input=data,
-                            capture_output=True, timeout=30)
-    if missing_ok and result.returncode and b"No such file" in result.stderr + result.stdout:
-        return b""
-    result.check_returncode()
-    return result.stdout
+    began=stage_started=time.monotonic();stage="identity";identity_ms=None
+    try:
+        identity = subprocess.run([str(ADB), "-s", SERIAL, "shell", "getprop", "ro.boot.qemu.avd_name"],
+                                  capture_output=True, check=True, timeout=15, env=ADB_ENV).stdout
+        identity_ms=round((time.monotonic()-stage_started)*1000);verify_identity(identity)
+        stage="command";stage_started=time.monotonic()
+        result = subprocess.run([str(ADB), "-s", SERIAL, *args], input=data,
+                                capture_output=True, timeout=30, env=ADB_ENV)
+        if missing_ok and b"No such file" in result.stderr + result.stdout:
+            return b""
+        result.check_returncode()
+        return result.stdout
+    except (subprocess.CalledProcessError,subprocess.TimeoutExpired) as error:
+        def output(value):
+            return (value.decode("utf-8",errors="replace") if isinstance(value,bytes) else str(value or ""))[:4000]
+        now=time.monotonic()
+        error.add_note(json.dumps({"stage":stage,"elapsedMs":round((now-stage_started)*1000),"totalElapsedMs":round((now-began)*1000),
+            "identityElapsedMs":identity_ms,"stdout":output(error.stdout),"stderr":output(error.stderr),"serial":SERIAL,
+            "adbServerSocket":(ADB_ENV or os.environ).get("ADB_SERVER_SOCKET","default")},ensure_ascii=False))
+        raise
 
 
 def request_key(request, run_id, previous):
@@ -54,23 +141,39 @@ def attempt(errors, label, operation):
     try:
         return operation()
     except Exception as error:
-        errors.append(f"{label}: {type(error).__name__}: {error}")
+        errors.append(f"{label}: {type(error).__name__}: {error}; notes={getattr(error,'__notes__',[])}")
+
+
+def shortcut_script(code, control=False):
+    if type(code) is not int or code not in KEYS.values() or type(control) is not bool or control and code != 105:
+        raise ValueError("Invalid fixed evdev shortcut")
+    device_event(DEVICE)
+    releases = [code, 56] + ([29] if control else [])
+    lines = ["release() {", "  primary_status=$?", "  trap - EXIT HUP INT TERM", "  release_failed=0"]
+    for released in releases:
+        lines.append(f"  sendevent {DEVICE} 1 {released} 0 && sendevent {DEVICE} 0 0 0 || {{ echo 'release failed: key{released}' >&2; release_failed=1; }}")
+    lines += ["  if [ \"$primary_status\" -ne 0 ]; then exit \"$primary_status\"; fi", "  exit \"$release_failed\"", "}",
+              "trap release EXIT", "trap 'exit 129' HUP", "trap 'exit 130' INT", "trap 'exit 143' TERM"]
+    for pressed in ([29] if control else []) + [56, code]:
+        lines.append(f"sendevent {DEVICE} 1 {pressed} 1 && sendevent {DEVICE} 0 0 0 || exit $?")
+    lines.append("exit 0")
+    return ("\n".join(lines) + "\n").encode("ascii")
 
 
 def shortcut(code, control=False):
+    script = shortcut_script(code, control)
     primary, errors = None, []
     try:
-        if control:
-            key(29, 1)
-        key(56, 1)
-        key(code, 1)
+        # One checked transaction bounds host round trips; never replay uncertain delivery.
+        adb("shell", "-T", "sh", data=script)
     except BaseException as error:
         primary = error
     finally:
-        attempt(errors, "release shortcut", lambda: key(code, 0))
-        attempt(errors, "release Alt", lambda: key(56, 0))
-        if control:
-            attempt(errors, "release Ctrl", lambda: key(29, 0))
+        if primary is not None:
+            attempt(errors, "emergency release shortcut", lambda: key(code, 0))
+            attempt(errors, "emergency release Alt", lambda: key(56, 0))
+            if control:
+                attempt(errors, "emergency release Ctrl", lambda: key(29, 0))
     if primary is not None:
         if errors:
             primary.add_note("; ".join(errors))
@@ -79,19 +182,56 @@ def shortcut(code, control=False):
         raise RuntimeError("; ".join(errors))
 
 
+def finish_instrumentation(process, errors):
+    if process is None:
+        return {"forcedStopFallback": False, "restorationStatus": "not_started"}
+    result = {"forcedStopFallback": False, "restorationStatus": "awaiting_native_guard"}
+    if process.poll() is None:
+        try:
+            # Native key-ack timeout is30s; allow its authentic-preimage finally to finish.
+            process.wait(timeout=45)
+        except subprocess.TimeoutExpired:
+            result.update(forcedStopFallback=True, restorationStatus="unverified_forced_stop")
+            attempt(errors, "stop selected QA app after restoration deadline",
+                    lambda: adb("shell", "am", "force-stop", PACKAGE))
+            attempt(errors, "terminate owned adb", process.terminate)
+    attempt(errors, "wait owned adb", lambda: process.wait(timeout=10))
+    return result
+
+
+def restoration_verified(guard, preimage, run_id):
+    return (isinstance(guard, dict) and isinstance(preimage, dict)
+            and preimage.get("runId") == run_id and guard.get("walletUnchanged") is True
+            and isinstance(guard.get("before"), str)
+            and re.fullmatch(r"[0-9a-f]{64}", guard["before"]) is not None
+            and guard["before"] == guard.get("after") == preimage.get("fingerprint"))
+
+
 def main():
-    global SERIAL, AVD
+    global SERIAL, AVD, DEVICE, ADB_ENV
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=pathlib.Path)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--serial")
-    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36"])
-    parser.add_argument("--phase", choices=["settings", "credit", "accounts", "first-launch"], default="settings")
+    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_CompactEntry_API36"])
+    parser.add_argument("--phase", choices=METHODS, default="settings")
+    parser.add_argument("--device", default=DEVICE)
+    parser.add_argument("--adb-server-port",type=int,help="Existing owned loopback server; caller owns its startup/connect/cleanup")
     args = parser.parse_args()
-    SERIAL = args.serial if args.serial is not None else ("emulator-18586" if args.phase == "accounts" else SERIAL)
-    AVD = args.avd if args.avd is not None else ("SaldoVault_Accounts_API36" if args.phase == "accounts" else AVD)
-    if not SERIAL.startswith("emulator-") or not SERIAL[9:].isdigit():
-        parser.error("Use an explicit emulator serial")
+    SERIAL = args.serial if args.serial is not None else ("emulator-18710" if args.phase in COMPACT_PHASES else "emulator-18586" if args.phase == "accounts" else SERIAL)
+    AVD = args.avd if args.avd is not None else ("SaldoVault_CompactEntry_API36" if args.phase in COMPACT_PHASES else "SaldoVault_Accounts_API36" if args.phase == "accounts" else AVD)
+    DEVICE = args.device
+    try:
+        event = device_event(DEVICE)
+        ADB_ENV = server_environment(args.adb_server_port)
+        phase_binding(args.phase, AVD, SERIAL, args.adb_server_port is not None)
+    except ValueError as error:
+        parser.error(str(error))
+    if args.adb_server_port is not None:
+        if not loopback_endpoint(SERIAL):
+            parser.error("An owned server requires an explicit127.0.0.1:ADB_PORT emulator endpoint")
+    elif not SERIAL.startswith("emulator-") or not SERIAL[9:].isdigit():
+        parser.error("Use an explicit emulator serial; loopback endpoints require --adb-server-port")
     if args.self_test:
         assert request_key({"runId": "r", "sequence": 1, "key": 22}, "r", 0) == 106
         assert request_key({"runId": "r", "sequence": 2, "key": 66}, "r", 1) == 28
@@ -117,55 +257,200 @@ def main():
         attempt(errors, "first", lambda: (_ for _ in ()).throw(ValueError("probe")))
         attempt(errors, "next", lambda: visited.append("next"))
         assert len(errors) == 1 and visited == ["next"]
-        from unittest.mock import patch
-        calls = []
-        def failing_key(code, value):
-            calls.append((code, value))
-            if value:
-                raise ValueError("primary down failure")
-            if code != 56:
-                raise OSError("secondary release failure")
-        with patch(__name__ + ".key", failing_key):
+        from unittest.mock import patch, Mock
+        assert device_event("/dev/input/event13") == "event13"
+        for invalid in ("/dev/input/event13;id", "event13", "/dev/input/event-1", "/dev/input/event13/../event0"):
             try:
-                shortcut(106)
-            except ValueError as error:
-                assert str(error) == "primary down failure"
-                assert "secondary release failure" in error.__notes__[0]
+                device_event(invalid)
+            except ValueError:
+                pass
             else:
-                raise AssertionError("Primary failure lost")
-        assert calls == [(56, 1), (106, 0), (56, 0)]
-        calls.clear()
-        with patch(__name__ + ".key", failing_key):
+                raise AssertionError("Invalid device accepted")
+        verify_identity(AVD.encode() + b"\n")
+        for invalid in (b"", b"Other", AVD.encode() + b"-other", AVD.encode() + b"\nOK"):
             try:
-                shortcut(105, control=True)
-            except ValueError as error:
-                assert str(error) == "primary down failure"
-                assert "secondary release failure" in error.__notes__[0]
+                verify_identity(invalid)
+            except RuntimeError:
+                pass
             else:
-                raise AssertionError("Ctrl shortcut primary failure lost")
-        assert calls == [(29, 1), (105, 0), (56, 0), (29, 0)]
+                raise AssertionError("Invalid AVD identity accepted")
+        for failure in (subprocess.TimeoutExpired(["identity"],15), subprocess.CalledProcessError(1,["identity"])):
+            with patch(__name__ + ".subprocess.run", side_effect=failure) as blocked:
+                try:
+                    adb("shell", "id")
+                except type(failure):
+                    pass
+                else:
+                    raise AssertionError("Failed identity permitted a device operation")
+                assert blocked.call_count == 1
+        assert server_environment(None) is None
+        original_environment=os.environ.copy();private_environment=server_environment(5043)
+        assert private_environment["ADB_SERVER_SOCKET"] == "tcp:127.0.0.1:5043" and os.environ == original_environment
+        assert loopback_endpoint("127.0.0.1:18711")
+        assert not any(loopback_endpoint(value) for value in ("192.168.0.1:18711","127.0.0.1:0","127.0.0.1:65536","127.0.0.1:18711;id"))
+        for invalid in (0,5037,65536):
+            try:
+                server_environment(invalid)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Unowned/global server port accepted")
+        command=[str(ADB),"-s",SERIAL,"shell","sendevent",DEVICE,"0","0","0"]
+        failed=subprocess.CompletedProcess(command,1,b"partial stdout",b"retained device error")
+        with patch(__name__+".subprocess.run",side_effect=[subprocess.CompletedProcess([],0,AVD.encode()),failed]), patch(__name__+".time.monotonic",side_effect=[10,10.1,10.2,31.6]):
+            try:
+                adb("shell","sendevent",DEVICE,"0","0","0")
+            except subprocess.CalledProcessError as error:
+                assert error.cmd==command and error.returncode==1 and error.stdout==b"partial stdout" and error.stderr==b"retained device error"
+                note=json.loads(error.__notes__[-1]);assert note["stderr"]=="retained device error" and note["stdout"]=="partial stdout" and note["elapsedMs"]==21400
+            else:
+                raise AssertionError("Command failure was hidden")
+        timeout=subprocess.TimeoutExpired(command,30,output=b"partial",stderr=b"transport interrupted")
+        with patch(__name__+".subprocess.run",side_effect=[subprocess.CompletedProcess([],0,AVD.encode()),timeout]):
+            try:
+                adb("shell","probe")
+            except subprocess.TimeoutExpired as error:
+                assert error is timeout and "transport interrupted" in error.__notes__[-1]
+            else:
+                raise AssertionError("Timeout was replaced or hidden")
+        with patch(__name__+".subprocess.run",side_effect=[subprocess.CompletedProcess([],0,AVD.encode()),subprocess.CompletedProcess([],0,b"cat: missing: No such file or directory",b"")]) as missing:
+            assert adb("exec-out","run-as",PACKAGE,"cat","missing",missing_ok=True)==b""
+            assert all(call.kwargs["env"] is ADB_ENV for call in missing.call_args_list)
+        def chunk(kind,data):
+            return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data))
+        png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",1,1,8,6,0,0,0))+chunk(b"IDAT",zlib.compress(b"\x00\x00\x00\x00\xff"))+chunk(b"IEND",b"")
+        validate_png(png)
+        for invalid in (b"cat: missing: No such file",png[:24],png[:-12],png[:29]+b"bad!"+png[33:]):
+            try:
+                validate_png(invalid)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Invalid PNG original accepted")
+        process=Mock();process.poll.return_value=None
+        with patch(__name__ + ".adb") as stop:
+            errors=[];completion=finish_instrumentation(process,errors)
+            assert not errors and not completion["forcedStopFallback"] and not stop.called and not process.terminate.called
+            assert process.wait.call_args_list[0].kwargs == {"timeout":45}
+        process=Mock();process.poll.return_value=None;process.wait.side_effect=[subprocess.TimeoutExpired(["instrumentation"],45),0]
+        with patch(__name__ + ".adb") as stop:
+            errors=[];completion=finish_instrumentation(process,errors)
+            assert completion == {"forcedStopFallback":True,"restorationStatus":"unverified_forced_stop"}
+            assert not errors and process.terminate.called
+            stop.assert_called_once_with("shell","am","force-stop",PACKAGE)
+        process=Mock();process.poll.return_value=0
+        with patch(__name__ + ".adb") as stop:
+            errors=[];assert not finish_instrumentation(process,errors)["forcedStopFallback"]
+            assert process.wait.call_args.kwargs == {"timeout":10} and not stop.called
+        with patch(__name__ + ".adb") as stop:
+            errors=[];assert finish_instrumentation(None,errors)["restorationStatus"] == "not_started" and not stop.called
+        process=Mock();process.poll.return_value=None;process.wait.side_effect=[subprocess.TimeoutExpired(["instrumentation"],45),0]
+        with patch(__name__ + ".adb", side_effect=OSError("scoped stop unavailable")):
+            errors=[];completion=finish_instrumentation(process,errors)
+            assert completion["forcedStopFallback"] and completion["restorationStatus"] == "unverified_forced_stop"
+            assert len(errors)==1 and "scoped stop unavailable" in errors[0] and process.terminate.called
+        preimage = {"runId":"r", "fingerprint":"a"*64}
+        guard = {"walletUnchanged":True, "before":"a"*64, "after":"a"*64}
+        assert restoration_verified(guard, preimage, "r")
+        assert not restoration_verified(guard, preimage, "old")
+        for invalid in ({"walletUnchanged":True}, dict(guard, after="b"*64), dict(guard, walletUnchanged="true")):
+            assert not restoration_verified(invalid, preimage, "r")
+        for code,control in ((28,False),(105,False),(106,False),(105,True)):
+            with patch(__name__+".adb") as batch, patch(__name__+".key") as emergency:
+                shortcut(code,control)
+                batch.assert_called_once_with("shell","-T","sh",data=shortcut_script(code,control));assert not emergency.called
+                release,body=batch.call_args.kwargs["data"].decode("ascii").split("trap release EXIT\n",1)
+                pattern=rf"sendevent {re.escape(DEVICE)} 1 ([0-9]+) ([01]) && sendevent {re.escape(DEVICE)} 0 0 0"
+                assert [(int(c),int(v)) for c,v in re.findall(pattern,body)] == ([(29,1)] if control else [])+[(56,1),(code,1)]
+                assert [(int(c),int(v)) for c,v in re.findall(pattern,release)] == [(code,0),(56,0)]+([(29,0)] if control else [])
+                assert body.count("|| exit $?")==2+int(control) and "primary_status=$?" in release and 'exit "$primary_status"' in release
+                assert all(f"trap 'exit {status}' {signal}" in body for status,signal in ((129,"HUP"),(130,"INT"),(143,"TERM")))
+        for code,control in ((106,True),(28,True),(1,False),(True,False),("106",False),(106,1)):
+            with patch(__name__+".adb") as blocked,patch(__name__+".key") as emergency:
+                try:
+                    shortcut(code,control)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("Invalid fixed hardware shortcut accepted")
+                assert not blocked.called and not emergency.called
+        for code,control in ((106,False),(105,True)):
+            calls=[];primary_error=subprocess.CalledProcessError(1,["owned-batch"],output=b"partial",stderr=b"write failed")
+            primary_error.add_note("retained primary diagnostics")
+            def failing_release(released,value):
+                calls.append((released,value));assert value==0
+                if released!=56:
+                    raise OSError("secondary release failure")
+            with patch(__name__+".adb",side_effect=primary_error) as batch,patch(__name__+".key",failing_release):
+                try:
+                    shortcut(code,control)
+                except subprocess.CalledProcessError as error:
+                    assert error is primary_error and error.stdout==b"partial" and error.stderr==b"write failed"
+                    assert error.__notes__[0]=="retained primary diagnostics" and "secondary release failure" in error.__notes__[-1]
+                else:
+                    raise AssertionError("Primary hardware failure was replaced")
+                assert batch.call_count==1
+            assert calls==[(code,0),(56,0)]+([(29,0)] if control else [])
+        for phase in COMPACT_PHASES:
+            phase_binding(phase,"SaldoVault_CompactEntry_API36","emulator-18710",False)
+            phase_binding(phase,"SaldoVault_CompactEntry_API36","127.0.0.1:18711",True)
+            assert len(compact_original_names(phase)) == 4
+        phase_binding("settings","SaldoVault_QA_API36","emulator-18556",False)
+        for phase,avd,serial,owned in (("compact-privacy","SaldoVault_QA_API36","emulator-18710",False),
+                ("settings","SaldoVault_CompactEntry_API36","emulator-18710",False),
+                ("compact-privacy","SaldoVault_CompactEntry_API36","emulator-18556",False),
+                ("compact-privacy","SaldoVault_CompactEntry_API36","127.0.0.1:18711",False),
+                ("compact-privacy","SaldoVault_CompactEntry_API36","remote:18711",True)):
+            try:
+                phase_binding(phase,avd,serial,owned)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Unowned compact phase binding accepted")
+        assert compact_original_names("compact-privacy") == [f"{language}-{theme}-before-hide" for language in ("en","ar") for theme in ("dark","light")]
+        assert compact_original_names("compact") == [f"{language}-{theme}-save" for language in ("en","ar") for theme in ("dark","light")]
+        privacy=[dict(language=language,theme=theme,readerEnabled=True,headerCheckableAndNamed=True,hiddenTreeMasked=True,
+            hiddenFlagSecure=True,addGateReachedByKeyboard=True,gateClosedByKeyboard=True,addFocusRestored=True,
+            speakReachedByKeyboard=True,startReadWithoutActivation=True,stopReadWithoutActivation=True,rawVoiceWidgetsAbsent=True,
+            shownAgainByKeyboard=True,financialAndUnownedRowsUnchanged=True,focusMoves=1,
+            hiddenCheckedState={"checkable":True,"checked":True},startState={"enabled":True},stopState={"enabled":False})
+            for language in ("en","ar") for theme in ("dark","light")]
+        assert privacy_results_valid(privacy)
+        assert not privacy_results_valid(privacy[:3]) and not privacy_results_valid([None]*4)
+        for field,value in (("saveReachedWithoutActivation",True),("hiddenTreeMasked",False),("stopState",{"enabled":True}),
+                ("hiddenCheckedState",{"checkable":True,"checked":False}),("startState",None),("focusMoves",True)):
+            invalid=[dict(r) for r in privacy]
+            if field=="saveReachedWithoutActivation":
+                invalid[0].pop("startReadWithoutActivation")
+            invalid[0][field]=value
+            assert not privacy_results_valid(invalid)
         print("Keyboard request checks passed")
         return
     if args.output_dir is None:
         parser.error("--output-dir is required")
     assert b"uid=0(root)" in adb("shell", "id"), "Root only the dedicated debug AVD first"
-    assert adb("shell", "cat", "/sys/class/input/event13/device/name").strip() == b"qwerty2"
+    assert adb("shell","getprop","ro.hardware").strip() in (b"ranchu",b"goldfish")
+    assert adb("shell", "cat", f"/sys/class/input/{event}/device/name").strip() == b"qwerty2"
     assert b"DEBUGGABLE" in adb("shell", "dumpsys", "package", PACKAGE)
     args.output_dir.mkdir(parents=True, exist_ok=False)
     run_id = str(uuid.uuid4())
     events = []
     previous = 0
+    pending_request = None
     primary = None
     cleanup_errors = []
+    completion = {"forcedStopFallback": False, "restorationStatus": "awaiting_native_guard"}
     adb("shell", "am", "force-stop", PACKAGE)
-    with (args.output_dir / "instrumentation.txt").open("wb") as log:
-        process = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "am", "instrument", "-w", "-r",
-                                    "-e", "qaRunId", run_id, "-e", "class",
-                                    PACKAGE + ".TalkBackKeyboardPhase#" + ("firstLaunchChoicesUseTalkBackKeyboardInFourModes" if args.phase == "first-launch" else "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes" if args.phase == "credit" else "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes" if args.phase == "accounts" else "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes"), PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
-                                   stdout=log, stderr=subprocess.STDOUT)
-        limit = 480 if args.phase in ("credit", "first-launch") else 300
-        deadline = time.monotonic() + limit
+    trace = process = None
+    with (args.output_dir / "instrumentation.txt").open("wb") as log, (args.output_dir / "kernel-events.txt").open("wb") as kernel:
         try:
+            trace = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "getevent", "-lt", DEVICE], stdout=kernel, stderr=subprocess.STDOUT,env=ADB_ENV)
+            process = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "am", "instrument", "-w", "-r",
+                                        "-e", "qaRunId", run_id, "-e", "class",
+                                        PACKAGE + ".TalkBackKeyboardPhase#" + METHODS[args.phase], PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
+                                       stdout=log, stderr=subprocess.STDOUT,env=ADB_ENV)
+            limit = 480 if args.phase in ("credit", "first-launch", *COMPACT_PHASES) else 300
+            deadline = time.monotonic() + limit
             while process.poll() is None:
                 if time.monotonic() > deadline:
                     raise TimeoutError(f"TalkBack phase exceeded{limit} seconds")
@@ -184,24 +469,28 @@ def main():
                 if code is None:
                     time.sleep(.1)
                     continue
+                pending_request=request
                 shortcut(code, request.get("control", False))
                 adb("shell", "-T", "run-as", PACKAGE, "tee", "files/qa03-key-ack.json",
                     data=json.dumps(request).encode())
                 previous = request["sequence"]
                 events.append(request)
+                pending_request=None
         except BaseException as error:
             primary = error
         finally:
             for code in (28, 105, 106, 56, 29):
                 attempt(cleanup_errors, f"release {code}", lambda: key(code, 0))
-            if process.poll() is None:
-                attempt(cleanup_errors, "stop QA app", lambda: adb("shell", "am", "force-stop", PACKAGE))
-                attempt(cleanup_errors, "terminate owned adb", process.terminate)
-            attempt(cleanup_errors, "wait owned adb", lambda: process.wait(timeout=10))
+            completion = finish_instrumentation(process, cleanup_errors)
+            if trace is not None:
+                if trace.poll() is None:
+                    attempt(cleanup_errors, "terminate owned kernel trace", trace.terminate)
+                attempt(cleanup_errors, "wait owned kernel trace", lambda: trace.wait(timeout=10))
             attempt(cleanup_errors, "write keyboard", lambda:
                 (args.output_dir / "keyboard.json").write_text(json.dumps({"runId": run_id,
                     "device": DEVICE, "events": events}, indent=2) + "\n", encoding="utf-8"))
-            for suffix in ("result", "focus", "failure", "focus-timeout"):
+            preimage = None
+            for suffix in ("result", "focus", "failure", "focus-timeout", "preimage", "guard", "events"):
                 raw = attempt(cleanup_errors, f"read {suffix}", lambda: adb("exec-out", "run-as", PACKAGE,
                     "cat", f"files/qa03-{run_id}-{suffix}.json", missing_ok=True))
                 if not raw:
@@ -213,10 +502,39 @@ def main():
                 attempt(cleanup_errors, f"write {suffix}", lambda:
                     (args.output_dir / (suffix + ".json")).write_text(json.dumps(result, indent=2,
                         ensure_ascii=False) + "\n", encoding="utf-8"))
+                if suffix == "preimage":
+                    preimage = result
+                if suffix == "guard" and args.phase in COMPACT_PHASES and not completion["forcedStopFallback"]:
+                    completion["restorationStatus"] = "verified_native_guard" if restoration_verified(result,preimage,run_id) else "unverified_native_guard"
+            if args.phase in COMPACT_PHASES:
+                originals = args.output_dir / "originals"
+                attempt(cleanup_errors, "create originals folder", lambda: originals.mkdir(exist_ok=False))
+                for name in compact_original_names(args.phase) + ["failure"]:
+                    raw = attempt(cleanup_errors, f"read original {name}", lambda: adb("exec-out", "run-as", PACKAGE,
+                        "cat", f"files/qa-compact-talkback/{run_id}/{name}.png", missing_ok=True))
+                    if raw:
+                        try:
+                            validate_png(raw)
+                        except ValueError as error:
+                            cleanup_errors.append(f"original {name}: {error}")
+                            attempt(cleanup_errors,f"retain invalid original {name}",lambda: (originals / f"{name}.invalid.bin").write_bytes(raw))
+                        else:
+                            attempt(cleanup_errors, f"write original {name}", lambda: (originals / f"{name}.png").write_bytes(raw))
+            if args.phase == "compact-privacy":
+                trees = args.output_dir / "trees"
+                attempt(cleanup_errors, "create native privacy tree folder", lambda: trees.mkdir(exist_ok=False))
+                for name in [f"{language}-{theme}-{stage}" for language in ("en","ar") for theme in ("dark","light") for stage in ("home","add-gate","voice")]:
+                    raw = attempt(cleanup_errors, f"read native tree {name}", lambda: adb("exec-out", "run-as", PACKAGE,
+                        "cat", f"files/qa-compact-talkback/{run_id}/{name}-tree.json", missing_ok=True))
+                    if raw:
+                        attempt(cleanup_errors, f"retain native tree {name}", lambda: (trees / f"{name}.json").write_bytes(raw))
             attempt(cleanup_errors, "write controller", lambda:
                 (args.output_dir / "controller.json").write_text(json.dumps({
                     "primaryFailure": str(primary) if primary else None,
-                    "primaryNotes": getattr(primary, "__notes__", []), "cleanupFailures": cleanup_errors
+                    "primaryNotes": getattr(primary, "__notes__", []), "cleanupFailures": cleanup_errors,
+                    "pendingRequest":pending_request,"previousAcknowledgedSequence":previous,"serial":SERIAL,"phase":args.phase,
+                    "adbServerSocket":(ADB_ENV or os.environ).get("ADB_SERVER_SOCKET","default"),"serverLifecycleOwnedByController":False,
+                    **completion
                 }, indent=2) + "\n", encoding="utf-8"))
     if primary is not None:
         raise primary
@@ -224,9 +542,37 @@ def main():
         raise RuntimeError("Cleanup failed: " + "; ".join(cleanup_errors))
     content = (args.output_dir / "instrumentation.txt").read_text(encoding="utf-8")
     assert "OK (1 test)" in content, "TalkBack runner did not complete successfully"
+    assert not completion["forcedStopFallback"], "Forced-stop restoration remains unverified"
     result = json.loads((args.output_dir / "result.json").read_text(encoding="utf-8"))
     assert {(r["language"], r["theme"]) for r in result} == {
         (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
+    if args.phase == "compact-privacy":
+        assert completion["restorationStatus"] == "verified_native_guard", "Authentic wallet restoration was not verified"
+        assert privacy_results_valid(result), "Privacy reader controls or state evidence was incomplete"
+        guard = json.loads((args.output_dir / "guard.json").read_text(encoding="utf-8"))
+        assert guard.get("rawRowsUnchanged") is True, "Exact original raw rows were not restored"
+        for name in compact_original_names(args.phase):
+            validate_png((args.output_dir / "originals" / f"{name}.png").read_bytes())
+        for name in [f"{language}-{theme}-{stage}" for language in ("en","ar") for theme in ("dark","light") for stage in ("home","add-gate","voice")]:
+            tree = json.loads((args.output_dir / "trees" / f"{name}.json").read_text(encoding="utf-8"))
+            assert tree.get("flagSecure") is True and tree.get("nodes"), "Hidden native tree/secure receipt missing"
+            assert all(node.get("editable") is False for node in tree["nodes"]), "Editable financial/source widget in hidden native tree"
+        kernel = (args.output_dir / "kernel-events.txt").read_text(encoding="utf-8")
+        assert "KEY_LEFTALT" in kernel and "KEY_ENTER" in kernel and "EV_KEY" in kernel, "Real kernel key trace is missing"
+        print("TalkBack privacy toggle, masked trees, Add gate cancellation/focus and unactivated voice controls passed in four modes; exact wallet restored")
+        return
+    if args.phase == "compact":
+        assert completion["restorationStatus"] == "verified_native_guard", "Authentic wallet restoration was not verified"
+        assert len(result) == 4 and all(r["readerEnabled"] and r["titleRead"] and r["namedFieldRead"]
+            and r["autoFocusedInput"]["inputFocused"] and r["saveReachedWithoutActivation"] and r["cancelActivatedByKeyboard"]
+            and r["originFocusRestored"] and r["walletUnchanged"] and r["focusMoves"] > 0 for r in result)
+        for language in ("en","ar"):
+            for theme in ("dark","light"):
+                validate_png((args.output_dir / "originals" / f"{language}-{theme}-save.png").read_bytes())
+        kernel = (args.output_dir / "kernel-events.txt").read_text(encoding="utf-8")
+        assert "KEY_LEFTALT" in kernel and "KEY_ENTER" in kernel and "EV_KEY" in kernel, "Real kernel key trace is missing"
+        print("TalkBack compact capture named controls, Save traversal, Cancel and origin focus passed in four modes; exact wallet restored")
+        return
     if args.phase == "first-launch":
         assert len(result) == 4 and all(r["choicesToggledAndSkipped"] and r["settingsGuidanceRead"] and r["focusMoves"] > 0 for r in result)
         print("TalkBack first-launch choices, keyboard skip and Settings guidance passed in all four modes")

@@ -1,0 +1,16 @@
+appId: com.saldovault.app
+name: Switch the synthetic capture fixture to English through Settings
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: الإعدادات
+- scrollUntilVisible:
+    element: اللغة
+    direction: DOWN
+- tapOn: اللغة
+- tapOn: English
+- assertVisible: Settings
+- back
+- assertVisible: SaldoVault

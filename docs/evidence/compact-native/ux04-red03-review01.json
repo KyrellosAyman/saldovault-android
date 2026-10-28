@@ -1,0 +1,90 @@
+{
+  "createdUtc": "2026-10-28T00:18:24.369369+00:00",
+  "scope": "Independent read-only source review of privacy effect/pending-write test and UX04 red03 baseline. Only this review JSON written; no build or emulator execution.",
+  "privacySourceDecision": "Keyed DisposableEffect resolves identified precommit busy-recomposition flag-clear race. Removed onStart async flag writer resolves stale resume-snapshot race. No further source issue found in this focused correction. Actual red/green execution remains pending.",
+  "pendingWriteOracle": "Test establishes hide=false/privacyScreen=false, launches real Activity, holds Room transaction until held signal, activates Hide, waits actual VaultModel.busy=true, drains UI, requires observed hide=false and FLAG_SECURE while write is blocked. Finally always completes release and joins holder; outerAfter closes Activity and restores authentic metadata/fingerprint. This exercises the old failure timing rather than merely asserting the new key configuration.",
+  "sourcePins": [
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "sha256": "6066e3c82a3cd39021247c753b4576dae013df76e39799c395cda36288516cc1"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "sha256": "6619cd52b8e633089fcd8c8046d180fcc007f554a36f1bcd428dcc71a908815b"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/AmountPrivacyPhase.kt",
+      "sha256": "1e33789c8dc44d04936c40fef175cc6893cfade409d80f5fdd1595f7eaa1b15e"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/LedgerViewsPhase.kt",
+      "sha256": "a81ceba394dc47383412f9b22f59055cf20da164c2421c7890e8d148e6f4336b"
+    }
+  ],
+  "red03Outcome": {
+    "expectedMethods": 4,
+    "completedMethods": 4,
+    "passed": 0,
+    "failed": 4,
+    "runnerSeconds": 16.12,
+    "status": "baseline_failures_established",
+    "distinctGaps": [
+      {
+        "id": "weekly-record-drill",
+        "methods": [
+          "weeklyHasExactNativeRecordDrill",
+          "datedPresentationKeepsExactRowsAndReversalSearchAcrossFiveViews"
+        ],
+        "observed": "Weekly aggregate has no exact transaction card/drill. Dated matrix first Daily pass produced daily.png, then fails at Weekly; do not classify Daily itself as the failed stage."
+      },
+      {
+        "id": "total-matching-records",
+        "method": "totalKeepsCurrentWealthAndMatchingRecords",
+        "observed": "Total shows87.5EGPcurrentwealth but no matching entry cards."
+      },
+      {
+        "id": "monthly-filtered-summary",
+        "method": "monthlySearchExcludesUnmatchedExpense",
+        "observed": "Unmatched search produces empty entry results but summary remains12.5EGPexpense/-12.5EGPnet rather than0."
+      }
+    ]
+  },
+  "walletGuards": {
+    "allFourExact": true,
+    "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "scope": "Each guard walletUnchanged=true and before=after=its before.json fingerprint. Each actual before export contains the same2entry wallet. Dated visual data is a separate in-memory presentation and was never posted."
+  },
+  "originals": [
+    {
+      "path": "docs/evidence/compact-native/ux04-ledger-red03/dated-matrix/daily.png",
+      "sha256": "f7a803ab70f726daa6438b5fe914f333227c299c3a8f8770377a3d0c203d9178"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-ledger-red03/monthly-search/excluded-search.png",
+      "sha256": "8bb93130cc82f16cefb57672a928a1113fda266e2472cb87a899ef8c27880350"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-ledger-red03/weekly-drill/before-drill.png",
+      "sha256": "691ab7204b38add898654701da2bb5bdc2898d5be9f53d1d5c269560f2a2b644"
+    },
+    {
+      "path": "docs/evidence/compact-native/ux04-ledger-red03/total-records/total.png",
+      "sha256": "c47e5b5e1fd49c860099ccff7a5f7ef2993c411a378162992f75bde39ab082ea"
+    }
+  ],
+  "manifest": {
+    "path": "docs/evidence/compact-native/ux04-ledger-red03-files.json",
+    "sha256": "3e70edcc121dee7ea7a74a614d99543d87c35cf20890e38eb6dc7fb7abe1778f",
+    "all13HashesVerified": true
+  },
+  "visualLimits": [
+    "Dated-matrix daily.png is a standalone ComponentActivity in-memory presentation; its mixed light canvas/dark surfaces are fixture appearance, not native actual-product theme acceptance.",
+    "Other three originals show actual product routes at their recorded pre-fix scope.",
+    "Four failed methods establish three distinct gaps, with Weekly shared by two methods."
+  ],
+  "noNewAcceptance": [
+    "No fixedLedgerViews green result claimed.",
+    "No native privacy green/font/Recents result claimed.",
+    "No wholeUX04/F01/release or human study claimed."
+  ]
+}

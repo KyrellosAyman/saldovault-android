@@ -49,6 +49,7 @@ class VaultRepository(val db:VaultDatabase) {
     suspend fun metadata(kinds:List<String>)=VaultState(dao.accounts(),emptyList(),dao.documentsOfKinds(kinds))
     suspend fun setting(id:String,value:String) {
         if(id in setOf("homeTimezone","backupZone"))java.time.ZoneId.of(value)
+        require(id!="hideAmounts"||value in listOf("true","false"))
         dao.document(DocumentRow("setting:$id","setting",value))
     }
     suspend fun possiblePayments(account:String,amount:Money,kind:EntryKind,at:Instant)=RecordMatcher.possible(dao.activePayments(account,kind.name,at.minusSeconds(86400).toEpochMilli(),at.plusSeconds(86400).toEpochMilli()).map { it.domain() },account,amount,kind,at)
@@ -208,6 +209,7 @@ class VaultRepository(val db:VaultDatabase) {
         }.map { it.id }.toSet()
         require(restored.setting("currency","EGP") in Currency.entries.map { it.name }&&restored.setting("language","en") in listOf("en","ar")&&restored.setting("theme","dark") in listOf("dark","light","system"))
         restored.homeZone();java.time.ZoneId.of(restored.setting("backupZone","Africa/Cairo"))
+        require(restored.setting("hideAmounts","false") in listOf("true","false"))
         docs.forEach { row->require(row.id.isNotBlank()&&row.kind.isNotBlank());when(row.kind){
             "fx"->JsonCodec.readFx(JSONObject(row.payload))
             "instrument"->{val instrument=JsonCodec.readInstrument(JSONObject(row.payload));instrument.validate(requireNotNull(map[instrument.accountId]))}

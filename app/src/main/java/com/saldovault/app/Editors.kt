@@ -11,6 +11,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.cancel
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -90,7 +92,8 @@ import java.util.UUID
 @Composable fun CaptureEditor(model:VaultModel,onSaved:()->Unit,close:()->Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     val captureKey=rememberSaveable { UUID.randomUUID().toString() }
-    Editor(tr("Tell your day","احكِ يومك"),close,{model.execute(onSuccess=onSaved) { require(text.isNotBlank());CaptureService(model.repo).ingest(text,"manual-text:"+captureKey) }}) { Field(tr("Arabic + English","عربي + English"),text,{text=it},lines=3);Caption(tr("Review details before posting.","راجع التفاصيل قبل الحفظ.")) }
+    val captureFocus=remember { FocusRequester() }
+    Editor(tr("Tell your day","احكِ يومك"),close,{model.execute(onSuccess=onSaved) { require(text.isNotBlank());CaptureService(model.repo).ingest(text,"manual-text:"+captureKey) }}) { Box(Modifier.focusRequester(captureFocus)){Field(tr("Arabic + English","عربي + English"),text,{text=it},lines=3)};LaunchedEffect(Unit){captureFocus.requestFocus()};Caption(tr("Review details before posting.","راجع التفاصيل قبل الحفظ.")) }
 }
 @Composable fun ReviewPage(s:VaultState,model:VaultModel) {
     if(s.docs("candidate").isEmpty())Caption(tr("All caught up. No entries waiting for review.","تمت المراجعة. لا توجد معاملات معلقة."))

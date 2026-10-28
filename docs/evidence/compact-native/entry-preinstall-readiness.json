@@ -1,0 +1,66 @@
+{
+  "at": "2026-10-27T21:02:02.570048+00:00",
+  "serial": "emulator-18710",
+  "checks": [
+    {
+      "args": [
+        "emu",
+        "avd",
+        "name"
+      ],
+      "exit": 0,
+      "stdout": "SaldoVault_CompactEntry_API36\n\nOK",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "exit": 0,
+      "stdout": "1",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "shell",
+        "pm",
+        "path",
+        "android"
+      ],
+      "exit": 0,
+      "stdout": "package:/system/framework/framework-res.apk",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "shell",
+        "pidof",
+        "system_server"
+      ],
+      "exit": 0,
+      "stdout": "1797",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "shell",
+        "df",
+        "-k",
+        "/data"
+      ],
+      "exit": 0,
+      "stdout": "Filesystem       1K-blocks   Used Available Use% Mounted on\n/dev/block/dm-55   6082144 980868   4959064  17% /data/user/0",
+      "stderr": ""
+    }
+  ],
+  "entry-preinstall-crash.txt": {
+    "sha256": "a5e94cacca086167a80d3ebd6c2fc388468904432cb0cf0a3ac4dd99d2ca9cd0",
+    "bytes": 29644
+  },
+  "entry-preinstall-events.txt": {
+    "sha256": "b788f615d3c36c4f249568436873e04d22634f9986226a8af4d5a6634797e40c",
+    "bytes": 601484
+  }
+}

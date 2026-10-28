@@ -49,12 +49,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 </main></div>
 <script type="application/json" id="feature-data">{
   "schema": 1,
-  "updatedAt": "2026-10-27T19:41:55+03:00",
+  "updatedAt": "2026-10-27T23:21:28.613005+00:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "Development25 candidate: UX-F08 verified; UX-01 remains open",
-  "currentTicket": "UX-01",
+  "working": "F01 / UX-03: actual reader traversal; automated targets and light/dark keyboard checks pass",
+  "currentTicket": "UX-04",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "English manual-first9413ms passes with all optional permissions denied, native10000opening/1250expense and8750balance. Actual cold GUI10s and independent full-fingerprint readback pass; no post-trial ANR/watchdog event or app crash in captured buffers. Fresh Arabic trial remains. Review-only counted purchase/cancel/reversal checks are being packaged on this preserved English fixture; capture/typing are explicitly outside its3-action comparison.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
     "UX-F04 has bounded first-launch design acceptance: language choice, individual optional access and nearby retry guidance.21 successful native invocations,2 actual setup/cold GUI flows,8 final TalkBack keyboard modes and exact1234minorEUR opening/seed preservation pass.206 JVM tests;lint0errors15warnings. The exact shell UI-dump crash and other failed controls stay retained; physical/signed/full lifecycle and final gates remain open. This requested feature is finished within that scope; UX-01 retains its prior selection.",
     "Earlier checkpoint: UX-F06 ledger design now has bounded debug emulator acceptance. Final financial110.415/115.314s and deep TalkBack133.889/151.534s pass across four modes at normal/200%, with retained-history recovery,320dp/landscape140% and20 inspected originals.205 JVM reports;lint0errors24warnings. Earlier failures and all independent gates remain. UX-01 returns as the selected unfinished ticket.",
@@ -939,7 +940,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-01",
           "title": "Audit every page and dialog in the native APK",
-          "status": "active",
+          "status": "review",
           "accept": [
             "Capture English/Arabic, dark/light and normal/enlarged fonts for every page and dialog, including selected, disabled, empty, loading and error states.",
             "Fix clipping, excessive spacing, duplicate headings and contrast problems without shrinking text or disabling font scaling."
@@ -1286,21 +1287,27 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/ux01-editors/accounts-visual399.json",
             "docs/evidence/ux01-editors/accounts-static387.json",
             "docs/evidence/ux01-editors/accounts-postflight398b.json",
-            ".maestro/ux01-accounts-design.yaml"
+            ".maestro/ux01-accounts-design.yaml",
+            "docs/COMPACT_NATIVE_NAVIGATION.md"
           ],
-          "note": "UX-E27 Statistics remains unfinished. Candidate418 native419/420 and normal Maestro421 pass their bounded checks. Enlarged422 records a system_server watchdog; retry429 loses the emulator connection. Clean enlarged-runtime acceptance and cause remain unresolved, including earlier306 ANR. Accounts E26 keeps its exact387/389 acceptance399. The 26 October register review adds a design pass for every feature; it creates no new native acceptance. Work stops after the requested register review.",
+          "note": "Statistics interrupted enlarged recovery and route inventory are recorded. Shared typography/editor audit and21 remaining feature design passes are now explicitly authorized in this run. F02/F03 already have active separate owners; integrate their verified work while preserving branch isolation. No internal prerequisite is relabelled as an external blocker.",
           "steps": [
             {
               "id": "UX-01.1",
-              "status": "queued",
+              "status": "verified",
               "check": "UX-E27: finish Statistics interrupted 200% journey and independent runtime postflight; retain watchdog failures",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/compact-native/statistics-large.json",
+                "docs/evidence/compact-native/maestro-statistics-large/result.xml"
+              ]
             },
             {
               "id": "UX-01.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Inventory every native route/dialog and assign it to its feature's design ticket; record missing states",
-              "evidence": []
+              "evidence": [
+                "docs/COMPACT_NATIVE_NAVIGATION.md"
+              ]
             },
             {
               "id": "UX-01.3",
@@ -1310,16 +1317,18 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             },
             {
               "id": "UX-01.4",
-              "status": "queued",
+              "status": "review",
               "check": "Close the whole-screen audit only after each feature design ticket and the language/accessibility matrix have current evidence",
-              "evidence": []
+              "evidence": [
+                "docs/COMPACT_NATIVE_NAVIGATION.md"
+              ]
             }
           ]
         },
         {
           "id": "UX-02",
           "title": "Verify navigation, return routes and recreation",
-          "status": "finding",
+          "status": "verified",
           "accept": [
             "Bottom labels remain centered under their own icons; Settings returns to the original tab after Back, rotation and recreation.",
             "Back, external activities and cold launch preserve appropriate state without stale feedback."
@@ -1357,64 +1366,189 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/ux02-keyboard/ui-preflight-current-02.json",
             "docs/evidence/ux02-keyboard/review-current-02.json",
             "docs/evidence/ux02-keyboard/result-current-02.json",
-            "docs/evidence/ux02-keyboard/metadata-refusal-current-02.json"
+            "docs/evidence/ux02-keyboard/metadata-refusal-current-02.json",
+            "docs/COMPACT_NATIVE_NAVIGATION.md",
+            "docs/evidence/compact-native/navigation-red.json",
+            "docs/evidence/compact-native/navigation-identities.json",
+            "app/src/androidTest/java/com/saldovault/app/NavigationStatePhase.kt",
+            "docs/evidence/compact-native/navigation-green-same-test.json",
+            "docs/evidence/compact-native/navigation-normal.json",
+            "docs/evidence/compact-native/navigation-geometry-keyboard-large.json",
+            "docs/evidence/compact-native/gui-en-large02/result.xml",
+            "docs/evidence/compact-native/gui-en-large02/verify.json",
+            "docs/evidence/compact-native/gui-en-large01/failure-review.json",
+            "docs/evidence/compact-native/gui-ar-large02/failure-review.json",
+            ".maestro/compact-navigation-external.yaml",
+            "docs/evidence/compact-native/gui-ar-large03/result.xml",
+            "docs/evidence/compact-native/gui-ar-large03/verify.json",
+            "docs/evidence/compact-native/navigation-rotation-normal.json",
+            "docs/evidence/compact-native/navigation-large-external.json",
+            "docs/evidence/compact-native/navigation-enlarged-installed.json",
+            "docs/evidence/compact-native/provider-image-identity.json",
+            "docs/evidence/compact-native/external-visual-review.json",
+            "docs/evidence/compact-native/navigation-rotation-return.json",
+            "docs/evidence/compact-native/navigation-rotation-large.json",
+            "docs/evidence/compact-native/navigation-final-postflight.json",
+            "docs/evidence/compact-native/navigation-final-identities.json",
+            "docs/evidence/compact-native/navigation-month-large.json",
+            "docs/evidence/compact-native/navigation-acceptance.json",
+            "docs/evidence/compact-native/navigation-month-visible-large.json",
+            "docs/evidence/compact-native/navigation-month-visible-normal.json",
+            "docs/evidence/compact-native/navigation-photo-normal.json",
+            "docs/evidence/compact-native/navigation-visual-source-review.json"
           ],
-          "note": "Original development21 financial120s waitForIme(true) failure remains unexplained. Unchanged standalone1/1; diagnostic-only build38s, compact context10/10, external-return3/3,140% keyboard1/1 and bilingual Maestro1/1 in143s pass; all6 current Maestro images inspected. Production APKs unchanged; source review no P1/P2. Hardware-keyboard preference0 did not hide IME; restored1, so capture branch remains unexercised. No app correction or closure claimed. CurrentB2/SEC02B replay:exactcompact10/10 in261.693s thenexternal3/3 in104.674s;140%1/1 in67.683s,font1.0 restored;unchangedMaestro1/1 in149s and14 current originals inspected. All4APKfiles unchanged,no source/assertion/timeout change. Independent evidence review no scopedP1/P2. No newfailure-only files; originaltimeout and unexercised capturebranch stayopen. Root-read preparationrefusals separate; no stale input/repeatedmutation.",
+          "note": "15 qualified native cases plus bilingual actual archive/CSV/PDF/cold journeys pass. The independent prior-month and visible-target oracles pass at100%/200%; both Arabic offscreen controls are proven before scrolling. Exact wallet restoration, original-image review and runtime postflight pass. Retain failed controls and separate shared reader/chevron, old IME/system and external release gates.",
           "steps": [
             {
               "id": "UX-02.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Open Settings from each main tab, Back and recreate; assert the original tab and filters",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/compact-native/navigation-month-visible-large.json",
+                "docs/evidence/compact-native/navigation-month-visible-normal.json",
+                "docs/evidence/compact-native/navigation-rotation-return.json",
+                "docs/evidence/compact-native/navigation-rotation-large.json",
+                "docs/evidence/compact-native/navigation-normal.json",
+                "docs/evidence/compact-native/navigation-large-external.json"
+              ]
             },
             {
               "id": "UX-02.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Cancel and return from each external activity; assert no stale banner, lost draft or wrong route",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/compact-native/navigation-normal.json",
+                "docs/evidence/compact-native/navigation-large-external.json",
+                "docs/evidence/compact-native/gui-en-large02/result.xml",
+                "docs/evidence/compact-native/gui-ar-large03/result.xml",
+                "docs/evidence/compact-native/gui-en-large02/verify.json",
+                "docs/evidence/compact-native/gui-ar-large03/verify.json",
+                "docs/evidence/compact-native/navigation-photo-normal.json"
+              ]
             },
             {
               "id": "UX-02.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Measure icon/label centering in EN/AR at normal and 200% fonts",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/compact-native/navigation-rotation-normal.json",
+                "docs/evidence/compact-native/navigation-geometry-keyboard-large.json"
+              ]
             }
-          ]
+          ],
+          "scope": "UX-02 bounded API36 x86_64 debug emulator; English/Arabic app modes, dark/light,100%/200% text. Settings origins, route filters, recreation/rotation, available local archive/CSV/photo/print surfaces and cold launch."
         },
         {
           "id": "UX-03",
           "title": "Measure simple manual and reviewed capture journeys",
-          "status": "queued",
+          "status": "blocked",
           "accept": [
             "Measure first entry without permissions against the 60-second target and a common reviewed purchase against the three-tap target.",
             "Use targeted missing-field choices, clear undo and visible alternatives to gestures; record formative EN/AR usability results."
           ],
-          "note": "The specification's usability targets are not measured results.",
+          "note": "Automated API36 scope passes current first entry6.516s EN/7.593s AR, denied optional permissions, exact cold readbacks, three OS-routed purchase actions, visible reversal and normal/200% keyboard geometry. Actual TalkBack reader03 passes all4 EN/AR dark/light modes with native button roles and exact wallet restoration. The approved page33 real-user EN/AR study with90% unassisted completion requires real participants; no such study result is available. Earlier controller failures/local-touch counts/malformed screenshots remain failed or unqualified.",
           "steps": [
             {
               "id": "UX-03.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Measure fresh manual-first setup with optional permissions denied; target first record within 60 seconds",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/compact-native/manual-current-en01/measurement.json",
+                "docs/evidence/compact-native/manual-current-ar01/measurement.json",
+                "docs/evidence/compact-native/manual-current-en-cold-readback.json",
+                "docs/evidence/compact-native/manual-current-ar-cold-readback.json"
+              ]
             },
             {
               "id": "UX-03.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Measure a known purchase with remembered account/category; target three deliberate actions, preserve explicit confirmation",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/compact-native/full-physical-en01/observation.json",
+                "docs/evidence/compact-native/full-physical-ar01/observation.json",
+                "docs/evidence/compact-native/ux03-os-review01.json"
+              ]
             },
             {
               "id": "UX-03.3",
-              "status": "queued",
+              "status": "blocked",
               "check": "Exercise missing fields, cancel and undo; record EN/AR usability observations and remaining friction",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/compact-native/review-en-edges01.json",
+                "docs/evidence/compact-native/review-ar-edges01.json",
+                "docs/evidence/compact-native/reader-compact03/result.json",
+                "docs/evidence/compact-native/reader-compact03/guard.json",
+                "docs/UX03_CAPTURE_JOURNEYS.md"
+              ]
             }
+          ],
+          "evidence": [
+            "app/src/androidTest/java/com/saldovault/app/ManualFirstJourneyPhase.kt",
+            "docs/evidence/compact-native/manual-first-en01.json",
+            "docs/evidence/compact-native/manual-first-en01/measurement.json",
+            "docs/evidence/compact-native/entry-preinstall-readiness.json",
+            "docs/evidence/compact-native/manual-first-en-cold-readback.json",
+            "docs/evidence/compact-native/manual-first-en01/cold-readback.json",
+            "docs/evidence/compact-native/manual-en-cold01/result.xml",
+            "docs/evidence/compact-native/manual-first-en-postflight.json",
+            "docs/evidence/compact-native/manual-first-ar02.json",
+            "docs/evidence/compact-native/manual-first-ar01/measurement.json",
+            "docs/evidence/compact-native/manual-ar-cold01/result.xml",
+            "docs/evidence/compact-native/manual-first-ar-cold-readback.json",
+            "docs/evidence/compact-native/review-en01.json",
+            "docs/evidence/compact-native/review-en01/observation.json",
+            "docs/evidence/compact-native/review-en-edges01.json",
+            "docs/evidence/compact-native/review-ar-prepare01.json",
+            "docs/evidence/compact-native/review-ar02.json",
+            "docs/evidence/compact-native/review-ar-edges01.json",
+            "docs/evidence/compact-native/full-typed-ar01/observation.json",
+            "docs/evidence/compact-native/ux03-independent-review.json",
+            "docs/evidence/compact-native/lunch-date-red.xml",
+            "docs/evidence/compact-native/lunch-conjunction-red.xml",
+            "docs/evidence/compact-native/capture-focus-red01.json",
+            "docs/UX03_CAPTURE_JOURNEYS.md",
+            "docs/evidence/compact-native/full-typed-en-green01.json",
+            "docs/evidence/compact-native/full-typed-ar-green01.json",
+            "docs/evidence/compact-native/full-typed-green-pins01.json",
+            "docs/evidence/compact-native/fast-capture-product-pins01.json",
+            "docs/evidence/compact-native/capture-focus-green01.json",
+            "docs/evidence/compact-native/lunch-conjunction-green.xml",
+            "docs/evidence/compact-native/ux03-midflight-runtime.json",
+            "docs/evidence/compact-native/ux03-native-routing-finding.json",
+            "docs/evidence/compact-native/native-ime-probe01.json",
+            "docs/evidence/compact-native/native-ime-probe01/geometry.json",
+            "docs/evidence/compact-native/native-typed-probe-ar01.json",
+            "docs/evidence/compact-native/native-back-ar01.json",
+            "docs/evidence/compact-native/full-physical-ar01.json",
+            "docs/evidence/compact-native/full-physical-ar01/observation.json",
+            "docs/evidence/compact-native/manual-current-en01/measurement.json",
+            "docs/evidence/compact-native/manual-current-en-cold-readback.json",
+            "docs/evidence/compact-native/full-physical-en01.json",
+            "docs/evidence/compact-native/full-physical-en01/observation.json",
+            "docs/evidence/compact-native/ux03-os-review01.json",
+            "docs/evidence/compact-native/physical-routing-pins01.json",
+            "docs/evidence/compact-native/native-light-matrix01.json",
+            "docs/evidence/compact-native/native-light-pins01.json",
+            "docs/evidence/compact-native/ux03-reader-controller-review01.json",
+            "docs/evidence/compact-native/ux03-final-runtime.json",
+            "docs/evidence/compact-native/capture-checkpoint01.json",
+            "docs/evidence/compact-native/reader-partial01.json",
+            "docs/evidence/compact-native/reader-compact01/controller.json",
+            "docs/evidence/compact-native/reader-compact01/guard.json",
+            "docs/evidence/compact-native/reader-compact03/result.json",
+            "docs/evidence/compact-native/reader-compact03/controller.json",
+            "docs/evidence/compact-native/reader-compact03/guard.json",
+            "docs/evidence/compact-native/reader-batched-pins03.json",
+            "docs/evidence/compact-native/reader-environment-restored03.json",
+            "docs/evidence/compact-native/ux03-reader-partial-review01.json",
+            "docs/evidence/compact-native/ux03-reader-acceptance03.json",
+            "docs/evidence/compact-native/ux03-automated-acceptance01.json"
           ]
         },
         {
           "id": "UX-04",
           "title": "Check ledger period views, search and hidden amounts",
-          "status": "review",
+          "status": "active",
           "accept": [
             "Daily/calendar/weekly/monthly/total views, search, account/date/tag filters and empty periods show exact native records.",
             "Long names and large amounts wrap; hiding amounts also covers previews and relevant notifications."
@@ -1422,22 +1556,44 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-04.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Compare Daily/Calendar/Weekly/Monthly/Total against one dated synthetic ledger",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/compact-native/ux04-ledger-functional06.json",
+                "docs/evidence/compact-native/ux04-ledger-green06.json",
+                "docs/evidence/compact-native/ux04-ledger-green06-files.json"
+              ]
             },
             {
               "id": "UX-04.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Combine search, account/date/tag filters and navigate away/back; assert exact records and retained scope",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/compact-native/ux04-ledger-functional06.json",
+                "docs/evidence/compact-native/ux04-ledger-green06.json",
+                "docs/evidence/compact-native/ux04-ledger-green06-files.json"
+              ]
             },
             {
               "id": "UX-04.3",
-              "status": "queued",
+              "status": "active",
               "check": "Exercise long labels, large/negative amounts and hidden-amount mode including recent tasks and notifications",
               "evidence": []
             }
+          ],
+          "note": "Build06 passes163core+51app JVM tests. Native functional7/8 passes, including all five dated views, combined filters and actual nonblank-tag scope retention with8exact full-wallet guards. The large-negative text-layout case fails despite a complete-looking original; granular diagnostics are pending. Held-write protection reproduces on old effect3.834s and passes keyed effect3.496s. Privacy/notification/voice controls and remaining font/theme/language matrices stay open.",
+          "evidence": [
+            "docs/UX04_LEDGER_VIEWS.md",
+            "docs/evidence/compact-native/ux04-ledger-red03.json",
+            "docs/evidence/compact-native/ux04-ledger-red-pins03.json",
+            "docs/evidence/compact-native/ux04-ledger-red03-files.json",
+            "docs/evidence/compact-native/ux04-privacy-red01.log",
+            "docs/evidence/compact-native/ux04-ledger-functional06.json",
+            "docs/evidence/compact-native/ux04-core05.json",
+            "docs/evidence/compact-native/ux04-race-red05.json",
+            "docs/evidence/compact-native/ux04-race-green06.json",
+            "docs/evidence/compact-native/ux04-voice-privacy-source-review01.json",
+            "docs/evidence/compact-native/amount-visibility-contrast-red06.json"
           ]
         },
         {

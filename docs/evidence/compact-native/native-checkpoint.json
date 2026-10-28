@@ -1,0 +1,172 @@
+{
+  "at": "2026-10-27T20:03:41.499576+00:00",
+  "productSha256": "d74cd3c657dc26c31891e2834f21adc42a6ec20f88fb2a00b8cecc6e1694bef2",
+  "checks": [
+    {
+      "path": "navigation-green-same-test.json",
+      "result": {
+        "log": "docs\\evidence\\compact-native\\navigation-green-same-test.log",
+        "expected": 1,
+        "completed_cases": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runner_completed": true,
+        "all_passed": true,
+        "cases": [
+          {
+            "test": "com.saldovault.app.NavigationStatePhase#recordsScopeSurvivesSettingsRecreationAndTabReturn",
+            "status_code": 0,
+            "passed": true
+          }
+        ],
+        "release_authorized": false
+      }
+    },
+    {
+      "path": "navigation-normal.json",
+      "result": {
+        "log": "docs\\evidence\\compact-native\\navigation-normal.log",
+        "expected": 3,
+        "completed_cases": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "runner_completed": true,
+        "all_passed": true,
+        "cases": [
+          {
+            "test": "com.saldovault.app.NavigationStatePhase#statisticsFiltersSurviveSettingsAndEveryTab",
+            "status_code": 0,
+            "passed": true
+          },
+          {
+            "test": "com.saldovault.app.NavigationStatePhase#actualCsvPickerCancellationPreservesBackupDraft",
+            "status_code": 0,
+            "passed": true
+          },
+          {
+            "test": "com.saldovault.app.NavigationStatePhase#selectedCalendarDaySurvivesTabReturnAndRecreation",
+            "status_code": 0,
+            "passed": true
+          }
+        ],
+        "release_authorized": false
+      }
+    },
+    {
+      "path": "navigation-large-external.json",
+      "result": {
+        "log": "docs\\evidence\\compact-native\\navigation-large-external.log",
+        "expected": 4,
+        "completed_cases": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "runner_completed": true,
+        "all_passed": true,
+        "cases": [
+          {
+            "test": "com.saldovault.app.NavigationStatePhase#statisticsFiltersSurviveSettingsAndEveryTab",
+            "status_code": 0,
+            "passed": true
+          },
+          {
+            "test": "com.saldovault.app.NavigationStatePhase#actualCsvPickerCancellationPreservesBackupDraft",
+            "status_code": 0,
+            "passed": true
+          },
+          {
+            "test": "com.saldovault.app.NavigationStatePhase#selectedCalendarDaySurvivesTabReturnAndRecreation",
+            "status_code": 0,
+            "passed": true
+          },
+          {
+            "test": "com.saldovault.app.EntryEditorSurveyPhase#categoryPhotoPickerCancellationPreservesDraft",
+            "status_code": 0,
+            "passed": true
+          }
+        ],
+        "release_authorized": false
+      }
+    },
+    {
+      "path": "navigation-geometry-keyboard-large.json",
+      "result": {
+        "log": "docs\\evidence\\compact-native\\navigation-geometry-keyboard-large.log",
+        "expected": 2,
+        "completed_cases": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "runner_completed": true,
+        "all_passed": true,
+        "cases": [
+          {
+            "test": "com.saldovault.app.LedgerActionLayoutTest#navigationLabelsRemainReadableInFourModes",
+            "status_code": 0,
+            "passed": true
+          },
+          {
+            "test": "com.saldovault.app.ExternalActivityStateTest#keyboardKeepsNavigationAndRestoreActionReachableInAllFourModes",
+            "status_code": 0,
+            "passed": true
+          }
+        ],
+        "release_authorized": false
+      }
+    },
+    {
+      "path": "navigation-rotation-normal.json",
+      "result": {
+        "log": "docs\\evidence\\compact-native\\navigation-rotation-normal.log",
+        "expected": 2,
+        "completed_cases": 2,
+        "passed": 1,
+        "failed": 1,
+        "skipped": 0,
+        "runner_completed": true,
+        "all_passed": false,
+        "cases": [
+          {
+            "test": "com.saldovault.app.NavigationStatePhase#rotationKeepsSettingsOriginAndSelectedScopes",
+            "status_code": -2,
+            "passed": false
+          },
+          {
+            "test": "com.saldovault.app.LedgerActionLayoutTest#navigationLabelsRemainReadableInFourModes",
+            "status_code": 0,
+            "passed": true
+          }
+        ],
+        "release_authorized": false
+      }
+    },
+    {
+      "path": "navigation-rotation-observed.json",
+      "result": {
+        "log": "docs\\evidence\\compact-native\\navigation-rotation-observed.log",
+        "expected": 1,
+        "completed_cases": 1,
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "runner_completed": true,
+        "all_passed": false,
+        "cases": [
+          {
+            "test": "com.saldovault.app.NavigationStatePhase#rotationKeepsSettingsOriginAndSelectedScopes",
+            "status_code": -2,
+            "passed": false
+          }
+        ],
+        "release_authorized": false
+      }
+    }
+  ],
+  "limits": [
+    "Normal geometry passes its exact selected case within a batch whose separate rotation case failed.",
+    "Both failed rotation controls remain failures; corrected return-gated method is currently running.",
+    "No physical/ARM/signed/live-Google/final-release acceptance."
+  ]
+}
