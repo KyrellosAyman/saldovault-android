@@ -127,7 +127,7 @@ import java.util.UUID
     }){Text(tr("Confirm allocation","تأكيد التخصيص"))}else if(rename)Button(colors=readableButtonColors(),enabled=!busy,onClick={
         val draft=name;nameError=null;model.clearMessage()
         model.execute(reportFailure={!rename||!renameScope.isActive},onSuccess=closeRename,onFailure={if(rename&&renameScope.isActive)nameError=operationFailureMessage(it.message,arabic)}) { model.repo.renameAccount(id,draft) }
-    }){Text(tr("Save","حفظ"))}else TextButton(onClick=close){Text(tr("Done","تم"))}},dismissButton={if(reviewing)TextButton(enabled=!busy,onClick=cancelReview){Text(tr("Cancel","إلغاء"))}else if(rename)TextButton(onClick=closeRename){Text(tr("Cancel","إلغاء"))}})
+    }){Text(tr("Save","حفظ"))}else TextButton(onClick=close){Text(tr("Done","تم"))}},dismissButton={if(reviewing)TextButton(colors=readableTextButtonColors(),enabled=!busy,onClick=cancelReview){Text(tr("Cancel","إلغاء"))}else if(rename)TextButton(onClick=closeRename){Text(tr("Cancel","إلغاء"))}})
     statementEditor?.let { selected->CardStatementEditor(s,model,id,selected.takeUnless { it=="new" }){statementEditor=null} }
     instrumentEditor?.let { selected->InstrumentEditor(s,model,id,selected.takeUnless { it=="new" }){instrumentEditor=null} }
 }

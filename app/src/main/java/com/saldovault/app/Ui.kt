@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.SystemBarStyle
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
@@ -98,8 +99,8 @@ internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
 
 internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     val scheme=if(dark)darkColorScheme(primaryContainer=Color(0xFF302817),onPrimaryContainer=Color(0xFFD9B76A),secondary=Color(0xFF66D0AE),onSecondary=Color(0xFF071F18),secondaryContainer=Color(0xFF302817),onSecondaryContainer=Color(0xFFD9B76A),tertiary=Color(0xFF8DB7F2),onTertiary=Color(0xFF101C33),tertiaryContainer=Color(0xFF1C2B43),onTertiaryContainer=Color(0xFFD2E3FF),primary=Color(0xFFD9B76A),onPrimary=Color(0xFF241B0C),background=Color(0xFF0B0C0F),onBackground=Color(0xFFF4F3EF),surface=Color(0xFF15171D),onSurface=Color(0xFFF4F3EF),surfaceVariant=Color(0xFF302817),onSurfaceVariant=Color(0xFFA7ADBB),outline=Color(0xFFA7ADBB),error=Color(0xFFF08E82))
-    else lightColorScheme(primaryContainer=Color(0xFFF4EBD7),onPrimaryContainer=Color(0xFF4B350B),secondary=Color(0xFF206F57),onSecondary=Color.White,secondaryContainer=Color(0xFFF4EBD7),onSecondaryContainer=Color(0xFF4B350B),tertiary=Color(0xFF315D96),onTertiary=Color.White,tertiaryContainer=Color(0xFFE1EBFA),onTertiaryContainer=Color(0xFF16345B),primary=Color(0xFF7E5D1C),onPrimary=Color.White,background=Color(0xFFF4F6FA),onBackground=Color(0xFF191C24),surface=Color.White,onSurface=Color(0xFF191C24),surfaceVariant=Color(0xFFF4EBD7),onSurfaceVariant=Color(0xFF5B6475),outline=Color(0xFF5B6475),error=Color(0xFFA33E34))
-    return scheme.copy(surfaceTint=scheme.primary,outlineVariant=if(dark)Color(0xFF707887)else Color(0xFF929BAA),inverseSurface=if(dark)Color(0xFFF4F3EF)else Color(0xFF191C24),inverseOnSurface=if(dark)Color(0xFF191C24)else Color(0xFFF4F3EF),inversePrimary=if(dark)Color(0xFF7E5D1C)else Color(0xFFD9B76A),surfaceDim=if(dark)Color(0xFF0B0C0F)else Color(0xFFDDE2EA),surfaceBright=if(dark)Color(0xFF30343D)else Color.White,surfaceContainerLowest=if(dark)Color(0xFF090A0D)else Color.White,surfaceContainerLow=if(dark)Color(0xFF111319)else Color(0xFFF7F8FB),surfaceContainer=if(dark)Color(0xFF191C23)else Color(0xFFF0F2F7),surfaceContainerHigh=if(dark)Color(0xFF232730)else Color(0xFFE9EDF4),surfaceContainerHighest=if(dark)Color(0xFF30343D)else Color(0xFFE1E5EC),errorContainer=if(dark)Color(0xFF4A211D)else Color(0xFFFBE5E1),onErrorContainer=if(dark)Color(0xFFFFDAD4)else Color(0xFF6B211B))
+    else lightColorScheme(primaryContainer=Color(0xFFF4EBD7),onPrimaryContainer=Color(0xFF4B350B),secondary=Color(0xFF206F57),onSecondary=Color.White,secondaryContainer=Color(0xFFF4EBD7),onSecondaryContainer=Color(0xFF4B350B),tertiary=Color(0xFF315D96),onTertiary=Color.White,tertiaryContainer=Color(0xFFE1EBFA),onTertiaryContainer=Color(0xFF16345B),primary=Color(0xFF7C5B1A),onPrimary=Color.White,background=Color(0xFFF4F6FA),onBackground=Color(0xFF191C24),surface=Color.White,onSurface=Color(0xFF191C24),surfaceVariant=Color(0xFFF4EBD7),onSurfaceVariant=Color(0xFF5B6475),outline=Color(0xFF5B6475),error=Color(0xFFA33E34))
+    return scheme.copy(surfaceTint=scheme.primary,outlineVariant=if(dark)Color(0xFF707887)else Color(0xFF929BAA),inverseSurface=if(dark)Color(0xFFF4F3EF)else Color(0xFF191C24),inverseOnSurface=if(dark)Color(0xFF191C24)else Color(0xFFF4F3EF),inversePrimary=if(dark)Color(0xFF7C5B1A)else Color(0xFFD9B76A),surfaceDim=if(dark)Color(0xFF0B0C0F)else Color(0xFFDDE2EA),surfaceBright=if(dark)Color(0xFF30343D)else Color.White,surfaceContainerLowest=if(dark)Color(0xFF090A0D)else Color.White,surfaceContainerLow=if(dark)Color(0xFF111319)else Color(0xFFF7F8FB),surfaceContainer=if(dark)Color(0xFF191C23)else Color(0xFFF0F2F7),surfaceContainerHigh=if(dark)Color(0xFF232730)else Color(0xFFE9EDF4),surfaceContainerHighest=if(dark)Color(0xFF30343D)else Color(0xFFE1E5EC),errorContainer=if(dark)Color(0xFF4A211D)else Color(0xFFFBE5E1),onErrorContainer=if(dark)Color(0xFFFFDAD4)else Color(0xFF6B211B))
 }
 
 // Disabled actions retain readable labels without changing their enabled state.
@@ -233,10 +234,11 @@ private val dateVisualTransformation=VisualTransformation { text->TransformedTex
 
 @Composable internal fun Choice(label:String,value:String,options:List<Pair<String,String>>,onChange:(String)->Unit) {
     val focus=remember { FocusRequester() }
+    var focused by remember { mutableStateOf(false) }
     val keyboard=LocalSoftwareKeyboardController.current
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     val displayValue=options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر")
-    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { keyboard?.hide();focus.requestFocus();expanded=true }.clearAndSetSemantics {
+    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,border=if(focused)BorderStroke(2.dp,MaterialTheme.colorScheme.onSurface)else null,modifier=Modifier.fillMaxWidth().onFocusChanged { focused=it.isFocused }.focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { keyboard?.hide();focus.requestFocus();expanded=true }.clearAndSetSemantics {
         contentDescription=label;stateDescription=displayValue
         this[SemanticsProperties.Text]=listOf(AnnotatedString(label),AnnotatedString(displayValue))
     }) {
@@ -253,12 +255,14 @@ private val dateVisualTransformation=VisualTransformation { text->TransformedTex
 }
 @Composable internal fun Editor(title:String,onClose:()->Unit,onSave:()->Unit,error:String?=null,scrollTitle:Boolean=false,content:@Composable ColumnScope.()->Unit) {
     val scroll=rememberScrollState()
+    var saveFocused by remember { mutableStateOf(false) }
+    var cancelFocused by remember { mutableStateOf(false) }
     LaunchedEffect(error) { if(error!=null)scroll.scrollTo(0) }
     VaultDialog(onDismissRequest=onClose,scrollTitle=scrollTitle,scroll=scroll,title={
         Column { DialogHeading(title,MaterialTheme.typography.headlineSmall);error?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite }) } }
     },text={Column(verticalArrangement=Arrangement.spacedBy(12.dp),content=content)},dismissButton={
-        TextButton(onClick=onClose){Text(tr("Cancel","إلغاء"))}
-    },confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick=onSave){Text(tr("Save","حفظ"))}})
+        TextButton(modifier=Modifier.onFocusChanged { cancelFocused=it.isFocused },border=if(cancelFocused)BorderStroke(2.dp,MaterialTheme.colorScheme.onSurface)else null,colors=ButtonDefaults.textButtonColors(contentColor=MaterialTheme.colorScheme.onSurface),onClick=onClose){Text(tr("Cancel","إلغاء"))}
+    },confirmButton={Button(modifier=Modifier.onFocusChanged { saveFocused=it.isFocused },border=if(saveFocused)BorderStroke(2.dp,MaterialTheme.colorScheme.onPrimary)else null,colors=readableButtonColors(),enabled=!LocalBusy.current,onClick=onSave){Text(if(LocalBusy.current)tr("Working…","جارٍ العمل…")else tr("Save","حفظ"))}})
 }
 
 @OptIn(ExperimentalMaterial3Api::class,ExperimentalLayoutApi::class)
@@ -341,6 +345,7 @@ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { !it.archived
     FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         Button(onClick=onAdd){Text(tr("Add account","إضافة حساب"))}
         OutlinedButton(onClick=onTransfer,enabled=s.userAccounts().size>=2,colors=readableOutlinedButtonColors()){Text(tr("Transfer between accounts","تحويل بين الحسابات"))}
+        if(s.userAccounts().size<2)Caption(tr("Transfers need at least two accounts.","يتطلب التحويل حسابين على الأقل."))
     }
 }
 
@@ -452,8 +457,8 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     if(data.isEmpty())Caption(tr("Your categories appear after your first expense.","تظهر الفئات بعد أول مصروف."))
     if(!report(s,entries,"EXPENSE",main).second)Notice(tr("Some historical conversions are missing; this report is incomplete.","بعض التحويلات التاريخية غير متاحة؛ التقرير غير مكتمل."))
     val sum=data.filter { it.second>0 }.fold(0L) { n,p->Math.addExact(n,p.second) }
-    val chartSurface=MaterialTheme.colorScheme.surface.toArgb()
-    if(sum>0)Canvas(Modifier.fillMaxWidth().height(190.dp)){val stroke=minOf(36f,size.width,size.height);var start=-90f;val diameter=minOf(size.width,size.height)-stroke;val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,(size.height-diameter)/2);data.filter { it.second>0 }.forEach { (c,n)->val sweep=n.toFloat()/sum*360;drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));start+=sweep} }
+    val chartSurface=MaterialTheme.colorScheme.background.toArgb()
+    if(sum>0)Canvas(Modifier.fillMaxWidth().height(190.dp).testTag("category-chart-monthly")){val stroke=minOf(36f,size.width,size.height);var start=-90f;val diameter=minOf(size.width,size.height)-stroke;val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,(size.height-diameter)/2);data.filter { it.second>0 }.forEach { (c,n)->val sweep=n.toFloat()/sum*360;drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));start+=sweep} }
     data.forEach { (c,n)->SurfaceCard{Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Row(Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(8.dp)){CategoryIcon(c,s);Text(categoryName(c,ar),modifier=Modifier.weight(1f))};Text(money(n,main))};LinearProgressIndicator(progress={if(sum>0)(n.toFloat()/sum).coerceIn(0f,1f)else 0f},modifier=Modifier.fillMaxWidth());if(n>0&&sum>0)Caption("${BigDecimal.valueOf(n).multiply(BigDecimal(100)).divide(BigDecimal.valueOf(sum),1,RoundingMode.HALF_EVEN)}%")else Caption(tr("Net refund · excluded from positive spending chart","صافي استرداد · خارج رسم المصروفات الموجبة")) } }
 }
 

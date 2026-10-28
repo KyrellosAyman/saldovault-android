@@ -55,7 +55,7 @@ import kotlinx.coroutines.withContext
         Caption(displayDateTime(entry.occurredAt,s.homeZone(),arabic))
         if(reversed)Notice(tr("Reversed · original retained in history","معكوس · الأصل محفوظ في التاريخ"))
         if(!reversed&&entry.kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))OutlinedButton(enabled=unlinkId==null&&!reversing&&!LocalBusy.current,colors=readableOutlinedButtonColors(),onClick=correct){Text(tr("Correct transaction","تصحيح المعاملة"))}
-        if(!reversed&&entry.kind!=EntryKind.REVERSAL)TextButton(enabled=unlinkId==null&&!LocalBusy.current,onClick={reason="";reverseError=null;reversing=!reversing}){Text(if(reversing)tr("Cancel reversal","إلغاء عكس القيد")else tr("Reverse record","عكس القيد"))}
+        if(!reversed&&entry.kind!=EntryKind.REVERSAL)TextButton(colors=readableTextButtonColors(),enabled=unlinkId==null&&!LocalBusy.current,onClick={reason="";reverseError=null;reversing=!reversing}){Text(if(reversing)tr("Cancel reversal","إلغاء عكس القيد")else tr("Reverse record","عكس القيد"))}
         if(reversing) {
             Text(tr("Reverse this record?","عكس هذا القيد؟"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
             Text(tr("An opposite record restores the balance. The original and its evidence stay in history.","يعيد قيد عكسي الرصيد. يظل الأصل ودليله في التاريخ."))

@@ -167,7 +167,7 @@ import java.util.UUID
                     require(LocalDate.parse(Digits.normalize(date))<=LocalDate.now(s.homeZone()))
                     CaptureService(model.repo).confirm(row.id,account,category,requireNotNull(value),requireNotNull(type),requireNotNull(at),existing.ifBlank { null },separate,approve)
                 }}){Text(if(existing.isNotBlank())tr("Link without adding money","ربط دون تكرار المبلغ")else tr("Confirm actual entry","تأكيد المعاملة الفعلية"))}
-                TextButton(enabled=!LocalBusy.current,onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Ignore","تجاهل"))}
+                TextButton(colors=readableTextButtonColors(),enabled=!LocalBusy.current,onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Ignore","تجاهل"))}
               }
               saveError?.let { Text(it,color=MaterialTheme.colorScheme.error) }
             }

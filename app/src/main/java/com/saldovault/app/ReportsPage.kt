@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Color
@@ -53,8 +54,8 @@ private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTim
     val data=s.categoryRows().filter { category.isBlank()||it.id==category }.map { c->c to FinancialReports.total(accounts,reportEntries,snapshots,AccountType.EXPENSE,currency,scope.copy(categoryId=c.id),s.homeZone()) }.filter { it.second.amount.minor!=0L }.sortedByDescending { it.second.amount.minor }
     val sum=data.filter { it.second.amount.minor>0 }.sumOf { it.second.amount.minor }
     Title(tr("Spending by category","المصروفات حسب الفئة"))
-    val chartSurface=MaterialTheme.colorScheme.surface.toArgb()
-    if(sum>0)Canvas(Modifier.fillMaxWidth().height(180.dp)) {
+    val chartSurface=MaterialTheme.colorScheme.background.toArgb()
+    if(sum>0)Canvas(Modifier.fillMaxWidth().height(180.dp).testTag("category-chart-reports")) {
         val stroke=minOf(32f,size.width,size.height)
         var start=-90f;val diameter=minOf(size.width,size.height)-stroke;val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,(size.height-diameter)/2)
         data.filter { it.second.amount.minor>0 }.forEach { (c,total)->val sweep=(total.amount.minor.toDouble()/sum*360).toFloat();drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));start+=sweep }

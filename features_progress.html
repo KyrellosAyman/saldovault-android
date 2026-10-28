@@ -50,13 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T10:51:17+03:00",
+  "updatedAt": "2026-10-28T20:05:14+03:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "F03 / A11Y-03: verify actual chart contrast, stored colors and system-theme changes",
-  "currentTicket": "A11Y-03",
+  "currentTicket": "UX-F03",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "F03 A11Y02 verified in API36 debug scope after26 current native runs. A11Y03 actual contrast/system-theme work is selected; UX-F03 and final reader/release gates remain open.",
+    "F03 A11Y03 acceptance227 verified on213. UX-F03 pending combined main861 integration and real More-reader verification.",
     "F14 actionable work finished: six scoped tickets verified; QA-08R1 blocked because its original failing state is unavailable. Current native matrices, eight actual TalkBack modes/428 exact shortcuts, OS Save/cold exact-wallet readback,222 JVM scope and lint0errors18warnings pass. UX-01 retains the prior main selection; no whole-feature or release completion claim.",
     "F02 has all six tickets verified in their recorded emulator scopes. Final native, bilingual GUI, visual, consumer packaging and exact state evidence is in acceptance49. UX-01 returns as the previously selected unfinished ticket; no additional UX-01 work is started here.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
@@ -1824,7 +1824,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F03",
       "name": "Accessibility, themes and typography",
-      "implementation": "Accessibility and adaptive scaling verified; contrast and system-theme checks in progress",
+      "implementation": "Contrast and enlarged state checks verified; combined-main reader/design acceptance pending",
       "code": "app/src/main/java/com/saldovault/app/Ui.kt",
       "summary": "Black with restrained gold, premium light surfaces, readable category accents, bundled fonts and usable controls.",
       "tickets": [
@@ -2097,7 +2097,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "A11Y-03",
           "title": "Check contrast, custom colors and system theme",
-          "status": "active",
+          "status": "verified",
           "accept": [
             "Check every text/control state and chart in dark, light and changing system themes, including native expanded choices.",
             "Retain original color choices while ensuring readable display tones and non-color status labels."
@@ -2105,28 +2105,50 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "A11Y-03.1",
-              "status": "active",
+              "status": "verified",
               "check": "Measure text/control/chart contrast for both themes including selected, disabled and error states",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/control-contrast182/result.json",
+                "docs/evidence/accessibility/contrast-final187/result.json",
+                "docs/evidence/accessibility/palette-jvm185.json",
+                "docs/evidence/accessibility/a11y03-acceptance188.json",
+                "docs/evidence/accessibility/close-baseline212/result.json",
+                "docs/evidence/accessibility/a11y03-acceptance227.json"
+              ]
             },
             {
               "id": "A11Y-03.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Switch system theme while a dialog is open; inspect the dialog, bars, keyboard boundary and charts",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/theme-baseline176/result.json",
+                "docs/evidence/accessibility/theme-green178/result.json",
+                "docs/evidence/accessibility/theme-green178/system-theme.json"
+              ]
             },
             {
               "id": "A11Y-03.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Use a custom category color with poor contrast; preserve stored color while providing readable labels and non-color status cues",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/chart-baseline173/result.json",
+                "docs/evidence/accessibility/chart-green175/result.json",
+                "docs/evidence/accessibility/chart-green175/export-recovery.json",
+                "docs/evidence/accessibility/chart-green175/chart-contrast.json"
+              ]
             }
-          ]
+          ],
+          "note": "227 accepts production213: normal-font focused popup2124.498809:1 is corrected to4.634059:1 by two RGB levels in the shared light primary/inverse tone, with exact unchanged-test pairing214. Current compact/default focus, disabled text-family, native selected/error, system-theme and custom-chart checks pass; OS pointer225 verifies whole native48dp radio targets and selection persistence.222 fresh JVM cases and lint0errors21warnings pass.213 producer remains unchanged through test-only224; original216/222 input/lookup failures remain qualified. Incoming main861 integration is pending; physical/acoustic/release gates stay separate.",
+          "evidence": [
+            "docs/evidence/accessibility/a11y03-acceptance188.json",
+            "docs/evidence/accessibility/a11y03-acceptance227.json"
+          ],
+          "scope": "API36/x86_64 debug production213 before F13 integration; normal/200% compact EN/AR light/dark, actual system transition and native pointer/keyboard checks; acceptance227 binds exact producer/test scopes."
         },
         {
           "id": "UX-F03",
           "title": "Refine accessibility UI and journeys",
-          "status": "queued",
+          "status": "active",
           "accept": [
             "Give focus, selected, disabled and error states a clear non-color cue.",
             "Use adaptive rows and wrapping at enlarged fonts, keeping 48dp actions and chart alternatives.",
@@ -2135,25 +2157,51 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F03.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/focus-baseline185/focus-cues.json",
+                "docs/evidence/accessibility/unavailable-red189/result.json"
+              ]
             },
             {
               "id": "UX-F03.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Give focus, selected, disabled and error states a clear non-color cue. Use adaptive rows and wrapping at enlarged fonts, keeping 48dp actions and chart alternatives. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/focus-stable193/result.json",
+                "docs/evidence/accessibility/unavailable-green194/result.json"
+              ]
             },
             {
               "id": "UX-F03.3",
-              "status": "queued",
+              "status": "active",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
               "evidence": []
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/evidence/accessibility/focus-baseline185/result.json",
+            "docs/evidence/accessibility/focus-baseline185/focus-cues.json",
+            "docs/evidence/accessibility/final-matrix195.json",
+            "docs/evidence/accessibility/quality196/result.json",
+            "docs/evidence/accessibility/review201.json",
+            "docs/evidence/accessibility/ux-f03-native202.json",
+            "docs/evidence/accessibility/consumer-packaging200/result.json",
+            "docs/evidence/accessibility/final-reader197.json",
+            "docs/evidence/accessibility/reader-cancel204.json",
+            "docs/evidence/accessibility/reader-deadline204.json",
+            "docs/evidence/accessibility/reader-final205/result.json",
+            "docs/evidence/accessibility/reader-final205/guard.json",
+            "docs/evidence/accessibility/reader-final205/controller.json",
+            "docs/evidence/accessibility/final-reader205.json",
+            "docs/evidence/accessibility/secondary-final206/result.json",
+            "docs/evidence/accessibility/secondary-final206/guard.json",
+            "docs/evidence/accessibility/more-final207/result.json",
+            "docs/evidence/accessibility/more-final207/events.json",
+            "docs/evidence/accessibility/more-final207/guard.json"
+          ],
+          "note": "Current213 contrast/state checks pass227.192 primary2054/4 and secondary2064/4 remain bound with exact wallet preservation. More207 retained-scroll search failure reproduces210; strict bidirectional real-key candidate211 is compiled but awaits live verification after incoming main861 integration. Final combined design acceptance remains pending."
         }
       ],
       "simplify": "Make the compact layout readable and operable.",

@@ -120,6 +120,7 @@ class TalkBackKeyboardPhase {
         java.io.File(context.filesDir,"qa03-$runId-preimage.json").writeText(preimage.toString(2))
         val results = org.json.JSONArray()
         val nativeEvents=mutableListOf<JSONObject>()
+        val searchDirections=org.json.JSONArray()
         var droppedEvents=0
         var scenario: ActivityScenario<MainActivity>? = null
         fun named(node: AccessibilityNodeInfo?, label: String) = find(node) {
@@ -139,8 +140,18 @@ class TalkBackKeyboardPhase {
             alt(KeyEvent.KEYCODE_DPAD_LEFT, control = true)
             waitFor("Reader initial focus missing") { focus() != null }
             var moves = 0
+            var backwards=false
             while (!target() && moves++ < 100) {
-                advance(KeyEvent.KEYCODE_DPAD_RIGHT)
+                val node=focus()
+                val window=automation.rootInActiveWindow?.window?.title?.toString()
+                // Jump-first preserves a scrolled viewport; walk back from its last navigation item.
+                if(!backwards&&window in listOf("More","المزيد")&&node?.isSelected==true&&node.isVisibleToUser&&
+                    (named(node,"More")||named(node,"المزيد"))) {
+                    backwards=true
+                    searchDirections.put(JSONObject().put("target",label).put("window",window)
+                        .put("direction","previous").put("afterSequence",keySequence).put("from",node.toString()))
+                }
+                advance(if(backwards)KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT)
             }
             check(target()) { "Keyboard did not reach $label" }
         }
@@ -396,6 +407,7 @@ class TalkBackKeyboardPhase {
             } } finally {
                 try {
                     automation.setOnAccessibilityEventListener(null)
+                    java.io.File(context.filesDir,"qa03-$runId-search-directions.json").writeText(searchDirections.toString(2))
                     synchronized(nativeEvents) {
                         java.io.File(context.filesDir,"qa03-$runId-events.json").writeText(JSONObject()
                             .put("dropped",droppedEvents).put("events",org.json.JSONArray(nativeEvents)).toString(2))
