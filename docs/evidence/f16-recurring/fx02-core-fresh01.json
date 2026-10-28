@@ -1,0 +1,353 @@
+{
+  "task": ":core:test",
+  "freshExecution": true,
+  "forcedRerun": true,
+  "suiteCount": 25,
+  "counts": {
+    "tests": 164,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "name": "com.saldovault.core.ArabicMatchingTest",
+      "tests": 4,
+      "timestamp": "2026-10-28T17:26:47.670Z",
+      "cases": [
+        "amountAndNumberWordNormalizationIsNotStemmed",
+        "spokenAccountNamesResolveWithoutASeparateAliasSetup",
+        "attachedArabicArticlesAndPrepositionsDoNotNeedManualAliases",
+        "wholeWordBoundariesAndAmbiguityArePreserved"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.AudioManifestTest",
+      "tests": 3,
+      "timestamp": "2026-10-28T17:26:47.759Z",
+      "cases": [
+        "completeAndInterruptedPrefixAreValid",
+        "gapsDuplicatesAndOutOfOrderProcessingAreRejected",
+        "invalidSizesHashesAndSessionIdsAreRejected"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.BackupCadenceTest",
+      "tests": 6,
+      "timestamp": "2026-10-28T17:26:47.764Z",
+      "cases": [
+        "delayedWeeklyJobKeepsTwoWeekPhase",
+        "dailyKeepsLocalHourAcrossDst",
+        "initialWeeklyChoosesRequestedWeekday",
+        "monthEndReturnsToDay31",
+        "badPeriodRejected",
+        "longOfflinePeriodSkipsMissedCopiesWithoutDrift"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.BackupRetentionTest",
+      "tests": 3,
+      "timestamp": "2026-10-28T17:26:47.775Z",
+      "cases": [
+        "latestVerifiedAndUnknownCopiesAreAlwaysPreserved",
+        "tierBucketsKeepDailyWeeklyAndMonthlyRepresentatives",
+        "sameDayDuplicatesCanBeRemovedOnlyWhenVerified"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.BudgetCalendarTest",
+      "tests": 4,
+      "timestamp": "2026-10-28T17:26:47.787Z",
+      "cases": [
+        "checkedArithmeticRejectsOverflow",
+        "datedTargetsCarryOnlyUnusedAndNeverCarryDebt",
+        "resetRecoversAfterUnknownConversionButCarryRemainsIncomplete",
+        "refundsAreNetSpendingAndLaterRuleCannotRewriteJanuary"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.CaptureDatesTest",
+      "tests": 6,
+      "timestamp": "2026-10-28T17:26:47.792Z",
+      "cases": [
+        "dateAndReferenceNumbersDoNotBecomeExpenses",
+        "yesterdayResolvesInCairoForEitherLanguage",
+        "dayBeforeYesterdayDoesNotBecomeYesterday",
+        "invalidFutureAndConflictingDatesRequireReview",
+        "unsupportedRelativeDateIsNotQuietlyChangedToToday",
+        "isoAndEgyptianDayFirstDatesSupportArabicDigits"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.CaptureSafetyTest",
+      "tests": 16,
+      "timestamp": "2026-10-28T17:26:47.803Z",
+      "cases": [
+        "conflictingMethodsOnOneAccountStillRequireReview",
+        "explicitDebitCannotSilentlySelectMappedCreditCard",
+        "reversedEntryIsNotSuggested",
+        "arabicRefundRecognized",
+        "matchingRespectsAccountCurrencyDirectionAmountAndTime",
+        "bankTemplatePreservesAmountPolarity",
+        "refundReducesExpenseRatherThanCreatingIncome",
+        "incompatibleExplicitInstrumentCannotAutoPost",
+        "declinedAndPendingPurchasesCannotBeAutomated",
+        "severalDebitCardsKeepOneUnderlyingAccount",
+        "bankMessagesCanLinkTheDebtCreditOfScheduledRepayment",
+        "matchingIsOnlyASuggestionAndKeepsRepeatedPurchases",
+        "unknownCardSuffixCannotDefaultToOnlyBankAccount",
+        "suffixAndAliasDisagreementCannotBeResolvedByCurrencyAlone",
+        "creditToLiabilityIsNeverSalaryByAssumption",
+        "bankMessagesCanLinkBothSidesOfAlreadyRecordedCardRepayment"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.CategoryRulesTest",
+      "tests": 5,
+      "timestamp": "2026-10-28T17:26:47.840Z",
+      "cases": [
+        "editableCategoryFieldsHaveActionableValidation",
+        "backupRejectsInvalidNamesColorsAndDuplicateIds",
+        "parentsMustExistAndCannotCycle",
+        "renameAndAssetSelectionKeepStableIdentity",
+        "normalizedArabicNamesCannotCollideOnCreateOrRename"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.CategoryVocabularyTest",
+      "tests": 3,
+      "timestamp": "2026-10-28T17:26:47.844Z",
+      "cases": [
+        "competingMeaningsStayReviewableRegardlessOfPhraseLength",
+        "explicitMeaningOverridesGenericMerchantsInBothLanguages",
+        "learnedCorrectionIsExactActiveAndDoesNotChangeOriginalCategories"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.ChartColorsTest",
+      "tests": 2,
+      "timestamp": "2026-10-28T17:26:47.856Z",
+      "cases": [
+        "personalAndDefaultAccentsRemainVisibleInBothThemes",
+        "AccentsWithSufficientContrastArePreserved"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.FinanceTest",
+      "tests": 29,
+      "timestamp": "2026-10-28T17:26:47.864Z",
+      "cases": [
+        "refundsAndReversalsUndoBalances",
+        "historicalReportKeepsExactSavedRateFractions",
+        "euroStaysEuroAndRevalues",
+        "dailyRefreshBoundaryAndDeclaredProviderDeadline",
+        "totalsRoundOnce",
+        "neverSumCurrencies",
+        "monthEndReturnsToOriginalAnchor",
+        "recurrenceEndsAndIdsStable",
+        "moneyOverflowRejected",
+        "halfEvenRounding",
+        "leapYearReturnsToFebruary29",
+        "exactFxHandlesNegativeTiesDecimalScalesCancellationAndOverflow",
+        "unbalancedEntryRejected",
+        "valuationKeepsExactFractionsUntilTheFinalMinorUnit",
+        "oldDailyRuleUsesBoundedWindow",
+        "lastFridayAndEveryTwoWeeks",
+        "oldSnapshotStillReportsOriginalSalary",
+        "exactMoneyAndArabicDigits",
+        "fxDoesNotTurnValuesEitherSideOfHalfMinorIntoTies",
+        "snapshotFreshnessAndRegression",
+        "crossCurrencyTransferAndFeeBalanceSeparately",
+        "paidOnlyAfterFullPrincipalAllocation",
+        "missingRatesAreNotZeroSilently",
+        "weekWarningIsCalendarBased",
+        "priorDeficitIncludedInShortfall",
+        "liabilitiesReduceNetWorth",
+        "creditPurchaseAndRepaymentAreNotDoubleExpense",
+        "partialInterestAndFeesDoNotPayPrincipal",
+        "tooManyDecimalsRejected"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.FramedBackupTest",
+      "tests": 3,
+      "timestamp": "2026-10-28T17:26:47.898Z",
+      "cases": [
+        "changedWrongPasswordAndTruncatedFinalFrameAreRejected",
+        "multiFrameAndEmptyRoundTrips",
+        "reorderedFrameIndexAndModifiedHeaderFailClosed"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.JournalOperationsTest",
+      "tests": 9,
+      "timestamp": "2026-10-28T17:26:49.056Z",
+      "cases": [
+        "balancedJournalAllowsExactCancellationAtTheIntegerBoundary",
+        "equalStatementNeedsNoJournal",
+        "splitBalancesAndDebitsAccountOnlyOnce",
+        "reconciliationHasNoIncomeOrExpense",
+        "splitRejectsOverflow",
+        "splitRejectsZeroLine",
+        "csvKeepsNativeMoneyAndQuotesAndPreventsFormulaInjection",
+        "splitRejectsMixedCurrencies",
+        "balanceUsesTheExactTotalRegardlessOfJournalOrder"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.LatestBackupRetentionTest",
+      "tests": 5,
+      "timestamp": "2026-10-28T17:26:49.060Z",
+      "cases": [
+        "missingNewUploadAbortsBeforeAnyDeletionPlan",
+        "keepsOnlyNewestThreeVerifiedAcrossAllCalendarTiers",
+        "timestampTiesHaveStableOrderIndependentOfServerPageOrder",
+        "unknownUnverifiedCopiesNeverDeletedAndFewerThanThreeSafe",
+        "duplicateIdsAndChangedUploadOrderingAbortPruning"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.NumberWordsTest",
+      "tests": 8,
+      "timestamp": "2026-10-28T17:26:49.066Z",
+      "cases": [
+        "halvesAndDecimals",
+        "arabicThousands",
+        "noNumberForOrdinaryWords",
+        "egyptianConjunctions",
+        "retainsExactOriginalEvidenceSpan",
+        "wordsNearTwoPurchasesRemainSeparate",
+        "englishThousandsAndHundreds",
+        "codeSwitchedWordAmountMapsToNativeBank"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.PersonalFinanceTest",
+      "tests": 5,
+      "timestamp": "2026-10-28T17:26:49.070Z",
+      "cases": [
+        "historyPreservesMinimumLongAndRejectsOverflowWithoutNewerAndroidApi",
+        "archivedCategoriesStayIdentifiableButAreNotSuggested",
+        "tagsPreserveArabicAndEmojiAndNormalizeDuplicates",
+        "balanceHistoryIncludesNativeOpeningAndLiabilitiesWithoutInventingRates",
+        "cardDatesClampMonthEndAndPutDueAfterStatement"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.RecurrenceTest",
+      "tests": 6,
+      "timestamp": "2026-10-28T17:26:49.081Z",
+      "cases": [
+        "everySupportedNthWeekdayMatchesCalendarDates",
+        "countStartsAtFirstValidNthWeekdayAfterAnchor",
+        "periodsRespectIntervalEndCountAndWindow",
+        "selectedWeekdaysUseAnchorWeeksCountAndInclusiveEnd",
+        "localGapUsesFirstValidTimeAndRepeatedTimeUsesEarlierOffset",
+        "lastDayAndClampedAnchorsRecoverAcrossLeapYears"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.ReportsTest",
+      "tests": 6,
+      "timestamp": "2026-10-28T17:26:49.086Z",
+      "cases": [
+        "missingHistoricalFxRemainsIncomplete",
+        "budgetScopesSplitPurchaseByAccountCategoryAndMonth",
+        "goalReservationsDoNotInventAvailableSavings",
+        "updatedWealthRateDoesNotRewriteHistoricalBudget",
+        "negativeGoalAllocationRejected",
+        "refundsAndReversalsReduceTheSameBudget"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.SecurityCaptureTest",
+      "tests": 16,
+      "timestamp": "2026-10-28T17:26:49.090Z",
+      "cases": [
+        "malformedBackupRejected",
+        "backupEncryptionIsRandomized",
+        "arabicDigitsAndMixedWords",
+        "unknownMeaningIsNotInvented",
+        "untrustedOrDuplicateNeverAutoPost",
+        "correctionsLearnLocally",
+        "debitAndCreditRemainDistinct",
+        "encryptedBackupRoundTrip",
+        "aliasesWorkAcrossArabicEnglish",
+        "futureOrNegativeStatementsNeverAutoPost",
+        "tamperingRejected",
+        "wrongSecretRejected",
+        "aliasDoesNotMatchInsideAnotherWord",
+        "clearDebitMessageUsesMappedAccount",
+        "currentBalanceIsNotAnExpense",
+        "twoExplicitExpensesProduceTwoCandidates"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.SmsTemplateTest",
+      "tests": 7,
+      "timestamp": "2026-10-28T17:26:49.425Z",
+      "cases": [
+        "duplicateOrFutureIssuesRemainBlocked",
+        "changedMerchantRequiresReview",
+        "otherCardCannotReuseTemplate",
+        "approvedTemplateAcceptsNewAmountOnly",
+        "differentSenderCannotReuseTemplate",
+        "arabicAndWesternDigitsShareShape",
+        "directionAndCurrencyCannotFlip"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.SpeechWindowsTest",
+      "tests": 5,
+      "timestamp": "2026-10-28T17:26:49.428Z",
+      "cases": [
+        "continuousSpeechKeepsHardBoundAndExactOneSecondOverlap",
+        "reconstructedSamplesMatchOriginalAcrossCutsAndFinalPartialFrame",
+        "quietAudioIsRetainedAndNeverSkipped",
+        "veryShortRecordingAndEmptyStopAreSafe",
+        "pauseCutsAfterFourSecondsAnd480MsOfSilence"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.TagReportTest",
+      "tests": 1,
+      "timestamp": "2026-10-28T17:26:49.446Z",
+      "cases": [
+        "taggedCorrectionCancelsOriginalEvenWhenReplacementUsesDifferentTags"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.TransactionCsvTest",
+      "tests": 5,
+      "timestamp": "2026-10-28T17:26:49.449Z",
+      "cases": [
+        "importIdentityStableForReopeningSameFile",
+        "quotedMultilingualNotesAndDecimalAmountsStayExact",
+        "malformedQuotesHeaderAndNegativeAmountAreRejected",
+        "currencyMismatchAmbiguousAccountAndFutureDateStayOut",
+        "incomeDoesNotNeedExpenseCategoryAndBadRowsRemainVisible"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.TranscriptJoinerTest",
+      "tests": 4,
+      "timestamp": "2026-10-28T17:26:49.456Z",
+      "cases": [
+        "preservesDistinctEvents",
+        "joinsCodeSwitchBoundary",
+        "shortRepeatedWordIsPreserved",
+        "emptySegmentsAreSafe"
+      ]
+    },
+    {
+      "name": "com.saldovault.core.TransferAmountsTest",
+      "tests": 3,
+      "timestamp": "2026-10-28T17:26:49.459Z",
+      "cases": [
+        "foreignTransferFeeUsesItsSavedHistoricalSnapshotInReports",
+        "crossCurrencyRequiresActualCreditAndFeeCannotExceedDebit",
+        "total250WithFee5Debits250AndCredits245"
+      ]
+    }
+  ]
+}

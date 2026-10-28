@@ -1,0 +1,92 @@
+package com.saldovault.app.data
+
+import android.content.Context
+import androidx.room.*
+import kotlinx.coroutines.flow.Flow
+import com.saldovault.core.*
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.Instant
+
+@Entity(tableName="accounts")
+data class AccountRow(@PrimaryKey val id:String,val name:String,val currency:String,val type:String,val archived:Boolean=false) {
+    fun domain()=Account(id,name,Currency.valueOf(currency),AccountType.valueOf(type),archived)
+}
+@Entity(tableName="entries",indices=[Index(value=["idempotencyKey"],unique=true),Index("occurredAt")])
+data class EntryRow(@PrimaryKey val id:String,val idempotencyKey:String,val kind:String,val occurredAt:Long,val note:String,val fxId:String?,val evidenceId:String?,val reversesId:String?=null)
+@Entity(tableName="postings",foreignKeys=[ForeignKey(entity=EntryRow::class,parentColumns=["id"],childColumns=["entryId"],onDelete=ForeignKey.CASCADE),ForeignKey(entity=AccountRow::class,parentColumns=["id"],childColumns=["accountId"],onDelete=ForeignKey.NO_ACTION)],indices=[Index("entryId"),Index("accountId")])
+data class PostingRow(@PrimaryKey val id:String,val entryId:String,val accountId:String,val signedMinor:Long,val currency:String,val categoryId:String?)
+@Entity(tableName="documents",indices=[Index("kind")])
+data class DocumentRow(@PrimaryKey val id:String,val kind:String,val payload:String,val updatedAt:Long=System.currentTimeMillis())
+data class EntryWithPostings(@Embedded val entry:EntryRow,@Relation(parentColumn="id",entityColumn="entryId") val postings:List<PostingRow>) {
+    fun domain()=JournalEntry(entry.id,entry.idempotencyKey,EntryKind.valueOf(entry.kind),Instant.ofEpochMilli(entry.occurredAt),entry.note,postings.map { Posting(it.accountId,it.signedMinor,Currency.valueOf(it.currency),it.categoryId) },entry.fxId,entry.evidenceId,entry.reversesId)
+}
+@Dao
+interface VaultDao {
+    @Query("SELECT * FROM accounts ORDER BY name") fun observeAccounts():Flow<List<AccountRow>>
+    @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC") fun observeEntries():Flow<List<EntryWithPostings>>
+    @Query("SELECT * FROM documents WHERE kind NOT IN ('categoryasset','source','voicechunk','transcriptRevision','categoryRevision','statementRevision','budgetRevision','planRevision','captureLearning')") fun observeDocuments():Flow<List<DocumentRow>>
+    @Query("SELECT EXISTS(SELECT 1 FROM documents WHERE kind='voicechunk' AND id LIKE :prefix)") fun observeAudioExists(prefix:String):Flow<Boolean>
+    @Query("SELECT * FROM accounts") suspend fun accounts():List<AccountRow>
+    @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC") suspend fun entries():List<EntryWithPostings>
+    @Query("SELECT e.id FROM entries e WHERE e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL)") suspend fun activeEntryIds():List<String>
+    @Transaction @Query("SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN :from AND :until AND (e.kind=:kind OR (:kind IN ('EXPENSE','INCOME') AND e.kind IN ('TRANSFER','INSTALLMENT'))) AND e.id IN (SELECT entryId FROM postings WHERE accountId=:account) AND e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL) ORDER BY e.occurredAt DESC") suspend fun activePayments(account:String,kind:String,from:Long,until:Long):List<EntryWithPostings>
+    @Query("SELECT signedMinor FROM postings WHERE accountId=:account") suspend fun accountAmounts(account:String):List<Long>
+    @Query("SELECT * FROM documents") suspend fun documents():List<DocumentRow>
+    @Query("SELECT * FROM documents WHERE kind=:kind AND id LIKE :prefix") suspend fun documentsByPrefix(kind:String,prefix:String):List<DocumentRow>
+    @Query("SELECT * FROM documents WHERE kind IN (:kinds)") suspend fun documentsOfKinds(kinds:List<String>):List<DocumentRow>
+    @Query("SELECT * FROM documents WHERE id=:id") suspend fun document(id:String):DocumentRow?
+    @Insert(onConflict=OnConflictStrategy.ABORT) suspend fun account(row:AccountRow)
+    @Update suspend fun updateAccount(row:AccountRow)
+    @Insert(onConflict=OnConflictStrategy.ABORT) suspend fun entry(row:EntryRow)
+    @Insert(onConflict=OnConflictStrategy.ABORT) suspend fun postings(rows:List<PostingRow>)
+    @Upsert suspend fun upsertDocument(row:DocumentRow)
+    @Transaction suspend fun document(row:DocumentRow) {
+        val previous=document(row.id)
+        require(previous==null||previous.kind==row.kind) { "Document identity conflicts with existing data" }
+        upsertDocument(row)
+    }
+    @Query("SELECT * FROM entries WHERE idempotencyKey=:key") suspend fun entryByKey(key:String):EntryRow?
+    @Transaction @Query("SELECT * FROM entries WHERE idempotencyKey=:key") suspend fun entryWithPostingsByKey(key:String):EntryWithPostings?
+    @Query("SELECT * FROM entries WHERE id=:id") suspend fun entryById(id:String):EntryRow?
+    @Query("SELECT EXISTS(SELECT 1 FROM entries WHERE evidenceId=:evidence)") suspend fun hasPostedEvidence(evidence:String):Boolean
+    @Query("SELECT COUNT(*) FROM entries WHERE idempotencyKey=:key") suspend fun countKey(key:String):Int
+    @Query("DELETE FROM documents WHERE id=:id") suspend fun deleteDocument(id:String)
+    @Query("DELETE FROM postings") suspend fun clearPostings()
+    @Query("DELETE FROM entries") suspend fun clearEntries()
+    @Query("DELETE FROM accounts") suspend fun clearAccounts()
+    @Query("DELETE FROM documents") suspend fun clearDocuments()
+}
+@Database(entities=[AccountRow::class,EntryRow::class,PostingRow::class,DocumentRow::class],version=1,exportSchema=true)
+abstract class VaultDatabase:RoomDatabase() {
+    abstract fun dao():VaultDao
+    companion object {
+        fun open(context:Context):VaultDatabase {
+            System.loadLibrary("sqlcipher")
+            val secret=DeviceSecrets(context).databaseKey()
+            return Room.databaseBuilder(context,VaultDatabase::class.java,"saldovault.db")
+                .openHelperFactory(SupportOpenHelperFactory(secret))
+                .addCallback(object:Callback() {
+                    override fun onOpen(db:androidx.sqlite.db.SupportSQLiteDatabase) {
+                        // SQLCipher defaults to NORMAL, which can lose committed money on power loss.
+                        db.execSQL("PRAGMA synchronous=FULL")
+                    }
+                }).build()
+        }
+    }
+}
+
+object JsonCodec {
+    fun readInstrument(j:JSONObject):Instrument {
+        require(j.keys().asSequence().all { it in listOf("account","method","suffix","aliases") }) { "Use short nicknames, without card numbers, PINs or passwords." }
+        return Instrument(j.getString("account"),PaymentMethod.valueOf(j.getString("method")),j.optional("suffix")?.let(Digits::normalize),if(j.has("aliases")&&!j.isNull("aliases"))j.getJSONArray("aliases").let { a->(0 until a.length()).map(a::getString) }else emptyList())
+    }
+    fun entry(e:JournalEntry)=JSONObject().put("id",e.id).put("key",e.idempotencyKey).put("kind",e.kind.name).put("at",e.occurredAt.toEpochMilli()).put("note",e.note).put("fx",e.fxSnapshotId).put("evidence",e.evidenceId).put("reverses",e.reversesId)
+        .put("postings",JSONArray(e.postings.map { JSONObject().put("account",it.accountId).put("minor",it.signedMinor).put("currency",it.currency.name).put("category",it.categoryId) }))
+    fun readEntry(j:JSONObject)=JournalEntry(j.getString("id"),j.getString("key"),EntryKind.valueOf(j.getString("kind")),Instant.ofEpochMilli(j.getLong("at")),j.getString("note"),j.getJSONArray("postings").objects().map { Posting(it.getString("account"),it.getLong("minor"),Currency.valueOf(it.getString("currency")),it.optional("category")) },j.optional("fx"),j.optional("evidence"),j.optional("reverses"))
+    fun fx(f:FxSnapshot)=JSONObject().put("id",f.id).put("provider",f.provider).put("effective",f.effectiveAt.toEpochMilli()).put("fetched",f.fetchedAt.toEpochMilli()).put("next",f.nextUpdateAt?.toEpochMilli()).put("quotes",JSONObject(f.perUsd.mapKeys { it.key.name }.mapValues { it.value.toPlainString() }))
+    fun readFx(j:JSONObject)=FxSnapshot(j.getString("id"),j.getString("provider"),Instant.ofEpochMilli(j.getLong("effective")),Instant.ofEpochMilli(j.getLong("fetched")),if(j.has("next")&&!j.isNull("next"))Instant.ofEpochMilli(j.getLong("next"))else null,Currency.entries.associateWith { j.getJSONObject("quotes").getString(it.name).toBigDecimal() })
+}
+fun JSONObject.optional(key:String):String?=if(has(key)&&!isNull(key))getString(key) else null
+fun JSONArray.objects():List<JSONObject> = (0 until length()).map { getJSONObject(it) }

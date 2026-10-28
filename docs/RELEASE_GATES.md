@@ -1,5 +1,12 @@
 # Release gates — final release withheld
 
+F16 prerequisite FX-02, 28 October 2026: 164 fresh core tests and two current
+API36/x86_64/debug native cases pass. Actual transfers and fees remain separate
+from reference quotes through mortgage allocation, reversal, correction and
+encrypted database reopen. No production change; private cleanup and exact
+wallet preservation pass. Whole FX UI/live-provider, UX-F16 and independent
+release gates remain open. See [acceptance](evidence/f16-recurring/fx02-acceptance.json).
+
 F16 REC-05, 28 October 2026: explicit default-off consent and funded due
 preparation are implemented without ledger/payment initiation. Current native
 qualification passes 67 executions across 60 distinct methods, including

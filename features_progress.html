@@ -50,13 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T20:14:35.227806+03:00",
+  "updatedAt": "2026-10-28T20:32:22.497929+03:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "F16 REC-01 through REC-05 have bounded native acceptance. FX-02 transfer/fee integration is selected before UX-F16; full save/edit, enlarged text and reader journeys remain open.",
-  "currentTicket": "FX-02",
+  "working": "F16 REC-01 through REC-05 and FX-02 integration have scoped native acceptance. UX-F16 save/edit, recurrence previews, failure states, enlarged text and actual reader journeys are selected next.",
+  "currentTicket": "UX-F16",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "F16 REC-01 through REC-05 have bounded native acceptance. FX-02 transfer/fee integration is selected before UX-F16; full save/edit, enlarged text and reader journeys remain open.",
+    "F16 REC-01 through REC-05 and FX-02 integration have scoped native acceptance. UX-F16 save/edit, recurrence previews, failure states, enlarged text and actual reader journeys are selected next.",
     "F14 actionable work finished: six scoped tickets verified; QA-08R1 blocked because its original failing state is unavailable. Current native matrices, eight actual TalkBack modes/428 exact shortcuts, OS Save/cold exact-wallet readback,222 JVM scope and lint0errors18warnings pass. UX-01 retains the prior main selection; no whole-feature or release completion claim.",
     "F02 has all six tickets verified in their recorded emulator scopes. Final native, bilingual GUI, visual, consumer packaging and exact state evidence is in acceptance49. UX-01 returns as the previously selected unfinished ticket; no additional UX-01 work is started here.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
@@ -2451,7 +2451,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "FX-02",
           "title": "Verify cross-currency transfers and fees",
-          "status": "active",
+          "status": "verified",
           "accept": [
             "Store actual debited/credited amounts and explicit fees, balancing separately per currency.",
             "Use exact decimal/rational rates and one complete snapshot; never substitute bank settlement prices with reference quotes."
@@ -2459,22 +2459,33 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "FX-02.1",
-              "status": "active",
+              "status": "verified",
               "check": "Post a cross-currency transfer with actual debited/credited amounts and an explicit fee",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/fx02-acceptance.json"
+              ]
             },
             {
               "id": "FX-02.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Reconcile per-currency postings and exact rounding using one immutable snapshot",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/fx02-acceptance.json"
+              ]
             },
             {
               "id": "FX-02.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Reverse/correct the transfer; confirm no extra income and no reference quote presented as bank settlement",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/fx02-acceptance.json"
+              ]
             }
+          ],
+          "scope": "Bounded FX-02.1/.2/.3 native integration prerequisite for F16 on the dedicated x86_64 emulator. No production code change. This is not full FX UI, full UX-F16 or release acceptance.",
+          "evidence": [
+            "docs/F16_RECURRING.md",
+            "docs/evidence/f16-recurring/fx02-acceptance.json"
           ]
         },
         {
@@ -2854,7 +2865,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F16",
           "title": "Refine recurring bills UI and journeys",
-          "status": "queued",
+          "status": "active",
           "accept": [
             "Use due-date rows with distinct pending/partial/overdue labels and exact remaining amount.",
             "Offer simple recurrence presets with a date preview; disclose advanced patterns and principal/interest/fees.",
@@ -2863,7 +2874,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F16.1",
-              "status": "queued",
+              "status": "active",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
               "evidence": []
             },

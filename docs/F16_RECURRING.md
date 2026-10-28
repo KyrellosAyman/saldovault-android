@@ -58,6 +58,14 @@ and whole-feature acceptance remain open.
 
 ## Native design scope
 
+FX-02 integration requires no production change. Two current native cases
+qualify actual transfer totals, fees, per-currency balancing, mortgage allocation
+and correction, and immutable reference snapshots distinct from bank settlement.
+All 164 core tests execute freshly and pass. The private encrypted fixture and
+key are removed with the exact actual wallet preserved. Full FX UI and live
+reference-provider qualification remain outside this prerequisite scope. See
+[FX-02 acceptance](evidence/f16-recurring/fx02-acceptance.json).
+
 REC-05 prepares an unconfirmed expected record only after explicit consent, at
 its due time and with current same-account funds covering earlier obligations.
 Older unused automation flags do not establish consent. Preparation updates the
