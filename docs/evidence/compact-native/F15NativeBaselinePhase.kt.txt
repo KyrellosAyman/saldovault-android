@@ -1,0 +1,180 @@
+package com.saldovault.app
+
+// PREPARATION ONLY. Noncompiled fixture, not installed or executed and not F15 acceptance.
+// Copy to compiler inputs only after explicit selection/review and source/APK binding.
+import android.graphics.Rect
+import android.net.ConnectivityManager
+import android.os.Build
+import android.os.ParcelFileDescriptor
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityWindowInfo
+import android.accessibilityservice.AccessibilityServiceInfo
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.text.*
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelProvider
+import androidx.room.withTransaction
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import com.saldovault.app.data.*
+import com.saldovault.core.*
+import kotlinx.coroutines.*
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import java.io.File
+import java.io.FileOutputStream
+import java.math.BigDecimal
+import java.time.Instant
+
+/** Native presentation only. No account/journal/source/FX/settings writes or Refresh activation. */
+class F15NativeBaselinePhase {
+    @get:Rule val ui=createEmptyComposeRule()
+    private val instrumentation get()=InstrumentationRegistry.getInstrumentation()
+    private val context get()=instrumentation.targetContext
+    private val repo get()=(context.applicationContext as VaultApp).repository
+    private lateinit var folder:File
+    private val observations=JSONArray()
+    private val findings=mutableListOf<String>()
+    private fun persist(name:String,value:JSONObject) {
+        val file=File(folder,"$name.json");check(!file.exists());val text=value.toString(2)
+        FileOutputStream(file).use { it.write(text.toByteArray(Charsets.UTF_8));it.fd.sync() }
+        check(file.readText(Charsets.UTF_8)==text)
+    }
+    private fun rawWallet():JSONObject=runBlocking { repo.db.withTransaction {
+        JSONObject().put("fingerprint",repo.fingerprint())
+            .put("accounts",JSONArray(repo.dao.accounts().sortedBy { it.id }.map { a->JSONObject().put("id",a.id).put("name",a.name).put("currency",a.currency).put("type",a.type).put("archived",a.archived) }))
+            .put("entries",JSONArray(repo.dao.entries().sortedBy { it.entry.id }.map { e->JSONObject().put("journal",JsonCodec.entry(e.domain())).put("rawPostings",JSONArray(e.postings.sortedBy { it.id }.map { p->JSONObject().put("id",p.id).put("entryId",p.entryId).put("accountId",p.accountId).put("signedMinor",p.signedMinor).put("currency",p.currency).put("categoryId",p.categoryId?:JSONObject.NULL) })) }))
+            .put("documents",JSONArray(repo.dao.documents().sortedBy { it.id }.map { d->JSONObject().put("id",d.id).put("kind",d.kind).put("payload",d.payload).put("updatedAt",d.updatedAt) }))
+    } }
+    private fun capture(name:String) {
+        val image=ui.stableNativeScreenshot(instrumentation.uiAutomation)
+        try { val file=File(folder,"$name.png");check(!file.exists());FileOutputStream(file).use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it));it.fd.sync() } }finally { image.recycle() }
+    }
+    private fun geometry(node:SemanticsNodeInteraction):JSONObject {
+        node.assertIsDisplayed();val n=node.fetchSemanticsNode();val at=n.positionOnScreen
+        val visual=Rect(at.x.toInt(),at.y.toInt(),(at.x+n.size.width).toInt(),(at.y+n.size.height).toInt())
+        val windows=instrumentation.uiAutomation.windows
+        val window=windows.single { it.type==AccessibilityWindowInfo.TYPE_APPLICATION&&it.isFocused&&it.root?.packageName?.toString()==context.packageName }
+        val native=Rect().also(window::getBoundsInScreen)
+        check(windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }) { "Unexpected IME in read-only FX fixture" }
+        val full=n.boundsInRoot.width+0.5f>=n.size.width&&n.boundsInRoot.height+0.5f>=n.size.height&&native.contains(visual)&&!visual.isEmpty
+        val touch=n.touchBoundsInRoot;val dx=at.x-n.boundsInRoot.left;val dy=at.y-n.boundsInRoot.top
+        val screenTouch=Rect((touch.left+dx).toInt(),(touch.top+dy).toInt(),(touch.right+dx).toInt(),(touch.bottom+dy).toInt())
+        return JSONObject().put("windowId",window.id).put("nativeWindow",native.toShortString()).put("screenVisual",visual.toShortString())
+            .put("screenTouch",screenTouch.toShortString()).put("touchContained",native.contains(screenTouch)&&!screenTouch.isEmpty)
+            .put("boundsInRoot",n.boundsInRoot.toString()).put("size",n.size.toString()).put("complete",full)
+    }
+    private fun tap(node:SemanticsNodeInteraction,case:String) {
+        node.performScrollTo();ui.waitForIdle();val receipt=geometry(node);check(receipt.getBoolean("complete")&&receipt.getBoolean("touchContained"))
+        val n=node.fetchSemanticsNode();val density=context.resources.displayMetrics.density;val touch=n.touchBoundsInRoot
+        check(touch.width+0.5f>=48*density&&touch.height+0.5f>=48*density)
+        val at=n.positionOnScreen;val x=(at.x+n.size.width/2).toInt();val y=(at.y+n.size.height/2).toInt()
+        observations.put(receipt.put("case",case).put("action","OS input tap").put("x",x).put("y",y))
+        val output=ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("input tap $x $y")).use { String(it.readBytes(),Charsets.UTF_8) }
+        check(output.isBlank());ui.waitForIdle()
+    }
+    private fun text(node:SemanticsNodeInteraction,expected:String,case:String) {
+        node.performScrollTo();ui.waitForIdle();val geometry=geometry(node)
+        val values=mutableListOf<TextLayoutResult>();node.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(values)}
+        val raw=values.single();val input=raw.layoutInput;check(input.softWrap)
+        // Reuse the pinned LedgerViewsPhase/F02 paint oracle, including actual intrinsic-width clamp.
+        val intrinsics=MultiParagraphIntrinsics(input.text,resolveDefaults(input.style,input.layoutDirection),input.placeholders,input.density,input.fontFamilyResolver)
+        val width=kotlin.math.ceil(intrinsics.maxIntrinsicWidth.toDouble()).toInt().coerceIn(input.constraints.minWidth,input.constraints.maxWidth)
+        check(width==raw.size.width)
+        val paint=TextLayoutResult(input,MultiParagraph(intrinsics,input.constraints.copy(minWidth=0,maxWidth=width),input.maxLines,input.overflow),raw.size)
+        val full=geometry.getBoolean("complete")&&input.text.text==expected&&!paint.didOverflowHeight&&!paint.didOverflowWidth&&paint.lineCount>0&&
+            paint.getLineEnd(paint.lineCount-1,visibleEnd=true)==expected.length&&(0 until paint.lineCount).all { !paint.isLineEllipsized(it)&&paint.getLineLeft(it)>=-0.5f&&paint.getLineRight(it)<=paint.size.width+0.5f&&paint.getLineBottom(it)<=paint.size.height+0.5f }
+        observations.put(geometry.put("case",case).put("expected",expected).put("actual",input.text.text).put("lines",paint.lineCount).put("full",full)
+            .put("rawParagraphWidth",raw.multiParagraph.width).put("paintWidth",width).put("inputConstraints",input.constraints.toString()))
+        capture(case);if(!full)findings+="$case: incomplete text/window bounds"
+    }
+    @Test fun missingFreshStaleFallbackBusyAndCurrencyCancelPreserveCompactWallet() {
+        check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        check(context.getSystemService(ConnectivityManager::class.java).activeNetwork==null)
+        check(context.getSystemService(AccessibilityManager::class.java).getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN).isEmpty()) { "Reader phase is separate" }
+        for(p in listOf(android.Manifest.permission.READ_SMS,android.Manifest.permission.RECEIVE_SMS,android.Manifest.permission.RECORD_AUDIO,android.Manifest.permission.POST_NOTIFICATIONS))assertNotEquals(android.content.pm.PackageManager.PERMISSION_GRANTED,context.checkSelfPermission(p))
+        runBlocking { withTimeout(20000){(context.applicationContext as VaultApp).scope.coroutineContext[Job]!!.children.toList().forEach { it.join() }} }
+        val before=runBlocking { repo.snapshot() };val bank=before.userAccounts().single()
+        assertEquals("Compact bank",bank.name);assertEquals("EGP",bank.currency);assertEquals("ASSET",bank.type);assertFalse(bank.archived)
+        assertEquals(2,before.entries.size);assertEquals(8750L,before.balance(bank.id))
+        assertEquals(listOf(Posting(bank.id,10000,Currency.EGP),Posting("equity:EGP",-10000,Currency.EGP)).sortedBy { it.accountId },before.entries.single { it.kind==EntryKind.OPENING }.postings.sortedBy { it.accountId })
+        assertEquals(listOf(Posting(bank.id,-1250,Currency.EGP),Posting("food:EGP",1250,Currency.EGP,"food:EGP")).sortedBy { it.accountId },before.entries.single { it.kind==EntryKind.EXPENSE }.postings.sortedBy { it.accountId })
+        check(before.setting("appLock","false")=="false"&&before.setting("privacyScreen","true")=="false"&&before.setting("hideAmounts","false")=="false")
+        check(before.docs("candidate").isEmpty()&&before.docs("source").isEmpty()&&before.docs("voice").isEmpty())
+        val label=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"));require(Regex("[a-z0-9-]{1,24}").matches(label))
+        folder=File(context.filesDir,"qa-f15-baseline/$label/${context.resources.configuration.fontScale}");check(!folder.exists()&&folder.mkdirs())
+        val original=rawWallet();persist("preimage",original.put("scope","In-memory native FX presentation; no persisted currency/FX/account/financial writes; not live quotes or reader acceptance"))
+        val automation=instrumentation.uiAutomation;val flags=automation.serviceInfo.flags
+        var scenario:ActivityScenario<ComponentActivity>?=null;var held:Job?=null;var primary:Throwable?=null
+        try {
+            automation.serviceInfo=automation.serviceInfo.apply { this.flags=this.flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
+            scenario=ActivityScenario.launch(ComponentActivity::class.java);lateinit var model:VaultModel;scenario.onActivity { model=ViewModelProvider(it)[VaultModel::class.java] }
+            val now=Instant.now();val euro=AccountRow("f15-memory-eur","EUR salary · راتب اليورو","EUR","ASSET")
+            val opening=JournalEntry("f15-memory-opening","f15-memory-opening",EntryKind.OPENING,now,"In-memory EUR only",listOf(Posting(euro.id,100000,Currency.EUR),Posting("equity:EUR",-100000,Currency.EUR)))
+            opening.validate((before.accounts+euro).map { it.domain() }.associateBy { it.id })
+            for(ar in listOf(false,true))for(dark in listOf(true,false))for(kind in listOf("missing","fresh","stale","fallback")) {
+                val prefix="${if(ar)"ar"else"en"}-${if(dark)"dark"else"light"}-$kind"
+                val effective=now.minusSeconds(if(kind=="stale")3*86400L else 3600L);val fetched=now.minusSeconds(30)
+                val quote=if(kind=="missing")null else FxSnapshot("f15-memory-$kind",if(kind=="fallback")"Fawaz exchange-api"else"ExchangeRate-API",effective,fetched,if(kind=="fallback")null else effective.plusSeconds(86400),mapOf(Currency.USD to BigDecimal.ONE,Currency.EUR to BigDecimal.ONE,Currency.EGP to BigDecimal("50")))
+                val docs=before.documents.filter { it.kind!="fx"&&it.id !in setOf("setting:currency","setting:language","setting:theme") }+
+                    listOf(DocumentRow("setting:currency","setting","EGP",0),DocumentRow("setting:language","setting",if(ar)"ar"else"en",0),DocumentRow("setting:theme","setting",if(dark)"dark"else"light",0))+listOfNotNull(quote?.let { DocumentRow(it.id,"fx",JsonCodec.fx(it).toString(),0) })
+                val state=VaultState(before.accounts+euro,before.entries+opening,docs);var rates by mutableStateOf(false)
+                scenario.onActivity { it.setContent { val busy by model.busy.collectAsState();CompositionLocalProvider(LocalArabic provides ar,LocalAmountsHidden provides false,LocalBusy provides busy,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                    MaterialTheme(colorScheme=vaultColorScheme(dark),typography=compactTypography(ar)){Surface(Modifier.fillMaxSize()){Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).verticalScroll(rememberScrollState()).padding(16.dp)) {
+                        if(rates)RatesPage(state,model)else AccountsPage(state,{error("No account creation")},{rates=true},{error("No transfer")},{error("No account edit")})
+                    }}}
+                } } }
+                ui.waitForIdle();text(ui.onNodeWithTag("accounts-total",useUnmergedTree=true),money(if(quote==null)8750L else 5008750L,Currency.EGP),"$prefix-total")
+                text(ui.onNodeWithText(money(100000,Currency.EUR),useUnmergedTree=true),money(100000,Currency.EUR),"$prefix-native-eur")
+                if(quote==null)ui.onNodeWithTag("accounts-rates-missing").assertTextEquals((if(ar)"أسعار غير متاحة: "else"Missing rates: ")+"\u2066EUR\u2069")
+                else { ui.onNodeWithTag("accounts-rate-date").assertTextEquals((if(ar)"تاريخ السعر: "else"Rate date: ")+displayDateTime(effective,state.homeZone(),ar));if(kind=="stale")ui.onNodeWithTag("accounts-rates-stale").assertExists()else ui.onNodeWithTag("accounts-rates-stale").assertDoesNotExist() }
+                tap(ui.onNode(hasText(if(ar)"أسعار الصرف"else"Rates") and hasClickAction()),"$prefix-open-rates")
+                val currency=if(ar)"العملة الرئيسية"else"Main currency";ui.onNodeWithText(currency).assertExists()
+                if(quote==null)text(ui.onNodeWithText(if(ar)"لا توجد أسعار صرف بعد. الأرصدة الأصلية متاحة والإجمالي بعملات أخرى غير مكتمل."else"No rate snapshot yet. Native balances are available; combined foreign totals remain incomplete."),if(ar)"لا توجد أسعار صرف بعد. الأرصدة الأصلية متاحة والإجمالي بعملات أخرى غير مكتمل."else"No rate snapshot yet. Native balances are available; combined foreign totals remain incomplete.","$prefix-rates-empty")
+                else {
+                    text(ui.onNodeWithText("1 EUR ≈ 50 EGP"),"1 EUR ≈ 50 EGP","$prefix-rate")
+                    observations.put(JSONObject().put("case",prefix).put("syntheticProvider",quote.provider).put("effectiveAt",effective).put("fetchedAt",fetched)
+                        .put("fetchedTimestampPresent",ui.onAllNodesWithText(fetched.toString()).fetchSemanticsNodes().isNotEmpty())
+                        .put("primaryAttributionPresent",ui.onAllNodesWithText("Rates By Exchange Rate API · exchangerate-api.com").fetchSemanticsNodes().isNotEmpty()))
+                }
+                if(kind=="fresh") {
+                    tap(ui.onNode(hasText(currency) and hasClickAction()),"$prefix-currency-open")
+                    ui.onNode(hasText("EGP") and isSelectable() and hasAnyAncestor(isDialog())).assertIsSelected()
+                    for(code in listOf("EGP","EUR","USD"))text(ui.onNode(hasText(code) and hasAnyAncestor(isDialog()),useUnmergedTree=true),code,"$prefix-currency-$code")
+                    tap(ui.onNode(hasText(if(ar)"إغلاق"else"Close") and hasClickAction() and hasAnyAncestor(isDialog())),"$prefix-currency-close")
+                    ui.waitUntil(10000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()};assertEquals(original.getString("fingerprint"),runBlocking { repo.fingerprint() })
+                    held=model.execute { awaitCancellation() };ui.waitUntil(10000){model.busy.value}
+                    val refresh=ui.onNode(hasText(if(ar)"تحديث الأسعار"else"Refresh rates") and hasClickAction()).performScrollTo();val native=geometry(refresh);val disabled=runCatching { refresh.assertIsNotEnabled() }.isSuccess
+                    observations.put(native.put("case","$prefix-busy").put("expectedDisabled",true).put("actualDisabled",disabled));capture("$prefix-busy")
+                    if(!disabled)findings+="$prefix: Refresh remains enabled during held nonfinancial job"
+                    runBlocking { held!!.cancelAndJoin() };held=null;ui.waitUntil(10000){!model.busy.value}
+                }
+                assertEquals(original.getString("fingerprint"),runBlocking { repo.fingerprint() })
+            }
+            persist("observations",JSONObject().put("fontScale",context.resources.configuration.fontScale).put("cells",16).put("busyCells",4).put("currencyCancelCells",4).put("observations",observations).put("findings",JSONArray(findings)))
+            assertTrue("F15 baseline findings: $findings",findings.isEmpty())
+        }catch(t:Throwable){primary=t;runCatching { persist("failure",JSONObject().put("failure",t.stackTraceToString()).put("observations",observations).put("findings",JSONArray(findings))) }.exceptionOrNull()?.let(t::addSuppressed);runCatching { capture("failure") }.exceptionOrNull()?.let(t::addSuppressed);throw t}
+        finally {
+            var cleanup:Throwable?=null;fun attempt(block:()->Unit){try{block()}catch(t:Throwable){if(cleanup==null)cleanup=t else cleanup!!.addSuppressed(t)}}
+            attempt { runBlocking { held?.cancelAndJoin() } };attempt { scenario?.close() }
+            attempt { val after=rawWallet();val exact=listOf("accounts","entries","documents").all { original.getJSONArray(it).toString()==after.getJSONArray(it).toString() };persist("guard",JSONObject().put("before",original.getString("fingerprint")).put("after",after.getString("fingerprint")).put("rawRowsUnchanged",exact));assertTrue(exact);assertEquals(original.getString("fingerprint"),after.getString("fingerprint")) }
+            attempt { automation.serviceInfo=automation.serviceInfo.apply { this.flags=flags } }
+            cleanup?.let { if(primary==null)throw it else primary!!.addSuppressed(it) }
+        }
+    }
+}

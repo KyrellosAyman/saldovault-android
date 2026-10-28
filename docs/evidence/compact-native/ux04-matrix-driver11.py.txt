@@ -1,0 +1,92 @@
+"""Owned CompactEntry matrix on the completed integrated11 APKs."""
+from pathlib import Path
+import hashlib, io, json, re, subprocess, sys
+from PIL import Image
+
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+root = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ev = root / 'docs/evidence/compact-native'
+prefix = [r'C:\Users\User\AppData\Local\Android\Sdk\platform-tools\adb.exe', '-P', '5071', '-s', '127.0.0.1:18711']
+
+def adb(*args):
+    return subprocess.check_output(prefix + list(args), timeout=40)
+
+def identity():
+    assert adb('shell', 'getprop', 'ro.boot.qemu.avd_name').strip() == b'SaldoVault_CompactEntry_API36'
+
+def export(remote_root, label, flat=False):
+    out = ev / label
+    out.mkdir(exist_ok=False)
+    records = []
+    paths = adb('exec-out', 'run-as', 'com.saldovault.app', 'find', remote_root, '-type', 'f').decode('utf-8').splitlines()
+    for remote in paths:
+        rel = Path(remote).relative_to(remote_root)
+        assert rel.parts and '..' not in rel.parts and not rel.is_absolute()
+        if flat and not (rel.parts[0] == label or rel.name.startswith(label + '-')):
+            continue
+        raw = adb('exec-out', 'run-as', 'com.saldovault.app', 'cat', remote)
+        dest = out / rel
+        if dest.suffix == '.json':
+            json.loads(raw)
+        elif dest.suffix == '.png':
+            with Image.open(io.BytesIO(raw)) as image:
+                image.verify()
+        else:
+            raise AssertionError('Unexpected original type: ' + str(rel))
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(raw)
+        records.append({'path':str(dest.relative_to(root)).replace('\\','/'), 'sha256':hashlib.sha256(raw).hexdigest(), 'bytes':len(raw)})
+    assert records
+    (out/'manifest.json').write_text(json.dumps(records, indent=2)+'\n', encoding='utf-8')
+
+def run(label, classes, count, remote, args=(), flat=False):
+    identity()
+    assert re.fullmatch('[a-z0-9-]{1,24}', label)
+    log = ev / (label + '.log')
+    assert not log.exists()
+    with log.open('wb') as stream:
+        result = subprocess.run(prefix + ['shell','am','instrument','-w','-r','-e','evaluationLabel',label,*args,'-e','class',classes,'com.saldovault.app.test/com.saldovault.app.VaultTestRunner'], stdout=stream, stderr=subprocess.STDOUT)
+    export(remote if flat else remote+'/'+label, label, flat)
+    summary = ev / (label + '.json')
+    subprocess.run([sys.executable,'scripts/summarize_android.py',str(log),'--output',str(summary)],cwd=root,check=True)
+    record = json.loads(summary.read_text(encoding='utf-8'))
+    assert result.returncode == 0 and record['expected'] == count and record['completed_cases'] == count and record['all_passed'], record
+    print(label, 'PASS', count, flush=True)
+
+identity()
+pins = json.loads((ev/'ux04-integrated-pins11.json').read_text(encoding='utf-8'))
+for record in pins['files']:
+    assert hashlib.sha256((root/record['path']).read_bytes()).hexdigest() == record['sha256'], record['path']
+for package, artifact in [('com.saldovault.app','app/build/outputs/apk/debug/app-x86_64-debug.apk'),('com.saldovault.app.test','app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk')]:
+    path = adb('shell','pm','path',package).decode('utf-8').strip()
+    assert re.fullmatch(r'package:/data/app/[A-Za-z0-9_+/=~.\-]+/base.apk',path), path
+    digest = adb('shell','sha256sum',path[8:]).decode().split()[0]
+    assert digest == hashlib.sha256((root/artifact).read_bytes()).hexdigest()
+original_font = adb('shell','settings','get','system','font_scale').decode().strip()
+assert original_font == '1.0'
+ledger = 'com.saldovault.app.LedgerViewsPhase'
+presentation = ','.join(ledger+'#'+name for name in ['datedPresentationKeepsExactRowsAndReversalSearchAcrossFiveViews','combinedPresentationFiltersIntersectAndInvalidDatesReject','blankDateBoundsFollowMonthAndEmptyPeriodsStayEmpty','mixedAccountLabelsAndLargeSignedAmountsRemainWhole'])
+try:
+    for font in ('1.0','2.0'):
+        identity()
+        adb('shell','settings','put','system','font_scale',font)
+        assert adb('shell','settings','get','system','font_scale').decode().strip() == font
+        suffix = 'n11' if font == '1.0' else 'l11'
+        for language, theme in [('en','dark'),('en','light'),('ar','dark'),('ar','light')]:
+            if font == '1.0' and (language,theme) == ('en','dark'):
+                continue  # Completed full eight-case ledger-merged11 already retained.
+            full = font == '2.0' and (language,theme) == ('en','dark')
+            run(f'u4-p-{language}-{theme}-{suffix}',ledger if full else presentation,8 if full else 4,'files/qa-ledger-views',['-e','qaLanguage',language,'-e','qaTheme',theme])
+        for theme in ('dark','light'):
+            run(f'u4-voice-{theme}-{suffix}','com.saldovault.app.VoiceAmountPrivacyPhase',6,'files/qa-voice-amount-privacy',['-e','qaTheme',theme])
+        if font == '2.0':
+            run('u4-private-large11','com.saldovault.app.AmountPrivacyPhase#hiddenAmountsProtectRecordsAccountsEditorsAndRecents',1,'files/qa-amount-privacy',flat=True)
+finally:
+    identity()
+    adb('shell','settings','put','system','font_scale',original_font)
+    actual = adb('shell','settings','get','system','font_scale').decode().strip()
+    out = ev/'ux04-matrix-environment11.json'
+    assert not out.exists()
+    out.write_text(json.dumps({'originalFontScale':original_font,'restoredFontScale':actual,'sourceBinding':'ux04-integrated-pins11.json','financialWrites':False,'actualWalletLedgerAppearance':'Original EN/light settings; qaLanguage/qaTheme affect only copied ledger presentation. Voice appearance is copied state. AmountPrivacy uses real guarded appearance settings.'},indent=2)+'\n',encoding='utf-8')
+    assert actual == original_font

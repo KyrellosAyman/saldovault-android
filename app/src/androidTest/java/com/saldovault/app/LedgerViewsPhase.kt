@@ -130,7 +130,7 @@ class LedgerViewsPhase {
         val state=VaultState(listOf(a,b,equity,food,income).map { AccountRow(it.id,it.name,it.currency.name,it.type.name) },entries,docs)
         val ar=presentationArabic;val dark=presentationDark
         File(folder,"presentation-mode.json").writeText(JSONObject().put("language",if(ar)"ar"else"en").put("theme",if(dark)"dark"else"light").put("fontScale",context.resources.configuration.fontScale).put("appearanceSettingsMutated",false).toString(2))
-        val activity=ActivityScenario.launch(ComponentActivity::class.java);scenario=activity;activity.onActivity { it.setContent { CompositionLocalProvider(LocalArabic provides ar,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) { MaterialTheme(colorScheme=vaultColorScheme(dark),typography=compactTypography(ar)) { Surface(Modifier.fillMaxSize()){Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)){TransactionPage(state,{},{},{},{})}} } } } };return state
+        val activity=ActivityScenario.launch(ComponentActivity::class.java);scenario=activity;activity.onActivity { it.setContent { CompositionLocalProvider(LocalArabic provides ar,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) { MaterialTheme(colorScheme=vaultColorScheme(dark),typography=compactTypography(ar)) { Surface(Modifier.fillMaxSize()){Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp)){TransactionPage(state,{},{},{},{})}} } } } };return state
     }
     @Test fun datedPresentationKeepsExactRowsAndReversalSearchAcrossFiveViews() {
         val state=presentation();val month=YearMonth.now(wallet.homeZone());val all=state.entries.filter { it.id!="previous" }.map { it.id }.toTypedArray()
@@ -236,10 +236,18 @@ class LedgerViewsPhase {
             check(raw.size.width==paintWidth) { "Paint width differs from pinned Compose finalMaxWidth: measured=${raw.size.width}, expected=$paintWidth" }
             val paintConstraints=input.constraints.copy(minWidth=0,maxWidth=paintWidth)
             val layout=TextLayoutResult(input,MultiParagraph(intrinsics,paintConstraints,input.maxLines,input.overflow),raw.size)
-            val bounds=node.fetchSemanticsNode().boundsInRoot
+            val semantic=node.fetchSemanticsNode();val bounds=semantic.boundsInRoot;val position=semantic.positionOnScreen
+            val visual=android.graphics.RectF(position.x,position.y,position.x+semantic.size.width,position.y+semantic.size.height)
+            var viewport=android.graphics.RectF()
+            scenario!!.onActivity { activity->
+                val window=activity.windowManager.currentWindowMetrics.bounds
+                val insets=activity.window.decorView.rootWindowInsets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+                viewport=android.graphics.RectF((window.left+insets.left).toFloat(),(window.top+insets.top).toFloat(),(window.right-insets.right).toFloat(),(window.bottom-insets.bottom).toFloat())
+            }
+            val insideSystemBars=viewport.contains(visual)
             val full=layout.layoutInput.text.text==expected&&!layout.didOverflowHeight&&!layout.didOverflowWidth&&layout.lineCount>0&&
                 layout.getLineEnd(layout.lineCount-1,visibleEnd=true)==expected.length&&bounds.width+0.5f>=layout.size.width&&bounds.height+0.5f>=layout.size.height&&
-                (0 until layout.lineCount).all { !layout.isLineEllipsized(it)&&layout.getLineLeft(it)>=-0.5f&&layout.getLineRight(it)<=layout.size.width+0.5f&&layout.getLineBottom(it)<=layout.size.height+0.5f }
+                (0 until layout.lineCount).all { !layout.isLineEllipsized(it)&&layout.getLineLeft(it)>=-0.5f&&layout.getLineRight(it)<=layout.size.width+0.5f&&layout.getLineBottom(it)<=layout.size.height+0.5f }&&insideSystemBars
             val lines=JSONArray((0 until layout.lineCount).map { line->JSONObject().put("index",line).put("start",layout.getLineStart(line))
                 .put("visibleEnd",layout.getLineEnd(line,visibleEnd=true)).put("logicalEnd",layout.getLineEnd(line,visibleEnd=false))
                 .put("left",layout.getLineLeft(line)).put("right",layout.getLineRight(line)).put("top",layout.getLineTop(line)).put("bottom",layout.getLineBottom(line))
@@ -250,6 +258,7 @@ class LedgerViewsPhase {
                 .put("lastVisibleEndMatchesLength",layout.lineCount>0&&layout.getLineEnd(layout.lineCount-1,visibleEnd=true)==expected.length)
                 .put("boundsWidth",bounds.width).put("boundsHeight",bounds.height).put("layoutWidth",layout.size.width).put("layoutHeight",layout.size.height)
                 .put("boundsWidthFits",bounds.width+0.5f>=layout.size.width).put("boundsHeightFits",bounds.height+0.5f>=layout.size.height)
+                .put("visualBoundsOnScreen",visual.toShortString()).put("systemBarsExcludedViewport",viewport.toShortString()).put("insideSystemBars",insideSystemBars)
                 .put("expectedCodePoints",JSONArray(expected.codePoints().toArray().toList())).put("lineGeometry",lines))
             observations.getJSONObject(observations.length()-1)
                 .put("rawDidOverflowWidth",raw.didOverflowWidth).put("rawDidOverflowHeight",raw.didOverflowHeight)

@@ -40,7 +40,8 @@ class AmountPrivacyPhase {
         check(s.balance(s.userAccounts().single().id)==8750L)
         repo.db.withTransaction { before=repo.fingerprint();settings=listOf("language","theme","hideAmounts","privacyScreen").associateWith { repo.dao.document("setting:$it") } }
         val preimage=receipt("preimage");check(!preimage.exists())
-        preimage.writeText(JSONObject().put("fingerprint",before).put("settings",JSONArray(settings.map { (key,row)->JSONObject().put("key",key).put("absent",row==null).put("payload",row?.payload?:JSONObject.NULL).put("updatedAt",row?.updatedAt?:JSONObject.NULL) })).toString(2))
+        val original=JSONObject().put("fingerprint",before).put("settings",JSONArray(settings.map { (key,row)->JSONObject().put("key",key).put("absent",row==null).put("payload",row?.payload?:JSONObject.NULL).put("updatedAt",row?.updatedAt?:JSONObject.NULL) })).toString(2)
+        java.io.FileOutputStream(preimage).use { it.write(original.toByteArray(Charsets.UTF_8));it.fd.sync() };check(preimage.readText(Charsets.UTF_8)==original)
         val automation=instrumentation.uiAutomation;automationFlags=automation.serviceInfo.flags
         automation.serviceInfo=automation.serviceInfo.apply { flags=flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
     }
@@ -190,5 +191,31 @@ class AmountPrivacyPhase {
         ui.onNodeWithContentDescription("Show amounts").performClick()
         ui.waitUntil(10000){ui.onAllNodesWithText("Search entries").fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText("Search entries").assertTextContains(query)
+    }
+    @Test fun localizedOpeningSearchRetainsRawNotesAcrossAllViews() {
+        val original=runBlocking { repo.snapshot() };val opening=original.entries.single { it.kind==EntryKind.OPENING }
+        assertEquals("Opening balance",opening.note);val observations=JSONArray()
+        for(ar in listOf(false,true))for(dark in listOf(true,false)) {
+            runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",if(dark)"dark"else"light");repo.setting("privacyScreen","false");repo.setting("hideAmounts","false") }
+            scenario=ActivityScenario.launch(MainActivity::class.java)
+            val field=if(ar)"البحث في المعاملات"else"Search entries";val localized=if(ar)"الرصيد الافتتاحي"else"Opening balance"
+            ui.waitUntil(30000){ui.onAllNodesWithText(field).fetchSemanticsNodes().isNotEmpty()}
+            for(query in listOf(localized,"Opening balance").distinct()) {
+                ui.onNodeWithText(field).performScrollTo().performTextReplacement(query)
+                ui.onNodeWithText(field).performImeAction()
+                for(view in listOf("daily","calendar","weekly","monthly","total")) {
+                    ui.onNodeWithTag("records-period-$view").performScrollTo().performClick()
+                    val cards=ui.onAllNodes(SemanticsMatcher("Entry card"){it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("entry-")==true}).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }.toSet()
+                    assertEquals(setOf("entry-${opening.id}"),cards)
+                    ui.onNode(hasText(localized) and hasAnyAncestor(hasTestTag("entry-${opening.id}")),useUnmergedTree=true).assertExists()
+                    for(i in 0..2)ui.onNodeWithTag("records-amount-$i").assertTextEquals(money(0,Currency.EGP))
+                    if(view=="total")ui.onNodeWithTag("records-current-valuation").assertTextEquals(money(8750,Currency.EGP))
+                }
+                observations.put(JSONObject().put("arabic",ar).put("dark",dark).put("fontScale",context.resources.configuration.fontScale).put("query",query).put("allFiveViewsSelectOnlyOpening",true).put("nativeBalanceMinor",8750))
+            }
+            assertEquals(original.accounts,runBlocking { repo.snapshot().accounts });assertEquals(original.entries,runBlocking { repo.snapshot().entries })
+            scenario!!.close();scenario=null
+        }
+        receipt("localized-search").writeText(observations.toString(2))
     }
 }
