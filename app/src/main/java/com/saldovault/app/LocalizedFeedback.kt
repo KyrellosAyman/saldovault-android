@@ -5,6 +5,12 @@ import android.app.NotificationManager
 import android.content.Context
 import com.saldovault.app.integration.*
 
+internal fun fxRefreshFailureMessage(error:Exception,arabic:Boolean,zone:java.time.ZoneId):String {
+    val deadline=(error as? com.saldovault.app.integration.RemoteFailure)?.retryAt
+    return if(deadline!=null)trDeviceMessage(arabic,"Rates are temporarily limited. Try after ${displayDateTime(deadline,zone,false)}. Your native balances and saved rates are unchanged.","تحديث الأسعار محدود مؤقتاً. حاول بعد ${displayDateTime(deadline,zone,true)}. أرصدتك الأصلية والأسعار المحفوظة لم تتغير.")
+    else trDeviceMessage(arabic,"Could not refresh rates. Check your connection. Your native balances and saved rates are unchanged.","تعذر تحديث الأسعار. راجع الاتصال. أرصدتك الأصلية والأسعار المحفوظة لم تتغير.")
+}
+
 /** Saved diagnostics are not user notes: translate known statuses and hide provider details. */
 internal fun backupStatusMessage(raw:String,arabic:Boolean,retention:Boolean=false):String {
     if(retention)return trDeviceMessage(arabic,"Backup cleanup could not finish. Review your saved copies before trying again.","تعذر إكمال تنظيف النسخ الاحتياطية. راجع النسخ المحفوظة قبل المحاولة مجدداً.")

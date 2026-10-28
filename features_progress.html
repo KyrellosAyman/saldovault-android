@@ -50,12 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T04:31:22.345342+00:00",
+  "updatedAt": "2026-10-28T16:33:55.669643+00:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "F14 actionable tickets verified in debug emulator scope; QA-08R1 blocked. Development25 candidate: F02 verified in scope; UX-01 remains open",
+  "working": "Development25: F15 multi-currency and automatic FX verified in scope; F02 and F14 scoped results preserved; UX-01 remains open",
   "currentTicket": "UX-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "F15 complete in declared scope: all seven tickets verified, including unchanged historical FX-03A. Final23 passes226 JVM,74 selected native,5 normal and5 enlarged UI cases,8 actual TalkBack modes/78 keyboard shortcuts, constrained offline workers and live primary/fallback recovery. Exact financial state restored. Physical ARM, minified runtime and final-release gates remain open. UX-01 retains the prior selection.",
     "F14 actionable work finished: six scoped tickets verified; QA-08R1 blocked because its original failing state is unavailable. Current native matrices, eight actual TalkBack modes/428 exact shortcuts, OS Save/cold exact-wallet readback,222 JVM scope and lint0errors18warnings pass. UX-01 retains the prior main selection; no whole-feature or release completion claim.",
     "F02 has all six tickets verified in their recorded emulator scopes. Final native, bilingual GUI, visual, consumer packaging and exact state evidence is in acceptance49. UX-01 returns as the previously selected unfinished ticket; no additional UX-01 work is started here.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
@@ -67,6 +68,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     "Published24 remains the verified private experimental TEST; working25 is separate. Keep APKs below150MB with bundled free offline speech, no extra downloads, no paid services and no phone actions."
   ],
   "checks": [
+    "F15 complete in declared scope: all seven tickets verified, including unchanged historical FX-03A. Final23 passes226 JVM,74 selected native,5 normal and5 enlarged UI cases,8 actual TalkBack modes/78 keyboard shortcuts, constrained offline workers and live primary/fallback recovery. Exact financial state restored. Physical ARM, minified runtime and final-release gates remain open. UX-01 retains the prior selection.",
     "UX-F04 has bounded first-launch design acceptance: language choice, individual optional access and nearby retry guidance.21 successful native invocations,2 actual setup/cold GUI flows,8 final TalkBack keyboard modes and exact1234minorEUR opening/seed preservation pass.206 JVM tests;lint0errors15warnings. The exact shell UI-dump crash and other failed controls stay retained; physical/signed/full lifecycle and final gates remain open.",
     "UX-F07 / combined52–58:115 selected native cases;8 actual TalkBack language/theme/font modes; bilingual read-only Maestro71/78s; exact wallet and installed APK hashes verified. Eight selected current originals reviewed; retained failed controls remain failed. Bounded debug emulator acceptance, no final-release claim.",
     "Register review only: all 27 feature areas mapped; 128 original tickets and 48 scoped verified records preserved. Added26 unverified feature-design tickets and REL-NEXT. No app QA, APK or release acceptance is created by editing this register.",
@@ -2414,14 +2416,14 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F15",
       "name": "Multi-currency valuation and automatic FX",
-      "implementation": "Implemented; worker/offline and source review open",
+      "implementation": "Implemented; all scoped FX and design checks verified",
       "code": "app/src/main/java/com/saldovault/app/integration/Networking.kt",
       "summary": "EGP/EUR/USD native balances, one reporting currency, dated cashflow rates and automatically refreshed reference wealth.",
       "tickets": [
         {
           "id": "FX-01",
           "title": "Verify native EUR salary and 50→55 revaluation",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "EUR1000 remains EUR1000 in its account while EGP wealth changes from50000 to55000 under complete dated snapshots.",
             "No second salary or rewrite of historical cashflow; changing main currency changes presentation only."
@@ -2429,28 +2431,47 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "FX-01.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Post EUR1000 salary into a EUR account and assert native balance and income",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/fx01-native.log",
+                "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt",
+                "docs/evidence/f15-fx/build-01.log"
+              ]
             },
             {
               "id": "FX-01.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Apply complete 50 then 55 EGP/EUR snapshots; assert 50000 then 55000 EGP wealth",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/fx01-native.log",
+                "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt",
+                "docs/evidence/f15-fx/build-01.log"
+              ]
             },
             {
               "id": "FX-01.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Change reporting currency; verify historical cashflow, source amounts and journal count unchanged",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/fx01-native.log",
+                "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt",
+                "docs/evidence/f15-fx/build-01.log"
+              ]
             }
+          ],
+          "note": "API36 x86_64 development25 debug: encrypted salary/revaluation/reporting-currency/reopen contract passes 1/1 in1.682s. Native EUR1000, one salary and historical50 rate unchanged while current EGP wealth becomes55000. Physical/minified acceptance separate.",
+          "scope": "API36 x86_64 development25 debug: encrypted salary/revaluation/reporting-currency/reopen contract passes 1/1 in1.682s. Native EUR1000, one salary and historical50 rate unchanged while current EGP wealth becomes55000. Physical/minified acceptance separate.",
+          "evidence": [
+            "docs/evidence/f15-fx/fx01-native.log",
+            "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt",
+            "docs/evidence/f15-fx/build-01.log"
           ]
         },
         {
           "id": "FX-02",
           "title": "Verify cross-currency transfers and fees",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "Store actual debited/credited amounts and explicit fees, balancing separately per currency.",
             "Use exact decimal/rational rates and one complete snapshot; never substitute bank settlement prices with reference quotes."
@@ -2458,58 +2479,105 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "FX-02.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Post a cross-currency transfer with actual debited/credited amounts and an explicit fee",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/fx02-native.log",
+                "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt"
+              ]
             },
             {
               "id": "FX-02.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Reconcile per-currency postings and exact rounding using one immutable snapshot",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/fx02-native.log",
+                "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt"
+              ]
             },
             {
               "id": "FX-02.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Reverse/correct the transfer; confirm no extra income and no reference quote presented as bank settlement",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/fx02-native.log",
+                "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt"
+              ]
             }
+          ],
+          "note": "API36 x86_64 development25 debug: actual settlement, explicit fee, per-currency balance, reversal/correction and immutable reference snapshot pass1/1 in0.845s. No extra income; credited5478.91 differs deliberately from reference5000. Physical/minified acceptance separate.",
+          "scope": "API36 x86_64 development25 debug: actual settlement, explicit fee, per-currency balance, reversal/correction and immutable reference snapshot pass1/1 in0.845s. No extra income; credited5478.91 differs deliberately from reference5000. Physical/minified acceptance separate.",
+          "evidence": [
+            "docs/evidence/f15-fx/fx02-native.log",
+            "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt"
           ]
         },
         {
           "id": "FX-03",
           "title": "Verify refresh workers, rollover and reconnection",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "Exercise startup/resume, provider cadence, unique background work, timezone/day rollover and automatic offline restoration.",
             "Do not overwrite newer quotes with regressing, malformed or future snapshots."
           ],
-          "note": "FX-03A has bounded acceptance for daily fallback cache/expiry policy on green02. Unique jobs, provider publication rollover/reconnection, device-clock/timezone and live quote acceptance remain open. Parked in the ordered backlog; still unfinished, with prior evidence and limits unchanged.",
+          "note": "Candidate20 debug: current74/74 finance/persistence/provider/worker regressions include future/stale/racing A-to-B-to-A observation guards. Actual Activity startup/resume and unique CONNECTED jobs, exponential30m backoff and12h periodic policy pass; controlled UTC/Cairo reference-time rollover remains offline, then real reconnect publishes one complete primary snapshot and restores the exact wallet. Native logs retain three worker SUCCESS results. Controlled clocks, not an OS-clock mutation; physical/minified runtime separate.",
           "steps": [
             {
               "id": "FX-03.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Exercise startup/resume and unique scheduled refresh at provider cadence",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-01.log",
+                "docs/evidence/f15-fx/worker-offline-final-01.log",
+                "docs/evidence/f15-fx/worker-rollover-final-01.log",
+                "docs/evidence/f15-fx/worker-reconnect-final-01.log",
+                "docs/evidence/f15-fx/worker-live-summary-final-01.log"
+              ]
             },
             {
               "id": "FX-03.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Cross UTC/home-timezone day rollover offline, then restore connectivity; require one fresh complete snapshot",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-01.log",
+                "docs/evidence/f15-fx/worker-offline-final-01.log",
+                "docs/evidence/f15-fx/worker-rollover-final-01.log",
+                "docs/evidence/f15-fx/worker-reconnect-final-01.log",
+                "docs/evidence/f15-fx/worker-live-summary-final-01.log"
+              ]
             },
             {
               "id": "FX-03.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Reject malformed/future/regressing snapshots and racing stale responses without replacing newer data",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-01.log",
+                "docs/evidence/f15-fx/worker-offline-final-01.log",
+                "docs/evidence/f15-fx/worker-rollover-final-01.log",
+                "docs/evidence/f15-fx/worker-reconnect-final-01.log",
+                "docs/evidence/f15-fx/worker-live-summary-final-01.log"
+              ]
             }
+          ],
+          "scope": "Candidate20 debug: current74/74 finance/persistence/provider/worker regressions include future/stale/racing A-to-B-to-A observation guards. Actual Activity startup/resume and unique CONNECTED jobs, exponential30m backoff and12h periodic policy pass; controlled UTC/Cairo reference-time rollover remains offline, then real reconnect publishes one complete primary snapshot and restores the exact wallet. Native logs retain three worker SUCCESS results. Controlled clocks, not an OS-clock mutation; physical/minified runtime separate.",
+          "evidence": [
+            "docs/evidence/f15-fx/fx03-green.log",
+            "docs/evidence/f15-fx/fx03-offline-02.log",
+            "docs/evidence/f15-fx/fx03-reconnect.log",
+            "docs/evidence/f15-fx/fx03-live-summary.log",
+            "docs/evidence/f15-fx/build-04-test.log",
+            "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+            "docs/evidence/f15-fx/regression-final-01.log",
+            "docs/evidence/f15-fx/worker-offline-final-01.log",
+            "docs/evidence/f15-fx/worker-rollover-final-01.log",
+            "docs/evidence/f15-fx/worker-reconnect-final-01.log",
+            "docs/evidence/f15-fx/worker-live-summary-final-01.log"
           ]
         },
         {
           "id": "FX-04",
           "title": "Verify stale, missing, historical and zero cases",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "Show effective/check time, stale/offline/missing state and incomplete totals; no fabricated 1:1 or zero quote.",
             "Past dates without a saved valid rate remain unresolved; zero/negative balances and reports stay exact."
@@ -2517,55 +2585,111 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "FX-04.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Open wealth and historical reports with stale, offline, missing and partial snapshots",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-01.log",
+                "docs/evidence/f15-fx/ui-final-normal-02.log",
+                "docs/evidence/f15-fx/ui-final-large-01.log",
+                "docs/evidence/f15-fx/build-20-final-candidate.log"
+              ]
             },
             {
               "id": "FX-04.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Assert zero/negative balances and exact rounding without fabricated 1:1 rates or zero-filled gaps",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-01.log",
+                "docs/evidence/f15-fx/ui-final-normal-02.log",
+                "docs/evidence/f15-fx/ui-final-large-01.log",
+                "docs/evidence/f15-fx/build-20-final-candidate.log"
+              ]
             },
             {
               "id": "FX-04.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Backdate a record without a valid rate; show unresolved valuation and preserve native balances",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-01.log",
+                "docs/evidence/f15-fx/ui-final-normal-02.log",
+                "docs/evidence/f15-fx/ui-final-large-01.log",
+                "docs/evidence/f15-fx/build-20-final-candidate.log"
+              ]
             }
+          ],
+          "note": "Current debug candidate: encrypted after-expiry payment/split/date-correction and immutable history controls pass; closed-day expiry plus current New-York asOf/future-posting controls pass in161 core tests. Native income and balance-history missing-rate views, rate states, tiny quotes and recovery feedback pass5/5 normal and5/5 at200percent with exact fixture restoration. No fabricated zero quote or historical conversion. Physical/minified runtime separate.",
+          "scope": "Current debug candidate: encrypted after-expiry payment/split/date-correction and immutable history controls pass; closed-day expiry plus current New-York asOf/future-posting controls pass in161 core tests. Native income and balance-history missing-rate views, rate states, tiny quotes and recovery feedback pass5/5 normal and5/5 at200percent with exact fixture restoration. No fabricated zero quote or historical conversion. Physical/minified runtime separate.",
+          "evidence": [
+            "docs/evidence/f15-fx/fx04-native.log",
+            "docs/evidence/f15-fx/ui-status-green.log",
+            "docs/evidence/f15-fx/small-rate-red.log",
+            "docs/evidence/f15-fx/small-rate-green.log",
+            "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+            "docs/evidence/f15-fx/regression-final-01.log",
+            "docs/evidence/f15-fx/ui-final-normal-02.log",
+            "docs/evidence/f15-fx/ui-final-large-01.log",
+            "docs/evidence/f15-fx/build-20-final-candidate.log"
           ]
         },
         {
           "id": "FX-05",
           "title": "Review provider fallback, limits and attribution",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Audit the approved free fallback against actual implementation, complete-snapshot consistency, 429/Retry-After and bounded backoff.",
             "Recheck current official terms and attribution on rate-using screens; never activate paid failover or redistribute a raw feed."
           ],
           "evidence": [
-            "docs/API_AND_COST_REVIEW.md"
+            "docs/API_AND_COST_REVIEW.md",
+            "docs/evidence/f15-fx/regression-final-02.log",
+            "docs/evidence/f15-fx/live-fallback-final-02.log",
+            "docs/evidence/f15-fx/fallback-live-summary-final-02.log",
+            "docs/evidence/f15-fx/build-23-final-mirror.log",
+            "docs/evidence/f15-fx/consumer-apks.json"
           ],
           "steps": [
             {
               "id": "FX-05.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Check current official provider quotas, attribution and permitted use; record date and source",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-02.log",
+                "docs/evidence/f15-fx/live-fallback-final-02.log",
+                "docs/evidence/f15-fx/fallback-live-summary-final-02.log",
+                "docs/evidence/f15-fx/build-23-final-mirror.log",
+                "docs/evidence/f15-fx/consumer-apks.json",
+                "docs/API_AND_COST_REVIEW.md"
+              ]
             },
             {
               "id": "FX-05.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Fail primary and recover via approved free fallback using one complete snapshot",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-02.log",
+                "docs/evidence/f15-fx/live-fallback-final-02.log",
+                "docs/evidence/f15-fx/fallback-live-summary-final-02.log",
+                "docs/evidence/f15-fx/build-23-final-mirror.log",
+                "docs/evidence/f15-fx/consumer-apks.json",
+                "docs/API_AND_COST_REVIEW.md"
+              ]
             },
             {
               "id": "FX-05.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Inject 429/Retry-After and exhaustion; verify bounded backoff, cache preservation and no paid failover",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/regression-final-02.log",
+                "docs/evidence/f15-fx/live-fallback-final-02.log",
+                "docs/evidence/f15-fx/fallback-live-summary-final-02.log",
+                "docs/evidence/f15-fx/build-23-final-mirror.log",
+                "docs/evidence/f15-fx/consumer-apks.json",
+                "docs/API_AND_COST_REVIEW.md"
+              ]
             }
-          ]
+          ],
+          "note": "Final candidate23: 429 and503 Retry-After, independent persistent primary/fallback cooldowns, bounded worker exhaustion, complete no-mixing fallback and concurrent recovery pass in74/74 native regression. Official free/CC0 terms rechecked28Oct. Live primary reconnect and fresh28Oct Cloudflare-mirror fallback pass; stale jsDelivr alias failure retained.226 JVM and lint/R8 pass; consumer ARM137857941/x86139042324bytes,11ELF/ZIP16KB each. No key/paid failover/feed export.",
+          "scope": "Final candidate23: 429 and503 Retry-After, independent persistent primary/fallback cooldowns, bounded worker exhaustion, complete no-mixing fallback and concurrent recovery pass in74/74 native regression. Official free/CC0 terms rechecked28Oct. Live primary reconnect and fresh28Oct Cloudflare-mirror fallback pass; stale jsDelivr alias failure retained.226 JVM and lint/R8 pass; consumer ARM137857941/x86139042324bytes,11ELF/ZIP16KB each. No key/paid failover/feed export."
         },
         {
           "id": "FX-03A",
@@ -2600,7 +2724,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F15",
           "title": "Refine multi-currency valuation and automatic fx UI and journeys",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Keep native balances prominent and converted totals secondary with date and missing/stale status.",
             "Put provider details behind Rates; show historical versus current valuation only where relevant.",
@@ -2609,25 +2733,66 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F15.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/ui-mirror-normal-01.log",
+                "docs/evidence/f15-fx/ui-mirror-large-01.log",
+                "docs/evidence/f15-fx/talkback-normal-02/instrumentation.txt",
+                "docs/evidence/f15-fx/talkback-normal-02/result.json",
+                "docs/evidence/f15-fx/talkback-large-01/instrumentation.txt",
+                "docs/evidence/f15-fx/talkback-large-01/result.json",
+                "docs/evidence/f15-fx/ui-before-02.log",
+                "docs/evidence/f15-fx/ui-before-large-01.log",
+                "docs/evidence/f15-fx/before-large-source.json"
+              ]
             },
             {
               "id": "UX-F15.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Keep native balances prominent and converted totals secondary with date and missing/stale status. Put provider details behind Rates; show historical versus current valuation only where relevant. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/ui-mirror-normal-01.log",
+                "docs/evidence/f15-fx/ui-mirror-large-01.log",
+                "docs/evidence/f15-fx/talkback-normal-02/instrumentation.txt",
+                "docs/evidence/f15-fx/talkback-normal-02/result.json",
+                "docs/evidence/f15-fx/talkback-large-01/instrumentation.txt",
+                "docs/evidence/f15-fx/talkback-large-01/result.json",
+                "docs/evidence/f15-fx/ui-before-02.log",
+                "docs/evidence/f15-fx/ui-before-large-01.log",
+                "docs/evidence/f15-fx/before-large-source.json"
+              ]
             },
             {
               "id": "UX-F15.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f15-fx/ui-mirror-normal-01.log",
+                "docs/evidence/f15-fx/ui-mirror-large-01.log",
+                "docs/evidence/f15-fx/talkback-normal-02/instrumentation.txt",
+                "docs/evidence/f15-fx/talkback-normal-02/result.json",
+                "docs/evidence/f15-fx/talkback-large-01/instrumentation.txt",
+                "docs/evidence/f15-fx/talkback-large-01/result.json",
+                "docs/evidence/f15-fx/ui-before-02.log",
+                "docs/evidence/f15-fx/ui-before-large-01.log",
+                "docs/evidence/f15-fx/before-large-source.json"
+              ]
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/evidence/f15-fx/ui-mirror-normal-01.log",
+            "docs/evidence/f15-fx/ui-mirror-large-01.log",
+            "docs/evidence/f15-fx/talkback-normal-02/instrumentation.txt",
+            "docs/evidence/f15-fx/talkback-normal-02/result.json",
+            "docs/evidence/f15-fx/talkback-large-01/instrumentation.txt",
+            "docs/evidence/f15-fx/talkback-large-01/result.json",
+            "docs/evidence/f15-fx/ui-before-02.log",
+            "docs/evidence/f15-fx/ui-before-large-01.log",
+            "docs/evidence/f15-fx/before-large-source.json"
+          ],
+          "note": "Final23 native rate/wealth and historical-report/failure-state matrix5/5 normal38.262s and5/5 at200percent40.721s. Actual evdev TalkBack reporting-currency/Back journeys pass all4 modes at each font scale with exact financial/settings restoration; initial ADB SYN failure retained. Before originals at normal and200percent use original Ui.kt. Native balances stay primary; localized dates/check time, offline/stale/missing, tiny positive quotes and useful retry feedback improve Rates. Existing palette and actions reused; no new account hierarchy.226 JVM/lint/R8 pass. Scoped API36 x86_64; physical/minified runtime separate.",
+          "scope": "Final23 native rate/wealth and historical-report/failure-state matrix5/5 normal38.262s and5/5 at200percent40.721s. Actual evdev TalkBack reporting-currency/Back journeys pass all4 modes at each font scale with exact financial/settings restoration; initial ADB SYN failure retained. Before originals at normal and200percent use original Ui.kt. Native balances stay primary; localized dates/check time, offline/stale/missing, tiny positive quotes and useful retry feedback improve Rates. Existing palette and actions reused; no new account hierarchy.226 JVM/lint/R8 pass. Scoped API36 x86_64; physical/minified runtime separate."
         }
       ],
       "simplify": "Explain exchange-rate effects with little reading.",
