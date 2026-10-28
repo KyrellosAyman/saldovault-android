@@ -1,0 +1,41 @@
+{
+  "ticket": "REC-01",
+  "core": {
+    "tests": 164,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "native": {
+    "log": "docs\\evidence\\f16-recurring\\rec01-native-green.log",
+    "expected": 2,
+    "completed_cases": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "runner_completed": true,
+    "all_passed": true,
+    "cases": [
+      {
+        "test": "com.saldovault.app.RecurringPlanningTest#recurrenceCountAndWeekdaysSurviveEncryptedStorageAndReopen",
+        "status_code": 0,
+        "passed": true
+      },
+      {
+        "test": "com.saldovault.app.RecurringPlanningTest#pausedScheduleStopsPreparationAndResumeKeepsOriginalAnchor",
+        "status_code": 0,
+        "passed": true
+      }
+    ],
+    "release_authorized": false
+  },
+  "sha256": {
+    "core/src/main/kotlin/com/saldovault/core/Recurrence.kt": "df4cf4d22d69210dc85eec6878511015e8741ef9573ffab8e5b03521876d92ac",
+    "core/src/test/kotlin/com/saldovault/core/RecurrenceTest.kt": "ae0cd7a7c00d889e8f57764c565476e3590ecf6914b5fe97f660bfaa17d2780c",
+    "app/src/main/java/com/saldovault/app/integration/Planning.kt": "75de2a98c771a8792a7ac96bb8f854d2a69e7b2ff4105a7299827dff3e9c086d",
+    "app/src/androidTest/java/com/saldovault/app/RecurringPlanningTest.kt": "de1c22d5b99e40a4dc4593ac88d7cbae3ca1cef5bf2da9d9b0cc56c010ef00e1",
+    "app/build/outputs/apk/debug/app-x86_64-debug.apk": "3d78c71f5e46a5a16fc797deef0a105ef6d0829ce6bae67a8f5d7f8e76d96fea",
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "d96473353ce771647246e18b444487ecd08cdf0d94407858e8457fa7e081b69c"
+  },
+  "scope": "Development25 debug API36 x86_64 synthetic encrypted DB; recurrence dates, bounded persistence and pause/resume. Other tickets and final release remain open."
+}

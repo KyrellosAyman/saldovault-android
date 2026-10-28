@@ -9,7 +9,7 @@ import java.time.*
 import java.util.UUID
 
 object PlanCodec {
-    fun recurrence(id:String,j:JSONObject)=Recurrence(id,LocalDate.parse(j.getString("anchor")),LocalTime.parse(j.getString("time")),ZoneId.of(j.getString("zone")),j.getInt("every"),RepeatUnit.valueOf(j.getString("unit")),DayOfWeek.of(j.optInt("weekday",5)),j.optInt("nth",-1),j.optional("end")?.let(LocalDate::parse))
+    fun recurrence(id:String,j:JSONObject)=Recurrence(id,LocalDate.parse(j.getString("anchor")),LocalTime.parse(j.getString("time")),ZoneId.of(j.getString("zone")),j.getInt("every"),RepeatUnit.valueOf(j.getString("unit")),DayOfWeek.of(j.optInt("weekday",5)),j.optInt("nth",-1),j.optional("end")?.let(LocalDate::parse),j.optional("maxCount")?.toInt(),j.optJSONArray("weekdays")?.let { days->(0 until days.length()).map { DayOfWeek.of(days.getInt(it)) }.toSet() }?:setOf(DayOfWeek.of(j.optInt("weekday",5))))
     fun installment(id:String,j:JSONObject)=Installment(id,j.getLong("expectedMinor"),Instant.ofEpochMilli(j.getLong("dueAt")),j.getJSONArray("allocations").objects().filter { !it.optBoolean("voided",false) }.map { Allocation(it.getString("id"),it.getLong("principal"),it.getLong("interest"),it.getLong("fees")) })
 }
 class PlanningService(private val repo:VaultRepository) {
@@ -17,7 +17,7 @@ class PlanningService(private val repo:VaultRepository) {
         require(name.isNotBlank()&&amount>0&&lead in 0..90)
         val a=repo.dao.accounts().first { it.id==account };require(a.type in listOf("ASSET","LIABILITY"))
         if(loanAccount!=null){val loan=repo.dao.accounts().first { it.id==loanAccount };require(loan.id!=a.id&&loan.currency==a.currency&&loan.type=="LIABILITY"&&!loan.archived)}
-        repo.dao.document(DocumentRow(r.id,"recurring",JSONObject().put("name",name).put("account",account).put("loanAccount",loanAccount).put("category",category).put("minor",amount).put("currency",a.currency).put("anchor",r.anchor.toString()).put("time",r.time.toString()).put("zone",r.zone.id).put("every",r.every).put("unit",r.unit.name).put("weekday",r.weekday.value).put("nth",r.nth).put("end",r.end?.toString()).put("lead",lead).put("auto",auto).put("active",true).toString()))
+        repo.dao.document(DocumentRow(r.id,"recurring",JSONObject().put("name",name).put("account",account).put("loanAccount",loanAccount).put("category",category).put("minor",amount).put("currency",a.currency).put("anchor",r.anchor.toString()).put("time",r.time.toString()).put("zone",r.zone.id).put("every",r.every).put("unit",r.unit.name).put("weekday",r.weekday.value).put("nth",r.nth).put("end",r.end?.toString()).put("maxCount",r.maxCount).put("weekdays",JSONArray(r.weekdays.sorted().map { it.value })).put("lead",lead).put("auto",auto).put("active",true).toString()))
         sync(Instant.now())
     }
     suspend fun sync(now:Instant)=repo.db.withTransaction {

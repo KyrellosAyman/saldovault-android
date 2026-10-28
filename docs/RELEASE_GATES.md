@@ -1,5 +1,13 @@
 # Release gates — final release withheld
 
+28 October 2026, F16: REC-01 is implemented and verified only for development25
+debug recurrence scope:164 fresh core tests and2 API36 x86_64 encrypted-storage
+cases pass. Selected weekdays/count persist; month-end/nth anchors, DST gap and
+overlap, and pause/resume are covered. REC-02–05 and UX-F16 remain open. Long-path
+build failure and native/core red results are retained. This does not qualify a
+signed release, physical device, or unrelated feature. See
+[scope and evidence](F16_RECURRING.md).
+
 F14 actionable work has scoped debug acceptance with concurrent F02 main integrated: six tickets verified, QA-08R1 blocked by unavailable original failing state. Current enlarged11/11, compact6/6, landscape6/6, normal/domain/shared34/34, both chooser callers, eight actual reader modes/428 exact shortcuts, OS Save/cold exact-wallet readback and unchanged owning1/1 pass.222 JVM scope and lint0errors18warnings pass;16KB debug package checks and37 unchanged x86 payload inputs retain exact pins. Failed controls and system diagnostics remain separate. Published TEST24, physical, owner signing, acoustic and whole-app gates remain open. See [F14 acceptance](evidence/f14-categories/acceptance-final27.json) and [scope](F14_CATEGORIES.md).
 
 F02 acceptance49 completes all six feature tickets in their declared synthetic emulator scopes. Final native, reader, GUI, physical-visibility and exact recovered-checkpoint checks pass. All 61 app JVM tests and 155 unchanged core reports pass, with lint 0 errors and 15 warnings. Both unsigned consumer APKs remain below150MB and pass16KB alignment. Original failures and the legacy preference-timestamp qualification remain retained. Physical phones, owner signing, ARM/minified runtime, acoustic and independent release gates remain open. See [F02 final acceptance](evidence/f02-languages/ux-f02-acceptance49.json).

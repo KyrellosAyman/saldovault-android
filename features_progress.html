@@ -50,12 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T04:31:22.345342+00:00",
+  "updatedAt": "2026-10-28T11:13:26.347751+03:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "F14 actionable tickets verified in debug emulator scope; QA-08R1 blocked. Development25 candidate: F02 verified in scope; UX-01 remains open",
-  "currentTicket": "UX-01",
+  "working": "F16 REC-01 verified in scoped emulator tests; REC-02 replay and future edits in progress.",
+  "currentTicket": "REC-02",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "F16 REC-01:164 current core tests and2 encrypted native cases pass; nth weekday count, DST gap and persisted count/weekdays defects fixed. REC-02 replay, restore and future unpaid edits is next. Failed builds and red tests retained; no whole-feature or release acceptance.",
     "F14 actionable work finished: six scoped tickets verified; QA-08R1 blocked because its original failing state is unavailable. Current native matrices, eight actual TalkBack modes/428 exact shortcuts, OS Save/cold exact-wallet readback,222 JVM scope and lint0errors18warnings pass. UX-01 retains the prior main selection; no whole-feature or release completion claim.",
     "F02 has all six tickets verified in their recorded emulator scopes. Final native, bilingual GUI, visual, consumer packaging and exact state evidence is in acceptance49. UX-01 returns as the previously selected unfinished ticket; no additional UX-01 work is started here.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
@@ -942,7 +943,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-01",
           "title": "Audit every page and dialog in the native APK",
-          "status": "active",
+          "status": "review",
           "accept": [
             "Capture English/Arabic, dark/light and normal/enlarged fonts for every page and dialog, including selected, disabled, empty, loading and error states.",
             "Fix clipping, excessive spacing, duplicate headings and contrast problems without shrinking text or disabling font scaling."
@@ -2651,7 +2652,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "REC-01",
           "title": "Verify every supported recurrence pattern",
-          "status": "review",
+          "status": "verified",
           "accept": [
             "Test day/week/month/year, every N periods, selected weekdays, last day and nth weekday, start/end/count and pause.",
             "31st/leap-year patterns retain their original anchor; timezone/DST gaps and repeats have defined results."
@@ -2659,28 +2660,41 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "REC-01.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Table-test each daily/weekly/monthly/yearly/nth-weekday pattern with start/end/count",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/rec01-acceptance.json"
+              ]
             },
             {
               "id": "REC-01.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Check 31st, last-day and leap-year anchors over multiple occurrences",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/rec01-acceptance.json"
+              ]
             },
             {
               "id": "REC-01.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Exercise home-timezone DST gaps/repeats and pause/resume with declared expected dates",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f16-recurring/rec01-acceptance.json"
+              ]
             }
+          ],
+          "scope": "Development25 debug API36 x86_64 synthetic encrypted DB; recurrence dates, bounded persistence and pause/resume. Other tickets and final release remain open.",
+          "evidence": [
+            "docs/F16_RECURRING.md",
+            "docs/evidence/f16-recurring/rec01-acceptance.json",
+            "docs/evidence/f16-recurring/rec01-native-red.json",
+            "docs/evidence/f16-recurring/core-red-count-dst.xml"
           ]
         },
         {
           "id": "REC-02",
           "title": "Verify unique occurrences after retries and time changes",
-          "status": "review",
+          "status": "active",
           "accept": [
             "Worker replay, reboot, clock/timezone changes and restore do not duplicate occurrence or posting IDs.",
             "Edits affect intended future unpaid occurrences while preserving overdue and paid history."
@@ -2688,7 +2702,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "REC-02.1",
-              "status": "queued",
+              "status": "active",
               "check": "Replay the occurrence worker after reboot, retries and clock/timezone changes; assert stable unique IDs",
               "evidence": []
             },
