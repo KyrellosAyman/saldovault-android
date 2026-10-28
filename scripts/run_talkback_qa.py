@@ -2,6 +2,7 @@
 import argparse
 import json
 import pathlib
+import re
 import subprocess
 import sys
 import time
@@ -16,18 +17,48 @@ AVD = "SaldoVault_QA_API36"
 PACKAGE = "com.saldovault.app"
 DEVICE = "/dev/input/event13"
 KEYS = {21: 105, 22: 106, 66: 28}
+METHODS = {
+    "settings": "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
+    "credit": "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
+    "accounts": "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes",
+    "first-launch": "firstLaunchChoicesUseTalkBackKeyboardInFourModes",
+    "accessibility": "allMainPagesHaveNamedKeyboardRoutesInFourModes",
+    "accessibility-focus": "moreBackRestoresReaderFocusInFourModes",
+    "accessibility-dialogs": "nestedDialogReaderFocusReturnsInFourModes",
+    "accessibility-secondary-dialogs": "secondaryDialogReaderFocusReturnsInFourModes",
+}
+
+
+def verify_boot_identity(identity):
+    if identity.strip() != AVD.encode():
+        raise RuntimeError("Refusing an unverified debug QA emulator")
+
+
+def qa_serial(serial):
+    return (serial.startswith("emulator-") and serial[9:].isdigit()
+            or re.fullmatch(r"127\.0\.0\.1:[0-9]+", serial) is not None
+            and 1024 <= int(serial.rsplit(":", 1)[1]) <= 65535)
 
 
 def adb(*args, data=None, missing_ok=False):
-    identity = subprocess.run([str(ADB), "-s", SERIAL, "emu", "avd", "name"],
-                              capture_output=True, check=True, timeout=15).stdout
-    if AVD.encode() not in identity.splitlines():
-        raise RuntimeError("Refusing an unverified debug QA emulator")
+    for retry in range(2):
+        try:
+            identity = subprocess.run([str(ADB), "-s", SERIAL, "shell", "getprop", "ro.boot.qemu.avd_name"],
+                                      capture_output=True, check=True, timeout=15).stdout
+            break
+        except subprocess.TimeoutExpired:
+            if retry:
+                raise
+    verify_boot_identity(identity)
     result = subprocess.run([str(ADB), "-s", SERIAL, *args], input=data,
                             capture_output=True, timeout=30)
-    if missing_ok and result.returncode and b"No such file" in result.stderr + result.stdout:
+    if missing_ok and b"No such file" in result.stderr + result.stdout:
         return b""
-    result.check_returncode()
+    try:
+        result.check_returncode()
+    except subprocess.CalledProcessError as error:
+        error.add_note((result.stderr + result.stdout).decode("utf-8", errors="replace").strip()[:2000])
+        raise
     return result.stdout
 
 
@@ -46,15 +77,14 @@ def request_key(request, run_id, previous):
 
 
 def key(code, value):
-    adb("shell", "sendevent", DEVICE, "1", str(code), str(value))
-    adb("shell", "sendevent", DEVICE, "0", "0", "0")
+    adb("shell", f"sendevent {DEVICE} 1 {code} {value} && sendevent {DEVICE} 0 0 0")
 
 
 def attempt(errors, label, operation):
     try:
         return operation()
     except Exception as error:
-        errors.append(f"{label}: {type(error).__name__}: {error}")
+        errors.append(f"{label}: {type(error).__name__}: {error}; {getattr(error, '__notes__', [])}")
 
 
 def shortcut(code, control=False):
@@ -79,20 +109,41 @@ def shortcut(code, control=False):
         raise RuntimeError("; ".join(errors))
 
 
+def finish_instrumentation(process, errors):
+    if process.poll() is None:
+        try:
+            # Let the native acknowledgement timeout run its wallet-restoration finally block.
+            process.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            attempt(errors, "stop QA app after rollback deadline", lambda: adb("shell", "am", "force-stop", PACKAGE))
+            attempt(errors, "terminate owned adb", process.terminate)
+    attempt(errors, "wait owned adb", lambda: process.wait(timeout=10))
+
+
 def main():
     global SERIAL, AVD
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=pathlib.Path)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--serial")
-    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36"])
-    parser.add_argument("--phase", choices=["settings", "credit", "accounts", "first-launch"], default="settings")
+    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Accessibility_API36"])
+    parser.add_argument("--phase", choices=METHODS, default="settings")
     args = parser.parse_args()
     SERIAL = args.serial if args.serial is not None else ("emulator-18586" if args.phase == "accounts" else SERIAL)
     AVD = args.avd if args.avd is not None else ("SaldoVault_Accounts_API36" if args.phase == "accounts" else AVD)
-    if not SERIAL.startswith("emulator-") or not SERIAL[9:].isdigit():
+    if not qa_serial(SERIAL):
         parser.error("Use an explicit emulator serial")
     if args.self_test:
+        assert all(qa_serial(s) for s in ("emulator-18660", "127.0.0.1:18661"))
+        assert not any(qa_serial(s) for s in ("device", "192.168.0.1:5555", "127.0.0.1:0", "127.0.0.1:65536", "127.0.0.1:18661;id"))
+        verify_boot_identity(AVD.encode() + b"\r\n")
+        for wrong in (b"", b"Other_AVD", AVD.lower().encode(), b"prefix-" + AVD.encode(), AVD.encode() + b"-other", AVD.encode() + b"\nOK"):
+            try:
+                verify_boot_identity(wrong)
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError("Wrong boot identity accepted")
         assert request_key({"runId": "r", "sequence": 1, "key": 22}, "r", 0) == 106
         assert request_key({"runId": "r", "sequence": 2, "key": 66}, "r", 1) == 28
         assert request_key({"runId": "r", "sequence": 3, "key": 21}, "r", 2) == 105
@@ -117,7 +168,31 @@ def main():
         attempt(errors, "first", lambda: (_ for _ in ()).throw(ValueError("probe")))
         attempt(errors, "next", lambda: visited.append("next"))
         assert len(errors) == 1 and visited == ["next"]
-        from unittest.mock import patch
+        from unittest.mock import patch, Mock
+        for failure in (subprocess.CalledProcessError(1, ["identity"]), subprocess.TimeoutExpired(["identity"], 15)):
+            with patch(__name__ + ".subprocess.run", side_effect=failure) as blocked:
+                try:
+                    adb("shell", "id")
+                except type(failure):
+                    pass
+                else:
+                    raise AssertionError("Failed identity query permitted an operation")
+                assert blocked.call_count == (2 if isinstance(failure, subprocess.TimeoutExpired) else 1)
+                assert all(call.args[0][-2:] == ["getprop", "ro.boot.qemu.avd_name"] for call in blocked.call_args_list)
+        with patch(__name__ + ".subprocess.run", side_effect=[subprocess.TimeoutExpired(["identity"], 15),
+                subprocess.CompletedProcess([], 0, AVD.encode()), subprocess.CompletedProcess([], 0, b"probe")]) as recovered:
+            assert adb("shell", "id") == b"probe" and recovered.call_count == 3
+        process=Mock();process.poll.return_value=None
+        with patch(__name__ + ".adb") as stop:
+            errors=[];finish_instrumentation(process,errors)
+            assert not errors and not stop.called and not process.terminate.called
+            assert process.wait.call_args_list[0].kwargs == {"timeout": 60}
+        process=Mock();process.poll.return_value=None
+        process.wait.side_effect=[subprocess.TimeoutExpired(["instrumentation"],60),0]
+        with patch(__name__ + ".adb") as stop:
+            errors=[];finish_instrumentation(process,errors)
+            assert not errors and process.terminate.called
+            stop.assert_called_once_with("shell","am","force-stop",PACKAGE)
         calls = []
         def failing_key(code, value):
             calls.append((code, value))
@@ -148,25 +223,39 @@ def main():
         return
     if args.output_dir is None:
         parser.error("--output-dir is required")
+    console_identity = (adb("shell", "getprop", "ro.boot.qemu.avd_name") if SERIAL.startswith("127.0.0.1:") else
+                        subprocess.run([str(ADB), "-s", SERIAL, "emu", "avd", "name"],
+                                       capture_output=True, check=True, timeout=15).stdout)
+    assert AVD.encode() in console_identity.splitlines(), "Console AVD identity differs"
     assert b"uid=0(root)" in adb("shell", "id"), "Root only the dedicated debug AVD first"
     assert adb("shell", "cat", "/sys/class/input/event13/device/name").strip() == b"qwerty2"
     assert b"DEBUGGABLE" in adb("shell", "dumpsys", "package", PACKAGE)
+    assert b"com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService" in adb(
+        "shell", "settings", "get", "secure", "enabled_accessibility_services").strip().split(b":"), "Enable installed TalkBack before this phase"
+    assert adb("shell", "settings", "get", "secure", "accessibility_enabled").strip() == b"1"
     args.output_dir.mkdir(parents=True, exist_ok=False)
+    (args.output_dir / "identity.json").write_text(json.dumps({"serial": SERIAL, "avd": AVD,
+        "console": console_identity.decode().splitlines(), "perCommandGuard": "ro.boot.qemu.avd_name exact equality"}, indent=2) + "\n", encoding="utf-8")
     run_id = str(uuid.uuid4())
     events = []
     previous = 0
     primary = None
     cleanup_errors = []
     adb("shell", "am", "force-stop", PACKAGE)
-    with (args.output_dir / "instrumentation.txt").open("wb") as log:
+    with (args.output_dir / "instrumentation.txt").open("wb") as log, (args.output_dir / "kernel-keys.log").open("wb") as kernel:
         process = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "am", "instrument", "-w", "-r",
                                     "-e", "qaRunId", run_id, "-e", "class",
-                                    PACKAGE + ".TalkBackKeyboardPhase#" + ("firstLaunchChoicesUseTalkBackKeyboardInFourModes" if args.phase == "first-launch" else "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes" if args.phase == "credit" else "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes" if args.phase == "accounts" else "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes"), PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
+                                    PACKAGE + ".TalkBackKeyboardPhase#" + METHODS[args.phase], PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
                                    stdout=log, stderr=subprocess.STDOUT)
-        limit = 480 if args.phase in ("credit", "first-launch") else 300
+        limit = 1800 if args.phase == "accessibility" else 900 if args.phase == "accessibility-secondary-dialogs" else 480 if args.phase in ("credit", "first-launch", "accessibility-focus", "accessibility-dialogs") else 300
         deadline = time.monotonic() + limit
+        trace = None
         try:
+            trace = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "getevent", "-lt", DEVICE],
+                                     stdout=kernel, stderr=subprocess.STDOUT)
             while process.poll() is None:
+                if trace.poll() is not None:
+                    raise RuntimeError("Kernel input trace stopped before the reader phase completed")
                 if time.monotonic() > deadline:
                     raise TimeoutError(f"TalkBack phase exceeded{limit} seconds")
                 try:
@@ -181,6 +270,8 @@ def main():
                     time.sleep(.1)
                     continue
                 code = request_key(request, run_id, previous)
+                if process.poll() is not None:
+                    break
                 if code is None:
                     time.sleep(.1)
                     continue
@@ -194,14 +285,14 @@ def main():
         finally:
             for code in (28, 105, 106, 56, 29):
                 attempt(cleanup_errors, f"release {code}", lambda: key(code, 0))
-            if process.poll() is None:
-                attempt(cleanup_errors, "stop QA app", lambda: adb("shell", "am", "force-stop", PACKAGE))
-                attempt(cleanup_errors, "terminate owned adb", process.terminate)
-            attempt(cleanup_errors, "wait owned adb", lambda: process.wait(timeout=10))
+            attempt(cleanup_errors,"finish instrumentation",lambda:finish_instrumentation(process,cleanup_errors))
+            if trace is not None:
+                attempt(cleanup_errors, "stop owned key trace", trace.terminate)
+                attempt(cleanup_errors, "wait owned key trace", lambda: trace.wait(timeout=10))
             attempt(cleanup_errors, "write keyboard", lambda:
                 (args.output_dir / "keyboard.json").write_text(json.dumps({"runId": run_id,
                     "device": DEVICE, "events": events}, indent=2) + "\n", encoding="utf-8"))
-            for suffix in ("result", "focus", "failure", "focus-timeout"):
+            for suffix in ("result", "focus", "failure", "focus-timeout", "events", "preimage", "guard"):
                 raw = attempt(cleanup_errors, f"read {suffix}", lambda: adb("exec-out", "run-as", PACKAGE,
                     "cat", f"files/qa03-{run_id}-{suffix}.json", missing_ok=True))
                 if not raw:
@@ -213,6 +304,20 @@ def main():
                 attempt(cleanup_errors, f"write {suffix}", lambda:
                     (args.output_dir / (suffix + ".json")).write_text(json.dumps(result, indent=2,
                         ensure_ascii=False) + "\n", encoding="utf-8"))
+            screenshots=set()
+            for name in ("result.json","focus.json"):
+                path=args.output_dir/name
+                if not path.exists():
+                    continue
+                for item in json.loads(path.read_text(encoding="utf-8")):
+                    for page in item.get("pages",[item]):
+                        if "focusImage" in page:
+                            screenshots.add(page["focusImage"])
+            for name in sorted(screenshots):
+                assert pathlib.PurePath(name).name==name and name.startswith(f"qa03-{run_id}-focus-") and name.endswith(".png")
+                raw=attempt(cleanup_errors,"read focus image",lambda:adb("exec-out","run-as",PACKAGE,"cat",f"files/{name}"))
+                if raw is not None:
+                    attempt(cleanup_errors,"write focus image",lambda:(args.output_dir/name).write_bytes(raw))
             attempt(cleanup_errors, "write controller", lambda:
                 (args.output_dir / "controller.json").write_text(json.dumps({
                     "primaryFailure": str(primary) if primary else None,
@@ -227,6 +332,40 @@ def main():
     result = json.loads((args.output_dir / "result.json").read_text(encoding="utf-8"))
     assert {(r["language"], r["theme"]) for r in result} == {
         (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
+    if args.phase.startswith("accessibility"):
+        assert len(screenshots)=={"accessibility":44,"accessibility-focus":8,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
+        assert all((args.output_dir/name).read_bytes().startswith(b"\x89PNG\r\n\x1a\n") for name in screenshots)
+        guard=json.loads((args.output_dir / "guard.json").read_text(encoding="utf-8"))
+        assert guard["before"] == guard["after"] and guard["walletUnchanged"]
+        assert json.loads((args.output_dir / "events.json").read_text(encoding="utf-8"))["dropped"] == 0
+        routes={"accessibility":15,"accessibility-focus":2,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
+        pages={"accessibility":11,"accessibility-focus":2,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
+        assert len(result) == 4 and all(r["keyboardRoutes"] == routes
+                                      and len(r["pages"]) == pages
+                                      and all(p["focusReturnedToOpener"] for p in r["pages"]) for r in result)
+        if args.phase=="accessibility":
+            assert all(len(r["primaryPages"])==4 and {p["page"] for p in r["primaryPages"]}=={
+                "Records","Statistics","Accounts","More"} and all(len(p["readerTrace"])>3
+                    for p in r["pages"]+r["primaryPages"]) and all(p["selectedTabObserved"] for p in r["primaryPages"]) for r in result)
+        if args.phase in ("accessibility","accessibility-dialogs"):
+            assert all(len(r["dialogs"])==1 and all(d["selectedRadioRoleAndState"] and d["nestedFocusReturned"]
+                and d["cancelFocusReturned"] and d["stableLabel"] and d["stateBefore"]=="EGP" and d["stateAfter"]=="EUR"
+                for d in r["dialogs"]) for r in result)
+        if args.phase=="accessibility-secondary-dialogs":
+            assert all(len(r["secondaryDialogs"])==3 and {d["surface"] for d in r["secondaryDialogs"]}=={
+                "Budget month","Category emoji","Account payment method"} and all(d["radioStateVerified"] and d["nestedFocusReturned"]
+                    and d["parentFocusReturned"] for d in r["secondaryDialogs"])
+                and all(d["cancelFocusReturned"] for d in r["secondaryDialogs"]
+                    if d["surface"] in ("Category emoji","Account payment method")) for r in result)
+        kernel_lines = [line.split() for line in (args.output_dir / "kernel-keys.log").read_text(encoding="utf-8").splitlines()]
+        for android, linux in [(21, "KEY_LEFT"), (22, "KEY_RIGHT"), (66, "KEY_ENTER")]:
+            assert sum(linux in line and "DOWN" in line for line in kernel_lines) == sum(e["key"] == android for e in events)
+        assert sum("KEY_LEFTALT" in line and "DOWN" in line for line in kernel_lines) == len(events)
+        assert sum("KEY_LEFTALT" in line and "UP" in line for line in kernel_lines) >= len(events)
+        assert sum("KEY_LEFTCTRL" in line and "DOWN" in line for line in kernel_lines) == sum(e.get("control", False) for e in events)
+        print("TalkBack secondary-dialog focus return passed in all four modes" if args.phase=="accessibility-secondary-dialogs" else "TalkBack nested-dialog focus return passed in all four modes" if args.phase=="accessibility-dialogs" else "TalkBack More-link focus return passed in all four modes" if args.phase == "accessibility-focus"
+              else "TalkBack keyboard main-page routes passed in all four modes")
+        return
     if args.phase == "first-launch":
         assert len(result) == 4 and all(r["choicesToggledAndSkipped"] and r["settingsGuidanceRead"] and r["focusMoves"] > 0 for r in result)
         print("TalkBack first-launch choices, keyboard skip and Settings guidance passed in all four modes")

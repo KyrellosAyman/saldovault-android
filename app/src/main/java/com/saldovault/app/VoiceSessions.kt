@@ -6,6 +6,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.saldovault.app.data.*
 import com.saldovault.app.speech.*
 import kotlinx.coroutines.*
@@ -50,5 +52,5 @@ import java.time.*
     } }
     if(rows.size>visible)OutlinedButton(onClick={visible+=10}){Text(tr("Show 10 more diaries","عرض ١٠ يوميات أخرى"))}
     editing?.let { id->DiaryTranscriptEditor(s,model,id){editing=null} }
-    removal?.let { id->AlertDialog(onDismissRequest={removal=null},title={Text(tr("Remove original audio?","إزالة الصوت الأصلي؟"))},text={Text(tr("The transcript and financial records will stay. Keep an encrypted audio backup first if you need the recording later.","سيبقى النص والمعاملات المالية. احتفظ بنسخة صوتية مشفرة أولاً إذا احتجت التسجيل لاحقاً."))},confirmButton={Button(onClick={removal=null;player?.cancel();model.execute { DiaryAudio.remove(activity,model.repo,id) }}){Text(tr("Remove audio","إزالة الصوت"))}},dismissButton={TextButton(onClick={removal=null}){Text(tr("Cancel","إلغاء"))}}) }
+    removal?.let { id->AlertDialog(onDismissRequest={removal=null},title={Text(tr("Remove original audio?","إزالة الصوت الأصلي؟"),modifier=Modifier.semantics { heading() })},text={Text(tr("The transcript and financial records will stay. Keep an encrypted audio backup first if you need the recording later.","سيبقى النص والمعاملات المالية. احتفظ بنسخة صوتية مشفرة أولاً إذا احتجت التسجيل لاحقاً."))},confirmButton={Button(onClick={removal=null;player?.cancel();model.execute { DiaryAudio.remove(activity,model.repo,id) }}){Text(tr("Remove audio","إزالة الصوت"))}},dismissButton={TextButton(onClick={removal=null}){Text(tr("Cancel","إلغاء"))}}) }
 }

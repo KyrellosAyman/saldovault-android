@@ -11,6 +11,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -33,7 +42,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -109,13 +120,17 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     val colors=vaultColorScheme(dark)
     var route by rememberSaveable { mutableStateOf("home") };var editor by rememberSaveable { mutableStateOf<String?>(null) };var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var parentRoute by rememberSaveable { mutableStateOf("more") }
+    var moreReturn by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(route){if(route in listOf("home","stats","accounts","more"))parentRoute=route}
     androidx.activity.compose.BackHandler(enabled=route!="home") { route=if(route in listOf("stats","accounts","more"))"home"else parentRoute }
     val pageScroll=rememberScrollState()
-    LaunchedEffect(route){pageScroll.scrollTo(0)}
+    val moreScroll=rememberScrollState()
+    LaunchedEffect(route){if(route=="more"){if(moreReturn==null)moreScroll.scrollTo(0)}else pageScroll.scrollTo(0)}
     CompositionLocalProvider(LocalBusy provides busy,LocalArabic provides ar,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) {
         val typography=compactTypography(ar)
         MaterialTheme(colorScheme=colors,typography=typography) {
+            val pageTitle=if(route=="home")"SaldoVault"else when(route){"stats"->tr("Statistics","الإحصائيات");"accounts"->tr("Accounts","الحسابات");"more"->tr("More","المزيد");"bills"->tr("Recurring expenses","المصروفات المتكررة");"categories"->tr("Categories","الفئات");"review"->tr("Review inbox","مراجعة المعاملات");"voice"->tr("Voice diary","اليومية الصوتية");"backup"->tr("Backup & restore","النسخ والاستعادة");"settings"->tr("Settings","الإعدادات");"rates"->tr("Currencies & rates","العملات وأسعار الصرف");"rules"->tr("Message rules","قواعد الرسائل");"audit"->tr("Corrections & history","التصحيح والتاريخ");"budgets"->tr("Budgets","الميزانيات");else->tr("Savings goals","أهداف الادخار")}
+            SideEffect { activity.title=pageTitle }
             val snackbar=remember { SnackbarHostState() }
             LaunchedEffect(message){message?.let { snackbar.showSnackbar(it,actionLabel=if(ar)"إغلاق"else"Dismiss",duration=SnackbarDuration.Long);model.clearMessage() }}
             LaunchedEffect(route){model.clearMessage()}
@@ -124,19 +139,19 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                 snackbarHost={SnackbarHost(snackbar)},
                 topBar={TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.3f)72.dp else 56.dp,
                     navigationIcon={if(route !in listOf("home","stats","accounts","more"))IconButton(onClick={route=parentRoute}){Icon(Icons.AutoMirrored.Filled.ArrowBack,tr("Back","رجوع"))}},
-                    title={Text(if(route=="home")"SaldoVault"else when(route){"stats"->tr("Statistics","الإحصائيات");"accounts"->tr("Accounts","الحسابات");"more"->tr("More","المزيد");"bills"->tr("Recurring expenses","المصروفات المتكررة");"categories"->tr("Categories","الفئات");"review"->tr("Review inbox","مراجعة المعاملات");"voice"->tr("Voice diary","اليومية الصوتية");"backup"->tr("Backup & restore","النسخ والاستعادة");"settings"->tr("Settings","الإعدادات");"rates"->tr("Currencies & rates","العملات وأسعار الصرف");"rules"->tr("Message rules","قواعد الرسائل");"audit"->tr("Corrections & history","التصحيح والتاريخ");"budgets"->tr("Budgets","الميزانيات");else->tr("Savings goals","أهداف الادخار")},style=MaterialTheme.typography.titleLarge,maxLines=2,overflow=TextOverflow.Ellipsis)},
+                    title={Text(pageTitle,style=MaterialTheme.typography.titleLarge,maxLines=2,overflow=TextOverflow.Ellipsis,modifier=Modifier.semantics { heading() })},
                     colors=TopAppBarDefaults.topAppBarColors(containerColor=colors.surface),
                     actions={if(route=="home")IconButton(onClick={editor="entry"}){Icon(Icons.Default.Add,tr("Add entry","إضافة معاملة"),tint=colors.primary)};if(route!="settings")IconButton(onClick={route="settings"}){Icon(Icons.Default.Settings,tr("Settings","الإعدادات"),modifier=Modifier.size(21.dp))}})},
-                bottomBar={WalletNavigation(if(route in listOf("home","stats","accounts","more"))route else parentRoute){route=it}}
+                bottomBar={WalletNavigation(if(route in listOf("home","stats","accounts","more"))route else parentRoute){moreReturn=null;route=it}}
             ) { padding ->
-                Column(Modifier.padding(padding).fillMaxSize().verticalScroll(pageScroll).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.padding(padding).fillMaxSize().verticalScroll(if(route=="more")moreScroll else pageScroll).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
                     if(state.userAccounts().isEmpty()&&route in listOf("home","accounts")){Title(tr("Your money, in balance.","أموالك، في توازن."));Text(tr("Create your first account. Your records stay on this device.","أنشئ حسابك الأول. بياناتك تبقى على هذا الجهاز."));Button(onClick={editor="account"}){Text(tr("Create account","إنشاء حساب"))}}
                     when(route) {
+                        "more"->MorePage(moreReturn) { moreReturn=it;route=it }
                         "home"->TransactionPage(state,{editor="entry"},{editor="capture"},{route="voice"},{route="review"}){selectedId=it;editor="detail"}
                         "stats"->ReportsPage(state,activity){selectedId=it;editor="detail"}
                         "accounts"->{AccountsPage(state,{editor="account"},{route="rates"},{editor="transfer"}){selectedId=it;editor="accountDetail"};FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){TextButton(onClick={editor="reconcile"}){Text(tr("Reconcile a statement","مطابقة كشف حساب"))};TextButton(onClick={editor="split"}){Text(tr("Split purchase","تقسيم مصروف"))}}}
-                        "more"->MorePage { route=it }
                         "rates"->RatesPage(state,model)
                         "settings"->SettingsPage(state,model,activity)
                         "categories"->CategoriesPage(state,model){selectedId=it;editor="category"}
@@ -175,7 +190,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     }
 }
 
-@Composable internal fun Title(text:String)=Text(text,fontSize=18.sp,fontWeight=FontWeight.Bold)
+@Composable internal fun Title(text:String)=Text(text,fontSize=18.sp,fontWeight=FontWeight.Bold,modifier=Modifier.semantics { heading() })
 @Composable internal fun Caption(text:String)=Text(text,fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
 @Composable internal fun Notice(text:String)=SurfaceCard { Text(text,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant) }
 @Composable internal fun SurfaceCard(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit)=Card(shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)}
@@ -188,7 +203,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     LaunchedEffect(focused,imeBottom) { if(focused&&imeBottom>0){withFrameNanos { };fieldTarget.bringIntoView()} }
     LaunchedEffect(error) { if(error!=null){withFrameNanos { };errorTarget.bringIntoView()} }
     OutlinedTextField(value=value,onValueChange=onChange,label={Text(label)},singleLine=lines==1,minLines=lines,
-        modifier=Modifier.fillMaxWidth().bringIntoViewRequester(fieldTarget).onFocusChanged { focused=it.isFocused },textStyle=if(leftToRight)MaterialTheme.typography.bodyLarge.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr)else MaterialTheme.typography.bodyLarge,shape=RoundedCornerShape(10.dp),isError=error!=null,supportingText=if(error!=null)({Text(error,modifier=Modifier.bringIntoViewRequester(errorTarget))})else null,
+        modifier=Modifier.fillMaxWidth().bringIntoViewRequester(fieldTarget).onFocusChanged { focused=it.isFocused }.semantics { if(error!=null)this.error(error) },textStyle=if(leftToRight)MaterialTheme.typography.bodyLarge.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr)else MaterialTheme.typography.bodyLarge,shape=RoundedCornerShape(10.dp),isError=error!=null,supportingText=if(error!=null)({Text(error,modifier=Modifier.bringIntoViewRequester(errorTarget).semantics { liveRegion=LiveRegionMode.Polite })})else null,
         keyboardOptions=KeyboardOptions(
             keyboardType=when { password->KeyboardType.Password;numeric->KeyboardType.Decimal;else->KeyboardType.Text },
             autoCorrectEnabled=if(password)false else null,
@@ -198,25 +213,35 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
         colors=OutlinedTextFieldDefaults.colors(focusedTextColor=MaterialTheme.colorScheme.onSurface,unfocusedTextColor=MaterialTheme.colorScheme.onSurface,focusedLabelColor=MaterialTheme.colorScheme.primary,unfocusedLabelColor=MaterialTheme.colorScheme.onSurfaceVariant,cursorColor=MaterialTheme.colorScheme.primary))
 }
 
+@Composable internal fun DialogHeading(text:String,style:androidx.compose.ui.text.TextStyle=LocalTextStyle.current,windowTitle:String=text) {
+    val window=(LocalView.current.parent as DialogWindowProvider).window
+    SideEffect { window.setTitle(windowTitle) }
+    Text(text,style=style,modifier=Modifier.semantics { heading() })
+}
 @Composable internal fun Choice(label:String,value:String,options:List<Pair<String,String>>,onChange:(String)->Unit) {
     val focus=remember { FocusRequester() }
     var expanded by remember { mutableStateOf(false) }
-    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { focus.requestFocus();expanded=true }) {
+    val displayValue=options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر")
+    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,modifier=Modifier.fillMaxWidth().focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { focus.requestFocus();expanded=true }.clearAndSetSemantics {
+        contentDescription=label;stateDescription=displayValue
+        this[SemanticsProperties.Text]=listOf(AnnotatedString(label),AnnotatedString(displayValue))
+    }) {
         FlowRow(Modifier.heightIn(min=52.dp).padding(horizontal=12.dp,vertical=10.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalArrangement=Arrangement.spacedBy(4.dp)) {
             Text(label,modifier=Modifier.padding(end=12.dp).width(IntrinsicSize.Max))
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                Text(options.firstOrNull { it.first==value }?.second?:tr("Choose","اختر"),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f,fill=false).width(IntrinsicSize.Max),textAlign=TextAlign.End)
+                Text(displayValue,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f,fill=false).width(IntrinsicSize.Max),textAlign=TextAlign.End)
                 Text("⌄",color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
-    if(expanded)AlertDialog(onDismissRequest={expanded=false},title={Text(label)},text={Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()){options.forEach { (key,text)->Row(Modifier.fillMaxWidth().heightIn(min=48.dp).selectable(selected=key==value,role=Role.RadioButton,onClick={onChange(key);expanded=false}).padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically){RadioButton(selected=key==value,onClick=null);Text(text,color=MaterialTheme.colorScheme.onSurface,modifier=Modifier.weight(1f))}}}},confirmButton={TextButton(onClick={expanded=false}){Text(tr("Close","إغلاق"))}})
+    // Native window titles preserve reader history across nested windows; a second pane title can lose that history.
+    if(expanded)AlertDialog(modifier=Modifier.semantics { paneTitle="" },onDismissRequest={expanded=false},title={DialogHeading(label)},text={Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()){options.forEach { (key,text)->Row(Modifier.fillMaxWidth().heightIn(min=48.dp).selectable(selected=key==value,role=Role.RadioButton,onClick={onChange(key);expanded=false}).padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically){RadioButton(selected=key==value,onClick=null);Text(text,color=MaterialTheme.colorScheme.onSurface,modifier=Modifier.weight(1f))}}}},confirmButton={TextButton(onClick={expanded=false}){Text(tr("Close","إغلاق"))}})
 }
 @Composable internal fun Editor(title:String,onClose:()->Unit,onSave:()->Unit,error:String?=null,scrollTitle:Boolean=false,content:@Composable ColumnScope.()->Unit) {
     val scroll=rememberScrollState()
     LaunchedEffect(error,scrollTitle) { if(scrollTitle&&error!=null)scroll.scrollTo(0) }
-    val heading:@Composable ()->Unit={Column { Text(title,style=MaterialTheme.typography.headlineSmall);error?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall) } }}
-    AlertDialog(properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false),modifier=Modifier.safeDrawingPadding().widthIn(max=LocalConfiguration.current.screenWidthDp.dp-48.dp),onDismissRequest=onClose,title=if(scrollTitle)null else heading,text={
+    val heading:@Composable ()->Unit={Column { DialogHeading(title,MaterialTheme.typography.headlineSmall);error?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite }) } }}
+    AlertDialog(properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false),modifier=Modifier.safeDrawingPadding().widthIn(max=LocalConfiguration.current.screenWidthDp.dp-48.dp).semantics { paneTitle="" },onDismissRequest=onClose,title=if(scrollTitle)null else heading,text={
         Column(Modifier.verticalScroll(scroll),verticalArrangement=Arrangement.spacedBy(12.dp)) { if(scrollTitle)heading();content() }
     },confirmButton={Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick=onSave){Text(tr("Save","حفظ"))}},dismissButton={TextButton(onClick=onClose){Text(tr("Cancel","إلغاء"))}})
 }
@@ -263,7 +288,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     val main=Currency.valueOf(s.setting("currency","EGP"));val current=s.entries.filter { YearMonth.from(it.occurredAt.atZone(s.homeZone()))==month };val income=report(s,current,"INCOME",main);val expense=report(s,current,"EXPENSE",main)
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         IconButton(onClick={month=month.minusMonths(1)}) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft,tr("Previous month","الشهر السابق")) }
-        Text(month.format(DateTimeFormatter.ofPattern("LLLL yyyy",java.util.Locale.forLanguageTag(if(LocalArabic.current)"ar"else"en"))),style=MaterialTheme.typography.titleLarge,textAlign=TextAlign.Center,modifier=Modifier.weight(1f).testTag("records-month"))
+        Text(month.format(DateTimeFormatter.ofPattern("LLLL yyyy",java.util.Locale.forLanguageTag(if(LocalArabic.current)"ar"else"en"))),style=MaterialTheme.typography.titleLarge,textAlign=TextAlign.Center,modifier=Modifier.weight(1f).testTag("records-month").semantics { heading() })
         IconButton(onClick={month=month.plusMonths(1)}) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight,tr("Next month","الشهر التالي")) }
     }
     FlowRow(Modifier.fillMaxWidth().selectableGroup(),maxItemsInEachRow=if(LocalDensity.current.fontScale>1.2f)3 else 5) {

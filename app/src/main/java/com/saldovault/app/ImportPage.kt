@@ -9,6 +9,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import kotlinx.coroutines.isActive
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -26,7 +28,7 @@ import com.saldovault.core.*
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main){csv=text;preview=parsed;separate=false;failure=null}
     } }}){Text(tr("Import transaction CSV · preview first","استيراد CSV للمعاملات · معاينة أولاً"))}
     Caption(tr("UTF-8 · date, type, amount, currency, account, category, note. Use account/category names or IDs. Positive native-currency amounts. Types: EXPENSE, INCOME, REFUND. Posting-ledger exports are a separate audit format.","UTF-8 · date, type, amount, currency, account, category, note. استخدم أسماء أو معرفات الحساب والفئة. المبالغ موجبة بعملة الحساب. الأنواع EXPENSE وINCOME وREFUND. تصدير قيود السجل صيغة مراجعة مستقلة."))
-    preview?.let { p->AlertDialog(onDismissRequest={preview=null;csv=null;failure=null},title={Text(tr("Review CSV import","مراجعة استيراد CSV"))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    preview?.let { p->AlertDialog(onDismissRequest={preview=null;csv=null;failure=null},title={Text(tr("Review CSV import","مراجعة استيراد CSV"),modifier=Modifier.semantics { heading() })},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Text("${p.transactions.size} "+tr("valid rows","صفوف صالحة")+" · ${p.issues.size} "+tr("errors","أخطاء"))
         LazyColumn(Modifier.heightIn(max=300.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             items(p.issues.size){i->val issue=p.issues[i];Text(tr("Row ","الصف ")+issue.row+": "+csvImportFeedback(issue.message,arabic),color=MaterialTheme.colorScheme.error)}

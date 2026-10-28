@@ -1,6 +1,7 @@
 package com.saldovault.app
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -10,6 +11,9 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.isActive
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.saldovault.app.data.*
@@ -37,7 +41,7 @@ import kotlinx.coroutines.withContext
     val reversed=s.entries.any { it.reversesId==id }
     val accounts=s.userAccounts().map { it.id }.toSet()
     val category=s.categoryRows().firstOrNull { c->entry.postings.any { it.accountId=="${c.id}:${it.currency}" } }
-    AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest={if(unlinkId!=null)unlinkId=null else if(reversing)reversing=false else close()},title={Text(tr("Transaction details","تفاصيل المعاملة"))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest={if(unlinkId!=null)unlinkId=null else if(reversing)reversing=false else close()},title={Text(tr("Transaction details","تفاصيل المعاملة"),modifier=Modifier.semantics { heading() })},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         entry.postings.filter { it.accountId in accounts }.forEach { p->
             Text(money(p.signedMinor,p.currency,signed=true),style=MaterialTheme.typography.headlineSmall,modifier=Modifier.testTag("detail-amount-${p.accountId}"))
             Text(s.accounts.first { it.id==p.accountId }.name,style=MaterialTheme.typography.titleSmall)
@@ -48,7 +52,7 @@ import kotlinx.coroutines.withContext
         if(!reversed&&entry.kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))OutlinedButton(enabled=unlinkId==null&&!reversing&&!LocalBusy.current,colors=readableOutlinedButtonColors(),onClick=correct){Text(tr("Correct transaction","تصحيح المعاملة"))}
         if(!reversed&&entry.kind!=EntryKind.REVERSAL)TextButton(enabled=unlinkId==null&&!LocalBusy.current,onClick={reason="";reverseError=null;reversing=!reversing}){Text(if(reversing)tr("Cancel reversal","إلغاء عكس القيد")else tr("Reverse record","عكس القيد"))}
         if(reversing) {
-            Text(tr("Reverse this record?","عكس هذا القيد؟"),style=MaterialTheme.typography.titleSmall)
+            Text(tr("Reverse this record?","عكس هذا القيد؟"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
             Text(tr("An opposite record restores the balance. The original and its evidence stay in history.","يعيد قيد عكسي الرصيد. يظل الأصل ودليله في التاريخ."))
             Field(tr("Correction reason","سبب التصحيح"),reason,{reason=it;reverseError=null},error=reverseError)
         }
@@ -71,7 +75,7 @@ import kotlinx.coroutines.withContext
                     LaunchedEffect(unlinkId==link.id,unlinkError) { if(unlinkId==link.id){withFrameNanos { };confirmation.bringIntoView()} }
                     Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         if(unlinkId==link.id) {
-                            Text(tr("Undo evidence link?","إلغاء ربط الدليل؟"),style=MaterialTheme.typography.titleSmall)
+                            Text(tr("Undo evidence link?","إلغاء ربط الدليل؟"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
                             Text(tr("The evidence returns to Review. Your balances and original records stay unchanged.","يعود الدليل إلى المراجعة. تظل الأرصدة والمعاملات الأصلية دون تغيير."))
                             unlinkError?.let { Text(it,color=MaterialTheme.colorScheme.error) }
                         }
@@ -92,7 +96,7 @@ import kotlinx.coroutines.withContext
 @Composable internal fun CategoriesPage(s:VaultState,model:VaultModel,edit:(String?)->Unit) {
     var archived by rememberSaveable { mutableStateOf(false) }
     Button(onClick={edit(null)}){Text(tr("New category","فئة جديدة"))}
-    Row { Checkbox(checked=archived,onCheckedChange={archived=it});Text(tr("Show archived categories","عرض الفئات المؤرشفة"),modifier=Modifier.weight(1f)) }
+    Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=archived,role=Role.Checkbox,onValueChange={archived=it}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Checkbox(checked=archived,onCheckedChange=null);Text(tr("Show archived categories","عرض الفئات المؤرشفة"),modifier=Modifier.weight(1f)) }
     s.categoryRows().filter { archived||it.archivedAt==null }.forEach { c->SurfaceCard {
         Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) { CategoryIcon(c,s);Column(Modifier.weight(1f)){Text(categoryName(c,LocalArabic.current));if(c.archivedAt!=null)Caption(tr("Archived · history retained","مؤرشفة · التاريخ محفوظ"));Caption(c.aliases.joinToString(" · "))} }
         FlowRow { TextButton(onClick={edit(c.id)}){Text(tr("Edit","تعديل"))};TextButton(onClick={model.execute { model.repo.archiveCategory(c.id,c.archivedAt==null) }}){Text(if(c.archivedAt==null)tr("Archive","أرشفة")else tr("Restore category","استعادة الفئة"))} }

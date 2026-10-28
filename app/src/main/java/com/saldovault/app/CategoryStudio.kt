@@ -6,6 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -16,6 +17,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -93,15 +97,16 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
         Field(tr("Also understand · optional synonyms","كلمات بنفس المعنى · اختياري"),aliases,{aliases=it},lines=2)
         Field(tr("Personal notes","ملاحظات شخصية"),notes,{notes=it},lines=2)
     }
-    if(choose)AlertDialog(modifier=Modifier.safeDrawingPadding(),properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest={choose=false},title={Text(tr("Category icons","أيقونات الفئات"))},text={
+    if(choose)AlertDialog(modifier=Modifier.safeDrawingPadding().semantics { paneTitle="" },properties=androidx.compose.ui.window.DialogProperties(decorFitsSystemWindows=false),onDismissRequest={choose=false},title={DialogHeading(tr("Category icons","أيقونات الفئات"))},text={
         Column(Modifier.heightIn(max=480.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             Field(tr("Search in Arabic or English","ابحث بالعربية أو الإنجليزية"),query,{query=it})
             androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f,fill=false).heightIn(max=330.dp)) {
                 val q=CategoryResolver.normalize(query)
                 val found=categoryIcons.filter { q.isBlank()||CategoryResolver.normalize(it.english+" "+it.arabic).contains(q) }
-                items(found.size){i->val item=found[i];Row(Modifier.fillMaxWidth().clickable { icon=item.key;choose=false }.padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                items(found.size){i->val item=found[i];Row(Modifier.fillMaxWidth().heightIn(min=48.dp).selectable(selected=icon==item.key,role=Role.RadioButton,onClick={icon=item.key;choose=false}).padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                     Icon(painterResource(item.resource),null,tint=MaterialTheme.colorScheme.onSurface)
-                    Text(if(LocalArabic.current)item.arabic else item.english,color=MaterialTheme.colorScheme.onSurface)
+                    Text(if(LocalArabic.current)item.arabic else item.english,color=MaterialTheme.colorScheme.onSurface,modifier=Modifier.weight(1f))
+                    RadioButton(selected=icon==item.key,onClick=null)
                 } }
                 if(found.isEmpty())item { Caption(tr("No matching icons","لا توجد أيقونات مطابقة")) }
             }

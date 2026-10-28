@@ -47,12 +47,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
   <section id="features" aria-label="Features and acceptance tickets"></section>
   <footer class="footer"><p id="updated"></p><p id="connection" role="status">Loading saved progress…</p><p>This is an evidence register, not an editable completion checklist. Status changes belong in the saved data after the work is checked. Filters, theme and expanded sections are saved on this browser. The local preview checks for file updates every 15 seconds.</p><details><summary>Scope rules and constraints</summary><ul id="constraints"></ul></details><details><summary>Explicitly outside the current delivery</summary><ul id="exclusions"></ul></details><details><summary>Sources and status definitions</summary><ul id="sources"></ul><p>Verified means the ticket's stated outcome was demonstrated on its named build. Needs verification means implementation/evidence exists but the complete current acceptance is open. Queued is planned work, not an assertion that code is missing. Open findings preserve observed failures without assuming a cause. External blockers cannot be closed by emulator tests. Rejected experiments are finished research, not adopted product improvements.</p></details></footer>
 </main></div>
-<script type="application/json" id="feature-data">{
+<script type="application/json" id="feature-data">
+{
   "schema": 1,
-  "updatedAt": "2026-10-27T19:41:55+03:00",
+  "updatedAt": "2026-10-28T03:23:34+03:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "Development25 candidate: UX-F08 verified; UX-01 remains open",
-  "currentTicket": "UX-01",
+  "working": "F03 / A11Y-02: measure real system text scaling and48dp targets",
+  "currentTicket": "A11Y-02",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
@@ -939,7 +940,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-01",
           "title": "Audit every page and dialog in the native APK",
-          "status": "active",
+          "status": "review",
           "accept": [
             "Capture English/Arabic, dark/light and normal/enlarged fonts for every page and dialog, including selected, disabled, empty, loading and error states.",
             "Fix clipping, excessive spacing, duplicate headings and contrast problems without shrinking text or disabling font scaling."
@@ -1726,7 +1727,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F03",
       "name": "Accessibility, themes and typography",
-      "implementation": "Partial acceptance",
+      "implementation": "Accessibility audit verified; scaling in progress",
       "code": "app/src/main/java/com/saldovault/app/Ui.kt",
       "summary": "Black with restrained gold, premium light surfaces, readable category accents, bundled fonts and usable controls.",
       "tickets": [
@@ -1747,7 +1748,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "A11Y-01",
           "title": "Audit every screen with TalkBack and keyboard",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Check spoken labels, traversal order, focus restoration, roles, state, headings and real actions in EN/AR.",
             "No unlabeled icon action, keyboard trap or action reachable only by gesture."
@@ -1755,28 +1756,107 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "A11Y-01.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Walk each primary journey with TalkBack: name, role, state, order, headings and announcements",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/full-reader33/result.json",
+                "docs/evidence/accessibility/scoped-report-error48.json"
+              ]
             },
             {
               "id": "A11Y-01.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Repeat dialogs and primary journeys using keyboard only; verify visible focus, dismissal and focus return",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/secondary-dialog-reader45/result.json",
+                "docs/evidence/accessibility/native-regression49.json",
+                "docs/evidence/accessibility/final-more-reader52/result.json"
+              ]
             },
             {
               "id": "A11Y-01.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Check accessible alternatives for chart taps, swipe actions and icon-only controls in both languages",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/accessibility/native-regression49.json",
+                "docs/evidence/accessibility/a11y01-acceptance.json"
+              ]
             }
-          ]
+          ],
+          "note": "Bounded API36/x86 normal-font acceptance: full-reader33 traverses all15 bodies in four modes with2052 real shortcuts; secondary45 verifies three nested/parent dialog journeys with840 shortcuts; current51 More return52 passes121.159s. Native49 passes8/8; scoped48 proves actionable field error and polite native announcement region. Exact full wallet unchanged.51 app JVM cases execute,155 unchanged core reports reused; lint0errors15warnings and source review pass. Native46 initial filter timeout remains retained and unreproduced in48/49; interrupted14 stays qualified. No acoustic/physical, scaling/theme/UX or final-release acceptance.",
+          "evidence": [
+            "docs/ACCESSIBILITY_THEMES_TYPOGRAPHY.md",
+            "docs/evidence/accessibility/heading-red02.json",
+            "docs/evidence/accessibility/before-survey.json",
+            "docs/evidence/accessibility/baseline-production-pins.json",
+            "docs/evidence/accessibility/heading-green.json",
+            "docs/evidence/accessibility/headings-production-pins.json",
+            "docs/evidence/accessibility/talkback-normal01/instrumentation.txt",
+            "docs/evidence/accessibility/talkback-normal01/failure.json",
+            "docs/evidence/accessibility/retained-input09.json",
+            "docs/evidence/accessibility/retained-normal09/instrumentation.txt",
+            "docs/evidence/accessibility/retained-pins09.json",
+            "docs/evidence/accessibility/retained-input09-geometry.json",
+            "docs/evidence/accessibility/retained-normal10/instrumentation.txt",
+            "docs/evidence/accessibility/retained-normal10/failure.json",
+            "docs/evidence/accessibility/named-actions-red12.json",
+            "docs/evidence/accessibility/named-controls-native13.json",
+            "docs/evidence/accessibility/named-controls-pins13.json",
+            "docs/evidence/accessibility/window-title-normal13/events.json",
+            "docs/evidence/accessibility/reader-focus-normal14/controller.json",
+            "docs/evidence/accessibility/reader-focus-normal16/result.json",
+            "docs/evidence/accessibility/reader-focus-normal16/guard.json",
+            "docs/evidence/accessibility/reader-focus-normal16/images.json",
+            "docs/evidence/accessibility/title-only-normal17/result.json",
+            "docs/evidence/accessibility/title-only-pins17.json",
+            "docs/evidence/accessibility/field-error-green17.json",
+            "docs/evidence/accessibility/field-error-same-apk-bindings17.json",
+            "docs/evidence/accessibility/primary-native20.json",
+            "docs/evidence/accessibility/full-reader-pins20.json",
+            "docs/evidence/accessibility/full-reader-normal20/instrumentation.txt",
+            "docs/evidence/accessibility/full-reader-normal20/events.json",
+            "docs/evidence/accessibility/full-reader-normal20/guard.json",
+            "docs/evidence/accessibility/named-dialogs-pins21.json",
+            "docs/evidence/accessibility/dialog-reader-normal21/instrumentation.txt",
+            "docs/evidence/accessibility/dialog-reader-stable24/instrumentation.txt",
+            "docs/evidence/accessibility/choice-action-pins25.json",
+            "docs/evidence/accessibility/dialog-reader-action25/controller.json",
+            "docs/evidence/accessibility/dialog-reader-action25/guard.json",
+            "docs/evidence/accessibility/window-history-reader30/result.json",
+            "docs/evidence/accessibility/window-history-reader30/guard.json",
+            "docs/evidence/accessibility/window-history-reader30/events.json",
+            "docs/evidence/accessibility/native-window-history-pins30.json",
+            "docs/evidence/accessibility/dialog-native-title29/instrumentation.txt",
+            "docs/evidence/accessibility/dialog-native-title29/guard.json",
+            "docs/evidence/accessibility/native-regression31.json",
+            "docs/evidence/accessibility/window-history-more32/result.json",
+            "docs/evidence/accessibility/window-history-more32/guard.json",
+            "docs/evidence/accessibility/secondary-reader-test-pins34.json",
+            "docs/evidence/accessibility/secondary-layout-test-pins36.json",
+            "docs/evidence/accessibility/full-reader33/result.json",
+            "docs/evidence/accessibility/full-reader33/guard.json",
+            "docs/evidence/accessibility/full-reader33/installed-apks.json",
+            "docs/evidence/accessibility/secondary-dialog-red39/instrumentation.txt",
+            "docs/evidence/accessibility/direct-heading-red40.json",
+            "docs/evidence/accessibility/direct-heading-green43.json",
+            "docs/evidence/accessibility/secondary-dialog-reader45/result.json",
+            "docs/evidence/accessibility/secondary-dialog-reader45/guard.json",
+            "docs/evidence/accessibility/native-regression46.json",
+            "docs/evidence/accessibility/search-field-guard-pins44.json",
+            "docs/evidence/accessibility/a11y01-acceptance.json",
+            "docs/evidence/accessibility/native-regression49.json",
+            "docs/evidence/accessibility/scoped-report-error48.json",
+            "docs/evidence/accessibility/a11y01-jvm-lint50.json",
+            "docs/evidence/accessibility/a11y01-final-lint51.json",
+            "docs/evidence/accessibility/final-more-reader52/result.json",
+            "docs/evidence/accessibility/final-more-reader52/guard.json"
+          ],
+          "scope": "Bounded API36/x86_64 debug acceptance: EN/AR dark/light at normal system font; source30 body traversal,44 secondary/native and51 final More returns. Acoustic/physical, scaling/theme/UX and final release gates remain separate."
         },
         {
           "id": "A11Y-02",
           "title": "Verify scaling through 200% and compact widths",
-          "status": "review",
+          "status": "active",
           "accept": [
             "Review normal, 140% and 200% fonts with long labels, keyboards, dialogs and charts.",
             "Preserve font scaling and readable text; measure actual touch targets rather than only painted bounds."
@@ -1784,7 +1864,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "A11Y-02.1",
-              "status": "queued",
+              "status": "active",
               "check": "Survey normal/140%/200% text at compact width and landscape; record every clipping or overlap",
               "evidence": []
             },
@@ -1800,7 +1880,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "check": "Measure actual 48dp touch bounds and verify scrolling without disabling font scaling",
               "evidence": []
             }
-          ]
+          ],
+          "note": "Real system-font and viewport measurement starts from the verified A11Y-01 candidate51. The strengthened probe compiles but has not yet run; no scaling/touch acceptance."
         },
         {
           "id": "A11Y-03",
@@ -6051,7 +6132,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
       "Do not launch parallel agents, new worktrees or services merely to render this plan. Live Google and unavailable hardware remain explicit gates; no current status is upgraded by a dependency diagram."
     ]
   }
-}</script>
+}
+</script>
 <script>
 'use strict';
 const statuses={verified:'Verified in scope',active:'In progress',review:'Needs verification',queued:'Queued',blocked:'External blocker',finding:'Open finding',rejected:'Closed experiment'};

@@ -2,11 +2,13 @@ package com.saldovault.app
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -55,8 +57,8 @@ import java.time.*
     }
     if(data.isEmpty())Caption(tr("No expenses in this scope.","لا توجد مصروفات في هذا النطاق."))
     data.forEach { (c,total)->SurfaceCard {
-        Row(Modifier.fillMaxWidth().clickable { category=if(category==c.id)""else c.id },horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            CategoryIcon(c,s);Text(categoryName(c,ar),modifier=Modifier.weight(1f));Text(money(total.amount.minor,currency))
+        Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=category==c.id,role=Role.Checkbox,onValueChange={category=if(it)c.id else ""}),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+            CategoryIcon(c,s);Column(Modifier.weight(1f)){Text(categoryName(c,ar));Text(money(total.amount.minor,currency))};Checkbox(checked=category==c.id,onCheckedChange=null)
         }
         if(total.amount.minor>0&&sum>0)Caption("${BigDecimal.valueOf(total.amount.minor).multiply(BigDecimal(100)).divide(BigDecimal.valueOf(sum),1,RoundingMode.HALF_EVEN)}%")
         if(!total.complete)Caption(tr("Historical rate missing","سعر تاريخي مفقود"))

@@ -44,7 +44,7 @@ import java.util.UUID
     val renameFocus=remember(id) { FocusRequester() };var returnRenameFocus by remember(id) { mutableStateOf(false) }
     val closeRename={rename=false;nameError=null;returnRenameFocus=true}
     val cancelReview={reviewing=false;allocationError=null}
-    AlertDialog(modifier=Modifier.safeDrawingPadding().widthIn(max=LocalConfiguration.current.screenWidthDp.dp-48.dp),properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false),onDismissRequest={if(reviewing){if(!busy)cancelReview()}else if(rename)closeRename()else close()},title={Text(if(reviewing)tr("Review payment allocation","مراجعة تخصيص السداد")else a.name,modifier=Modifier.semantics { heading() })},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    AlertDialog(modifier=Modifier.safeDrawingPadding().widthIn(max=LocalConfiguration.current.screenWidthDp.dp-48.dp).semantics { paneTitle="" },properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false),onDismissRequest={if(reviewing){if(!busy)cancelReview()}else if(rename)closeRename()else close()},title={DialogHeading(if(reviewing)tr("Review payment allocation","مراجعة تخصيص السداد")else a.name,windowTitle=tr("Account details","تفاصيل الحساب"))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         val windowFocused=LocalWindowInfo.current.isWindowFocused
         LaunchedEffect(rename,reviewing,returnRenameFocus,busy,windowFocused) {
             if(!rename&&!reviewing&&returnRenameFocus&&!busy&&windowFocused) {renameFocus.requestFocus();returnRenameFocus=false}
