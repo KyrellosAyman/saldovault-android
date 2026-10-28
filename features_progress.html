@@ -50,13 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-27T23:17:21.842501+00:00",
+  "updatedAt": "2026-10-28T01:18:19.837188+00:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "Development25 candidate: F02 language audit in progress",
-  "currentTicket": "UX-F02",
+  "working": "Development25 candidate: F02 verified in scope; UX-01 remains open",
+  "currentTicket": "UX-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "F02 / UX-F02 active: compare retained before/after findings and complete shared native design checks. L10N-01/02/03 now have scoped emulator acceptance; current source32/fixture36 verifies actualArabicOS, Gboard rawdate/mixednotes, realproviderPDF and exactwallet/readback. Finalintegration/lint/PR remain pending.",
+    "F02 has all six tickets verified in their recorded emulator scopes. Final native, bilingual GUI, visual, consumer packaging and exact state evidence is in acceptance49. UX-01 returns as the previously selected unfinished ticket; no additional UX-01 work is started here.",
     "Bounded F08 design verified: production20 normal89/89,200%7/7,compact2/2,landscape2/2; real TalkBack eight modes/612 requests. Integrated22 real four-mode journey, enlarged/landscape, first-launch2/2, bilingual GUI135/156s, cold full-wallet and secure-window checks pass.51 fresh app JVM cases,155 unchanged core reports;lint0errors15warnings. Failed controls/credit timeout retained. Physical/signed/acoustic and whole-app gates remain open.",
     "UX-F04 has bounded first-launch design acceptance: language choice, individual optional access and nearby retry guidance.21 successful native invocations,2 actual setup/cold GUI flows,8 final TalkBack keyboard modes and exact1234minorEUR opening/seed preservation pass.206 JVM tests;lint0errors15warnings. The exact shell UI-dump crash and other failed controls stay retained; physical/signed/full lifecycle and final gates remain open. This requested feature is finished within that scope; UX-01 retains its prior selection.",
     "Earlier checkpoint: UX-F06 ledger design now has bounded debug emulator acceptance. Final financial110.415/115.314s and deep TalkBack133.889/151.534s pass across four modes at normal/200%, with retained-history recovery,320dp/landscape140% and20 inspected originals.205 JVM reports;lint0errors24warnings. Earlier failures and all independent gates remain. UX-01 returns as the selected unfinished ticket.",
@@ -941,7 +941,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-01",
           "title": "Audit every page and dialog in the native APK",
-          "status": "review",
+          "status": "active",
           "accept": [
             "Capture English/Arabic, dark/light and normal/enlarged fonts for every page and dialog, including selected, disabled, empty, loading and error states.",
             "Fix clipping, excessive spacing, duplicate headings and contrast problems without shrinking text or disabling font scaling."
@@ -1531,7 +1531,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F02",
       "name": "English, Arabic and mixed-direction text",
-      "implementation": "Message audit verified in scoped debug; direction and Arabic OS acceptance in progress",
+      "implementation": "All six tickets verified in their recorded emulator scopes",
       "code": "app/src/main/java/com/saldovault/app/Ui.kt",
       "summary": "English by default, Arabic by choice, with natural localized actions and stable numeric/currency direction.",
       "tickets": [
@@ -1765,7 +1765,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F02",
           "title": "Refine English/Arabic text and layouts",
-          "status": "active",
+          "status": "verified",
           "accept": [
             "Edit short labels and error copy for natural Arabic/English rather than transliterated technical terms.",
             "Align mixed-direction money and merchant text consistently without mirroring numeric tokens.",
@@ -1774,25 +1774,40 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F02.1",
-              "status": "active",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/ux-f02-findings37.json"
+              ]
             },
             {
               "id": "UX-F02.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Edit short labels and error copy for natural Arabic/English rather than transliterated technical terms. Align mixed-direction money and merchant text consistently without mirroring numeric tokens. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/ux-f02-findings37.json",
+                "docs/evidence/f02-languages/l10n02-acceptance25.json",
+                "docs/evidence/f02-languages/l10n03-acceptance36.json"
+              ]
             },
             {
               "id": "UX-F02.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f02-languages/ux-f02-acceptance49.json",
+                "docs/evidence/f02-languages/ux-layout-acceptance42.json",
+                "docs/evidence/f02-languages/visual48/qualified-targets.json",
+                "docs/evidence/f02-languages/postflight49.json"
+              ]
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/F02_LANGUAGES.md",
+            "docs/evidence/f02-languages/ux-f02-acceptance49.json"
+          ],
+          "note": "Acceptance49 verifies five concrete fixes with existing components. Eight real TalkBack modes, the strict two-viewport matrix, bilingual Maestro journeys and native full-label visual checks pass. 61 app JVM tests and 155 unchanged core reports pass; lint has 0 errors and 15 warnings. Both unsigned consumer APKs remain below 150MB with 16KB alignment. Final source, installed APK, permission and wallet pins pass. Original failures, the qualified preference checkpoint and independent hardware/release limits remain explicit.",
+          "scope": "Synthetic API36 x86_64, production40/test42; EN/AR both themes, normal/200% and compact/landscape140%; unsigned consumer41 packaging."
         }
       ],
       "simplify": "Make English and Arabic equally natural.",

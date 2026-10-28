@@ -65,7 +65,7 @@ import java.util.UUID
         val text=note.ifBlank { if(kind=="INCOME")"Income"else s.categoryRows().first { it.id==category }.english }
         if(original==null)model.repo.postPayment(account,category,value.minor,EntryKind.valueOf(kind),text,at,key=entryKey,tags=parsedTags)
         else model.repo.correctPayment(original.id,account,category,value.minor,EntryKind.valueOf(kind),text,at,reason,entryKey,parsedTags)
-    }},error=saveError) {
+    }},error=saveError,scrollTitle=androidx.compose.ui.platform.LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
         Field(tr("Amount","المبلغ")+" · "+(s.accounts.firstOrNull { it.id==account }?.currency?:""),amount,{amount=it;saveError=null},numeric=true)
         Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it;saveError=null}
         Choice(tr("Type","النوع"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","استرداد"))){kind=it;saveError=null}

@@ -1,7 +1,9 @@
 """Run the explicit TalkBack test on the synthetic debug AVD with real evdev keys."""
 import argparse
 import json
+import os
 import pathlib
+import re
 import subprocess
 import sys
 import time
@@ -16,15 +18,46 @@ AVD = "SaldoVault_QA_API36"
 PACKAGE = "com.saldovault.app"
 DEVICE = "/dev/input/event13"
 KEYS = {21: 105, 22: 106, 66: 28}
+ADB_ENV = None
+
+
+def qa_serial(serial):
+    return (serial.startswith("emulator-") and serial[9:].isdigit()
+            or re.fullmatch(r"127\.0\.0\.1:[0-9]+", serial) is not None
+            and 1024 <= int(serial.rsplit(":", 1)[1]) <= 65535)
+
+
+def adb_environment(port):
+    environment = os.environ.copy()
+    if port is not None:
+        if not 1024 <= port <= 65535 or port == 5037:
+            raise ValueError("Use an owned non-default localhost ADB server port")
+        environment["ADB_SERVER_SOCKET"] = f"tcp:127.0.0.1:{port}"
+    socket = environment.get("ADB_SERVER_SOCKET")
+    if socket is not None:
+        if not socket.startswith("tcp:127.0.0.1:") or not qa_serial(socket[4:]) or socket == "tcp:127.0.0.1:5037":
+            raise ValueError("Refusing a remote or default inherited ADB server socket")
+    return environment
+
+
+def verify_boot_identity(identity):
+    if identity.strip() != AVD.encode():
+        raise RuntimeError("Refusing an unverified debug QA emulator")
+
+
+def verify_device(hardware, uid, input_name, package):
+    if hardware.strip() not in (b"ranchu", b"goldfish") or b"uid=0(root)" not in uid:
+        raise RuntimeError("Root only the dedicated synthetic emulator first")
+    if input_name.strip() != b"qwerty2" or b"DEBUGGABLE" not in package:
+        raise RuntimeError("Refusing an unverified input device or non-debug app")
 
 
 def adb(*args, data=None, missing_ok=False):
-    identity = subprocess.run([str(ADB), "-s", SERIAL, "emu", "avd", "name"],
-                              capture_output=True, check=True, timeout=15).stdout
-    if AVD.encode() not in identity.splitlines():
-        raise RuntimeError("Refusing an unverified debug QA emulator")
+    identity = subprocess.run([str(ADB), "-s", SERIAL, "shell", "getprop", "ro.boot.qemu.avd_name"],
+                              capture_output=True, check=True, timeout=15, env=ADB_ENV).stdout
+    verify_boot_identity(identity)
     result = subprocess.run([str(ADB), "-s", SERIAL, *args], input=data,
-                            capture_output=True, timeout=30)
+                            capture_output=True, timeout=30, env=ADB_ENV)
     if missing_ok and result.returncode and b"No such file" in result.stderr + result.stdout:
         return b""
     result.check_returncode()
@@ -91,19 +124,46 @@ def finish_instrumentation(process, errors):
 
 
 def main():
-    global SERIAL, AVD
+    global SERIAL, AVD, ADB_ENV
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=pathlib.Path)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--serial")
+    parser.add_argument("--adb-server-port", type=int, help="Already-started owned localhost server; never starts or stops a server")
     parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36"])
     parser.add_argument("--phase", choices=["settings", "credit", "accounts", "first-launch", "languages"], default="settings")
     args = parser.parse_args()
     SERIAL = args.serial if args.serial is not None else ("emulator-18586" if args.phase == "accounts" else SERIAL)
     AVD = args.avd if args.avd is not None else ("SaldoVault_Accounts_API36" if args.phase == "accounts" else AVD)
-    if not SERIAL.startswith("emulator-") or not SERIAL[9:].isdigit():
-        parser.error("Use an explicit emulator serial")
+    if not qa_serial(SERIAL):
+        parser.error("Use an explicit emulator serial or owned 127.0.0.1 endpoint")
+    try:
+        ADB_ENV = adb_environment(args.adb_server_port)
+    except ValueError as error:
+        parser.error(str(error))
+    if SERIAL.startswith("127.0.0.1:") and not ADB_ENV.get("ADB_SERVER_SOCKET"):
+        parser.error("Loopback emulator transport requires an explicit owned --adb-server-port")
     if args.self_test:
+        assert all(qa_serial(s) for s in ("emulator-18640", "127.0.0.1:18641"))
+        assert not any(qa_serial(s) for s in ("device", "192.168.0.1:5555", "127.0.0.1:0", "127.0.0.1:65536", "127.0.0.1:18641;id"))
+        for wrong in (b"", AVD.encode() + b"-other", AVD.encode() + b"\nother"):
+            try:
+                verify_boot_identity(wrong)
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError("Wrong boot identity accepted")
+        verify_boot_identity(AVD.encode() + b"\n")
+        valid = [b"ranchu", b"uid=0(root)", b"qwerty2", b"DEBUGGABLE"]
+        verify_device(*valid)
+        for index, wrong in enumerate((b"physical", b"uid=2000(shell)", b"other-keyboard", b"release")):
+            values = valid.copy();values[index] = wrong
+            try:
+                verify_device(*values)
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError("Wrong emulator/root/input/app identity accepted")
         assert request_key({"runId": "r", "sequence": 1, "key": 22}, "r", 0) == 106
         assert request_key({"runId": "r", "sequence": 2, "key": 66}, "r", 1) == 28
         assert request_key({"runId": "r", "sequence": 3, "key": 21}, "r", 2) == 105
@@ -129,6 +189,53 @@ def main():
         attempt(errors, "next", lambda: visited.append("next"))
         assert len(errors) == 1 and visited == ["next"]
         from unittest.mock import patch, Mock
+        with patch.dict(os.environ, {}, clear=True):
+            assert adb_environment(5046)["ADB_SERVER_SOCKET"] == "tcp:127.0.0.1:5046"
+            assert "ADB_SERVER_SOCKET" not in os.environ
+            for port in (0, 5037, 65536):
+                try:
+                    adb_environment(port)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("Unowned/default ADB server port accepted")
+        for socket in ("tcp:192.168.0.1:5046", "tcp:127.0.0.1:5037", "tcp:emulator-18640", "tcp:127.0.0.1:5046;id"):
+            with patch.dict(os.environ, {"ADB_SERVER_SOCKET": socket}):
+                try:
+                    adb_environment(None)
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError("Remote or malformed ADB server accepted")
+        for failure in (subprocess.TimeoutExpired(["identity"],15), subprocess.CalledProcessError(1,["identity"])):
+            with patch(__name__ + ".subprocess.run", side_effect=failure) as blocked:
+                try:
+                    adb("shell", "id")
+                except type(failure):
+                    pass
+                else:
+                    raise AssertionError("Failed boot guard permitted an operation")
+                assert blocked.call_count == 1
+        with patch(__name__ + ".subprocess.run", return_value=subprocess.CompletedProcess([],0,b"other-avd")) as blocked:
+            try:
+                adb("shell", "sendevent", DEVICE, "1", "106", "1")
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError("Wrong boot identity permitted a key write")
+            assert blocked.call_count == 1
+        with patch(__name__ + ".subprocess.run", side_effect=[subprocess.CompletedProcess([],0,AVD.encode()),subprocess.TimeoutExpired(["sendevent"],30)]) as uncertain:
+            try:
+                adb("shell", "sendevent", DEVICE, "1", "106", "1")
+            except subprocess.TimeoutExpired:
+                pass
+            else:
+                raise AssertionError("Uncertain key delivery was not surfaced")
+            assert uncertain.call_count == 2
+        with patch(__name__ + ".subprocess.run", side_effect=[subprocess.CompletedProcess([],0,AVD.encode()),subprocess.CompletedProcess([],0,b"probe")]) as routed:
+            assert adb("shell", "id") == b"probe"
+            assert all(call.kwargs["env"] is ADB_ENV for call in routed.call_args_list)
+            assert all(call.args[0][1:3] == ["-s", SERIAL] for call in routed.call_args_list)
         process=Mock();process.poll.return_value=None
         with patch(__name__ + ".adb") as stop:
             errors=[];finish_instrumentation(process,errors)
@@ -170,10 +277,16 @@ def main():
         return
     if args.output_dir is None:
         parser.error("--output-dir is required")
-    assert b"uid=0(root)" in adb("shell", "id"), "Root only the dedicated debug AVD first"
-    assert adb("shell", "cat", "/sys/class/input/event13/device/name").strip() == b"qwerty2"
-    assert b"DEBUGGABLE" in adb("shell", "dumpsys", "package", PACKAGE)
+    hardware = adb("shell", "getprop", "ro.hardware")
+    uid = adb("shell", "id")
+    input_name = adb("shell", "cat", "/sys/class/input/event13/device/name")
+    package = adb("shell", "dumpsys", "package", PACKAGE)
+    verify_device(hardware, uid, input_name, package)
     args.output_dir.mkdir(parents=True, exist_ok=False)
+    (args.output_dir / "identity.json").write_text(json.dumps({"serial": SERIAL, "avd": AVD,
+        "serverSocket": ADB_ENV.get("ADB_SERVER_SOCKET"), "hardware": hardware.decode().strip(),
+        "root": True, "debugApp": True, "inputDevice": DEVICE, "inputName": input_name.decode().strip(),
+        "perCommandGuard": "ro.boot.qemu.avd_name exact equality; no operation retries"}, indent=2) + "\n", encoding="utf-8")
     run_id = str(uuid.uuid4())
     events = []
     previous = 0
@@ -184,12 +297,12 @@ def main():
         process = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "am", "instrument", "-w", "-r",
                                     "-e", "qaRunId", run_id, "-e", "class",
                                     PACKAGE + ".TalkBackKeyboardPhase#" + ("mixedRecordsAmountsAndChartUseActualTalkBackOrder" if args.phase == "languages" else "firstLaunchChoicesUseTalkBackKeyboardInFourModes" if args.phase == "first-launch" else "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes" if args.phase == "credit" else "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes" if args.phase == "accounts" else "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes"), PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
-                                   stdout=log, stderr=subprocess.STDOUT)
+                                   stdout=log, stderr=subprocess.STDOUT, env=ADB_ENV)
         trace = None
         limit = 480 if args.phase in ("credit", "first-launch", "languages") else 300
         deadline = time.monotonic() + limit
         try:
-            trace = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "getevent", "-lt", DEVICE], stdout=kernel, stderr=subprocess.STDOUT)
+            trace = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "getevent", "-lt", DEVICE], stdout=kernel, stderr=subprocess.STDOUT, env=ADB_ENV)
             while process.poll() is None:
                 if time.monotonic() > deadline:
                     raise TimeoutError(f"TalkBack phase exceeded{limit} seconds")
@@ -252,12 +365,12 @@ def main():
     assert {(r["language"], r["theme"]) for r in result} == {
         (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
     if args.phase == "languages":
-        assert len(result) == 4 and all(r["mixedRecordAndSixSignedAmountsRead"] and r["chartOrderRead"] and r["walletUnchanged"] and r["focusMoves"] > 0 for r in result)
+        assert len(result) == 4 and all(r["mixedRecordAndSixSignedAmountsRead"] and r["dateFieldValueRead"] and r["chartOrderRead"] and r["walletUnchanged"] and r["focusMoves"] > 0 for r in result)
         focus = json.loads((args.output_dir / "focus.json").read_text(encoding="utf-8"))
         assert focus and all(row["movedFromPrevious"] for row in focus)
         kernel = (args.output_dir / "kernel-keys.log").read_text(encoding="utf-8")
         assert sum("KEY_RIGHT" in line.split() and "DOWN" in line.split() for line in kernel.splitlines()) == sum(e["key"] == 22 for e in events)
-        print("TalkBack mixed records, six signed amounts and chart order passed in four modes")
+        print("TalkBack mixed records, six signed amounts, canonical date field and chart order passed in four modes")
         return
     if args.phase == "first-launch":
         assert len(result) == 4 and all(r["choicesToggledAndSkipped"] and r["settingsGuidanceRead"] and r["focusMoves"] > 0 for r in result)

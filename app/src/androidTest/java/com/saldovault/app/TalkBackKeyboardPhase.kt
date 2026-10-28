@@ -129,13 +129,35 @@ class TalkBackKeyboardPhase {
                     assertTrue("Merged record omitted a token: $spoken",tokens.all(spoken::contains))
                     assertTrue("Merged record order changed: $spoken",tokens.map { spoken.indexOf(it) }.zipWithNext().all { (a,b)->a<b })
                     Currency.entries.forEach { currency->listOf(-123456L,123456L).forEach { value->val expected=clean(money(value,currency,signed=true));reach(expected){clean(content(it)).trim()==expected} } }
+                    val fromLabel=if(ar)"من · سنة-شهر-يوم"else"From · YYYY-MM-DD"
+                    reach("report date") { it?.isEditable==true&&it.isEnabled&&it.className?.toString()=="android.widget.EditText"&&find(it){child->child.text?.toString()==fromLabel}!=null }
+                    val dateField=requireNotNull(focus())
+                    val expectedDate=java.time.YearMonth.now(state.homeZone()).atDay(2).toString()
+                    val rawDate=expectedDate.map { if(it in '0'..'9')'٠'+(it-'0')else it }.joinToString("")
+                    val dateEvent=automation.executeAndWaitForEvent({
+                        check(dateField.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,android.os.Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,rawDate) }))
+                    }, { event->
+                        event.eventType==AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED&&event.packageName?.toString()==context.packageName&&
+                            event.source?.let { source->source==dateField&&source==focus() }==true
+                    },5000)
+                    val dateEvidence=try {
+                        JSONObject().put("label",fromLabel).put("rawActionText",rawDate).put("expectedText",expectedDate)
+                            .put("eventType",dateEvent.eventType).put("eventPackage",dateEvent.packageName?.toString())
+                            .put("eventText",org.json.JSONArray(dateEvent.text.map { it.toString() })).put("beforeText",dateEvent.beforeText?.toString())
+                            .put("sourceMatchesCapturedField",dateEvent.source==dateField).put("sourceMatchesAccessibilityFocus",dateEvent.source==focus())
+                    }finally { dateEvent.recycle() }
+                    waitFor("TalkBack date value was not canonical ASCII") {
+                        focus()?.let { it==dateField&&it.isEnabled&&it.isEditable&&it.className?.toString()=="android.widget.EditText"&&it.text?.toString()==expectedDate }==true
+                    }
+                    val updatedDate=requireNotNull(focus())
+                    dateEvidence.put("fieldValue",updatedDate.text?.toString()).put("role",updatedDate.className?.toString()).put("enabled",updatedDate.isEnabled)
                     val month=java.time.YearMonth.from(java.time.LocalDate.now(state.homeZone())).format(java.time.format.DateTimeFormatter.ofPattern("LLLL uuuu",java.util.Locale.forLanguageTag(language)))
                     reach("month"){clean(content(it)).trim()==month}
                     val income=(if(ar)"الدخل"else"Income")+" · "+clean(money(0,Currency.EGP))
                     val expense=(if(ar)"صافي الإنفاق"else"Net spending")+" · "+clean(money(0,Currency.EGP))
                     reach("chart income"){clean(content(it)).trim()==income}
                     reach("chart net spending"){clean(content(it)).trim()==expense}
-                    results.put(JSONObject().put("language",language).put("theme",theme).put("fontScale",context.resources.configuration.fontScale).put("recordText",spoken).put("month",month).put("chartIncome",income).put("chartNetSpending",expense).put("focusMoves",moves).put("mixedRecordAndSixSignedAmountsRead",true).put("chartOrderRead",true).put("walletUnchanged",runBlocking { repo.fingerprint() }==original))
+                    results.put(JSONObject().put("language",language).put("theme",theme).put("fontScale",context.resources.configuration.fontScale).put("recordText",spoken).put("month",month).put("chartIncome",income).put("chartNetSpending",expense).put("focusMoves",moves).put("mixedRecordAndSixSignedAmountsRead",true).put("dateFieldValueRead",true).put("dateFieldEvidence",dateEvidence).put("chartOrderRead",true).put("walletUnchanged",runBlocking { repo.fingerprint() }==original))
                     java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
                 }finally { scenario.close() }
             }

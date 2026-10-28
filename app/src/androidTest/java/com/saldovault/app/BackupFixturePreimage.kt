@@ -80,7 +80,8 @@ class BackupFixturePreimage:TestRule {
             check(hash(body.toByteArray(Charsets.UTF_8))==envelope.getString("sha256")) { "Damaged fixture preimage; preserved for inspection" }
             return JSONObject(body).also { check(it.getInt("schema")==1&&it.getString("package")==context.packageName) }
         }
-        private suspend fun capture(description:Description) {
+        // External UI drivers recover explicitly after their separate process exits.
+        internal suspend fun capture(description:Description) {
             val context=context()
             check(!pending(context)) { "Pending backup fixture preimage: run BackupFixtureRecoveryPhase first" }
             startup(context)

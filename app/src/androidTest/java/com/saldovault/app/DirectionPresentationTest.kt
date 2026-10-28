@@ -1,6 +1,7 @@
 package com.saldovault.app
 
 import android.graphics.Bitmap
+import android.graphics.RectF
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -50,7 +51,9 @@ class DirectionPresentationTest {
     private var screen by mutableStateOf("record")
     private var balanceAccount by mutableStateOf("f02-egp")
     private val observations=JSONArray()
+    private val actionBounds=JSONArray()
     private val failures=mutableListOf<String>()
+    private var priorAutomationFlags:Int?=null
     @Before fun setup():Unit=runBlocking {
         check(android.os.Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         withTimeout(20000){(context.applicationContext as VaultApp).scope.coroutineContext[Job]!!.children.toList().forEach { it.join() }}
@@ -59,6 +62,9 @@ class DirectionPresentationTest {
         original=repo.fingerprint()
         val label=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"));require(Regex("[a-z0-9-]{1,24}").matches(label))
         folder=File(context.filesDir,"qa-f02/$label/direction/${testName.methodName}");check(!folder.exists());check(folder.mkdirs())
+        val automation=instrumentation.uiAutomation
+        priorAutomationFlags=automation.serviceInfo.flags
+        automation.serviceInfo=automation.serviceInfo.apply { flags=flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
         scenario=ActivityScenario.launch(MainActivity::class.java)
         scenario.onActivity { activity->
             activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
@@ -69,7 +75,7 @@ class DirectionPresentationTest {
                         if(screen=="card")AccountDetails(state,model,"f02-card"){}
                         else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                             when(screen) {
-                                "record"->EntryCard(state,state.entries.single { it.idempotencyKey=="f02-lunch" })
+                                "record"->EntryCard(state,state.entries.single { it.idempotencyKey=="f02-lunch" }){}
                                 "money"->{Currency.entries.forEach { currency->for(value in listOf(-123456L,123456L))Text(money(value,currency,signed=true)) };Text("مطعم Cairo · A-7 / 123")}
                                 "chart"->ReportsPage(state,activity)
                                 "balances"->BalanceHistorySection(state,LocalDate.parse("2026-10-20"),LocalDate.now(state.homeZone()),balanceAccount)
@@ -82,9 +88,12 @@ class DirectionPresentationTest {
         } }
     }
     @After fun close()=runBlocking {
-        if(::folder.isInitialized)File(folder,"observations.json").writeText(JSONObject().put("fontScale",context.resources.configuration.fontScale).put("observations",observations).put("failures",JSONArray(failures)).toString(2))
-        if(::scenario.isInitialized)scenario.close()
-        if(::original.isInitialized)assertEquals("Presentation changed original financial/configuration rows",original,repo.fingerprint())
+        try { if(::folder.isInitialized)File(folder,"observations.json").writeText(JSONObject().put("fontScale",context.resources.configuration.fontScale).put("observations",observations).put("actionBounds",actionBounds).put("failures",JSONArray(failures)).toString(2)) }
+        finally {
+            priorAutomationFlags?.let { prior->instrumentation.uiAutomation.serviceInfo=instrumentation.uiAutomation.serviceInfo.apply { flags=prior } }
+            if(::scenario.isInitialized)scenario.close()
+            if(::original.isInitialized)assertEquals("Presentation changed original financial/configuration rows",original,repo.fingerprint())
+        }
     }
     private fun text(matcher:SemanticsMatcher):TextLayoutResult {
         val node=ui.onNode(matcher,useUnmergedTree=true).performScrollTo().assertIsDisplayed().fetchSemanticsNode()
@@ -103,6 +112,28 @@ class DirectionPresentationTest {
         val ordered=boxes.zipWithNext().all { (a,b)->a.center.x<b.center.x&&kotlin.math.abs(a.center.y-b.center.y)<1f }
         observations.put(JSONObject().put("case",label).put("arabic",arabic).put("dark",dark).put("text",layout.layoutInput.text.text).put("layoutDirection",layout.layoutInput.layoutDirection.toString()).put("textDirection",layout.layoutInput.style.textDirection.toString()).put("offsets",JSONArray(offsets)).put("bounds",JSONArray(boxes.map { it.toString() })).put("ordered",ordered))
         if(!ordered)failures+="$label/$arabic/$dark"
+    }
+    private fun measureBounds(label:String,target:SemanticsNodeInteraction,action:Boolean) {
+        val frame=ui.stableNativeScreenshot(instrumentation.uiAutomation)
+        val width=frame.width;val height=frame.height;frame.recycle()
+        val node=target.fetchSemanticsNode();val position=node.positionOnScreen
+        val dx=position.x-node.positionInRoot.x;val dy=position.y-node.positionInRoot.y
+        val visual=RectF(position.x,position.y,position.x+node.size.width,position.y+node.size.height)
+        val clipped=node.boundsInRoot.let { RectF(it.left+dx,it.top+dy,it.right+dx,it.bottom+dy) }
+        val touch=node.touchBoundsInRoot.let { RectF(it.left+dx,it.top+dy,it.right+dx,it.bottom+dy) }
+        val density=node.layoutInfo.density.density;val minimum=48*density
+        fun onScreen(bounds:RectF)=!bounds.isEmpty&&bounds.left>=-0.5f&&bounds.top>=-0.5f&&bounds.right<=width+0.5f&&bounds.bottom<=height+0.5f
+        val complete=onScreen(visual)&&clipped.left<=visual.left+0.5f&&clipped.top<=visual.top+0.5f&&clipped.right>=visual.right-0.5f&&clipped.bottom>=visual.bottom-0.5f
+        val touch48=touch.width()+0.5f>=minimum&&touch.height()+0.5f>=minimum
+        val imeVisible=instrumentation.uiAutomation.windows.any { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+        val fits=complete&&!imeVisible&&(!action||(touch48&&onScreen(touch)))
+        actionBounds.put(JSONObject().put("case",label).put("arabic",arabic).put("dark",dark).put("action",action)
+            .put("visualBounds",visual.toString()).put("visibleBounds",clipped.toString()).put("touchBounds",touch.toString())
+            .put("visualWidthPixels",visual.width()).put("visualHeightPixels",visual.height()).put("touchWidthPixels",touch.width()).put("touchHeightPixels",touch.height())
+            .put("density",density).put("minimumTouchPixels",minimum).put("screenWidthPixels",width).put("screenHeightPixels",height)
+            .put("screenWidthDp",context.resources.configuration.screenWidthDp).put("screenHeightDp",context.resources.configuration.screenHeightDp)
+            .put("fontScale",context.resources.configuration.fontScale).put("imeVisible",imeVisible).put("fullyVisible",complete).put("touch48dp",touch48).put("fits",fits))
+        if(!fits)failures+="$label/$arabic/$dark full=$complete touch48=$touch48"
     }
     private fun capture(name:String) {
         scenario.onActivity { check(it.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE==0) }
@@ -128,6 +159,7 @@ class DirectionPresentationTest {
         order("merchant-original",merchant,listOf(value.indexOf("Cafe"),value.indexOf("A-7")))
         val name=text(hasText("Cash القاهرة",substring=true));val label=name.layoutInput.text.text
         order("mixed-account",name,listOf(label.indexOf("Cash"),label.indexOf("القاهرة")))
+        measureBounds("entry-card",ui.onNodeWithTag("entry-${state.entries.single { it.idempotencyKey=="f02-lunch" }.id}"),true)
     }
     @Test fun signedAmountsKeepSignDigitsAndCurrencyTogether()=modes("money") {
         for(currency in Currency.entries)for(value in listOf(-123456L,123456L)) {
@@ -195,5 +227,10 @@ class DirectionPresentationTest {
         order("date-entry-middle-edit",text(hasSetTextAction() and hasText("2026-11-20")),listOf(0,5,8))
         field(note).assertTextContains(originalNote)
         capture("${if(arabic)"ar"else"en"}-${if(dark)"dark"else"light"}-middle-date")
+        ui.waitUntil(15000){instrumentation.uiAutomation.windows.none { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+        field(date).performScrollTo()
+        measureBounds("date-field-ime-closed",field(date),false)
+        for(label in if(arabic)listOf("حفظ","إلغاء")else listOf("Save","Cancel"))
+            measureBounds("$label-ime-closed",ui.onNode(hasText(label) and hasClickAction() and hasAnyAncestor(isDialog())),true)
     }
 }

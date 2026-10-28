@@ -23,7 +23,8 @@ import java.util.UUID
 /** Actual full native layout, synthetic debug emulator only; never posts an entry. */
 @RunWith(AndroidJUnit4::class)
 class LedgerActionLayoutTest {
-    @get:Rule val ui=createEmptyComposeRule()
+    @get:Rule(order=0) val preimage=BackupFixturePreimage()
+    @get:Rule(order=1) val ui=createEmptyComposeRule()
     private val instrumentation get()=InstrumentationRegistry.getInstrumentation()
     private val context get()=instrumentation.targetContext
     private val repo get()=(context.applicationContext as VaultApp).repository
@@ -51,11 +52,13 @@ class LedgerActionLayoutTest {
         val controlName="Category validation control";check(categories.flatMap { listOf(it.english,it.arabic) }.none { com.saldovault.core.CategoryResolver.normalize(it)==com.saldovault.core.CategoryResolver.normalize(controlName) })
         val automation=instrumentation.uiAutomation;val priorFlags=automation.serviceInfo.flags
         automation.serviceInfo=automation.serviceInfo.apply { flags=flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
-        fun settleWithoutKeyboard() {
+        fun settleWithoutKeyboard(expectKeyboard:Boolean=false) {
             fun keyboardVisible()=automation.windows.any { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+            if(expectKeyboard)ui.waitUntil(15000){keyboardVisible()}
             if(keyboardVisible())android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input keyevent 4")).use { check(it.readBytes().isEmpty()) }
             ui.waitUntil(15000){!keyboardVisible()}
             ui.stableNativeScreenshot(automation).recycle()
+            check(!keyboardVisible()) { "Keyboard reappeared after teardown" }
         }
         fun nativeNamed(node:android.view.accessibility.AccessibilityNodeInfo?,label:String):android.view.accessibility.AccessibilityNodeInfo? {
             if(node==null||!node.refresh())return null
@@ -107,14 +110,32 @@ class LedgerActionLayoutTest {
                         "duplicate","arabic-duplicate"->if(ar)"توجد فئة بهذا الاسم بالفعل. اختر اسماً آخر."else"A category with this name already exists"
                         else->if(ar)"اكتب لوناً بصيغة \u2066#RRGGBB\u2069، مثل \u2066#D9B76A\u2069."else"Enter a colour as #RRGGBB, for example #D9B76A."
                     }
-                    val save=ui.onNodeWithText(if(ar)"حفظ"else"Save",substring=false);val beforeSave=save.fetchSemanticsNode().boundsInRoot.toString()
+                    val saveLabel=if(ar)"حفظ"else"Save"
+                    val save=ui.onNode(hasText(saveLabel) and hasClickAction() and hasAnyAncestor(isDialog()))
+                    var beforeSave="not measured";val nativeSaveBounds=android.graphics.Rect()
                     try {
-                        save.assertIsEnabled().performClick()
+                        settleWithoutKeyboard(expectKeyboard=kind!="empty")
+                        val node=save.assertIsEnabled().assertIsDisplayed().fetchSemanticsNode()
+                        beforeSave=node.boundsInRoot.toString()
+                        val position=node.positionOnScreen
+                        val visual=android.graphics.RectF(position.x,position.y,position.x+node.size.width,position.y+node.size.height)
+                        val clipped=node.boundsInRoot
+                        check(clipped.width+0.5f>=node.size.width&&clipped.height+0.5f>=node.size.height) { "Save is clipped before validation" }
+                        ui.waitUntil(10000){nativeNamed(automation.rootInActiveWindow,saveLabel)!=null}
+                        var nativeSave=nativeNamed(automation.rootInActiveWindow,saveLabel)
+                        while(nativeSave!=null&&!nativeSave.isClickable)nativeSave=nativeSave.parent
+                        requireNotNull(nativeSave).getBoundsInScreen(nativeSaveBounds)
+                        check(nativeSave.isEnabled&&nativeSave.isVisibleToUser&&nativeSave.packageName?.toString()==context.packageName&&
+                            !nativeSaveBounds.isEmpty&&screen.contains(nativeSaveBounds)&&
+                            nativeSaveBounds.left<=visual.left+0.5f&&nativeSaveBounds.top<=visual.top+0.5f&&
+                            nativeSaveBounds.right>=visual.right-0.5f&&nativeSaveBounds.bottom>=visual.bottom-0.5f) { "Save is not fully available in the active native window" }
+                        check(automation.windows.none { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD })
+                        android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input tap ${nativeSaveBounds.centerX()} ${nativeSaveBounds.centerY()}")).use { check(it.readBytes().isEmpty()) }
                         ui.waitUntil(10000){var finished=false;scenario.onActivity { val m=ViewModelProvider(it)[VaultModel::class.java];finished=!m.busy.value };finished&&ui.onAllNodes(hasText(expected) and hasAnyAncestor(isDialog()),useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()}
                     }catch(failure:Throwable) {
                         val key="$suffix-$language-$theme-$kind-wait-failure"
                         runCatching {
-                            val observation=JSONObject().put("kind","category-save-wait").put("case",kind).put("language",language).put("theme",theme).put("saveBoundsBefore",beforeSave).put("failure",failure.toString())
+                            val observation=JSONObject().put("kind","category-save-wait").put("case",kind).put("language",language).put("theme",theme).put("saveBoundsBefore",beforeSave).put("saveNativeBounds",nativeSaveBounds.toShortString()).put("failure",failure.toString())
                             File(folder,"$key.json").writeText(observation.toString(2))
                             val image=instrumentation.uiAutomation.takeScreenshot();try { File(folder,"$key.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
                             scenario.onActivity { val m=ViewModelProvider(it)[VaultModel::class.java];observation.put("busy",m.busy.value).put("message",m.message.value?:JSONObject.NULL).put("windowFocus",it.hasWindowFocus()) }
@@ -140,12 +161,41 @@ class LedgerActionLayoutTest {
                     val persisted=runBlocking { repo.fingerprint() }==before
                     var actual:String?=null;scenario.onActivity { actual=ViewModelProvider(it)[VaultModel::class.java].message.value }
                     assertNull("Visible category errors must remain inline",actual)
-                    rows.put(JSONObject().put("language",language).put("theme",theme).put("case",kind).put("entryComposeBounds",composeEntryBounds).put("entryNativeBounds",nativeEntryBounds.toShortString()).put("physicalEntryTap",true).put("expected",expected).put("actualMessage",actual).put("insideEditor",visible).put("errorGeometry",geometry).put("fontScale",context.resources.configuration.fontScale).put("correctlyAttributed",correctlyAttributed).put("persistedDataUnchanged",persisted))
+                    val actions=JSONArray()
+                    rows.put(JSONObject().put("language",language).put("theme",theme).put("case",kind).put("entryComposeBounds",composeEntryBounds).put("entryNativeBounds",nativeEntryBounds.toShortString()).put("physicalEntryTap",true).put("saveComposeBounds",beforeSave).put("saveNativeBounds",nativeSaveBounds.toShortString()).put("physicalSaveTap",true).put("expected",expected).put("actualMessage",actual).put("insideEditor",visible).put("errorGeometry",geometry).put("actionBounds",actions).put("fontScale",context.resources.configuration.fontScale).put("correctlyAttributed",correctlyAttributed).put("persistedDataUnchanged",persisted))
                     if(!visible||!correctlyAttributed||!persisted)failures+="$language/$theme/$kind insideEditor=$visible attributed=$correctlyAttributed unchanged=$persisted"
                     val image=ui.stableNativeScreenshot(instrumentation.uiAutomation)
                     try { File(folder,"$suffix-$language-$theme-$kind.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
                     ui.onNodeWithText(english).assertTextContains(name)
                     settleWithoutKeyboard()
+                    val actionFrame=ui.stableNativeScreenshot(automation)
+                    try {
+                        for(label in if(ar)listOf("حفظ","إلغاء")else listOf("Save","Cancel")) {
+                            val node=ui.onNode(hasText(label) and hasClickAction() and hasAnyAncestor(isDialog())).fetchSemanticsNode()
+                            val position=node.positionOnScreen;val dx=position.x-node.positionInRoot.x;val dy=position.y-node.positionInRoot.y
+                            val visual=android.graphics.RectF(position.x,position.y,position.x+node.size.width,position.y+node.size.height)
+                            val clipped=node.boundsInRoot.let { android.graphics.RectF(it.left+dx,it.top+dy,it.right+dx,it.bottom+dy) }
+                            val touch=node.touchBoundsInRoot.let { android.graphics.RectF(it.left+dx,it.top+dy,it.right+dx,it.bottom+dy) }
+                            val density=node.layoutInfo.density.density;val minimum=48*density
+                            fun onScreen(bounds:android.graphics.RectF)=!bounds.isEmpty&&bounds.left>=-0.5f&&bounds.top>=-0.5f&&bounds.right<=actionFrame.width+0.5f&&bounds.bottom<=actionFrame.height+0.5f
+                            val complete=onScreen(visual)&&clipped.left<=visual.left+0.5f&&clipped.top<=visual.top+0.5f&&clipped.right>=visual.right-0.5f&&clipped.bottom>=visual.bottom-0.5f
+                            val touch48=touch.width()+0.5f>=minimum&&touch.height()+0.5f>=minimum
+                            var native=nativeNamed(automation.rootInActiveWindow,label)
+                            while(native!=null&&!native.isClickable)native=native.parent
+                            val nativeBounds=android.graphics.Rect();native?.getBoundsInScreen(nativeBounds)
+                            val nativeComplete=native?.isVisibleToUser==true&&!nativeBounds.isEmpty&&onScreen(android.graphics.RectF(nativeBounds))&&
+                                nativeBounds.left<=visual.left+0.5f&&nativeBounds.top<=visual.top+0.5f&&nativeBounds.right>=visual.right-0.5f&&nativeBounds.bottom>=visual.bottom-0.5f
+                            val imeVisible=automation.windows.any { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+                            val fits=complete&&nativeComplete&&touch48&&onScreen(touch)&&!imeVisible
+                            actions.put(JSONObject().put("label",label).put("visualBounds",visual.toString()).put("visibleBounds",clipped.toString()).put("touchBounds",touch.toString()).put("nativeBounds",nativeBounds.toShortString())
+                                .put("visualWidthPixels",visual.width()).put("visualHeightPixels",visual.height()).put("touchWidthPixels",touch.width()).put("touchHeightPixels",touch.height())
+                                .put("density",density).put("minimumTouchPixels",minimum).put("screenWidthPixels",actionFrame.width).put("screenHeightPixels",actionFrame.height)
+                                .put("screenWidthDp",context.resources.configuration.screenWidthDp).put("screenHeightDp",context.resources.configuration.screenHeightDp)
+                                .put("imeVisible",imeVisible).put("fullyVisible",complete).put("nativeFullyVisible",nativeComplete).put("touch48dp",touch48).put("fits",fits))
+                            if(!fits)failures+="$language/$theme/$kind action=$label full=$complete native=$nativeComplete touch48=$touch48 ime=$imeVisible"
+                        }
+                        File(folder,"$suffix-$language-$theme-$kind-actions-ime-closed.png").outputStream().use { check(actionFrame.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) }
+                    }finally { actionFrame.recycle() }
                     ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
                     ui.waitUntil(10000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()&&nativeNamed(automation.rootInActiveWindow,english)==null}
                     ui.stableNativeScreenshot(automation).recycle()
