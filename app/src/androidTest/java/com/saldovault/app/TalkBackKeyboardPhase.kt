@@ -16,6 +16,9 @@ import com.saldovault.app.data.fingerprint
 import kotlinx.coroutines.runBlocking
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import com.saldovault.app.data.*
 import com.saldovault.core.*
@@ -75,6 +78,90 @@ class TalkBackKeyboardPhase {
             assertTrue(deny!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
             waitFor("Accessibility Suite notification prompt remained") { find(automation.rootInActiveWindow){it.viewIdResourceName?.endsWith("/permission_message")==true}?.text?.contains("Android Accessibility Suite")!=true }
         }
+    }
+    @Test fun mixedRecordsAmountsAndChartUseActualTalkBackOrder() {
+        check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        automation=instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+        waitFor("Installed TalkBack must be enabled") { context.getSystemService(AccessibilityManager::class.java).getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN).any { it.id.startsWith("com.google.android.marvin.talkback/") } }
+        dismissSuiteNotificationPrompt()
+        val state=runBlocking { repo.snapshot() };val original=runBlocking { repo.fingerprint() }
+        check(state.userAccounts().map { it.id }.toSet()==setOf("f02-egp","f02-eur","f02-usd","f02-card")&&state.entries.size==8)
+        val record=state.entries.single { it.idempotencyKey=="f02-lunch" }
+        val results=org.json.JSONArray();val trace=org.json.JSONArray()
+        fun clean(value:String)=value.filterNot { it in '\u2066'..'\u2069' }
+        fun content(node:AccessibilityNodeInfo?):String {
+            if(node==null)return ""
+            return listOfNotNull(node.text?.toString(),node.contentDescription?.toString()).joinToString("\n")+"\n"+(0 until node.childCount).joinToString("\n"){content(node.getChild(it))}
+        }
+        try {
+            for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
+                val ar=language=="ar";val scenario=ActivityScenario.launch(MainActivity::class.java)
+                try {
+                    scenario.onActivity { activity->activity.setContent {
+                        CompositionLocalProvider(LocalArabic provides ar,androidx.compose.ui.platform.LocalLayoutDirection provides if(ar)androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr) {
+                            androidx.compose.material3.MaterialTheme(colorScheme=vaultColorScheme(theme=="dark"),typography=compactTypography(ar)) {
+                                androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+                                    EntryCard(state,record){}
+                                    Currency.entries.forEach { currency->listOf(-123456L,123456L).forEach { value->androidx.compose.material3.Text(money(value,currency,signed=true)) } }
+                                    ReportsPage(state,activity)
+                                }
+                            }
+                        }
+                    } }
+                    waitFor("Mixed record unavailable") { find(automation.rootInActiveWindow){content(it).contains("Cafe القاهرة 123 / A-7")&&it.isClickable}!=null }
+                    alt(KeyEvent.KEYCODE_DPAD_LEFT,control=true)
+                    var moves=0
+                    fun reach(label:String,predicate:(AccessibilityNodeInfo?)->Boolean) {
+                        var attempts=0
+                        while(!predicate(focus())&&attempts++<70) {
+                            val previous=focus()
+                            val event=automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)}, {
+                                it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.packageName?.toString()==context.packageName&&it.source?.let { source->source!=previous&&source==focus() }==true
+                            },5000)
+                            try { trace.put(JSONObject().put("language",language).put("theme",theme).put("goal",label).put("text",clean(content(focus()))).put("eventText",event.text.toString()).put("class",focus()?.className).put("enabled",focus()?.isEnabled).put("movedFromPrevious",focus()!=previous)) }finally { event.recycle() }
+                            java.io.File(context.filesDir,"qa03-$runId-focus.json").writeText(trace.toString(2));moves++
+                        }
+                        assertTrue("TalkBack did not reach $language/$theme/$label",predicate(focus()))
+                    }
+                    reach("mixed record") { it?.isClickable==true&&content(it).contains("Cafe القاهرة 123 / A-7") }
+                    val spoken=clean(content(focus()))
+                    val tokens=listOf("-12.5 EGP","Cash القاهرة","2026-10-20","Cafe القاهرة 123 / A-7")
+                    assertTrue("Merged record omitted a token: $spoken",tokens.all(spoken::contains))
+                    assertTrue("Merged record order changed: $spoken",tokens.map { spoken.indexOf(it) }.zipWithNext().all { (a,b)->a<b })
+                    Currency.entries.forEach { currency->listOf(-123456L,123456L).forEach { value->val expected=clean(money(value,currency,signed=true));reach(expected){clean(content(it)).trim()==expected} } }
+                    val fromLabel=if(ar)"من · سنة-شهر-يوم"else"From · YYYY-MM-DD"
+                    reach("report date") { it?.isEditable==true&&it.isEnabled&&it.className?.toString()=="android.widget.EditText"&&find(it){child->child.text?.toString()==fromLabel}!=null }
+                    val dateField=requireNotNull(focus())
+                    val expectedDate=java.time.YearMonth.now(state.homeZone()).atDay(2).toString()
+                    val rawDate=expectedDate.map { if(it in '0'..'9')'٠'+(it-'0')else it }.joinToString("")
+                    val dateEvent=automation.executeAndWaitForEvent({
+                        check(dateField.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,android.os.Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,rawDate) }))
+                    }, { event->
+                        event.eventType==AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED&&event.packageName?.toString()==context.packageName&&
+                            event.source?.let { source->source==dateField&&source==focus() }==true
+                    },5000)
+                    val dateEvidence=try {
+                        JSONObject().put("label",fromLabel).put("rawActionText",rawDate).put("expectedText",expectedDate)
+                            .put("eventType",dateEvent.eventType).put("eventPackage",dateEvent.packageName?.toString())
+                            .put("eventText",org.json.JSONArray(dateEvent.text.map { it.toString() })).put("beforeText",dateEvent.beforeText?.toString())
+                            .put("sourceMatchesCapturedField",dateEvent.source==dateField).put("sourceMatchesAccessibilityFocus",dateEvent.source==focus())
+                    }finally { dateEvent.recycle() }
+                    waitFor("TalkBack date value was not canonical ASCII") {
+                        focus()?.let { it==dateField&&it.isEnabled&&it.isEditable&&it.className?.toString()=="android.widget.EditText"&&it.text?.toString()==expectedDate }==true
+                    }
+                    val updatedDate=requireNotNull(focus())
+                    dateEvidence.put("fieldValue",updatedDate.text?.toString()).put("role",updatedDate.className?.toString()).put("enabled",updatedDate.isEnabled)
+                    val month=java.time.YearMonth.from(java.time.LocalDate.now(state.homeZone())).format(java.time.format.DateTimeFormatter.ofPattern("LLLL uuuu",java.util.Locale.forLanguageTag(language)))
+                    reach("month"){clean(content(it)).trim()==month}
+                    val income=(if(ar)"الدخل"else"Income")+" · "+clean(money(0,Currency.EGP))
+                    val expense=(if(ar)"صافي الإنفاق"else"Net spending")+" · "+clean(money(0,Currency.EGP))
+                    reach("chart income"){clean(content(it)).trim()==income}
+                    reach("chart net spending"){clean(content(it)).trim()==expense}
+                    results.put(JSONObject().put("language",language).put("theme",theme).put("fontScale",context.resources.configuration.fontScale).put("recordText",spoken).put("month",month).put("chartIncome",income).put("chartNetSpending",expense).put("focusMoves",moves).put("mixedRecordAndSixSignedAmountsRead",true).put("dateFieldValueRead",true).put("dateFieldEvidence",dateEvidence).put("chartOrderRead",true).put("walletUnchanged",runBlocking { repo.fingerprint() }==original))
+                    java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
+                }finally { scenario.close() }
+            }
+        }finally { assertEquals("Reader presentation changed the wallet",original,runBlocking { repo.fingerprint() }) }
     }
     @Test fun talkBackKeyboardOpensAccountRenameAndCancelsInFourModes() {
         assertTrue(Build.HARDWARE in listOf("ranchu","goldfish"))

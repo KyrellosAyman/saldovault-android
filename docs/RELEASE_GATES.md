@@ -1,5 +1,11 @@
 # Release gates — final release withheld
 
+F02 acceptance49 completes all six feature tickets in their declared synthetic emulator scopes. Final native, reader, GUI, physical-visibility and exact recovered-checkpoint checks pass. All 61 app JVM tests and 155 unchanged core reports pass, with lint 0 errors and 15 warnings. Both unsigned consumer APKs remain below150MB and pass16KB alignment. Original failures and the legacy preference-timestamp qualification remain retained. Physical phones, owner signing, ARM/minified runtime, acoustic and independent release gates remain open. See [F02 final acceptance](evidence/f02-languages/ux-f02-acceptance49.json).
+
+F02 functional acceptance25/36 is bounded to the dedicated synthetic API36 debug emulator. Mixed records, ISO dates, three currencies, localized months, actual TalkBack at normal/200%, persisted language choices, Arabic Android permission/picker flows, actual bilingual Gboard input and real provider PDF output pass in their recorded scopes. Production32 preserves raw date input while normalizing its display; exact financial rows and the qualified recovered checkpoint survive. UX-F02, final integration/lint and independent release/hardware gates remain pending. See [acceptance25](evidence/f02-languages/l10n02-acceptance25.json) and [acceptance36](evidence/f02-languages/l10n03-acceptance36.json).
+
+F02 L10N-01 bounded debug acceptance: candidate07 production/fixture11 passes61 app JVM cases and reuses155 unchanged core reports. Complete normal08 has11/12 passing cases; corrected category11 passes1/1 with16 validation cells, and changed feedback/record surfaces pass5/5 at200%. Independent readback preserves all financial SQL rows, four account IDs/eight journals and the explicitly qualified recovered checkpoint. Legacy setup lost four preference timestamps; the original oracle and failed runs remain retained. At that earlier checkpoint, direction, Arabic OS, TalkBack/keyboard, final lint and full-feature/release gates were pending. See [F02 evidence](F02_LANGUAGES.md) and [acceptance11](evidence/f02-languages/l10n01-acceptance11.json).
+
 UX-F04 has bounded development25/API36/x86_64/debug/4KB/SwiftShader first-launch
 design acceptance. Language choice, individual optional access, nearby retry
 guidance, actual selected/all/none/refusal Android dialogs, recreation and

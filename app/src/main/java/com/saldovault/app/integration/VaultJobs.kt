@@ -1,7 +1,6 @@
 package com.saldovault.app.integration
 
 import android.Manifest
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -27,11 +26,13 @@ object VaultJobs {
         work.enqueueUniqueWork("fx-startup",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<FxWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build())
     }
     fun refreshNow(context:Context) { WorkManager.getInstance(context).enqueueUniqueWork("fx-foreground",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<FxWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()) }
-    fun notice(context:Context,key:String,title:String,message:String) {
+    suspend fun notice(context:Context,key:String,title:String,message:String) {
         if(Build.VERSION.SDK_INT>=33&&context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return
-        val manager=context.getSystemService(NotificationManager::class.java);manager.createNotificationChannel(NotificationChannel("finance","Financial reminders",NotificationManager.IMPORTANCE_DEFAULT))
+        val ar=(context.applicationContext as VaultApp).repository.metadata(listOf("setting")).setting("language","en")=="ar"
+        updateNotificationChannelNames(context,ar)
+        val manager=context.getSystemService(NotificationManager::class.java)
         val intent=PendingIntent.getActivity(context,0,Intent(context,MainActivity::class.java),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        manager.notify(key.hashCode(),NotificationCompat.Builder(context,"finance").setSmallIcon(com.saldovault.app.R.drawable.ic_vault).setContentTitle(title).setContentText(message).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(intent).setAutoCancel(true).build())
+        manager.notify(key.hashCode(),NotificationCompat.Builder(context,"finance").setSmallIcon(com.saldovault.app.R.drawable.ic_vault).setContentTitle(financialNotificationText(title,ar)).setContentText(financialNotificationText(message,ar)).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setContentIntent(intent).setAutoCancel(true).build())
     }
 }
 class FxWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params) {

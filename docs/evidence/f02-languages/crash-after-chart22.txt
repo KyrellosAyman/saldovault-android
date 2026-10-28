@@ -1,0 +1,16 @@
+--------- beginning of crash
+10-28 00:32:11.328 11689 11704 E AndroidRuntime: FATAL EXCEPTION: Instr: com.saldovault.app.VaultTestRunner
+10-28 00:32:11.328 11689 11704 E AndroidRuntime: Process: com.saldovault.app, PID: 11689
+10-28 00:32:11.328 11689 11704 E AndroidRuntime: java.lang.RuntimeException: Error while disconnecting UiAutomation@8e77609[id=-1, displayId=0, flags=0]
+10-28 00:32:11.328 11689 11704 E AndroidRuntime: 	at android.app.UiAutomation.disconnect(UiAutomation.java:456)
+10-28 00:32:11.328 11689 11704 E AndroidRuntime: 	at android.app.Instrumentation.finish(Instrumentation.java:296)
+10-28 00:32:11.328 11689 11704 E AndroidRuntime: 	at androidx.test.runner.MonitoringInstrumentation.finish(MonitoringInstrumentation.java:409)
+10-28 00:32:11.328 11689 11704 E AndroidRuntime: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:476)
+10-28 00:32:11.328 11689 11704 E AndroidRuntime: 	at com.saldovault.app.VaultTestRunner.onStart(VaultTestRunner.kt:9)
+10-28 00:32:11.328 11689 11704 E AndroidRuntime: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2597)
+10-28 00:32:11.328 11689 11704 E AndroidRuntime: Caused by: android.os.DeadObjectException
+10-28 00:32:11.328 11689 11704 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+10-28 00:32:11.328 11689 11704 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+10-28 00:32:11.328 11689 11704 E AndroidRuntime: 	at android.app.IUiAutomationConnection$Stub$Proxy.disconnect(IUiAutomationConnection.java:568)
+10-28 00:32:11.328 11689 11704 E AndroidRuntime: 	at android.app.UiAutomation.disconnect(UiAutomation.java:454)
+10-28 00:32:11.328 11689 11704 E AndroidRuntime: 	... 5 more

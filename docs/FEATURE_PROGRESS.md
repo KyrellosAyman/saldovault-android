@@ -1,5 +1,7 @@
 # Feature tracking
 
+28 October2026: all six F02 tickets have scoped verification, including UX-F02 acceptance49. The register has 57 verified and 98 unfinished tickets. Every non-F02 feature object is preserved; UX-01 returns as the selected unfinished ticket. Published/release identities remain unchanged and the working build remains Development25. See [F02 evidence](F02_LANGUAGES.md).
+
 27 October 2026: UX-F04 has bounded first-launch and permission design acceptance,
 recorded in [its owning note](UX_F04_FIRST_LAUNCH.md) and
 [receipt](evidence/ux-f04/acceptance.json). The register has 52 scoped verified and

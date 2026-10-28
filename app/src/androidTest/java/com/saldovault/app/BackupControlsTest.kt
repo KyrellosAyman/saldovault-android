@@ -18,7 +18,8 @@ import org.junit.runner.RunWith
 /** Dedicated synthetic emulator; no Google authorization or network claim. */
 @RunWith(AndroidJUnit4::class)
 class BackupControlsTest {
-    @get:Rule val ui=createEmptyComposeRule()
+    @get:Rule(order=0) val preimage=BackupFixturePreimage()
+    @get:Rule(order=1) val ui=createEmptyComposeRule()
     private lateinit var scenario:ActivityScenario<MainActivity>
     private lateinit var model:VaultModel
     private val started=CompletableDeferred<Unit>()
@@ -153,7 +154,7 @@ class BackupControlsTest {
             for((index,stored)in messages.withIndex())for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
                 runBlocking { repo.db.withTransaction { repo.setting("backupLastError",stored);repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",theme) } }
                 ui.waitUntil(10000) { model.state.value?.let { it.setting("language","en")== (if(ar)"ar"else"en")&&it.setting("theme","dark")==theme&&it.setting("backupLastError","")==stored }==true };ui.waitForIdle()
-                val expected=if(index<2)com.saldovault.app.integration.restoreCompleteMessage(ar)else stored
+                val expected=if(index<2)com.saldovault.app.integration.restoreCompleteMessage(ar)else backupStatusMessage(stored,ar)
                 val displayed=ui.onAllNodesWithText(expected).fetchSemanticsNodes().size==1
                 ui.onNodeWithText(if(displayed)expected else stored).performScrollTo().assertIsDisplayed()
                 if(!displayed)failures+="stored$index/${if(ar)"ar"else"en"}/$theme"
@@ -183,7 +184,7 @@ class BackupControlsTest {
                 val generation=java.util.UUID.randomUUID().toString()
                 runBlocking { repo.db.withTransaction { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",theme);repo.setting("backupGeneration",generation);repo.setting("backupEnabled","true") } }
                 val request=androidx.work.OneTimeWorkRequestBuilder<com.saldovault.app.integration.BackupWorker>().setInputData(androidx.work.workDataOf("generation" to generation)).setInitialDelay(3,java.util.concurrent.TimeUnit.DAYS).build()
-                owned+=request.id;work.enqueueUniqueWork("drive-backup",androidx.work.ExistingWorkPolicy.REPLACE,request).result.get(10,java.util.concurrent.TimeUnit.SECONDS)
+                preimage.ownWork(request.id);owned+=request.id;work.enqueueUniqueWork("drive-backup",androidx.work.ExistingWorkPolicy.REPLACE,request).result.get(10,java.util.concurrent.TimeUnit.SECONDS)
                 assertEquals(request.id,queued().single().id)
                 ui.waitUntil(10000){model.state.value?.setting("language","en")== (if(ar)"ar"else"en")&&model.state.value?.setting("theme","dark")==theme&&model.state.value?.setting("backupEnabled","false")=="true"};ui.waitForIdle()
                 ui.onNodeWithText(if(ar)"إيقاف النسخ المجدول"else"Disable scheduled backup").performScrollTo().assertIsEnabled().performTouchInput { click() }

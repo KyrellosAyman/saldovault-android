@@ -1,0 +1,278 @@
+appId: com.saldovault.app
+name: Read English and Arabic records and charts without changing money
+---
+# The host captures the durable preimage and launches the existing F02 wallet.
+- assertVisible: Records
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        text: 'Cafe القاهرة 123 / A-7'
+    commands:
+      - swipe:
+          start: 50%,62%
+          end: 50%,35%
+          duration: 350
+- scrollUntilVisible:
+    element:
+      text: 'Cafe القاهرة 123 / A-7'
+    direction: DOWN
+- tapOn: 'Cafe القاهرة 123 / A-7'
+- assertVisible: Transaction details
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        text: 'Reversed · original retained in history'
+    commands:
+      - swipe:
+          start: 50%,62%
+          end: 50%,35%
+          duration: 350
+- scrollUntilVisible:
+    element:
+      text: 'Reversed · original retained in history'
+    direction: DOWN
+    visibilityPercentage: 100
+- takeScreenshot: ${ARTIFACT_DIR}/en-record-details
+- tapOn: Done
+- assertNotVisible: Transaction details
+- tapOn: Statistics
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        text: 'Monthly income & spending'
+    commands:
+      - swipe:
+          start: 50%,62%
+          end: 50%,35%
+          duration: 350
+- scrollUntilVisible:
+    element:
+      text: 'Monthly income & spending'
+    direction: DOWN
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        text: October 2026
+    commands:
+      - swipe:
+          start: 50%,62%
+          end: 50%,35%
+          duration: 350
+- scrollUntilVisible:
+    element:
+      text: October 2026
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/en-month-chart
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        text: '^Income · .*0 EGP.*$'
+        below: '^October 2026$'
+    commands:
+      - swipe:
+          start: 50%,62%
+          end: 50%,35%
+          duration: 350
+- scrollUntilVisible:
+    element:
+      text: '^Income · .*0 EGP.*$'
+      below: '^October 2026$'
+    direction: DOWN
+    visibilityPercentage: 100
+    centerElement: true
+- takeScreenshot: ${ARTIFACT_DIR}/en-chart-income
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        text: '^Net spending · .*0 EGP.*$'
+    commands:
+      - swipe:
+          start: 50%,62%
+          end: 50%,35%
+          duration: 350
+- scrollUntilVisible:
+    element:
+      text: '^Net spending · .*0 EGP.*$'
+    direction: DOWN
+    visibilityPercentage: 100
+    centerElement: true
+- takeScreenshot: ${ARTIFACT_DIR}/en-chart-spending
+- tapOn: Settings
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        text: Language
+    commands:
+      - swipe:
+          start: 50%,62%
+          end: 50%,35%
+          duration: 350
+- scrollUntilVisible:
+    element:
+      text: Language
+    direction: DOWN
+    visibilityPercentage: 100
+- tapOn: Language
+- tapOn: العربية
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        text: المظهر
+    commands:
+      - swipe:
+          start: 50%,62%
+          end: 50%,35%
+          duration: 350
+- scrollUntilVisible:
+    element:
+      text: المظهر
+    direction: DOWN
+    visibilityPercentage: 100
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- tapOn: السجل
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        text: 'Cafe القاهرة 123 / A-7'
+    commands:
+      - swipe:
+          start: 50%,62%
+          end: 50%,35%
+          duration: 350
+- scrollUntilVisible:
+    element:
+      text: 'Cafe القاهرة 123 / A-7'
+    direction: DOWN
+- tapOn: 'Cafe القاهرة 123 / A-7'
+- assertVisible: تفاصيل المعاملة
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        text: 'معكوس · الأصل محفوظ في التاريخ'
+    commands:
+      - swipe:
+          start: 50%,62%
+          end: 50%,35%
+          duration: 350
+- scrollUntilVisible:
+    element:
+      text: 'معكوس · الأصل محفوظ في التاريخ'
+    direction: DOWN
+    visibilityPercentage: 100
+- takeScreenshot: ${ARTIFACT_DIR}/ar-record-details
+- tapOn: تم
+- assertNotVisible: تفاصيل المعاملة
+- tapOn: الإحصائيات
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        text: الدخل والإنفاق الشهري
+    commands:
+      - swipe:
+          start: 50%,62%
+          end: 50%,35%
+          duration: 350
+- scrollUntilVisible:
+    element:
+      text: الدخل والإنفاق الشهري
+    direction: DOWN
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        text: أكتوبر 2026
+    commands:
+      - swipe:
+          start: 50%,62%
+          end: 50%,35%
+          duration: 350
+- scrollUntilVisible:
+    element:
+      text: أكتوبر 2026
+    direction: DOWN
+- takeScreenshot: ${ARTIFACT_DIR}/ar-month-chart
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        text: '^الدخل · .*0 EGP.*$'
+        below: '^أكتوبر 2026$'
+    commands:
+      - swipe:
+          start: 50%,62%
+          end: 50%,35%
+          duration: 350
+- scrollUntilVisible:
+    element:
+      text: '^الدخل · .*0 EGP.*$'
+      below: '^أكتوبر 2026$'
+    direction: DOWN
+    visibilityPercentage: 100
+    centerElement: true
+- takeScreenshot: ${ARTIFACT_DIR}/ar-chart-income
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        text: '^صافي الإنفاق · .*0 EGP.*$'
+    commands:
+      - swipe:
+          start: 50%,62%
+          end: 50%,35%
+          duration: 350
+- scrollUntilVisible:
+    element:
+      text: '^صافي الإنفاق · .*0 EGP.*$'
+    direction: DOWN
+    visibilityPercentage: 100
+    centerElement: true
+- takeScreenshot: ${ARTIFACT_DIR}/ar-chart-spending
+- tapOn: الإعدادات
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        text: اللغة
+    commands:
+      - swipe:
+          start: 50%,62%
+          end: 50%,35%
+          duration: 350
+- scrollUntilVisible:
+    element:
+      text: اللغة
+    direction: DOWN
+    visibilityPercentage: 100
+- tapOn: اللغة
+- tapOn: English
+- repeat:
+    times: 20
+    while:
+      notVisible:
+        text: Appearance
+    commands:
+      - swipe:
+          start: 50%,62%
+          end: 50%,35%
+          duration: 350
+- scrollUntilVisible:
+    element:
+      text: Appearance
+    direction: DOWN
+    visibilityPercentage: 100
+- tapOn: Appearance
+- tapOn: Black Gold
+- tapOn: Records
+- assertVisible: Add entry

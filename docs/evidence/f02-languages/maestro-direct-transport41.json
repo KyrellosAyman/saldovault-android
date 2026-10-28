@@ -1,0 +1,96 @@
+{
+  "capturedAt": "2026-10-28T00:27:22.181559+00:00",
+  "scope": "Read-only installed Maestro 2.3.0 CLI help and JVM bytecode inspection; no device connection, hierarchy request, flow, server lifecycle action or runtime acceptance.",
+  "artifacts": [
+    {
+      "path": "C:\\Users\\User\\.maestro\\lib\\maestro-cli-2.3.0.jar",
+      "sha256": "7eca993696167723950d2aed61e9cd10d014dfdb790b503a435a1ccf36f59bc2",
+      "bytes": 1173770
+    },
+    {
+      "path": "C:\\Users\\User\\.maestro\\lib\\maestro-client.jar",
+      "sha256": "f34725f892d9bb94469514e77b39091c1d3ac46b3a9e280e942edb4645a13c6f",
+      "bytes": 13032001
+    },
+    {
+      "path": "C:\\Users\\User\\.maestro\\lib\\dadb-1.2.10.jar",
+      "sha256": "5c46ff53c6d6c280cfc7d19fc00886df3517755dfd0c514a9f9c1cd4c641b8d7",
+      "bytes": 103678
+    }
+  ],
+  "inspection": {
+    "tool": "javap -classpath C:\\Users\\User\\.maestro\\lib\\* -p -c; -p -v for option annotations",
+    "flags": {
+      "class": "maestro.cli.App",
+      "declarations": [
+        {
+          "field": "host: java.lang.String",
+          "option": "--host",
+          "hidden": true
+        },
+        {
+          "field": "port: java.lang.Integer",
+          "option": "--port",
+          "hidden": true
+        }
+      ]
+    },
+    "directCallChain": [
+      {
+        "method": "maestro.cli.session.MaestroSessionManager.isAndroid(String, Integer)",
+        "observed": "For non-null port: host (or localhost) and explicit port are passed to dadb.Dadb$Companion.create$default; mask 60 retains provided host/port."
+      },
+      {
+        "method": "maestro.cli.session.MaestroSessionManager.pickAndroidDevice(String, Integer, Integer, boolean, boolean, String)",
+        "observed": "For non-null port: direct dadb.Dadb$Companion.create$default(host, port, ...) is selected, then AndroidDriver is constructed from that Dadb instance."
+      },
+      {
+        "method": "dadb.Dadb$Companion.create(String, int, AdbKeyPair, int, int, boolean)",
+        "observed": "Constructs dadb.DadbImpl with the supplied host and port; this is an adbd endpoint, not an ADB host-server address."
+      }
+    ],
+    "defaultFallbacks": [
+      {
+        "method": "maestro.cli.session.MaestroSessionManager.createAdbServerDadb()",
+        "observed": "Passes literal 5038 to dadb.adbserver.AdbServer.createDadb$default."
+      },
+      {
+        "method": "dadb.adbserver.AdbServer.createDadb$default / listDadbs$default",
+        "observed": "Default host localhost and port 5037."
+      }
+    ],
+    "environmentConclusion": "No ADB_SERVER_SOCKET or ANDROID_ADB_SERVER_PORT reader was found in inspected installed CLI/client/dadb classes; those variables are not evidence of routing Maestro to owned server 5046. Use explicit direct host/port flags for the proposed flow."
+  },
+  "parserProof": {
+    "command": [
+      "C:\\Users\\User\\.maestro\\bin\\maestro.bat",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18641",
+      "--help"
+    ],
+    "exitCode": 0,
+    "observed": "Normal global help printed, no unknown-option error. Hidden options are accepted but omitted from ordinary help.",
+    "deviceOrFlowExecuted": false
+  },
+  "proposedTransport": {
+    "host": "127.0.0.1",
+    "port": 18641,
+    "target": "Owned SaldoVault_Languages_API36 emulator adbd loopback endpoint",
+    "ownedAdbHostServerPort": 5046,
+    "usesHostServer5046": false,
+    "commandShape": [
+      "C:\\Users\\User\\.maestro\\bin\\maestro.bat",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18641",
+      "test",
+      "<flow.yaml>"
+    ],
+    "deviceOption": "Omit --device/--udid; explicit host and endpoint port select the direct Dadb branch.",
+    "runtimeVerified": false,
+    "flowAcceptance": false
+  }
+}
