@@ -809,10 +809,14 @@ class EntryEditorSurveyPhase {
     @Test fun categoryDraftAndIconPickerRemainUsable() {
         category=true
         val hidden=mutableListOf<String>()
-        fun tap(field:SemanticsNodeInteraction) {
+        fun tap(field:SemanticsNodeInteraction,supporting:SemanticsNodeInteraction?=null) {
             val node=field.fetchSemanticsNode();val at=node.positionOnScreen
             assertTrue("Touch field is clipped",node.boundsInRoot.height+1>=node.size.height)
-            android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("input tap ${(at.x+node.size.width/2).toInt()} ${(at.y+node.size.height/2).toInt()}")).use { assertTrue(it.readBytes().isEmpty()) }
+            val inputBottom=supporting?.assertIsDisplayed()?.fetchSemanticsNode()?.positionOnScreen?.y?:at.y+node.size.height
+            assertTrue("Supporting text must follow the input area",inputBottom>at.y&&inputBottom<=at.y+node.size.height)
+            val x=(at.x+node.size.width/2).toInt();val y=((at.y+inputBottom)/2).toInt()
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("input tap $x $y")).use { assertTrue(it.readBytes().isEmpty()) }
+            if(supporting!=null)File(context.filesDir,"qa-ux01-category-focus-${folder.parentFile!!.name}-${folder.name}.txt").appendText("$arabic/$dark: actual error-input tap=$x/$y,fieldTop=${at.y},supportTop=$inputBottom\n")
         }
         for(ar in listOf(false,true))for(theme in listOf(true,false)) {
             openInMode(ar,theme);capture("category-empty")
@@ -851,12 +855,12 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(colourError).assertIsDisplayed();assertNull(model.message.value);capture("category-colour-error")
             val invalid=accentField.fetchSemanticsNode()
             assertTrue("Full invalid accent field and label must be visible after Save",invalid.boundsInRoot.height+1>=invalid.size.height&&invalid.boundsInRoot.width+1>=invalid.size.width&&accentField.isDisplayed())
-            accentField.revealCategoryControl();tap(accentField)
+            accentField.revealCategoryControl();tap(accentField,ui.onNodeWithText(colourError,useUnmergedTree=true))
             ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
             ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick()
             ui.waitUntil(10000){instrumentation.uiAutomation.windows.none { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
             ui.onNodeWithText(colourError).assertIsDisplayed()
-            accentField.revealCategoryControl();tap(accentField)
+            accentField.revealCategoryControl();tap(accentField,ui.onNodeWithText(colourError,useUnmergedTree=true))
             ui.waitUntil(10000){instrumentation.uiAutomation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
             accentField.performTextReplacement("#88AABB");ui.onNodeWithText(colourError).assertDoesNotExist()
             captureKeyboard("category-colour-corrected-keyboard")
