@@ -1,0 +1,59 @@
+# UX-F18 savings goals and balance history implementation plan
+
+> For agentic workers: use subagent-driven-development task by task, with specification and quality reviews. Root owns builds, device admission, Git and canonical progress.
+
+**Goal:** Meet the approved UX-F18 criteria with explicit goal amounts and truthful funding state, then qualify the existing balance-history controls.
+
+**Architecture:** Reuse `PlansPage`, `SavingsPlans`, `FinancialReports.goalCapacity`, the current history calculation and native components. No ledger, allocation policy, schema, dependency or navigation framework changes. Stored allocations remain metadata describing existing savings.
+
+**Tech stack:** Kotlin, Jetpack Compose, existing SQLCipher/Room repository, Android instrumentation and the existing guarded hardware-key controller.
+
+The user authorized all remaining feature design passes. This plan implements that approved scope. It does not close GOAL-01, HIST-01, HIST-02 or independent release gates by inheritance.
+
+## Scope and ownership
+
+- Base checkpoint: `62076b69081fab5f0773e0be681525c181c9ceeb`; fetched main is already included.
+- The 13 registered worktree trackers leave UX-F18 queued. F17 is actively changing the shared `PlansPage` budget branch and its caller. Limit the goal change to its branch and preserve the current budget behavior; reconcile F17 when its reviewed change becomes available.
+- The delivery worktree has scoped UX-F27 verification and is now working on UX-F20. Do not duplicate its CSV/PDF work.
+- Reuse the detailed, source-only preparation in `docs/evidence/compact-native/f18-design-preparation01.json`. It is preparation, not runtime acceptance.
+- Goal calculations, validation, account currencies, archive revisions and allocation history retain their existing semantics.
+
+## Task 1: Capture the current goal presentation and a meaningful red check
+
+**Create:** `app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt`.
+
+- [ ] Admit only the exact original Compact API36 x86_64 debug fixture, strict font 1 or 2, offline and all four optional grants denied. Assert original09d accounts/journals/raw postings/documents and exact bank balance. Retain the full raw preimage with UTF-8 readback and fsync.
+- [ ] Render copied `VaultState` goal documents through the real `PlansPage`, using existing theme/localization and native screenshot/paint patterns. Do not insert fixture goals or financial rows, call seed, activate archive, or change stored appearance settings.
+- [ ] Capture zero/partial/full/underfunded/archived/large-value cards in EN/AR and dark/light. Distinguish copied presentation state from a persisted journey. Preserve complete raw-wallet equality on success and failure.
+- [ ] Add separate baseline and red methods: `captureGoalCardBaselineInFourModes` records the existing ratio; `goalCardAmountsAndFundingStatesAreExplicitInFourModes` requires the new labels and truthful state. Run the baseline first, then retain the exact missing-label red failure before changing production.
+- [ ] Build test-only with `toolchains/ux01_build.ps1`, a unique log and `:app:assembleDebugAndroidTest`, `:app:lintDebug`, `-Pkotlin.compiler.execution.strategy=in-process`. Pin all sources and installed artifacts. Use a bounded, identity-guarded native controller with disjoint output namespaces and independent raw SQL/OS readback.
+
+## Task 2: Add the smallest goal-card change
+
+**Modify:** only the goal-specific presentation in `app/src/main/java/com/saldovault/app/Editors.kt` `PlansPage`.
+
+- [ ] Replace the unlabeled goal ratio with Target, Allocated existing savings and Remaining to allocate, using the existing isolated money formatter and checked integer target-minus-allocation. Preserve the budget branch.
+- [ ] Display Partial or Completed only with the existing account-backing context intact. If active account reservations exceed the balance, show Review funding and the existing warning instead of unqualified completion. Archived cards remain explicitly archived and retain their historical numbers.
+- [ ] Keep account/currency, allocation explanation, progress, Show archived, Edit and Archive/Restore behavior. Reuse the existing privacy gate. Do not reinterpret allocations as available cash or introduce a new apportionment policy after a withdrawal.
+- [ ] Run the red check green, then inspect complete text paint and native bounds at both font sizes. Exercise zero, partial, full, funding loss, archive and the largest supported amount strings. Review source and original before/after pixels independently.
+
+## Task 3: Verify the real goal journey and existing history
+
+**Test:** extend the goal producer with a separate, explicitly owned metadata journey; add `F18HistoryPhase.kt` if the existing history producers cannot safely admit the original fixture.
+
+- [ ] Real goal Save/edit/cancel/archive/restore/cold readback must own a unique goal and its exact revision IDs. Durably record original row absence and appearance rows before mutation. Restore only owned metadata transactionally before guard assertions or Activity closure; require exact original journals, posting IDs, documents and balances. Do not post money to manufacture a state.
+- [ ] Recheck existing domain regressions for shared account capacity, rejected double allocation, native history, liabilities, overflow and expired/missing quotes. Isolated database tests must pass their own setup/teardown audit before dispatch.
+- [ ] Open actual Statistics → Balance history on the original bank. Verify period, native EGP choice, exact closing 8750 minor and currency selection with missing quotes. Use clearly labelled copied states for supported negative/large values; never invent persisted balances or rates.
+- [ ] Capture the current history row before any change. Change its layout only for demonstrated clipping/order problems. Keep exact values, date order, textual alternatives and missing-rate gaps.
+- [ ] Run actual TalkBack/hardware-key traversal for changed goal cards and relevant history/editor controls in EN/AR, both themes and both fonts. Verify names, roles, states, order, dismissal/return, native windows, complete bounds, IME clearance, request identities and ordered kernel delivery. Preparation actions are not OS tab-selection or acoustic recognition evidence.
+- [ ] Preserve the earlier `UX01_GOAL_FOCUS.md` finding and any new failures. No replay of completed financial actions for reporting. Exact wallet/OS/source/artifact restoration is required before another device producer starts.
+
+## Task 4: Record bounded acceptance and continue
+
+- [ ] Obtain independent source, native/pixel and reader reviews of the final bound inputs.
+- [ ] Update only UX-F18 and the selected-ticket handoff in `features_progress.html`, with an archived preimage, validated candidate, atomic replacement and readback. Keep historical functional tickets and external gates unchanged.
+- [ ] Update release/design evidence, verify all staged raw bytes and the configured Git identity, then commit. Keep the progress page open. The root PR, main merge/push and owned-resource cleanup follow all actionable requested work.
+
+## Limits that remain explicit
+
+Copied native presentations do not establish persistence. Native text and hardware focus do not establish acoustic output. The real-user study, physical/ARM/minified runtime, owner signing and other independent release gates retain their own status.
