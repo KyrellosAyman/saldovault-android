@@ -79,6 +79,10 @@ class TalkBackKeyboardPhase {
         return null
     }
     private fun focus()=automation.rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)?.takeIf { it.refresh()&&it.isAccessibilityFocused }
+    private fun content(node:AccessibilityNodeInfo?):String {
+        if(node==null)return ""
+        return listOfNotNull(node.text?.toString(),node.contentDescription?.toString()).joinToString("\n")+"\n"+(0 until node.childCount).joinToString("\n"){content(node.getChild(it))}
+    }
     private fun namedSwitch(node:AccessibilityNodeInfo?,label:String)=node?.let { it.isCheckable&&find(it){child->child.text?.contains(label)==true}!=null }==true
     private fun alt(key:Int,control:Boolean=false) {
         val sequence=++keySequence
@@ -105,9 +109,24 @@ class TalkBackKeyboardPhase {
     @Test fun allMainPagesHaveNamedKeyboardRoutesInFourModes()=auditMainPages(false)
     @Test fun moreBackRestoresReaderFocusInFourModes()=auditMainPages(true)
     @Test fun ratesBodyAndBackUseActualReaderInFourModes()=auditMainPages(false,ratesOnly=true)
+    @Test fun statisticsBodyAndFiltersUseActualReaderInFourModes()=auditMainPages(false,statisticsOnly=true)
     @Test fun nestedDialogReaderFocusReturnsInFourModes()=auditMainPages(false,true)
     @Test fun secondaryDialogReaderFocusReturnsInFourModes()=auditMainPages(false,true,true)
-    private fun auditMainPages(focusOnly:Boolean,dialogsOnly:Boolean=false,secondaryDialogs:Boolean=false,ratesOnly:Boolean=false) {
+    private fun auditMainPages(focusOnly:Boolean,dialogsOnly:Boolean=false,secondaryDialogs:Boolean=false,ratesOnly:Boolean=false,statisticsOnly:Boolean=false) {
+        val fixture=InstrumentationRegistry.getArguments().getString("qaFixture")
+        check(fixture==null||(statisticsOnly&&fixture=="compact"))
+        val compactStatistics=statisticsOnly&&fixture=="compact"
+        val font=context.resources.configuration.fontScale
+        fun compactEnvironment() {
+            check(context.resources.configuration.fontScale==font&&context.getSystemService(ConnectivityManager::class.java).activeNetwork==null)
+            for(p in listOf(android.Manifest.permission.READ_SMS,android.Manifest.permission.RECEIVE_SMS,android.Manifest.permission.RECORD_AUDIO,android.Manifest.permission.POST_NOTIFICATIONS))assertNotEquals(p,android.content.pm.PackageManager.PERMISSION_GRANTED,context.checkSelfPermission(p))
+            val audio=java.io.File(context.noBackupFilesDir,"voice");check(!audio.exists()||audio.walkTopDown().none { it.isFile })
+        }
+        if(compactStatistics) {
+            check(Build.VERSION.SDK_INT==36&&"x86_64" in Build.SUPPORTED_ABIS)
+            check(java.util.UUID.fromString(runId).toString()==runId&&font in listOf(1f,2f))
+            compactEnvironment()
+        }
         check(Build.HARDWARE in listOf("ranchu", "goldfish"))
         check(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
         automation = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
@@ -119,14 +138,42 @@ class TalkBackKeyboardPhase {
         dismissSuiteNotificationPrompt()
         runBlocking {
             kotlinx.coroutines.withTimeout(20000) { (context.applicationContext as VaultApp).scope.coroutineContext[kotlinx.coroutines.Job]!!.children.toList().forEach { it.join() } }
-            repo.seed()
+            if(!compactStatistics)repo.seed()
         }
         val before = runBlocking { repo.fingerprint() }
         val ledger=runBlocking { repo.snapshot() }
-        check(ledger.userAccounts().map { it.id }.toSet()==setOf("survey-egp","survey-eur"))
-        check(ledger.entries.map { it.idempotencyKey }.toSet()==setOf("opening:survey-egp","opening:survey-eur","survey-lunch-v1"))
-        check(ledger.balance("survey-egp")==96500L&&ledger.balance("survey-eur")==10000L)
-        val keys = listOf("language", "theme", "privacyScreen", "appLock")
+        fun document(row:DocumentRow)=JSONObject().put("id",row.id).put("kind",row.kind).put("payload",row.payload).put("updatedAt",row.updatedAt)
+        fun rawWallet()=runBlocking { withTimeout(20000) { repo.db.withTransaction {
+            JSONObject().put("fingerprint",repo.fingerprint()).put("accounts",org.json.JSONArray(repo.dao.accounts().sortedBy { it.id }.map { a->JSONObject().put("id",a.id).put("name",a.name).put("type",a.type).put("currency",a.currency).put("archived",a.archived) }))
+                .put("entries",org.json.JSONArray(repo.dao.entries().sortedBy { it.entry.id }.map { e->JSONObject().put("journal",JsonCodec.entry(e.domain())).put("postings",org.json.JSONArray(e.postings.sortedBy { it.id }.map { p->JSONObject().put("id",p.id).put("entryId",p.entryId).put("accountId",p.accountId).put("signedMinor",p.signedMinor).put("currency",p.currency).put("categoryId",p.categoryId?:JSONObject.NULL) })) }))
+                .put("documents",org.json.JSONArray(repo.dao.documents().sortedBy { it.id }.map(::document)))
+        } } }
+        val originalRaw=if(compactStatistics)rawWallet()else null
+        val today=java.time.LocalDate.now(ledger.homeZone())
+        val scope=ReportScope(today.withDayOfMonth(1),today)
+        val statisticsScope=JSONObject().put("homeZone",ledger.homeZone().id).put("from",scope.from.toString()).put("through",scope.through.toString())
+        if(compactStatistics) {
+            assertEquals("09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",before)
+            assertEquals(before,checkNotNull(originalRaw).getString("fingerprint"))
+            assertEquals(34,ledger.accounts.size);assertEquals(2,ledger.entries.size);assertEquals(14,ledger.documents.size)
+            assertEquals(4,runBlocking { repo.dao.entries().sumOf { it.postings.size } })
+            val bank=ledger.userAccounts().single();assertEquals("Compact bank",bank.name);assertEquals("EGP",bank.currency);assertEquals("ASSET",bank.type);assertFalse(bank.archived);assertEquals(8750L,ledger.balance(bank.id))
+            assertEquals(listOf(Posting(bank.id,10000,Currency.EGP),Posting("equity:EGP",-10000,Currency.EGP)).sortedBy { it.accountId },ledger.entries.single { it.kind==EntryKind.OPENING }.postings.sortedBy { it.accountId })
+            val expense=ledger.entries.single { it.kind==EntryKind.EXPENSE }
+            assertEquals(listOf(Posting(bank.id,-1250,Currency.EGP),Posting("food:EGP",1250,Currency.EGP,"food:EGP")).sortedBy { it.accountId },expense.postings.sortedBy { it.accountId })
+            check(ledger.setting("currency","EGP")=="EGP"&&ledger.setting("appLock","false")=="false"&&ledger.setting("privacyScreen","true")=="false"&&ledger.setting("hideAmounts","false")=="false")
+            for(kind in listOf("fx","source","candidate","voice","voicechunk","recurring","occurrence","notice","cursor","entrymeta"))check(ledger.docs(kind).isEmpty())
+            val expenseDay=expense.occurredAt.atZone(ledger.homeZone()).toLocalDate();check(expenseDay in scope.from..scope.through) { "Original expense is outside the displayed home-month-to-today range" }
+            val income=FinancialReports.total(ledger.accounts.map { it.domain() },ledger.entries,ledger.fxSnapshots(),AccountType.INCOME,Currency.EGP,scope,ledger.homeZone())
+            val spending=FinancialReports.total(ledger.accounts.map { it.domain() },ledger.entries,ledger.fxSnapshots(),AccountType.EXPENSE,Currency.EGP,scope,ledger.homeZone())
+            check(income.complete&&spending.complete);assertEquals(0L,income.amount.minor);assertEquals(1250L,spending.amount.minor)
+            statisticsScope.put("expenseDate",expenseDay.toString()).put("incomeMinor",income.amount.minor).put("expenseMinor",spending.amount.minor).put("netMinor",Math.subtractExact(income.amount.minor,spending.amount.minor)).put("currency","EGP")
+        }else {
+            check(ledger.userAccounts().map { it.id }.toSet()==setOf("survey-egp","survey-eur"))
+            check(ledger.entries.map { it.idempotencyKey }.toSet()==setOf("opening:survey-egp","opening:survey-eur","survey-lunch-v1"))
+            check(ledger.balance("survey-egp")==96500L&&ledger.balance("survey-eur")==10000L)
+        }
+        val keys = if(compactStatistics)listOf("language","theme")else listOf("language", "theme", "privacyScreen", "appLock")
         val settings = runBlocking { keys.associateWith { repo.dao.document("setting:$it") } }
         val budgetId=if(secondaryDialogs)"a11y-reader-budget:$runId" else null
         if(budgetId!=null)check(runBlocking { repo.dao.document(budgetId) }==null&&ledger.docs("budgets").isEmpty())
@@ -143,12 +190,36 @@ class TalkBackKeyboardPhase {
             JSONObject().put("key",key).put("row",if(row==null)JSONObject.NULL else JSONObject()
                 .put("id",row.id).put("kind",row.kind).put("payload",row.payload).put("updatedAt",row.updatedAt))
         }))
-        java.io.File(context.filesDir,"qa03-$runId-preimage.json").writeText(preimage.toString(2))
+        fun durable(file:java.io.File,value:JSONObject) {
+            check(!file.exists());val text=value.toString(2)
+            java.io.FileOutputStream(file).use { it.write(text.toByteArray(Charsets.UTF_8));it.fd.sync() };check(file.readText(Charsets.UTF_8)==text)
+            val directory=android.system.Os.open(checkNotNull(file.parent),android.system.OsConstants.O_RDONLY,0)
+            try { android.system.Os.fsync(directory) }finally { android.system.Os.close(directory) }
+        }
+        if(compactStatistics) {
+            assertEquals(org.json.JSONArray(ledger.documents.sortedBy { it.id }.map(::document)).toString(),checkNotNull(originalRaw).getJSONArray("documents").toString())
+            for((key,row)in settings)assertEquals(ledger.documents.singleOrNull { it.id=="setting:$key" },row)
+            preimage.put("runId",runId).put("phase","accessibility-statistics").put("qaFixture","compact").put("fontScale",font).put("rawWallet",originalRaw).put("statisticsScope",statisticsScope).put("dontSuppressAccessibilityServices",true)
+                .put("readerServices",org.json.JSONArray(context.getSystemService(AccessibilityManager::class.java).getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN).map { it.id }))
+            durable(java.io.File(context.filesDir,"qa03-$runId-preimage.json"),preimage)
+            assertEquals(before,runBlocking { repo.fingerprint() })
+        }else java.io.File(context.filesDir,"qa03-$runId-preimage.json").writeText(preimage.toString(2))
         val results = org.json.JSONArray()
         val nativeEvents=mutableListOf<JSONObject>()
         val searchDirections=org.json.JSONArray()
         var droppedEvents=0
         var scenario: ActivityScenario<MainActivity>? = null
+        val originalFlags=automation.serviceInfo.flags
+        var primary:Throwable?=null
+        fun unchanged() {
+            if(!compactStatistics)return
+            compactEnvironment()
+            check(context.getSystemService(AccessibilityManager::class.java).getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN).any { it.id.startsWith("com.google.android.marvin.talkback/") })
+            val actual=rawWallet();val expected=checkNotNull(originalRaw)
+            for(name in listOf("accounts","entries"))assertEquals(name,expected.getJSONArray(name).toString(),actual.getJSONArray(name).toString())
+            fun unowned(raw:JSONObject)=raw.getJSONArray("documents").let { rows->(0 until rows.length()).map(rows::getJSONObject).filter { it.getString("id") !in keys.map { key->"setting:$key" } }.map(JSONObject::toString) }
+            assertEquals(unowned(expected),unowned(actual))
+        }
         fun named(node: AccessibilityNodeInfo?, label: String) = find(node) {
             it.text?.toString() == label || it.contentDescription?.toString() == label || it.hintText?.toString()==label
         } != null
@@ -171,7 +242,8 @@ class TalkBackKeyboardPhase {
                 val node=focus()
                 val window=automation.rootInActiveWindow?.window?.title?.toString()
                 // Jump-first preserves a scrolled viewport; walk back from its last navigation item.
-                if(!backwards&&window in listOf("More","المزيد")&&node?.isSelected==true&&node.isVisibleToUser&&
+                if(!backwards&&node?.isVisibleToUser==true&&((window in listOf("More","المزيد")&&node.isSelected)||
+                    (statisticsOnly&&window in listOf("Statistics","الإحصائيات")))&&
                     (named(node,"More")||named(node,"المزيد"))) {
                     backwards=true
                     searchDirections.put(JSONObject().put("target",label).put("window",window)
@@ -195,6 +267,7 @@ class TalkBackKeyboardPhase {
                     (it.text?.toString().orEmpty()+it.contentDescription?.toString().orEmpty()+it.hintText?.toString().orEmpty()).any(Char::isLetterOrDigit)
                 }!=null) { "Unnamed reader action on $page: $node" }
                 trace.put(JSONObject().put("text",node.text).put("description",node.contentDescription).put("hint",node.hintText)
+                    .put("content",content(node))
                     .put("class",node.className).put("role",androidx.core.view.accessibility.AccessibilityNodeInfoCompat.wrap(node).roleDescription)
                     .put("heading",node.isHeading).put("enabled",node.isEnabled).put("checkable",node.isCheckable)
                     .put("checked",node.isChecked).put("selected",node.isSelected).put("state",node.stateDescription)
@@ -224,7 +297,7 @@ class TalkBackKeyboardPhase {
                     AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED)) {
                     val source=event.source
                     synchronized(nativeEvents) {
-                        if(nativeEvents.size<5000)nativeEvents.add(JSONObject().put("time",event.eventTime)
+                        if(nativeEvents.size<(if(compactStatistics)10000 else 5000))nativeEvents.add(JSONObject().put("time",event.eventTime)
                             .put("type",event.eventType).put("contentChanges",event.contentChangeTypes)
                             .put("windowId",event.windowId).put("text",event.text.toString())
                             .put("windowTitle",source?.window?.title).put("paneTitle",source?.paneTitle)
@@ -232,11 +305,21 @@ class TalkBackKeyboardPhase {
                     }
                 }
             }
-            runBlocking { repo.setting("privacyScreen", "false"); repo.setting("appLock", "false") }
-            scenario = ActivityScenario.launch(MainActivity::class.java)
-            waitFor("Main app window missing") { automation.rootInActiveWindow?.packageName?.toString() == context.packageName }
+            if(!compactStatistics) {
+                runBlocking { repo.setting("privacyScreen", "false"); repo.setting("appLock", "false") }
+                scenario = ActivityScenario.launch(MainActivity::class.java)
+                waitFor("Main app window missing") { automation.rootInActiveWindow?.packageName?.toString() == context.packageName }
+            }
             for (ar in listOf(false, true)) for (theme in listOf("dark", "light")) {
+                if(compactStatistics) {
+                    check(java.time.LocalDate.now(ledger.homeZone())==today) { "Home date changed during Statistics qualification" }
+                    unchanged();scenario?.close();scenario=null
+                }
                 runBlocking { repo.setting("language", if (ar) "ar" else "en"); repo.setting("theme", theme) }
+                if(compactStatistics) {
+                    scenario=ActivityScenario.launch(MainActivity::class.java)
+                    waitFor("Main app window missing") { automation.rootInActiveWindow?.packageName?.toString() == context.packageName }
+                }
                 waitFor("Requested reader mode not observed") {
                     var ready=false
                     checkNotNull(scenario).onActivity {
@@ -257,7 +340,7 @@ class TalkBackKeyboardPhase {
                     "Read-only bank messages" to "رسائل البنك للقراءة فقط", "Recurring expenses" to "المصروفات المتكررة",
                     "Categories & icons" to "الفئات والأيقونات", "Budgets" to "الميزانيات", "Savings goals" to "أهداف الادخار",
                     "Currencies & rates" to "العملات وأسعار الصرف", "Backup & restore" to "النسخ والاستعادة",
-                    "Corrections & history" to "التصحيح والتاريخ", "Settings" to "الإعدادات").filter { !dialogsOnly&&(!focusOnly||it.first in listOf("Voice diary","Settings"))&&(!ratesOnly||it.first=="Currencies & rates") }) {
+                    "Corrections & history" to "التصحيح والتاريخ", "Settings" to "الإعدادات").filter { !statisticsOnly&&!dialogsOnly&&(!focusOnly||it.first in listOf("Voice diary","Settings"))&&(!ratesOnly||it.first=="Currencies & rates") }) {
                     val label = if (ar) arabic else en
                     keyboardTo(label,textOnly=true)
                     val opener=focus()?.toString()
@@ -299,16 +382,43 @@ class TalkBackKeyboardPhase {
                     java.io.File(context.filesDir,"qa03-$runId-focus.json").writeText(pages.toString(2))
                 }
                 val primaryPages=org.json.JSONArray()
-                if(!focusOnly&&!dialogsOnly&&!ratesOnly)for (pair in listOf("Records" to "السجل", "Statistics" to "الإحصائيات", "Accounts" to "الحسابات", "More" to "المزيد")) {
+                if(!focusOnly&&!dialogsOnly&&!ratesOnly)for (pair in listOf("Records" to "السجل", "Statistics" to "الإحصائيات", "Accounts" to "الحسابات", "More" to "المزيد").filter { !statisticsOnly||it.first=="Statistics" }) {
                     val label=if(ar)pair.second else pair.first
-                    click(label)
+                    if(statisticsOnly)check(find(automation.rootInActiveWindow){it.isClickable&&named(it,label)}?.performAction(AccessibilityNodeInfo.ACTION_CLICK)==true)
+                    else click(label)
                     waitFor("Selected tab state missing: $label") { find(automation.rootInActiveWindow){it.isSelected&&named(it,label)}!=null }
+                    if(compactStatistics) {
+                        waitFor("Fresh Statistics default period or collapsed spending filters missing") {
+                            named(automation.rootInActiveWindow,"${scope.from} · ${scope.through}")&&
+                                find(automation.rootInActiveWindow){named(it,if(ar)"الفلاتر"else"Filters")&&it.stateDescription?.toString()==if(ar)"مطوية"else"Collapsed"}!=null
+                        }
+                    }
                     val selected=checkNotNull(find(automation.rootInActiveWindow){it.isSelected&&named(it,label)}).toString()
                     primaryPages.put(JSONObject().put("page",pair.first).put("selectedTabObserved",true)
                         .put("selectionNode",selected).put("readerTrace",readPage(pair.first,more)))
+                    if(statisticsOnly) {
+                        primaryPages.getJSONObject(primaryPages.length()-1).put("pagePreparation","native selection; reader traversal and filter activation use hardware shortcuts")
+                        java.io.File(context.filesDir,"qa03-$runId-statistics.json").writeText(primaryPages.toString(2))
+                        val filters=if(ar)"الفلاتر"else"Filters"
+                        click(filters)
+                        waitFor("Reader did not expand Statistics filters") { find(automation.rootInActiveWindow){it.stateDescription?.toString()==if(ar)"موسعة"else"Expanded"}!=null }
+                        keyboardTo(if(ar)"من · سنة-شهر-يوم"else"From · YYYY-MM-DD")
+                        if(compactStatistics) {
+                            val from=checkNotNull(find(focus()){it.isEditable});assertEquals(scope.from.toString(),from.text?.toString())
+                            keyboardTo(if(ar)"حتى · سنة-شهر-يوم"else"Through · YYYY-MM-DD")
+                            val through=checkNotNull(find(focus()){it.isEditable});assertEquals(scope.through.toString(),through.text?.toString())
+                        }
+                        click(if(ar)"إخفاء الفلاتر"else"Hide filters")
+                        waitFor("Reader did not collapse Statistics filters") { find(automation.rootInActiveWindow){it.stateDescription?.toString()==if(ar)"مطوية"else"Collapsed"}!=null }
+                        primaryPages.getJSONObject(primaryPages.length()-1).put("filterKeyboardRoundtrip",true)
+                        if(compactStatistics) {
+                            primaryPages.getJSONObject(primaryPages.length()-1).put("defaultDateFieldsObserved",true).put("freshActivityPerMode",true)
+                            unchanged();assertEquals(font,context.resources.configuration.fontScale)
+                        }
+                    }
                 }
                 val dialogs=org.json.JSONArray()
-                if(!focusOnly&&!secondaryDialogs&&!ratesOnly) {
+                if(!focusOnly&&!secondaryDialogs&&!ratesOnly&&!statisticsOnly) {
                     click(if(ar)"الحسابات"else"Accounts")
                     val add=if(ar)"إضافة حساب"else"Add account"
                     click(add)
@@ -422,12 +532,33 @@ class TalkBackKeyboardPhase {
                         .put("nestedFocusReturned",true).put("nestedReturn",typeReturn).put("parentFocusReturned",true)
                         .put("parentReturn",methodReturn).put("cancelFocusReturned",true).put("cancelReturn",focus()?.toString()))
                 }
-                results.put(JSONObject().put("language", if (ar) "ar" else "en").put("theme", theme)
-                    .put("pages", pages).put("primaryPages",primaryPages).put("dialogs",dialogs).put("secondaryDialogs",secondary).put("keyboardRoutes", if(ratesOnly)1 else if(dialogsOnly)0 else if(focusOnly)2 else 15).put("fontScale", context.resources.configuration.fontScale))
+                val mode=JSONObject().put("language", if (ar) "ar" else "en").put("theme", theme)
+                    .put("pages", pages).put("primaryPages",primaryPages).put("dialogs",dialogs).put("secondaryDialogs",secondary).put("keyboardRoutes", if(ratesOnly||statisticsOnly)1 else if(dialogsOnly)0 else if(focusOnly)2 else 15).put("fontScale", context.resources.configuration.fontScale)
+                if(compactStatistics)mode.put("qaFixture","compact").put("statisticsScope",statisticsScope).put("financialAndUnownedRowsUnchanged",true)
+                results.put(mode)
                 java.io.File(context.filesDir, "qa03-$runId-result.json").writeText(results.toString(2))
             }
+            if(compactStatistics)assertEquals(0,droppedEvents)
+        } catch(failure:Throwable) { primary=failure;throw failure
         } finally {
-            try { runBlocking {
+            if(compactStatistics) {
+                var cleanup:Throwable?=null
+                fun attempt(block:()->Unit) { try { block() }catch(failure:Throwable){if(cleanup==null)cleanup=failure else cleanup!!.addSuppressed(failure)} }
+                attempt { runBlocking { withTimeout(20000) { repo.db.withTransaction { for((key,row)in settings)if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) } } } }
+                attempt {
+                    val actual=rawWallet();val expected=checkNotNull(originalRaw)
+                    val exact=listOf("accounts","entries","documents").all { expected.getJSONArray(it).toString()==actual.getJSONArray(it).toString() }
+                    durable(java.io.File(context.filesDir,"qa03-$runId-guard.json"),JSONObject().put("runId",runId).put("qaFixture","compact").put("before",before).put("after",actual.getString("fingerprint")).put("rawRowsUnchanged",exact).put("walletUnchanged",exact&&before==actual.getString("fingerprint")).put("rawWallet",actual))
+                    assertTrue(exact);assertEquals(before,actual.getString("fingerprint"));assertEquals(font,context.resources.configuration.fontScale)
+                    compactEnvironment()
+                }
+                attempt { automation.setOnAccessibilityEventListener(null) }
+                attempt { scenario?.close();scenario=null }
+                attempt { java.io.File(context.filesDir,"qa03-$runId-search-directions.json").writeText(searchDirections.toString(2)) }
+                attempt { synchronized(nativeEvents) { durable(java.io.File(context.filesDir,"qa03-$runId-events.json"),JSONObject().put("dropped",droppedEvents).put("events",org.json.JSONArray(nativeEvents))) } }
+                attempt { automation.serviceInfo=automation.serviceInfo.apply { flags=originalFlags } }
+                cleanup?.let { if(primary==null)throw it else primary!!.addSuppressed(it) }
+            }else try { runBlocking {
                 repo.db.withTransaction {
                     if(createdBudget)repo.dao.deleteDocument(checkNotNull(budgetId))
                     if(fxId!=null)repo.dao.deleteDocument(fxId)
@@ -824,10 +955,6 @@ class TalkBackKeyboardPhase {
         val record=state.entries.single { it.idempotencyKey=="f02-lunch" }
         val results=org.json.JSONArray();val trace=org.json.JSONArray()
         fun clean(value:String)=value.filterNot { it in '\u2066'..'\u2069' }
-        fun content(node:AccessibilityNodeInfo?):String {
-            if(node==null)return ""
-            return listOfNotNull(node.text?.toString(),node.contentDescription?.toString()).joinToString("\n")+"\n"+(0 until node.childCount).joinToString("\n"){content(node.getChild(it))}
-        }
         try {
             for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
                 val ar=language=="ar";val scenario=ActivityScenario.launch(MainActivity::class.java)

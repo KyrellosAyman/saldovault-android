@@ -10,6 +10,9 @@ import sys
 import time
 import uuid
 import zlib
+from datetime import date, datetime
+from decimal import Decimal
+from zoneinfo import ZoneInfo
 
 if sys.flags.optimize:
     raise SystemExit("Run without -O: QA assertions are required")
@@ -22,6 +25,7 @@ DEVICE = "/dev/input/event13"
 ADB_ENV = None
 KEYS = {21: 105, 22: 106, 66: 28}
 METHODS = {
+    "accessibility-statistics": "statisticsBodyAndFiltersUseActualReaderInFourModes",
     "settings": "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
     "credit": "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
     "accounts": "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes",
@@ -42,7 +46,7 @@ COMPACT_PHASES = ("compact", "compact-privacy", "compact-rates")
 
 
 def phase_binding(phase, avd, serial, owned_server):
-    compact = phase in COMPACT_PHASES
+    compact = phase in COMPACT_PHASES or phase == "accessibility-statistics" and avd == "SaldoVault_CompactEntry_API36"
     if compact != (avd == "SaldoVault_CompactEntry_API36"):
         raise ValueError("CompactEntry is reserved for compact reader phases")
     if compact and serial != "emulator-18710" and not (owned_server and loopback_endpoint(serial)):
@@ -172,6 +176,86 @@ def verify_identity(identity):
 
 
 verify_boot_identity = verify_identity
+
+
+def verify_statistics_reader(result):
+    assert len(result)==4 and {(r["language"],r["theme"]) for r in result}=={(language,theme) for language in ("en","ar") for theme in ("dark","light")}
+    for mode in result:
+        assert mode["keyboardRoutes"]==1 and not mode["pages"] and not mode["dialogs"] and len(mode["primaryPages"])==1
+        page=mode["primaryPages"][0]
+        assert page["page"]=="Statistics" and page["selectedTabObserved"] and page["filterKeyboardRoundtrip"]
+        labels=("الدخل","المصروفات بعد الاستردادات","الدخل ناقص المصروفات") if mode["language"]=="ar" else ("Income","Expenses after refunds","Income less expenses")
+        trace=[re.sub("[\u2066-\u2069]","",node["content"]) for node in page["readerTrace"]]
+        heading="المصروفات حسب الفئة" if mode["language"]=="ar" else "Spending by category"
+        trace=trace[:next(i for i,node in enumerate(trace) if node.strip()==heading)]
+        for label,amount in zip(labels,("0 EGP","35 EGP","-35 EGP")):
+            assert any(label in node and re.search(r"(?<![\d.\-])"+re.escape(amount)+r"(?![\d.])",node) for node in trace), (mode["language"],mode["theme"],label,amount)
+
+
+def verify_compact_statistics_reader(result, preimage, guard, font, run_id):
+    fingerprint = "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d"
+    assert type(font) in (int, float) and font in (1, 2)
+    assert preimage["phase"] == "accessibility-statistics" and preimage["qaFixture"] == "compact"
+    assert preimage["runId"] == run_id and preimage["fingerprint"] == fingerprint
+    assert preimage["dontSuppressAccessibilityServices"] is True and any(service.startswith("com.google.android.marvin.talkback/") for service in preimage["readerServices"])
+    assert type(preimage["fontScale"]) in (int, float) and preimage["fontScale"] == font
+    assert guard.get("runId") == run_id, "Compact Statistics guard run identity mismatch"
+    assert restoration_verified(guard, preimage, run_id) and guard["qaFixture"] == "compact" and guard["rawRowsUnchanged"] is True
+    raw = preimage["rawWallet"]
+    assert raw == guard["rawWallet"] and raw["fingerprint"] == fingerprint
+    assert len(raw["accounts"]) == 34 and len(raw["entries"]) == 2 and len(raw["documents"]) == 14
+    assert len({row["id"] for row in raw["accounts"]}) == 34 and len({row["id"] for row in raw["documents"]}) == 14
+    banks = [row for row in raw["accounts"] if row["type"] in ("ASSET", "LIABILITY")]
+    assert len(banks) == 1
+    bank = banks[0]
+    assert bank["name"] == "Compact bank" and bank["currency"] == "EGP" and bank["type"] == "ASSET" and bank["archived"] is False
+    accounts = {row["id"]: row for row in raw["accounts"]}
+    assert accounts["equity:EGP"]["type"] == "EQUITY" and accounts["food:EGP"]["type"] == "EXPENSE"
+    assert accounts["equity:EGP"]["currency"] == accounts["food:EGP"]["currency"] == "EGP"
+    entries = {row["journal"]["kind"]: row for row in raw["entries"]}
+    assert set(entries) == {"OPENING", "EXPENSE"}
+    posting_ids = set()
+    for kind, expected in (("OPENING", {(bank["id"], 10000, None), ("equity:EGP", -10000, None)}),
+                           ("EXPENSE", {(bank["id"], -1250, None), ("food:EGP", 1250, "food:EGP")})):
+        entry = entries[kind]
+        assert len(entry["postings"]) == 2
+        for row in entry["postings"]:
+            assert type(row["signedMinor"]) is int and row["currency"] == "EGP" and row["entryId"] == entry["journal"]["id"]
+            assert isinstance(row["id"], str) and row["id"] and row["id"] not in posting_ids
+            posting_ids.add(row["id"])
+        assert {(row["accountId"], row["signedMinor"], row["categoryId"]) for row in entry["postings"]} == expected
+        assert {(row["account"], row["minor"], row.get("category")) for row in entry["journal"]["postings"]} == expected
+    assert sum(row["signedMinor"] for entry in raw["entries"] for row in entry["postings"] if row["accountId"] == bank["id"]) == 8750
+    documents = {row["id"]: row for row in raw["documents"]}
+    assert all(documents.get("setting:" + key, {}).get("payload", default) == expected
+               for key, default, expected in (("currency", "EGP", "EGP"), ("appLock", "false", "false"), ("privacyScreen", "true", "false"), ("hideAmounts", "false", "false")))
+    assert {row["key"] for row in preimage["rows"]} == {"language", "theme"} and len(preimage["rows"]) == 2
+    for row in preimage["rows"]:
+        assert row["row"] == documents.get("setting:" + row["key"])
+    scope = preimage["statisticsScope"]
+    assert scope["homeZone"] == documents.get("setting:homeTimezone", {}).get("payload", "Africa/Cairo")
+    through = date.fromisoformat(scope["through"])
+    assert scope["from"] == through.replace(day=1).isoformat()
+    expense_at = entries["EXPENSE"]["journal"]["at"]
+    assert type(expense_at) is int
+    expense_day = datetime.fromtimestamp(expense_at // 1000, ZoneInfo(scope["homeZone"])).date()
+    assert scope["expenseDate"] == expense_day.isoformat() and date.fromisoformat(scope["from"]) <= expense_day <= through
+    assert scope["currency"] == "EGP" and all(type(scope[key]) is int and scope[key] == value
+           for key, value in (("incomeMinor", 0), ("expenseMinor", 1250), ("netMinor", -1250)))
+    assert len(result) == 4 and {(r["language"], r["theme"]) for r in result} == {(language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
+    amounts = [f"{Decimal(minor).scaleb(-2).normalize():f} EGP" for minor in (0, 1250, -1250)]
+    for mode in result:
+        assert type(mode["fontScale"]) in (int, float) and mode["fontScale"] == font and mode["qaFixture"] == "compact"
+        assert mode["statisticsScope"] == scope and mode["financialAndUnownedRowsUnchanged"] is True
+        assert mode["keyboardRoutes"] == 1 and not mode["pages"] and not mode["dialogs"] and not mode["secondaryDialogs"] and len(mode["primaryPages"]) == 1
+        page = mode["primaryPages"][0]
+        assert page["page"] == "Statistics" and all(page[field] is True for field in ("selectedTabObserved", "filterKeyboardRoundtrip", "defaultDateFieldsObserved", "freshActivityPerMode"))
+        labels = ("الدخل", "المصروفات بعد الاستردادات", "الدخل ناقص المصروفات") if mode["language"] == "ar" else ("Income", "Expenses after refunds", "Income less expenses")
+        heading = "المصروفات حسب الفئة" if mode["language"] == "ar" else "Spending by category"
+        trace = [re.sub("[\u2066-\u2069]", "", node["content"]) for node in page["readerTrace"]]
+        trace = trace[:next(i for i, node in enumerate(trace) if node.strip() == heading)]
+        for label, amount in zip(labels, amounts):
+            assert any(label in node and re.search(r"(?<![\d.\-])" + re.escape(amount) + r"(?![\d.])", node) for node in trace), (mode["language"], mode["theme"], label, amount)
 
 
 def qa_serial(serial):
@@ -367,7 +451,7 @@ def main():
     parser.add_argument("--output-dir", type=pathlib.Path)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--serial")
-    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_CompactEntry_API36", "SaldoVault_Categories_API36", "SaldoVault_Accessibility_API36", "SaldoVault_FX_API36_20261028"])
+    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_CompactEntry_API36", "SaldoVault_Categories_API36", "SaldoVault_Accessibility_API36", "SaldoVault_FX_API36_20261028", "SaldoVault_UX01_Audit_API36"])
     parser.add_argument("--phase", choices=METHODS, default="settings")
     parser.add_argument("--device", default=DEVICE)
     parser.add_argument("--adb-server-port",type=int,help="Existing owned loopback server; caller owns its startup/connect/cleanup")
@@ -386,9 +470,11 @@ def main():
             parser.error("An owned server requires an explicit127.0.0.1:ADB_PORT emulator endpoint")
     elif not SERIAL.startswith("emulator-") or not SERIAL[9:].isdigit():
         parser.error("Use an explicit emulator serial; loopback endpoints require --adb-server-port")
+    compact_statistics = args.phase == "accessibility-statistics" and AVD == "SaldoVault_CompactEntry_API36"
     if args.self_test:
         assert METHODS["categories"] == "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes"
-        assert set(METHODS) == {"settings", "credit", "accounts", "first-launch", "languages", "categories", *COMPACT_PHASES, 'accessibility-rates', 'fx', 'accessibility', 'accessibility-focus', 'accessibility-dialogs', 'accessibility-secondary-dialogs'}
+        assert set(METHODS) == {"settings", "credit", "accounts", "first-launch", "languages", "categories", *COMPACT_PHASES, 'accessibility-rates', 'accessibility-statistics', 'fx', 'accessibility', 'accessibility-focus', 'accessibility-dialogs', 'accessibility-secondary-dialogs'}
+        assert METHODS["accessibility-statistics"] == "statisticsBodyAndFiltersUseActualReaderInFourModes"
         phase_binding("categories", "SaldoVault_Categories_API36", "emulator-18640", False)
         assert request_key({"runId": "r", "sequence": 1, "key": 22}, "r", 0) == 106
         assert request_key({"runId": "r", "sequence": 2, "key": 66}, "r", 1) == 28
@@ -570,8 +656,14 @@ def main():
             phase_binding(phase,"SaldoVault_CompactEntry_API36","127.0.0.1:18711",True)
             assert len(compact_original_names(phase)) == (20 if phase == "compact-rates" else 4)
         phase_binding("settings","SaldoVault_QA_API36","emulator-18556",False)
+        phase_binding("accessibility-statistics","SaldoVault_CompactEntry_API36","emulator-18710",False)
+        phase_binding("accessibility-statistics","SaldoVault_CompactEntry_API36","127.0.0.1:18711",True)
+        phase_binding("accessibility-statistics","SaldoVault_UX01_Audit_API36","emulator-18800",False)
         for phase,avd,serial,owned in (("compact-privacy","SaldoVault_QA_API36","emulator-18710",False),
                 ("settings","SaldoVault_CompactEntry_API36","emulator-18710",False),
+                ("accessibility-statistics","SaldoVault_CompactEntry_API36","emulator-18556",False),
+                ("accessibility-statistics","SaldoVault_CompactEntry_API36","127.0.0.1:18711",False),
+                ("accessibility-statistics","SaldoVault_CompactEntry_API36","remote:18711",True),
                 ("compact-privacy","SaldoVault_CompactEntry_API36","emulator-18556",False),
                 ("compact-privacy","SaldoVault_CompactEntry_API36","127.0.0.1:18711",False),
                 ("compact-privacy","SaldoVault_CompactEntry_API36","remote:18711",True)):
@@ -752,7 +844,7 @@ def main():
         assert METHODS["languages"] == "mixedRecordsAmountsAndChartUseActualTalkBackOrder"
         # New phase only: all preceding eight-phase controls are retained.
         import copy
-        assert len(METHODS) == 15 and len(set(METHODS.values())) == 15
+        assert len(METHODS) == 16 and len(set(METHODS.values())) == 16
         assert compact_original_names("compact-rates") == [f"{language}-{theme}-{stage}" for language in ("en","ar") for theme in ("dark","light") for stage in ("actual-missing","actual-currency","copied-fresh","copied-stale","copied-fallback")]
         phase_binding("compact-rates", "SaldoVault_CompactEntry_API36", "emulator-18710", False)
         for avd,serial,owned in (("SaldoVault_QA_API36","emulator-18710",False),("SaldoVault_CompactEntry_API36","emulator-18556",False),("SaldoVault_CompactEntry_API36","127.0.0.1:18711",False)):
@@ -783,6 +875,9 @@ def main():
                 lines += [f"[ 1.000001] EV_KEY {key_name} {direction}","[ 1.000001] EV_SYN SYN_REPORT 00000000"]
         kernel="\n".join(lines)
         assert rates_kernel_valid(kernel,requests,"r")
+        reordered=kernel.replace("KEY_RIGHT","KEY_SWAP").replace("KEY_ENTER","KEY_RIGHT").replace("KEY_SWAP","KEY_ENTER")
+        assert sorted(reordered.splitlines())==sorted(kernel.splitlines())
+        assert not rates_kernel_valid(reordered,requests,"r"), "Same-count reordered shortcuts accepted"
         for invalid in (kernel.replace("KEY_RIGHT DOWN","KEY_ENTER DOWN"),kernel.replace("EV_SYN SYN_REPORT 00000000","EV_SYN SYN_DROPPED 00000000",1),kernel+"\n[ 1.0] EV_KEY KEY_ENTER DOWN",kernel.replace("KEY_ENTER UP","KEY_ENTER DOWN"),"\n".join(lines[1:])):
             assert not rates_kernel_valid(invalid,requests,"r")
         assert not rates_kernel_valid(kernel,requests,"old")
@@ -796,8 +891,88 @@ def main():
         invalid[0]["window"]["nativeDialogContentMatches"]=False;assert not rates_trace_valid(invalid,native,requests)
         assert "key" not in main.__code__.co_cellvars + main.__code__.co_varnames, "Self-test bindings shadow the runtime key-release helper"
         assert METHODS["fx"] == "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes"
-        assert {k for k in METHODS if k.startswith("accessibility")} == {"accessibility", "accessibility-focus", "accessibility-rates", "accessibility-dialogs", "accessibility-secondary-dialogs"}
-        print("Keyboard request checks passed")
+        assert {k for k in METHODS if k.startswith("accessibility")} == {"accessibility", "accessibility-focus", "accessibility-rates", "accessibility-statistics", "accessibility-dialogs", "accessibility-secondary-dialogs"}
+        reader=[]
+        for language in ("en","ar"):
+            labels=("الدخل","المصروفات بعد الاستردادات","الدخل ناقص المصروفات") if language=="ar" else ("Income","Expenses after refunds","Income less expenses")
+            for theme in ("dark","light"):
+                reader.append({"language":language,"theme":theme,"keyboardRoutes":1,"pages":[],"dialogs":[],"primaryPages":[{"page":"Statistics","selectedTabObserved":True,"filterKeyboardRoundtrip":True,"readerTrace":[{"content":label+"\n\u2066"+amount+"\u2069"}for label,amount in zip(labels,("0 EGP","35 EGP","-35 EGP"))]+[{"content":"المصروفات حسب الفئة" if language=="ar" else "Spending by category"}]}]})
+        verify_statistics_reader(reader)
+        invalid=json.loads(json.dumps(reader));invalid[0]["primaryPages"][0]["readerTrace"]=[{"content":name}for name in ("Statistics","Records","Statistics","Accounts","More","Spending by category")]
+        try:verify_statistics_reader(invalid)
+        except AssertionError as failure:assert failure.args[0]==('en','dark','Income','0 EGP')
+        else:raise AssertionError("Statistics reader accepted missing summary content")
+        invalid=json.loads(json.dumps(reader));invalid[0]["primaryPages"][0]["readerTrace"][1]["content"]="Expenses after refunds\n-35 EGP"
+        try:verify_statistics_reader(invalid)
+        except AssertionError as failure:assert failure.args[0]==('en','dark','Expenses after refunds','35 EGP')
+        else:raise AssertionError("Statistics reader accepted the wrong expense sign")
+        invalid=json.loads(json.dumps(reader));rows=invalid[0]["primaryPages"][0]["readerTrace"];rows.append(rows.pop(0))
+        try:verify_statistics_reader(invalid)
+        except AssertionError as failure:assert failure.args[0]==('en','dark','Income','0 EGP')
+        else:raise AssertionError("Statistics reader substituted a later income row for the summary")
+        raw = {"fingerprint":"09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+               "accounts":[dict(id="bank",name="Compact bank",type="ASSET",currency="EGP",archived=False),
+                           dict(id="equity:EGP",name="Opening equity",type="EQUITY",currency="EGP",archived=False),
+                           dict(id="food:EGP",name="Food",type="EXPENSE",currency="EGP",archived=False)] +
+                          [dict(id=f"system:{i}",name="System",type="EXPENSE",currency="EGP",archived=False) for i in range(31)],
+               "documents":[dict(id="setting:privacyScreen",kind="setting",payload="false",updatedAt=1)] +
+                           [dict(id=f"category:{i}",kind="category",payload="{}",updatedAt=1) for i in range(13)], "entries":[]}
+        for index,(kind,postings) in enumerate((("OPENING",(("bank",10000,None),("equity:EGP",-10000,None))),
+                                               ("EXPENSE",(("bank",-1250,None),("food:EGP",1250,"food:EGP"))))):
+            raw["entries"].append({"journal":{"id":kind,"kind":kind,"at":1793160000000,
+                "postings":[dict(account=account,minor=minor,currency="EGP",category=category) for account,minor,category in postings]},
+                "postings":[dict(id=f"{kind}:{i}",entryId=kind,accountId=account,signedMinor=minor,currency="EGP",categoryId=category)
+                            for i,(account,minor,category) in enumerate(postings)]})
+        expense_day = datetime.fromtimestamp(raw["entries"][1]["journal"]["at"]//1000,ZoneInfo("Africa/Cairo")).date()
+        scope = dict(homeZone="Africa/Cairo",from_=expense_day.replace(day=1).isoformat(),through=expense_day.isoformat(),
+                     expenseDate=expense_day.isoformat(),incomeMinor=0,expenseMinor=1250,netMinor=-1250,currency="EGP")
+        scope["from"]=scope.pop("from_")
+        preimage = dict(runId="r",phase="accessibility-statistics",qaFixture="compact",fingerprint=raw["fingerprint"],fontScale=1,
+                        rawWallet=raw,statisticsScope=scope,rows=[dict(key=key_name,row=None) for key_name in ("language","theme")],
+                        dontSuppressAccessibilityServices=True,readerServices=["com.google.android.marvin.talkback/OfficialReader"])
+        guard = dict(runId="r",qaFixture="compact",before=raw["fingerprint"],after=raw["fingerprint"],rawRowsUnchanged=True,walletUnchanged=True,rawWallet=raw)
+        compact_reader = copy.deepcopy(reader)
+        for mode in compact_reader:
+            mode.update(qaFixture="compact",fontScale=1,statisticsScope=scope,financialAndUnownedRowsUnchanged=True,secondaryDialogs=[])
+            page=mode["primaryPages"][0];page.update(defaultDateFieldsObserved=True,freshActivityPerMode=True)
+            for node in page["readerTrace"]:node["content"]=node["content"].replace("35 EGP","12.5 EGP")
+        sample=dict(result=compact_reader,preimage=preimage,guard=guard,font=1,run_id="r")
+        verify_compact_statistics_reader(**sample)
+        for foreign_run in (None,"another-run"):
+            invalid=copy.deepcopy(sample)
+            if foreign_run is None:invalid["guard"].pop("runId")
+            else:invalid["guard"]["runId"]=foreign_run
+            try:verify_compact_statistics_reader(**invalid)
+            except AssertionError as failure:assert failure.args==("Compact Statistics guard run identity mismatch",)
+            else:raise AssertionError("Compact Statistics accepted a missing or foreign guard run identity")
+        large=copy.deepcopy(sample);large["font"]=large["preimage"]["fontScale"]=2
+        for mode in large["result"]:mode["fontScale"]=2
+        verify_compact_statistics_reader(**large)
+        for mutate in (lambda s:s.update(font=True),lambda s:s.update(font=1.5),lambda s:s.update(run_id="other"),
+                       lambda s:s["preimage"].update(qaFixture="survey"),lambda s:s["preimage"]["rawWallet"]["accounts"].pop(),
+                       lambda s:s["preimage"]["rawWallet"]["entries"][1]["postings"][0].update(signedMinor=-1251),
+                       lambda s:s["preimage"]["rawWallet"]["entries"][1]["postings"][0].update(id=1),
+                       lambda s:s["preimage"]["statisticsScope"].update(through=expense_day.replace(day=1).isoformat(),expenseDate="2000-01-01"),
+                       lambda s:s["preimage"]["statisticsScope"].update(expenseMinor=3500),
+                       lambda s:s["guard"].update(rawRowsUnchanged=False),lambda s:s["guard"].update(after="0"*64),
+                       lambda s:s["result"][0].update(fontScale=2),lambda s:s["result"][0].update(financialAndUnownedRowsUnchanged=False),
+                       lambda s:s["result"][0]["primaryPages"][0].update(defaultDateFieldsObserved=False),
+                       lambda s:s["result"][0]["primaryPages"][0].update(freshActivityPerMode=False)):
+            invalid=copy.deepcopy(sample);mutate(invalid)
+            try:verify_compact_statistics_reader(**invalid)
+            except AssertionError:pass
+            else:raise AssertionError("Compact Statistics accepted invalid fixture, date, restoration or font evidence")
+        for mutation,expected in (("missing",("en","dark","Income","0 EGP")),
+                                  ("sign",("en","dark","Expenses after refunds","12.5 EGP")),
+                                  ("later",("en","dark","Income","0 EGP"))):
+            invalid=copy.deepcopy(sample);rows=invalid["result"][0]["primaryPages"][0]["readerTrace"]
+            if mutation=="missing":rows.pop(0)
+            elif mutation=="sign":rows[1]["content"]="Expenses after refunds\n-12.5 EGP"
+            else:rows.append(rows.pop(0))
+            try:verify_compact_statistics_reader(**invalid)
+            except AssertionError as failure:assert failure.args[0]==expected
+            else:raise AssertionError("Compact Statistics accepted missing, wrong-sign or later-trend summary")
+        print("Keyboard request and Statistics reader checks passed")
         return
     if args.output_dir is None:
         parser.error("--output-dir is required")
@@ -807,7 +982,7 @@ def main():
     package = adb("shell", "dumpsys", "package", PACKAGE)
     verify_device(hardware, uid, input_name, package)
     reader_font = None
-    if args.phase in COMPACT_PHASES:
+    if args.phase in COMPACT_PHASES or compact_statistics:
         reader_font = float(adb("shell", "settings", "get", "system", "font_scale").decode().strip())
         if reader_font not in (1, 2):
             raise ValueError("Compact reader requires actual system font 1.0 or 2.0")
@@ -816,7 +991,7 @@ def main():
         "serverSocket": (ADB_ENV or os.environ).get("ADB_SERVER_SOCKET"), "hardware": hardware.decode().strip(),
         "root": True, "debugApp": True, "inputDevice": DEVICE, "inputName": input_name.decode().strip(),
         "perCommandGuard": "ro.boot.qemu.avd_name exact equality; no operation retries"}, indent=2) + "\n", encoding="utf-8")
-    if args.phase in COMPACT_PHASES:
+    if args.phase in COMPACT_PHASES or compact_statistics:
         (args.output_dir / "font.json").write_text(json.dumps({"fontScale": reader_font}) + "\n", encoding="utf-8")
     run_id = str(uuid.uuid4())
     events = []
@@ -834,11 +1009,11 @@ def main():
             trace = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "getevent", "-lt", DEVICE], stdout=kernel, stderr=subprocess.STDOUT,env=ADB_ENV)
             guard_boot_identity()
             process = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "am", "instrument", "-w", "-r",
-                                        "-e", "qaRunId", run_id, "-e", "class",
+                                        "-e", "qaRunId", run_id, *(("-e", "qaFixture", "compact") if compact_statistics else ()), "-e", "class",
                                         PACKAGE + ".TalkBackKeyboardPhase#" + METHODS[args.phase], PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
                                        stdout=log, stderr=subprocess.STDOUT,env=ADB_ENV)
             # F15 covers two route origins and three quote dialogs per mode, with aggregate headroom for shared hosts.
-            limit = 3600 if args.phase == "accessibility" else 1800 if args.phase in ("compact-rates", "accessibility-secondary-dialogs") else 480 if args.phase in ("credit", "first-launch", "languages", "categories", "accessibility-focus", "accessibility-dialogs", "accessibility-rates", *COMPACT_PHASES) else 300
+            limit = 3600 if args.phase == "accessibility" else 1800 if args.phase in ("compact-rates", "accessibility-secondary-dialogs") else 480 if args.phase in ("credit", "first-launch", "languages", "categories", "accessibility-focus", "accessibility-dialogs", "accessibility-rates", "accessibility-statistics", *COMPACT_PHASES) else 300
             deadline = time.monotonic() + limit
             while process.poll() is None:
                 if trace.poll() is not None:
@@ -881,7 +1056,7 @@ def main():
                 (args.output_dir / "keyboard.json").write_text(json.dumps({"runId": run_id,
                     "device": DEVICE, "events": events}, indent=2) + "\n", encoding="utf-8"))
             preimage = None
-            for suffix in ("result", "focus", "failure", "focus-timeout", "preimage", "guard", "events", "wallet", "search-directions"):
+            for suffix in ("result", "focus", "failure", "focus-timeout", "preimage", "guard", "events", "wallet", "search-directions", "statistics"):
                 raw = attempt(cleanup_errors, f"read {suffix}", lambda: adb("exec-out", "run-as", PACKAGE,
                     "cat", f"files/qa03-{run_id}-{suffix}.json", missing_ok=True))
                 if not raw:
@@ -895,7 +1070,7 @@ def main():
                         ensure_ascii=False) + "\n", encoding="utf-8"))
                 if suffix == "preimage":
                     preimage = result
-                if suffix == "guard" and args.phase in COMPACT_PHASES and not completion["forcedStopFallback"]:
+                if suffix == "guard" and (args.phase in COMPACT_PHASES or compact_statistics) and not completion["forcedStopFallback"]:
                     completion["restorationStatus"] = "verified_native_guard" if restoration_verified(result,preimage,run_id) else "unverified_native_guard"
             if args.phase in COMPACT_PHASES:
                 originals = args.output_dir / "originals"
@@ -962,24 +1137,30 @@ def main():
     result = json.loads((args.output_dir / "result.json").read_text(encoding="utf-8"))
     assert {(r["language"], r["theme"]) for r in result} == {
         (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
-    if args.phase in COMPACT_PHASES:
+    if args.phase in COMPACT_PHASES or compact_statistics:
         preimage = json.loads((args.output_dir / "preimage.json").read_text(encoding="utf-8"))
         assert type(preimage.get("fontScale")) in (int, float) and preimage["fontScale"] == reader_font
         assert len(result) == 4 and all(type(row.get("fontScale")) in (int, float) and row["fontScale"] == reader_font for row in result)
         assert json.loads((args.output_dir / "events.json").read_text(encoding="utf-8"))["dropped"] == 0
     if args.phase.startswith("accessibility"):
-        assert len(screenshots)=={"accessibility-rates":4,"accessibility":44,"accessibility-focus":8,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
+        assert len(screenshots)=={"accessibility-statistics":0,"accessibility-rates":4,"accessibility":44,"accessibility-focus":8,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
         assert all((args.output_dir/name).read_bytes().startswith(b"\x89PNG\r\n\x1a\n") for name in screenshots)
         guard=json.loads((args.output_dir / "guard.json").read_text(encoding="utf-8"))
         assert guard["before"] == guard["after"] and guard["walletUnchanged"]
         assert json.loads((args.output_dir / "events.json").read_text(encoding="utf-8"))["dropped"] == 0
-        routes={"accessibility-rates":1,"accessibility":15,"accessibility-focus":2,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
-        pages={"accessibility-rates":1,"accessibility":11,"accessibility-focus":2,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
+        routes={"accessibility-statistics":1,"accessibility-rates":1,"accessibility":15,"accessibility-focus":2,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
+        pages={"accessibility-statistics":0,"accessibility-rates":1,"accessibility":11,"accessibility-focus":2,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
         assert len(result) == 4 and all(r["keyboardRoutes"] == routes
                                       and len(r["pages"]) == pages
                                       and all(p["focusReturnedToOpener"] for p in r["pages"]) for r in result)
         if args.phase=="accessibility-rates":
             assert all(not r["primaryPages"] and not r["dialogs"] and all(p["page"]=="Currencies & rates" and len(p["readerTrace"])>3 for p in r["pages"]) for r in result)
+        if args.phase=="accessibility-statistics":
+            if compact_statistics:
+                assert completion["restorationStatus"] == "verified_native_guard", "Authentic Statistics wallet restoration missing"
+                verify_compact_statistics_reader(result, preimage, guard, reader_font, run_id)
+            else:
+                verify_statistics_reader(result)
         if args.phase=="accessibility":
             assert all(len(r["primaryPages"])==4 and {p["page"] for p in r["primaryPages"]}=={
                 "Records","Statistics","Accounts","More"} and all(len(p["readerTrace"])>3
@@ -994,13 +1175,16 @@ def main():
                     and d["parentFocusReturned"] for d in r["secondaryDialogs"])
                 and all(d["cancelFocusReturned"] for d in r["secondaryDialogs"]
                     if d["surface"] in ("Category emoji","Account payment method")) for r in result)
-        kernel_lines = [line.split() for line in (args.output_dir / "kernel-keys.log").read_text(encoding="utf-8").splitlines()]
+        kernel = (args.output_dir / "kernel-keys.log").read_text(encoding="utf-8")
+        if compact_statistics:
+            assert rates_kernel_valid(kernel, events, run_id), "Ordered Statistics hardware/kernel sequence mismatch"
+        kernel_lines = [line.split() for line in kernel.splitlines()]
         for android, linux in [(21, "KEY_LEFT"), (22, "KEY_RIGHT"), (66, "KEY_ENTER")]:
             assert sum(linux in line and "DOWN" in line for line in kernel_lines) == sum(e["key"] == android for e in events)
         assert sum("KEY_LEFTALT" in line and "DOWN" in line for line in kernel_lines) == len(events)
         assert sum("KEY_LEFTALT" in line and "UP" in line for line in kernel_lines) >= len(events)
         assert sum("KEY_LEFTCTRL" in line and "DOWN" in line for line in kernel_lines) == sum(e.get("control", False) for e in events)
-        print("TalkBack secondary-dialog focus return passed in all four modes" if args.phase=="accessibility-secondary-dialogs" else "TalkBack nested-dialog focus return passed in all four modes" if args.phase=="accessibility-dialogs" else "TalkBack More-link focus return passed in all four modes" if args.phase == "accessibility-focus"
+        print("TalkBack Statistics body and filter keyboard checks passed in all four modes" if args.phase=="accessibility-statistics" else "TalkBack secondary-dialog focus return passed in all four modes" if args.phase=="accessibility-secondary-dialogs" else "TalkBack nested-dialog focus return passed in all four modes" if args.phase=="accessibility-dialogs" else "TalkBack More-link focus return passed in all four modes" if args.phase == "accessibility-focus"
               else "TalkBack keyboard main-page routes passed in all four modes")
         return
     if args.phase == "fx":

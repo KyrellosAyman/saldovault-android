@@ -48,6 +48,9 @@ class EntryEditorSurveyPhase {
         require(Regex("[a-z0-9-]{1,24}").matches(label))
         folder=File(context.filesDir,"qa-ux01-editors/$label/${context.resources.configuration.fontScale}")
         check(!folder.exists());check(folder.mkdirs())
+        kotlinx.coroutines.withTimeout(20000) {
+            (context.applicationContext as VaultApp).scope.coroutineContext[kotlinx.coroutines.Job]!!.children.toList().forEach { it.join() }
+        }
         repo.db.withTransaction {
             appearance=listOf("language","theme").associateWith { repo.dao.document("setting:$it") }
             original=repo.fingerprint()
@@ -59,6 +62,12 @@ class EntryEditorSurveyPhase {
         check(state.setting("appLock","true")=="false"&&state.setting("privacyScreen","true")=="false")
         val transport=state.categoryRows().single { it.id=="transport" }
         transportLabels=listOf(categoryName(transport,false),categoryName(transport,true))
+        val rows=org.json.JSONObject()
+        for((key,row)in appearance)rows.put(key,row?.let { org.json.JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt) }?:org.json.JSONObject.NULL)
+        val preimage=org.json.JSONObject().put("fingerprint",original).put("appearance",rows).toString(2)
+        val checkpoint=File(folder,"preimage.json")
+        java.io.FileOutputStream(checkpoint).use { it.write(preimage.toByteArray(Charsets.UTF_8));it.fd.sync() }
+        check(checkpoint.readText(Charsets.UTF_8)==preimage)
         instrumentation.uiAutomation.serviceInfo=instrumentation.uiAutomation.serviceInfo.apply { flags=flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
         scenario=ActivityScenario.launch(MainActivity::class.java)
         scenario.onActivity { model=ViewModelProvider(it)[VaultModel::class.java] }
@@ -70,9 +79,18 @@ class EntryEditorSurveyPhase {
             if(::original.isInitialized)repo.db.withTransaction {
                 for((key,row)in appearance)if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row)
             }
-            if(::original.isInitialized)assertEquals("Editor survey changed the wallet",original,repo.fingerprint())
+            if(::original.isInitialized) {
+                val after=repo.fingerprint()
+                File(folder,"wallet-guard.json").writeText(org.json.JSONObject().put("before",original).put("after",after).put("walletUnchanged",original==after).toString(2))
+                assertEquals("Editor survey changed the wallet",original,after)
+            }
         }
-        try { if(::scenario.isInitialized)scenario.close() }catch(failure:Throwable) {
+        try { if(::scenario.isInitialized) {
+            val automation=instrumentation.uiAutomation
+            if(automation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD })
+                android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input keyevent 4")).use { it.readBytes() }
+            scenario.close()
+        } }catch(failure:Throwable) {
             val primary=restored.exceptionOrNull()?:throw failure
             primary.addSuppressed(failure)
         }
@@ -156,6 +174,15 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithText(if(ar)"لا توجد معاملات لهذه الفترة."else"No entries for this period.").performScrollTo().assertIsDisplayed();capture("calendar-empty")
         }
     }
+    @Test fun statisticsOverviewBaselineInFourModes() {
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            arabic=ar;dark=theme
+            runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",if(theme)"dark"else"light") }
+            ui.waitUntil(30000) { model.state.value?.let { it.setting("language","en")==if(ar)"ar"else"en" }==true&&model.state.value?.setting("theme","dark")==if(theme)"dark"else"light" }
+            ui.onNodeWithTag("nav-home").performClick();ui.onNodeWithTag("nav-stats").performClick().assertIsSelected()
+            capture("statistics-baseline")
+        }
+    }
     @Test fun statisticsSummaryAndFiltersPreserveMoney() {
         val from=java.time.LocalDate.now(runBlocking { repo.snapshot() }.homeZone()).withDayOfMonth(1).toString()
         for(ar in listOf(false,true))for(theme in listOf(true,false)) {
@@ -201,6 +228,98 @@ class EntryEditorSurveyPhase {
             ui.onNodeWithTag("report-amount-1",useUnmergedTree=true).assertTextEquals(money(3500,com.saldovault.core.Currency.EGP))
             ui.onNodeWithTag("report-active-filters").assertDoesNotExist()
             ui.onNodeWithTag("report-period").assertTextEquals(period);capture("statistics-reset")
+            val alternateFrom=java.time.LocalDate.parse(from).minusDays(1).toString()
+            val alternateThrough=java.time.LocalDate.parse(from).toString()
+            val egp=runBlocking { repo.snapshot() }.userAccounts().single { it.id=="survey-egp" }
+            ui.onNodeWithTag("report-filters").performScrollTo().performClick()
+            val throughLabel=if(ar)"حتى · سنة-شهر-يوم"else"Through · YYYY-MM-DD"
+            val through=ui.onNodeWithText(throughLabel).performScrollTo().fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text
+            ui.onNodeWithText(fromLabel).performScrollTo().performTextReplacement(alternateFrom);ui.onNodeWithText(fromLabel).performImeAction()
+            ui.onNodeWithText(throughLabel).performScrollTo().performTextReplacement(alternateThrough);ui.onNodeWithText(throughLabel).performImeAction()
+            ui.onNodeWithText(if(ar)"الحساب"else"Account").performScrollTo().performClick()
+            ui.onNodeWithText(egp.name+" · "+egp.currency).performScrollTo().performClick()
+            scenario.recreate();scenario.onActivity { model=ViewModelProvider(it)[VaultModel::class.java] }
+            ui.onNodeWithTag("report-filters").performScrollTo().assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription,if(ar)"موسعة"else"Expanded"))
+            ui.onNodeWithText(fromLabel).performScrollTo().assertTextContains(alternateFrom)
+            ui.onNodeWithText(throughLabel).performScrollTo().assertTextContains(alternateThrough)
+            ui.onNode(hasText(egp.name+" · "+egp.currency)and hasClickAction()).performScrollTo().assertIsDisplayed()
+            capture("statistics-recreated-filters")
+            // The route retains filters across tabs, so reset through its controls before the next mode.
+            ui.onNodeWithText(fromLabel).performScrollTo().performTextReplacement(from);ui.onNodeWithText(fromLabel).performImeAction()
+            ui.onNodeWithText(throughLabel).performScrollTo().performTextReplacement(through);ui.onNodeWithText(throughLabel).performImeAction()
+            ui.onNodeWithText(if(ar)"الحساب"else"Account").performScrollTo().performClick()
+            ui.onNodeWithText(if(ar)"كل الحسابات"else"All accounts",substring=false).performScrollTo().performClick()
+            ui.onNodeWithTag("report-filters").performScrollTo().performClick().assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription,if(ar)"مطوية"else"Collapsed"))
+            ui.onNodeWithTag("report-period").assertTextEquals(period)
+            ui.onNodeWithTag("report-active-filters").assertDoesNotExist()
+            ui.onNodeWithTag("report-amount-1",useUnmergedTree=true).assertTextEquals(money(3500,com.saldovault.core.Currency.EGP))
+        }
+    }
+    @Test fun statisticsFiltersAndBalanceHistoryUseOsInput() {
+        val automation=instrumentation.uiAutomation
+        fun shell(command:String) {
+            ui.waitForIdle()
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).use { assertTrue(it.readBytes().isEmpty()) }
+            ui.waitForIdle()
+            automation.waitForIdle(300,5000)
+        }
+        fun find(node:AccessibilityNodeInfo?,label:String):AccessibilityNodeInfo? {
+            if(node==null)return null
+            if(node.isVisibleToUser&&(node.text?.toString()==label||node.contentDescription?.toString()==label))return node
+            for(i in 0 until node.childCount)find(node.getChild(i),label)?.let { return it }
+            return null
+        }
+        fun tap(label:String,direction:Int=1,activate:Boolean=true) {
+            repeat(10) { attempt->
+                if(Build.VERSION.SDK_INT>=34)automation.clearCache()
+                val window=automation.windows.single { it.type==AccessibilityWindowInfo.TYPE_APPLICATION&&it.isFocused&&it.root?.packageName?.toString()==context.packageName }
+                val root=requireNotNull(window.root)
+                val viewport=android.graphics.Rect().also(window::getBoundsInScreen)
+                var node=find(root,label)
+                while(activate&&node!=null&&!node.isClickable)node=node.parent
+                val bounds=android.graphics.Rect();node?.getBoundsInScreen(bounds)
+                if(node!=null&&node.isEnabled&&!bounds.isEmpty&&viewport.contains(bounds)) {
+                    File(folder,"os-input.txt").appendText("$arabic/$dark/$label: $bounds\n")
+                    if(activate)shell("input tap ${bounds.centerX()} ${bounds.centerY()}")
+                    return
+                }
+                check(attempt<9) { "No reachable native control: $label" }
+                val x=viewport.centerX();val upper=viewport.top+viewport.height()*35/100;val lower=viewport.top+viewport.height()*70/100
+                shell("input swipe $x ${if(direction>0)lower else upper} $x ${if(direction>0)upper else lower} 400")
+            }
+        }
+        val euro=runBlocking { repo.snapshot() }.userAccounts().single { it.id=="survey-eur" }
+        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
+            arabic=ar;dark=theme
+            runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",if(theme)"dark"else"light") }
+            ui.waitUntil(30000) { model.state.value?.let { it.setting("language","en")==if(ar)"ar"else"en" }==true&&model.state.value?.setting("theme","dark")==if(theme)"dark"else"light" }
+            ui.onNodeWithTag("nav-home").performClick()
+            tap(if(ar)"الإحصائيات"else"Statistics")
+            ui.onNodeWithTag("nav-stats").assertIsSelected()
+            tap(if(ar)"الفلاتر"else"Filters")
+            tap(if(ar)"الفئة"else"Category")
+            tap(transportLabels[if(ar)1 else 0])
+            tap(if(ar)"إخفاء الفلاتر"else"Hide filters",-1)
+            ui.onNodeWithTag("report-amount-1",useUnmergedTree=true).assertTextEquals(money(0,com.saldovault.core.Currency.EGP))
+            capture("statistics-os-empty")
+            tap(if(ar)"الفلاتر"else"Filters",-1);tap(if(ar)"الفئة"else"Category");tap(if(ar)"كل الفئات"else"All categories")
+            tap(if(ar)"إخفاء الفلاتر"else"Hide filters",-1)
+            ui.onNodeWithTag("report-amount-1",useUnmergedTree=true).assertTextEquals(money(3500,com.saldovault.core.Currency.EGP))
+            capture("statistics-os-reset")
+            tap(if(ar)"التقرير"else"Report",-1);tap(if(ar)"تاريخ الأرصدة"else"Balance history")
+            tap(if(ar)"الحساب"else"Account");tap(euro.name+" · "+euro.currency)
+            tap(if(ar)"عملة التاريخ"else"History currency",activate=false)
+            val last=if(ar)"آخر رصيد معلوم: ${money(10000,com.saldovault.core.Currency.EUR)}"else"Last known: ${money(10000,com.saldovault.core.Currency.EUR)}"
+            tap(last,activate=false)
+            ui.onNodeWithText(last).assertIsDisplayed()
+            capture("statistics-os-history")
+            // The route retains report/account choices across tabs and appearance changes.
+            tap(if(ar)"الحساب"else"Account",-1);tap(if(ar)"كل الحسابات"else"All accounts")
+            tap(if(ar)"التقرير"else"Report",-1);tap(if(ar)"الدخل والإنفاق"else"Income & spending")
+            ui.onNodeWithTag("report-filters").assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription,if(ar)"مطوية"else"Collapsed"))
+            ui.onNodeWithTag("report-active-filters").assertDoesNotExist()
+            ui.onNodeWithTag("report-amount-1",useUnmergedTree=true).assertTextEquals(money(3500,com.saldovault.core.Currency.EGP))
+            ui.onNodeWithTag("nav-home").performClick()
         }
     }
     @Test fun accountsBalancesAndDetailsPreserveNativeCurrencies() {

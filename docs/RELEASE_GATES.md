@@ -1,5 +1,30 @@
 # Release gates — final release withheld
 
+29 October 2026, Compact Statistics integration: checkpoint15 has scoped
+debug emulator acceptance on the original 09d wallet. Native14 and reader14 each
+pass both fonts across four language/theme modes. Independent reviews verify
+96 complete amount measurements, 112 original screenshots covered by 20
+inspected unique pixel hashes, 604 ordered hardware requests, exact wallet and
+OS restoration, and matching source/APK bindings. Build14 changes tests only; the application APK
+is unchanged, and lint reports 0 errors and 21 warnings. Native13's failed Back
+fallback remains retained with its original restoration evidence. UX-01 stays
+active for the remaining 17 design passes and whole-screen matrix; UX-F20
+CSV/PDF, the real-user study and independent release gates remain open. See
+[Statistics scope](UX01_STATISTICS_DESIGN.md) and
+[acceptance15](evidence/compact-native/f03-statistics-integration-acceptance15.json).
+
+
+29 October 2026: UX-01.1 has bounded Statistics acceptance53. Normal/enlarged
+native and OS-input checks, four actual TalkBack modes/268 hardware shortcuts,
+exact wallet/device restoration and independent runtime52 pass. Production13
+executes226 JVM cases; final native-only50 retains that unchanged production
+scope with fresh lint0errors21warnings. Inventory54 covers native routes,
+dialogs, providers and notifications; shared review55 retains byte-identical
+F03 components. UX-01.4 remains blocked on17 incoming feature-design acceptances
+and the whole-screen matrix, as [assessment56](UX01_CLOSURE_GATES.md) records.
+Earlier watchdog/teardown failures remain unresolved and retained. No physical,
+acoustic, ARM/minified runtime, signing or final-release gate is closed.
+
 29 October2026: the compact F03/FX integration checkpoint has scoped debug
 emulator acceptance. Build02 executes67 app JVM cases and reuses171 unchanged
 core cases; final test build08 has lint0errors21warnings. Selected native

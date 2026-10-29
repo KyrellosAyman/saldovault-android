@@ -1,0 +1,128 @@
+diff --git a/app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt b/app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt
+index ead2fdd3..6d2f2ced 100644
+--- a/app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt
++++ b/app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt
+@@ -48,6 +48,9 @@ class EntryEditorSurveyPhase {
+         require(Regex("[a-z0-9-]{1,24}").matches(label))
+         folder=File(context.filesDir,"qa-ux01-editors/$label/${context.resources.configuration.fontScale}")
+         check(!folder.exists());check(folder.mkdirs())
++        kotlinx.coroutines.withTimeout(20000) {
++            (context.applicationContext as VaultApp).scope.coroutineContext[kotlinx.coroutines.Job]!!.children.toList().forEach { it.join() }
++        }
+         repo.db.withTransaction {
+             appearance=listOf("language","theme").associateWith { repo.dao.document("setting:$it") }
+             original=repo.fingerprint()
+@@ -59,6 +62,9 @@ class EntryEditorSurveyPhase {
+         check(state.setting("appLock","true")=="false"&&state.setting("privacyScreen","true")=="false")
+         val transport=state.categoryRows().single { it.id=="transport" }
+         transportLabels=listOf(categoryName(transport,false),categoryName(transport,true))
++        val rows=org.json.JSONObject()
++        for((key,row)in appearance)rows.put(key,row?.let { org.json.JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt) }?:org.json.JSONObject.NULL)
++        File(folder,"preimage.json").writeText(org.json.JSONObject().put("fingerprint",original).put("appearance",rows).toString(2))
+         instrumentation.uiAutomation.serviceInfo=instrumentation.uiAutomation.serviceInfo.apply { flags=flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
+         scenario=ActivityScenario.launch(MainActivity::class.java)
+         scenario.onActivity { model=ViewModelProvider(it)[VaultModel::class.java] }
+@@ -70,9 +76,18 @@ class EntryEditorSurveyPhase {
+             if(::original.isInitialized)repo.db.withTransaction {
+                 for((key,row)in appearance)if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row)
+             }
+-            if(::original.isInitialized)assertEquals("Editor survey changed the wallet",original,repo.fingerprint())
++            if(::original.isInitialized) {
++                val after=repo.fingerprint()
++                File(folder,"wallet-guard.json").writeText(org.json.JSONObject().put("before",original).put("after",after).put("walletUnchanged",original==after).toString(2))
++                assertEquals("Editor survey changed the wallet",original,after)
++            }
+         }
+-        try { if(::scenario.isInitialized)scenario.close() }catch(failure:Throwable) {
++        try { if(::scenario.isInitialized) {
++            val automation=instrumentation.uiAutomation
++            if(automation.windows.any { it.type==AccessibilityWindowInfo.TYPE_INPUT_METHOD })
++                android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("input keyevent 4")).use { it.readBytes() }
++            scenario.close()
++        } }catch(failure:Throwable) {
+             val primary=restored.exceptionOrNull()?:throw failure
+             primary.addSuppressed(failure)
+         }
+@@ -156,6 +171,62 @@ class EntryEditorSurveyPhase {
+             ui.onNodeWithText(if(ar)"لا توجد معاملات لهذه الفترة."else"No entries for this period.").performScrollTo().assertIsDisplayed();capture("calendar-empty")
+         }
+     }
++    @Test fun statisticsOverviewBaselineInFourModes() {
++        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
++            arabic=ar;dark=theme
++            runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",if(theme)"dark"else"light") }
++            ui.waitUntil(30000) { model.state.value?.let { it.setting("language","en")==if(ar)"ar"else"en" }==true&&model.state.value?.setting("theme","dark")==if(theme)"dark"else"light" }
++            ui.onNodeWithTag("nav-home").performClick();ui.onNodeWithTag("nav-stats").performClick().assertIsSelected()
++            capture("statistics-baseline")
++        }
++    }
++    @Test fun statisticsSummaryAndFiltersPreserveMoney() {
++        val from=java.time.LocalDate.now(runBlocking { repo.snapshot() }.homeZone()).withDayOfMonth(1).toString()
++        for(ar in listOf(false,true))for(theme in listOf(true,false)) {
++            arabic=ar;dark=theme
++            runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",if(theme)"dark"else"light") }
++            ui.waitUntil(30000) { model.state.value?.let { it.setting("language","en")==if(ar)"ar"else"en" }==true && model.state.value?.setting("theme","dark")==if(theme)"dark"else"light" }
++            ui.onNodeWithTag("nav-home").performClick();ui.onNodeWithTag("nav-stats").performClick().assertIsSelected()
++            capture("statistics-overview")
++            val fromLabel=if(ar)"من · سنة-شهر-يوم"else"From · YYYY-MM-DD"
++            val categoryLabel=if(ar)"الفئة"else"Category"
++            ui.onNodeWithText(fromLabel).assertDoesNotExist()
++            ui.onNodeWithTag("report-filters").assertIsEnabled().assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription,if(ar)"مطوية"else"Collapsed"))
++            val target=ui.onNodeWithTag("report-filters").fetchSemanticsNode().touchBoundsInRoot
++            assertTrue("Filter target smaller than48dp",minOf(target.width,target.height)+0.5f>=48*context.resources.displayMetrics.density)
++            for((i,amount)in listOf(0L,3500L,-3500L).withIndex()) {
++                val node=ui.onNodeWithTag("report-amount-$i",useUnmergedTree=true).assertTextEquals(money(amount,com.saldovault.core.Currency.EGP)).assertIsDisplayed()
++                val layouts=mutableListOf<TextLayoutResult>();node.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
++                val text=layouts.single()
++                assertTrue("Report amount clipped in $ar/$theme",text.lineCount==1&&!text.didOverflowHeight&&text.getLineLeft(0)>=-0.5f&&text.getLineRight(0)<=text.size.width+0.5f&&text.getLineBottom(0)<=text.size.height+0.5f)
++            }
++            val period=ui.onNodeWithTag("report-period").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].single().text
++            ui.onNodeWithTag("report-filters").performClick()
++            ui.onNodeWithText(categoryLabel,substring=false).performScrollTo().performClick()
++            ui.onNodeWithText(transportLabels[if(ar)1 else 0],substring=false).performScrollTo().performClick()
++            ui.onNodeWithTag("report-filters").performScrollTo().performClick()
++            ui.onNodeWithTag("report-active-filters").assertTextEquals(transportLabels[if(ar)1 else 0])
++            ui.onNodeWithTag("report-amount-1",useUnmergedTree=true).assertTextEquals(money(0,com.saldovault.core.Currency.EGP))
++            ui.onNodeWithText(if(ar)"لا توجد مصروفات في هذا النطاق."else"No expenses in this scope.").performScrollTo().assertIsDisplayed();capture("statistics-empty")
++            scenario.recreate();scenario.onActivity { model=ViewModelProvider(it)[VaultModel::class.java] }
++            ui.waitUntil(30000){ui.onAllNodesWithTag("report-amount-1",useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()}
++            ui.onNodeWithTag("report-active-filters").assertTextEquals(transportLabels[if(ar)1 else 0])
++            ui.onNodeWithTag("report-period").assertTextEquals(period)
++            ui.onNodeWithTag("report-amount-1",useUnmergedTree=true).assertTextEquals(money(0,com.saldovault.core.Currency.EGP))
++            ui.onNodeWithText(fromLabel).assertDoesNotExist()
++            ui.onNodeWithTag("report-filters").performScrollTo().performClick()
++            ui.onNodeWithText(categoryLabel,substring=false).performScrollTo().performClick()
++            ui.onNodeWithText(if(ar)"كل الفئات"else"All categories",substring=false).performScrollTo().performClick()
++            ui.onNodeWithText(fromLabel).performScrollTo().performTextReplacement("invalid");ui.onNodeWithText(fromLabel).performImeAction()
++            ui.onNodeWithText(if(ar)"أدخل فترة تاريخ صحيحة لا تتجاوز عشر سنوات."else"Enter a valid date range of up to ten years.").performScrollTo().assertIsDisplayed()
++            ui.onNodeWithTag("report-filters").assertIsNotEnabled();capture("statistics-invalid-range")
++            ui.onNodeWithText(fromLabel).performScrollTo().performTextReplacement(from);ui.onNodeWithText(fromLabel).performImeAction()
++            ui.onNodeWithTag("report-filters").performScrollTo().assertIsEnabled().performClick()
++            ui.onNodeWithTag("report-amount-1",useUnmergedTree=true).assertTextEquals(money(3500,com.saldovault.core.Currency.EGP))
++            ui.onNodeWithTag("report-active-filters").assertDoesNotExist()
++            ui.onNodeWithTag("report-period").assertTextEquals(period);capture("statistics-reset")
++        }
++    }
+     @Test fun accountsBalancesAndDetailsPreserveNativeCurrencies() {
+         val state=runBlocking { repo.snapshot() }
+         check(state.latestFx()==null&&state.setting("currency","EGP")=="EGP") { "This survey requires the explicit missing-rate fixture" }
+diff --git a/app/src/androidTest/java/com/saldovault/app/NewScreensTest.kt b/app/src/androidTest/java/com/saldovault/app/NewScreensTest.kt
+index 2ff20339..2288fd1c 100644
+--- a/app/src/androidTest/java/com/saldovault/app/NewScreensTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/NewScreensTest.kt
+@@ -54,11 +54,12 @@ class NewScreensTest {
+             repo.postPayment("report-euro","food",2500,EntryKind.EXPENSE,"Report dinner",now,"report-dinner")
+         }
+         ui.waitUntil(120000){ui.onAllNodesWithText("Statistics").fetchSemanticsNodes().isNotEmpty()}
+-        ui.onNodeWithText("Statistics").performClick();ui.onNodeWithText("Account",substring=false).performClick()
++        ui.onNodeWithText("Statistics").performClick();ui.onNodeWithText("Filters",substring=false).performClick();ui.onNodeWithText("Account",substring=false).performScrollTo().performClick()
+         ui.onNodeWithText("Report Euro · EUR").performScrollTo().assertIsDisplayed().performClick()
+         ui.waitUntil(30000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
+-        ui.onNodeWithText("Report Euro · EUR").assertIsDisplayed()
+-        ui.onNode(hasVisibleText("Expenses after refunds · 1250 EGP")).performScrollTo().assertIsDisplayed()
++        ui.onNode(hasText("Report Euro · EUR") and hasClickAction()).assertIsDisplayed()
++        ui.onNodeWithText("Hide filters",substring=false).performScrollTo().performClick()
++        ui.onNodeWithTag("report-amount-1",useUnmergedTree=true).performScrollTo().assert(hasVisibleText("1250 EGP"))
+         ui.onNodeWithText("Print / save report as PDF").performScrollTo().assertIsDisplayed()
+         ui.onNodeWithText("Report dinner").performScrollTo().assertIsDisplayed()
+     }

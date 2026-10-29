@@ -1,0 +1,345 @@
+"""Prepared original09d Statistics reader wrapper; coordinator owns execution."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+
+from pathlib import Path
+import hashlib
+import importlib.util
+import json
+import os
+import re
+import shlex
+import subprocess
+import time
+
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native'
+CONTROLLER = Path(__file__).with_name('compact-statistics-native13.py')
+CONTROLLER_SHA = '27ca2184799dc2720fc84b03b3c721e9d5b21ca115bd9c6aab1b49a4af7008b2'
+CONTROLLER_ARCHIVE = EV / 'f03-statistics-native-controller13.py.txt'
+ARCHIVE = EV / 'f03-statistics-reader-wrapper14.py.txt'
+PINFILE = EV / 'f03-statistics-integration-pins14.json'
+PIN_SHA = 'f5b2ba83fc4e89d4bcb734ee62164f3421f430516047e6edb499d376e44a0877'  # Refuse execution until the coordinator freezes pins14.
+REFERENCE = EV / 'f03-read-wallet-post10-wallet.json'
+REFERENCE_SHA = 'f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a'
+META = 'f03-statistics-reader14'
+LABELS = ['f03-rstat-wpre14', 'f03-rstat-wpost14']
+SERVICE = 'com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService'
+SECURE = ['enabled_accessibility_services', 'accessibility_enabled', 'touch_exploration_enabled', 'accessibility_shortcut_target_service']
+PREFIX = [r'C:\Users\User\AppData\Local\Android\Sdk\platform-tools\adb.exe', '-P', '5071', '-s', '127.0.0.1:18711']
+TIMED_OUT = []
+
+
+def load_controller():
+    assert hashlib.sha256(CONTROLLER.read_bytes()).hexdigest() == CONTROLLER_SHA
+    assert CONTROLLER.read_bytes() == CONTROLLER_ARCHIVE.read_bytes()
+    spec = importlib.util.spec_from_file_location('statistics_reader_bounded_guard14', CONTROLLER)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    assert module.q.run is module.bounded_run
+    module.LABELS = LABELS[:]
+    return module
+
+
+c = load_controller()
+q = c.q
+
+
+def environment():
+    value = os.environ.get('ADB_SERVER_SOCKET')
+    assert value in (None, 'tcp:127.0.0.1:5071'), 'Foreign inherited ADB socket'
+    assert os.environ.get('ANDROID_ADB_SERVER_ADDRESS') in (None, '127.0.0.1', 'localhost')
+    result = os.environ.copy()
+    result['ADB_SERVER_SOCKET'] = 'tcp:127.0.0.1:5071'
+    return result
+
+
+def adb(*args):
+    return subprocess.check_output(PREFIX + list(args), timeout=35, env=environment())
+
+
+def identity(uid=None):
+    assert adb('shell', 'getprop', 'ro.boot.qemu.avd_name').strip() == b'SaldoVault_CompactEntry_API36'
+    assert adb('shell', 'getprop', 'ro.hardware').strip() in (b'ranchu', b'goldfish')
+    assert adb('shell', 'getprop', 'ro.build.version.sdk').strip() == b'36'
+    assert adb('shell', 'getprop', 'ro.product.cpu.abi').strip() == b'x86_64'
+    current = adb('shell', 'id').decode().strip()
+    match = re.match(r'uid=(0\(root\)|2000\(shell\))(?:\s|$)', current)
+    assert match, ('Unexpected ADB UID', current)
+    found = '0' if match[1] == '0(root)' else '2000'
+    assert uid is None or found == uid, (uid, current)
+    assert re.search(r'(?:pkgFlags|flags)=\[[^\]]*\bDEBUGGABLE\b', adb('shell', 'dumpsys', 'package', 'com.saldovault.app').decode())
+    return found
+
+
+def store(name, value):
+    with (EV / name).open('x', encoding='utf-8', newline='\n') as stream:
+        stream.write(json.dumps(value, indent=2) + '\n')
+
+
+def require_idle(stage, uid):
+    identity(uid)
+    raw = adb('shell', 'dumpsys', 'activity')
+    with (EV / (META + '-' + stage + '.txt')).open('xb') as stream:
+        stream.write(raw)
+    state = c.activity_state(raw)
+    store(META + '-' + stage + '.json', state)
+    assert state['inactive'], ('Active or unknown instrumentation left intact', state)
+    return state
+
+
+def mutate(stage, uid, *command):
+    require_idle(stage, uid)
+    identity(uid)
+    return adb(*command)
+
+
+def transport(uid):
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        try:
+            return identity(uid)
+        except subprocess.SubprocessError:
+            subprocess.run(PREFIX[:3] + ['connect', '127.0.0.1:18711'], check=True, capture_output=True, timeout=10, env=environment())
+        except AssertionError as error:
+            # A daemon UID transition is expected; an endpoint identity mismatch is not.
+            if not error.args or not isinstance(error.args[0], tuple) or error.args[0][0] != uid:
+                raise
+        time.sleep(.3)
+    raise TimeoutError('Owned ADB UID transition did not settle')
+
+
+def manual_bindings(pins):
+    identity('0')
+    expected = {}
+    assert len(pins['files']) == 298
+    for row in pins['files']:
+        path = (ROOT / row['path']).resolve()
+        assert path.is_relative_to(ROOT) and path.is_file() and row['path'] not in expected
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == row['sha256'], row['path']
+        expected[row['path']] = row['sha256']
+    for package, artifact in [('com.saldovault.app', 'app/build/outputs/apk/debug/app-x86_64-debug.apk'),
+                              ('com.saldovault.app.test', 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk')]:
+        identity('0')
+        installed = adb('shell', 'pm', 'path', package).decode().strip()
+        assert re.fullmatch(r'package:/data/app/[A-Za-z0-9_+/=~.\-]+/base.apk', installed)
+        identity('0')
+        assert adb('shell', 'sha256sum', installed[8:]).decode().split()[0] == expected[artifact]
+
+
+def wallet(label):
+    assert label in LABELS and q.run is c.bounded_run
+    q.wallet(label)
+    raw = (EV / (label + '-wallet.json')).read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == REFERENCE_SHA and raw == REFERENCE.read_bytes()
+    return raw
+
+
+def namespaces():
+    nested = {label + suffix for label in LABELS for suffix in ['', '.log', '.json', '-admission.json', '-duration.json', '-wallet.json',
+        '-idle-before.txt', '-idle-before.json', '-idle-after.txt', '-idle-after.json', '-timeout-activity.txt', '-timeout-windows.txt', '-timeout.json']}
+    stages = ['admission-idle', 'root-idle', 'root-ready', 'normal-font-idle', 'normal-before', 'normal-after', 'large-font-idle', 'large-before', 'large-after', 'cleanup-gate', 'unroot-idle', 'post-shell-idle', 'post-wallet-idle']
+    stages += ['enable-' + str(i) for i in range(3)] + ['restore-' + str(i) for i in range(5)]
+    outer = {META + '-' + stage + suffix for stage in stages for suffix in ['.txt', '.json']}
+    outer |= {META + suffix for suffix in ['-environment-before.json', '-service.json', '-environment-restored.json', '-profile-normal.json', '-profile-large.json', '-normal-host.log', '-large-host.log']}
+    outputs = {'reader-f03-statistics14-normal', 'reader-f03-statistics14-large'}
+    assert len(set(LABELS)) == 2 and all(re.fullmatch('[a-z0-9-]{1,24}', label) for label in LABELS)
+    assert not nested & outer and not outputs & (nested | outer)
+    return nested | outer | outputs
+
+
+def run_reader(suffix):
+    assert suffix in ('normal', 'large')
+    output = EV / ('reader-f03-statistics14-' + suffix)
+    assert not output.exists()
+    command = [sys.executable, '-B', 'scripts/run_talkback_qa.py', '--serial', '127.0.0.1:18711',
+        '--avd', 'SaldoVault_CompactEntry_API36', '--adb-server-port', '5071', '--device', '/dev/input/event13',
+        '--phase', 'accessibility-statistics', '--output-dir', str(output)]
+    with (EV / (META + '-' + suffix + '-host.log')).open('xb') as log:
+        process = subprocess.Popen(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, env=environment())
+        try:
+            code = process.wait(timeout=720)
+        except subprocess.TimeoutExpired:
+            TIMED_OUT.append(process)
+            raise
+    assert code == 0, ('Reader controller failed', suffix, code)
+
+
+def restore(before, pins, original, cleanup):
+    def attempt(name, action):
+        try:
+            return action()
+        except BaseException as error:
+            cleanup.append({'action': name, 'failure': repr(error)})
+            return None
+    uid = attempt('fresh owned cleanup identity', identity)
+    released = attempt('prove inactive before any restoration', lambda: require_idle('cleanup-gate', uid)) if uid is not None else None
+    after, after_wallet = None, None
+    if released is not None:
+        for index, key in enumerate(SECURE + ['font_scale']):
+            namespace = 'system' if key == 'font_scale' else 'secure'
+            row = before['system'][key] if namespace == 'system' else before['secure'][key]
+            command = 'settings ' + ('put ' + namespace + ' ' + key + ' ' + shlex.quote(row['value']) if row['exists'] else 'delete ' + namespace + ' ' + key)
+            if attempt('restore ' + key, lambda cmd=command, i=index: mutate('restore-' + str(i), uid, 'shell', cmd)) is None:
+                # A failed fresh idle proof may mean native ownership changed; do not continue mutations.
+                break
+        else:
+            if uid == '0':
+                if attempt('owned unroot after inactive proof', lambda: mutate('unroot-idle', '0', 'unroot')) is not None:
+                    uid = attempt('settle original shell UID', lambda: transport('2000'))
+                else:
+                    uid = None
+            if uid == '2000':
+                idle = attempt('shell inactive before independent readbacks', lambda: require_idle('post-shell-idle', '2000'))
+                if idle is not None:
+                    after_wallet = attempt('bounded full raw post-wallet', lambda: wallet(LABELS[1]))
+                    idle = attempt('inactive after post-wallet', lambda: require_idle('post-wallet-idle', '2000'))
+                    if idle is not None:
+                        attempt('frozen source and installed APK shell bindings', lambda: q.bindings(pins))
+                        after = attempt('exact full OS snapshot', q.snapshot)
+    exact = after == before and after_wallet is not None and original is not None and after_wallet == original == REFERENCE.read_bytes()
+    if released is not None and not exact:
+        cleanup.append({'action': 'full wallet and OS restoration', 'failure': 'Exact readbacks incomplete or different; no financial replay attempted'})
+    return {'before': before, 'after': after, 'matchesOriginal': exact,
+        'restorationStatus': 'unverified_active_or_unknown_native_left_intact' if released is None else 'verified' if exact and not cleanup else 'failed_or_unverified',
+        'nativeStopped': False, 'timedOutHostPids': [process.pid for process in TIMED_OUT],
+        'timedOutWalletAdbPids': [process.pid for process in c.TIMED_OUT], 'cleanupErrors': cleanup}
+
+
+def main():
+    assert Path(__file__).read_bytes() == ARCHIVE.read_bytes()
+    assert isinstance(PIN_SHA, str) and re.fullmatch('[0-9a-f]{64}', PIN_SHA), 'pins14 not frozen; execution refused'
+    assert hashlib.sha256(PINFILE.read_bytes()).hexdigest() == PIN_SHA
+    assert hashlib.sha256(REFERENCE.read_bytes()).hexdigest() == REFERENCE_SHA
+    assert c.activity_state(c.IDLE_ORIGINAL.read_bytes())['inactive']
+    for name in namespaces():
+        assert not (EV / name).exists(), ('Refuse reused evidence namespace', name)
+    pins = json.loads(PINFILE.read_text(encoding='utf-8'))
+    c.PINS = pins
+    require_idle('admission-idle', '2000')
+    q.bindings(pins)
+    before = q.snapshot()
+    assert before['wm'] == {'size': 'Physical size: 540x1200', 'density': 'Physical density: 210', 'user-rotation': 'free', 'fixed-to-user-rotation': 'default'}
+    assert before['system']['font_scale'] == {'exists': True, 'value': '1.0'} and before['uid'].startswith('uid=2000(shell)')
+    assert before['secure']['enabled_accessibility_services']['value'] in (None, '', 'null')
+    assert before['secure']['accessibility_enabled']['value'] in (None, '0')
+    store(META + '-environment-before.json', before)
+    original, primary, cleanup = None, None, []
+    try:
+        original = wallet(LABELS[0])
+        root_output = mutate('root-idle', '2000', 'root').decode().strip()
+        transport('0')
+        require_idle('root-ready', '0')
+        assert adb('shell', 'cat', '/sys/class/input/event13/device/name').strip() == b'qwerty2'
+        assert re.search(r'\bversionCode=60149353\b', adb('shell', 'dumpsys', 'package', 'com.google.android.marvin.talkback').decode())
+        store(META + '-service.json', {'rootOutput': root_output, 'service': SERVICE, 'serviceVersionCode': 60149353,
+            'inputDevice': '/dev/input/event13', 'inputName': 'qwerty2', 'sourcePinFile': PINFILE.name})
+        for index, (key, value) in enumerate([('enabled_accessibility_services', SERVICE), ('accessibility_enabled', '1'), ('touch_exploration_enabled', '1')]):
+            mutate('enable-' + str(index), '0', 'shell', 'settings', 'put', 'secure', key, value)
+        assert adb('shell', 'settings', 'get', 'secure', 'enabled_accessibility_services').decode().strip() == SERVICE
+        for font, suffix in [('1.0', 'normal'), ('2.0', 'large')]:
+            manual_bindings(pins)
+            mutate(suffix + '-font-idle', '0', 'shell', 'settings', 'put', 'system', 'font_scale', font)
+            assert adb('shell', 'settings', 'get', 'system', 'font_scale').decode().strip() == font
+            profile = q.snapshot()
+            expected = json.loads(json.dumps(before));expected['system']['font_scale'] = {'exists': True, 'value': font};expected['uid'] = profile['uid']
+            for key, value in [('enabled_accessibility_services', SERVICE), ('accessibility_enabled', '1'), ('touch_exploration_enabled', '1')]:expected['secure'][key] = {'exists': True, 'value': value}
+            assert profile['uid'].startswith('uid=0(root)') and profile == expected
+            store(META + '-profile-' + suffix + '.json', profile)
+            require_idle(suffix + '-before', '0')
+            run_reader(suffix)
+            require_idle(suffix + '-after', '0')
+    except BaseException as error:
+        primary = error
+    finally:
+        try:
+            restored = restore(before, pins, original, cleanup)
+        except BaseException as error:
+            cleanup.append({'action': 'restoration controller', 'failure': repr(error)})
+            if primary is None:primary = error
+            restored = {'before': before, 'after': None, 'matchesOriginal': False, 'restorationStatus': 'failed_or_unverified',
+                'nativeStopped': False, 'timedOutHostPids': [process.pid for process in TIMED_OUT],
+                'timedOutWalletAdbPids': [process.pid for process in c.TIMED_OUT], 'cleanupErrors': cleanup}
+        restored['primaryFailure'] = repr(primary) if primary else None
+        try:
+            store(META + '-environment-restored.json', restored)
+        except BaseException as error:
+            if primary is None:raise
+            primary.add_note('Restoration receipt failure: ' + repr(error))
+    if primary is not None:
+        for error in cleanup:primary.add_note(str(error))
+        raise primary
+    assert not cleanup and restored['matchesOriginal'], restored
+
+
+def selftest():
+    from tempfile import TemporaryDirectory
+    from unittest.mock import Mock, patch
+    assert q.run is c.bounded_run and c.LABELS == LABELS
+    assert PREFIX == q.prefix and len(LABELS) == 2
+    assert c.activity_state(c.IDLE_ORIGINAL.read_bytes())['inactive']
+    names = namespaces();assert len(names) == len(set(names))
+    replies = {('shell','getprop','ro.boot.qemu.avd_name'):b'SaldoVault_CompactEntry_API36',
+        ('shell','getprop','ro.hardware'):b'ranchu', ('shell','getprop','ro.build.version.sdk'):b'36',
+        ('shell','getprop','ro.product.cpu.abi'):b'x86_64', ('shell','id'):b'uid=0(root) gid=0(root)',
+        ('shell','dumpsys','package','com.saldovault.app'):b'flags=[ DEBUGGABLE ]'}
+    with patch(__name__ + '.adb', side_effect=lambda *args:replies[args]):
+        assert identity('0') == '0'
+        for command,bad in [(('shell','getprop','ro.boot.qemu.avd_name'),b'foreign'),
+                            (('shell','getprop','ro.build.version.sdk'),b'35'),
+                            (('shell','getprop','ro.product.cpu.abi'),b'arm64-v8a'),
+                            (('shell','id'),b'uid=2000(shell) gid=2000(shell)'),
+                            (('shell','dumpsys','package','com.saldovault.app'),b'flags=[ RELEASE ]')]:
+            original=replies[command];replies[command]=bad
+            try:identity('0')
+            except AssertionError:pass
+            else:raise AssertionError('Foreign root reader identity accepted')
+            finally:replies[command]=original
+    for socket in ('tcp:127.0.0.1:5037','tcp:example.invalid:5071'):
+        with patch.dict(os.environ,{'ADB_SERVER_SOCKET':socket}):
+            try:environment()
+            except AssertionError:pass
+            else:raise AssertionError('Unowned ADB environment accepted')
+    with TemporaryDirectory() as temp, patch(__name__ + '.EV', Path(temp)), patch(__name__ + '.identity', return_value='0'), patch(__name__ + '.adb') as device:
+        marker = b'  mForceBackgroundCheck=false'
+        idle = c.IDLE_ORIGINAL.read_bytes()
+        busy = idle.replace(marker, b'  Active instrumentation:\n    ActiveInstrumentation{abc foreign.test/Runner finished=false}\n' + marker)
+        assert not c.activity_state(busy)['inactive']
+        for raw in (busy, b'Unknown command: instrumentation\n'):
+            device.return_value = raw
+            try:mutate('test-' + str(len(list(Path(temp).iterdir()))), '0', 'shell', 'settings', 'put', 'system', 'font_scale', '2.0')
+            except AssertionError:pass
+            else:raise AssertionError('Active/unknown instrumentation admitted a setting mutation')
+        assert all(call.args == ('shell', 'dumpsys', 'activity') for call in device.call_args_list)
+    with patch(__name__ + '.identity', return_value='0'), patch(__name__ + '.require_idle', side_effect=AssertionError('busy')), patch(__name__ + '.adb') as device, patch.object(q, 'wallet') as native_wallet, patch.object(q, 'snapshot') as snapshot:
+        cleanup=[];result=restore({}, {}, None, cleanup)
+        assert result['restorationStatus'] == 'unverified_active_or_unknown_native_left_intact' and cleanup
+        device.assert_not_called();native_wallet.assert_not_called();snapshot.assert_not_called()
+    before={'system':{'font_scale':{'exists':True,'value':'1.0'}},'secure':{key:{'exists':False,'value':None} for key in SECURE}}
+    before['secure']['enabled_accessibility_services']={'exists':True,'value':''}
+    reference=REFERENCE.read_bytes()
+    with patch(__name__ + '.identity', return_value='0'), patch(__name__ + '.require_idle', return_value={'inactive':True}), patch(__name__ + '.mutate', return_value=b'') as mutation, patch(__name__ + '.transport', return_value='2000'), patch(__name__ + '.wallet', return_value=reference), patch.object(q, 'bindings'), patch.object(q, 'snapshot', return_value=before):
+        cleanup=[];result=restore(before,{},reference,cleanup)
+        assert not cleanup and result['matchesOriginal'] and result['restorationStatus']=='verified'
+        assert len(mutation.call_args_list)==6 and mutation.call_args_list[-1].args==('unroot-idle','0','unroot')
+        commands=[call.args[3] for call in mutation.call_args_list[:-1]]
+        assert commands[0]=="settings put secure enabled_accessibility_services ''"
+        assert commands[3]=='settings delete secure accessibility_shortcut_target_service' and commands[4]=='settings put system font_scale 1.0'
+    with TemporaryDirectory() as temp, patch(__name__ + '.EV', Path(temp)), patch(__name__ + '.subprocess.Popen') as spawn:
+        process=Mock(pid=12345);process.wait.side_effect=subprocess.TimeoutExpired('reader',720);spawn.return_value=process
+        try:run_reader('normal')
+        except subprocess.TimeoutExpired:pass
+        else:raise AssertionError('Reader timeout lost')
+        process.wait.assert_called_once_with(timeout=720);process.kill.assert_not_called();process.terminate.assert_not_called()
+        command=spawn.call_args.args[0];assert command[command.index('--phase')+1]=='accessibility-statistics'
+        assert command[command.index('--adb-server-port')+1]=='5071' and command[command.index('--serial')+1]=='127.0.0.1:18711'
+    TIMED_OUT.clear()
+    print(json.dumps({'selftest':'pass','adbInvocations':0,'boundedWalletRunner':True,'readerBudgetSeconds':720,'timeoutKillsNativeOrHost':False,'activeUnknownBlocksMutationAndReadback':True}))
+
+
+if __name__ == '__main__':
+    assert sys.argv[1:] in ([], ['--self-test'])
+    selftest() if sys.argv[1:] else main()

@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-29T09:06:17.356647+00:00",
+  "review": "independent specification review13",
+  "decision": "REVISE_HOST_GUARD_BEFORE_RUNTIME_ACCEPTANCE",
+  "sourceReviewOnly": true,
+  "newNativeAcceptance": false,
+  "scope": "Read-only source and retained-evidence review. Only this unique receipt written; no source, device, build, network, Git or staging operation.",
+  "skills": [
+    "ponytail full",
+    "code-review-excellence",
+    "verification-before-completion"
+  ],
+  "inputs": [
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/CompactStatisticsPhase.kt",
+      "bytes": 21415,
+      "sha256": "d3f14c9b03a1e4546b95133b4043bf8341c4d34432745f0798e118d7a9dfc9a9"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "bytes": 161682,
+      "sha256": "aab0d8fe19e8f04cbecde15946b85dc075b2207166921f3e530295af04b23dc8"
+    },
+    {
+      "path": "scripts/run_talkback_qa.py",
+      "bytes": 91878,
+      "sha256": "60746c7e1b41ba7b40170ecb52c78aacbeb4cfa827f4b00b334544b52f817da0"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-statistics-original-producer13.json",
+      "bytes": 7541,
+      "sha256": "8c89f7bfb54a75464d5bbb6afcfa039bc0d12e221138f0d9bb8213b958182539"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-statistics-reader-union13.json",
+      "bytes": 80247,
+      "sha256": "2de76838b17e3562b601ed7852c3ce03a1f568d81a1808528f0ab09b7fe12dbe"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-statistics-reader-union12.json",
+      "bytes": 15244,
+      "sha256": "57ae37fc44f846b22130521fc7aeb63ece66f7bdb013e30000aa6bba63f402c9"
+    },
+    {
+      "path": "docs/evidence/compact-native/audit-context17-normal/context/before.json",
+      "bytes": 11069,
+      "sha256": "504e99b8531fa0e06fcb5fd242f01937e6a4c1dc9f4afb9b51b426c7c884fe3a"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/ReportsPage.kt",
+      "bytes": 13541,
+      "sha256": "a524064efa024e90bd5dfc483ebc313c4de2931799bfc48dd70848ab60398421"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt",
+      "bytes": 8715,
+      "sha256": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SPEC13-P2-01",
+      "priority": 2,
+      "blockingFor": "strict Compact Statistics result acceptance",
+      "path": "scripts/run_talkback_qa.py",
+      "line": 202,
+      "title": "Bind the restoration guard to the current run",
+      "problem": "verify_compact_statistics_reader accepts a guard whose runId belongs to another run. restoration_verified checks preimage.runId but never checks guard.runId; the new Compact validator also omits it. Identical-wallet evidence from a foreign run can therefore satisfy the independent validator.",
+      "freshReproduction": "Imported the current source with Python -B, wrapped verify_compact_statistics_reader only in memory to capture its first passing --self-test sample, changed only sample.guard.runId to another-run, then invoked the original validator. It returned successfully (FOREIGN_GUARD_RUNID_ACCEPTED). No ADB or file mutation was entered.",
+      "expectedFix": "In verify_compact_statistics_reader require guard.get(\"runId\") == run_id, preferably alongside the existing restoration/fixture checks so unchanged legacy restoration helpers remain preserved. Add missing and foreign guard-runId negative self-tests; retain positive font1/font2 samples.",
+      "impactLimit": "Current native source emits the correct guard runId and the host reads a unique run-specific pathname. This is an independent evidence guard defect, not an observed wallet mutation or failure of the native journey."
+    }
+  ],
+  "evidenceLimitations": [
+    {
+      "id": "SPEC13-LIMIT-01",
+      "path": "scripts/run_talkback_qa.py",
+      "line": 1167,
+      "title": "Statistics kernel acceptance checks counts rather than ordered delivery",
+      "observation": "The accessibility-statistics branch checks DOWN counts for left/right/enter, Alt DOWN and UP counts, and Ctrl DOWN count, then returns. It never reaches the existing compact-rates ordered rates_kernel_valid or native sequence-window validator. The union13 receipt does not explicitly describe this weaker host check.",
+      "freshReproduction": "Compiled the actual current accessibility kernel assertion block in memory. Both an ordered three-shortcut sample and its fully reversed key-event list passed the unchanged assertions.",
+      "classification": "Independent replay/evidence limitation, not evidence that native traversal is simulated. Native alt uses host evdev acknowledgement; advance awaits an app TYPE_VIEW_ACCESSIBILITY_FOCUSED event and changed focus. ReaderTrace records actual focused subtrees. The source therefore implements real hardware traversal, but the host count check alone cannot prove exact order or releases.",
+      "smallestImprovement": "Reuse the existing ordered kernel validator for the Compact Statistics branch with a reordered/wrong-release negative. If left unchanged, disclose count-only kernel validation and do not call it ordered per-request kernel proof."
+    },
+    {
+      "id": "SPEC13-LIMIT-02",
+      "observation": "Neither producer receipt claims a new build or device pass. Kotlin type resolution, actual font1/font2 render allocations, all eight native appearance cells, live reader behavior, and exact runtime restoration remain unverified in this review."
+    },
+    {
+      "id": "SPEC13-LIMIT-03",
+      "observation": "Finally restores exact language/theme rows or absence before final raw/fingerprint checks. Process death or a blocking platform ActivityScenario operation can still prevent finally from completing; a retained durable checkpoint and coordinator-owned recovery remain necessary. The reader receipt explicitly discloses that limitation. The integration producer also calls close between modes; its source must not be described as crash-proof restoration."
+    },
+    {
+      "id": "SPEC13-LIMIT-04",
+      "observation": "The original dated expense must remain within the device current home-month-to-today range. Both source paths refuse an incompatible date before owning preferences. This intentional admission refusal must not be bypassed by changing financial dates, amounts or seeding the wallet."
+    }
+  ],
+  "specificationChecks": [
+    {
+      "requirement": "Exact SDK36/x86_64/debug emulator; original09d and34/2/4/14 population",
+      "status": "SOURCE_CONFIRMED",
+      "evidence": [
+        "CompactStatisticsPhase.kt127-155",
+        "TalkBackKeyboardPhase.kt120-170",
+        "run_talkback_qa.py195-243"
+      ],
+      "detail": "Both native paths require original fingerprint and exact opening/expense posting pairs; no Compact repo.seed path. Host Compact validator separately checks bank8750, exact posting pairs and String posting IDs."
+    },
+    {
+      "requirement": "Full original wallet and durable preference preimage before language/theme mutation",
+      "status": "SOURCE_CONFIRMED",
+      "evidence": [
+        "CompactStatisticsPhase.kt53-66,151-161",
+        "TalkBackKeyboardPhase.kt145-205,318",
+        "VaultDatabase.kt17-23,85-87"
+      ],
+      "detail": "Integration snapshots explicit rawEntry and rawPostings. Reader captures every EntryRow value through lossless JsonCodec.entry(domain()) plus raw posting IDs/columns, all account columns and every document payload/updatedAt. Both record exact language/theme absence or full row metadata, fd.sync, UTF-8 readback and directory fsync before preference writes."
+    },
+    {
+      "requirement": "Actual admitted font1/2, four appearances, offline and denied grants",
+      "status": "SOURCE_CONFIRMED_RUNTIME_PENDING",
+      "evidence": [
+        "CompactStatisticsPhase.kt127-131,159-161,192",
+        "TalkBackKeyboardPhase.kt119-131,213-221,313-330,552-553",
+        "run_talkback_qa.py973-984,1129-1133"
+      ],
+      "detail": "One invocation per actual admitted font; four language/theme cells per invocation. Native and host font values must agree for reader results. Source checks offline, denied SMS/audio/notification permissions and no voice files; these are admission/guard checks rather than permission-changing actions."
+    },
+    {
+      "requirement": "Original0/1250/-1250minor default-month statistics; refuse incompatible date",
+      "status": "SOURCE_CONFIRMED",
+      "evidence": [
+        "CompactStatisticsPhase.kt141-147,165-166",
+        "TalkBackKeyboardPhase.kt152-170,390-415",
+        "run_talkback_qa.py234-257"
+      ],
+      "detail": "Both derive current date in ledger home zone and check original expense inclusion before settings writes. Integration uses production money(); Compact reader formats12.5EGP from1250minor. Legacy35EGP expectation remains isolated in unchanged survey validator."
+    },
+    {
+      "requirement": "Collapsed Statistics; scope recreation/tab retention and full numeric paint",
+      "status": "SOURCE_CONFIRMED_RUNTIME_PENDING",
+      "evidence": [
+        "CompactStatisticsPhase.kt108-121,165-184",
+        "ReportsPage.kt31-68"
+      ],
+      "detail": "Integration selects original bank and expense day, checks collapsed default/scoped/recreated/tab-return state, retains number PNGs and verifies exact summary text, single-line/no-ellipsis/no-overflow and owned safe viewport geometry. Date editing and reveal are explicitly Compose preparation; activation uses guarded OS input tap."
+    },
+    {
+      "requirement": "Actual reader all three summary pairs before categories; hardware traversal",
+      "status": "SOURCE_CONFIRMED_WITH_COUNT_ONLY_HOST_KERNEL_LIMIT",
+      "evidence": [
+        "TalkBackKeyboardPhase.kt87-97,227-233,257-281,385-415",
+        "run_talkback_qa.py245-257,1007-1033,1167-1172"
+      ],
+      "detail": "Host rejects missing income, wrong expense sign and later-trend substitution before category heading. Native ACTION_CLICK is explicitly page preparation. Reader/filter movement uses evdev shortcuts and awaited native focus events; exact ordered kernel verification is absent as described in LIMIT-01."
+    },
+    {
+      "requirement": "Exact restore of original preferences then raw/fingerprint even on failure",
+      "status": "SOURCE_CONFIRMED_WITH_PROCESS_DEATH_LIMIT",
+      "evidence": [
+        "CompactStatisticsPhase.kt188-195",
+        "TalkBackKeyboardPhase.kt542-560"
+      ],
+      "detail": "Both restore exact language/theme rows or delete only originally absent owned rows in a transaction before full final raw/fingerprint checks. Primary failures retain suppressed cleanup errors. No financial reset/delete/seed action exists in the new Compact branches."
+    },
+    {
+      "requirement": "Preserve all preexisting Compact methods and legacy survey path",
+      "status": "INDEPENDENTLY_CONFIRMED",
+      "detail": "Decoded and hash-verified union13 retained union12 source preimages. Compared ten non-audit native @Test blocks byte-for-byte after LF normalization, including all three Compact methods: all exact. Python AST comparison confirms legacy verify_statistics_reader exact. Shared auditMainPages keeps survey seed/admission/preferences behavior in explicit non-Compact branches."
+    },
+    {
+      "requirement": "Closed host admission, owned ADB, exports and result guards",
+      "status": "CONFIRMED_EXCEPT_SPEC13_P2_01",
+      "detail": "Exact AVD identity is checked before ADB operations; Compact requires18710 or explicit owned loopback server, fixed input device syntax, root emulator/debug app, actual font1/2. Optional export absence checks, run-specific paths, controller cleanup failure propagation, forced-stop refusal and optimized-Python refusal retained. Guard foreign-run binding defect above remains."
+    }
+  ],
+  "freshVerification": {
+    "hostSelfTest": {
+      "command": "python -B scripts/run_talkback_qa.py --self-test",
+      "exit": 0,
+      "stdout": "Keyboard request and Statistics reader checks passed"
+    },
+    "optimizedRefusal": {
+      "command": "python -B -O scripts/run_talkback_qa.py --self-test",
+      "exit": 1,
+      "stderr": "Run without -O: QA assertions are required"
+    },
+    "compactDefaultServerCliSelfTest": {
+      "serial": "emulator-18710",
+      "avd": "SaldoVault_CompactEntry_API36",
+      "exit": 0
+    },
+    "compactOwnedServerCliSelfTest": {
+      "serial": "127.0.0.1:18711",
+      "adbServerPort": 18712,
+      "avd": "SaldoVault_CompactEntry_API36",
+      "exit": 0
+    },
+    "selfTestCoverage": "Current self-test exercises positive fonts1/2 and negatives for AVD/serial/ownership, invalid fonts/fixture/run, shape/postings/type, date/scope/amount, restoration, mode evidence and summary order/sign; all passed. These are protocol tests, not device proof.",
+    "receiptPins": "All seven original-producer source/reference pins and both reader-union source pins match current bytes.",
+    "preservation": "All ten retained non-audit native methods match union12 preimages; legacy survey Statistics validator AST unchanged.",
+    "foreignGuardProbe": "Accepted foreign guard.runId; confirms SPEC13-P2-01.",
+    "kernelOrderProbe": "Actual count assertions accept a reversed event list; confirms LIMIT-01."
+  },
+  "notExecuted": [
+    "No ADB/device/emulator operation",
+    "No build or Kotlin compilation",
+    "No Git/staging operation",
+    "No source edit",
+    "No runtime acceptance",
+    "No original wallet mutation"
+  ],
+  "followup": "Fix and negatively test guard.runId binding, refresh source hashes/receipts, then qualify the exact APK/runtime at fonts1 and2. Keep preparation versus OS touch/keyboard and all restoration limitations explicit."
+}

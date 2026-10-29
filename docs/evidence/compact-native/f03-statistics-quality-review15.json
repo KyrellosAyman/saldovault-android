@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-29T09:29:36.510354+00:00",
+  "scope": "Narrow code-quality follow-up for the single source14 post-date IME preparation replacement. Only this new JSON authored. No broader review repeated, source edit, build, device/ADB, Git, network or runtime/controller invocation.",
+  "decision": "APPROVE_SOURCE14_IME_PREPARATION_FOR_RUNTIME_QUALIFICATION",
+  "sourceReviewOnly": true,
+  "newAcceptance": false,
+  "findings": [],
+  "blockers": [],
+  "inputs": [
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/CompactStatisticsPhase.kt",
+      "sha256": "599277566eaa048d43dd7b203390c8e3b042a1240f9b916b05d04c3d87e09cbe",
+      "bytes": 22866
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-statistics-original-producer13.kt.txt",
+      "sha256": "d3f14c9b03a1e4546b95133b4043bf8341c4d34432745f0798e118d7a9dfc9a9",
+      "bytes": 21415
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-statistics-source-pins14.json",
+      "sha256": "e98c9050afa8c845af528dd5aec6f94094289ba3b1b26e8e1cd2a8a328042afc",
+      "bytes": 52065
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-statistics-original-producer14.json",
+      "sha256": "6fd7dd51dee90c49b5f524bd33fada8453d1d951c79341eaab13a97ff5db6457",
+      "bytes": 5923
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-statistics-spec-review15.json",
+      "sha256": "d92e9423269307ebd1a91d7e86f2d3cefa1b1bcab9cd8e3e0157955c1e4c3d11",
+      "bytes": 8896
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-statistics-quality-review14.json",
+      "sha256": "693291e565be6aabd5131932b3330ccc16ba56c538aca891b89c5e5bbd698aa0",
+      "bytes": 13078
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+      "bytes": 58049
+    },
+    {
+      "path": "scripts/run_talkback_qa.py",
+      "sha256": "a8828965b3805104aea15d64ea4f719e2cbe25f4bbb6e9a84f4e41f3a11aaca9",
+      "bytes": 92955
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-statistics-native-controller13.py.txt",
+      "sha256": "27ca2184799dc2720fc84b03b3c721e9d5b21ca115bd9c6aab1b49a4af7008b2",
+      "bytes": 19258
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-statistics-native-controller14.py.txt",
+      "sha256": "602b17761fa6695554da473246d3c066c0c7c34e88270ad3976af09a61d944fe",
+      "bytes": 19258
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-statistics-native-controller14.json",
+      "sha256": "6b942a20bce385d209e80dd5c13c9fb8ded833d1a38ca99b4d32c5f824c7c6ee",
+      "bytes": 1439
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-stat-normal13.json",
+      "sha256": "5842f672f9981101c5095d708fbf0a2a13392ec8dfb2de83b2b7d38fe2ca1cf9",
+      "bytes": 528
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-stat-normal13-duration.json",
+      "sha256": "5d5b71ed08447bdd2dc658c7098cc88e245cb3923a19ece22bb4ae13a40c06cc",
+      "bytes": 77
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-stat-normal13.log",
+      "sha256": "c48e5c58bc1133a9e3260faf1625c109c4147f89c1ce21020e2fc014b7c72409",
+      "bytes": 3875
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-statistics-native13-environment-restored.json",
+      "sha256": "944b5fa60d0830dd076c97ee2134245b89aa4d48ff5531ccddeb55253bfee615",
+      "bytes": 5130
+    }
+  ],
+  "exactChangeProof": {
+    "currentSourceSha256": "599277566eaa048d43dd7b203390c8e3b042a1240f9b916b05d04c3d87e09cbe",
+    "priorArchiveSha256": "d3f14c9b03a1e4546b95133b4043bf8341c4d34432745f0798e118d7a9dfc9a9",
+    "replacingOnlyNewBlockWithExactPriorSingleLineReconstructsAllArchiveBytes": true,
+    "outsideSingleBlockByteIdentical": true,
+    "changedBlockSha256": "de9b48cdc1f5a82697499ca22b88712e171b851172d7d4a376cad2c96e26f6d4",
+    "oldAction": "Conditional shell Back plus native IME absence wait.",
+    "newAction": "Labelled Activity window InsetsController.hide(IME), three IME/navigation observations and same strict10000ms native absence wait.",
+    "order": [
+      "before-hide diagnostics and selected Statistics assertion",
+      "Activity-thread platform insetsController.hide(IME)",
+      "after-hide diagnostics and selected Statistics assertion",
+      "unchanged10000ms native IME-window absence wait",
+      "after-settled diagnostics and selected Statistics assertion",
+      "existing guarded actual OS tap of Hide filters"
+    ],
+    "sourceFreezeCount": 296,
+    "all296PhysicalSourceHashesMatchBeforeAndAfter": true
+  },
+  "qualityAssessment": {
+    "minimalReuse": "Uses existing API36 Activity window/platform IME control on Activity thread, current WindowInsets import and existing native IME reader. No dependency, generic service, product change or new abstraction.",
+    "routingHonesty": "Records platform hide as test preparation after Compose date input, explicitly not OS user navigation. Post-date preparation dispatches no Back. This is a fixture preparation correction; it does not prove the product defective or identify the original failure cause.",
+    "diagnostics": "Before/after/settled records include nullable rootWindowInsets IME visibility, actual TYPE_INPUT_METHOD window IDs/bounds/active/focused/package and selected Statistics state. Null data remains JSON null. Actual nav-stats selected assertion rejects a missing/wrong route at every point.",
+    "strictWait": "Hide is unconditional and the old strict10000ms wait for absent native IME windows is retained. Root inset visibility is diagnostic, never a substitute success condition. Missing InsetsController/scenario fails instead of falling back to navigation.",
+    "unchangedGuards": "Whole-file reconstruction proves all geometry/paint calibration, totals, original-wallet/font/scope admission, enabled/stable/48dp actual OS taps, full viewport/touch/IME guards, recreation/tab/Cancel assertions, durable raw preimage and exact transactional preference/full-wallet restoration are unchanged. The tap still refuses visible IME.",
+    "failurePaths": "New diagnostic/hide/wait errors use unchanged primary-failure and suppressed-cleanup handling. No exception is swallowed or converted into success. Existing unrelated finally IME cleanup Back remains unchanged and is outside this post-date adjustment."
+  },
+  "controller14OptionalReview": {
+    "archiveSha256": "602b17761fa6695554da473246d3c066c0c7c34e88270ad3976af09a61d944fe",
+    "onlyChangedConstantAssignments": [
+      "ARCHIVE",
+      "PINFILE",
+      "LABELS",
+      "META"
+    ],
+    "allRemainingModuleAstExact": true,
+    "allFunctionalBodiesExact": true,
+    "meaning": "Only archive/pinfile references, fresh14 labels and metadata prefix changed. No operational/ownership/timeout/parser/wallet-guard/error-handling changes; no module invocation or runtime acceptance."
+  },
+  "retainedFailure": {
+    "label": "f03-stat-normal13",
+    "nativeElapsedSeconds": 19.019,
+    "nativeSelected": 1,
+    "nativeFailed": 1,
+    "nativeAllPassed": false,
+    "failure": "Source13 line174 report-filters target missing in tap/reveal after date preparation and conditional shell Back.",
+    "controllerElapsedSeconds": 25.0,
+    "controllerSubprocessReturncode": 0,
+    "interpretation": "Native19.019s failure and25.0s controller duration are distinct. Shell returncode0 does not turn failed instrumentation into a pass. Records failure frame/restoration are retained in coordinator/spec evidence, not newly reaccepted here.",
+    "cause": "Unconfirmed. Ui Done already requests IME hiding. The replacement avoids navigation Back and adds before/after evidence; no product-fix/timing cause is inferred.",
+    "restoration": "Coordinator exact wallet/full OS restoration artifact pinned; no repeat readback or broader restoration review performed."
+  },
+  "limits": [
+    "Build14 outcome, new test APK identity and installed packages are not inspected. Coordinator must bind the finished build before runtime.",
+    "Source approval does not establish runtime IME disappearance, selected route retention, geometry, four-mode/font1/2 success or wallet/OS restoration.",
+    "Diagnostics establish preparation evidence only, not acoustic/TalkBack, actual OS Back or general keyboard acceptance.",
+    "Preserve original native13 failure and prior receipts in their exact scopes. No financial replay or broader product repair is justified."
+  ],
+  "verification": {
+    "exactSingleBlockReconstruction": true,
+    "sameStrictNativeImeAbsenceWait": true,
+    "threeSelectedTabDiagnosticPoints": true,
+    "allOtherNativeBytesExact": true,
+    "host14Unchanged": true,
+    "controllerOnlyFourConstantsChanged": true,
+    "source296BindingsMatch": true,
+    "newFindings": 0,
+    "blockers": 0,
+    "builds": 0,
+    "deviceActions": 0,
+    "gitActions": 0,
+    "sourceEdits": 0,
+    "networkActions": 0,
+    "newRuntimeAcceptance": false
+  }
+}

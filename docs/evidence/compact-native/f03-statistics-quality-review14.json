@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-29T09:16:20.668826+00:00",
+  "scope": "Independent code-quality review of immutable native Statistics source13 and final host14 correction. Only this new JSON authored. No device/ADB, build, Git, product/test/host source edit or runtime packet acceptance.",
+  "decision": "APPROVE_FOR_RUNTIME_QUALIFICATION",
+  "sourceOnly": true,
+  "newAcceptance": false,
+  "blockers": [],
+  "findings": [],
+  "pinnedInputs": {
+    "compactStatistics": {
+      "path": "app/src/androidTest/java/com/saldovault/app/CompactStatisticsPhase.kt",
+      "sha256": "d3f14c9b03a1e4546b95133b4043bf8341c4d34432745f0798e118d7a9dfc9a9",
+      "bytes": 21415
+    },
+    "talkBackNativeUnion": {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "sha256": "aab0d8fe19e8f04cbecde15946b85dc075b2207166921f3e530295af04b23dc8",
+      "bytes": 161682
+    },
+    "host14": {
+      "path": "scripts/run_talkback_qa.py",
+      "sha256": "a8828965b3805104aea15d64ea4f719e2cbe25f4bbb6e9a84f4e41f3a11aaca9",
+      "bytes": 92955
+    },
+    "host14Receipt": {
+      "path": "docs/evidence/compact-native/f03-statistics-reader-host14.json",
+      "sha256": "31f1589f4722bfa4d5bbcc60075b8d26ee4d9bbc0e83ed6f0b7d75a6821cec22",
+      "bytes": 37210
+    },
+    "originalNativeProducerReceipt": {
+      "path": "docs/evidence/compact-native/f03-statistics-original-producer13.json",
+      "sha256": "8c89f7bfb54a75464d5bbb6afcfa039bc0d12e221138f0d9bb8213b958182539",
+      "bytes": 7541
+    },
+    "readerUnionReceipt": {
+      "path": "docs/evidence/compact-native/f03-statistics-reader-union13.json",
+      "sha256": "2de76838b17e3562b601ed7852c3ce03a1f568d81a1808528f0ab09b7fe12dbe",
+      "bytes": 80247
+    },
+    "spec13": {
+      "path": "docs/evidence/compact-native/f03-statistics-spec-review13.json",
+      "sha256": "1372be0158a1157ae22947676f2fe8cba216df2ba25036d51da030f3318f2934",
+      "bytes": 13761
+    },
+    "spec14": {
+      "path": "docs/evidence/compact-native/f03-statistics-spec-review14.json",
+      "sha256": "6b841ed8ef82b704ac88029f9b38cf4c2cf70b0d5bfa862c470c6c75f2041a9f",
+      "bytes": 6097
+    },
+    "integrationFreeze": {
+      "path": "docs/evidence/compact-native/f03-statistics-integration-pins13.json",
+      "sha256": "e2644504e6c55e84bba37f648bd957360c99ccb1c1754029afedb81e51fd797f",
+      "bytes": 52508
+    },
+    "integrationFileCount": 298,
+    "all298CurrentPhysicalHashesMatchBeforeAndAfter": true,
+    "prebuildFreeze": {
+      "path": "docs/evidence/compact-native/f03-statistics-source-pins13.json",
+      "sha256": "da7258de8bf5e9bce070e28b2e021b132ade84599af179155e31fbb31c5cdb46",
+      "bytes": 52107
+    },
+    "prebuildFileCount": 296,
+    "prebuildAuthorizedMismatch": [
+      "scripts/run_talkback_qa.py"
+    ],
+    "meaning": "The prebuild source13 freeze deliberately holds host13. Its only current mismatch is reviewed host14; current integration freeze includes host14 and all298 files match. Native sources and all seven original-producer/reference pins remain exact. No installed-package read by reviewer.",
+    "productApk": {
+      "path": "app/build/outputs/apk/debug/app-x86_64-debug.apk",
+      "sha256": "1cc37c36500f74c1262ce13fbc1f2da0063055aff7428e874aad4fee46ef2b07",
+      "bytes": 180547877
+    },
+    "testApk": {
+      "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "sha256": "565ac73ad5ea3508bb1106d5780fbce9ea073545d3be116df87001eb13ae391b",
+      "bytes": 13142947
+    }
+  },
+  "nativeReview": {
+    "admission": "CompactStatisticsPhase and Compact branch of auditMainPages admit debug API36 x86_64 ranchu/goldfish and actual font1/2, offline state and denied SMS/audio/notification grants. Exact original09d fingerprint,34 accounts/2 journals/4 posting IDs/14 documents, Compact bank8750minorEGP and exact opening10000/expense1250 postings are checked before preference writes. Original expense must be inside the current home-zone month-to-today; incompatible date/fixture refuses instead of seeding.",
+    "noFinancialWrites": "Standalone native source contains no seed, post or account creation. Reader seed is explicitly only non-Compact. Compact owns only language/theme document rows and restores exact payload/updatedAt or original absence; privacy/app-lock/FX/ledger/evidence rows are not rewritten.",
+    "preimage": "Both retain full canonical original accounts,journals,raw posting IDs and documents with IDs/payload/updatedAt. Reader raw journal encoding covers current EntryRow fields; standalone additionally records rawEntry. Appearance metadata and actual font/scope are saved before any preference mutation. UTF-8 write, fd.sync, exact UTF-8 readback and parent-directory fsync use supported O_RDONLY. The existing house durability pattern is reused.",
+    "lifecycle": "Fresh Activity per appearance mode prevents saved report state leaking between modes. Standalone tests actual original bank/expense-day scope, collapsed and visible scope, Activity recreation and tab return. Date replacement/IME and scroll reveal are explicitly preparation; activation is subsequent stable guarded OS tap.",
+    "geometryAndExactText": "Standalone reuses native focused/active owned-window, insets viewport, full visual/touch containment and IME-clear checks,>=48dp touch target and settled100ms geometry. Totals use production money() for0/1250/-1250minorEGP. Exact one-line/no-ellipsis/no-paint-overflow and complete displayed geometry remain asserted. The intrinsic/full-width reconstruction has an explicit calibrated-width shortcut and retains raw layout diagnostics; it is not claimed to be arbitrary-width or pixel acceptance.",
+    "reader": "Compact keeps current16-method union and existing auditMainPages harness. It opens fresh Activity per language/theme, reads all exact summary label/amount subtrees before category heading, and expands/reaches date field/collapses via ACKed actual hardware shortcuts and awaited native focus events. ACTION_CLICK prepares Statistics tab selection and is explicitly recorded as preparation. Existing labels,roles,selected/expanded state, scoped date/amount and financial guards are not weakened.",
+    "restoreBeforeGuardAndClosure": "Standalone191 commits appearance restoration before standalone192 raw/fingerprint guard and193 framework close. Reader547 commits restoration before549-553 complete raw guard and556 close. Guard comparison covers all original accounts,journals/raw posting IDs/documents. Permission/offline/audio/actual-font invariants are rechecked; final automation flags are restored.",
+    "failurePaths": "Native primary Throwable is rethrown; diagnostic or cleanup failures are suppressed on it. If no primary, failed cleanup becomes failure. Independent cleanup attempts ensure a guard/export failure does not prevent scenario/automation cleanup. Fresh file/directory checks refuse overwrite. No automatic financial restore, force-stop, destructive seed or replay is added.",
+    "minimalReuse": "Uses existing ReportsPage/FinancialReports/money/ActivityScenario/native screenshot and reader request helpers. Existing bounded kernel verifier is reused for the host fix. No production change, dependency, generic service or new financial abstraction is justified."
+  },
+  "closedSpec13Gaps": [
+    {
+      "id": "SPEC13-P2-01",
+      "issue": "Missing/foreign Compact guard.runId could pass despite valid preimage run identity.",
+      "fix": "verify_compact_statistics_reader requires guard.get(\"runId\")==run_id before accepting restoration/raw-wallet data, with exact message Compact Statistics guard run identity mismatch.",
+      "freshIndependentProof": "Constructed valid protocol samples from pinned original09d reference, with four synthetic reader rows at fonts1 and2. Prior host13 accepts both missing and foreign guard IDs; exact host14 rejects each for the expected run-ID assertion, rather than a malformed fixture or unrelated predicate.",
+      "missingCause": "Compact Statistics guard run identity mismatch",
+      "foreignCause": "Compact Statistics guard run identity mismatch",
+      "closed": true
+    },
+    {
+      "id": "LIMIT-01",
+      "issue": "Count-only legacy kernel checks do not establish exact ordering for Compact Statistics.",
+      "fix": "Actual main Compact Statistics conditional calls unchanged rates_kernel_valid(kernel,events,run_id); legacy accessibility paths retain prior count checks.",
+      "freshIndependentProof": "Built three valid CTRL+ALT/ALT shortcuts and swapped RIGHT/ENTER names while retaining the complete sorted kernel-line multiset and counts. Valid stream passes; reordered stream fails the actual extracted Compact conditional with exact Ordered Statistics hardware/kernel sequence mismatch. The same conditional skips when compact_statistics=False, preserving legacy branch behavior.",
+      "exactCause": "Ordered Statistics hardware/kernel sequence mismatch",
+      "closed": true
+    }
+  ],
+  "hostDiffReview": {
+    "source13PreimageSha256": "60746c7e1b41ba7b40170ecb52c78aacbeb4cfa827f4b00b334544b52f817da0",
+    "source13CompressedPreimageVerified": true,
+    "changedTopLevelFunctions": [
+      "verify_compact_statistics_reader",
+      "main"
+    ],
+    "otherTopLevelFunctionAstsExact": true,
+    "ratesKernelHelperUnchanged": true,
+    "legacyStatisticsValidatorUnchanged": true,
+    "optionalFileAdbHelperUnchanged": true,
+    "currentMainNoKeyLocalOrCell": true,
+    "scope": "Only strict Compact run-ID assertion, exact Compact conditional kernel check and their negative selftests changed. Legacy method mappings, fixture/AVD/server/serial admission, optional-file cat/ls handling, key release, ACK/cleanup/timeout/optimized guards and prior result validation are preserved. Kernel text is read once then fed to unchanged legacy counts.",
+    "errorHandling": "Assertion failures refuse evidence; no permissive fallback or catch converting these two defects into a pass."
+  },
+  "freshVerification": {
+    "hostSelfTest": {
+      "command": "python -B scripts/run_talkback_qa.py --self-test",
+      "exit": 0,
+      "stdout": "Keyboard request and Statistics reader checks passed"
+    },
+    "optimizedRefusal": {
+      "command": "python -B -O scripts/run_talkback_qa.py --self-test",
+      "exit": 1,
+      "message": "Run without -O: QA assertions are required"
+    },
+    "independentGuardProbes": {
+      "validFonts": [
+        1,
+        2
+      ],
+      "missingAndForeignAcceptedByOld13": true,
+      "missingAndForeignRejectedBy14ExactCause": true,
+      "originalReferenceUsed": "docs/evidence/compact-native/audit-context17-normal/context/before.json",
+      "rowsAreSyntheticProtocolOnly": true
+    },
+    "independentKernelProbe": {
+      "validExactOrderAccepted": true,
+      "reorderedSameMultisetRejectedByActualCompactConditional": true,
+      "legacyConditionalFalseUnchanged": true
+    },
+    "sourceIdentity": "Both immutable native hashes, all seven original-producer pins, current298-input integration freeze and product/test APK file hashes freshly verified. Prebuild296 snapshot is retained with only authorized host14 mismatch.",
+    "notPerformed": "No Kotlin compilation, device action, installed-APK read, native runtime, OS input, visual acceptance or acoustic verification."
+  },
+  "limits": [
+    "Approval permits coordinator runtime qualification of exact pinned sources/APKs; it does not establish native pass, wallet/OS restoration or product design acceptance.",
+    "fd.sync/readback/directory fsync exist in source; no process-death/interruption recovery is newly executed. Private preimages are not a guarantee that arbitrary killed-process metadata is automatically recovered.",
+    "Standalone dialog cancellation asserts focused owned native Activity window and records opener semantic focus; it does not promise exact TalkBack opener focus there. Reader traces record native bounds/content; full geometry/paint proof belongs to the independent standalone runtime/original screenshots.",
+    "Final raw guards run after preference restoration and before framework closure. Independent cold/native post-readback remains necessary to qualify any teardown or asynchronous post-closure effects.",
+    "Four modes per actual font are source-defined; both purposeful native invocations and complete current packets are required for normal/enlarged acceptance. No speech/acoustic claim or owner-survey fixture substitution.",
+    "All earlier failures and receipts retain their original source/runtime scopes; spec/fix receipts support provenance, not standalone evidence of actual runtime success."
+  ],
+  "verification": {
+    "nativeSourcesImmutable": true,
+    "host14SpecFixesIndependentlyVerified": true,
+    "current298InputsExact": true,
+    "originalProducer7PinsExact": true,
+    "newFindings": 0,
+    "blockers": 0,
+    "buildsByReviewer": 0,
+    "deviceActions": 0,
+    "gitActions": 0,
+    "sourceEdits": 0,
+    "networkActions": 0,
+    "onlyNewEvidenceFileAuthored": true,
+    "newRuntimeAcceptance": false
+  }
+}
