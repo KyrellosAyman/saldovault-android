@@ -50,12 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-29T11:27:51+03:00",
+  "updatedAt": "2026-10-29T12:12:31+03:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "F17 budgets: scope, rollover and charts verified; native design journeys active",
   "currentTicket": "UX-F17",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "UX-01.1–.3 verified in declared scopes: Statistics acceptance53, inventory54 and shared-component review55. UX-01.4 is blocked on17 incoming feature-design acceptances and the whole-screen matrix; assessment56 names every owner. Current Statistics passes native/OS normal and200%,four actual TalkBack modes/268 shortcuts,exact wallet/device restoration and clean runtime52.226 fresh production JVM tests pass;native-only final50 reuses unchanged production results with fresh lint0errors21warnings. Historical failures remain retained; no whole UX-01 or release completion.",
     "F03 complete in declared emulator scope: all five tickets verified. Current native2437/7 (60 compact200 views,180 landscape real-IME records), four-mode enlarged actual More232/Rates245,226 fresh JVM,lint0errors21warnings and both-ABI unsigned consumer packaging pass. Exact full wallet/device restored. Earlier all-body/nested/font evidence retains its actual build scope; physical/acoustic/signing/minified runtime and independent release gates stay open. UX-01 returns to the prior main selection.",
     "F15 complete in declared scope: all seven tickets verified, including unchanged historical FX-03A. Final23 passes226 JVM,74 selected native,5 normal and5 enlarged UI cases,8 actual TalkBack modes/78 keyboard shortcuts, constrained offline workers and live primary/fallback recovery. Exact financial state restored. Physical ARM, minified runtime and final-release gates remain open. UX-01 retains the prior selection.",
     "F14 actionable work finished: six scoped tickets verified; QA-08R1 blocked because its original failing state is unavailable. Current native matrices, eight actual TalkBack modes/428 exact shortcuts, OS Save/cold exact-wallet readback,222 JVM scope and lint0errors18warnings pass. UX-01 retains the prior main selection; no whole-feature or release completion claim.",
@@ -1292,33 +1293,65 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/ux01-editors/accounts-visual399.json",
             "docs/evidence/ux01-editors/accounts-static387.json",
             "docs/evidence/ux01-editors/accounts-postflight398b.json",
-            ".maestro/ux01-accounts-design.yaml"
+            ".maestro/ux01-accounts-design.yaml",
+            "docs/evidence/ux01-audit/draft-import01.json",
+            "docs/evidence/ux01-audit/original-statistics-draft01.patch",
+            "docs/evidence/ux01-audit/statistics13/result.json",
+            "docs/evidence/ux01-audit/stats-green20/result.json",
+            "docs/evidence/ux01-audit/stats-green22/result.json",
+            "docs/evidence/ux01-audit/os25-teardown-recovery.json",
+            "docs/evidence/ux01-audit/stats-restore34/result.json",
+            "docs/evidence/ux01-audit/stats-os35/result.json",
+            "docs/evidence/ux01-audit/stats-restore36/result.json",
+            "docs/evidence/ux01-audit/stats-os37/result.json",
+            "docs/evidence/ux01-audit/reader40/result.json",
+            "docs/evidence/ux01-audit/statistics-acceptance53.json",
+            "docs/UX01_NATIVE_INVENTORY.md",
+            "docs/evidence/ux01-audit/inventory54.json",
+            "docs/evidence/ux01-audit/inventory-validation54.json",
+            "docs/UX01_SHARED_REVIEW.md",
+            "docs/evidence/ux01-audit/shared-review55.json",
+            "docs/UX01_CLOSURE_GATES.md",
+            "docs/evidence/ux01-audit/closure56.json"
           ],
-          "note": "UX-E27 Statistics remains unfinished. Candidate418 native419/420 and normal Maestro421 pass their bounded checks. Enlarged422 records a system_server watchdog; retry429 loses the emulator connection. Clean enlarged-runtime acceptance and cause remain unresolved, including earlier306 ANR. Accounts E26 keeps its exact387/389 acceptance399. The 26 October register review adds a design pass for every feature; it creates no new native acceptance. Work stops after the requested register review.",
+          "note": "UX-01.1–.3 verified in declared scopes: Statistics acceptance53, inventory54 and shared-component review55. UX-01.4 is blocked on17 incoming feature-design acceptances and the whole-screen matrix; assessment56 names every owner. Current Statistics passes native/OS normal and200%,four actual TalkBack modes/268 shortcuts,exact wallet/device restoration and clean runtime52.226 fresh production JVM tests pass;native-only final50 reuses unchanged production results with fresh lint0errors21warnings. Historical failures remain retained; no whole UX-01 or release completion.",
           "steps": [
             {
               "id": "UX-01.1",
-              "status": "queued",
+              "status": "verified",
               "check": "UX-E27: finish Statistics interrupted 200% journey and independent runtime postflight; retain watchdog failures",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/ux01-audit/statistics-acceptance53.json",
+                "docs/UX01_STATISTICS_DESIGN.md"
+              ]
             },
             {
               "id": "UX-01.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Inventory every native route/dialog and assign it to its feature's design ticket; record missing states",
-              "evidence": []
+              "evidence": [
+                "docs/UX01_NATIVE_INVENTORY.md",
+                "docs/evidence/ux01-audit/inventory54.json",
+                "docs/evidence/ux01-audit/inventory-validation54.json"
+              ]
             },
             {
               "id": "UX-01.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Review shared typography, spacing, navigation and editor components against the design contract; fix one demonstrated defect at a time",
-              "evidence": []
+              "evidence": [
+                "docs/UX01_SHARED_REVIEW.md",
+                "docs/evidence/ux01-audit/shared-review55.json"
+              ]
             },
             {
               "id": "UX-01.4",
-              "status": "queued",
+              "status": "blocked",
               "check": "Close the whole-screen audit only after each feature design ticket and the language/accessibility matrix have current evidence",
-              "evidence": []
+              "evidence": [
+                "docs/UX01_CLOSURE_GATES.md",
+                "docs/evidence/ux01-audit/closure56.json"
+              ]
             }
           ]
         },

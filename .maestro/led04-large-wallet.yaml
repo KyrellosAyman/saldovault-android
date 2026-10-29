@@ -29,7 +29,10 @@ name: Large-wallet search navigation reports and one visible purchase
     visible: Income & spending
     timeout: 90000
 - scrollUntilVisible:
-    element: 'Expenses after refunds · [\u2066-\u2069]*900 EGP[\u2066-\u2069]*'
+    element:
+      text: '^[\u2066-\u2069]*900 EGP[\u2066-\u2069]*$'
+      below: 'Income'
+      above: 'Income less expenses'
     direction: DOWN
     timeout: 90000
 - takeScreenshot: ${ARTIFACT_DIR}/en-large-report

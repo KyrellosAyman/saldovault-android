@@ -21,6 +21,7 @@ KEYS = {21: 105, 22: 106, 66: 28}
 METHODS = {
     "budgets": "budgetsSummarySourceAndBackUseActualTalkBackKeyboardInFourModes",
     "accessibility-rates": "ratesBodyAndBackUseActualReaderInFourModes",
+    "accessibility-statistics": "statisticsBodyAndFiltersUseActualReaderInFourModes",
     "fx": "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes",
     "categories": "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
     "languages": "mixedRecordsAmountsAndChartUseActualTalkBackOrder",
@@ -34,6 +35,20 @@ METHODS = {
     "accessibility-secondary-dialogs": "secondaryDialogReaderFocusReturnsInFourModes",
 }
 ADB_ENV = None
+
+
+def verify_statistics_reader(result):
+    assert len(result)==4 and {(r["language"],r["theme"]) for r in result}=={(language,theme) for language in ("en","ar") for theme in ("dark","light")}
+    for mode in result:
+        assert mode["keyboardRoutes"]==1 and not mode["pages"] and not mode["dialogs"] and len(mode["primaryPages"])==1
+        page=mode["primaryPages"][0]
+        assert page["page"]=="Statistics" and page["selectedTabObserved"] and page["filterKeyboardRoundtrip"]
+        labels=("الدخل","المصروفات بعد الاستردادات","الدخل ناقص المصروفات") if mode["language"]=="ar" else ("Income","Expenses after refunds","Income less expenses")
+        trace=[re.sub("[\u2066-\u2069]","",node["content"]) for node in page["readerTrace"]]
+        heading="المصروفات حسب الفئة" if mode["language"]=="ar" else "Spending by category"
+        trace=trace[:next(i for i,node in enumerate(trace) if node.strip()==heading)]
+        for label,amount in zip(labels,("0 EGP","35 EGP","-35 EGP")):
+            assert any(label in node and re.search(r"(?<![\d.\-])"+re.escape(amount)+r"(?![\d.])",node) for node in trace), (mode["language"],mode["theme"],label,amount)
 
 
 def qa_serial(serial):
@@ -159,7 +174,7 @@ def main():
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--serial")
     parser.add_argument("--adb-server-port", type=int, help="Already-started owned localhost server; never starts or stops a server")
-    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_Accessibility_API36", "SaldoVault_Categories_API36", "SaldoVault_FX_API36_20261028", "SaldoVault_Budgets_API36_20261029"])
+    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_Accessibility_API36", "SaldoVault_Categories_API36", "SaldoVault_FX_API36_20261028", "SaldoVault_Budgets_API36_20261029", "SaldoVault_UX01_Audit_API36"])
     parser.add_argument("--phase", choices=METHODS, default="settings")
     args = parser.parse_args()
     SERIAL = args.serial if args.serial is not None else ("emulator-18586" if args.phase == "accounts" else SERIAL)
@@ -311,7 +326,25 @@ def main():
             else:
                 raise AssertionError("Ctrl shortcut primary failure lost")
         assert calls == [(29, 1), (105, 0), (56, 0), (29, 0)]
-        print("Keyboard request checks passed")
+        reader=[]
+        for language in ("en","ar"):
+            labels=("الدخل","المصروفات بعد الاستردادات","الدخل ناقص المصروفات") if language=="ar" else ("Income","Expenses after refunds","Income less expenses")
+            for theme in ("dark","light"):
+                reader.append({"language":language,"theme":theme,"keyboardRoutes":1,"pages":[],"dialogs":[],"primaryPages":[{"page":"Statistics","selectedTabObserved":True,"filterKeyboardRoundtrip":True,"readerTrace":[{"content":label+"\n\u2066"+amount+"\u2069"}for label,amount in zip(labels,("0 EGP","35 EGP","-35 EGP"))]+[{"content":"المصروفات حسب الفئة" if language=="ar" else "Spending by category"}]}]})
+        verify_statistics_reader(reader)
+        invalid=json.loads(json.dumps(reader));invalid[0]["primaryPages"][0]["readerTrace"]=[{"content":name}for name in ("Statistics","Records","Statistics","Accounts","More","Spending by category")]
+        try:verify_statistics_reader(invalid)
+        except AssertionError as failure:assert failure.args[0]==('en','dark','Income','0 EGP')
+        else:raise AssertionError("Statistics reader accepted missing summary content")
+        invalid=json.loads(json.dumps(reader));invalid[0]["primaryPages"][0]["readerTrace"][1]["content"]="Expenses after refunds\n-35 EGP"
+        try:verify_statistics_reader(invalid)
+        except AssertionError as failure:assert failure.args[0]==('en','dark','Expenses after refunds','35 EGP')
+        else:raise AssertionError("Statistics reader accepted the wrong expense sign")
+        invalid=json.loads(json.dumps(reader));rows=invalid[0]["primaryPages"][0]["readerTrace"];rows.append(rows.pop(0))
+        try:verify_statistics_reader(invalid)
+        except AssertionError:pass
+        else:raise AssertionError("Statistics reader substituted a later income row for the summary")
+        print("Keyboard request and Statistics reader checks passed")
         return
     if args.output_dir is None:
         parser.error("--output-dir is required")
@@ -321,7 +354,7 @@ def main():
     package = adb("shell", "dumpsys", "package", PACKAGE)
     verify_device(hardware, uid, input_name, package)
     # Shared-host evdev latency is measured separately from each native 45s acknowledgement guard.
-    limit = 720 if args.phase == "budgets" else 3600 if args.phase == "accessibility" else 1800 if args.phase == "accessibility-secondary-dialogs" else 480 if args.phase in ("credit", "first-launch", "languages", "categories", "accessibility-focus", "accessibility-dialogs", "accessibility-rates", "budgets") else 300
+    limit = 720 if args.phase == "budgets" else 3600 if args.phase == "accessibility" else 1800 if args.phase == "accessibility-secondary-dialogs" else 480 if args.phase in ("credit", "first-launch", "languages", "categories", "accessibility-focus", "accessibility-dialogs", "accessibility-rates", "accessibility-statistics") else 300
     args.output_dir.mkdir(parents=True, exist_ok=False)
     (args.output_dir / "identity.json").write_text(json.dumps({"serial": SERIAL, "avd": AVD,
         "serverSocket": ADB_ENV.get("ADB_SERVER_SOCKET"), "phase": args.phase, "limitSeconds": limit, "hardware": hardware.decode().strip(),
@@ -383,7 +416,7 @@ def main():
             attempt(cleanup_errors, "write keyboard", lambda:
                 (args.output_dir / "keyboard.json").write_text(json.dumps({"runId": run_id,
                     "device": DEVICE, "events": events}, indent=2) + "\n", encoding="utf-8"))
-            for suffix in ("result", "focus", "failure", "focus-timeout", "events", "preimage", "guard", "wallet", "search-directions"):
+            for suffix in ("result", "focus", "failure", "focus-timeout", "events", "preimage", "guard", "wallet", "search-directions", "statistics"):
                 raw = attempt(cleanup_errors, f"read {suffix}", lambda: adb("exec-out", "run-as", PACKAGE,
                     "cat", f"files/qa03-{run_id}-{suffix}.json", missing_ok=True))
                 if not raw:
@@ -424,18 +457,20 @@ def main():
     assert {(r["language"], r["theme"]) for r in result} == {
         (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
     if args.phase.startswith("accessibility"):
-        assert len(screenshots)=={"accessibility-rates":4,"accessibility":44,"accessibility-focus":8,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
+        assert len(screenshots)=={"accessibility-statistics":0,"accessibility-rates":4,"accessibility":44,"accessibility-focus":8,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
         assert all((args.output_dir/name).read_bytes().startswith(b"\x89PNG\r\n\x1a\n") for name in screenshots)
         guard=json.loads((args.output_dir / "guard.json").read_text(encoding="utf-8"))
         assert guard["before"] == guard["after"] and guard["walletUnchanged"]
         assert json.loads((args.output_dir / "events.json").read_text(encoding="utf-8"))["dropped"] == 0
-        routes={"accessibility-rates":1,"accessibility":15,"accessibility-focus":2,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
-        pages={"accessibility-rates":1,"accessibility":11,"accessibility-focus":2,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
+        routes={"accessibility-statistics":1,"accessibility-rates":1,"accessibility":15,"accessibility-focus":2,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
+        pages={"accessibility-statistics":0,"accessibility-rates":1,"accessibility":11,"accessibility-focus":2,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
         assert len(result) == 4 and all(r["keyboardRoutes"] == routes
                                       and len(r["pages"]) == pages
                                       and all(p["focusReturnedToOpener"] for p in r["pages"]) for r in result)
         if args.phase=="accessibility-rates":
             assert all(not r["primaryPages"] and not r["dialogs"] and all(p["page"]=="Currencies & rates" and len(p["readerTrace"])>3 for p in r["pages"]) for r in result)
+        if args.phase=="accessibility-statistics":
+            verify_statistics_reader(result)
         if args.phase=="accessibility":
             assert all(len(r["primaryPages"])==4 and {p["page"] for p in r["primaryPages"]}=={
                 "Records","Statistics","Accounts","More"} and all(len(p["readerTrace"])>3
@@ -456,7 +491,7 @@ def main():
         assert sum("KEY_LEFTALT" in line and "DOWN" in line for line in kernel_lines) == len(events)
         assert sum("KEY_LEFTALT" in line and "UP" in line for line in kernel_lines) >= len(events)
         assert sum("KEY_LEFTCTRL" in line and "DOWN" in line for line in kernel_lines) == sum(e.get("control", False) for e in events)
-        print("TalkBack secondary-dialog focus return passed in all four modes" if args.phase=="accessibility-secondary-dialogs" else "TalkBack nested-dialog focus return passed in all four modes" if args.phase=="accessibility-dialogs" else "TalkBack More-link focus return passed in all four modes" if args.phase == "accessibility-focus"
+        print("TalkBack Statistics body and filter keyboard checks passed in all four modes" if args.phase=="accessibility-statistics" else "TalkBack secondary-dialog focus return passed in all four modes" if args.phase=="accessibility-secondary-dialogs" else "TalkBack nested-dialog focus return passed in all four modes" if args.phase=="accessibility-dialogs" else "TalkBack More-link focus return passed in all four modes" if args.phase == "accessibility-focus"
               else "TalkBack keyboard main-page routes passed in all four modes")
         return
     if args.phase == "budgets":
