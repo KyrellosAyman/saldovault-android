@@ -67,3 +67,55 @@ configuration-first hierarchy and missing direct entry drill-down remain open.
 See persistence-02-summary.json, domain-ui-{normal,large}-09-summary.json,
 domain-ui-09-test-sha256.txt and originals-domain-ui09-manifest.json under
 evidence/f17-budgets. Production APK identity remains clean-hoist-06-apks.json.
+
+## BUD-02
+
+FinancialReports.matchingEntries shares the total's exact date/account/category
+posting scope. Monthly and cumulative-day lists retain refunds, reversals, split
+postings and missing-rate records; the total rounds once after historical-rate
+aggregation. Cards retain native account amounts, with an explicit explanation.
+Existing transaction details supplies the source view. No schema or dependency
+was added.
+
+The budget dialog now puts period, net spending and remaining/overspend before
+configuration. The category accent is adjusted against the actual dialog surface
+for chart marks; text keeps the house contrast. Solid actual and dashed allowance
+have numeric allowance/range/zero labels. Incomplete days break the actual line,
+suppress complete remaining and retain source entries with a partial-total notice.
+The daily disclosure stays expanded on Back, alongside month and both scroll
+positions. Target/scope configuration remains available in the native disclosure.
+
+Diagnostic15 proved disposal of the budget owner after opening an entry, before
+entry dismissal and without budget dismissal. Root-owner, key and StateHolder
+experiments did not solve both transitions. Unconditional configuration/inset
+reads before the existing shortIme predicate correct the observed call-structure
+problem. Minimal21 restores the original local modal owner, passes all four modes
+and shows no disposal between entry opening/closing. The exact compiler/runtime
+mechanism is not established. All probes and lifecycle workarounds are removed.
+
+Production24 / test24 passes4/4 normal and4/4 at200%, each covering EN/AR dark/light.
+Assertions include exact1250EGP/250EGP, long category labels, zero/negative totals,
+remaining, missing FX, archive, valid error/retry/recovery, nondefault month and
+nonzero matching-list/daily-overview scroll restoration within1px. Eight full
+wallet fingerprints restore exactly. Test25 adds missing-rate plot/day/list
+checks,1/1 normal and1/1 large across four modes, retaining original25EUR.
+Persistence24 passes5/5; the unchanged original30s1250EGP oracle passes1/1 in a
+3.956s method. Cards use Spent, leaving the original Net spending oracle specific
+to the dialog. Core162 passes at21 with unchanged inputs22; app65 passes22 and
+again24. Lint24 has0errors/22warnings.
+
+Shared normal-layout regression25 passes3/3. Compact1000x600/200% passes category
+validation and keyboard editor Cancel,2/3 initially; backup keyboard preflight
+assumed its recovery field was initially visible. Test26 adds only the supported
+setup scroll, then passes1/1 with unchanged native keyboard/navigation/action
+geometry assertions. Device size, font and hardware-keyboard IME settings restore
+exactly. Four independent native accessibility wallet guards remain unchanged.
+
+Selected actual large originals reviewed: English dark and Arabic light plots,
+Arabic dark zero baseline, English light restored scrolled entries, Arabic light
+missing-rate gap and English dark partial-source list. Earlier before-design
+originals remain under ui-before-normal-04/ui-before-large-04. Do not count
+intermediate failed runs or all exported files as independent accepted cases.
+See evidence/f17-budgets/BUD02-acceptance.json and pinned manifests/identities.
+Actual TalkBack/keyboard and physical budget create/edit/cancel journeys belong
+to UX-F17 and remain open; these results do not establish a final release.
