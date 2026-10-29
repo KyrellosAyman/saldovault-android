@@ -1,0 +1,1362 @@
+{
+  "schemaVersion": 1,
+  "preparationOnly": true,
+  "ticket": "UX-F11",
+  "at": "2026-10-29T07:43:28.104080+00:00",
+  "newAcceptance": false,
+  "statusChanged": false,
+  "preparationComplete": true,
+  "scope": "Read-only F11 design preparation following F13/F18/F19 pattern. Only this JSON authored; no implementation/source/build/device/Git/chat/network action. Root owns source07/294-input freeze and native qualification.",
+  "canonical": {
+    "feature": {
+      "id": "F11",
+      "name": "Bundled compact offline speech",
+      "implementation": "Integrated experimental hybrid",
+      "code": "app/build.gradle.kts",
+      "summary": "Free pinned local weights and native runtimes, below the delivered APK size gate and with no recognition download.",
+      "tickets": [
+        {
+          "id": "QA-04C7",
+          "title": "Integrate the measured bundled hybrid",
+          "status": "verified",
+          "scope": "Development 17 bounded integration and diagnostics",
+          "accept": [
+            "Bundle Base Q5_1 plus Streaming Tiny Arabic; verify all payload hashes, exact native runtime ownership and offline inference.",
+            "Keep APKs below 150 MB, preserve English control and require draft review."
+          ],
+          "note": "Mixed/read-Arabic diagnostic edits improved to 58/98 and 11/69; English was 0/22. This is not held-out financial accuracy.",
+          "evidence": [
+            "docs/QA04_HYBRID_BUNDLED.md",
+            "docs/DEV17_VALIDATION.md"
+          ]
+        },
+        {
+          "id": "MODEL-01",
+          "title": "Verify final APK payload, readiness and no downloads",
+          "status": "review",
+          "accept": [
+            "Verify checksum/size/license pins, each ABI and real native inference on the final candidate.",
+            "The first voice screen has no hidden download/paid fallback and does not claim readiness after a build alone."
+          ],
+          "steps": [
+            {
+              "id": "MODEL-01.1",
+              "status": "queued",
+              "check": "Inspect exact final per-ABI model size/hash/license pins and total APK below 150000000 bytes",
+              "evidence": []
+            },
+            {
+              "id": "MODEL-01.2",
+              "status": "queued",
+              "check": "Launch offline from a fresh install and perform real native inference for both languages",
+              "evidence": []
+            },
+            {
+              "id": "MODEL-01.3",
+              "status": "queued",
+              "check": "Corrupt/fail readiness in an isolated fixture; show recoverable status without runtime download or paid fallback",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "MODEL-02",
+          "title": "Verify supported GPU and CPU fallback paths",
+          "status": "review",
+          "accept": [
+            "Require actual native graph/inference receipts, repeated reopen and safe unsupported-GPU fallback.",
+            "Report quality and latency separately; keep Arabic CPU when its pinned runtime has no supported GPU backend."
+          ],
+          "steps": [
+            {
+              "id": "MODEL-02.1",
+              "status": "queued",
+              "check": "Run pinned CPU baseline and a supported GPU path with identical clips and backend receipts",
+              "evidence": []
+            },
+            {
+              "id": "MODEL-02.2",
+              "status": "queued",
+              "check": "Repeat open/close/cancel and unsupported-GPU fallback; preserve output correctness",
+              "evidence": []
+            },
+            {
+              "id": "MODEL-02.3",
+              "status": "queued",
+              "check": "Record actual latency/memory per backend; retain Arabic CPU unless its runtime supports verified GPU inference",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "MODEL-03",
+          "title": "Qualify ARM64, low-memory and 16KB execution",
+          "status": "blocked",
+          "accept": [
+            "Execute both recognition paths on representative ARM64/low-end hardware and a real 16KB-page OS.",
+            "Check memory, repeated open/close, cancellation, thermal and output correctness; packaging alignment alone is insufficient."
+          ],
+          "note": "ARM64 is BUILD-ONLY. Current emulator-only scope cannot establish hardware acceptance.",
+          "steps": [
+            {
+              "id": "MODEL-03.1",
+              "status": "queued",
+              "check": "Prepare authorized representative ARM64/low-memory and actual 16KB-kernel targets",
+              "evidence": []
+            },
+            {
+              "id": "MODEL-03.2",
+              "status": "queued",
+              "check": "Execute both recognizers with repeat open/close/cancel and output correctness controls",
+              "evidence": []
+            },
+            {
+              "id": "MODEL-03.3",
+              "status": "queued",
+              "check": "Measure memory/thermal behavior; keep this blocked while only x86/4KB emulators are available",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "UX-F11",
+          "title": "Refine bundled compact offline speech UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Replace model jargon with concise availability and recording guidance; no download controls for bundled assets.",
+            "Show a useful failure/retry state; disclose CPU/GPU diagnostics only in an optional detail view.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F11.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F11.2",
+              "status": "queued",
+              "check": "Replace model jargon with concise availability and recording guidance; no download controls for bundled assets. Show a useful failure/retry state; disclose CPU/GPU diagnostics only in an optional detail view. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F11.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+        }
+      ],
+      "simplify": "Make bundled speech usable without a download wizard.",
+      "designTicket": "UX-F11",
+      "roadmap": {
+        "lane": "capture",
+        "requires": [],
+        "reason": "Bundled model inspection and native readiness have no cloud or finance dependency.",
+        "parallel": "Audit payload/license pins and backend support while financial fixtures are prepared."
+      }
+    },
+    "UXCriteria": [
+      "Replace model jargon with concise availability and recording guidance; no download controls for bundled assets.",
+      "Show a useful failure/retry state; disclose CPU/GPU diagnostics only in an optional detail view.",
+      "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+    ],
+    "UXSteps": [
+      {
+        "id": "UX-F11.1",
+        "status": "queued",
+        "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+        "evidence": []
+      },
+      {
+        "id": "UX-F11.2",
+        "status": "queued",
+        "check": "Replace model jargon with concise availability and recording guidance; no download controls for bundled assets. Show a useful failure/retry state; disclose CPU/GPU diagnostics only in an optional detail view. Change one surface at a time using existing native components.",
+        "evidence": []
+      },
+      {
+        "id": "UX-F11.3",
+        "status": "queued",
+        "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+        "evidence": []
+      }
+    ],
+    "currentUXAnchor": {
+      "path": "features_progress.html",
+      "line": 4661,
+      "anchor": "\"id\": \"UX-F11\""
+    },
+    "approvedPDFReferences": [
+      {
+        "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+        "pageOneBased": 4,
+        "heading": "03 / PAGES",
+        "anchors": [
+          "Timer, recording state, transcript",
+          "Start/Pause/Resume/Stop"
+        ],
+        "interpretation": "Real state and actions, no fabricated completion."
+      },
+      {
+        "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+        "pageOneBased": 13,
+        "heading": "12 / VOICE CAPTURE",
+        "anchors": [
+          "Never silently restart recording after reboot",
+          "show the backlog"
+        ],
+        "interpretation": "Durable local chunks, visible user-started recording and truthful recovery/backlog."
+      },
+      {
+        "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+        "pageOneBased": 14,
+        "heading": "13 / LANGUAGE INTELLIGENCE",
+        "anchors": [
+          "Interface locale never forces the speech language",
+          "Within-sentence Egyptian Arabic/English remains a"
+        ],
+        "interpretation": "Interface language does not select recognition language; acoustic quality is separate."
+      },
+      {
+        "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+        "pageOneBased": 15,
+        "heading": "14 / PERFORMANCE",
+        "anchors": [
+          "proposed acceptance targets, not measured results",
+          "Never show a fake completed transcript"
+        ],
+        "interpretation": "Progress must be measurable; targets are not current measurements."
+      },
+      {
+        "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+        "pageOneBased": 19,
+        "heading": "18 / UI STATES AND ARABIC",
+        "anchors": [
+          "Inline explanation, Settings shortcut and manual/paste alternative",
+          "Cancel for long jobs"
+        ],
+        "interpretation": "Actionable denied/error/loading/cancel guidance and complete accessible localization."
+      },
+      {
+        "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+        "pageOneBased": 29,
+        "heading": "A4 / API AND COST BOUNDARIES",
+        "anchors": [
+          "In-process Kotlin/JNI only",
+          "No hidden paid path"
+        ],
+        "interpretation": "No hosted speech endpoint or metered failover; later bundled-only instruction excludes runtime downloads."
+      }
+    ],
+    "sharedNativeAcceptance": [
+      "Use the existing bundled fonts and licensed icons. Keep black/gold and a distinct light palette, aligned money, compact rows, one clear primary action and advanced options behind disclosure. Avoid decorative gradients, glass blur, repeated cards, oversized pills and redundant headings.",
+      "Capture before/after originals from the native APK for each changed surface in English/Arabic, dark/light and normal/200% fonts; include 140%, compact width, landscape and the keyboard where layout risk warrants it. Never disable scaling or shrink text to pass.",
+      "Verify 48dp actions, text contrast at least 4.5:1 (3:1 for genuinely large text), meaningful control/graph contrast, RTL numeric ordering, long labels and selected/disabled/error states. Retain precise measurements where claiming compliance.",
+      "Run actual TalkBack and keyboard navigation for changed controls: names, role, state, focus order, announcements, Back/dismiss and focus return. A semantic selector or screenshot alone does not prove accessibility.",
+      "Exercise the normal journey plus applicable empty/loading/denied/offline/error/cancel/retry states using Maestro and native assertions. Check persisted amounts and source evidence independently; inspect crash/ANR logs rather than accepting exit zero.",
+      "Keep the change only when a recorded defect is removed, hierarchy is clearer in original screenshots or actions/typing are measurably reduced, with no correctness/accessibility regression. A justified no-change review is valid; cosmetic churn is not required."
+    ],
+    "scopeClarification": "Subsequent bundled-only constraints override optional PDF model downloads. UI availability/recovery is distinct from MODEL-01/02/03 payload/backend/hardware and F12 acoustic/financial accuracy gates. Do not create a QA/GPU settings screen, downloader or model selector."
+  },
+  "ownership": {
+    "scope": "Immediate local worktree directory names and F11 tracker rows only; no Git command or chat inspection/message.",
+    "localRecords": [
+      {
+        "worktree": "accessibility-themes-typography",
+        "registerUpdatedAt": "2026-10-28T17:43:08.198123+00:00",
+        "registerSha256": "bd0fb663b58e5827061aa969cfd1cff9ea97f9d0a5b98e153ab44e2760bebf95",
+        "tickets": [
+          {
+            "id": "QA-04C7",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-03",
+            "status": "blocked",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F11",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "accounts-instruments-liabilities",
+        "registerUpdatedAt": "2026-10-27T14:48:39+03:00",
+        "registerSha256": "029087d3eb229e703d4d9ecebb593dfb818070d255ff923c16af69d992516cf4",
+        "tickets": [
+          {
+            "id": "QA-04C7",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-03",
+            "status": "blocked",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F11",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "budgets-historical-rollover",
+        "registerUpdatedAt": "2026-10-29T10:19:04+03:00",
+        "registerSha256": "18f12bce3670e015f76a0270c308b527746943ccc0b6fd9cca12c15b327b8417",
+        "tickets": [
+          {
+            "id": "QA-04C7",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-03",
+            "status": "blocked",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F11",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "categories-vocabulary",
+        "registerUpdatedAt": "2026-10-28T04:31:22.345342+00:00",
+        "registerSha256": "68eb00e8870d9f546034ecb0e5b8ca967a1d1be7549ef897f881f21a39671d4f",
+        "tickets": [
+          {
+            "id": "QA-04C7",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-03",
+            "status": "blocked",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F11",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "compact-native-navigation",
+        "registerUpdatedAt": "2026-10-29T07:33:09.953433+00:00",
+        "registerSha256": "2b42a888d2fb8afb22a3bbf2c421c75faf41494333799fabf690907f502622d6",
+        "tickets": [
+          {
+            "id": "QA-04C7",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-03",
+            "status": "blocked",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F11",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "english-arabic-direction",
+        "registerUpdatedAt": "2026-10-28T01:18:19.837188+00:00",
+        "registerSha256": "b2e172e9df93abbd2534793eec29ffc0b3dcb777124de53e6880a97af21c7278",
+        "tickets": [
+          {
+            "id": "QA-04C7",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-03",
+            "status": "blocked",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F11",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "evidence-duplicate-prevention",
+        "registerUpdatedAt": "2026-10-27T19:41:55+03:00",
+        "registerSha256": "b11463e96c9625def5a79dc824d02a0d8d4d5090ef01490cacabe63ff77d2058",
+        "tickets": [
+          {
+            "id": "QA-04C7",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-03",
+            "status": "blocked",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F11",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "exact-ledger-lifecycle",
+        "registerUpdatedAt": "2026-10-27T09:15:58+00:00",
+        "registerSha256": "58d96fd7729353f99ed51a36c9a73e0548f228395bdec7be6c9c44dd7ef19742",
+        "tickets": [
+          {
+            "id": "QA-04C7",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-03",
+            "status": "blocked",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F11",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "multi-currency-fx",
+        "registerUpdatedAt": "2026-10-28T16:33:55.669643+00:00",
+        "registerSha256": "5630bc2f8664066324b401938d30bae51ced86818702f4e81ba88bc397d52f92",
+        "tickets": [
+          {
+            "id": "QA-04C7",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-03",
+            "status": "blocked",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F11",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "recurring-bills-loans-mortgages",
+        "registerUpdatedAt": "2026-10-29T10:40:51.547750+03:00",
+        "registerSha256": "b08029a2b5145bc3c3d4e206559fc0248edb2e534d71919337bab0a472282a46",
+        "tickets": [
+          {
+            "id": "QA-04C7",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-03",
+            "status": "blocked",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F11",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "ux-f27-delivery",
+        "registerUpdatedAt": "2026-10-29T06:56:27.565461+00:00",
+        "registerSha256": "7da6e7935f6d0f9f4ccfd34dab81a75352e2fadeaed1e925ab770960499b5b34",
+        "tickets": [
+          {
+            "id": "QA-04C7",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-03",
+            "status": "blocked",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F11",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "ux01-native-audit",
+        "registerUpdatedAt": "2026-10-29T06:56:27.565461+00:00",
+        "registerSha256": "7da6e7935f6d0f9f4ccfd34dab81a75352e2fadeaed1e925ab770960499b5b34",
+        "tickets": [
+          {
+            "id": "QA-04C7",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "MODEL-03",
+            "status": "blocked",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F11",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      }
+    ],
+    "finding": "All12 observed local UX-F11 rows queued without recorded owner. Immediate named speech/F11 worktrees: none. Tracker metadata is bounded and does not establish absent live ownership; root reconciles before implementation.",
+    "sharedFiles": "IntegrationPages.kt, VoiceSessions.kt, VoiceErrors.kt, MainActivity.kt, DiaryService.kt and shared design/test helpers; root owns sequential integration after freeze release."
+  },
+  "sourceReferences": [
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 149,
+      "anchor": "@Composable fun VoicePage"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 159,
+      "anchor": "VoiceSessions(s,model,activity,true)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 157,
+      "anchor": "activity.requestMicrophone()"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "line": 33,
+      "anchor": "observeAudioExists"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "line": 38,
+      "anchor": "Caption(when(status)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "line": 50,
+      "anchor": "status==\"interrupted\"&&hasAudio"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "line": 42,
+      "anchor": "voiceFailureMessage"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceErrors.kt",
+      "line": 18,
+      "anchor": "internal fun voiceFailureMessage"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceErrors.kt",
+      "line": 26,
+      "anchor": "internal fun voiceTranscriptPreview"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 177,
+      "anchor": "recognizer=DiaryRecognizer(this)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 207,
+      "anchor": "Speech processing stopped. Saved audio is retained; try Resume saved audio."
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 67,
+      "anchor": "if(!resume&&checkSelfPermission"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 60,
+      "anchor": "if(!wasRecording)pauseProcessing"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 197,
+      "anchor": "provisional=true"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 203,
+      "anchor": "provisional=false"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/BundledSpeech.kt",
+      "line": 12,
+      "anchor": "@Synchronized fun open"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryRecognizer.kt",
+      "line": 12,
+      "anchor": "class DiaryRecognizer"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryRecognizer.kt",
+      "line": 33,
+      "anchor": "TranscriberOption(\"ort_providers\",\"cpu\")"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/BoundaryModel.kt",
+      "line": 12,
+      "anchor": "fun ensure"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+      "line": 52,
+      "anchor": "suspend fun remove"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 146,
+      "anchor": "PERMISSION_DENIED->trDeviceMessage"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 203,
+      "anchor": "fun requestMicrophone()"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/AccessSetup.kt",
+      "line": 53,
+      "anchor": "Tap to retry microphone access."
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "line": 61,
+      "anchor": "@Composable internal fun HelpDetails"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "line": 72,
+      "anchor": "MenuRow(tr(\"Voice diary\""
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 209,
+      "anchor": "@Composable internal fun Notice"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/DiaryTranscriptEditor.kt",
+      "line": 18,
+      "anchor": "CaptureService(model.repo).editDiary"
+    },
+    {
+      "path": "app/build.gradle.kts",
+      "line": 46,
+      "anchor": "val prepareBundledSpeech"
+    },
+    {
+      "path": "app/build.gradle.kts",
+      "line": 80,
+      "anchor": "val prepareArabicSpeech"
+    },
+    {
+      "path": "app/src/test/java/com/saldovault/app/VoiceErrorsTest.kt",
+      "line": 6,
+      "anchor": "class VoiceErrorsTest"
+    },
+    {
+      "path": "app/src/test/java/com/saldovault/app/SpeechForegroundTest.kt",
+      "line": 8,
+      "anchor": "class SpeechForegroundTest"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/SpeechWindowsTest.kt",
+      "line": 6,
+      "anchor": "class SpeechWindowsTest"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/VoiceAmountPrivacyPhase.kt",
+      "line": 78,
+      "anchor": "@Before fun guard"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/VoiceAmountPrivacyPhase.kt",
+      "line": 94,
+      "anchor": "@After fun finish"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/VoiceAmountPrivacyPhase.kt",
+      "line": 172,
+      "anchor": "scope\",\"Read-only in-memory VoicePage presentation"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SpeechServicePermissionTest.kt",
+      "line": 21,
+      "anchor": "bundledProcessingResumesWithoutMicrophoneDespiteLegacyModelSetting"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/HybridDiaryServicePhase.kt",
+      "line": 30,
+      "anchor": "private fun exercise"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/HybridSpeechPhase.kt",
+      "line": 26,
+      "anchor": "class HybridSpeechPhase"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BundledSpeechPhase.kt",
+      "line": 69,
+      "anchor": "apkAssetTranscribesOfflineWithoutInstalledRecognitionFile"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SpeechBoundaryTest.kt",
+      "line": 12,
+      "anchor": "bundledVadInitializesThroughAndroidJniAndValidatesFrames"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SpeechRestartPhase.kt",
+      "line": 46,
+      "anchor": "prepareInterruptedQueues"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/UpgradeAndSpeechTest.kt",
+      "line": 23,
+      "anchor": "seedUpgradeMarker"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/LocalizationWalletPhase.kt",
+      "line": 66,
+      "anchor": "captureCurrentWalletReadOnly"
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "app/build.gradle.kts",
+      "sha256": "afe478f63689bb658d539457f67eee8de8eecde3399e17c085c341767593079c"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BundledSpeechPhase.kt",
+      "sha256": "04e12646d568758a62162ed5ee65f18c4487a40b3c06be1623d78d097d28e1e4"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/HybridDiaryServicePhase.kt",
+      "sha256": "f175a7ff204f8dd2ab1d40c03323a1219f840211b3af0d554fd82301c167da2d"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/HybridSpeechPhase.kt",
+      "sha256": "cd3108b9be8a2f306080f3e5719dd07244b0b5dd80918d103d7f4c504907ab1d"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/LocalizationWalletPhase.kt",
+      "sha256": "f62e7f926e38ff74ce124fbd30663240a096507a84e28d39feec00934143f35a"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SpeechBoundaryTest.kt",
+      "sha256": "c3c3cd14cbdfa9b08c8b6cc166f42c4c20ac4c81ec4edb3ac79aee5465a24f65"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SpeechRestartPhase.kt",
+      "sha256": "fdd6024e68c6b66d7ac7abbe23bafdccce3576179abea472e25cdfb4a82df3a1"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SpeechServicePermissionTest.kt",
+      "sha256": "ab754327c5ae71c5a47d4a4027b4218c67a693f8abed95d21236d4d3d41df24f"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/UpgradeAndSpeechTest.kt",
+      "sha256": "710c45c7dbcd8c6f2edfaddc7a4b2654dbb7213df45e865b9e6bc429638d7b82"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/VoiceAmountPrivacyPhase.kt",
+      "sha256": "0e5904a04df05c917598d3cd31a1f1390d78c65f74aff1ecdf6d9beec1a07689"
+    },
+    {
+      "path": "app/src/main/assets/licenses/bundled-speech.txt",
+      "sha256": "8d42f5fac3580cb0bf89d435670e69a455d28067754a53e000703c8849a83efc"
+    },
+    {
+      "path": "app/src/main/assets/speech-ar/manifest.json",
+      "sha256": "290ced8f964d0f285a25d186d3c98d03c033b345ee48bacb224cac6692437479"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/AccessSetup.kt",
+      "sha256": "08b4da5cd9c546e624fa354c160289f09a158f347db068174e096a3919a64ea2"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "sha256": "67cb9cc9cb0400c669651d489d94403eab944cec03fbb6c91e40b8c0b28b4042"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/DiaryTranscriptEditor.kt",
+      "sha256": "5417948da73ba372c6c6a180fc4f223ccc3983867946f0f0eed9f91f4a1fcd97"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "sha256": "f067202ca635f6ac552034cf615b1a5f69fc7a244e4c79aef738edbc3c64fcf5"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "sha256": "2d749931288b067c7217d425033837309a59311e5ff688626ab20048c5caba6f"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceErrors.kt",
+      "sha256": "0f441ccc867992ebd6672c28d93dca4a3004310138dff2b7d82f2a7d0e666bbb"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "sha256": "37ab84a0540f896174fc8f7d803473d5a7ae595f273c1146a985ef5db4327c7e"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/BoundaryModel.kt",
+      "sha256": "30f82ec6cb6c29e9245bf332f165c2c4b68ba877875555c229306784afbe4c73"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/BundledSpeech.kt",
+      "sha256": "2c4f704722dc46a7a2e47b2c1282d26aa5403ff36dfd7c7c40cd9ddc8b005184"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt",
+      "sha256": "7af52daf84dc2388aa748ee96084ac67419995c58d496a9f59c4c0b6c30533b4"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryRecognizer.kt",
+      "sha256": "db7eb6e3dfa89b425178558336aa989c2c5fa5c235f8fe42b1d633634d5c1ef7"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "sha256": "e46af3b8d321b58537029da57099298bca26c2adfa67b746f0d144d2d13564ef"
+    },
+    {
+      "path": "app/src/test/java/com/saldovault/app/SpeechForegroundTest.kt",
+      "sha256": "ae20b1d853ec8ac29f8e2cc55ad7265d33104ba52489bb6f2cd98c855b77d94f"
+    },
+    {
+      "path": "app/src/test/java/com/saldovault/app/VoiceErrorsTest.kt",
+      "sha256": "ee0e0319db0166010a29f4770b43e17e16e3eded031dad80f471d8f63a3d1b7f"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/SpeechWindowsTest.kt",
+      "sha256": "f7eeb0878f46eeb2221013c84b3686c0015a9dce6ca765f076114bf4fc7f4400"
+    },
+    {
+      "path": "docs/DEV17_VALIDATION.md",
+      "sha256": "978e9fb4513913fdeff9e9f1400362c07a32fddf23398ec3a04ddd49beeabe3c"
+    },
+    {
+      "path": "docs/QA04_HYBRID_BUNDLED.md",
+      "sha256": "e1f5faa71bebb251763cb85add587188244a75de06d7eaacea4f19597c5fe1d5"
+    },
+    {
+      "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+      "sha256": "672fc0eac4db4528cc254a9c3c839e046a14a0201e265053525cfe401e154064"
+    },
+    {
+      "path": "features_progress.html",
+      "sha256": "2b42a888d2fb8afb22a3bbf2c421c75faf41494333799fabf690907f502622d6"
+    }
+  ],
+  "existingBehaviorToPreserve": [
+    {
+      "behavior": "Primary copy is already plain and qualified.",
+      "source": "IntegrationPages.kt:155-156",
+      "detail": "On-device speech, experimental; Included in the app. Check transcript/every draft before saving. Main page has no model/CPU/GPU jargon, downloader or engine selector. Do not invent a jargon defect or diagnostics view for a checkbox."
+    },
+    {
+      "behavior": "One Start action with contextual Stop recording/Pause processing and active-state disablement.",
+      "source": "IntegrationPages.kt:152-160",
+      "detail": "Start requests microphone only when missing. Stop dispatches recording stop or processing pause. Hidden amounts suppress private session evidence. Preserve permission choice, manual finance and explicit user initiation."
+    },
+    {
+      "behavior": "Recognition assets are bundled and validated locally.",
+      "source": "BundledSpeech.kt; DiaryRecognizer.kt; BoundaryModel.kt; app/build.gradle.kts",
+      "detail": "BaseQ5_1 is59,707,625bytes with422f1ae4... SHA; Arabic manifest has8files/32,349,411bytes and pinned0.1.5 runtime. Arabic explicitly uses CPU. VAD comes from885,098-byte bundled input. Gradle fetch/cache tasks are build-time, separate from installed runtime behavior. This is source evidence, not new payload/native acceptance."
+    },
+    {
+      "behavior": "Cancellation and saved-session recovery already exist.",
+      "source": "VoiceSessions.kt:27-50; DiaryService.kt:55-98,167-208",
+      "detail": "Recording, processing, ready, partial, restored and interrupted are represented. Actual retained-audio metadata enables Resume. Stop recording finishes capture and permits remaining processing; Pause processing cancels native work while retaining chunks. Service is START_NOT_STICKY; no silent restart."
+    },
+    {
+      "behavior": "Localized safe error and transcript display.",
+      "source": "VoiceErrors.kt; VoiceErrorsTest.kt",
+      "detail": "Known errors translate at display time; unknown diagnostics/private paths stay hidden; ENOSPC has storage guidance. BLANK_AUDIO-only becomes no-speech guidance. Real/mixed transcripts remain verbatim. Do not rewrite originals or errors merely to translate display."
+    },
+    {
+      "behavior": "Mandatory review barrier.",
+      "source": "DiaryService.kt:197,203; DiaryTranscriptEditor.kt:17-22",
+      "detail": "Partial work creates provisional candidates; final work still enters review. Transcript edits preserve original/revision and do not repost already logged money. No retry/readiness action may confirm drafts."
+    },
+    {
+      "behavior": "Advanced retention is already disclosed.",
+      "source": "VoiceSessions.kt:24-28; DesignSystem.kt:61",
+      "detail": "Reuse HelpDetails, Notice, Caption, Button/OutlinedButton and current typography/theme. Retention Save invokes audio prune and is a mutation, not a harmless status action."
+    }
+  ],
+  "sourceProvenGaps": [
+    {
+      "id": "F11-PREP-G1",
+      "criterion": "Concise availability/loading/failure guidance",
+      "observation": "VoicePage derives only recording/processing and passes ready=true into VoiceSessions. Actual recognizer validation/construction occurs in service process after status already becomes recording/processing; no distinct real loading/failed-availability state reaches the UI.",
+      "anchors": [
+        "IntegrationPages.kt:152-160",
+        "DiaryService.kt:171-177",
+        "DiaryRecognizer.kt:19-41"
+      ],
+      "qualification": "Current Included/experimental copy does not falsely claim successful inference. Missing presentation is distinct from proof models currently fail.",
+      "smallestDirection": "If the measured baseline requires distinction, expose real existing load/failure state through the current service/session path. Do not preload both engines synchronously just to paint Ready or create a readiness service."
+    },
+    {
+      "id": "F11-PREP-G2",
+      "criterion": "Useful failure/retry state",
+      "observation": "Every interrupted row is labelled saved audio retained, and processing failure recommends Resume saved audio. Resume renders only for interrupted AND actual DAO audio-exists=true. An interrupted/no-audio row has no Resume or transcript-edit action, so its advice can recommend an unavailable action.",
+      "anchors": [
+        "VoiceSessions.kt:34-50",
+        "DiaryService.kt:207",
+        "VoiceErrors.kt:9"
+      ],
+      "qualification": "Source-proven conditional mismatch; no live load/no-audio failure induced. Global Start remains reachable when inactive, so this is not a claim that every retry is impossible.",
+      "smallestDirection": "Branch concise failure guidance on actual audio availability. Use explicit new-recording/manual alternative when nothing can resume; never claim retention without evidence. Saved processing remains usable without microphone permission."
+    },
+    {
+      "id": "F11-PREP-G3",
+      "criterion": "Recoverable action failures and denied guidance",
+      "observation": "VoicePage Start/Stop directly calls service APIs without the synchronous try/catch and model.report/voiceFailureMessage used by Resume. Denial has a generic Activity dialog/Android settings; voice-specific retry/type guidance is on PermissionSettings, not inline on VoicePage.",
+      "anchors": [
+        "IntegrationPages.kt:157-158",
+        "VoiceSessions.kt:50",
+        "MainActivity.kt:63-67,142-148,191-203",
+        "AccessSetup.kt:49-53"
+      ],
+      "qualification": "No real foreground-start/security error or permission denial executed. Existing settings dialog/manual routes already work in source; no current crash is claimed.",
+      "smallestDirection": "Reuse localized report/error handling at the user-action boundary and concise inline permission/manual guidance where baseline demonstrates the gap. Avoid automatic retry or new permission infrastructure."
+    }
+  ],
+  "statePreparation": [
+    {
+      "state": "Included/idle, no sessions",
+      "expected": "Qualified bundled availability, review guidance, one Start; no downloader/native-ready fiction.",
+      "firstFixture": "Read-only original route or copied VaultState; no Start click."
+    },
+    {
+      "state": "Microphone denied/permanent denial",
+      "expected": "Specific recording access/manual alternative and requested Settings recovery; manual finance works.",
+      "firstFixture": "Separate disposable permission target; original09d stays denied without a new request."
+    },
+    {
+      "state": "Model checking/loading",
+      "expected": "Real local preparation state with bounded pause/cancel, no made-up percentage or GPU claim.",
+      "firstFixture": "Copied state first; actual load/failure separately admitted."
+    },
+    {
+      "state": "Recording",
+      "expected": "Actual recording status/Stop, no financial completion from partial text.",
+      "firstFixture": "In-memory presentation only, no service action."
+    },
+    {
+      "state": "Processing/backlog",
+      "expected": "Processing on this phone, Pause and only genuine measurable backlog.",
+      "firstFixture": "In-memory docs first; encrypted processing separately admitted."
+    },
+    {
+      "state": "Interrupted with audio",
+      "expected": "Resume saved audio without requiring recording permission.",
+      "firstFixture": "Disposable synthetic voice/chunk fixture: s.copy alone does not control DAO observeAudioExists."
+    },
+    {
+      "state": "Interrupted without audio/load failure",
+      "expected": "No false retained-audio/Resume advice; explicit record-again/manual alternative.",
+      "firstFixture": "In-memory no-audio state, no inference."
+    },
+    {
+      "state": "No speech/partial/storage full",
+      "expected": "Localized next step, preserve originals, hide paths.",
+      "firstFixture": "Pure preview/error and copied states; never fill disk/corrupt live assets."
+    },
+    {
+      "state": "Ready for review",
+      "expected": "Transcript/review requirement; readiness is not recognition accuracy.",
+      "firstFixture": "Copied transcript, no Edit Save/Confirm."
+    },
+    {
+      "state": "Cancelled/reopened",
+      "expected": "Stale result suppressed, saved evidence retained, retry explicit.",
+      "firstFixture": "Pure presentation first; native lifecycle separately admitted."
+    }
+  ],
+  "unverifiedNotSourceMissing": [
+    "No new native readiness, payload/license/ABI/size execution, CPU/GPU graph/inference, ARM64/low-memory/16KB-kernel, cancellation or performance acceptance. Architecture/tests exist; MODEL-01/02 remain review, MODEL-03 blocked.",
+    "QA04/dev17 ten-clip diagnostics and CPU/Vulkan receipts retain original scope. They are not current294-input acceptance, held-out financial accuracy, within-sentence switching, live microphone, long-session, thermal, percentiles or human-acoustic evidence.",
+    "No fresh native original before/after pixels, contrast/full-text/48dp, EN/AR×theme×normal/200percent, actual TalkBack/hardware-key/IME/focus return, denied prompt or retry journey. A missing source branch is separate from unverified layout behavior."
+  ],
+  "existingTestsAndFixtures": [
+    {
+      "test": "VoiceErrorsTest (3 tests)",
+      "reuse": "Pure localization, diagnostic redaction, ENOSPC and non-speech preview preserving mixed evidence.",
+      "limit": "Source inspected only; no execution. Focused missing-audio/retry cases belong to a later change."
+    },
+    {
+      "test": "SpeechForegroundTest; core SpeechWindowsTest",
+      "reuse": "Existing foreground type and bounded audio-window helpers.",
+      "limit": "Not UI or acoustic acceptance; no new engine abstraction."
+    },
+    {
+      "test": "VoiceAmountPrivacyPhase (EN/AR Closed,Recording,Processing)",
+      "reuse": "Compact bank guard, durable raw-wallet preimage, copied VaultState, secure-window/automation flag restoration and no service clicks.",
+      "limit": "Forces amountsHidden=true and bypasses root route: not normal sessions/readiness or real service/permission/retry. hasAudio uses live DAO. Fresh per-method label/output and fullOS/permission/source guard required."
+    },
+    {
+      "test": "HybridSpeechPhase (reopens, clips, cancellation, concurrency)",
+      "reuse": "Pinned public clips/fresh output labels, native handles and no repository ledger writes.",
+      "limit": "Real inference/resource use, not UI preparation. Requires staged fixture hashes, owned cache/output, no concurrent service/reader/inference and separate admission. Diagnostics do not prove held-out finance/hardware."
+    },
+    {
+      "test": "BundledSpeechPhase#apkAssetTranscribesOfflineWithoutInstalledRecognitionFile",
+      "reuse": "APK English native smoke and missing-asset refusal.",
+      "limit": "Requires stagedjfk.wav, performs inference, writes fixedqa-dev14-bundled-speech.json without fresh-output guard. Never overwrite history. ExportPublicAudio methods seed isolatedDB, create encrypted audio/backups and touch device-secret material; not original09d preparation commands."
+    },
+    {
+      "test": "SpeechBoundaryTest#bundledVadInitializesThroughAndroidJniAndValidatesFrames",
+      "reuse": "Native VAD/frame validation.",
+      "limit": "BoundaryModel.ensure writes/repairs models via AtomicFile. Not read-only APK inspection; never corrupt original cache for a screenshot."
+    },
+    {
+      "test": "SpeechServicePermissionTest#bundledProcessingResumesWithoutMicrophoneDespiteLegacyModelSetting",
+      "reuse": "Saved processing without microphone and busy-before-transcript.",
+      "limit": "Mutates speechModel/appLock/voice and starts service. Finally restores only speechModel value/deletes voice; appLock not restored, default/absence/updatedAt not retained. Unsafe unchanged replay on original09d."
+    },
+    {
+      "test": "HybridDiaryServicePhase (both12-chunk cases)",
+      "reuse": "Encrypted prerecording pause/resume and capture-warning preservation without financial posting.",
+      "limit": "Writes12audio/chunk rows, settings, sources/candidates. Success-only cleanup retains failures and rewrites settings, losing original absence/timestamps. Existing cleanup does not restore exact09d fingerprint. Disposable fixture or authenticated durable preimages needed."
+    },
+    {
+      "test": "SpeechRestartPhase prepare/verify",
+      "reuse": "Four interrupted states, evidence retention and explicit new-process recovery.",
+      "limit": "repo.seed, encrypted session/chunk files and host force-stop. Verification retains resulting sessions/evidence and restores only appLock payload. Not preserved09d read-only; never stop current reader or replay for reporting."
+    },
+    {
+      "test": "UpgradeAndSpeechTest seedUpgradeMarker/native cases",
+      "reuse": "Historical upgrade/native smoke references.",
+      "limit": "Seed creates real account/expense/metadata and changes appearance. Never replay on preserved09d; separate disposable upgrade target."
+    },
+    {
+      "test": "LocalizationWalletPhase#captureCurrentWalletReadOnly",
+      "reuse": "Independent all-column financialRows/documents with updatedAt against original fingerprint.",
+      "limit": "Root admission only; fresh labelled QA artifact/instrumentation. Readback is not microphone, permission or ASR acceptance."
+    }
+  ],
+  "smallestCompleteImplementation": [
+    "After freeze release/owner reconciliation, capture exact current primary/error branch first. Keep existing experimental/included/review copy if it meets measured criteria; no cosmetic churn.",
+    "Fix no-audio failure/retry mismatch first using existing helpers/controls. Bind loading only to real service work; never infer readiness from compilation, bundled-file presence or hardcodedtrue.",
+    "Reuse MainActivity permissions and current error reporting. Preserve manual entry and microphone-denied saved Resume. Handle synchronous service action failure without new wrappers/services.",
+    "Keep CPU/GPU details absent from primary flow. If a concrete support need requires existing real diagnostics, reuse HelpDetails; no QA screen, engine picker/GPUtoggle or invented backend state.",
+    "Reach callers, localized helper/tests, copied-state fixture and admitted real journey together. Preserve originals, cancellation, permissions, retention and mandatory review barrier."
+  ],
+  "requiredReach": [
+    {
+      "area": "UI/callers",
+      "files": [
+        "IntegrationPages.kt",
+        "VoiceSessions.kt",
+        "VoiceErrors.kt",
+        "Ui.kt/DesignSystem.kt",
+        "MainActivity.kt/AccessSetup.kt"
+      ],
+      "reason": "Availability, denial and retry advice/actions agree across visible/hidden/failed/resumed states."
+    },
+    {
+      "area": "Real state producers",
+      "files": [
+        "speech/DiaryService.kt",
+        "speech/DiaryRecognizer.kt",
+        "speech/BundledSpeech.kt"
+      ],
+      "reason": "Readiness/cancel status comes from actual work while handles, audio and review semantics remain intact."
+    },
+    {
+      "area": "Tests/evidence",
+      "files": [
+        "VoiceErrorsTest.kt",
+        "VoiceAmountPrivacyPhase.kt/copied-state pattern",
+        "admitted speech service/native fixture patterns",
+        "features_progress.html",
+        "docs/RELEASE_GATES.md"
+      ],
+      "reason": "Focused verification and exact guards before scoped report updates. No dependency/export/schema/build change proposed."
+    }
+  ],
+  "original09dAdmissionAndRestoration": {
+    "current": "No native/device query or action now. Root owns source/native qualification. This preparation grants no device/microphone admission. Subsequent root reader results and authorized test/controller corrections are outside F11 preparation.",
+    "originalReference": {
+      "path": "docs/evidence/compact-native/f03-gui-before07-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "bytes": 7165
+    },
+    "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "referenceScope": "Historical preserved34accounts/2entries/4postings/14documents; Compact bank8750minorEGP. Not a current live query.",
+    "futureBoundaries": [
+      "Root releases native/reader ownership and reconciles F11 live owner before execution. Verify intended adb-P5071/127.0.0.1:18711 CompactEntry AVD/API36/x86_64/debug/shellUID, fresh source/APK/test/producer identity, exact09d wallet and no preexisting diary/service.",
+      "Original09d first permits read-only navigation/pixels/native-tree or copied VaultState, uniquely labelled QA artifacts and independent raw-wallet reads. Do not click Start/Stop/Resume, edit/save transcript, save retention/prune/remove audio, grant/revoke permission or Confirm candidates for screenshots.",
+      "Copied status/error/translation documents stay in memory. No-audio failure can be presented without inference. Audio-present Resume/Play is not established by copied voice docs: hasAudio observes actualDAO. Qualify that on isolated synthetic metadata/native fixtures.",
+      "Permission prompt/denial/retry/Settings journeys first use a separately owned disposable synthetic target. Start with denied permission still writes AccessPlan requested markers and changes Android permission flags. Restoring payload or pmgrant/revoke does not prove exact original flags/absence. Preserve all4denied flags on original09d unless a specifically admitted protocol proves full restoration.",
+      "Before any allowed persistent fixture write, durably retain private authentic raw accounts/journals/postingIDs/documents with payload/updatedAt/absence; voice/chunk/source/candidate rows; owned audio/model/cache/secret bytes or absence; relevant preferences/request markers; fullOS/permission/window state. No secret or private audio enters Git evidence.",
+      "Inspect complete rule/setup/method/teardown. Use per-run/per-method UUID-owned resources and actual fixture-created flag. Service writes speechAttention even for equal values; restoring its payload does not restore updatedAt or original absence.",
+      "Readiness-corruption/error branches use pure/in-memory presentation or separately admitted disposable model fixture. Never alter installedAPK assets, corrupt original audio/models, fill disk or replace trusted cache on preserved09d.",
+      "Admitted saved-audio processing keeps microphone denied and uses pinned public/nonfinancial recordings, encrypted bytes and exact unrelated-state guards. No financialConfirm. Verify owned service idle/cancel acknowledgement before authenticated transactional cleanup/full raw comparison; unchanged balances alone do not prove postingIDs/documents unchanged.",
+      "On host failure preserve primary error and logs, wait for bounded owned rollback/acknowledgement and independent deadline before stop. No generic kill/current-reader interruption or completed-money/audio replay to improve reports. Preserve stopped state before recovery.",
+      "Restore exact secure-window/UiAutomation flags, appearance/OS rows, permission flags and private preimages/absence before acceptance. Protected black frames establish redaction only. Never synthesize lost timestamps."
+    ]
+  },
+  "verificationPlan": [
+    "Select one queued UX-F11 step; name source/caller, admitted fixture, expected branch and evidence output before editing. Fresh baseline capture is required; preparation does not completeUX-F11.1.",
+    "Run focused pure availability/error/action cases for idle/load/failure(noaudio/audio)/denial/cancel/retry while preserving mixed transcript and hiding diagnostics. No broad new test scaffolding.",
+    "Start with existing copied-state native pattern acrossEN/AR×dark/light×normal/200percent; add140percent/compact/landscape/realIME where changed layout warrants. Fresh per-method outputs/full-wallet guards; no service/permission actions on preserved09d.",
+    "Measure complete visible/clickable48dp targets, strict full-text bounds, contrast and longArabic/numeric ordering on actual changedAPK. Original pixels/native semantics complement each other; no black-frame visual pass.",
+    "Run actual TalkBack/keyboard for changed controls: name/role/state, busy/error announcements, order, Back/dismiss/focus return. Historical reader counts do not become currentF11 evidence.",
+    "Actual denial/retry and saved processing require disposable fixture admission/durable preimages. Cancellation must prevent stale completion and duplicate candidates; native saved processing must not require microphone.",
+    "Model/runtime changes require separate finalMODEL-01 payload/license/size/perABI/native inference andMODEL-02 backend/fallback/lifecycle receipts. MODEL-03 stays open until representativeARM/lowmemory/16KBkernel executes; ZIPalignment is insufficient.",
+    "Keep F12 held-out financial truth, EgyptianArabic/English switching, microphone/human/acoustic evaluation, longduration, latencypercentiles/memory/thermal/hardware separate. UI fixtures/public diagnostics establish none of them.",
+    "Retain red baselines/controller failures; archive exactsource/APK/test/state evidence, inspect crash/ANR and compare rawwallet/permissions after journey. Update register/validation only after actual scoped results. PublishedTEST24/final signing/minified/update/recovery gates stay independent."
+  ],
+  "notRequired": [
+    "No new dependency/engine/backend/hostedAPI/download wizard/model-GPU selector/QA settings screen.",
+    "No stored-evidence rewrite, new financial confirmation, automatic voice posting or paid fallback.",
+    "No microphone/ASR/human/acoustic/hardware acceptance, new test run or implementation now.",
+    "No ticket/source/APK/current-reader/publishedTEST24/release change."
+  ],
+  "sourceBinding": {
+    "snapshots": [
+      {
+        "file": "f03-source-pins07.json",
+        "sha256": "d978eded9a640f319fad0f1db9f9104e35b8ecc3299f12f65e09a6290a6c3af0",
+        "inputs": 279,
+        "currentPhysicalDifferences": [
+          {
+            "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+            "frozen07Sha256": "fd329012fa40dfc401d6abb7ed8f41d5e7461ec5197ddf91353c3cd3e051cfca",
+            "currentSha256": "83b8697720ae7660a627a1048d433c27651558bff380d653962ce01dd335b90c",
+            "exact07Archive": {
+              "path": "docs/evidence/compact-native/f03-reader-producer07.kt.txt",
+              "sha256": "fd329012fa40dfc401d6abb7ed8f41d5e7461ec5197ddf91353c3cd3e051cfca"
+            }
+          },
+          {
+            "path": "scripts/run_talkback_qa.py",
+            "frozen07Sha256": "677170564b6745ddf5bcec5e04e9b35c03888a0ebd4be0049aa6d43769afe081",
+            "currentSha256": "8c20f7b2ff805f13a5d35c328d916388092c23457ec8c67093339d121baf84e3",
+            "exact07Archive": {
+              "path": "docs/evidence/compact-native/f03-reader-controller07.py.txt",
+              "sha256": "677170564b6745ddf5bcec5e04e9b35c03888a0ebd4be0049aa6d43769afe081"
+            }
+          }
+        ],
+        "frozenInputsResolvedAgainstCurrentOrExact07Archive": true
+      },
+      {
+        "file": "f03-integration-pins07.json",
+        "sha256": "87fc253ea47f9891f3d2f1868a376bf1b7356dce0df047637f6f8dce6b03a3ea",
+        "inputs": 294,
+        "currentPhysicalDifferences": [
+          {
+            "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+            "frozen07Sha256": "fd329012fa40dfc401d6abb7ed8f41d5e7461ec5197ddf91353c3cd3e051cfca",
+            "currentSha256": "83b8697720ae7660a627a1048d433c27651558bff380d653962ce01dd335b90c",
+            "exact07Archive": {
+              "path": "docs/evidence/compact-native/f03-reader-producer07.kt.txt",
+              "sha256": "fd329012fa40dfc401d6abb7ed8f41d5e7461ec5197ddf91353c3cd3e051cfca"
+            }
+          },
+          {
+            "path": "scripts/run_talkback_qa.py",
+            "frozen07Sha256": "677170564b6745ddf5bcec5e04e9b35c03888a0ebd4be0049aa6d43769afe081",
+            "currentSha256": "8c20f7b2ff805f13a5d35c328d916388092c23457ec8c67093339d121baf84e3",
+            "exact07Archive": {
+              "path": "docs/evidence/compact-native/f03-reader-controller07.py.txt",
+              "sha256": "677170564b6745ddf5bcec5e04e9b35c03888a0ebd4be0049aa6d43769afe081"
+            }
+          }
+        ],
+        "frozenInputsResolvedAgainstCurrentOrExact07Archive": true
+      }
+    ],
+    "all294MatchedAtFirstInspection": true,
+    "all279Source07MatchedAtFirstInspection": true,
+    "finalResolvedAtUtc": "2026-10-29T07:45:41.872919+00:00",
+    "meaning": "Local identity/preparation only. Root subsequently authorized reader fixture/host corrections; exact07 archives qualify any recorded physical delta. F11 product/test references remain unchanged. No installed bytes/native readiness queried or accepted.",
+    "productApkSha256": "1cc37c36500f74c1262ce13fbc1f2da0063055aff7428e874aad4fee46ef2b07",
+    "testApkSha256": "bfad9a07f3352dc9ba18c99a45d5ff38f31b8b6fa3204b0f4c1dd38de215560d"
+  },
+  "verification": {
+    "allFrozenInputsResolvedBeforeFinalWrite": true,
+    "F11SpecificInputsUnchanged": true,
+    "approvedPDFPagesRead": [
+      4,
+      13,
+      14,
+      15,
+      19,
+      29
+    ],
+    "pdfReadMethod": "pypdf complete relevant page extraction; normalized anchors checked. No PDF rendering/layout acceptance.",
+    "all43SourceAnchorsResolved": true,
+    "ownershipRegisterCount": 12,
+    "testsRun": 0,
+    "buildsRun": 0,
+    "deviceActions": 0,
+    "gitActions": 0,
+    "chatActions": 0,
+    "ticketAcceptances": 0,
+    "limits": "Source preparation only: no runtime defect reproduction/native screenshots/permission/microphone/ASR/acoustic/backend/hardware/reader acceptance.",
+    "allFrozenInputsResolvedAfterWrite": true,
+    "postWriteVerifiedAtUtc": "2026-10-29T07:46:18.362030+00:00",
+    "currentPhysicalDeltas": [
+      "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "scripts/run_talkback_qa.py"
+    ]
+  }
+}

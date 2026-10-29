@@ -26,7 +26,7 @@ suspend fun VaultRepository.correctPayment(original:String,account:String,catego
     val counterpart=s.accounts.first { it.id==if(kind==EntryKind.INCOME)"income:${a.currency}"else"$category:${a.currency}" }.domain()
     val oldAccount=s.accounts.first { row->old.postings.any { it.accountId==row.id }&&row.type in listOf("ASSET","LIABILITY") }
     val sameDay=old.occurredAt.atZone(s.homeZone()).toLocalDate()==at.atZone(s.homeZone()).toLocalDate()
-    val quote=if(oldAccount.currency==a.currency.name&&sameDay)old.fxSnapshotId else s.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot>{it.effectiveAt}.thenBy{it.fetchedAt})?.id
+    val quote=if(oldAccount.currency==a.currency.name&&sameDay)old.fxSnapshotId else s.fxAt(at)?.id
     post(Ledger.payment(java.util.UUID.randomUUID().toString(),"correction:$key",a,counterpart,Money(amount,a.currency),kind,note,at,quote,old.evidenceId))
     setEntryTags(requireNotNull(dao.entryByKey("correction:$key")).id,tags)
     val replacement=requireNotNull(dao.entryByKey("correction:$key"))
@@ -45,7 +45,7 @@ suspend fun VaultRepository.correctSplit(original:String,account:String,parts:Li
     val categories=parts.map { (id,amount)->s.accounts.first { it.id=="$id:${a.currency}" }.domain() to Money(amount,a.currency) }
     val oldAccount=s.accounts.first { row->old.postings.any { it.accountId==row.id }&&row.type in listOf("ASSET","LIABILITY") }
     val sameDay=old.occurredAt.atZone(s.homeZone()).toLocalDate()==at.atZone(s.homeZone()).toLocalDate()
-    val quote=if(oldAccount.currency==a.currency.name&&sameDay)old.fxSnapshotId else s.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot>{it.effectiveAt}.thenBy{it.fetchedAt})?.id
+    val quote=if(oldAccount.currency==a.currency.name&&sameDay)old.fxSnapshotId else s.fxAt(at)?.id
     val replacement=Ledger.splitPayment(java.util.UUID.randomUUID().toString(),"correction:$key",a,categories,at,note,quote).copy(evidenceId=old.evidenceId)
     reverse(original,reason);post(replacement);setEntryTags(replacement.id,tags)
     dao.document(DocumentRow("correction:$key","correction",JSONObject().put("original",original).put("corrected",replacement.id).put("reason",reason).put("at",System.currentTimeMillis()).toString()))

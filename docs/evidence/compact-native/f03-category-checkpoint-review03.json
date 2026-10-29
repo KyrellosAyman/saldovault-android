@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-29T06:07:07.987013+00:00",
+  "scope": "Read-only verification of the restored category checkpoint, frozen source delta, and prepared native driver03. Only this receipt was written; no source/build input/index/device/build/network mutation.",
+  "verdict": "checkpoint_P2_corrected_in_source; prepared_driver03_source_review_accepted_subject_to_final_build_pins_and_live_admission",
+  "heads": {
+    "root": "a5cdade95a2af8a2e919d58494ecaaf9230cd7f7",
+    "incoming": "a8f74bb27eacae7546c966fd2276d7a4295c0463"
+  },
+  "sourceFreeze": {
+    "priorPath": "docs/evidence/compact-native/f03-source-pins01.json",
+    "priorSha256": "67f8e9a51c9323b2f76167871d71f398d54e2226b94daa9007fbba11e984bedc",
+    "currentPath": "docs/evidence/compact-native/f03-source-pins03.json",
+    "currentSha256": "49c9a23cd7f309eba71abb6cba968d152f8f3df069e5ad98eef795bc85981dfd",
+    "priorCount": 279,
+    "currentCount": 279,
+    "added": [],
+    "removed": [],
+    "changed": [
+      "app/src/androidTest/java/com/saldovault/app/CategoryJourneyTest.kt"
+    ],
+    "all279CurrentHashesMatch": true,
+    "other278FrozenInputHashesUnchanged": true,
+    "productionMainSourceFileCount": 135,
+    "allProductionMainSourceHashesUnchanged": true
+  },
+  "checkpointCorrection": {
+    "file": "app/src/androidTest/java/com/saldovault/app/CategoryJourneyTest.kt",
+    "currentRawSha256": "273cabf3d612b6781bcab3589fe07a082fb95719c8ff66b76600de05bb6d7fb4",
+    "priorFreezeRawSha256": "c62b104b03e15f1185da818adb68994adf1005d40a3d1988e88bb77f45742d2c",
+    "currentFreezeRawSha256": "273cabf3d612b6781bcab3589fe07a082fb95719c8ff66b76600de05bb6d7fb4",
+    "exactRootCheckpointAfterCRLFToLF": true,
+    "rootCheckpointLFNormalizedSha256": "6838401c04ca4cb0c4f4c4b56f6d506ddc498b71c5a39e116c177214aa7a49f1",
+    "currentCheckpointLFNormalizedSha256": "6838401c04ca4cb0c4f4c4b56f6d506ddc498b71c5a39e116c177214aa7a49f1",
+    "rootCheckpoint": "        val checkpoint=File(context.filesDir,\"qa-f14/$run/${testName.methodName}/baseline.json\")\n        check(!checkpoint.exists());check(checkpoint.parentFile!!.mkdirs())\n        val original=org.json.JSONObject().put(\"ownerPrefix\",prefix).put(\"fingerprint\",fingerprint).put(\"rawPostings\",postingJson(postingPreimage)).put(\"documents\",org.json.JSONArray(before.documents.map {\n            org.json.JSONObject().put(\"id\",it.id).put(\"kind\",it.kind).put(\"payload\",it.payload).put(\"updatedAt\",it.updatedAt)\n        })).put(\"financialPreimage\",org.json.JSONObject(String(repo.exportJson(),Charsets.UTF_8)).let { org.json.JSONObject().put(\"accounts\",it.getJSONArray(\"accounts\")).put(\"entries\",it.getJSONArray(\"entries\")) }).toString()\n        java.io.FileOutputStream(checkpoint).use { it.write(original.toByteArray(Charsets.UTF_8));it.fd.sync() }\n        check(checkpoint.readText(Charsets.UTF_8)==original)\n",
+    "currentCheckpoint": "        val checkpoint=File(context.filesDir,\"qa-f14/$run/${testName.methodName}/baseline.json\")\n        check(!checkpoint.exists());check(checkpoint.parentFile!!.mkdirs())\n        val original=org.json.JSONObject().put(\"ownerPrefix\",prefix).put(\"fingerprint\",fingerprint).put(\"rawPostings\",postingJson(postingPreimage)).put(\"documents\",org.json.JSONArray(before.documents.map {\n            org.json.JSONObject().put(\"id\",it.id).put(\"kind\",it.kind).put(\"payload\",it.payload).put(\"updatedAt\",it.updatedAt)\n        })).put(\"financialPreimage\",org.json.JSONObject(String(repo.exportJson(),Charsets.UTF_8)).let { org.json.JSONObject().put(\"accounts\",it.getJSONArray(\"accounts\")).put(\"entries\",it.getJSONArray(\"entries\")) }).toString()\n        java.io.FileOutputStream(checkpoint).use { it.write(original.toByteArray(Charsets.UTF_8));it.fd.sync() }\n        check(checkpoint.readText(Charsets.UTF_8)==original)\n",
+    "correctionDiff": [
+      "--- review01-index",
+      "+++ corrected03",
+      "@@ -1,5 +1,7 @@",
+      "         val checkpoint=File(context.filesDir,\"qa-f14/$run/${testName.methodName}/baseline.json\")",
+      "         check(!checkpoint.exists());check(checkpoint.parentFile!!.mkdirs())",
+      "-        checkpoint.writeText(org.json.JSONObject().put(\"ownerPrefix\",prefix).put(\"fingerprint\",fingerprint).put(\"documents\",org.json.JSONArray(before.documents.map {",
+      "+        val original=org.json.JSONObject().put(\"ownerPrefix\",prefix).put(\"fingerprint\",fingerprint).put(\"rawPostings\",postingJson(postingPreimage)).put(\"documents\",org.json.JSONArray(before.documents.map {",
+      "             org.json.JSONObject().put(\"id\",it.id).put(\"kind\",it.kind).put(\"payload\",it.payload).put(\"updatedAt\",it.updatedAt)",
+      "-        })).put(\"financialPreimage\",org.json.JSONObject(String(repo.exportJson())).let { org.json.JSONObject().put(\"accounts\",it.getJSONArray(\"accounts\")).put(\"entries\",it.getJSONArray(\"entries\")) }).toString())",
+      "+        })).put(\"financialPreimage\",org.json.JSONObject(String(repo.exportJson(),Charsets.UTF_8)).let { org.json.JSONObject().put(\"accounts\",it.getJSONArray(\"accounts\")).put(\"entries\",it.getJSONArray(\"entries\")) }).toString()",
+      "+        java.io.FileOutputStream(checkpoint).use { it.write(original.toByteArray(Charsets.UTF_8));it.fd.sync() }",
+      "+        check(checkpoint.readText(Charsets.UTF_8)==original)"
+    ],
+    "rawPostingIdsPreservedInDurablePreimage": true,
+    "exportDecodeExplicitUTF8": true,
+    "fdSyncBeforeFirstFixtureMutation": true,
+    "UTF8ReadbackBeforeFirstFixtureMutation": true,
+    "outsideCheckpointIdenticalToReviewedIndex": true,
+    "mergedCleanupUnchangedFromReviewedIndex": true,
+    "cleanupLFNormalizedSha256": "1c92885c5304956e1fbe7a2c15fca5159f18c33a3128bf43cc787f4b6b0878c1",
+    "incomingCleanupOrderingPreserved": "Owned cleanup transaction and appearance-finally restoration commit before after fingerprint/raw-posting receipt/assertions; IME dismissal and ActivityScenario.close follow. The older assertion-inside-transaction ordering was not reintroduced.",
+    "previousFinding": "Closes source-only P2 from f03-reader-merge-source01.json. Runtime interruption/recovery and rebuilt APK acceptance remain unverified."
+  },
+  "driver": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f03-native03.py",
+    "archivePath": "docs/evidence/compact-native/f03-integration-driver03.py.txt",
+    "sha256": "47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6",
+    "bytes": 14432,
+    "archiveByteIdentical": true,
+    "supersedes": "Driver01 remains historical unexecuted preparation; only03 is reviewed for final execution.",
+    "identity": {
+      "ownedADBServerPort": 5071,
+      "ownedLoopbackEndpoint": "127.0.0.1:18711",
+      "avd": "SaldoVault_CompactEntry_API36",
+      "sdk": 36,
+      "abi": "x86_64",
+      "hardware": [
+        "ranchu",
+        "goldfish"
+      ],
+      "requiredUid": "uid=2000(shell)",
+      "requiredPackage": "com.saldovault.app with DEBUGGABLE",
+      "packageInstallAndAPKHashChecks": "Both application and instrumentation package base.apk hashes must match final frozen local APKs."
+    },
+    "admissionAndRestoration": [
+      "Explicit optimized-Python refusal precedes assertion guards. Existing operational AST/optimized-refusal checks were reported by parent; reviewer parsed source only and did not execute the driver.",
+      "Source paths resolve beneath the exact worktree, duplicate pin paths are refused, every supplied pin is hashed, and all eight selected producer source files must be pinned.",
+      "Before any case: exact emulator/hardware/API/ABI/debug/shell identity, stable wifi/mobile off plus no active default network. No network, permission or reader toggle exists in the driver.",
+      "Initial snapshot requires physical540x1200/density210/free rotation/default fixed rotation/font1.0, no enabled accessibility service, and all four optional permissions denied with flags retained.",
+      "Independent initial readback requires original09d fingerprint plus exact documents and raw accounts/entries/posting rows including IDs; FX is followed by another identical readback.",
+      "UI source guards own reversible metadata, settings restoration, raw/fingerprint guards and durable preimages as applicable. Instrumentation has no host kill/replay timeout, so native finally/After may finish.",
+      "Host finally independently restores geometry/rotation and exact original system rows, attempts final original09d raw-wallet readback and installed/source bindings, compares the complete OS snapshot, and retains primary/secondary failures.",
+      "No blanket wallet restore, clear-data, force-stop, install/uninstall, root/unroot or ADB-server restart is present. On drift the controller fails and preserves evidence rather than rewriting the oracle."
+    ],
+    "selectedProducerSources": [
+      "AmountPrivacyPhase.kt",
+      "CategoryJourneyTest.kt",
+      "CompactAuditNavigationPhase.kt",
+      "FxProviderTest.kt",
+      "FxRefreshTest.kt",
+      "FxValuationTest.kt",
+      "LedgerViewsPhase.kt",
+      "LocalizationWalletPhase.kt"
+    ],
+    "privateFxSelections": [
+      "FxProviderTest#primaryAndCompleteFreeFallbackNeverMixQuotes",
+      "FxProviderTest#exhaustedFallbackKeepsProviderDeadlinesIndependent",
+      "FxProviderTest#cancellationDoesNotTryAnotherProvider",
+      "FxProviderTest#successfulFallbackRetainsPrimaryCooldownAcrossTheNextPublication",
+      "FxProviderTest#persistedCooldownPreservesCacheAndSerializesConcurrentRecovery",
+      "FxRefreshTest#futureClientClockCannotPublishFutureQuotes",
+      "FxRefreshTest#racingStaleResponseAndRevisionNeverReplaceNewerHistory",
+      "FxValuationTest#fx01SalaryRevaluesWithoutRepostingOrRewritingHistory",
+      "FxValuationTest#fx02ActualSettlementFeesReversalAndCorrectionBalancePerCurrency",
+      "FxValuationTest#fx04ExpiredQuoteCannotResolveANewBackdatedPayment",
+      "FxValuationTest#fx04MissingHistoricalRatesStayUnresolvedAndNativeMoneyStaysExact"
+    ],
+    "privateFxScope": "All11 tests use injected request callbacks and/or UUID-named private Room databases, with their own database cleanup. They do not use the application VaultApp repository; network URLs are controlled strings passed to the injected callbacks, not live quote qualification.",
+    "uiSelectionsPerFont": [
+      "LedgerViewsPhase#actualCombinedScopeSurvivesSettingsRecreationAndTabs",
+      "AmountPrivacyPhase#hiddenAmountsProtectRecordsAccountsEditorsAndRecents",
+      "AmountPrivacyPhase#pendingPrivacyWriteKeepsImmediateScreenshotProtection",
+      "CompactAuditNavigationPhase#auditRowsAndReversalConfirmationsIdentifyExactRecord",
+      "CompactAuditNavigationPhase#cancellingReasonDoesNotPrefillDifferentRecord",
+      "CompactAuditNavigationPhase#menuChevronPointsInPhysicalNavigationDirection"
+    ],
+    "fonts": [
+      1.0,
+      2.0
+    ],
+    "categorySelectionsPerFont": [
+      "CategoryJourneyTest#captureExistingCategoryPageInFourModes"
+    ],
+    "walletReadbackMethod": "LocalizationWalletPhase#captureCurrentWalletReadOnly",
+    "plannedSuccessPathExecutions": {
+      "privateFx": 11,
+      "ui": 12,
+      "category": 2,
+      "walletReadbacks": 3,
+      "total": 28
+    },
+    "coverageQualification": {
+      "LedgerViewsPhase#actualCombinedScopeSurvivesSettingsRecreationAndTabs": "One actual-wallet execution per font under original EN/light appearance; checks combined scope across Settings recreation and tabs. No four-mode claim. One durable reversible owned tag metadata row, no financial posting.",
+      "AmountPrivacyPhase#hiddenAmountsProtectRecordsAccountsEditorsAndRecents": "Method internally loops EN/AR and dark/light per font. Native Recents ownership and guarded synthetic pixel capture remain distinct from TalkBack acceptance.",
+      "AmountPrivacyPhase#pendingPrivacyWriteKeepsImmediateScreenshotProtection": "EN/dark only per font, as fixed in method.",
+      "CompactAuditNavigationPhase": "Each of three selected methods loops EN/AR and dark/light in copied in-memory native presentation per font. No persisted reversal is submitted.",
+      "CategoryJourneyTest#captureExistingCategoryPageInFourModes": "Four language/theme combinations per font; admitted exact CompactEntry09d setup, blank editor/error/cancel; no category Save succeeds. Newly durable setup checkpoint and existing committed cleanup apply.",
+      "CSV": "Incompatible survey-wallet CSV case is excluded; no CSV acceptance is claimed."
+    },
+    "methodAndExportIdentity": {
+      "allSelectedMethodsExistAsTestDeclarations": true,
+      "fxSelectionEqualsAllActualMethodsInThreeClasses": true,
+      "verdictUsesExactCompletedCaseSet": "summarize_android.py plus exact expected/completed/all_passed and class#method set equality, not adb exit0 alone.",
+      "paths": {
+        "ledger": "files/qa-ledger-views/<evaluationLabel>/actual-scope-return/...",
+        "privacy": "files/qa-amount-privacy/<evaluationLabel>/... plus <evaluationLabel>-preimage.json and -guard.json",
+        "pending": "files/qa-amount-privacy/<evaluationLabel>-preimage.json and -guard.json",
+        "audit": "files/qa-compact-audit/<evaluationLabel>/{context,cancel-reason,chevron}/...",
+        "category": "files/qa-f14/<evaluationLabel>/captureExistingCategoryPageInFourModes/baseline.json, cleanup.json and font directory originals",
+        "wallet": "files/qa-f02-<evaluationLabel>-wallet.json"
+      },
+      "exportValidation": "Evaluation-scoped output, no local overwrite, path containment, JSON parsing, Pillow image.verify for PNG originals, UTF8 text decoding, SHA256/byte manifest; export attempted even after instrumentation failure."
+    },
+    "finalExecutionPins": {
+      "path": "docs/evidence/compact-native/f03-integration-pins01.json",
+      "presentAtReview": false,
+      "status": "Pending successful03build and parent-owned installation/admission; absence is expected now.",
+      "requestedAdditionalPins": [
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f03-native03.py",
+          "sha256": "47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6"
+        },
+        {
+          "path": "docs/evidence/compact-native/f03-integration-driver03.py.txt",
+          "sha256": "47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6"
+        },
+        {
+          "path": "scripts/summarize_android.py",
+          "sha256": "1a244c257a078eeca58d3f54a4e27411ec9a44c6c95b862a2ffebf27a27c568b"
+        },
+        {
+          "path": "docs/evidence/compact-native/audit-context17-normal/context/before.json",
+          "sha256": "504e99b8531fa0e06fcb5fd242f01937e6a4c1dc9f4afb9b51b426c7c884fe3a"
+        }
+      ],
+      "requirement": "Before execution, bind279source03 inputs, exact fresh application/test APKs, actual driver03 bytes, verdict summarizer and unchanged original09d reference. Driver artifact outside worktree can be bound in parent external pins; driver/archive equality must remain exact."
+    }
+  },
+  "findings": [],
+  "notPerformed": [
+    "No device/emulator/ADB commands",
+    "No build or installation and no running-build output inspection",
+    "No driver execution or repeat of parent operational AST/-O checks",
+    "No source, build input or index edits",
+    "No Git stage/commit or network"
+  ],
+  "limits": [
+    "This is source acceptance only. Native outcomes, exported originals, installed APK identity and fixture/OS restoration must come from the later actual03 execution.",
+    "The native instrumentation invocation deliberately has no host timeout; if it hangs, preserve the owned fixture and durable evidence and resolve it without blindly killing/replaying a mutating case."
+  ]
+}

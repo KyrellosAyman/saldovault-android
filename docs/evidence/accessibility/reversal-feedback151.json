@@ -1,0 +1,10 @@
+{
+  "status": "reproduced; candidate acceptance pending",
+  "broadFailure": "nested-c-147",
+  "isolatedFailure": "reversal-compact151",
+  "nativeFailure": "UiAutomation.waitForIdle before field/action geometry",
+  "causeEvidence": "reversal-measure151.log: compact toggles repeatedly while screenHeightDp stays731; local maxHeight crosses480dp and changes padding24/4 and width293/347px",
+  "cleanup": "147 required one recorded OS Back after exact wallet guard;150 test cleanup now hides an existing IME before ActivityScenario.close;151 finishes failure in20.155s with automatic exact-wallet/device restoration",
+  "candidate": "Use screen configuration plus independent IME visibility for layout mode, preserve stable three children and callbacks.152 requires ExperimentalLayoutApi opt-in;153 adds it. Diagnostic production logging removed.",
+  "sourceReference": "https://github.com/androidx/androidx/blob/androidx-main/compose/ui/ui/src/androidMain/kotlin/androidx/compose/ui/window/AndroidDialog.android.kt"
+}

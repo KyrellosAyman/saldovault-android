@@ -2,6 +2,7 @@ package com.saldovault.app
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -13,6 +14,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -72,16 +74,16 @@ private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTim
     val data=s.categoryRows().filter { category.isBlank()||it.id==category }.map { c->c to FinancialReports.total(accounts,reportEntries,snapshots,AccountType.EXPENSE,currency,scope.copy(categoryId=c.id),s.homeZone()) }.filter { it.second.amount.minor!=0L }.sortedByDescending { it.second.amount.minor }
     val sum=data.filter { it.second.amount.minor>0 }.sumOf { it.second.amount.minor }
     Title(tr("Spending by category","المصروفات حسب الفئة"))
-    val chartSurface=MaterialTheme.colorScheme.surface.toArgb()
-    if(sum>0)Canvas(Modifier.fillMaxWidth().height(180.dp)) {
+    val chartSurface=MaterialTheme.colorScheme.background.toArgb()
+    if(sum>0)Canvas(Modifier.fillMaxWidth().height(180.dp).testTag("category-chart-reports")) {
         val stroke=minOf(32f,size.width,size.height)
         var start=-90f;val diameter=minOf(size.width,size.height)-stroke;val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,(size.height-diameter)/2)
         data.filter { it.second.amount.minor>0 }.forEach { (c,total)->val sweep=(total.amount.minor.toDouble()/sum*360).toFloat();drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));start+=sweep }
     }
     if(data.isEmpty())Caption(tr("No expenses in this scope.","لا توجد مصروفات في هذا النطاق."))
     data.forEach { (c,total)->SurfaceCard {
-        Row(Modifier.fillMaxWidth().clickable { category=if(category==c.id)""else c.id },horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            CategoryIcon(c,s);Text(categoryName(c,ar),modifier=Modifier.weight(1f));Text(money(total.amount.minor,currency))
+        Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=category==c.id,role=Role.Checkbox,onValueChange={category=if(it)c.id else ""}),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+            CategoryIcon(c,s);Column(Modifier.weight(1f)){Text(categoryName(c,ar));Text(money(total.amount.minor,currency))};Checkbox(checked=category==c.id,onCheckedChange=null)
         }
         if(total.amount.minor>0&&sum>0)Caption("${BigDecimal.valueOf(total.amount.minor).multiply(BigDecimal(100)).divide(BigDecimal.valueOf(sum),1,RoundingMode.HALF_EVEN)}%")
         if(!total.complete)Caption(tr("Historical rate missing","سعر تاريخي مفقود"))

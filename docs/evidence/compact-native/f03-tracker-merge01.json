@@ -1,0 +1,1642 @@
+{
+  "at": "2026-10-28T22:18:08.218759+00:00",
+  "scope": "Resolve only tracker, release-gates and attributes conflicts; preserve both historical branch scopes. Combined product/runtime qualification pending. No staging/commit/source/build/device action.",
+  "revisions": {
+    "head": "a5cdade95a2af8a2e919d58494ecaaf9230cd7f7",
+    "incoming": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+    "base": "38cb6e6c234d2034433a1c66c0408e263949da93"
+  },
+  "stages": {
+    ".gitattributes": [
+      {
+        "stage": 1,
+        "gitBlob": "aa7716300fd3983ea5fcbf322432908c81c1bdb1",
+        "sha256": "a154cc3ecce54c0fbe733b7ac32a7ff75b4efc406872e1cc438733e32b5ad6ff",
+        "bytes": 3965
+      },
+      {
+        "stage": 2,
+        "gitBlob": "485b1604b1964dbb0947669f6fad8f6cec317273",
+        "sha256": "9d863aac1e579bce3fa0285501a49b8853a70e304fa822cc2aed8d55fab8d8c7",
+        "bytes": 4127
+      },
+      {
+        "stage": 3,
+        "gitBlob": "c53ceb587ea0f9544c85df94033d43734df9b4f6",
+        "sha256": "9a035c40bd84d88cf8df267c5dfd62502154bdcaa4b31782848e47443c92064e",
+        "bytes": 4032
+      }
+    ],
+    "features_progress.html": [
+      {
+        "stage": 1,
+        "gitBlob": "3594fb541b3659c84b91341095b4b4a81f3e765b",
+        "sha256": "d4cc8b2498323c641e380b429453e92d3694a104eab95a6dd3c09528b6313c93",
+        "bytes": 422107
+      },
+      {
+        "stage": 2,
+        "gitBlob": "b40112e68d86ecd8bf51c205ec9a331904c52d06",
+        "sha256": "e1baed3887caa499aa3669f9e53ea722babd3c9cd7477ff1452ed81d10c24876",
+        "bytes": 449567
+      },
+      {
+        "stage": 3,
+        "gitBlob": "c3b54d58f247f0777a20d97847a14cd180e178f8",
+        "sha256": "bd2f1a7bcf1dd1ce2b42aa8efbc47ae0081e5b06ce51d1762e2d43c4474b03d0",
+        "bytes": 457988
+      }
+    ],
+    "docs/RELEASE_GATES.md": [
+      {
+        "stage": 1,
+        "gitBlob": "0980a9b3e28056fef6db77df6b04f50596c839dc",
+        "sha256": "3f9e045d9f58eed7ba7b2c4d54ebffc5aca81da4868c24b01f915f1776d0435f",
+        "bytes": 98924
+      },
+      {
+        "stage": 2,
+        "gitBlob": "07cb91b6912422039c02d70f0485f20fd459884f",
+        "sha256": "5459e2196bd3e420150936b2d7da2ed4f939037cb66943be69b870c68756e2ed",
+        "bytes": 103906
+      },
+      {
+        "stage": 3,
+        "gitBlob": "f3255df50e4bbeed3021587022ce3bcafd2848d5",
+        "sha256": "337b4bedcb35b21b1af6aac0e44347a6bc63b74211ef8039967aa42254fd5f4d",
+        "bytes": 102383
+      }
+    ]
+  },
+  "conflictWorkingBytesSha256": {
+    ".gitattributes": "909cfe5ad0b9e94c7228c8240cda51b854de03cde8868578d480e27a78329e98",
+    "features_progress.html": "df9ac61c8f97d196f63a4b9f68ba7f7799ba1902407f30a5b6e2d147e9db3882",
+    "docs/RELEASE_GATES.md": "a0da2f1681050085377a82835f4485f80fa18ff4c85aefe533e8d79ad480c8a9"
+  },
+  "candidateSha256": {
+    ".gitattributes": "3ca3c50fbd962c806f2913b5bf00979cddc210211f098acc284f7231c6f230b4",
+    "features_progress.html": "a2f63cc85b667756d6a80f041567d831982fae2d646ea19fa22f8050da273bb9",
+    "docs/RELEASE_GATES.md": "85dbc08662e22733f4af40de50ad29c7ce8d4b208d301a6003eed7df7f6a0738"
+  },
+  "prewriteValidation": [
+    {
+      "command": "Python existing validator with only features_progress.html read replaced by in-memory candidate",
+      "exitCode": 0,
+      "stdout": "{\n  \"features\": 27,\n  \"tickets\": 155,\n  \"statuses\": {\n    \"verified\": 73,\n    \"active\": 1,\n    \"blocked\": 11,\n    \"review\": 26,\n    \"queued\": 39,\n    \"finding\": 5\n  },\n  \"references\": 1922,\n  \"executionSteps\": 318,\n  \"roadmapLanes\": 6,\n  \"dependencyEdges\": 47\n}\n"
+    },
+    {
+      "command": "Node existing validator with only HTML loader pointed to temporary candidate",
+      "exitCode": 0,
+      "stdout": "{\"featureStates\":{\"done\":8,\"working\":1,\"unfinished\":18},\"ruleControls\":8,\"queueControls\":7,\"designScopes\":27,\"current\":\"UX-01\",\"remaining\":82}\n",
+      "stderr": ""
+    }
+  ],
+  "ticketObjectBindings": {
+    "ACC-01": {
+      "base": "d128e0829ccf54c71bf960d2bcf9d690211c37b33639d99e321d818aab6e1764",
+      "root": "d128e0829ccf54c71bf960d2bcf9d690211c37b33639d99e321d818aab6e1764",
+      "incoming": "d128e0829ccf54c71bf960d2bcf9d690211c37b33639d99e321d818aab6e1764",
+      "merged": "d128e0829ccf54c71bf960d2bcf9d690211c37b33639d99e321d818aab6e1764",
+      "selection": "same"
+    },
+    "ACC-02": {
+      "base": "8fb903ef0fe56769a46e1cb1b5ff062964ddf5e97a681aecaf343dc8eb80b3bb",
+      "root": "8fb903ef0fe56769a46e1cb1b5ff062964ddf5e97a681aecaf343dc8eb80b3bb",
+      "incoming": "8fb903ef0fe56769a46e1cb1b5ff062964ddf5e97a681aecaf343dc8eb80b3bb",
+      "merged": "8fb903ef0fe56769a46e1cb1b5ff062964ddf5e97a681aecaf343dc8eb80b3bb",
+      "selection": "same"
+    },
+    "ACC-03": {
+      "base": "7fd273e7aacce20f2f1c67f04ac111f653cc803ef2c30f4140ac4d6765fa2fbe",
+      "root": "7fd273e7aacce20f2f1c67f04ac111f653cc803ef2c30f4140ac4d6765fa2fbe",
+      "incoming": "7fd273e7aacce20f2f1c67f04ac111f653cc803ef2c30f4140ac4d6765fa2fbe",
+      "merged": "7fd273e7aacce20f2f1c67f04ac111f653cc803ef2c30f4140ac4d6765fa2fbe",
+      "selection": "same"
+    },
+    "UX-F05": {
+      "base": "8210f89bb0081c812a12d1d4c0b9a4bd4f8c405adb75f0f3721173b601ff335e",
+      "root": "8210f89bb0081c812a12d1d4c0b9a4bd4f8c405adb75f0f3721173b601ff335e",
+      "incoming": "8210f89bb0081c812a12d1d4c0b9a4bd4f8c405adb75f0f3721173b601ff335e",
+      "merged": "8210f89bb0081c812a12d1d4c0b9a4bd4f8c405adb75f0f3721173b601ff335e",
+      "selection": "same"
+    },
+    "LED-01": {
+      "base": "a8fbe015cfcf7d2b5e9b2022204c325b83affa995d2def430557fa79c6483bc7",
+      "root": "a8fbe015cfcf7d2b5e9b2022204c325b83affa995d2def430557fa79c6483bc7",
+      "incoming": "a8fbe015cfcf7d2b5e9b2022204c325b83affa995d2def430557fa79c6483bc7",
+      "merged": "a8fbe015cfcf7d2b5e9b2022204c325b83affa995d2def430557fa79c6483bc7",
+      "selection": "same"
+    },
+    "LED-02": {
+      "base": "d2c765ee94f312b04cffb033dd12248094421974e2122fa25dedb5aae240e228",
+      "root": "d2c765ee94f312b04cffb033dd12248094421974e2122fa25dedb5aae240e228",
+      "incoming": "d2c765ee94f312b04cffb033dd12248094421974e2122fa25dedb5aae240e228",
+      "merged": "d2c765ee94f312b04cffb033dd12248094421974e2122fa25dedb5aae240e228",
+      "selection": "same"
+    },
+    "LED-03": {
+      "base": "ba160ef5a1370abcdc1aaa80da1700bff17ff3d4df957525af9e0fcd1c239cb0",
+      "root": "ba160ef5a1370abcdc1aaa80da1700bff17ff3d4df957525af9e0fcd1c239cb0",
+      "incoming": "ba160ef5a1370abcdc1aaa80da1700bff17ff3d4df957525af9e0fcd1c239cb0",
+      "merged": "ba160ef5a1370abcdc1aaa80da1700bff17ff3d4df957525af9e0fcd1c239cb0",
+      "selection": "same"
+    },
+    "LED-04": {
+      "base": "09ddc7f45a61c9fab95ddd7c2cbebded55c40df03c9944fe555bc6bb80858dbb",
+      "root": "09ddc7f45a61c9fab95ddd7c2cbebded55c40df03c9944fe555bc6bb80858dbb",
+      "incoming": "09ddc7f45a61c9fab95ddd7c2cbebded55c40df03c9944fe555bc6bb80858dbb",
+      "merged": "09ddc7f45a61c9fab95ddd7c2cbebded55c40df03c9944fe555bc6bb80858dbb",
+      "selection": "same"
+    },
+    "UX-F06": {
+      "base": "fdd7995a12b728879e4abadfe887c563504b0f4319fa8a38a26a4e853145c32d",
+      "root": "fdd7995a12b728879e4abadfe887c563504b0f4319fa8a38a26a4e853145c32d",
+      "incoming": "fdd7995a12b728879e4abadfe887c563504b0f4319fa8a38a26a4e853145c32d",
+      "merged": "fdd7995a12b728879e4abadfe887c563504b0f4319fa8a38a26a4e853145c32d",
+      "selection": "same"
+    },
+    "CARD-01": {
+      "base": "f29a433636b31de053b81d6c08fa1ceb6224d8702eecf3895074710e94a395c8",
+      "root": "f29a433636b31de053b81d6c08fa1ceb6224d8702eecf3895074710e94a395c8",
+      "incoming": "f29a433636b31de053b81d6c08fa1ceb6224d8702eecf3895074710e94a395c8",
+      "merged": "f29a433636b31de053b81d6c08fa1ceb6224d8702eecf3895074710e94a395c8",
+      "selection": "same"
+    },
+    "CARD-02": {
+      "base": "68bcd62e8eb8ca11b3c8e74f17dbf715bb6b27166eab3da883888795efc2bd15",
+      "root": "68bcd62e8eb8ca11b3c8e74f17dbf715bb6b27166eab3da883888795efc2bd15",
+      "incoming": "68bcd62e8eb8ca11b3c8e74f17dbf715bb6b27166eab3da883888795efc2bd15",
+      "merged": "68bcd62e8eb8ca11b3c8e74f17dbf715bb6b27166eab3da883888795efc2bd15",
+      "selection": "same"
+    },
+    "CARD-03": {
+      "base": "cdc355324dfd03da908ae7fcdf1e52656325819c5013f17e7933a382a4102e52",
+      "root": "cdc355324dfd03da908ae7fcdf1e52656325819c5013f17e7933a382a4102e52",
+      "incoming": "cdc355324dfd03da908ae7fcdf1e52656325819c5013f17e7933a382a4102e52",
+      "merged": "cdc355324dfd03da908ae7fcdf1e52656325819c5013f17e7933a382a4102e52",
+      "selection": "same"
+    },
+    "UX-F07": {
+      "base": "0a44262c33bb07d16d42d6e1e2074c5402938d93881bb132416a25d60ed3b2b6",
+      "root": "0a44262c33bb07d16d42d6e1e2074c5402938d93881bb132416a25d60ed3b2b6",
+      "incoming": "0a44262c33bb07d16d42d6e1e2074c5402938d93881bb132416a25d60ed3b2b6",
+      "merged": "0a44262c33bb07d16d42d6e1e2074c5402938d93881bb132416a25d60ed3b2b6",
+      "selection": "same"
+    },
+    "LINK-01": {
+      "base": "64aaf13ad06859f5683ecde216c2bf2a53910c4f5b650d792d0d543e4a22340e",
+      "root": "64aaf13ad06859f5683ecde216c2bf2a53910c4f5b650d792d0d543e4a22340e",
+      "incoming": "64aaf13ad06859f5683ecde216c2bf2a53910c4f5b650d792d0d543e4a22340e",
+      "merged": "64aaf13ad06859f5683ecde216c2bf2a53910c4f5b650d792d0d543e4a22340e",
+      "selection": "same"
+    },
+    "LINK-02": {
+      "base": "3c4401f1f71e9bba8543d37f12bd6b6a733c9982fabb7085de7fe82335b5b1d2",
+      "root": "3c4401f1f71e9bba8543d37f12bd6b6a733c9982fabb7085de7fe82335b5b1d2",
+      "incoming": "3c4401f1f71e9bba8543d37f12bd6b6a733c9982fabb7085de7fe82335b5b1d2",
+      "merged": "3c4401f1f71e9bba8543d37f12bd6b6a733c9982fabb7085de7fe82335b5b1d2",
+      "selection": "same"
+    },
+    "LINK-03": {
+      "base": "af25a3647149c6c1344119fa3160c58c77fa58b894e307811e8017deeae3b35b",
+      "root": "af25a3647149c6c1344119fa3160c58c77fa58b894e307811e8017deeae3b35b",
+      "incoming": "af25a3647149c6c1344119fa3160c58c77fa58b894e307811e8017deeae3b35b",
+      "merged": "af25a3647149c6c1344119fa3160c58c77fa58b894e307811e8017deeae3b35b",
+      "selection": "same"
+    },
+    "UX-F08": {
+      "base": "293e3d91d1702625fd13705a301244726706bcd2b1bebd01e0aa498c2c269371",
+      "root": "293e3d91d1702625fd13705a301244726706bcd2b1bebd01e0aa498c2c269371",
+      "incoming": "293e3d91d1702625fd13705a301244726706bcd2b1bebd01e0aa498c2c269371",
+      "merged": "293e3d91d1702625fd13705a301244726706bcd2b1bebd01e0aa498c2c269371",
+      "selection": "same"
+    },
+    "PERM-01": {
+      "base": "afd8d8d568dfa2cb1dd6cfc3e368dc049518e72f9f8de06b71e497d6dbeceb05",
+      "root": "afd8d8d568dfa2cb1dd6cfc3e368dc049518e72f9f8de06b71e497d6dbeceb05",
+      "incoming": "afd8d8d568dfa2cb1dd6cfc3e368dc049518e72f9f8de06b71e497d6dbeceb05",
+      "merged": "afd8d8d568dfa2cb1dd6cfc3e368dc049518e72f9f8de06b71e497d6dbeceb05",
+      "selection": "same"
+    },
+    "PERM-02": {
+      "base": "abe2a6ae564c4a846ed300a5bcee28004d39dfa9f5e675a7c4f68d762b1e0081",
+      "root": "abe2a6ae564c4a846ed300a5bcee28004d39dfa9f5e675a7c4f68d762b1e0081",
+      "incoming": "abe2a6ae564c4a846ed300a5bcee28004d39dfa9f5e675a7c4f68d762b1e0081",
+      "merged": "abe2a6ae564c4a846ed300a5bcee28004d39dfa9f5e675a7c4f68d762b1e0081",
+      "selection": "same"
+    },
+    "PERM-03": {
+      "base": "c6b0059de05f5bb5e74efd8f7b5153419c141bddd403e208177187053a261d01",
+      "root": "c6b0059de05f5bb5e74efd8f7b5153419c141bddd403e208177187053a261d01",
+      "incoming": "c6b0059de05f5bb5e74efd8f7b5153419c141bddd403e208177187053a261d01",
+      "merged": "c6b0059de05f5bb5e74efd8f7b5153419c141bddd403e208177187053a261d01",
+      "selection": "same"
+    },
+    "PERM-04": {
+      "base": "995ab1552a7062bb2b9185054a47ed4dae7fa9a87ff56d53f5a8668bc2bbadc8",
+      "root": "995ab1552a7062bb2b9185054a47ed4dae7fa9a87ff56d53f5a8668bc2bbadc8",
+      "incoming": "995ab1552a7062bb2b9185054a47ed4dae7fa9a87ff56d53f5a8668bc2bbadc8",
+      "merged": "995ab1552a7062bb2b9185054a47ed4dae7fa9a87ff56d53f5a8668bc2bbadc8",
+      "selection": "same"
+    },
+    "UX-F04": {
+      "base": "aeb97413bb3a193e41191481d85777aac936dc95391225798fc5bb281cedebae",
+      "root": "aeb97413bb3a193e41191481d85777aac936dc95391225798fc5bb281cedebae",
+      "incoming": "aeb97413bb3a193e41191481d85777aac936dc95391225798fc5bb281cedebae",
+      "merged": "aeb97413bb3a193e41191481d85777aac936dc95391225798fc5bb281cedebae",
+      "selection": "same"
+    },
+    "UX-01": {
+      "base": "03f60b7bfe9e010e1814b8374cdc095da6672c65e50e172759614d6230576332",
+      "root": "c8f09ff232727071e0cbcd9508fcddf6a42d4839c07bd44101dec42e5bd8bd2b",
+      "incoming": "03f60b7bfe9e010e1814b8374cdc095da6672c65e50e172759614d6230576332",
+      "merged": "c8f09ff232727071e0cbcd9508fcddf6a42d4839c07bd44101dec42e5bd8bd2b",
+      "selection": "root"
+    },
+    "UX-02": {
+      "base": "7d12ce50050b6961cc7fff79e3c476ff402866d8c88bb2262c51486865c65351",
+      "root": "425d55456f37f53384b177ef827f207b7bb6556a1e712a69970f3d40dabc22a7",
+      "incoming": "7d12ce50050b6961cc7fff79e3c476ff402866d8c88bb2262c51486865c65351",
+      "merged": "425d55456f37f53384b177ef827f207b7bb6556a1e712a69970f3d40dabc22a7",
+      "selection": "root"
+    },
+    "UX-03": {
+      "base": "517f7a3cd56eb6e3ddf3ab828b58230b5e21001169a164b5bcdd11669fef4c96",
+      "root": "73bcec9955d48664fc1819073155baf04b48eaf2d16bc505566f9f5910417645",
+      "incoming": "517f7a3cd56eb6e3ddf3ab828b58230b5e21001169a164b5bcdd11669fef4c96",
+      "merged": "73bcec9955d48664fc1819073155baf04b48eaf2d16bc505566f9f5910417645",
+      "selection": "root"
+    },
+    "UX-04": {
+      "base": "c71e927b4eb1348bed8c4ffe438b2c83d2874ee76059e4a218d175af6b96f1b5",
+      "root": "438aab2c9141fd7d7c34579eb4c3ae868d03d1cfdc2c176addd48d3d0f7b1dfd",
+      "incoming": "c71e927b4eb1348bed8c4ffe438b2c83d2874ee76059e4a218d175af6b96f1b5",
+      "merged": "438aab2c9141fd7d7c34579eb4c3ae868d03d1cfdc2c176addd48d3d0f7b1dfd",
+      "selection": "root"
+    },
+    "UX-01B": {
+      "base": "5d23b7c159431b83a002ebe35540c55ce02db1d5daa7ddae7d8d17876af1c45d",
+      "root": "5d23b7c159431b83a002ebe35540c55ce02db1d5daa7ddae7d8d17876af1c45d",
+      "incoming": "5d23b7c159431b83a002ebe35540c55ce02db1d5daa7ddae7d8d17876af1c45d",
+      "merged": "5d23b7c159431b83a002ebe35540c55ce02db1d5daa7ddae7d8d17876af1c45d",
+      "selection": "same"
+    },
+    "UX-01C": {
+      "base": "60a980b26f08cf2c29fbe645161206ffe94bf3fe51709bf24d9a074b8e49e168",
+      "root": "60a980b26f08cf2c29fbe645161206ffe94bf3fe51709bf24d9a074b8e49e168",
+      "incoming": "60a980b26f08cf2c29fbe645161206ffe94bf3fe51709bf24d9a074b8e49e168",
+      "merged": "60a980b26f08cf2c29fbe645161206ffe94bf3fe51709bf24d9a074b8e49e168",
+      "selection": "same"
+    },
+    "UX-01D": {
+      "base": "e266988091248fe0720e1a429cb464a1462fcc8e9919f11a682a73f38cfa2665",
+      "root": "e266988091248fe0720e1a429cb464a1462fcc8e9919f11a682a73f38cfa2665",
+      "incoming": "e266988091248fe0720e1a429cb464a1462fcc8e9919f11a682a73f38cfa2665",
+      "merged": "e266988091248fe0720e1a429cb464a1462fcc8e9919f11a682a73f38cfa2665",
+      "selection": "same"
+    },
+    "QA-08": {
+      "base": "dc8ac3cac9afe4673dc659c30cec405f32f9556a1e5ca8aaf8024daea7b3ebe8",
+      "root": "dc8ac3cac9afe4673dc659c30cec405f32f9556a1e5ca8aaf8024daea7b3ebe8",
+      "incoming": "dc8ac3cac9afe4673dc659c30cec405f32f9556a1e5ca8aaf8024daea7b3ebe8",
+      "merged": "dc8ac3cac9afe4673dc659c30cec405f32f9556a1e5ca8aaf8024daea7b3ebe8",
+      "selection": "same"
+    },
+    "L10N-01": {
+      "base": "d698aeaec07330c2e7a5a75d35c9872339849a7db911f5ef27b915dabca8a19f",
+      "root": "d698aeaec07330c2e7a5a75d35c9872339849a7db911f5ef27b915dabca8a19f",
+      "incoming": "d698aeaec07330c2e7a5a75d35c9872339849a7db911f5ef27b915dabca8a19f",
+      "merged": "d698aeaec07330c2e7a5a75d35c9872339849a7db911f5ef27b915dabca8a19f",
+      "selection": "same"
+    },
+    "L10N-01A": {
+      "base": "49be0343bb640014a03ea9e822dedbca1fe9921452097f01d8dc15b0dd23a923",
+      "root": "49be0343bb640014a03ea9e822dedbca1fe9921452097f01d8dc15b0dd23a923",
+      "incoming": "49be0343bb640014a03ea9e822dedbca1fe9921452097f01d8dc15b0dd23a923",
+      "merged": "49be0343bb640014a03ea9e822dedbca1fe9921452097f01d8dc15b0dd23a923",
+      "selection": "same"
+    },
+    "L10N-02": {
+      "base": "bf420ed22ff8c9ab36b54a43cc0b7d08d651d69c24ed48d6fd95dbdcb53bbe00",
+      "root": "bf420ed22ff8c9ab36b54a43cc0b7d08d651d69c24ed48d6fd95dbdcb53bbe00",
+      "incoming": "bf420ed22ff8c9ab36b54a43cc0b7d08d651d69c24ed48d6fd95dbdcb53bbe00",
+      "merged": "bf420ed22ff8c9ab36b54a43cc0b7d08d651d69c24ed48d6fd95dbdcb53bbe00",
+      "selection": "same"
+    },
+    "L10N-03": {
+      "base": "7182a49cc8f8dce56d9abffc207a19def4aceccd37babd0cfc33d5189142e36c",
+      "root": "7182a49cc8f8dce56d9abffc207a19def4aceccd37babd0cfc33d5189142e36c",
+      "incoming": "7182a49cc8f8dce56d9abffc207a19def4aceccd37babd0cfc33d5189142e36c",
+      "merged": "7182a49cc8f8dce56d9abffc207a19def4aceccd37babd0cfc33d5189142e36c",
+      "selection": "same"
+    },
+    "UX-F02": {
+      "base": "29f14e423ff00c24d620e10423eb7ecd04e377becb633990667239f0b73c5032",
+      "root": "29f14e423ff00c24d620e10423eb7ecd04e377becb633990667239f0b73c5032",
+      "incoming": "29f14e423ff00c24d620e10423eb7ecd04e377becb633990667239f0b73c5032",
+      "merged": "29f14e423ff00c24d620e10423eb7ecd04e377becb633990667239f0b73c5032",
+      "selection": "same"
+    },
+    "QA-03": {
+      "base": "99836bfc3b8e8bf5ecc24ab728f91235e4bbe8d53a5313d59423a472d49b2645",
+      "root": "99836bfc3b8e8bf5ecc24ab728f91235e4bbe8d53a5313d59423a472d49b2645",
+      "incoming": "99836bfc3b8e8bf5ecc24ab728f91235e4bbe8d53a5313d59423a472d49b2645",
+      "merged": "99836bfc3b8e8bf5ecc24ab728f91235e4bbe8d53a5313d59423a472d49b2645",
+      "selection": "same"
+    },
+    "A11Y-01": {
+      "base": "62a2b5e5c8f1b3f5979833b17cef13869230b84d434e85c052265ad6e1510d00",
+      "root": "62a2b5e5c8f1b3f5979833b17cef13869230b84d434e85c052265ad6e1510d00",
+      "incoming": "cd21f1e9b93198ecd8020ad9ade2ca7cba381e520ea1a40e0fb4ba0376ee873f",
+      "merged": "cd21f1e9b93198ecd8020ad9ade2ca7cba381e520ea1a40e0fb4ba0376ee873f",
+      "selection": "incoming"
+    },
+    "A11Y-02": {
+      "base": "72b8745b8205088b15b76344dd83349173ea62e279f43d023371a30151b2a67e",
+      "root": "72b8745b8205088b15b76344dd83349173ea62e279f43d023371a30151b2a67e",
+      "incoming": "927c429afd714afa42f1b11f1ebe26286f13c50116e7e24d1b2f2146c34263fc",
+      "merged": "927c429afd714afa42f1b11f1ebe26286f13c50116e7e24d1b2f2146c34263fc",
+      "selection": "incoming"
+    },
+    "A11Y-03": {
+      "base": "cfb99bb6976a67df57fb7a120fb9fa589b8a3fc259b4c6647ac8edf40b44a28c",
+      "root": "cfb99bb6976a67df57fb7a120fb9fa589b8a3fc259b4c6647ac8edf40b44a28c",
+      "incoming": "51a5918e542e5ceffc01cf84a46c645ea74bd84d7623b9549a223ade06bbb357",
+      "merged": "51a5918e542e5ceffc01cf84a46c645ea74bd84d7623b9549a223ade06bbb357",
+      "selection": "incoming"
+    },
+    "UX-F03": {
+      "base": "57366db5db6b3d373bd9d6820232b39ccccac1b4ef5bf2404942bbc770a6c762",
+      "root": "57366db5db6b3d373bd9d6820232b39ccccac1b4ef5bf2404942bbc770a6c762",
+      "incoming": "a09aaee4ecd5dd7bb72d06f397f0392e39bd5388eb4c2cd72fb26c66e70a412c",
+      "merged": "a09aaee4ecd5dd7bb72d06f397f0392e39bd5388eb4c2cd72fb26c66e70a412c",
+      "selection": "incoming"
+    },
+    "QA-08R1": {
+      "base": "e4bba0dda93e6d081bdfda036b19071b17c15e49790aaa8547b43a287643b982",
+      "root": "e4bba0dda93e6d081bdfda036b19071b17c15e49790aaa8547b43a287643b982",
+      "incoming": "e4bba0dda93e6d081bdfda036b19071b17c15e49790aaa8547b43a287643b982",
+      "merged": "e4bba0dda93e6d081bdfda036b19071b17c15e49790aaa8547b43a287643b982",
+      "selection": "same"
+    },
+    "CAT-01": {
+      "base": "f171efa82210943d9d4821e4909804d5f466124b282521f39913e440585e78ec",
+      "root": "f171efa82210943d9d4821e4909804d5f466124b282521f39913e440585e78ec",
+      "incoming": "f171efa82210943d9d4821e4909804d5f466124b282521f39913e440585e78ec",
+      "merged": "f171efa82210943d9d4821e4909804d5f466124b282521f39913e440585e78ec",
+      "selection": "same"
+    },
+    "CAT-02": {
+      "base": "0d5841412d0f5c5e8b2bc70fed21ee969d120af8e5fb3a59d2fad22db6d6c95e",
+      "root": "0d5841412d0f5c5e8b2bc70fed21ee969d120af8e5fb3a59d2fad22db6d6c95e",
+      "incoming": "0d5841412d0f5c5e8b2bc70fed21ee969d120af8e5fb3a59d2fad22db6d6c95e",
+      "merged": "0d5841412d0f5c5e8b2bc70fed21ee969d120af8e5fb3a59d2fad22db6d6c95e",
+      "selection": "same"
+    },
+    "CAT-03": {
+      "base": "9d0fae5c51bc534b709967f11f7c31ce5e419f702ddc82e13e34786d60cb296f",
+      "root": "9d0fae5c51bc534b709967f11f7c31ce5e419f702ddc82e13e34786d60cb296f",
+      "incoming": "9d0fae5c51bc534b709967f11f7c31ce5e419f702ddc82e13e34786d60cb296f",
+      "merged": "9d0fae5c51bc534b709967f11f7c31ce5e419f702ddc82e13e34786d60cb296f",
+      "selection": "same"
+    },
+    "CAT-01A": {
+      "base": "56b50745afc7521155cc32d395bea1c34221567b0cdcac13e3be8c8140c8dcee",
+      "root": "56b50745afc7521155cc32d395bea1c34221567b0cdcac13e3be8c8140c8dcee",
+      "incoming": "56b50745afc7521155cc32d395bea1c34221567b0cdcac13e3be8c8140c8dcee",
+      "merged": "56b50745afc7521155cc32d395bea1c34221567b0cdcac13e3be8c8140c8dcee",
+      "selection": "same"
+    },
+    "CAT-01B": {
+      "base": "251075fbea7aa2bde1367166d4d318d6a7f9c5192b57dc5128aeda8859752f2d",
+      "root": "251075fbea7aa2bde1367166d4d318d6a7f9c5192b57dc5128aeda8859752f2d",
+      "incoming": "251075fbea7aa2bde1367166d4d318d6a7f9c5192b57dc5128aeda8859752f2d",
+      "merged": "251075fbea7aa2bde1367166d4d318d6a7f9c5192b57dc5128aeda8859752f2d",
+      "selection": "same"
+    },
+    "UX-F14": {
+      "base": "617624b11f4f913464ec46818a5c96d47822d5ea4c307e02b73fe201c58d19c7",
+      "root": "617624b11f4f913464ec46818a5c96d47822d5ea4c307e02b73fe201c58d19c7",
+      "incoming": "617624b11f4f913464ec46818a5c96d47822d5ea4c307e02b73fe201c58d19c7",
+      "merged": "617624b11f4f913464ec46818a5c96d47822d5ea4c307e02b73fe201c58d19c7",
+      "selection": "same"
+    },
+    "FX-01": {
+      "base": "9fb2d5a0b5ab22d5aafd87cec5318dfbdd648d64d380b051608a21b02277d3b4",
+      "root": "9fb2d5a0b5ab22d5aafd87cec5318dfbdd648d64d380b051608a21b02277d3b4",
+      "incoming": "5f6782b22471674b5050788d686b77c4bee4a98d740093ebb8211fa9e10a37fa",
+      "merged": "5f6782b22471674b5050788d686b77c4bee4a98d740093ebb8211fa9e10a37fa",
+      "selection": "incoming"
+    },
+    "FX-02": {
+      "base": "3c2241c156fb06fc19f80f8de493877a1b6f3a006f2e3e0af01f50003c1b9fd0",
+      "root": "3c2241c156fb06fc19f80f8de493877a1b6f3a006f2e3e0af01f50003c1b9fd0",
+      "incoming": "671628d461928ab63c99ba3089a8225957cfbf65f21d192b71d802750d2b9fd4",
+      "merged": "671628d461928ab63c99ba3089a8225957cfbf65f21d192b71d802750d2b9fd4",
+      "selection": "incoming"
+    },
+    "FX-03": {
+      "base": "62e5db79499aae73015425969fa601469620a821c19ac47dce0da057c0c42c49",
+      "root": "62e5db79499aae73015425969fa601469620a821c19ac47dce0da057c0c42c49",
+      "incoming": "698902acf930f4e8e1a88ead1ead1e15d480fdd2976f0bbbfbc919916da6ae06",
+      "merged": "698902acf930f4e8e1a88ead1ead1e15d480fdd2976f0bbbfbc919916da6ae06",
+      "selection": "incoming"
+    },
+    "FX-04": {
+      "base": "ac4f602f9e6b4f5158390eec2a16f688bc535ee89e44ad593af2b13c806c5fa6",
+      "root": "ac4f602f9e6b4f5158390eec2a16f688bc535ee89e44ad593af2b13c806c5fa6",
+      "incoming": "f48b039457f6aa9dbb1dd4b18da316a59b10e62e664f81637d75ec91bf8e525e",
+      "merged": "f48b039457f6aa9dbb1dd4b18da316a59b10e62e664f81637d75ec91bf8e525e",
+      "selection": "incoming"
+    },
+    "FX-05": {
+      "base": "9a844503d18d67d77ee07b71bd30b7eed126daf8c8f5d23826b332d43b4b8934",
+      "root": "9a844503d18d67d77ee07b71bd30b7eed126daf8c8f5d23826b332d43b4b8934",
+      "incoming": "5dd11acdb397084dfe8c976b7b33e57150530891fe5a5dccafb05c16942ee929",
+      "merged": "5dd11acdb397084dfe8c976b7b33e57150530891fe5a5dccafb05c16942ee929",
+      "selection": "incoming"
+    },
+    "FX-03A": {
+      "base": "a8025898f080392044953ced297320b88720f0ac6f94f28caab7fd2b3ff799b7",
+      "root": "a8025898f080392044953ced297320b88720f0ac6f94f28caab7fd2b3ff799b7",
+      "incoming": "a8025898f080392044953ced297320b88720f0ac6f94f28caab7fd2b3ff799b7",
+      "merged": "a8025898f080392044953ced297320b88720f0ac6f94f28caab7fd2b3ff799b7",
+      "selection": "same"
+    },
+    "UX-F15": {
+      "base": "8a003f02938244939d8078a2aa92f68b75d39b3a89a6a8e85bae51cf668dd609",
+      "root": "dfc84e75c50611fade302a4afe4d807b88894c930bde1c7eab4f5e9ccd01f980",
+      "incoming": "70abaac82e7ac7592472e4e77c2690b0a2e83b56774550b5c534a23a8a56fda8",
+      "merged": "27e758ef3309e297964920cd786c3c68d020ff6dadf2f9ecfe5d3865b590eabd",
+      "selection": "union"
+    },
+    "REC-01": {
+      "base": "488de3fc566fca37c6178841d6212b15983adade6dfbdbec9d3b5ec8acfb1983",
+      "root": "488de3fc566fca37c6178841d6212b15983adade6dfbdbec9d3b5ec8acfb1983",
+      "incoming": "488de3fc566fca37c6178841d6212b15983adade6dfbdbec9d3b5ec8acfb1983",
+      "merged": "488de3fc566fca37c6178841d6212b15983adade6dfbdbec9d3b5ec8acfb1983",
+      "selection": "same"
+    },
+    "REC-02": {
+      "base": "e1c58b8fcd37933ba1670e64a8b03cafdcf91aa7717f5f2cc845c1e819f694e7",
+      "root": "e1c58b8fcd37933ba1670e64a8b03cafdcf91aa7717f5f2cc845c1e819f694e7",
+      "incoming": "e1c58b8fcd37933ba1670e64a8b03cafdcf91aa7717f5f2cc845c1e819f694e7",
+      "merged": "e1c58b8fcd37933ba1670e64a8b03cafdcf91aa7717f5f2cc845c1e819f694e7",
+      "selection": "same"
+    },
+    "REC-03": {
+      "base": "5b51d05a728b59803b867b83ebafcfd735fc7eb82612fea8ffdd2c4079739210",
+      "root": "5b51d05a728b59803b867b83ebafcfd735fc7eb82612fea8ffdd2c4079739210",
+      "incoming": "5b51d05a728b59803b867b83ebafcfd735fc7eb82612fea8ffdd2c4079739210",
+      "merged": "5b51d05a728b59803b867b83ebafcfd735fc7eb82612fea8ffdd2c4079739210",
+      "selection": "same"
+    },
+    "REC-04": {
+      "base": "e20e698642bb4aed8d6c7b38d776edd3c2cdf6b0635444236cc94c4c6c123625",
+      "root": "e20e698642bb4aed8d6c7b38d776edd3c2cdf6b0635444236cc94c4c6c123625",
+      "incoming": "e20e698642bb4aed8d6c7b38d776edd3c2cdf6b0635444236cc94c4c6c123625",
+      "merged": "e20e698642bb4aed8d6c7b38d776edd3c2cdf6b0635444236cc94c4c6c123625",
+      "selection": "same"
+    },
+    "REC-05": {
+      "base": "eff6026f2bb9443d268f258a68590d5af81205da59ef728279d460bb20c48686",
+      "root": "eff6026f2bb9443d268f258a68590d5af81205da59ef728279d460bb20c48686",
+      "incoming": "eff6026f2bb9443d268f258a68590d5af81205da59ef728279d460bb20c48686",
+      "merged": "eff6026f2bb9443d268f258a68590d5af81205da59ef728279d460bb20c48686",
+      "selection": "same"
+    },
+    "UX-F16": {
+      "base": "9512a16461d99b9042c55635c58954019198fe2575e843d3cdb491a3539e9bfc",
+      "root": "9512a16461d99b9042c55635c58954019198fe2575e843d3cdb491a3539e9bfc",
+      "incoming": "9512a16461d99b9042c55635c58954019198fe2575e843d3cdb491a3539e9bfc",
+      "merged": "9512a16461d99b9042c55635c58954019198fe2575e843d3cdb491a3539e9bfc",
+      "selection": "same"
+    },
+    "QA-04C7-B1": {
+      "base": "783e12d6fc619eba1295ed928345c28f6e6a8043664f04e155ddb5e8901350e5",
+      "root": "783e12d6fc619eba1295ed928345c28f6e6a8043664f04e155ddb5e8901350e5",
+      "incoming": "783e12d6fc619eba1295ed928345c28f6e6a8043664f04e155ddb5e8901350e5",
+      "merged": "783e12d6fc619eba1295ed928345c28f6e6a8043664f04e155ddb5e8901350e5",
+      "selection": "same"
+    },
+    "BUD-01": {
+      "base": "ad7a7581c2d4957dc329dd7ae97855496bdb3a9c7d53e394e0f51f9c7b8db39b",
+      "root": "ad7a7581c2d4957dc329dd7ae97855496bdb3a9c7d53e394e0f51f9c7b8db39b",
+      "incoming": "ad7a7581c2d4957dc329dd7ae97855496bdb3a9c7d53e394e0f51f9c7b8db39b",
+      "merged": "ad7a7581c2d4957dc329dd7ae97855496bdb3a9c7d53e394e0f51f9c7b8db39b",
+      "selection": "same"
+    },
+    "BUD-02": {
+      "base": "362e0eeb85b2eede30781d84e934bab9b66743cd0d99109b25afe53a5cf26d0e",
+      "root": "362e0eeb85b2eede30781d84e934bab9b66743cd0d99109b25afe53a5cf26d0e",
+      "incoming": "362e0eeb85b2eede30781d84e934bab9b66743cd0d99109b25afe53a5cf26d0e",
+      "merged": "362e0eeb85b2eede30781d84e934bab9b66743cd0d99109b25afe53a5cf26d0e",
+      "selection": "same"
+    },
+    "UX-F17": {
+      "base": "04f6b6982a683b4840c78f979f7d7ea8090a4c00028907749343ec36d18636ed",
+      "root": "04f6b6982a683b4840c78f979f7d7ea8090a4c00028907749343ec36d18636ed",
+      "incoming": "04f6b6982a683b4840c78f979f7d7ea8090a4c00028907749343ec36d18636ed",
+      "merged": "04f6b6982a683b4840c78f979f7d7ea8090a4c00028907749343ec36d18636ed",
+      "selection": "same"
+    },
+    "GOAL-01": {
+      "base": "e52846398710cb3335d1cab70190b1312cf4f711b5b200a39ddabafaad68a647",
+      "root": "e52846398710cb3335d1cab70190b1312cf4f711b5b200a39ddabafaad68a647",
+      "incoming": "e52846398710cb3335d1cab70190b1312cf4f711b5b200a39ddabafaad68a647",
+      "merged": "e52846398710cb3335d1cab70190b1312cf4f711b5b200a39ddabafaad68a647",
+      "selection": "same"
+    },
+    "HIST-01": {
+      "base": "fe820ae18e49258ef1c722c9532cdd0765fb9cc07ae5a8224824c95e0d48f3ab",
+      "root": "fe820ae18e49258ef1c722c9532cdd0765fb9cc07ae5a8224824c95e0d48f3ab",
+      "incoming": "fe820ae18e49258ef1c722c9532cdd0765fb9cc07ae5a8224824c95e0d48f3ab",
+      "merged": "fe820ae18e49258ef1c722c9532cdd0765fb9cc07ae5a8224824c95e0d48f3ab",
+      "selection": "same"
+    },
+    "HIST-02": {
+      "base": "6b0a1d74f8a3dea939958ff2daba098ac1becf4fed3f63287b6648c623a5c46e",
+      "root": "6b0a1d74f8a3dea939958ff2daba098ac1becf4fed3f63287b6648c623a5c46e",
+      "incoming": "6b0a1d74f8a3dea939958ff2daba098ac1becf4fed3f63287b6648c623a5c46e",
+      "merged": "6b0a1d74f8a3dea939958ff2daba098ac1becf4fed3f63287b6648c623a5c46e",
+      "selection": "same"
+    },
+    "UX-F18": {
+      "base": "26c040ce77bf1edb1557fa7aacfb1ef9bf65f09c4e39564dd65ab8fe108552bf",
+      "root": "26c040ce77bf1edb1557fa7aacfb1ef9bf65f09c4e39564dd65ab8fe108552bf",
+      "incoming": "26c040ce77bf1edb1557fa7aacfb1ef9bf65f09c4e39564dd65ab8fe108552bf",
+      "merged": "26c040ce77bf1edb1557fa7aacfb1ef9bf65f09c4e39564dd65ab8fe108552bf",
+      "selection": "same"
+    },
+    "WEALTH-01": {
+      "base": "b41227dcead17a312cf1708edc2fd39a0bee920137deaf0572a2c8fa38d076f5",
+      "root": "b41227dcead17a312cf1708edc2fd39a0bee920137deaf0572a2c8fa38d076f5",
+      "incoming": "b41227dcead17a312cf1708edc2fd39a0bee920137deaf0572a2c8fa38d076f5",
+      "merged": "b41227dcead17a312cf1708edc2fd39a0bee920137deaf0572a2c8fa38d076f5",
+      "selection": "same"
+    },
+    "WEALTH-02": {
+      "base": "fa4601a8ed148d151f7bea6f50597d6431283b6e363d4110d860492343fa061d",
+      "root": "fa4601a8ed148d151f7bea6f50597d6431283b6e363d4110d860492343fa061d",
+      "incoming": "fa4601a8ed148d151f7bea6f50597d6431283b6e363d4110d860492343fa061d",
+      "merged": "fa4601a8ed148d151f7bea6f50597d6431283b6e363d4110d860492343fa061d",
+      "selection": "same"
+    },
+    "PLAN-01": {
+      "base": "cd898eb6ec9253b020d8e7612d2a54b77e7677f08a500165a6b2b0dbfd4ce1a8",
+      "root": "cd898eb6ec9253b020d8e7612d2a54b77e7677f08a500165a6b2b0dbfd4ce1a8",
+      "incoming": "cd898eb6ec9253b020d8e7612d2a54b77e7677f08a500165a6b2b0dbfd4ce1a8",
+      "merged": "cd898eb6ec9253b020d8e7612d2a54b77e7677f08a500165a6b2b0dbfd4ce1a8",
+      "selection": "same"
+    },
+    "UX-F19": {
+      "base": "113ad611a079e4413adbb740ff68f28d43aced1d42156cd21cf314a161ec63b0",
+      "root": "113ad611a079e4413adbb740ff68f28d43aced1d42156cd21cf314a161ec63b0",
+      "incoming": "113ad611a079e4413adbb740ff68f28d43aced1d42156cd21cf314a161ec63b0",
+      "merged": "113ad611a079e4413adbb740ff68f28d43aced1d42156cd21cf314a161ec63b0",
+      "selection": "same"
+    },
+    "QA-06": {
+      "base": "32786a27c1df415abbb0582ee563a0dd4d15d727130e6281cbbfbbf13a393271",
+      "root": "32786a27c1df415abbb0582ee563a0dd4d15d727130e6281cbbfbbf13a393271",
+      "incoming": "32786a27c1df415abbb0582ee563a0dd4d15d727130e6281cbbfbbf13a393271",
+      "merged": "32786a27c1df415abbb0582ee563a0dd4d15d727130e6281cbbfbbf13a393271",
+      "selection": "same"
+    },
+    "REP-01": {
+      "base": "01891e83dcf8459e7f1c5a3cef64cc5d1f4f871688e6b00c079ea6f6a2a20653",
+      "root": "01891e83dcf8459e7f1c5a3cef64cc5d1f4f871688e6b00c079ea6f6a2a20653",
+      "incoming": "01891e83dcf8459e7f1c5a3cef64cc5d1f4f871688e6b00c079ea6f6a2a20653",
+      "merged": "01891e83dcf8459e7f1c5a3cef64cc5d1f4f871688e6b00c079ea6f6a2a20653",
+      "selection": "same"
+    },
+    "REP-02": {
+      "base": "1658bf3f2225e79ec72547ad4977abd249e19798992deed92de6e921714a7806",
+      "root": "1658bf3f2225e79ec72547ad4977abd249e19798992deed92de6e921714a7806",
+      "incoming": "1658bf3f2225e79ec72547ad4977abd249e19798992deed92de6e921714a7806",
+      "merged": "1658bf3f2225e79ec72547ad4977abd249e19798992deed92de6e921714a7806",
+      "selection": "same"
+    },
+    "REP-03": {
+      "base": "b95cf6449d4b5d9e1bd6f00d88bf1a9ab7a481763c41b5e56755707aebaf388f",
+      "root": "b95cf6449d4b5d9e1bd6f00d88bf1a9ab7a481763c41b5e56755707aebaf388f",
+      "incoming": "b95cf6449d4b5d9e1bd6f00d88bf1a9ab7a481763c41b5e56755707aebaf388f",
+      "merged": "b95cf6449d4b5d9e1bd6f00d88bf1a9ab7a481763c41b5e56755707aebaf388f",
+      "selection": "same"
+    },
+    "UX-F20": {
+      "base": "425b5b2d8fdb0df820ba52c48fa3a8cdd9b080803075f3b6796327658fe22dd4",
+      "root": "425b5b2d8fdb0df820ba52c48fa3a8cdd9b080803075f3b6796327658fe22dd4",
+      "incoming": "425b5b2d8fdb0df820ba52c48fa3a8cdd9b080803075f3b6796327658fe22dd4",
+      "merged": "425b5b2d8fdb0df820ba52c48fa3a8cdd9b080803075f3b6796327658fe22dd4",
+      "selection": "same"
+    },
+    "NLU-01": {
+      "base": "4a9932b8cda764a6c28d76a71d1e6c5c39d39f001917382340550d66aeeead71",
+      "root": "4a9932b8cda764a6c28d76a71d1e6c5c39d39f001917382340550d66aeeead71",
+      "incoming": "4a9932b8cda764a6c28d76a71d1e6c5c39d39f001917382340550d66aeeead71",
+      "merged": "4a9932b8cda764a6c28d76a71d1e6c5c39d39f001917382340550d66aeeead71",
+      "selection": "same"
+    },
+    "NLU-02": {
+      "base": "26faa58b7c894ed23014e64295cfd639e3204aed89f7329b0c560ad9dea25c12",
+      "root": "26faa58b7c894ed23014e64295cfd639e3204aed89f7329b0c560ad9dea25c12",
+      "incoming": "26faa58b7c894ed23014e64295cfd639e3204aed89f7329b0c560ad9dea25c12",
+      "merged": "26faa58b7c894ed23014e64295cfd639e3204aed89f7329b0c560ad9dea25c12",
+      "selection": "same"
+    },
+    "NLU-03": {
+      "base": "68074fa9b1f844d2c6949fb9c984d23f99af386a34d26a1fe2562d708540ebba",
+      "root": "68074fa9b1f844d2c6949fb9c984d23f99af386a34d26a1fe2562d708540ebba",
+      "incoming": "68074fa9b1f844d2c6949fb9c984d23f99af386a34d26a1fe2562d708540ebba",
+      "merged": "68074fa9b1f844d2c6949fb9c984d23f99af386a34d26a1fe2562d708540ebba",
+      "selection": "same"
+    },
+    "NLU-04": {
+      "base": "fc8fe791116b670f9ef363bc697aaec829859102dde15cef306a2f4572ec5154",
+      "root": "fc8fe791116b670f9ef363bc697aaec829859102dde15cef306a2f4572ec5154",
+      "incoming": "fc8fe791116b670f9ef363bc697aaec829859102dde15cef306a2f4572ec5154",
+      "merged": "fc8fe791116b670f9ef363bc697aaec829859102dde15cef306a2f4572ec5154",
+      "selection": "same"
+    },
+    "UX-F13": {
+      "base": "9971613f6ba922cd451c926e9bad1b2127f02c0b31ad5090f5b3176f54ca48c1",
+      "root": "9971613f6ba922cd451c926e9bad1b2127f02c0b31ad5090f5b3176f54ca48c1",
+      "incoming": "9971613f6ba922cd451c926e9bad1b2127f02c0b31ad5090f5b3176f54ca48c1",
+      "merged": "9971613f6ba922cd451c926e9bad1b2127f02c0b31ad5090f5b3176f54ca48c1",
+      "selection": "same"
+    },
+    "SMS-01": {
+      "base": "f5946c3940b9fa68efcfee6e8f93215ef8e662a1c9dd229c2e8162b4984cfdf5",
+      "root": "f5946c3940b9fa68efcfee6e8f93215ef8e662a1c9dd229c2e8162b4984cfdf5",
+      "incoming": "f5946c3940b9fa68efcfee6e8f93215ef8e662a1c9dd229c2e8162b4984cfdf5",
+      "merged": "f5946c3940b9fa68efcfee6e8f93215ef8e662a1c9dd229c2e8162b4984cfdf5",
+      "selection": "same"
+    },
+    "SMS-02": {
+      "base": "4fd74cf78391bf73a8da6e1e72198c069666cd9bc330838df51b62541d1ee23c",
+      "root": "4fd74cf78391bf73a8da6e1e72198c069666cd9bc330838df51b62541d1ee23c",
+      "incoming": "4fd74cf78391bf73a8da6e1e72198c069666cd9bc330838df51b62541d1ee23c",
+      "merged": "4fd74cf78391bf73a8da6e1e72198c069666cd9bc330838df51b62541d1ee23c",
+      "selection": "same"
+    },
+    "SMS-03": {
+      "base": "b8fc5c0583f7f3c4407bac3dfb97cf7670ff8d2505e05df4bc487bf720698af1",
+      "root": "b8fc5c0583f7f3c4407bac3dfb97cf7670ff8d2505e05df4bc487bf720698af1",
+      "incoming": "b8fc5c0583f7f3c4407bac3dfb97cf7670ff8d2505e05df4bc487bf720698af1",
+      "merged": "b8fc5c0583f7f3c4407bac3dfb97cf7670ff8d2505e05df4bc487bf720698af1",
+      "selection": "same"
+    },
+    "SMS-04": {
+      "base": "7c34b915bc64f7fd29189fade70e45307e48807c11e6949c8346e411c777fb10",
+      "root": "7c34b915bc64f7fd29189fade70e45307e48807c11e6949c8346e411c777fb10",
+      "incoming": "7c34b915bc64f7fd29189fade70e45307e48807c11e6949c8346e411c777fb10",
+      "merged": "7c34b915bc64f7fd29189fade70e45307e48807c11e6949c8346e411c777fb10",
+      "selection": "same"
+    },
+    "SMS-05": {
+      "base": "cb48272490840f4845e6a50d1c591021d0b7d6c8f1b19f66c84da3456c5799cc",
+      "root": "cb48272490840f4845e6a50d1c591021d0b7d6c8f1b19f66c84da3456c5799cc",
+      "incoming": "cb48272490840f4845e6a50d1c591021d0b7d6c8f1b19f66c84da3456c5799cc",
+      "merged": "cb48272490840f4845e6a50d1c591021d0b7d6c8f1b19f66c84da3456c5799cc",
+      "selection": "same"
+    },
+    "UX-F09": {
+      "base": "3c261e3c8081ab733ad500544e5c387dbbebc85b23420dc87873b3b651a88b9a",
+      "root": "3c261e3c8081ab733ad500544e5c387dbbebc85b23420dc87873b3b651a88b9a",
+      "incoming": "3c261e3c8081ab733ad500544e5c387dbbebc85b23420dc87873b3b651a88b9a",
+      "merged": "3c261e3c8081ab733ad500544e5c387dbbebc85b23420dc87873b3b651a88b9a",
+      "selection": "same"
+    },
+    "QA-04C7": {
+      "base": "e924935c005768817b5b405cbeae01ca5c35c4d5020af9a26d8386c5bf76ecdc",
+      "root": "e924935c005768817b5b405cbeae01ca5c35c4d5020af9a26d8386c5bf76ecdc",
+      "incoming": "e924935c005768817b5b405cbeae01ca5c35c4d5020af9a26d8386c5bf76ecdc",
+      "merged": "e924935c005768817b5b405cbeae01ca5c35c4d5020af9a26d8386c5bf76ecdc",
+      "selection": "same"
+    },
+    "MODEL-01": {
+      "base": "be204c6e4dce2f75c39e7ec4c203fe444248db630522f481d0da20ecc7ab3544",
+      "root": "be204c6e4dce2f75c39e7ec4c203fe444248db630522f481d0da20ecc7ab3544",
+      "incoming": "be204c6e4dce2f75c39e7ec4c203fe444248db630522f481d0da20ecc7ab3544",
+      "merged": "be204c6e4dce2f75c39e7ec4c203fe444248db630522f481d0da20ecc7ab3544",
+      "selection": "same"
+    },
+    "MODEL-02": {
+      "base": "eb11f9d6cb2bac719901424883fb4bc1a3d654184ef168ba1d47a029a0f2988e",
+      "root": "eb11f9d6cb2bac719901424883fb4bc1a3d654184ef168ba1d47a029a0f2988e",
+      "incoming": "eb11f9d6cb2bac719901424883fb4bc1a3d654184ef168ba1d47a029a0f2988e",
+      "merged": "eb11f9d6cb2bac719901424883fb4bc1a3d654184ef168ba1d47a029a0f2988e",
+      "selection": "same"
+    },
+    "MODEL-03": {
+      "base": "daeadf6167f4dc9053aad00496fcca38a9bf478e794270fe4a3ef9c007b824c9",
+      "root": "daeadf6167f4dc9053aad00496fcca38a9bf478e794270fe4a3ef9c007b824c9",
+      "incoming": "daeadf6167f4dc9053aad00496fcca38a9bf478e794270fe4a3ef9c007b824c9",
+      "merged": "daeadf6167f4dc9053aad00496fcca38a9bf478e794270fe4a3ef9c007b824c9",
+      "selection": "same"
+    },
+    "UX-F11": {
+      "base": "ffecd3ad8e63612f32ff6170bf5830e2d0f82af3220399a3d934d07a7f461a2b",
+      "root": "ffecd3ad8e63612f32ff6170bf5830e2d0f82af3220399a3d934d07a7f461a2b",
+      "incoming": "ffecd3ad8e63612f32ff6170bf5830e2d0f82af3220399a3d934d07a7f461a2b",
+      "merged": "ffecd3ad8e63612f32ff6170bf5830e2d0f82af3220399a3d934d07a7f461a2b",
+      "selection": "same"
+    },
+    "ASR-01": {
+      "base": "f0a6d4c60e0f8a73189678f4021a02b9ec9a26d176e8c184df1dc76573f178a5",
+      "root": "f0a6d4c60e0f8a73189678f4021a02b9ec9a26d176e8c184df1dc76573f178a5",
+      "incoming": "f0a6d4c60e0f8a73189678f4021a02b9ec9a26d176e8c184df1dc76573f178a5",
+      "merged": "f0a6d4c60e0f8a73189678f4021a02b9ec9a26d176e8c184df1dc76573f178a5",
+      "selection": "same"
+    },
+    "ASR-02": {
+      "base": "da323f49538245e8e3a8f41ace6a3e0425bcb50122e9b3727887cc9bb0958978",
+      "root": "da323f49538245e8e3a8f41ace6a3e0425bcb50122e9b3727887cc9bb0958978",
+      "incoming": "da323f49538245e8e3a8f41ace6a3e0425bcb50122e9b3727887cc9bb0958978",
+      "merged": "da323f49538245e8e3a8f41ace6a3e0425bcb50122e9b3727887cc9bb0958978",
+      "selection": "same"
+    },
+    "ASR-03": {
+      "base": "0aecacd042baa4b4203730e88e2a8127a830f8bcb43587f308f7fcc32ed7f80a",
+      "root": "0aecacd042baa4b4203730e88e2a8127a830f8bcb43587f308f7fcc32ed7f80a",
+      "incoming": "0aecacd042baa4b4203730e88e2a8127a830f8bcb43587f308f7fcc32ed7f80a",
+      "merged": "0aecacd042baa4b4203730e88e2a8127a830f8bcb43587f308f7fcc32ed7f80a",
+      "selection": "same"
+    },
+    "ASR-04": {
+      "base": "eedece88e432f2984d3d743a2c538c4dae177dbf421e92625473dff04b95d208",
+      "root": "eedece88e432f2984d3d743a2c538c4dae177dbf421e92625473dff04b95d208",
+      "incoming": "eedece88e432f2984d3d743a2c538c4dae177dbf421e92625473dff04b95d208",
+      "merged": "eedece88e432f2984d3d743a2c538c4dae177dbf421e92625473dff04b95d208",
+      "selection": "same"
+    },
+    "ASR-05": {
+      "base": "4cbc79dec16eb3d416aaead2bb39627855408c56f33534c635f926b4f386925c",
+      "root": "4cbc79dec16eb3d416aaead2bb39627855408c56f33534c635f926b4f386925c",
+      "incoming": "4cbc79dec16eb3d416aaead2bb39627855408c56f33534c635f926b4f386925c",
+      "merged": "4cbc79dec16eb3d416aaead2bb39627855408c56f33534c635f926b4f386925c",
+      "selection": "same"
+    },
+    "UX-F12": {
+      "base": "2c26e1b67999475e6563e13e8880b32ea224f73a28818dea2239cf4b37a2922a",
+      "root": "2c26e1b67999475e6563e13e8880b32ea224f73a28818dea2239cf4b37a2922a",
+      "incoming": "2c26e1b67999475e6563e13e8880b32ea224f73a28818dea2239cf4b37a2922a",
+      "merged": "2c26e1b67999475e6563e13e8880b32ea224f73a28818dea2239cf4b37a2922a",
+      "selection": "same"
+    },
+    "VOICE-01": {
+      "base": "e7bff5b5b408b7245c221ec64f0247ddf05fbbd946f3e8e5270cd1dc0ddcd5b6",
+      "root": "e7bff5b5b408b7245c221ec64f0247ddf05fbbd946f3e8e5270cd1dc0ddcd5b6",
+      "incoming": "e7bff5b5b408b7245c221ec64f0247ddf05fbbd946f3e8e5270cd1dc0ddcd5b6",
+      "merged": "e7bff5b5b408b7245c221ec64f0247ddf05fbbd946f3e8e5270cd1dc0ddcd5b6",
+      "selection": "same"
+    },
+    "VOICE-02": {
+      "base": "f6df1368a99bcd4cfb512f8c245b605fd86e9cc6d2c984996017a235f3c03948",
+      "root": "f6df1368a99bcd4cfb512f8c245b605fd86e9cc6d2c984996017a235f3c03948",
+      "incoming": "f6df1368a99bcd4cfb512f8c245b605fd86e9cc6d2c984996017a235f3c03948",
+      "merged": "f6df1368a99bcd4cfb512f8c245b605fd86e9cc6d2c984996017a235f3c03948",
+      "selection": "same"
+    },
+    "QA-04C8": {
+      "base": "33b3cb26dcf8fd9a1758060d33e8ad05b30194eda8effaf4972c2c08a7627b78",
+      "root": "33b3cb26dcf8fd9a1758060d33e8ad05b30194eda8effaf4972c2c08a7627b78",
+      "incoming": "33b3cb26dcf8fd9a1758060d33e8ad05b30194eda8effaf4972c2c08a7627b78",
+      "merged": "33b3cb26dcf8fd9a1758060d33e8ad05b30194eda8effaf4972c2c08a7627b78",
+      "selection": "same"
+    },
+    "VOICE-03": {
+      "base": "56e636c4e97d06c10cba72752369550b8aa8ebf03b903d0833d74469a2500604",
+      "root": "56e636c4e97d06c10cba72752369550b8aa8ebf03b903d0833d74469a2500604",
+      "incoming": "56e636c4e97d06c10cba72752369550b8aa8ebf03b903d0833d74469a2500604",
+      "merged": "56e636c4e97d06c10cba72752369550b8aa8ebf03b903d0833d74469a2500604",
+      "selection": "same"
+    },
+    "VOICE-04": {
+      "base": "7fb6f56589282dea62300eb6a1e548d9393362dab0988c5c0885e60f764dcac7",
+      "root": "7fb6f56589282dea62300eb6a1e548d9393362dab0988c5c0885e60f764dcac7",
+      "incoming": "7fb6f56589282dea62300eb6a1e548d9393362dab0988c5c0885e60f764dcac7",
+      "merged": "7fb6f56589282dea62300eb6a1e548d9393362dab0988c5c0885e60f764dcac7",
+      "selection": "same"
+    },
+    "UX-F10": {
+      "base": "7aed7814bc46eda7e6106a2e1fa123915d23f6978b3fbb9a107a2a2adde8065d",
+      "root": "7aed7814bc46eda7e6106a2e1fa123915d23f6978b3fbb9a107a2a2adde8065d",
+      "incoming": "7aed7814bc46eda7e6106a2e1fa123915d23f6978b3fbb9a107a2a2adde8065d",
+      "merged": "7aed7814bc46eda7e6106a2e1fa123915d23f6978b3fbb9a107a2a2adde8065d",
+      "selection": "same"
+    },
+    "BKP-01": {
+      "base": "2980826ec6d9d004afda788fa7091bf80a83cc46c4f923d32b01d89a9e9f5cfc",
+      "root": "2980826ec6d9d004afda788fa7091bf80a83cc46c4f923d32b01d89a9e9f5cfc",
+      "incoming": "2980826ec6d9d004afda788fa7091bf80a83cc46c4f923d32b01d89a9e9f5cfc",
+      "merged": "2980826ec6d9d004afda788fa7091bf80a83cc46c4f923d32b01d89a9e9f5cfc",
+      "selection": "same"
+    },
+    "BKP-02": {
+      "base": "45d01199af1db207d23479de9145d28294d432551f5cf03936be55b018a431e9",
+      "root": "45d01199af1db207d23479de9145d28294d432551f5cf03936be55b018a431e9",
+      "incoming": "45d01199af1db207d23479de9145d28294d432551f5cf03936be55b018a431e9",
+      "merged": "45d01199af1db207d23479de9145d28294d432551f5cf03936be55b018a431e9",
+      "selection": "same"
+    },
+    "BKP-03": {
+      "base": "636ff46f04f1656f142d5c288f4dfac114de14f59ab21eea659670a41139ff8b",
+      "root": "636ff46f04f1656f142d5c288f4dfac114de14f59ab21eea659670a41139ff8b",
+      "incoming": "636ff46f04f1656f142d5c288f4dfac114de14f59ab21eea659670a41139ff8b",
+      "merged": "636ff46f04f1656f142d5c288f4dfac114de14f59ab21eea659670a41139ff8b",
+      "selection": "same"
+    },
+    "BKP-04": {
+      "base": "413e937387796c7fdc3c4864bfd8f93092854d091701682ab3b912392c416e43",
+      "root": "413e937387796c7fdc3c4864bfd8f93092854d091701682ab3b912392c416e43",
+      "incoming": "413e937387796c7fdc3c4864bfd8f93092854d091701682ab3b912392c416e43",
+      "merged": "413e937387796c7fdc3c4864bfd8f93092854d091701682ab3b912392c416e43",
+      "selection": "same"
+    },
+    "BKP-05": {
+      "base": "d7276de6e2d119b68c8e5652f4cf1863e9b4fba24f57914437974e4779806007",
+      "root": "d7276de6e2d119b68c8e5652f4cf1863e9b4fba24f57914437974e4779806007",
+      "incoming": "d7276de6e2d119b68c8e5652f4cf1863e9b4fba24f57914437974e4779806007",
+      "merged": "d7276de6e2d119b68c8e5652f4cf1863e9b4fba24f57914437974e4779806007",
+      "selection": "same"
+    },
+    "BKP-03A": {
+      "base": "af91a62e736ad2033b590bdef4c72ed29b82e9fa96d004fb4b827eb937610d25",
+      "root": "af91a62e736ad2033b590bdef4c72ed29b82e9fa96d004fb4b827eb937610d25",
+      "incoming": "af91a62e736ad2033b590bdef4c72ed29b82e9fa96d004fb4b827eb937610d25",
+      "merged": "af91a62e736ad2033b590bdef4c72ed29b82e9fa96d004fb4b827eb937610d25",
+      "selection": "same"
+    },
+    "UX-F21": {
+      "base": "8c7555eddd7dc48e47e5c2f002d6434297a551bb808ee8176a702a4d3a2a182d",
+      "root": "8c7555eddd7dc48e47e5c2f002d6434297a551bb808ee8176a702a4d3a2a182d",
+      "incoming": "8c7555eddd7dc48e47e5c2f002d6434297a551bb808ee8176a702a4d3a2a182d",
+      "merged": "8c7555eddd7dc48e47e5c2f002d6434297a551bb808ee8176a702a4d3a2a182d",
+      "selection": "same"
+    },
+    "QA-09A": {
+      "base": "eb463124f5ba07503a87f07aa6d3083d3997140a634e8d9f24063c1329944ade",
+      "root": "eb463124f5ba07503a87f07aa6d3083d3997140a634e8d9f24063c1329944ade",
+      "incoming": "eb463124f5ba07503a87f07aa6d3083d3997140a634e8d9f24063c1329944ade",
+      "merged": "eb463124f5ba07503a87f07aa6d3083d3997140a634e8d9f24063c1329944ade",
+      "selection": "same"
+    },
+    "QA-09B": {
+      "base": "b2707496d41d7212452ac83f331fdfd0ff1871046942776f95e6b61a035c6a89",
+      "root": "b2707496d41d7212452ac83f331fdfd0ff1871046942776f95e6b61a035c6a89",
+      "incoming": "b2707496d41d7212452ac83f331fdfd0ff1871046942776f95e6b61a035c6a89",
+      "merged": "b2707496d41d7212452ac83f331fdfd0ff1871046942776f95e6b61a035c6a89",
+      "selection": "same"
+    },
+    "QA-09B-IME1": {
+      "base": "0333bbf9bc73e08e0f0bf3e8ec65677b944f0541d6899be449bc06410b570153",
+      "root": "0333bbf9bc73e08e0f0bf3e8ec65677b944f0541d6899be449bc06410b570153",
+      "incoming": "0333bbf9bc73e08e0f0bf3e8ec65677b944f0541d6899be449bc06410b570153",
+      "merged": "0333bbf9bc73e08e0f0bf3e8ec65677b944f0541d6899be449bc06410b570153",
+      "selection": "same"
+    },
+    "QA-09B-IME1A": {
+      "base": "473d6e9119bf87cc36311974e44ebaf90d68128eadc33f418ccc834f4c9c300a",
+      "root": "473d6e9119bf87cc36311974e44ebaf90d68128eadc33f418ccc834f4c9c300a",
+      "incoming": "473d6e9119bf87cc36311974e44ebaf90d68128eadc33f418ccc834f4c9c300a",
+      "merged": "473d6e9119bf87cc36311974e44ebaf90d68128eadc33f418ccc834f4c9c300a",
+      "selection": "same"
+    },
+    "QA-09C": {
+      "base": "a30dee8d74650f6e6c7b00159a272fbb20ee6405286b67f79b85b32139edc8d5",
+      "root": "a30dee8d74650f6e6c7b00159a272fbb20ee6405286b67f79b85b32139edc8d5",
+      "incoming": "a30dee8d74650f6e6c7b00159a272fbb20ee6405286b67f79b85b32139edc8d5",
+      "merged": "a30dee8d74650f6e6c7b00159a272fbb20ee6405286b67f79b85b32139edc8d5",
+      "selection": "same"
+    },
+    "CLEAN-01": {
+      "base": "e04d22041edc61e9d5c16b0551af65f4a52d82b0baae176070241058483d971f",
+      "root": "e04d22041edc61e9d5c16b0551af65f4a52d82b0baae176070241058483d971f",
+      "incoming": "e04d22041edc61e9d5c16b0551af65f4a52d82b0baae176070241058483d971f",
+      "merged": "e04d22041edc61e9d5c16b0551af65f4a52d82b0baae176070241058483d971f",
+      "selection": "same"
+    },
+    "CLEAN-01F": {
+      "base": "8190a08d9505ab8d313ad03ac75913d3d9282fda6c68e5d1dac9d77968ea9ed4",
+      "root": "8190a08d9505ab8d313ad03ac75913d3d9282fda6c68e5d1dac9d77968ea9ed4",
+      "incoming": "8190a08d9505ab8d313ad03ac75913d3d9282fda6c68e5d1dac9d77968ea9ed4",
+      "merged": "8190a08d9505ab8d313ad03ac75913d3d9282fda6c68e5d1dac9d77968ea9ed4",
+      "selection": "same"
+    },
+    "CLEAN-01G": {
+      "base": "879eb87673580f6096beaee053a4cadc1af265130661c0bbd88ef0a8b08e53e7",
+      "root": "879eb87673580f6096beaee053a4cadc1af265130661c0bbd88ef0a8b08e53e7",
+      "incoming": "879eb87673580f6096beaee053a4cadc1af265130661c0bbd88ef0a8b08e53e7",
+      "merged": "879eb87673580f6096beaee053a4cadc1af265130661c0bbd88ef0a8b08e53e7",
+      "selection": "same"
+    },
+    "CLEAN-01H": {
+      "base": "91532c8e476d24b69be7f44808b71e6c08b8e9e5705f1ad22dfcb627b676fc60",
+      "root": "91532c8e476d24b69be7f44808b71e6c08b8e9e5705f1ad22dfcb627b676fc60",
+      "incoming": "91532c8e476d24b69be7f44808b71e6c08b8e9e5705f1ad22dfcb627b676fc60",
+      "merged": "91532c8e476d24b69be7f44808b71e6c08b8e9e5705f1ad22dfcb627b676fc60",
+      "selection": "same"
+    },
+    "CLEAN-01I": {
+      "base": "dd4c654f11bb1feb4a2d2dd1d7122be734f6c68103827c9d554f9d8dfc4189b7",
+      "root": "dd4c654f11bb1feb4a2d2dd1d7122be734f6c68103827c9d554f9d8dfc4189b7",
+      "incoming": "dd4c654f11bb1feb4a2d2dd1d7122be734f6c68103827c9d554f9d8dfc4189b7",
+      "merged": "dd4c654f11bb1feb4a2d2dd1d7122be734f6c68103827c9d554f9d8dfc4189b7",
+      "selection": "same"
+    },
+    "CLEAN-01J": {
+      "base": "38a9a22f8aa8ad84b63034d91e72c7b0bb6f99d1cdd0da89797bcd10aedcada3",
+      "root": "38a9a22f8aa8ad84b63034d91e72c7b0bb6f99d1cdd0da89797bcd10aedcada3",
+      "incoming": "38a9a22f8aa8ad84b63034d91e72c7b0bb6f99d1cdd0da89797bcd10aedcada3",
+      "merged": "38a9a22f8aa8ad84b63034d91e72c7b0bb6f99d1cdd0da89797bcd10aedcada3",
+      "selection": "same"
+    },
+    "UX-F23": {
+      "base": "fc2d7a95bb7d8332b27571031cfab301ffeea496fd8c45756665c7556e00dd0d",
+      "root": "fc2d7a95bb7d8332b27571031cfab301ffeea496fd8c45756665c7556e00dd0d",
+      "incoming": "fc2d7a95bb7d8332b27571031cfab301ffeea496fd8c45756665c7556e00dd0d",
+      "merged": "fc2d7a95bb7d8332b27571031cfab301ffeea496fd8c45756665c7556e00dd0d",
+      "selection": "same"
+    },
+    "SEC-01": {
+      "base": "e51e112909ed44469770f57c05691d850eb0877cac778f38c801f41b79b16447",
+      "root": "e51e112909ed44469770f57c05691d850eb0877cac778f38c801f41b79b16447",
+      "incoming": "e51e112909ed44469770f57c05691d850eb0877cac778f38c801f41b79b16447",
+      "merged": "e51e112909ed44469770f57c05691d850eb0877cac778f38c801f41b79b16447",
+      "selection": "same"
+    },
+    "SEC-02": {
+      "base": "3f73dfbedf4ecc88360c4cbef8bc4ee97fd6f8154495b74aa234cf71ff7c5860",
+      "root": "3f73dfbedf4ecc88360c4cbef8bc4ee97fd6f8154495b74aa234cf71ff7c5860",
+      "incoming": "3f73dfbedf4ecc88360c4cbef8bc4ee97fd6f8154495b74aa234cf71ff7c5860",
+      "merged": "3f73dfbedf4ecc88360c4cbef8bc4ee97fd6f8154495b74aa234cf71ff7c5860",
+      "selection": "same"
+    },
+    "SEC-03": {
+      "base": "ffb53d6712415e49d5adca776d72335ce490b803273c6b04bd59cf28a881f9b1",
+      "root": "ffb53d6712415e49d5adca776d72335ce490b803273c6b04bd59cf28a881f9b1",
+      "incoming": "ffb53d6712415e49d5adca776d72335ce490b803273c6b04bd59cf28a881f9b1",
+      "merged": "ffb53d6712415e49d5adca776d72335ce490b803273c6b04bd59cf28a881f9b1",
+      "selection": "same"
+    },
+    "SEC-04": {
+      "base": "ff0beb88ae67d0fa6dd9894724af1e3ebaa471b3798b8a6302af5edf28cf34b3",
+      "root": "ff0beb88ae67d0fa6dd9894724af1e3ebaa471b3798b8a6302af5edf28cf34b3",
+      "incoming": "ff0beb88ae67d0fa6dd9894724af1e3ebaa471b3798b8a6302af5edf28cf34b3",
+      "merged": "ff0beb88ae67d0fa6dd9894724af1e3ebaa471b3798b8a6302af5edf28cf34b3",
+      "selection": "same"
+    },
+    "UX-F24": {
+      "base": "ccc4a728e066a033bb5103dc123696b5073bb6c91162ae22676c0327b8d308b9",
+      "root": "ccc4a728e066a033bb5103dc123696b5073bb6c91162ae22676c0327b8d308b9",
+      "incoming": "ccc4a728e066a033bb5103dc123696b5073bb6c91162ae22676c0327b8d308b9",
+      "merged": "ccc4a728e066a033bb5103dc123696b5073bb6c91162ae22676c0327b8d308b9",
+      "selection": "same"
+    },
+    "JOB-01": {
+      "base": "91ec3364e81e2bfc1c015cebf67dd1827e4669e3539694c7c870b42fcb6809bf",
+      "root": "91ec3364e81e2bfc1c015cebf67dd1827e4669e3539694c7c870b42fcb6809bf",
+      "incoming": "91ec3364e81e2bfc1c015cebf67dd1827e4669e3539694c7c870b42fcb6809bf",
+      "merged": "91ec3364e81e2bfc1c015cebf67dd1827e4669e3539694c7c870b42fcb6809bf",
+      "selection": "same"
+    },
+    "JOB-01C1": {
+      "base": "16a9bad7c1baff014fa7771bf9530b0ace9359ec7d9d01807771d2203afff931",
+      "root": "16a9bad7c1baff014fa7771bf9530b0ace9359ec7d9d01807771d2203afff931",
+      "incoming": "16a9bad7c1baff014fa7771bf9530b0ace9359ec7d9d01807771d2203afff931",
+      "merged": "16a9bad7c1baff014fa7771bf9530b0ace9359ec7d9d01807771d2203afff931",
+      "selection": "same"
+    },
+    "JOB-02": {
+      "base": "48a5ee6d38bb133f9879ed618397a9b4dbf1c477b23d1d9f23a7c179e88fc613",
+      "root": "48a5ee6d38bb133f9879ed618397a9b4dbf1c477b23d1d9f23a7c179e88fc613",
+      "incoming": "48a5ee6d38bb133f9879ed618397a9b4dbf1c477b23d1d9f23a7c179e88fc613",
+      "merged": "48a5ee6d38bb133f9879ed618397a9b4dbf1c477b23d1d9f23a7c179e88fc613",
+      "selection": "same"
+    },
+    "JOB-03": {
+      "base": "f1ad1477ab64a7eef24d5539bdc7475f22f4e046c3e6ed2aa721df3a2a30709c",
+      "root": "f1ad1477ab64a7eef24d5539bdc7475f22f4e046c3e6ed2aa721df3a2a30709c",
+      "incoming": "f1ad1477ab64a7eef24d5539bdc7475f22f4e046c3e6ed2aa721df3a2a30709c",
+      "merged": "f1ad1477ab64a7eef24d5539bdc7475f22f4e046c3e6ed2aa721df3a2a30709c",
+      "selection": "same"
+    },
+    "COST-01": {
+      "base": "53b0ce3435fedc83662c3adbaf888dcf42d1a24411ce2e0f25f1ce6bb1e8353d",
+      "root": "53b0ce3435fedc83662c3adbaf888dcf42d1a24411ce2e0f25f1ce6bb1e8353d",
+      "incoming": "53b0ce3435fedc83662c3adbaf888dcf42d1a24411ce2e0f25f1ce6bb1e8353d",
+      "merged": "53b0ce3435fedc83662c3adbaf888dcf42d1a24411ce2e0f25f1ce6bb1e8353d",
+      "selection": "same"
+    },
+    "JOB-01C2": {
+      "base": "21b83aea19d346da26a1072bd6ac024eac11014fbb16bec1f759498423e2e343",
+      "root": "21b83aea19d346da26a1072bd6ac024eac11014fbb16bec1f759498423e2e343",
+      "incoming": "21b83aea19d346da26a1072bd6ac024eac11014fbb16bec1f759498423e2e343",
+      "merged": "21b83aea19d346da26a1072bd6ac024eac11014fbb16bec1f759498423e2e343",
+      "selection": "same"
+    },
+    "UX-F25": {
+      "base": "cc4b432d5e6e9f3163ffd431a5298391a28583609d573f05887f4fe456153da5",
+      "root": "cc4b432d5e6e9f3163ffd431a5298391a28583609d573f05887f4fe456153da5",
+      "incoming": "cc4b432d5e6e9f3163ffd431a5298391a28583609d573f05887f4fe456153da5",
+      "merged": "cc4b432d5e6e9f3163ffd431a5298391a28583609d573f05887f4fe456153da5",
+      "selection": "same"
+    },
+    "QA-05A": {
+      "base": "0dcf4b1bd3d0260f9b8a950b20cc031578e426125e3d7f04aa1af04816e3fd35",
+      "root": "0dcf4b1bd3d0260f9b8a950b20cc031578e426125e3d7f04aa1af04816e3fd35",
+      "incoming": "0dcf4b1bd3d0260f9b8a950b20cc031578e426125e3d7f04aa1af04816e3fd35",
+      "merged": "0dcf4b1bd3d0260f9b8a950b20cc031578e426125e3d7f04aa1af04816e3fd35",
+      "selection": "same"
+    },
+    "QA-05B": {
+      "base": "929d9c4e1b6d15cd7b31cc9da905ff6037a30429662bd2422212fb2536f6b599",
+      "root": "929d9c4e1b6d15cd7b31cc9da905ff6037a30429662bd2422212fb2536f6b599",
+      "incoming": "929d9c4e1b6d15cd7b31cc9da905ff6037a30429662bd2422212fb2536f6b599",
+      "merged": "929d9c4e1b6d15cd7b31cc9da905ff6037a30429662bd2422212fb2536f6b599",
+      "selection": "same"
+    },
+    "QA-05C": {
+      "base": "208092b1b55ee4c293bde092740f28e2bd46b1f5ba38bdec6777f58244e91f56",
+      "root": "208092b1b55ee4c293bde092740f28e2bd46b1f5ba38bdec6777f58244e91f56",
+      "incoming": "208092b1b55ee4c293bde092740f28e2bd46b1f5ba38bdec6777f58244e91f56",
+      "merged": "208092b1b55ee4c293bde092740f28e2bd46b1f5ba38bdec6777f58244e91f56",
+      "selection": "same"
+    },
+    "QA-05D": {
+      "base": "3b981c0334f4aee062a4c0a359e948de29e2c9609d56285852ca8902c045de0a",
+      "root": "3b981c0334f4aee062a4c0a359e948de29e2c9609d56285852ca8902c045de0a",
+      "incoming": "3b981c0334f4aee062a4c0a359e948de29e2c9609d56285852ca8902c045de0a",
+      "merged": "3b981c0334f4aee062a4c0a359e948de29e2c9609d56285852ca8902c045de0a",
+      "selection": "same"
+    },
+    "UX-F22": {
+      "base": "5b6d76c42c42204d546ce5dbf3fa5b14edcebda7970ed4b8811a43821b931c91",
+      "root": "5b6d76c42c42204d546ce5dbf3fa5b14edcebda7970ed4b8811a43821b931c91",
+      "incoming": "5b6d76c42c42204d546ce5dbf3fa5b14edcebda7970ed4b8811a43821b931c91",
+      "merged": "5b6d76c42c42204d546ce5dbf3fa5b14edcebda7970ed4b8811a43821b931c91",
+      "selection": "same"
+    },
+    "QA-MATRIX-01": {
+      "base": "1ed2f06551748fbc671f3d97c4cf77577af5c8c0e67ec902ae63a29e35cc55b0",
+      "root": "1ed2f06551748fbc671f3d97c4cf77577af5c8c0e67ec902ae63a29e35cc55b0",
+      "incoming": "1ed2f06551748fbc671f3d97c4cf77577af5c8c0e67ec902ae63a29e35cc55b0",
+      "merged": "1ed2f06551748fbc671f3d97c4cf77577af5c8c0e67ec902ae63a29e35cc55b0",
+      "selection": "same"
+    },
+    "QA-MATRIX-02": {
+      "base": "1bad86c13dca6bf8448509bd964d366de4b209147f11cc908f76be9d930a867b",
+      "root": "1bad86c13dca6bf8448509bd964d366de4b209147f11cc908f76be9d930a867b",
+      "incoming": "1bad86c13dca6bf8448509bd964d366de4b209147f11cc908f76be9d930a867b",
+      "merged": "1bad86c13dca6bf8448509bd964d366de4b209147f11cc908f76be9d930a867b",
+      "selection": "same"
+    },
+    "PERF-01": {
+      "base": "e2d080445514cb5aa653d3c2a6ad04f6b2dcc3bc58ad56e4cbd9139ab5a05240",
+      "root": "e2d080445514cb5aa653d3c2a6ad04f6b2dcc3bc58ad56e4cbd9139ab5a05240",
+      "incoming": "e2d080445514cb5aa653d3c2a6ad04f6b2dcc3bc58ad56e4cbd9139ab5a05240",
+      "merged": "e2d080445514cb5aa653d3c2a6ad04f6b2dcc3bc58ad56e4cbd9139ab5a05240",
+      "selection": "same"
+    },
+    "UX-F26": {
+      "base": "0bb568e9a5b9c2a1aca38555f97ee77b132b2a9c80a28aaa9f4f58f320cdcc3b",
+      "root": "0bb568e9a5b9c2a1aca38555f97ee77b132b2a9c80a28aaa9f4f58f320cdcc3b",
+      "incoming": "0bb568e9a5b9c2a1aca38555f97ee77b132b2a9c80a28aaa9f4f58f320cdcc3b",
+      "merged": "0bb568e9a5b9c2a1aca38555f97ee77b132b2a9c80a28aaa9f4f58f320cdcc3b",
+      "selection": "same"
+    },
+    "QA-07": {
+      "base": "c5ae26e06d1890b39240a5c29ee475b991a948f353c3f7f77af075937d6c660c",
+      "root": "c5ae26e06d1890b39240a5c29ee475b991a948f353c3f7f77af075937d6c660c",
+      "incoming": "c5ae26e06d1890b39240a5c29ee475b991a948f353c3f7f77af075937d6c660c",
+      "merged": "c5ae26e06d1890b39240a5c29ee475b991a948f353c3f7f77af075937d6c660c",
+      "selection": "same"
+    },
+    "REL-19": {
+      "base": "b1a50f012b126ca5e7778e9d1f32aae3f29b0ffd187ac4521978cca0c7485570",
+      "root": "b1a50f012b126ca5e7778e9d1f32aae3f29b0ffd187ac4521978cca0c7485570",
+      "incoming": "b1a50f012b126ca5e7778e9d1f32aae3f29b0ffd187ac4521978cca0c7485570",
+      "merged": "b1a50f012b126ca5e7778e9d1f32aae3f29b0ffd187ac4521978cca0c7485570",
+      "selection": "same"
+    },
+    "REL-20": {
+      "base": "eaf332457b701b0951566fb8498e9c7c0947fa02f874a3ecb15b2b58bc5deef5",
+      "root": "eaf332457b701b0951566fb8498e9c7c0947fa02f874a3ecb15b2b58bc5deef5",
+      "incoming": "eaf332457b701b0951566fb8498e9c7c0947fa02f874a3ecb15b2b58bc5deef5",
+      "merged": "eaf332457b701b0951566fb8498e9c7c0947fa02f874a3ecb15b2b58bc5deef5",
+      "selection": "same"
+    },
+    "REL-21": {
+      "base": "34108a05cf6defb434e862d9d399d45e0e55a28a10c01b5dad7fb2fdff83bd52",
+      "root": "34108a05cf6defb434e862d9d399d45e0e55a28a10c01b5dad7fb2fdff83bd52",
+      "incoming": "34108a05cf6defb434e862d9d399d45e0e55a28a10c01b5dad7fb2fdff83bd52",
+      "merged": "34108a05cf6defb434e862d9d399d45e0e55a28a10c01b5dad7fb2fdff83bd52",
+      "selection": "same"
+    },
+    "REL-FINAL": {
+      "base": "edd1471759061fce90d463527a204c265236f62f664e219fbe5365e6616e7994",
+      "root": "edd1471759061fce90d463527a204c265236f62f664e219fbe5365e6616e7994",
+      "incoming": "edd1471759061fce90d463527a204c265236f62f664e219fbe5365e6616e7994",
+      "merged": "edd1471759061fce90d463527a204c265236f62f664e219fbe5365e6616e7994",
+      "selection": "same"
+    },
+    "REL-22": {
+      "base": "f4cd5830bb5e968ca8b3dea2956f1b31dfa2c42bedd541d5c44f02a7ed253c6e",
+      "root": "f4cd5830bb5e968ca8b3dea2956f1b31dfa2c42bedd541d5c44f02a7ed253c6e",
+      "incoming": "f4cd5830bb5e968ca8b3dea2956f1b31dfa2c42bedd541d5c44f02a7ed253c6e",
+      "merged": "f4cd5830bb5e968ca8b3dea2956f1b31dfa2c42bedd541d5c44f02a7ed253c6e",
+      "selection": "same"
+    },
+    "REL-23": {
+      "base": "f2da8adf7d498b1012a4a2da0f057c437a7b4b9f3b862d795a33cc1a1edf88e4",
+      "root": "f2da8adf7d498b1012a4a2da0f057c437a7b4b9f3b862d795a33cc1a1edf88e4",
+      "incoming": "f2da8adf7d498b1012a4a2da0f057c437a7b4b9f3b862d795a33cc1a1edf88e4",
+      "merged": "f2da8adf7d498b1012a4a2da0f057c437a7b4b9f3b862d795a33cc1a1edf88e4",
+      "selection": "same"
+    },
+    "REL-24": {
+      "base": "0b2447b68ea9ba65663d008eb156dcd3900564b3a51f4274f58df4a94d586cde",
+      "root": "0b2447b68ea9ba65663d008eb156dcd3900564b3a51f4274f58df4a94d586cde",
+      "incoming": "0b2447b68ea9ba65663d008eb156dcd3900564b3a51f4274f58df4a94d586cde",
+      "merged": "0b2447b68ea9ba65663d008eb156dcd3900564b3a51f4274f58df4a94d586cde",
+      "selection": "same"
+    },
+    "REL-NEXT": {
+      "base": "1c7b26427f431ef05994a6abf44891f6b9eb194a7577857c13b8fb3f4f9f595f",
+      "root": "1c7b26427f431ef05994a6abf44891f6b9eb194a7577857c13b8fb3f4f9f595f",
+      "incoming": "1c7b26427f431ef05994a6abf44891f6b9eb194a7577857c13b8fb3f4f9f595f",
+      "merged": "1c7b26427f431ef05994a6abf44891f6b9eb194a7577857c13b8fb3f4f9f595f",
+      "selection": "same"
+    },
+    "UX-F27": {
+      "base": "32681825cc9d4d62401d057d14630ecca54d03732cf9d4b518e553a70df05947",
+      "root": "32681825cc9d4d62401d057d14630ecca54d03732cf9d4b518e553a70df05947",
+      "incoming": "32681825cc9d4d62401d057d14630ecca54d03732cf9d4b518e553a70df05947",
+      "merged": "32681825cc9d4d62401d057d14630ecca54d03732cf9d4b518e553a70df05947",
+      "selection": "same"
+    }
+  },
+  "ticketSelections": {
+    "same": [
+      "ACC-01",
+      "ACC-02",
+      "ACC-03",
+      "UX-F05",
+      "LED-01",
+      "LED-02",
+      "LED-03",
+      "LED-04",
+      "UX-F06",
+      "CARD-01",
+      "CARD-02",
+      "CARD-03",
+      "UX-F07",
+      "LINK-01",
+      "LINK-02",
+      "LINK-03",
+      "UX-F08",
+      "PERM-01",
+      "PERM-02",
+      "PERM-03",
+      "PERM-04",
+      "UX-F04",
+      "UX-01B",
+      "UX-01C",
+      "UX-01D",
+      "QA-08",
+      "L10N-01",
+      "L10N-01A",
+      "L10N-02",
+      "L10N-03",
+      "UX-F02",
+      "QA-03",
+      "QA-08R1",
+      "CAT-01",
+      "CAT-02",
+      "CAT-03",
+      "CAT-01A",
+      "CAT-01B",
+      "UX-F14",
+      "FX-03A",
+      "REC-01",
+      "REC-02",
+      "REC-03",
+      "REC-04",
+      "REC-05",
+      "UX-F16",
+      "QA-04C7-B1",
+      "BUD-01",
+      "BUD-02",
+      "UX-F17",
+      "GOAL-01",
+      "HIST-01",
+      "HIST-02",
+      "UX-F18",
+      "WEALTH-01",
+      "WEALTH-02",
+      "PLAN-01",
+      "UX-F19",
+      "QA-06",
+      "REP-01",
+      "REP-02",
+      "REP-03",
+      "UX-F20",
+      "NLU-01",
+      "NLU-02",
+      "NLU-03",
+      "NLU-04",
+      "UX-F13",
+      "SMS-01",
+      "SMS-02",
+      "SMS-03",
+      "SMS-04",
+      "SMS-05",
+      "UX-F09",
+      "QA-04C7",
+      "MODEL-01",
+      "MODEL-02",
+      "MODEL-03",
+      "UX-F11",
+      "ASR-01",
+      "ASR-02",
+      "ASR-03",
+      "ASR-04",
+      "ASR-05",
+      "UX-F12",
+      "VOICE-01",
+      "VOICE-02",
+      "QA-04C8",
+      "VOICE-03",
+      "VOICE-04",
+      "UX-F10",
+      "BKP-01",
+      "BKP-02",
+      "BKP-03",
+      "BKP-04",
+      "BKP-05",
+      "BKP-03A",
+      "UX-F21",
+      "QA-09A",
+      "QA-09B",
+      "QA-09B-IME1",
+      "QA-09B-IME1A",
+      "QA-09C",
+      "CLEAN-01",
+      "CLEAN-01F",
+      "CLEAN-01G",
+      "CLEAN-01H",
+      "CLEAN-01I",
+      "CLEAN-01J",
+      "UX-F23",
+      "SEC-01",
+      "SEC-02",
+      "SEC-03",
+      "SEC-04",
+      "UX-F24",
+      "JOB-01",
+      "JOB-01C1",
+      "JOB-02",
+      "JOB-03",
+      "COST-01",
+      "JOB-01C2",
+      "UX-F25",
+      "QA-05A",
+      "QA-05B",
+      "QA-05C",
+      "QA-05D",
+      "UX-F22",
+      "QA-MATRIX-01",
+      "QA-MATRIX-02",
+      "PERF-01",
+      "UX-F26",
+      "QA-07",
+      "REL-19",
+      "REL-20",
+      "REL-21",
+      "REL-FINAL",
+      "REL-22",
+      "REL-23",
+      "REL-24",
+      "REL-NEXT",
+      "UX-F27"
+    ],
+    "root": [
+      "UX-01",
+      "UX-02",
+      "UX-03",
+      "UX-04"
+    ],
+    "incoming": [
+      "A11Y-01",
+      "A11Y-02",
+      "A11Y-03",
+      "UX-F03",
+      "FX-01",
+      "FX-02",
+      "FX-03",
+      "FX-04",
+      "FX-05"
+    ],
+    "union": [
+      "UX-F15"
+    ]
+  },
+  "uxF15Union": "Both verified status/criteria/checks retained; exact notes/scopes preserved, stable evidence union at ticket and eachstep. Combined runtime remains pending.",
+  "activeSettlement": "Both branches already had onlyUX-01 active; no owner-active demotion needed.",
+  "rootMetadata": "Current/check histories retained verbatim; new first current and working explicitly state integrated runtime pending. All otherroot keys choose changedrelative actualbase.",
+  "outsideEmbeddedJsonUnchanged": true,
+  "releaseEditsPreserved": [
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        0,
+        1
+      ],
+      "sha256": "e78f77d9d755d95e1118b794ad5c138305d75a6a07754a98992eb1656ec6149a"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        29,
+        30
+      ],
+      "sha256": "ca32837634204d24cf55558320b9ba4095cb2d8e82f86f380c949a84f36d3771"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        49,
+        50
+      ],
+      "sha256": "d5a1104b8c4d82091cfe4c0b25312e1ef1894a0d285f9b89a757c1a244b9069f"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        85,
+        86
+      ],
+      "sha256": "216221b1b4256c49309a9ef6c0ceeb94e9ca02a417126d44f4881a2de349238a"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        95,
+        96
+      ],
+      "sha256": "90c99d65d867cf461bba542089dc5a47b6c3921a07bf614afed437e3d57b0a9a"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        99,
+        100
+      ],
+      "sha256": "ffd715e61699b66dc8dec522010ffd43aae049c0db575f17a8e14a8f2f8d9c9b"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        123,
+        124
+      ],
+      "sha256": "280911630649e2ffb9c828f7437dd118449e7f1f54ce089ef4b20bf7257d4c22"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        141,
+        142
+      ],
+      "sha256": "a5cbd58e02e9c2b79070f445936d4bc07d4d376ecba7e422f654f7b258119192"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        177,
+        178
+      ],
+      "sha256": "4ec4b62bde8fabbf9aa24fdfb96970870b86d3628349fcd5f9fde9f4d06a3655"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        200,
+        201
+      ],
+      "sha256": "80f7d883bb995c160a394c7d9b7082d95b4e403983b371268912406ec075d46e"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        255,
+        256
+      ],
+      "sha256": "7ce49f5bea153a5b0b939958b3308de632c527a42f6d4fda8d5da70f684a2961"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        258,
+        259
+      ],
+      "sha256": "1f7320cc24acc6237cb78ac36c9b5cdc5792d0c778c668028a6b660164b030eb"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        261,
+        262
+      ],
+      "sha256": "451303aaba8cb41c5081845c8601310e1196d51ae0404af533d9d8fc894b6e6c"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        264,
+        265
+      ],
+      "sha256": "efdcafee7384abafbc5bd82e54724d7fa23efc66e19648fea55aeb41b12d6f05"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        267,
+        268
+      ],
+      "sha256": "9cc5010aa9e5faea1df61dfd0d689869281a57dd79cdc046c7b3fb90ec8b32e9"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        270,
+        271
+      ],
+      "sha256": "8b0f216ed22873ec9c3a28ec5a5e44ea7baf99f6951770dc0637ac081c5fd3bd"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        279,
+        280
+      ],
+      "sha256": "25f6aa75f085b505998f2f952789ab8662520fa34ddf286cf91b366c865361ce"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        288,
+        289
+      ],
+      "sha256": "aa8bc6a124211c5c1e0fc14de67f4661a6f6fbbe696acd63b7114aace550204d"
+    },
+    {
+      "side": "root",
+      "tag": "replace",
+      "baseLines": [
+        294,
+        295
+      ],
+      "sha256": "fd914151c76ff20b8841074d0b335e85298cd73574923f2dea76031794fb42ae"
+    },
+    {
+      "side": "root",
+      "tag": "insert",
+      "baseLines": [
+        336,
+        336
+      ],
+      "sha256": "26e650ee5983c4e28a205ea051fc0cdeefc31f0bafbbd07533b0a179b998aea2"
+    },
+    {
+      "side": "incoming",
+      "tag": "insert",
+      "baseLines": [
+        1,
+        1
+      ],
+      "sha256": "08287901375f7703d3350c84826dda0fc0b170260f8520b30e453b0b6fb49b91"
+    },
+    {
+      "side": "incoming",
+      "tag": "insert",
+      "baseLines": [
+        336,
+        336
+      ],
+      "sha256": "388c77a164964359349e08575391c3b4e14b41bb807912addc87fc40289cce20"
+    }
+  ],
+  "allNonBaseReleaseChunksRetainedVerbatim": true,
+  "attributes": "Root rules retained, including stronger -whitespace for compact/f02/f14/editor evidence; incoming accessibility/f15-fx -text rules added; every side rule is preserved or strengthened.",
+  "writtenFiles": [
+    ".gitattributes",
+    "features_progress.html",
+    "docs/RELEASE_GATES.md"
+  ],
+  "status": "passed",
+  "initialCandidateSha256BeforeOrderCorrection": {
+    ".gitattributes": "3ca3c50fbd962c806f2913b5bf00979cddc210211f098acc284f7231c6f230b4",
+    "features_progress.html": "da74453fb226482ee78ece76164bd6c0b30500c3135ae60ea031dd4ce8eb9e2d",
+    "docs/RELEASE_GATES.md": "85dbc08662e22733f4af40de50ad29c7ce8d4b208d301a6003eed7df7f6a0738"
+  },
+  "featureKeyOrderPreserved": true,
+  "orderCorrectionPrewriteValidation": [
+    {
+      "validator": "Python in-memory candidate",
+      "exitCode": 0,
+      "stdout": "{\n  \"features\": 27,\n  \"tickets\": 155,\n  \"statuses\": {\n    \"verified\": 73,\n    \"active\": 1,\n    \"blocked\": 11,\n    \"review\": 26,\n    \"queued\": 39,\n    \"finding\": 5\n  },\n  \"references\": 1922,\n  \"executionSteps\": 318,\n  \"roadmapLanes\": 6,\n  \"dependencyEdges\": 47\n}\n"
+    },
+    {
+      "validator": "Node temporary candidate",
+      "exitCode": 0,
+      "stdout": "{\"featureStates\":{\"done\":8,\"working\":1,\"unfinished\":18},\"ruleControls\":8,\"queueControls\":7,\"designScopes\":27,\"current\":\"UX-01\",\"remaining\":82}\n"
+    }
+  ],
+  "orderCorrection": "Diff review caught ticket-key position changes in all27 feature objects; original root key order restored with identical semantic JSON before final saved-file validation.",
+  "completedAt": "2026-10-28T22:20:56.360350+00:00",
+  "postwriteValidation": [
+    {
+      "command": "python scripts/check_feature_progress.py",
+      "exitCode": 0,
+      "stdout": "{\r\n  \"features\": 27,\r\n  \"tickets\": 155,\r\n  \"statuses\": {\r\n    \"verified\": 73,\r\n    \"active\": 1,\r\n    \"blocked\": 11,\r\n    \"review\": 26,\r\n    \"queued\": 39,\r\n    \"finding\": 5\r\n  },\r\n  \"references\": 1922,\r\n  \"executionSteps\": 318,\r\n  \"roadmapLanes\": 6,\r\n  \"dependencyEdges\": 47\r\n}\r\n",
+      "wallTimeSeconds": 3.7310315
+    },
+    {
+      "command": "node scripts/check_feature_progress.mjs",
+      "exitCode": 0,
+      "stdout": "{\"featureStates\":{\"done\":8,\"working\":1,\"unfinished\":18},\"ruleControls\":8,\"queueControls\":7,\"designScopes\":27,\"current\":\"UX-01\",\"remaining\":82}\n",
+      "wallTimeSeconds": 2.7181193
+    },
+    {
+      "command": "Python saved tracker diff/HTML preservation controls",
+      "exitCode": 0,
+      "stdout": "tracker lines added 514 removed 92\r\nhtml prefix/suffix preservation True\r\n",
+      "wallTimeSeconds": 2.6202982
+    },
+    {
+      "command": "git check-attr text whitespace -- five evidence paths",
+      "exitCode": 0,
+      "stdout": "docs/evidence/compact-native/f03-tracker-merge01.json: text: unset\ndocs/evidence/compact-native/f03-tracker-merge01.json: whitespace: unset\ndocs/evidence/accessibility/acceptance247.json: text: unset\ndocs/evidence/accessibility/acceptance247.json: whitespace: unspecified\ndocs/evidence/f15-fx/ui-before-02.log: text: unset\ndocs/evidence/f15-fx/ui-before-02.log: whitespace: unspecified\ndocs/evidence/f02-languages/acceptance.json: text: unset\ndocs/evidence/f02-languages/acceptance.json: whitespace: unset\ndocs/evidence/f14-categories/acceptance.json: text: unset\ndocs/evidence/f14-categories/acceptance.json: whitespace: unset\n",
+      "wallTimeSeconds": 0.3274096
+    }
+  ],
+  "parsedTrackerResults": [
+    {
+      "features": 27,
+      "tickets": 155,
+      "statuses": {
+        "verified": 73,
+        "active": 1,
+        "blocked": 11,
+        "review": 26,
+        "queued": 39,
+        "finding": 5
+      },
+      "references": 1922,
+      "executionSteps": 318,
+      "roadmapLanes": 6,
+      "dependencyEdges": 47
+    },
+    {
+      "featureStates": {
+        "done": 8,
+        "working": 1,
+        "unfinished": 18
+      },
+      "ruleControls": 8,
+      "queueControls": 7,
+      "designScopes": 27,
+      "current": "UX-01",
+      "remaining": 82
+    }
+  ],
+  "semanticPreservationBindingsRechecked": 155,
+  "allThreeSavedHashesMatchValidatedCandidates": true,
+  "noConflictMarkersInOwnedFiles": true,
+  "validatorSourceSha256": {
+    "scripts/check_feature_progress.py": "97eff5b99d5859ec32e16691a55445f5954211fcc5c4e156792ea310facc34d8",
+    "scripts/check_feature_progress.mjs": "68614c19f78c52b6b5e60a48d32f25dab8ce043ba5c7787a54a0a4d2d0648f07"
+  },
+  "qualificationBoundary": "Historical verified branch objects and both UX-F15 acceptances remain source-specific; combined F03+FX integrated runtime is pending. No product/test source, build, device, Git stage or commit performed by this reviewer."
+}

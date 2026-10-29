@@ -1,5 +1,14 @@
 # Compact native app and navigation
 
+29 October2026: the combined F03/FX checkpoint has scoped acceptance in
+[its integration note](COMPACT_F03_INTEGRATION.md) and
+[receipt](evidence/compact-native/f03-integration-acceptance11.json).
+Selected native regressions, five Rates layout profiles, six actual reader/font
+runs, the read-only GUI journey and exact raw-wallet/OS restoration pass within
+their recorded producer scopes. Whole UX-01 remains active with 17 feature
+design passes unfinished; the real-user study remains an external gate.
+The sections below retain their historical build identities.
+
 Work takes place on `feature/compact-native-navigation`, starting at
 `bad057c66f1a776d78c0fb9e64dd018081d672ef`. The primary checkout's unfinished
 Statistics changes are snapshotted with exact hashes in

@@ -1,0 +1,131 @@
+INSTRUMENTATION_STATUS: class=com.saldovault.app.FxRefreshTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+com.saldovault.app.FxRefreshTest:
+INSTRUMENTATION_STATUS: test=futureClientClockCannotPublishFutureQuotes
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.FxRefreshTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Untrusted fetchedAt must not authorize a future effectiveAt
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.saldovault.app.FxRefreshTest$futureClientClockCannotPublishFutureQuotes$1.invokeSuspend(FxRefreshTest.kt:30)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.FxRefreshTest.futureClientClockCannotPublishFutureQuotes(FxRefreshTest.kt:28)
+
+INSTRUMENTATION_STATUS: stream=
+Error in futureClientClockCannotPublishFutureQuotes(com.saldovault.app.FxRefreshTest):
+java.lang.AssertionError: Untrusted fetchedAt must not authorize a future effectiveAt
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.saldovault.app.FxRefreshTest$futureClientClockCannotPublishFutureQuotes$1.invokeSuspend(FxRefreshTest.kt:30)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.FxRefreshTest.futureClientClockCannotPublishFutureQuotes(FxRefreshTest.kt:28)
+
+INSTRUMENTATION_STATUS: test=futureClientClockCannotPublishFutureQuotes
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.saldovault.app.FxRefreshTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=racingStaleResponseAndRevisionNeverReplaceNewerHistory
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.FxRefreshTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: expected:<FxSnapshot(id=fresh, provider=Synthetic, effectiveAt=2026-10-28T08:04:44.626990Z, fetchedAt=2026-10-28T08:04:44.626990Z, nextUpdateAt=null, perUsd={USD=1, EUR=1, EGP=50})> but was:<FxSnapshot(id=fresh, provider=Synthetic, effectiveAt=2026-10-28T08:04:44.626Z, fetchedAt=2026-10-28T08:04:44.626Z, nextUpdateAt=null, perUsd={EGP=50, EUR=1, USD=1})>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.saldovault.app.FxRefreshTest$racingStaleResponseAndRevisionNeverReplaceNewerHistory$1.invokeSuspend(FxRefreshTest.kt:41)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.FxRefreshTest.racingStaleResponseAndRevisionNeverReplaceNewerHistory(FxRefreshTest.kt:33)
+
+INSTRUMENTATION_STATUS: stream=
+Error in racingStaleResponseAndRevisionNeverReplaceNewerHistory(com.saldovault.app.FxRefreshTest):
+java.lang.AssertionError: expected:<FxSnapshot(id=fresh, provider=Synthetic, effectiveAt=2026-10-28T08:04:44.626990Z, fetchedAt=2026-10-28T08:04:44.626990Z, nextUpdateAt=null, perUsd={USD=1, EUR=1, EGP=50})> but was:<FxSnapshot(id=fresh, provider=Synthetic, effectiveAt=2026-10-28T08:04:44.626Z, fetchedAt=2026-10-28T08:04:44.626Z, nextUpdateAt=null, perUsd={EGP=50, EUR=1, USD=1})>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.saldovault.app.FxRefreshTest$racingStaleResponseAndRevisionNeverReplaceNewerHistory$1.invokeSuspend(FxRefreshTest.kt:41)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.FxRefreshTest.racingStaleResponseAndRevisionNeverReplaceNewerHistory(FxRefreshTest.kt:33)
+
+INSTRUMENTATION_STATUS: test=racingStaleResponseAndRevisionNeverReplaceNewerHistory
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 1.794
+There were 2 failures:
+1) futureClientClockCannotPublishFutureQuotes(com.saldovault.app.FxRefreshTest)
+java.lang.AssertionError: Untrusted fetchedAt must not authorize a future effectiveAt
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.saldovault.app.FxRefreshTest$futureClientClockCannotPublishFutureQuotes$1.invokeSuspend(FxRefreshTest.kt:30)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.FxRefreshTest.futureClientClockCannotPublishFutureQuotes(FxRefreshTest.kt:28)
+2) racingStaleResponseAndRevisionNeverReplaceNewerHistory(com.saldovault.app.FxRefreshTest)
+java.lang.AssertionError: expected:<FxSnapshot(id=fresh, provider=Synthetic, effectiveAt=2026-10-28T08:04:44.626990Z, fetchedAt=2026-10-28T08:04:44.626990Z, nextUpdateAt=null, perUsd={USD=1, EUR=1, EGP=50})> but was:<FxSnapshot(id=fresh, provider=Synthetic, effectiveAt=2026-10-28T08:04:44.626Z, fetchedAt=2026-10-28T08:04:44.626Z, nextUpdateAt=null, perUsd={EGP=50, EUR=1, USD=1})>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.saldovault.app.FxRefreshTest$racingStaleResponseAndRevisionNeverReplaceNewerHistory$1.invokeSuspend(FxRefreshTest.kt:41)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
+	at com.saldovault.app.FxRefreshTest.racingStaleResponseAndRevisionNeverReplaceNewerHistory(FxRefreshTest.kt:33)
+
+FAILURES!!!
+Tests run: 2,  Failures: 2
+
+
+INSTRUMENTATION_CODE: -1

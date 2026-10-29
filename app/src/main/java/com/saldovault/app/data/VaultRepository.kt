@@ -37,6 +37,7 @@ data class VaultState(val accounts:List<AccountRow> = emptyList(),val entries:Li
     fun homeZone():java.time.ZoneId=java.time.ZoneId.of(setting("homeTimezone","Africa/Cairo"))
     fun fxSnapshots()=docs("fx").mapNotNull { runCatching { JsonCodec.readFx(JSONObject(it.payload)) }.getOrNull() }
     fun latestFx()=fxSnapshots().maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
+    fun fxAt(at:Instant)=fxSnapshots().filter { it.effectiveAt<=at&&!it.refreshDueAt(at) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
     fun tags(id:String):List<String> = documents.firstOrNull { it.id=="entrymeta:$id" }?.let { row->val a=JSONObject(row.payload).getJSONArray("tags");(0 until a.length()).map(a::getString) }?:emptyList()
     fun balance(id:String)=Ledger.balance(id,entries)
     fun currentValuation(target:Currency)=Valuator.total(accounts.filter { it.type in listOf("ASSET","LIABILITY") }.map { Money(balance(it.id),Currency.valueOf(it.currency)) },target,latestFx())
@@ -141,7 +142,7 @@ class VaultRepository(val db:VaultDatabase) {
         val s=metadata(listOf("fx","category"));val account=s.accounts.first { it.id==accountId }.domain()
         require(parts.all { part->s.categoryRows().any { it.id==part.first&&it.archivedAt==null } }) { "Choose an active category" }
         val categories=parts.map { (id,n)->s.accounts.first { it.id=="$id:${account.currency}" }.domain() to Money(n,account.currency) }
-        val fx=s.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
+        val fx=s.fxAt(at)
         postInside(Ledger.splitPayment(UUID.randomUUID().toString(),key,account,categories,at,note,fx?.id))
     }
     suspend fun reconcile(accountId:String,actual:Long,reason:String)=ledgerTransaction {
@@ -170,16 +171,22 @@ class VaultRepository(val db:VaultDatabase) {
         if(dao.countKey(key)>0)return@ledgerTransaction
         val state=metadata(listOf("fx","category"));if(kind==EntryKind.EXPENSE)require(state.categoryRows().any { it.id==categoryId&&it.archivedAt==null }) { "Choose an active category" };val a=state.accounts.first { it.id==accountId }.domain();val id=if(kind==EntryKind.INCOME)"income:${a.currency}" else "$categoryId:${a.currency}"
         val category=state.accounts.first { it.id==id }.domain()
-        val quote=state.fxSnapshots().filter { it.effectiveAt<=at.plusSeconds(300) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
+        val quote=state.fxAt(at)
         postInside(Ledger.payment(UUID.randomUUID().toString(),key,a,category,Money(amount,a.currency),kind,note,at,quote?.id,evidence))
         if(tags.isNotEmpty())setEntryTags(requireNotNull(dao.entryByKey(key)).id,tags)
     }
     suspend fun saveFx(f:FxSnapshot)=db.withTransaction {
-        require(f.acceptsAfter(metadata(listOf("fx")).latestFx())) { "Older FX snapshot rejected" }
+        val limit=Instant.now().plusSeconds(300)
+        require(f.effectiveAt<=limit&&f.fetchedAt<=limit) { "Future FX snapshot rejected" }
+        val latest=metadata(listOf("fx")).latestFx()
+        require(f.acceptsAfter(latest)) { "Older FX snapshot rejected" }
+        if(latest!=null&&f.effectiveAt==latest.effectiveAt&&f.fetchedAt.toEpochMilli()<=latest.fetchedAt.toEpochMilli()) {
+            require(f.provider==latest.provider&&f.perUsd==latest.perUsd&&f.nextUpdateAt==latest.nextUpdateAt) { "Older FX observation rejected" }
+            return@withTransaction
+        }
         val previous=dao.document(f.id)?.let { JsonCodec.readFx(JSONObject(it.payload)) }
-        if(previous?.perUsd==f.perUsd)return@withTransaction
         // Providers can revise the same effective timestamp. Never rewrite a rate used by history.
-        val stored=if(previous!=null)f.copy(id=f.id+":revision:"+FinancialParser.fingerprint(f.perUsd.entries.sortedBy { it.key.name }.joinToString { "${it.key}:${it.value.toPlainString()}" }).take(16))else f
+        val stored=if(previous!=null)f.copy(id=f.id+":revision:${f.effectiveAt.toEpochMilli()}:${f.fetchedAt.toEpochMilli()}:"+FinancialParser.fingerprint(f.perUsd.entries.sortedBy { it.key.name }.joinToString { "${it.key}:${it.value.toPlainString()}" }).take(16))else f
         val existing=dao.document(stored.id)
         if(existing==null)dao.document(DocumentRow(stored.id,"fx",JsonCodec.fx(stored).toString()))
     }

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.saldovault.app.data.*
 import com.saldovault.app.integration.*
@@ -24,7 +26,7 @@ import kotlinx.coroutines.withContext
     Button(onClick={model.execute { require(sender.isNotBlank());model.repo.dao.document(DocumentRow("sender:"+com.saldovault.core.FinancialParser.fingerprint(sender),"sender",JSONObject().put("sender",sender.trim()).put("enabled",true).toString())) };sender=""}){Text(tr("Enable sender","تفعيل المصدر"))}
     s.docs("sender").forEach { row -> val j=JSONObject(row.payload);SurfaceCard { Text(j.getString("sender"));TextButton(onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Disable sender","إيقاف المصدر"))} } }
     Button(onClick={model.execute { val count=CaptureService(model.repo).importEnabledMessages(activity);model.report("Messages processed from enabled senders in the last 30 days: $count.","الرسائل التي تمت معالجتها من المصادر المفعلة خلال آخر ٣٠ يوماً: $count.") }}){Text(tr("Import last 30 days · enabled senders","استيراد آخر ٣٠ يوماً · المصادر المفعلة"))}
-    s.docs("smsTemplate").forEach { row->val j=JSONObject(row.payload);SurfaceCard { Text(j.getString("sender"));Caption((s.accounts.firstOrNull { it.id==j.getString("account") }?.name?:tr("Account unavailable","الحساب غير متاح"))+" · "+j.getString("currency"));Row { Switch(checked=j.optBoolean("enabled"),onCheckedChange={ enabled->model.execute { model.repo.dao.document(row.copy(payload=j.put("enabled",enabled).toString())) } });Text(tr("Automatic recognition","التعرف التلقائي")) } } }
+    s.docs("smsTemplate").forEach { row->val j=JSONObject(row.payload);SurfaceCard { Text(j.getString("sender"));Caption((s.accounts.firstOrNull { it.id==j.getString("account") }?.name?:tr("Account unavailable","الحساب غير متاح"))+" · "+j.getString("currency"));SettingToggle(tr("Automatic recognition","التعرف التلقائي"),checked=j.optBoolean("enabled"),onChange={ enabled->model.execute { model.repo.dao.document(row.copy(payload=j.put("enabled",enabled).toString())) } }) } }
     s.documents.firstOrNull { it.id=="setting:captureAttention"&&it.payload.isNotBlank() }?.let { Notice(tr("A financial message could not be processed. Check the source message before entering it manually.","تعذرت معالجة رسالة مالية. راجع الرسالة الأصلية قبل إدخالها يدوياً.")) }
     Caption(tr("Card suffixes and currencies are mapped when creating accounts. Unclear cards, amounts or categories stay in Review.","تُربط أرقام البطاقة والعملات عند إنشاء الحساب. البطاقات أو المبالغ أو الفئات غير الواضحة تظل للمراجعة."))
 }
@@ -66,7 +68,7 @@ import kotlinx.coroutines.withContext
         }
     }
     SurfaceCard {
-        Text("Google Drive",style=MaterialTheme.typography.titleMedium)
+        Text("Google Drive",style=MaterialTheme.typography.titleMedium,modifier=Modifier.semantics { heading() })
         Caption(tr("SaldoVault folder · newest 3 verified backups","مجلد SaldoVault · أحدث ٣ نسخ موثقة"))
         Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={copies=emptyList();selected=null;model.reviewBackup(null);activity.drive { token->model.execute {
             val files=DriveFiles(activity.applicationContext,model.repo);val privacy=files.connect(token)
@@ -83,7 +85,7 @@ import kotlinx.coroutines.withContext
     Field(tr("Recovery secret · 12+ characters","سر الاستعادة · ١٢ حرفاً أو أكثر"),password,{password=it;if(secretError!=null)secretError=recoverySecretError(it,arabic)},password=true,error=secretError)
     Caption(tr("Keep this secret. You need it to restore on another phone.","احتفظ بالسر لاستعادة النسخة على هاتف آخر."))
     pending?.let { copy->SurfaceCard {
-        Text(tr("Unfinished backup","نسخة غير مكتملة"),style=MaterialTheme.typography.titleMedium)
+        Text(tr("Unfinished backup","نسخة غير مكتملة"),style=MaterialTheme.typography.titleMedium,modifier=Modifier.semantics { heading() })
         copy.snapshotAt?.let { Caption(displayDateTime(Instant.parse(it),s.homeZone(),arabic)) }
         copy.audio?.let { Caption(if(it)tr("Original audio included","يتضمن الصوت الأصلي")else tr("Without original audio","بدون الصوت الأصلي")) }
         if(copy.damaged)Caption(tr("This copy cannot resume. Start a new backup.","لا يمكن استكمال هذه النسخة. ابدأ نسخة جديدة."))
@@ -91,7 +93,7 @@ import kotlinx.coroutines.withContext
         Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&!copy.damaged,onClick={if(valid())connectedDrive { token,privacy->upload(token,privacy,copy) }},modifier=Modifier.fillMaxWidth()){Text(tr("Resume backup","استكمال النسخة"))}
         OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())restart=copy},modifier=Modifier.fillMaxWidth()){Text(tr("Start a new backup","بدء نسخة جديدة"))}
     } }
-    if(restart!=null)AlertDialog(onDismissRequest={restart=null},title={Text(tr("Start a new backup?","بدء نسخة جديدة؟"))},text={Text(tr("Replace the unfinished copy on this phone with your current records. Your ledger stays unchanged. A verified new backup keeps the newest three Drive copies.","استبدل النسخة غير المكتملة على الهاتف ببياناتك الحالية دون تغيير سجلك. بعد التحقق من النسخة الجديدة تُحفظ أحدث ثلاث نسخ على Drive."))},confirmButton={Button(onClick={val copy=requireNotNull(restart);restart=null;if(valid())connectedDrive { token,privacy->upload(token,privacy,copy,replace=true) }}){Text(tr("Start new backup","بدء نسخة جديدة الآن"))}},dismissButton={TextButton(onClick={restart=null}){Text(tr("Cancel","إلغاء"))}})
+    if(restart!=null)AlertDialog(onDismissRequest={restart=null},title={Text(tr("Start a new backup?","بدء نسخة جديدة؟"),modifier=Modifier.semantics { heading() })},text={Text(tr("Replace the unfinished copy on this phone with your current records. Your ledger stays unchanged. A verified new backup keeps the newest three Drive copies.","استبدل النسخة غير المكتملة على الهاتف ببياناتك الحالية دون تغيير سجلك. بعد التحقق من النسخة الجديدة تُحفظ أحدث ثلاث نسخ على Drive."))},confirmButton={Button(onClick={val copy=requireNotNull(restart);restart=null;if(valid())connectedDrive { token,privacy->upload(token,privacy,copy,replace=true) }}){Text(tr("Start new backup","بدء نسخة جديدة الآن"))}},dismissButton={TextButton(onClick={restart=null}){Text(tr("Cancel","إلغاء"))}})
     Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())connectedDrive { token,privacy->upload(token,privacy) }},modifier=Modifier.fillMaxWidth()){Text(tr("Back up now","نسخ الآن"))}
     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={connectedDrive { token,privacy->model.execute {
         val files=DriveFiles(activity.applicationContext,model.repo);files.folder(token,privacy)
@@ -106,8 +108,8 @@ import kotlinx.coroutines.withContext
     SectionLabel(tr("On this phone","على هذا الهاتف"))
     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())model.execute { activity.exportArchive(PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting("backupAudio","false")=="true"),s.homeZone()) }},modifier=Modifier.fillMaxWidth()){Text(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"))}
     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())localConfirmation=true},modifier=Modifier.fillMaxWidth()){Text(tr("Restore local copy · replaces records","استعادة نسخة محلية · تستبدل البيانات"))}
-    if(localConfirmation)AlertDialog(onDismissRequest={localConfirmation=false},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a backup first. The chosen file must decrypt and validate before replacing your ledger.","احفظ نسخة أولاً. يجب فك تشفير الملف والتحقق منه قبل استبدال السجل."))},confirmButton={Button(onClick={localConfirmation=false;if(valid())activity.importArchive { file->model.execute { try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Choose backup","اختيار النسخة"))}},dismissButton={TextButton(onClick={localConfirmation=false}){Text(tr("Cancel","إلغاء"))}})
-    if(selected!=null)AlertDialog(onDismissRequest={selected=null},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a local backup before restoring.","احفظ نسخة محلية قبل الاستعادة."))},confirmButton={Button(onClick={val (copy,fingerprint)=requireNotNull(selected);selected=null;if(valid())connectedDrive(expected=copy.privacy) { token,_->model.execute {
+    if(localConfirmation)AlertDialog(onDismissRequest={localConfirmation=false},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"),modifier=Modifier.semantics { heading() })},text={Text(tr("Save a backup first. The chosen file must decrypt and validate before replacing your ledger.","احفظ نسخة أولاً. يجب فك تشفير الملف والتحقق منه قبل استبدال السجل."))},confirmButton={Button(onClick={localConfirmation=false;if(valid())activity.importArchive { file->model.execute { try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Choose backup","اختيار النسخة"))}},dismissButton={TextButton(onClick={localConfirmation=false}){Text(tr("Cancel","إلغاء"))}})
+    if(selected!=null)AlertDialog(onDismissRequest={selected=null},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"),modifier=Modifier.semantics { heading() })},text={Text(tr("Save a local backup before restoring.","احفظ نسخة محلية قبل الاستعادة."))},confirmButton={Button(onClick={val (copy,fingerprint)=requireNotNull(selected);selected=null;if(valid())connectedDrive(expected=copy.privacy) { token,_->model.execute {
         DriveFiles(activity,model.repo).restore(token,copy,password.toCharArray(),expectedFingerprint=fingerprint)
         withContext(Dispatchers.Main){copies=emptyList();model.reviewBackup(null)}
     } }}){Text(tr("Restore","استعادة"))}},dismissButton={TextButton(onClick={selected=null}){Text(tr("Cancel","إلغاء"))}})

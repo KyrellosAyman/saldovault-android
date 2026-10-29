@@ -1,0 +1,1561 @@
+{
+  "schemaVersion": 1,
+  "preparationOnly": true,
+  "ticket": "UX-F09",
+  "at": "2026-10-29T07:38:02.058632+00:00",
+  "newAcceptance": false,
+  "statusChanged": false,
+  "scope": "Read-only source/design preparation only; authored this JSON. Root owns reader07 enlarged qualification. No source/test/build/controller/device/Git/network/tracker changes; no SMS delivery, grant, import or financial operation.",
+  "canonical": {
+    "feature": {
+      "id": "F09",
+      "name": "Read-only financial SMS",
+      "implementation": "Implemented; current phased and distribution checks open",
+      "code": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "summary": "Local financial receipt parsing with allowlists, originals, ambiguity review and optional proven-source auto-posting.",
+      "tickets": [
+        {
+          "id": "SMS-01",
+          "title": "Run current read/receive and multipart phases",
+          "status": "review",
+          "accept": [
+            "Use explicit SMS test prerequisites and actual emulator broadcasts/provider rows; assemble multipart sources safely.",
+            "Only read/receive access is requested; imports do not modify, send or delete provider messages."
+          ],
+          "evidence": [
+            "docs/QA_RUNBOOK.md"
+          ],
+          "steps": [
+            {
+              "id": "SMS-01.1",
+              "status": "queued",
+              "check": "Run deliberate provider/broadcast prerequisites on the synthetic emulator",
+              "evidence": []
+            },
+            {
+              "id": "SMS-01.2",
+              "status": "queued",
+              "check": "Receive multipart and repeated receipts; reconstruct originals exactly once",
+              "evidence": []
+            },
+            {
+              "id": "SMS-01.3",
+              "status": "queued",
+              "check": "Compare unrelated provider rows before/after and inspect manifest for read/receive-only permissions",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "SMS-02",
+          "title": "Score sanitized financial receipt fields",
+          "status": "queued",
+          "accept": [
+            "Score exact amount versus balance, currency, direction, debit/credit/account, merchant/category and date on held-out bank templates.",
+            "Failed/pending payments, OTPs, marketing and balance-only alerts never post money."
+          ],
+          "note": "PERM-03 synthetic emulator SMS date_sent is about1hour later than inbox date. Preserve this observed metadata; distinguish Android delivery/provider time from parsed receipt date in held-out date scoring. No phone/date/timezone qualification is inferred.",
+          "evidence": [
+            "docs/evidence/perm03-lifecycle/sms-provider-timestamps-01.log"
+          ],
+          "steps": [
+            {
+              "id": "SMS-02.1",
+              "status": "queued",
+              "check": "Hold out sanitized bank templates with financial-field truth independent of the parser",
+              "evidence": []
+            },
+            {
+              "id": "SMS-02.2",
+              "status": "queued",
+              "check": "Score amount versus balance, account, currency, merchant/category and date separately",
+              "evidence": []
+            },
+            {
+              "id": "SMS-02.3",
+              "status": "queued",
+              "check": "Inject failed/pending/OTP/marketing/balance-only examples; assert zero unintended postings",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "SMS-03",
+          "title": "Verify mappings, aliases and trusted auto-save",
+          "status": "review",
+          "accept": [
+            "Learn only scoped reviewed corrections; conflicts, unknown senders and changed templates go to Review.",
+            "Auto-post requires explicit source opt-in and complete deterministic validation, with undo and originals."
+          ],
+          "steps": [
+            {
+              "id": "SMS-03.1",
+              "status": "queued",
+              "check": "Map a sender/card alias through Review and replay a known complete receipt",
+              "evidence": []
+            },
+            {
+              "id": "SMS-03.2",
+              "status": "queued",
+              "check": "Change template or introduce a conflict/unknown sender; require Review",
+              "evidence": []
+            },
+            {
+              "id": "SMS-03.3",
+              "status": "queued",
+              "check": "Opt in/out of trusted auto-save and undo a post; verify original source and exact ledger",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "SMS-04",
+          "title": "Verify locked, cold-start, revoked and duplicate delivery",
+          "status": "queued",
+          "accept": [
+            "Exercise locked/background/cold-start delivery, permission loss, retries and SMS/voice deduplication.",
+            "Measure parse latency separately from Android delivery delay; retain unrelated-provider equality assertions."
+          ],
+          "note": "PERM-03 observes instrumentation force-stop of an actual synthetic SMS receiver116ms after start; original messages remain in provider. Explicit read-only import/regrant recovers without another expense. The interrupted broadcast is not an uninterrupted duplicate-delivery pass; retain locked/cold/background latency and cross-source deduplication as unfinished SMS-04 scope.",
+          "evidence": [
+            "docs/PERM03_LIFECYCLE.md",
+            "docs/evidence/perm03-lifecycle/sms-instrumentation-process-events-01.log",
+            "docs/evidence/perm03-lifecycle/acceptance-01.json"
+          ],
+          "steps": [
+            {
+              "id": "SMS-04.1",
+              "status": "queued",
+              "check": "Deliver synthetic SMS while locked, backgrounded and after cold start",
+              "evidence": []
+            },
+            {
+              "id": "SMS-04.2",
+              "status": "queued",
+              "check": "Revoke/regrant permission and replay duplicate/multipart delivery; preserve unrelated provider rows",
+              "evidence": []
+            },
+            {
+              "id": "SMS-04.3",
+              "status": "queued",
+              "check": "Measure app parse latency separately from OS delivery and cross-source deduplication",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "SMS-05",
+          "title": "Qualify the real supported installer path",
+          "status": "blocked",
+          "accept": [
+            "Demonstrate restricted SMS allowlisting and runtime grant on the actual supported distribution/device path.",
+            "Do not infer this from debug ADB grants or bypass Play Protect/installer policy."
+          ],
+          "note": "Current scope permits emulators only; physical installer acceptance is unavailable.",
+          "evidence": [
+            "docs/API_AND_COST_REVIEW.md"
+          ],
+          "steps": [
+            {
+              "id": "SMS-05.1",
+              "status": "queued",
+              "check": "Document the actual supported installer and restricted-permission policy",
+              "evidence": []
+            },
+            {
+              "id": "SMS-05.2",
+              "status": "queued",
+              "check": "On an authorized compatible device/install path, prove runtime read/receive grant and safe refusal without policy bypass",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "UX-F09",
+          "title": "Refine read-only financial sms UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Explain read-only access and sender/card mapping only where needed.",
+            "Present uncertain receipt fields and original text together; distinguish pending/failed/ignored messages.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F09.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F09.2",
+              "status": "queued",
+              "check": "Explain read-only access and sender/card mapping only where needed. Present uncertain receipt fields and original text together; distinguish pending/failed/ignored messages. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F09.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+        }
+      ],
+      "simplify": "Keep SMS setup and review unobtrusive.",
+      "designTicket": "UX-F09",
+      "roadmap": {
+        "lane": "capture",
+        "requires": [
+          "PERM-03",
+          "NLU-03",
+          "LINK-01"
+        ],
+        "reason": "SMS posting needs permission recovery, safe confirmation and replay protection.",
+        "parallel": "Prepare sanitized held-out bank templates and parser checks without touching provider data."
+      }
+    },
+    "designTicket": {
+      "id": "UX-F09",
+      "title": "Refine read-only financial sms UI and journeys",
+      "status": "queued",
+      "accept": [
+        "Explain read-only access and sender/card mapping only where needed.",
+        "Present uncertain receipt fields and original text together; distinguish pending/failed/ignored messages.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "steps": [
+        {
+          "id": "UX-F09.1",
+          "status": "queued",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+          "evidence": []
+        },
+        {
+          "id": "UX-F09.2",
+          "status": "queued",
+          "check": "Explain read-only access and sender/card mapping only where needed. Present uncertain receipt fields and original text together; distinguish pending/failed/ignored messages. Change one surface at a time using existing native components.",
+          "evidence": []
+        },
+        {
+          "id": "UX-F09.3",
+          "status": "queued",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+          "evidence": []
+        }
+      ],
+      "evidence": [],
+      "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+    },
+    "gapPreparationRow": {
+      "feature": "F09",
+      "destination": "Read-only bank messages sender/template mapping and Review originals",
+      "implemented": true,
+      "states": [
+        "Denied access/manual guidance; exact enabled sender/mapped card/account.",
+        "Uncertain original beside fields; import leaves inbox unchanged and avoids duplicate journal."
+      ],
+      "gaps": [
+        "No dedicated pending/failed/ignored message-state list; Ignore deletes candidate and retains source, so ignored-state presentation needs a baseline.",
+        "Real installer restriction is separate from sanitized receipt design."
+      ],
+      "closure": [
+        "Restricted SMS grants/receiver behavior on supported physical installer path remain separate external acceptance."
+      ],
+      "name": "Read-only financial SMS",
+      "designTicket": "UX-F09",
+      "canonicalCriteria": [
+        "Explain read-only access and sender/card mapping only where needed.",
+        "Present uncertain receipt fields and original text together; distinguish pending/failed/ignored messages.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "canonicalSteps": [
+        {
+          "id": "UX-F09.1",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope."
+        },
+        {
+          "id": "UX-F09.2",
+          "check": "Explain read-only access and sender/card mapping only where needed. Present uncertain receipt fields and original text together; distinguish pending/failed/ignored messages. Change one surface at a time using existing native components."
+        },
+        {
+          "id": "UX-F09.3",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion."
+        }
+      ],
+      "canonicalReference": {
+        "path": "features_progress.html",
+        "line": 3756,
+        "anchor": "\"id\": \"UX-F09\""
+      },
+      "declaredDependencies": [
+        {
+          "id": "PERM-03",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "NLU-03",
+          "statusAtSnapshot": "review",
+          "statusIsNotABlockerDecision": true
+        },
+        {
+          "id": "LINK-01",
+          "statusAtSnapshot": "verified",
+          "statusIsNotABlockerDecision": true
+        }
+      ],
+      "dependencyContract": "SMS posting needs permission recovery, safe confirmation and replay protection.",
+      "reusableBackendContracts": "Sender/instrument mapping/read-only inbox/trusted SMS/dedup",
+      "minimumRequiredUiWork": [
+        "No dedicated pending/failed/ignored message-state list; Ignore deletes candidate and retains source, so ignored-state presentation needs a baseline.",
+        "Real installer restriction is separate from sanitized receipt design."
+      ],
+      "deterministicNextCheckFeasible": true,
+      "externalBlockersEstablishedForNextCheck": [],
+      "missingCodeIsActionableNotBlocked": true,
+      "newAcceptance": false,
+      "sourceReferences": [
+        {
+          "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+          "line": 19,
+          "anchor": "fun RulesPage("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+          "line": 26,
+          "anchor": "suspend fun ingest("
+        },
+        {
+          "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+          "line": 98,
+          "anchor": "fun ReviewPage("
+        }
+      ],
+      "existingTestsAndFixtures": [
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/SmsDeviceFlowTest.kt",
+          "line": 24,
+          "anchor": "fun deniedHistoryDoesNotReadOrPost(",
+          "test": "SmsDeviceFlowTest#deniedHistoryDoesNotReadOrPost",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/SmsDeviceFlowTest.kt",
+          "line": 43,
+          "anchor": "fun verifyDuplicateAndReadOnlyProviderImport(",
+          "test": "SmsDeviceFlowTest#verifyDuplicateAndReadOnlyProviderImport",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        },
+        {
+          "path": "app/src/androidTest/java/com/saldovault/app/EvidenceJourneyTest.kt",
+          "line": 144,
+          "anchor": "fun suggestionsExplainTheirLimitsBeforeAnyDecision(",
+          "test": "EvidenceJourneyTest#suggestionsExplainTheirLimitsBeforeAnyDecision",
+          "meaning": "Existing fixture pattern, not executed or accepted here"
+        }
+      ],
+      "nextCheck": {
+        "action": "Present sanitized enabled-sender/ambiguous-card receipt, inspect correction and original, then Ignore under source guard.",
+        "expected": "Read-only/ambiguity clear; no auto-money/inbox write; message states verified or recorded missing.",
+        "fixtureBoundary": "prepareReceiverFixture creates a bank and trusted auto-save; do not run on Compact2. Start in memory or owned sanitized metadata with READ_SMS denied.",
+        "financialWritesRequired": false
+      }
+    },
+    "commonAcceptance": [
+      "EN/AR x dark/light x normal/200%, relevant empty/loading/denied/offline/error/cancel/retry/success.",
+      "Actual TalkBack/keyboard name-role-state-order-return, complete visible/touch bounds and real IME/window ownership.",
+      "Protected black frames are not visual acceptance; use secure flags/native-tree receipts for hidden states.",
+      "Authentic durable raw preimages including timestamps/absence; exact full-wallet/source guard. Never replay completed money for reporting.",
+      "Legacy mutating tests are fixture patterns, not safe commands against preserved Compact2."
+    ],
+    "approvedPdf": {
+      "edition": "3.3",
+      "pages": 44,
+      "pin": {
+        "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+        "sha256": "672fc0eac4db4528cc254a9c3c839e046a14a0201e265053525cfe401e154064",
+        "bytes": 220781
+      },
+      "anchors": [
+        {
+          "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+          "page": 3,
+          "anchor": "SMS: enable source",
+          "meaning": "SMS enabled-source/map/localparse/verify/optin or Review",
+          "extractedPageTextSha256": "b1553b3b1e44d442bacb93b517a8b2d37a4988b27a752d388617aa0ae117db81"
+        },
+        {
+          "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+          "page": 3,
+          "anchor": "A source is evidence",
+          "meaning": "Source is never another financial transaction",
+          "extractedPageTextSha256": "b1553b3b1e44d442bacb93b517a8b2d37a4988b27a752d388617aa0ae117db81"
+        },
+        {
+          "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+          "page": 4,
+          "anchor": "Review inbox",
+          "meaning": "Complete/incomplete reasons, source excerpts, confirm/correct/match/ignore",
+          "extractedPageTextSha256": "649c7b67c091789d93a9a1bc7f64332fff6a2c7e314a6258fcd5b4e0c887e46f"
+        },
+        {
+          "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+          "page": 4,
+          "anchor": "Secondary pages",
+          "meaning": "Existing sender/card mapping and permission explanation reuse",
+          "extractedPageTextSha256": "649c7b67c091789d93a9a1bc7f64332fff6a2c7e314a6258fcd5b4e0c887e46f"
+        },
+        {
+          "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+          "page": 11,
+          "anchor": "Request READ_SMS",
+          "meaning": "Historical vs receive powers, feature consent, restricted installer gate",
+          "extractedPageTextSha256": "5e63bea98c3b57c8df78569b937727c3f956096fdad86495cf97f3004b744866"
+        },
+        {
+          "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+          "page": 11,
+          "anchor": "Local source filter",
+          "meaning": "Allowed sender/template excludes OTP/marketing",
+          "extractedPageTextSha256": "5e63bea98c3b57c8df78569b937727c3f956096fdad86495cf97f3004b744866"
+        },
+        {
+          "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+          "page": 11,
+          "anchor": "Bind suffix",
+          "meaning": "Sender/account-context binding required; same suffix alone insufficient",
+          "extractedPageTextSha256": "5e63bea98c3b57c8df78569b937727c3f956096fdad86495cf97f3004b744866"
+        },
+        {
+          "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+          "page": 12,
+          "anchor": "Authorization then settlement",
+          "meaning": "Pending authorization outside spending",
+          "extractedPageTextSha256": "fca0b6c9258ab972c0f49e6b658bce3cc2c560d39f6700e04803d7a950cf79d8"
+        },
+        {
+          "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+          "page": 12,
+          "anchor": "Balance alert / failed purchase",
+          "meaning": "Balance/failed/OTP no financial posting",
+          "extractedPageTextSha256": "fca0b6c9258ab972c0f49e6b658bce3cc2c560d39f6700e04803d7a950cf79d8"
+        },
+        {
+          "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+          "page": 12,
+          "anchor": "Unknown sender or template",
+          "meaning": "Approved behavior contrasts current unknown-sender exclusion; preserve current privacy boundary and report conflict",
+          "extractedPageTextSha256": "fca0b6c9258ab972c0f49e6b658bce3cc2c560d39f6700e04803d7a950cf79d8"
+        },
+        {
+          "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+          "page": 12,
+          "anchor": "Candidate state machine",
+          "meaning": "Durable decision and recoverable parse/reprocessing requirement",
+          "extractedPageTextSha256": "fca0b6c9258ab972c0f49e6b658bce3cc2c560d39f6700e04803d7a950cf79d8"
+        },
+        {
+          "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+          "page": 12,
+          "anchor": "When automatic posting is allowed",
+          "meaning": "Enabled trusted proven exact complete opt-in guard",
+          "extractedPageTextSha256": "fca0b6c9258ab972c0f49e6b658bce3cc2c560d39f6700e04803d7a950cf79d8"
+        },
+        {
+          "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+          "page": 14,
+          "anchor": "Validation",
+          "meaning": "Unknown/null and evidence remain explicit before money",
+          "extractedPageTextSha256": "aa07dc4ae6b59ab634271af3790a0b56587ea553574cd0aa2edb4f3a39f6a939"
+        }
+      ],
+      "inspection": "Relevant PDF page text read in full; no visual PDF acceptance claimed."
+    }
+  },
+  "sourceBinding": {
+    "integrationPins": {
+      "path": "docs/evidence/compact-native/f03-integration-pins07.json",
+      "sha256": "87fc253ea47f9891f3d2f1868a376bf1b7356dce0df047637f6f8dce6b03a3ea",
+      "bytes": 52033
+    },
+    "sourcePins": {
+      "path": "docs/evidence/compact-native/f03-source-pins07.json",
+      "sha256": "d978eded9a640f319fad0f1db9f9104e35b8ecc3299f12f65e09a6290a6c3af0",
+      "bytes": 49221
+    },
+    "firstObservedSnapshot": {
+      "at": "2026-10-29T07:32:28.678064+00:00",
+      "inputs": 294,
+      "mismatches": [],
+      "pinSha256": "87fc253ea47f9891f3d2f1868a376bf1b7356dce0df047637f6f8dce6b03a3ea"
+    },
+    "snapshotBeforeWrite": {
+      "at": "2026-10-29T07:38:01.911971+00:00",
+      "inputs": 294,
+      "mismatches": []
+    },
+    "scopeLimit": "source07/pins07 binds actual current294 inputs; normal06 native acceptance and reader07 progress are not F09 acceptance.",
+    "snapshotAfterInspection": {
+      "at": "2026-10-29T07:38:02.238614+00:00",
+      "inputs": 294,
+      "mismatches": []
+    }
+  },
+  "ownership": {
+    "method": "Only immediate named worktree features_progress.html registers; no Git, chat history, chat messaging, recursive ownership search or live owner inference.",
+    "registers": [
+      {
+        "worktree": "accessibility-themes-typography",
+        "path": "D:/_Personal_Apps/SaldoVault/worktrees/accessibility-themes-typography/features_progress.html",
+        "sha256": "bd0fb663b58e5827061aa969cfd1cff9ea97f9d0a5b98e153ab44e2760bebf95",
+        "status": "queued",
+        "steps": [
+          {
+            "id": "UX-F09.1",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.2",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.3",
+            "status": "queued"
+          }
+        ],
+        "evidenceCount": 0
+      },
+      {
+        "worktree": "accounts-instruments-liabilities",
+        "path": "D:/_Personal_Apps/SaldoVault/worktrees/accounts-instruments-liabilities/features_progress.html",
+        "sha256": "029087d3eb229e703d4d9ecebb593dfb818070d255ff923c16af69d992516cf4",
+        "status": "queued",
+        "steps": [
+          {
+            "id": "UX-F09.1",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.2",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.3",
+            "status": "queued"
+          }
+        ],
+        "evidenceCount": 0
+      },
+      {
+        "worktree": "budgets-historical-rollover",
+        "path": "D:/_Personal_Apps/SaldoVault/worktrees/budgets-historical-rollover/features_progress.html",
+        "sha256": "18f12bce3670e015f76a0270c308b527746943ccc0b6fd9cca12c15b327b8417",
+        "status": "queued",
+        "steps": [
+          {
+            "id": "UX-F09.1",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.2",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.3",
+            "status": "queued"
+          }
+        ],
+        "evidenceCount": 0
+      },
+      {
+        "worktree": "categories-vocabulary",
+        "path": "D:/_Personal_Apps/SaldoVault/worktrees/categories-vocabulary/features_progress.html",
+        "sha256": "68eb00e8870d9f546034ecb0e5b8ca967a1d1be7549ef897f881f21a39671d4f",
+        "status": "queued",
+        "steps": [
+          {
+            "id": "UX-F09.1",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.2",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.3",
+            "status": "queued"
+          }
+        ],
+        "evidenceCount": 0
+      },
+      {
+        "worktree": "compact-native-navigation",
+        "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/features_progress.html",
+        "sha256": "2b42a888d2fb8afb22a3bbf2c421c75faf41494333799fabf690907f502622d6",
+        "status": "queued",
+        "steps": [
+          {
+            "id": "UX-F09.1",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.2",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.3",
+            "status": "queued"
+          }
+        ],
+        "evidenceCount": 0
+      },
+      {
+        "worktree": "english-arabic-direction",
+        "path": "D:/_Personal_Apps/SaldoVault/worktrees/english-arabic-direction/features_progress.html",
+        "sha256": "b2e172e9df93abbd2534793eec29ffc0b3dcb777124de53e6880a97af21c7278",
+        "status": "queued",
+        "steps": [
+          {
+            "id": "UX-F09.1",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.2",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.3",
+            "status": "queued"
+          }
+        ],
+        "evidenceCount": 0
+      },
+      {
+        "worktree": "evidence-duplicate-prevention",
+        "path": "D:/_Personal_Apps/SaldoVault/worktrees/evidence-duplicate-prevention/features_progress.html",
+        "sha256": "b11463e96c9625def5a79dc824d02a0d8d4d5090ef01490cacabe63ff77d2058",
+        "status": "queued",
+        "steps": [
+          {
+            "id": "UX-F09.1",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.2",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.3",
+            "status": "queued"
+          }
+        ],
+        "evidenceCount": 0
+      },
+      {
+        "worktree": "exact-ledger-lifecycle",
+        "path": "D:/_Personal_Apps/SaldoVault/worktrees/exact-ledger-lifecycle/features_progress.html",
+        "sha256": "58d96fd7729353f99ed51a36c9a73e0548f228395bdec7be6c9c44dd7ef19742",
+        "status": "queued",
+        "steps": [
+          {
+            "id": "UX-F09.1",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.2",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.3",
+            "status": "queued"
+          }
+        ],
+        "evidenceCount": 0
+      },
+      {
+        "worktree": "multi-currency-fx",
+        "path": "D:/_Personal_Apps/SaldoVault/worktrees/multi-currency-fx/features_progress.html",
+        "sha256": "5630bc2f8664066324b401938d30bae51ced86818702f4e81ba88bc397d52f92",
+        "status": "queued",
+        "steps": [
+          {
+            "id": "UX-F09.1",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.2",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.3",
+            "status": "queued"
+          }
+        ],
+        "evidenceCount": 0
+      },
+      {
+        "worktree": "recurring-bills-loans-mortgages",
+        "path": "D:/_Personal_Apps/SaldoVault/worktrees/recurring-bills-loans-mortgages/features_progress.html",
+        "sha256": "d7bef620f86a8307e7ee2ee4654edf02a276de652ded429999b17303210e60e1",
+        "status": "queued",
+        "steps": [
+          {
+            "id": "UX-F09.1",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.2",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.3",
+            "status": "queued"
+          }
+        ],
+        "evidenceCount": 0
+      },
+      {
+        "worktree": "ux01-native-audit",
+        "path": "D:/_Personal_Apps/SaldoVault/worktrees/ux01-native-audit/features_progress.html",
+        "sha256": "7da6e7935f6d0f9f4ccfd34dab81a75352e2fadeaed1e925ab770960499b5b34",
+        "status": "queued",
+        "steps": [
+          {
+            "id": "UX-F09.1",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.2",
+            "status": "queued"
+          },
+          {
+            "id": "UX-F09.3",
+            "status": "queued"
+          }
+        ],
+        "evidenceCount": 0
+      }
+    ],
+    "result": "All11 UX-F09 records queued with queued steps and no attached design evidence. No F09 implementation owner established from these bounded records; coordinator must reconcile live ownership before execution."
+  },
+  "existingBehaviorToPreserve": [
+    "READ_SMS gate before historical query; RECEIVE_SMS only receiver path, no SMS writing/sending/default-handler request. Manifest telephony optional. Parameterized enabled-sender last30days query capped5000 rows; no unrelated inbox copy.",
+    "Unknown/disabled sender returns before source storage. Preserve source originals, seenAt, sender and stable source/candidate identities. Existing same-source replay returns0 even after Ignore; no financial replay for screenshots.",
+    "Auto-post requires actual sender, enabled exact matching template, unambiguous account/currency/kind, active category and no remaining issues/match conflict. Voice/provisional and uncertain/negative/failed/pending events remain outside automatic money.",
+    "Duplicate suggestion is not identity proof. Link only explicitly selected revalidated existing payment without another posting; separate payment requires explicit choice. Preserve reversible capture links/learning and original financial records.",
+    "Permission settings already offers Allowed/Not allowed based on actual platform state and callback/resume revision; use it. Existing Review original loading/Retry/empty state and PagedEvidence are present, so their visual quality is unverified rather than missing code."
+  ],
+  "sourceProvenGaps": [
+    {
+      "id": "F09-G1",
+      "classification": "source-proven domain/presentation gap",
+      "finding": "Pending, authorization, declined and failed wording become the same not_a_confirmed_payment issue with null kind. Review renders only generic careful-check guidance. Separate bank receipt status is unavailable as a durable structured field.",
+      "minimum": "Keep existing no-post semantics; expose deterministic pending versus declined/failed reasons for supported words, with Unknown when unclear. A bank declined receipt is different from an app processing failure and from a Review candidate awaiting a user."
+    },
+    {
+      "id": "F09-G2",
+      "classification": "source-proven domain/presentation gap",
+      "finding": "Ignore deletes candidate only. Source remains, but its absent candidate does not prove Ignored: it might be posted, linked, zero-extraction or legacy. No explicit ignored result exists.",
+      "minimum": "One atomic service action writes a minimal explicit ignored decision linked to known source and stable candidate then removes that candidate; reuse captureResult/DocumentRow rather than table/infrastructure. Render original and ignored state read-only. Do not infer historical decisions or reopen/repost ignored sources."
+    },
+    {
+      "id": "F09-G3",
+      "classification": "source-proven source-state/recovery gap",
+      "finding": "Receiver failure sets one generic captureAttention string; it has neither a reliably retained failed source nor source-specific error/retry metadata. Rules has no loading/no-enabled-sender/permission-specific import hierarchy. Review already has empty/loading/missing-original Retry.",
+      "minimum": "Use existing grant revision and error/busy handling in Rules, explain no enabled senders and denied manual fallback. Report processing attention truthfully without pretending lost source text exists. Retry permitted historical read-only scan, or direct the user to provider original/manual Review; no synthetic receipt, provider write, phone sending or assumed background success."
+    },
+    {
+      "id": "F09-G4",
+      "classification": "source-proven interaction/meaning gap",
+      "finding": "Rules has caption-only mapping guidance and no direct Review or mapping navigation; Automatic recognition controls enabled auto-post template eligibility. Sender draft clears immediately despite asynchronous failure. Import reports candidate count as message count.",
+      "minimum": "Add small route callbacks to existing Review/account details, retain sender draft until successful write, inline error/busy disabled actions, explain trusted opt-in saves future complete matching receipts. Use accurate count units, or one bounded import result with scanned/created/reviewed/automatic counters if actual message counts are needed. Never invent successful delivery statistics."
+    },
+    {
+      "id": "F09-G5",
+      "classification": "approved/source conflict, not permission to broaden capture",
+      "finding": "PDFp12 says unknown sender routes to Review; current enabled-sender privacy boundary returns0 before source retention for unknown/disabled senders. Allowed sender changed templates go through current parser and uncertain fields Review. Bank/sender-scoped suffix context is not represented in generic Instrument mapping, although trusted templates bind sender/account and ambiguous suffix maps are rejected.",
+      "minimum": "Preserve current exclusion and existing source semantics during UX pass; clearly explain enabled senders only. Do not start scanning/storing unknown messages, OTPs or marketing to satisfy a mock inbox. Report the PDF routing/context gap separately for explicit later product work; do not silently claim the broader approved domain is complete."
+    },
+    {
+      "id": "F09-G6",
+      "classification": "shared existing F13 correction work, avoid duplicate implementation",
+      "finding": "Review missing-category default, account-currency reinterpretation, generic missing/conflicting fields and service original-presence check are already mapped in f13-design-preparation01.json.",
+      "minimum": "Reuse F13 targeted resolution and exact-money/original revalidation when sequentially implemented. Keep source receipt next to unknown/conflicting values and require actual positive event confirmation; no phantom confirmed amount/category/currency."
+    }
+  ],
+  "unverifiedNotSourceMissing": [
+    "No fresh primary/empty/denied/error/screenshots, EN/AR dark/light 200%, compact/landscape, real TalkBack/keyboard/IME/focus-return or provider-delivery run occurred. Existing implementation is not fresh design acceptance.",
+    "No current held-out bank/parser scoring, independent sender suffix context coverage, multipart ordering/device-specific received/sent timestamp agreement, locked/background/cold/revoked/retry or physical installer allowlisting proof.",
+    "Existing emulator SMS tests are host-driven phase patterns. Duplicate phase explicitly recovers retained original via read-only import after possible instrumentation interruption; it is not uninterrupted duplicate receiver proof.",
+    "Existing provider comparison covers ordered bodies for one synthetic sender, not all columns or unrelated provider rows. A stronger raw provider oracle is a future dedicated test requirement.",
+    "SMS visible through Android excludes blanket WhatsApp/encrypted-chat/RCS history access; no new connector is proposed."
+  ],
+  "smallestCompleteImplementation": [
+    {
+      "stage": "F09.1 baseline",
+      "work": "After coordinator releases admission, capture current Rules and sanitized allowed-sender Review primary/empty/denied/error states. Record one concrete hierarchy issue per surface; retain genuine source gaps and no-change findings separately."
+    },
+    {
+      "stage": "F09.2 existing Rules",
+      "work": "Present current read/receive source state, read-only/allowed sender explanation, input/error/success/busy, no-enabled-sender guidance, accurate import units and explicit trusted future-auto-save consequences. Route to existing account mapping and Review through small callbacks."
+    },
+    {
+      "stage": "F09.2 receipt decision",
+      "work": "Use supported explicit bank-status reasons while retaining null uncertain intent/no-post. Implement one minimal atomic Ignore decision and read-only status/original presentation in existing Rules/Review context. Do not create a new all-SMS destination, event bus, background queue or parser service."
+    },
+    {
+      "stage": "F09.2 shared Review",
+      "work": "Integrate F13 targeted unknown/conflicting field choices and original revalidation once, with original/excerpt beside proposed values. Preserve duplicate/link/separate/actual confirmation semantics and existing exact-money/currency/date guards."
+    },
+    {
+      "stage": "F09.3 qualify",
+      "work": "Run focused isolated domain/restore negative tests, then admitted sanitized native nonfinancial journey and shared accessibility matrix. Reserve real receiver/provider/restricted-installer cases for separately owned disposable environments and exact result scope."
+    }
+  ],
+  "requiredReach": [
+    {
+      "paths": [
+        "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+        "app/src/main/java/com/saldovault/app/Ui.kt",
+        "app/src/main/java/com/saldovault/app/AccessSetup.kt",
+        "app/src/main/java/com/saldovault/app/MainActivity.kt",
+        "app/src/main/java/com/saldovault/app/VaultModel.kt"
+      ],
+      "change": "Small route callbacks and state reuse; check grants on resume, no fake Allow success. Keep values on failure and clear on actual successful setup."
+    },
+    {
+      "paths": [
+        "app/src/main/java/com/saldovault/app/Editors.kt",
+        "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+        "app/src/main/java/com/saldovault/app/PagedEvidence.kt",
+        "core/src/main/kotlin/com/saldovault/core/Capture.kt",
+        "core/src/main/kotlin/com/saldovault/core/SmsTemplate.kt"
+      ],
+      "change": "Durable explicit ignore and factual reason presentation, stable IDs, preserve original/no-post replay. Reuse F13 work rather than parallel Review rewrite."
+    },
+    {
+      "paths": [
+        "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+        "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+        "core/src/main/kotlin/com/saldovault/core/Capture.kt"
+      ],
+      "change": "Existing instrument editor/validate/save; last-four only, no PIN/full-card/password, no broad new mapping abstraction. Report missing sender-context model honestly."
+    },
+    {
+      "paths": [
+        "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+        "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt"
+      ],
+      "change": "DocumentRow/export/fingerprint already include metadata; add strict shape/status/source/candidate referential validation on restore for new decision metadata before clearing tables. Source texts must remain fetched on demand because observeDocuments excludes sources; do not hydrate all originals into broad live state."
+    }
+  ],
+  "verificationPlan": {
+    "pureAndIsolated": [
+      "Table-driven English/Arabic bank pending/authorization/declined/failed versus unknown phrases: amount/currency/intent remain exact/unknown; never auto-post; existing categories/account methods/future/date/multiple amounts/OTP/balance-only/marketing negative fixtures remain guarded. Deterministic examples do not replace held-out SMS02 scoring.",
+      "Atomic Ignore: one explicit stable result, retained exact original, no entry/posting/learning/trust mutation; repeated Ignore/reingest/reopen/fresh-key export/restore cannot repost or invent prior status. Validate forged/missing source/candidate/status/key and mixed per-source multiple-candidate decisions transactionally.",
+      "Import denial does zero query/write; no sender does zero query; bounded allowlist/time/cap and null/error cursor cases report factual state. Accurate count units tested with zero-event/multievent/repeated/automatic/review receipts without changing posting rules.",
+      "Sender save failure retains draft; cancel clears only presentation state; toggle disabledsender/trustedtemplate remains scoped and cannot enable by ambiguous wording or theme/locale switch.",
+      "Pending/final in both orders, same source retry, late identical receipt, manual+SMS, voice+SMS, conflicting details and changed template preserve originals and exact journals. Actual Confirm/link/separate-money first runs only random isolated encrypted DB tests."
+    ],
+    "nativeSanitized": [
+      "Root releases reader07/device/freeze first. Use current original09d with READ_SMS/RECEIVE_SMS denied and only authenticated UUID-owned metadata; no import, receiver injection, trust enable, account creation or Confirm. In-memory Rules/Review state where possible.",
+      "Native baseline then changed allowed-sender ambiguous/unknown receipt: read original/excerpt, follow existing mapping/Review navigation, correction/cancel/Retry/Ignore, verify no money. Exercise no enabled sender, current denied, missing original, inline write failure, busy/repeated activation and no synthetic successful delivery.",
+      "EN/AR x light/dark x normal/200%; meaningful compact/landscape; original PNG dimensions and actual text/action bounds; actual TalkBack name/role/state/order and hardware keyboard/IME/focus return. Secure black capture is not visual acceptance; native tree/flags qualify only hidden state."
+    ],
+    "separateRealPlatform": [
+      "Use only a separately admitted disposable emulator/phone with synthetic financial wallet and explicit host phase ownership. Never send to a real recipient. Capture installer/grant/restriction facts; debug ADB grants do not establish supported physical installer allowlisting.",
+      "Before delivery/import retain exact provider row IDs/columns including body,address,date,date_sent,type,read/seen/status and unrelated rows plus package grants/flags, receiver/process/OS state and raw wallet. Wait for receiver completion independently before starting instrumentation; retain any interruption and label import recovery separately.",
+      "Verify multipart/duplicate/revocation/cold/background and read-only provider identity with appropriate host fixtures; no SMS insert/update/delete/send from product. Restore dedicated fixture/provider/environment under its owned protocol without deleting unrelated messages or claiming restored bytes after recreated timestamps."
+    ]
+  },
+  "existingTestsAndFixtures": [
+    {
+      "test": "SmsDeviceFlowTest#deniedHistoryDoesNotReadOrPost",
+      "scope": "Existing denial pattern asserts only entries count; strengthen to query zero and exact wallet metadata guard in admitted fixture. Not run."
+    },
+    {
+      "test": "SmsDeviceFlowTest#prepareReceiverFixture",
+      "scope": "Creates qa-sms-bank/opening balance, enabled sender and trusted auto-save, no complete teardown. Forbidden on preserved09d."
+    },
+    {
+      "test": "SmsDeviceFlowTest#verifyFirstPlatformMessageWasCaptured",
+      "scope": "Host injected emulator phase, one expense/balance/source assertion. No new delivery run."
+    },
+    {
+      "test": "SmsDeviceFlowTest#verifyDuplicateAndReadOnlyProviderImport",
+      "scope": "Read-only import recovery plus ordered synthetic sender body equality, oneexpense/balance. Not a full provider preimage or uninterrupted receiver proof."
+    },
+    {
+      "test": "EvidenceJourneyTest#suggestionsExplainTheirLimitsBeforeAnyDecision",
+      "scope": "Source/evidence/suggestion UI pattern; @Before mutates f08 accounts, money, docs/settings and cleanup is not full original restore. No replay."
+    },
+    {
+      "test": "PaymentEvidenceTest#pendingAndFinalReceiptsResolveOnlyAfterExplicitReviewInEitherOrder; conflictingReceiptDetailsCannotSilentlyChangeExistingMoney; approvedSmsAfterManualEntryStillRequiresDuplicateDecision; lateIdenticalReceiptRequiresReviewInsteadOfPostingAgain",
+      "scope": "Reuse isolated random encrypted DB domain checks; no fresh run."
+    },
+    {
+      "test": "CaptureSafetyTest#declinedAndPendingPurchasesCannotBeAutomated; SecurityCaptureTest; SmsTemplateTest",
+      "scope": "Existing pure financial-source safety/shape tests; add reason/ignored replay regressions where needed. Not held-out bank accuracy or UI acceptance."
+    },
+    {
+      "test": "PermissionFlowPhase",
+      "scope": "Real permission-dialog patterns alter grants/setup state. Requires dedicated admission; never run while reader07 owns original environment."
+    }
+  ],
+  "original09dAdmissionAndRestoration": {
+    "current": "Preparation only. Root owns active reader07; no device read or mutation performed.",
+    "originalReference": {
+      "path": "docs/evidence/compact-native/f03-wallet-before03-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "bytes": 7165
+    },
+    "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "financialBaseline": "Exact34 accounts,2 journals,4 raw postings and14 documents; fingerprint alone is not posting-ID recovery material.",
+    "future": [
+      "Before setup write admit actual serial/AVD/API/debug/source/APKs/producer/current294 or later frozen build and root release. Reconcile live ticket ownership, inspect full rule/setup/method/teardown and reject legacy money-producing fixtures.",
+      "Durably capture private exact raw accounts/journals/posting IDs and documents with payload/updatedAt/absence; original source/trust/sender/setting preimages, artifact ownership, package grants/flags and OS appearance/reader/IME/window state. Export alone is not raw posting identity restore.",
+      "Use fresh UUID-owned sanitized source/candidate metadata and no enabled SMS template/sender admission that can trigger automation. Exact originals remain untouched. For status/Ignore tests record owned created rows and previous absence before any write; no fake received event or bank confirmation.",
+      "Cleanup transaction removes only authenticated owned pending/status docs, restores exact original preimages/absence and unrelated source/settings timestamps, commits before final assertions/activity close, then independently compares full financialRows/documents and fingerprint09d. Restore original denied grants and OS state exactly; no blanket delete or rebuilt timestamp.",
+      "On interruption release keys and await bounded native cleanup acknowledgement/deadline before force-stop, preserve stopped preimage before recovery, keep failure evidence and never replay completed financial actions.",
+      "Money, delivery or permission-grant cases require separate disposable fixture. A compensating reversal does not restore identical raw financial records on original09d."
+    ]
+  },
+  "notRequired": [
+    "New dependency, infrastructure, background capture queue, source-wide abstraction, notification connector or fabricated all-SMS inbox.",
+    "Physical SMS05 acceptance as a precondition for sanitized design work. External real installer restriction remains an honest separate gate.",
+    "Changing original valuation/history/financial semantics, actual sender exclusion or auto-post trust requirements to make design mock states possible."
+  ],
+  "sourceReferences": [
+    {
+      "path": "features_progress.html",
+      "line": 4505,
+      "anchor": "\"id\": \"UX-F09\"",
+      "meaning": "Canonical design ticket; exact live line replaces older gap-preparation line"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 21,
+      "anchor": "@Composable fun RulesPage",
+      "meaning": "Existing SMS rules destination, not absent"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 22,
+      "anchor": "var sender by remember",
+      "meaning": "Draft is transient and not saveable"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 24,
+      "anchor": "Button(onClick=activity::requestSms)",
+      "meaning": "Grant action without source-page current grant hierarchy"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 26,
+      "anchor": "require(sender.isNotBlank())",
+      "meaning": "Setup starts asynchronous write then immediately clears draft, even failure"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 27,
+      "anchor": "s.docs(\"sender\").forEach",
+      "meaning": "Sender disable deletes only app sender document"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 28,
+      "anchor": "Messages processed from enabled senders",
+      "meaning": "Caption calls candidate count messages processed"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 29,
+      "anchor": "s.docs(\"smsTemplate\").forEach",
+      "meaning": "Exact-template enabled flag presented as Automatic recognition"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 30,
+      "anchor": "setting:captureAttention",
+      "meaning": "Generic attention flag has no source-specific failure identity or retry action"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 31,
+      "anchor": "Card suffixes and currencies",
+      "meaning": "Mapping caption without direct mapping or Review callback"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 100,
+      "anchor": "@Composable fun ReviewPage",
+      "meaning": "Existing Review and empty state"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 105,
+      "anchor": "val original by produceState",
+      "meaning": "Original fetched privately on demand; source not included in observed state"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 52,
+      "anchor": "?:\"food\"",
+      "meaning": "Missing category defaults food; F13 owns targeted choice correction"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 119,
+      "anchor": "val value=runCatching { Money.parse",
+      "meaning": "Account currency used rather than explicit parsed receipt currency; F13 cross-scope"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 133,
+      "anchor": "PagedEvidence(source.getString(\"text\")",
+      "meaning": "Original preserved text pagination exists"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 136,
+      "anchor": "Original unavailable. Retry before confirming.",
+      "meaning": "Existing loading/unavailable/retry presentation, baseline unverified"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 144,
+      "anchor": "j.getJSONArray(\"issues\").length()>0",
+      "meaning": "Generic reason presentation rather than per-reason states"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 164,
+      "anchor": "This was a separate payment",
+      "meaning": "Explicit duplicate separation decision"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 166,
+      "anchor": "Automatically recognize this exact bank template",
+      "meaning": "Opt-in controls real future auto-post eligibility"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 172,
+      "anchor": "Link without adding money",
+      "meaning": "Explicit link/actual confirmation; do not label an unresolved receipt confirmed"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 173,
+      "anchor": "model.repo.dao.deleteDocument(row.id)",
+      "meaning": "Ignore deletes candidate without recording ignored decision"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 17,
+      "anchor": "suspend fun approveTemplate",
+      "meaning": "Existing sender/template/account/currency/kind/category storage"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 26,
+      "anchor": "suspend fun ingest",
+      "meaning": "Transaction boundary for evidence/candidates/money"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 27,
+      "anchor": "val evidenceId=",
+      "meaning": "Stable source key and source replay gate"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 30,
+      "anchor": "if(sender!=null&&s.docs(\"sender\").none",
+      "meaning": "Disabled/unknown sender excluded before original source write"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 38,
+      "anchor": "val possibleDuplicate=indexed!=null",
+      "meaning": "Identical receipt index keeps possible duplicates reviewable"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 50,
+      "anchor": "repo.dao.document(DocumentRow(evidenceId,\"source\"",
+      "meaning": "Original sender/text/sourceId/seenAt retained"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 53,
+      "anchor": "val key=\"candidate:$evidenceId:$index\"",
+      "meaning": "Stable per-source candidate IDs"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 54,
+      "anchor": "val automatic=",
+      "meaning": "Automatic posting restricted to enabled exact trusted template and valid category"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 57,
+      "anchor": "\"captureResult\"",
+      "meaning": "Existing result document pattern only automatically_posted"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 63,
+      "anchor": "suspend fun confirm",
+      "meaning": "Actual confirmation guard and matched-entry revalidation"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 67,
+      "anchor": "require(amount.minor>0",
+      "meaning": "Require positive real supported event and nonprovisional candidate"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 77,
+      "anchor": "require(matches.isEmpty()||separatePayment)",
+      "meaning": "Potential duplicate cannot silently become another payment"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 89,
+      "anchor": "suspend fun unlink",
+      "meaning": "Reversible evidence link with unresolved legacy reopen"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 110,
+      "anchor": "suspend fun importEnabledMessages",
+      "meaning": "Existing bounded historical read-only import"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 111,
+      "anchor": "check(context.checkSelfPermission",
+      "meaning": "READ_SMS required before any provider query"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 113,
+      "anchor": "if(senders.isEmpty())return 0",
+      "meaning": "No enabled sender stops provider access"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 116,
+      "anchor": "val selection=\"date >= ?",
+      "meaning": "Parameterized exact allowlist/time range, not blanket inbox copy"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 117,
+      "anchor": "context.contentResolver.query",
+      "meaning": "Reads address/body/date only; no provider write"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 119,
+      "anchor": "while(cursor.moveToNext()&&read++<5000)",
+      "meaning": "Returns sum of candidate sizes, bounded5000 provider rows"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 124,
+      "anchor": "class FinancialSmsReceiver",
+      "meaning": "Actual receiver implementation, not proof of delivery"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 131,
+      "anchor": "parts.joinToString(\"\")",
+      "meaning": "Multipart assembly using returned part order and first part metadata"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "line": 132,
+      "anchor": "catch(e:Exception)",
+      "meaning": "Receiver catch stores generic attention; no durable per-receipt failure record"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Capture.kt",
+      "line": 58,
+      "anchor": "fun canAutoPost",
+      "meaning": "Deterministic trust/issue/positive field guard"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Capture.kt",
+      "line": 74,
+      "anchor": "val notSettled=",
+      "meaning": "Pending/declined/failure/authorization all share one uncertainty condition"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Capture.kt",
+      "line": 115,
+      "anchor": "if(notSettled)add(\"not_a_confirmed_payment\")",
+      "meaning": "No differentiated pending/failed reason persisted"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Capture.kt",
+      "line": 93,
+      "anchor": "fun excluded(",
+      "meaning": "Date/balance/suffix/reference values excluded as payment amounts"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Capture.kt",
+      "line": 129,
+      "anchor": "if(notSettled||ownTransfer||cardCredit)null",
+      "meaning": "Unsettled receipt intent remains null"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/SmsTemplate.kt",
+      "line": 5,
+      "anchor": "fun trusted(",
+      "meaning": "Exact sender/shape/account/currency/kind guard"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/SmsTemplate.kt",
+      "line": 7,
+      "anchor": "issues=candidate.issues-\"category_unknown\"",
+      "meaning": "Only category_unknown can be removed by trusted template"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Capture.kt",
+      "line": 44,
+      "anchor": "fun validate(account:Account)",
+      "meaning": "Existing card last-four and secret-free nickname validation"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/AccessSetup.kt",
+      "line": 45,
+      "anchor": "@Composable internal fun PermissionSettings",
+      "meaning": "Reuse existing actual platform grant check and retry guidance"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/AccessSetup.kt",
+      "line": 47,
+      "anchor": "val revision=activity.permissionRevision",
+      "meaning": "Grant callback/Settings resume refresh"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 48,
+      "anchor": "internal var permissionRevision",
+      "meaning": "Current grant state revision exists"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 146,
+      "anchor": "PERMISSION_DENIED->",
+      "meaning": "Existing denial message opens Android settings"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 198,
+      "anchor": "fun requestSms()",
+      "meaning": "Only READ_SMS/RECEIVE_SMS grouped on demand"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 173,
+      "anchor": "\"review\"->ReviewPage",
+      "meaning": "Existing Review caller"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 176,
+      "anchor": "\"rules\"->RulesPage",
+      "meaning": "Rules caller needs small navigation callbacks"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 211,
+      "anchor": "internal fun Field(",
+      "meaning": "Existing inline error/native text field"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 210,
+      "anchor": "internal fun SurfaceCard(",
+      "meaning": "Existing shared presentation component"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+      "line": 138,
+      "anchor": "@Composable private fun InstrumentEditor",
+      "meaning": "Reuse account instrument editor; no new mapping subsystem"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VaultModel.kt",
+      "line": 31,
+      "anchor": "fun execute(",
+      "meaning": "Reuse busy, success/failure and cancellation"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 48,
+      "anchor": "val state=combine",
+      "meaning": "Repository state observation"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt",
+      "line": 29,
+      "anchor": "fun observeDocuments()",
+      "meaning": "Raw source intentionally omitted from broad observed state"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 122,
+      "anchor": "suspend fun saveInstrument",
+      "meaning": "Existing instrument validation/save path"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 196,
+      "anchor": "suspend fun exportJson()",
+      "meaning": "Result/status metadata uses portable document export"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 200,
+      "anchor": "suspend fun restoreJson",
+      "meaning": "New document status shape requires explicit restore validation before clearing tables"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 232,
+      "anchor": "\"captureLink\"->{",
+      "meaning": "Existing reference validation pattern"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SmsDeviceFlowTest.kt",
+      "line": 24,
+      "anchor": "fun deniedHistoryDoesNotReadOrPost",
+      "meaning": "Denied import throws before read; only entry count asserted by existing method"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SmsDeviceFlowTest.kt",
+      "line": 30,
+      "anchor": "fun prepareReceiverFixture",
+      "meaning": "Unsafe current-wallet preparation adds bank/trust/opening balance"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SmsDeviceFlowTest.kt",
+      "line": 39,
+      "anchor": "fun verifyFirstPlatformMessageWasCaptured",
+      "meaning": "Host-driven actual receiver phase, not run here"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SmsDeviceFlowTest.kt",
+      "line": 43,
+      "anchor": "fun verifyDuplicateAndReadOnlyProviderImport",
+      "meaning": "Read-only import recovery phase, compared sender body list only"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/EvidenceJourneyTest.kt",
+      "line": 144,
+      "anchor": "fun suggestionsExplainTheirLimitsBeforeAnyDecision",
+      "meaning": "Existing suggestion/decision hierarchy pattern, incompatible preserved-wallet setup"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PaymentEvidenceTest.kt",
+      "line": 80,
+      "anchor": "fun pendingAndFinalReceiptsResolveOnlyAfterExplicitReviewInEitherOrder",
+      "meaning": "Isolated encrypted DB pending/final protection pattern"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PaymentEvidenceTest.kt",
+      "line": 96,
+      "anchor": "fun conflictingReceiptDetailsCannotSilentlyChangeExistingMoney",
+      "meaning": "Conflict protection pattern"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PaymentEvidenceTest.kt",
+      "line": 28,
+      "anchor": "@Before fun setup",
+      "meaning": "Full setup required admission; random isolated DB"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/CaptureSafetyTest.kt",
+      "line": 13,
+      "anchor": "fun declinedAndPendingPurchasesCannotBeAutomated",
+      "meaning": "Pure no-auto-post negative pattern"
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "line": 8,
+      "anchor": "android.permission.READ_SMS",
+      "meaning": "Read access declared"
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "line": 7,
+      "anchor": "android.permission.RECEIVE_SMS",
+      "meaning": "Receive access declared"
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "line": 20,
+      "anchor": "android.permission.BROADCAST_SMS",
+      "meaning": "Broadcast sender permission boundary"
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/EvidenceJourneyTest.kt",
+      "sha256": "9414783dc18e84e4aa8207314faec38a923f15af932305de933347539351d387",
+      "bytes": 24934
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PaymentEvidenceTest.kt",
+      "sha256": "3d83b9c83b2ae67e9d2feb9198d7bc902289056698c31b6c05efbc105758cb99",
+      "bytes": 21324
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PermissionFlowPhase.kt",
+      "sha256": "5cca47f59c57df17d69da79d6a37b48c5abb5577564e4635b6a4813c427aad5d",
+      "bytes": 6584
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/SmsDeviceFlowTest.kt",
+      "sha256": "bc9441c9e15eadd69418ebcd5799e2b550425e882f278169cc29c402eeada225",
+      "bytes": 3601
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "sha256": "1dc6798c9423bc0a27fbf15e3695453ca436137969b72e7aece43697706b0e54",
+      "bytes": 2274
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/AccessSetup.kt",
+      "sha256": "08b4da5cd9c546e624fa354c160289f09a158f347db068174e096a3919a64ea2",
+      "bytes": 5664
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+      "sha256": "5dd0c49bcc7b7b63bac79c2deb52a38851e4ee21040b55e3197cc307c49ba469",
+      "bytes": 21334
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "sha256": "2a1ff84016aab58e37857e88d5e139e1a95dfd78881e3ed83e9c68e8e0956ce0",
+      "bytes": 44499
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "sha256": "f067202ca635f6ac552034cf615b1a5f69fc7a244e4c79aef738edbc3c64fcf5",
+      "bytes": 20302
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "sha256": "2d749931288b067c7217d425033837309a59311e5ff688626ab20048c5caba6f",
+      "bytes": 18745
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+      "bytes": 58049
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VaultModel.kt",
+      "sha256": "80d91f4f332cc7c8b1b68711f63f8b93f441d0b0bf725d9e5be572eee7eecbd1",
+      "bytes": 3662
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt",
+      "sha256": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c",
+      "bytes": 8715
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "sha256": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7",
+      "bytes": 25750
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "sha256": "137bc0b45348c7e1bc8c718ba394ce4123c700883443cd9a7c9e915335957462",
+      "bytes": 12786
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Capture.kt",
+      "sha256": "500f2ac9a9743791fc755eccd9516720a45d821f21199e18f341d7274b923f5b",
+      "bytes": 12334
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/SmsTemplate.kt",
+      "sha256": "268c85f8c90bb94cbb0923165dff4e0de5fc8088ea8229a1aa74fcfbf7d3aeff",
+      "bytes": 1035
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/CaptureSafetyTest.kt",
+      "sha256": "1bc4365d4fb884555c145255c2a043c8a1925e892511caf2ef951a72ba950f7e",
+      "bytes": 7426
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/SecurityCaptureTest.kt",
+      "sha256": "09008dce7262271b0beb34531eeb58dbd48e531f4f0275efd27b458489888056",
+      "bytes": 4482
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/SmsTemplateTest.kt",
+      "sha256": "2522b0468908c653ac25b711789db01b6eb002e8938df52148e19ffcf37a3309",
+      "bytes": 1678
+    },
+    {
+      "path": "docs/evidence/compact-native/design-gap-preparation03.json",
+      "sha256": "4cac03012ac5262da8ffaaccea9be1ce7262503d9389a744ac4206de31f76b00",
+      "bytes": 117640
+    },
+    {
+      "path": "docs/evidence/compact-native/design-gap-preparation03.md",
+      "sha256": "2ce774c7de6ce955ae2d04eda10324206c1efaefd19373734cacd5b8005429ae",
+      "bytes": 8878
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-integration-pins07.json",
+      "sha256": "87fc253ea47f9891f3d2f1868a376bf1b7356dce0df047637f6f8dce6b03a3ea",
+      "bytes": 52033
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-source-pins07.json",
+      "sha256": "d978eded9a640f319fad0f1db9f9104e35b8ecc3299f12f65e09a6290a6c3af0",
+      "bytes": 49221
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-wallet-before03-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "bytes": 7165
+    },
+    {
+      "path": "docs/evidence/compact-native/f13-design-preparation01.json",
+      "sha256": "8d693a5a6573638245572dcc95c96cb17f807a41f86f0f133ad7ea271aa95b6e",
+      "bytes": 59668
+    },
+    {
+      "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+      "sha256": "672fc0eac4db4528cc254a9c3c839e046a14a0201e265053525cfe401e154064",
+      "bytes": 220781
+    },
+    {
+      "path": "features_progress.html",
+      "sha256": "2b42a888d2fb8afb22a3bbf2c421c75faf41494333799fabf690907f502622d6",
+      "bytes": 490129
+    }
+  ],
+  "verification": {
+    "testsRun": false,
+    "deviceOrDeliveryObserved": false,
+    "visualAcceptance": false,
+    "noTicketAcceptance": true,
+    "knownLimits": "Source-proven gaps and future verification plan only. Native presentation/performance, actual SMS receiver/delivery/provider/physical install and all21 design completion remain outside this artifact."
+  }
+}

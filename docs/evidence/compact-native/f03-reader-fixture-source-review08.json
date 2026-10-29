@@ -1,0 +1,915 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-29T07:54:47.963034+00:00",
+  "scope": "Independent source08 fixture/host correction review while coordinator build08 owns frozen inputs. Only this JSON authored. No source/test/controller edit, build, device, ADB, Git, tracker or network action.",
+  "preparationOnly": true,
+  "newAcceptance": false,
+  "sourceChangesAcceptedForQualification": true,
+  "findings": [],
+  "sourceBinding": {
+    "freeze": {
+      "path": "docs/evidence/compact-native/f03-source-pins08.json",
+      "sha256": "63d5bdee2b4cc3174474b4998011660aa4184d4485b487ebca7c7a3482f798ec",
+      "bytes": 49312
+    },
+    "count": 279,
+    "all279PhysicalHashesMatchBeforeAndAfter": true,
+    "priorFreeze": {
+      "path": "docs/evidence/compact-native/f03-source-pins07.json",
+      "sha256": "d978eded9a640f319fad0f1db9f9104e35b8ecc3299f12f65e09a6290a6c3af0",
+      "bytes": 49221
+    },
+    "exactChangedInputSet": [
+      "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "scripts/run_talkback_qa.py"
+    ],
+    "allOther277InputsByteIdenticalTo07": true,
+    "productionSourceAndBuildInputsUnchanged": true,
+    "currentTestSource": {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "sha256": "83b8697720ae7660a627a1048d433c27651558bff380d653962ce01dd335b90c",
+      "bytes": 148235
+    },
+    "currentHostSource": {
+      "path": "scripts/run_talkback_qa.py",
+      "sha256": "8c20f7b2ff805f13a5d35c328d916388092c23457ec8c67093339d121baf84e3",
+      "bytes": 75485
+    },
+    "priorNativeArchive": {
+      "path": "docs/evidence/compact-native/f03-reader-producer07.kt.txt",
+      "sha256": "fd329012fa40dfc401d6abb7ed8f41d5e7461ec5197ddf91353c3cd3e051cfca",
+      "bytes": 147958
+    },
+    "priorHostArchive": {
+      "path": "docs/evidence/compact-native/f03-reader-controller07.py.txt",
+      "sha256": "677170564b6745ddf5bcec5e04e9b35c03888a0ebd4be0049aa6d43769afe081",
+      "bytes": 74995
+    },
+    "meaning": "Source equality only. Build08/APK/runtime outcomes were not read or accepted; current test APK may be changing during coordinator build."
+  },
+  "nativeDiffProof": {
+    "entireFileEqualsPriorPlus10ExactReplacements": true,
+    "exactReplacementCount": 10,
+    "replacements": [
+      {
+        "before": "denied();assertEquals(1f,context.resources.configuration.fontScale,0.01f)",
+        "after": "denied();val font=context.resources.configuration.fontScale;check(font==1f||font==2f)"
+      },
+      {
+        "before": "val preimage=JSONObject().put(\"runId\",runId).put(\"fingerprint\",original).put(\"readerEnabled\",readerEnabled())",
+        "after": "val preimage=JSONObject().put(\"runId\",runId).put(\"fingerprint\",original).put(\"fontScale\",font).put(\"readerEnabled\",readerEnabled())"
+      },
+      {
+        "before": "val preimageFile=java.io.File(context.filesDir,\"qa03-$runId-preimage.json\");check(!preimageFile.exists());preimageFile.writeText(preimage.toString(2))",
+        "after": "val preimageFile=java.io.File(context.filesDir,\"qa03-$runId-preimage.json\");check(!preimageFile.exists());val preimageText=preimage.toString(2)\r\n        java.io.FileOutputStream(preimageFile).use { it.write(preimageText.toByteArray(Charsets.UTF_8));it.fd.sync() };check(preimageFile.readText(Charsets.UTF_8)==preimageText)"
+      },
+      {
+        "before": "if(events.size<1000)events+=",
+        "after": "if(events.size<10000)events+="
+      },
+      {
+        "before": ".put(\"theme\",theme).put(\"readerEnabled\",readerEnabled()).put(\"autoFocusedInput\",input)",
+        "after": ".put(\"theme\",theme).put(\"fontScale\",font).put(\"readerEnabled\",readerEnabled()).put(\"autoFocusedInput\",input)"
+      },
+      {
+        "before": "check(java.util.UUID.fromString(runId).toString()==runId);assertEquals(1f,context.resources.configuration.fontScale,0.01f)",
+        "after": "check(java.util.UUID.fromString(runId).toString()==runId);val font=context.resources.configuration.fontScale;check(font==1f||font==2f)"
+      },
+      {
+        "before": ".put(\"phase\",\"compact-privacy\").put(\"fingerprint\",original).put(\"rawWallet\",originalRaw)",
+        "after": ".put(\"phase\",\"compact-privacy\").put(\"fingerprint\",original).put(\"fontScale\",font).put(\"rawWallet\",originalRaw)"
+      },
+      {
+        "before": "// Four privacy journeys emitted 1043 events in run09; retain a finite 2000-event buffer.",
+        "after": "// Keep the finite trace capacity consistent with Rates across both font scales."
+      },
+      {
+        "before": "if(events.size<2000)events+=",
+        "after": "if(events.size<10000)events+="
+      },
+      {
+        "before": ".put(\"theme\",theme).put(\"readerEnabled\",readerEnabled()).put(\"headerCheckableAndNamed\",true)",
+        "after": ".put(\"theme\",theme).put(\"fontScale\",font).put(\"readerEnabled\",readerEnabled()).put(\"headerCheckableAndNamed\",true)"
+      }
+    ],
+    "ratesBlockByteIdentical": true,
+    "ratesBlockSha256": "9b57b991706f4cc7a63d4a4f56d60c5bea6f388ac9813445b21d773721e35a3b",
+    "native15MethodIdentityOrderUnchanged": true,
+    "captureBlockSha256": "d4a15684ec47fb27ce457014f793c5bb3a81c4c8668fb2885b60c1a72ef73e53",
+    "privacyBlockSha256": "cdf199c47da4238b2ce2ac27f0a428b6d9cc15678aa39163531561fb46edc34f",
+    "interpretation": "No native source outside explicit font recording/admission, Capture preimage durability and finite event capacity/comment changes differs. Existing interaction/assertion/financial/rollback code is preserved byte-for-byte."
+  },
+  "fixtureChanges": {
+    "fontAdmission": "Capture and Privacy now explicitly admit actual context configuration font1f or2f, record that same value in preimage and every mode result. Unsupported values remain refused. This creates source admission for2f, not evidence of successful enlarged execution.",
+    "captureDurability": "Before any appearance setting write, Capture writes exact serialized preimage bytes using UTF-8, fd.sync, closes stream and verifies UTF-8 readback. Existing prior setting payload/updatedAt/absence and original whole-wallet fingerprint/entries retained. No new setting or financial mutation added.",
+    "durabilityLimit": "Capture preimage is not newly expanded to Privacy-style raw accounts/posting IDs/all-documents. Its existing coverage remains owned appearance rows, entries and whole-wallet fingerprint; do not describe it as a new complete raw-wallet recovery format. Root independently reports full raw recovery08 in diagnosis07; this review does not execute/revalidate recovery.",
+    "eventBuffers": "Capture1000 and Privacy2000 become finite10000, consistent with unchanged Rates. Native dropped counters remain and assertEquals(0,dropped) is unchanged; new shared host tail also requires dropped0. Increasing capacity retains events rather than allowing loss.10000 remains a hard bound; future overflow must still fail.",
+    "preservedInteractionGuards": [
+      "Capture title/named editable field/read order, named Save button role/state without activation, named Cancel OS-key activation and exact Quick-entry accessibility focus return.",
+      "Privacy checkable named header state, hidden tree masking and FLAG_SECURE, gated Add/Back and exact opener focus, Speak/native voice route, enabled Start and disabled Stop read without activation, absence of raw voice widgets, Show transition and financial/unowned state checks.",
+      "Original permission denials, synthetic debug/UUID admission, actual enabled TalkBack, native focused app package/current accessibility focus, original reader service flags.",
+      "Whole-wallet/mode fingerprint and permission checks, complete Privacy raw account/journal/posting-ID/document comparison, transactional owned appearance restoration, commit before final fingerprint and preservation of primary/suppressed cleanup failures.",
+      "Shared real-key request/ACK control matching,45s native ACK limit and current host60s natural cleanup, strict Rates EGP stateDescription, currency Close focus and More page/natural-focus qualification."
+    ]
+  },
+  "hostDiffProof": {
+    "onlyChangedTopLevelFunction": "main",
+    "allOtherFunctionAstPins": [
+      {
+        "name": "phase_binding",
+        "astSha256": "d1dabe922f32b43abd45e61b4f1a05928c9a93baae110e3b60b340ed7ed6b3de"
+      },
+      {
+        "name": "compact_original_names",
+        "astSha256": "25ef901260a1345090103e32f17aec69aa3325feb76ad106266a37ea72a5808c"
+      },
+      {
+        "name": "privacy_results_valid",
+        "astSha256": "3c51a3e6d9779fdd59ccaf49fe2a8fde9605763801647a423d59373258619b34"
+      },
+      {
+        "name": "rates_results_valid",
+        "astSha256": "a64eb296c34c3d8bc0f020c4a1002a1cfce10123d7e196f45ff0ef506af72884"
+      },
+      {
+        "name": "rates_kernel_valid",
+        "astSha256": "62a16cfe79ff17e29128ca91969338362b5cd7865ee3d9501af386c3c0549744"
+      },
+      {
+        "name": "rates_trace_valid",
+        "astSha256": "86cd1aff82ab55597a88c7739e47cd30885524945cb47ea06e86b1bcfd82795d"
+      },
+      {
+        "name": "verify_identity",
+        "astSha256": "016e4cc116aff6fba8c3b2117ebe753cfbd1e1d0bbbd3971a2633f2c644d0af3"
+      },
+      {
+        "name": "qa_serial",
+        "astSha256": "7b3bb66d67cfaeb9450a1963956a5bbb10f9d2476c43c40b33a0e3951da4665a"
+      },
+      {
+        "name": "adb_environment",
+        "astSha256": "d9130efcebc64ace9edf62b5fc11ebba4fd35a4c4cf5ed65d3877333d439bb81"
+      },
+      {
+        "name": "verify_device",
+        "astSha256": "b1aa6b13274c55d0883fcc8aab69c5cbd35c2842918ec29331d1e17446210f0e"
+      },
+      {
+        "name": "device_event",
+        "astSha256": "25f8c4f774cb0df2b8b71d01034ee29bacbf4917306d1accf254ccfa3119b48b"
+      },
+      {
+        "name": "loopback_endpoint",
+        "astSha256": "4e846fd2a3bdb89cce464d929c23342ddd8b7ab6acbe502a198359138f39f767"
+      },
+      {
+        "name": "server_environment",
+        "astSha256": "a975a330f90d17f27ae6df1319f9024142d2c695c380ba193ad8e573a8a49b5f"
+      },
+      {
+        "name": "validate_png",
+        "astSha256": "998f8f56985b5c13685aa4cf05c5c34eafd7586d460c7545b0c403aaaf5b8866"
+      },
+      {
+        "name": "guard_boot_identity",
+        "astSha256": "c9207ae1b4676d2f8da4bf7896efdf3f17a07c7da01516790121ac40d0d47ffd"
+      },
+      {
+        "name": "adb",
+        "astSha256": "d2b42b7695c552be5d4f03334ab8e8679e722570db5adada914514cce5789614"
+      },
+      {
+        "name": "request_key",
+        "astSha256": "529017cd975e858d23bcdd3e327877a503423dfc1f8694b4c62eec104ede3757"
+      },
+      {
+        "name": "key",
+        "astSha256": "01c4f487ef24ebbae188be79dff0d315c48ec6103784a4e3ae5d4290490b1eb9"
+      },
+      {
+        "name": "attempt",
+        "astSha256": "4eb14f73186a8f27b8e8dd1628c4f8798038e6f1d683ef584423e73ddb29c4a1"
+      },
+      {
+        "name": "shortcut_script",
+        "astSha256": "ba73caf77b9f5219f064044225a90e24fa3447576eefeeb18636a16d757ae6e6"
+      },
+      {
+        "name": "shortcut",
+        "astSha256": "f0e9d2d89d1167370b99f865986af763d9dc931764aa690f6cd557fe1ecb0d86"
+      },
+      {
+        "name": "finish_instrumentation",
+        "astSha256": "2d7739ddc4392106b25d98d1006911a2f60f5b5d0dc975510fe57e25c03c5a9e"
+      },
+      {
+        "name": "restoration_verified",
+        "astSha256": "01d6f3be6db36ba84e34d915017e0d18b2ac1c4261c04ffe5416939c1f51ba26"
+      }
+    ],
+    "adbOptionalFileFunctionExactSourceUnchanged": true,
+    "methodMappings15Unchanged": true,
+    "mainNoKeyLocalOrCell": true,
+    "optimizedRefusalUnchanged": true,
+    "compactRates1800CapAndOtherBudgetsUnchanged": true,
+    "changes": "Generalizes existing Rates actual system font read/admission and font.json write to allCOMPACT_PHASES. Adds exact numeric type and equality of preimage/allfour result fontScale to admitted system font, plus shared native events dropped0. Rates-specific validator/tree comparisons use renamed reader_font with otherwise identical logic.",
+    "existingGuards": "Existing result/role/focus/privacy/raw-wallet/kernel/native-event/trace/PNG/tree and restoration checks remain; optional-file exact cat/ls missing qualification and error propagation untouched."
+  },
+  "pureHostFontChecks": {
+    "sourceAdmissionLine": 810,
+    "sourceTailLine": 965,
+    "method": "Extracted exact two AST statements from current main. Executed with mocked adb bytes and in-memory JSON path objects only. No main invocation, ADB process or filesystem fixture created.",
+    "validCases": 6,
+    "negativeCases": 84,
+    "caseCount": 90,
+    "allPassed": true,
+    "cases": [
+      {
+        "phase": "compact",
+        "font": 1.0,
+        "case": "validAdmissionAndTail",
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 1.0,
+        "case": "preimageInvalidFontRefused",
+        "value": true,
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 1.0,
+        "case": "resultInvalidFontRefused",
+        "value": true,
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 1.0,
+        "case": "preimageInvalidFontRefused",
+        "value": "1.0",
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 1.0,
+        "case": "resultInvalidFontRefused",
+        "value": "1.0",
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 1.0,
+        "case": "preimageInvalidFontRefused",
+        "value": null,
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 1.0,
+        "case": "resultInvalidFontRefused",
+        "value": null,
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 1.0,
+        "case": "preimageInvalidFontRefused",
+        "value": 1.5,
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 1.0,
+        "case": "resultInvalidFontRefused",
+        "value": 1.5,
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 1.0,
+        "case": "preimageInvalidFontRefused",
+        "value": 2.0,
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 1.0,
+        "case": "resultInvalidFontRefused",
+        "value": 2.0,
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 1.0,
+        "case": "droppedEventRefused",
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 2.0,
+        "case": "validAdmissionAndTail",
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 2.0,
+        "case": "preimageInvalidFontRefused",
+        "value": true,
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 2.0,
+        "case": "resultInvalidFontRefused",
+        "value": true,
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 2.0,
+        "case": "preimageInvalidFontRefused",
+        "value": "1.0",
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 2.0,
+        "case": "resultInvalidFontRefused",
+        "value": "1.0",
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 2.0,
+        "case": "preimageInvalidFontRefused",
+        "value": null,
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 2.0,
+        "case": "resultInvalidFontRefused",
+        "value": null,
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 2.0,
+        "case": "preimageInvalidFontRefused",
+        "value": 1.5,
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 2.0,
+        "case": "resultInvalidFontRefused",
+        "value": 1.5,
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 2.0,
+        "case": "preimageInvalidFontRefused",
+        "value": 1.0,
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 2.0,
+        "case": "resultInvalidFontRefused",
+        "value": 1.0,
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "font": 2.0,
+        "case": "droppedEventRefused",
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "case": "invalidActualSystemFontRefused",
+        "value": "1.5",
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "case": "invalidActualSystemFontRefused",
+        "value": "0",
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "case": "invalidActualSystemFontRefused",
+        "value": "3",
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "case": "invalidActualSystemFontRefused",
+        "value": "nan",
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "case": "invalidActualSystemFontRefused",
+        "value": "inf",
+        "passed": true
+      },
+      {
+        "phase": "compact",
+        "case": "invalidActualSystemFontRefused",
+        "value": "True",
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 1.0,
+        "case": "validAdmissionAndTail",
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 1.0,
+        "case": "preimageInvalidFontRefused",
+        "value": true,
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 1.0,
+        "case": "resultInvalidFontRefused",
+        "value": true,
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 1.0,
+        "case": "preimageInvalidFontRefused",
+        "value": "1.0",
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 1.0,
+        "case": "resultInvalidFontRefused",
+        "value": "1.0",
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 1.0,
+        "case": "preimageInvalidFontRefused",
+        "value": null,
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 1.0,
+        "case": "resultInvalidFontRefused",
+        "value": null,
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 1.0,
+        "case": "preimageInvalidFontRefused",
+        "value": 1.5,
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 1.0,
+        "case": "resultInvalidFontRefused",
+        "value": 1.5,
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 1.0,
+        "case": "preimageInvalidFontRefused",
+        "value": 2.0,
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 1.0,
+        "case": "resultInvalidFontRefused",
+        "value": 2.0,
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 1.0,
+        "case": "droppedEventRefused",
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 2.0,
+        "case": "validAdmissionAndTail",
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 2.0,
+        "case": "preimageInvalidFontRefused",
+        "value": true,
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 2.0,
+        "case": "resultInvalidFontRefused",
+        "value": true,
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 2.0,
+        "case": "preimageInvalidFontRefused",
+        "value": "1.0",
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 2.0,
+        "case": "resultInvalidFontRefused",
+        "value": "1.0",
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 2.0,
+        "case": "preimageInvalidFontRefused",
+        "value": null,
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 2.0,
+        "case": "resultInvalidFontRefused",
+        "value": null,
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 2.0,
+        "case": "preimageInvalidFontRefused",
+        "value": 1.5,
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 2.0,
+        "case": "resultInvalidFontRefused",
+        "value": 1.5,
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 2.0,
+        "case": "preimageInvalidFontRefused",
+        "value": 1.0,
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 2.0,
+        "case": "resultInvalidFontRefused",
+        "value": 1.0,
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "font": 2.0,
+        "case": "droppedEventRefused",
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "case": "invalidActualSystemFontRefused",
+        "value": "1.5",
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "case": "invalidActualSystemFontRefused",
+        "value": "0",
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "case": "invalidActualSystemFontRefused",
+        "value": "3",
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "case": "invalidActualSystemFontRefused",
+        "value": "nan",
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "case": "invalidActualSystemFontRefused",
+        "value": "inf",
+        "passed": true
+      },
+      {
+        "phase": "compact-privacy",
+        "case": "invalidActualSystemFontRefused",
+        "value": "True",
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 1.0,
+        "case": "validAdmissionAndTail",
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 1.0,
+        "case": "preimageInvalidFontRefused",
+        "value": true,
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 1.0,
+        "case": "resultInvalidFontRefused",
+        "value": true,
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 1.0,
+        "case": "preimageInvalidFontRefused",
+        "value": "1.0",
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 1.0,
+        "case": "resultInvalidFontRefused",
+        "value": "1.0",
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 1.0,
+        "case": "preimageInvalidFontRefused",
+        "value": null,
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 1.0,
+        "case": "resultInvalidFontRefused",
+        "value": null,
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 1.0,
+        "case": "preimageInvalidFontRefused",
+        "value": 1.5,
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 1.0,
+        "case": "resultInvalidFontRefused",
+        "value": 1.5,
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 1.0,
+        "case": "preimageInvalidFontRefused",
+        "value": 2.0,
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 1.0,
+        "case": "resultInvalidFontRefused",
+        "value": 2.0,
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 1.0,
+        "case": "droppedEventRefused",
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 2.0,
+        "case": "validAdmissionAndTail",
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 2.0,
+        "case": "preimageInvalidFontRefused",
+        "value": true,
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 2.0,
+        "case": "resultInvalidFontRefused",
+        "value": true,
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 2.0,
+        "case": "preimageInvalidFontRefused",
+        "value": "1.0",
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 2.0,
+        "case": "resultInvalidFontRefused",
+        "value": "1.0",
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 2.0,
+        "case": "preimageInvalidFontRefused",
+        "value": null,
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 2.0,
+        "case": "resultInvalidFontRefused",
+        "value": null,
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 2.0,
+        "case": "preimageInvalidFontRefused",
+        "value": 1.5,
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 2.0,
+        "case": "resultInvalidFontRefused",
+        "value": 1.5,
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 2.0,
+        "case": "preimageInvalidFontRefused",
+        "value": 1.0,
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 2.0,
+        "case": "resultInvalidFontRefused",
+        "value": 1.0,
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "font": 2.0,
+        "case": "droppedEventRefused",
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "case": "invalidActualSystemFontRefused",
+        "value": "1.5",
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "case": "invalidActualSystemFontRefused",
+        "value": "0",
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "case": "invalidActualSystemFontRefused",
+        "value": "3",
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "case": "invalidActualSystemFontRefused",
+        "value": "nan",
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "case": "invalidActualSystemFontRefused",
+        "value": "inf",
+        "passed": true
+      },
+      {
+        "phase": "compact-rates",
+        "case": "invalidActualSystemFontRefused",
+        "value": "True",
+        "passed": true
+      }
+    ],
+    "rejected": "Boolean/string/null/non1or2/wrong numeric font in preimage or any result, dropped events, invalid system1.5/0/3/NaN/infinity/nonnumeric. Valid font1/2 across all three phases pass.",
+    "limit": "This bounded offline predicate check is not full host selftest, compilation or native font2 journey acceptance."
+  },
+  "retainedFailure": {
+    "capture07": "Failed native1/1 despite four completed result interactions. Final zero-drop assertion correctly rejects1000retained+50dropped. No source review promotes it to passed.",
+    "resultModes": 4,
+    "retainedEventCount": 1000,
+    "droppedEventCount": 50,
+    "diagnosis": {
+      "at": "2026-10-29T07:46:12.087528+00:00",
+      "scope": "Capture07 normal remainsfailed; original rawwallet/OS independently recovered, new fixtures pendingbuild08",
+      "failure": "Final assert dropped==0 got50 with1000eventcap;4journeys completed but native1/1 remainsfailed",
+      "retainedEvents": 1000,
+      "droppedEvents": 50,
+      "sourceFontAdmissionGap": "Capture/Privacy allowedfont1only; no font2 execution attempted",
+      "plannedFix": "Strictfont1or2+recordactualfont, fd/readbackCapturepreimage, finite10000 tracebuffers consistentRates; zerodrop andallinteraction/rollbackguards preserved",
+      "rawWalletAfterFailureByteExact": true,
+      "walletSha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "osExactlyOriginal": true,
+      "ratesMethodBodyUnchanged": true,
+      "ratesScopes": "Normal06qualified nativepacket; enlarged07native1/1 504.374s cleanhost; test06 exacthistoricalsource",
+      "currentSourceChanges": [
+        "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+        "scripts/run_talkback_qa.py"
+      ]
+    },
+    "recoveryQualification": "Root diagnosis reports byte-exact rawwallet SHA f0712a1b…/original09d and original OS restoration via recovery08. This source review pins that report but performs no new recovery/native read.",
+    "evidence": [
+      {
+        "path": "docs/evidence/compact-native/reader-f03-capture07-normal/instrumentation.txt",
+        "sha256": "ca359b6fd84dce9a0cdd9b162d4a44d04c65928ed7c4c0dc6dd1c8da25aefe6c",
+        "bytes": 2291
+      },
+      {
+        "path": "docs/evidence/compact-native/reader-f03-capture07-normal/events.json",
+        "sha256": "7afd2a4d94c235e14e6385ffeebff8e1d38627efb6552485849abe3909cb9bd0",
+        "bytes": 946696
+      },
+      {
+        "path": "docs/evidence/compact-native/reader-f03-capture07-normal/result.json",
+        "sha256": "d8a13722ffcd6d1ab09a43ca6b32d8301d982ec477d6a54f25cec245486daf5a",
+        "bytes": 22304
+      },
+      {
+        "path": "docs/evidence/compact-native/reader-f03-capture07-normal/failure.json",
+        "sha256": "a75efa5026ccc0bee6145c9b3ac30990a528d43337c20a4a6d8434ddd62e910b",
+        "bytes": 132
+      },
+      {
+        "path": "docs/evidence/compact-native/reader-f03-capture07-normal/guard.json",
+        "sha256": "4b26cb1422f8578e5a54791591a7a3ff62510e3f09cb1b2b4139d60a6b07cf72",
+        "bytes": 194
+      },
+      {
+        "path": "docs/evidence/compact-native/reader-f03-capture07-normal/preimage.json",
+        "sha256": "9a7a1bdda283529b169386d35bf8e73605a41cffc8117aafa967c3a72dc043c0",
+        "bytes": 1750
+      },
+      {
+        "path": "docs/evidence/compact-native/f03-capture-diagnosis07.json",
+        "sha256": "b4a5857965deb6dc96463a1cafce7519a4e60de4cb1222794215b715ff8f9142",
+        "bytes": 1070
+      }
+    ]
+  },
+  "requiredNextEvidence": [
+    "Coordinator completes build08 and binds exact new test APK/current host source before dispatch. No APK build/install identity is inferred from source review.",
+    "Full host selftest/optimized refusal should remain qualified on exact current producer. Source review preserves the existing precise missing-file fix.",
+    "Fresh normal Capture must complete whole native case and zero-drop host checks; enlarged Capture/Privacy need actual font2 native qualification, current original pixels/semantics and restoration. Four prior interactions cannot replace a failed whole-case result.",
+    "Retain rates normal06/enlarged07 historical source06 scope since Rates method is byte-identical; do not represent those executions as a new full source08 run. No replay of completed money or product changes is justified.",
+    "Keep earlier failed/partial packet flags and original raw evidence unchanged; use unique new run/method namespaces and exact wallet/OS pre/post guards."
+  ],
+  "verification": {
+    "source279Exact": true,
+    "changedInputsExactly2": true,
+    "ratesBodyByteExact": true,
+    "outside10NativeReplacementsExact": true,
+    "allExistingHostHelpersUnchanged": true,
+    "pureChecks90Passed": true,
+    "testOrBuildRunsByReviewer": 0,
+    "deviceActions": 0,
+    "gitActions": 0,
+    "sourceEdits": 0,
+    "networkActions": 0,
+    "newRuntimeAcceptance": false
+  }
+}

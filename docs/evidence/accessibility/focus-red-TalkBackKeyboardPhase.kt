@@ -1,0 +1,512 @@
+package com.saldovault.app
+
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.UiAutomation
+import android.os.Build
+import android.os.SystemClock
+import android.view.KeyEvent
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.room.withTransaction
+import com.saldovault.app.data.fingerprint
+import kotlinx.coroutines.runBlocking
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.*
+import com.saldovault.app.data.*
+import com.saldovault.core.*
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Explicit emulator phase with installed TalkBack enabled; no Compose automation suppresses it. */
+@RunWith(AndroidJUnit4::class)
+class TalkBackKeyboardPhase {
+    private val instrumentation=InstrumentationRegistry.getInstrumentation()
+    private val context get()=instrumentation.targetContext
+    private val repo get()=(context.applicationContext as VaultApp).repository
+    private lateinit var automation:UiAutomation
+    private val runId=InstrumentationRegistry.getArguments().getString("qaRunId")?:java.util.UUID.randomUUID().toString()
+    private var keySequence=0
+    private fun waitFor(message:String,condition:()->Boolean) {
+        val deadline=SystemClock.uptimeMillis()+30000
+        while(SystemClock.uptimeMillis()<deadline){if(condition())return;SystemClock.sleep(100)}
+        val nodes=org.json.JSONArray()
+        fun record(node:AccessibilityNodeInfo?) {
+            if(node==null)return
+            nodes.put(org.json.JSONObject().put("package",node.packageName).put("text",node.text).put("description",node.contentDescription).put("clickable",node.isClickable).put("checkable",node.isCheckable).put("visible",node.isVisibleToUser).put("focused",node.isAccessibilityFocused).put("stateDescription",node.stateDescription).put("heading",node.isHeading).put("role",node.className).put("inputFocused",node.isFocused))
+            for(i in 0 until node.childCount)record(node.getChild(i))
+        }
+        record(automation.rootInActiveWindow)
+        java.io.File(context.filesDir,"qa03-$runId-failure.json").writeText(nodes.toString(2))
+        fail("$message; active package=${automation.rootInActiveWindow?.packageName}")
+    }
+    private fun find(node:AccessibilityNodeInfo?,predicate:(AccessibilityNodeInfo)->Boolean):AccessibilityNodeInfo? {
+        if(node==null||!node.refresh())return null
+        if(predicate(node))return node
+        for(i in 0 until node.childCount)find(node.getChild(i),predicate)?.let { return it }
+        return null
+    }
+    private fun focus()=automation.rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)?.takeIf { it.refresh()&&it.isAccessibilityFocused }
+    private fun namedSwitch(node:AccessibilityNodeInfo?,label:String)=node?.let { it.isCheckable&&find(it){child->child.text?.contains(label)==true}!=null }==true
+    private fun alt(key:Int,control:Boolean=false) {
+        val sequence=++keySequence
+        val request=org.json.JSONObject().put("runId",runId).put("sequence",sequence).put("key",key).put("control",control)
+        java.io.File(context.filesDir,"qa03-key-request.json").writeText(request.toString())
+        // Android's UiAutomation key injection bypasses TalkBack's input filter; the host uses evdev.
+        waitFor("Host keyboard acknowledgement missing: $sequence") {
+            runCatching {
+                val ack=org.json.JSONObject(java.io.File(context.filesDir,"qa03-key-ack.json").readText())
+                ack.getString("runId")==runId&&ack.getInt("sequence")==sequence&&ack.getInt("key")==key
+            }.getOrDefault(false)
+        }
+    }
+    private fun dismissSuiteNotificationPrompt() {
+        waitFor("Accessibility window unavailable") { automation.rootInActiveWindow!=null }
+        val root=automation.rootInActiveWindow
+        if(find(root){it.viewIdResourceName?.endsWith("/permission_message")==true}?.text?.contains("Android Accessibility Suite")==true) {
+            val deny=find(root){it.viewIdResourceName?.endsWith("/permission_deny_button")==true||it.viewIdResourceName?.endsWith("/permission_deny_and_dont_ask_again_button")==true}
+            assertNotNull("Accessibility Suite notification refusal unavailable",deny)
+            assertTrue(deny!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            waitFor("Accessibility Suite notification prompt remained") { find(automation.rootInActiveWindow){it.viewIdResourceName?.endsWith("/permission_message")==true}?.text?.contains("Android Accessibility Suite")!=true }
+        }
+    }
+    @Test fun allMainPagesHaveNamedKeyboardRoutesInFourModes() {
+        check(Build.HARDWARE in listOf("ranchu", "goldfish"))
+        check(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
+        automation = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+        waitFor("Enable installed TalkBack") {
+            context.getSystemService(AccessibilityManager::class.java)
+                .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN)
+                .any { it.id.startsWith("com.google.android.marvin.talkback/") }
+        }
+        dismissSuiteNotificationPrompt()
+        runBlocking {
+            kotlinx.coroutines.withTimeout(20000) { (context.applicationContext as VaultApp).scope.coroutineContext[kotlinx.coroutines.Job]!!.children.toList().forEach { it.join() } }
+            repo.seed()
+        }
+        val before = runBlocking { repo.fingerprint() }
+        val keys = listOf("language", "theme", "privacyScreen", "appLock")
+        val settings = runBlocking { keys.associateWith { repo.dao.document("setting:$it") } }
+        val results = org.json.JSONArray()
+        var scenario: ActivityScenario<MainActivity>? = null
+        fun named(node: AccessibilityNodeInfo?, label: String) = find(node) {
+            it.text?.toString() == label || it.contentDescription?.toString() == label
+        } != null
+        fun keyboardTo(label: String) {
+            alt(KeyEvent.KEYCODE_DPAD_LEFT, control = true)
+            waitFor("Reader initial focus missing") { focus() != null }
+            var moves = 0
+            while (focus()?.let { it.isClickable && named(it, label) } != true && moves++ < 100) {
+                val previous = focus()
+                automation.executeAndWaitForEvent({ alt(KeyEvent.KEYCODE_DPAD_RIGHT) }, {
+                    it.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED &&
+                        it.packageName?.toString() == context.packageName &&
+                        it.source?.let { source -> source != previous && source == focus() } == true
+                }, 5000)
+            }
+            check(focus()?.let { it.isClickable && named(it, label) } == true) { "Keyboard did not reach $label" }
+        }
+        fun click(label: String) { keyboardTo(label); alt(KeyEvent.KEYCODE_ENTER) }
+        try {
+            runBlocking { repo.setting("privacyScreen", "false"); repo.setting("appLock", "false") }
+            scenario = ActivityScenario.launch(MainActivity::class.java)
+            waitFor("Main app window missing") { automation.rootInActiveWindow?.packageName?.toString() == context.packageName }
+            for (ar in listOf(false, true)) for (theme in listOf("dark", "light")) {
+                runBlocking { repo.setting("language", if (ar) "ar" else "en"); repo.setting("theme", theme) }
+                val more = if (ar) "المزيد" else "More"
+                waitFor("Localized navigation missing") { named(automation.rootInActiveWindow, more) }
+                val pages = org.json.JSONArray()
+                click(more)
+                for ((en, arabic) in listOf("Voice diary" to "اليومية الصوتية", "Review inbox" to "مراجعة المعاملات",
+                    "Read-only bank messages" to "رسائل البنك للقراءة فقط", "Recurring expenses" to "المصروفات المتكررة",
+                    "Categories & icons" to "الفئات والأيقونات", "Budgets" to "الميزانيات", "Savings goals" to "أهداف الادخار",
+                    "Currencies & rates" to "العملات وأسعار الصرف", "Backup & restore" to "النسخ والاستعادة",
+                    "Corrections & history" to "التصحيح والتاريخ", "Settings" to "الإعدادات")) {
+                    val label = if (ar) arabic else en
+                    click(label)
+                    val back = if (ar) "رجوع" else "Back"
+                    waitFor("Page did not open: $label") { named(automation.rootInActiveWindow, back) }
+                    val nodes = org.json.JSONArray()
+                    fun record(node: AccessibilityNodeInfo?) {
+                        if (node == null) return
+                        if (node.isVisibleToUser) {
+                            val bounds = android.graphics.Rect(); node.getBoundsInScreen(bounds)
+                            nodes.put(JSONObject().put("text", node.text).put("description", node.contentDescription)
+                                .put("role", node.className).put("heading", node.isHeading).put("clickable", node.isClickable)
+                                .put("enabled", node.isEnabled).put("checked", node.isChecked).put("selected", node.isSelected)
+                                .put("bounds", bounds.flattenToString()))
+                            if (node.isClickable) check(find(node) {
+                                (it.text?.toString().orEmpty() + it.contentDescription?.toString().orEmpty()).any(Char::isLetterOrDigit)
+                            } != null) { "Unnamed action on $label: $node" }
+                        }
+                        for (i in 0 until node.childCount) record(node.getChild(i))
+                    }
+                    record(automation.rootInActiveWindow)
+                    pages.put(JSONObject().put("page", en).put("nodes", nodes))
+                    java.io.File(context.filesDir, "qa03-$runId-focus.json").writeText(pages.toString(2))
+                    click(back)
+                    waitFor("Back did not return to More") { named(automation.rootInActiveWindow, if (ar) "الإدخال" else "Capture") }
+                    waitFor("TalkBack did not return focus to $label") { named(focus(), label) }
+                    val restored = named(focus(), label)
+                    pages.getJSONObject(pages.length() - 1).put("focusReturnedToOpener", restored).put("returnFocus", focus()?.toString())
+                    java.io.File(context.filesDir, "qa03-$runId-focus.json").writeText(pages.toString(2))
+                    check(restored) { "TalkBack did not return focus to $label" }
+                }
+                for ((en, arabic) in listOf("Records" to "السجل", "Statistics" to "الإحصائيات", "Accounts" to "الحسابات", "More" to "المزيد")) {
+                    click(if (ar) arabic else en)
+                }
+                results.put(JSONObject().put("language", if (ar) "ar" else "en").put("theme", theme)
+                    .put("pages", pages).put("keyboardRoutes", 15).put("fontScale", context.resources.configuration.fontScale))
+                java.io.File(context.filesDir, "qa03-$runId-result.json").writeText(results.toString(2))
+            }
+        } finally {
+            try { runBlocking { repo.db.withTransaction {
+                for ((key, row) in settings) if (row == null) repo.dao.deleteDocument("setting:$key") else repo.dao.document(row)
+                assertEquals("Reader audit changed the wallet", before, repo.fingerprint())
+            } } } finally { scenario?.close() }
+        }
+    }
+    @Test fun talkBackKeyboardOpensAccountRenameAndCancelsInFourModes() {
+        assertTrue(Build.HARDWARE in listOf("ranchu","goldfish"))
+        assertTrue(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        automation=instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+        val manager=context.getSystemService(AccessibilityManager::class.java)
+        waitFor("Enable installed TalkBack") { manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN).any { it.id.startsWith("com.google.android.marvin.talkback/") } }
+        dismissSuiteNotificationPrompt()
+        val before=runBlocking { repo.snapshot() }
+        check(before.userAccounts().map { it.id }.toSet()==setOf("accounts-bank","accounts-euro","accounts-card"))
+        val original=runBlocking { repo.fingerprint() }
+        val appearance=before.documents.filter { it.id in listOf("setting:language","setting:theme") }
+        val scenario=ActivityScenario.launch(MainActivity::class.java)
+        val results=org.json.JSONArray()
+        fun named(node:AccessibilityNodeInfo?,label:String)=find(node){it.text?.toString()==label||it.contentDescription?.toString()==label}!=null
+        fun action(label:String):AccessibilityNodeInfo {
+            waitFor("Missing accessible action: $label") { find(automation.rootInActiveWindow){it.isClickable&&named(it,label)}!=null }
+            return requireNotNull(find(automation.rootInActiveWindow){it.isClickable&&named(it,label)})
+        }
+        fun click(label:String) {
+            var attempts=0
+            while(focus()?.let { it.isClickable&&named(it,label) }!=true&&attempts++<60) {
+                val previous=focus()
+                automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)}, {
+                    it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.packageName?.toString()==context.packageName&&it.source?.let { source->source!=previous&&source==focus() }==true
+                },5000)
+            }
+            assertTrue("Keyboard did not reach $label",focus()?.let { it.isClickable&&named(it,label) }==true)
+            alt(KeyEvent.KEYCODE_ENTER)
+        }
+        try {
+            for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
+                runBlocking { repo.setting("language",language);repo.setting("theme",theme) }
+                waitFor("Requested account language/theme not observed") {
+                    var ready=false
+                    scenario.onActivity { val state=androidx.lifecycle.ViewModelProvider(it)[VaultModel::class.java].state.value;ready=state?.setting("language","en")==language&&state.setting("theme","dark")==theme }
+                    ready
+                }
+                val ar=language=="ar"
+                if(find(automation.rootInActiveWindow){it.isSelected&&named(it,if(ar)"الحسابات"else"Accounts")}==null) {
+                    assertTrue(action(if(ar)"الحسابات"else"Accounts").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                }
+                waitFor("Accounts tab not selected") { find(automation.rootInActiveWindow){it.isSelected&&named(it,if(ar)"الحسابات"else"Accounts")}!=null }
+                repeat(8) {
+                    val scroll=find(automation.rootInActiveWindow){it.isScrollable}
+                    if(scroll?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)==true)android.os.SystemClock.sleep(300)
+                }
+                waitFor("Initial Accounts heading focus") {
+                    val heading=find(automation.rootInActiveWindow){!it.isClickable&&it.text?.toString()==if(ar)"الحسابات"else"Accounts"}
+                    heading!=null&&(focus()==heading||heading.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)&&focus()==heading)
+                }
+                click("Daily bank · البنك")
+                waitFor("Payment methods heading missing") { find(automation.rootInActiveWindow){it.isHeading&&named(it,if(ar)"طرق الدفع"else"Payment methods")}!=null }
+                val rename=if(ar)"تغيير اسم الحساب"else"Rename account"
+                click(rename)
+                waitFor("Keyboard did not open focused rename editor") { find(automation.rootInActiveWindow){it.isEditable&&it.text?.toString()=="Daily bank · البنك"}!=null }
+                var fieldAttempts=0
+                while(focus()?.isEditable!=true&&fieldAttempts++<12)alt(KeyEvent.KEYCODE_DPAD_RIGHT)
+                assertTrue("Keyboard did not reach the name field",focus()?.isEditable==true)
+                val trace=org.json.JSONArray();val cancel=if(ar)"إلغاء"else"Cancel"
+                var attempts=0
+                while(!named(focus(),cancel)&&attempts++<12) {
+                    val previous=focus()
+                    automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)}, {
+                        it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.packageName?.toString()==context.packageName&&it.source?.let { source->source!=previous&&source==focus() }==true
+                    },5000)
+                    val current=requireNotNull(focus())
+                    trace.put(org.json.JSONObject().put("text",current.text).put("description",current.contentDescription).put("role",current.className).put("enabled",current.isEnabled).put("movedFromPrevious",current!=previous))
+                }
+                assertTrue("TalkBack keyboard did not reach localized Cancel",named(focus(),cancel))
+                assertTrue(focus()!!.isClickable&&focus()!!.isEnabled)
+                alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("Cancel did not dismiss rename") { find(automation.rootInActiveWindow){it.isEditable}==null }
+                waitFor("TalkBack focus did not return to Rename") { named(focus(),rename) }
+                click(if(ar)"تم"else"Done")
+                waitFor("Details did not close") { find(automation.rootInActiveWindow){it.isSelected&&named(it,if(ar)"الحسابات"else"Accounts")}!=null }
+                results.put(org.json.JSONObject().put("language",language).put("theme",theme).put("keyboardOpenedRenameAndCancelled",true).put("focusMoves",attempts).put("focusTrace",trace))
+                java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
+            }
+        }finally {
+            runBlocking { repo.db.withTransaction {
+                appearance.forEach { repo.dao.document(it) }
+                assertEquals("TalkBack account journey changed wallet",original,repo.fingerprint())
+            } }
+            scenario.close()
+        }
+    }
+    @Test fun creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes() {
+        check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        automation=instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+        waitFor("Installed TalkBack must be enabled") { context.getSystemService(AccessibilityManager::class.java).getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN).any { it.id.startsWith("com.google.android.marvin.talkback/") } }
+        runBlocking { repo.seed() };val original=runBlocking { repo.fingerprint() }
+        val ar=mutableStateOf(false);val dark=mutableStateOf(true)
+        val accounts=listOf(AccountRow("tb-card","TalkBack credit card","EGP","LIABILITY"),AccountRow("tb-bank","Bank","EGP","ASSET"),AccountRow("tb-equity","Equity","EGP","EQUITY"))
+        val at=java.time.Instant.now();val today=java.time.LocalDate.now()
+        val entries=listOf(JournalEntry("tb-opening","tb-opening",EntryKind.OPENING,at,"Opening",listOf(Posting("tb-card",-17345,Currency.EGP),Posting("tb-equity",17345,Currency.EGP))),JournalEntry("tb-payment","tb-payment",EntryKind.TRANSFER,at,"TalkBack repayment",listOf(Posting("tb-bank",-5000,Currency.EGP),Posting("tb-card",5000,Currency.EGP))))
+        val statement=DocumentRow("tb-statement","statement",JSONObject().put("account","tb-card").put("currency","EGP").put("date",today.minusDays(5)).put("due",today.plusDays(5)).put("total",1999).put("minimum",JSONObject.NULL).put("allocations",org.json.JSONArray()).toString())
+        val state=VaultState(accounts,entries,listOf(statement));com.saldovault.app.integration.CardStatements.validate(state)
+        val scenario=ActivityScenario.launch(ComponentActivity::class.java)
+        scenario.onActivity { activity->val model=androidx.lifecycle.ViewModelProvider(activity)[VaultModel::class.java];activity.setContent {
+            CompositionLocalProvider(LocalArabic provides ar.value,androidx.compose.ui.platform.LocalLayoutDirection provides if(ar.value)androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr) {
+                androidx.compose.material3.MaterialTheme(colorScheme=vaultColorScheme(dark.value),typography=compactTypography(ar.value)){AccountDetails(state,model,"tb-card") {}}
+            }
+        } }
+        val results=org.json.JSONArray()
+        fun contains(node:AccessibilityNodeInfo?,text:String)=node!=null&&find(node){it.text?.contains(text)==true||it.contentDescription?.contains(text)==true}!=null
+        fun scrollTo(text:String,direction:Int=AccessibilityNodeInfo.ACTION_SCROLL_FORWARD):AccessibilityNodeInfo {
+            var target:AccessibilityNodeInfo?=null
+            waitFor("Credit action unavailable: $text") {
+                target=find(automation.rootInActiveWindow){contains(it,text)&&it.text?.contains(text)==true&&it.isVisibleToUser}
+                if(target!=null)true else {
+                    find(automation.rootInActiveWindow){it.isScrollable}?.performAction(direction)
+                    SystemClock.sleep(150);false
+                }
+            }
+            return requireNotNull(target)
+        }
+        fun click(text:String,direction:Int=AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) { var node:AccessibilityNodeInfo?=scrollTo(text,direction);while(node!=null&&!node.isClickable)node=node.parent;check(node?.performAction(AccessibilityNodeInfo.ACTION_CLICK)==true) }
+        fun keyboardTo(text:String) {
+            alt(KeyEvent.KEYCODE_DPAD_LEFT,control=true)
+            waitFor("Keyboard did not return to the first card item"){contains(focus(),"TalkBack credit card")}
+            var moves=0
+            while(!contains(focus(),text)&&moves++<48) {
+                val previous=focus()
+                automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)},{it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.packageName?.toString()==context.packageName&&it.source?.let { source->source!=previous&&source==focus() }==true},5000)
+            }
+            assertTrue("Keyboard did not reach $text",contains(focus(),text))
+        }
+        try {
+            for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
+                scenario.onActivity { ar.value=language=="ar";dark.value=theme=="dark" };SystemClock.sleep(300)
+                val settings=if(ar.value)"مواعيد البطاقة وحد الائتمان"else"Card dates and limit"
+                waitFor("Initial card accessibility focus unavailable"){focus()?.isVisibleToUser==true}
+                val rename=if(ar.value)"تغيير اسم الحساب"else"Rename account"
+                keyboardTo(rename);alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("Credit rename field unavailable"){find(automation.rootInActiveWindow){it.isEditable&&it.text?.toString()=="TalkBack credit card"}!=null}
+                val renameCancel=if(ar.value)"إلغاء"else"Cancel";val renameTrace=org.json.JSONArray();var renameMoves=0;var readRenameField=false
+                fun atRenameCancel()=focus()?.let { it.isClickable&&find(it){child->child.text?.toString()==renameCancel}!=null }==true
+                while(!atRenameCancel()&&renameMoves++<20) {
+                    readRenameField=readRenameField||focus()?.isEditable==true
+                    val previous=focus()
+                    automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)},{it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.packageName?.toString()==context.packageName&&it.source?.let { source->source!=previous&&source==focus() }==true},5000)
+                    val node=focus();renameTrace.put(JSONObject().put("text",find(node){it.text!=null}?.text).put("editable",node?.isEditable).put("class",node?.className).put("moved",node!=previous))
+                }
+                assertTrue("Keyboard did not read the rename field",readRenameField)
+                assertTrue("Keyboard did not reach the exact rename Cancel action",atRenameCancel())
+                alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("Credit rename cancellation did not return focus"){find(automation.rootInActiveWindow){it.isEditable}==null&&contains(focus(),rename)}
+                automation.waitForIdle(500,5000);assertEquals(original,runBlocking { repo.fingerprint() })
+                keyboardTo(settings)
+                assertEquals(if(ar.value)"مطوي"else"Collapsed",focus()?.stateDescription?.toString())
+                alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("Keyboard did not expand card settings"){focus()?.stateDescription?.toString()==if(ar.value)"موسّع"else"Expanded"}
+                alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("Keyboard did not collapse card settings"){focus()?.stateDescription?.toString()==if(ar.value)"مطوي"else"Collapsed"}
+                click(if(ar.value)"مطابقة سداد مسجل بالفعل"else"Match an already recorded repayment",AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
+                var repayment:AccessibilityNodeInfo?=null
+                waitFor("Repayment radio option unavailable") {
+                    repayment=find(automation.rootInActiveWindow){it.isCheckable&&contains(it,"TalkBack repayment")&&it.isVisibleToUser}
+                    repayment!=null
+                }
+                if(repayment!!.isClickable)check(repayment!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))else {
+                    check(repayment!!.isChecked||repayment!!.isSelected)
+                    click(if(ar.value)"إغلاق"else"Close")
+                }
+                waitFor("Repayment picker did not close"){find(automation.rootInActiveWindow){it.text?.toString()=="TalkBack credit card"}!=null}
+                automation.waitForIdle(500,5000)
+                val allocate=if(ar.value)"تخصيص السداد المسجل"else"Allocate recorded payment"
+                keyboardTo(allocate)
+                alt(KeyEvent.KEYCODE_ENTER)
+                val title=if(ar.value)"مراجعة تخصيص السداد"else"Review payment allocation"
+                waitFor("Keyboard did not open allocation review"){find(automation.rootInActiveWindow){it.text?.toString()==title}!=null}
+                val heading=find(automation.rootInActiveWindow){it.text?.toString()==title}!!
+                if(!contains(focus(),title))heading.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
+                waitFor("Review heading did not receive accessibility focus"){contains(focus(),title)}
+                val trace=org.json.JSONArray();var moves=0
+                val cancel=if(ar.value)"إلغاء"else"Cancel"
+                while(!contains(focus(),cancel)&&moves++<32) {
+                    val previous=focus()
+                    automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)},{it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.packageName?.toString()==context.packageName&&it.source?.let { source->source!=previous&&source==focus() }==true},5000)
+                    val node=focus();trace.put(JSONObject().put("text",find(node){it.text!=null}?.text).put("description",node?.contentDescription).put("moved",node!=previous).put("class",node?.className).put("clickable",node?.isClickable).put("enabled",node?.isEnabled).put("visible",node?.isVisibleToUser))
+                    java.io.File(context.filesDir,"qa03-$runId-focus.json").writeText(trace.toString(2))
+                }
+                assertTrue("Keyboard did not reach Cancel",contains(focus(),cancel))
+                assertTrue("Cancel is not an accessible action",focus()?.isClickable==true)
+                val read=trace.toString()
+                for(text in listOf(if(ar.value)"المبلغ المراد تخصيصه"else"Amount to allocate",if(ar.value)"المتبقي في الكشف بعد التخصيص"else"Statement remaining after allocation",if(ar.value)"الدين الحالي دون تغيير"else"Current debt unchanged"))assertTrue("Preview text was skipped: $text",read.contains(text))
+                val confirm=if(ar.value)"تأكيد التخصيص"else"Confirm allocation"
+                var confirmation=trace.objects().firstOrNull { it.optString("text").contains(confirm) }
+                if(confirmation==null) {
+                    var previous=focus()
+                    automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)},{it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.source?.let { source->source!=previous&&source==focus() }==true},5000)
+                    assertTrue("Confirm allocation was not next in keyboard order",contains(focus(),confirm))
+                    confirmation=JSONObject().put("text",find(focus()){it.text!=null}?.text).put("clickable",focus()?.isClickable).put("enabled",focus()?.isEnabled).put("visible",focus()?.isVisibleToUser)
+                    previous=focus()
+                    automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_LEFT)},{it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.source?.let { source->source!=previous&&source==focus() }==true},5000)
+                    assertTrue("Keyboard did not return to Cancel",contains(focus(),cancel))
+                }
+                assertTrue("Confirm allocation is not an enabled visible action",confirmation!!.getBoolean("clickable")&&confirmation!!.getBoolean("enabled")&&confirmation!!.getBoolean("visible"))
+                val folder=java.io.File(context.filesDir,"qa-credit-talkback").apply { mkdirs() };val image=automation.takeScreenshot()
+                try { java.io.File(folder,"$runId-$language-$theme.png").outputStream().use { check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { image.recycle() }
+                alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("Keyboard Cancel did not return to the card") { find(automation.rootInActiveWindow){it.text?.toString()==title}==null&&find(automation.rootInActiveWindow){it.text?.toString()=="TalkBack credit card"}!=null }
+                waitFor("Accessibility focus did not return inside the card dialog"){focus()?.let { it.isVisibleToUser&&it.packageName?.toString()==context.packageName }==true}
+                automation.waitForIdle(500,5000)
+                assertEquals(original,runBlocking { repo.fingerprint() })
+                results.put(JSONObject().put("language",language).put("theme",theme).put("renameCancelledByKeyboard",true).put("renameFieldReadByKeyboard",readRenameField).put("renameTrace",renameTrace).put("previewReadByKeyboard",true).put("confirmEnabledAndNamed",true).put("confirmation",confirmation).put("cancelActivatedByKeyboard",true).put("focusReturnedToCard",true).put("focusReturnText",find(focus()){it.text!=null}?.text).put("walletUnchanged",true).put("focusMoves",moves).put("focusTrace",trace))
+                java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
+            }
+        }finally { assertEquals(original,runBlocking { repo.fingerprint() });scenario.close() }
+    }
+    @Test fun firstLaunchChoicesUseTalkBackKeyboardInFourModes() {
+        check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        automation=instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+        waitFor("Installed TalkBack must be enabled") { context.getSystemService(AccessibilityManager::class.java).getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN).any { it.id.startsWith("com.google.android.marvin.talkback/") } }
+        dismissSuiteNotificationPrompt()
+        val original=runBlocking { repo.seed();repo.fingerprint() }
+        val prior=runBlocking { listOf("language","theme","appLock","privacyScreen").associateWith { repo.dao.document("setting:$it") } }
+        val results=org.json.JSONArray()
+        try {
+            for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
+                runBlocking { repo.setting("language",language);repo.setting("theme",theme);repo.setting("appLock","false");repo.setting("privacyScreen","false") }
+                context.getSharedPreferences(AccessPlan.preferences,0).edit().clear().commit()
+                val scenario=ActivityScenario.launch(MainActivity::class.java)
+                try {
+                    val microphone=if(language=="ar")"الميكروفون"else"Microphone"
+                    val skip=if(language=="ar")"ليس الآن"else"Not now"
+                    waitFor("First-run sheet unavailable") { find(automation.rootInActiveWindow){it.text?.toString()==if(language=="ar")"إدخال أسهل"else"Make entry effortless"}!=null }
+                    alt(KeyEvent.KEYCODE_DPAD_LEFT,control=true)
+                    val trace=org.json.JSONArray()
+                    fun keyboardTo(predicate:(AccessibilityNodeInfo?)->Boolean) {
+                        var attempts=0
+                        while(!predicate(focus())&&attempts++<45) {
+                            val previous=focus()
+                            automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)}, {
+                                it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.packageName?.toString()==context.packageName&&it.source?.let { source->source!=previous&&source==focus() }==true
+                            },5000)
+                            trace.put(org.json.JSONObject().put("text",focus()?.text).put("description",focus()?.contentDescription).put("class",focus()?.className).put("movedFromPrevious",focus()!=previous))
+                            java.io.File(context.filesDir,"qa03-$runId-focus.json").writeText(trace.toString(2))
+                        }
+                        assertTrue("TalkBack did not reach the requested first-run action",predicate(focus()))
+                    }
+                    keyboardTo { namedSwitch(it,microphone) }
+                    assertTrue(focus()!!.isChecked)
+                    alt(KeyEvent.KEYCODE_ENTER)
+                    waitFor("Microphone choice did not turn off") { focus()?.let { namedSwitch(it,microphone)&&!it.isChecked }==true }
+                    alt(KeyEvent.KEYCODE_ENTER)
+                    waitFor("Microphone choice did not turn on") { focus()?.let { namedSwitch(it,microphone)&&it.isChecked }==true }
+                    keyboardTo { it?.isClickable==true&&find(it){child->child.text?.toString()==skip}!=null }
+                    alt(KeyEvent.KEYCODE_ENTER)
+                    waitFor("Keyboard Not now did not complete onboarding") { context.getSharedPreferences(AccessPlan.preferences,0).getInt("completed",0)==AccessPlan.version }
+                    alt(KeyEvent.KEYCODE_DPAD_LEFT,control=true)
+                    val settings=if(language=="ar")"الإعدادات"else"Settings"
+                    keyboardTo { it?.isClickable==true&&find(it){child->child.contentDescription?.toString()==settings}!=null }
+                    alt(KeyEvent.KEYCODE_ENTER)
+                    waitFor("Settings did not open from the keyboard") { find(automation.rootInActiveWindow){it.text?.toString()==if(language=="ar")"التفضيلات"else"Preferences"}!=null }
+                    alt(KeyEvent.KEYCODE_DPAD_LEFT,control=true)
+                    val guidance=if(language=="ar")listOf("اضغط لمحاولة السماح بالرسائل مجدداً. تبقى الإضافة اليدوية متاحة.","اضغط لمحاولة السماح بالميكروفون مجدداً. يمكنك كتابة المعاملات بدلاً من التسجيل.","اضغط لتفعيل التذكيرات. إذا لم يظهر طلب أندرويد، افتح إعداداته من رسالة الأذونات.")else listOf("Tap to retry SMS access. Manual entries still work.","Tap to retry microphone access. You can type entries instead.","Tap to enable reminders. If Android no longer asks, use Android settings in the access message.")
+                    guidance.forEach { text->keyboardTo { find(it){child->child.text?.toString()==text}!=null } }
+                    results.put(org.json.JSONObject().put("language",language).put("theme",theme).put("choicesToggledAndSkipped",true).put("settingsGuidanceRead",true).put("focusMoves",trace.length()))
+                    java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
+                }finally { scenario.close() }
+            }
+        }finally {
+            runBlocking { repo.db.withTransaction { prior.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) } };assertEquals(original,repo.fingerprint()) }
+        }
+    }
+    @Test fun talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes() {
+        assertTrue("Dedicated emulator only",Build.HARDWARE in listOf("ranchu","goldfish"))
+        assertTrue("Debug QA only",context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        automation=instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+        val manager=context.getSystemService(AccessibilityManager::class.java)
+        waitFor("Enable installed TalkBack before this explicit phase") {
+            manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN).any { it.id.startsWith("com.google.android.marvin.talkback/") }
+        }
+        dismissSuiteNotificationPrompt()
+        runBlocking { repo.seed();repo.setting("language","en");repo.setting("theme","dark");repo.setting("appLock","false");repo.setting("privacyScreen","false") }
+        val scenario=ActivityScenario.launch(MainActivity::class.java)
+        val results=org.json.JSONArray()
+        try {
+            waitFor("Settings action unavailable") {
+                var node=find(automation.rootInActiveWindow){it.contentDescription?.toString()=="Settings"}
+                while(node!=null&&!node.isClickable)node=node.parent
+                node?.performAction(AccessibilityNodeInfo.ACTION_CLICK)==true
+            }
+            for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
+                runBlocking { repo.setting("language",language);repo.setting("theme",theme) }
+                waitFor("Requested language/theme not observed") {
+                    var ready=false
+                    scenario.onActivity { val s=androidx.lifecycle.ViewModelProvider(it)[VaultModel::class.java].state.value;ready=s?.setting("language","en")==language&&s.setting("theme","dark")==theme }
+                    ready
+                }
+                val label=if(language=="ar")"إخفاء لقطات الشاشة"else"Hide screenshots"
+                waitFor("Localized settings switch unavailable: $language/$theme") { find(automation.rootInActiveWindow){namedSwitch(it,label)}!=null }
+                val back=if(language=="ar")"رجوع"else"Back"
+                waitFor("Initial accessibility focus unavailable") {
+                    var start=find(automation.rootInActiveWindow){it.contentDescription?.toString()==back}
+                    while(start!=null&&!start.isClickable)start=start.parent
+                    start?.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)==true&&focus()==start
+                }
+                var attempts=0
+                val focusTrace=org.json.JSONArray()
+                while((attempts==0||!namedSwitch(focus(),label))&&attempts++<40){
+                    val previous=focus()
+                    try {
+                        automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)}, {
+                            it.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&it.packageName?.toString()==context.packageName&&
+                                it.source?.let { source->source!=previous&&source==focus() }==true
+                        },3000)
+                    }catch(e:java.util.concurrent.TimeoutException) {
+                        val nodes=org.json.JSONArray()
+                        fun record(node:AccessibilityNodeInfo?) {
+                            if(node==null)return
+                            nodes.put(org.json.JSONObject().put("node",node.toString()))
+                            for(i in 0 until node.childCount)record(node.getChild(i))
+                        }
+                        record(automation.rootInActiveWindow)
+                        java.io.File(context.filesDir,"qa03-$runId-focus-timeout.json").writeText(org.json.JSONObject()
+                            .put("capturedAt",System.currentTimeMillis()).put("language",language).put("theme",theme)
+                            .put("attempt",attempts).put("serviceFlags",automation.serviceInfo.flags)
+                            .put("accessibilityFocus",focus()?.toString()).put("nodes",nodes).toString(2))
+                        throw e
+                    }
+                    focus()?.let { focusTrace.put(org.json.JSONObject().put("text",it.text).put("description",it.contentDescription).put("checkable",it.isCheckable).put("movedFromPrevious",it!=previous).put("namedSwitch",namedSwitch(it,label))) }
+                    java.io.File(context.filesDir,"qa03-$runId-focus.json").writeText(focusTrace.toString(2))
+                }
+                val selected=focus();assertNotNull("TalkBack did not focus the named switch: $language/$theme",selected)
+                assertTrue("Wrong TalkBack focus",namedSwitch(selected,label))
+                assertTrue(selected!!.isCheckable);assertFalse(selected.isChecked)
+                alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("TalkBack keyboard did not enable the setting: $language/$theme") { focus()?.let { namedSwitch(it,label)&&it.isChecked }==true }
+                alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("TalkBack keyboard did not disable the setting: $language/$theme") { focus()?.let { namedSwitch(it,label)&&!it.isChecked }==true }
+                results.put(org.json.JSONObject().put("language",language).put("theme",theme).put("label",label).put("keyboardFocusedNamedSwitch",true).put("focusMoves",attempts).put("focusTrace",focusTrace).put("keyboardEnabledThenDisabled",true))
+                java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
+            }
+        }finally { runBlocking { repo.setting("privacyScreen","false") };scenario.close() }
+    }
+}

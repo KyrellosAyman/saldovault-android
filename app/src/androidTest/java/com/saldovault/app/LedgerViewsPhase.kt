@@ -93,7 +93,13 @@ class LedgerViewsPhase {
         begin(name);check(wallet.entries.all { YearMonth.from(it.occurredAt.atZone(wallet.homeZone()))==YearMonth.now(wallet.homeZone()) })
         val actual=ActivityScenario.launch(MainActivity::class.java);scenario=actual;ui.waitUntil(30000){ui.onAllNodesWithTag("nav-home").fetchSemanticsNodes().isNotEmpty()};ui.onNodeWithTag("nav-home").assertIsSelected();return actual
     }
-    private fun period(value:String) { ui.onNodeWithTag("records-period-$value").performScrollTo().assertIsDisplayed().performClick() }
+    private fun period(value:String) {
+        ui.onNodeWithTag("records-period-$value").performScrollTo().assertIsDisplayed().performClick()
+        // Reveal the horizontal calendar through its vertical parent before scrolling individual days.
+        if(value=="calendar")ui.onNode(SemanticsMatcher("Calendar horizontal scroller") {
+            it.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange)!=null
+        } and hasAnyDescendant(hasTestTag("records-day-1"))).performScrollTo()
+    }
     private fun totals(income:Long,expense:Long,net:Long) { for((i,value)in listOf(income,expense,net).withIndex())ui.onNodeWithTag("records-amount-$i",useUnmergedTree=true).assertTextEquals(money(value,Currency.EGP)) }
     private fun records(vararg ids:String) {
         val actual=ui.onAllNodes(SemanticsMatcher("Entry card"){it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("entry-")==true}).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag].removePrefix("entry-") }.toSet()
@@ -205,7 +211,24 @@ class LedgerViewsPhase {
         val tagged=runBlocking { repo.snapshot() };assertEquals(wallet.accounts,tagged.accounts);assertEquals(wallet.entries,tagged.entries)
         assertEquals(wallet.documents.filter { it.id!=id }.sortedBy { it.id },tagged.documents.filter { it.id!=id }.sortedBy { it.id })
         val search=label("Search entries","البحث في المعاملات");val from=label("From · YYYY-MM-DD","من · سنة-شهر-يوم");val through=label("Through · YYYY-MM-DD","حتى · سنة-شهر-يوم")
-        period("calendar");ui.onNodeWithTag("records-day-${date.dayOfMonth}").performScrollTo().performClick()
+        period("calendar")
+        val calendarDay=ui.onNodeWithTag("records-day-${date.dayOfMonth}")
+        calendarDay.performScrollTo();ui.waitForIdle()
+        fun observeCalendarDay(stage:String) {
+            val node=calendarDay.fetchSemanticsNode();val point=node.positionOnScreen
+            var viewport=android.graphics.RectF();var focused=false
+            scenario!!.onActivity { activity->
+                val bounds=activity.windowManager.currentWindowMetrics.bounds
+                val insets=activity.window.decorView.rootWindowInsets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+                viewport=android.graphics.RectF((bounds.left+insets.left).toFloat(),(bounds.top+insets.top).toFloat(),(bounds.right-insets.right).toFloat(),(bounds.bottom-insets.bottom).toFloat());focused=activity.hasWindowFocus()
+            }
+            val visual=android.graphics.RectF(point.x,point.y,point.x+node.size.width,point.y+node.size.height)
+            File(folder,"calendar-day-$stage.json").writeText(JSONObject().put("stage",stage).put("day",date.dayOfMonth).put("selected",node.config.getOrNull(SemanticsProperties.Selected)).put("positionOnScreen",visual.toShortString()).put("systemBarExcludedViewport",viewport.toShortString()).put("insideViewport",viewport.contains(visual)).put("activityFocused",focused).put("boundsInRoot",node.boundsInRoot.toString()).put("touchBoundsInRoot",node.touchBoundsInRoot.toString()).put("fontScale",context.resources.configuration.fontScale).toString(2),Charsets.UTF_8)
+            capture("calendar-day-$stage")
+        }
+        observeCalendarDay("before-inapp-pointer")
+        calendarDay.assertIsDisplayed().performClick();ui.waitForIdle()
+        observeCalendarDay("after-inapp-pointer");calendarDay.assertIsSelected()
         ui.onNodeWithTag("records-filters").performScrollTo().performClick();text(from,date.toString());text(through,date.toString());choose(label("Account","الحساب"),"Compact bank · EGP");choose(label("Tag","الوسم"),tag);text(search,query);ui.onNodeWithText(search).performImeAction()
         fun retained() {
             ui.waitUntil(30000){ui.onAllNodesWithTag("records-filters").fetchSemanticsNodes().isNotEmpty()}

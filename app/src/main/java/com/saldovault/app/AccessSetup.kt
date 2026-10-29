@@ -10,6 +10,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
@@ -25,7 +27,7 @@ internal object AccessPlan {
     var notifications by rememberSaveable { mutableStateOf(true) }
     if(activity.needsAccessSetup)ModalBottomSheet(sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true),onDismissRequest={if(!activity.accessSetupBusy)activity.finishAccessSetup()},dragHandle=null) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            Text(tr("Make entry effortless","إدخال أسهل"),style=MaterialTheme.typography.headlineSmall)
+            Text(tr("Make entry effortless","إدخال أسهل"),style=MaterialTheme.typography.headlineSmall,modifier=Modifier.semantics { heading() })
             Choice("Language / اللغة",language,listOf("en" to "English","ar" to "العربية"),onLanguage)
             Caption(tr("Access is optional. You can add entries manually and change access later in Settings.","الأذونات اختيارية. يمكنك إضافة المعاملات يدوياً وتغيير الأذونات لاحقاً من الإعدادات."))
             SettingToggle(tr("Bank SMS","رسائل البنك"),tr("Read-only transaction capture from banks you enable.","قراءة معاملات البنوك التي تفعّلها فقط."),sms){sms=it}

@@ -1,0 +1,2053 @@
+{
+  "schemaVersion": 1,
+  "preparationOnly": true,
+  "ticket": "UX-F21",
+  "at": "2026-10-29T08:15:43.096124+00:00",
+  "newAcceptance": false,
+  "statusChanged": false,
+  "preparationComplete": true,
+  "scope": "Read-only F21 design preparation. Only this JSON is authored. No source, test, build, device, provider, backup, restore, service, Git or chat action. Source08 and pins10 were verified independently; installed build08 and reader Privacy10 remain root-owned.",
+  "canonical": {
+    "feature": {
+      "id": "F21",
+      "name": "Encrypted portable backup and recovery",
+      "implementation": "Implemented; independent-device/large recovery gate open",
+      "code": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "summary": "An independent recovery secret, authenticated data/audio framing and atomic validated restore preserve the wallet.",
+      "tickets": [
+        {
+          "id": "BKP-01",
+          "title": "Verify export and metadata inspection",
+          "status": "review",
+          "accept": [
+            "Export encrypted records with optional original audio/images and accurate format/date/count/size information.",
+            "Use the system picker, no broad files permission; audio defaults and inclusion consent are clear."
+          ],
+          "steps": [
+            {
+              "id": "BKP-01.1",
+              "status": "queued",
+              "check": "Export records with and without optional audio/images through DocumentsUI",
+              "evidence": []
+            },
+            {
+              "id": "BKP-01.2",
+              "status": "queued",
+              "check": "Inspect authenticated format/date/count/size metadata without exposing secrets",
+              "evidence": []
+            },
+            {
+              "id": "BKP-01.3",
+              "status": "queued",
+              "check": "Cancel/fail the picker and retry; verify no broad permission or orphaned plaintext",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "BKP-02",
+          "title": "Verify wrong secret, corruption and future schema",
+          "status": "review",
+          "accept": [
+            "Reject incorrect secrets, truncation, reordered frames, damaged hashes and unsupported schemas before changing live data.",
+            "Validate references, balanced postings, counts and audio timelines; wipe temporary plaintext/key buffers."
+          ],
+          "steps": [
+            {
+              "id": "BKP-02.1",
+              "status": "queued",
+              "check": "Reject wrong secret, truncated/reordered/corrupt frames and future schema before live writes",
+              "evidence": []
+            },
+            {
+              "id": "BKP-02.2",
+              "status": "queued",
+              "check": "Validate reference integrity, balanced postings, counts and audio timelines",
+              "evidence": []
+            },
+            {
+              "id": "BKP-02.3",
+              "status": "queued",
+              "check": "Compare full destination fingerprint after each refusal and inspect temporary-file/key-buffer cleanup",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "BKP-03",
+          "title": "Verify independent-key recovery on a fresh install",
+          "status": "review",
+          "accept": [
+            "Restore with only the recovery secret into an independently keyed emulator/device, including original evidence and custom icons.",
+            "Reauthorize Drive, reset device lock/schedules appropriately and preserve the destination's data on failure."
+          ],
+          "steps": [
+            {
+              "id": "BKP-03.1",
+              "status": "queued",
+              "check": "Create an independently keyed fresh install and supply only encrypted archive plus recovery secret",
+              "evidence": []
+            },
+            {
+              "id": "BKP-03.2",
+              "status": "queued",
+              "check": "Restore ledger, original evidence, icons and metadata; independently compare exact invariants",
+              "evidence": []
+            },
+            {
+              "id": "BKP-03.3",
+              "status": "queued",
+              "check": "Verify Drive reauthorization, device lock/schedule reset, wrong-secret safety and cold persistence",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "BKP-04",
+          "title": "Verify concurrent writers and interrupted restore",
+          "status": "queued",
+          "accept": [
+            "Writes during validation cannot be lost; staging/commit interruption leaves either the prior valid wallet or the fully restored one.",
+            "No destructive migration, stale ingestion checkpoint or duplicate scheduled payment after restore."
+          ],
+          "steps": [
+            {
+              "id": "BKP-04.1",
+              "status": "queued",
+              "check": "Write a new entry during restore validation; ensure commit cannot silently discard it",
+              "evidence": []
+            },
+            {
+              "id": "BKP-04.2",
+              "status": "queued",
+              "check": "Interrupt before staging commit and during atomic replacement on an isolated target",
+              "evidence": []
+            },
+            {
+              "id": "BKP-04.3",
+              "status": "queued",
+              "check": "Restart and require complete old or complete new wallet; replay ingestion/scheduling without duplicate money",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "BKP-05",
+          "title": "Review recovery-secret setup and KDF parameters",
+          "status": "queued",
+          "accept": [
+            "Calibrate and review the implemented PBKDF2 framing against the specification's memory-hard-KDF recommendation; document the justified choice or a versioned compatible change.",
+            "Verify save/confirm guidance, lost-secret behavior, large archives and backward format support without resetting the signer or wallet key."
+          ],
+          "steps": [
+            {
+              "id": "BKP-05.1",
+              "status": "queued",
+              "check": "Review existing KDF/frame parameters against threat model and low-memory constraints; document measured cost",
+              "evidence": []
+            },
+            {
+              "id": "BKP-05.2",
+              "status": "queued",
+              "check": "Verify secret creation/confirmation, wrong/lost-secret guidance and no wallet-key reset",
+              "evidence": []
+            },
+            {
+              "id": "BKP-05.3",
+              "status": "queued",
+              "check": "If format changes are justified, test versioned backward restore and large archives before shipping",
+              "evidence": []
+            }
+          ]
+        },
+        {
+          "id": "BKP-03A",
+          "title": "Verify fresh local recovery and original PCM roundtrip",
+          "status": "verified",
+          "scope": "Exact signed22 x86 APK on a new offline API36/4KB emulator, English/dark/normal font; local recovery subset only.",
+          "accept": [
+            "Start without the package; transfer only signed APK and encrypted archive, refuse wrong secret/corruption without changes, then recover known records/balance/tags/icon.",
+            "Native re-export must preserve original audio names/sizes/SHA256 exactly; cold relaunch retains known records."
+          ],
+          "note": "Maestro103s/39s, one64000-byte PCM entry equal. Three protected frames not content-reviewed. Playback, full fingerprint, Drive, positive lock/schedule reset and broad custom-image metadata remain open; parent BKP-03 remains review.",
+          "evidence": [
+            "docs/DEV22_FRESH_RECOVERY.md",
+            "docs/evidence/dev22-fresh/acceptance-02.json",
+            "docs/evidence/dev22-fresh/audio-comparison-01.json"
+          ]
+        },
+        {
+          "id": "UX-F21",
+          "title": "Refine encrypted portable backup and recovery UI and journeys",
+          "status": "queued",
+          "accept": [
+            "Use one backup format with clear contents, date and size; separate secret setup from file selection.",
+            "Show restore impact and wrong-secret/corrupt-file feedback before replacement, with accessible retry/cancel.",
+            "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+          ],
+          "steps": [
+            {
+              "id": "UX-F21.1",
+              "status": "queued",
+              "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F21.2",
+              "status": "queued",
+              "check": "Use one backup format with clear contents, date and size; separate secret setup from file selection. Show restore impact and wrong-secret/corrupt-file feedback before replacement, with accessible retry/cancel. Change one surface at a time using existing native components.",
+              "evidence": []
+            },
+            {
+              "id": "UX-F21.3",
+              "status": "queued",
+              "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+              "evidence": []
+            }
+          ],
+          "evidence": [],
+          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+        }
+      ],
+      "simplify": "Make recovery understandable before a problem occurs.",
+      "designTicket": "UX-F21",
+      "roadmap": {
+        "lane": "recovery",
+        "requires": [
+          "LED-04",
+          "SEC-02"
+        ],
+        "reason": "Recovery must preserve concurrent writes and refuse replacing keys over an existing wallet.",
+        "parallel": "Prepare archive corruption/format fixtures and recovery copy; isolate destructive fault tests from the main QA wallet."
+      }
+    },
+    "sharedReview": {
+      "date": "2026-10-26",
+      "summary": "All 27 features reviewed against design 3.3 and subsequent user requirements. Preserve 128 existing ticket identities and all historical acceptance; add 26 per-feature design tickets and one next-TEST delivery gate. Planning coverage is not implementation or release evidence.",
+      "definitionOfDone": [
+        "Pick one numbered step. Before editing, name its source/caller, fixture or prerequisite, expected result and evidence destination. Split a step again if it needs unrelated fixes; do not run an unbounded full-suite loop.",
+        "Exercise valid, empty, invalid, loading, cancellation, retry and success paths that apply. Double taps and replay must not duplicate money or destructive actions. Mark any non-applicable case with a reason.",
+        "Preserve integer-money/FX invariants, originals, history, encrypted data and backward recovery. Read back persisted state independently for financial or recovery changes; UI text alone is insufficient.",
+        "For a visible change, apply the native design acceptance below. For a nonvisual change, run its focused unit/integration check and affected user journey; do not repeat unrelated heavy suites.",
+        "Record exact source/APK/test identity, prerequisites, runner counts, original failures and evidence paths. A parent is verified only after every numbered step and acceptance criterion passes in its declared scope.",
+        "Update this register and the owning validation note, review the diff, then commit a coherent change. Current final-candidate QA, signer/update/recovery and live/hardware gates remain separate."
+      ],
+      "designAcceptance": [
+        "Use the existing bundled fonts and licensed icons. Keep black/gold and a distinct light palette, aligned money, compact rows, one clear primary action and advanced options behind disclosure. Avoid decorative gradients, glass blur, repeated cards, oversized pills and redundant headings.",
+        "Capture before/after originals from the native APK for each changed surface in English/Arabic, dark/light and normal/200% fonts; include 140%, compact width, landscape and the keyboard where layout risk warrants it. Never disable scaling or shrink text to pass.",
+        "Verify 48dp actions, text contrast at least 4.5:1 (3:1 for genuinely large text), meaningful control/graph contrast, RTL numeric ordering, long labels and selected/disabled/error states. Retain precise measurements where claiming compliance.",
+        "Run actual TalkBack and keyboard navigation for changed controls: names, role, state, focus order, announcements, Back/dismiss and focus return. A semantic selector or screenshot alone does not prove accessibility.",
+        "Exercise the normal journey plus applicable empty/loading/denied/offline/error/cancel/retry states using Maestro and native assertions. Check persisted amounts and source evidence independently; inspect crash/ANR logs rather than accepting exit zero.",
+        "Keep the change only when a recorded defect is removed, hierarchy is clearer in original screenshots or actions/typing are measurably reduced, with no correctness/accessibility regression. A justified no-change review is valid; cosmetic churn is not required."
+      ],
+      "simplifications": [
+        "Manual ledger first. Permissions, voice and Google are optional and must not block a first account or manual record.",
+        "One Review inbox and one encrypted portable backup format; Drive transports the same recoverable archive. No parallel import or review systems.",
+        "Use simple defaults and disclose advanced recurrence, split, wealth and backup settings only when needed; keep every required capability reachable.",
+        "Use supported deterministic rules and explicit uncertainty instead of adding a general local LLM. Keep the measured bundled speech baseline until a compact candidate wins paired tests.",
+        "Reuse the existing Compose components, workers, renderer, validators and test fixtures. No new frontend framework, backend, subscription or model download.",
+        "Do not add a user-facing settings screen for QA, GPU diagnostics or release engineering. Improve the existing flow and its delivery artifacts."
+      ],
+      "releaseBoundary": "Scoped functional checks, a UI/UX pass and deployment readiness are different. No feature is newly accepted by this review. Live native Google, restricted SMS installation, representative ARM/low-memory/16KB runtime and long hardware speech remain independent blocked gates. No 100% accuracy or production-ready claim is supported."
+    },
+    "selectedTicket": {
+      "id": "UX-F21",
+      "title": "Refine encrypted portable backup and recovery UI and journeys",
+      "status": "queued",
+      "accept": [
+        "Use one backup format with clear contents, date and size; separate secret setup from file selection.",
+        "Show restore impact and wrong-secret/corrupt-file feedback before replacement, with accessible retry/cancel.",
+        "Pass the shared native design acceptance on the changed surfaces, including EN/AR, both themes, enlarged text, TalkBack/keyboard, failure states and unchanged financial data."
+      ],
+      "steps": [
+        {
+          "id": "UX-F21.1",
+          "status": "queued",
+          "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
+          "evidence": []
+        },
+        {
+          "id": "UX-F21.2",
+          "status": "queued",
+          "check": "Use one backup format with clear contents, date and size; separate secret setup from file selection. Show restore impact and wrong-secret/corrupt-file feedback before replacement, with accessible retry/cancel. Change one surface at a time using existing native components.",
+          "evidence": []
+        },
+        {
+          "id": "UX-F21.3",
+          "status": "queued",
+          "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
+          "evidence": []
+        }
+      ],
+      "evidence": [],
+      "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+    }
+  },
+  "sourceBinding": {
+    "pins": [
+      {
+        "path": "docs/evidence/compact-native/f03-source-pins08.json",
+        "sha256": "63d5bdee2b4cc3174474b4998011660aa4184d4485b487ebca7c7a3482f798ec",
+        "inputs": 279,
+        "allHashesMatchedAtStart": true,
+        "allHashesMatchedBeforeInitialWrite": true,
+        "allHashesMatchedBeforeFinalWrite": true
+      },
+      {
+        "path": "docs/evidence/compact-native/f03-integration-pins10.json",
+        "sha256": "98577d78efd8620005675b2af49af4f96a79d6fe924c1c58ebcef2cc099a47f8",
+        "inputs": 297,
+        "allHashesMatchedAtStart": true,
+        "allHashesMatchedBeforeInitialWrite": true,
+        "allHashesMatchedBeforeFinalWrite": true
+      }
+    ],
+    "meaning": "All listed local bytes matched; no installed/runtime acceptance or APK query.",
+    "rootAdmission": "Root reports source08/pins10 frozen, installed build08 and actual Privacy10 reader active. This review does not query or interrupt them."
+  },
+  "ownership": {
+    "scope": "Immediate named worktree progress files only; no Git or chat query.",
+    "localRecords": [
+      {
+        "worktree": "accessibility-themes-typography",
+        "registerUpdatedAt": "2026-10-28T17:43:08.198123+00:00",
+        "registerSha256": "bd0fb663b58e5827061aa969cfd1cff9ea97f9d0a5b98e153ab44e2760bebf95",
+        "tickets": [
+          {
+            "id": "BKP-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-04",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-05",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03A",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F21",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "accounts-instruments-liabilities",
+        "registerUpdatedAt": "2026-10-27T14:48:39+03:00",
+        "registerSha256": "029087d3eb229e703d4d9ecebb593dfb818070d255ff923c16af69d992516cf4",
+        "tickets": [
+          {
+            "id": "BKP-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-04",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-05",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03A",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F21",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "budgets-historical-rollover",
+        "registerUpdatedAt": "2026-10-29T10:49:30+03:00",
+        "registerSha256": "c6ec24c77cf5d942d870c384b7c768cc1c51c1c7d48b3677765a69b2aa48d2cf",
+        "tickets": [
+          {
+            "id": "BKP-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-04",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-05",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03A",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F21",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "categories-vocabulary",
+        "registerUpdatedAt": "2026-10-28T04:31:22.345342+00:00",
+        "registerSha256": "68eb00e8870d9f546034ecb0e5b8ca967a1d1be7549ef897f881f21a39671d4f",
+        "tickets": [
+          {
+            "id": "BKP-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-04",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-05",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03A",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F21",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "compact-native-navigation",
+        "registerUpdatedAt": "2026-10-29T08:04:57.554127+00:00",
+        "registerSha256": "45b9f57b55bc3486b4c5ec7c71b91a55673a35770694b4d3a0c4c718aa871e2e",
+        "tickets": [
+          {
+            "id": "BKP-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-04",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-05",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03A",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F21",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "english-arabic-direction",
+        "registerUpdatedAt": "2026-10-28T01:18:19.837188+00:00",
+        "registerSha256": "b2e172e9df93abbd2534793eec29ffc0b3dcb777124de53e6880a97af21c7278",
+        "tickets": [
+          {
+            "id": "BKP-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-04",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-05",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03A",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F21",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "evidence-duplicate-prevention",
+        "registerUpdatedAt": "2026-10-27T19:41:55+03:00",
+        "registerSha256": "b11463e96c9625def5a79dc824d02a0d8d4d5090ef01490cacabe63ff77d2058",
+        "tickets": [
+          {
+            "id": "BKP-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-04",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-05",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03A",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F21",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "exact-ledger-lifecycle",
+        "registerUpdatedAt": "2026-10-27T09:15:58+00:00",
+        "registerSha256": "58d96fd7729353f99ed51a36c9a73e0548f228395bdec7be6c9c44dd7ef19742",
+        "tickets": [
+          {
+            "id": "BKP-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-04",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-05",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03A",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F21",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "multi-currency-fx",
+        "registerUpdatedAt": "2026-10-28T16:33:55.669643+00:00",
+        "registerSha256": "5630bc2f8664066324b401938d30bae51ced86818702f4e81ba88bc397d52f92",
+        "tickets": [
+          {
+            "id": "BKP-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-04",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-05",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03A",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F21",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "recurring-bills-loans-mortgages",
+        "registerUpdatedAt": "2026-10-29T10:40:51.547750+03:00",
+        "registerSha256": "b08029a2b5145bc3c3d4e206559fc0248edb2e534d71919337bab0a472282a46",
+        "tickets": [
+          {
+            "id": "BKP-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-04",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-05",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03A",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F21",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "ux-f27-delivery",
+        "registerUpdatedAt": "2026-10-29T08:04:13.986455+00:00",
+        "registerSha256": "ca2059db83ec4e8157c0a5348007080e3871c96a417c13d97fbc9a2b195a0d9e",
+        "tickets": [
+          {
+            "id": "BKP-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-04",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-05",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03A",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F21",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      },
+      {
+        "worktree": "ux01-native-audit",
+        "registerUpdatedAt": "2026-10-29T06:56:27.565461+00:00",
+        "registerSha256": "7da6e7935f6d0f9f4ccfd34dab81a75352e2fadeaed1e925ab770960499b5b34",
+        "tickets": [
+          {
+            "id": "BKP-01",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-02",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03",
+            "status": "review",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-04",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-05",
+            "status": "queued",
+            "recordedOwner": null
+          },
+          {
+            "id": "BKP-03A",
+            "status": "verified",
+            "recordedOwner": null
+          },
+          {
+            "id": "UX-F21",
+            "status": "queued",
+            "recordedOwner": null
+          }
+        ]
+      }
+    ],
+    "interpretation": "All twelve local F21 registers show UX-F21 queued, functional BKP-01/02/03 review, BKP-04/05 queued and BKP-03A verified. No explicit owner field is recorded. These possibly stale records do not prove absence of another live owner; root must reconcile before implementation."
+  },
+  "sourceReferences": [
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 33,
+      "anchor": "@Composable fun BackupPage(s:VaultState,model:VaultModel,activity:MainActivity) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 36,
+      "anchor": "var password by remember { mutableStateOf(\"\") }"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 43,
+      "anchor": "fun valid():Boolean { secretError=recoverySecretError(password,arabic);return secretError==null }"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 51,
+      "anchor": "fun upload(token:String,privacy:BackupPrivacy,reviewed:PendingDriveBackup?=null,replace:Boolean=false) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 69,
+      "anchor": "}"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 70,
+      "anchor": "SurfaceCard {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 77,
+      "anchor": "Caption(tr(\"Last backup: \",\"آخر نسخة: \")+s.setting(\"backupLastSuccess\",\"\").takeIf { it.isNotBlank() }.orEmpty().ifEmpty { tr(\"None\",\"لا يوجد\") })"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 80,
+      "anchor": "if(backupRun!=BackupRun.IDLE) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 82,
+      "anchor": "OutlinedButton(colors=readableOutlinedButtonColors(),enabled=backupRun==BackupRun.RUNNING,onClick=model::cancelBackup,modifier=Modifier.fillMaxWidth()){Text(tr(\"Cancel backup\",\"إلغاء النسخ\"))}"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 84,
+      "anchor": "SectionLabel(tr(\"Protect your backups\",\"حماية النسخ\"))"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 85,
+      "anchor": "Field(tr(\"Recovery secret · 12+ characters\",\"سر الاستعادة · ١٢ حرفاً أو أكثر\"),password,{password=it;if(secretError!=null)secretError=recoverySecretError(it,arabic)},password=true,error=secretError)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 87,
+      "anchor": "pending?.let { copy->SurfaceCard {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 96,
+      "anchor": "if(restart!=null)AlertDialog(onDismissRequest={restart=null},title={Text(tr(\"Start a new backup?\",\"بدء نسخة جديدة؟\"),modifier=Modifier.semantics { heading() })},text={Text(tr(\"Replace the unfinished copy on this phone with your current records. Your ledger stays unchanged. A verified new backup keeps the newest three Drive copies.\",\"استبدل النسخة غير المكتملة على الهاتف ببياناتك الحالية دون تغيير سجلك. بعد التحقق من النسخة الجديدة تُحفظ أحدث ثلاث نسخ على Drive.\"))},confirmButton={Button(onClick={val copy=requireNotNull(restart);restart=null;if(valid())connectedDrive { token,privacy->upload(token,privacy,copy,replace=true) }}){Text(tr(\"Start new backup\",\"بدء نسخة جديدة الآن\"))}},dismissButton={TextButton(onClick={restart=null}){Text(tr(\"Cancel\",\"إلغاء\"))}})"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 97,
+      "anchor": "Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())connectedDrive { token,privacy->upload(token,privacy) }},modifier=Modifier.fillMaxWidth()){Text(tr(\"Back up now\",\"نسخ الآن\"))}"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 98,
+      "anchor": "OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={connectedDrive { token,privacy->model.execute {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 104,
+      "anchor": "copies.forEach { copy->MenuRow(copy.backup.name){if(!model.busy.value&&valid())model.execute {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 108,
+      "anchor": "SectionLabel(tr(\"On this phone\",\"على هذا الهاتف\"))"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 109,
+      "anchor": "OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())model.execute { activity.exportArchive(PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting(\"backupAudio\",\"false\")==\"true\"),s.homeZone()) }},modifier=Modifier.fillMaxWidth()){Text(tr(\"Export encrypted local backup\",\"تصدير نسخة محلية مشفرة\"))}"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 110,
+      "anchor": "OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())localConfirmation=true},modifier=Modifier.fillMaxWidth()){Text(tr(\"Restore local copy · replaces records\",\"استعادة نسخة محلية · تستبدل البيانات\"))}"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 111,
+      "anchor": "if(localConfirmation)AlertDialog(onDismissRequest={localConfirmation=false},title={Text(tr(\"Replace local records?\",\"استبدال البيانات المحلية؟\"),modifier=Modifier.semantics { heading() })},text={Text(tr(\"Save a backup first. The chosen file must decrypt and validate before replacing your ledger.\",\"احفظ نسخة أولاً. يجب فك تشفير الملف والتحقق منه قبل استبدال السجل.\"))},confirmButton={Button(onClick={localConfirmation=false;if(valid())activity.importArchive { file->model.execute { try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr(\"Choose backup\",\"اختيار النسخة\"))}},dismissButton={TextButton(onClick={localConfirmation=false}){Text(tr(\"Cancel\",\"إلغاء\"))}})"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 112,
+      "anchor": "if(selected!=null)AlertDialog(onDismissRequest={selected=null},title={Text(tr(\"Replace local records?\",\"استبدال البيانات المحلية؟\"),modifier=Modifier.semantics { heading() })},text={Text(tr(\"Save a local backup before restoring.\",\"احفظ نسخة محلية قبل الاستعادة.\"))},confirmButton={Button(onClick={val (copy,fingerprint)=requireNotNull(selected);selected=null;if(valid())connectedDrive(expected=copy.privacy) { token,_->model.execute {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 117,
+      "anchor": "SettingToggle(tr(\"Include original audio\",\"تضمين الصوت الأصلي\"),checked=s.setting(\"backupAudio\",\"false\")==\"true\"){model.setting(\"backupAudio\",it.toString())}"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 118,
+      "anchor": "Caption(tr(\"Records, icons, transcripts and settings are included. Audio makes backups larger.\",\"تشمل النسخ المعاملات والأيقونات والنصوص والإعدادات. يزيد الصوت حجم النسخة.\"))"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 77,
+      "anchor": "private var outputBytes:ByteArray?=null"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 82,
+      "anchor": "private val createArchive=registerForActivityResult(ActivityResultContracts.CreateDocument(\"application/octet-stream\")) { uri->"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 84,
+      "anchor": "if(uri!=null&&file==null)error=EXPORT_INTERRUPTED"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 85,
+      "anchor": "if(file!=null)lifecycleScope.launch(Dispatchers.IO) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 88,
+      "anchor": "finally { file.delete() }"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 91,
+      "anchor": "private val openArchive=registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri->"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 94,
+      "anchor": "if(uri!=null&&action!=null)lifecycleScope.launch(Dispatchers.IO) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 97,
+      "anchor": "requireNotNull(contentResolver.openInputStream(uri)).use { input->file.outputStream().use { out->"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 107,
+      "anchor": "withContext(Dispatchers.Main){action.invoke(file)}"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 108,
+      "anchor": "}catch(e:Exception){file.delete();withContext(Dispatchers.Main){error=trDeviceMessage(arabicAppearance,\"Backup could not be opened. The local ledger is unchanged.\",\"تعذر فتح النسخة. لم يتغير السجل المحلي.\")}}"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 128,
+      "anchor": "override fun onCreate(savedInstanceState:Bundle?) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 136,
+      "anchor": "// Hide financial content in screenshots, screen sharing and task-switcher previews by default."
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 151,
+      "anchor": "override fun onSaveInstanceState(outState:Bundle){outState.putInt(\"accessStep\",accessStep);outState.putString(\"interruptedAction\",error?.takeIf { it==EXPORT_INTERRUPTED||it==IMPORT_INTERRUPTED||it==FILE_IMPORT_INTERRUPTED });super.onSaveInstanceState(outState)}"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 225,
+      "anchor": "fun exportArchive(file:java.io.File,zone:java.time.ZoneId){lifecycleScope.launch { outputFile?.delete();outputFile=file;createArchive.launch(\"SaldoVault-${java.time.LocalDate.now(zone)}.svbackup\") }}"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 226,
+      "anchor": "fun importArchive(action:(java.io.File)->Unit){fileHandler=action;openArchive.launch(arrayOf(\"application/octet-stream\",\"*/*\"))}"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 25,
+      "anchor": "/** Private staging stores only encrypted files. Database replacement happens after full authentication. */"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 27,
+      "anchor": "suspend fun recoverStaging(cache:Map<File,StructStat> = emptyMap())=withContext(Dispatchers.IO) { DriveFiles.uploads.withLock { DiaryAudio.lock.withLock { repo.db.withTransaction {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 45,
+      "anchor": "// A recognized temporary envelope is not an authenticated or user-owned backup."
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 75,
+      "anchor": "suspend fun create(password:CharArray,includeAudio:Boolean):File {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 80,
+      "anchor": "val (json,chunks)=repo.db.withTransaction {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 87,
+      "anchor": "file.outputStream().buffered().use { raw->FramedBackup.encrypt(raw,password).use { encrypted->ZipOutputStream(encrypted).use { zip->"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 109,
+      "anchor": "} } }catch(e:Exception){owned?.delete();throw e}finally{password.fill('\\u0000')}"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 111,
+      "anchor": "suspend fun restore(file:File,password:CharArray,expectedFingerprint:String?=null,privacy:BackupPrivacy?=null) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 117,
+      "anchor": "val expected=expectedFingerprint?:repo.fingerprint()"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 119,
+      "anchor": "require(repo.metadata(listOf(\"voice\")).docs(\"voice\").none { JSONObject(it.payload).optString(\"status\") in setOf(\"recording\",\"processing\") }) { \"Stop audio capture and processing before restoring\" }"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 120,
+      "anchor": "val prefix=ByteArray(8);file.inputStream().use { DataInputStream(it).readFully(prefix) }"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 126,
+      "anchor": "file.inputStream().buffered().use { raw->FramedBackup.decrypt(raw,password).use { plain->"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 153,
+      "anchor": "// ZIP may finish before the encrypted terminal frame; authenticate the complete stream."
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 159,
+      "anchor": "val m=requireNotNull(manifest);require(m.getInt(\"format\")==2)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 173,
+      "anchor": "val folder=File(context.noBackupFilesDir,\"voice/$session/restored-${root.name}\").apply { check(mkdirs()||isDirectory) };if(folder !in staged)staged+=folder"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 177,
+      "anchor": "beforeCommit()"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 180,
+      "anchor": "withContext(NonCancellable) { repo.db.withTransaction {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 185,
+      "anchor": "repo.setting(\"backupEnabled\",\"false\");repo.setting(\"driveConnected\",\"false\");repo.setting(\"appLock\",\"false\");repo.setting(\"backupLastError\",restoreCompleteMessage(repo.metadata(listOf(\"setting\")).setting(\"language\",\"en\")==\"ar\"))"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 188,
+      "anchor": "}catch(e:Exception) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "line": 192,
+      "anchor": "password.fill('\\u0000');root.deleteRecursively();if(!committed)staged.forEach { it.deleteRecursively() }"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 193,
+      "anchor": "suspend fun restoreEpoch():String=db.withTransaction {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 196,
+      "anchor": "suspend fun exportJson():ByteArray=db.withTransaction { val s=snapshot();JSONObject().put(\"schema\",1).put(\"package\",\"com.saldovault.app\").put(\"created\",System.currentTimeMillis()).put(\"audioIncluded\",false)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 200,
+      "anchor": "suspend fun restoreJson(bytes:ByteArray,expectedFingerprint:String?=null)=db.withTransaction {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 201,
+      "anchor": "if(expectedFingerprint!=null)require(fingerprint()==expectedFingerprint) { \"Your records changed while the backup was being checked. Nothing was replaced. Retry restore.\" }"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 260,
+      "anchor": "dao.clearPostings();dao.clearEntries();dao.clearAccounts();dao.clearDocuments()"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 265,
+      "anchor": "dao.document(DocumentRow(\"device:restoreEpoch\",\"device\",UUID.randomUUID().toString()))"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+      "line": 46,
+      "anchor": "internal fun restoreCompleteMessage(arabic:Boolean)=if(arabic)\"تمت الاستعادة. أعد ربط Drive وفعّل النسخ المجدول وقفل التطبيق على هذا الهاتف.\"else\"Restore complete. Reconnect Drive and re-enable scheduled backup and app lock on this phone.\""
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+      "line": 68,
+      "anchor": "data class DriveCopy(val id:String,val name:String,val createdAt:String,val verified:Boolean=false,val snapshotAt:String?=null)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+      "line": 72,
+      "anchor": "suspend fun restore(bytes:ByteArray,password:CharArray,expectedFingerprint:String?=null,privacy:BackupPrivacy?=null)=withContext(Dispatchers.IO) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+      "line": 96,
+      "anchor": "suspend fun list(token:String,folderOnly:Boolean=false,privacy:BackupPrivacy?=null):List<DriveCopy> = withContext(Dispatchers.IO) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+      "line": 107,
+      "anchor": "val response=JSONObject(String(transport.request(\"https://www.googleapis.com/drive/v3/files?q=$q&fields=nextPageToken,files(id,name,mimeType,createdTime,appProperties)&orderBy=createdTime%20desc&pageSize=100$suffix\",\"GET\",token,null)))"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+      "line": 111,
+      "anchor": "DriveCopy(it.getString(\"id\"),it.getString(\"name\"),it.getString(\"createdTime\"),it.optString(\"mimeType\")==\"application/octet-stream\"&&it.getString(\"name\").endsWith(\".svbackup\")&&props?.let { p->p.optString(\"verified\")==\"true\"&&p.optString(\"format\") in setOf(\"1\",\"2\") }==true,props?.let { p->if(p.has(\"snapshotAt\"))p.optString(\"snapshotAt\")else null })"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+      "line": 124,
+      "anchor": "val remove=com.saldovault.core.LatestBackupRetention.deletions(copies.map { com.saldovault.core.RetentionCopy(it.id,Instant.parse(it.snapshotAt?:it.createdAt),it.verified) },newId)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+      "line": 125,
+      "anchor": "repo.db.withTransaction { guard();repo.setting(\"backupLastSuccess\",checkpoint.snapshotAt) };store.clear(checkpoint)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+      "line": 131,
+      "anchor": "suspend fun restore(token:String,reviewed:ReviewedDriveCopy,password:CharArray,expectedFingerprint:String?=null) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+      "line": 135,
+      "anchor": "if(expectedFingerprint!=null)require(repo.fingerprint()==expected) { \"Your records changed while the backup was being checked. Nothing was replaced. Retry restore.\" }"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+      "line": 138,
+      "anchor": "try { repo.guardBackupPrivacy(privacy);PortableBackup(context,repo).restore(file,password,expected,privacy) }finally { file.delete() }"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+      "line": 141,
+      "anchor": "private suspend fun download(token:String,id:String):File {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt",
+      "line": 12,
+      "anchor": "import javax.crypto.SecretKey"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt",
+      "line": 19,
+      "anchor": "val alias=\"saldovault.device.v1\""
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt",
+      "line": 45,
+      "anchor": "raw"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt",
+      "line": 51,
+      "anchor": "fun recoverySecret():CharArray?=synchronized(keyLock) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/BackupUnlockFailure.kt",
+      "line": 3,
+      "anchor": "import javax.crypto.BadPaddingException"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/BackupUnlockFailure.kt",
+      "line": 12,
+      "anchor": "cause=cause?.cause"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt",
+      "line": 15,
+      "anchor": "internal fun recoverySecretError(secret:String,arabic:Boolean):String? = if(secret.length>=12)null else if(arabic)\"اكتب سر استعادة من ١٢ حرفاً على الأقل.\"else\"Enter a recovery secret of at least 12 characters.\""
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt",
+      "line": 107,
+      "anchor": "internal fun operationFailureMessage(raw:String?,arabic:Boolean):String {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VaultModel.kt",
+      "line": 22,
+      "anchor": "private val _message=MutableStateFlow<String?>(null);val message=_message.asStateFlow()"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VaultModel.kt",
+      "line": 34,
+      "anchor": "}"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VaultModel.kt",
+      "line": 43,
+      "anchor": "if(!job.isCompleted){_backupRun.value=BackupRun.STOPPING;job.cancel()}"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 95,
+      "anchor": "internal fun displayDateTime(at:Instant,zone:ZoneId,arabic:Boolean):String ="
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 207,
+      "anchor": "@Composable internal fun Title(text:String)=Text(text,fontSize=18.sp,fontWeight=FontWeight.Bold,modifier=Modifier.semantics { heading() })"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 210,
+      "anchor": "@Composable internal fun SurfaceCard(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit)=Card(shape=RoundedCornerShape(12.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),modifier=modifier.fillMaxWidth()){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp),content=content)}"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 211,
+      "anchor": "@Composable internal fun Field(label:String,value:String,onChange:(String)->Unit,numeric:Boolean=false,password:Boolean=false,lines:Int=1,error:String?=null,leftToRight:Boolean=false,visualTransformation:VisualTransformation=VisualTransformation.None,minLines:Int=lines) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 231,
+      "anchor": "@Composable internal fun DialogHeading(text:String,style:androidx.compose.ui.text.TextStyle=LocalTextStyle.current,windowTitle:String=text) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 275,
+      "anchor": "@Composable internal fun VaultDialog(onDismissRequest:()->Unit,title:@Composable ()->Unit,text:@Composable ()->Unit,confirmButton:@Composable ()->Unit,dismissButton:@Composable ()->Unit={},scrollTitle:Boolean=false,scroll:ScrollState=rememberScrollState()) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "line": 42,
+      "anchor": "@Composable internal fun SectionLabel(text:String) { Text(text,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(start=4.dp,top=8.dp,bottom=2.dp).semantics { heading() }) }"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "line": 49,
+      "anchor": "@Composable internal fun MenuRow(label:String,modifier:Modifier=Modifier,icon:Int?=null,value:String?=null,onClick:()->Unit) {"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "line": 61,
+      "anchor": "@Composable internal fun HelpDetails(title:String=tr(\"Details\",\"التفاصيل\"),content:@Composable ColumnScope.()->Unit) {"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/FramedBackup.kt",
+      "line": 13,
+      "anchor": "private const val BLOCK=65536"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/FramedBackup.kt",
+      "line": 20,
+      "anchor": "fun isFormat(bytes:ByteArray)=bytes.size>=8&&bytes.copyOfRange(0,8).contentEquals(magic)"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/FramedBackup.kt",
+      "line": 34,
+      "anchor": "var at=off;var left=len"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/FramedBackup.kt",
+      "line": 48,
+      "anchor": "val metadata=ByteArray(9);source.readFully(metadata);val info=ByteBuffer.wrap(metadata);val sequence=info.int;val size=info.int;val terminal=info.get().toInt()"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/BackupCrypto.kt",
+      "line": 9,
+      "anchor": "import javax.crypto.spec.SecretKeySpec"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/BackupCrypto.kt",
+      "line": 14,
+      "anchor": "private const val rounds=210_000"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/BackupCrypto.kt",
+      "line": 25,
+      "anchor": "return try { val c=Cipher.getInstance(\"AES/GCM/NoPadding\");c.init(Cipher.ENCRYPT_MODE,SecretKeySpec(derived,\"AES\"),GCMParameterSpec(128,iv));c.updateAAD(header);header+c.doFinal(plain) } finally { derived.fill(0) }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt",
+      "line": 24,
+      "anchor": "/** Private crash-recovery preimage; never export this file as test evidence. */"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt",
+      "line": 26,
+      "anchor": "override fun apply(base:Statement,description:Description)=object:Statement() {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt",
+      "line": 49,
+      "anchor": "private fun file(context:Context)=File(context.noBackupFilesDir,\"qa-backup-controls-preimage.json\")"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt",
+      "line": 61,
+      "anchor": "private fun financialHash(repo:VaultRepository):String {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt",
+      "line": 72,
+      "anchor": "private fun write(context:Context,journal:JSONObject) {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt",
+      "line": 84,
+      "anchor": "internal suspend fun capture(description:Description) {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt",
+      "line": 97,
+      "anchor": "check(read(context).toString()==journal.toString()) { \"Fixture preimage did not round-trip\" }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt",
+      "line": 101,
+      "anchor": "fun recoverPending()=runBlocking {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt",
+      "line": 106,
+      "anchor": "suspend fun guard() {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt",
+      "line": 113,
+      "anchor": "// shortcut: REPLACE may prune finished history; use a separate scheduler DB if that history becomes an oracle."
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt",
+      "line": 132,
+      "anchor": "check(if(secrets.isNull(index))!secret.exists()else secret.exists()&&Base64.encodeToString(secret.readBytes(),Base64.NO_WRAP)==secrets.getString(index)) { \"Secret preimage was not restored\" }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt",
+      "line": 137,
+      "anchor": "AtomicFile(file(context)).delete();check(!pending(context)) { \"Could not retire fixture preimage\" }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+      "line": 24,
+      "anchor": "private lateinit var model:VaultModel"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+      "line": 28,
+      "anchor": "@Before fun prepare() {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+      "line": 34,
+      "anchor": "@After fun close() {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+      "line": 71,
+      "anchor": "private fun unavailableScheduledSecret(corrupt:Boolean) {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+      "line": 124,
+      "anchor": "@Test fun interruptedScheduleGuidanceIsVisibleInFourModes() {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+      "line": 144,
+      "anchor": "@Test fun savedRestoreGuidanceFollowsCurrentLanguageWithoutRewritingStatus() {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+      "line": 174,
+      "anchor": "@Test fun disablingScheduledBackupRotatesGenerationAndCancelsQueuedWork() {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+      "line": 232,
+      "anchor": "@Test fun pendingCopyReviewAndRestartCancellationInFourModes() {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+      "line": 279,
+      "anchor": "@Test fun activeManualBackupCanBeCancelledAfterNavigationAndRecreation() {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+      "line": 298,
+      "anchor": "@Test fun stoppingStaysVisibleUntilBlockedWorkExitsInFourModes() {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+      "line": 348,
+      "anchor": "@Test fun missingConnectionKeepsCloudActionsOnNativePageInFourModes() {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+      "line": 34,
+      "anchor": "@Before fun setup()=runBlocking {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+      "line": 52,
+      "anchor": "@After fun cleanup(){db.close();context.deleteDatabase(name);files.forEach { it.delete() };sessions.forEach { File(context.noBackupFilesDir,\"voice/$it\").deleteRecursively() }}"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+      "line": 53,
+      "anchor": "private suspend fun audio():Pair<String,ByteArray> {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+      "line": 120,
+      "anchor": "@Test fun personalImageAndOriginalAudioSurvivePortableRestore()=runBlocking {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+      "line": 155,
+      "anchor": "@Test fun damagedArchiveLeavesLedgerAndAudioUntouched()=runBlocking {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+      "line": 161,
+      "anchor": "@Test fun cancellationAfterRestoreCommitPreservesCommittedOriginalAudio()=runBlocking {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+      "line": 176,
+      "anchor": "@Test fun wrongSecretHasSafeFailureAndPreservesLedgerOriginalsAndSecretWiping()=runBlocking {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+      "line": 186,
+      "anchor": "@Test fun transcriptOnlyArchiveDoesNotClaimOriginalAudio()=runBlocking {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+      "line": 413,
+      "anchor": "@Test fun alreadyCancelledRestoreWipesItsSecretBeforeFileAccess()=runBlocking {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+      "line": 418,
+      "anchor": "@Test fun alreadyCancelledArchiveCreationWipesItsSecret()=runBlocking {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/RestoreStagingPhase.kt",
+      "line": 32,
+      "anchor": "class RestoreStagingPhase {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/RestoreStagingPhase.kt",
+      "line": 43,
+      "anchor": "private fun isolated():Context=object:ContextWrapper(context) {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/RestoreStagingPhase.kt",
+      "line": 67,
+      "anchor": "private fun signalReady() {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/RestoreStagingPhase.kt",
+      "line": 72,
+      "anchor": "@Test fun prepareRestoreAtCommitBoundary():Unit=runBlocking {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/RestoreStagingPhase.kt",
+      "line": 89,
+      "anchor": "@Test fun verifyRecoveryInNewProcess():Unit=runBlocking {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/RestoreStagingPhase.kt",
+      "line": 120,
+      "anchor": "@Test fun prepareCacheForStartup():Unit=runBlocking {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/RestoreStagingPhase.kt",
+      "line": 135,
+      "anchor": "@Test fun verifyAutomaticCacheRecoveryInNewProcess():Unit=runBlocking {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupStartupPhase.kt",
+      "line": 20,
+      "anchor": "import java.util.concurrent.TimeUnit"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupStartupPhase.kt",
+      "line": 33,
+      "anchor": "return File(context.filesDir,\"qa-job01-c2-$label-$suffix.json\")"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupStartupPhase.kt",
+      "line": 47,
+      "anchor": "assertFalse(repo.metadata(listOf(\"voice\")).docs(\"voice\").any { JSONObject(it.payload).optString(\"status\") in listOf(\"recording\",\"processing\") })"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupStartupPhase.kt",
+      "line": 64,
+      "anchor": "val report=JSONObject(file(\"private\").readText());assertFalse(file(\"result\").exists());startup()"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/DeviceSecretRecoveryTest.kt",
+      "line": 18,
+      "anchor": "@RunWith(AndroidJUnit4::class)"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/DeviceSecretRecoveryTest.kt",
+      "line": 26,
+      "anchor": "val repo=(context.applicationContext as VaultApp).repository"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/DeviceSecretRecoveryTest.kt",
+      "line": 49,
+      "anchor": "@Test fun absentNormalAndCorruptSecretReadsKeepTheirExistingMeaning()=runBlocking {"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/DeviceSecretRecoveryTest.kt",
+      "line": 98,
+      "anchor": "val reader=async(Dispatchers.IO) {"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/FramedBackupTest.kt",
+      "line": 8,
+      "anchor": "private val password=\"a long recovery secret\".toCharArray()"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/FramedBackupTest.kt",
+      "line": 15,
+      "anchor": "}"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/FramedBackupTest.kt",
+      "line": 21,
+      "anchor": "@Test fun reorderedFrameIndexAndModifiedHeaderFailClosed() {"
+    },
+    {
+      "path": "app/src/test/java/com/saldovault/app/BackupUnlockFailureTest.kt",
+      "line": 12,
+      "anchor": "val provider=IOException(\"read failed\",AEADBadTagException(\"OPENSSL_internal:BAD_DECRYPT\"))"
+    },
+    {
+      "path": "app/src/test/java/com/saldovault/app/BackupUnlockFailureTest.kt",
+      "line": 20,
+      "anchor": "}"
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt",
+      "sha256": "bb6d065a6e06309872b80c8a09972849621a7f8969f9000761bd183e4f07028a"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt",
+      "sha256": "486ac6e1dc3a859beafeb0f3b5bbf39c7c415873ec0edcc2bc1d53b44fd392df"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/BackupStartupPhase.kt",
+      "sha256": "5884308313903cef1d0ea7632f9d7a23b2fb82a224ce75762a8c08ca59a9fbeb"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/DeviceSecretRecoveryTest.kt",
+      "sha256": "94c3f26197568525428ae106d22327629170814ad889d99449631c2f06cb1f7e"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PortableFeaturesTest.kt",
+      "sha256": "d86b71dca79a5c86f586ecd77343ffc04ad504cb64dfe64b8a54a8e69ff76e4a"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/RestoreStagingPhase.kt",
+      "sha256": "01b4d0a0b16d5e40119d701c959849b50a0d7e2f90469d5492313d1b96059df8"
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "sha256": "1dc6798c9423bc0a27fbf15e3695453ca436137969b72e7aece43697706b0e54"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "sha256": "67cb9cc9cb0400c669651d489d94403eab944cec03fbb6c91e40b8c0b28b4042"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt",
+      "sha256": "b0ddba3a73e03b050910e72724160e63706cf46aefdda8633d1b7dbbf6651ecb"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "sha256": "f067202ca635f6ac552034cf615b1a5f69fc7a244e4c79aef738edbc3c64fcf5"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "sha256": "2d749931288b067c7217d425033837309a59311e5ff688626ab20048c5caba6f"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VaultModel.kt",
+      "sha256": "80d91f4f332cc7c8b1b68711f63f8b93f441d0b0bf725d9e5be572eee7eecbd1"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt",
+      "sha256": "49e5162dcbc3331b21325adea9c82967d1a4747d987cf1c43fe3a1d411712d0f"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "sha256": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/BackupUnlockFailure.kt",
+      "sha256": "7c5f9b79bcbe57e58639d0ba93f3966694abf6fb6b2b2eb069f72f1c1686ea56"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+      "sha256": "c419d28ed430f4fcc3b6471d1a59799bff8c7e890918d431012d73381018a0ce"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt",
+      "sha256": "561a17c9971195c54091587040c5b0354e9af43833ebf341fff2b4a34c40c3bb"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+      "sha256": "bcb378e08ffa523f94c0aea80d0d4985e7bcf13bdcccddf59c3a13ffc8fd52d1"
+    },
+    {
+      "path": "app/src/test/java/com/saldovault/app/BackupUnlockFailureTest.kt",
+      "sha256": "9e53cbe04c1dcc1e4e4856d4cc73d2e1f30bff975f29c80f5e74e57de238effb"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/BackupCrypto.kt",
+      "sha256": "67526bd323bfe2c0ce5674f51721ff5c0facd83e4e103a52cd94b9ec4c3c766b"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/FramedBackup.kt",
+      "sha256": "dc291f13c1f30bea9421458275d827e42d20265d5c4f9d08448ca8a2b16014c5"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/FramedBackupTest.kt",
+      "sha256": "ffd47e9db7d221a7a3339db48fb7e4d4012c8970ef9073f9af57d7f0d9988d6c"
+    },
+    {
+      "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+      "sha256": "672fc0eac4db4528cc254a9c3c839e046a14a0201e265053525cfe401e154064"
+    },
+    {
+      "path": "features_progress.html",
+      "sha256": "45b9f57b55bc3486b4c5ec7c71b91a55673a35770694b4d3a0c4c718aa871e2e"
+    }
+  ],
+  "approvedPDF": {
+    "path": "docs/requirements/Money_Management_Product_and_System_Design.pdf",
+    "edition": "3.3",
+    "anchors": [
+      {
+        "physicalPage": 4,
+        "section": "03 / PAGES",
+        "checkedText": "Backup / settings",
+        "requirement": "Selected account, last verified backup, due/retention and recovery setup; Back up now and Restore use the common native component system."
+      },
+      {
+        "physicalPage": 16,
+        "section": "15 / BACKUP DESIGN",
+        "checkedText": "Google Drive, on your schedule",
+        "requirement": "Consistent logical snapshot, manifest/counts/checksums, encryption, immutable upload and remote verification precede success and retention. Raw audio/evidence is opt-in with clear size estimate; never copy an open SQLite main file while ignoring WAL."
+      },
+      {
+        "physicalPage": 17,
+        "section": "16 / RESTORE AND RECOVERY",
+        "checkedText": "A backup that survives a new phone",
+        "requirement": "Save and verify an independent recovery secret. Inspect date, device, schema, count, size and evidence after unlocking. Authenticate and validate privately before staging; preserve current data, stop competing writers, then replace atomically with explicit consent. Reauthorize the new device. Lost secret plus lost device access is unrecoverable."
+      },
+      {
+        "physicalPage": 18,
+        "section": "17 / PRIVACY AND PERMISSIONS",
+        "checkedText": "Small permissions, clear boundaries",
+        "requirement": "Use the document picker without broad storage permission. Exclude device secrets from generic Android backup. Do not log financial text, audio or tokens."
+      },
+      {
+        "physicalPage": 19,
+        "section": "18 / UI STATES AND ARABIC",
+        "checkedText": "Polished beyond the happy path",
+        "requirement": "Real progress and cancellation for long work; restore preview, explicit final replacement consent and a pre-restore snapshot. Localized RTL, actual TalkBack, keyboard, 200% type and compact layouts."
+      }
+    ]
+  },
+  "existingBehaviorToPreserve": [
+    {
+      "area": "One user-facing portable format",
+      "evidence": [
+        "PortableBackup.kt:75-109",
+        "PortableBackup.kt:111-159",
+        "FramedBackup.kt",
+        "BackupCrypto.kt"
+      ],
+      "behavior": "Export produces .svbackup with framed SVBK0002 authenticated encryption and an encrypted ZIP of logical data plus a format2 manifest and optional PCM. The restore reader also accepts legacy SVBK0001. Legacy compatibility is not a second user-facing export choice."
+    },
+    {
+      "area": "Contents and privacy",
+      "evidence": [
+        "VaultRepository.kt:196-199",
+        "PortableBackup.kt:80-109",
+        "IntegrationPages.kt:117-118"
+      ],
+      "behavior": "Logical records, category assets/icons, transcripts and settings are exported; source/device exclusions are defined by exportJson. Audio defaults off and, when included, its original samples, status, transcript, checksums and timeline are validated. Current UI explicitly lists records, icons, transcripts and settings. Custom images are not an independently optional switch; describe the real content instead of inventing one."
+    },
+    {
+      "area": "Authentication before replacement",
+      "evidence": [
+        "PortableBackup.kt:126-192",
+        "VaultRepository.kt:200-265"
+      ],
+      "behavior": "Framed restore bounds entries and total sizes, rejects duplicates and unknown entries, drains to authenticate the final frame, validates the manifest/audio hashes and timeline, then restores validated logical records in a guarded database transaction. Staged audio is locally sealed. On failure, owned uncommitted staged files are removed; committed originals survive post-commit cancellation. Restore resets Drive consent, scheduling and local app-lock state and shows reconnection guidance."
+    },
+    {
+      "area": "Concurrent writer and account guards",
+      "evidence": [
+        "PortableBackup.kt:117",
+        "PortableBackup.kt:180",
+        "DriveFiles.kt:131-139",
+        "VaultRepository.kt:201"
+      ],
+      "behavior": "Expected wallet fingerprint is checked during restore; Drive restore carries reviewed privacy/account context and a fingerprint captured when the copy is selected, before download. Do not lose these guards while adding preview. Current local restore samples its default fingerprint after SAF selection when restore starts."
+    },
+    {
+      "area": "Safe feedback",
+      "evidence": [
+        "BackupUnlockFailure.kt",
+        "GoogleAuthorizationError.kt:107-123",
+        "VaultModel.kt:22-47"
+      ],
+      "behavior": "BadPadding/AEAD failures are mapped to a localized safe check-secret-and-file message, with no raw exception or assertion that authentication failure uniquely means wrong secret. Structural damage has separate safe messages. Cancellation is rethrown; generic execute clears busy in finally."
+    },
+    {
+      "area": "SAF and copy lifetime",
+      "evidence": [
+        "MainActivity.kt:82-108",
+        "MainActivity.kt:225-226"
+      ],
+      "behavior": "CreateDocument and OpenDocument use bounded private encrypted archive files, not broad storage access. Private files are deleted after copy or failure. Missing Activity callback after recreation has explicit interrupted feedback. Launching a picker or completing archive creation does not prove the provider saved a complete copy."
+    },
+    {
+      "area": "Native reuse",
+      "evidence": [
+        "Ui.kt:95",
+        "Ui.kt:207-275",
+        "DesignSystem.kt:42-61",
+        "IntegrationPages.kt:33-145"
+      ],
+      "behavior": "Reuse localized Field, SurfaceCard, Notice, MenuRow, HelpDetails, SectionLabel, readable buttons, DialogHeading and scrollable VaultDialog. Reuse displayDateTime and existing EN/AR strings, theme, compact navigation, focus and busy/error plumbing. Do not add a parallel settings page or new dependency."
+    }
+  ],
+  "sourceProvenGaps": [
+    {
+      "id": "F21-G1",
+      "criterion": "Clear contents, date and size",
+      "source": "IntegrationPages.kt:77,104-118; DriveBackup.kt:68,107-111; PortableBackup.kt:75-196",
+      "finding": "Drive rows expose only the filename. DriveCopy carries createdAt, verified and optional snapshotAt but no size/counts, and the local flow has no inspect-only result. The encrypted data and audio manifest contain useful authenticated fields, but the UI never presents an authenticated selected-archive review before replacement.",
+      "direction": "Share the existing complete validators in a bounded preparation stage that returns only validated summary fields and an owned opaque staged handle. Show snapshot date, supported schema/format, record/account counts, actual encrypted bytes and included/absent evidence. Say Unknown or Not provided for fields the authenticated archive lacks. Filename and provider-created time remain labelled source metadata, never authentication proof.",
+      "qualification": "Do not compute trusted contents from an unauthenticated header or ZIP prefix. Full terminal-frame authentication, logical validation and evidence checks must finish before presenting validated content."
+    },
+    {
+      "id": "F21-G2",
+      "criterion": "Impact and final replacement consent",
+      "source": "IntegrationPages.kt:110-115; PortableBackup.kt:117,177-185; VaultRepository.kt:260-265",
+      "finding": "Local replacement consent occurs before file selection; the picker callback immediately invokes restore. Drive consent is generic and offers no validated contents review. Both advise saving a copy, but no destination safety snapshot is created automatically. Current domain guards are valuable; the missing part is a specific, informed final decision.",
+      "direction": "Choose copy, unlock and validate, show its actual contents and current replacement impact, then offer explicit Replace and Cancel. Capture the destination identity at the review boundary and recheck it at commit. Preserve a recoverable current snapshot before replacement as required by the PDF, with explicit scope and owned retention; fail closed if the promised safety copy cannot be made. Never silently merge.",
+      "qualification": "A staged preview must remain bound to the exact private file and wallet identity. Re-picking, changing the secret or any destination write invalidates review. The original 09d wallet is not an execution target."
+    },
+    {
+      "id": "F21-G3",
+      "criterion": "Separate secret setup from file selection",
+      "source": "IntegrationPages.kt:36,43,84-86; GoogleAuthorizationError.kt:15; DeviceSecrets.kt",
+      "finding": "The page has one remembered masked secret field and a 12-character check. It gives a keep-your-secret reminder, but no explicit save-and-verify setup or lost-secret path. The same input gates both local and Drive selection.",
+      "direction": "Keep create/recovery-secret setup separate from selecting an existing file. For creation, explain/save/confirm the secret before output selection; for recovery, choose a copy then enter its secret and validate. Explain that changing this input does not rewrite previous backups and that losing both secret and accessible old device can make recovery impossible. Do not disclose an existing stored schedule secret.",
+      "qualification": "No escrow or guaranteed recovery claim. CharArray wiping in domain code does not erase remembered immutable UI Strings or all JVM copies."
+    },
+    {
+      "id": "F21-G4",
+      "criterion": "Accessible retry and Cancel during long local work",
+      "source": "IntegrationPages.kt:80-82,109-115; VaultModel.kt:22-47; PortableBackup.kt:180-192",
+      "finding": "Visible Cancel backup is owned by the Drive startBackup job. Local archive creation and restore run through generic execute and have no corresponding visible owned cancellation/retry state. Generic busy/error handling alone does not describe inspection versus replacement or terminal success.",
+      "direction": "Use one small owned operation state for the changed local prepare/copy/replace journey, with truthful phases and retry/Cancel. Cancel before commit retires only owned temporary artifacts. Once atomic replacement commits, show the committed result even if coroutine cancellation arrives afterward; do not promise rollback or unchanged data.",
+      "qualification": "The existing synthetic Drive cancellation tests prove presentation/control patterns only. No local provider or restore cancellation result is accepted by this preparation."
+    },
+    {
+      "id": "F21-G5",
+      "criterion": "Honest saved-copy metadata",
+      "source": "MainActivity.kt:82-88; IntegrationPages.kt:69,77; DriveFiles.kt:125",
+      "finding": "Local SAF copying reports errors but supplies no explicit completion receipt with actual encrypted bytes and a truthful saved time. Drive Last backup renders a raw stored string; that field is snapshotAt, not necessarily upload completion. Upload success has remote verification behind it; local picker launch does not.",
+      "direction": "Return a bounded copy result after the provider stream has closed successfully. Distinguish snapshot date, save completion and actual file bytes. Label a local copy Saved only to the degree the provider callback establishes it; do not call it remotely verified or recovery-tested. Show provider readback validation only if separately implemented and measured. Format known instants through existing localization.",
+      "qualification": "A provider may retain a partial external document after an I/O error. Current private-file deletion is not proof of provider cleanup; never delete an unrelated document by filename."
+    },
+    {
+      "id": "F21-ADJACENT-BKP05",
+      "criterion": "Encryption and recovery copy remains accurate",
+      "source": "FramedBackup.kt; BackupCrypto.kt; PDF page17; canonical BKP-05",
+      "finding": "Current encryption uses AES-GCM with PBKDF2-HMAC-SHA256 at 210000 iterations, fresh salt/nonce material and framed authentication. The PDF proposes a calibrated memory-hard KDF and a fresh wrapped data key; this is an existing queued cryptographic/recovery gate, not a completed property.",
+      "direction": "Describe actual encrypted portable backups without claiming memory-hard derivation, device-independent runtime proof, a security audit or completed calibration. Keep any KDF/key-envelope migration, parameter measurement and legacy compatibility in separately reviewed BKP-05 scope. No crypto redesign or dependency is needed merely to improve F21 hierarchy.",
+      "qualification": "Source inspection is not a cryptographic security certification or a cost/latency measurement."
+    }
+  ],
+  "smallestCompleteImplementation": [
+    "Reconcile the F21 owner and current frozen build. Capture the existing journey and error/empty states on an admitted synthetic target. Keep canonical BKP gates independent.",
+    "Refactor the existing portable validation/staging path only as far as needed to prepare an authenticated summary and owned staged handle, then commit with the existing validation, privacy and wallet guards. Do not add a second parser or weaken authentication for faster preview.",
+    "Refine BackupPage in place: secret setup/recovery guidance, local/Drive copy selection, validated contents/impact review, explicit Replace/Cancel, progress and terminal result. Reuse current components and localization. Expose details through existing disclosure.",
+    "Return real SAF copy completion information and format snapshot/save dates truthfully. Keep schema, count, byte-size and audio inclusion provenance explicit. Preserve existing Drive verification/retention behavior without extending scheduling scope.",
+    "Verify pure validation and small state transitions first, then owned isolated database/provider fixtures and only afterward admitted native EN/AR, light/dark, 100%/200%, TalkBack, keyboard and failure/retry/Cancel journeys. Compare original frames and full raw state. Record only this UX scope; do not close fresh-device, large recovery, physical or cryptographic gates."
+  ],
+  "notRequired": [
+    "No new backup format, merge/sync engine, cloud provider, service, database framework or dependency for UX-F21.",
+    "Do not reset keys, signing identity, package, wallet or destination state to simplify recovery.",
+    "Do not introduce a separate QA or diagnostic UI or expose crypto internals in the primary recovery decision.",
+    "Do not relabel queued BKP-04/BKP-05 or scoped BKP-03A history as current UX acceptance."
+  ],
+  "requiredJourneyStates": [
+    {
+      "state": "Create a copy",
+      "behavior": "Explain included logical records and icons/transcripts; audio remains an explicit choice. Show a clearly labelled size estimate only if one is measured. Save and verify the recovery secret, then select the output. Generation, writing, completion, cancellation and failure are distinct."
+    },
+    {
+      "state": "Select and unlock",
+      "behavior": "Select a local or reviewed Drive copy using existing integration boundaries. Treat name, date and provider metadata as untrusted context. Enter the secret separately; bounded validation completes before trusted contents are shown. No restore write occurs merely by selecting the file."
+    },
+    {
+      "state": "Review replacement",
+      "behavior": "Show authenticated snapshot date/schema/counts and evidence inclusion, actual encrypted bytes, current destination impact and what resets after recovery. State Replace, not Merge. Provide a usable way to preserve the current data and a final Replace/Cancel decision tied to this exact staged copy and wallet identity."
+    },
+    {
+      "state": "Wrong secret or damaged copy",
+      "behavior": "Offer retry secret, choose another copy and Cancel. Authentication failure can mean a wrong secret or changed ciphertext; do not promise reliable distinction or expose private causes. Structural format/schema/count/refusal feedback is safe and localized. Verify the whole destination stayed exact on refusal."
+    },
+    {
+      "state": "Committed recovery",
+      "behavior": "Show actual replacement completion, included/absent evidence and necessary Drive, schedule and local-lock reconnection. Do not label a completed commit Cancelled with unchanged data. Cold persistence, playback and a new device need their own tests."
+    },
+    {
+      "state": "Interrupted or provider failure",
+      "behavior": "Retain actionable truthful status, permit safe retry and retire only authenticated owned staging. A partial provider document may remain; explain the failed copy without claiming it is complete, verified or deleted."
+    }
+  ],
+  "securityRequirements": [
+    {
+      "id": "F21-S1",
+      "boundary": "Owner secret and old device key",
+      "requirement": "The recovery secret is user-owned and independent of the source phone key. Never read, log or export a live recovery secret or device key for QA. Never reset the app Keystore alias. Do not confuse the locally wrapped scheduling secret with a recovery escrow or the only means of restoring a file.",
+      "verification": "Use synthetic known secrets on a disposable target; prove refusal and success through domain truth without exposing the secret in public receipts. Independently test a new device with no source keys for the recovery gate."
+    },
+    {
+      "id": "F21-S2",
+      "boundary": "Untrusted input archive",
+      "requirement": "Authenticate the full framed stream including terminal/trailing-byte conditions, apply limits, duplicate/name checks and existing logical/audio validation before trusted preview or replacement. Preserve legacy read compatibility. Preview must not silently deserialize unchecked payloads or use provider paths as internal filenames.",
+      "verification": "Selected isolated corrupt/truncated/reordered/future-schema/wrong-secret cases retain complete raw destination rows and originals. Check stale preview/file identity and writer changes before commit."
+    },
+    {
+      "id": "F21-S3",
+      "boundary": "Private staging and file ownership",
+      "requirement": "Prefer the existing encrypted private archive and locally sealed audio staging. Temporary decrypted data stays bounded and private; wipe owned buffers where implemented, without promising erasure of immutable Strings. Bind a prepared handle to canonical owned path, exact bytes/identity, validation result and destination context. Cleanup must reject links, replacements and foreign paths.",
+      "verification": "Use fresh UUID-owned context/cache/noBackup resources and explicit created flags. Validate success, refusal, cancellation and interruption paths, preserving unknown or replaced files. Keep recovery markers private; their hashes do not authenticate arbitrary external journals."
+    },
+    {
+      "id": "F21-S4",
+      "boundary": "Replacement and concurrent writes",
+      "requirement": "Preserve expected-fingerprint, account/privacy, active capture/processing and transactional guards. A prepared review must not overwrite intervening writes. Offer a genuine recoverable pre-replacement destination snapshot as promised, and distinguish pre-commit cancellation from committed outcome.",
+      "verification": "On an isolated DB compare full original or fully restored state at each admitted boundary, including audio and documents; no hybrid. Post-commit cancellation must leave committed audio valid. No original09d destructive trial."
+    },
+    {
+      "id": "F21-S5",
+      "boundary": "SAF/provider copy",
+      "requirement": "Use document contracts and bounded streams, no broad files permission. Capture a completion result only after close; show actual copy bytes and truthful date provenance. Private-cache deletion does not retire an external provider document. Any cleanup requires an explicitly owned fixture URI and measured provider outcome.",
+      "verification": "Use a dedicated private test provider or disposable owned DocumentsUI location with synthetic archives. Record selected URI ownership privately, partial-write behavior, cancellation and cleanup proof. Do not browse/delete owner documents or reuse fixed production names."
+    },
+    {
+      "id": "F21-S6",
+      "boundary": "Diagnostics and preimages",
+      "requirement": "Public JSON receipts may contain hashes, counts and sanitized classifications. Actual wallet rows, secret-file base64, key material, PCM, tokens and private restore-stage payloads remain in authenticated private checkpoints outside Git. Private preimages need durable write/readback before setup mutates anything.",
+      "verification": "Review Rule, Before, method, async work and After as one lifecycle. Retire the checkpoint only after exact restoration is independently verified; preserve it privately on failure. Do not stop a mutating test batch to obtain a report."
+    },
+    {
+      "id": "F21-S7",
+      "boundary": "Metadata and accessibility",
+      "requirement": "Snapshot date, provider date, save completion, encrypted size, estimated size, authenticated contents and remote verification are distinct facts. Unknown fields stay unknown. All impact, error, progress and Cancel controls remain reachable in RTL, enlarged text and assistive navigation.",
+      "verification": "Check original screenshots, native semantics and actual TalkBack/keyboard operation in the declared matrix, with privacy restored. Protected black screenshots prove redaction only, not readable UI."
+    }
+  ],
+  "existingTestsAndFixtures": [
+    {
+      "test": "FramedBackupTest",
+      "reviewedLifecycle": "Complete pure test source, three cases; no Android fixture.",
+      "reuse": "Frame boundary/empty/multiple blocks, wrong password, truncation, modified ciphertext, trailing data and frame order/header cases.",
+      "limits": "Source inspected only; not executed. It does not prove UI, provider storage, calibration, full logical restore or fresh-device recovery."
+    },
+    {
+      "test": "BackupUnlockFailureTest",
+      "reviewedLifecycle": "Complete pure test source, including wrapped AEAD causes, safe EN/AR feedback and bounded cause traversal.",
+      "reuse": "Preserve generic authentication refusal, non-authentication IO/validation distinction and no secret-bearing cause text.",
+      "limits": "Source only; no runtime refusal or original wallet comparison in this preparation."
+    },
+    {
+      "test": "PortableFeaturesTest selected restore cases",
+      "reviewedLifecycle": "Read Before lines34-51, After line52, audio helper53-58 and selected methods120-131,155-189,413-426. Random SQLCipher database/key and seeded synthetic data; After closes/deletes owned DB and tracked files/session directories.",
+      "reuse": "Original image/audio preservation, damaged archive refusal, post-commit cancellation keeping committed originals, safe wrong-secret refusal with CharArray wiping, transcript-only honest no-audio state, and already-cancelled operations wiping their secret.",
+      "limits": "The private DB does not isolate every resource. Audio helper uses actual app noBackup voice paths and DeviceSecrets with the fixed app Keystore alias. Finally cleanup is not a durable force-stop checkpoint. Must scope context/files and check alias ownership before use, keep synthetic contents and exact created/absent resources, and never run against original09d. Fresh test DB/key in the same app is not a new-device proof."
+    },
+    {
+      "test": "BackupFixturePreimage plus BackupControlsTest selected cases",
+      "reviewedLifecycle": "Read all146 lines of the preimage rule, outer order0 Rule, Compose order1 Rule, Before28-33 and After34-37, plus selected cases71-203 and232-415. Rule captures before Before can seed/rewrite settings, preserves primary failure and calls guarded recovery after the complete inner lifecycle.",
+      "reuse": "Private AtomicFile journal with readback/hash, exact payload/updatedAt/absence of owned setting rows, private backup-secret base/.bak/.new bytes, raw finance hash, unrelated-document guards and registered owned WorkManager jobs. Selected UI cases cover saved-restore guidance in four modes, pending-copy confirmation Cancel, synthetic in-memory job cancellation after recreation and truthful Stopping until blocked work exits.",
+      "limits": "This is a qualified pattern, not blanket admission. Some selected cases deliberately alter the real wrapped recovery secret or enqueue REPLACE scheduling jobs. The journal contains sensitive base64 secret bytes and must never be exported. Guard refuses changed unrelated data rather than overwriting it. Finished WorkManager history can be pruned by REPLACE, so a separate scheduler DB or full admitted scheduler preimage is needed if exact history is an oracle. No full finance/audio/provider rollback or OS/permission/window restoration is supplied by this rule. Use copied in-memory states or disposable private contexts first; no current invocation."
+    },
+    {
+      "test": "RestoreStagingPhase",
+      "reviewedLifecycle": "Complete163-line source. Explicit labelled prepare, external owned-process stop, new-process verification and cleanup; not a whole-class test. Commit phase redirects cache/noBackup to an owned root and uses a separate DB. Cache-startup phase uses actual app cache.",
+      "reuse": "Before/after commit boundary, retained ready/PID marker, committed audio survival, authenticated cleanup of recognized owned staging and preservation of unknown cache files.",
+      "limits": "Host force-stop is destructive to an active reader; no invocation here. Context redirection still uses the fixed DeviceSecrets alias. Cache phase can interact with startup recovery in real cache. Plain writeText readiness/oracle files do not by themselves prove fsync durability or power-loss recovery. Need an admitted disposable process, exact owned paths, durable external checkpoints and failure retention."
+    },
+    {
+      "test": "BackupStartupPhase",
+      "reviewedLifecycle": "Complete80-line source; actual app repository, three settings preimages, readiness marker and ordered new-process repair/verification.",
+      "reuse": "Startup repair and exact setting-row restoration for a known interrupted scheduled state.",
+      "limits": "Mutates real scheduling settings and requires a process stop; cannot run while reader owns original target. Preimage writeText is not a durable fsync/readback proof. No full wallet/provider/OS recovery. Do not run phases unordered or reuse labels."
+    },
+    {
+      "test": "DeviceSecretRecoveryTest",
+      "reviewedLifecycle": "Complete116-line source. UUID ContextWrapper redirects noBackup and verifies real repo fingerprint before/after; finally deletes only owned root.",
+      "reuse": "AtomicFile secret recovery, corrupt/missing base, backup preservation and concurrent reads/writes in private files.",
+      "limits": "Uses the fixed app Keystore alias despite directory isolation. It is not a fresh independent Keystore test. Never delete or regenerate an existing owner alias; use an isolated disposable package/device or prove safe ownership and preserve it. Source inspection only."
+    },
+    {
+      "test": "BKP-03A historical fresh recovery",
+      "reviewedLifecycle": "Canonical recorded scope only; this preparation does not revalidate historical APKs or protected screenshots.",
+      "reuse": "Retain the exact development22 offline API36 x86/4KB, EN/dark/font1 subset and its known record/64000-byte PCM result as historical evidence.",
+      "limits": "No current UX acceptance. Playback, full fingerprint, Drive, positive lock/schedule reset and broad custom-image metadata remain open under parent BKP-03. Three protected frames were not content-reviewed. Independent fresh-device and large recovery gates cannot inherit a source-only review."
+    }
+  ],
+  "original09dAdmissionAndRestoration": {
+    "current": "No device query or action. Root owns the active reader, installed build and pins10. This document grants no backup, restore, provider, process-stop or native fixture admission.",
+    "originalReference": {
+      "path": "docs/evidence/compact-native/f03-gui-before07-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "bytes": 7165,
+      "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+      "scope": "Historical 34 accounts, two entries, four postings and fourteen documents; not queried live."
+    },
+    "futureBoundaries": [
+      "After owner release and explicit target admission, original09d may support read-only navigation and pure copied presentation with callbacks that do not invoke repository writes, secret storage, WorkManager, provider contracts or backup/restore. Initial Activity/startup itself can repair state, so independently guard full raw wallet and OS before/after.",
+      "Do not enter a live owner secret, toggle backupAudio/scheduling/privacy, launch real export/restore or file selection, call create/restore merely to provoke an error, or use wrong-secret attempts on the preserved target for screenshots. Those operations can create private artifacts, change state or leave provider documents even if finances do not change.",
+      "First run functional export/inspection/restore on a random private DB plus a fully scoped disposable context/provider, or a separate disposable synthetic device. Prove DB/key/cache/noBackup/WorkManager and Keystore alias boundaries individually. ContextWrapper directory isolation does not create a separate Android Keystore namespace.",
+      "Before any admitted fixture setup, durably capture private exact raw accounts, entries, posting IDs, document IDs/kinds/payloads/updatedAt/absence, device consent/scheduler rows and work history where required; original ciphertext and paths; secret base/.bak/.new and key presence; pending cache/staging identities; permission markers, Android flags, secure-window/automation state, theme/language/font and full OS settings. Record readback before writes, not only inner-test finally.",
+      "Portable export/restore is not an exact rollback mechanism: restoreJson regenerates posting IDs, writes a new restore epoch and resets Drive, backup and app lock. Resealing PCM also changes ciphertext. A compensating financial entry or equal balances do not establish the original raw state.",
+      "Never copy a live SQLite main file ignoring its WAL, expose database/recovery keys, or export private preimage journals into public evidence. If a private safety snapshot is required, use an approved consistent mechanism and prove recoverability on the isolated target first. Keep content/secret truth private and only sanitized receipts public.",
+      "For provider tests, use an explicitly owned fixture URI/location and fresh output name. Preserve provider identity and permission state privately. Verify close/readback/partial failure and retirement where supported. Never delete by matching a backup filename or enumerate and prune owner documents. Only cleanup resources whose creation and continued identity are proven.",
+      "A force-stop or cancellation can skip finally and race another test. Wait for bounded ownership and durability acknowledgements, stop only the owned disposable target, retain the primary failure and private checkpoints, then inspect before recovery. Do not interrupt a mutating batch simply to report progress.",
+      "Quiesce only owned jobs before recovery. Restore exact rows, file bytes and absence; compare all raw finances, unrelated documents, secret-file identities, cache/staging and scheduler state. Restore OS/window/permission flags and appearance. Preserve failed checkpoints rather than forcing a green result. Keep provider, acoustic/playback, independent-device and large-data claims separate."
+    ]
+  },
+  "verificationPlan": [
+    "Current preparation: bind all279 source08 and297 integration10 paths, read canonical/PDF anchors and immediate twelve worktree registers; validate this JSON and exact anchors before/after writing. No test/build/device/provider command.",
+    "Future pure checks: reuse framed/legacy and safe-error tests; add only meaningful preview/commit identity, missing metadata, stale wallet/file, complete authentication before preview, and committed-versus-cancelled outcome cases required by the change.",
+    "Future domain checks: isolated context/private DB validates real create, prepare, Cancel/refusal and final replacement with exact raw rows, custom images and PCM/timeline. Use full lifecycle preimages and specific owned cleanup. Wrong secret, corruption, truncation, unsupported schema, duplicate/ref/balance errors, storage failure and concurrent writes cannot change destination.",
+    "Future provider checks: an owned synthetic provider/URI exercises SAF cancellation, interrupted callback recreation, partial write/read, stream-close completion and actual bytes. Claims about remote verification require the existing Drive verification path and separate authorization; no Google credentials requested in chat.",
+    "Future native UX: capture primary/empty/error/inspection/replacement/terminal states on the admitted finished build in EN/AR, light/dark, 100%/200%, actual TalkBack traversal, keyboard/IME and focus restoration. Verify complete visible captions and actionable retry/Cancel, not semantics-only strings or protected black frames.",
+    "Future acceptance: compare original before/after frames, native hierarchy, actual journey commands/results and full raw wallet/OS snapshots, bind exact source/install/test/controller identities, and record pass/fail/blocked separately. UX acceptance does not close BKP-04/BKP-05, independent-device, large recovery, playback or cryptographic gates."
+  ],
+  "unverifiedNotSourceMissing": [
+    "No current backup generation, authenticated preview, provider save/readback, restore, cancellation, cold persistence or new-device recovery was performed.",
+    "No current screenshot, TalkBack, keyboard, RTL, theme or 200% visual acceptance. No provider/Google/large-data/runtime crypto measurement.",
+    "Canonical historical test scopes are retained without recertifying them. Source-present validation and fixture intentions are not execution results.",
+    "Unknown owner/activity cannot be ruled out by twelve queued local tracker rows. Root must reconcile actual ownership before source changes or target admission."
+  ],
+  "verification": {
+    "preparationOnly": true,
+    "verifiedAtUtc": "2026-10-29T08:20:21.035685+00:00",
+    "source08Inputs": 279,
+    "integration10Inputs": 297,
+    "allPhysicalHashesMatchedAtStartBeforeWriteAndAfterWrite": true,
+    "sourceAnchorsResolved": 156,
+    "specificFilesHashed": 25,
+    "approvedPDFPagesRead": [
+      4,
+      16,
+      17,
+      18,
+      19
+    ],
+    "pdfReadMethod": "Complete relevant pages extracted with pypdf; selected headings/anchors independently checked against normalized text. No layout acceptance.",
+    "ownershipRegistersRead": 12,
+    "canonicalF21Unchanged": true,
+    "historical09dReferenceBytesAndHashVerified": true,
+    "testsRun": 0,
+    "buildsRun": 0,
+    "deviceActions": 0,
+    "serviceActions": 0,
+    "providerActions": 0,
+    "backupOperations": 0,
+    "restoreOperations": 0,
+    "gitActions": 0,
+    "chatActions": 0,
+    "ticketAcceptances": 0,
+    "limits": "Source and design preparation only. Actual installed build/active reader identity is parent-reported, not queried here. No runtime, visual, accessibility, provider, fresh-device, acoustic/playback, large-data, crypto cost or recovery acceptance."
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "scope": "Offline independent review of prepared F03 GUI06 controller before live invocation. Only this review JSON was written; no controller, device, build, source, Git or chat action was performed.",
+  "result": "Changes required before live invocation. Three controller defects found; no runtime acceptance claimed.",
+  "reviewedController": {
+    "path": "D:/_Personal_Apps/SaldoVault/artifacts/compact-f03-gui06.py",
+    "sha256": "d0f4ac9ade15e67e2999f3c2d4fa0b8fdbf8bd6de96588b87346d103df5246e3",
+    "archive": "f03-gui-driver06.py.txt",
+    "archiveByteEquality": true,
+    "helper": "D:/_Personal_Apps/SaldoVault/artifacts/compact-f03-native03.py",
+    "helperSha256": "47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6"
+  },
+  "findings": [
+    {
+      "id": "GUI06-R1",
+      "priority": "P1",
+      "title": "Selected Accounts route cannot pass target lookup",
+      "lines": [62, 72, 111, 144],
+      "cause": "target() demands exactly one text/content-description leaf before considering ancestors, then accepts only clickable=true ancestors. The retained Accounts hierarchy has two Accounts leaves: toolbar title and navigation label. Its selected navigation ancestor is selected=true but clickable=false. The helper therefore fails first on duplicate leaves, and would still fail if only non-clickable headings were filtered out.",
+      "evidence": {
+        "original": "f15-gui13/accounts.xml",
+        "sha256": "a0f29d0d40d78729ecc6ca45c7a5177780ebf2c90ef45bba6588a038d14f1acd",
+        "isolatedActualHelperResult": "AssertionError(('Accounts', 2))",
+        "headingLeafBounds": "[21,53][126,85]",
+        "navigationLeafBounds": "[270,1125][405,1144]",
+        "selectedNavigationAncestor": {
+          "bounds": "[270,1063][405,1168]",
+          "enabled": "true",
+          "selected": "true",
+          "clickable": "false"
+        },
+        "unselectedEntryControl": "The same isolated helper accepts the unselected Accounts entry in f15-gui13/start.xml, with clickable=true and selected=false at [270,1063][405,1168].",
+        "currentSourceConsistency": "Ui.kt:145 still creates the Accounts page title and Ui.kt:159 still creates WalletNavigation for the Accounts route. No live/current native hierarchy was queried."
+      },
+      "impact": "The controller cannot finish its post-entry selected-route check on the established native representation, and cannot verify the returned selected route. If it starts already on Accounts, its initial lookup also fails.",
+      "minimalCorrection": "Separate the clickable entry-action lookup from selected-route verification. For selected Accounts, choose the unique enabled selected=true ancestor of an Accounts label in the observed bottom-navigation region, with its viewport/minimum bounds checks. For an action, choose and deduplicate valid enabled clickable ancestors before asserting uniqueness. Accept the already-selected starting route without pretending its selected node is clickable.",
+      "verificationNeeded": "Offline checks against retained Records and Accounts XML must accept the entry and selected-route shapes, reject heading-only/ambiguous navigation candidates, and retain strict geometry checks. Fresh live trees remain necessary for current runtime acceptance."
+    },
+    {
+      "id": "GUI06-R2",
+      "priority": "P1",
+      "title": "Timeout can leave Maestro active before final wallet instrumentation",
+      "lines": [118, 139, 152],
+      "cause": "Both bounded subprocess.run calls invoke maestro.bat. The installed batch launcher executes java.exe as its child. The installed Python timeout path calls process.kill(), whose Windows implementation calls TerminateProcess on that one process handle, with no descendant cleanup. Finally calls m.wallet before checking idle. A timed-out launcher can therefore leave its Java child or Maestro listener active while wallet instrumentation is attempted.",
+      "evidence": {
+        "installedLauncher": "C:/Users/User/.maestro/bin/maestro.bat",
+        "launcherShape": "The :execute section invokes JAVA_EXE with maestro.cli.AppKt; it does not exec-replace the batch host.",
+        "installedPythonInspection": "inspect.getsource(subprocess.run) contains the TimeoutExpired/process.kill path; inspect.getsource(subprocess.Popen.kill) contains _winapi.TerminateProcess(self._handle, 1).",
+        "finallyOrder": "[('wallet', lambda: m.wallet('f03-gui-after06')), ('idle', idle)]",
+        "helperBehavior": "m.wallet calls m.run, whose am instrument subprocess.run has no outer timeout."
+      },
+      "impact": "A nominal 120/300-second GUI timeout does not establish released host7001/device ownership; final readback can overlap a lingering GUI driver or remain blocked, and peer release must not be reported.",
+      "minimalCorrection": "Before final wallet instrumentation, require a successful fresh idle check. If any Maestro process/listener remains, skip final wallet capture and record it as unverified with no acceptance. Preserve the original timeout and available captured stdout/stderr. Root can subsequently recover only its identified owned process and then perform a separately recorded guarded readback; do not add a global process-kill helper.",
+      "verificationNeeded": "Mock a GUI timeout with idle refusing, require no wallet instrumentation call, retain the primary timeout and diagnostic outputs, and produce a failed/unverified postflight receipt. Also exercise the idle-released final-readback path. No timeout or recovery was exercised live by this reviewer."
+    },
+    {
+      "id": "GUI06-R3",
+      "priority": "P2",
+      "title": "Missing before-wallet file masks the primary failure",
+      "lines": [162, 163],
+      "cause": "The final byte comparison checks only whether after-wallet exists. If initial wallet instrumentation fails before writing the host before-wallet JSON and final capture succeeds, read_bytes on the absent before-wallet raises outside the cleanup guards. The postflight store is not reached.",
+      "evidence": {
+        "isolatedActualComparison": "Executed only the AST assignment at line162 with an in-memory fake path: after exists, before read raises FileNotFoundError.",
+        "primaryFailure": "RuntimeError(before-wallet failed)",
+        "escapingFailure": "FileNotFoundError('f03-gui-before06-wallet.json')",
+        "postflightReached": false
+      },
+      "impact": "The secondary finally exception replaces the original failure and loses the postflight evidence precisely when the before-wallet gate fails.",
+      "minimalCorrection": "Guard both file existence and both reads, record comparison failure as cleanup evidence, and protect postflight receipt writing so a secondary storage failure is attached to the original exception rather than replacing it. Keep absent before/after evidence unverified; do not synthesize wallet equality.",
+      "verificationNeeded": "An offline mocked initial-wallet failure followed by successful final capture must preserve the original exception and a postflight receipt with wallet equality false/unverified. Also cover a receipt-write failure without masking the original exception."
+    }
+  ],
+  "offlineChecks": {
+    "syntax": "ast.parse passed for the exact reviewed controller bytes; the controller was not imported or invoked.",
+    "bounds": "Isolated bounds function: one expected native target accepted and four malformed/out-of-viewport/undersized cases refused.",
+    "windowShape": "All three current focus/focused app/hidden IME predicates pass against retained f15-gui13/start-window-full.txt, sha25647c737a54b6e8688e5692b85f3c27db39aa5b8eede8ee1f12505c42cfcbe8c22. This is historical shape compatibility only.",
+    "sourcePins": {
+      "file": "f03-integration-pins06.json",
+      "sha256": "36eb49e559763e8fafc655f572f63baa8bb9adc2d0c1b707eeee7b3dd0e9f9fc",
+      "currentFilesChecked": 292,
+      "uniquePaths": 292,
+      "mismatches": []
+    },
+    "identityContract": "Imported helper explicitly uses adb -P5071 -s127.0.0.1:18711; it verifies CompactEntry AVD, emulator hardware, API36, x86_64, shell UID and debuggable application. Maestro is explicitly directed to host127.0.0.1 port18711, and its pre-tap hierarchy must match the native unique bank and both balance bounds.",
+    "sourceAndInstalledBindingContract": "Helper checks every frozen file and each on-device product/test APK SHA against their corresponding current pin entries before mutation and in final postflight. This reviewer checked local file bytes only, not installed bytes.",
+    "walletContract": "Helper requires the original09d fingerprint, exact original documents and raw accounts/entries/postings IDs and values. Native readback captures all columns ordered byid. Successful before/after byte equality is required; none was generated by this review.",
+    "flow": {
+      "path": ".maestro/compact-rates-readonly.yaml",
+      "sha256": "ff469938183d54040ab56beac73f92c68f7763d1d8f496b70240e79a4671fb28",
+      "taps": ["Accounts", "Rates", "Main currency", "Close"],
+      "systemBack": 1,
+      "screenshots": 4,
+      "launchApp": false,
+      "permissionsResetGrant": false,
+      "financialAction": false,
+      "refresh": false,
+      "currencyOptionActivation": false
+    },
+    "admission": "f03-maestro-window06.json was absent at review time. The controller reads it and requires humanAuthorized plus peerConfirmedIdle before any device query. A fresh explicit peer acknowledgement and idle process/listener admission remain necessary; this review does not grant or assert that window."
+  },
+  "limitations": [
+    "No actual controller invocation, ADB query, screen capture, installed APK check, Maestro invocation, reader interruption or process recovery was performed.",
+    "Historical GUI13 originals and review were inspected for established native/driver shape. Their success does not certify the current combined APK or replacement GUI run.",
+    "No fresh Rates/dialog native geometry, pixels, accessibility, live provider refresh, currency selection, financial write or all21 design acceptance is claimed.",
+    "Source, APKs and the running reader were left untouched. Root owns fixes, a new exact controller archive and live admission after the reader releases the device."
+  ]
+}

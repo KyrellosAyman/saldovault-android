@@ -13,6 +13,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.biometric.BiometricPrompt
@@ -135,9 +137,9 @@ class MainActivity:FragmentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContent { MaterialTheme(colorScheme=vaultColorScheme(darkAppearance),typography=compactTypography(arabicAppearance)) {
             if(opening)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){CircularProgressIndicator();Spacer(Modifier.height(24.dp));Text(trDeviceMessage(arabicAppearance,"Opening your ledger","جارٍ فتح السجل"))}}
-            else if(locked)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){Text("SaldoVault",style=MaterialTheme.typography.headlineLarge);Text(trDeviceMessage(arabicAppearance,"Your private ledger","سجلك المالي الخاص"));Spacer(Modifier.height(24.dp));Button(onClick=::unlock){Text(trDeviceMessage(arabicAppearance,"Unlock","فتح"))};lockError?.let { Text(it) }}}
+            else if(locked)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){Text("SaldoVault",style=MaterialTheme.typography.headlineLarge,modifier=Modifier.semantics { heading() });Text(trDeviceMessage(arabicAppearance,"Your private ledger","سجلك المالي الخاص"));Spacer(Modifier.height(24.dp));Button(onClick=::unlock){Text(trDeviceMessage(arabicAppearance,"Unlock","فتح"))};lockError?.let { Text(it) }}}
             else VaultUi(this)
-            error?.let { message->AlertDialog(onDismissRequest={error=null},title={Text("SaldoVault")},text={Text(when(message) {
+            error?.let { message->AlertDialog(onDismissRequest={error=null},title={Text("SaldoVault",modifier=Modifier.semantics { heading() })},text={Text(when(message) {
                 EXPORT_INTERRUPTED->trDeviceMessage(arabicAppearance,"Export interrupted. Export again.","توقّف التصدير. صدّر الملف من جديد.")
                 IMPORT_INTERRUPTED->trDeviceMessage(arabicAppearance,"Import interrupted. Choose the backup again.","توقّف الاستيراد. اختر النسخة من جديد.")
                 FILE_IMPORT_INTERRUPTED->trDeviceMessage(arabicAppearance,"Import interrupted. Choose the file again.","توقّف الاستيراد. اختر الملف من جديد.")

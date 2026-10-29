@@ -1,0 +1,190 @@
+diff --git a/app/src/androidTest/java/com/saldovault/app/AccessibilityDesignTest.kt b/app/src/androidTest/java/com/saldovault/app/AccessibilityDesignTest.kt
+index 4a22276a..be691d81 100644
+--- a/app/src/androidTest/java/com/saldovault/app/AccessibilityDesignTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/AccessibilityDesignTest.kt
+@@ -501,7 +501,18 @@ class AccessibilityDesignTest {
+         listOf("split-correction","instrument","statement","rename","terms","icon-search","audit-reversal"))
+ 
+     @Test fun inlineTransactionAndPaymentFieldsRemainReachableWithIme()=exerciseEditorDraftCases(
+-        listOf("detail-tags","detail-reverse","payment-correction","timezone"))
++        listOf("detail-tags","detail-reverse","payment-correction","timezone","split-third"))
++
++    private fun nativeAction(node:android.view.accessibility.AccessibilityNodeInfo?,label:String):android.view.accessibility.AccessibilityNodeInfo? {
++            if(node==null)return null
++            if(node.text?.toString()==label) {
++                var action:android.view.accessibility.AccessibilityNodeInfo=node
++                while(!action.isClickable)action=action.parent?:return null
++                return action
++            }
++            for(i in 0 until node.childCount)nativeAction(node.getChild(i),label)?.let { return it }
++            return null
++        }
+ 
+     private fun exerciseEditorDraftCases(kinds:List<String>) {
+         val automation=InstrumentationRegistry.getInstrumentation().uiAutomation
+@@ -519,16 +530,6 @@ class AccessibilityDesignTest {
+         }
+         val records=org.json.JSONArray()
+         var lastObservation=""
+-        fun nativeAction(node:android.view.accessibility.AccessibilityNodeInfo?,label:String):android.view.accessibility.AccessibilityNodeInfo? {
+-            if(node==null)return null
+-            if(node.text?.toString()==label) {
+-                var action:android.view.accessibility.AccessibilityNodeInfo=node
+-                while(!action.isClickable)action=action.parent?:return null
+-                return action
+-            }
+-            for(i in 0 until node.childCount)nativeAction(node.getChild(i),label)?.let { return it }
+-            return null
+-        }
+         try {
+             for(ar in listOf(false,true))for(dark in listOf(true,false))for(kind in kinds) {
+                 var closed=false
+@@ -556,7 +557,7 @@ class AccessibilityDesignTest {
+                                         when(kind) {
+                                             "entry"->EntryEditor(inMemory,model,close=cancel)
+                                             "correction"->EntryEditor(inMemory,model,inMemory.entries.single { it.idempotencyKey=="survey-lunch-v1" },cancel)
+-                                            "split"->SplitEditor(inMemory,model,close=cancel)
++                                            "split","split-third"->SplitEditor(inMemory,model,close=cancel)
+                                             "split-correction"->SplitEditor(inMemory,model,memorySplit,cancel)
+                                             "instrument","statement","rename","terms"->AccountDetails(inMemory,model,"a11y-memory-card",cancel)
+                                             "icon-search"->CategoryEditor(inMemory,model,null,cancel)
+@@ -589,6 +590,7 @@ class AccessibilityDesignTest {
+                     ui.onNode(hasText(if(ar)"الدين الافتتاحي"else"Opening amount owed") and hasSetTextAction()).assertExists()
+                 }
+                 val branch=when(kind) {
++                    "split-third"->if(ar)"إضافة جزء لفئة"else"Add category part"
+                     "detail-tags"->if(ar)"تفاصيل إضافية"else"More details"
+                     "detail-reverse"->if(ar)"عكس القيد"else"Reverse record"
+                     "payment-correction"->if(ar)"تصحيح هذا السداد"else"Correct this payment"
+@@ -601,7 +603,11 @@ class AccessibilityDesignTest {
+                     "audit-reversal"->if(ar)"عكس القيد"else"Reverse record"
+                     else->null
+                 }
+-                branch?.let { ui.onAllNodes(hasText(it) and hasClickAction()).onFirst().performScrollTo().performClick() }
++                branch?.let {
++                    val target=ui.onAllNodes(hasText(it) and hasClickAction()).onFirst()
++                    if(generateSequence(target.fetchSemanticsNode().parent){it.parent}.any { node->node.config.contains(SemanticsActions.ScrollBy) })target.performScrollTo()
++                    target.assertIsDisplayed().performClick()
++                }
+                 val rootTitle=when(kind) {
+                     "detail-tags","detail-reverse"->if(ar)"تفاصيل المعاملة"else"Transaction details"
+                     "payment-correction"->if(ar)"تصحيح السداد الفعلي"else"Correct actual payment"
+@@ -613,7 +619,7 @@ class AccessibilityDesignTest {
+                     "audit-reversal"->if(ar)"عكس هذا القيد؟"else"Reverse this record?"
+                     "entry"->if(ar)"إضافة معاملة"else"Add transaction"
+                     "correction"->if(ar)"تصحيح المعاملة"else"Correct transaction"
+-                    "split"->if(ar)"تقسيم مصروف"else"Split purchase"
++                    "split","split-third"->if(ar)"تقسيم مصروف"else"Split purchase"
+                     "split-correction"->if(ar)"تصحيح مصروف مقسم"else"Correct split purchase"
+                     "account"->if(ar)"حساب جديد"else"New account"
+                     "transfer"->if(ar)"تحويل / سداد بطاقة"else"Transfer / card repayment"
+@@ -635,6 +641,8 @@ class AccessibilityDesignTest {
+                 val closeLabel=when(kind){"terms","detail-tags"->if(ar)"تم"else"Done";"icon-search","timezone"->if(ar)"إغلاق"else"Close";else->if(ar)"إلغاء"else"Cancel"}
+                 val actionLabels=if(kind in listOf("terms","icon-search","detail-tags","timezone"))listOf(closeLabel)else listOf(if(kind=="detail-reverse")if(ar)"تأكيد عكس القيد"else"Confirm reversal"else if(ar)"حفظ"else"Save",closeLabel)
+                 fun actionFrames(labels:List<String>):Pair<List<androidx.compose.ui.semantics.SemanticsNode>,List<android.graphics.Rect?>> {
++                    // Android can retain pre-scroll bounds after Compose has moved the inline action.
++                    check(Build.VERSION.SDK_INT>=34&&automation.clearCache())
+                     val nodes=labels.map { action(it).assertIsEnabled().fetchSemanticsNode() }
+                     val native=labels.map { label->automation.windows.filter { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION&&it.isFocused&&it.title?.toString()==nativeTitle&&it.root?.packageName?.toString()==context.packageName }
+                         .mapNotNull { nativeAction(it.root,label) }.singleOrNull()?.let { android.graphics.Rect().also(it::getBoundsInScreen) } }
+@@ -652,7 +660,7 @@ class AccessibilityDesignTest {
+                         }
+                 if(kind=="entry")ui.onNodeWithText(if(ar)"تفاصيل إضافية"else"More details").performScrollTo().performClick()
+                 val fields=ui.onAllNodes(hasSetTextAction() and activeRoot).fetchSemanticsNodes().map { it.id }
+-                val expected=mapOf("entry" to 4,"correction" to 5,"split" to 5,"account" to 3,"transfer" to 3,"capture" to 1,"category" to 5,"reconcile" to 2,"recurring" to 6,"budgets" to 2,"goals" to 3,"settle" to 4,"transcript" to 2,"split-correction" to 6,"instrument" to 2,"statement" to 4,"rename" to 1,"terms" to 3,"icon-search" to 1,"audit-reversal" to 1,"detail-tags" to 1,"detail-reverse" to 1,"payment-correction" to 1,"timezone" to 1)
++                val expected=mapOf("entry" to 4,"correction" to 5,"split" to 5,"account" to 3,"transfer" to 3,"capture" to 1,"category" to 5,"reconcile" to 2,"recurring" to 6,"budgets" to 2,"goals" to 3,"settle" to 4,"transcript" to 2,"split-correction" to 6,"instrument" to 2,"statement" to 4,"rename" to 1,"terms" to 3,"icon-search" to 1,"audit-reversal" to 1,"detail-tags" to 1,"detail-reverse" to 1,"payment-correction" to 1,"timezone" to 1,"split-third" to 6)
+                 assertEquals("Editable branch coverage for $kind",expected.getValue(kind),fields.size)
+                 for((index,id)in fields.withIndex()) {
+                     val field=ui.onNode(SemanticsMatcher("field $id"){it.id==id})
+@@ -732,6 +740,17 @@ class AccessibilityDesignTest {
+                 ui.runOnIdle { model.diaryEdits.remove("a11y-memory-voice") }
+             }
+         }catch(failure:Throwable) {
++            runCatching {
++                val native=org.json.JSONArray()
++                fun record(node:android.view.accessibility.AccessibilityNodeInfo?,window:CharSequence?) {
++                    if(node==null||native.length()>=1500)return
++                    val bounds=android.graphics.Rect().also(node::getBoundsInScreen)
++                    native.put(org.json.JSONObject().put("window",window).put("text",node.text).put("description",node.contentDescription).put("clickable",node.isClickable).put("enabled",node.isEnabled).put("visible",node.isVisibleToUser).put("bounds",bounds.flattenToString()))
++                    for(index in 0 until node.childCount)record(node.getChild(index),window)
++                }
++                automation.windows.forEach {record(it.root,it.title)}
++                java.io.File(evidenceDir,"editor-failure-native.json").writeText(native.toString(2))
++            }.exceptionOrNull()?.let(failure::addSuppressed)
+             runCatching { capture("editor-failure");java.io.File(evidenceDir,"editor-failure.txt").writeText(ui.onAllNodes(isRoot(),useUnmergedTree=true).printToString(maxDepth=40)) }.exceptionOrNull()?.let(failure::addSuppressed)
+             throw failure
+         }finally {
+@@ -786,18 +805,38 @@ class AccessibilityDesignTest {
+                         }
+                         records.put(org.json.JSONObject().put("page",page).put("arabic",ar).put("theme",theme).put("field",index).put("fontScale",context.resources.configuration.fontScale).put("geometry",observation))
+                     }
++                    val actionLabel=when(page) {
++                        "rules"->if(ar)"تفعيل المصدر"else"Enable sender"
++                        "backup"->if(ar)"تفعيل النسخ المجدول"else"Enable scheduled backup"
++                        "voice"->if(ar)"حفظ مدة الاحتفاظ بالصوت"else"Save audio retention"
++                        "review"->if(ar)"تأكيد المعاملة الفعلية"else"Confirm actual entry"
++                        else->null
++                    }
++                    actionLabel?.let { label->
++                        val target=ui.onNode(hasText(label) and hasClickAction()).performScrollTo().assertIsEnabled()
++                        automation.waitForIdle(500,5000)
++                        ui.waitUntil(10000) {
++                            check(Build.VERSION.SDK_INT>=34&&automation.clearCache())
++                            val node=target.fetchSemanticsNode();val pos=node.positionOnScreen
++                            val keyboard=android.graphics.Rect().also { automation.windows.singleOrNull { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }?.getBoundsInScreen(it) }
++                            val native=automation.windows.filter { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION&&it.isFocused }.mapNotNull {nativeAction(it.root,label)}.singleOrNull()?.let {android.graphics.Rect().also(it::getBoundsInScreen)}
++                            native!=null&&!keyboard.isEmpty&&node.size.height>0&&pos.x>=0&&pos.x+node.size.width<=context.resources.displayMetrics.widthPixels+1&&native.left>=0&&native.right<=context.resources.displayMetrics.widthPixels&&pos.y>=0&&pos.y+node.size.height<=keyboard.top+1&&node.boundsInRoot.width+1>=node.size.width&&node.boundsInRoot.height+1>=node.size.height&&!smallTouch(node.touchBoundsInRoot)&&native.top>=0&&native.bottom<=keyboard.top&&native.height()+1>=48*context.resources.displayMetrics.density&&native.width()+1>=48*context.resources.displayMetrics.density
++                        }
++                        records.put(org.json.JSONObject().put("page",page).put("arabic",ar).put("theme",theme).put("reachableAction",label).put("activated",false))
++                    }
+                     capture("page-ime-$page-$ar-$theme")
+                     assertTrue(automation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK))
+                     ui.waitUntil(10000){automation.windows.none { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+                     automation.waitForIdle(500,5000)
++                    for(tab in listOf("home","stats","accounts","more"))ui.onNodeWithTag("nav-$tab").assertIsDisplayed().assertIsEnabled()
+                 }
+             }
+         }catch(failure:Throwable) {
+             runCatching {capture("page-ime-failure");java.io.File(evidenceDir,"page-ime-failure.txt").writeText(ui.onAllNodes(isRoot(),useUnmergedTree=true).printToString(maxDepth=40))}.exceptionOrNull()?.let(failure::addSuppressed)
+             throw failure
+         }finally {
+-            java.io.File(evidenceDir,"page-ime.json").writeText(records.toString(2))
+             runBlocking {repo.db.withTransaction {repo.dao.deleteDocument(candidate);repo.dao.deleteDocument(source)}}
++            java.io.File(evidenceDir,"page-ime.json").writeText(records.toString(2))
+         }
+     }
+ 
+diff --git a/app/src/main/java/com/saldovault/app/Ui.kt b/app/src/main/java/com/saldovault/app/Ui.kt
+index 04dec8ea..04d600de 100644
+--- a/app/src/main/java/com/saldovault/app/Ui.kt
++++ b/app/src/main/java/com/saldovault/app/Ui.kt
+@@ -141,16 +141,17 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
+             LaunchedEffect(message){message?.let { snackbar.showSnackbar(it,actionLabel=if(ar)"إغلاق"else"Dismiss",duration=SnackbarDuration.Long);model.clearMessage() }}
+             LaunchedEffect(route){model.clearMessage()}
+             LaunchedEffect(dark,ar){activity.updateUiAppearance(dark,ar)}
++            val shortIme=LocalConfiguration.current.screenHeightDp<480&&WindowInsets.ime.getBottom(LocalDensity.current)>0
+             Scaffold(modifier=Modifier.imePadding(),containerColor=colors.background,
+                 snackbarHost={SnackbarHost(snackbar)},
+-                topBar={TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.3f)72.dp else 56.dp,
++                topBar={if(!shortIme)TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.3f)72.dp else 56.dp,
+                     navigationIcon={if(route !in listOf("home","stats","accounts","more"))IconButton(onClick={route=parentRoute}){Icon(Icons.AutoMirrored.Filled.ArrowBack,tr("Back","رجوع"))}},
+                     title={Text(pageTitle,style=MaterialTheme.typography.titleLarge,maxLines=2,overflow=TextOverflow.Ellipsis,modifier=Modifier.semantics { heading() })},
+                     colors=TopAppBarDefaults.topAppBarColors(containerColor=colors.surface),
+                     actions={if(route=="home")IconButton(onClick={editor="entry"}){Icon(Icons.Default.Add,tr("Add entry","إضافة معاملة"),tint=colors.primary)};if(route!="settings")IconButton(onClick={route="settings"}){Icon(Icons.Default.Settings,tr("Settings","الإعدادات"),modifier=Modifier.size(21.dp))}})},
+-                bottomBar={WalletNavigation(if(route in listOf("home","stats","accounts","more"))route else parentRoute){moreReturn=null;route=it}}
++                bottomBar={if(!shortIme)WalletNavigation(if(route in listOf("home","stats","accounts","more"))route else parentRoute){moreReturn=null;route=it}}
+             ) { padding ->
+-                Column(Modifier.padding(padding).fillMaxSize().verticalScroll(if(route=="more")moreScroll else pageScroll).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
++                Column(Modifier.padding(padding).fillMaxSize().verticalScroll(if(route=="more")moreScroll else pageScroll).padding(horizontal=16.dp,vertical=if(shortIme)4.dp else 12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                     if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+                     if(state.userAccounts().isEmpty()&&route in listOf("home","accounts")){Title(tr("Your money, in balance.","أموالك، في توازن."));Text(tr("Create your first account. Your records stay on this device.","أنشئ حسابك الأول. بياناتك تبقى على هذا الجهاز."));Button(onClick={editor="account"}){Text(tr("Create account","إنشاء حساب"))}}
+                     when(route) {
+@@ -209,7 +210,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
+     LaunchedEffect(focused,imeBottom) { if(focused&&imeBottom>0){withFrameNanos { };fieldTarget.bringIntoView()} }
+     LaunchedEffect(error) { if(error!=null){withFrameNanos { };errorTarget.bringIntoView()} }
+     OutlinedTextField(value=value,onValueChange=onChange,label={Text(label)},singleLine=lines==1,minLines=if(imeBottom>0)1 else lines,
+-        maxLines=if(imeBottom>0&&lines>1){if(LocalConfiguration.current.screenHeightDp<480)1 else 3}else Int.MAX_VALUE,
++        maxLines=if(imeBottom>0&&lines>1){if(LocalConfiguration.current.screenHeightDp<480)1 else 2}else Int.MAX_VALUE,
+         modifier=Modifier.fillMaxWidth().bringIntoViewRequester(fieldTarget).onFocusChanged { focused=it.isFocused }.semantics { if(error!=null)this.error(error) },textStyle=if(leftToRight)MaterialTheme.typography.bodyLarge.copy(textDirection=androidx.compose.ui.text.style.TextDirection.Ltr)else MaterialTheme.typography.bodyLarge,shape=RoundedCornerShape(10.dp),isError=error!=null,supportingText=if(error!=null)({Text(error,modifier=Modifier.bringIntoViewRequester(errorTarget).semantics { liveRegion=LiveRegionMode.Polite })})else null,
+         keyboardOptions=KeyboardOptions(
+             keyboardType=when { password->KeyboardType.Password;numeric->KeyboardType.Decimal;else->KeyboardType.Text },

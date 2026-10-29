@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-29T07:15:28.629562+00:00",
+  "scope": "Independent retained reader05 diagnosis and exact06 source-predicate review only. No current reader06 runtime inspected. No source, controller, device, build, Git, tracker or network action.",
+  "newAcceptance": false,
+  "classification": {
+    "failedRun": "reader-f03-rates05-normal",
+    "method": "TalkBackKeyboardPhase#compactRatesRoutesAndCopiedQuotesUseActualTalkBackKeyboardInFourModes",
+    "nativeResult": {
+      "selected": 1,
+      "failures": 1,
+      "elapsedSeconds": 33.837,
+      "stage": "ar-dark-actual-missing",
+      "sequence": 47,
+      "line": 1324,
+      "callerLine": 1348
+    },
+    "observedCause": "Test value lookup excludes stateDescription. The reached focused Main currency button has EGP solely as native stateDescription; named() inspects text/contentDescription/hint in descendants. Consequently named(current(),EGP) is false before activate().",
+    "productClaim": "This retained failure does not establish a product currency-value, picker, keyboard-activation or Close-focus defect. Original pixels show EGP and native value state is exact. Later picker/Close and remaining matrix stages were not executed in failed05.",
+    "notHypothesis": "The exact focused node and failing expression are available; no pointer timing/scroll explanation is needed for this failure."
+  },
+  "nativeObservation": {
+    "focus": {
+      "text": "العملة الرئيسية",
+      "description": "العملة الرئيسية",
+      "class": "android.widget.Button",
+      "enabled": true,
+      "clickable": true,
+      "selected": false,
+      "checkable": false,
+      "visible": true,
+      "checked": false,
+      "stateDescription": "EGP",
+      "bounds": "[21,122][519,190]",
+      "actions": [
+        128,
+        1,
+        16,
+        131072,
+        256,
+        512
+      ],
+      "children": []
+    },
+    "lastFocusRecord": {
+      "stage": "ar-dark-actual-missing",
+      "kind": "reached:العملة الرئيسية",
+      "sequence": 47,
+      "focus": {
+        "text": "العملة الرئيسية",
+        "description": "العملة الرئيسية",
+        "class": "android.widget.Button",
+        "enabled": true,
+        "clickable": true,
+        "selected": false,
+        "checkable": false,
+        "visible": true,
+        "checked": false,
+        "stateDescription": "EGP",
+        "bounds": "[21,122][519,190]",
+        "actions": [
+          128,
+          1,
+          16,
+          131072,
+          256,
+          512
+        ],
+        "children": []
+      },
+      "window": {
+        "stage": "ar-dark-actual-missing",
+        "sequence": 47,
+        "windowId": 434,
+        "nativeFocused": true,
+        "nativeActive": true,
+        "package": "com.saldovault.app",
+        "nativeWindow": "[0,0][540,1200]",
+        "viewport": "[0,32][540,1168]",
+        "bounds": "[21,122][519,190]",
+        "activityFocused": true,
+        "dialogScoped": false,
+        "nativeDialogContentMatches": false,
+        "flagSecure": false,
+        "imeClear": true,
+        "complete": true,
+        "target48dp": false
+      }
+    },
+    "keyboard": {
+      "requests": 47,
+      "strictSequences1To47": true,
+      "lastKeyCode": 22,
+      "lastKey": "DPAD_RIGHT",
+      "acknowledgedThrough": 47,
+      "pendingRequest": null,
+      "forcedStopFallback": false,
+      "meaning": "Controller and sequential native request protocol reach acknowledged47. No new ENTER request after last reached Main currency observation; currencyClose fails its value check before activate."
+    },
+    "nativeEvents": 257,
+    "droppedEvents": 0,
+    "originalsViewed": [
+      "originals/ar-dark-actual-missing.png",
+      "originals/failure.png"
+    ],
+    "visualObservation": "Rates screen in Arabic dark at font1; Main currency row visibly contains EGP. Failure original has green accessibility focus around this row; no currency dialog is open."
+  },
+  "provenance": {
+    "priorProducerSha256": "7d865c11dafbddbbb6d7695b2c1d315d8f6a8edf2e0ec0964c8adc807064d262",
+    "currentProducerSha256": "fd329012fa40dfc401d6abb7ed8f41d5e7461ec5197ddf91353c3cd3e051cfca",
+    "priorProducerMatchesRootDiagnosis": true,
+    "currentProducerMatchesRootDiagnosis": true,
+    "oneExactByteReplacementOnly": true,
+    "changedSourceSet05To06": [
+      "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt"
+    ],
+    "productionSourceUnchanged05To06": true,
+    "all279CurrentSourceAnd292InputsPhysicallyMatch": true
+  },
+  "sourceOracleReview": {
+    "before": "check(named(current(),\"EGP\"))",
+    "after": "check(current()?.stateDescription?.toString()==\"EGP\")",
+    "acceptedAsSmallestScopedCorrection": true,
+    "reason": "Require exact EGP on the actual accessibility-focused node through the platform value-state property already emitted by shared Choice. Avoid broadening named() label matching or accepting EGP from an unrelated descendant/global node.",
+    "choiceSemantics": {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "lines": {
+        "247": "    Surface(shape=RoundedCornerShape(10.dp),color=MaterialTheme.colorScheme.surface,border=if(focused)BorderStroke(2.dp,MaterialTheme.colorScheme.onSurface)else null,modifier=Modifier.fillMaxWidth().onFocusChanged { focused=it.isFocused }.focusRequester(focus).focusProperties { canFocus=true }.clickable(role=Role.Button) { keyboard?.hide();focus.requestFocus();expanded=true }.clearAndSetSemantics {",
+        "248": "        contentDescription=label;stateDescription=displayValue",
+        "249": "        this[SemanticsProperties.Text]=listOf(AnnotatedString(label),AnnotatedString(displayValue))",
+        "514": "    Choice(tr(\"Main currency\",\"العملة الرئيسية\"),s.setting(\"currency\",\"EGP\"),Currency.entries.map { it.name to it.name }){model.setting(\"currency\",it)}"
+      }
+    },
+    "preservedGuards": [
+      "Localized Main currency reach, exact enabled state and clickable role, native focused/active owned app window and current accessibility focus.",
+      "Button class assertion, enabled/clickable ACTION_CLICK availability, target48dp and full native-window/viewport containment, Activity focus, no IME and no secure override.",
+      "OS-routed Enter activation with native ACK/idle wait, explicit focused native currency-dialog label scope.",
+      "All EGP/EUR/USD options read, checked/checkable EGP radio, Close button geometry/action and keyboard activation.",
+      "Strict Main currency accessibility focus restoration after Close, unchanged raw wallet/documents/permissions/offline/audio guards and exact durable restoration.",
+      "No broadened named() predicate, fallback/global lookup, product semantics change or weakened return-focus assertion."
+    ],
+    "unchangedSourceExcerpts": {
+      "named1278": "        fun named(n:AccessibilityNodeInfo?,value:String)=find(n){node->listOf(node.text,node.contentDescription,node.hintText).any { text->text?.toString()?.lineSequence()?.any { it==value }==true }}!=null",
+      "reach1308": "            repeat(40) { val n=requireNotNull(current());if(named(n,value) && (!clickable || n.isClickable)) { check(n.isEnabled==enabled);physical(n,clickable);observe(\"reached:$value\");return };advance() }",
+      "activate1311": "        fun activate() { val n=requireNotNull(current());check(n.isClickable && n.isEnabled);physical(n,true);check(n.actionList.any { it.id==AccessibilityNodeInfo.ACTION_CLICK });alt(KeyEvent.KEYCODE_ENTER);automation.waitForIdle(200,5000) }",
+      "currency1324": "            first();reach(label(\"Main currency\",\"العملة الرئيسية\"));check(current()?.stateDescription?.toString()==\"EGP\");check(find(current()){it.className?.toString()==\"android.widget.Button\"}!=null);activate();dialog=true",
+      "egpRadio1327": "                val n=requireNotNull(current());for(code in listOf(\"EGP\",\"EUR\",\"USD\"))if(named(n,code)){read+=code;if(code==\"EGP\")check(find(n){row->named(row,\"EGP\")&&row.isCheckable&&row.isChecked}!=null)}",
+      "closeReturn1331": "                    waitFor(\"Close did not restore Main currency accessibility focus\"){!named(root(),label(\"Close\",\"إغلاق\")) && current()?.let { it.isClickable && it.isVisibleToUser && named(it,label(\"Main currency\",\"العملة الرئيسية\")) }==true}"
+    },
+    "runtimeLimit": "Source correction accepted for retry preparation only. It does not establish reader06 result, matrix acceptance, complete speech output or picker correctness until actual current native execution is independently qualified."
+  },
+  "failedExportQualification": {
+    "controllerCleanupFailures": 19,
+    "kind": "19 expected later originals were absent because native test stopped at first mode; controller retained non-PNG cat-error payloads as invalid.bin.",
+    "interpretation": "These are retained secondary export failures, not19 independently observed product failures. Do not decode as images, conceal them, invent absent native results or relabel failed05 as passed."
+  },
+  "restoration": {
+    "originalFingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "beforeAfterFingerprintEqual": true,
+    "fullRawWalletEqualsDurablePreimage": true,
+    "rawRowsUnchanged": true,
+    "nativeGuardStatus": "verified_native_guard",
+    "actualForcedStop": false,
+    "osSecureRowsExactIncludingAbsence": true,
+    "fontScaleExact": true,
+    "uidExact": true,
+    "parentRestorationPrimaryFailure": "AssertionError(('Reader failed', 'normal', 1))",
+    "parentCleanupErrors": [],
+    "scope": "Retained native raw preimage/guard and parent OS before/after artifacts compared read-only. No fresh device read or independent repeat wallet instrumentation performed."
+  },
+  "findings": [],
+  "sourceReferences": [
+    {
+      "path": "docs/evidence/compact-native/f03-reader-diagnosis05.json",
+      "sha256": "01e1f3078213a0a04a8f36b58dd7b4b81299bdd4a22f6eeb89945884027b62f9",
+      "bytes": 1410
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-reader-producer05.kt.txt",
+      "sha256": "7d865c11dafbddbbb6d7695b2c1d315d8f6a8edf2e0ec0964c8adc807064d262",
+      "bytes": 147934
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "sha256": "fd329012fa40dfc401d6abb7ed8f41d5e7461ec5197ddf91353c3cd3e051cfca",
+      "bytes": 147958
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+      "bytes": 58049
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-source-pins05.json",
+      "sha256": "f30b0b2b7cdbc0ab5f386e6835abbebdc49470b4d15260c4828a1cba57bc6b07",
+      "bytes": 49373
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-source-pins06.json",
+      "sha256": "b2c51f5adddcabfae9cff88eab62aadd3e8bec83af61cde1855761f27fe6323b",
+      "bytes": 49277
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-integration-pins06.json",
+      "sha256": "36eb49e559763e8fafc655f572f63baa8bb9adc2d0c1b707eeee7b3dd0e9f9fc",
+      "bytes": 51713
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-reader-before05.json",
+      "sha256": "e0677e022c2bbbc7902c6882690e306b710f732e5c95a16969c29a37bacaf608",
+      "bytes": 748
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-reader-restored05.json",
+      "sha256": "d763471307676ff204bfa5aba432d35b106c5239775c65b53f2bade78137cda9",
+      "bytes": 1690
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-rates05-normal/failure.json",
+      "sha256": "0a2e59c2e7b0e28b56ea72d2f401c8efd41626743cafb2a718df6adcb44bb83c",
+      "bytes": 3409
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-rates05-normal/guard.json",
+      "sha256": "c9f361a7ec6a4854cc83c01a03fbfdf6a0c57ba3d3e65bda4137f66be6932a65",
+      "bytes": 12583
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-rates05-normal/preimage.json",
+      "sha256": "4b62e1fa72e01628de7ea31132ba6dc2de4f5e761df8a3015bb21dd1ebc83b7c",
+      "bytes": 13044
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-rates05-normal/focus.json",
+      "sha256": "23a698db66cb61cdcc8d4c693628fde8aab4f88eb6af2a458d7dbfda6dd2ed8e",
+      "bytes": 82377
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-rates05-normal/controller.json",
+      "sha256": "9cd70cda5fcfba76f4a0635dd55049e0b29c5be41316fe8d01be153246689798",
+      "bytes": 2702
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-rates05-normal/keyboard.json",
+      "sha256": "9051e7a415170df714b278825b22904ea39daf76097da7a4148c4b33491590af",
+      "bytes": 6491
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-rates05-normal/events.json",
+      "sha256": "aa28e93f09e71cfe788a2ce6ec2a9940852cff3c198739b765692040866b95c9",
+      "bytes": 273482
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-rates05-normal/instrumentation.txt",
+      "sha256": "677034b4916836fd3c5e92776042f07f5df5e0afae9c2fcb1bcea8bce1b022c7",
+      "bytes": 2239
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-rates05-normal/identity.json",
+      "sha256": "797a452ad452837193dbafb117e14749b802ed8b719b4ecd9f67bd941d31f263",
+      "bytes": 335
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-rates05-normal/font.json",
+      "sha256": "1ff44b30e2653df3306b83e2533f1cee57e24de51a7ce9808caf662cbacbc29c",
+      "bytes": 20
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-rates05-normal/kernel-events.txt",
+      "sha256": "17ce5dae38ccc185e7d98bcbe892862b169f54bb7b490917e4c681dd758982e9",
+      "bytes": 29156
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-rates05-normal/originals/failure.png",
+      "sha256": "342ddc98ac82b9e1303035093346b07ef01cca8189e12c5f585b86d24f82243e",
+      "bytes": 47571
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-rates05-normal/originals/ar-dark-actual-missing.png",
+      "sha256": "8ba9d9ac45a4066d1a272943de941c381dda9720afa3536e8f7debe58c2d5b82",
+      "bytes": 47813
+    }
+  ],
+  "verification": {
+    "exactByteDeltaVerified": true,
+    "rootDiagnosisSupported": true,
+    "testsRun": 0,
+    "builds": 0,
+    "deviceActions": 0,
+    "sourceEdits": 0,
+    "gitActions": 0,
+    "trackerEdits": 0,
+    "networkActions": 0,
+    "currentReader06Result": "Not inspected; no inference made."
+  }
+}

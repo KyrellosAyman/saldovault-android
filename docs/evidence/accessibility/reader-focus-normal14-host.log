@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\scripts\run_talkback_qa.py", line 307, in <module>
+    main()
+  File "D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\scripts\run_talkback_qa.py", line 262, in main
+    raise primary
+  File "D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\scripts\run_talkback_qa.py", line 210, in main
+    raw = adb("exec-out", "run-as", PACKAGE, "cat", "files/qa03-key-request.json", missing_ok=True)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\_Personal_Apps\SaldoVault\worktrees\accessibility-themes-typography\scripts\run_talkback_qa.py", line 27, in adb
+    identity = subprocess.run([str(ADB), "-s", SERIAL, "shell", "getprop", "ro.boot.qemu.avd_name"],
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\subprocess.py", line 548, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\subprocess.py", line 1205, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\subprocess.py", line 1581, in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+subprocess.TimeoutExpired: Command '['C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe', '-s', 'emulator-18660', 'shell', 'getprop', 'ro.boot.qemu.avd_name']' timed out after 15 seconds

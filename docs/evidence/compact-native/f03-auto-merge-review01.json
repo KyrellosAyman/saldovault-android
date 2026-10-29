@@ -1,0 +1,90 @@
+{
+  "kind": "Passive auto-merged production review, not compiled/runtime acceptance",
+  "recordedAtUtc": "2026-10-28T22:22:35.004499+00:00",
+  "comparisons": {
+    "root": "a5cdade95a2af8a2e919d58494ecaaf9230cd7f7",
+    "incoming": "a8f74bb27eacae7546c966fd2276d7a4295c0463"
+  },
+  "files": [
+    {
+      "path": "app\\src\\main\\java\\com\\saldovault\\app\\DesignSystem.kt",
+      "sha256": "67cb9cc9cb0400c669651d489d94403eab944cec03fbb6c91e40b8c0b28b4042",
+      "reviewedVersionStillCurrent": true
+    },
+    {
+      "path": "app\\src\\main\\java\\com\\saldovault\\app\\MainActivity.kt",
+      "sha256": "2d749931288b067c7217d425033837309a59311e5ff688626ab20048c5caba6f",
+      "reviewedVersionStillCurrent": true
+    },
+    {
+      "path": "app\\src\\main\\java\\com\\saldovault\\app\\Editors.kt",
+      "sha256": "2a1ff84016aab58e37857e88d5e139e1a95dfd78881e3ed83e9c68e8e0956ce0",
+      "reviewedVersionStillCurrent": true
+    },
+    {
+      "path": "app\\src\\main\\java\\com\\saldovault\\app\\IntegrationPages.kt",
+      "sha256": "f067202ca635f6ac552034cf615b1a5f69fc7a244e4c79aef738edbc3c64fcf5",
+      "reviewedVersionStillCurrent": true
+    },
+    {
+      "path": "app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultRepository.kt",
+      "sha256": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7",
+      "reviewedVersionStillCurrent": true
+    }
+  ],
+  "findings": [],
+  "preservation": [
+    {
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "lines": [
+        49,
+        51,
+        57
+      ],
+      "result": "Constant physical-chevron source retained together with incoming Modifier/focus-border API. Located MenuRow callers use named icon/value or label-only trailing lambdas; no positional signature mismatch found."
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "lines": [
+        137,
+        153
+      ],
+      "result": "onStart block exactly matches root, retaining stale preference-read protection. Diff from root adds heading semantics only."
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "lines": [
+        94,
+        98,
+        302,
+        305,
+        306
+      ],
+      "result": "CaptureEditor and AuditPage function blocks exactly match root. Autofocus retained; reason clears on selecting a record, and row/confirmation retain account/signed amount/note/full date."
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "lines": [
+        40,
+        53,
+        178,
+        224
+      ],
+      "result": "Relative to incoming, both root hideAmounts validation guards remain. Relative to root, changes are FX selection/publication. Existing ledger/category transactional guards remain."
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "result": "Changes are headings/toggle roles; memory-only recovery secret and callback behavior retained."
+    }
+  ],
+  "functionHashes": {
+    "CaptureEditor": "5bc95a2e56c0278a816167a1169a89566291b8e7697dd32c82e4fcf4b400fc43",
+    "AuditPage": "0298d98e5bce37a7d22f96c43f6950302942db1dec9e0e25bf22cd792fdb8d42"
+  },
+  "mutations": "Only this requested evidence artifact. No production edit was needed; no stage, commit, build or device action.",
+  "limits": [
+    "No scoped P1/P2 findings in these five files only.",
+    "Ui.kt, ReportsPage.kt, F15NativeBaselinePhase.kt and reader/controller conflict resolution excluded from this passive review and reviewed separately.",
+    "Source preservation does not establish compiled or native acceptance."
+  ]
+}

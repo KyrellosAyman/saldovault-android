@@ -31,6 +31,12 @@ METHODS = {
     "compact": "compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
     "compact-privacy": "compactPrivacyControlsUseActualTalkBackKeyboardInFourModes",
     "compact-rates": "compactRatesRoutesAndCopiedQuotesUseActualTalkBackKeyboardInFourModes",
+    "accessibility-rates": "ratesBodyAndBackUseActualReaderInFourModes",
+    "fx": "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes",
+    "accessibility": "allMainPagesHaveNamedKeyboardRoutesInFourModes",
+    "accessibility-focus": "moreBackRestoresReaderFocusInFourModes",
+    "accessibility-dialogs": "nestedDialogReaderFocusReturnsInFourModes",
+    "accessibility-secondary-dialogs": "secondaryDialogReaderFocusReturnsInFourModes",
 }
 COMPACT_PHASES = ("compact", "compact-privacy", "compact-rates")
 
@@ -240,8 +246,19 @@ def adb(*args, data=None, missing_ok=False):
         stage="command";stage_started=time.monotonic()
         result = subprocess.run([str(ADB), "-s", SERIAL, *args], input=data,
                                 capture_output=True, timeout=30, env=ADB_ENV)
-        if missing_ok and b"No such file" in result.stderr + result.stdout:
+        if missing_ok and result.returncode and b"No such file" in result.stderr + result.stdout:
             return b""
+        if (missing_ok and result.returncode == 0 and len(args) == 5
+                and args[:4] == ("exec-out", "run-as", PACKAGE, "cat") and not result.stderr
+                and result.stdout.rstrip(b"\r\n") == f"cat: {args[4]}: No such file or directory".encode("utf-8")):
+            # exec-out can omit the remote exit status; confirm absence through shell.
+            try:
+                adb("shell", "run-as", PACKAGE, "ls", args[4])
+            except subprocess.CalledProcessError as error:
+                if (error.returncode == 1 and (error.stdout + error.stderr).rstrip(b"\r\n")
+                        == f"ls: {args[4]}: No such file or directory".encode("utf-8")):
+                    return b""
+                raise
         result.check_returncode()
         return result.stdout
     except (subprocess.CalledProcessError,subprocess.TimeoutExpired) as error:
@@ -324,8 +341,8 @@ def finish_instrumentation(process, errors):
     result = {"forcedStopFallback": False, "restorationStatus": "awaiting_native_guard"}
     if process.poll() is None:
         try:
-            # Native key-ack timeout is30s; allow its authentic-preimage finally to finish.
-            process.wait(timeout=45)
+            # Native key-ack timeout is45s; retain the incoming60s natural-finally budget.
+            process.wait(timeout=60)
         except subprocess.TimeoutExpired:
             result.update(forcedStopFallback=True, restorationStatus="unverified_forced_stop")
             errors.append("Native rollback deadline expired; forced stop cannot prove restoration")
@@ -350,7 +367,7 @@ def main():
     parser.add_argument("--output-dir", type=pathlib.Path)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--serial")
-    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_CompactEntry_API36", "SaldoVault_Categories_API36"])
+    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_CompactEntry_API36", "SaldoVault_Categories_API36", "SaldoVault_Accessibility_API36", "SaldoVault_FX_API36_20261028"])
     parser.add_argument("--phase", choices=METHODS, default="settings")
     parser.add_argument("--device", default=DEVICE)
     parser.add_argument("--adb-server-port",type=int,help="Existing owned loopback server; caller owns its startup/connect/cleanup")
@@ -371,7 +388,7 @@ def main():
         parser.error("Use an explicit emulator serial; loopback endpoints require --adb-server-port")
     if args.self_test:
         assert METHODS["categories"] == "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes"
-        assert set(METHODS) == {"settings", "credit", "accounts", "first-launch", "languages", "categories", *COMPACT_PHASES}
+        assert set(METHODS) == {"settings", "credit", "accounts", "first-launch", "languages", "categories", *COMPACT_PHASES, 'accessibility-rates', 'fx', 'accessibility', 'accessibility-focus', 'accessibility-dialogs', 'accessibility-secondary-dialogs'}
         phase_binding("categories", "SaldoVault_Categories_API36", "emulator-18640", False)
         assert request_key({"runId": "r", "sequence": 1, "key": 22}, "r", 0) == 106
         assert request_key({"runId": "r", "sequence": 2, "key": 66}, "r", 1) == 28
@@ -454,9 +471,25 @@ def main():
                 assert error is timeout and "transport interrupted" in error.__notes__[-1]
             else:
                 raise AssertionError("Timeout was replaced or hidden")
-        with patch(__name__+".subprocess.run",side_effect=[subprocess.CompletedProcess([],0,AVD.encode()),subprocess.CompletedProcess([],0,b"cat: missing: No such file or directory",b"")]) as missing:
+        with patch(__name__+".subprocess.run",side_effect=[subprocess.CompletedProcess([],0,AVD.encode()),subprocess.CompletedProcess([],1,b"cat: missing: No such file or directory",b"")]) as missing:
             assert adb("exec-out","run-as",PACKAGE,"cat","missing",missing_ok=True)==b""
             assert all(call.kwargs["env"] is ADB_ENV for call in missing.call_args_list)
+        with patch(__name__+".subprocess.run",side_effect=[subprocess.CompletedProcess([],0,AVD.encode()),subprocess.CompletedProcess([],0,b"No such file",b"")]):
+            assert adb("exec-out","run-as",PACKAGE,"cat","present",missing_ok=True)==b"No such file"
+        diagnostic = b"cat: missing: No such file or directory\n"
+        for probe, expected in ((subprocess.CompletedProcess([],1,b"ls: missing: No such file or directory\n",b""),b""),
+                                (subprocess.CompletedProcess([],0,b"missing\n",b""),diagnostic),
+                                (subprocess.CompletedProcess([],0,b"",b""),diagnostic)):
+            with patch(__name__+".subprocess.run",side_effect=[subprocess.CompletedProcess([],0,AVD.encode()),subprocess.CompletedProcess([],0,diagnostic,b""),subprocess.CompletedProcess([],0,AVD.encode()),probe]) as checked:
+                assert adb("exec-out","run-as",PACKAGE,"cat","missing",missing_ok=True)==expected
+                assert checked.call_args_list[-1].args[0][-5:]==["shell","run-as",PACKAGE,"ls","missing"]
+        with patch(__name__+".subprocess.run",side_effect=[subprocess.CompletedProcess([],0,AVD.encode()),subprocess.CompletedProcess([],0,diagnostic,b""),subprocess.CompletedProcess([],0,AVD.encode()),subprocess.CompletedProcess([],1,b"",b"Permission denied")]):
+            try:
+                adb("exec-out","run-as",PACKAGE,"cat","missing",missing_ok=True)
+            except subprocess.CalledProcessError as error:
+                assert error.stderr==b"Permission denied"
+            else:
+                raise AssertionError("Optional-file probe hid a permission failure")
         def chunk(kind,data):
             return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data))
         png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",1,1,8,6,0,0,0))+chunk(b"IDAT",zlib.compress(b"\x00\x00\x00\x00\xff"))+chunk(b"IEND",b"")
@@ -472,7 +505,7 @@ def main():
         with patch(__name__ + ".adb") as stop:
             errors=[];completion=finish_instrumentation(process,errors)
             assert not errors and not completion["forcedStopFallback"] and not stop.called and not process.terminate.called
-            assert process.wait.call_args_list[0].kwargs == {"timeout":45}
+            assert process.wait.call_args_list[0].kwargs == {"timeout":60}
         process=Mock();process.poll.return_value=None;process.wait.side_effect=[subprocess.TimeoutExpired(["instrumentation"],45),0]
         with patch(__name__ + ".adb") as stop:
             errors=[];completion=finish_instrumentation(process,errors)
@@ -668,7 +701,7 @@ def main():
         with patch(__name__ + ".adb") as stop:
             errors=[];finish_instrumentation(process,errors)
             assert not errors and not stop.called and not process.terminate.called
-            assert process.wait.call_args_list[0].kwargs == {"timeout": 45}
+            assert process.wait.call_args_list[0].kwargs == {"timeout": 60}
         process=Mock();process.poll.return_value=None
         process.wait.side_effect=[subprocess.TimeoutExpired(["instrumentation"],45),0]
         with patch(__name__ + ".adb") as stop:
@@ -680,7 +713,7 @@ def main():
         with patch(__name__ + ".adb") as transport:
             finish_instrumentation(process, errors)
             transport.assert_not_called()
-        assert process.wait.call_args_list[0].kwargs == {"timeout": 45}
+        assert process.wait.call_args_list[0].kwargs == {"timeout": 60}
         assert process.wait.call_args_list[-1].kwargs == {"timeout": 10}
         assert not errors
         process = Mock(); process.poll.return_value = None
@@ -719,7 +752,7 @@ def main():
         assert METHODS["languages"] == "mixedRecordsAmountsAndChartUseActualTalkBackOrder"
         # New phase only: all preceding eight-phase controls are retained.
         import copy
-        assert len(METHODS) == 9 and len(set(METHODS.values())) == 9
+        assert len(METHODS) == 15 and len(set(METHODS.values())) == 15
         assert compact_original_names("compact-rates") == [f"{language}-{theme}-{stage}" for language in ("en","ar") for theme in ("dark","light") for stage in ("actual-missing","actual-currency","copied-fresh","copied-stale","copied-fallback")]
         phase_binding("compact-rates", "SaldoVault_CompactEntry_API36", "emulator-18710", False)
         for avd,serial,owned in (("SaldoVault_QA_API36","emulator-18710",False),("SaldoVault_CompactEntry_API36","emulator-18556",False),("SaldoVault_CompactEntry_API36","127.0.0.1:18711",False)):
@@ -762,6 +795,8 @@ def main():
         invalid=copy.deepcopy(trace);invalid[0]["window"].update(dialogScoped=True,activityFocused=False,nativeDialogContentMatches=True);assert rates_trace_valid(invalid,native,requests)
         invalid[0]["window"]["nativeDialogContentMatches"]=False;assert not rates_trace_valid(invalid,native,requests)
         assert "key" not in main.__code__.co_cellvars + main.__code__.co_varnames, "Self-test bindings shadow the runtime key-release helper"
+        assert METHODS["fx"] == "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes"
+        assert {k for k in METHODS if k.startswith("accessibility")} == {"accessibility", "accessibility-focus", "accessibility-rates", "accessibility-dialogs", "accessibility-secondary-dialogs"}
         print("Keyboard request checks passed")
         return
     if args.output_dir is None:
@@ -771,18 +806,18 @@ def main():
     input_name = adb("shell", "cat", f"/sys/class/input/{event}/device/name")
     package = adb("shell", "dumpsys", "package", PACKAGE)
     verify_device(hardware, uid, input_name, package)
-    rates_font = None
-    if args.phase == "compact-rates":
-        rates_font = float(adb("shell", "settings", "get", "system", "font_scale").decode().strip())
-        if rates_font not in (1, 2):
-            raise ValueError("Rates reader requires actual system font 1.0 or 2.0")
+    reader_font = None
+    if args.phase in COMPACT_PHASES:
+        reader_font = float(adb("shell", "settings", "get", "system", "font_scale").decode().strip())
+        if reader_font not in (1, 2):
+            raise ValueError("Compact reader requires actual system font 1.0 or 2.0")
     args.output_dir.mkdir(parents=True, exist_ok=False)
     (args.output_dir / "identity.json").write_text(json.dumps({"serial": SERIAL, "avd": AVD,
         "serverSocket": (ADB_ENV or os.environ).get("ADB_SERVER_SOCKET"), "hardware": hardware.decode().strip(),
         "root": True, "debugApp": True, "inputDevice": DEVICE, "inputName": input_name.decode().strip(),
         "perCommandGuard": "ro.boot.qemu.avd_name exact equality; no operation retries"}, indent=2) + "\n", encoding="utf-8")
-    if args.phase == "compact-rates":
-        (args.output_dir / "font.json").write_text(json.dumps({"fontScale": rates_font}) + "\n", encoding="utf-8")
+    if args.phase in COMPACT_PHASES:
+        (args.output_dir / "font.json").write_text(json.dumps({"fontScale": reader_font}) + "\n", encoding="utf-8")
     run_id = str(uuid.uuid4())
     events = []
     previous = 0
@@ -792,7 +827,7 @@ def main():
     completion = {"forcedStopFallback": False, "restorationStatus": "awaiting_native_guard"}
     adb("shell", "am", "force-stop", PACKAGE)
     trace = process = None
-    kernel_name = "kernel-keys.log" if args.phase in ("languages", "categories") else "kernel-events.txt"
+    kernel_name = "kernel-keys.log" if args.phase in ("languages", "categories", "fx") or args.phase.startswith("accessibility") else "kernel-events.txt"
     with (args.output_dir / "instrumentation.txt").open("wb") as log, (args.output_dir / kernel_name).open("wb") as kernel:
         try:
             guard_boot_identity()
@@ -803,9 +838,11 @@ def main():
                                         PACKAGE + ".TalkBackKeyboardPhase#" + METHODS[args.phase], PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
                                        stdout=log, stderr=subprocess.STDOUT,env=ADB_ENV)
             # F15 covers two route origins and three quote dialogs per mode, with aggregate headroom for shared hosts.
-            limit = 1800 if args.phase == "compact-rates" else (480 if args.phase in ("credit", "first-launch", "languages", "categories", *COMPACT_PHASES) else 300)
+            limit = 3600 if args.phase == "accessibility" else 1800 if args.phase in ("compact-rates", "accessibility-secondary-dialogs") else 480 if args.phase in ("credit", "first-launch", "languages", "categories", "accessibility-focus", "accessibility-dialogs", "accessibility-rates", *COMPACT_PHASES) else 300
             deadline = time.monotonic() + limit
             while process.poll() is None:
+                if trace.poll() is not None:
+                    raise RuntimeError("Kernel input trace stopped before the reader phase completed")
                 if time.monotonic() > deadline:
                     raise TimeoutError(f"TalkBack phase exceeded{limit} seconds")
                 try:
@@ -844,7 +881,7 @@ def main():
                 (args.output_dir / "keyboard.json").write_text(json.dumps({"runId": run_id,
                     "device": DEVICE, "events": events}, indent=2) + "\n", encoding="utf-8"))
             preimage = None
-            for suffix in ("result", "focus", "failure", "focus-timeout", "preimage", "guard", "events", "wallet"):
+            for suffix in ("result", "focus", "failure", "focus-timeout", "preimage", "guard", "events", "wallet", "search-directions"):
                 raw = attempt(cleanup_errors, f"read {suffix}", lambda: adb("exec-out", "run-as", PACKAGE,
                     "cat", f"files/qa03-{run_id}-{suffix}.json", missing_ok=True))
                 if not raw:
@@ -890,6 +927,23 @@ def main():
                         "cat", f"files/qa-compact-talkback/{run_id}/{name}-tree.json", missing_ok=True))
                     if raw:
                         attempt(cleanup_errors, f"retain rates tree {name}", lambda: (trees / f"{name}.json").write_bytes(raw))
+            def retain_focus_images():
+                screenshots=set()
+                for name in ("result.json","focus.json"):
+                    path=args.output_dir/name
+                    if not path.exists():
+                        continue
+                    for item in json.loads(path.read_text(encoding="utf-8")):
+                        for page in item.get("pages",[item]):
+                            if "focusImage" in page:
+                                screenshots.add(page["focusImage"])
+                for name in sorted(screenshots):
+                    assert pathlib.PurePath(name).name==name and name.startswith(f"qa03-{run_id}-focus-") and name.endswith(".png")
+                    raw=attempt(cleanup_errors,"read focus image",lambda:adb("exec-out","run-as",PACKAGE,"cat",f"files/{name}"))
+                    if raw is not None:
+                        attempt(cleanup_errors,"write focus image",lambda:(args.output_dir/name).write_bytes(raw))
+                return screenshots
+            screenshots = attempt(cleanup_errors, "retain incoming focus images", retain_focus_images) or set()
             attempt(cleanup_errors, "write controller", lambda:
                 (args.output_dir / "controller.json").write_text(json.dumps({
                     "primaryFailure": str(primary) if primary else None,
@@ -908,9 +962,56 @@ def main():
     result = json.loads((args.output_dir / "result.json").read_text(encoding="utf-8"))
     assert {(r["language"], r["theme"]) for r in result} == {
         (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
+    if args.phase in COMPACT_PHASES:
+        preimage = json.loads((args.output_dir / "preimage.json").read_text(encoding="utf-8"))
+        assert type(preimage.get("fontScale")) in (int, float) and preimage["fontScale"] == reader_font
+        assert len(result) == 4 and all(type(row.get("fontScale")) in (int, float) and row["fontScale"] == reader_font for row in result)
+        assert json.loads((args.output_dir / "events.json").read_text(encoding="utf-8"))["dropped"] == 0
+    if args.phase.startswith("accessibility"):
+        assert len(screenshots)=={"accessibility-rates":4,"accessibility":44,"accessibility-focus":8,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
+        assert all((args.output_dir/name).read_bytes().startswith(b"\x89PNG\r\n\x1a\n") for name in screenshots)
+        guard=json.loads((args.output_dir / "guard.json").read_text(encoding="utf-8"))
+        assert guard["before"] == guard["after"] and guard["walletUnchanged"]
+        assert json.loads((args.output_dir / "events.json").read_text(encoding="utf-8"))["dropped"] == 0
+        routes={"accessibility-rates":1,"accessibility":15,"accessibility-focus":2,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
+        pages={"accessibility-rates":1,"accessibility":11,"accessibility-focus":2,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
+        assert len(result) == 4 and all(r["keyboardRoutes"] == routes
+                                      and len(r["pages"]) == pages
+                                      and all(p["focusReturnedToOpener"] for p in r["pages"]) for r in result)
+        if args.phase=="accessibility-rates":
+            assert all(not r["primaryPages"] and not r["dialogs"] and all(p["page"]=="Currencies & rates" and len(p["readerTrace"])>3 for p in r["pages"]) for r in result)
+        if args.phase=="accessibility":
+            assert all(len(r["primaryPages"])==4 and {p["page"] for p in r["primaryPages"]}=={
+                "Records","Statistics","Accounts","More"} and all(len(p["readerTrace"])>3
+                    for p in r["pages"]+r["primaryPages"]) and all(p["selectedTabObserved"] for p in r["primaryPages"]) for r in result)
+        if args.phase in ("accessibility","accessibility-dialogs"):
+            assert all(len(r["dialogs"])==1 and all(d["selectedRadioRoleAndState"] and d["nestedFocusReturned"]
+                and d["cancelFocusReturned"] and d["stableLabel"] and d["stateBefore"]=="EGP" and d["stateAfter"]=="EUR"
+                for d in r["dialogs"]) for r in result)
+        if args.phase=="accessibility-secondary-dialogs":
+            assert all(len(r["secondaryDialogs"])==3 and {d["surface"] for d in r["secondaryDialogs"]}=={
+                "Budget month","Category emoji","Account payment method"} and all(d["radioStateVerified"] and d["nestedFocusReturned"]
+                    and d["parentFocusReturned"] for d in r["secondaryDialogs"])
+                and all(d["cancelFocusReturned"] for d in r["secondaryDialogs"]
+                    if d["surface"] in ("Category emoji","Account payment method")) for r in result)
+        kernel_lines = [line.split() for line in (args.output_dir / "kernel-keys.log").read_text(encoding="utf-8").splitlines()]
+        for android, linux in [(21, "KEY_LEFT"), (22, "KEY_RIGHT"), (66, "KEY_ENTER")]:
+            assert sum(linux in line and "DOWN" in line for line in kernel_lines) == sum(e["key"] == android for e in events)
+        assert sum("KEY_LEFTALT" in line and "DOWN" in line for line in kernel_lines) == len(events)
+        assert sum("KEY_LEFTALT" in line and "UP" in line for line in kernel_lines) >= len(events)
+        assert sum("KEY_LEFTCTRL" in line and "DOWN" in line for line in kernel_lines) == sum(e.get("control", False) for e in events)
+        print("TalkBack secondary-dialog focus return passed in all four modes" if args.phase=="accessibility-secondary-dialogs" else "TalkBack nested-dialog focus return passed in all four modes" if args.phase=="accessibility-dialogs" else "TalkBack More-link focus return passed in all four modes" if args.phase == "accessibility-focus"
+              else "TalkBack keyboard main-page routes passed in all four modes")
+        return
+    if args.phase == "fx":
+        assert len(result) == 4 and all(r["reportingCurrencyChosenByKeyboard"] and r["backByKeyboard"] and r["financialRowsUnchanged"] and r["focusMoves"] > 0 and all(n["movedFromPrevious"] for n in r["focusTrace"]) for r in result)
+        kernel = (args.output_dir / "kernel-keys.log").read_text(encoding="utf-8")
+        assert sum("KEY_RIGHT" in line.split() and "DOWN" in line.split() for line in kernel.splitlines()) == sum(e["key"] == 22 for e in events)
+        print("TalkBack FX currency choice and Back passed in all four modes")
+        return
     if args.phase == "compact-rates":
         assert completion["restorationStatus"] == "verified_native_guard", "Authentic rates wallet restoration missing"
-        assert rates_results_valid(result, rates_font), "Rates reader matrix or named control evidence incomplete"
+        assert rates_results_valid(result, reader_font), "Rates reader matrix or named control evidence incomplete"
         guard = json.loads((args.output_dir / "guard.json").read_text(encoding="utf-8"))
         assert guard.get("runId") == run_id and guard.get("rawRowsUnchanged") is True
         assert isinstance(preimage.get("rawWallet"), dict) and isinstance(guard.get("rawWallet"), dict)
@@ -924,7 +1025,7 @@ def main():
         for name in compact_original_names(args.phase):
             validate_png((args.output_dir / "originals" / f"{name}.png").read_bytes())
             tree = json.loads((args.output_dir / "trees" / f"{name}.json").read_text(encoding="utf-8"))
-            assert tree.get("runId") == run_id and tree.get("name") == name and tree.get("fontScale") == rates_font
+            assert tree.get("runId") == run_id and tree.get("name") == name and tree.get("fontScale") == reader_font
             w = tree.get("window", {})
             assert w.get("complete") is True and w.get("imeClear") is True and w.get("flagSecure") is False
             assert w.get("nativeActive") is True and w.get("nativeFocused") is True and w.get("package") == PACKAGE

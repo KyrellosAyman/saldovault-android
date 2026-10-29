@@ -5,9 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.*
@@ -30,10 +28,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.paneTitle
-import androidx.compose.ui.semantics.heading
 import com.saldovault.app.data.*
 import com.saldovault.core.*
 import java.util.UUID
@@ -75,23 +72,6 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
         builtin!=null->Icon(painterResource(builtin.resource),contentDescription=null,modifier=modifier.size(28.dp),tint=MaterialTheme.colorScheme.onSurface)
         rendered!=null->Image(rendered,contentDescription=null,modifier=modifier.size(28.dp))
         else->Text(if(c.icon.startsWith("asset:")||c.icon.startsWith("lucide:"))"◇"else c.icon,modifier=modifier.background(Color(0xFF2D3440),RoundedCornerShape(4.dp)),fontSize=24.sp,color=Color.White)
-    }
-}
-/** Side actions leave the short landscape IME viewport available for the focused field. */
-@Composable private fun CategorySideActionDialog(title:String,close:()->Unit,error:String?=null,actions:@Composable RowScope.()->Unit,content:@Composable ColumnScope.()->Unit) {
-    val scroll=rememberScrollState();val errorTarget=remember { BringIntoViewRequester() }
-    LaunchedEffect(error) { if(error!=null){withFrameNanos { };errorTarget.bringIntoView()} }
-    androidx.compose.ui.window.Dialog(onDismissRequest=close,properties=androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)) {
-        Surface(modifier=Modifier.safeDrawingPadding().widthIn(max=LocalConfiguration.current.screenWidthDp.dp-48.dp).semantics { paneTitle=title },shape=MaterialTheme.shapes.extraLarge,color=MaterialTheme.colorScheme.surfaceContainerHigh) {
-            Row(Modifier.padding(horizontal=8.dp),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
-                Column(Modifier.weight(1f).verticalScroll(scroll),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Text(title,style=MaterialTheme.typography.headlineSmall,modifier=Modifier.semantics { heading() })
-                    error?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall,modifier=Modifier.bringIntoViewRequester(errorTarget)) }
-                    content()
-                }
-                Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically,content=actions)
-            }
-        }
     }
 }
 @Composable fun CategoryEditor(s:VaultState,model:VaultModel,id:String?,close:()->Unit) {
@@ -161,24 +141,21 @@ internal fun categoryImageSaver(secrets:DeviceSecrets)=listSaver<DocumentRow?,St
             Field(tr("Personal notes","ملاحظات شخصية"),notes,{notes=it},lines=2,minLines=if(landscape)1 else 2)
         }
     }
-    if(landscape)CategorySideActionDialog(title,closeEditor,error,actions={
-        TextButton(onClick=closeEditor){Text(tr("Cancel","إلغاء"))}
-        Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick=save){Text(tr("Save","حفظ"))}
-    },content=content)else Editor(title,closeEditor,save,error=error,content=content)
-    if(choose) {
-        val iconsTitle=tr("Category icons","أيقونات الفئات")
-        val q=CategoryResolver.normalize(query)
-        val found=categoryIcons.filter { q.isBlank()||CategoryResolver.normalize(it.english+" "+it.arabic).contains(q) }
-        val search:@Composable ()->Unit={Field(tr("Search in Arabic or English","ابحث بالعربية أو الإنجليزية"),query,{query=it})}
-        val emoji:@Composable ()->Unit={Choice(tr("Or choose an emoji","أو اختر رمزاً تعبيرياً"),icon,categoryIcons.filter { it.emoji.isNotEmpty() }.map { it.emoji to (it.emoji+" · "+tr(it.english,it.arabic)) }){icon=it;choose=false}}
-        val option:@Composable (Int)->Unit={i->val item=found[i];Row(Modifier.fillMaxWidth().clickable { icon=item.key;choose=false }.padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            Icon(painterResource(item.resource),null,tint=MaterialTheme.colorScheme.onSurface)
-            Text(if(LocalArabic.current)item.arabic else item.english,color=MaterialTheme.colorScheme.onSurface)
-        } }
-        val closeIcons={choose=false}
-        CategorySideActionDialog(iconsTitle,closeIcons,actions={TextButton(onClick=closeIcons){Text(tr("Close","إغلاق"))}}) {
-            search();emoji();found.indices.forEach { option(it) }
-            if(found.isEmpty())Caption(tr("No matching icons","لا توجد أيقونات مطابقة"))
+    Editor(title,closeEditor,save,error=error,content=content)
+    if(choose)VaultDialog(onDismissRequest={choose=false},title={DialogHeading(tr("Category icons","أيقونات الفئات"))},text={
+        Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            Field(tr("Search in Arabic or English","ابحث بالعربية أو الإنجليزية"),query,{query=it})
+            Choice(tr("Or choose an emoji","أو اختر رمزاً تعبيرياً"),icon,categoryIcons.filter { it.emoji.isNotEmpty() }.map { it.emoji to (it.emoji+" · "+tr(it.english,it.arabic)) }){icon=it;choose=false}
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max=330.dp)) {
+                val q=CategoryResolver.normalize(query)
+                val found=categoryIcons.filter { q.isBlank()||CategoryResolver.normalize(it.english+" "+it.arabic).contains(q) }
+                items(found.size){i->val item=found[i];Row(Modifier.fillMaxWidth().heightIn(min=48.dp).selectable(selected=icon==item.key,role=Role.RadioButton,onClick={icon=item.key;choose=false}).padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Icon(painterResource(item.resource),null,tint=MaterialTheme.colorScheme.onSurface)
+                    Text(if(LocalArabic.current)item.arabic else item.english,color=MaterialTheme.colorScheme.onSurface,modifier=Modifier.weight(1f))
+                    RadioButton(selected=icon==item.key,onClick=null)
+                } }
+                if(found.isEmpty())item { Caption(tr("No matching icons","لا توجد أيقونات مطابقة")) }
+            }
         }
-    }
+    },confirmButton={TextButton(onClick={choose=false}){Text(tr("Close","إغلاق"))}})
 }

@@ -1,0 +1,938 @@
+{
+  "kind": "Integration preparation, not merge resolution or acceptance",
+  "recordedAtUtc": "2026-10-28T22:18:07.971196+00:00",
+  "onlyCreatedFile": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f03-f15-integration-preparation01.json",
+  "revisions": {
+    "initialRootHead": "8e98e7a09018342ec59c1dfac10ab0954ae01482",
+    "rootPreMergeCommit": "a5cdade95a2af8a2e919d58494ecaaf9230cd7f7",
+    "incoming": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+    "mergeBase": "38cb6e6c234d2034433a1c66c0408e263949da93",
+    "fxPr4Merge": "861c06ca0f2b93d7fb5a7b94ac725effb34c4caf",
+    "transition": "Review began at8e98 with root F15 work in the working tree. Parent committed it as a5cdade9 and began merging during review. Source pins here use immutable a5cdade9/a8f74bb2, not moving conflicted files."
+  },
+  "boundedDiff": {
+    "incomingSourceFiles": [
+      "app/src/androidTest/java/com/saldovault/app/AccessibilityDesignTest.kt",
+      "app/src/androidTest/java/com/saldovault/app/CategoryJourneyTest.kt",
+      "app/src/androidTest/java/com/saldovault/app/FxConnectivityPhase.kt",
+      "app/src/androidTest/java/com/saldovault/app/FxOfflinePhase.kt",
+      "app/src/androidTest/java/com/saldovault/app/FxProviderTest.kt",
+      "app/src/androidTest/java/com/saldovault/app/FxRatesUiPhase.kt",
+      "app/src/androidTest/java/com/saldovault/app/FxRefreshTest.kt",
+      "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt",
+      "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "app/src/main/java/com/saldovault/app/AccessSetup.kt",
+      "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+      "app/src/main/java/com/saldovault/app/BudgetDetails.kt",
+      "app/src/main/java/com/saldovault/app/CategoryStudio.kt",
+      "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "app/src/main/java/com/saldovault/app/Editors.kt",
+      "app/src/main/java/com/saldovault/app/EntryDetails.kt",
+      "app/src/main/java/com/saldovault/app/ImportPage.kt",
+      "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "app/src/main/java/com/saldovault/app/LicensesDialog.kt",
+      "app/src/main/java/com/saldovault/app/LocalizedFeedback.kt",
+      "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "app/src/main/java/com/saldovault/app/ReportsPage.kt",
+      "app/src/main/java/com/saldovault/app/TimeZoneChoice.kt",
+      "app/src/main/java/com/saldovault/app/Ui.kt",
+      "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+      "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "app/src/main/java/com/saldovault/app/integration/Networking.kt",
+      "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+      "app/src/main/java/com/saldovault/app/integration/VaultJobs.kt",
+      "app/src/test/java/com/saldovault/app/FxRetryAfterTest.kt",
+      "core/src/main/kotlin/com/saldovault/core/BalanceHistory.kt",
+      "core/src/test/kotlin/com/saldovault/core/FinanceTest.kt",
+      "scripts/run_talkback_qa.py"
+    ],
+    "rootIncomingOverlap": [
+      "app/src/androidTest/java/com/saldovault/app/CategoryJourneyTest.kt",
+      "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "app/src/main/java/com/saldovault/app/Editors.kt",
+      "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "app/src/main/java/com/saldovault/app/ReportsPage.kt",
+      "app/src/main/java/com/saldovault/app/Ui.kt",
+      "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "scripts/run_talkback_qa.py"
+    ],
+    "excluded": "No giant evidence diff or device/build action."
+  },
+  "fxOverlap": [
+    {
+      "surface": "RatesPage",
+      "incoming": "Rational per-unit rate at8 decimal places with subthreshold disclosure; localized effective and fetched/check dates; original provider; busy disabled; connectivity notice; refreshFx error/cooldown path.",
+      "preserveRoot": "Explicit48dp Refresh minimum and mandatory primary-provider credit only when provider is ExchangeRate-API.",
+      "obsoleteOrSuperseded": "Root localized fetched timestamp and busy-disable source fixes are implemented upstream. Do not duplicate timestamp rows or retain direct FxClient/saveFx bypass.",
+      "timestampDecision": "Use single Checked:/آخر تحقق: label. Networking sets fetchedAt from the retrieval clock; repository preserves it, and DocumentRow.updatedAt is a distinct persistence timestamp. Saved and Checked are not asserted identical. Update root native metadata lookup and root compact-rates reader expected text, retaining historical Saved-based producers."
+    },
+    {
+      "surface": "FX retrieval/publication",
+      "incoming": "Primary429/Retry-After plus independent persisted primary deadline; complete free fallback mirror; mutex serializes publication; complete cache skips requests; failure cooldown retains prior quotes; cancellation is rethrown. saveFx rejects future/regressing observations and writes immutable revisions.",
+      "rootIntegration": "Use shared refreshFx from Rates and worker. Preserve real decimal/rational economics, provider identity and historical FX references; no new network implementation."
+    },
+    {
+      "surface": "Historical reports/posting",
+      "incoming": "fxAt requires an effective, unexpired quote; payment/split/correction/installment/transfer callers adopt it. BalanceHistory clamps current unfinished days to asOf and rejects expired historical rates.",
+      "scope": "These are functional changes absent from old root F15 layout evidence; private-database financial regressions must be rerun on the combined build."
+    }
+  ],
+  "conflictSensitiveRequirements": [
+    "Ui must retain root LocalAmountsHidden provider, immediate secure-on-hide behavior, DisposableEffect secure timing, amount-gated editors/routes, masking of wallet totals/notes/search/tag summaries, and existing Show/Hide checkbox semantics while adopting F03 headings/focus/theme/layout changes.",
+    "Ui must retain rememberSaveableStateHolder/SaveableStateProvider(route), RecordsSelection filters/reversal closure/date intersection and all five record views, plus Quick entry placement and autofocus3-action scope. Reapply F03 adaptive period widths/calendar layout to this root implementation rather than restoring old unfiltered TransactionPage.",
+    "DesignSystem must combine incoming Modifier/focus border/return-link API with root constant Unicode ›. Incoming Arabic ‹ would reintroduce the independently reproduced double-mirroring defect.",
+    "Editors must retain root audit account/signed-money/date/note summary in both row and confirmation and clear reason when opening another record. Preserve incoming field headings, checkbox roles, dialog layout and historical FX selection. Never submit reversal in integration fixtures.",
+    "Incoming Choice/DialogHeading/VaultDialog and Editor APIs are consumed across AccountDetails, EntryDetails, BudgetDetails, IntegrationPages, LicensesDialog and other modal surfaces. Keep public call sites and root error/IME/preservation guards complete.",
+    "Keep root displayMoney/hidden-note boundaries when adopting incoming ReportsPage toggle rows and chart background contrast. An automatically merged raw money call on a hidden wallet surface is not accepted.",
+    "VaultRepository must retain transactional write validation/collision/category/currency guards from root while adding fxAt and immutable FX publication validation. Do not replace whole repository with either side.",
+    "Preserve root UX01/02/03/04 evidence objects and incoming F03 evidence semantically; tracker/release-gate conflict resolution is owned by another agent. Historical runs stay tied to historical producer identities."
+  ],
+  "readerUnion": {
+    "rootPhases": {
+      "settings": "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
+      "credit": "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
+      "accounts": "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes",
+      "first-launch": "firstLaunchChoicesUseTalkBackKeyboardInFourModes",
+      "languages": "mixedRecordsAmountsAndChartUseActualTalkBackOrder",
+      "categories": "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
+      "compact": "compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
+      "compact-privacy": "compactPrivacyControlsUseActualTalkBackKeyboardInFourModes",
+      "compact-rates": "compactRatesRoutesAndCopiedQuotesUseActualTalkBackKeyboardInFourModes"
+    },
+    "incomingPhases": {
+      "accessibility-rates": "ratesBodyAndBackUseActualReaderInFourModes",
+      "fx": "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes",
+      "categories": "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
+      "languages": "mixedRecordsAmountsAndChartUseActualTalkBackOrder",
+      "settings": "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
+      "credit": "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
+      "accounts": "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes",
+      "first-launch": "firstLaunchChoicesUseTalkBackKeyboardInFourModes",
+      "accessibility": "allMainPagesHaveNamedKeyboardRoutesInFourModes",
+      "accessibility-focus": "moreBackRestoresReaderFocusInFourModes",
+      "accessibility-dialogs": "nestedDialogReaderFocusReturnsInFourModes",
+      "accessibility-secondary-dialogs": "secondaryDialogReaderFocusReturnsInFourModes"
+    },
+    "requiredUnion": {
+      "settings": "talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes",
+      "credit": "creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes",
+      "accounts": "talkBackKeyboardOpensAccountRenameAndCancelsInFourModes",
+      "first-launch": "firstLaunchChoicesUseTalkBackKeyboardInFourModes",
+      "languages": "mixedRecordsAmountsAndChartUseActualTalkBackOrder",
+      "categories": "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
+      "compact": "compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
+      "compact-privacy": "compactPrivacyControlsUseActualTalkBackKeyboardInFourModes",
+      "compact-rates": "compactRatesRoutesAndCopiedQuotesUseActualTalkBackKeyboardInFourModes",
+      "accessibility-rates": "ratesBodyAndBackUseActualReaderInFourModes",
+      "fx": "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes",
+      "accessibility": "allMainPagesHaveNamedKeyboardRoutesInFourModes",
+      "accessibility-focus": "moreBackRestoresReaderFocusInFourModes",
+      "accessibility-dialogs": "nestedDialogReaderFocusReturnsInFourModes",
+      "accessibility-secondary-dialogs": "secondaryDialogReaderFocusReturnsInFourModes"
+    },
+    "phaseCount": 15,
+    "commonTestBodies": "Six common named test bodies match apart from whitespace and the final class delimiter; retain each once.",
+    "hostRequirements": [
+      "Retain all15 phase mappings and their own result schemas, timeouts, screenshot names and owned-AVD admissions.",
+      "Retain root atomic batched evdev shortcut delivery with checked events/traps, primary CalledProcessError stdout/stderr/elapsed diagnostics, emergency key release and runId/sequence/kernel trace validation.",
+      "Retain root PNG signature/IHDR and missing stdout validation; reject malformed exported originals even if adb exec-out exits0.",
+      "Retain inherited default/remote ADB-server rejection, actual qwerty2/hardware/root/package guards and scoped owned server/loopback endpoint checks from both branches.",
+      "Retain bounded restoration grace before force-stop; incoming grace is60s, root45s. A forced stop is unverified restoration, never success.",
+      "Retain root compact-rates exact font1/2 schema,20 originals per font, zero dropped events, current native focus/window geometry and disabled-only no-click/no-activation treatment. Enabled-action48dp limits remain unchanged.",
+      "Run all existing pure controller self-tests and optimized-mode refusal after union; this review did not execute them."
+    ]
+  },
+  "qualification": {
+    "beforeAnyMergedAppLaunch": [
+      "Parent first records authentic airplane mode, Wi-Fi/mobile network settings, actual connectivity, permissions, font/orientation/reader state and full raw wallet/posting IDs/timestamps to a fsynced/read-back checkpoint.",
+      "Establish owned emulator offline BEFORE merged app process initialization. Settle Wi-Fi to stable disabled0 and require ConnectivityManager.activeNetwork==null; do not snapshot transient Wi-Fi3. Wait for or safely quiesce only owned app in-flight FX work before wallet admission.",
+      "Require exact09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d, one Compact bank ASSET EGP, exact10000 opening and1250 Food expense postings,8750 balance, two journals/four raw postings and no FX/source/candidate/voice/recurring fixture documents. All four optional permissions denied.",
+      "MainActivity.refreshNow and VaultApp/VaultJobs scheduling already exist; incoming refreshFx adds persisted cooldown/revision behavior. A connected launch can add FX/settings before preimage capture. Do not erase them to recover09d; retain drift evidence and stop that qualification."
+    ],
+    "finally": [
+      "Close/settle scenarios and restore authentic owned metadata raw rows or absence/timestamps in the fixture-required order; protect restoration before potentially blocking close where existing fixture specifies it.",
+      "Compare exact full09d plus raw accounts/entries/posting IDs/documents, not fingerprint alone. Preserve primary and cleanup failures separately.",
+      "Parent restores the authentic stable network/radio, reader, permissions, font and orientation preimages and independently reads them back. No real Refresh, source ingest, audio, bank or ledger writes on this wallet."
+    ],
+    "privateDatabaseSelection": {
+      "count": 11,
+      "classes": {
+        "FxProviderTest": 5,
+        "FxRefreshTest": 2,
+        "FxValuationTest": 4
+      },
+      "reason": "Provider injection and uniquely named temporary encrypted databases cover fallback/cooldown/concurrency/future publication, native revaluation, settlement/reversal/correction and missing/expired history without touching the app wallet or live providers."
+    },
+    "jvmSelection": [
+      "FxRetryAfterTest#secondsAndHttpDatesRetainTheServerDeadlineWithoutOverflow",
+      "FinanceTest#unfinishedWesternHomeDayUsesCurrentTimeRatherThanAFutureClosingTime",
+      "FinanceTest#historicalWealthDoesNotCarryAnExpiredQuoteIntoAnUnresolvedDay",
+      "FinanceTest#utcPublicationDeadlineSurvivesHomeDayAndDstRollover"
+    ],
+    "guarded09dNativeMinimum": [
+      {
+        "method": "F15NativeBaselinePhase#missingFreshStaleFallbackBusyAndCurrencyCancelPreserveCompactWallet",
+        "profiles": "normal and200%; each invocation has16 state cells,4 held-busy checks and4 currency cancels; combined32/8/8. Update truthful Checked/rational-rate oracles before run, keeping independent expected values."
+      },
+      {
+        "method": "LedgerViewsPhase#actualCombinedScopeSurvivesSettingsRecreationAndTabs",
+        "profiles": "Explicit EN/AR and both themes at normal/200%; authentic owned entrymeta preimage restore, no financial writes. Covers calendar/day/account/date/tag/search plus Settings/recreation/tab returns."
+      },
+      {
+        "method": "AmountPrivacyPhase#hiddenAmountsProtectRecordsAccountsEditorsAndRecents",
+        "profiles": "normal/200%; built-in four modes. Keep all five period masking and route/preview protection."
+      },
+      {
+        "method": "AmountPrivacyPhase#pendingPrivacyWriteKeepsImmediateScreenshotProtection",
+        "profiles": "normal; held nonfinancial setting write must not expose a preview while busy."
+      },
+      {
+        "method": "CompactAuditNavigationPhase#auditRowsAndReversalConfirmationsIdentifyExactRecord; #cancellingReasonDoesNotPrefillDifferentRecord; #menuChevronPointsInPhysicalNavigationDirection",
+        "profiles": "normal/200%; each method four modes, copied entries only. No reverse/save execution."
+      },
+      {
+        "method": "NavigationStatePhase#actualCsvPickerCancellationPreservesBackupDraft",
+        "profiles": "At least normal after adopting shared Dialog/Editor/Choice;200% if modal layout differs. Real provider cancellation and recreation, memory-only secret behavior and exact restoration."
+      }
+    ],
+    "actualReaderMinimum": {
+      "phases": [
+        "compact",
+        "compact-privacy",
+        "compact-rates"
+      ],
+      "profiles": "normal/200%, four modes per phase. Compact-rates has20 originals per font; compact/compact-privacy4 per font, total56 expected originals across these6 phase invocations. Reader environment and real keyboard protocol remain parent-owned.",
+      "scope": "Covers changed capture dialog/IME/focus, amount hiding/native tree and real Rates navigation/currency cancel plus copied quote states. Does not qualify every incoming F03 survey route."
+    },
+    "notAdmissibleAsIsOn09d": [
+      {
+        "fixture": "FxRatesUiPhase",
+        "reason": "@Before requires empty user accounts and entries, then creates financial account/opening; cleanup deletes owned financial rows. Do not run full class or bypass admission on populated09d."
+      },
+      {
+        "fixture": "TalkBack accessibility/accessibility-focus/accessibility-rates/accessibility-dialogs/accessibility-secondary-dialogs",
+        "reason": "auditMainPages requires survey-egp/survey-eur, three named journals and96500/10000 balances. Root compact-rates is the safe original-wallet alternative for Rates; broader F03 routes need the genuine separate survey fixture."
+      },
+      {
+        "fixture": "TalkBack fx",
+        "reason": "Separate FX reader fixture is not asserted compatible with09d. Inspect exact admission and use its genuine owner fixture rather than mislabeling an AVD."
+      },
+      {
+        "fixture": "FxConnectivityPhase/live worker routes",
+        "reason": "Deliberately prepare/publish persisted FX and controlled reconnect. They are separate network qualification, not original09d read-only acceptance."
+      }
+    ]
+  },
+  "claimsNeedingRenewal": [
+    "F15 normal/enlarged/compact/landscape original geometry, painted text and native balances after F03 theme/navigation/dialog changes.",
+    "F15 metadata/provider/fallback/empty/stale display after Checked label and higher precision. Historical Saved-based scopes stay archived.",
+    "F15 Refresh held-busy native geometry and reader disabled-role/state/no-click receipt, with enabled48dp activation guards unchanged.",
+    "F15 actual Rates entrances/back/currency Close focus and twenty-original reader matrix on combined native/host producers.",
+    "Shared root privacy secure timing and hidden tree/masked search; Records combined scope and modal cancel/recreation; audit context/reason/RTL chevron.",
+    "Live provider/rollover/reconnect claims require new combined-build qualification only if asserted for the combined build; retain incoming owner-specific historical financial/worker evidence accurately scoped."
+  ],
+  "ownership": "F16 now has an active separate owner; prior F16 preparation remains historical and is not implementation authorization for this agent. No cross-chat message or device action.",
+  "sourceReferences": [
+    {
+      "revision": "a5cdade95a2af8a2e919d58494ecaaf9230cd7f7",
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "sha256": "dfc13434ee68a249d04185d6ab277d6089afae87878888bd4c50d92d5fd4fce4",
+      "anchors": [
+        {
+          "line": 29,
+          "text": "import androidx.compose.runtime.saveable.rememberSaveableStateHolder"
+        },
+        {
+          "line": 113,
+          "text": "    DisposableEffect(state.setting(\"privacyScreen\",\"true\"),amountsHidden) {"
+        },
+        {
+          "line": 121,
+          "text": "    val pages=rememberSaveableStateHolder()"
+        },
+        {
+          "line": 126,
+          "text": "    CompositionLocalProvider(LocalBusy provides busy,LocalArabic provides ar,LocalAmountsHidden provides amountsHidden,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) {"
+        },
+        {
+          "line": 146,
+          "text": "                    pages.SaveableStateProvider(route) { if(amountsHidden&&route !in listOf(\"home\",\"accounts\",\"more\",\"settings\",\"categories\",\"rates\",\"voice\"))AmountPrivacyNotice({model.setting(\"hideAmounts\",\"false\")})else when(route) {"
+        },
+        {
+          "line": 285,
+          "text": "    val main=Currency.valueOf(s.setting(\"currency\",\"EGP\"));val scope=runCatching { RecordsSelection.scope(month,from,through,account) }.getOrNull()"
+        },
+        {
+          "line": 286,
+          "text": "    val shown=scope?.let { RecordsSelection.select(s.entries,s::tags,month,zone,it,tag,search,if(period==\"calendar\")selectedDay else null,displayNote={entry->entryDisplayNote(entry,ar)}) }"
+        },
+        {
+          "line": 320,
+          "text": "    if(!LocalAmountsHidden.current) {"
+        },
+        {
+          "line": 412,
+          "text": "@Composable internal fun RatesPage(s:VaultState,model:VaultModel) {"
+        },
+        {
+          "line": 420,
+          "text": "        Caption(tr(\"Saved: \",\"حُفظت: \")+displayDateTime(q.fetchedAt,s.homeZone(),LocalArabic.current))"
+        },
+        {
+          "line": 422,
+          "text": "        if(q.provider==\"ExchangeRate-API\")Caption(\"Rates By Exchange Rate API · exchangerate-api.com\")"
+        },
+        {
+          "line": 424,
+          "text": "    Button(onClick={model.execute { model.repo.saveFx(FxClient().latest()) }},modifier=Modifier.heightIn(min=48.dp),enabled=!LocalBusy.current,colors=readableButtonColors()){Text(tr(\"Refresh rates\",\"تحديث الأسعار\"))};Caption(tr(\"Automatic daily reference rates. Your bank may use a different rate and fees.\",\"أسعار مرجعية تُحدّث تلقائياً يومياً. قد يستخدم البنك سعراً ورسومًا مختلفة.\"))"
+        }
+      ]
+    },
+    {
+      "revision": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "sha256": "259ba71fd0b38037883ab04d967a96aa6f744701075e658e52cc85add19f28f1",
+      "anchors": [
+        {
+          "line": 125,
+          "text": "    LaunchedEffect(state.setting(\"privacyScreen\",\"true\")){if(state.setting(\"privacyScreen\",\"true\")==\"true\")activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)else activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)}"
+        },
+        {
+          "line": 235,
+          "text": "@Composable internal fun Choice(label:String,value:String,options:List<Pair<String,String>>,onChange:(String)->Unit) {"
+        },
+        {
+          "line": 256,
+          "text": "@Composable internal fun Editor(title:String,onClose:()->Unit,onSave:()->Unit,error:String?=null,scrollTitle:Boolean=false,content:@Composable ColumnScope.()->Unit) {"
+        },
+        {
+          "line": 269,
+          "text": "@Composable internal fun VaultDialog(onDismissRequest:()->Unit,title:@Composable ()->Unit,text:@Composable ()->Unit,confirmButton:@Composable ()->Unit,dismissButton:@Composable ()->Unit={},scrollTitle:Boolean=false,scroll:ScrollState=rememberScrollState()) {"
+        },
+        {
+          "line": 465,
+          "text": "@Composable internal fun RatesPage(s:VaultState,model:VaultModel) {"
+        },
+        {
+          "line": 471,
+          "text": "            val rate=q.perUsd.getValue(main).divide(q.perUsd.getValue(c),8,RoundingMode.HALF_EVEN)"
+        },
+        {
+          "line": 476,
+          "text": "        Caption(tr(\"Checked: \",\"آخر تحقق: \")+displayDateTime(q.fetchedAt,s.homeZone(),LocalArabic.current))"
+        },
+        {
+          "line": 481,
+          "text": "    Button(onClick={model.execute(failureMessage={error,ar->fxRefreshFailureMessage(error,ar,s.homeZone())}) { refreshFx(model.repo) }},enabled=!LocalBusy.current,colors=readableButtonColors()){Text(tr(\"Refresh rates\",\"تحديث الأسعار\"))};Caption(tr(\"Automatic daily reference rates. Your bank may use a different rate and fees.\",\"أسعار مرجعية تُحدّث تلقائياً يومياً. قد يستخدم البنك سعراً ورسومًا مختلفة.\"))"
+        },
+        {
+          "line": 483,
+          "text": "@Composable private fun fxOffline():Boolean {"
+        }
+      ]
+    },
+    {
+      "revision": "a5cdade95a2af8a2e919d58494ecaaf9230cd7f7",
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "sha256": "71551f92215c1b37d788f11e95161ad96d64d649245b44aa95fdc155a645b6ac",
+      "anchors": [
+        {
+          "line": 38,
+          "text": "@Composable internal fun MenuRow(label:String,icon:Int?=null,value:String?=null,onClick:()->Unit) {"
+        },
+        {
+          "line": 45,
+          "text": "            Text(\"›\",color=MaterialTheme.colorScheme.onSurfaceVariant)"
+        }
+      ]
+    },
+    {
+      "revision": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "sha256": "d839d33afe5b28c794600e6152a4c24f9dec61353b26b8e92481c3c9b65de548",
+      "anchors": [
+        {
+          "line": 49,
+          "text": "@Composable internal fun MenuRow(label:String,modifier:Modifier=Modifier,icon:Int?=null,value:String?=null,onClick:()->Unit) {"
+        },
+        {
+          "line": 56,
+          "text": "            Text(if(LocalArabic.current)\"‹\"else\"›\",color=MaterialTheme.colorScheme.onSurfaceVariant)"
+        },
+        {
+          "line": 65,
+          "text": "@Composable internal fun MorePage(returnTo:String?,open:(String)->Unit) {"
+        },
+        {
+          "line": 86,
+          "text": "    val minimumLabelWidth=with(LocalDensity.current) {"
+        },
+        {
+          "line": 90,
+          "text": "        val columns=if(maxWidth/4>=minimumLabelWidth)4 else 2"
+        }
+      ]
+    },
+    {
+      "revision": "a5cdade95a2af8a2e919d58494ecaaf9230cd7f7",
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "sha256": "2b6ead32e9a5a48740a3c4312ef71e827b6cff2d5f8d900c77d6a8b76f6088da",
+      "anchors": [
+        {
+          "line": 92,
+          "text": "@Composable fun CaptureEditor(model:VaultModel,onSaved:()->Unit,close:()->Unit) {"
+        },
+        {
+          "line": 96,
+          "text": "    Editor(tr(\"Tell your day\",\"احكِ يومك\"),close,{model.execute(onSuccess=onSaved) { require(text.isNotBlank());CaptureService(model.repo).ingest(text,\"manual-text:\"+captureKey) }}) { Box(Modifier.focusRequester(captureFocus)){Field(tr(\"Arabic + English\",\"عربي + English\"),text,{text=it},lines=3)};LaunchedEffect(Unit){captureFocus.requestFocus()};Caption(tr(\"Review details before posting.\",\"راجع التفاصيل قبل الحفظ.\")) }"
+        },
+        {
+          "line": 300,
+          "text": "@Composable fun AuditPage(s:VaultState,model:VaultModel) {"
+        },
+        {
+          "line": 303,
+          "text": "    s.entries.take(100).forEach { e->SurfaceCard { Text(auditPostingSummary(s,e,LocalArabic.current),style=MaterialTheme.typography.titleSmall);Text(entryDisplayNote(e,LocalArabic.current));Caption(displayDateTime(e.occurredAt,s.homeZone(),LocalArabic.current));if(e.kind!=EntryKind.REVERSAL&&s.entries.none { it.reversesId==e.id })TextButton(onClick={reason=\"\";selected=e}){Text(tr(\"Reverse record\",\"عكس القيد\"))}else Caption(tr(\"Audit history retained\",\"تم الاحتفاظ بتاريخ المراجعة\")) } }"
+        }
+      ]
+    },
+    {
+      "revision": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+      "path": "app/src/main/java/com/saldovault/app/integration/Networking.kt",
+      "sha256": "383d65a029c996ef8da2d8ccd6dbf7f064d6978d4738ea7f1c84e108ff62565b",
+      "anchors": [
+        {
+          "line": 57,
+          "text": "class FxClient(private val request:(String)->ByteArray={SafeHttp.request(it)},private val clock:Clock=Clock.systemUTC()) {"
+        },
+        {
+          "line": 58,
+          "text": "    internal var primaryRetryAt:Instant?=null"
+        },
+        {
+          "line": 61,
+          "text": "            primaryRetryAt?.takeIf { clock.instant()<it }?.let { throw RemoteFailure(429,it) }"
+        },
+        {
+          "line": 64,
+          "text": "            val now=clock.instant();val effective=Instant.ofEpochSecond(j.getLong(\"time_last_update_unix\"));val quotes=j.getJSONObject(\"rates\")"
+        },
+        {
+          "line": 65,
+          "text": "            FxSnapshot(\"fx:exchangerate-api:${effective.epochSecond}\",\"ExchangeRate-API\",effective,now,Instant.ofEpochSecond(j.getLong(\"time_next_update_unix\")),Currency.entries.associateWith { quotes.get(it.name).toString().toBigDecimal() }).also { primaryRetryAt=null }"
+        },
+        {
+          "line": 68,
+          "text": "            if(primary is RemoteFailure)primaryRetryAt=primary.retryAt?:if(primary.status==429)clock.instant().plusSeconds(1200)else primaryRetryAt"
+        },
+        {
+          "line": 73,
+          "text": "                FxSnapshot(\"fx:fawaz:${effective.epochSecond}\",\"Fawaz exchange-api\",effective,clock.instant(),null,Currency.entries.associateWith { quotes.get(it.name.lowercase()).toString().toBigDecimal() })"
+        },
+        {
+          "line": 83,
+          "text": "internal suspend fun refreshFx(repo:VaultRepository,client:FxClient=FxClient(),now:Instant=Instant.now())=fxRefreshLock.withLock {"
+        },
+        {
+          "line": 86,
+          "text": "    val retry=state.setting(\"fxRetryAfter\",\"0\").toLongOrNull()?.let(Instant::ofEpochMilli)"
+        },
+        {
+          "line": 88,
+          "text": "    client.primaryRetryAt=state.setting(\"fxPrimaryRetryAfter\",\"0\").toLongOrNull()?.let(Instant::ofEpochMilli)"
+        },
+        {
+          "line": 89,
+          "text": "    suspend fun savePrimaryDeadline() {"
+        },
+        {
+          "line": 90,
+          "text": "        val deadline=client.primaryRetryAt?.takeIf { it>now }"
+        },
+        {
+          "line": 94,
+          "text": "        val fresh=client.latest();savePrimaryDeadline();repo.saveFx(fresh)"
+        },
+        {
+          "line": 95,
+          "text": "        repo.dao.deleteDocument(\"setting:fxRetryAfter\")"
+        },
+        {
+          "line": 98,
+          "text": "        savePrimaryDeadline()"
+        },
+        {
+          "line": 100,
+          "text": "        repo.setting(\"fxRetryAfter\",deadline.toEpochMilli().toString())"
+        }
+      ]
+    },
+    {
+      "revision": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "sha256": "9fc07ac53a8fd3a2d9bd0819baf86d0903b1eb09335a0b1ef9bc296c9577d984",
+      "anchors": [
+        {
+          "line": 22,
+          "text": "internal suspend fun <T> VaultRepository.ledgerTransaction(block:suspend ()->T):T=db.withTransaction {"
+        },
+        {
+          "line": 40,
+          "text": "    fun fxAt(at:Instant)=fxSnapshots().filter { it.effectiveAt<=at&&!it.refreshDueAt(at) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })"
+        },
+        {
+          "line": 76,
+          "text": "    private suspend fun saveCategoryInside(c:Category) {"
+        },
+        {
+          "line": 88,
+          "text": "    suspend fun saveCategory(c:Category,asset:DocumentRow?=null)=db.withTransaction {"
+        },
+        {
+          "line": 99,
+          "text": "    suspend fun createAccount(name:String,currency:Currency,type:AccountType,opening:Long,method:PaymentMethod?,suffix:String?,id:String=UUID.randomUUID().toString())=ledgerTransaction {"
+        },
+        {
+          "line": 112,
+          "text": "            return@ledgerTransaction"
+        },
+        {
+          "line": 139,
+          "text": "    suspend fun post(entry:JournalEntry)=ledgerTransaction { postInside(entry) }"
+        },
+        {
+          "line": 140,
+          "text": "    suspend fun split(accountId:String,parts:List<Pair<String,Long>>,note:String,at:Instant,key:String)=ledgerTransaction {"
+        },
+        {
+          "line": 147,
+          "text": "    suspend fun reconcile(accountId:String,actual:Long,reason:String)=ledgerTransaction {"
+        },
+        {
+          "line": 152,
+          "text": "    suspend fun reverse(entryId:String,reason:String)=ledgerTransaction {"
+        },
+        {
+          "line": 169,
+          "text": "    suspend fun postPayment(accountId:String,categoryId:String,amount:Long,kind:EntryKind,note:String,at:Instant,key:String=UUID.randomUUID().toString(),evidence:String?=null,tags:List<String> = emptyList()) =ledgerTransaction {"
+        },
+        {
+          "line": 170,
+          "text": "        if(dao.countKey(key)>0)return@ledgerTransaction"
+        },
+        {
+          "line": 177,
+          "text": "    suspend fun saveFx(f:FxSnapshot)=db.withTransaction {"
+        },
+        {
+          "line": 179,
+          "text": "        require(f.effectiveAt<=limit&&f.fetchedAt<=limit) { \"Future FX snapshot rejected\" }"
+        },
+        {
+          "line": 183,
+          "text": "            require(f.provider==latest.provider&&f.perUsd==latest.perUsd&&f.nextUpdateAt==latest.nextUpdateAt) { \"Older FX observation rejected\" }"
+        },
+        {
+          "line": 188,
+          "text": "        val stored=if(previous!=null)f.copy(id=f.id+\":revision:${f.effectiveAt.toEpochMilli()}:${f.fetchedAt.toEpochMilli()}:\"+FinancialParser.fingerprint(f.perUsd.entries.sortedBy { it.key.name }.joinToString { \"${it.key}:${it.value.toPlainString()}\" }).take(16))else f"
+        }
+      ]
+    },
+    {
+      "revision": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+      "path": "app/src/main/java/com/saldovault/app/integration/VaultJobs.kt",
+      "sha256": "d7d545cb393944d3c094eb33bbd5ea6e46d41bd468953e86644b6cca53b9249f",
+      "anchors": [
+        {
+          "line": 15,
+          "text": "import kotlinx.coroutines.CancellationException"
+        },
+        {
+          "line": 25,
+          "text": "        work.enqueueUniquePeriodicWork(\"fx-refresh\",ExistingPeriodicWorkPolicy.KEEP,PeriodicWorkRequestBuilder<FxWorker>(12,TimeUnit.HOURS).setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.MINUTES).build())"
+        },
+        {
+          "line": 27,
+          "text": "        work.enqueueUniqueWork(\"fx-startup\",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<FxWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.MINUTES).build())"
+        },
+        {
+          "line": 29,
+          "text": "    fun refreshNow(context:Context) { WorkManager.getInstance(context).enqueueUniqueWork(\"fx-foreground\",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<FxWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.MINUTES).build()) }"
+        },
+        {
+          "line": 42,
+          "text": "            refreshFx((applicationContext as VaultApp).repository)"
+        },
+        {
+          "line": 44,
+          "text": "        }catch(e:Exception){if(e is CancellationException)throw e;if(runAttemptCount<5)Result.retry()else Result.failure()}"
+        }
+      ]
+    },
+    {
+      "revision": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "sha256": "08afbdaf2d6773bff0906277efb71b698a3eff5634dc72b60bc8c0046d4ec556",
+      "anchors": [
+        {
+          "line": 137,
+          "text": "        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)"
+        },
+        {
+          "line": 155,
+          "text": "        VaultJobs.refreshNow(this)"
+        },
+        {
+          "line": 163,
+          "text": "            if(s.setting(\"privacyScreen\",\"true\")==\"true\")window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)"
+        }
+      ]
+    },
+    {
+      "revision": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+      "path": "app/src/main/java/com/saldovault/app/VaultApp.kt",
+      "sha256": "98947d2dc46fe4b0d22ff78d7d68da76fc8bc2f80f81054ed22b42e85c8cd738",
+      "anchors": [
+        {
+          "line": 38,
+          "text": "        VaultJobs.install(this@VaultApp)"
+        }
+      ]
+    },
+    {
+      "revision": "a5cdade95a2af8a2e919d58494ecaaf9230cd7f7",
+      "path": "app/src/androidTest/java/com/saldovault/app/F15NativeBaselinePhase.kt",
+      "sha256": "bcbb508ef7bc76ebbacc87d5d8d6e4f4e8a40ee02bd52828a8eea1e7b0f716f8",
+      "anchors": [
+        {
+          "line": 59,
+          "text": "    private val original09d=\"09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d\""
+        },
+        {
+          "line": 174,
+          "text": "        val checkedValues=listOf(label(\"Saved: \",\"حُفظت: \")+displayDateTime(quote.fetchedAt,zone,arabic))"
+        },
+        {
+          "line": 194,
+          "text": "        assertEquals(\"Original09d admission/preservation\",original09d,after.getString(\"fingerprint\"))"
+        },
+        {
+          "line": 199,
+          "text": "    @Test fun missingFreshStaleFallbackBusyAndCurrencyCancelPreserveCompactWallet() {"
+        },
+        {
+          "line": 201,
+          "text": "        check(context.getSystemService(ConnectivityManager::class.java).activeNetwork==null)"
+        },
+        {
+          "line": 214,
+          "text": "        val original=rawWallet();assertEquals(\"Use the retained original09d wallet\",original09d,original.getString(\"fingerprint\"));persist(\"preimage\",JSONObject(original.toString()).put(\"scope\",\"In-memory native FX presentation; no persisted currency/FX/account/financial writes; not live quotes or reader acceptance\"))"
+        },
+        {
+          "line": 286,
+          "text": "            attempt { val after=rawWallet();val exact=listOf(\"accounts\",\"entries\",\"documents\").all { original.getJSONArray(it).toString()==after.getJSONArray(it).toString() };persist(\"guard\",JSONObject().put(\"expectedOriginal09d\",original09d).put(\"before\",original.getString(\"fingerprint\")).put(\"after\",after).put(\"rawRowsUnchanged\",exact));assertTrue(\"Raw original financial/metadata rows changed\",exact);assertWalletUnchanged(original) }"
+        }
+      ]
+    },
+    {
+      "revision": "a5cdade95a2af8a2e919d58494ecaaf9230cd7f7",
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "sha256": "adb6c3195d8ce350cdf05c862f97e9dba46d50a874e6d44552999f17c38b1be8",
+      "anchors": [
+        {
+          "line": 104,
+          "text": "    @Test fun compactCaptureControlsUseActualTalkBackKeyboardInFourModes() {"
+        },
+        {
+          "line": 204,
+          "text": "    @Test fun compactPrivacyControlsUseActualTalkBackKeyboardInFourModes() {"
+        },
+        {
+          "line": 318,
+          "text": "    @Test fun categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes() {"
+        },
+        {
+          "line": 466,
+          "text": "    @Test fun mixedRecordsAmountsAndChartUseActualTalkBackOrder() {"
+        },
+        {
+          "line": 550,
+          "text": "    @Test fun talkBackKeyboardOpensAccountRenameAndCancelsInFourModes() {"
+        },
+        {
+          "line": 636,
+          "text": "    @Test fun creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes() {"
+        },
+        {
+          "line": 760,
+          "text": "    @Test fun firstLaunchChoicesUseTalkBackKeyboardInFourModes() {"
+        },
+        {
+          "line": 816,
+          "text": "    @Test fun talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes() {"
+        },
+        {
+          "line": 888,
+          "text": "    @Test fun compactRatesRoutesAndCopiedQuotesUseActualTalkBackKeyboardInFourModes() {"
+        },
+        {
+          "line": 1015,
+          "text": "                    val expected=listOf(\"1 EUR ≈ 50.00 EGP\",\"1 USD ≈ 50.00 EGP\",decoded.provider,label(\"Rate date: \",\"تاريخ السعر: \")+displayDateTime(decoded.effectiveAt,copiedState.homeZone(),ar),label(\"Saved: \",\"حُفظت: \")+displayDateTime(decoded.fetchedAt,copiedState.homeZone(),ar))+"
+        },
+        {
+          "line": 1027,
+          "text": "                        val disabled=requireNotNull(current());check(!disabled.isEnabled && named(disabled,refresh) && disabled.actionList.none { it.id==AccessibilityNodeInfo.ACTION_CLICK });physical(disabled);disabledState=state(disabled);check(find(disabled){it.className?.toString()==\"android.widget.Button\"}!=null);observe(\"busy-refresh-never-activated\")"
+        }
+      ]
+    },
+    {
+      "revision": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "sha256": "0873b9476236743b92d7e4282ba5eeb005e89439db7a303952b2694c4210755c",
+      "anchors": [
+        {
+          "line": 82,
+          "text": "    @Test fun allMainPagesHaveNamedKeyboardRoutesInFourModes()=auditMainPages(false)"
+        },
+        {
+          "line": 83,
+          "text": "    @Test fun moreBackRestoresReaderFocusInFourModes()=auditMainPages(true)"
+        },
+        {
+          "line": 84,
+          "text": "    @Test fun ratesBodyAndBackUseActualReaderInFourModes()=auditMainPages(false,ratesOnly=true)"
+        },
+        {
+          "line": 85,
+          "text": "    @Test fun nestedDialogReaderFocusReturnsInFourModes()=auditMainPages(false,true)"
+        },
+        {
+          "line": 86,
+          "text": "    @Test fun secondaryDialogReaderFocusReturnsInFourModes()=auditMainPages(false,true,true)"
+        },
+        {
+          "line": 103,
+          "text": "        check(ledger.userAccounts().map { it.id }.toSet()==setOf(\"survey-egp\",\"survey-eur\"))"
+        },
+        {
+          "line": 104,
+          "text": "        check(ledger.entries.map { it.idempotencyKey }.toSet()==setOf(\"opening:survey-egp\",\"opening:survey-eur\",\"survey-lunch-v1\"))"
+        },
+        {
+          "line": 430,
+          "text": "    @Test fun categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes() {"
+        },
+        {
+          "line": 579,
+          "text": "    @Test fun mixedRecordsAmountsAndChartUseActualTalkBackOrder() {"
+        },
+        {
+          "line": 663,
+          "text": "    @Test fun talkBackKeyboardOpensAccountRenameAndCancelsInFourModes() {"
+        },
+        {
+          "line": 749,
+          "text": "    @Test fun creditAllocationPreviewAndCancelUseActualTalkBackKeyboardInFourModes() {"
+        },
+        {
+          "line": 873,
+          "text": "    @Test fun firstLaunchChoicesUseTalkBackKeyboardInFourModes() {"
+        },
+        {
+          "line": 929,
+          "text": "    @Test fun fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes() {"
+        },
+        {
+          "line": 981,
+          "text": "    @Test fun talkBackKeyboardFindsAndActivatesNamedSwitchInFourModes() {"
+        }
+      ]
+    },
+    {
+      "revision": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+      "path": "app/src/androidTest/java/com/saldovault/app/FxRatesUiPhase.kt",
+      "sha256": "dd1c1df93eb3bd37a7b34c8b1c371ceee1d238fbf270d8fef6b576ab5f3247cf",
+      "anchors": [
+        {
+          "line": 43,
+          "text": "    @Before fun setup()=runBlocking {"
+        },
+        {
+          "line": 47,
+          "text": "        val before=repo.snapshot();check(before.userAccounts().isEmpty()&&before.entries.isEmpty())"
+        },
+        {
+          "line": 55,
+          "text": "            repo.post(Ledger.payment(\"fx-ui-opening\",\"fx-ui-opening\",s.accounts.single { it.id==\"fx-ui-eur\" }.domain(),s.accounts.single { it.id==\"equity:EUR\" }.domain(),Money(100000,Currency.EUR),EntryKind.OPENING,\"Synthetic opening\",Instant.now()))"
+        },
+        {
+          "line": 63,
+          "text": "    @After fun restore()=runBlocking { withContext(NonCancellable) {"
+        },
+        {
+          "line": 68,
+          "text": "            ownedEntries.forEach { id->writer.execSQL(\"DELETE FROM postings WHERE entryId=?\",arrayOf(id));writer.execSQL(\"DELETE FROM entries WHERE id=?\",arrayOf(id)) }"
+        },
+        {
+          "line": 69,
+          "text": "            writer.execSQL(\"DELETE FROM accounts WHERE id=?\",arrayOf(\"fx-ui-eur\"))"
+        },
+        {
+          "line": 86,
+          "text": "    @Test fun smallPositiveReferenceQuotesNeverDisplayZero() {"
+        },
+        {
+          "line": 97,
+          "text": "    @Test fun historicalReportShowsUnresolvedExpiredRatesInBothLanguages() {"
+        },
+        {
+          "line": 114,
+          "text": "    @Test fun refreshOfflineAndCooldownExplainRecoveryInBothLanguages() {"
+        },
+        {
+          "line": 131,
+          "text": "    @Test fun nativeBalanceHistoryShowsUnresolvedDaysInBothLanguages() {"
+        },
+        {
+          "line": 145,
+          "text": "    @Test fun rateStatesAndNativeBalancesInFourModes() {"
+        },
+        {
+          "line": 161,
+          "text": "                    readable(label(\"Checked:\",\"آخر تحقق:\"))"
+        }
+      ]
+    },
+    {
+      "revision": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+      "path": "app/src/androidTest/java/com/saldovault/app/FxProviderTest.kt",
+      "sha256": "fcf22c9c6613db29e4c493055e3665b0266e6ad6a6aaea3bc00defa277183229",
+      "anchors": [
+        {
+          "line": 22,
+          "text": "    @Test fun primaryAndCompleteFreeFallbackNeverMixQuotes() {"
+        },
+        {
+          "line": 41,
+          "text": "    @Test fun exhaustedFallbackKeepsProviderDeadlinesIndependent() {"
+        },
+        {
+          "line": 50,
+          "text": "    @Test fun cancellationDoesNotTryAnotherProvider() {"
+        },
+        {
+          "line": 55,
+          "text": "    @Test fun successfulFallbackRetainsPrimaryCooldownAcrossTheNextPublication() {"
+        },
+        {
+          "line": 66,
+          "text": "    @Test fun persistedCooldownPreservesCacheAndSerializesConcurrentRecovery()=runBlocking {"
+        },
+        {
+          "line": 69,
+          "text": "        val db=Room.databaseBuilder(context,VaultDatabase::class.java,name).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){17})).build()"
+        },
+        {
+          "line": 76,
+          "text": "            repeat(3) { assertTrue(runCatching { refreshFx(repo,failing,time) }.isFailure) }"
+        },
+        {
+          "line": 83,
+          "text": "            coroutineScope { List(5) { async(Dispatchers.IO) { refreshFx(repo,recovered,later) } }.awaitAll() }"
+        },
+        {
+          "line": 94,
+          "text": "            refreshFx(repo,fallbackClient(day),day)"
+        },
+        {
+          "line": 96,
+          "text": "            refreshFx(repo,fallbackClient(day.plusSeconds(86400)),day.plusSeconds(86400))"
+        }
+      ]
+    },
+    {
+      "revision": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+      "path": "app/src/androidTest/java/com/saldovault/app/FxRefreshTest.kt",
+      "sha256": "80b84ffa9088bbaa307f0f7e91a6d70e2d5962e26e1e6da07c004694b236ef03",
+      "anchors": [
+        {
+          "line": 24,
+          "text": "        db=Room.databaseBuilder(context,VaultDatabase::class.java,name).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){42})).build()"
+        },
+        {
+          "line": 28,
+          "text": "    @Test fun futureClientClockCannotPublishFutureQuotes()=runBlocking {"
+        },
+        {
+          "line": 33,
+          "text": "    @Test fun racingStaleResponseAndRevisionNeverReplaceNewerHistory()=runBlocking {"
+        }
+      ]
+    },
+    {
+      "revision": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+      "path": "app/src/androidTest/java/com/saldovault/app/FxValuationTest.kt",
+      "sha256": "6920cb64098024d90f74634d72cbb26b8fc121a21b846594b3fc74833a79ec75",
+      "anchors": [
+        {
+          "line": 25,
+          "text": "        db=Room.databaseBuilder(context,VaultDatabase::class.java,name).openHelperFactory(SupportOpenHelperFactory(key.copyOf())).build()"
+        },
+        {
+          "line": 33,
+          "text": "    @Test fun fx01SalaryRevaluesWithoutRepostingOrRewritingHistory()=runBlocking {"
+        },
+        {
+          "line": 55,
+          "text": "    @Test fun fx02ActualSettlementFeesReversalAndCorrectionBalancePerCurrency()=runBlocking {"
+        },
+        {
+          "line": 76,
+          "text": "    @Test fun fx04ExpiredQuoteCannotResolveANewBackdatedPayment()=runBlocking {"
+        },
+        {
+          "line": 93,
+          "text": "    @Test fun fx04MissingHistoricalRatesStayUnresolvedAndNativeMoneyStaysExact()=runBlocking {"
+        }
+      ]
+    },
+    {
+      "revision": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+      "path": "core/src/test/kotlin/com/saldovault/core/FinanceTest.kt",
+      "sha256": "31971f3b18739be32db15cb686ed916c6c2f07e1d8ea9941897d809c492bb52d",
+      "anchors": [
+        {
+          "line": 20,
+          "text": "    @Test fun unfinishedWesternHomeDayUsesCurrentTimeRatherThanAFutureClosingTime() {"
+        },
+        {
+          "line": 29,
+          "text": "    @Test fun historicalWealthDoesNotCarryAnExpiredQuoteIntoAnUnresolvedDay() {"
+        },
+        {
+          "line": 41,
+          "text": "    @Test fun utcPublicationDeadlineSurvivesHomeDayAndDstRollover() {"
+        }
+      ]
+    },
+    {
+      "revision": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+      "path": "app/src/test/java/com/saldovault/app/FxRetryAfterTest.kt",
+      "sha256": "2c1273740b197168280e83c0406ed44e7393d59c9828876a6abbba9af2e79291",
+      "anchors": [
+        {
+          "line": 9,
+          "text": "    @Test fun secondsAndHttpDatesRetainTheServerDeadlineWithoutOverflow() {"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Preparation only. No merged source accepted, built or run.",
+    "Other agents own TalkBack/controller/CategoryJourneyTest and tracker/release conflicts. Root owns Ui/Reports/F15 fixture conflicts.",
+    "Next stage is read-only audit of auto-merged production versus a5cdade9 and a8f74bb2."
+  ]
+}

@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-29T06:24:10.015162+00:00",
+  "scope": "Read-only independent classification of actual native driver03 enlarged LedgerViews failure, local Compose1.9.4 bytecode inspection, and review of the current minimal diagnostic probe. Only this receipt written; no source/build/device/network action.",
+  "verdict": "Actual enlarged test failure preserved; product defect unproven. Minimal diagnostic probe accepted in source; next native observation remains required.",
+  "observed": {
+    "method": "com.saldovault.app.LedgerViewsPhase#actualCombinedScopeSurvivesSettingsRecreationAndTabs",
+    "fontScale": 2.0,
+    "appearance": "Original EN/light; no four-mode Ledger claim",
+    "runnerCompleted": true,
+    "elapsedSeconds": 6.607,
+    "passed": 0,
+    "failed": 1,
+    "assertion": "records-period-calendar remained selected, then records-day-28 failed assertIsSelected at the first retained() invocation.",
+    "stack": "retained line212 called at line218 before Settings navigation/recreation and tab-return loop.",
+    "nativeSemanticsAtFailure": {
+      "tag": "records-day-28",
+      "selected": false,
+      "boundsPx": {
+        "left": 164.0,
+        "top": 1692.0,
+        "right": 235.0,
+        "bottom": 1755.0
+      },
+      "role": "Button",
+      "contentDescription": "Wednesday, October 28, 2026",
+      "actionsInclude": "OnClick"
+    },
+    "chronology": "Day performScrollTo/performClick happened before expanding filters, setting date bounds, choosing account/tag, typing search and dismissing IME. The failure semantics were sampled only after those later actions.",
+    "preClickEvidence": "No pre-click geometry/image, native window or delivered pointer observation was retained by this run. The failed export contains only before.json, tag-preimage.json and guard.json.",
+    "interpretationLimits": [
+      "Failure is before the advertised Settings/tab retention journey, so it does not prove state loss on Settings/recreation/tabs.",
+      "The day bounds are below the540x1200 display at assertion time, but cannot be assigned retrospectively to the earlier click.",
+      "The existence of Semantics OnClick does not mean this test invoked it. Local bytecode confirms in-app touch injection.",
+      "No actual OS-routed calendar activation or fully observed pre-click native geometry exists here."
+    ]
+  },
+  "preservation": {
+    "selectedNormalAndPrivatePasses": [
+      {
+        "path": "f03-fx-private03.json",
+        "passed": 11,
+        "failed": 0,
+        "sha256": "72b1c9025ee5beeade37e9ea338e1cd37bc91d01f61970c68f8da9162b75cd17"
+      },
+      {
+        "path": "f03-ledger-normal03.json",
+        "passed": 1,
+        "failed": 0,
+        "sha256": "61950f4391a4e3a257a73d72920fa37a33bf823365fe61b88ce08ca1a8b026d0"
+      },
+      {
+        "path": "f03-private-normal03.json",
+        "passed": 1,
+        "failed": 0,
+        "sha256": "e51d55480cbdfd26e97d43414eb22c2a0267be62200e8c7daa2aa9ebaea83312"
+      },
+      {
+        "path": "f03-pending-normal03.json",
+        "passed": 1,
+        "failed": 0,
+        "sha256": "5b271ff278924b167c34abf00d9da21e0a56c2f1d3524bca06a567d1c9f8d02c"
+      },
+      {
+        "path": "f03-audit-normal03.json",
+        "passed": 3,
+        "failed": 0,
+        "sha256": "a0cd1d724ce68c1ebbe31f7223a55f60dcc6c7380208e9d83049eb9f73c3b2fd"
+      },
+      {
+        "path": "f03-category-normal03.json",
+        "passed": 1,
+        "failed": 0,
+        "sha256": "83b43dbbf5feb34cb8d57ef43dcfb584c9df7064a548183b7a9ddeb88dec6050"
+      }
+    ],
+    "passedSelectedCasesBeforeFailure": 18,
+    "walletReadbacks": 3,
+    "plannedDriverSuccessPathCases": 28,
+    "actualDriverCasesIncludingFailureAndReadbacks": 22,
+    "unexecutedEnlargedCases": 6,
+    "largeLedgerGuard": {
+      "before": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+      "after": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+      "walletUnchanged": true
+    },
+    "threeWalletReadbacksByteIdentical": true,
+    "walletSha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+    "originalFingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "OSBeforeEqualsAfter": true,
+    "cleanupErrors": [],
+    "manifestChecks": [
+      {
+        "path": "docs/evidence/compact-native/f03-ledger-large03/manifest.json",
+        "sha256": "fd0db2359765a8fbfda108e87cefed351ac97b4bcabc220cb0d70ebaa1186a6b",
+        "entries": 3,
+        "allOriginalHashesAndLengthsMatch": true
+      },
+      {
+        "path": "docs/evidence/compact-native/f03-ledger-normal03/manifest.json",
+        "sha256": "d528f2088935f5ed1bbcf5f2ee78f778bf7fec6e950eaafa16c8f21d7b37d2d1",
+        "entries": 5,
+        "allOriginalHashesAndLengthsMatch": true
+      }
+    ],
+    "qualification": "Successful cleanup preserves the failed run; it does not convert the enlarged test to a pass. Category normal four-mode checkpoint durability was exercised in its separately successful method."
+  },
+  "composeInspection": {
+    "version": "1.9.4",
+    "localSourceArchives": "No ui-test source jar found in the local Gradle cache; inspected installed AAR classes and transformed runtime bytecode without network or build.",
+    "aar": {
+      "path": "C:\\Users\\User\\.gradle\\caches\\modules-2\\files-2.1\\androidx.compose.ui\\ui-test-android\\1.9.4\\59853dc7bd12c222f3d4e6dbb6a3a3a2e8e0a192\\ui-test-release.aar",
+      "sha256": "6d4d9e161fb017250e37018d252a52c07f6603ba824711a8be80ee2f29af7e02"
+    },
+    "runtimeJar": {
+      "path": "C:\\Users\\User\\.gradle\\caches\\8.13\\transforms\\3ca15d0daf90bf8b063739d8ef7602d4\\transformed\\ui-test-release-runtime.jar",
+      "sha256": "df830f4ea9d292b035fec50f6394ab36795d3ba200ad074f1cccc31f4c267e7b"
+    },
+    "javap": "C:\\Program Files\\Microsoft\\jdk-21.0.10.7-hotspot\\bin\\javap.exe",
+    "classPins": [
+      {
+        "class": "androidx/compose/ui/test/ActionsKt.class",
+        "sha256": "dfc70550903035008fef6cf533785943e531d3f4afece0fd2afd0d27e1b5ab9d",
+        "sameOriginalAarAndRuntimeJar": true
+      },
+      {
+        "class": "androidx/compose/ui/test/AndroidActions.class",
+        "sha256": "09605cf543539a15112e9ca86a4ccc5f4743f98e84b6eb4583cfd50f7fcf53b1",
+        "sameOriginalAarAndRuntimeJar": true
+      },
+      {
+        "class": "androidx/compose/ui/test/UtilsKt.class",
+        "sha256": "e9fff44ccd2135fca3b1dec3940d101a7e7f2588ade603c9d5d2ce7f14c83c44",
+        "sameOriginalAarAndRuntimeJar": true
+      },
+      {
+        "class": "androidx/compose/ui/test/AndroidInputDispatcher_androidKt.class",
+        "sha256": "2820629863b4610894a11a4345cf3202696a86050253f47214e302a40dad188d",
+        "sameOriginalAarAndRuntimeJar": true
+      }
+    ],
+    "performScrollToMechanism": "performScrollTo repeatedly calls scrollToNode on a fresh semantics node. scrollToNode chooses findClosestParentNode(hasScrollAction), computes target deltas relative to that one ancestor, invokes its ScrollBy only if it has the relevant axis and nonzero delta, otherwise returns false. It does not search a farther vertical ancestor after a nearest horizontal one is locally satisfied.",
+    "performClickMechanism": "ActionsKt.performClick delegates to AndroidActions.performClickImpl, which calls performTouchInput and TouchInjectionScope click. Android input dispatcher sends touch MotionEvent to the app View.dispatchTouchEvent. This is in-app pointer injection, not a direct Semantics OnClick callback and not proof of OS-window touch routing.",
+    "scrollBytecode": [
+      "  public static final androidx.compose.ui.test.SemanticsNodeInteraction performScrollTo(androidx.compose.ui.test.SemanticsNodeInteraction);\r\n    Code:\r\n       0: aload_0\r\n       1: invokestatic  #18                 // Method androidx/compose/ui/test/AndroidActions.tryPerformAccessibilityChecks:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;\r\n       4: pop\r\n       5: aload_0\r\n       6: ldc           #20                 // String Action performScrollTo() failed.\r\n       8: invokevirtual #26                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.fetchSemanticsNode:(Ljava/lang/String;)Landroidx/compose/ui/semantics/SemanticsNode;\r\n      11: aload_0\r\n      12: invokevirtual #30                 // Method androidx/compose/ui/test/SemanticsNodeInteraction.getTestContext$ui_test_release:()Landroidx/compose/ui/test/TestContext;\r\n      15: invokevirtual #36                 // Method androidx/compose/ui/test/TestContext.getTestOwner$ui_test_release:()Landroidx/compose/ui/test/TestOwner;\r\n      18: invokestatic  #40                 // Method scrollToNode:(Landroidx/compose/ui/semantics/SemanticsNode;Landroidx/compose/ui/test/TestOwner;)Z\r\n      21: istore_1\r\n      22: iload_1\r\n      23: ifne          5\r\n      26: aload_0\r\n      27: areturn\r\n\r",
+      "  private static final boolean scrollToNode(androidx.compose.ui.semantics.SemanticsNode, androidx.compose.ui.test.TestOwner);\r\n    Code:\r\n       0: aload_0\r\n       1: iconst_0\r\n       2: invokedynamic #63,  0             // InvokeDynamic #0:invoke:()Lkotlin/jvm/functions/Function1;\r\n       7: iconst_1\r\n       8: aconst_null\r\n       9: invokestatic  #69                 // Method androidx/compose/ui/test/UtilsKt.findClosestParentNode$default:(Landroidx/compose/ui/semantics/SemanticsNode;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Landroidx/compose/ui/semantics/SemanticsNode;\r\n      12: dup\r\n      13: ifnonnull     27\r\n      16: pop\r\n      17: new           #71                 // class java/lang/AssertionError\r\n      20: dup\r\n      21: ldc           #73                 // String Semantic Node has no parent layout with a Scroll SemanticsAction\r\n      23: invokespecial #77                 // Method java/lang/AssertionError.\"<init>\":(Ljava/lang/Object;)V\r\n      26: athrow\r\n      27: astore_2\r\n      28: aload_2\r\n      29: invokevirtual #83                 // Method androidx/compose/ui/semantics/SemanticsNode.getLayoutInfo:()Landroidx/compose/ui/layout/LayoutInfo;\r\n      32: invokeinterface #89,  1           // InterfaceMethod androidx/compose/ui/layout/LayoutInfo.getCoordinates:()Landroidx/compose/ui/layout/LayoutCoordinates;\r\n      37: invokestatic  #95                 // Method androidx/compose/ui/layout/LayoutCoordinatesKt.boundsInParent:(Landroidx/compose/ui/layout/LayoutCoordinates;)Landroidx/compose/ui/geometry/Rect;\r\n      40: astore_3\r\n      41: aload_2\r\n      42: invokevirtual #83                 // Method androidx/compose/ui/semantics/SemanticsNode.getLayoutInfo:()Landroidx/compose/ui/layout/LayoutInfo;\r\n      45: invokeinterface #89,  1           // InterfaceMethod androidx/compose/ui/layout/LayoutInfo.getCoordinates:()Landroidx/compose/ui/layout/LayoutCoordinates;\r\n      50: invokeinterface #100,  1          // InterfaceMethod androidx/compose/ui/layout/LayoutCoordinates.getParentLayoutCoordinates:()Landroidx/compose/ui/layout/LayoutCoordinates;\r\n      55: dup\r\n      56: ifnull        65\r\n      59: invokestatic  #104                // Method androidx/compose/ui/layout/LayoutCoordinatesKt.positionInRoot:(Landroidx/compose/ui/layout/LayoutCoordinates;)J\r\n      62: goto          72\r\n      65: pop\r\n      66: getstatic     #110                // Field androidx/compose/ui/geometry/Offset.Companion:Landroidx/compose/ui/geometry/Offset$Companion;\r\n      69: invokevirtual #116                // Method androidx/compose/ui/geometry/Offset$Companion.\"getZero-F1C5BW0\":()J\r\n      72: lstore        4\r\n      74: aload_3\r\n      75: lload         4\r\n      77: invokevirtual #122                // Method androidx/compose/ui/geometry/Rect.\"translate-k-4lQ0M\":(J)Landroidx/compose/ui/geometry/Rect;\r\n      80: astore        6\r\n      82: aload_0\r\n      83: invokevirtual #125                // Method androidx/compose/ui/semantics/SemanticsNode.\"getPositionInRoot-F1C5BW0\":()J\r\n      86: aload_0\r\n      87: invokevirtual #128                // Method androidx/compose/ui/semantics/SemanticsNode.\"getSize-YbymL2g\":()J\r\n      90: invokestatic  #134                // Method androidx/compose/ui/unit/IntSizeKt.\"toSize-ozmzZPI\":(J)J\r\n      93: invokestatic  #140                // Method androidx/compose/ui/geometry/RectKt.\"Rect-tz77jQw\":(JJ)Landroidx/compose/ui/geometry/Rect;\r\n      96: astore        7\r\n      98: new           #142                // class kotlin/jvm/internal/Ref$FloatRef\r\n     101: dup\r\n     102: invokespecial #145                // Method kotlin/jvm/internal/Ref$FloatRef.\"<init>\":()V\r\n     105: astore        8\r\n     107: aload         8\r\n     109: aload         7\r\n     111: invokevirtual #149                // Method androidx/compose/ui/geometry/Rect.getLeft:()F\r\n     114: aload         6\r\n     116: invokevirtual #149                // Method androidx/compose/ui/geometry/Rect.getLeft:()F\r\n     119: fsub\r\n     120: aload         7\r\n     122: invokevirtual #152                // Method androidx/compose/ui/geometry/Rect.getRight:()F\r\n     125: aload         6\r\n     127: invokevirtual #152                // Method androidx/compose/ui/geometry/Rect.getRight:()F\r\n     130: fsub\r\n     131: invokestatic  #156                // Method scrollToNode$scrollDelta:(FF)F\r\n     134: putfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F\r\n     137: aload_2\r\n     138: invokestatic  #163                // Method isReversedHorizontally:(Landroidx/compose/ui/semantics/SemanticsNode;)Z\r\n     141: ifeq          155\r\n     144: aload         8\r\n     146: aload         8\r\n     148: getfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F\r\n     151: fneg\r\n     152: putfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F\r\n     155: aload_2\r\n     156: invokestatic  #166                // Method isRtl:(Landroidx/compose/ui/semantics/SemanticsNode;)Z\r\n     159: ifeq          173\r\n     162: aload         8\r\n     164: aload         8\r\n     166: getfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F\r\n     169: fneg\r\n     170: putfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F\r\n     173: new           #142                // class kotlin/jvm/internal/Ref$FloatRef\r\n     176: dup\r\n     177: invokespecial #145                // Method kotlin/jvm/internal/Ref$FloatRef.\"<init>\":()V\r\n     180: astore        9\r\n     182: aload         9\r\n     184: aload         7\r\n     186: invokevirtual #169                // Method androidx/compose/ui/geometry/Rect.getTop:()F\r\n     189: aload         6\r\n     191: invokevirtual #169                // Method androidx/compose/ui/geometry/Rect.getTop:()F\r\n     194: fsub\r\n     195: aload         7\r\n     197: invokevirtual #172                // Method androidx/compose/ui/geometry/Rect.getBottom:()F\r\n     200: aload         6\r\n     202: invokevirtual #172                // Method androidx/compose/ui/geometry/Rect.getBottom:()F\r\n     205: fsub\r\n     206: invokestatic  #156                // Method scrollToNode$scrollDelta:(FF)F\r\n     209: putfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F\r\n     212: aload_2\r\n     213: invokestatic  #175                // Method isReversedVertically:(Landroidx/compose/ui/semantics/SemanticsNode;)Z\r\n     216: ifeq          230\r\n     219: aload         9\r\n     221: aload         9\r\n     223: getfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F\r\n     226: fneg\r\n     227: putfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F\r\n     230: aload         8\r\n     232: getfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F\r\n     235: fconst_0\r\n     236: fcmpg\r\n     237: ifne          244\r\n     240: iconst_1\r\n     241: goto          245\r\n     244: iconst_0\r\n     245: ifne          255\r\n     248: aload_2\r\n     249: invokestatic  #179                // Method getHorizontalScrollAxis:(Landroidx/compose/ui/semantics/SemanticsNode;)Landroidx/compose/ui/semantics/ScrollAxisRange;\r\n     252: ifnonnull     280\r\n     255: aload         9\r\n     257: getfield      #160                // Field kotlin/jvm/internal/Ref$FloatRef.element:F\r\n     260: fconst_0\r\n     261: fcmpg\r\n     262: ifne          269\r\n     265: iconst_1\r\n     266: goto          270\r\n     269: iconst_0\r\n     270: ifne          299\r\n     273: aload_2\r\n     274: invokestatic  #182                // Method getVerticalScrollAxis:(Landroidx/compose/ui/semantics/SemanticsNode;)Landroidx/compose/ui/semantics/ScrollAxisRange;\r\n     277: ifnull        299\r\n     280: aload_1\r\n     281: aload_2\r\n     282: aload         8\r\n     284: aload         9\r\n     286: invokedynamic #194,  0            // InvokeDynamic #1:invoke:(Landroidx/compose/ui/semantics/SemanticsNode;Lkotlin/jvm/internal/Ref$FloatRef;Lkotlin/jvm/internal/Ref$FloatRef;)Lkotlin/jvm/functions/Function0;\r\n     291: invokeinterface #200,  2          // InterfaceMethod androidx/compose/ui/test/TestOwner.runOnUiThread:(Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;\r\n     296: pop\r\n     297: iconst_1\r\n     298: ireturn\r\n     299: iconst_0\r\n     300: ireturn\r\n\r",
+      "  private static final boolean scrollToNode$lambda$0(androidx.compose.ui.semantics.SemanticsNode);\r\n    Code:\r\n       0: invokestatic  #874                // Method androidx/compose/ui/test/FiltersKt.hasScrollAction:()Landroidx/compose/ui/test/SemanticsMatcher;\r\n       3: aload_0\r\n       4: invokevirtual #460                // Method androidx/compose/ui/test/SemanticsMatcher.matches:(Landroidx/compose/ui/semantics/SemanticsNode;)Z\r\n       7: ireturn\r\n\r"
+    ],
+    "closestParentBytecode": [
+      "  public static final androidx.compose.ui.semantics.SemanticsNode findClosestParentNode(androidx.compose.ui.semantics.SemanticsNode, boolean, kotlin.jvm.functions.Function1<? super androidx.compose.ui.semantics.SemanticsNode, java.lang.Boolean>);\r\n    Code:\r\n       0: iload_1\r\n       1: ifeq          8\r\n       4: aload_0\r\n       5: goto          12\r\n       8: aload_0\r\n       9: invokevirtual #15                 // Method androidx/compose/ui/semantics/SemanticsNode.getParent:()Landroidx/compose/ui/semantics/SemanticsNode;\r\n      12: astore_3\r\n      13: aload_3\r\n      14: ifnull        43\r\n      17: aload_2\r\n      18: aload_3\r\n      19: invokeinterface #21,  2           // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;\r\n      24: checkcast     #23                 // class java/lang/Boolean\r\n      27: invokevirtual #27                 // Method java/lang/Boolean.booleanValue:()Z\r\n      30: ifeq          35\r\n      33: aload_3\r\n      34: areturn\r\n      35: aload_3\r\n      36: invokevirtual #15                 // Method androidx/compose/ui/semantics/SemanticsNode.getParent:()Landroidx/compose/ui/semantics/SemanticsNode;\r\n      39: astore_3\r\n      40: goto          13\r\n      43: aconst_null\r\n      44: areturn\r\n\r",
+      "  public static androidx.compose.ui.semantics.SemanticsNode findClosestParentNode$default(androidx.compose.ui.semantics.SemanticsNode, boolean, kotlin.jvm.functions.Function1, int, java.lang.Object);\r\n    Code:\r\n       0: iload_3\r\n       1: iconst_1\r\n       2: iand\r\n       3: ifeq          8\r\n       6: iconst_0\r\n       7: istore_1\r\n       8: aload_0\r\n       9: iload_1\r\n      10: aload_2\r\n      11: invokestatic  #38                 // Method findClosestParentNode:(Landroidx/compose/ui/semantics/SemanticsNode;ZLkotlin/jvm/functions/Function1;)Landroidx/compose/ui/semantics/SemanticsNode;\r\n      14: areturn\r\n}\r\n"
+    ],
+    "clickBytecode": [
+      "  public static final androidx.compose.ui.test.SemanticsNodeInteraction performClick(androidx.compose.ui.test.SemanticsNodeInteraction);\r\n    Code:\r\n       0: aload_0\r\n       1: invokestatic  #12                 // Method androidx/compose/ui/test/AndroidActions.performClickImpl:(Landroidx/compose/ui/test/SemanticsNodeInteraction;)Landroidx/compose/ui/test/SemanticsNodeInteraction;\r\n       4: areturn\r\n\r",
+      "  public static final androidx.compose.ui.test.SemanticsNodeInteraction performClickImpl(androidx.compose.ui.test.SemanticsNodeInteraction);\r\n    Code:\r\n       0: aload_0\r\n       1: invokedynamic #26,  0             // InvokeDynamic #0:invoke:()Lkotlin/jvm/functions/Function1;\r\n       6: invokestatic  #32                 // Method androidx/compose/ui/test/ActionsKt.performTouchInput:(Landroidx/compose/ui/test/SemanticsNodeInteraction;Lkotlin/jvm/functions/Function1;)Landroidx/compose/ui/test/SemanticsNodeInteraction;\r\n       9: areturn\r\n\r",
+      "  private static final kotlin.Unit performClickImpl$lambda$0(androidx.compose.ui.test.TouchInjectionScope);\r\n    Code:\r\n       0: aload_0\r\n       1: lconst_0\r\n       2: iconst_1\r\n       3: aconst_null\r\n       4: invokestatic  #167                // Method androidx/compose/ui/test/TouchInjectionScopeKt.\"click-Uv8p0NA$default\":(Landroidx/compose/ui/test/TouchInjectionScope;JILjava/lang/Object;)V\r\n       7: getstatic     #173                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;\r\n      10: areturn\r\n\r"
+    ],
+    "touchDispatchBytecode": [
+      "  private static final kotlin.Unit createInputDispatcher$lambda$1(android.view.View, android.view.InputEvent);\r\n    Code:\r\n       0: aload_1\r\n       1: astore_2\r\n       2: aload_2\r\n       3: instanceof    #81                 // class android/view/KeyEvent\r\n       6: ifeq          21\r\n       9: aload_0\r\n      10: aload_1\r\n      11: checkcast     #81                 // class android/view/KeyEvent\r\n      14: invokevirtual #87                 // Method android/view/View.dispatchKeyEvent:(Landroid/view/KeyEvent;)Z\r\n      17: pop\r\n      18: goto          169\r\n      21: aload_2\r\n      22: instanceof    #89                 // class android/view/MotionEvent\r\n      25: ifeq          169\r\n      28: aload_1\r\n      29: checkcast     #89                 // class android/view/MotionEvent\r\n      32: invokevirtual #93                 // Method android/view/MotionEvent.getSource:()I\r\n      35: lookupswitch  { // 3\r\r\n                  4098: 68\r\r\n                  8194: 90\r\r\n               4194304: 79\r\n               default: 135\r\n          }\r\n      68: aload_0\r\n      69: aload_1\r\n      70: checkcast     #89                 // class android/view/MotionEvent\r\n      73: invokevirtual #97                 // Method android/view/View.dispatchTouchEvent:(Landroid/view/MotionEvent;)Z\r\n      76: goto          168\r\n      79: aload_0\r\n      80: aload_1\r\n      81: checkcast     #89                 // class android/view/MotionEvent\r\n      84: invokevirtual #100                // Method android/view/View.dispatchGenericMotionEvent:(Landroid/view/MotionEvent;)Z\r\n      87: goto          168\r\n      90: aload_1\r\n      91: checkcast     #89                 // class android/view/MotionEvent\r\n      94: invokevirtual #103                // Method android/view/MotionEvent.getAction:()I\r\n      97: istore_3\r\n      98: getstatic     #107                // Field MouseAsTouchEvents:Ljava/util/List;\r\n     101: iload_3\r\n     102: invokestatic  #113                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;\r\n     105: invokeinterface #119,  2          // InterfaceMethod java/util/List.contains:(Ljava/lang/Object;)Z\r\n     110: ifeq          124\r\n     113: aload_0\r\n     114: aload_1\r\n     115: checkcast     #89                 // class android/view/MotionEvent\r\n     118: invokevirtual #97                 // Method android/view/View.dispatchTouchEvent:(Landroid/view/MotionEvent;)Z\r\n     121: goto          168\r\n     124: aload_0\r\n     125: aload_1\r\n     126: checkcast     #89                 // class android/view/MotionEvent\r\n     129: invokevirtual #100                // Method android/view/View.dispatchGenericMotionEvent:(Landroid/view/MotionEvent;)Z\r\n     132: goto          168\r\n     135: new           #36                 // class java/lang/IllegalArgumentException\r\n     138: dup\r\n     139: new           #11                 // class java/lang/StringBuilder\r\n     142: dup\r\n     143: invokespecial #15                 // Method java/lang/StringBuilder.\"<init>\":()V\r\n     146: ldc           #121                // String Can\\'t dispatch MotionEvents with source\r\n     148: invokevirtual #21                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;\r\n     151: aload_1\r\n     152: checkcast     #89                 // class android/view/MotionEvent\r\n     155: invokevirtual #93                 // Method android/view/MotionEvent.getSource:()I\r\n     158: invokevirtual #124                // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;\r\n     161: invokevirtual #34                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;\r\n     164: invokespecial #40                 // Method java/lang/IllegalArgumentException.\"<init>\":(Ljava/lang/String;)V\r\n     167: athrow\r\n     168: pop\r\n     169: getstatic     #130                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;\r\n     172: areturn\r\n\r\n  static {};\r\n    Code:\r\n       0: iconst_3\r\n       1: anewarray     #109                // class java/lang/Integer\r\n       4: astore_0\r\n       5: aload_0\r\n       6: iconst_0\r\n       7: iconst_0\r\n       8: invokestatic  #113                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;\r\n      11: aastore\r\n      12: aload_0\r\n      13: iconst_1\r\n      14: iconst_2\r\n      15: invokestatic  #113                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;\r\n      18: aastore\r\n      19: aload_0\r\n      20: iconst_2\r\n      21: iconst_1\r\n      22: invokestatic  #113                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;\r\n      25: aastore\r\n      26: aload_0\r\n      27: invokestatic  #142                // Method kotlin/collections/CollectionsKt.listOf:([Ljava/lang/Object;)Ljava/util/List;\r\n      30: putstatic     #107                // Field MouseAsTouchEvents:Ljava/util/List;\r\n      33: return\r\n}\r\n"
+    ]
+  },
+  "sourceMechanism": {
+    "file": "app/src/main/java/com/saldovault/app/Ui.kt",
+    "sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+    "calendarSnippet": "    if(period==\"calendar\") {\n        val locale=java.util.Locale.forLanguageTag(if(LocalArabic.current)\"ar\"else\"en\")\n        val weekdayStyle=if(LocalArabic.current||LocalDensity.current.fontScale>1.6f)java.time.format.TextStyle.NARROW else java.time.format.TextStyle.SHORT\n        BoxWithConstraints(Modifier.fillMaxWidth()) {\n        val calendarWidth=maxOf(maxWidth,336.dp)\n        Column(Modifier.horizontalScroll(rememberScrollState())) {\n        Column(Modifier.width(calendarWidth)) {\n        Row(Modifier.fillMaxWidth().padding(vertical=4.dp)) {\n            DayOfWeek.values().forEach { weekday->Text(weekday.getDisplayName(weekdayStyle,locale),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,textAlign=TextAlign.Center,modifier=Modifier.weight(1f).testTag(\"records-weekday-${weekday.value}\").semantics { contentDescription=weekday.getDisplayName(java.time.format.TextStyle.FULL,locale) }) }\n        }\n        val first=(month.atDay(1).dayOfWeek.value-1);val cells=(0 until first).map { 0 }+(1..month.lengthOfMonth()).toList()\n        cells.chunked(7).forEach { week->Row(Modifier.fillMaxWidth()) {\n            week.forEach { n->\n                if(n==0)Spacer(Modifier.weight(1f))\n                else TextButton(onClick={day=n},shape=RoundedCornerShape(8.dp),contentPadding=PaddingValues(0.dp),colors=ButtonDefaults.textButtonColors(containerColor=if(n==selectedDay)MaterialTheme.colorScheme.primaryContainer else Color.Transparent,contentColor=if(n==selectedDay)MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface),modifier=Modifier.weight(1f).heightIn(min=48.dp).testTag(\"records-day-$n\").semantics {\n                    selected=n==selectedDay\n                    contentDescription=month.atDay(n).format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL).withLocale(locale))\n                }) { Text(n.toString(),fontWeight=if(n==selectedDay)FontWeight.Bold else FontWeight.Normal) }\n            }\n            repeat(7-week.size){Spacer(Modifier.weight(1f))}\n        } }\n        }\n        }\n        }\n    }",
+    "facts": "Calendar day TextButtons are beneath a horizontalScroll Column and an outer vertically scrollable page; the clicked day callback sets day=n. At enlarged text the preceding content is taller.",
+    "supportedHypothesis": "The nearest horizontal-scroll calendar ancestor can cause test performScrollTo to finish without revealing the calendar within the outer vertical viewport. Its own content geometry can contain the target while the entire calendar is offscreen.",
+    "causalStatus": "Mechanism is established in local source/bytecode, but whether this specific earlier click had that geometry remains unobserved.",
+    "alternativeHypothesis": "Pointer/recomposition timing or another hit-test path remains possible; the present log does not choose between these. Do not classify a product calendar-selection defect before observed geometry and actual activation."
+  },
+  "minimalProbeReview": {
+    "file": "app/src/androidTest/java/com/saldovault/app/LedgerViewsPhase.kt",
+    "rawSha256": "6d87932cd9d1b406b703d1a366c2182553e00dc3a9fa1263d451dc3d727f8ffa",
+    "LFNormalizedSha256": "6d87932cd9d1b406b703d1a366c2182553e00dc3a9fa1263d451dc3d727f8ffa",
+    "onlyCurrentSource03Mismatch": [
+      "app/src/androidTest/java/com/saldovault/app/LedgerViewsPhase.kt"
+    ],
+    "other278FrozenInputsMatch": true,
+    "productionSourceMatchesSource03": true,
+    "onlyDifferenceFromReviewedIndex": "Original single calendar scroll/click statement replaced by local day binding, waitForIdle, before/after geometry JSON and stable screenshots, display assertion before unchanged in-app pointer click, and immediate selection assertion.",
+    "diff": [
+      "--- executed03-equivalent-index",
+      "+++ current-diagnostic-probe",
+      "@@ -205,7 +205,24 @@",
+      "         val tagged=runBlocking { repo.snapshot() };assertEquals(wallet.accounts,tagged.accounts);assertEquals(wallet.entries,tagged.entries)",
+      "         assertEquals(wallet.documents.filter { it.id!=id }.sortedBy { it.id },tagged.documents.filter { it.id!=id }.sortedBy { it.id })",
+      "         val search=label(\"Search entries\",\"\u0627\u0644\u0628\u062d\u062b \u0641\u064a \u0627\u0644\u0645\u0639\u0627\u0645\u0644\u0627\u062a\");val from=label(\"From \u00b7 YYYY-MM-DD\",\"\u0645\u0646 \u00b7 \u0633\u0646\u0629-\u0634\u0647\u0631-\u064a\u0648\u0645\");val through=label(\"Through \u00b7 YYYY-MM-DD\",\"\u062d\u062a\u0649 \u00b7 \u0633\u0646\u0629-\u0634\u0647\u0631-\u064a\u0648\u0645\")",
+      "-        period(\"calendar\");ui.onNodeWithTag(\"records-day-${date.dayOfMonth}\").performScrollTo().performClick()",
+      "+        period(\"calendar\")",
+      "+        val calendarDay=ui.onNodeWithTag(\"records-day-${date.dayOfMonth}\")",
+      "+        calendarDay.performScrollTo();ui.waitForIdle()",
+      "+        fun observeCalendarDay(stage:String) {",
+      "+            val node=calendarDay.fetchSemanticsNode();val point=node.positionOnScreen",
+      "+            var viewport=android.graphics.RectF();var focused=false",
+      "+            scenario!!.onActivity { activity->",
+      "+                val bounds=activity.windowManager.currentWindowMetrics.bounds",
+      "+                val insets=activity.window.decorView.rootWindowInsets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())",
+      "+                viewport=android.graphics.RectF((bounds.left+insets.left).toFloat(),(bounds.top+insets.top).toFloat(),(bounds.right-insets.right).toFloat(),(bounds.bottom-insets.bottom).toFloat());focused=activity.hasWindowFocus()",
+      "+            }",
+      "+            val visual=android.graphics.RectF(point.x,point.y,point.x+node.size.width,point.y+node.size.height)",
+      "+            File(folder,\"calendar-day-$stage.json\").writeText(JSONObject().put(\"stage\",stage).put(\"day\",date.dayOfMonth).put(\"selected\",node.config.getOrNull(SemanticsProperties.Selected)).put(\"positionOnScreen\",visual.toShortString()).put(\"systemBarExcludedViewport\",viewport.toShortString()).put(\"insideViewport\",viewport.contains(visual)).put(\"activityFocused\",focused).put(\"boundsInRoot\",node.boundsInRoot.toString()).put(\"touchBoundsInRoot\",node.touchBoundsInRoot.toString()).put(\"fontScale\",context.resources.configuration.fontScale).toString(2),Charsets.UTF_8)",
+      "+            capture(\"calendar-day-$stage\")",
+      "+        }",
+      "+        observeCalendarDay(\"before-inapp-pointer\")",
+      "+        calendarDay.assertIsDisplayed().performClick();ui.waitForIdle()",
+      "+        observeCalendarDay(\"after-inapp-pointer\");calendarDay.assertIsSelected()",
+      "         ui.onNodeWithTag(\"records-filters\").performScrollTo().performClick();text(from,date.toString());text(through,date.toString());choose(label(\"Account\",\"\u0627\u0644\u062d\u0633\u0627\u0628\"),\"Compact bank \u00b7 EGP\");choose(label(\"Tag\",\"\u0627\u0644\u0648\u0633\u0645\"),tag);text(search,query);ui.onNodeWithText(search).performImeAction()",
+      "         fun retained() {",
+      "             ui.waitUntil(30000){ui.onAllNodesWithTag(\"records-filters\").fetchSemanticsNodes().isNotEmpty()}"
+    ],
+    "sourceAcceptance": true,
+    "scope": "Diagnostic localization only; no product fix, no scroll workaround, no semantic callback substitution and no weakened retained assertions. Existing durable tag preimage and cleanup stay unchanged.",
+    "newObservables": [
+      "Before/after selected state",
+      "Current day screen rectangle, boundsInRoot and touchBoundsInRoot",
+      "System-bar/cutout-excluded Activity viewport and containment",
+      "Activity native focus and actual system font scale",
+      "Stable native before/after screenshot"
+    ],
+    "expectedInterpretation": [
+      "If the before frame is outside/not displayed, stop before clicking; investigate outer vertical reveal with actual ancestor geometry.",
+      "If fully on-screen but in-app pointer does not select, retain the raw observations and establish actual native geometry/OS activation before changing product logic.",
+      "If immediate selection passes but later retained fails, compare the intervening filter operations and state effects; the test now isolates this distinction.",
+      "Probe adds synchronization and image capture, so a passing rerun alone cannot retroactively prove the original failure was only timing."
+    ]
+  },
+  "evidencePins": [
+    {
+      "path": "docs/evidence/compact-native/f03-ledger-large03.log",
+      "sha256": "66ace6ab5672feebebf802cca776b0a80b04cfcde96ba7e0b97dffb08071a0a2",
+      "bytes": 4047
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-ledger-large03.json",
+      "sha256": "1ad8969b0014437788a2a54392605b479775078418b7702fb86130b274e6cd10",
+      "bytes": 510
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-integration-environment-restored03.json",
+      "sha256": "07352c70783f8efe89300dee3b678f9f8eaf553b55bf83b9a7acba8554d9e380",
+      "bytes": 4982
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-ledger-large03/actual-scope-return/guard.json",
+      "sha256": "ce3d23208363ef337f61dd6388dbf754a3792d9d9cdab8014f614fd4f3315356",
+      "bytes": 188
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-wallet-before03-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "bytes": 7165
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-wallet-fxafter03-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "bytes": 7165
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-wallet-after03-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "bytes": 7165
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-ledger-large03/actual-scope-return/tag-preimage.json",
+      "sha256": "f4dda04bd5bbdd08eb57b85f61b85658e426df2af50a671062fa72f4cfe2010f",
+      "bytes": 294
+    }
+  ],
+  "findings": [],
+  "remaining": [
+    "Product cause unproved; a new native probe result with original evidence is needed.",
+    "Any subsequent source correction must be separately frozen, compiled and bound to its installed test APK; source03 evidence remains historical."
+  ],
+  "notPerformed": [
+    "No source edits",
+    "No build, Gradle invocation or dependency download",
+    "No device/emulator/ADB input or inspection",
+    "No network",
+    "No Git stage/commit",
+    "No replay of successful native cases"
+  ]
+}

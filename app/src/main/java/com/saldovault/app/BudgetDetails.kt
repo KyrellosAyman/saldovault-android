@@ -8,6 +8,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.unit.dp
@@ -35,7 +38,7 @@ import java.time.*
             history to daily
         }
     }
-    AlertDialog(onDismissRequest=close,title={Text(j.getString("name"))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    AlertDialog(modifier=Modifier.semantics { paneTitle="" },onDismissRequest=close,title={DialogHeading(j.getString("name"))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Choice(tr("Month","الشهر"),selected,months.asReversed().map { it.toString() to it.toString() }){selected=it}
         val result=data
         if(result==null)LinearProgressIndicator(Modifier.fillMaxWidth())else {
@@ -60,8 +63,14 @@ import java.time.*
                 }
                 Caption(daily.first().first.toString()+" — "+daily.last().first)
                 Caption(tr("Only posted spending through today is shown; refunds can reduce the curve. Missing rates produce gaps.","تظهر المصروفات المسجلة حتى اليوم فقط؛ قد تقلل الاستردادات المنحنى. الأسعار المفقودة تُظهر فجوات."))
+                HelpDetails(tr("Daily cumulative spending values","قيم الإنفاق التراكمي اليومية")) {
+                    daily.forEach { (date,total)->
+                        Text(date.toString()+" · "+money(total.amount.minor,currency))
+                        if(!total.complete)Caption(tr("Partial total · historical rate missing","إجمالي جزئي · سعر تاريخي مفقود"))
+                    }
+                }
             }
-            Text(tr("Monthly history","التاريخ الشهري"),style=MaterialTheme.typography.titleMedium)
+            Text(tr("Monthly history","التاريخ الشهري"),style=MaterialTheme.typography.titleMedium,modifier=Modifier.semantics { heading() })
             history.asReversed().take(24).forEach { p->HorizontalDivider();Text(p.month.toString());Text(tr("Spent / allowance: ","الإنفاق / المتاح: ")+money(p.spent,currency)+" / "+money(p.available,currency));if(!p.complete)Caption(tr("Incomplete","غير مكتمل")) }
         }
     }},confirmButton={TextButton(onClick=close){Text(tr("Done","تم"))}})

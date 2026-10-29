@@ -171,7 +171,7 @@ class F15NativeBaselinePhase {
         capture(case);if(!full)findings+="$case: incomplete text/window bounds";return paint
     }
     private fun rateMetadata(quote:FxSnapshot,zone:java.time.ZoneId,case:String) {
-        val checkedValues=listOf(label("Saved: ","حُفظت: ")+displayDateTime(quote.fetchedAt,zone,arabic))
+        val checkedValues=listOf(label("Checked: ","آخر تحقق: ")+displayDateTime(quote.fetchedAt,zone,arabic))
         fun leaves(name:String,match:(String)->Boolean)=ui.onAllNodes(SemanticsMatcher(name){n->
             !editable(n)&&!dialogScoped(n)&&n.config.getOrNull(SemanticsActions.GetTextLayoutResult)!=null&&n.config.getOrNull(SemanticsProperties.Text)?.singleOrNull()?.text?.let(match)==true
         },useUnmergedTree=true).fetchSemanticsNodes()
@@ -250,7 +250,7 @@ class F15NativeBaselinePhase {
                 val currency=label("Main currency","العملة الرئيسية");text(staticText(currency),currency,"$prefix-main-currency");editableDiagnostics(prefix)
                 if(quote==null)text(staticText(if(ar)"لا توجد أسعار صرف بعد. الأرصدة الأصلية متاحة والإجمالي بعملات أخرى غير مكتمل."else"No rate snapshot yet. Native balances are available; combined foreign totals remain incomplete."),if(ar)"لا توجد أسعار صرف بعد. الأرصدة الأصلية متاحة والإجمالي بعملات أخرى غير مكتمل."else"No rate snapshot yet. Native balances are available; combined foreign totals remain incomplete.","$prefix-rates-empty")
                 else {
-                    text(staticText("1 EUR ≈ 50.00 EGP"),"1 EUR ≈ 50.00 EGP","$prefix-rate")
+                    text(staticText("1 EUR ≈ 50 EGP"),"1 EUR ≈ 50 EGP","$prefix-rate")
                     text(staticText(quote.provider),quote.provider,"$prefix-provider")
                     val rateDate=label("Rate date: ","تاريخ السعر: ")+displayDateTime(effective,state.homeZone(),ar)
                     text(staticText(rateDate),rateDate,"$prefix-rate-effective")

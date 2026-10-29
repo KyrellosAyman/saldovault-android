@@ -1,0 +1,887 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-29T08:06:35.426807+00:00",
+  "scope": "Independent read-only review of completed Capture10 normal and large packets only. Privacy10 live/partial artifacts and global10 final artifacts deliberately not read. No native replay, device/build/Git/source/controller/tracker actions. Only this JSON authored.",
+  "captureNativePacketsQualified": true,
+  "qualification": "Capture controls/interactions native packet scope only, conditional on separately qualified overall10 independent raw-wallet/OS postflight for combined acceptance.",
+  "wholeMatrixAccepted": false,
+  "overallPostflightQualifiedHere": false,
+  "newTicketAcceptance": false,
+  "sourceBinding": {
+    "integrationPins": {
+      "path": "docs/evidence/compact-native/f03-integration-pins10.json",
+      "sha256": "98577d78efd8620005675b2af49af4f96a79d6fe924c1c58ebcef2cc099a47f8",
+      "bytes": 53032
+    },
+    "sourcePins": "f03-source-pins08.json",
+    "beforeSnapshot": {
+      "at": "2026-10-29T08:02:25.125432+00:00",
+      "count": 297,
+      "mismatches": [],
+      "manifestHash": "98577d78efd8620005675b2af49af4f96a79d6fe924c1c58ebcef2cc099a47f8"
+    },
+    "beforeOfflineValidation": {
+      "at": "2026-10-29T08:06:34.788621+00:00",
+      "count": 297,
+      "mismatches": []
+    },
+    "afterOfflineValidation": {
+      "at": "2026-10-29T08:06:35.426807+00:00",
+      "count": 297,
+      "mismatches": []
+    },
+    "apkPins": [
+      {
+        "path": "app/build/outputs/apk/debug/app-x86_64-debug.apk",
+        "sha256": "1cc37c36500f74c1262ce13fbc1f2da0063055aff7428e874aad4fee46ef2b07"
+      },
+      {
+        "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+        "sha256": "7f0dab198190d6c4f158843e8e48102dc4e66dd62c8eea1b3f46f339c1794154"
+      }
+    ],
+    "all297PhysicallyMatch": true,
+    "captureMethod": {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "line": 453,
+      "characters": 12359,
+      "sha256Utf8LfText": "3a063a6ff853550cf12413731264880d3277ce39b4fe41c6d2f94a71c605f0ff"
+    },
+    "orchestrator10": "Same build/source08 and product unchanged; disjoint outer metadata/native helper pre/post labels. Compared297 actual file hashes including stable completed08 APKs; no live device or installed-APK reinspection by reviewer."
+  },
+  "packets": [
+    {
+      "profile": "normal",
+      "runId": "df418be0-ee3c-45dc-8001-c40640853bed",
+      "method": "TalkBackKeyboardPhase#compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
+      "nativeTests": 1,
+      "nativeFailures": 0,
+      "elapsedSeconds": 69.147,
+      "fontScale": 1,
+      "modes": [
+        {
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 1,
+          "focusMoves": 25,
+          "modeFingerprint": "29edea125bc2670f65970fcc61e483f552fea86a25a574cea6ac5d4691055fce",
+          "autoFocusedInputClass": "android.widget.EditText",
+          "nativeInputFocused": true,
+          "titleRead": true,
+          "namedFieldRead": true,
+          "saveReachedWithoutActivation": true,
+          "nativeSaveButtonRole": true,
+          "cancelActivatedByKeyboard": true,
+          "strictQuickEntryFocusReturn": true
+        },
+        {
+          "language": "en",
+          "theme": "light",
+          "fontScale": 1,
+          "focusMoves": 25,
+          "modeFingerprint": "e3eb8feff9efcff29e85b64d4af8121db284f1e5751988d8e21c9d862cb983aa",
+          "autoFocusedInputClass": "android.widget.EditText",
+          "nativeInputFocused": true,
+          "titleRead": true,
+          "namedFieldRead": true,
+          "saveReachedWithoutActivation": true,
+          "nativeSaveButtonRole": true,
+          "cancelActivatedByKeyboard": true,
+          "strictQuickEntryFocusReturn": true
+        },
+        {
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 1,
+          "focusMoves": 25,
+          "modeFingerprint": "1b94b1b098e330975b17dc9f963281490f262b4a2c32182cecdb53f0691c8dbe",
+          "autoFocusedInputClass": "android.widget.EditText",
+          "nativeInputFocused": true,
+          "titleRead": true,
+          "namedFieldRead": true,
+          "saveReachedWithoutActivation": true,
+          "nativeSaveButtonRole": true,
+          "cancelActivatedByKeyboard": true,
+          "strictQuickEntryFocusReturn": true
+        },
+        {
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 1,
+          "focusMoves": 25,
+          "modeFingerprint": "2f07b62d070d20ec7a6b06406edb88a28d6545279f876469f5babf3321e18c26",
+          "autoFocusedInputClass": "android.widget.EditText",
+          "nativeInputFocused": true,
+          "titleRead": true,
+          "namedFieldRead": true,
+          "saveReachedWithoutActivation": true,
+          "nativeSaveButtonRole": true,
+          "cancelActivatedByKeyboard": true,
+          "strictQuickEntryFocusReturn": true
+        }
+      ],
+      "requestsAcknowledged": 96,
+      "orderedKernelLines": 816,
+      "nativeEventCount": 1060,
+      "nativeFocusEventsWithSource": 97,
+      "droppedEvents": 0,
+      "finiteEventCap": 10000,
+      "focusTraceRecords": 104,
+      "advanceRecords": 76,
+      "stageCounts": {
+        "first-item": 12,
+        "Quick entry": 24,
+        "quick-entry": 4,
+        "Save": 8,
+        "save-not-activated": 4,
+        "Cancel": 6,
+        "cancel": 4,
+        "quick-entry-return": 4,
+        "إدخال سريع": 24,
+        "حفظ": 6,
+        "إلغاء": 8
+      },
+      "eventTypeCounts": {
+        "2048": 750,
+        "32": 28,
+        "32768": 97,
+        "65536": 172,
+        "1": 8,
+        "8": 5
+      },
+      "nativeInputIdentity": {
+        "serial": "127.0.0.1:18711",
+        "avd": "SaldoVault_CompactEntry_API36",
+        "serverSocket": "tcp:127.0.0.1:5071",
+        "hardware": "ranchu",
+        "root": true,
+        "debugApp": true,
+        "inputDevice": "/dev/input/event13",
+        "inputName": "qwerty2",
+        "perCommandGuard": "ro.boot.qemu.avd_name exact equality; no operation retries"
+      },
+      "controller": {
+        "primaryFailure": null,
+        "primaryNotes": [],
+        "cleanupFailures": [],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 96,
+        "serial": "127.0.0.1:18711",
+        "phase": "compact",
+        "adbServerSocket": "tcp:127.0.0.1:5071",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "verified_native_guard"
+      },
+      "checks": {
+        "nativeOkOneTest": true,
+        "methodIdentity": true,
+        "exactFourModes": true,
+        "actualFontMatches": true,
+        "talkBackActual": true,
+        "durablePreimageRun": true,
+        "preimageDomainEntriesMatchOriginal": true,
+        "preimageSettingsTimestampExact": true,
+        "guardFingerprint": true,
+        "cleanController": true,
+        "allAcked": true,
+        "strictKernelOrdering": true,
+        "zeroDroppedFullBoundedEvents": true,
+        "exactIdentity": true,
+        "noFailureArtifact": true,
+        "allNativeInteractionResults": true,
+        "traceCompleteRecordedShape": true,
+        "fourRecordedControlStages": true,
+        "allAdvanceChangesRecorded": true,
+        "actualNativeFocusSources": true,
+        "enterOnlyOpenerAndCancel": true,
+        "strictReturnObservations": true,
+        "exactOriginalNames": true,
+        "allPngFullCrcAndPixelDecode": true
+      },
+      "negativeControls": {
+        "wrongRunKernelRejected": true,
+        "truncatedKernelRejected": true
+      },
+      "preimage": {
+        "path": "docs/evidence/compact-native/reader-f03-capture10-normal/preimage.json",
+        "sha256": "cb68ffb495423c396da22a8802926a1bbb4ca7ff750675669d3dac85a6866fe3",
+        "bytes": 1769
+      },
+      "guard": {
+        "path": "docs/evidence/compact-native/reader-f03-capture10-normal/guard.json",
+        "sha256": "4b26cb1422f8578e5a54791591a7a3ff62510e3f09cb1b2b4139d60a6b07cf72",
+        "bytes": 194
+      },
+      "originals": [
+        {
+          "name": "ar-dark-save",
+          "fontScale": 1,
+          "size": [
+            540,
+            1200
+          ],
+          "original": {
+            "path": "docs/evidence/compact-native/reader-f03-capture10-normal/originals/ar-dark-save.png",
+            "sha256": "ec11e05bb7117066ca86969637cd94c04a8120f994a9d510ff0610163e3e6ec6",
+            "bytes": 75042
+          },
+          "visualInspection": "Viewed original pixels directly. Empty bilingual capture field, title, instruction, Save focus outline and Cancel remain visible with actual keyboard in EN/AR and both themes. 200% font visibly enlarged. No crop/resample/edit; no typing or Save activation inferred."
+        },
+        {
+          "name": "ar-light-save",
+          "fontScale": 1,
+          "size": [
+            540,
+            1200
+          ],
+          "original": {
+            "path": "docs/evidence/compact-native/reader-f03-capture10-normal/originals/ar-light-save.png",
+            "sha256": "ccec4d8a7341957f61f3846ce8b5d8383db55d42d46840239a62b18d10d52028",
+            "bytes": 75025
+          },
+          "visualInspection": "Viewed original pixels directly. Empty bilingual capture field, title, instruction, Save focus outline and Cancel remain visible with actual keyboard in EN/AR and both themes. 200% font visibly enlarged. No crop/resample/edit; no typing or Save activation inferred."
+        },
+        {
+          "name": "en-dark-save",
+          "fontScale": 1,
+          "size": [
+            540,
+            1200
+          ],
+          "original": {
+            "path": "docs/evidence/compact-native/reader-f03-capture10-normal/originals/en-dark-save.png",
+            "sha256": "ce2259a672c5eadd075e96bce8367ed76689fcc1fe84e5000b122eff577c4e90",
+            "bytes": 74910
+          },
+          "visualInspection": "Viewed original pixels directly. Empty bilingual capture field, title, instruction, Save focus outline and Cancel remain visible with actual keyboard in EN/AR and both themes. 200% font visibly enlarged. No crop/resample/edit; no typing or Save activation inferred."
+        },
+        {
+          "name": "en-light-save",
+          "fontScale": 1,
+          "size": [
+            540,
+            1200
+          ],
+          "original": {
+            "path": "docs/evidence/compact-native/reader-f03-capture10-normal/originals/en-light-save.png",
+            "sha256": "fe2d294a238e913d95fbd50845fc841e4c8320f41b6ab3945fd18f9bc73496c4",
+            "bytes": 74415
+          },
+          "visualInspection": "Viewed original pixels directly. Empty bilingual capture field, title, instruction, Save focus outline and Cancel remain visible with actual keyboard in EN/AR and both themes. 200% font visibly enlarged. No crop/resample/edit; no typing or Save activation inferred."
+        }
+      ]
+    },
+    {
+      "profile": "large",
+      "runId": "05b2898d-4e2a-42a2-8497-e753355c5065",
+      "method": "TalkBackKeyboardPhase#compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
+      "nativeTests": 1,
+      "nativeFailures": 0,
+      "elapsedSeconds": 68.171,
+      "fontScale": 2,
+      "modes": [
+        {
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2,
+          "focusMoves": 25,
+          "modeFingerprint": "7339af8b3e5c2d770a68fec6747b845fa44cd7c740d8d60997b57ad23c5cd6ea",
+          "autoFocusedInputClass": "android.widget.EditText",
+          "nativeInputFocused": true,
+          "titleRead": true,
+          "namedFieldRead": true,
+          "saveReachedWithoutActivation": true,
+          "nativeSaveButtonRole": true,
+          "cancelActivatedByKeyboard": true,
+          "strictQuickEntryFocusReturn": true
+        },
+        {
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2,
+          "focusMoves": 25,
+          "modeFingerprint": "9807d01c931ddd2cd6ca71f05d7ef0e8178906104824458efb0b69bed5bd468e",
+          "autoFocusedInputClass": "android.widget.EditText",
+          "nativeInputFocused": true,
+          "titleRead": true,
+          "namedFieldRead": true,
+          "saveReachedWithoutActivation": true,
+          "nativeSaveButtonRole": true,
+          "cancelActivatedByKeyboard": true,
+          "strictQuickEntryFocusReturn": true
+        },
+        {
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2,
+          "focusMoves": 25,
+          "modeFingerprint": "84f0c5737076ce65048ec5089800801ea513c795d0a280b40cf8abb4c425061a",
+          "autoFocusedInputClass": "android.widget.EditText",
+          "nativeInputFocused": true,
+          "titleRead": true,
+          "namedFieldRead": true,
+          "saveReachedWithoutActivation": true,
+          "nativeSaveButtonRole": true,
+          "cancelActivatedByKeyboard": true,
+          "strictQuickEntryFocusReturn": true
+        },
+        {
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2,
+          "focusMoves": 25,
+          "modeFingerprint": "432866fd7332e043847abede6a4b4c160427c9cec06904d50070214dae20c163",
+          "autoFocusedInputClass": "android.widget.EditText",
+          "nativeInputFocused": true,
+          "titleRead": true,
+          "namedFieldRead": true,
+          "saveReachedWithoutActivation": true,
+          "nativeSaveButtonRole": true,
+          "cancelActivatedByKeyboard": true,
+          "strictQuickEntryFocusReturn": true
+        }
+      ],
+      "requestsAcknowledged": 96,
+      "orderedKernelLines": 816,
+      "nativeEventCount": 1109,
+      "nativeFocusEventsWithSource": 98,
+      "droppedEvents": 0,
+      "finiteEventCap": 10000,
+      "focusTraceRecords": 104,
+      "advanceRecords": 76,
+      "stageCounts": {
+        "first-item": 12,
+        "Quick entry": 24,
+        "quick-entry": 4,
+        "Save": 8,
+        "save-not-activated": 4,
+        "Cancel": 6,
+        "cancel": 4,
+        "quick-entry-return": 4,
+        "إدخال سريع": 24,
+        "حفظ": 6,
+        "إلغاء": 8
+      },
+      "eventTypeCounts": {
+        "2048": 795,
+        "32": 28,
+        "32768": 98,
+        "65536": 174,
+        "1": 8,
+        "8": 6
+      },
+      "nativeInputIdentity": {
+        "serial": "127.0.0.1:18711",
+        "avd": "SaldoVault_CompactEntry_API36",
+        "serverSocket": "tcp:127.0.0.1:5071",
+        "hardware": "ranchu",
+        "root": true,
+        "debugApp": true,
+        "inputDevice": "/dev/input/event13",
+        "inputName": "qwerty2",
+        "perCommandGuard": "ro.boot.qemu.avd_name exact equality; no operation retries"
+      },
+      "controller": {
+        "primaryFailure": null,
+        "primaryNotes": [],
+        "cleanupFailures": [],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 96,
+        "serial": "127.0.0.1:18711",
+        "phase": "compact",
+        "adbServerSocket": "tcp:127.0.0.1:5071",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "verified_native_guard"
+      },
+      "checks": {
+        "nativeOkOneTest": true,
+        "methodIdentity": true,
+        "exactFourModes": true,
+        "actualFontMatches": true,
+        "talkBackActual": true,
+        "durablePreimageRun": true,
+        "preimageDomainEntriesMatchOriginal": true,
+        "preimageSettingsTimestampExact": true,
+        "guardFingerprint": true,
+        "cleanController": true,
+        "allAcked": true,
+        "strictKernelOrdering": true,
+        "zeroDroppedFullBoundedEvents": true,
+        "exactIdentity": true,
+        "noFailureArtifact": true,
+        "allNativeInteractionResults": true,
+        "traceCompleteRecordedShape": true,
+        "fourRecordedControlStages": true,
+        "allAdvanceChangesRecorded": true,
+        "actualNativeFocusSources": true,
+        "enterOnlyOpenerAndCancel": true,
+        "strictReturnObservations": true,
+        "exactOriginalNames": true,
+        "allPngFullCrcAndPixelDecode": true
+      },
+      "negativeControls": {
+        "wrongRunKernelRejected": true,
+        "truncatedKernelRejected": true
+      },
+      "preimage": {
+        "path": "docs/evidence/compact-native/reader-f03-capture10-large/preimage.json",
+        "sha256": "1bd47535f4958f1b3fa1d12b342a30534670d214f6122a92652b490b0ef8a935",
+        "bytes": 1769
+      },
+      "guard": {
+        "path": "docs/evidence/compact-native/reader-f03-capture10-large/guard.json",
+        "sha256": "4b26cb1422f8578e5a54791591a7a3ff62510e3f09cb1b2b4139d60a6b07cf72",
+        "bytes": 194
+      },
+      "originals": [
+        {
+          "name": "ar-dark-save",
+          "fontScale": 2,
+          "size": [
+            540,
+            1200
+          ],
+          "original": {
+            "path": "docs/evidence/compact-native/reader-f03-capture10-large/originals/ar-dark-save.png",
+            "sha256": "b33ed487d7613f5ae28125cb55b71996c597e9a3a73d483391ac451f34b5271d",
+            "bytes": 80841
+          },
+          "visualInspection": "Viewed original pixels directly. Empty bilingual capture field, title, instruction, Save focus outline and Cancel remain visible with actual keyboard in EN/AR and both themes. 200% font visibly enlarged. No crop/resample/edit; no typing or Save activation inferred."
+        },
+        {
+          "name": "ar-light-save",
+          "fontScale": 2,
+          "size": [
+            540,
+            1200
+          ],
+          "original": {
+            "path": "docs/evidence/compact-native/reader-f03-capture10-large/originals/ar-light-save.png",
+            "sha256": "034e3bf26c4ae117f54c11a45cf0f4f1a81963fc0ad9c729ffd3a6fc822a6d52",
+            "bytes": 84649
+          },
+          "visualInspection": "Viewed original pixels directly. Empty bilingual capture field, title, instruction, Save focus outline and Cancel remain visible with actual keyboard in EN/AR and both themes. 200% font visibly enlarged. No crop/resample/edit; no typing or Save activation inferred."
+        },
+        {
+          "name": "en-dark-save",
+          "fontScale": 2,
+          "size": [
+            540,
+            1200
+          ],
+          "original": {
+            "path": "docs/evidence/compact-native/reader-f03-capture10-large/originals/en-dark-save.png",
+            "sha256": "24ecb70247d0d2bb229dacc81e23ac49f665f15c9ead58d0666e1de13ff28b40",
+            "bytes": 99179
+          },
+          "visualInspection": "Viewed original pixels directly. Empty bilingual capture field, title, instruction, Save focus outline and Cancel remain visible with actual keyboard in EN/AR and both themes. 200% font visibly enlarged. No crop/resample/edit; no typing or Save activation inferred."
+        },
+        {
+          "name": "en-light-save",
+          "fontScale": 2,
+          "size": [
+            540,
+            1200
+          ],
+          "original": {
+            "path": "docs/evidence/compact-native/reader-f03-capture10-large/originals/en-light-save.png",
+            "sha256": "bebcc16da70209101e52952461a2e230b878b6f63aeca93dd2ef4fb03bc1e067",
+            "bytes": 92621
+          },
+          "visualInspection": "Viewed original pixels directly. Empty bilingual capture field, title, instruction, Save focus outline and Cancel remain visible with actual keyboard in EN/AR and both themes. 200% font visibly enlarged. No crop/resample/edit; no typing or Save activation inferred."
+        }
+      ]
+    }
+  ],
+  "independentPre10Wallet": {
+    "pin": {
+      "path": "docs/evidence/compact-native/f03-read-wallet-pre10-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "bytes": 7165
+    },
+    "byteExactOriginal09d": true,
+    "originalPin": {
+      "path": "docs/evidence/compact-native/f03-wallet-before03-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "bytes": 7165
+    },
+    "fingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "counts": {
+      "accounts": 34,
+      "journals": 2,
+      "rawPostings": 4,
+      "documents": 14
+    },
+    "scope": "Pre10 full raw table rows preserve exact account/journal/posting IDs and all document payload/updatedAt. Capture native preimages contain journal-domain entries and exact prior language/theme rows, not full rawwallet. Both phase guards compare whole09d fingerprint; no phase rawfull after-wallet is fabricated."
+  },
+  "durableNativePreimage": {
+    "sourceProven": true,
+    "sourceLine": 477,
+    "meaning": "Pinned executed producer refuses existing preimage file, writes UTF8 through FileOutputStream, fd.sync and exact readText equality before events/settings journey. Packet preimages exported and matched to run/font/fullpre10 original entries/settings. This is recorded protocol evidence, not a power-loss storage guarantee."
+  },
+  "eventAndKernelQualification": {
+    "pureFunctions": [
+      {
+        "name": "compact_original_names",
+        "line": 52,
+        "astSha256": "f8d73c122756a68effba2b3375fead06818fb1dd0ba3cb465324dad745a270d3"
+      },
+      {
+        "name": "rates_kernel_valid",
+        "line": 121,
+        "astSha256": "b57e42f0609929fce0a92573093e38b096eca4df1edb16c0a14f4de046433460"
+      },
+      {
+        "name": "validate_png",
+        "line": 220,
+        "astSha256": "cda5d7539916619eb7ce32ea5d8cfa94fba2f8bc0487bbc0bad38052f0a49c71"
+      },
+      {
+        "name": "restoration_verified",
+        "line": 356,
+        "astSha256": "07d1466e32dc80e00b4eb55a3b7f75e04e817ca64b86b8c6b8ef62daaa6a29e1"
+      }
+    ],
+    "method": "Only four named pure host functions compiled by AST and executed offline. Exact rates_kernel_valid applied to every Capture key request and full kernel stream, including down/up/modifiers/SYN order; not merely token presence. Negative wrong-run and truncated kernel controls rejected. No controller main executed.",
+    "nativeFocusLimit": "Capture native listener records source/class/time but no sequence/stage. Everyadvance is source-checked by executeAndWaitForEvent(previous!=source==current) in pinned native producer and movedFromPrevious trace; retained native events contain nonempty app sources. An offline per-request source-sequence join like Rates is not claimed because fields are absent.",
+    "unactivatedSaveProof": "Recorded Save observation is followed by Ctrl+Alt+Left reset, not Enter. Exactly8 Enter requests per phase correspond to4Quick-entry openings and4Cancel activations; strict ordered kernel verifies those requests. No input typing, Save click, candidate extraction or money accepted."
+  },
+  "visualInspection": {
+    "originalsViewed": 8,
+    "dimensions": [
+      540,
+      1200
+    ],
+    "allFilesFullCrcAndPillowDecoded": true,
+    "observations": "All eight original Save-focus screenshots show empty input, title, instruction, Save and Cancel above the visible keyboard. English/Arabic, dark/light and actual normal/200% are represented. Frame positions vary while IME settles; no complete arbitrary-dialog/layout/touch-bound or spoken audio claim."
+  },
+  "packetInventory": [
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-normal/controller.json",
+      "sha256": "8a9d0df302796a42b0f99f038fcbf5cc3af4bb5d0cb1c719153338dcdfba479e",
+      "bytes": 373
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-normal/events.json",
+      "sha256": "9bd5afea79e807add28c3a88322a62a8a5ba4f2cf858bed55ff567d2030025c8",
+      "bytes": 970717
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-normal/focus.json",
+      "sha256": "f317980b80d250a91d752d111ceaff87de20cd214e02b9a892a6510198f50f5b",
+      "bytes": 132178
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-normal/font.json",
+      "sha256": "1ff44b30e2653df3306b83e2533f1cee57e24de51a7ce9808caf662cbacbc29c",
+      "bytes": 20
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-normal/guard.json",
+      "sha256": "4b26cb1422f8578e5a54791591a7a3ff62510e3f09cb1b2b4139d60a6b07cf72",
+      "bytes": 194
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-normal/identity.json",
+      "sha256": "797a452ad452837193dbafb117e14749b802ed8b719b4ecd9f67bd941d31f263",
+      "bytes": 335
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-normal/instrumentation.txt",
+      "sha256": "c627746480b28254153d057196a8559720b4011556ad664744c52ee0222782c8",
+      "bytes": 826
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-normal/kernel-events.txt",
+      "sha256": "6d00464019333bd84e5ac0271da28ce33a14fb082bee64984e2b3e565982958a",
+      "bytes": 60384
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-normal/keyboard.json",
+      "sha256": "cfad434151562623dc86d5a3115fca104d8af38151a862788de0bd4c1b5f3555",
+      "bytes": 13147
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-normal/originals/ar-dark-save.png",
+      "sha256": "ec11e05bb7117066ca86969637cd94c04a8120f994a9d510ff0610163e3e6ec6",
+      "bytes": 75042
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-normal/originals/ar-light-save.png",
+      "sha256": "ccec4d8a7341957f61f3846ce8b5d8383db55d42d46840239a62b18d10d52028",
+      "bytes": 75025
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-normal/originals/en-dark-save.png",
+      "sha256": "ce2259a672c5eadd075e96bce8367ed76689fcc1fe84e5000b122eff577c4e90",
+      "bytes": 74910
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-normal/originals/en-light-save.png",
+      "sha256": "fe2d294a238e913d95fbd50845fc841e4c8320f41b6ab3945fd18f9bc73496c4",
+      "bytes": 74415
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-normal/preimage.json",
+      "sha256": "cb68ffb495423c396da22a8802926a1bbb4ca7ff750675669d3dac85a6866fe3",
+      "bytes": 1769
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-normal/result.json",
+      "sha256": "a7279810c6cd034292f4ca967c111a9b380f4e4e279530517eae90140df0dab2",
+      "bytes": 22388
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-large/controller.json",
+      "sha256": "8a9d0df302796a42b0f99f038fcbf5cc3af4bb5d0cb1c719153338dcdfba479e",
+      "bytes": 373
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-large/events.json",
+      "sha256": "33099798a81ce124754a9d9dc32e493609b5711b9ce719e94778f857d6ee1462",
+      "bytes": 1008700
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-large/focus.json",
+      "sha256": "4c35cccce881a4ff27f859d0cd43f7faa12c098f8320f5029434d027db179e9d",
+      "bytes": 132178
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-large/font.json",
+      "sha256": "d8e1e3fc2d2ee382fd77d02be44d2f2285b4689df412a023e3751019ca54b044",
+      "bytes": 20
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-large/guard.json",
+      "sha256": "4b26cb1422f8578e5a54791591a7a3ff62510e3f09cb1b2b4139d60a6b07cf72",
+      "bytes": 194
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-large/identity.json",
+      "sha256": "797a452ad452837193dbafb117e14749b802ed8b719b4ecd9f67bd941d31f263",
+      "bytes": 335
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-large/instrumentation.txt",
+      "sha256": "1ca6f79eb20e344ab2f9ca4931ac8ef9e3816d10cc7ed083ee17edb93e182338",
+      "bytes": 826
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-large/kernel-events.txt",
+      "sha256": "e7bb9f2e4c0d988f2cc6fa8208776c1aed28e8179da7b10aeb397af0e3b1ffc3",
+      "bytes": 60384
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-large/keyboard.json",
+      "sha256": "895953d55a8ee7ef9760d6e73892ccc0a3a2da1c8100f8664e42f31525a8c3f1",
+      "bytes": 13147
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-large/originals/ar-dark-save.png",
+      "sha256": "b33ed487d7613f5ae28125cb55b71996c597e9a3a73d483391ac451f34b5271d",
+      "bytes": 80841
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-large/originals/ar-light-save.png",
+      "sha256": "034e3bf26c4ae117f54c11a45cf0f4f1a81963fc0ad9c729ffd3a6fc822a6d52",
+      "bytes": 84649
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-large/originals/en-dark-save.png",
+      "sha256": "24ecb70247d0d2bb229dacc81e23ac49f665f15c9ead58d0666e1de13ff28b40",
+      "bytes": 99179
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-large/originals/en-light-save.png",
+      "sha256": "bebcc16da70209101e52952461a2e230b878b6f63aeca93dd2ef4fb03bc1e067",
+      "bytes": 92621
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-large/preimage.json",
+      "sha256": "1bd47535f4958f1b3fa1d12b342a30534670d214f6122a92652b490b0ef8a935",
+      "bytes": 1769
+    },
+    {
+      "path": "docs/evidence/compact-native/reader-f03-capture10-large/result.json",
+      "sha256": "0c80278662b9c44b6feedcb0fd67a9ee5d79fe895af6bda564984608af3cc7ec",
+      "bytes": 22388
+    }
+  ],
+  "sourceReferences": [
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "line": 453,
+      "anchor": "@Test fun compactCaptureControlsUseActualTalkBackKeyboardInFourModes",
+      "meaning": "Exact native producer"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "line": 457,
+      "anchor": "denied();val font=context.resources.configuration.fontScale",
+      "meaning": "Denied four runtime permissions and strict actualfont1/2"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "line": 476,
+      "anchor": "val preimageFile=",
+      "meaning": "Original preimage path absence checked"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "line": 477,
+      "anchor": "check(preimageFile.readText(Charsets.UTF_8)==preimageText)",
+      "meaning": "fd.sync plus exact readback precedes interaction"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "line": 502,
+      "anchor": "source!=previous&&source==current()",
+      "meaning": "Native accessibility-focus event must equal new current source"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "line": 517,
+      "anchor": "if(events.size<10000)events+=JSONObject().put(\"type\",event.eventType)",
+      "meaning": "Finite event cap expanded, zero-drop oracle kept"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "line": 528,
+      "anchor": "Capture input was not automatically focused",
+      "meaning": "Actual native editable input focus predicate"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "line": 534,
+      "anchor": "Save must expose its native button role",
+      "meaning": "Native Save role read and not activated"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "line": 537,
+      "anchor": "Capture Cancel did not dismiss and restore exact Quick-entry focus",
+      "meaning": "Cancel strict native return"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "line": 544,
+      "anchor": "assertEquals(0,dropped)",
+      "meaning": "Native zero-drop final oracle"
+    },
+    {
+      "path": "scripts/run_talkback_qa.py",
+      "line": 121,
+      "anchor": "def rates_kernel_valid(",
+      "meaning": "Independent exact ordered kernel validator reused offline"
+    },
+    {
+      "path": "scripts/run_talkback_qa.py",
+      "line": 1050,
+      "anchor": "if args.phase == \"compact\":",
+      "meaning": "Host Capture tail onlykeypresence plus result predicates; independent strict kernel check stronger"
+    },
+    {
+      "path": "scripts/run_talkback_qa.py",
+      "line": 967,
+      "anchor": "type(preimage.get(\"fontScale\"))",
+      "meaning": "Host strict actual font/4mode/zero-drop validation"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-reader-driver10.py.txt",
+      "line": 24,
+      "anchor": "metadata_names={'f03-reader-before10.json'",
+      "meaning": "Disjoint outer metadata versus native wallet helper namespaces"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-reader-driver10.py.txt",
+      "line": 38,
+      "anchor": "native.wallet('f03-read-wallet-pre10')",
+      "meaning": "Pre10 independent full raw wallet before reader"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-reader-driver10.py.txt",
+      "line": 52,
+      "anchor": "for phase,name in [('compact','capture')",
+      "meaning": "Capture normal/large before separate Privacy; no Privacy packet inspected"
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-reader-driver10.py.txt",
+      "line": 99,
+      "anchor": "rawWalletBytesExactlyOriginal",
+      "meaning": "Overall final rawwallet/OS independent postflight remains outside this review"
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt",
+      "sha256": "83b8697720ae7660a627a1048d433c27651558bff380d653962ce01dd335b90c",
+      "bytes": 148235
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-capture-diagnosis07.json",
+      "sha256": "b4a5857965deb6dc96463a1cafce7519a4e60de4cb1222794215b715ff8f9142",
+      "bytes": 1070
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-integration-pins10.json",
+      "sha256": "98577d78efd8620005675b2af49af4f96a79d6fe924c1c58ebcef2cc099a47f8",
+      "bytes": 53032
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-read-wallet-pre10-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "bytes": 7165
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-reader-driver10.py.txt",
+      "sha256": "3771a8ac5b85dfc8729e264468a5f54fa1c8e3e2083f47d1948ba27fa77e2628",
+      "bytes": 7720
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-source-pins08.json",
+      "sha256": "63d5bdee2b4cc3174474b4998011660aa4184d4485b487ebca7c7a3482f798ec",
+      "bytes": 49312
+    },
+    {
+      "path": "docs/evidence/compact-native/f03-wallet-before03-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "bytes": 7165
+    },
+    {
+      "path": "scripts/run_talkback_qa.py",
+      "sha256": "8c20f7b2ff805f13a5d35c328d916388092c23457ec8c67093339d121baf84e3",
+      "bytes": 75485
+    }
+  ],
+  "priorFailurePreserved": {
+    "reference": "docs/evidence/compact-native/f03-capture-diagnosis07.json",
+    "nativeCapture07Accepted": false,
+    "retainedEvents": 1000,
+    "droppedEvents": 50,
+    "meaning": "Failed07 trace not reused as a pass. Completed10 uses bound10000 and exported1060/1109nativeevents, zero drops and nativeOK1 each."
+  },
+  "remainingOverallQualification": [
+    "Root must finish independent exact rawfull post10 wallet comparison with pre10 (including original posting IDs/documents/timestamps), original OS secure-row existence/value/font/UID, full environment/permissions and cleanup. Global final postflight not read here.",
+    "Privacy10 normal/large remains a separate live scope; no private/partial packet or result read and no acceptance inferred.",
+    "These empty-input keyboard controls do not qualify capture parsing, uncertain source correction, real financial Save, speech recording, system Back, spoken-output transcript or full UX ticket/design matrix."
+  ],
+  "findings": [],
+  "verification": {
+    "nativeTestsRunByReviewer": 0,
+    "builds": 0,
+    "deviceActions": 0,
+    "gitActions": 0,
+    "sourceEdits": 0,
+    "trackerEdits": 0,
+    "networkActions": 0,
+    "privacyArtifactsRead": 0,
+    "globalFinalArtifactsRead": 0,
+    "offlineChecksPassed": true,
+    "sourcePinsBeforeAfter297Match": true,
+    "originalPixelsViewed": 8,
+    "packetFilesPinned": 30,
+    "conditionalOverallQualification": true
+  }
+}
