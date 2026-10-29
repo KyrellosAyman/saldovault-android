@@ -1,0 +1,1830 @@
+{
+  "scope": "UX-01.2 static native route/dialog ownership and state inventory; not runtime acceptance",
+  "base": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+  "sourceSha256": {
+    "app/src/main/java/com/saldovault/app/AccessSetup.kt": "08b4da5cd9c546e624fa354c160289f09a158f347db068174e096a3919a64ea2",
+    "app/src/main/java/com/saldovault/app/AccountDetails.kt": "5dd0c49bcc7b7b63bac79c2deb52a38851e4ee21040b55e3197cc307c49ba469",
+    "app/src/main/java/com/saldovault/app/BalanceHistorySection.kt": "76b8d3d7a8ab0fedaa505ea6087e77ceda51862b50607ad5a421cea6a75bab3c",
+    "app/src/main/java/com/saldovault/app/BudgetDetails.kt": "a10109e6947a396bb3c7f89344e3f9daf18ce16e85f01766ac2b89daebbbf6bc",
+    "app/src/main/java/com/saldovault/app/CategoryIcons.kt": "efa71a96fdfc5488978befc592ce97eb3dc0329c5ad26c43d97f85d67424fd7a",
+    "app/src/main/java/com/saldovault/app/CategoryStudio.kt": "c599d90dd9a24a8e3cf564e99af484f563c97ac10e05c5064619c328f58eeb08",
+    "app/src/main/java/com/saldovault/app/CsvFeedback.kt": "733e7306a5b05888f5232319284da7fb73982668d37ff6595edd09b33438f5d9",
+    "app/src/main/java/com/saldovault/app/data/CategoryAssets.kt": "25d298893068e14daff3b69b190cc8a6523ce6a38f4a8e6919533bbfcc1c983a",
+    "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt": "49e5162dcbc3331b21325adea9c82967d1a4747d987cf1c43fe3a1d411712d0f",
+    "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt": "7ec21044e5b2bcf3e5832845badb4a1072ef3767f8062394386f3685688a1bf6",
+    "app/src/main/java/com/saldovault/app/data/StateFingerprint.kt": "0a0e105a5016e257af006099f410321e04eec2aae93126caf2302082f9eb2520",
+    "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c",
+    "app/src/main/java/com/saldovault/app/data/VaultRepository.kt": "f870bc2cbf87eaccabfe252e60a93f5a4642c7ccc3a7c3557e3fe00c8051d282",
+    "app/src/main/java/com/saldovault/app/DesignSystem.kt": "79356133b6244268a006fb084d3ca7c60f3c0430ed661d1fb2031bb8ba0b2a2f",
+    "app/src/main/java/com/saldovault/app/DiaryTranscriptEditor.kt": "5417948da73ba372c6c6a180fc4f223ccc3983867946f0f0eed9f91f4a1fcd97",
+    "app/src/main/java/com/saldovault/app/Editors.kt": "ab24e7dca885377b2c5916f7404000ec4a25170dbfecb703eaada8c1f1a5abb0",
+    "app/src/main/java/com/saldovault/app/EntryDetails.kt": "52b0afbaf8cf1f6f50063613c2979f45e2434ac0c597221e8dcc34d51ab26fd3",
+    "app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt": "b0ddba3a73e03b050910e72724160e63706cf46aefdda8633d1b7dbbf6651ecb",
+    "app/src/main/java/com/saldovault/app/ImportPage.kt": "89a2949de616d70a7c865eb1fe93e4db10c52d47fc2e8ec073cb23bc97fd2891",
+    "app/src/main/java/com/saldovault/app/integration/BackupUnlockFailure.kt": "7c5f9b79bcbe57e58639d0ba93f3966694abf6fb6b2b2eb069f72f1c1686ea56",
+    "app/src/main/java/com/saldovault/app/integration/BudgetPlans.kt": "e3f4823f3e21ec16c6c3390c8945c2ee0fd57c96c58d06d8161cbf63499fb83f",
+    "app/src/main/java/com/saldovault/app/integration/CaptureService.kt": "137bc0b45348c7e1bc8c718ba394ce4123c700883443cd9a7c9e915335957462",
+    "app/src/main/java/com/saldovault/app/integration/CardStatements.kt": "3c43f5b0b7ef7768d751c16b98ca802823a7a1c278f86a840853034bec046850",
+    "app/src/main/java/com/saldovault/app/integration/CsvImport.kt": "26c58832bfb92a3840e63164212432ef22cb2776824da65c87ae31529c5f78c9",
+    "app/src/main/java/com/saldovault/app/integration/DiaryEdits.kt": "9322e93f370b937c2265cd09028dfbfefc2201aab837cdf7015141c77a4ae293",
+    "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt": "c419d28ed430f4fcc3b6471d1a59799bff8c7e890918d431012d73381018a0ce",
+    "app/src/main/java/com/saldovault/app/integration/DriveFiles.kt": "561a17c9971195c54091587040c5b0354e9af43833ebf341fff2b4a34c40c3bb",
+    "app/src/main/java/com/saldovault/app/integration/DriveFolder.kt": "ebeaffa5343edc361b2690ab21763314ba3059c2b65c05326184cdda2a20e92d",
+    "app/src/main/java/com/saldovault/app/integration/DriveUploadCheckpoint.kt": "f32bbc0888b8492272ecb8e966d79e347810908bb45bc634d37fa8ae96d7e773",
+    "app/src/main/java/com/saldovault/app/integration/Networking.kt": "626bcb52adce6f580b3ced54497ec6cd74ea24ada349fff96771ee9322889cc3",
+    "app/src/main/java/com/saldovault/app/integration/Planning.kt": "b70b07b31bd7e4a56843cc3cd59865777b9195927b1b9c643c31010090d2a8c0",
+    "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt": "bcb378e08ffa523f94c0aea80d0d4985e7bcf13bdcccddf59c3a13ffc8fd52d1",
+    "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e",
+    "app/src/main/java/com/saldovault/app/integration/VaultJobs.kt": "859f8edafd942a224be7d0eeb99014f939a824d7ed8abfcec9899c93b6004818",
+    "app/src/main/java/com/saldovault/app/IntegrationPages.kt": "24c5d0685e0fef2cad88fd40a5aa6e01753442d90771e757e41ef306abdad7ba",
+    "app/src/main/java/com/saldovault/app/LicensesDialog.kt": "f69313873232e6ae150c7b9b4ca79b6e22a864e1ac3e6d064500c7b310083914",
+    "app/src/main/java/com/saldovault/app/LocalizedFeedback.kt": "ba945177410db434a5d138cad89d149a7f88b048b7a4190f9ecf86cc8696da57",
+    "app/src/main/java/com/saldovault/app/LockPreferenceState.kt": "61090342790b8ef1e58c8b9b7fb77da656621a39a1d6db010220b18e35f4f190",
+    "app/src/main/java/com/saldovault/app/MainActivity.kt": "ef13232145433f25138415c512b82a2ec142817ba08c0817999e951362927d36",
+    "app/src/main/java/com/saldovault/app/PagedEvidence.kt": "edccb145156dbec1c7f9e7da1ef07c08992d2866d1b485213cf568b9df5bb3f6",
+    "app/src/main/java/com/saldovault/app/RecordText.kt": "c6a2ca2072fead835c9cbfc257b850ce050cce23c7a1031f3a65f80fe34abfe1",
+    "app/src/main/java/com/saldovault/app/ReportPrinter.kt": "c102988d87ba181783257b0cec4e947454ac495ba7ed43599f94397486faf7a0",
+    "app/src/main/java/com/saldovault/app/ReportsPage.kt": "728ab4c2440485d0cffa590ece57ede32dbe4bde55559b3e1a496c511b5d27f2",
+    "app/src/main/java/com/saldovault/app/RetentionControls.kt": "481293fcd9573c4c8d9ea8ae9e7803edf687000f4f7a6271507d69f4feb0452e",
+    "app/src/main/java/com/saldovault/app/speech/BoundaryModel.kt": "30f82ec6cb6c29e9245bf332f165c2c4b68ba877875555c229306784afbe4c73",
+    "app/src/main/java/com/saldovault/app/speech/BundledSpeech.kt": "2c4f704722dc46a7a2e47b2c1282d26aa5403ff36dfd7c7c40cd9ddc8b005184",
+    "app/src/main/java/com/saldovault/app/speech/DiaryAudio.kt": "7af52daf84dc2388aa748ee96084ac67419995c58d496a9f59c4c0b6c30533b4",
+    "app/src/main/java/com/saldovault/app/speech/DiaryRecognizer.kt": "db7eb6e3dfa89b425178558336aa989c2c5fa5c235f8fe42b1d633634d5c1ef7",
+    "app/src/main/java/com/saldovault/app/speech/DiaryService.kt": "e46af3b8d321b58537029da57099298bca26c2adfa67b746f0d144d2d13564ef",
+    "app/src/main/java/com/saldovault/app/speech/SpeechForeground.kt": "b2084dd3f651162596e833040782de540013d3d4cbb910acf4695906be00dfce",
+    "app/src/main/java/com/saldovault/app/speech/WhisperNative.kt": "1cad87abfdbbd8203cd68da571c12f5b17d0895f32dc4000168814b8e4e11de5",
+    "app/src/main/java/com/saldovault/app/SplitEditor.kt": "06901d40864e375d4e59e3760c014da06953c0e78948d596174823e0792f9d83",
+    "app/src/main/java/com/saldovault/app/TimeZoneChoice.kt": "6db003bb50d38617d6351afcd89e461de637ebc571536aec6ffd1b7166a62c63",
+    "app/src/main/java/com/saldovault/app/Ui.kt": "f80a54b4b83cae9f8ae524494359716ffd645f80ceb75615437cd5f2f70af805",
+    "app/src/main/java/com/saldovault/app/VaultApp.kt": "bf45a3f5966ba98d13078c58ede0c03f970cfd74bc544cb9683be7a0d0acdda5",
+    "app/src/main/java/com/saldovault/app/VaultModel.kt": "80d91f4f332cc7c8b1b68711f63f8b93f441d0b0bf725d9e5be572eee7eecbd1",
+    "app/src/main/java/com/saldovault/app/VoiceErrors.kt": "0f441ccc867992ebd6672c28d93dca4a3004310138dff2b7d82f2a7d0e666bbb",
+    "app/src/main/java/com/saldovault/app/VoiceSessions.kt": "37ab84a0540f896174fc8f7d803473d5a7ae595f273c1146a985ef5db4327c7e"
+  },
+  "routes": [
+    {
+      "route": "home",
+      "features": [
+        "F06"
+      ],
+      "designOwners": [
+        "UX-F06"
+      ]
+    },
+    {
+      "route": "stats",
+      "features": [
+        "F20",
+        "F18"
+      ],
+      "designOwners": [
+        "UX-F20",
+        "UX-F18"
+      ]
+    },
+    {
+      "route": "accounts",
+      "features": [
+        "F05",
+        "F07",
+        "F19"
+      ],
+      "designOwners": [
+        "UX-F05",
+        "UX-F07",
+        "UX-F19"
+      ]
+    },
+    {
+      "route": "more",
+      "features": [
+        "F01"
+      ],
+      "designOwners": [
+        "UX-01"
+      ]
+    },
+    {
+      "route": "rates",
+      "features": [
+        "F15"
+      ],
+      "designOwners": [
+        "UX-F15"
+      ]
+    },
+    {
+      "route": "settings",
+      "features": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F11",
+        "F12",
+        "F24",
+        "F25",
+        "F27"
+      ],
+      "designOwners": [
+        "UX-01",
+        "UX-F02",
+        "UX-F03",
+        "UX-F04",
+        "UX-F11",
+        "UX-F12",
+        "UX-F24",
+        "UX-F25",
+        "UX-F27"
+      ]
+    },
+    {
+      "route": "categories",
+      "features": [
+        "F14"
+      ],
+      "designOwners": [
+        "UX-F14"
+      ]
+    },
+    {
+      "route": "audit",
+      "features": [
+        "F06"
+      ],
+      "designOwners": [
+        "UX-F06"
+      ]
+    },
+    {
+      "route": "review",
+      "features": [
+        "F13",
+        "F08"
+      ],
+      "designOwners": [
+        "UX-F13",
+        "UX-F08"
+      ]
+    },
+    {
+      "route": "bills",
+      "features": [
+        "F16"
+      ],
+      "designOwners": [
+        "UX-F16"
+      ]
+    },
+    {
+      "route": "budgets",
+      "features": [
+        "F17"
+      ],
+      "designOwners": [
+        "UX-F17"
+      ]
+    },
+    {
+      "route": "goals",
+      "features": [
+        "F18",
+        "F19"
+      ],
+      "designOwners": [
+        "UX-F18",
+        "UX-F19"
+      ]
+    },
+    {
+      "route": "rules",
+      "features": [
+        "F09"
+      ],
+      "designOwners": [
+        "UX-F09"
+      ]
+    },
+    {
+      "route": "backup",
+      "features": [
+        "F21",
+        "F22",
+        "F23",
+        "F25",
+        "F20"
+      ],
+      "designOwners": [
+        "UX-F21",
+        "UX-F22",
+        "UX-F23",
+        "UX-F25",
+        "UX-F20"
+      ]
+    },
+    {
+      "route": "voice",
+      "features": [
+        "F10",
+        "F11",
+        "F12"
+      ],
+      "designOwners": [
+        "UX-F10",
+        "UX-F11",
+        "UX-F12"
+      ]
+    }
+  ],
+  "editorRoutes": [
+    {
+      "route": "account",
+      "features": [
+        "F05"
+      ],
+      "designOwners": [
+        "UX-F05"
+      ]
+    },
+    {
+      "route": "accountDetail",
+      "features": [
+        "F05",
+        "F07",
+        "F19"
+      ],
+      "designOwners": [
+        "UX-F05",
+        "UX-F07",
+        "UX-F19"
+      ]
+    },
+    {
+      "route": "entry",
+      "features": [
+        "F06"
+      ],
+      "designOwners": [
+        "UX-F06"
+      ]
+    },
+    {
+      "route": "detail",
+      "features": [
+        "F06",
+        "F08"
+      ],
+      "designOwners": [
+        "UX-F06",
+        "UX-F08"
+      ]
+    },
+    {
+      "route": "correct",
+      "features": [
+        "F06"
+      ],
+      "designOwners": [
+        "UX-F06"
+      ]
+    },
+    {
+      "route": "split",
+      "features": [
+        "F06"
+      ],
+      "designOwners": [
+        "UX-F06"
+      ]
+    },
+    {
+      "route": "reconcile",
+      "features": [
+        "F06"
+      ],
+      "designOwners": [
+        "UX-F06"
+      ]
+    },
+    {
+      "route": "transfer",
+      "features": [
+        "F06",
+        "F07"
+      ],
+      "designOwners": [
+        "UX-F06",
+        "UX-F07"
+      ]
+    },
+    {
+      "route": "capture",
+      "features": [
+        "F13"
+      ],
+      "designOwners": [
+        "UX-F13"
+      ]
+    },
+    {
+      "route": "category",
+      "features": [
+        "F14"
+      ],
+      "designOwners": [
+        "UX-F14"
+      ]
+    },
+    {
+      "route": "recurring",
+      "features": [
+        "F16"
+      ],
+      "designOwners": [
+        "UX-F16"
+      ]
+    },
+    {
+      "route": "settle",
+      "features": [
+        "F16"
+      ],
+      "designOwners": [
+        "UX-F16"
+      ]
+    },
+    {
+      "route": "budgets",
+      "features": [
+        "F17"
+      ],
+      "designOwners": [
+        "UX-F17"
+      ]
+    },
+    {
+      "route": "goals",
+      "features": [
+        "F18"
+      ],
+      "designOwners": [
+        "UX-F18"
+      ]
+    }
+  ],
+  "dialogCallSites": [
+    {
+      "source": "app/src/main/java/com/saldovault/app/AccessSetup.kt",
+      "line": 28,
+      "surface": "FirstRunSetup",
+      "primitive": "ModalBottomSheet",
+      "features": [
+        "F04"
+      ],
+      "designOwners": [
+        "UX-F04"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+      "line": 47,
+      "surface": "AccountDetails",
+      "primitive": "VaultDialog",
+      "features": [
+        "F05",
+        "F07"
+      ],
+      "designOwners": [
+        "UX-F05",
+        "UX-F07"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+      "line": 147,
+      "surface": "InstrumentEditor",
+      "primitive": "Editor",
+      "features": [
+        "F05",
+        "F07"
+      ],
+      "designOwners": [
+        "UX-F05",
+        "UX-F07"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+      "line": 167,
+      "surface": "CardStatementEditor",
+      "primitive": "Editor",
+      "features": [
+        "F05",
+        "F07"
+      ],
+      "designOwners": [
+        "UX-F05",
+        "UX-F07"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/BudgetDetails.kt",
+      "line": 41,
+      "surface": "BudgetDetails",
+      "primitive": "AlertDialog",
+      "features": [
+        "F17"
+      ],
+      "designOwners": [
+        "UX-F17"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/CategoryStudio.kt",
+      "line": 144,
+      "surface": "CategoryEditor",
+      "primitive": "Editor",
+      "features": [
+        "F14"
+      ],
+      "designOwners": [
+        "UX-F14"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/CategoryStudio.kt",
+      "line": 145,
+      "surface": "CategoryEditor",
+      "primitive": "VaultDialog",
+      "features": [
+        "F14"
+      ],
+      "designOwners": [
+        "UX-F14"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/DiaryTranscriptEditor.kt",
+      "line": 17,
+      "surface": "DiaryTranscriptEditor",
+      "primitive": "Editor",
+      "features": [
+        "F10",
+        "F12",
+        "F13"
+      ],
+      "designOwners": [
+        "UX-F10",
+        "UX-F12",
+        "UX-F13"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 39,
+      "surface": "AccountEditor",
+      "primitive": "Editor",
+      "features": [
+        "F05"
+      ],
+      "designOwners": [
+        "UX-F05"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 62,
+      "surface": "EntryEditor",
+      "primitive": "Editor",
+      "features": [
+        "F06"
+      ],
+      "designOwners": [
+        "UX-F06"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 88,
+      "surface": "TransferEditor",
+      "primitive": "Editor",
+      "features": [
+        "F06",
+        "F07"
+      ],
+      "designOwners": [
+        "UX-F06",
+        "UX-F07"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 95,
+      "surface": "CaptureEditor",
+      "primitive": "Editor",
+      "features": [
+        "F13"
+      ],
+      "designOwners": [
+        "UX-F13"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 182,
+      "surface": "BillsPage",
+      "primitive": "Editor",
+      "features": [
+        "F16"
+      ],
+      "designOwners": [
+        "UX-F16"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 198,
+      "surface": "RecurringEditor",
+      "primitive": "Editor",
+      "features": [
+        "F16"
+      ],
+      "designOwners": [
+        "UX-F16"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 219,
+      "surface": "SettleEditor",
+      "primitive": "Editor",
+      "features": [
+        "F16"
+      ],
+      "designOwners": [
+        "UX-F16"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 277,
+      "surface": "PlanEditor",
+      "primitive": "Editor",
+      "features": [
+        "F17",
+        "F18"
+      ],
+      "designOwners": [
+        "UX-F17",
+        "UX-F18"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 294,
+      "surface": "ReconcileEditor",
+      "primitive": "Editor",
+      "features": [
+        "F06"
+      ],
+      "designOwners": [
+        "UX-F06"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "line": 303,
+      "surface": "AuditPage",
+      "primitive": "Editor",
+      "features": [
+        "F06"
+      ],
+      "designOwners": [
+        "UX-F06"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/EntryDetails.kt",
+      "line": 49,
+      "surface": "EntryDetails",
+      "primitive": "VaultDialog",
+      "features": [
+        "F06",
+        "F08",
+        "F19"
+      ],
+      "designOwners": [
+        "UX-F06",
+        "UX-F08",
+        "UX-F19"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/ImportPage.kt",
+      "line": 31,
+      "surface": "ImportControls",
+      "primitive": "AlertDialog",
+      "features": [
+        "F20"
+      ],
+      "designOwners": [
+        "UX-F20"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 96,
+      "surface": "BackupPage",
+      "primitive": "AlertDialog",
+      "features": [
+        "F21",
+        "F22",
+        "F23",
+        "F25"
+      ],
+      "designOwners": [
+        "UX-F21",
+        "UX-F22",
+        "UX-F23",
+        "UX-F25"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 111,
+      "surface": "BackupPage",
+      "primitive": "AlertDialog",
+      "features": [
+        "F21",
+        "F22",
+        "F23",
+        "F25"
+      ],
+      "designOwners": [
+        "UX-F21",
+        "UX-F22",
+        "UX-F23",
+        "UX-F25"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+      "line": 112,
+      "surface": "BackupPage",
+      "primitive": "AlertDialog",
+      "features": [
+        "F21",
+        "F22",
+        "F23",
+        "F25"
+      ],
+      "designOwners": [
+        "UX-F21",
+        "UX-F22",
+        "UX-F23",
+        "UX-F25"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/LicensesDialog.kt",
+      "line": 24,
+      "surface": "LicensesButton",
+      "primitive": "AlertDialog",
+      "features": [
+        "F25",
+        "F27"
+      ],
+      "designOwners": [
+        "UX-F25",
+        "UX-F27"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 142,
+      "surface": "class scope",
+      "primitive": "AlertDialog",
+      "features": [
+        "F01",
+        "F04",
+        "F21",
+        "F22",
+        "F24",
+        "F20"
+      ],
+      "designOwners": [
+        "UX-01",
+        "UX-F04",
+        "UX-F21",
+        "UX-F22",
+        "UX-F24",
+        "UX-F20"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/SplitEditor.kt",
+      "line": 32,
+      "surface": "SplitEditor",
+      "primitive": "Editor",
+      "features": [
+        "F06"
+      ],
+      "designOwners": [
+        "UX-F06"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/TimeZoneChoice.kt",
+      "line": 34,
+      "surface": "TimeZoneChoice",
+      "primitive": "VaultDialog",
+      "features": [
+        "F02",
+        "F25"
+      ],
+      "designOwners": [
+        "UX-F02",
+        "UX-F25"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 254,
+      "surface": "Choice",
+      "primitive": "AlertDialog",
+      "features": [
+        "F01",
+        "F02",
+        "F03"
+      ],
+      "designOwners": [
+        "UX-01",
+        "UX-F02",
+        "UX-F03"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 261,
+      "surface": "Editor",
+      "primitive": "VaultDialog",
+      "features": [
+        "F01",
+        "F02",
+        "F03"
+      ],
+      "designOwners": [
+        "UX-01",
+        "UX-F02",
+        "UX-F03"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 274,
+      "surface": "VaultDialog",
+      "primitive": "BasicAlertDialog",
+      "features": [
+        "F01",
+        "F02",
+        "F03"
+      ],
+      "designOwners": [
+        "UX-01",
+        "UX-F02",
+        "UX-F03"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/VoiceSessions.kt",
+      "line": 55,
+      "surface": "VoiceSessions",
+      "primitive": "AlertDialog",
+      "features": [
+        "F10",
+        "F12"
+      ],
+      "designOwners": [
+        "UX-F10",
+        "UX-F12"
+      ]
+    }
+  ],
+  "platformSurfaces": [
+    {
+      "source": "app/src/main/java/com/saldovault/app/CategoryStudio.kt",
+      "line": 100,
+      "api": "rememberLauncherForActivityResult",
+      "features": [
+        "F14"
+      ],
+      "designOwners": [
+        "UX-F14"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/integration/VaultJobs.kt",
+      "line": 36,
+      "api": "NotificationCompat.Builder",
+      "features": [
+        "F16",
+        "F17",
+        "F25"
+      ],
+      "designOwners": [
+        "UX-F16",
+        "UX-F17",
+        "UX-F25"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 52,
+      "api": "registerForActivityResult",
+      "features": [
+        "F01",
+        "F04",
+        "F21",
+        "F22",
+        "F24",
+        "F20"
+      ],
+      "designOwners": [
+        "UX-01",
+        "UX-F04",
+        "UX-F21",
+        "UX-F22",
+        "UX-F24",
+        "UX-F20"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 62,
+      "api": "registerForActivityResult",
+      "features": [
+        "F01",
+        "F04",
+        "F21",
+        "F22",
+        "F24",
+        "F20"
+      ],
+      "designOwners": [
+        "UX-01",
+        "UX-F04",
+        "UX-F21",
+        "UX-F22",
+        "UX-F24",
+        "UX-F20"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 63,
+      "api": "registerForActivityResult",
+      "features": [
+        "F01",
+        "F04",
+        "F21",
+        "F22",
+        "F24",
+        "F20"
+      ],
+      "designOwners": [
+        "UX-01",
+        "UX-F04",
+        "UX-F21",
+        "UX-F22",
+        "UX-F24",
+        "UX-F20"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 82,
+      "api": "registerForActivityResult",
+      "features": [
+        "F01",
+        "F04",
+        "F21",
+        "F22",
+        "F24",
+        "F20"
+      ],
+      "designOwners": [
+        "UX-01",
+        "UX-F04",
+        "UX-F21",
+        "UX-F22",
+        "UX-F24",
+        "UX-F20"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 91,
+      "api": "registerForActivityResult",
+      "features": [
+        "F01",
+        "F04",
+        "F21",
+        "F22",
+        "F24",
+        "F20"
+      ],
+      "designOwners": [
+        "UX-01",
+        "UX-F04",
+        "UX-F21",
+        "UX-F22",
+        "UX-F24",
+        "UX-F20"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 111,
+      "api": "registerForActivityResult",
+      "features": [
+        "F01",
+        "F04",
+        "F21",
+        "F22",
+        "F24",
+        "F20"
+      ],
+      "designOwners": [
+        "UX-01",
+        "UX-F04",
+        "UX-F21",
+        "UX-F22",
+        "UX-F24",
+        "UX-F20"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 120,
+      "api": "registerForActivityResult",
+      "features": [
+        "F01",
+        "F04",
+        "F21",
+        "F22",
+        "F24",
+        "F20"
+      ],
+      "designOwners": [
+        "UX-01",
+        "UX-F04",
+        "UX-F21",
+        "UX-F22",
+        "UX-F24",
+        "UX-F20"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 182,
+      "api": "BiometricPrompt",
+      "features": [
+        "F01",
+        "F04",
+        "F21",
+        "F22",
+        "F24",
+        "F20"
+      ],
+      "designOwners": [
+        "UX-01",
+        "UX-F04",
+        "UX-F21",
+        "UX-F22",
+        "UX-F24",
+        "UX-F20"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 185,
+      "api": "createConfirmDeviceCredentialIntent",
+      "features": [
+        "F01",
+        "F04",
+        "F21",
+        "F22",
+        "F24",
+        "F20"
+      ],
+      "designOwners": [
+        "UX-01",
+        "UX-F04",
+        "UX-F21",
+        "UX-F22",
+        "UX-F24",
+        "UX-F20"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "line": 190,
+      "api": "startActivity",
+      "features": [
+        "F01",
+        "F04",
+        "F21",
+        "F22",
+        "F24",
+        "F20"
+      ],
+      "designOwners": [
+        "UX-01",
+        "UX-F04",
+        "UX-F21",
+        "UX-F22",
+        "UX-F24",
+        "UX-F20"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/ReportPrinter.kt",
+      "line": 20,
+      "api": "manager.print",
+      "features": [
+        "F20"
+      ],
+      "designOwners": [
+        "UX-F20"
+      ]
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/speech/DiaryService.kt",
+      "line": 85,
+      "api": "NotificationCompat.Builder",
+      "features": [
+        "F10",
+        "F12",
+        "F25"
+      ],
+      "designOwners": [
+        "UX-F10",
+        "UX-F12",
+        "UX-F25"
+      ]
+    }
+  ],
+  "featureStates": [
+    {
+      "feature": "F05",
+      "name": "Accounts, instruments and liabilities",
+      "designOwner": "UX-F05",
+      "designStatus": "verified",
+      "statesToReview": "Empty/native/partial-valued accounts; detail,rename,instrument and missing-rate states.",
+      "missingEvidence": "No new owning-ticket failure asserted. Prior scoped acceptance remains scoped; this inventory is not a rerun of all states.",
+      "evidence": [
+        "docs/UX_F05_ACCOUNTS.md",
+        "docs/evidence/ux-f05-accounts/acceptance.json",
+        "docs/evidence/ux-f05-accounts/final-build-results.json",
+        "docs/evidence/ux-f05-accounts/final-runtime-pins.json",
+        "docs/evidence/ux-f05-accounts/postflight/result.json",
+        "docs/evidence/ux-f05-accounts/visual-review.json",
+        "docs/evidence/ux-f05-accounts/software-prepare-01.json",
+        "docs/evidence/ux-f05-accounts/software-verify-01.json",
+        "docs/evidence/ux-f05-accounts/maestro-final-normal/result.xml",
+        "docs/evidence/ux-f05-accounts/maestro-final-large/result.xml",
+        "docs/evidence/ux-f05-accounts/browser-result.json",
+        "docs/evidence/ux-f05-accounts/framework-crash-01/capture.json"
+      ]
+    },
+    {
+      "feature": "F06",
+      "name": "Exact ledger and record lifecycle",
+      "designOwner": "UX-F06",
+      "designStatus": "verified",
+      "statesToReview": "Empty/search/calendar/pagination; draft validation,split,transfer,correction,reversal,reconciliation and cancel/undo.",
+      "missingEvidence": "No new owning-ticket failure asserted. Prior scoped acceptance remains scoped; this inventory is not a rerun of all states.",
+      "evidence": [
+        "docs/UX_F06_LEDGER_LIFECYCLE.md",
+        "docs/evidence/ux-f06-ledger/acceptance.json",
+        "docs/evidence/ux-f06-ledger/pins-delivery.json",
+        "docs/evidence/ux-f06-ledger/postflight-classification.json",
+        "docs/evidence/ux-f06-ledger/visual-review.json",
+        "docs/evidence/ux-f06-ledger/native-regression.json"
+      ]
+    },
+    {
+      "feature": "F07",
+      "name": "Credit statements and payment allocation",
+      "designOwner": "UX-F07",
+      "designStatus": "verified",
+      "statesToReview": "Unknown/empty/overdue/partial statements; payment allocation review,errors,cancel and exact saved readback.",
+      "missingEvidence": "No new owning-ticket failure asserted. Prior scoped acceptance remains scoped; this inventory is not a rerun of all states.",
+      "evidence": [
+        "docs/UX_F07_CREDIT.md",
+        "docs/evidence/ux-f07-credit/acceptance-final-58.json",
+        "docs/evidence/ux-f07-credit/build-pins-52.json",
+        "docs/evidence/ux-f07-credit/visual-review-final-58.json",
+        "docs/evidence/ux-f07-credit/review-combined-accounts-52.md",
+        "docs/evidence/ux-f07-credit/postflight-final-58.json"
+      ]
+    },
+    {
+      "feature": "F08",
+      "name": "Evidence and duplicate prevention",
+      "designOwner": "UX-F08",
+      "designStatus": "verified",
+      "statesToReview": "Empty/ambiguous/duplicate evidence; link reasons,unlink/cancel and preserved originals.",
+      "missingEvidence": "No new owning-ticket failure asserted. Prior scoped acceptance remains scoped; this inventory is not a rerun of all states.",
+      "evidence": [
+        "docs/UX_F08_EVIDENCE.md",
+        "docs/evidence/ux-f08-evidence/acceptance.json",
+        "docs/evidence/ux-f08-evidence/source-pins-integrated22.json",
+        "docs/evidence/ux-f08-evidence/visual-review.json",
+        "docs/evidence/ux-f08-evidence/runtime-closed22.json"
+      ]
+    },
+    {
+      "feature": "F04",
+      "name": "First launch and permission lifecycle",
+      "designOwner": "UX-F04",
+      "designStatus": "verified",
+      "statesToReview": "First launch,skip,individual/all/none access,denial,retry,busy/cancel and returning Android permission dialogs.",
+      "missingEvidence": "No new owning-ticket failure asserted. Prior scoped acceptance remains scoped; this inventory is not a rerun of all states.",
+      "evidence": [
+        "docs/UX_F04_FIRST_LAUNCH.md",
+        "docs/evidence/ux-f04/acceptance.json",
+        "docs/evidence/ux-f04/green-pins.json",
+        "docs/evidence/ux-f04/harness-pins-07.json",
+        "docs/evidence/ux-f04/postflight.json",
+        "docs/evidence/ux-f04/visual-review.json",
+        "docs/evidence/ux-f04/review.json"
+      ]
+    },
+    {
+      "feature": "F01",
+      "name": "Compact native app and navigation",
+      "designOwner": "UX-01",
+      "designStatus": "active",
+      "statesToReview": "Startup loading and empty accounts; all15 routes,return,recreation and retained editor state; global feedback.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": [
+        "docs/DEV12_DESIGN.md",
+        "docs/QA_RUNBOOK.md",
+        "docs/evidence/acc01-accounts/acceptance-03.json",
+        "docs/ACC02_INSTRUMENTS.md",
+        "docs/evidence/led01-ledger/maestro-ar-01/ar-expense-record.png",
+        "docs/evidence/led02-corrections/maestro-refund-ar-green03/ar-remaining-refund-editor.png",
+        "docs/evidence/led02-corrections/maestro-payment-ar-green03/ar-correction-editor.png",
+        "docs/evidence/led02-corrections/maestro-split-green03/en-split-record.png",
+        "docs/evidence/led02-corrections/maestro-split-green03/en-split-editor.png",
+        "docs/evidence/led03-undo/maestro-ar-03/ar-transcript-editor.png",
+        "docs/evidence/led03-undo/maestro-ar-03/ar-reversed-original.png",
+        "docs/evidence/card01-statements/visual-review-01.json",
+        "docs/evidence/card03-matching/visual-review-02.json",
+        "docs/evidence/link02-evidence/visual-review-04.json",
+        "docs/UX01_FOCUS.md",
+        "app/src/androidTest/java/com/saldovault/app/EditorFocusTest.kt",
+        "docs/evidence/ux01-focus/native-red-02.json",
+        "docs/evidence/ux01-focus/pins-red-02.json",
+        "docs/evidence/ux01-focus/native-candidate-01.json",
+        "docs/evidence/ux01-focus/native-candidate-02.json",
+        "docs/evidence/ux01-focus/native-current-normal-03.json",
+        "docs/evidence/ux01-focus/native-current-normal-04.json",
+        "docs/evidence/ux01-focus/acceptance-01.json",
+        "docs/evidence/ux01-focus/pins-build-05.json",
+        "docs/evidence/ux01-focus/visual-review-01.json",
+        "docs/evidence/ux01-focus/postflight-05.json",
+        ".maestro/ux01-editor-focus-ar.yaml",
+        "app/src/androidTest/java/com/saldovault/app/EditorFocusMaestroPhase.kt",
+        "docs/UX01_SURVEY.md",
+        "docs/evidence/ux01-survey/native-normal-02.json",
+        "docs/evidence/ux01-survey/native-large-02.json",
+        "docs/evidence/ux01-survey/native-200-02.json",
+        "docs/evidence/ux01-survey/visual-review-02.json",
+        "app/src/androidTest/java/com/saldovault/app/NativeScreenSurveyPhase.kt",
+        ".maestro/ux01-report-filter-en.yaml",
+        "docs/evidence/ux01-survey/checkpoint-07.json",
+        "docs/evidence/ux01-survey/pins-build-07.json",
+        "docs/evidence/ux01-survey/visual-review-04.json",
+        "docs/evidence/ux01-survey/postflight-07.txt",
+        ".maestro/ux01-monthly-chart-en.yaml",
+        "scripts/check_chart_heading.py",
+        "docs/evidence/ux01-survey/visual-review-05.json",
+        "docs/evidence/ux01-dates/native-red-02.json",
+        "app/src/androidTest/java/com/saldovault/app/RecordDatePresentationPhase.kt",
+        "docs/UX01_DATES.md",
+        "docs/evidence/ux01-dates/acceptance-01.json",
+        "docs/evidence/ux01-dates/pins-build-04.json",
+        "docs/evidence/ux01-dates/visual-review-01.json",
+        ".maestro/ux01-record-dates-en.yaml",
+        "docs/UX01_EDITORS.md",
+        "docs/evidence/ux01-editors/acceptance-01.json",
+        "docs/evidence/ux01-editors/pins-build-03.json",
+        "docs/evidence/ux01-editors/visual-review-01.json",
+        ".maestro/ux01-amount-error.yaml",
+        "app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt",
+        "docs/UX01_CHOICE.md",
+        "docs/evidence/ux01-editors/choice-acceptance-01.json",
+        "docs/evidence/ux01-editors/choice-visual-review-01.json",
+        ".maestro/ux01-category-choice.yaml",
+        "docs/UX01_FEEDBACK.md",
+        "docs/evidence/ux01-editors/feedback-acceptance-01.json",
+        "docs/evidence/ux01-editors/feedback-visual-review-01.json",
+        "app/src/androidTest/java/com/saldovault/app/VaultExecutionTest.kt",
+        "docs/evidence/host-capacity/avd-relocation-01.json",
+        "docs/UX01_LABELS.md",
+        "docs/evidence/ux01-editors/label-acceptance-01.json",
+        "docs/evidence/ux01-editors/label-visual-review-01.json",
+        "docs/evidence/ux01-editors/label-pins-build-26.json",
+        "docs/evidence/ux01-editors/label-pins-test-27.json",
+        "docs/evidence/ux01-editors/maestro-label-final-27/result.xml",
+        "docs/UX01_DIARY.md",
+        "docs/evidence/ux01-editors/diary-acceptance-01.json",
+        "docs/evidence/ux01-editors/diary-pins-build-30.json",
+        "docs/evidence/ux01-editors/diary-visual-review-01.json",
+        "docs/evidence/ux01-editors/maestro-diary-final-30/result.xml",
+        "docs/UX01_ACTIONS.md",
+        "docs/evidence/ux01-editors/actions-acceptance-01.json",
+        "docs/evidence/ux01-editors/actions-pins-test-33.json",
+        "docs/evidence/ux01-editors/actions-visual-review-01.json",
+        "docs/evidence/ux01-editors/maestro-actions-font200-32/result.xml",
+        "docs/UX01_TRANSFER.md",
+        "docs/evidence/ux01-editors/transfer-acceptance-01.json",
+        "docs/evidence/ux01-editors/transfer-pins-build-35.json",
+        "docs/evidence/ux01-editors/transfer-pins-test-37.json",
+        "docs/evidence/ux01-editors/transfer-visual-review-01.json",
+        "docs/evidence/ux01-editors/maestro-transfer-normal-36/result.xml",
+        "docs/evidence/ux01-editors/maestro-transfer-font200-37/result.xml",
+        "docs/UX01_SHARED_ACTIONS.md",
+        "docs/evidence/ux01-editors/shared-actions-acceptance49.json",
+        "docs/evidence/ux01-editors/shared-actions-visual-review49.json",
+        "docs/evidence/ux01-editors/shared-actions-postflight49.json",
+        "docs/evidence/ux01-editors/shared-actions-geometry49.json",
+        ".maestro/ux01-transfer-keyboard-en.yaml",
+        "docs/UX01_ACCOUNTS.md",
+        "docs/evidence/ux01-editors/account-transition-pins56.json",
+        "docs/evidence/ux01-editors/native-account-error-transition56.json",
+        "docs/evidence/ux01-editors/native-account-transfer-resize57.json",
+        "docs/evidence/ux01-editors/native-account-controls58.json",
+        "docs/evidence/ux01-editors/maestro-account-draft57/result.xml",
+        "docs/evidence/ux01-editors/account-amount-maestro58-unqualified.json",
+        "docs/evidence/ux01-editors/account-window-platform56.json",
+        "docs/evidence/ux01-editors/maestro-account-amount-error59/result.xml",
+        "docs/evidence/ux01-editors/account-pins-build58.json",
+        "docs/evidence/ux01-editors/account-binary-continuity58.json",
+        "docs/evidence/ux01-editors/native-account-normal60.json",
+        "docs/evidence/ux01-editors/native-account-large61.json",
+        "docs/evidence/ux01-editors/native-account-large62.json",
+        "docs/evidence/ux01-editors/native-account-transition63.json",
+        "docs/evidence/ux01-editors/maestro-account-large-diagnostic63/result.xml",
+        "docs/evidence/ux01-editors/account-native-threads-root63.txt",
+        "docs/evidence/ux01-editors/account-native-threads-repeat63.txt",
+        "docs/evidence/ux01-editors/account-recovery-pins64.json",
+        "docs/evidence/ux01-editors/native-account-large64.json",
+        "docs/evidence/ux01-editors/account-renderer-source65.json",
+        "docs/evidence/ux01-editors/account-renderer-switch65.json",
+        "docs/evidence/ux01-editors/account-vulkan-pins65.json",
+        "docs/evidence/ux01-editors/account-vulkan-gfx65.txt",
+        "docs/evidence/ux01-editors/native-account-large65.json",
+        "docs/evidence/ux01-editors/account-native-threads65.txt",
+        "docs/evidence/ux01-editors/account-failure-pins66.json",
+        "docs/evidence/ux01-editors/native-account-ar-light66.json",
+        "docs/evidence/ux01-editors/native-account-large-full66.json",
+        "docs/evidence/ux01-editors/account-large-full66-files.json",
+        "docs/evidence/ux01-editors/native-account-focus-large66.json",
+        "docs/evidence/ux01-editors/account-focus-large66-files.json",
+        "docs/evidence/ux01-editors/native-account-transfer-large67.json",
+        "docs/evidence/ux01-editors/account-transfer-large67-actions.txt",
+        "docs/evidence/ux01-editors/account-transfer-large67-window.txt",
+        "docs/evidence/ux01-editors/account-transfer-large67-failed-files.json",
+        "docs/evidence/ux01-editors/account-dialog-source67.json",
+        "docs/evidence/ux01-editors/native-account-transfer-large68.json",
+        "docs/evidence/ux01-editors/account-transfer-large68-actions.txt",
+        "docs/evidence/ux01-editors/account-transfer-large68-focus.txt",
+        "docs/evidence/ux01-editors/account-transfer-large68-failed-files.json",
+        "docs/evidence/ux01-editors/account-window-pins67.json",
+        "docs/evidence/ux01-editors/maestro-account-transfer-large68/result.xml",
+        "docs/evidence/ux01-editors/account-outside69-red.json",
+        "docs/evidence/ux01-editors/account-outside70-refused.json",
+        "docs/evidence/ux01-editors/account-window-pins70.json",
+        "docs/evidence/ux01-editors/account-pins-build71.json",
+        "docs/evidence/ux01-editors/native-account-transfer-large70.json",
+        "docs/evidence/ux01-editors/account-transfer-large70-files.json",
+        "docs/evidence/ux01-editors/native-account-large72.json",
+        "docs/evidence/ux01-editors/account-large72-files.json",
+        "docs/evidence/ux01-editors/account-outside72-green.json",
+        "docs/evidence/ux01-editors/native-account-focus-large73.json",
+        "docs/evidence/ux01-editors/account-focus-large73-files.json",
+        "docs/evidence/ux01-editors/native-account-error-large74.json",
+        "docs/evidence/ux01-editors/account-error-large74-files.json",
+        "docs/evidence/ux01-editors/native-account-diary-large75.json",
+        "docs/evidence/ux01-editors/account-diary-large75-files.json",
+        "docs/evidence/ux01-editors/native-account-normal76.json",
+        "docs/evidence/ux01-editors/account-normal76-files.json",
+        "docs/evidence/ux01-editors/native-account-focus-normal77.json",
+        "docs/evidence/ux01-editors/account-focus-normal77-files.json",
+        "docs/evidence/ux01-editors/account-source-review70.json",
+        "docs/UX01_RECONCILIATION.md",
+        "docs/evidence/ux01-editors/account-acceptance81.json",
+        "docs/evidence/ux01-editors/account-current-visual81.json",
+        "docs/evidence/ux01-editors/account-current-geometry80.json",
+        "docs/evidence/ux01-editors/account-postflight81.json",
+        "docs/evidence/ux01-editors/account-postflight81-system.json",
+        "docs/evidence/ux01-editors/native-account-transfer-normal78.json",
+        "docs/evidence/ux01-editors/account-transfer-normal78-files.json",
+        "docs/evidence/ux01-editors/native-account-controls79.json",
+        "docs/evidence/ux01-editors/maestro-account-final80/result.xml",
+        "docs/evidence/ux01-editors/reconcile-pins82.json",
+        "docs/evidence/ux01-editors/native-reconcile-normal82.json",
+        "docs/evidence/ux01-editors/native-reconcile-large83.json",
+        "docs/evidence/ux01-editors/reconcile-sign-red-build84.log",
+        "docs/evidence/ux01-editors/native-reconcile-sign-red85.json",
+        "docs/UX01_SPLIT.md",
+        "docs/evidence/ux01-editors/reconcile-acceptance91.json",
+        "docs/evidence/ux01-editors/reconcile-current-visual91.json",
+        "docs/evidence/ux01-editors/reconcile-postflight90.json",
+        "docs/evidence/ux01-editors/reconcile-pins-build86.json",
+        "docs/evidence/ux01-editors/split-pins93.json",
+        "docs/evidence/ux01-editors/native-split-errors-red93.json",
+        "docs/evidence/ux01-editors/split-errors-red93-visual.json",
+        "docs/evidence/ux01-editors/split-validation-acceptance98.json",
+        "docs/evidence/ux01-editors/split-validation-visual98.json",
+        "docs/evidence/ux01-editors/split-validation-postflight97.json",
+        "docs/evidence/ux01-editors/split-pins-build94.json",
+        "docs/evidence/ux01-editors/split-draft-pins100.json",
+        "docs/evidence/ux01-editors/split-draft-pins101.json",
+        "docs/evidence/ux01-editors/split-draft-visual103.json",
+        "docs/evidence/ux01-editors/split-draft-normal100-finding.json",
+        "docs/evidence/ux01-editors/split-field-pins104.json",
+        "docs/evidence/ux01-editors/split-field-improvement105.json",
+        "docs/evidence/ux01-editors/split-pins-build106.json",
+        "docs/evidence/ux01-editors/split-maestro111-finding.json",
+        "docs/evidence/ux01-editors/split-maestro113-finding.json",
+        "docs/evidence/ux01-editors/split-draft-selected-visual107.json",
+        "docs/evidence/ux01-editors/split-draft-selected-visual108.json",
+        "docs/evidence/ux01-editors/split-focus-visual110.json",
+        "docs/evidence/ux01-editors/split-draft-current-visual115.json",
+        "docs/evidence/ux01-editors/split-draft-acceptance115.json",
+        "docs/evidence/ux01-editors/split-draft-postflight112.json",
+        "docs/evidence/ux01-editors/split-dates-pins118.json",
+        "docs/evidence/ux01-editors/split-dates-red119-finding.json",
+        "docs/evidence/ux01-editors/split-pins-build120.json",
+        "docs/evidence/ux01-editors/split-dates-postflight125.json",
+        "docs/evidence/ux01-editors/split-dates-visual126.json",
+        "docs/evidence/ux01-editors/split-dates-acceptance126.json",
+        "docs/UX01_RECURRING.md",
+        "docs/evidence/ux01-editors/recurring-weekdays-pins130.json",
+        "docs/evidence/ux01-editors/recurring-weekdays-red131-finding.json",
+        "docs/evidence/ux01-editors/recurring-weekdays-acceptance137.json",
+        "docs/evidence/ux01-editors/recurring-weekdays-visual137.json",
+        "docs/evidence/ux01-editors/recurring-validation-acceptance151.json",
+        "docs/evidence/ux01-editors/recurring-validation-visual151.json",
+        "docs/evidence/ux01-editors/recurring-validation-postflight150.json",
+        "docs/UX01_PLANS.md",
+        "docs/evidence/ux01-editors/capture-current155-investigation.json",
+        "docs/evidence/ux01-editors/plans-validation-red159-finding.json",
+        "docs/evidence/ux01-editors/plans-validation-pins-build160.json",
+        "docs/evidence/ux01-editors/native-plans-validation-green161.json",
+        "docs/evidence/ux01-editors/native-plans-validation-large162.json",
+        "docs/evidence/ux01-editors/native-plans-capacity-scope163.json",
+        "docs/evidence/ux01-editors/plans-maestro164-finding.json",
+        "docs/evidence/ux01-editors/gfx-timeout-policy160-correction.json",
+        "docs/UX01_PLAN_LABEL.md",
+        "docs/evidence/ux01-editors/plans-validation-acceptance167.json",
+        "docs/evidence/ux01-editors/plans-validation-visual167.json",
+        "docs/evidence/ux01-editors/plans-validation-postflight166.json",
+        "docs/evidence/ux01-editors/goal-label-red171-finding.json",
+        "docs/evidence/ux01-editors/goal-label-acceptance180.json",
+        "docs/evidence/ux01-editors/goal-label-visual180.json",
+        "docs/evidence/ux01-editors/goal-label-postflight179.json",
+        "docs/evidence/ux01-editors/native-goal-label-normal175.json",
+        "docs/UX01_GOAL_FOCUS.md",
+        "docs/evidence/ux01-editors/goal-focus-investigation189.json",
+        "docs/evidence/ux01-editors/goal-focus-postflight188.json",
+        "docs/UX01_CATEGORY_EDITOR.md",
+        "docs/evidence/ux01-editors/category-editor-baseline194-finding.json",
+        "docs/evidence/ux01-editors/native-category-editor-normal194.json",
+        "docs/evidence/ux01-editors/category-editor-acceptance207.json",
+        "docs/evidence/ux01-editors/category-editor-postflight206.json",
+        "docs/evidence/ux01-editors/category-editor-visual207.json",
+        "docs/UX01_CATEGORY_OPTIONS.md",
+        "docs/evidence/ux01-editors/native-category-options-red213.json",
+        "docs/evidence/ux01-editors/native-category-options-diag215.json",
+        "docs/evidence/ux01-editors/native-category-options-red217.json",
+        "docs/evidence/ux01-editors/native-category-options-red219.json",
+        "docs/evidence/ux01-editors/category-options-pins-build222.json",
+        "docs/evidence/ux01-editors/category-options-red223-identity.json",
+        "docs/evidence/ux01-editors/native-category-options-green224.json",
+        "docs/evidence/ux01-editors/category-options-stall224/recovery-summary226.json",
+        "docs/evidence/ux01-editors/native-category-options-normal227.json",
+        "docs/evidence/ux01-editors/native-category-options-large228.json",
+        "docs/evidence/ux01-editors/native-choice-regression229.json",
+        "docs/evidence/ux01-editors/maestro-category-options-normal230/result.xml",
+        "docs/evidence/ux01-editors/maestro-category-options-large231/result.xml",
+        "docs/evidence/ux01-editors/maestro-choice-report-regression232/result.xml",
+        "docs/evidence/ux01-editors/maestro-choice-report-regression233/result.xml",
+        "docs/evidence/ux01-editors/category-options-postflight234.json",
+        "docs/evidence/ux01-editors/category-options-visual235.json",
+        "docs/evidence/ux01-editors/category-options-acceptance235.json",
+        ".maestro/ux01-category-options.yaml",
+        "docs/UX01_EMOJI_LABELS.md",
+        "docs/evidence/ux01-editors/emoji-labels-red239-identity.json",
+        "docs/evidence/ux01-editors/native-emoji-labels-red239.json",
+        "docs/evidence/ux01-editors/emoji-labels-pins-build240.json",
+        "docs/evidence/ux01-editors/emoji-labels-build240-summary-correction.json",
+        "docs/evidence/ux01-editors/native-emoji-labels-normal241.json",
+        "docs/evidence/ux01-editors/native-emoji-labels-large242.json",
+        "docs/evidence/ux01-editors/maestro-emoji-labels-normal243/result.xml",
+        "docs/evidence/ux01-editors/maestro-emoji-labels-large244/result.xml",
+        "docs/evidence/ux01-editors/emoji-labels-postflight245.json",
+        "docs/evidence/ux01-editors/emoji-labels-visual246.json",
+        "docs/evidence/ux01-editors/emoji-labels-acceptance246.json",
+        "app/src/test/java/com/saldovault/app/CategoryIconsTest.kt",
+        "docs/UX01_PHOTO_RETURN.md",
+        ".maestro/ux01-photo-return.yaml",
+        "docs/evidence/ux01-editors/photo-return-pins249.json",
+        "docs/evidence/ux01-editors/photo-return-picker249.txt",
+        "docs/evidence/ux01-editors/native-photo-return-normal250.json",
+        "docs/evidence/ux01-editors/native-photo-return-large251.json",
+        "docs/evidence/ux01-editors/maestro-photo-return-normal252/result.xml",
+        "docs/evidence/ux01-editors/maestro-photo-return-large253/result.xml",
+        "docs/evidence/ux01-editors/photo-return-postflight254.json",
+        "docs/evidence/ux01-editors/photo-return-visual255.json",
+        "docs/evidence/ux01-editors/photo-return-acceptance255.json",
+        "docs/UX01_PHOTO_INVALID.md",
+        ".maestro/ux01-photo-invalid.yaml",
+        "docs/evidence/ux01-editors/photo-invalid-acceptance284.json",
+        "docs/evidence/ux01-editors/photo-invalid-visual284.json",
+        "docs/evidence/ux01-editors/photo-invalid-pins-build273.json",
+        "docs/evidence/ux01-editors/photo-invalid-pins276.json",
+        "docs/evidence/ux01-editors/photo-invalid-postflight283.json",
+        "docs/evidence/ux01-editors/native-photo-invalid-red272.json",
+        "docs/evidence/ux01-editors/photo-invalid-jvm-red260.xml",
+        "docs/evidence/ux01-editors/native-photo-invalid-200275.json",
+        "docs/UX01_PHOTO_VALID.md",
+        "docs/evidence/ux01-editors/photo-valid-acceptance309.json",
+        "docs/evidence/ux01-editors/photo-valid-visual309.json",
+        "docs/evidence/ux01-editors/photo-valid-pins-build298.json",
+        "docs/evidence/ux01-editors/photo-valid-pins300.json",
+        "docs/evidence/ux01-editors/photo-valid-postflight308d.json",
+        "docs/evidence/ux01-editors/photo-valid-postflight308-classification/dropbox-app-anr.txt",
+        ".maestro/ux01-photo-valid.yaml",
+        "docs/evidence/ux01-editors/photo-return-anr-investigation313.json",
+        "docs/UX01_PHOTO_SAVE.md",
+        "docs/evidence/ux01-editors/photo-save-acceptance334.json",
+        "docs/evidence/ux01-editors/photo-save-visual334.json",
+        "docs/evidence/ux01-editors/photo-save-pins324.json",
+        "docs/evidence/ux01-editors/photo-save-flow328.json",
+        "docs/evidence/ux01-editors/photo-save-postflight333.json",
+        "app/src/androidTest/java/com/saldovault/app/CategoryPhotoMaestroPhase.kt",
+        ".maestro/ux01-photo-save.yaml",
+        "docs/evidence/ux01-editors/native-photo-oversized-normal339.json",
+        "docs/evidence/ux01-editors/native-photo-oversized-200340.json",
+        "docs/evidence/ux01-editors/native-photo-oversized-corrupt-reg341.json",
+        "docs/UX01_RECORDS_DESIGN.md",
+        "docs/evidence/ux01-editors/records-design-skills351.json",
+        "docs/evidence/ux01-editors/records-design-pins351.json",
+        "docs/evidence/ux01-editors/records-design-static355.json",
+        "docs/evidence/ux01-editors/records-design-pins355.json",
+        "docs/evidence/ux01-editors/records-design-pins359.json",
+        "docs/evidence/ux01-editors/native-records-design-200360.json",
+        "docs/evidence/ux01-editors/native-records-design-normal361.json",
+        "docs/UX01_PHOTO_OVERSIZED.md",
+        "docs/evidence/ux01-editors/records-acceptance366.json",
+        "docs/evidence/ux01-editors/records-visual366.json",
+        "docs/evidence/ux01-editors/records-postflight364.json",
+        "docs/evidence/ux01-editors/photo-oversized-acceptance365.json",
+        "docs/evidence/ux01-editors/native-calendar-baseline371.json",
+        "docs/UX01_CALENDAR_DESIGN.md",
+        "docs/evidence/ux01-editors/native-calendar-200373.json",
+        "docs/evidence/ux01-editors/calendar-pins374.json",
+        "docs/evidence/ux01-editors/calendar-static374.json",
+        "docs/evidence/ux01-editors/native-calendar-200375.json",
+        "docs/evidence/ux01-editors/native-calendar-normal376.json",
+        "docs/evidence/ux01-editors/calendar-acceptance381.json",
+        "docs/evidence/ux01-editors/calendar-visual381.json",
+        "docs/evidence/ux01-editors/calendar-postflight380.json",
+        "docs/UX01_ACCOUNTS_DESIGN.md",
+        "docs/evidence/ux01-editors/accounts-acceptance399.json",
+        "docs/evidence/ux01-editors/accounts-visual399.json",
+        "docs/evidence/ux01-editors/accounts-static387.json",
+        "docs/evidence/ux01-editors/accounts-postflight398b.json",
+        ".maestro/ux01-accounts-design.yaml",
+        "docs/evidence/ux01-audit/draft-import01.json",
+        "docs/evidence/ux01-audit/original-statistics-draft01.patch",
+        "docs/evidence/ux01-audit/statistics13/result.json",
+        "docs/evidence/ux01-audit/stats-green20/result.json",
+        "docs/evidence/ux01-audit/stats-green22/result.json",
+        "docs/evidence/ux01-audit/os25-teardown-recovery.json",
+        "docs/evidence/ux01-audit/stats-restore34/result.json",
+        "docs/evidence/ux01-audit/stats-os35/result.json",
+        "docs/evidence/ux01-audit/stats-restore36/result.json",
+        "docs/evidence/ux01-audit/stats-os37/result.json",
+        "docs/evidence/ux01-audit/reader40/result.json",
+        "docs/evidence/ux01-audit/statistics-acceptance53.json"
+      ]
+    },
+    {
+      "feature": "F02",
+      "name": "English, Arabic and mixed-direction text",
+      "designOwner": "UX-F02",
+      "designStatus": "verified",
+      "statesToReview": "English/Arabic,mixed amounts/dates,timezone choice and localized Android/provider surfaces.",
+      "missingEvidence": "No new owning-ticket failure asserted. Prior scoped acceptance remains scoped; this inventory is not a rerun of all states.",
+      "evidence": [
+        "docs/F02_LANGUAGES.md",
+        "docs/evidence/f02-languages/ux-f02-acceptance49.json"
+      ]
+    },
+    {
+      "feature": "F03",
+      "name": "Accessibility, themes and typography",
+      "designOwner": "UX-F03",
+      "designStatus": "verified",
+      "statesToReview": "Normal/140/200%,compact/landscape,light/dark/system,contrast,48dp,real reader and keyboard/IME.",
+      "missingEvidence": "No new owning-ticket failure asserted. Prior scoped acceptance remains scoped; this inventory is not a rerun of all states.",
+      "evidence": [
+        "docs/evidence/accessibility/focus-baseline185/result.json",
+        "docs/evidence/accessibility/focus-baseline185/focus-cues.json",
+        "docs/evidence/accessibility/final-matrix195.json",
+        "docs/evidence/accessibility/quality196/result.json",
+        "docs/evidence/accessibility/review201.json",
+        "docs/evidence/accessibility/ux-f03-native202.json",
+        "docs/evidence/accessibility/consumer-packaging200/result.json",
+        "docs/evidence/accessibility/final-reader197.json",
+        "docs/evidence/accessibility/reader-cancel204.json",
+        "docs/evidence/accessibility/reader-deadline204.json",
+        "docs/evidence/accessibility/reader-final205/result.json",
+        "docs/evidence/accessibility/reader-final205/guard.json",
+        "docs/evidence/accessibility/reader-final205/controller.json",
+        "docs/evidence/accessibility/final-reader205.json",
+        "docs/evidence/accessibility/secondary-final206/result.json",
+        "docs/evidence/accessibility/secondary-final206/guard.json",
+        "docs/evidence/accessibility/more-final207/result.json",
+        "docs/evidence/accessibility/more-final207/events.json",
+        "docs/evidence/accessibility/more-final207/guard.json",
+        "docs/evidence/accessibility/more-merged232/result.json",
+        "docs/evidence/accessibility/more-merged232/search-directions.json",
+        "docs/evidence/accessibility/quality230/result.json",
+        "docs/evidence/accessibility/lint244/result.json",
+        "docs/evidence/accessibility/consumer-packaging231/result.json",
+        "docs/evidence/accessibility/acceptance247.json"
+      ]
+    },
+    {
+      "feature": "F14",
+      "name": "Categories, icons and personal vocabulary",
+      "designOwner": "UX-F14",
+      "designStatus": "verified",
+      "statesToReview": "Search/no result,category validation,hierarchy/aliases,icon/emoji,photo error/preview/picker/cancel/save.",
+      "missingEvidence": "No new owning-ticket failure asserted. Prior scoped acceptance remains scoped; this inventory is not a rerun of all states.",
+      "evidence": [
+        "docs/F14_CATEGORIES.md",
+        "docs/evidence/f14-categories/ux-disclosure-red01.json",
+        "docs/evidence/f14-categories/ux-landscape-red01.json",
+        "docs/evidence/f14-categories/landscape-red02-interruption.json",
+        "docs/evidence/f14-categories/ux-landscape-recovery01.json",
+        "docs/evidence/f14-categories/ux-landscape-wallet01.json",
+        "docs/evidence/f14-categories/ux-large01.json",
+        "docs/evidence/f14-categories/ux-keyboard-probe02.json",
+        "docs/evidence/f14-categories/ux-landscape02.json",
+        "docs/evidence/f14-categories/ux-landscape08.json",
+        "docs/evidence/f14-categories/ux-landscape09.json",
+        "docs/evidence/f14-categories/ux-installed10.json",
+        "docs/evidence/f14-categories/reader-normal01/summary.json",
+        "docs/evidence/f14-categories/reader-normal01/wallet.json",
+        "docs/evidence/f14-categories/reader-normal04/summary.json",
+        "docs/evidence/f14-categories/reader-normal04-kernel.json",
+        "docs/evidence/f14-categories/reader-large01/summary.json",
+        "docs/evidence/f14-categories/reader-large01-kernel.json",
+        "docs/evidence/f14-categories/validation-large01.json",
+        "docs/evidence/f14-categories/maestro-new01/receipt.json",
+        "docs/evidence/f14-categories/validation-large02.json",
+        "docs/evidence/f14-categories/os-new01/receipt.json",
+        "docs/evidence/f14-categories/os-photo01/receipt.json",
+        "docs/evidence/f14-categories/maestro-new01/ownership-exclusion.json",
+        "docs/evidence/f14-categories/os-draft01/receipt.json",
+        "docs/evidence/f14-categories/final-normal01.json",
+        "docs/evidence/f14-categories/integrated-validation13.json",
+        "docs/evidence/f14-categories/integrated-normal13.json",
+        "docs/evidence/f14-categories/progress-main-merge01.json",
+        "docs/evidence/f14-categories/integrated-normal15.json",
+        "docs/evidence/f14-categories/integrated-large15.json",
+        "docs/evidence/f14-categories/integrated-large16.json",
+        "docs/evidence/f14-categories/integrated-large17.json",
+        "docs/evidence/f14-categories/picker-fixtures18.json",
+        "docs/evidence/f14-categories/final-large18.json",
+        "docs/evidence/f14-categories/final-compact18.json",
+        "docs/evidence/f14-categories/final-landscape18.json",
+        "docs/evidence/f14-categories/actions-probe19.json",
+        "docs/evidence/f14-categories/dialog-ime-probe21.json",
+        "docs/evidence/f14-categories/save-ime-probe20.json",
+        "docs/evidence/f14-categories/final-large21.json",
+        "docs/evidence/f14-categories/whole-field-red22.json",
+        "docs/evidence/f14-categories/final-batch21.json",
+        "docs/evidence/f14-categories/whole-field-green24.json",
+        "docs/evidence/f14-categories/final-large24.json",
+        "docs/evidence/f14-categories/final-validation24.json",
+        "docs/evidence/f14-categories/final-compact24.json",
+        "docs/evidence/f14-categories/final-compact25.json",
+        "docs/evidence/f14-categories/final-landscape25.json",
+        "docs/evidence/f14-categories/final-large-survey25.json",
+        "docs/evidence/f14-categories/final-domain25.json",
+        "docs/evidence/f14-categories/visual-review24.json",
+        "docs/evidence/f14-categories/final-parent25.json",
+        "docs/evidence/f14-categories/final-photo25.json",
+        "docs/evidence/f14-categories/reader-normal25/summary.json",
+        "docs/evidence/f14-categories/reader-normal27/acceptance.json",
+        "docs/evidence/f14-categories/reader-large27/acceptance.json",
+        "docs/evidence/f14-categories/acceptance-final27.json",
+        "docs/evidence/f14-categories/os-final27/receipt.json",
+        "docs/evidence/f14-categories/final-owning27.json",
+        "docs/evidence/f14-categories/postflight-before-owning27.json",
+        "docs/evidence/f14-categories/postflight-diagnostics27.json",
+        "docs/evidence/f14-categories/review-final27.json"
+      ]
+    },
+    {
+      "feature": "F15",
+      "name": "Multi-currency valuation and automatic FX",
+      "designOwner": "UX-F15",
+      "designStatus": "verified",
+      "statesToReview": "Unavailable/stale/partial/complete FX,refresh busy/error,offline worker and historical rate gaps.",
+      "missingEvidence": "No new owning-ticket failure asserted. Prior scoped acceptance remains scoped; this inventory is not a rerun of all states.",
+      "evidence": [
+        "docs/evidence/f15-fx/ui-mirror-normal-01.log",
+        "docs/evidence/f15-fx/ui-mirror-large-01.log",
+        "docs/evidence/f15-fx/talkback-normal-02/instrumentation.txt",
+        "docs/evidence/f15-fx/talkback-normal-02/result.json",
+        "docs/evidence/f15-fx/talkback-large-01/instrumentation.txt",
+        "docs/evidence/f15-fx/talkback-large-01/result.json",
+        "docs/evidence/f15-fx/ui-before-02.log",
+        "docs/evidence/f15-fx/ui-before-large-01.log",
+        "docs/evidence/f15-fx/before-large-source.json"
+      ]
+    },
+    {
+      "feature": "F16",
+      "name": "Recurring bills, loans and mortgages",
+      "designOwner": "UX-F16",
+      "designStatus": "queued",
+      "statesToReview": "Empty/invalid recurrence,due/overdue/partial/confirmed payment,matching,funding warnings,retry and correction.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    },
+    {
+      "feature": "F17",
+      "name": "Budgets and historical rollover",
+      "designOwner": "UX-F17",
+      "designStatus": "queued",
+      "statesToReview": "Empty/invalid budget,month selector,rollover/history/drill-down and original intermittent-loading condition.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    },
+    {
+      "feature": "F18",
+      "name": "Savings goals and account balance history",
+      "designOwner": "UX-F18",
+      "designStatus": "queued",
+      "statesToReview": "Empty/invalid/overallocated goal,account selection; balance history gaps/native currency and missing rates.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    },
+    {
+      "feature": "F19",
+      "name": "Valuations, reimbursements and reusable plans",
+      "designOwner": "UX-F19",
+      "designStatus": "queued",
+      "statesToReview": "Manual valuations,liabilities,reimbursements and reusable plans need their owning implementation/design audit.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    },
+    {
+      "feature": "F20",
+      "name": "Statistics, CSV and bilingual PDF reports",
+      "designOwner": "UX-F20",
+      "designStatus": "queued",
+      "statesToReview": "Spending scopes/empty/invalid dates,CSV preview/atomic errors and actual English/Arabic native PDF output.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    },
+    {
+      "feature": "F13",
+      "name": "Local extraction, Review and learning",
+      "designOwner": "UX-F13",
+      "designStatus": "queued",
+      "statesToReview": "Empty/uncertain Review,manual capture,field correction,duplicate handling,learning and undo.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    },
+    {
+      "feature": "F09",
+      "name": "Read-only financial SMS",
+      "designOwner": "UX-F09",
+      "designStatus": "queued",
+      "statesToReview": "No permission,empty/unsupported SMS/rules,scan retry and restricted installer/provider-preservation gates.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    },
+    {
+      "feature": "F11",
+      "name": "Bundled compact offline speech",
+      "designOwner": "UX-F11",
+      "designStatus": "queued",
+      "statesToReview": "Bundled model loading/ready/error,offline backend fallback and unsupported resource targets.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    },
+    {
+      "feature": "F12",
+      "name": "Bilingual speech accuracy and speed",
+      "designOwner": "UX-F12",
+      "designStatus": "queued",
+      "statesToReview": "Language/backend choice,uncertain/mixed transcript,short/long speech,correction and acoustic/accuracy gates.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    },
+    {
+      "feature": "F10",
+      "name": "Long voice capture and recovery",
+      "designOwner": "UX-F10",
+      "designStatus": "queued",
+      "statesToReview": "Idle/recording/interrupted/paused,playback,edit transcript,confirmed audio deletion and storage/process recovery.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    },
+    {
+      "feature": "F21",
+      "name": "Encrypted portable backup and recovery",
+      "designOwner": "UX-F21",
+      "designStatus": "queued",
+      "statesToReview": "No copy,wrong secret/corruption,file-picker cancel,confirmed replacement,large/independent-device recovery.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    },
+    {
+      "feature": "F23",
+      "name": "Durable backup jobs and safe staging cleanup",
+      "designOwner": "UX-F23",
+      "designStatus": "queued",
+      "statesToReview": "Busy/interrupted checkpoint,resume/retry/cancel/restart,ownership and safe abandoned-stage cleanup.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    },
+    {
+      "feature": "F24",
+      "name": "Privacy, encryption and local protection",
+      "designOwner": "UX-F24",
+      "designStatus": "queued",
+      "statesToReview": "Locked/unlock cancel/fallback,secure window,background return,key loss and causal privacy/storage failures.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    },
+    {
+      "feature": "F25",
+      "name": "Background schedules, failures and notifications",
+      "designOwner": "UX-F25",
+      "designStatus": "queued",
+      "statesToReview": "Notification refusal/stale action,worker generations/cancel/failure,schedules,costs and licenses.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    },
+    {
+      "feature": "F22",
+      "name": "Native Google Drive connection and copies",
+      "designOwner": "UX-F22",
+      "designStatus": "queued",
+      "statesToReview": "No connection,Google cancel/account switch/expired scope,offline errors,copy verification/retention/live restore.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    },
+    {
+      "feature": "F26",
+      "name": "Compatibility, performance and complete QA",
+      "designOwner": "UX-F26",
+      "designStatus": "queued",
+      "statesToReview": "Current compatibility matrix,resource pressure,ARM/16KB/minified runtime and retained crash/ANR causes.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    },
+    {
+      "feature": "F27",
+      "name": "Versioning, signing and delivery",
+      "designOwner": "UX-F27",
+      "designStatus": "queued",
+      "statesToReview": "Development/TEST/final guidance,licenses,owner signing,update/recovery and private distribution.",
+      "missingEvidence": "Owning design ticket remains unverified; required states and shared acceptance need its current native evidence.",
+      "evidence": []
+    }
+  ],
+  "crossCuttingOwners": [
+    "UX-F26",
+    "UX-F27"
+  ],
+  "limits": [
+    "Static call-site closure does not cover SDK internals or every runtime state",
+    "Conditional states such as account allocation,backup confirmation,photo picker and permissions remain listed under their owners",
+    "No new feature-design ticket is accepted by this inventory"
+  ]
+}

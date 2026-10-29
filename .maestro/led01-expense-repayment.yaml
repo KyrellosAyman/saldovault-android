@@ -70,13 +70,26 @@ name: Expense and cross-currency repayment do not double cashflow
 - tapOn: الإحصائيات
 - tapOn: التقرير
 - tapOn: الدخل والإنفاق
+- tapOn: الفلاتر
 - tapOn: الحساب
 - tapOn: كل الحسابات
 - scrollUntilVisible:
-    element: 'الدخل ناقص المصروفات · .*20\.99 EGP.*'
+    element: إخفاء الفلاتر
+    direction: UP
+- tapOn: إخفاء الفلاتر
+- scrollUntilVisible:
+    element:
+      text: '^[\u2066-\u2069]*20\.99 EGP[\u2066-\u2069]*$'
+      below: 'المصروفات بعد الاستردادات'
+      above: 'أسعار تاريخ المعاملة.*'
     direction: DOWN
-- assertVisible: 'الدخل · .*25\.37 EGP.*'
-- assertVisible: 'المصروفات بعد الاستردادات · .*4\.38 EGP.*'
+- assertVisible:
+    text: '^[\u2066-\u2069]*25\.37 EGP[\u2066-\u2069]*$'
+    above: 'المصروفات بعد الاستردادات'
+- assertVisible:
+    text: '^[\u2066-\u2069]*4\.38 EGP[\u2066-\u2069]*$'
+    below: 'الدخل'
+    above: 'الدخل ناقص المصروفات'
 - takeScreenshot: ${ARTIFACT_DIR}/ar-cashflow
 - tapOn: الإعدادات
 - tapOn: اللغة

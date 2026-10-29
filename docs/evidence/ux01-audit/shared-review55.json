@@ -1,0 +1,37 @@
+{
+  "scope": "UX-01.3 source/design review with justified reuse; no new shared component patch",
+  "base": "a8f74bb27eacae7546c966fd2276d7a4295c0463",
+  "unchangedSharedSourceAndFonts": {
+    "app/src/main/java/com/saldovault/app/DesignSystem.kt": "79356133b6244268a006fb084d3ca7c60f3c0430ed661d1fb2031bb8ba0b2a2f",
+    "app/src/main/java/com/saldovault/app/Ui.kt": "f80a54b4b83cae9f8ae524494359716ffd645f80ceb75615437cd5f2f70af805",
+    "app/src/main/res/font/manrope_400.ttf": "f9e8d093cdaffa1f2363590684d32599ee6ca03dd4a8bdee97d742e111ffc24c",
+    "app/src/main/res/font/manrope_500.ttf": "da04fc76be5e50a394902d71d2c87a18346be7eccc44a73dca5331909c98ed92",
+    "app/src/main/res/font/manrope_600.ttf": "105b95f279fb03b21e7527365153d9f0c5cd3609d9ea4bbd4ccd43041266785d",
+    "app/src/main/res/font/manrope_700.ttf": "dd3013518eba7488c9b8dfecc53a173e67835ff85db48f7573cb6bb20330cc66",
+    "app/src/main/res/font/noto_arabic_400.ttf": "d88069f8f28a7f29279e33ae174bc40f62be01e5caa16f99467941dc07f68f49",
+    "app/src/main/res/font/noto_arabic_500.ttf": "a110f696ded405bb3cb14b3265a9c8d29a2cc1b45377ef1d0c809be4f6528908",
+    "app/src/main/res/font/noto_arabic_600.ttf": "66e837787305dd8aa6fbe5e0326f12cad7b08918890b20fc06a91f60ddf2420e",
+    "app/src/main/res/font/noto_arabic_700.ttf": "d92c9e767c76aa597926b23842b8c9930bb47453baf760bdd8add9ece4fd26cd",
+    "core/src/main/kotlin/com/saldovault/core/ChartColors.kt": "761d4d186fafd357752559b95f7f2141c9a48acb87fa83fd4f30aecc26d51fd4"
+  },
+  "historicalBasis": [
+    "docs/ACCESSIBILITY_THEMES_TYPOGRAPHY.md",
+    "docs/evidence/accessibility/acceptance247.json",
+    "docs/evidence/accessibility/lazy-survey242.json"
+  ],
+  "currentIntegration": "docs/evidence/ux01-audit/statistics-acceptance53.json",
+  "decisions": {
+    "typography": "Keep bundled Manrope/Noto Arabic,sp scaling and content direction. No replacement font or scale cap.",
+    "spacing": "Keep compact8/12/16dp spacing and existing scroll/flow layouts; no demonstrated new shared defect.",
+    "navigation": "Keep adaptive two/four-column labels,headings,selection semantics and return focus.",
+    "editors": "Keep stable editable subtree,scrollable body,IME-aware side/bottom actions and exact validation/cancel behavior.",
+    "choices": "Keep native window titles,stable labels/state,radio roles and existing48dp options; current Statistics chooses category/account in all four modes.",
+    "colors": "Reuse current material semantic colors and readable disabled helpers; no new color system or category-color mutation.",
+    "statistics": "Use existing typography and button/card/field components for the bounded hierarchy change."
+  },
+  "limits": [
+    "F03 matrices retain their actual source/APK/runtime identities; they were not all rerun here",
+    "Current Statistics integration is normal/200% in four modes; current reader is enlarged",
+    "No whole-app state,hardware,acoustic,minified-runtime or final-release acceptance"
+  ]
+}
