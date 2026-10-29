@@ -5,9 +5,11 @@ import os
 import pathlib
 import re
 import subprocess
+import struct
 import sys
 import time
 import uuid
+import zlib
 
 if sys.flags.optimize:
     raise SystemExit("Run without -O: QA assertions are required")
@@ -19,6 +21,7 @@ PACKAGE = "com.saldovault.app"
 DEVICE = "/dev/input/event13"
 KEYS = {21: 105, 22: 106, 66: 28}
 METHODS = {
+    "recurring": "recurringPaymentsScheduleAndHistoryUseActualTalkBackKeyboardInFourModes",
     "accessibility-rates": "ratesBodyAndBackUseActualReaderInFourModes",
     "fx": "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes",
     "categories": "categorySearchDisclosureAndCancelUseActualTalkBackKeyboardInFourModes",
@@ -117,6 +120,97 @@ def attempt(errors, label, operation):
         errors.append(f"{label}: {type(error).__name__}: {error}; {getattr(error, '__notes__', [])}")
 
 
+def export_failure_image(run_id, output_dir):
+    name = f"qa03-{run_id}-failure.png"
+    remote = f"files/{name}"
+    command = [str(ADB), "-s", SERIAL, "shell", "-T", "run-as", PACKAGE, "ls", "-ld", remote]
+    guard_boot_identity()
+    try:
+        probe = subprocess.run(command, capture_output=True, timeout=30, env=ADB_ENV)
+    except subprocess.TimeoutExpired as error:
+        (output_dir / "failure-image-probe.json").write_text(json.dumps({"command": command, "serverSocket": (ADB_ENV or {}).get("ADB_SERVER_SOCKET"), "exitCode": None,
+            "timedOut": True, "stdoutHex": (error.stdout or b"").hex(), "stderrHex": (error.stderr or b"").hex()}, indent=2) + "\n", encoding="utf-8")
+        raise
+    (output_dir / "failure-image-probe.json").write_text(json.dumps({"command": command, "serverSocket": (ADB_ENV or {}).get("ADB_SERVER_SOCKET"), "exitCode": probe.returncode,
+        "stdoutHex": probe.stdout.hex(), "stderrHex": probe.stderr.hex()}, indent=2) + "\n", encoding="utf-8")
+    missing = f"ls: {remote}: No such file or directory".encode()
+    if probe.returncode == 1 and (probe.stdout + probe.stderr).rstrip(b"\r\n") == missing:
+        return False
+    try:
+        probe.check_returncode()
+    except subprocess.CalledProcessError as error:
+        error.add_note((probe.stdout + probe.stderr).decode("utf-8", errors="backslashreplace"))
+        raise
+    fields = probe.stdout.split()
+    if probe.stderr or len(probe.stdout.splitlines()) != 1 or len(fields) < 8 or fields[-1] != remote.encode() or not re.fullmatch(br"-[rwxstST-]{9}", fields[0]):
+        raise ValueError("Failure screenshot probe did not identify the exact regular file")
+    raw = adb("exec-out", "run-as", PACKAGE, "cat", remote)
+    # Preserve the original even when transfer validation fails.
+    (output_dir / name).write_bytes(raw)
+    if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("Failure screenshot is not a PNG")
+    position, kinds = 8, []
+    while position + 12 <= len(raw):
+        size, kind = struct.unpack(">I4s", raw[position:position + 8])
+        end = position + size + 12
+        if end > len(raw) or zlib.crc32(raw[position + 4:end - 4]) != struct.unpack(">I", raw[end - 4:end])[0]:
+            raise ValueError("Failure screenshot has an incomplete or corrupt PNG chunk")
+        kinds.append(kind)
+        if len(kinds) == 1 and (kind != b"IHDR" or size != 13 or min(struct.unpack(">II", raw[position + 8:position + 16])) == 0):
+            raise ValueError("Failure screenshot has an invalid PNG header")
+        position = end
+        if kind == b"IEND":
+            if size or position != len(raw) or b"IDAT" not in kinds:
+                raise ValueError("Failure screenshot has an invalid PNG end")
+            return True
+    raise ValueError("Failure screenshot PNG end is missing")
+
+
+def validate_focused_observation(row, require_expected=False):
+    assert isinstance(row, dict) and isinstance(row.get("native"), str) and row["native"]
+    nodes = row.get("focusedSubtree")
+    assert row.get("subtreeComplete") is True and isinstance(nodes, list) and 1 <= len(nodes) <= 128
+    fields = ("text", "description", "hint", "state", "error")
+    content = []
+    for index, node in enumerate(nodes):
+        assert isinstance(node, dict) and node.get("window") == row["window"]
+        parent, depth = node.get("parent"), node.get("depth")
+        assert type(parent) is int and type(depth) is int and 0 <= depth <= 16
+        assert (parent == -1 and depth == 0) if index == 0 else (0 <= parent < index and depth == nodes[parent]["depth"] + 1)
+        for field in fields:
+            value = node.get(field)
+            assert value is None or isinstance(value, str)
+            if value is not None:
+                content.append(value)
+    assert sum(len(value.encode("utf-16-le")) // 2 for value in content) <= 65536
+    for field in fields + ("class", "role", "window", "bounds", "enabled", "clickable", "editable", "checkable", "checked", "selected"):
+        assert row.get(field) == nodes[0].get(field)
+    expected = row.get("expectedContent")
+    assert isinstance(expected, list) and (expected or not require_expected)
+    assert all(isinstance(value, str) and value and value in content for value in expected)
+
+
+def validate_recurring_observations(row):
+    observations = row["observations"]
+    assert observations
+    for observation in observations:
+        validate_focused_observation(observation, require_expected=True)
+    ar = row["language"] == "ar"
+    pairs = [("المبلغ المسدد من القسط · EGP" if ar else "Actual installment paid · EGP", "75.00"),
+             ("الفائدة الفعلية · EGP" if ar else "Actual interest · EGP", "0"),
+             ("الرسوم الفعلية · EGP" if ar else "Actual fees · EGP", "0")]
+    for pair in pairs:
+        assert any(item.get("editable") is True and all(value in item["expectedContent"] for value in pair) for item in observations)
+    required = ["سداد جزئي · متأخر" if ar else "Partially paid · overdue",
+                ("المتبقي: " if ar else "Remaining: ") + "\u206675 EGP\u2069",
+                ("إجمالي النقد المسدد: " if ar else "Total cash paid: ") + "\u206675 EGP\u2069",
+                "مطابقة مصروف بنكي" if ar else "Match a bank expense",
+                "خيارات الجدول المتقدمة" if ar else "Advanced schedule", "موسع" if ar else "Expanded",
+                "سبب التصحيح" if ar else "Correction reason",
+                "اكتب سبب التصحيح، حتى ٥٠٠ حرف." if ar else "Enter a correction reason, up to 500 characters."]
+    assert all(any(value in item["expectedContent"] for item in observations) for value in required)
+
+
 def shortcut(code, control=False):
     primary, errors = None, []
     try:
@@ -158,11 +252,11 @@ def main():
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--serial")
     parser.add_argument("--adb-server-port", type=int, help="Already-started owned localhost server; never starts or stops a server")
-    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_Accessibility_API36", "SaldoVault_Categories_API36", "SaldoVault_FX_API36_20261028"])
+    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_Accessibility_API36", "SaldoVault_Categories_API36", "SaldoVault_FX_API36_20261028", "SaldoVault_Recurring_API36"])
     parser.add_argument("--phase", choices=METHODS, default="settings")
     args = parser.parse_args()
-    SERIAL = args.serial if args.serial is not None else ("emulator-18586" if args.phase == "accounts" else SERIAL)
-    AVD = args.avd if args.avd is not None else ("SaldoVault_Accounts_API36" if args.phase == "accounts" else AVD)
+    SERIAL = args.serial if args.serial is not None else ("emulator-18820" if args.phase == "recurring" else "emulator-18586" if args.phase == "accounts" else SERIAL)
+    AVD = args.avd if args.avd is not None else ("SaldoVault_Recurring_API36" if args.phase == "recurring" else "SaldoVault_Accounts_API36" if args.phase == "accounts" else AVD)
     if not qa_serial(SERIAL):
         parser.error("Use an explicit emulator serial or owned 127.0.0.1 endpoint")
     try:
@@ -310,6 +404,177 @@ def main():
             else:
                 raise AssertionError("Ctrl shortcut primary failure lost")
         assert calls == [(29, 1), (105, 0), (56, 0), (29, 0)]
+        import tempfile
+        def chunk(kind, payload):
+            return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", zlib.crc32(kind + payload))
+        png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0))
+               + chunk(b"IDAT", zlib.compress(b"\0\0\0\0\xff")) + chunk(b"IEND", b""))
+        with tempfile.TemporaryDirectory() as folder, patch(__name__ + ".guard_boot_identity") as boot_guard:
+            destination = pathlib.Path(folder)
+            remote = "files/qa03-probe-failure.png"
+            listing = f"-rw------- 1 u0_a123 u0_a123 123 2026-10-29 12:00 {remote}\n".encode()
+            present = subprocess.CompletedProcess([], 0, listing, b"")
+            missing = f"ls: {remote}: No such file or directory\n".encode()
+            ambiguous = f"cat: {remote}: No such file or directory\n".encode()
+            with patch(__name__ + ".subprocess.run", return_value=present) as probe, patch(__name__ + ".adb", return_value=png) as read:
+                assert export_failure_image("probe", destination)
+                assert (destination / "qa03-probe-failure.png").read_bytes() == png
+                boot_guard.assert_called_once()
+                assert probe.call_args.args[0] == [str(ADB), "-s", SERIAL, "shell", "-T", "run-as", PACKAGE, "ls", "-ld", remote]
+                assert probe.call_args.kwargs["env"] is ADB_ENV
+                read.assert_called_once_with("exec-out", "run-as", PACKAGE, "cat", remote)
+            for stdout, stderr in ((missing, b""), (b"", missing), (b"", missing.replace(b"\n", b"\r\n"))):
+                with patch(__name__ + ".subprocess.run", return_value=subprocess.CompletedProcess([], 1, stdout, stderr)), patch(__name__ + ".adb", return_value=ambiguous) as read:
+                    assert not export_failure_image("probe", destination)
+                    read.assert_not_called()
+                    proof = json.loads((destination / "failure-image-probe.json").read_text(encoding="utf-8"))
+                    assert proof["exitCode"] == 1 and bytes.fromhex(proof["stdoutHex"]) == stdout and bytes.fromhex(proof["stderrHex"]) == stderr
+            for malformed in (b"", ambiguous, b"not an image", png[:-1], png[:20] + b"broken" + png[26:]):
+                with patch(__name__ + ".subprocess.run", return_value=present), patch(__name__ + ".adb", return_value=malformed):
+                    try:
+                        export_failure_image("probe", destination)
+                    except ValueError:
+                        assert (destination / "qa03-probe-failure.png").read_bytes() == malformed
+                        proof = json.loads((destination / "failure-image-probe.json").read_text(encoding="utf-8"))
+                        assert proof["exitCode"] == 0 and bytes.fromhex(proof["stdoutHex"]) == listing and not proof["stderrHex"]
+                    else:
+                        raise AssertionError("Malformed failure PNG accepted")
+            for status, stdout, stderr in ((1, b"", b"Permission denied\n"), (2, b"", missing), (127, b"", b"unknown status\n"),
+                                           (1, b"", missing.replace(b"qa03-probe", b"qa03-other")), (1, b" ", missing)):
+                with patch(__name__ + ".subprocess.run", return_value=subprocess.CompletedProcess([], status, stdout, stderr)), patch(__name__ + ".adb") as read:
+                    try:
+                        export_failure_image("probe", destination)
+                    except subprocess.CalledProcessError as error:
+                        assert error.returncode == status and error.stdout == stdout and error.stderr == stderr
+                        assert error.__notes__ == [(stdout + stderr).decode("utf-8", errors="backslashreplace")]
+                        proof = json.loads((destination / "failure-image-probe.json").read_text(encoding="utf-8"))
+                        assert proof["exitCode"] == status and bytes.fromhex(proof["stdoutHex"]) == stdout and bytes.fromhex(proof["stderrHex"]) == stderr
+                        read.assert_not_called()
+                    else:
+                        raise AssertionError("Unproven file absence accepted")
+            for unknown in (b"", listing.replace(b"-rw-------", b"drwx------"), listing.replace(b"-rw-------", b"lrwx------"), listing.replace(remote.encode(), b"files/other.png")):
+                with patch(__name__ + ".subprocess.run", return_value=subprocess.CompletedProcess([], 0, unknown, b"")), patch(__name__ + ".adb") as read:
+                    try:
+                        export_failure_image("probe", destination)
+                    except ValueError:
+                        read.assert_not_called()
+                    else:
+                        raise AssertionError("Unknown or non-regular file probe accepted")
+            with patch(__name__ + ".subprocess.run", side_effect=subprocess.TimeoutExpired("probe", 30, output=b"partial", stderr=b"timeout")), patch(__name__ + ".adb") as read:
+                try:
+                    export_failure_image("probe", destination)
+                except subprocess.TimeoutExpired:
+                    proof = json.loads((destination / "failure-image-probe.json").read_text(encoding="utf-8"))
+                    assert proof["timedOut"] and proof["exitCode"] is None and bytes.fromhex(proof["stdoutHex"]) == b"partial"
+                    read.assert_not_called()
+                else:
+                    raise AssertionError("Probe timeout swallowed")
+            with patch(__name__ + ".guard_boot_identity", side_effect=RuntimeError("wrong AVD")), patch(__name__ + ".subprocess.run") as probe:
+                try:
+                    export_failure_image("probe", destination)
+                except RuntimeError:
+                    probe.assert_not_called()
+                else:
+                    raise AssertionError("Probe bypassed the boot identity guard")
+        assert "key" not in main.__code__.co_varnames and "key" not in main.__code__.co_cellvars
+        import copy
+        def focused(values):
+            root = {"text": None, "description": None, "hint": None, "state": None, "error": None,
+                    "class": "android.widget.EditText", "role": None, "window": 7, "bounds": "0 0 200 60",
+                    "enabled": True, "clickable": True, "editable": True, "checkable": False,
+                    "checked": False, "selected": False, "parent": -1, "depth": 0}
+            children = [dict(root, parent=0, depth=1, text=value, editable=False) for value in values]
+            return dict(root, native="focused-root-identity", focusedSubtree=[root, *children],
+                        subtreeComplete=True, expectedContent=list(values))
+        retained = focused(["Actual installment paid · EGP", "75.00"])
+        validate_focused_observation(retained, True)
+        controls = []
+        for field, value in (("focusedSubtree", []), ("subtreeComplete", False), ("expectedContent", ["75"]),
+                             ("expectedContent", ["75.01"]), ("window", 8)):
+            malformed = copy.deepcopy(retained);malformed[field] = value;controls.append(malformed)
+        outside = copy.deepcopy(retained);outside["focusedSubtree"].pop();outside["wholePageText"] = "75.00";controls.append(outside)
+        foreign = copy.deepcopy(retained);foreign["focusedSubtree"][1]["window"] = 8;controls.append(foreign)
+        oversized = focused([str(value) for value in range(128)]);controls.append(oversized)
+        for malformed in controls:
+            try:
+                validate_focused_observation(malformed, True)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError("Incomplete, foreign or non-exact focused evidence accepted")
+        for language in ("en", "ar"):
+            ar = language == "ar"
+            values = [("المبلغ المسدد من القسط · EGP" if ar else "Actual installment paid · EGP", "75.00"),
+                      ("الفائدة الفعلية · EGP" if ar else "Actual interest · EGP", "0"),
+                      ("الرسوم الفعلية · EGP" if ar else "Actual fees · EGP", "0")]
+            values += [(value,) for value in ["سداد جزئي · متأخر" if ar else "Partially paid · overdue",
+                       ("المتبقي: " if ar else "Remaining: ") + "\u206675 EGP\u2069",
+                       ("إجمالي النقد المسدد: " if ar else "Total cash paid: ") + "\u206675 EGP\u2069",
+                       "مطابقة مصروف بنكي" if ar else "Match a bank expense",
+                       "خيارات الجدول المتقدمة" if ar else "Advanced schedule", "موسع" if ar else "Expanded",
+                       "سبب التصحيح" if ar else "Correction reason",
+                       "اكتب سبب التصحيح، حتى ٥٠٠ حرف." if ar else "Enter a correction reason, up to 500 characters."]]
+            proof = {"language": language, "observations": [focused(value) for value in values]}
+            validate_recurring_observations(proof)
+            wrong_role = copy.deepcopy(proof)
+            wrong_role["observations"][0]["editable"] = False
+            wrong_role["observations"][0]["focusedSubtree"][0]["editable"] = False
+            try:
+                validate_recurring_observations(wrong_role)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError("Field label and amount on a non-editable focus target accepted")
+            proof["observations"][0] = focused([values[0][0]])
+            proof["observations"].append(focused(["75.00"]))
+            try:
+                validate_recurring_observations(proof)
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError("Field label and amount from different focus targets accepted")
+        original_read_text = pathlib.Path.read_text
+        saved_transport = SERIAL, AVD, ADB_ENV
+        try:
+            for discovery_failure in ("io", "shape", "json", "filename"):
+                with tempfile.TemporaryDirectory() as folder:
+                    output = pathlib.Path(folder) / "evidence"
+                    reader_failure = RuntimeError("PRIMARY host transport failure")
+                    def failed_request(*arguments, **options):
+                        if arguments[-1:] == ("files/qa03-key-request.json",):
+                            raise reader_failure
+                        if arguments[-1:] == ("files/qa03-probe-result.json",):
+                            return b'{"unexpected":"object"}' if discovery_failure == "shape" else b'[{"focusImage":"../foreign.png"}]' if discovery_failure == "filename" else b'[]'
+                        return b""
+                    def failed_discovery(path, *arguments, **options):
+                        if discovery_failure == "io" and path.name == "result.json":
+                            raise OSError("SECONDARY cleanup read failure")
+                        if discovery_failure == "json" and path.name == "result.json":
+                            return "{"
+                        return original_read_text(path, *arguments, **options)
+                    owned_process = Mock();owned_process.poll.return_value = None;owned_process.wait.return_value = 0
+                    with patch.object(sys, "argv", ["reader-self-test", "--phase", "recurring", "--output-dir", str(output)]), \
+                            patch(__name__ + ".adb", side_effect=failed_request), patch(__name__ + ".guard_boot_identity"), \
+                            patch(__name__ + ".verify_device"), patch(__name__ + ".finish_instrumentation"), patch(__name__ + ".key"), \
+                            patch(__name__ + ".subprocess.Popen", return_value=owned_process), patch(__name__ + ".uuid.uuid4", return_value="probe"), \
+                            patch.object(pathlib.Path, "read_text", failed_discovery), patch(__name__ + ".export_failure_image", return_value=False) as optional_export:
+                        try:
+                            main()
+                        except BaseException as error:
+                            assert error is reader_failure, f"Primary reader failure was replaced by {type(error).__name__}: {error}"
+                            assert any("discover focus images" in note for note in error.__notes__)
+                        else:
+                            raise AssertionError("Reader transport failure disappeared")
+                        optional_export.assert_called_once_with("probe", output)
+                    receipt = json.loads(original_read_text(output / "controller.json", encoding="utf-8"))
+                    assert receipt["primaryFailure"] == str(reader_failure)
+                    assert any("discover focus images" in message for message in receipt["cleanupFailures"])
+                    expected_failure = {"io": "OSError: SECONDARY cleanup read failure", "shape": "AssertionError: Invalid screenshot discovery list",
+                                        "json": "JSONDecodeError:", "filename": "AssertionError: Invalid focus image filename"}[discovery_failure]
+                    assert any(expected_failure in message for message in receipt["cleanupFailures"])
+                    assert (output / "keyboard.json").exists()
+        finally:
+            SERIAL, AVD, ADB_ENV = saved_transport
         print("Keyboard request checks passed")
         return
     if args.output_dir is None:
@@ -320,7 +585,7 @@ def main():
     package = adb("shell", "dumpsys", "package", PACKAGE)
     verify_device(hardware, uid, input_name, package)
     # Shared-host evdev latency is measured separately from each native 45s acknowledgement guard.
-    limit = 3600 if args.phase == "accessibility" else 1800 if args.phase == "accessibility-secondary-dialogs" else 480 if args.phase in ("credit", "first-launch", "languages", "categories", "accessibility-focus", "accessibility-dialogs", "accessibility-rates") else 300
+    limit = 3600 if args.phase in ("accessibility", "recurring") else 1800 if args.phase == "accessibility-secondary-dialogs" else 480 if args.phase in ("credit", "first-launch", "languages", "categories", "accessibility-focus", "accessibility-dialogs", "accessibility-rates") else 300
     args.output_dir.mkdir(parents=True, exist_ok=False)
     (args.output_dir / "identity.json").write_text(json.dumps({"serial": SERIAL, "avd": AVD,
         "serverSocket": ADB_ENV.get("ADB_SERVER_SOCKET"), "phase": args.phase, "limitSeconds": limit, "hardware": hardware.decode().strip(),
@@ -336,7 +601,7 @@ def main():
         guard_boot_identity()
         process = subprocess.Popen([str(ADB), "-s", SERIAL, "shell", "am", "instrument", "-w", "-r",
                                     "-e", "qaRunId", run_id, "-e", "class",
-                                    PACKAGE + ".TalkBackKeyboardPhase#" + METHODS[args.phase], PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
+                                    PACKAGE + (".RecurringTalkBackPhase#" if args.phase == "recurring" else ".TalkBackKeyboardPhase#") + METHODS[args.phase], PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"],
                                    stdout=log, stderr=subprocess.STDOUT, env=ADB_ENV)
         trace = None
         deadline = time.monotonic() + limit
@@ -394,26 +659,40 @@ def main():
                 attempt(cleanup_errors, f"write {suffix}", lambda:
                     (args.output_dir / (suffix + ".json")).write_text(json.dumps(result, indent=2,
                         ensure_ascii=False) + "\n", encoding="utf-8"))
-            screenshots=set()
-            for name in ("result.json","focus.json"):
-                path=args.output_dir/name
-                if not path.exists():
-                    continue
-                for item in json.loads(path.read_text(encoding="utf-8")):
-                    for page in item.get("pages",[item]):
-                        if "focusImage" in page:
-                            screenshots.add(page["focusImage"])
+            def discover_focus_images():
+                found = set()
+                for artifact in ("result.json", "focus.json"):
+                    path = args.output_dir / artifact
+                    if not path.exists():
+                        continue
+                    rows = json.loads(path.read_text(encoding="utf-8"))
+                    assert isinstance(rows, list), f"Invalid screenshot discovery list: {artifact}"
+                    for item in rows:
+                        assert isinstance(item, dict), f"Invalid screenshot discovery row: {artifact}"
+                        pages = item.get("pages", [item])
+                        assert isinstance(pages, list), f"Invalid screenshot discovery pages: {artifact}"
+                        for page in pages:
+                            assert isinstance(page, dict), f"Invalid screenshot discovery page: {artifact}"
+                            if "focusImage" in page:
+                                name = page["focusImage"]
+                                assert isinstance(name, str) and pathlib.PurePath(name).name == name and name.startswith(f"qa03-{run_id}-focus-") and name.endswith(".png"), "Invalid focus image filename"
+                                found.add(name)
+                return found
+            screenshots=attempt(cleanup_errors, "discover focus images", discover_focus_images) or set()
             for name in sorted(screenshots):
-                assert pathlib.PurePath(name).name==name and name.startswith(f"qa03-{run_id}-focus-") and name.endswith(".png")
                 raw=attempt(cleanup_errors,"read focus image",lambda:adb("exec-out","run-as",PACKAGE,"cat",f"files/{name}"))
                 if raw is not None:
                     attempt(cleanup_errors,"write focus image",lambda:(args.output_dir/name).write_bytes(raw))
+            if args.phase == "recurring":
+                attempt(cleanup_errors, "export failure image", lambda: export_failure_image(run_id, args.output_dir))
             attempt(cleanup_errors, "write controller", lambda:
                 (args.output_dir / "controller.json").write_text(json.dumps({
                     "primaryFailure": str(primary) if primary else None,
                     "primaryNotes": getattr(primary, "__notes__", []), "cleanupFailures": cleanup_errors
                 }, indent=2) + "\n", encoding="utf-8"))
     if primary is not None:
+        if args.phase == "recurring" and cleanup_errors:
+            primary.add_note("Cleanup failures: " + "; ".join(cleanup_errors))
         raise primary
     if cleanup_errors:
         raise RuntimeError("Cleanup failed: " + "; ".join(cleanup_errors))
@@ -422,6 +701,25 @@ def main():
     result = json.loads((args.output_dir / "result.json").read_text(encoding="utf-8"))
     assert {(r["language"], r["theme"]) for r in result} == {
         (language, theme) for language in ("en", "ar") for theme in ("dark", "light")}
+    if args.phase == "recurring":
+        checks = ("paymentFieldsRead", "bankMatchRead", "separatePaymentToggled", "paymentCancelFocusReturned",
+                  "originalZoneRead", "advancedExpandedAndCollapsed", "selectedWeekdayRolesRead", "editCancelFocusReturned",
+                  "pauseResumePreservedLatestDocument", "emptyCorrectionErrorRead", "correctionCancelFocusReturned", "financialRowsUnchanged")
+        assert len(result) == 4 and all(all(row.get(check) is True for check in checks) and row["observations"] for row in result)
+        for row in result:
+            validate_recurring_observations(row)
+        wallet = json.loads((args.output_dir / "wallet.json").read_text(encoding="utf-8"))
+        assert wallet["exactWalletRestored"] and wallet["before"] == wallet["after"]
+        focus = json.loads((args.output_dir / "focus.json").read_text(encoding="utf-8"))
+        assert focus and all(row["movedFromPrevious"] for row in focus)
+        for row in focus:
+            validate_focused_observation(row)
+        assert len(screenshots) == 4 and all((args.output_dir/name).read_bytes().startswith(b"\x89PNG\r\n\x1a\n") for name in screenshots)
+        kernel = (args.output_dir / "kernel-keys.log").read_text(encoding="utf-8").splitlines()
+        for android, native in ((21, "KEY_LEFT"), (22, "KEY_RIGHT"), (66, "KEY_ENTER")):
+            assert sum(native in line.split() and "DOWN" in line.split() for line in kernel) == sum(event["key"] == android for event in events)
+        print("TalkBack recurring payment, schedule and correction cancellation passed in all four modes")
+        return
     if args.phase.startswith("accessibility"):
         assert len(screenshots)=={"accessibility-rates":4,"accessibility":44,"accessibility-focus":8,"accessibility-dialogs":0,"accessibility-secondary-dialogs":0}[args.phase]
         assert all((args.output_dir/name).read_bytes().startswith(b"\x89PNG\r\n\x1a\n") for name in screenshots)

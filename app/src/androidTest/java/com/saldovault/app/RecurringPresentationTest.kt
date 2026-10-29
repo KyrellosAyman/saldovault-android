@@ -123,12 +123,40 @@ class RecurringPresentationTest {
         assertEquals(context.packageName,instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString())
         val automation=instrumentation.uiAutomation
         automation.clearCache()
-        val window=automation.windows.single { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION&&it.isActive&&it.isFocused&&it.root?.packageName?.toString()==context.packageName }
         val dialogs=ui.onAllNodes(isDialog()).fetchSemanticsNodes()
         val actions=JSONArray()
         if(dialogs.isNotEmpty()) {
+            var previous:String?=null
+            val observations=JSONArray()
+            ui.waitUntil(10000) {
+                automation.clearCache()
+                val active=automation.windows.singleOrNull { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION&&it.isActive&&it.isFocused&&it.root?.packageName?.toString()==context.packageName }?:return@waitUntil false
+                val ime=automation.windows.singleOrNull { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }?.let { android.graphics.Rect().also(it::getBoundsInScreen) }
+                val frames=JSONArray();var fits=true
+                for(label in if(mode>=2)listOf("حفظ","إلغاء")else listOf("Save","Cancel")) {
+                    var action=nativeNamed(active.root,label)
+                    while(action!=null&&!action.isClickable)action=action.parent
+                    if(action==null){fits=false;continue}
+                    val bounds=android.graphics.Rect().also(action::getBoundsInScreen)
+                    val node=ui.onNode(hasText(label) and hasClickAction()).fetchSemanticsNode()
+                    val point=node.positionOnScreen;val min=with(node.layoutInfo.density){48.dp.toPx()}
+                    val complete=bounds.width()+1>=min&&bounds.height()+1>=min&&bounds.left>=0&&bounds.top>=0&&bounds.right<=context.resources.displayMetrics.widthPixels&&bounds.bottom<=context.resources.displayMetrics.heightPixels&&bounds.left<=point.x+1&&bounds.top<=point.y+1&&bounds.right>=point.x+node.size.width-1&&bounds.bottom>=point.y+node.size.height-1&&(ime==null||bounds.bottom<=ime.top)
+                    fits=fits&&complete
+                    frames.put(JSONObject().put("label",label).put("native",bounds.toString()).put("paintedPosition",point.toString()).put("paintedSize",node.size.toString()).put("minimumPixels",min).put("complete",complete))
+                }
+                val geometry=JSONObject().put("ime",ime?.toString()).put("actions",frames).toString()
+                observations.put(JSONObject(geometry));File(folder,"$name-geometry.json").writeText(observations.toString(2))
+                val settled=fits&&geometry==previous;previous=geometry;settled
+            }
+            // Native accessibility geometry can lag the already-stable IME pixels; retain the final settled frame.
+            val settled=ui.stableNativeScreenshot(automation)
+            try { File(folder,"$name.png").outputStream().use { check(settled.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { settled.recycle() }
+        }
+        automation.clearCache()
+        val window=automation.windows.single { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION&&it.isActive&&it.isFocused&&it.root?.packageName?.toString()==context.packageName }
+        if(dialogs.isNotEmpty()) {
             val title=when(stage){"new"->if(mode>=2)"مصروف متكرر"else"Recurring expense";"edit"->if(mode>=2)"تعديل المصروف المتكرر"else"Edit recurring expense";"settle"->if(mode>=2)"السداد الفعلي"else"Actual payment";else->if(mode>=2)"تصحيح السداد الفعلي"else"Correct actual payment"}
-            assertNotNull("Focused native dialog must own its title",nativeNamed(window.root,title))
+            assertEquals("Focused native dialog must own its window title",title,window.title?.toString())
             for(label in if(mode>=2)listOf("حفظ","إلغاء")else listOf("Save","Cancel")) {
                 var action=requireNotNull(nativeNamed(window.root,label))
                 while(!action.isClickable)action=requireNotNull(action.parent)
@@ -197,11 +225,15 @@ class RecurringPresentationTest {
         ui.onNodeWithText("Enter a total payment greater than zero.").assertExists()
     }
     @Test fun aggregateOverflowShowsRecoverableNativeError() {
-        show("overflow")
-        ui.onNodeWithText("This amount exceeds the supported range. Use a smaller amount.").assertExists()
-        ui.onNodeWithText("Partial synthetic rent").assertExists()
-        show("bills")
-        ui.onNodeWithText("This amount exceeds the supported range. Use a smaller amount.").assertDoesNotExist()
+        for(index in 0..3) {
+            val error=operationFailureMessage("long overflow",index>=2)
+            show("overflow",index)
+            ui.onNodeWithText(error).assertExists()
+            ui.onNodeWithText("Partial synthetic rent").assertExists()
+            capture("mode-$index-overflow")
+            show("bills",index)
+            ui.onNodeWithText(error).assertDoesNotExist()
+        }
     }
     @Test fun allPresetsAndAdvancedLimitsPreviewWithoutPosting() {
         for(index in 0..3) {
@@ -269,16 +301,21 @@ class RecurringPresentationTest {
         }
     }
     @Test fun oldHistoryRemainsReachableAndBlankCorrectionStaysInline() {
-        show("history")
-        ui.onAllNodesWithText("Correct this payment").assertCountEquals(12)
-        ui.onNodeWithText("Show more payment history").performScrollTo().performClick()
-        ui.onAllNodesWithText("Correct this payment").assertCountEquals(15)
-        ui.onAllNodesWithText("Correct this payment").onLast().performScrollTo().performClick()
-        ui.onNodeWithText("Save").performClick();ui.waitUntil(10000){!model.busy.value}
-        ui.onNodeWithText("Enter a correction reason, up to 500 characters.").assertExists();assertNull(model.message.value)
-        ui.onNode(hasText("Correction reason") and hasSetTextAction()).performTextReplacement("Synthetic draft correction")
-        ui.onNodeWithText("Enter a correction reason, up to 500 characters.").assertDoesNotExist()
-        capture("old-history-correction");ui.onNodeWithText("Cancel").performClick()
+        for(index in 0..3) {
+            val ar=index>=2;val correct=if(ar)"تصحيح هذا السداد"else"Correct this payment"
+            val error=operationFailureMessage("Enter a correction reason, up to 500 characters.",ar)
+            show("history",index)
+            ui.onAllNodesWithText(correct).assertCountEquals(12)
+            ui.onNodeWithText(if(ar)"عرض المزيد من تاريخ السداد"else"Show more payment history").performScrollTo().performClick()
+            ui.onAllNodesWithText(correct).assertCountEquals(15)
+            ui.onAllNodesWithText(correct).onLast().performScrollTo().performClick()
+            ui.onNodeWithText(if(ar)"حفظ"else"Save").performClick();ui.waitUntil(10000){!model.busy.value}
+            ui.onNodeWithText(error).assertExists();assertNull(model.message.value)
+            capture("mode-$index-old-history-error")
+            ui.onNode(hasText(if(ar)"سبب التصحيح"else"Correction reason") and hasSetTextAction()).performTextReplacement("Synthetic draft correction")
+            ui.onNodeWithText(error).assertDoesNotExist()
+            capture("mode-$index-old-history-correction");ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performClick()
+        }
     }
     @Test fun interestOnlyActualPaymentStillShowsPartialOverdue() {
         show("interest")
@@ -287,10 +324,13 @@ class RecurringPresentationTest {
         ui.onNodeWithText("Partial synthetic rent · Payment history").assertExists()
     }
     @Test fun legacyUndatedPaymentHistoryDoesNotInventDateOrCrash() {
-        show("undated")
-        ui.onNodeWithText("Payment date unavailable").assertExists()
-        ui.onNodeWithText("Partial synthetic rent · Payment history").assertExists()
-        ui.onNodeWithText("Correct this payment").assertExists()
+        for(index in 0..3) {
+            show("undated",index);val ar=index>=2
+            ui.onNodeWithText(if(ar)"تاريخ السداد غير متاح"else"Payment date unavailable").performScrollTo().assertIsDisplayed()
+            ui.onNodeWithText("Partial synthetic rent · "+if(ar)"تاريخ السداد"else"Payment history").assertExists()
+            ui.onNodeWithText(if(ar)"تصحيح هذا السداد"else"Correct this payment").assertExists()
+            capture("mode-$index-undated")
+        }
     }
     @Test fun reselectingCompatibleSourceKeepsMortgageAndCurrencyChangeClearsIt() {
         show("edit")

@@ -58,6 +58,17 @@ and whole-feature acceptance remain open.
 
 ## Native design scope
 
+29 October merged checkpoint: the F03/F15 integration passes 167 core and
+71 app JVM cases, with lint at zero errors and 21 warnings. All 56 native
+component executions pass across normal, 140%, 200%, 320dp and landscape;
+648 original PNGs and 56 exact-wallet guards are retained. The corrected
+geometry protocol waits for matching native and painted bounds before capture.
+The interrupted enlarged run and stale-accessibility-bound failure remain
+separate diagnostics. Both unsigned consumer variants stay below 150 MB and
+pass ELF/ZIP 16KB checks. Actual OS financial journeys, cold readback and
+TalkBack remain pending. See the [merged presentation receipt](evidence/f16-recurring/ux-f16-merged08-presentation-acceptance.json)
+and [packaging checks](evidence/f16-recurring/merged04-packaging.json).
+
 Candidate07 implements due-first rows, accessible schedule editing/pause,
 bounded recurrence previews and advanced conditions, exact payment totals,
 inline validation and reachable correction history. Legacy undated and voided
