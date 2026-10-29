@@ -1,0 +1,319 @@
+{
+  "review": "WEALTH-01 Task1 / UX-F19 corrected external baseline wrapper SPEC02",
+  "date": "2026-10-29",
+  "status": "fail",
+  "nativeDispatchAllowed": false,
+  "reviewedHead": "2c4d05ee69203235f9ad036704e03374eb36e0ed",
+  "controller": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f19-baseline02.py",
+    "bytes": 18009,
+    "sha256": "70a7f4c3bede7546b82b961a6d9d4f78e1e920be84a65d480cfc386d9b2b8501"
+  },
+  "publishedPreparationReceipt": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-controller02\\receipt.json",
+    "bytes": 23967,
+    "sha256": "1a231c502220e46483bf6544029c785a74eb8d778f031741e74381745bc9325d"
+  },
+  "library": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f17-combined-native05.py",
+    "bytes": 27895,
+    "sha256": "1209751ae4adf90f2a662e92f0060b2a4e4134b8d9cd5b6080e6797752a076d5"
+  },
+  "findings": [
+    {
+      "id": "F19-SPEC02-01",
+      "priority": "P1",
+      "title": "Read the current API36 application UID using its actual retained protocol",
+      "wrapperLocations": [
+        186,
+        187
+      ],
+      "observed": "actual_more parses only an anchored userId= field. Both retained current BUILD12 package dumps expose appId=10236 and no userId=; independent run-as app-uid.txt is10236. All four real-main fixture cases (before/after, LF/CRLF) fail Ambiguous installed application UID before launch/tap. Initial/final wallet reads and same-value font restoration still complete, but no packet is published.",
+      "rootCause": "The synthetic external package fixture invents userId=10236, so the full actual-writer positive does not exercise the actual current-image dump representation.",
+      "fixtureBindings": [
+        {
+          "source": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-retry05-before02\\package.txt",
+          "copy": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\actual-package-before02.txt",
+          "bytes": 12038,
+          "sha256": "4f475407fa8203de9445384b4d6a702f90d0e0cb74a62ebdbe8637151fa9d15e",
+          "uidSource": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-retry05-before02\\app-uid.txt",
+          "uidSha256": "7d26141d1875afb523c5152786e4d35a2b73ebd9c8d4e6d4b964ecc14b0c4654"
+        },
+        {
+          "source": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-retry05-after02\\package.txt",
+          "copy": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\actual-package-after02.txt",
+          "bytes": 12169,
+          "sha256": "c20695c19c399af1d19e3a59ce2e639bae91fc873194df378e3182204283b3ab",
+          "uidSource": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-runtime12-retry05-after02\\app-uid.txt",
+          "uidSha256": "7d26141d1875afb523c5152786e4d35a2b73ebd9c8d4e6d4b964ecc14b0c4654"
+        }
+      ],
+      "reproductions": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\current-package-uid-reproduction.json",
+      "correction": "Freeze a new03 wrapper. Query owned debug package run-as id -u, retain exact raw output, require one numeric full application UID in the admitted user/domain, reconcile it with the actual declared appId and focused window owner. Use actual retained LF/CRLF package positives plus malformed, duplicate, mismatched, shell/system/foreign-domain UID negatives; keep actual orchestration and guards real. Preserve02 bytes and receipts."
+    }
+  ],
+  "resolvedPreviousFinding": {
+    "id": "F19-SPEC01-01",
+    "status": "verified_fixed_in02",
+    "detail": "Wrapper installs its raw-byte checked wallet function into the frozen library namespace used by c.restore. The original parsed check remains; initial/final LF drift and four independent leading-tab/reencoded JSON byte-drift actual-main cases refuse. Final drift cannot claim exact wallet restoration or publish a packet."
+  },
+  "checks": [
+    {
+      "name": "Published custody",
+      "status": "pass",
+      "detail": "Both20-entry01/02 published manifests and every retained producer-preimage manifest freshly rehashed;02 exact10-entry closure confirmed. No published producer or receipt was changed.",
+      "producerArchives": [
+        {
+          "manifest": {
+            "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-controller01\\producer-preimage-13efb711-05c2-4670-967f-91cfb30ce10d\\manifest.json",
+            "bytes": 2432,
+            "sha256": "652020fb0ca20dad0a717b4df5e89767db25f18509e747e7ea99481c906e18a0"
+          },
+          "entries": 10
+        },
+        {
+          "manifest": {
+            "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-controller01\\producer-preimage-5997df93-6d67-42b4-8ff8-1d43a9cc068c\\manifest.json",
+            "bytes": 2432,
+            "sha256": "49e36cdea631645588f1b0b12ad9991b7212843c982884acd01aa1a1958f9346"
+          },
+          "entries": 10
+        },
+        {
+          "manifest": {
+            "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-controller01\\producer-preimage-873e22df-8de5-4cf7-84d8-f279115d52ea\\manifest.json",
+            "bytes": 2432,
+            "sha256": "60926d57a727cc9ce41a56261ae6a6f4eaeb391d54b553ef1643510e35f0eea4"
+          },
+          "entries": 10
+        },
+        {
+          "manifest": {
+            "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-controller02\\producer-preimage-cf54bc96-c62d-487a-b9ea-e44975b84696\\manifest.json",
+            "bytes": 2432,
+            "sha256": "ae0f739da0ce02669d1fcda6c61146ba5b767eecde13c825d77e2754bdac4908"
+          },
+          "entries": 10
+        }
+      ]
+    },
+    {
+      "name": "Frozen BUILD12 local profile",
+      "status": "pass",
+      "detail": "Actual305 local source/APK inputs pass the real closed303-source validator again at finalization. Installed-device hashes remain future native admission, not an offline claim."
+    },
+    {
+      "name": "Actual composed writers",
+      "status": "pass",
+      "detail": "Fresh LF/CRLF actual-main positives create110 unique exclusive files each, exact logical ownership/output-readback equality and one same-value font1.0 write. main/run/wallet/admit/inactive/restore/DB/identity/snapshot/offline/mutate/writers remain real; only external SDK bytes/Popen/sleep virtualized."
+    },
+    {
+      "name": "Negative controls",
+      "status": "pass",
+      "detail": "Original71 self refusals plus7 More/CLI negatives,38 custody/timeout orchestrations,4 added actual-main raw drift and5 added absent-description/late-cleanup-log negatives. Pending/unknown host and completed-host/active-target fences remain; exact first timeout survives OSError/KeyboardInterrupt without kill/replay."
+    },
+    {
+      "name": "Current package transport",
+      "status": "fail",
+      "detail": "Four actual-main cases using retained before/after package bytes under LF/CRLF all refuse at wrapper187 with no launch/tap. Full fenced trees and raw original fixtures retained."
+    },
+    {
+      "name": "Optimized execution",
+      "status": "pass",
+      "detail": "Fresh python -O -B wrapper02 --help exits1 with QA assertions require normal Python before imports/native work."
+    }
+  ],
+  "viewportCalibration": {
+    "status": "unverified_risk",
+    "detail": "The checked historical start.xml is Records. SPEC01 More XML captures are explicitly synthetic. The positive fixture puts every More label in the same40px rectangle, so it cannot prove real More viewport serialization or full painted visibility. Frozen source has11 rows at least52dp,13 gaps8dp,24dp outer vertical padding and3 headings with21sp line height plus10dp padding, approximately793dp at font1 against the historical957px/1.3125=729.14dp scroll viewport. All11 rows cannot be assumed simultaneously fully painted. Actual current More original tree/PNG must establish visible versus partial/offscreen rows; keep full-target/label visibility checks and do not turn clipped captions into acceptance. This review does not assert an unobserved native baseline failure."
+  },
+  "retainedOfflineTrees": [
+    {
+      "root": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-independent-13ffae6f-d6a9-4b73-ac3b-af67be7f30df",
+      "files": 367,
+      "manifest": {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-independent-13ffae6f-d6a9-4b73-ac3b-af67be7f30df-manifest.json",
+        "bytes": 69717,
+        "sha256": "30588a1ded10af0ca739bb0987adeada55ebb92e37733498416b8312f1f92297"
+      }
+    },
+    {
+      "root": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-independent-9dfe5d65-579c-4209-a2a1-7d541eed714b",
+      "files": 421,
+      "manifest": {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-independent-9dfe5d65-579c-4209-a2a1-7d541eed714b-manifest.json",
+        "bytes": 81914,
+        "sha256": "fc2c0b20dfbe39feb4e367ce1882c52507211e41b664dea3bed6882af6108245"
+      }
+    },
+    {
+      "root": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-independent-c8bf6fee-d022-4d7c-8b23-37ccbcad5db6",
+      "files": 367,
+      "manifest": {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-independent-c8bf6fee-d022-4d7c-8b23-37ccbcad5db6-manifest.json",
+        "bytes": 69717,
+        "sha256": "6014e0f0e420ac89cea87f9639bd8d3020a7438c42d16a8e294599748ce2c481"
+      }
+    },
+    {
+      "root": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-independent-27e4ef5e-bcf2-41e0-b5ab-1ae94006354b",
+      "files": 421,
+      "manifest": {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-independent-27e4ef5e-bcf2-41e0-b5ab-1ae94006354b-manifest.json",
+        "bytes": 81914,
+        "sha256": "3c6bc0c1a7ae905a055f581790dccda52e47e7349ea35bdb898e0bfe60291b8b"
+      }
+    },
+    {
+      "root": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-package-fa50a79e-8ec4-4fc9-b804-d8b1aa92321a",
+      "files": 376,
+      "manifest": {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-package-fa50a79e-8ec4-4fc9-b804-d8b1aa92321a-manifest.json",
+        "bytes": 71766,
+        "sha256": "1ea81b64461e40080d43c607bff1ca799617ba80dc759569f4500f8f6af1951b"
+      }
+    },
+    {
+      "root": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-package-57f16aab-f94c-49a2-8fa2-d2ff415f1362",
+      "files": 376,
+      "manifest": {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-package-57f16aab-f94c-49a2-8fa2-d2ff415f1362-manifest.json",
+        "bytes": 71766,
+        "sha256": "dc2c39840900c18fe197fab728315caf6f715fd66f7f6c26a4550cde8cf69fad"
+      }
+    },
+    {
+      "root": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-package-ad6fa7f5-b5e3-4711-849e-1e734aea763c",
+      "files": 376,
+      "manifest": {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-package-ad6fa7f5-b5e3-4711-849e-1e734aea763c-manifest.json",
+        "bytes": 71766,
+        "sha256": "31ffcfc0b8eff76f4c9224c145c21fcb316d5ef70ab77e34cadc187b6d4856cd"
+      }
+    },
+    {
+      "root": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-package-39551b1b-257d-460c-a319-94444904d5fb",
+      "files": 376,
+      "manifest": {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-package-39551b1b-257d-460c-a319-94444904d5fb-manifest.json",
+        "bytes": 71766,
+        "sha256": "dfe3aa91f09345818a9c0d6eaec5ccd9ce5ee6fb599a1e03c5ad96a12535f69b"
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls.py",
+      "bytes": 8296,
+      "sha256": "d8892060ab13c9422a367f9689a7365ef1cd84540d4b2e31ddd75b01fce875c3"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-extra-controls.py",
+      "bytes": 3339,
+      "sha256": "ac0376d8cf4f8e5acac40f6ad7edb270d90a50661b88f1dd69de5fc6bba1e175"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-package-controls.py",
+      "bytes": 5611,
+      "sha256": "ec841b3afa4c9094b3480cf915ba54989459252499830abe2ead51c619ba9fd9"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-finalize.py",
+      "bytes": 9750,
+      "sha256": "cd7efc8222ff968ba4746dcb0cdbbd65de02876891eeaa8b10c386d68b74fe49"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\checks.json",
+      "bytes": 1636,
+      "sha256": "1240f5a4a107b90acfab7369925e4d514c0c04a5cdd8bc3843b68be300c75494"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\self-controls02.json",
+      "bytes": 335604,
+      "sha256": "f6b6498383e13d59680430ec351af915f44a5727ac41d59bafea3672e40c444e"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\extra-controls01.json",
+      "bytes": 2046,
+      "sha256": "1e34c628f6e311a356d156b84e35876f009cc7008f2450cbb11e745e3ea6cd10"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\independent-results.json",
+      "bytes": 28367,
+      "sha256": "db26118f8b719cf9da30ffcbe4fb3a5ded632d1be5deed8d6935c06fd2ecb0ce"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\current-package-uid-reproduction.json",
+      "bytes": 28872,
+      "sha256": "5a91bacff53abbe8371e5c70ab0ba3fab0709540654966e3e2f1122e7bb5094a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\executed-package-scenario.py.txt",
+      "bytes": 14633,
+      "sha256": "8254e8daf058adae4279ccd2022152321454bb3d355e25d3c67686831ea4fbe6"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\actual-package-before02.txt",
+      "bytes": 12038,
+      "sha256": "4f475407fa8203de9445384b4d6a702f90d0e0cb74a62ebdbe8637151fa9d15e"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\actual-package-after02.txt",
+      "bytes": 12169,
+      "sha256": "c20695c19c399af1d19e3a59ce2e639bae91fc873194df378e3182204283b3ab"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\actual-app-uid-before02.txt",
+      "bytes": 7,
+      "sha256": "7d26141d1875afb523c5152786e4d35a2b73ebd9c8d4e6d4b964ecc14b0c4654"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\actual-app-uid-after02.txt",
+      "bytes": 7,
+      "sha256": "7d26141d1875afb523c5152786e4d35a2b73ebd9c8d4e6d4b964ecc14b0c4654"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-independent-13ffae6f-d6a9-4b73-ac3b-af67be7f30df-manifest.json",
+      "bytes": 69717,
+      "sha256": "30588a1ded10af0ca739bb0987adeada55ebb92e37733498416b8312f1f92297"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-independent-9dfe5d65-579c-4209-a2a1-7d541eed714b-manifest.json",
+      "bytes": 81914,
+      "sha256": "fc2c0b20dfbe39feb4e367ce1882c52507211e41b664dea3bed6882af6108245"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-independent-c8bf6fee-d022-4d7c-8b23-37ccbcad5db6-manifest.json",
+      "bytes": 69717,
+      "sha256": "6014e0f0e420ac89cea87f9639bd8d3020a7438c42d16a8e294599748ce2c481"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-independent-27e4ef5e-bcf2-41e0-b5ab-1ae94006354b-manifest.json",
+      "bytes": 81914,
+      "sha256": "3c6bc0c1a7ae905a055f581790dccda52e47e7349ea35bdb898e0bfe60291b8b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-package-fa50a79e-8ec4-4fc9-b804-d8b1aa92321a-manifest.json",
+      "bytes": 71766,
+      "sha256": "1ea81b64461e40080d43c607bff1ca799617ba80dc759569f4500f8f6af1951b"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-package-57f16aab-f94c-49a2-8fa2-d2ff415f1362-manifest.json",
+      "bytes": 71766,
+      "sha256": "dc2c39840900c18fe197fab728315caf6f715fd66f7f6c26a4550cde8cf69fad"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-package-ad6fa7f5-b5e3-4711-849e-1e734aea763c-manifest.json",
+      "bytes": 71766,
+      "sha256": "31ffcfc0b8eff76f4c9224c145c21fcb316d5ef70ab77e34cadc187b6d4856cd"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec02-controls\\retained-package-39551b1b-257d-460c-a319-94444904d5fb-manifest.json",
+      "bytes": 71766,
+      "sha256": "dfe3aa91f09345818a9c0d6eaec5ccd9ce5ee6fb599a1e03c5ad96a12535f69b"
+    }
+  ],
+  "scope": "Only two read-only wallet jobs, actual-current EN/light/font1 More selection and capture. No selected F17/Budget/F18 matrices, financial actions, settings/privacy/permission journey, editor or reader acceptance. Same-value font restoration is honestly a write.",
+  "limits": "No SDK/device dispatch, installed-device claim, actualMore visual acceptance, physical device, reader/acoustic, multiappearance, editor/persistence or release acceptance. Original full-suite temporary trees were ephemeral; their output manifests survive. Eight additional independent raw-drift/package scenario full trees are retained.",
+  "nextGate": "Corrected immutable03 plus fresh SPEC then Root fresh QUALITY are required before exact-byte adoption and one owned native dispatch. No dispatch allowed for02."
+}

@@ -1,0 +1,125 @@
+{
+  "review": "WEALTH-01 Task1 / UX-F19 external baseline wrapper SPEC01",
+  "date": "2026-10-29",
+  "status": "fail",
+  "nativeDispatchAllowed": false,
+  "reviewedHead": "2c4d05ee69203235f9ad036704e03374eb36e0ed",
+  "controller": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f19-baseline01.py",
+    "bytes": 17618,
+    "sha256": "a0ed75107397bd3dc4a319246b5be0bf419be2cae145fdcc786991772a611525"
+  },
+  "publishedPreparationReceipt": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-controller01\\receipt.json",
+    "bytes": 9797,
+    "sha256": "d61de9d828c98956a305cf6123ce64bbf71a960453b4663f3aed6f3c841740ae"
+  },
+  "library": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f17-combined-native05.py",
+    "bytes": 27895,
+    "sha256": "1209751ae4adf90f2a662e92f0060b2a4e4134b8d9cd5b6080e6797752a076d5"
+  },
+  "findings": [
+    {
+      "id": "F19-SPEC01-01",
+      "priority": "P1",
+      "title": "Require raw wallet equality in both the initial and restoration capture",
+      "wrapperLocations": [
+        257,
+        263,
+        270
+      ],
+      "libraryLocations": [
+        351,
+        357,
+        358,
+        437,
+        448
+      ],
+      "requirement": "The frozen original full7165-byte wallet must match in raw bytes and parsed content before and after the baseline. The final capture must refuse byte drift before restoration can be verified.",
+      "observed": "The wrapper uses frozen c.wallet directly. c.wallet saves raw bytes but compares only json.loads(raw) to json.loads(reference); c.restore then compares the returned dictionaries. Appending one LF changes a capture to7166bytes while keeping parsed equality, and actual main still returns pass, writes packet.json with walletAndOsVerified=true, and reports restorationStatus=verified and walletExactlyRestored=true.",
+      "originalReferenceSha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "changedCaptureSha256": "229afc028d7afed4eff5e3be9fccbcdcf7d4366e224a8174df1229287c1e33d7",
+      "reproductions": [
+        "both native captures changed",
+        "initial capture only changed",
+        "final capture only changed"
+      ],
+      "correction": "Create a new immutable wrapper version that adds a strict raw comparison around the existing qualified wallet method and installs that checked method in the library namespace used by c.restore. Keep the parsed check, original helper bytes and existing receipts. Add actual-main initial-only and final-only byte-drift refusal controls, with final drift unable to certify cleanup."
+    }
+  ],
+  "checks": [
+    {
+      "name": "Published custody",
+      "status": "pass",
+      "detail": "All20 manifest records rehashed before and after review; all four10-file producer-preimage archives rehashed. One archive manifest matches the receipt producerClosure exactly."
+    },
+    {
+      "name": "Frozen profile",
+      "status": "pass",
+      "detail": "Read-only HEAD matches reviewedHead. Actual305 local source/APK inputs freshly validate against the303 source and BUILD12 pin closure. Actual installed hashes remain a future native admission requirement."
+    },
+    {
+      "name": "Bounded native scope",
+      "status": "pass_by_code_and_fenced_execution",
+      "detail": "Only w0/w8 readOnlyWallet jobs, MainActivity launch, fresh native-window/tree-derived single More tap, current EN/light/font1, three groups and11 rows, and absent F19 routes. No F17/Budget/F18 selected test, editor, reader, money, privacy or permissions flow. Same-value font1.0 restore is explicitly retained."
+    },
+    {
+      "name": "Actual orchestration and exclusive owners",
+      "status": "pass",
+      "detail": "Fresh original control replay executes2 LF/CRLF positives with110 actual exclusive files each; predicted logical owners equal actual creations. Main/run/wallet/admit/inactive/DB/restore/profile/identity/snapshot/offline/mutate/store stay real; external SDK/Popen/sleep are virtual and all imported used stores/roots are fenced."
+    },
+    {
+      "name": "Refusal and client custody",
+      "status": "pass",
+      "detail": "Fresh replay passes69 controls including38 timeout orchestrations. Pending/unknown clients with idle target and completed UI clients with active target fence later native/OS mutation. The exact first TimeoutExpired survives OSError and KeyboardInterrupt natural-grace failures; no kill, terminate or replay. The published additional7 More-oracle controls and CLI records were inspected and rehashed."
+    },
+    {
+      "name": "Independent actual-main raw-byte controls",
+      "status": "fail_contract_reproduced",
+      "detail": "All3 retained scenarios return pass under actual main despite byte drift. Their complete synthetic trees and330 actual exclusive output files were retained and independently rehashed against the result manifests."
+    }
+  ],
+  "evidence": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec01-controls.py",
+      "bytes": 6666,
+      "sha256": "379e20a8f81392e5a3367eec37b3b941ea0f4016f0ad5ce7cf17529af7379386"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec01-controls\\checks.json",
+      "bytes": 1902,
+      "sha256": "44454a7fbcab13881728436dc8e565bb3aa292f09adf587b326c0765464cb36e"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec01-controls\\self-controls02.json",
+      "bytes": 319833,
+      "sha256": "a3b42c272c524defa024930506166ee9d96687a555d126d3b07bf654741d573c"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec01-controls\\raw-byte-drift.json",
+      "bytes": 42669,
+      "sha256": "33b851a3fd4f88c0e471b3db402eb10aad5e9dc0498c61f45b13ef92d9044bf7"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec01-raw-retained02.py",
+      "bytes": 6475,
+      "sha256": "bbb021e6f94b229df90bbd544d50fe17442a7215d74e036eb4de7997d3a7c40c"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec01-controls\\raw-retained02\\receipt.json",
+      "bytes": 4852,
+      "sha256": "b17244050e338156a305982ac1b524e4241f4023e1885227f66b1b66c63c4bfc"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec01-finalize.py",
+      "bytes": 7601,
+      "sha256": "bc3aa16aed9de2c2a3d3fad9285a8b5e698e1f678a1369dc305b2c54e5cd453a"
+    }
+  ],
+  "retention": "The first independent raw drift result preserves exact producer code and output hashes but its TempDir was ephemeral. Distinct retained02 runs preserve all before-only/final-only/both scenario trees and110 actual orchestration files each; no historical receipt or script was rewritten.",
+  "nativeExecuted": false,
+  "realSdkOrDeviceCallsInsideControls": 0,
+  "limitations": "Offline wrapper SPEC only. No device/installed-APK runtime, original native PNG acceptance, physical touch, reader/acoustic, editor/persistence or release qualification. Existing F17 native acceptance is outside this review.",
+  "requiredNext": "New immutable wrapper and receipt; fresh SPEC pass, then fresh QUALITY, exact Root adoption and one owned native baseline dispatch. Wrapper01 must not dispatch."
+}

@@ -1,0 +1,49 @@
+import hashlib
+import json
+from pathlib import Path
+
+ART = Path('D:/_Personal_Apps/SaldoVault/artifacts')
+EV = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/docs/evidence/compact-native')
+
+def archive(source, name):
+    rows = []
+    for index, path in enumerate(sorted(p for p in source.rglob('*') if p.is_file())):
+        raw = path.read_bytes()
+        target = EV / name / f'{index:05d}.bin'
+        assert len(str(target)) < 240 and not target.exists(), target
+        rows.append((path, target, raw))
+    assert rows
+    (EV / name).mkdir(exist_ok=False)
+    manifest = []
+    for path, target, raw in rows:
+        with target.open('xb') as stream:
+            stream.write(raw)
+        assert target.read_bytes() == raw == path.read_bytes()
+        manifest.append({'sourceRelativePath': path.relative_to(source).as_posix(), 'archivedPath': target.name, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()})
+    data = (json.dumps({'sourceRoot': str(source), 'files': manifest}, indent=2) + '\n').encode()
+    target = EV / name / 'path-map.json'
+    with target.open('xb') as stream:
+        stream.write(data)
+    assert target.read_bytes() == data
+    return {'archive': name, 'files': len(rows), 'mapSha256': hashlib.sha256(data).hexdigest()}
+
+outputs = []
+for source, name in [
+    (ART / 'f19-baseline-controller03', 'f19-ctl03-raw'),
+    (ART / 'f19-baseline-controller04', 'f19-ctl04-raw'),
+    (ART / 'f19-spec03-ancestor-main-b108f43c-aab4-4373-8f65-96f477240093', 'f19-spec03-raw'),
+]:
+    outputs.append(archive(source, name))
+for source, name in [
+    (ART / 'compact-f19-baseline03.py', 'f19-baseline-controller03.py.txt'),
+    (ART / 'compact-f19-baseline04.py', 'f19-baseline-controller04.py.txt'),
+    (ART / 'compact-f19-tracker-guard03.py', 'f19-tracker-guard03.py.txt'),
+    (ART / 'compact-f19-tracker-guard04.py', 'f19-tracker-guard04.py.txt'),
+]:
+    raw = source.read_bytes()
+    target = EV / name
+    with target.open('xb') as stream:
+        stream.write(raw)
+    assert target.read_bytes() == raw == source.read_bytes()
+    outputs.append({'file': name, 'sha256': hashlib.sha256(raw).hexdigest()})
+print(json.dumps(outputs, indent=2))

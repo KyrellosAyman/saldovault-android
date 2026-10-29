@@ -1,0 +1,167 @@
+{
+  "review": "WEALTH-01 Task1 / UX-F19 external baseline controller QUALITY04",
+  "date": "2026-10-30",
+  "status": "fail",
+  "nativeDispatchAllowed": false,
+  "nativeAcceptance": false,
+  "installedDeviceClaim": false,
+  "controller": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f19-baseline04.py",
+    "bytes": 24127,
+    "sha256": "45989b14b7b406560388c7a5e32829a65ef34a29b190bd2c3fff987c61c89bc7"
+  },
+  "publishedPreparationReceipt": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-controller04\\receipt.json",
+    "bytes": 167462,
+    "sha256": "4c27b57d5f29031431f2b73ca02995a24bc2600c984a71832721f2b2dff655f7"
+  },
+  "spec04": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-baseline-spec04.json",
+    "bytes": 62958,
+    "sha256": "64389a819648770e48f78287d9c8bb3d36fa0aae7b0f84178e76746feabea535"
+  },
+  "library": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f17-combined-native05.py",
+    "bytes": 27895,
+    "sha256": "1209751ae4adf90f2a662e92f0060b2a4e4134b8d9cd5b6080e6797752a076d5"
+  },
+  "plan": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\superpowers\\plans\\2026-10-29-wealth01-manual-valuations.md",
+    "bytes": 13873,
+    "sha256": "98ef70a569a86dae48ba839d0d98b675acdb71b322edaf81fd2fac6856f027e4"
+  },
+  "findings": [
+    {
+      "id": "F19-QUALITY04-01",
+      "priority": "P1",
+      "title": "First wait interruption loses custody of the launched host client",
+      "locations": [
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f19-baseline04.py",
+          "start": 303,
+          "end": 306,
+          "callers": [
+            "MainActivity launch",
+            "single route tap",
+            "every uiautomator dump"
+          ]
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f17-combined-native05.py",
+          "start": 323,
+          "end": 326,
+          "callers": [
+            "initial wallet w0",
+            "final wallet w8"
+          ]
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f17-combined-native05.py",
+          "start": 422,
+          "end": 437,
+          "callers": [
+            "restore"
+          ]
+        }
+      ],
+      "problem": "Both first waits register the Popen object only when wait raises TimeoutExpired. A KeyboardInterrupt or another wait failure before that branch leaves a possibly live host client outside every completion check. Fresh target inactivity does not prove its host client has completed.",
+      "reproduction": "Fully fenced actual-main tap control raises KeyboardInterrupt from the first wait with poll()==None. The tap client remains untracked; actual restore then writes the same font_scale1.0 and starts a final wallet producer. environment-restored.json incorrectly reports hostClientsCompleted=true and restorationStatus=verified. The exact candidate and frozen helper code remain unchanged.",
+      "observed": {
+        "nativeInvocations": [
+          "wallet",
+          "launch",
+          "dump",
+          "tap",
+          "wallet"
+        ],
+        "fontWrites": [
+          "1.0"
+        ],
+        "mockHostStates": [
+          {
+            "pid": 55001,
+            "poll": 0,
+            "tracked": false
+          },
+          {
+            "pid": 55002,
+            "poll": 0,
+            "tracked": false
+          },
+          {
+            "pid": 55003,
+            "poll": 0,
+            "tracked": false
+          },
+          {
+            "pid": 55004,
+            "poll": null,
+            "tracked": false
+          },
+          {
+            "pid": 55005,
+            "poll": 0,
+            "tracked": false
+          }
+        ],
+        "primaryFailure": "KeyboardInterrupt('initial wait interrupted')",
+        "restorationStatus": "verified",
+        "hostClientsCompleted": true,
+        "baselineProduced": false,
+        "passPacketProduced": false
+      },
+      "exceptionRetention": "The original KeyboardInterrupt remains the main failure; restoration does not convert the run to PASS. The incorrect cleanup certification and post-interruption native/OS work are independently blocking.",
+      "fix": "Register each successfully created Popen client before the first wait, so pending or unknown completion is fenced on every exit path. Apply the same small custody change to the UI mutation and wallet runner, preserving the original primary exception, no kill/terminate/replay, and existing natural-timeout grace.",
+      "requiredVerification": "Keep actual admission/restoration/writers real. Cover initial wait interruption with pending/unknown clients for UI mutation and wallet runner, and natural-completion positives. Require zero later font/native mutations and explicitly unverified restoration while completion is unresolved.",
+      "limits": "The concrete synthetic actual-main counterexample is an initial tap KeyboardInterrupt with pending poll. Launch/dump and wallet sites share the identified source defect; those initial-interruption variants and unknown poll were source-traced, not independently executed. No native reproduction is claimed."
+    }
+  ],
+  "freshChecks": {
+    "manifestEntriesRehashed": 272,
+    "inputFixturePinsRehashed": 17,
+    "producerClosureEntriesRehashed": 10,
+    "localBindingsMatched": 305,
+    "positiveActualMainRuns": 1,
+    "positiveExclusiveRealFiles": 111,
+    "targetedActualMainCounterexamples": 1,
+    "externalProcessOrSdkCallsWithinControls": 0,
+    "writeBoundary": {
+      "temporary": 825,
+      "output": 88,
+      "blocked": []
+    },
+    "retainedCounterexampleFilesRehashed": 87
+  },
+  "specEvidence": "Fresh SPEC04 reviewed separately and rehashed here; its199 refusals,38 custody cases and four111-file positives were not repeated in full by QUALITY04. The initial-wait interruption is distinct from its first-timeout/secondary-grace cases.",
+  "scopeReview": "Initial actual More viewport only; ordered visible prefix separate from full source menu. Raw+parsed wallet equality, actual appId/run-as UID/window owner, ancestor ownership/enabled/visibility, known main DB, exact source/APK bindings and one route tap remain in scope. No settings preference or financial data mutation; same-value font restoration remains disclosed.",
+  "minimalityReview": "Reuses frozen combined05 primitives and standard-library code without a new service, dependency, production source or broadened baseline feature. Delta03-to04 is namespace versioning and one shared ancestor-path state helper at input/selection/label boundaries.",
+  "evidence": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-quality04-targeted-8e7896c2-40e3-40fc-8ca8-c0ef561dc422\\results.json",
+      "bytes": 65223,
+      "sha256": "47c3895848e85a7696650502a6aa5021800045b2350ef1be35fb20f90a39e45a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-quality04-targeted.py",
+      "bytes": 7612,
+      "sha256": "52f275509464b99b0f86d611dd54c767509871076704d68596d1f1718de455af"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-quality04-publish.py",
+      "bytes": 8053,
+      "sha256": "3e3148e5bc2b12bc4120117c33f1d54f9d1db97d039967561296ad9cee910017"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-quality04-targeted-8e7896c2-40e3-40fc-8ca8-c0ef561dc422\\source03-to04.diff",
+      "bytes": 5146,
+      "sha256": "022f9d974c5c2556d3d7a8d2e7ce3954f5f59f3b9d5f3efadb36c254646531ad"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-quality04-targeted-8e7896c2-40e3-40fc-8ca8-c0ef561dc422\\targeted_controls.py",
+      "bytes": 34975,
+      "sha256": "90e00062378c9f125f28b4b2d1eddef1b208c483f0b6764a60e0e4ac9d65a2c0"
+    }
+  ],
+  "nextGate": "Root owns remediation/adoption. Preserve all04 artifacts, freeze a new controller/helper closure with the shared custody fix, then fresh SPEC and QUALITY before any native baseline dispatch.",
+  "limits": "No SDK, ADB, Java, actual child process, native dispatch, build/install, Git, HTML, production source or original producer mutation. No actual native acceptance, physical-device, full-list/full-paint or release claim."
+}

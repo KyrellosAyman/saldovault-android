@@ -1,0 +1,510 @@
+{
+  "schema": 1,
+  "artifact": "f19-wealth01-range-audit01",
+  "classification": "read-only-source-design-audit",
+  "auditedAt": "2026-10-29",
+  "workspace": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation",
+  "parentReportedHead": "2c4d05ee",
+  "headIndependentlyVerified": false,
+  "status": "design finding; implementation and runtime verification required",
+  "constraints": {
+    "productionSourceEdited": false,
+    "testSourceEdited": false,
+    "testsRun": false,
+    "buildRun": false,
+    "nativeOrSdkCalls": false,
+    "processOrGitCommands": false,
+    "productionAcceptance": false,
+    "buildIdentity": "Parent reports production/test source303 and APK305 remain BUILD12; no independent BUILD12 revalidation performed in this audit.",
+    "scope": "WEALTH-01 manual ASSET estimates, valuation EQUITY and TRANSFER disposal. No financial model expansion or implementation."
+  },
+  "arithmeticContract": [
+    {
+      "source": "core/src/main/kotlin/com/saldovault/core/Money.kt",
+      "lines": [
+        57,
+        92
+      ],
+      "finding": "Valuator.total accumulates native or converted minor units as exact BigInteger rational fractions. It rounds once with half-even and returns Long through BigInteger.longValueExact(). An aggregate or converted result outside signed 64-bit range throws ArithmeticException. It does not wrap, clamp or return zero.",
+      "qualification": "Intermediate terms may exceed Long and cancel to a valid final total. Do not change valuation to individually rounded/Long conversions."
+    },
+    {
+      "source": "core/src/main/kotlin/com/saldovault/core/Money.kt",
+      "lines": [
+        48,
+        50
+      ],
+      "finding": "FxSnapshot.convert independently uses the same final Long narrowing. A single account approximate conversion can overflow while its native balance remains valid, and can overflow even when aggregate assets and liabilities cancel into range."
+    },
+    {
+      "source": "core/src/main/kotlin/com/saldovault/core/Money.kt",
+      "lines": [
+        55,
+        68
+      ],
+      "finding": "Valuation.complete indicates only missing nonzero currency rates. Missing-rate partial totals are a separate existing outcome and cannot encode an out-of-range total."
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "lines": [
+        93,
+        94
+      ],
+      "finding": "Native formatters use exact BigDecimal minor-unit scale2, stripTrailingZeros and toPlainString with LTR isolation. Long.MAX_VALUE formats as 92233720368547758.07 and Long.MIN_VALUE as -92233720368547758.08. Formatting itself does not require narrowing an already valid Long. BigInteger overload already exists for exact positive debt magnitudes; it does not make Valuation.total arbitrary precision."
+    },
+    {
+      "source": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "lines": [
+        21,
+        31,
+        42,
+        43,
+        207,
+        209
+      ],
+      "finding": "Ledger write and restore guards validate each account's exact final balance, not combined wealth across ASSET/LIABILITY accounts. A bank8750 and separate manual ASSET Long.MAX_VALUE are valid per-account states if balanced against separate valid equity accounts, while combined current wealth exceeds Long. Native individual values must be retained."
+    }
+  ],
+  "productionCallers": {
+    "currentValuation": [
+      {
+        "source": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+        "lines": [
+          43
+        ],
+        "role": "Shared synchronous currentValuation definition; uses all ASSET/LIABILITY rows, including archived rows, and latestFx."
+      },
+      {
+        "source": "app/src/main/java/com/saldovault/app/Ui.kt",
+        "lines": [
+          331,
+          335
+        ],
+        "role": "AccountsPage computes currentValuation directly before rendering. No local arithmetic catch."
+      },
+      {
+        "source": "app/src/main/java/com/saldovault/app/Ui.kt",
+        "lines": [
+          437,
+          441
+        ],
+        "role": "TransactionPage period=total computes currentValuation directly. No local arithmetic catch."
+      }
+    ],
+    "directFxConvert": [
+      {
+        "source": "app/src/main/java/com/saldovault/app/Ui.kt",
+        "lines": [
+          342,
+          347
+        ],
+        "role": "Every foreign user account row computes approximate main-currency value directly. Native row is valid independently of this conversion."
+      }
+    ],
+    "valuatorTotal": [
+      {
+        "source": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+        "lines": [
+          43
+        ],
+        "role": "Current valuation"
+      },
+      {
+        "source": "core/src/main/kotlin/com/saldovault/core/BalanceHistory.kt",
+        "lines": [
+          24
+        ],
+        "role": "Per-day historical wealth valuation after native account range checks"
+      }
+    ],
+    "minorUnitSum": [
+      {
+        "source": "core/src/main/kotlin/com/saldovault/core/Money.kt",
+        "lines": [
+          48,
+          49,
+          60,
+          68
+        ],
+        "role": "FxSnapshot.convert and Valuator.total"
+      },
+      {
+        "source": "core/src/main/kotlin/com/saldovault/core/Reports.kt",
+        "lines": [
+          21,
+          28
+        ],
+        "role": "FinancialReports.total, historical INCOME/EXPENSE amounts"
+      }
+    ],
+    "balanceHistory": [
+      {
+        "source": "app/src/main/java/com/saldovault/app/BalanceHistorySection.kt",
+        "lines": [
+          23,
+          24
+        ],
+        "role": "Only production BalanceHistory.daily consumer, launched by produceState/withContext."
+      },
+      {
+        "source": "app/src/main/java/com/saldovault/app/ReportsPage.kt",
+        "lines": [
+          31,
+          33,
+          40,
+          56,
+          57
+        ],
+        "role": "Statistics report selector validates scope then directly invokes BalanceHistorySection; no enclosing query failure handling."
+      }
+    ],
+    "financialReportsTotal": [
+      {
+        "source": "app/src/main/java/com/saldovault/app/Ui.kt",
+        "lines": [
+          360,
+          362,
+          376,
+          404,
+          439,
+          471,
+          503,
+          509
+        ],
+        "role": "report helper, TransactionPage income/expense/net, monthly StatisticsPage, and Total current wealth. Flow and current wealth have distinct arithmetic paths."
+      },
+      {
+        "source": "app/src/main/java/com/saldovault/app/ReportsPage.kt",
+        "lines": [
+          61,
+          62,
+          65,
+          74,
+          75,
+          95,
+          106,
+          115
+        ],
+        "role": "Synchronous spending summary, net, category and monthly queries. No general report calculation catch; print consumes these already-computed results."
+      },
+      {
+        "source": "app/src/main/java/com/saldovault/app/BudgetDetails.kt",
+        "lines": [
+          90,
+          98,
+          119,
+          125
+        ],
+        "role": "Async budget query uses keyed Result loading/success/failure with cancellation rethrow and retry."
+      },
+      {
+        "source": "app/src/main/java/com/saldovault/app/integration/BudgetPlans.kt",
+        "lines": [
+          21
+        ],
+        "role": "BudgetCalendar periods callback invokes FinancialReports.total."
+      },
+      {
+        "source": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "lines": [
+          246,
+          260
+        ],
+        "role": "PlansPage catches BudgetPlans.periods result and displays unavailable notice rather than its fallback amount on failure."
+      }
+    ],
+    "parentRoutes": [
+      {
+        "source": "app/src/main/java/com/saldovault/app/Ui.kt",
+        "lines": [
+          133,
+          138,
+          157,
+          170,
+          190,
+          192
+        ],
+        "role": "VaultUi route and parentRoute own navigation, AccountsPage, ReportsPage and account detail. No calculation exception boundary surrounds page rendering. Preserve rates/back and account-row navigation during unavailable total presentation."
+      },
+      {
+        "source": "app/src/main/java/com/saldovault/app/VaultModel.kt",
+        "lines": [
+          31,
+          33
+        ],
+        "role": "execute catches command exceptions only. Compose page calculations and BalanceHistorySection producer do not execute inside it."
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "RANGE-01",
+      "priority": "P1",
+      "requiredForWealth01": true,
+      "problem": "A supported manual holding can make Accounts and Records Total crash during composition.",
+      "trigger": "Valid bank8750 minor EGP plus managed manual asset9223372036854775807 minor EGP, with each account and equity balance individually valid.",
+      "expected": "Both exact native balances and account/manual-asset navigation remain available. Combined total is explicitly unavailable because it exceeds the supported calculation range.",
+      "locations": [
+        "Ui.kt:331",
+        "Ui.kt:439",
+        "VaultRepository.kt:43"
+      ]
+    },
+    {
+      "id": "RANGE-02",
+      "priority": "P1",
+      "requiredForWealth01": true,
+      "problem": "Checking combined wealth only when a ManualAssets command is accepted cannot protect future state.",
+      "trigger": "A later valid quote, main-currency change, existing imported/restored state, or other account update can make current total or single-row conversion exceed Long without changing the manual event.",
+      "evidence": "saveFx validates quote chronology/identity and retains revised snapshots without a combined account valuation check (VaultRepository.kt178-191).",
+      "expected": "Presentation handles derived overflow on every current state and quote. Do not reject otherwise valid asset history, a valid FX observation or backup solely because a combined converted display is out of range."
+    },
+    {
+      "id": "RANGE-03",
+      "priority": "P1",
+      "requiredForWealth01": true,
+      "problem": "Balance history has no async error outcome and its state is not recreated for a new query key.",
+      "trigger": "BalanceHistory.daily throws for per-day native range excess or aggregate/converted excess (BalanceHistory.kt24). produceState withContext has no catch (BalanceHistorySection.kt23-25).",
+      "impact": "Failure can escape the effect rather than becoming a usable unavailable surface. The previous points value is also retained across produceState key changes, allowing an old chart to remain while a new query runs or fails; null-only loading does not cover this.",
+      "expected": "Key the result producer by actual scope/state/rates/currency/zone (and retry where offered), start each query in loading, preserve coroutine cancellation, publish failure, and keep selectors/navigation available. Never reuse a stale chart or convert query failure into an empty/zero series."
+    },
+    {
+      "id": "RANGE-04",
+      "priority": "P2",
+      "requiredForWealth01": false,
+      "problem": "Cashflow report queries also have separate pre-existing range boundaries.",
+      "evidence": "FinancialReports.total can fail in Math.negateExact or MinorUnitSum.rounded. ReportsPage and Ui report helper run synchronously; net subtractExact can separately fail. ReportsPage category sumOf<Long> can wrap, while legacy StatisticsPage uses addExact. BudgetDetails alone already has async Result failure handling.",
+      "scopeDecision": "Do not claim all reporting is now safe by guarding currentValuation/history. Correct WEALTH01 recognition/estimate EQ and disposal TRANSFER journals add no INCOME/EXPENSE postings, so they do not create a new cashflow total path. Keep these findings recorded; change additional report boundaries only if implementation actually touches/reaches them or wider report hardening is explicitly included."
+    }
+  ],
+  "minimumCompleteSolution": [
+    "Retain Money, Valuation, Valuator.total, FxSnapshot.convert, ledger final account guard and BalanceHistory.daily exact/throw contracts. No new dependency, schema, generic money-result framework or persistent derived total.",
+    "At Ui AccountsPage331 and TransactionPage Total439, evaluate plain currentValuation data in a narrow try/catch ArithmeticException before composable rendering. Represent out-of-range separately from a successful Valuation, show localized unavailable/range text and omit the fake numeric total. Keep existing missing-rate partial behavior and ordinary native balances intact.",
+    "Independently guard each foreign account row's FxSnapshot.convert at Ui347 using the same narrow calculation-only arithmetic boundary. If only an approximate conversion is out of range, retain exact native amount and usable row, and show a concise unavailable approximation label. Do not drop the row or recompute the aggregate by summing individually narrowed conversions.",
+    "For BalanceHistorySection, reuse the concrete BudgetDetails90-124 pattern: keyed produceState<Result<List<BalancePoint>>?> with fresh loading state, try/withContext, CancellationException rethrow, explicit failure result and retry/current selectors. Classify ArithmeticException as range unavailable, and other recoverable query Exception as generic unavailable if following the existing query pattern. Do not put composable calls inside try/catch, swallow cancellation, or return emptyList/zero on failure.",
+    "Apply existing EN/AR and amount-privacy presentation rules to the new notices. Historical missing-rate gaps remain distinct from entire query failure. Preserve source route, parent-route/back, rates navigation and native account/manual-asset detail entry points.",
+    "Retain per-command manual-asset nonnegative values, exact delta/reversal arithmetic and per-account final ledger range checks inside atomic writes. These protect stored financial correctness; UI range handling does not relax them."
+  ],
+  "proposedTests": [
+    {
+      "id": "T1-native-aggregate-ui",
+      "kind": "WEALTH01 persisted fixture plus actual Compose journey",
+      "vector": "Bank8750 minor EGP, managed assetLong.MAX_VALUE minor EGP, distinct opening and valuation equity accounts; all journals balance and all per-account final balances are valid.",
+      "assertions": "Asset command/reopen/backup retain exact values; Accounts and Records Total remain alive, show range-unavailable combined total with no0/clamp, preserve native8750 andLong.MAX_VALUE formatting and asset row action. Cashflow INCOME/EXPENSE totals are unchanged by the valuation EQ postings. Lower estimate resolves total, undo/retry semantics remain domain-owned.",
+      "notes": "Use an isolated UUID-owned encrypted database and existing retained-fixture/native custody rules; do not mutate this audit's original wallet."
+    },
+    {
+      "id": "T2-rate-change-aggregate",
+      "kind": "Current-state/rate recomposition",
+      "vector": "Main EGP; bank8750; EUR asset4611686018427387903 minor. Old perUsd USD1/EUR1/EGP1 gives valid total4611686018427396653. Later valid perUsd EGP2/EUR1 gives individual approximation9223372036854775806 (fits), but combined9223372036854784556 does not.",
+      "assertions": "Valid later quote persists; native account balance and journal facts unchanged; total becomes unavailable, row approximation remains exact; switching to EUR or restoring a fitting rate recovers. This rejects an implementation that only guards creation or the individual conversion."
+    },
+    {
+      "id": "T3-rate-change-single-conversion-and-cancellation",
+      "kind": "Exact core contract and Accounts UI",
+      "vector": "EUR asset4611686018427387904 minor with perUsd EGP2/EUR1 converts to9223372036854775808, outside Long. An equal negative EUR liability yields aggregate0 when evaluated together.",
+      "assertions": "Single convert throws ArithmeticException; aggregate with exact opposite liability returns0 rather than failing on an intermediate conversion; Accounts still shows both exact native balances and marks only unavailable individual approximations. Existing half-even contract remains unchanged."
+    },
+    {
+      "id": "T4-history-aggregate-failure-and-recovery",
+      "kind": "History query state and Statistics route",
+      "vector": "History covers dayA in range and dayB with bank8750 plus assetLong.MAX_VALUE. Query all accounts EGP fails; selected manual account native EGP is representable.",
+      "assertions": "Failure ends loading and shows unavailable without stale dayA chart or0 series; account/currency/date selectors and Back remain usable. Selecting only the native asset recovers exactLong.MAX_VALUE point; returning to all accounts fails safely. Missing-rate gaps use their existing label, not range unavailable."
+    },
+    {
+      "id": "T5-history-scope-cancellation",
+      "kind": "Async lifecycle regression",
+      "vector": "Delay one history query, change scope/currency/quote, then let old work settle or cancel it.",
+      "assertions": "New scope starts with its own loading state; old result/failure cannot populate it; cancellation is rethrown rather than shown as an unavailable error. Leaving Statistics and returning retains correct parent-route behavior."
+    },
+    {
+      "id": "T6-boundary-controls-and-presentation",
+      "kind": "Focused source/API and native surface checks",
+      "vector": "A total exactlyLong.MAX_VALUE is valid; one extra minor exceeds it; negative aggregate belowLong.MIN_VALUE also unavailable. Keep existing missing-rate partial totals, exact rounding and individualLong.MIN/MAX formatter controls.",
+      "assertions": "Only arithmetic/range outcomes are classified as range unavailable at current valuation boundaries; no blanket conversion of unrelated errors into zero. New notices readable in EN/AR, both themes and enlarged text, with existing amount privacy and accessibility behavior. Actual device checks are future work, not proved by this audit."
+    }
+  ],
+  "existingTestsToReuseWithoutDuplicating": [
+    {
+      "source": "core/src/test/kotlin/com/saldovault/core/FinanceTest.kt",
+      "lines": [
+        14,
+        18,
+        64,
+        99
+      ],
+      "coverage": "Money overflow, missing rates, half-even/final rounding, exact fractions, negative ties and native aggregate overflow/cancellation already asserted in source; not executed in audit."
+    },
+    {
+      "source": "core/src/test/kotlin/com/saldovault/core/PersonalFinanceTest.kt",
+      "lines": [
+        23,
+        40
+      ],
+      "coverage": "History native opening/liability and missing-rate controls, Long.MIN_VALUE and per-account history overflow source coverage; not aggregate-valid-account UI failure."
+    },
+    {
+      "source": "app/src/test/java/com/saldovault/app/MoneyPresentationTest.kt",
+      "lines": [
+        9,
+        35
+      ],
+      "coverage": "Exact Long.MIN/MAX formatting, BigInteger debt magnitude and bidi isolation source coverage."
+    },
+    {
+      "source": "app/src/androidTest/java/com/saldovault/app/FxRatesUiPhase.kt",
+      "lines": [
+        131,
+        172
+      ],
+      "coverage": "Existing missing-rate history and four-mode/native row controls offer patterns; they do not establish overflow handling."
+    }
+  ],
+  "verification": {
+    "performed": [
+      "Read named source/spec/instruction files",
+      "Scoped rg of all production callers in app/src/main and core/src/main",
+      "Reviewed existing source tests without execution",
+      "SHA-256 and byte length recorded for every cited file",
+      "Evidence JSON parsed and all source digests rechecked at publication"
+    ],
+    "notPerformed": [
+      "Implementation",
+      "Test execution",
+      "Gradle or build",
+      "Android/ADB/emulator/SDK/native calls",
+      "Process control",
+      "Git reads or mutations",
+      "Full production-source303/APK305 custody revalidation",
+      "Production or native acceptance"
+    ],
+    "limitations": [
+      "Source reasoning establishes exact throw paths; actual crash or failure-surface behavior was not reproduced at runtime.",
+      "Parent-reported abbreviated HEAD is provenance context only; source hashes are this audit's verified binding.",
+      "The proposed tests are requirements, not passing evidence."
+    ]
+  },
+  "publishedAtUtc": "2026-10-29T21:46:45.8129873Z",
+  "sourceManifest": [
+    {
+      "path": "AGENTS.md",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\AGENTS.md",
+      "bytes": 1698,
+      "sha256": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-10-29-wealth01-manual-valuations-design.md",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\superpowers\\specs\\2026-10-29-wealth01-manual-valuations-design.md",
+      "bytes": 10961,
+      "sha256": "695fc40323f305a26e689ebd00ad77e4286aeff71704963ebc44b19c61b526f9"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Money.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\core\\src\\main\\kotlin\\com\\saldovault\\core\\Money.kt",
+      "bytes": 4393,
+      "sha256": "0354638a865125b44bdf06aec35617fa510e5c41f5f7c2599e8d1a8b1fdddce0"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\core\\src\\main\\kotlin\\com\\saldovault\\core\\Ledger.kt",
+      "bytes": 7113,
+      "sha256": "de2ea4d701112f87f4a398800e0d4bf8dd336ab7231be64ba7612f7517cc5ae8"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/BalanceHistory.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\core\\src\\main\\kotlin\\com\\saldovault\\core\\BalanceHistory.kt",
+      "bytes": 2112,
+      "sha256": "f57b3f1113a2c603050d54ececb462ee0bd651cd171c3f53aa21cf0b50a293ef"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Reports.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\core\\src\\main\\kotlin\\com\\saldovault\\core\\Reports.kt",
+      "bytes": 2295,
+      "sha256": "ed868ba87eceac257139e175947f3335748f997741bb9ed0779860d6104feac3"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultRepository.kt",
+      "bytes": 25750,
+      "sha256": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Ui.kt",
+      "bytes": 58231,
+      "sha256": "491d9e157c3aaa714b1434503c702700b6bb79b7caaea9528d299d537a36e761"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/BalanceHistorySection.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\BalanceHistorySection.kt",
+      "bytes": 3909,
+      "sha256": "76b8d3d7a8ab0fedaa505ea6087e77ceda51862b50607ad5a421cea6a75bab3c"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/ReportsPage.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\ReportsPage.kt",
+      "bytes": 13541,
+      "sha256": "a524064efa024e90bd5dfc483ebc313c4de2931799bfc48dd70848ab60398421"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/BudgetDetails.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\BudgetDetails.kt",
+      "bytes": 19795,
+      "sha256": "be92fcbdda8a59bf7bdbfe548ae1d105132e41c5df9fdebc770a3d485032da36"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Editors.kt",
+      "bytes": 46258,
+      "sha256": "2500abeea5f529547035d47dd34c5de69b53b9922a47363caf47953ce6334ffc"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/AmountPrivacy.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\AmountPrivacy.kt",
+      "bytes": 1255,
+      "sha256": "c94f0809fb976b3bfd570529cf0101f8dd7cd1fcf421ed6789b86ba068edba66"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/VaultModel.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\VaultModel.kt",
+      "bytes": 3662,
+      "sha256": "80d91f4f332cc7c8b1b68711f63f8b93f441d0b0bf725d9e5be572eee7eecbd1"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\GoogleAuthorizationError.kt",
+      "bytes": 16331,
+      "sha256": "b0ddba3a73e03b050910e72724160e63706cf46aefdda8633d1b7dbbf6651ecb"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/FinanceTest.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\core\\src\\test\\kotlin\\com\\saldovault\\core\\FinanceTest.kt",
+      "bytes": 14333,
+      "sha256": "5cfadcce451f8c6d1bd9ad63547c8bc07ee8ab284d3f5ef6468263a5d1d689e9"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/PersonalFinanceTest.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\core\\src\\test\\kotlin\\com\\saldovault\\core\\PersonalFinanceTest.kt",
+      "bytes": 3725,
+      "sha256": "3eee0858ff6d77c4abfeb666a2061106ae8b173c8e60fabfc1d8e77bb1814f6e"
+    },
+    {
+      "path": "app/src/test/java/com/saldovault/app/MoneyPresentationTest.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\test\\java\\com\\saldovault\\app\\MoneyPresentationTest.kt",
+      "bytes": 2282,
+      "sha256": "af692a4b5494547c6c7ce91d067f855b75d324afc8da810d222cc6ba2d6d4551"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/FxRatesUiPhase.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\FxRatesUiPhase.kt",
+      "bytes": 12208,
+      "sha256": "fa889644a6d7be5d6e331160ace380cc08a52905d606799ad2e8973acfbc05e9"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/BudgetPlans.kt",
+      "absolutePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\integration\\BudgetPlans.kt",
+      "bytes": 1844,
+      "sha256": "e3f4823f3e21ec16c6c3390c8945c2ee0fd57c96c58d06d8161cbf63499fb83f"
+    }
+  ]
+}

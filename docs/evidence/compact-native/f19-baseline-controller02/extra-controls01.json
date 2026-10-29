@@ -1,0 +1,45 @@
+{
+  "status": "pass",
+  "controllerSha256": "70a7f4c3bede7546b82b961a6d9d4f78e1e920be84a65d480cfc386d9b2b8501",
+  "negativeChecks": [
+    {
+      "name": "missing-row",
+      "failure": "AssertionError(('Current More groups/rows differ', ['Capture', 'Voice diary', 'Review inbox', 'Read-only bank messages', 'Plan & organize', 'Recurring expenses', 'Categories & icons', 'Budgets', 'Savings goals', 'Manage', 'Currencies & rates', 'Backup & restore', 'Corrections & history']))",
+      "intendedBytesChanged": true
+    },
+    {
+      "name": "duplicate-row",
+      "failure": "AssertionError(('Current More groups/rows differ', ['Capture', 'Voice diary', 'Review inbox', 'Read-only bank messages', 'Plan & organize', 'Recurring expenses', 'Categories & icons', 'Budgets', 'Savings goals', 'Manage', 'Currencies & rates', 'Backup & restore', 'Corrections & history', 'Settings', 'Settings']))",
+      "intendedBytesChanged": true
+    },
+    {
+      "name": "row-order",
+      "failure": "AssertionError(('Current More groups/rows differ', ['Voice diary', 'Review inbox', 'Read-only bank messages', 'Plan & organize', 'Recurring expenses', 'Categories & icons', 'Budgets', 'Savings goals', 'Manage', 'Currencies & rates', 'Backup & restore', 'Corrections & history', 'Settings', 'Capture']))",
+      "intendedBytesChanged": true
+    },
+    {
+      "name": "foreign-content",
+      "failure": "AssertionError('Foreign or disabled More content')",
+      "intendedBytesChanged": true
+    },
+    {
+      "name": "Manual valuations",
+      "failure": "AssertionError('Unexpected F19 destination')",
+      "intendedBytesChanged": true
+    },
+    {
+      "name": "Reimbursements",
+      "failure": "AssertionError('Unexpected F19 destination')",
+      "intendedBytesChanged": true
+    },
+    {
+      "name": "Reusable plans",
+      "failure": "AssertionError('Unexpected F19 destination')",
+      "intendedBytesChanged": true
+    }
+  ],
+  "importAndHelpExternalCalls": 0,
+  "helpExitCode": 0,
+  "syntheticMoreFixture": true,
+  "nativeAcceptance": false
+}

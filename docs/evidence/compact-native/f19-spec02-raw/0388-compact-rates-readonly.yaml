@@ -1,0 +1,26 @@
+appId: com.saldovault.app
+name: Original wallet Rates route and currency cancellation
+---
+# The owned OS launcher must first open Accounts; do not reset launch permissions.
+- assertVisible: Compact bank
+- assertVisible: '.*87\.5 EGP.*'
+- tapOn: Accounts
+- assertVisible: Compact bank
+- assertVisible: '.*87\.5 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/accounts-before
+- tapOn: Rates
+- assertVisible: Main currency
+- assertVisible: No rate snapshot yet. Native balances are available; combined foreign totals remain incomplete.
+- takeScreenshot: ${ARTIFACT_DIR}/rates-empty
+- tapOn: Main currency
+- assertVisible: EGP
+- assertVisible: EUR
+- assertVisible: USD
+- takeScreenshot: ${ARTIFACT_DIR}/currency-before-close
+- tapOn: Close
+- assertNotVisible: Close
+- assertVisible: Main currency
+- back
+- assertVisible: Compact bank
+- assertVisible: '.*87\.5 EGP.*'
+- takeScreenshot: ${ARTIFACT_DIR}/accounts-return

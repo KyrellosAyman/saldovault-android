@@ -1,0 +1,64 @@
+import sys
+if sys.flags.optimize: raise SystemExit('Normal Python required')
+from pathlib import Path
+from datetime import datetime, timezone
+from copy import deepcopy
+from unittest.mock import patch
+import json, re, hashlib, subprocess, runpy, io, os
+from contextlib import redirect_stdout
+root=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ev=root/'docs/evidence/compact-native';html=root/'features_progress.html'
+raw=html.read_bytes();sha=lambda b:hashlib.sha256(b).hexdigest()
+assert sha(raw)=='5d088ee52d7c7153a3b569773bd9b1a0ad251bc2493e2b6ccf5b377d7a18b1f2'
+pattern=rb'(<script type="application/json" id="feature-data">)(.*?)(</script>)'
+m=re.search(pattern,raw,re.S);assert m
+before=json.loads(m[2]);data=deepcopy(before)
+ticket=next(t for f in data['features'] for t in f['tickets'] if t['id']=='WEALTH-01')
+old=deepcopy(ticket)
+entry='WEALTH-01 baseline checkpoint06: SPEC04 passes the raw-byte, current UID and native ancestor contracts, but fresh QUALITY04 reproduces an initial-wait interruption custody gap. A synthetic pending tap client was untracked, permitting a final wallet read and same-value font restoration with a falsely verified cleanup report. No passing baseline packet or real SDK call occurred. The immutable failed04 report and complete counterexample are preserved. Baseline05 will register UI and wallet clients immediately after launch, before their first wait, and test pending or unknown completion across initial wait errors. Fresh SPEC and QUALITY plus actual More capture remain required. The recurring-bills owner has merged PR8 at main8ae2acf; its shared changes will be reconciled after this BUILD12 baseline and before wealth implementation. The remaining authorized design passes, wealth domain/editor work and the external real-user study gate remain open.'
+data['updatedAt']=datetime.now(timezone.utc).isoformat()
+data['working']='Development27 WEALTH-01 baseline interrupted-client custody'
+data['current'].insert(0,entry)
+refs=['docs/evidence/compact-native/f19-baseline-spec04.json', 'docs/evidence/compact-native/f19-spec04-raw/path-map.json', 'docs/evidence/compact-native/f19-baseline-quality04.json', 'docs/evidence/compact-native/f19-quality04-raw/path-map.json']
+for ref in refs: assert (root/ref).is_file()
+for ref in refs:
+    if ref not in ticket['evidence']:ticket['evidence'].append(ref)
+for step in ticket['steps'][:1]:
+    for ref in refs:
+        if ref not in step['evidence']:step['evidence'].append(ref)
+assert ticket['status']=='active' and [s['status'] for s in ticket['steps']]==['active','queued','queued']
+other=lambda d:[t for f in d['features'] for t in f['tickets'] if t['id']!='WEALTH-01']
+assert other(before)==other(data) and len(other(data))==154
+candidate=raw[:m.start(2)]+('\n'+json.dumps(data,ensure_ascii=False,indent=2)+'\n').encode()+raw[m.end(2):]
+n=re.search(pattern,candidate,re.S)
+assert candidate[:n.start(2)]==raw[:m.start(2)] and candidate[n.end(2):]==raw[m.end(2):]
+assert b'\r\r\n' not in candidate
+namespace=runpy.run_path(str(root/'scripts/check_feature_progress.py'))
+original_read=Path.read_text
+def validate(content):
+    out=io.StringIO()
+    def read(path,*args,**kwargs):
+        return content.decode('utf-8') if path==html else original_read(path,*args,**kwargs)
+    with patch.object(Path,'read_text',read),redirect_stdout(out):namespace['check']()
+    js=(root/'scripts/check_feature_progress.mjs').read_text(encoding='utf-8')
+    js=js.replace("readFileSync(new URL('../features_progress.html', import.meta.url), 'utf8')",json.dumps(content.decode('utf-8')))
+    result=subprocess.run(['node','--input-type=module'],input=js.encode(),capture_output=True,check=True,timeout=40,cwd=root)
+    return {'python':out.getvalue(),'node':result.stdout.decode()}
+checks={'before':validate(raw),'candidate':validate(candidate)}
+receipt={'atUtc':data['updatedAt'],'state':'validated_before_atomic_write','beforeHtmlSha256':sha(raw),'candidateHtmlSha256':sha(candidate),
+ 'before':{k:before[k] for k in ['updatedAt','working','current']},'beforeTicket':old,'newCurrentEntry':entry,
+ 'other154TicketObjectsExact':True,'outerHtmlBytesPreserved':True,'stepStatesUnchanged':True,'addedReferences':refs,'validation':checks}
+def exclusive(path,bytes_):
+    with path.open('xb') as f:f.write(bytes_);f.flush();os.fsync(f.fileno())
+    assert path.read_bytes()==bytes_
+exclusive(ev/'f19-tracker-guard06-before.html',raw)
+receiptpath=ev/'f19-tracker-guard06.json'
+exclusive(receiptpath,(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n').encode())
+temporary=html.with_name('features_progress.f19-guard06.tmp')
+exclusive(temporary,candidate)
+assert html.read_bytes()==raw
+os.replace(temporary,html);assert html.read_bytes()==candidate
+after=validate(html.read_bytes())
+completion={'afterHtmlSha256':sha(html.read_bytes()),'atomicReplace':True,'exactSavedReadback':True,'validationAfter':after}
+exclusive(ev/'f19-tracker-guard06-readback.json',(json.dumps(completion,indent=2)+'\n').encode())
+print(json.dumps({'tracker':'updated','htmlSha256':sha(candidate),'otherTicketsPreserved':154,'validators':'both pass'}))

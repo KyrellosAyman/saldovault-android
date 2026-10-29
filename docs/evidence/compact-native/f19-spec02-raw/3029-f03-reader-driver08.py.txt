@@ -1,0 +1,95 @@
+from pathlib import Path
+import subprocess,json,hashlib,time,datetime,shlex,sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+root=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation');ev=root/'docs/evidence/compact-native'
+prefix=[r'C:\Users\User\AppData\Local\Android\Sdk\platform-tools\adb.exe','-P','5071','-s','127.0.0.1:18711']
+keys=['enabled_accessibility_services','accessibility_enabled','touch_exploration_enabled','accessibility_shortcut_target_service']
+def adb(*args):return subprocess.check_output(prefix+list(args),timeout=35).decode('utf-8').strip()
+def identity():assert adb('shell','getprop','ro.boot.qemu.avd_name')=='SaldoVault_CompactEntry_API36'
+def rows():
+    values=dict(line.split('=',1)for line in adb('shell','settings','list','secure').splitlines()if '='in line)
+    return {key:{'exists':key in values,'value':values.get(key)}for key in keys}
+def store(name,data):
+    p=ev/name;assert not p.exists();p.write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8')
+def transport(uid):
+    deadline=time.monotonic()+30
+    while time.monotonic()<deadline:
+        try:
+            identity()
+            if adb('shell','id').startswith('uid='+uid+'('):return
+        except (subprocess.SubprocessError,AssertionError):
+            subprocess.run(prefix[:3]+['connect','127.0.0.1:18711'],capture_output=True,timeout=10)
+        time.sleep(.3)
+    raise RuntimeError('Owned ADB transport/UID did not settle')
+identity();before={'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'secureRows':rows(),'fontScale':adb('shell','settings','get','system','font_scale'),'uid':adb('shell','id')}
+assert before['fontScale']=='1.0'and before['uid'].startswith('uid=2000(')
+store('f03-reader-before08.json',before)
+pins=json.loads((ev/'f03-integration-pins08.json').read_text(encoding='utf-8'))
+import importlib.util
+helper=Path(__file__).with_name('compact-f03-native03.py')
+assert hashlib.sha256(helper.read_bytes()).hexdigest()=='47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6'
+helper_spec=importlib.util.spec_from_file_location('compact_reader_guard08',helper)
+native=importlib.util.module_from_spec(helper_spec);helper_spec.loader.exec_module(native)
+native.bindings(pins);original_environment=native.snapshot()
+native.wallet('f03-reader-before08')
+original_wallet=(ev/'f03-reader-before08-wallet.json').read_bytes()
+assert original_wallet==(ev/'f03-gui-before07-wallet.json').read_bytes()
+primary=None;cleanup=[];attempted=False
+try:
+    identity();attempted=True;root_output=adb('root');transport('0')
+    assert adb('shell','cat','/sys/class/input/event13/device/name')=='qwerty2'
+    package=adb('shell','dumpsys','package','com.google.android.marvin.talkback')
+    assert 'versionCode=60149353'in package
+    store('f03-reader-service08.json',{'root':root_output,'uid':adb('shell','id'),'inputName':'qwerty2','device':'/dev/input/event13','serviceVersionCode':60149353,'sourceBinding':'f03-integration-pins08.json'})
+    service='com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService'
+    for key,value in [('enabled_accessibility_services',service),('accessibility_enabled','1'),('touch_exploration_enabled','1')]:
+        identity();adb('shell','settings','put','secure',key,value)
+    assert adb('shell','settings','get','secure','enabled_accessibility_services')==service
+    for phase,name in [('compact','capture'),('compact-privacy','privacy')]:
+        for font,suffix in [('1.0','normal'),('2.0','large')]:
+            identity()
+            for r in pins['files']:assert hashlib.sha256((root/r['path']).read_bytes()).hexdigest()==r['sha256'],r['path']
+            for package,artifact in [('com.saldovault.app','app/build/outputs/apk/debug/app-x86_64-debug.apk'),('com.saldovault.app.test','app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk')]:
+                path=adb('shell','pm','path',package);assert path.startswith('package:/data/app/')and path.endswith('/base.apk')
+                assert adb('shell','sha256sum',path[8:]).split()[0]==hashlib.sha256((root/artifact).read_bytes()).hexdigest()
+            adb('shell','settings','put','system','font_scale',font)
+            assert adb('shell','settings','get','system','font_scale')==font
+            out=ev/('reader-f03-'+name+'08-'+suffix);assert not out.exists()
+            print('Starting actual reader',phase,suffix,flush=True)
+            result=subprocess.run([sys.executable,'scripts/run_talkback_qa.py','--serial','127.0.0.1:18711','--avd','SaldoVault_CompactEntry_API36','--adb-server-port','5071','--device','/dev/input/event13','--phase',phase,'--output-dir',str(out)],cwd=root)
+            assert result.returncode==0,('Reader failed',suffix,result.returncode)
+            print('Actual reader completed',phase,suffix,flush=True)
+except BaseException as error:
+    primary=repr(error)
+    raise
+finally:
+    def attempt(label,action):
+        try:action()
+        except BaseException as error:cleanup.append({'action':label,'failure':repr(error)})
+    for key,row in before['secureRows'].items():
+        def restore(k=key,r=row):
+            identity()
+            if r['exists']:adb('shell','settings put secure '+k+' '+shlex.quote(r['value']))
+            else:adb('shell','settings','delete','secure',k)
+        attempt('restore '+key,restore)
+    attempt('restore font',lambda:adb('shell','settings','put','system','font_scale',before['fontScale']))
+    actual_rows=None
+    try:actual_rows=rows()
+    except BaseException as error:cleanup.append({'action':'read secure rows','failure':repr(error)})
+    if attempted:
+        attempt('owned unroot',lambda:(identity(),adb('unroot')))
+        attempt('settle shell UID',lambda:transport('2000'))
+    after={}
+    try:after={'secureRows':rows(),'fontScale':adb('shell','settings','get','system','font_scale'),'uid':adb('shell','id')}
+    except BaseException as error:cleanup.append({'action':'postflight','failure':repr(error)})
+    match=after.get('secureRows')==before['secureRows']and after.get('fontScale')==before['fontScale']and after.get('uid')==before['uid']
+    wallet_exact=False;environment_exact=False
+    if match:
+        attempt('full raw wallet after reader',lambda:native.wallet('f03-reader-after08'))
+        try:
+            wallet_exact=(ev/'f03-reader-after08-wallet.json').read_bytes()==original_wallet
+            environment_exact=native.snapshot()==original_environment
+            native.bindings(pins)
+        except BaseException as error:cleanup.append({'action':'independent postflight','failure':repr(error)})
+    store('f03-reader-restored08.json',{'before':before,'after':after,'matchesOriginal':match,'fullEnvironmentExactlyOriginal':environment_exact,'rawWalletBytesExactlyOriginal':wallet_exact,'primaryFailure':primary,'cleanupErrors':cleanup})
+    if primary is None:assert match and not cleanup and wallet_exact and environment_exact,(match,cleanup,wallet_exact,environment_exact)
