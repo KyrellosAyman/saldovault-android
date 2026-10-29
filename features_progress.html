@@ -50,10 +50,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-29T01:28:28+03:00",
+  "updatedAt": "2026-10-29T09:13:11+03:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "F17 budgets: loading correction verified on clean06; BUD-01 persistence and rollover verification active",
-  "currentTicket": "BUD-01",
+  "working": "F17 budgets: persistence and rollover verified; chart labels and matching-entry drill-down active",
+  "currentTicket": "BUD-02",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
     "F03 complete in declared emulator scope: all five tickets verified. Current native2437/7 (60 compact200 views,180 landscape real-IME records), four-mode enlarged actual More232/Rates245,226 fresh JVM,lint0errors21warnings and both-ABI unsigned consumer packaging pass. Exact full wallet/device restored. Earlier all-body/nested/font evidence retains its actual build scope; physical/acoustic/signing/minified runtime and independent release gates stay open. UX-01 returns to the prior main selection.",
@@ -3265,7 +3265,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F17",
       "name": "Budgets and historical rollover",
-      "implementation": "Implemented; intermittent loading finding open",
+      "implementation": "Loading corrected and rollover verified; chart drill-down and native design acceptance in progress",
       "code": "app/src/main/java/com/saldovault/app/BudgetDetails.kt",
       "summary": "Scoped budgets, dated targets, exact historical FX and readable spending/history graphs.",
       "tickets": [
@@ -3315,7 +3315,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "BUD-01",
           "title": "Verify scope, dated target changes and rollover",
-          "status": "active",
+          "status": "verified",
           "accept": [
             "Account/category/month scopes and reset/unused rollover preserve previous months.",
             "Refunds, missing historical rates, zero/negative totals and archive remain exact and visibly qualified."
@@ -3323,28 +3323,55 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "BUD-01.1",
-              "status": "active",
+              "status": "verified",
               "check": "Create category/account/month budgets and change a target effective next period",
-              "evidence": []
+              "evidence": [
+                "docs/F17_BUDGETS.md",
+                "docs/evidence/f17-budgets/persistence-02-summary.json",
+                "docs/evidence/f17-budgets/domain-ui-normal-09-summary.json",
+                "docs/evidence/f17-budgets/domain-ui-large-09-summary.json",
+                "docs/evidence/f17-budgets/originals-domain-ui09-manifest.json"
+              ]
             },
             {
               "id": "BUD-01.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Cross month boundary with reset and unused rollover; verify previous-month history",
-              "evidence": []
+              "evidence": [
+                "docs/F17_BUDGETS.md",
+                "docs/evidence/f17-budgets/persistence-02-summary.json",
+                "docs/evidence/f17-budgets/domain-ui-normal-09-summary.json",
+                "docs/evidence/f17-budgets/domain-ui-large-09-summary.json",
+                "docs/evidence/f17-budgets/originals-domain-ui09-manifest.json"
+              ]
             },
             {
               "id": "BUD-01.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Apply refunds, missing rates and zero/negative spending; reconcile exact totals and archive behavior",
-              "evidence": []
+              "evidence": [
+                "docs/F17_BUDGETS.md",
+                "docs/evidence/f17-budgets/persistence-02-summary.json",
+                "docs/evidence/f17-budgets/domain-ui-normal-09-summary.json",
+                "docs/evidence/f17-budgets/domain-ui-large-09-summary.json",
+                "docs/evidence/f17-budgets/originals-domain-ui09-manifest.json"
+              ]
             }
-          ]
+          ],
+          "scope": "API36 x86_64 clean06 production / test09: encrypted persistence5/5 and normal/200% UI2/2 each in EN/AR dark/light, owned synthetic fixtures restored",
+          "evidence": [
+            "docs/F17_BUDGETS.md",
+            "docs/evidence/f17-budgets/persistence-02-summary.json",
+            "docs/evidence/f17-budgets/domain-ui-normal-09-summary.json",
+            "docs/evidence/f17-budgets/domain-ui-large-09-summary.json",
+            "docs/evidence/f17-budgets/originals-domain-ui09-manifest.json"
+          ],
+          "note": "Exact all/account/category/intersection/month scope totals, dated next-period rule and encrypted reopen pass. Missing FX suppresses complete remaining; refunds, zero/negative values and archived history pass native assertions. Captured 200% Arabic notice and archived totals reviewed; hierarchy/graph refinement continues in BUD-02 and UX-F17. Initial synthetic timestamp and calibrated text-layout test failures remain retained."
         },
         {
           "id": "BUD-02",
           "title": "Verify graph readability and drill-down",
-          "status": "review",
+          "status": "active",
           "accept": [
             "Cumulative actual spending and allowance have readable labels, zero baselines and missing-rate gaps.",
             "Long labels, 200% text and EN/AR colors remain clear; drill-down reconciles with source entries."
@@ -3352,7 +3379,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "BUD-02.1",
-              "status": "queued",
+              "status": "active",
               "check": "Reconcile cumulative spending/allowance points and missing-rate gaps with source records",
               "evidence": []
             },

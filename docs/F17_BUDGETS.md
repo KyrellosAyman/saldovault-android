@@ -42,3 +42,28 @@ in `evidence/f17-budgets/clean-hoist-06-apks.json`. See QA04_BUDGET_LOADING.md f
 the distinction between observed publication failure and inferred framework
 mechanism. Current baseline72 retains two unrelated failures;226 baseline JVM
 cases pass. No final-release claim follows.
+
+## BUD-01
+
+Encrypted persistence02 passes5/5 on clean06 production with test07. It verifies
+all/account/category/intersection/month scopes (1400/1350/1300/1250EGP), unchanged
+25EUR at50 after a newer55 quote, positive unused carry, reset, incomplete carry,
+refunds and zero/negative spending. Next-period targets survive encrypted reopen;
+forbidden scope changes leave the fingerprint unchanged. Archive/restore retains
+all journals and prior periods. The first synthetic newer-rate fixture incorrectly
+reused its timestamp; its rejection is retained and the fixture was corrected.
+
+Normal09 and large09 each pass2/2 native UI methods across EN/AR dark/light.
+Missing conversion shows an explicit partial-history warning and no complete
+remaining value; zero, negative and archived values stay exact. Each method
+restores the full original wallet fingerprint. Test08's RTL geometry failure used
+absolute line-right against a narrow String-text semantics box; test09 reuses
+the calibrated house reconstruction and line-width check, preserving the red.
+Selected originals reviewed include normal09 Arabic dark/light negative totals,
+large09 English dark/light zero totals, large09 Arabic dark/light missing-rate
+notice and archived negative history. These images establish functional scope;
+configuration-first hierarchy and missing direct entry drill-down remain open.
+
+See persistence-02-summary.json, domain-ui-{normal,large}-09-summary.json,
+domain-ui-09-test-sha256.txt and originals-domain-ui09-manifest.json under
+evidence/f17-budgets. Production APK identity remains clean-hoist-06-apks.json.
