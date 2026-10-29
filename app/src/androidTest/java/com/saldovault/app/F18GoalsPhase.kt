@@ -218,7 +218,7 @@ class F18GoalsPhase {
                 MaterialTheme(colorScheme=vaultColorScheme(isDark),typography=compactTypography(ar)) {
                     Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background) {
                         key(renderIdentity) { Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                            PlansPage(state,model,"goals",onAdd={error("Presentation probe must not add a goal")},onEdit={error("Presentation probe must not edit a goal")})
+                            PlansPage(state,model,"goals",onAdd={error("Presentation probe must not add a goal")},onEdit={error("Presentation probe must not edit a goal")},onEntry={error("Presentation probe must not open an entry")})
                         } }
                     }
                 }

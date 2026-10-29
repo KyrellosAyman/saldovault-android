@@ -47,7 +47,7 @@ class ExternalActivityStateTest {
         ui.waitUntil(120000){ui.onAllNodesWithText("More").fetchSemanticsNodes().isNotEmpty()}
         ui.onNodeWithText("More").performClick()
         ui.onNodeWithText("Backup & restore").performScrollTo().performClick()
-        ui.onNodeWithText(secretLabel).assertIsDisplayed()
+        ui.onNodeWithText(secretLabel).performScrollTo().assertIsDisplayed()
     }
     @Test fun unlockedExternalReturnPreservesPageAndUnsavedRecoveryInput() {
         openBackup()

@@ -174,7 +174,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                         "audit"->AuditPage(state,model)
                         "review"->ReviewPage(state,model)
                         "bills"->BillsPage(state,model,{editor="recurring"},{selectedId=it;editor="settle"})
-                        "budgets","goals"->PlansPage(state,model,route,{selectedId=null;editor=route},{selectedId=it;editor=route})
+                        "budgets","goals"->PlansPage(state,model,route,{selectedId=null;editor=route},{selectedId=it;editor=route},{selectedId=it;editor="detail"})
                         "rules"->RulesPage(state,model,activity)
                         "backup"->BackupPage(state,model,activity)
                         "voice"->VoicePage(state,model,activity)

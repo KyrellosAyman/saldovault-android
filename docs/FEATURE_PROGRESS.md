@@ -83,6 +83,18 @@ reader14 at both font sizes, with independent reviews and exact wallet/OS
 restoration. See [checkpoint15](evidence/compact-native/f03-statistics-integration-acceptance15.json).
 The real-user study remains an external gate.
 
+Parallel budget checkpoint from incoming main:
+
+29 October2026: all four F17 budgets and historical rollover tickets and11 steps
+are verified in their declared API36 debug emulator scope. Current normal/200% UI,
+140% and compact layouts, encrypted persistence, eight actual TalkBack modes
+(1038 shortcuts), read-only Maestro and the unchanged historical30s oracle pass.
+Original financial rows are exact; the historical replay adds its explicit fixture.
+The register preserves every non-F17 feature from current main and returns UX-01
+to the incoming selection. See [F17 acceptance](F17_BUDGETS.md) and its
+[final evidence packet](evidence/f17-budgets/acceptance-final69.json).
+Physical/acoustic, owner signing and independent release gates remain open.
+
 29 October 2026: UX-01.1–.3 have scoped verification through Statistics
 acceptance53, native inventory54 and shared review55. UX-01.4 is blocked on17
 unverified feature-design owners and the whole-screen matrix. UX-01 stays
@@ -255,3 +267,6 @@ UX-F07 has bounded combined-main acceptance on build52/test53, source e050de6a, 
 
 
 UX-F08 has bounded evidence/duplicate design acceptance. Original source and multi-event excerpt, bounded match explanation, explicit link/separate consent and reversible unlink pass native normal89/89,200%7/7,compact2/2 and landscape2/2 on production20. Real TalkBack passes eight modes with612 actual requests. Integrated22 adds the real four-mode persisted-data journey, enlarged/landscape confirmation, two first-launch cases, bilingual Maestro135/156s, cold-wallet preservation and secure-window checks.51 fresh app JVM cases,155 unchanged core reports and lint0errors15warnings qualify their stated scope. Independent reviews have no actionable P1/P2 findings. Credit timeout and failed controls remain retained. Physical/ARM, acoustic/live services, signing/minified update/recovery and whole-app release remain open; published24 is unchanged. See [F08 scope](UX_F08_EVIDENCE.md) and [acceptance](evidence/ux-f08-evidence/acceptance.json).
+
+
+UX-F17 root integration17 closes the additional merge step on BUILD12: reviewed budget callers and root F03/Statistics/F18 behavior compile together.239 fresh JVM tests and lint0errors/28warnings pass. The guarded API36/x86_64 matrix passes20 native cases across16 invocations: five isolated encrypted-budget tests, six normal/200% copied-goal/history tests and nine full-wallet captures. All nine7165-byte original wallet packets are byte-identical; all305 local/installed bindings, original OS, three positive-main database listings and78 complete inactivity originals verify. Independent source/controller/runtime reviews pass. Historical owner budget UI/reader/Maestro evidence retains its own pinned scope; this combined minimum does not repeat those flows. Unchanged extreme200% history date/amount abutment and per-text scroll captures remain explicit; no whole-row-at-once or final-release claim. Failed04 namespace attempt and separate recovery remain retained. See [integration acceptance17](evidence/compact-native/f17-integration-acceptance17.json).

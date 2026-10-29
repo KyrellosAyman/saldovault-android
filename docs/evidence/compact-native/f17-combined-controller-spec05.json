@@ -1,0 +1,286 @@
+{
+  "recordType": "independent_SPEC05_combined_BUILD12_controller_review",
+  "status": "pass",
+  "reviewer": "fresh independent SPEC05 review",
+  "reviewedAtUTC": "2026-10-29T19:48:27.423481+00:00",
+  "reviewedController": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f17-combined-native05.py",
+    "bytes": 27895,
+    "sha256": "1209751ae4adf90f2a662e92f0060b2a4e4134b8d9cd5b6080e6797752a076d5"
+  },
+  "candidateReceipt": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller05\\receipt.json",
+    "bytes": 8301,
+    "sha256": "8969567ecf9634e5babf967383287f2795cd8e7234e045f091e8e820d02c6de5"
+  },
+  "nativeDispatchApproved": false,
+  "quality05Performed": false,
+  "findings": [],
+  "closedFindings": [
+    {
+      "id": "RUNTIME04-P1-DUPLICATE-AFTER-IDLE",
+      "status": "closed_for_controller05",
+      "proof": "Direct completed inactivity remains label-after-idle; subsequent admission uses label-postcheck-idle. Both complete inactivity proofs and profile admission remain. Actual04 RED reproduces both wallet collisions; actual05 full main passes all real exclusive writers."
+    }
+  ],
+  "verification": {
+    "exactInverse05To04Text": true,
+    "onlyChangedFunctionASTs": [
+      "run",
+      "configure"
+    ],
+    "allOtherFunctionsAndNonFunctionASTIdentical": true,
+    "delta": "Four literal edits: post-admission suffix and matching reservation stage, plus fresh05 host/native UUID namespace. No executable guard or validation removed.",
+    "receiptBoundFilesVerified": [
+      {
+        "version": "01",
+        "receipt": {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller01\\receipt.json",
+          "bytes": 7328,
+          "sha256": "f47805218b6409b4bdc29549d37bef0dfefeff9a4e7792118d63104cd01d6820"
+        },
+        "allReceiptBoundFilesExact": true,
+        "files": 9
+      },
+      {
+        "version": "02",
+        "receipt": {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller02\\receipt.json",
+          "bytes": 7569,
+          "sha256": "ab0b9f935d9c17f2ab8a877b20f560b03d3c724261030d10c9f23d3d827f22b8"
+        },
+        "allReceiptBoundFilesExact": true,
+        "files": 14
+      },
+      {
+        "version": "03",
+        "receipt": {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller03\\receipt.json",
+          "bytes": 8835,
+          "sha256": "4ce0e5f69b5d5e8e79bececc0d90f091fdce0289cd92af929a68b4d13679bd36"
+        },
+        "allReceiptBoundFilesExact": true,
+        "files": 15
+      },
+      {
+        "version": "04",
+        "receipt": {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller04\\receipt.json",
+          "bytes": 8639,
+          "sha256": "4c000722fd5488a63af9830376dfed6bc6ba4dab7793d557050f76bc9f2dc972"
+        },
+        "allReceiptBoundFilesExact": true,
+        "files": 16
+      },
+      {
+        "version": "05",
+        "receipt": {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-combined-controller05\\receipt.json",
+          "bytes": 8301,
+          "sha256": "8969567ecf9634e5babf967383287f2795cd8e7234e045f091e8e820d02c6de5"
+        },
+        "allReceiptBoundFilesExact": true,
+        "files": 18
+      }
+    ],
+    "profileAndHistoricalInputs": [
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-integration-source-pins12.json",
+        "bytes": 53229,
+        "sha256": "0f0025558b7a19667d5d429e287468b366d30336b0a6870093a39abf855276de"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-integration-build12.json",
+        "bytes": 12444,
+        "sha256": "ed02879cbe6afce125346f809fa6365523d593300af04fb6996b7c8c9b19c559"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-integration-pins12.json",
+        "bytes": 52634,
+        "sha256": "9ea93a2b89319c02277d63628ae4ebd1f33f2d76af3b8c1ae793378f345ec837"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-combined-runtime-review04.json",
+        "bytes": 32032,
+        "sha256": "f335e12b7feee64c478d5c5cb67d60cada558906a0549a5dd84fff6710fef2cd"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-combined-root-recovery04.json",
+        "bytes": 2674,
+        "sha256": "d9754ef13d93e7218c470f99be486004c4193bf9ef8e1698299ec4a3f848d002"
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-combined-controller04.py.txt",
+        "bytes": 27887,
+        "sha256": "171db2bfc30bf07fdc32a27c54781109b6c08f447ec3c263774b063b9eac4dac"
+      }
+    ],
+    "allBoundInputsStillExactAfterFreshControls": true,
+    "actualBUILD12PureProfile": {
+      "pinsSha256": "9ea93a2b89319c02277d63628ae4ebd1f33f2d76af3b8c1ae793378f345ec837",
+      "buildReceiptSha256": "ed02879cbe6afce125346f809fa6365523d593300af04fb6996b7c8c9b19c559",
+      "sourcePinsSha256": "0f0025558b7a19667d5d429e287468b366d30336b0a6870093a39abf855276de",
+      "allLocalBindingsMatched": 305,
+      "installedDeviceClaim": false,
+      "deviceCalls": 0
+    },
+    "controls": {
+      "base": 72,
+      "hostCustody": 16,
+      "gracePrimary": 16,
+      "databaseWitness": 22
+    },
+    "freshFullControls": {
+      "exitCode": 0,
+      "status": "pass",
+      "actualHistoricalProducerExportFixtures": 6,
+      "producerCopiedGoalCases": 80,
+      "producerCopiedHistoryCells": 16,
+      "producerPaintRecords": 1032,
+      "producerGlyphs": 21028,
+      "nativeProtocolLfCrLfPositives": 10,
+      "tempReportSha256": "a926ddcac10a728e33e6e081c0a643f6fcb245716a1cca7cae2a477bf0da3baf",
+      "temporaryReportRemovedAfterSummary": true
+    },
+    "actualUnstubbedFullMain": {
+      "functions": [
+        "main",
+        "run",
+        "wallet",
+        "admit",
+        "inactive",
+        "raw_store",
+        "store",
+        "restore",
+        "budget_files",
+        "change_font",
+        "export",
+        "verify_exports",
+        "validate_profile",
+        "bindings"
+      ],
+      "qSnapshotOfflineAndIdentityAlsoActual": true,
+      "externalIOMocksOnly": [
+        "SDK bytes",
+        "Popen successful process",
+        "offline-only settle sleeps"
+      ],
+      "actualExclusiveFiles": 1439,
+      "plannedExclusiveOwners": 1439,
+      "duplicateOwners": 0,
+      "nativeInvocations": 16,
+      "selectedInvocations": 7,
+      "walletInvocationsAndRawPulls": 9,
+      "virtualSdkCalls": 3354,
+      "nativeOriginalNames": 1161,
+      "nativePreflightResources": 15,
+      "timeoutDiagnosticPaths": 48,
+      "timeoutAndSuccessPathsDisjoint": true,
+      "nativeFailurePayloadNames": 12,
+      "allThreeKnownMainDatabaseProbesConsumedEqual": true,
+      "actualFontWrites": [
+        "2.0",
+        "1.0"
+      ],
+      "sameValueRestoreWriteIsNotCountedAsZeroOSWrites": true,
+      "allOutputsInsideTempDir": true,
+      "realDeviceOrProcessCalls": 0,
+      "nativeExecutionClaim": false,
+      "historicalFixturePins": [
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6\\environment-before.json",
+          "bytes": 1960,
+          "sha256": "1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742"
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-ggw-before02.log",
+          "bytes": 771,
+          "sha256": "bc251f5907fad835147e1231b823326ec7112f17ea1dfc8b6f62b6154cf1ed6e"
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\f17-budgets\\persistence66.log",
+          "bytes": 3590,
+          "sha256": "4ef36d87053bc9caf2677b0870bd6fc6dd2cb20faf52b22dda2c59785c877eff"
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-goal-green-normal02.log",
+          "bytes": 793,
+          "sha256": "b1087c357352d1f2905edc44e134dc7eaee89c0410c0a44acfd739be1677d912"
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-res-green-normal02.log",
+          "bytes": 798,
+          "sha256": "f983c68b12b24d51616fddbcb2cfba53c2718017afb9872943def1f8aa6dbffa"
+        },
+        {
+          "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-hist-ext-normal02.log",
+          "bytes": 790,
+          "sha256": "d0595cbc39bbd71b54fb8ca65e87fa9ae0be4eb67853838d1c7a602d43a44d76"
+        }
+      ]
+    },
+    "freshActual04RedReproduction": {
+      "status": "RED_exclusive_namespace_collision_reproduced",
+      "actualOriginal04Functions": true,
+      "realExclusiveFiles": 41,
+      "walletNativeInvocations": 2,
+      "hostWalletPulls": 0,
+      "collisionEvents": [
+        {
+          "path": "f17c04-f5855c35c9e3-w0-after-idle.txt",
+          "mode": "xb",
+          "created": false,
+          "collision": true
+        },
+        {
+          "path": "f17c04-f5855c35c9e3-w8-after-idle.txt",
+          "mode": "xb",
+          "created": false,
+          "collision": true
+        }
+      ],
+      "sameValueFontRestorationWrites": [
+        "1.0"
+      ],
+      "noPassingPacket": true
+    },
+    "helpImport": {
+      "exitCode": 0,
+      "stdoutBytes": 515,
+      "stderrEmpty": true
+    },
+    "optimizedRefusal": {
+      "exitCode": 1,
+      "stdoutEmpty": true,
+      "exactStderr": "QA assertions require normal Python\r\n"
+    },
+    "safetyBoundaries": {
+      "pendingOrUnknownCurrentAndLoadedHelperClientsFenceAllNativeAndFont": true,
+      "completedZeroOrNonzeroRequireFreshCompleteInactivity": true,
+      "sameFirstTimeoutSurvivesUnexpectedGraceFailureThroughActualMain": true,
+      "noExportOrPASSOnTimeout": true,
+      "noKillOrTerminate": true,
+      "mainDatabaseWitnessBeforePrivateCleanupCertification": true,
+      "pathDuplicateSidecarAndUtf8GuardsRetained": true,
+      "allLoadedEvidenceRootAndStoreGlobalsTemporaryFenced": true,
+      "noRealEvidenceDirectorySnapshotUsed": true
+    }
+  },
+  "preserved04Outcome": {
+    "failedRun": "docs/evidence/compact-native/f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6",
+    "status": "failed_controller_namespace_no_selected_matrix_acceptance",
+    "walletNativeMethodsCompleted": 2,
+    "selectedBudgetGoalHistoryDispatched": 0,
+    "sameValueFont1RestorationAttempted": true,
+    "recovery": "Existing two7165-byte full wallet packets were pulled without new native invocations. Recovery remains separate, exact original OS/local and installed bindings historical; no budget-before equality claim.",
+    "matrixAccepted": false
+  },
+  "scope": "Offline independent controller SPEC review only. Fresh QUALITY05 must follow this SPEC before any root native retry.",
+  "limits": [
+    "No app/source/worktree/build/install/Git mutation. Only this report and temporary host-only control outputs written.",
+    "No reviewer SDK, emulator/device, financial replay, selected native, current installed APK, or current OS claim.",
+    "Historical BUILD12 239 JVM/lint and installed binding reports are read-only pinned context, not rerun acceptance.",
+    "BudgetPersistenceTest5 once, ordinary/aggregate/extreme history at fonts1/2, and9wallet guards remain the only intended selected scope; BudgetUiPhase, foreign budget reader, actual reader/pointer/physical-device/release acceptance stay unqualified.",
+    "Old01-04 receipt-bound bytes and failed04 evidence were preserved; a passing offline SPEC does not promote failed04 or establish combined native acceptance."
+  ]
+}

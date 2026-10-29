@@ -1,0 +1,799 @@
+{
+  "recordType": "independent_combined_controller_quality_review",
+  "reviewer": "f17_combined_controller_quality01",
+  "status": "changes_required_before_root_selected_native_admission",
+  "scope": "Fresh independent QUALITY after pinned SPEC01. Read-only source, helpers, completed build outputs and retained evidence. Only temporary offline fixtures and this exclusive review artifact written. No real ADB, device, build, install, source/worktree or Git mutation.",
+  "reviewedLoad": "One root-controlled dispatcher on the single private API36 AVD; no concurrent native driver.",
+  "skills": [
+    "ponytail full",
+    "ponytail-review",
+    "code-review-excellence",
+    "verification-before-completion"
+  ],
+  "controller": {
+    "path": "D:/_Personal_Apps/SaldoVault/artifacts/compact-f17-combined-native01.py",
+    "sha256": "b10012f9d62508f6b852eb96768654e85e13b69db857dfd6c756df4bab9e643a",
+    "bytes": 26361
+  },
+  "boundInputs": [
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/artifacts/f17-combined-controller01/receipt.json",
+      "sha256": "f47805218b6409b4bdc29549d37bef0dfefeff9a4e7792118d63104cd01d6820",
+      "bytes": 7328
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/artifacts/f17-combined-controller-spec01.json",
+      "sha256": "51473949d22ae1336d5c1a6ad0fc2fb2bf58db9dde42d375987bb2ab31802ab6",
+      "bytes": 9341
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/docs/evidence/compact-native/f17-integration-source-pins12.json",
+      "sha256": "0f0025558b7a19667d5d429e287468b366d30336b0a6870093a39abf855276de",
+      "bytes": 53229
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/docs/evidence/compact-native/f17-integration-build12.json",
+      "sha256": "ed02879cbe6afce125346f809fa6365523d593300af04fb6996b7c8c9b19c559",
+      "bytes": 12444
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/docs/evidence/compact-native/f17-integration-pins12.json",
+      "sha256": "9ea93a2b89319c02277d63628ae4ebd1f33f2d76af3b8c1ae793378f345ec837",
+      "bytes": 52634
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/docs/evidence/compact-native/f17-integration-install12.json",
+      "sha256": "c1fded9e0d8cd85d7644127edbcac8e89d71db19ade8ba0f26d4953752c2de2e",
+      "bytes": 907
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/artifacts/f17-combined-controller01/self_controls.py",
+      "sha256": "299a212d2529ea07af5a8c5b98445b870251413662729b20ace558321ba81535",
+      "bytes": 23957
+    }
+  ],
+  "findings": [
+    {
+      "id": "P1-01",
+      "priority": 1,
+      "title": "Fence restoration while a timed-out host client is still unresolved",
+      "file": "D:/_Personal_Apps/SaldoVault/artifacts/compact-f17-combined-native01.py",
+      "start": 395,
+      "end": 415,
+      "relatedLines": [
+        301,
+        305,
+        306,
+        389,
+        395,
+        397,
+        403,
+        407,
+        420,
+        421,
+        463,
+        472
+      ],
+      "whatThisIs": "Selected native calls wait600 seconds, then60 seconds for natural rollback. A second TimeoutExpired leaves the exact Popen in TIMED_OUT without kill or terminate, then main calls restore.",
+      "problem": "restore never checks completion of TIMED_OUT clients. If a fresh complete target dump reports inactive while the timed-out host adb client still has poll()==None, restore can put font_scale, start the final wallet instrumentation and report restorationStatus=verified with empty cleanupErrors. A pending shell/am-instrument request is separate from current target inactivity; this permits new native/OS work before host custody resolves.",
+      "reproduction": "Pure offline fixture: pending Mock Popen pid33333/pollNone retained in TIMED_OUT; known inactive target and expected admitted profile; original font1.0/current2.0. Actual restore executes settings put system font_scale1.0, calls UUID-w8 wallet, and emits verified/cleanupErrors[] while timedOutHostAdbPids=[33333]. Actual run timeout control separately proves wait budgets[600,60] and no kill/terminate. All device/process calls replaced; fixture introduced explicit pending process, not an unchanged positive.",
+      "observed": {
+        "hostPending": true,
+        "mutations": [
+          [
+            "settings",
+            "put",
+            "system",
+            "font_scale",
+            "1.0"
+          ]
+        ],
+        "walletInvocations": [
+          "f17-3457bfb3c303-w8"
+        ],
+        "result": {
+          "before": {
+            "system": {
+              "font_scale": {
+                "exists": true,
+                "value": "1.0"
+              }
+            },
+            "secure": {},
+            "offline": {},
+            "permissions": {}
+          },
+          "after": {
+            "system": {
+              "font_scale": {
+                "exists": true,
+                "value": "1.0"
+              }
+            },
+            "secure": {},
+            "offline": {},
+            "permissions": {}
+          },
+          "matchesOriginal": true,
+          "fontRestorationAttempted": true,
+          "walletExactlyRestored": true,
+          "databaseFileSetExactlyRestored": true,
+          "restorationStatus": "verified",
+          "nativeStopped": false,
+          "timedOutHostAdbPids": [
+            33333
+          ],
+          "primaryFailure": "TimeoutExpired('native', 600)",
+          "cleanupErrors": []
+        }
+      },
+      "fix": "Before any restore font mutation or final wallet/native work, require all timed-out clients to be observed completed as well as fresh complete target inactivity. If any remain pending, retain raw evidence and explicit unverified custody, skip those actions and never kill either process. Enforce the same unresolved-client fence at the common native/font admission boundary. Keep the original TimeoutExpired primary; later successful host completion must not qualify the timed-out matrix.",
+      "ifSkipped": "An unresolved old am-instrument client may overlap a fresh final wallet or owned OS restoration. The receipt can incorrectly certify restoration custody.",
+      "requiredRegression": "Drive actual run through600+60 timeout with the same Popen still pollNone, then actual restore with a complete inactive target fixture. Require zero font/OS mutations and zero further instrumentation/wallet calls, unverified status and primary preservation. Also prove active/unknown target and pending host separately refuse; completed host plus fresh inactive target can restore without erasing timeout failure.",
+      "parentAuthority": "Parent explicitly confirmed on this review turn that unresolved timed-out host adb process must fence ALL further native dispatch and OS/font mutations even with an inactive target dump. No authoritative exception or weakening."
+    }
+  ],
+  "p1Findings": 1,
+  "actualChecks": {
+    "actualCompletedBuild12PureProfile": {
+      "bindings": 305,
+      "pinsSha256": "9ea93a2b89319c02277d63628ae4ebd1f33f2d76af3b8c1ae793378f345ec837",
+      "buildSha256": "ed02879cbe6afce125346f809fa6365523d593300af04fb6996b7c8c9b19c559",
+      "sourceSha256": "0f0025558b7a19667d5d429e287468b366d30336b0a6870093a39abf855276de"
+    },
+    "sourceAndApkLocalBindings": 305,
+    "externalDeviceCalls": 0,
+    "externalProcessCallsDuringImportedControls": 0,
+    "packagedControls": {
+      "status": "pass",
+      "controllerSha256": "b10012f9d62508f6b852eb96768654e85e13b69db857dfd6c756df4bab9e643a",
+      "offlineOnly": true,
+      "deviceCalls": 0,
+      "externalProcessCalls": 0,
+      "worktreeMutations": 0,
+      "allImportedModuleEvidenceRootsAndStoreGlobalsFenced": true,
+      "realEvidenceDirectorySnapshotUsed": false,
+      "actualHistoricalProducerExportFixtures": 6,
+      "producerCopiedGoalCases": 80,
+      "producerCopiedHistoryCells": 16,
+      "producerPaintRecords": 1032,
+      "producerGlyphs": 21028,
+      "nativeProtocolPositivesLfCrLf": 10,
+      "exactSourceInputs": 303,
+      "exactAllBindings": 305,
+      "timeoutPreservesPrimaryRawClientNativeAndNaturalRollbackGrace": true,
+      "activeAndUnknownRecoveryDoNotMutate": true,
+      "negativeControls": [
+        "missing-source",
+        "duplicate-source",
+        "wrong-source-path",
+        "changed-source",
+        "changed-apk",
+        "pending-jvm",
+        "wrong-tasks",
+        "wrong-source-association",
+        "lint-error",
+        "foreign-build-log",
+        "wrong-package-source",
+        "incomplete-native-state",
+        "wrong-budget-class",
+        "budget-missing-cleanup",
+        "png-hash-g1.0",
+        "png-decode-g1.0",
+        "glyph-g1.0",
+        "wallet-posting-id-g1.0",
+        "png-hash-a1.0",
+        "png-decode-a1.0",
+        "glyph-a1.0",
+        "wallet-posting-id-a1.0",
+        "png-hash-h1.0",
+        "png-decode-h1.0",
+        "glyph-h1.0",
+        "wallet-posting-id-h1.0",
+        "png-hash-g2.0",
+        "png-decode-g2.0",
+        "glyph-g2.0",
+        "wallet-posting-id-g2.0",
+        "png-hash-a2.0",
+        "png-decode-a2.0",
+        "glyph-a2.0",
+        "wallet-posting-id-a2.0",
+        "png-hash-h2.0",
+        "png-decode-h2.0",
+        "glyph-h2.0",
+        "wallet-posting-id-h2.0",
+        "late-suppressed-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "late-cause-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "late-native-exception-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "runner-pending-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "wrong-method-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "duplicate-result-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "late-suppressed-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "late-cause-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "late-native-exception-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "runner-pending-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "wrong-method-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "duplicate-result-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "late-suppressed-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "late-cause-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "late-native-exception-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "runner-pending-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "wrong-method-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "duplicate-result-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "late-suppressed-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "late-cause-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "late-native-exception-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "runner-pending-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "wrong-method-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "duplicate-result-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "late-suppressed-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "late-cause-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "late-native-exception-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "runner-pending-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "wrong-method-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "duplicate-result-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "unreserved-store",
+        "runner-late-cleanup",
+        "export-retains-raw-before-parse",
+        "changed-os-before-font"
+      ],
+      "sourceAndNativeRuntimeQualification": "not performed; root owns fresh SPEC then QUALITY, build/install and native dispatch"
+    },
+    "packagedRefusalSites": [
+      {
+        "name": "missing-source",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:119"
+      },
+      {
+        "name": "duplicate-source",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:119"
+      },
+      {
+        "name": "wrong-source-path",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:119"
+      },
+      {
+        "name": "changed-source",
+        "type": "AssertionError",
+        "reason": "('Frozen source/APK changed', '.maestro/compact-rates-readonly.yaml')",
+        "site": "compact-f17-combined-native01.py:143"
+      },
+      {
+        "name": "changed-apk",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:141"
+      },
+      {
+        "name": "pending-jvm",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:130"
+      },
+      {
+        "name": "wrong-tasks",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:129"
+      },
+      {
+        "name": "wrong-source-association",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:119"
+      },
+      {
+        "name": "lint-error",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:133"
+      },
+      {
+        "name": "foreign-build-log",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:135"
+      },
+      {
+        "name": "wrong-package-source",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:119"
+      },
+      {
+        "name": "incomplete-native-state",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-statistics-native13.py:42"
+      },
+      {
+        "name": "wrong-budget-class",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:150"
+      },
+      {
+        "name": "budget-missing-cleanup",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:152"
+      },
+      {
+        "name": "png-hash-g1.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-history02.py:225"
+      },
+      {
+        "name": "png-decode-g1.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-history02.py:227"
+      },
+      {
+        "name": "glyph-g1.0",
+        "type": "AssertionError",
+        "reason": "Clipped glyph",
+        "site": "compact-f18-history02.py:149"
+      },
+      {
+        "name": "wallet-posting-id-g1.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-goal-green02.py:244"
+      },
+      {
+        "name": "png-hash-a1.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-history02.py:225"
+      },
+      {
+        "name": "png-decode-a1.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-history02.py:227"
+      },
+      {
+        "name": "glyph-a1.0",
+        "type": "AssertionError",
+        "reason": "Clipped glyph",
+        "site": "compact-f18-history02.py:149"
+      },
+      {
+        "name": "wallet-posting-id-a1.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-goal-green02.py:244"
+      },
+      {
+        "name": "png-hash-h1.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-history02.py:225"
+      },
+      {
+        "name": "png-decode-h1.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-history02.py:227"
+      },
+      {
+        "name": "glyph-h1.0",
+        "type": "AssertionError",
+        "reason": "Clipped glyph",
+        "site": "compact-f18-history02.py:149"
+      },
+      {
+        "name": "wallet-posting-id-h1.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-history02.py:247"
+      },
+      {
+        "name": "png-hash-g2.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-history02.py:225"
+      },
+      {
+        "name": "png-decode-g2.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-history02.py:227"
+      },
+      {
+        "name": "glyph-g2.0",
+        "type": "AssertionError",
+        "reason": "Clipped glyph",
+        "site": "compact-f18-history02.py:149"
+      },
+      {
+        "name": "wallet-posting-id-g2.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-goal-green02.py:244"
+      },
+      {
+        "name": "png-hash-a2.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-history02.py:225"
+      },
+      {
+        "name": "png-decode-a2.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-history02.py:227"
+      },
+      {
+        "name": "glyph-a2.0",
+        "type": "AssertionError",
+        "reason": "Clipped glyph",
+        "site": "compact-f18-history02.py:149"
+      },
+      {
+        "name": "wallet-posting-id-a2.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-goal-green02.py:244"
+      },
+      {
+        "name": "png-hash-h2.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-history02.py:225"
+      },
+      {
+        "name": "png-decode-h2.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-history02.py:227"
+      },
+      {
+        "name": "glyph-h2.0",
+        "type": "AssertionError",
+        "reason": "Clipped glyph",
+        "site": "compact-f18-history02.py:149"
+      },
+      {
+        "name": "wallet-posting-id-h2.0",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-history02.py:247"
+      },
+      {
+        "name": "late-suppressed-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "type": "AssertionError",
+        "reason": "Unexpected native failure or cleanup cause",
+        "site": "compact-f18-followup04.py:116"
+      },
+      {
+        "name": "late-cause-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "type": "AssertionError",
+        "reason": "Unexpected native failure or cleanup cause",
+        "site": "compact-f18-followup04.py:116"
+      },
+      {
+        "name": "late-native-exception-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "type": "AssertionError",
+        "reason": "Native failure, including late teardown",
+        "site": "compact-f17-combined-native01.py:221"
+      },
+      {
+        "name": "runner-pending-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:239"
+      },
+      {
+        "name": "wrong-method-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:233"
+      },
+      {
+        "name": "duplicate-result-F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:236"
+      },
+      {
+        "name": "late-suppressed-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "type": "AssertionError",
+        "reason": "Unexpected native failure or cleanup cause",
+        "site": "compact-f18-followup04.py:116"
+      },
+      {
+        "name": "late-cause-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "type": "AssertionError",
+        "reason": "Unexpected native failure or cleanup cause",
+        "site": "compact-f18-followup04.py:116"
+      },
+      {
+        "name": "late-native-exception-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "type": "AssertionError",
+        "reason": "Native failure, including late teardown",
+        "site": "compact-f17-combined-native01.py:221"
+      },
+      {
+        "name": "runner-pending-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:239"
+      },
+      {
+        "name": "wrong-method-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:233"
+      },
+      {
+        "name": "duplicate-result-F18GoalsPhase#aggregateGoalReservationsRequireFundingReviewInFourModes",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:236"
+      },
+      {
+        "name": "late-suppressed-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "type": "AssertionError",
+        "reason": "Unexpected native failure or cleanup cause",
+        "site": "compact-f18-followup04.py:116"
+      },
+      {
+        "name": "late-cause-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "type": "AssertionError",
+        "reason": "Unexpected native failure or cleanup cause",
+        "site": "compact-f18-followup04.py:116"
+      },
+      {
+        "name": "late-native-exception-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "type": "AssertionError",
+        "reason": "Native failure, including late teardown",
+        "site": "compact-f17-combined-native01.py:221"
+      },
+      {
+        "name": "runner-pending-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:239"
+      },
+      {
+        "name": "wrong-method-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:233"
+      },
+      {
+        "name": "duplicate-result-F18GoalsPhase#copiedExtremeNativeEgpHistoryHasWholeTextInFourModes",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:236"
+      },
+      {
+        "name": "late-suppressed-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "type": "AssertionError",
+        "reason": "Unexpected native failure or cleanup cause",
+        "site": "compact-f18-followup04.py:116"
+      },
+      {
+        "name": "late-cause-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "type": "AssertionError",
+        "reason": "Unexpected native failure or cleanup cause",
+        "site": "compact-f18-followup04.py:116"
+      },
+      {
+        "name": "late-native-exception-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "type": "AssertionError",
+        "reason": "Native failure, including late teardown",
+        "site": "compact-f17-combined-native01.py:221"
+      },
+      {
+        "name": "runner-pending-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:239"
+      },
+      {
+        "name": "wrong-method-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:233"
+      },
+      {
+        "name": "duplicate-result-LocalizationWalletPhase#captureCurrentWalletReadOnly",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:236"
+      },
+      {
+        "name": "late-suppressed-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "type": "AssertionError",
+        "reason": "Unexpected native failure or cleanup cause",
+        "site": "compact-f18-followup04.py:116"
+      },
+      {
+        "name": "late-cause-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "type": "AssertionError",
+        "reason": "Unexpected native failure or cleanup cause",
+        "site": "compact-f18-followup04.py:116"
+      },
+      {
+        "name": "late-native-exception-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "type": "AssertionError",
+        "reason": "Native failure, including late teardown",
+        "site": "compact-f17-combined-native01.py:221"
+      },
+      {
+        "name": "runner-pending-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:239"
+      },
+      {
+        "name": "wrong-method-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:233"
+      },
+      {
+        "name": "duplicate-result-BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f17-combined-native01.py:236"
+      },
+      {
+        "name": "unreserved-store",
+        "type": "AssertionError",
+        "reason": "('Unreserved output', 'foreign.json')",
+        "site": "compact-f17-combined-native01.py:156"
+      },
+      {
+        "name": "runner-late-cleanup",
+        "type": "AssertionError",
+        "reason": "Unexpected native failure or cleanup cause",
+        "site": "compact-f18-followup04.py:116"
+      },
+      {
+        "name": "export-retains-raw-before-parse",
+        "type": "AssertionError",
+        "reason": "",
+        "site": "compact-f18-history02.py:227"
+      },
+      {
+        "name": "changed-os-before-font",
+        "type": "AssertionError",
+        "reason": "Full OS/permissions/offline profile changed",
+        "site": "compact-f17-combined-native01.py:202"
+      }
+    ],
+    "negativeFixtureMutationProof": "Read actual self_controls assertions before execution; they require changed source/APK bytes, changed JSON manifests/budget strings, changed PNG/glyph/posting-ID fixtures and changed native transcripts. Captured every72 exact exception site. Initial source mutations missing/duplicate/path/package stop at source association line119, so separately rebound associations and proved intended deeper gates below.",
+    "supplementalSourcePredicates": [
+      {
+        "name": "missing-source",
+        "fixtureChanged": true,
+        "associatedHashesReboundForPredicateReachability": true,
+        "refusalSite": "compact-f17-combined-native01.py:96",
+        "reason": "('Unexpected exact pin population', 303, 302, 302)"
+      },
+      {
+        "name": "duplicate-source",
+        "fixtureChanged": true,
+        "associatedHashesReboundForPredicateReachability": true,
+        "refusalSite": "compact-f17-combined-native01.py:96",
+        "reason": "('Unexpected exact pin population', 303, 304, 303)"
+      },
+      {
+        "name": "wrong-source-path",
+        "fixtureChanged": true,
+        "associatedHashesReboundForPredicateReachability": true,
+        "refusalSite": "compact-f17-combined-native01.py:122",
+        "reason": "Root source count/path set differs; refuse without broadening"
+      },
+      {
+        "name": "wrong-package-source",
+        "fixtureChanged": true,
+        "associatedHashesReboundForPredicateReachability": true,
+        "refusalSite": "compact-f17-combined-native01.py:127",
+        "reason": "Reviewed merge candidate differs"
+      }
+    ],
+    "actualHistoricalNativeLogAbi": [
+      {
+        "path": "docs/evidence/compact-native/f18-goal-green-normal02.log",
+        "sha256": "b1087c357352d1f2905edc44e134dc7eaee89c0410c0a44acfd739be1677d912",
+        "bytes": 793,
+        "completed": 1
+      },
+      {
+        "path": "docs/evidence/compact-native/f18-res-green-normal02.log",
+        "sha256": "f983c68b12b24d51616fddbcb2cfba53c2718017afb9872943def1f8aa6dbffa",
+        "bytes": 798,
+        "completed": 1
+      },
+      {
+        "path": "docs/evidence/compact-native/f18-hist-ext-normal02.log",
+        "sha256": "d0595cbc39bbd71b54fb8ca65e87fa9ae0be4eb67853838d1c7a602d43a44d76",
+        "bytes": 790,
+        "completed": 1
+      },
+      {
+        "path": "docs/evidence/compact-native/f18-gr-wallet-before02.log",
+        "sha256": "d1bd262e48d1698c0815e808b316032a7c620d944e89d2b48981d4f9506f187e",
+        "bytes": 771,
+        "completed": 1
+      },
+      {
+        "path": "docs/evidence/f17-budgets/persistence66.log",
+        "sha256": "4ef36d87053bc9caf2677b0870bd6fc6dd2cb20faf52b22dda2c59785c877eff",
+        "bytes": 3590,
+        "completed": 5
+      }
+    ],
+    "optimizedRefusal": {
+      "exitCode": 1,
+      "stdoutEmpty": true,
+      "exactCombinedOutput": "QA assertions require normal Python\r\n"
+    },
+    "guardTrace": {
+      "pins": "Actual pure validate_profile accepted exact303 source/305 source+APK rows; exact sourceSHA association in build/pins, explicit five tasks, JVMtrue/nativefalse, clean lint and immutable buildlog hash. All frozen helper/package/self-control inputs checked before report.",
+      "selection": "BudgetPersistenceTest class once, exactfive audited methods in isolated UUID encrypted databases with no VaultApp repository. Existing ordinary/aggregate/copied-history F18 methods eachfont1.0/2.0.7 selected/9 wallet smoke. BudgetUiPhase and foreign budget reader never selected.",
+      "custody": "Root full original7165-byte wallet independently compared to pinned reference; allaccounts34/journals2/postings4/documents14 retained. F18 copied snapshots use no financial replay. Isolated budget database filename set is checked before/after/final; budget-prefixed DB/sidecar must be absent.",
+      "failures": "Actual runner preserves native primary through secondary export/restoration errors; retains complete log; late suppressed/cause/exception and incomplete/foreign/duplicate results refuse. Native timeout leaves host/native intact and retains raw evidence.",
+      "exports": "Allraw originals copied with exclusive/fynced writes and manifest before bundle parse; closed fileset/PNGsize540x1200/bytes/hash/PILdecode/paintline/glyph checks reused through pinned actual helper ABI. Six historical exports validated1032 paint records21028 glyphs, including narrowly calibrated LRI boundary.",
+      "os": "Every normal native/font admission proves identity/fullActivityManager inactivity/source+installedAPK bindings/OS profile before dispatch. Active/unknown target restoration refuses. Pending timed-out host-client restoration is the blocking defect P1-01.",
+      "limits": "No combined budget UI/reader/pointer/hardware/release qualification inferred."
+    }
+  },
+  "limits": [
+    "No real ADB/device reads or runtime actions were performed. The pinned installation receipt was read and hashed; current installed/device state was not independently observed by this reviewer.",
+    "Parent reports exact BUILD12 installed, original wallet/OS/inactive and selectednative not started; native admission remains blocked by P1-01.",
+    "No new build/JVM/lint execution by reviewer; actual completed BUILD12 pure profile and local hashes were validated read-only.",
+    "Historical producer exports/native logs and synthetic orchestration do not qualify the combined live matrix or expand older BudgetDetails reader acceptance.",
+    "Preserve controller01/helper/source/APK bytes. Narrow corrected controller02 requires fresh SPEC then fresh QUALITY and root admission before selected native dispatch."
+  ],
+  "reviewedAtUtc": "2026-10-29T18:30:51.911704+00:00",
+  "frozenHelperInputs": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-goal-green02.py",
+      "sha256": "d7473bb74df5cdfdba3ff6be3d02177986f89ab2edd0275f61fbbe248a157538",
+      "bytes": 38461
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-history03.py",
+      "sha256": "cf9ea6d1fac3acfc775d6efba427a7531d4fd5d3e94a88921c14909394325565",
+      "bytes": 18426
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-history02.py",
+      "sha256": "b2cda424b7f106e232f1df07f9fa88a98392e9500f1af7228c9f18067bb79b45",
+      "bytes": 34459
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-followup04.py",
+      "sha256": "c91417de06d13362d625d6b8dc135900abbd445f7418752b9721f668eb40d5ac",
+      "bytes": 43603
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-baseline02.py",
+      "sha256": "3aea348cccc4211062a237ba12de52ed084944e42e41bfdd86958cd7c838e020",
+      "bytes": 51518
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-statistics-native13.py",
+      "sha256": "27ca2184799dc2720fc84b03b3c721e9d5b21ca115bd9c6aab1b49a4af7008b2",
+      "bytes": 19258
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f03-native03.py",
+      "sha256": "47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6",
+      "bytes": 14432
+    }
+  ]
+}

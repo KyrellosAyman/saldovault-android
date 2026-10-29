@@ -86,6 +86,19 @@ CSV/PDF, the real-user study and independent release gates remain open. See
 [acceptance15](evidence/compact-native/f03-statistics-integration-acceptance15.json).
 
 
+Parallel budget checkpoint from incoming main:
+
+F17 budgets and historical rollover completes all four tickets in its declared
+API36 x86_64 debug emulator scope. Normal/enlarged UI,140% and compact200%,
+encrypted persistence, eight actual TalkBack modes/1038 shortcuts, read-only
+Maestro and the unchanged historical30s oracle pass. Exact original financial
+rows are independently checked; original69 adds its explicit synthetic fixture.
+Build64 passes65 fresh app JVM cases and162 unchanged core reports, lint0errors/
+28warnings, and both unsigned consumer packaging/alignment checks. No physical,
+audible speech, ARM/minified runtime, signing or final-release gate is closed.
+See [F17 acceptance](F17_BUDGETS.md) and
+[the final packet](evidence/f17-budgets/acceptance-final69.json).
+
 29 October 2026: UX-01.1 has bounded Statistics acceptance53. Normal/enlarged
 native and OS-input checks, four actual TalkBack modes/268 hardware shortcuts,
 exact wallet/device restoration and independent runtime52 pass. Production13
@@ -483,3 +496,6 @@ A11Y-01 now has bounded normal-font API36/x86 acceptance: full33 passes all15 pa
 
 
 F03 has bounded combined-main acceptance247. All five tickets are verified in their declared scopes. Current243 native queue passes7/7 including60 compact200 page/mode views and180 landscape real-IME editor records. More232 and populated Rates245 each pass four enlarged actual-reader modes with exact full-wallet/device restoration; source192 primary205/secondary206 retain separate all-body/nested scopes. Fresh226 JVM cases and lint0errors21warnings pass. Unsigned ARM/x86 consumers pass size/assets/ELF and ZIP16KB packaging checks. Original failures stay retained, including233 host acknowledgement timeout with unestablished cause. Physical/ARM/acoustic, signing/minified runtime and whole-app release gates remain open; published24 is unchanged. See [current F03 scope](ACCESSIBILITY_THEMES_TYPOGRAPHY.md) and [acceptance247](evidence/accessibility/acceptance247.json).
+
+
+UX-F17 root integration17 closes the additional merge step on BUILD12: reviewed budget callers and root F03/Statistics/F18 behavior compile together.239 fresh JVM tests and lint0errors/28warnings pass. The guarded API36/x86_64 matrix passes20 native cases across16 invocations: five isolated encrypted-budget tests, six normal/200% copied-goal/history tests and nine full-wallet captures. All nine7165-byte original wallet packets are byte-identical; all305 local/installed bindings, original OS, three positive-main database listings and78 complete inactivity originals verify. Independent source/controller/runtime reviews pass. Historical owner budget UI/reader/Maestro evidence retains its own pinned scope; this combined minimum does not repeat those flows. Unchanged extreme200% history date/amount abutment and per-text scroll captures remain explicit; no whole-row-at-once or final-release claim. Failed04 namespace attempt and separate recovery remain retained. See [integration acceptance17](evidence/compact-native/f17-integration-acceptance17.json).

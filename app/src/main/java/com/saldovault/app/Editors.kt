@@ -16,6 +16,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.room.withTransaction
@@ -233,35 +234,46 @@ import java.util.UUID
         Caption(tr("Interest and fees do not reduce the remaining installment. Partial payment stays open.","الفوائد والرسوم لا تقلل المتبقي من القسط. السداد الجزئي يظل مفتوحاً."))
     }
 }
-@Composable fun PlansPage(s:VaultState,model:VaultModel,kind:String,onAdd:()->Unit,onEdit:(String)->Unit) {
+@Composable fun PlansPage(s:VaultState,model:VaultModel,kind:String,onAdd:()->Unit,onEdit:(String)->Unit,onEntry:(String)->Unit) {
     Button(onClick=onAdd){Text(if(kind=="budgets")tr("New budget","ميزانية جديدة")else tr("New savings goal","هدف ادخار جديد"))}
     val month=YearMonth.now(s.homeZone())
     var details by rememberSaveable { mutableStateOf<String?>(null) }
-    details?.let { BudgetDetails(s,it){details=null} }
+    details?.let { BudgetDetails(s,it,onEntry){details=null} }
     var showArchived by rememberSaveable(kind) { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=showArchived,role=Role.Checkbox,onValueChange={showArchived=it}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Checkbox(showArchived,onCheckedChange=null);Text(tr("Show archived plans","عرض الخطط المؤرشفة"),modifier=Modifier.weight(1f)) }
     s.docs(kind).filter { showArchived||!JSONObject(it.payload).optBoolean("archived",false) }.forEach { row->
         val j=JSONObject(row.payload);val currency=Currency.valueOf(j.getString("currency"));val account=j.optional("account");val category=j.optional("category")
-        val period=if(kind=="budgets")BudgetPlans.periods(s,row,month).lastOrNull()else null
+        val calculation=if(kind=="budgets")runCatching { BudgetPlans.periods(s,row,month).lastOrNull() }else null
+        val period=calculation?.getOrNull()
         val allowance=period?.available?:j.getLong("target")
         val current=if(kind=="goals")j.optLong("allocated")else period?.spent?:0L
         val reviewFunding=if(kind=="goals"&&account!=null) {
             val reserved=s.docs("goals").map { JSONObject(it.payload) }.filter { it.optional("account")==account&&!it.optBoolean("archived",false) }.sumOf { BigInteger.valueOf(it.optLong("allocated",0)) }
             BigInteger.valueOf(s.balance(account))<reserved
         }else false
+        val historyLabel=tr("Budget history & graph","تاريخ الميزانية والرسم")+": "+j.getString("name")
+        val editLabel=tr("Edit plan","تعديل الخطة")+": "+j.getString("name")
+        val archiveAction=if(j.optBoolean("archived",false))tr("Restore plan","استعادة الخطة")else tr("Archive plan","أرشفة الخطة")
         SurfaceCard {
             Text(j.getString("name"));if(j.optBoolean("archived",false))Caption(tr("Archived · history retained","مؤرشفة · التاريخ محفوظ"))
-            if(kind=="goals") {
-                Text(tr("Target: ","الهدف: ")+money(allowance,currency))
-                Text(tr("Allocated existing savings: ","مدخرات مخصصة: ")+money(current,currency))
-                Text(tr("Remaining to allocate: ","المتبقي للتخصيص: ")+money(Math.subtractExact(allowance,current),currency))
-                if(!j.optBoolean("archived",false))Caption(when {
-                    account==null||reviewFunding->tr("Review funding","راجع التمويل")
-                    current<allowance->tr("Partial","جزئي")
-                    else->tr("Completed","مكتمل")
-                })
-            }else Text(money(current,currency)+" / "+money(allowance,currency))
+            if(kind=="budgets")Caption(tr("Period: ","الفترة: ")+"\u2066$month\u2069")
+            if(calculation?.isFailure==true)Notice(tr("Budget history is unavailable. Open history to retry.","تاريخ الميزانية غير متاح. افتح التاريخ لإعادة المحاولة."))else {
+                if(kind=="goals") {
+                    Text(tr("Target: ","الهدف: ")+money(allowance,currency))
+                    Text(tr("Allocated existing savings: ","مدخرات مخصصة: ")+money(current,currency))
+                    Text(tr("Remaining to allocate: ","المتبقي للتخصيص: ")+money(Math.subtractExact(allowance,current),currency))
+                    if(!j.optBoolean("archived",false))Caption(when {
+                        account==null||reviewFunding->tr("Review funding","راجع التمويل")
+                        current<allowance->tr("Partial","جزئي")
+                        else->tr("Completed","مكتمل")
+                    })
+                }else Text(tr("Spent: ","الإنفاق: ")+money(current,currency))
+            if(kind=="budgets"&&period?.complete==true) {
+                val remaining=allowance.toBigInteger()-current.toBigInteger()
+                Text(if(remaining.signum()<0)tr("Over budget by ","تجاوز الميزانية بـ ")+money(remaining.negate(),currency)else tr("Remaining: ","المتبقي: ")+money(remaining,currency),color=if(remaining.signum()<0)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+            }
             LinearProgressIndicator(progress={ (if(allowance>0)current.toDouble()/allowance else 0.0).coerceIn(0.0,1.0).toFloat() },modifier=Modifier.fillMaxWidth())
+            }
             account?.let { id->Caption(s.accounts.firstOrNull { it.id==id }?.name?:tr("Account unavailable","الحساب غير متاح")) }
             if(kind=="goals") {
                 Caption(tr("Allocation labels existing savings; it does not create money.","التخصيص يصف مدخرات موجودة ولا يخلق أموالاً."))
@@ -270,10 +282,9 @@ import java.util.UUID
                 Caption(tr("Monthly target: ","الهدف الشهري: ")+money(period?.target?:j.getLong("target"),currency)+" · "+tr("Carried: ","المرحل: ")+money(period?.carried?:0,currency))
                 Caption(month.toString()+" · "+(category?.let { id->s.categoryRows().firstOrNull { it.id==id }?.let { categoryName(it,LocalArabic.current) } }?:tr("All categories","كل الفئات")))
                 if(period?.complete==false)Notice(tr("Incomplete: a historical conversion is missing.","غير مكتمل: تحويل تاريخي غير متاح."))
-                if(current>allowance)Text(tr("Over budget by ","تجاوز الميزانية بـ ")+money(Math.subtractExact(current,allowance),currency),color=MaterialTheme.colorScheme.error)
             }
-            if(kind=="budgets")TextButton(onClick={details=row.id},modifier=Modifier.testTag("budget-details:${row.id}")){Text(tr("Budget history & graph","تاريخ الميزانية والرسم"))}
-            FlowRow { TextButton(onClick={onEdit(row.id)}){Text(tr("Edit plan","تعديل الخطة"))};TextButton(onClick={model.execute { SavingsPlans(model.repo).archive(row.id,!j.optBoolean("archived",false)) }}){Text(if(j.optBoolean("archived",false))tr("Restore plan","استعادة الخطة")else tr("Archive plan","أرشفة الخطة"))} }
+            if(kind=="budgets")TextButton(onClick={details=row.id},modifier=Modifier.testTag("budget-details:${row.id}").semantics { contentDescription=historyLabel }){Text(tr("Budget history & graph","تاريخ الميزانية والرسم"))}
+            FlowRow { TextButton(modifier=if(kind=="budgets")Modifier.semantics { contentDescription=editLabel }else Modifier,onClick={onEdit(row.id)}){Text(tr("Edit plan","تعديل الخطة"))};TextButton(modifier=if(kind=="budgets")Modifier.semantics { contentDescription=archiveAction+": "+j.getString("name") }else Modifier,onClick={model.execute { SavingsPlans(model.repo).archive(row.id,!j.optBoolean("archived",false)) }}){Text(archiveAction)} }
         }
     }
 }

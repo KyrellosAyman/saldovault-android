@@ -1,0 +1,84 @@
+import sys
+if sys.flags.optimize:
+    raise SystemExit('Normal Python required')
+from pathlib import Path
+from copy import deepcopy
+from datetime import datetime, timezone
+from unittest.mock import patch
+from contextlib import redirect_stdout
+import subprocess, re, json, hashlib, io, os, runpy
+
+root=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+html=root/'features_progress.html';ev=root/'docs/evidence/compact-native/f17-integration-progress01'
+pattern=rb'(<script type="application/json" id="feature-data">)(.*?)(</script>)'
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+def blob(stage):
+    raw=subprocess.run(['git','show',stage+':features_progress.html'],cwd=root,capture_output=True,check=True).stdout
+    return raw,json.loads(re.search(pattern,raw,re.S)[2])
+base_raw,base=blob(':1');ours_raw,ours=blob(':2');theirs_raw,theirs=blob(':3')
+data=deepcopy(ours)
+keyed=lambda d:{t['id']:t for f in d['features'] for t in f['tickets']}
+bm,om,tm=map(keyed,[base,ours,theirs])
+assert set(bm)==set(om)==set(tm) and len(bm)==155
+incoming={k for k in bm if bm[k]!=tm[k]}
+assert incoming=={'QA-04C7-B1','BUD-01','BUD-02','UX-F17'}
+assert all(om[k]==bm[k] for k in incoming-{'UX-F17'})
+for key in base:
+    if key not in {'features','current','updatedAt','working','currentTicket'} and theirs[key]!=base[key]:
+        assert ours[key]==base[key]
+        data[key]=deepcopy(theirs[key])
+fb={f['id']:f for f in base['features']};ft={f['id']:f for f in theirs['features']}
+for feature in data['features']:
+    for key in feature:
+        if key!='tickets' and ft[feature['id']][key]!=fb[feature['id']][key]:
+            assert feature[key]==fb[feature['id']][key] or feature[key]==ft[feature['id']][key]
+            feature[key]=deepcopy(ft[feature['id']][key])
+    for index,ticket in enumerate(feature['tickets']):
+        identity=ticket['id']
+        if identity in incoming:
+            feature['tickets'][index]=deepcopy(tm[identity])
+            if identity=='UX-F17':
+                selected=feature['tickets'][index]
+                assert selected['status']=='verified' and len(selected['steps'])==3
+                assert all(s['status']=='verified' for s in selected['steps'])
+                assert om[identity]['note'].startswith(bm[identity]['note'])
+                suffix=om[identity]['note'][len(bm[identity]['note']):]
+                selected['note']+=suffix+' Incoming owner acceptance remains in its recorded build scope. A fourth root integration step is active before combined-candidate acceptance.'
+                selected['status']='active'
+                selected['steps'].append({'id':'UX-F17.4','status':'active','check':'Integrate the reviewed budget source, helpers and evidence with current F03, Statistics and F18 work; resolve all callers, build the combined APKs and verify applicable emulator journeys with exact full-wallet and OS restoration.','evidence':[]})
+nm=keyed(data)
+assert all(nm[k]==om[k] for k in om if k not in incoming)
+assert all(nm[k]==tm[k] for k in incoming-{'UX-F17'})
+assert nm['UX-F17']['steps'][:3]==tm['UX-F17']['steps']
+data['updatedAt']=datetime.now(timezone.utc).isoformat()
+data['currentTicket']='UX-F17'
+data['working']='Development25 F18 design verified; F17 combined integration pending'
+entry='Reviewed budget acceptance from main 839fdf20 is being integrated with the root F03, Statistics and F18 work. Incoming BUD-01, BUD-02 and QA-04C7-B1 retain their verified owner scopes. UX-F17 keeps its three verified owner design steps, with a fourth active root step for shared-source/helper conflicts, all callers, combined build and emulator verification. F18 acceptance28 remains verified in its separate scopes. No current combined-candidate, shared typography, human-study or release acceptance follows from the merge.'
+data['current']=[entry]+list(dict.fromkeys(ours['current']+theirs['current']))
+m=re.search(pattern,ours_raw,re.S)
+candidate=ours_raw[:m.start(2)]+('\n'+json.dumps(data,ensure_ascii=False,indent=2)+'\n').encode()+ours_raw[m.end(2):]
+outer=lambda raw:re.sub(pattern,rb'\1\3',raw,flags=re.S)
+assert outer(candidate)==outer(ours_raw)==outer(theirs_raw)
+namespace=runpy.run_path(str(root/'scripts/check_feature_progress.py'));original_read=Path.read_text
+def validate(content):
+    out=io.StringIO()
+    def read(path,*args,**kwargs):return content.decode('utf-8') if path==html else original_read(path,*args,**kwargs)
+    with patch.object(Path,'read_text',read),redirect_stdout(out):namespace['check']()
+    js=(root/'scripts/check_feature_progress.mjs').read_text(encoding='utf-8')
+    js=js.replace("readFileSync(new URL('../features_progress.html', import.meta.url), 'utf8')",json.dumps(content.decode('utf-8')))
+    result=subprocess.run(['node','--input-type=module'],input=js.encode(),capture_output=True,check=True,timeout=40,cwd=root)
+    return {'python':out.getvalue(),'node':result.stdout.decode()}
+checks={label:validate(raw) for label,raw in [('ours',ours_raw),('theirs',theirs_raw),('candidate',candidate)]}
+conflicted=html.read_bytes();assert b'<<<<<<< HEAD' in conflicted
+ev.mkdir(exist_ok=False)
+def exclusive(path,raw):
+    with path.open('xb') as f:f.write(raw);f.flush();os.fsync(f.fileno())
+    assert path.read_bytes()==raw
+for name,raw in [('base.html',base_raw),('ours.html',ours_raw),('main.html',theirs_raw),('conflicted.html',conflicted)]:exclusive(ev/name,raw)
+receipt={'atUtc':data['updatedAt'],'incomingChangedTickets':sorted(incoming),'other151RootTicketObjectsExact':True,'threeIncomingFunctionalTicketsExact':True,'ownerThreeF17StepsExact':True,'addedRootIntegrationStep':'UX-F17.4','outerHtmlExactBothBranches':True,'beforeSha256':sha(conflicted),'candidateSha256':sha(candidate),'validation':checks}
+exclusive(ev/'before-write.json',(json.dumps(receipt,indent=2)+'\n').encode())
+temporary=html.with_name('features_progress.f17-merge01.tmp');exclusive(temporary,candidate)
+assert html.read_bytes()==conflicted
+os.replace(temporary,html);assert html.read_bytes()==candidate
+exclusive(ev/'saved-readback.json',(json.dumps({'sha256':sha(html.read_bytes()),'atomicReplace':True,'exactSavedReadback':True,'validation':validate(html.read_bytes())},indent=2)+'\n').encode())
+print(json.dumps({'tracker':'merged','otherRootTicketsPreserved':151,'incomingFunctionalTickets':3,'selected':'UX-F17.4','htmlSha256':sha(candidate),'validators':'Python and Node pass'}))

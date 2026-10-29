@@ -1,0 +1,39 @@
+[
+  {
+    "command": [
+      "C:\\Program Files\\Python311\\python.exe",
+      "-B",
+      "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-merge-source01\\run_talkback_qa.py",
+      "--self-test"
+    ],
+    "exit_code": 0,
+    "stdout": "Keyboard request and Statistics reader checks passed\n",
+    "stderr": "",
+    "expected_exit_code": 0
+  },
+  {
+    "command": [
+      "C:\\Program Files\\Python311\\python.exe",
+      "-B",
+      "-O",
+      "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-merge-source01\\run_talkback_qa.py",
+      "--self-test"
+    ],
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Run without -O: QA assertions are required\n",
+    "expected_exit_code": 1
+  },
+  {
+    "command": [
+      "C:\\Program Files\\Python311\\python.exe",
+      "-B",
+      "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f17-merge-source01\\run_talkback_qa.py",
+      "--help"
+    ],
+    "exit_code": 0,
+    "stdout": "usage: run_talkback_qa.py [-h] [--output-dir OUTPUT_DIR] [--self-test]\n                          [--serial SERIAL]\n                          [--avd {SaldoVault_QA_API36,SaldoVault_Credit_API36,SaldoVault_Accounts_API36,SaldoVault_FirstLaunch_API36,SaldoVault_Languages_API36,SaldoVault_CompactEntry_API36,SaldoVault_Categories_API36,SaldoVault_Accessibility_API36,SaldoVault_FX_API36_20261028,SaldoVault_Budgets_API36_20261029,SaldoVault_UX01_Audit_API36}]\n                          [--phase {budgets,accessibility-statistics,settings,credit,accounts,first-launch,languages,categories,compact,compact-privacy,compact-rates,accessibility-rates,fx,accessibility,accessibility-focus,accessibility-dialogs,accessibility-secondary-dialogs}]\n                          [--device DEVICE]\n                          [--adb-server-port ADB_SERVER_PORT]\n\nRun the explicit TalkBack test on the synthetic debug AVD with real evdev\nkeys.\n\noptions:\n  -h, --help            show this help message and exit\n  --output-dir OUTPUT_DIR\n  --self-test\n  --serial SERIAL\n  --avd {SaldoVault_QA_API36,SaldoVault_Credit_API36,SaldoVault_Accounts_API36,SaldoVault_FirstLaunch_API36,SaldoVault_Languages_API36,SaldoVault_CompactEntry_API36,SaldoVault_Categories_API36,SaldoVault_Accessibility_API36,SaldoVault_FX_API36_20261028,SaldoVault_Budgets_API36_20261029,SaldoVault_UX01_Audit_API36}\n  --phase {budgets,accessibility-statistics,settings,credit,accounts,first-launch,languages,categories,compact,compact-privacy,compact-rates,accessibility-rates,fx,accessibility,accessibility-focus,accessibility-dialogs,accessibility-secondary-dialogs}\n  --device DEVICE\n  --adb-server-port ADB_SERVER_PORT\n                        Existing owned loopback server; caller owns its\n                        startup/connect/cleanup\n",
+    "stderr": "",
+    "expected_exit_code": 0
+  }
+]
