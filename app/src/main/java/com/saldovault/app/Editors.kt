@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.room.withTransaction
@@ -242,6 +243,9 @@ import java.util.UUID
         val period=calculation?.getOrNull()
         val allowance=period?.available?:j.getLong("target")
         val current=if(kind=="goals")j.optLong("allocated")else period?.spent?:0L
+        val historyLabel=tr("Budget history & graph","تاريخ الميزانية والرسم")+": "+j.getString("name")
+        val editLabel=tr("Edit plan","تعديل الخطة")+": "+j.getString("name")
+        val archiveAction=if(j.optBoolean("archived",false))tr("Restore plan","استعادة الخطة")else tr("Archive plan","أرشفة الخطة")
         SurfaceCard {
             Text(j.getString("name"));if(j.optBoolean("archived",false))Caption(tr("Archived · history retained","مؤرشفة · التاريخ محفوظ"))
             if(kind=="budgets")Caption(tr("Period: ","الفترة: ")+"\u2066$month\u2069")
@@ -265,8 +269,8 @@ import java.util.UUID
                 Caption(month.toString()+" · "+(category?.let { id->s.categoryRows().firstOrNull { it.id==id }?.let { categoryName(it,LocalArabic.current) } }?:tr("All categories","كل الفئات")))
                 if(period?.complete==false)Notice(tr("Incomplete: a historical conversion is missing.","غير مكتمل: تحويل تاريخي غير متاح."))
             }
-            if(kind=="budgets")TextButton(onClick={details=row.id},modifier=Modifier.testTag("budget-details:${row.id}")){Text(tr("Budget history & graph","تاريخ الميزانية والرسم"))}
-            FlowRow { TextButton(onClick={onEdit(row.id)}){Text(tr("Edit plan","تعديل الخطة"))};TextButton(onClick={model.execute { SavingsPlans(model.repo).archive(row.id,!j.optBoolean("archived",false)) }}){Text(if(j.optBoolean("archived",false))tr("Restore plan","استعادة الخطة")else tr("Archive plan","أرشفة الخطة"))} }
+            if(kind=="budgets")TextButton(onClick={details=row.id},modifier=Modifier.testTag("budget-details:${row.id}").semantics { contentDescription=historyLabel }){Text(tr("Budget history & graph","تاريخ الميزانية والرسم"))}
+            FlowRow { TextButton(modifier=Modifier.semantics { contentDescription=editLabel },onClick={onEdit(row.id)}){Text(tr("Edit plan","تعديل الخطة"))};TextButton(modifier=Modifier.semantics { contentDescription=archiveAction+": "+j.getString("name") },onClick={model.execute { SavingsPlans(model.repo).archive(row.id,!j.optBoolean("archived",false)) }}){Text(archiveAction)} }
         }
     }
 }

@@ -119,3 +119,53 @@ intermediate failed runs or all exported files as independent accepted cases.
 See evidence/f17-budgets/BUD02-acceptance.json and pinned manifests/identities.
 Actual TalkBack/keyboard and physical budget create/edit/cancel journeys belong
 to UX-F17 and remain open; these results do not establish a final release.
+
+
+## UX-F17 native journeys, in progress
+
+The actual before04/current24 enlarged English-dark and Arabic-light originals
+show the concrete hierarchy change: period, spending and overspend now precede
+configuration. The plots retain the house fonts, category accent, numeric range,
+zero baseline and solid/dashed distinction. Exact selected image hashes are in
+UXF17-visual-baseline.json; existing empty/error/retry observations retain their
+original candidate scope.
+
+Actual OS input30 normal and31 at200% pass one native method each, with all four
+language/theme modes. Fresh coordinates route touches through UiAutomation;
+focused fields require a visible IME and actual keyboard input. The journey
+creates a1000EGP budget, rejects zero, changes the next month to2000EGP/unused
+rollover, retains1250EGP current spending, opens the original25EUR transaction,
+archives/restores and cancels unsaved edits. Full original wallet fingerprints
+restore exactly. The failed readiness/selection/rapid-delete attempts28–30 remain
+failed evidence;31 acknowledges each deletion before typing. No product money
+rule was changed for those input-controller corrections. See
+UXF17-os-acceptance.json and originals-os31-manifest.json.
+
+Budget history/edit/archive/restore controls now include the plan name in their
+accessible descriptions, matching the existing category action convention.
+TalkBack33's first viewport search did not qualify the budget. Reader34 reaches
+the exact1250/250EGP summary before configuration, opens25EUR and restores its
+source entry focus, but Back leaves accessibility focus on Done. Reader35's
+FocusRequester returns input focus only; its native snapshot proves TalkBack
+still focuses Done. Both complete original wallet guards restore. These are
+retained product failures, not accepted reader passes. Reader37 keeps the
+underlying overview mounted and opens matching entries in the existing house
+dialog pattern; actual accessibility focus and nonreader scroll verification
+remain pending. Compilation36 exposed an out-of-scope daily value while moving
+the source list;37 restores the explicit loading/error branch and compiles.
+
+
+Validation40 completes debug lint with0errors/22warnings and reuses227 unchanged
+passing JVM results (162core/65app), preserving their21/24 execution scopes.
+Both unsigned R8 consumers build: ARM137874261bytes and x86_64139058660bytes,
+11aligned ELF libraries each and ZIP16KB checks pass. Compilation38's indentation
+lint error is corrected; its failed log is retained. These are unsigned packaging
+checks, not signing, hardware-runtime or release acceptance.
+
+Reader41 qualifies fixture/model/native-route readiness and completes EN-dark,
+EN-light and AR-dark, including every focus return. Its480s host budget expires
+on the fourth mode's final Done traversal after541 actual hardware shortcuts;
+the native45s acknowledgement then fails and full wallet restoration completes.
+Reader42 uses the same installed APKs and720s measured whole-matrix budget. Native
+30s money/focus and45s key deadlines remain unchanged. See the retained-attempts
+receipt and controller snapshot. Whole reader acceptance is still pending.

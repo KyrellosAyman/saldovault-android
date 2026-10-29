@@ -38,9 +38,12 @@ class BudgetUiPhase {
     private lateinit var before:VaultState
     private lateinit var fingerprint:String
     private lateinit var folder:File
+    private val createdPlans=mutableSetOf<String>()
+    private val osEvents=org.json.JSONArray()
     private val settings=setOf("setting:language","setting:theme","setting:currency","setting:appLock","setting:privacyScreen")
     private val month get()=YearMonth.now(ZoneId.of("Africa/Cairo"))
     @Before fun setup()=runBlocking {
+        ins.uiAutomation.serviceInfo=ins.uiAutomation.serviceInfo.apply { flags=flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
         check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
         check(context.getSystemService(android.net.ConnectivityManager::class.java).activeNetwork==null)
         withTimeout(30000){(context.applicationContext as VaultApp).scope.coroutineContext[Job]!!.children.toList().forEach { it.join() }}
@@ -67,7 +70,7 @@ class BudgetUiPhase {
             repo.db.withTransaction {
                 val current=repo.snapshot();val writer=repo.db.openHelper.writableDatabase
                 current.entries.filter { it.idempotencyKey in setOf("opening:f17-euro","f17-dinner","f17-refund","f17-negative-refund")||it.idempotencyKey in (0..7).map { n->"f17-scroll-$n" } }.forEach { entry->writer.execSQL("DELETE FROM postings WHERE entryId=?",arrayOf(entry.id));writer.execSQL("DELETE FROM entries WHERE id=?",arrayOf(entry.id)) }
-                current.documents.filter { it.id.contains("f17-")||it.id in settings }.forEach { repo.dao.deleteDocument(it.id) }
+                current.documents.filter { it.id.contains("f17-")||it.id in settings||it.id in createdPlans||createdPlans.any { id->it.id.startsWith("budgetRevision:$id:")||it.id.startsWith("planRevision:$id:") } }.forEach { repo.dao.deleteDocument(it.id) }
                 current.accounts.filter { it.id.startsWith("f17-") }.forEach { writer.execSQL("DELETE FROM accounts WHERE id=?",arrayOf(it.id)) }
                 before.documents.filter { it.id in settings }.forEach { repo.dao.document(it) }
             }
@@ -94,7 +97,7 @@ class BudgetUiPhase {
         File(folder,"$name.txt").writeText(ui.onAllNodes(isRoot(),useUnmergedTree=true).printToString(maxDepth=35))
     }
     private fun readable(label:String) {
-        val node=ui.onNode(hasText(label,substring=true) and !hasClickAction() and hasAnyAncestor(isDialog())).performScrollTo().assertIsDisplayed()
+        val node=ui.onNode(hasText(label,substring=true) and !hasClickAction() and inBudgetDialog(false)).performScrollTo().assertIsDisplayed()
         val layouts=mutableListOf<TextLayoutResult>();node.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
         assertTrue(layouts.isNotEmpty());layouts.forEach { raw->
             val input=raw.layoutInput
@@ -113,7 +116,10 @@ class BudgetUiPhase {
         }
     }
     private fun back() { android.os.ParcelFileDescriptor.AutoCloseInputStream(ins.uiAutomation.executeShellCommand("input keyevent 4")).use { it.readBytes() };ui.waitForIdle() }
-    private fun dialogScroll()=ui.onNode(hasScrollAction() and hasAnyAncestor(isDialog())).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+    private fun inBudgetDialog(matching:Boolean)=hasAnyAncestor(isDialog() and hasAnyDescendant(hasText(if(matching)text("Matching entries","المعاملات المطابقة")else "Family dining · ميزانية طعام العائلة") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)))
+    private fun dialogScroll(matching:Boolean=false)=ui.onNode(hasScrollAction() and inBudgetDialog(matching)).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+    private fun waitForMatching()=ui.waitUntil(5000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().size==2&&ui.onAllNodes(hasText(text("Matching entries","المعاملات المطابقة")) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)).fetchSemanticsNodes().size==1}
+    private fun waitForOverview()=ui.waitUntil(5000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().size==1&&ui.onAllNodes(hasText(text("Matching entries","المعاملات المطابقة")) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)).fetchSemanticsNodes().isEmpty()}
     @Test fun overviewGraphAndMatchingEntriesInFourModes() {
         runBlocking {
             val s=repo.snapshot()
@@ -139,13 +145,13 @@ class BudgetUiPhase {
             ui.onNodeWithTag("budget-chart").performScrollTo().assertIsDisplayed();capture("$language-$theme-plot")
             ui.onNodeWithText(text("Matching entries","المعاملات المطابقة"),substring=false).performScrollTo().performClick()
             ui.onNodeWithText("Family dinner · عشاء العائلة").performScrollTo().assertIsDisplayed();capture("$language-$theme-entries")
-            val listScroll=dialogScroll();assertTrue("Source row did not exercise list scrolling",listScroll>0)
+            val listScroll=dialogScroll(true);assertTrue("Source row did not exercise list scrolling",listScroll>0)
             ui.onNodeWithText("Family dinner · عشاء العائلة").performClick()
             ui.onNodeWithText(text("Transaction details","تفاصيل المعاملة"),substring=false).assertIsDisplayed()
             ui.onNodeWithTag("detail-amount-f17-euro").assertTextEquals(money(-2500,Currency.EUR,true));capture("$language-$theme-source")
-            back();try { ui.waitUntil(5000){ui.onAllNodes(hasText(text("Matching entries","المعاملات المطابقة")) and !hasClickAction() and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()} }catch(failure:Throwable){capture("back-failure");File(folder,"back-window.txt").writeBytes(android.os.ParcelFileDescriptor.AutoCloseInputStream(ins.uiAutomation.executeShellCommand("dumpsys window windows")).use { it.readBytes() });throw failure};capture("$language-$theme-returned-entries");ui.onNodeWithText(text("Matching entries","المعاملات المطابقة"),substring=false).assertExists()
-            assertEquals("Matching list lost scroll",listScroll,dialogScroll(),1f)
-            back();ui.waitUntil(5000){ui.onAllNodesWithTag("budget-chart").fetchSemanticsNodes().isNotEmpty()}
+            back();try { waitForMatching() }catch(failure:Throwable){capture("back-failure");File(folder,"back-window.txt").writeBytes(android.os.ParcelFileDescriptor.AutoCloseInputStream(ins.uiAutomation.executeShellCommand("dumpsys window windows")).use { it.readBytes() });throw failure};capture("$language-$theme-returned-entries");ui.onNode(hasText(text("Matching entries","المعاملات المطابقة")) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)).assertExists()
+            assertEquals("Matching list lost scroll",listScroll,dialogScroll(true),1f)
+            back();waitForOverview()
             ui.onNodeWithText(text("Cumulative spending","الإنفاق التراكمي"),substring=false).assertExists()
             ui.onNodeWithText(text("Daily cumulative spending values","قيم الإنفاق التراكمي اليومية"),substring=false).performScrollTo().performSemanticsAction(SemanticsActions.OnClick){it()}
             ui.onNodeWithTag("budget-day:${month.atDay(1)}").performScrollTo();val dayScroll=dialogScroll()
@@ -153,7 +159,7 @@ class BudgetUiPhase {
             assertTrue(dayTouch.width+1>=48*context.resources.displayMetrics.density&&dayTouch.height+1>=48*context.resources.displayMetrics.density)
             ui.onNodeWithTag("budget-day:${month.atDay(1)}").performClick()
             ui.onNodeWithText(text("No spending entries in this period.","لا توجد معاملات إنفاق في هذه الفترة."),substring=false).assertIsDisplayed();capture("$language-$theme-daily-empty")
-            back();ui.waitUntil(5000){ui.onAllNodesWithTag("budget-day:${month.atDay(1)}").fetchSemanticsNodes().isNotEmpty()}
+            back();waitForOverview()
             assertEquals("Daily overview lost scroll",dayScroll,dialogScroll(),1f)
             ui.onNodeWithTag("budget-day:${LocalDate.now(ZoneId.of("Africa/Cairo"))}").performScrollTo().performClick()
             ui.onNodeWithText("Family dinner · عشاء العائلة").assertExists();capture("$language-$theme-daily-entries")
@@ -163,7 +169,7 @@ class BudgetUiPhase {
             readable(text("Net spending: ","صافي الإنفاق: ")+money(0,Currency.EGP))
             ui.onNodeWithText(text("Matching entries","المعاملات المطابقة"),substring=false).performScrollTo().performClick()
             ui.onNodeWithText(text("No spending entries in this period.","لا توجد معاملات إنفاق في هذه الفترة."),substring=false).assertIsDisplayed();capture("$language-$theme-empty")
-            back();ui.waitUntil(5000){ui.onAllNodesWithTag("budget-chart").fetchSemanticsNodes().isNotEmpty()}
+            back();waitForOverview()
             ui.onNodeWithContentDescription(text("Month","الشهر")).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,month.minusMonths(1).toString()))
             ui.onNodeWithText(text("Done","تم"),substring=false).performClick()
             assertEquals(97500L,runBlocking { repo.snapshot() }.balance("f17-euro"))
@@ -183,8 +189,8 @@ class BudgetUiPhase {
             ui.onNodeWithTag("budget-day:$today").performScrollTo().assert(hasText(text("Partial total · historical rate missing","إجمالي جزئي · سعر تاريخي مفقود")))
             capture("$language-$theme-partial-day");ui.onNodeWithTag("budget-day:$today").performClick()
             ui.onNodeWithText("Family dinner · عشاء العائلة").performScrollTo().assertIsDisplayed()
-            ui.onNodeWithText(text("Partial total · historical rate missing","إجمالي جزئي · سعر تاريخي مفقود"),substring=false).assertExists();capture("$language-$theme-missing-entries")
-            back();ui.waitUntil(5000){ui.onAllNodesWithTag("budget-chart").fetchSemanticsNodes().isNotEmpty()}
+            ui.onNode(hasText(text("Partial total · historical rate missing","إجمالي جزئي · سعر تاريخي مفقود")) and inBudgetDialog(true)).assertExists();capture("$language-$theme-missing-entries")
+            back();waitForOverview()
             ui.onNodeWithText(text("Done","تم"),substring=false).performClick();runBlocking { repo.dao.document(row) }
         }
     }
@@ -234,5 +240,109 @@ class BudgetUiPhase {
             ui.onNodeWithText(text("Done","تم"),substring=false).performClick()
         }
         assertEquals(financial,runBlocking { repo.snapshot() }.entries)
+    }
+    private fun osTap(target:SemanticsNodeInteraction) {
+        val before=target.fetchSemanticsNode()
+        if(generateSequence(before.parent){it.parent}.any { it.config.contains(SemanticsActions.ScrollBy) })target.performScrollTo()
+        val node=target.assertIsDisplayed().assertIsEnabled().fetchSemanticsNode()
+        val point=node.positionOnScreen+androidx.compose.ui.geometry.Offset(node.size.width/2f,node.size.height/2f)
+        val metrics=context.resources.displayMetrics
+        check(point.x in 0f..metrics.widthPixels.toFloat()&&point.y in 0f..metrics.heightPixels.toFloat())
+        val down=android.os.SystemClock.uptimeMillis()
+        for(action in listOf(android.view.MotionEvent.ACTION_DOWN,android.view.MotionEvent.ACTION_UP)) {
+            val event=android.view.MotionEvent.obtain(down,android.os.SystemClock.uptimeMillis(),action,point.x,point.y,0)
+            try { assertTrue("OS touch injection refused",ins.uiAutomation.injectInputEvent(event,true)) }finally { event.recycle() }
+        }
+        osEvents.put(JSONObject().put("kind","OS touch").put("x",point.x).put("y",point.y).put("node",node.id))
+        File(folder,"os-input.json").writeText(osEvents.toString(2));ui.waitForIdle()
+    }
+    private fun osReplace(target:SemanticsNodeInteraction,value:String) {
+        osTap(target)
+        ui.waitUntil(10000){target.fetchSemanticsNode().config.getOrElse(SemanticsProperties.Focused){false}&&ins.uiAutomation.windows.any { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
+        ins.uiAutomation.waitForIdle(100,5000)
+        val current=target.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+        check(current.length<=80&&current.all { it.code in 32..126 }&&value.all { it.code in 32..126 })
+        ins.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_MOVE_END)
+        try {
+            repeat(current.length) {
+                val length=target.fetchSemanticsNode().config[SemanticsProperties.EditableText].text.length
+                ins.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_DEL)
+                ui.waitUntil(10000){target.fetchSemanticsNode().config[SemanticsProperties.EditableText].text.length==length-1}
+            }
+        }catch(failure:Throwable) {
+            File(folder,"os-clear-failure.json").writeText(JSONObject().put("original",current).put("actual",target.fetchSemanticsNode().config[SemanticsProperties.EditableText].text).put("focused",target.fetchSemanticsNode().config.getOrElse(SemanticsProperties.Focused){false}).put("selection",target.fetchSemanticsNode().config.getOrElse(SemanticsProperties.TextSelectionRange){androidx.compose.ui.text.TextRange.Zero}.toString()).toString(2))
+            runCatching {capture("os-clear-failure")}.exceptionOrNull()?.let(failure::addSuppressed);throw failure
+        }
+        ins.sendStringSync(value)
+        try { ui.waitUntil(10000){target.fetchSemanticsNode().config[SemanticsProperties.EditableText].text==value} }catch(failure:Throwable) {
+            File(folder,"os-typing-failure.json").writeText(JSONObject().put("expected",value).put("actual",target.fetchSemanticsNode().config[SemanticsProperties.EditableText].text).put("focused",target.fetchSemanticsNode().config.getOrElse(SemanticsProperties.Focused){false}).toString(2))
+            runCatching { capture("os-input-failure") }.exceptionOrNull()?.let(failure::addSuppressed);throw failure
+        }
+        osEvents.put(JSONObject().put("kind","OS keyboard replace").put("value",value));File(folder,"os-input.json").writeText(osEvents.toString(2))
+    }
+    @Test fun osCreateDatedTargetArchiveRestoreAndCancelInFourModes() {
+        val financial=runBlocking { repo.snapshot() }
+        for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
+            mode(language,theme)
+            osTap(ui.onNodeWithTag("nav-more"));osTap(ui.onNode(hasText(text("Budgets","الميزانيات")) and hasClickAction()))
+            capture("$language-$theme-plans-before")
+            val originalBudgets=runBlocking { repo.snapshot().docs("budgets").associateBy { it.id } }
+            osTap(ui.onNodeWithText(text("New budget","ميزانية جديدة")))
+            val name="F17 OS $language $theme"
+            osReplace(ui.onNode(hasText(text("Name","الاسم")) and hasSetTextAction()),name)
+            osTap(ui.onNodeWithContentDescription(text("Account scope","نطاق الحساب")))
+            osTap(ui.onNodeWithText("Budget euro · اليورو · EUR"))
+            osTap(ui.onNodeWithContentDescription(text("Category scope","نطاق الفئة")))
+            osTap(ui.onNodeWithText(text("Everyday family food, groceries and dining","الطعام والبقالة والمطاعم اليومية للعائلة")))
+            val target=ui.onNode(hasText(text("Target","الهدف")+" · EGP") and hasSetTextAction())
+            osReplace(target,"0");osTap(ui.onNodeWithText(text("Save","حفظ")))
+            val reason=operationFailureMessage("Enter an amount greater than zero.",language=="ar")
+            ui.waitUntil(30000){ui.onAllNodesWithText(reason).fetchSemanticsNodes().isNotEmpty()}
+            capture("$language-$theme-invalid-target")
+            assertEquals(originalBudgets,runBlocking { repo.snapshot().docs("budgets").associateBy { it.id } })
+            osReplace(target,"1000");osTap(ui.onNodeWithText(text("Save","حفظ")))
+            ui.waitUntil(30000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
+            val created=runBlocking { repo.snapshot().docs("budgets").filter { it.id !in originalBudgets } }.single();createdPlans+=created.id
+            val j=JSONObject(created.payload);assertEquals(name,j.getString("name"));assertEquals("EGP",j.getString("currency"));assertEquals("f17-euro",j.getString("account"));assertEquals("f17-food",j.getString("category"));assertEquals(100000L,j.getLong("target"))
+            ui.waitUntil(30000){ui.onAllNodesWithTag("budget-details:${created.id}").fetchSemanticsNodes().isNotEmpty()}
+            fun action(label:String)=ui.onNode(hasText(label) and hasClickAction() and hasAnySibling(hasTestTag("budget-details:${created.id}")))
+            osTap(action(text("Edit plan","تعديل الخطة")))
+            osTap(ui.onNodeWithContentDescription(text("Apply target from","تطبيق الهدف من")))
+            osTap(ui.onNodeWithText(month.plusMonths(1).toString()))
+            osTap(ui.onNodeWithContentDescription(text("Rollover","الترحيل")))
+            osTap(ui.onNodeWithText(text("Carry unused funds","ترحيل المتبقي فقط")))
+            osReplace(ui.onNode(hasText(text("Target","الهدف")+" · EGP") and hasSetTextAction()),"2000")
+            osTap(ui.onNodeWithText(text("Save","حفظ")))
+            ui.waitUntil(30000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
+            val updated=runBlocking { repo.dao.document(created.id)!! }
+            assertEquals(listOf(BudgetRollover.RESET,BudgetRollover.UNUSED),BudgetPlans.rules(updated).map { it.rollover })
+            val periods=runBlocking { BudgetPlans.periods(repo.snapshot(),updated,month.plusMonths(1)) }
+            assertEquals(listOf(100000L,200000L),periods.map { it.target });assertEquals(listOf(125000L,0L),periods.map { it.spent });assertEquals(200000L,periods.last().available)
+            osTap(ui.onNodeWithTag("budget-details:${created.id}"))
+            ui.waitUntil(30000){ui.onAllNodes(hasVisibleText(text("Net spending: 1250 EGP","صافي الإنفاق: 1250 EGP")) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()}
+            capture("$language-$theme-saved-history")
+            osTap(ui.onNodeWithText(text("Matching entries","المعاملات المطابقة")))
+            osTap(ui.onNodeWithText("Family dinner · عشاء العائلة"))
+            ui.waitUntil(10000){ui.onAllNodesWithText(text("Transaction details","تفاصيل المعاملة")).fetchSemanticsNodes().isNotEmpty()}
+            ui.onNodeWithTag("detail-amount-f17-euro").assertTextEquals(money(-2500,Currency.EUR,true));capture("$language-$theme-os-source")
+            back();waitForMatching()
+            back();waitForOverview()
+            osTap(ui.onNodeWithText(text("Done","تم")))
+            osTap(action(text("Archive plan","أرشفة الخطة")))
+            ui.waitUntil(30000){ui.onAllNodesWithTag("budget-details:${created.id}").fetchSemanticsNodes().isEmpty()}
+            osTap(ui.onNodeWithText(text("Show archived plans","عرض الخطط المؤرشفة")))
+            osTap(ui.onNodeWithTag("budget-details:${created.id}"))
+            ui.waitUntil(30000){ui.onAllNodesWithTag("budget-chart").fetchSemanticsNodes().isNotEmpty()};capture("$language-$theme-archived-history")
+            assertEquals(periods,runBlocking { BudgetPlans.periods(repo.snapshot(),repo.dao.document(created.id)!!,month.plusMonths(1)) })
+            osTap(ui.onNodeWithText(text("Done","تم")));osTap(action(text("Restore plan","استعادة الخطة")))
+            ui.waitUntil(30000){!JSONObject(runBlocking { repo.dao.document(created.id)!!.payload }).getBoolean("archived")}
+            osTap(ui.onNodeWithText(text("Show archived plans","عرض الخطط المؤرشفة")))
+            val beforeCancel=runBlocking { repo.dao.document(created.id)!! }
+            osTap(action(text("Edit plan","تعديل الخطة")))
+            osReplace(ui.onNode(hasText(text("Name","الاسم")) and hasSetTextAction()),"Unsaved F17 change")
+            osTap(ui.onNodeWithText(text("Cancel","إلغاء")))
+            ui.waitUntil(30000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()};capture("$language-$theme-cancelled")
+            runBlocking { val after=repo.snapshot();assertEquals(beforeCancel,repo.dao.document(created.id));assertEquals(financial.accounts,after.accounts);assertEquals(financial.entries,after.entries) }
+        }
     }
 }

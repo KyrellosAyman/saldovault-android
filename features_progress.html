@@ -50,7 +50,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-29T10:19:04+03:00",
+  "updatedAt": "2026-10-29T11:27:51+03:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "F17 budgets: scope, rollover and charts verified; native design journeys active",
   "currentTicket": "UX-F17",
@@ -3436,13 +3436,16 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F17.1",
-              "status": "active",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f17-budgets/UXF17-visual-baseline.json",
+                "docs/evidence/f17-budgets/BUD02-acceptance.json"
+              ]
             },
             {
               "id": "UX-F17.2",
-              "status": "queued",
+              "status": "active",
               "check": "Show spent, remaining or overspend and period before configuration controls. Use readable allowance/spending plots with category accents and a direct matching-entry drill-down. Change one surface at a time using existing native components.",
               "evidence": []
             },
@@ -3453,8 +3456,11 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "evidence": []
             }
           ],
-          "evidence": [],
-          "note": "Before-design native originals identify configuration-first hierarchy and absent direct drill-down. Candidate summary/plots implemented and scoped under BUD-02; actual TalkBack/keyboard, OS budget create/edit/archive/cancel and final before/after acceptance remain active."
+          "evidence": [
+            "docs/evidence/f17-budgets/UXF17-visual-baseline.json",
+            "docs/evidence/f17-budgets/UXF17-os-acceptance.json"
+          ],
+          "note": "All eight before04/current24 overview pairs reviewed. OS30 normal/OS31 at200% pass actual creation, invalid zero, next-month target/rollover, original25EUR, archive/restore/cancel across four modes each with exact wallet restoration. Real reader34/35 found TalkBack stuck on Done; nested-dialog37 passes its first whole mode including monthly/day/source/month/opener focus returns, then setup fails on selected More. Reader39 transport never starts;40 fails viewport setup before any keys. Wallet guards remain exact; current test qualifies saved fixture and native route readiness. Full reader/native design acceptance remains active. Lint40 has0errors/22warnings;227 unchanged passing JVM results retain their execution scopes."
         }
       ],
       "simplify": "Make budget decisions visible at a glance.",
