@@ -1064,4 +1064,141 @@ class TalkBackKeyboardPhase {
             }
         }finally { runBlocking { repo.setting("privacyScreen","false") };scenario.close() }
     }
+    @Test fun budgetsSummarySourceAndBackUseActualTalkBackKeyboardInFourModes() {
+        check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
+        check(context.getSystemService(android.net.ConnectivityManager::class.java).activeNetwork==null)
+        automation=instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+        waitFor("Installed TalkBack must be enabled") { context.getSystemService(AccessibilityManager::class.java).getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN).any { it.id.startsWith("com.google.android.marvin.talkback/") } }
+        dismissSuiteNotificationPrompt()
+        runBlocking { kotlinx.coroutines.withTimeout(30000){(context.applicationContext as VaultApp).scope.coroutineContext[kotlinx.coroutines.Job]!!.children.toList().forEach {it.join()}} }
+        val before=runBlocking {repo.snapshot()};val original=runBlocking {repo.fingerprint()}
+        val source=before.entries.filter {it.idempotencyKey.startsWith("budget-dinner:")}.maxBy {it.occurredAt}
+        val account=source.postings.single {p->p.signedMinor== -2500L&&before.accounts.any {it.id==p.accountId&&it.type=="ASSET"&&it.currency=="EUR"&&!it.archived}}.accountId
+        check(source.postings.single {it.accountId=="food:EUR"}.signedMinor==2500L)
+        val quote=before.fxSnapshots().single {it.id==source.fxSnapshotId};check(quote.perUsd.getValue(Currency.EUR).compareTo(java.math.BigDecimal.ONE)==0&&quote.perUsd.getValue(Currency.EGP).compareTo(java.math.BigDecimal("50"))==0)
+        check(before.entries.filter {e->e.postings.any {it.accountId==account}&&!e.idempotencyKey.startsWith("opening:")}.map {it.id}==listOf(source.id))
+        val id="000-f17-reader:$runId";check(before.documents.none {it.id==id})
+        val title="F17 reader budget";check(before.docs("budgets").none {JSONObject(it.payload).optString("name")==title});val keys=setOf("setting:language","setting:theme","setting:privacyScreen","setting:appLock")
+        val saved=before.documents.filter {it.id in keys}
+        java.io.File(context.filesDir,"qa03-$runId-preimage.json").writeText(JSONObject().put("before",original).put("ownedBudgetId",id).put("sourceEntry",JsonCodec.entry(source)).put("settings",org.json.JSONArray(saved.map {JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt)})).toString(2))
+        val results=org.json.JSONArray();var scenario:ActivityScenario<MainActivity>?=null
+        fun clean(value:CharSequence?)=value?.toString()?.filterNot {it.code in 0x2066..0x2069||it.code==0x200e||it.code==0x200f}.orEmpty()
+        fun label(node:AccessibilityNodeInfo?,name:String)=find(node){clean(it.text)==name||clean(it.contentDescription).lineSequence().any {line->line==name}}!=null
+        fun text(node:AccessibilityNodeInfo?):String {
+            if(node==null)return ""
+            return (listOf(clean(node.text),clean(node.contentDescription))+(0 until node.childCount).map {text(node.getChild(it))}).filter {it.isNotBlank()}.distinct().joinToString(" | ")
+        }
+        var trace=org.json.JSONArray()
+        fun walk(name:String,clickable:Boolean=true) {
+            alt(KeyEvent.KEYCODE_DPAD_LEFT,control=true);waitFor("Reader first focus missing"){focus()!=null}
+            repeat(80) {
+                val node=checkNotNull(focus())
+                trace.put(JSONObject().put("text",clean(node.text)).put("description",clean(node.contentDescription)).put("spoken",text(node)).put("state",node.stateDescription).put("clickable",node.isClickable).put("enabled",node.isEnabled).put("role",node.className).put("native",node.toString()).put("window",node.windowId))
+                java.io.File(context.filesDir,"qa03-$runId-focus.json").writeText(trace.toString(2))
+                if(label(node,name)&&(!clickable||node.isClickable&&node.isEnabled))return
+                val previous=node
+                automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)},{event->event.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&event.packageName?.toString()==context.packageName&&event.source?.let {it!=previous&&it==focus()}==true},5000)
+            }
+            error("Reader keyboard did not reach $name")
+        }
+        fun click(name:String){walk(name);alt(KeyEvent.KEYCODE_ENTER)}
+        fun setupClick(name:String) {
+            waitFor("Setup action missing: $name"){find(automation.rootInActiveWindow){it.isClickable&&label(it,name)}?.performAction(AccessibilityNodeInfo.ACTION_CLICK)==true}
+        }
+        var primaryFailure:Throwable?=null
+        try {
+            runBlocking {com.saldovault.app.integration.SavingsPlans(repo).budget(id,title,Money(100000,Currency.EGP),account,"food");repo.setting("privacyScreen","false");repo.setting("appLock","false")}
+            scenario=ActivityScenario.launch(MainActivity::class.java)
+            for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
+                runBlocking {repo.setting("language",language);repo.setting("theme",theme)}
+                waitFor("Requested budget reader mode not observed") {
+                    var ready=false;checkNotNull(scenario).onActivity {val state=androidx.lifecycle.ViewModelProvider(it)[VaultModel::class.java].state.value;ready=state?.setting("language","en")==language&&state.setting("theme","dark")==theme&&state.docs("budgets").any {row->row.id==id}};ready
+                }
+                val ar=language=="ar";fun tr(en:String,arabic:String)=if(ar)arabic else en
+                fun sourceReady():Boolean {
+                    val root=automation.rootInActiveWindow
+                    return find(root){it.isHeading&&label(it,tr("Matching entries","المعاملات المطابقة"))}!=null&&find(root){clean(it.text)==tr("Net spending: ","صافي الإنفاق: ")+"1250 EGP"}!=null&&find(root){it.isClickable&&label(it,"-25 EUR")&&label(it,before.accounts.single {row->row.id==account}.name)}!=null
+                }
+                if(find(automation.rootInActiveWindow){it.isHeading&&clean(it.text)==tr("Budgets","الميزانيات")}==null) {
+                    setupClick(tr("More","المزيد"));setupClick(tr("Budgets","الميزانيات"))
+                }
+                waitFor("Budget reader route not ready"){find(automation.rootInActiveWindow){it.isHeading&&clean(it.text)==tr("Budgets","الميزانيات")}!=null}
+                automation.waitForIdle(100,5000)
+                trace=org.json.JSONArray()
+                val opener=tr("Budget history & graph","تاريخ الميزانية والرسم")+": "+title
+                var prepared=false
+                repeat((before.docs("budgets").size+1)*3) {
+                    if(find(automation.rootInActiveWindow){it.isClickable&&it.isVisibleToUser&&label(it,opener)}!=null)prepared=true
+                    if(!prepared) {
+                        waitFor("Budget viewport could not advance to owned fixture") {
+                            if(find(automation.rootInActiveWindow){it.isClickable&&it.isVisibleToUser&&label(it,opener)}!=null){prepared=true;true}
+                            else find(automation.rootInActiveWindow){it.isScrollable}?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)==true
+                        }
+                        automation.waitForIdle(100,5000)
+                    }
+                }
+                check(prepared){"Reader budget action not visible after viewport setup"}
+                click(opener)
+                waitFor("Budget heading missing"){find(automation.rootInActiveWindow){it.isHeading&&clean(it.text)==title}!=null}
+                val window=checkNotNull(automation.rootInActiveWindow).windowId;trace=org.json.JSONArray()
+                walk(tr("Month","الشهر"))
+                val summary=(0 until trace.length()).map {trace.getJSONObject(it).getString("spoken")}
+                val spend=summary.indexOfFirst {it.contains(tr("Net spending: ","صافي الإنفاق: "))&&it.contains("1250 EGP")}
+                val overspend=summary.indexOfFirst {it.contains(tr("Over budget by ","تجاوز الميزانية بـ "))&&it.contains("250 EGP")}
+                check(spend>=0&&overspend>spend&&overspend<summary.lastIndex){"Reader summary must precede Month: $summary"}
+                click(tr("Matching entries","المعاملات المطابقة"))
+                // The note can start below the enlarged viewport; actual reader traversal must bring its card into view.
+                waitFor("Matching source amount not present"){sourceReady()}
+                val matchingWindow=checkNotNull(automation.rootInActiveWindow).windowId
+                check(matchingWindow!=window){"Matching entries must own a separate dialog window"}
+                click(entryDisplayNote(source,ar))
+                waitFor("Source details did not open"){find(automation.rootInActiveWindow){it.isHeading&&label(it,tr("Transaction details","تفاصيل المعاملة"))}!=null}
+                check(find(automation.rootInActiveWindow){clean(it.text)=="-25 EUR"}!=null)
+                click(tr("Done","تم"))
+                waitFor("Reader source focus did not return"){automation.rootInActiveWindow?.windowId==matchingWindow&&focus()?.className=="android.widget.Button"&&label(focus(),source.note)&&label(focus(),"-25 EUR")}
+                click(tr("Back","رجوع"))
+                waitFor("Reader overview focus did not return to Matching entries"){automation.rootInActiveWindow?.windowId==window&&focus()?.isClickable==true&&label(focus(),tr("Matching entries","المعاملات المطابقة"))}
+                click(tr("Month","الشهر"))
+                val month=java.time.YearMonth.now(before.homeZone()).toString()
+                waitFor("Current month lacks checked radio state"){find(automation.rootInActiveWindow){it.isCheckable&&it.isChecked&&label(it,month)}!=null}
+                click(tr("Close","إغلاق"))
+                waitFor("Month reader focus did not return"){automation.rootInActiveWindow?.windowId==window&&focus()?.contentDescription?.toString()==tr("Month","الشهر")&&focus()?.stateDescription?.toString()==month}
+                click(tr("Daily cumulative spending values","قيم الإنفاق التراكمي اليومية"))
+                val daily=java.time.LocalDate.now(before.homeZone()).toString()+" · 1250 EGP"
+                click(daily)
+                waitFor("Daily source amount not present"){sourceReady()}
+                val savedBudget=runBlocking {repo.dao.document(id)!!}
+                val invalid=JSONObject(savedBudget.payload);invalid.getJSONArray("rules").getJSONObject(0).put("target",0)
+                runBlocking {repo.dao.document(savedBudget.copy(payload=invalid.toString()))}
+                val unavailable=tr("Budget history is unavailable.","تاريخ الميزانية غير متاح.")
+                waitFor("Reader did not observe unavailable history"){text(automation.rootInActiveWindow).contains(unavailable)}
+                click(tr("Retry","إعادة المحاولة"))
+                waitFor("Reader retry did not retain qualified failure"){text(automation.rootInActiveWindow).contains(unavailable)}
+                runBlocking {repo.dao.document(savedBudget)}
+                waitFor("Reader history did not recover original source amount"){sourceReady()}
+                check(runBlocking {repo.dao.document(id)}==savedBudget)
+                click(tr("Back","رجوع"))
+                waitFor("Reader daily focus did not return"){automation.rootInActiveWindow?.windowId==window&&focus()?.isClickable==true&&label(focus(),daily)}
+                alt(KeyEvent.KEYCODE_DPAD_RIGHT,control=true)
+                waitFor("Reader last-item shortcut did not focus Done"){automation.rootInActiveWindow?.windowId==window&&focus()?.isClickable==true&&label(focus(),tr("Done","تم"))}
+                alt(KeyEvent.KEYCODE_ENTER)
+                waitFor("Reader focus did not return to budget opener"){label(focus(),opener)}
+                val imageName="qa03-$runId-focus-$language-$theme-budgets.png";val image=checkNotNull(automation.takeScreenshot())
+                try {java.io.File(context.filesDir,imageName).outputStream().use {check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it))}}finally {image.recycle()}
+                results.put(JSONObject().put("language",language).put("theme",theme).put("fontScale",context.resources.configuration.fontScale).put("summaryBeforeConfiguration",true).put("sourceOpenedAndFocusReturned",true).put("overviewFocusReturned",true).put("monthRadioAndFocusReturned",true).put("dailySourceAndFocusReturned",true).put("sourceRecreatedAfterReload",true).put("openerFocusReturned",true).put("lastItemShortcutToDone",true).put("focusMoves",trace.length()).put("focusTrace",trace).put("focusImage",imageName))
+                java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
+            }
+        }catch(failure:Throwable){primaryFailure=failure;throw failure}finally {
+            val cleanup=runCatching {
+                runBlocking {repo.db.withTransaction {repo.dao.deleteDocument(id);keys.forEach {repo.dao.deleteDocument(it)};saved.forEach {repo.dao.document(it)}}}
+                val after=runBlocking {repo.fingerprint()}
+                java.io.File(context.filesDir,"qa03-$runId-wallet.json").writeText(JSONObject().put("before",original).put("after",after).put("walletUnchanged",original==after).toString(2))
+                assertEquals("Budget reader changed original wallet",original,after)
+            }.exceptionOrNull()
+            val closure=runCatching {scenario?.close()}.exceptionOrNull()
+            val failures=listOfNotNull(cleanup,closure)
+            if(primaryFailure!=null)failures.forEach {primaryFailure.addSuppressed(it)}
+            else if(failures.isNotEmpty()){failures.drop(1).forEach(failures.first()::addSuppressed);throw failures.first()}
+        }
+    }
 }

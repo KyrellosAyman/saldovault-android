@@ -1,0 +1,16 @@
+{
+  "retainedFailure": "ui-diagnostic63-summary.json",
+  "originalNativeState": "originals/ui-diagnostic63/overviewGraphAndMatchingEntriesInFourModes/matching-native-state.json",
+  "observed": {
+    "inputFocused": true,
+    "focusableInTouchMode": true,
+    "inTouchMode": true,
+    "windowFocused": true,
+    "clickable": true,
+    "node": "android.view.accessibility.AccessibilityNodeInfo@b4c0; boundsInParent: Rect(0, 0 - 162, 60); boundsInScreen: Rect(60, 243 - 222, 303); boundsInWindow: Rect(60, 243 - 222, 303); packageName: com.saldovault.app; className: android.widget.Button; text: Matching entries; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: true; focused: true; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: true; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLEAR_FOCUS - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false"
+  },
+  "platformSource": "https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android16-release/core/java/android/view/View.java",
+  "mechanism": "View.onTouchEvent requests touch-mode focus first, and schedules click only when that touch did not take focus.",
+  "candidateChange": "Remove forced isFocusableInTouchMode from both budget-only native action implementations; retain platform button defaults and public accessibility-focus return. No second tap or substituted activation.",
+  "acceptance": "Pending current64 first-tap/native/reader matrices; prior current60 reader results retain their exact source scope."
+}

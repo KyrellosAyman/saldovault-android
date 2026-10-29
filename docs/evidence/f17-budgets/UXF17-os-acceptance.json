@@ -1,0 +1,61 @@
+{
+  "scope": "Production24 / test30 normal and test31 at200%, API36 x86_64; four language/theme modes per method; OS touches and key events, semantics for locating and scrolling",
+  "runs": {
+    "os-normal30": {
+      "log": "docs\\evidence\\f17-budgets\\os-normal30.log",
+      "expected": 1,
+      "completed_cases": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.BudgetUiPhase#osCreateDatedTargetArchiveRestoreAndCancelInFourModes",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "os-large31": {
+      "log": "docs\\evidence\\f17-budgets\\os-large31.log",
+      "expected": 1,
+      "completed_cases": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.BudgetUiPhase#osCreateDatedTargetArchiveRestoreAndCancelInFourModes",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    }
+  },
+  "wallets": {
+    "os-normal30": {
+      "fullWalletRestored": true,
+      "originalFingerprint": "fde333ade6fb7331980c0c674e44f7fb2bd4a8edd77187cfe440bc598de2151c",
+      "finalFingerprint": "fde333ade6fb7331980c0c674e44f7fb2bd4a8edd77187cfe440bc598de2151c"
+    },
+    "os-large31": {
+      "fullWalletRestored": true,
+      "originalFingerprint": "fde333ade6fb7331980c0c674e44f7fb2bd4a8edd77187cfe440bc598de2151c",
+      "finalFingerprint": "fde333ade6fb7331980c0c674e44f7fb2bd4a8edd77187cfe440bc598de2151c"
+    }
+  },
+  "verified": [
+    "Reject zero target without creating a budget",
+    "Create exact account/category/EGP scope through UI",
+    "Save2000EGP target and unused rollover effective next month; current1000/1250 unchanged",
+    "Open original25EUR source through matching entries and return",
+    "Archive/restore preserve periods and financial rows",
+    "Cancel edited name leaves saved document unchanged"
+  ]
+}
