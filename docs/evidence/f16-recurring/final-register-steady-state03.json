@@ -1,0 +1,33 @@
+{
+  "scope": "Keep durable feature completion accurate after Git delivery; remove only the transient PR-in-progress sentence",
+  "utc": "2026-10-29T20:41:48.962411+00:00",
+  "beforeHtmlSha256": "52b2f0d1023ff5191e918590be64bbd61cbc1d107aab098bd516aaac5a3164b5",
+  "afterHtmlSha256": "864caed4ed4d56d00f9cfd918fabc98c5ef672cef352ad4ea827c0d5e45baa1b",
+  "beforeSummary": "F16 complete in declared emulator scope: all six tickets verified. 239 JVM cases, 77 selected native regressions, an actual reboot, eight financial OS modes, eight actual TalkBack modes with 1,284 shortcuts and four Maestro flows pass. Exact wallet and full captured OS restoration are independently verified. Final lint has 0 errors, 28 warnings and 2 hints. The owned emulator, private ADB server and temporary files are retired; the progress preview remains open. PR delivery is in progress. UX-01 retains the incoming main selection. Physical/audio/signing and independent release gates remain open.",
+  "afterSummary": "F16 complete in declared emulator scope: all six tickets verified. 239 JVM cases, 77 selected native regressions, an actual reboot, eight financial OS modes, eight actual TalkBack modes with 1,284 shortcuts and four Maestro flows pass. Exact wallet and full captured OS restoration are independently verified. Final lint has 0 errors, 28 warnings and 2 hints. The owned emulator, private ADB server and temporary files are retired; the progress preview remains open. UX-01 retains the incoming main selection. Physical/audio/signing and independent release gates remain open.",
+  "beforeUpdatedAt": "2026-10-29T20:30:31.856783+00:00",
+  "allTicketObjectsAndStatusesUnchanged": true,
+  "historyBeyondFirstCurrentAndCheckEntriesUnchanged": true,
+  "candidateValidatorPassed": true,
+  "actualRegisterAndRendererControls": [
+    {
+      "command": [
+        "node",
+        "scripts/check_feature_progress.mjs"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "26637a0f9ba884232d20c023c37adb3173a38a5dbcfeff0258247c8ecc14171e",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "python",
+        "-B",
+        "scripts/test_feature_progress.py"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "1552df9e9b79d349c485d65c131714b4dca05395ef72464077fbff8a336276e5"
+    }
+  ]
+}

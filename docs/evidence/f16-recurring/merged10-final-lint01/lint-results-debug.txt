@@ -1,0 +1,212 @@
+R:\app\src\main\java\com\saldovault\app\AccessSetup.kt:21: Warning: Field requires API level 33 (current min is 28): android.Manifest.permission#POST_NOTIFICATIONS [InlinedApi]
+    fun groups(api:Int,selected:Set<String>?=null)=(listOf(listOf(Manifest.permission.READ_SMS,Manifest.permission.RECEIVE_SMS),listOf(Manifest.permission.RECORD_AUDIO))+if(api>=33)listOf(listOf(Manifest.permission.POST_NOTIFICATIONS))else emptyList()).filter { selected==null||it.first() in selected }
+                                                                                                                                                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\AccessSetup.kt:39: Warning: Field requires API level 33 (current min is 28): android.Manifest.permission#POST_NOTIFICATIONS [InlinedApi]
+                if(notifications)add(Manifest.permission.POST_NOTIFICATIONS)
+                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\speech\SpeechForeground.kt:9: Warning: Field requires API level 30 (current min is 28): android.content.pm.ServiceInfo#FOREGROUND_SERVICE_TYPE_MICROPHONE [InlinedApi]
+        !processing->if(sdk>=30)ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\speech\SpeechForeground.kt:10: Warning: Field requires API level 35 (current min is 28): android.content.pm.ServiceInfo#FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING [InlinedApi]
+        sdk>=35->ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\speech\SpeechForeground.kt:11: Warning: Field requires API level 29 (current min is 28): android.content.pm.ServiceInfo#FOREGROUND_SERVICE_TYPE_DATA_SYNC [InlinedApi]
+        else->ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "InlinedApi":
+   This check scans through all the Android API field references in the
+   application and flags certain constants, such as static final integers and
+   Strings, which were introduced in later versions. These will actually be
+   copied into the class files rather than being referenced, which means that
+   the value is available even when running on older devices. In some cases
+   that's fine, and in other cases it can result in a runtime crash or
+   incorrect behavior. It depends on the context, so consider the code
+   carefully and decide whether it's safe and can be suppressed or whether the
+   code needs to be guarded.
+
+   If you really want to use this API and don't need to support older devices
+   just set the minSdkVersion in your build.gradle or AndroidManifest.xml
+   files.
+
+   If your code is deliberately accessing newer APIs, and you have ensured
+   (e.g. with conditional execution) that this code will only ever be called
+   on a supported platform, then you can annotate your class or method with
+   the @TargetApi annotation specifying the local minimum SDK to apply, such
+   as @TargetApi(11), such that this check considers 11 rather than your
+   manifest file's minimum SDK as the required API level.
+
+R:\app\src\main\java\com\saldovault\app\CategoryStudio.kt:114: Warning: Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+    val landscape=LocalConfiguration.current.screenHeightDp<LocalConfiguration.current.screenWidthDp
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\CategoryStudio.kt:114: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+    val landscape=LocalConfiguration.current.screenHeightDp<LocalConfiguration.current.screenWidthDp
+                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\Ui.kt:147: Warning: Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+            val shortIme=editor==null&&(configuration.screenHeightDp<480||route=="categories"&&configuration.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE)&&imeBottom>0
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\Ui.kt:216: Warning: Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+        maxLines=if(imeBottom>0&&lines>1){if(LocalConfiguration.current.screenHeightDp<480)1 else 2}else Int.MAX_VALUE,
+                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\Ui.kt:274: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+    val dialogWidth=configuration.screenWidthDp.dp-48.dp
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\Ui.kt:275: Warning: Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+    val wideShort=configuration.screenHeightDp<480&&configuration.screenWidthDp>=600
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\Ui.kt:275: Warning: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+    val wideShort=configuration.screenHeightDp<480&&configuration.screenWidthDp>=600
+                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\Ui.kt:279: Warning: Using Configuration.screenHeightDp instead of LocalWindowInfo.current.containerSize [ConfigurationScreenWidthHeight from androidx.compose.ui]
+            val compact=configuration.screenHeightDp<480||WindowInsets.isImeVisible
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "ConfigurationScreenWidthHeight":
+   Configuration.screenWidthDp and Configuration.screenHeightDp have different
+   insets behaviour depending on target SDK version, and are rounded to the
+   nearest Dp. This means that using these values in composition to size a
+   layout can result in issues, as these values do not accurately represent
+   the actual available window size. Instead it is recommended to use
+   WindowInfo.containerSize which accurately represents the window size.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.ui
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+R:\app\build.gradle.kts:144: Warning: This library supports using KSP instead of kapt, which greatly improves performance. Learn more: https://developer.android.com/studio/build/migrate-to-ksp [KaptUsageInsteadOfKsp]
+    kapt("androidx.room:room-compiler:2.8.3")
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "KaptUsageInsteadOfKsp":
+   KSP is a more efficient replacement for kapt. For libraries that support
+   both, KSP should be used to improve build times.
+
+   https://developer.android.com/studio/build/migrate-to-ksp
+
+R:\app\src\main\java\com\saldovault\app\Editors.kt:185: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var unpaidLimit by rememberSaveable { mutableStateOf(30) };var historyLimit by rememberSaveable { mutableStateOf(12) }
+                                          ~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\Editors.kt:185: Hint: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+    var unpaidLimit by rememberSaveable { mutableStateOf(30) };var historyLimit by rememberSaveable { mutableStateOf(12) }
+                                                                                                      ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AutoboxingStateCreation":
+   Calling mutableStateOf<T>() when T is either backed by a primitive type on
+   the JVM or is a value class results in a state implementation that requires
+   all state values to be boxed. This usually causes an additional allocation
+   for each state write, and adds some additional work to auto-unbox values
+   when reading the value of the state. Instead, prefer to use a specialized
+   primitive state implementation for Int, Long, Float, and Double when the
+   state does not need to track null values and does not override the default
+   SnapshotMutationPolicy. See mutableIntStateOf(), mutableLongStateOf(),
+   mutableFloatStateOf(), and mutableDoubleStateOf() for more information.
+
+   Vendor: Jetpack Compose
+   Identifier: androidx.compose.runtime
+   Feedback: https://issuetracker.google.com/issues/new?component=612128
+
+R:\app\src\main\java\com\saldovault\app\BudgetDetails.kt:50: Warning: Use the KTX extension function Int.toDrawable instead? [UseKtx]
+        button.background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(ripple),null,android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE))
+                                                                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\BudgetDetails.kt:50: Warning: Use the KTX extension function Int.toDrawable instead? [UseKtx]
+        button.background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(ripple),null,android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE))
+                                                                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\BudgetDetails.kt:67: Warning: Use the KTX extension function Int.toDrawable instead? [UseKtx]
+            button.background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(ripple),null,android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE))
+                                                                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\BudgetDetails.kt:67: Warning: Use the KTX extension function Int.toDrawable instead? [UseKtx]
+            button.background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(ripple),null,android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE))
+                                                                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\BudgetDetails.kt:141: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+                val spending=Color(ChartColors.visible(category?.let { android.graphics.Color.parseColor(it.accent) }?:MaterialTheme.colorScheme.error.toArgb(),surface))
+                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\data\CategoryAssets.kt:23: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
+        val resized=Bitmap.createScaledBitmap(crop,256,256,true)
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\MainActivity.kt:68: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+    internal fun finishAccessSetup(){getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).edit().putInt("completed",AccessPlan.version).apply();needsAccessSetup=false;accessSetupBusy=false;accessStep=-1}
+                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\MainActivity.kt:69: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+    internal fun beginAccessSetup(selected:Set<String>){if(accessSetupBusy)return;getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).edit().putStringSet("selected",selected).apply();accessSetupBusy=true;accessStep=0;launchNextAccess()}
+                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\MainActivity.kt:189: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+    private fun rememberRequested(names:List<String>){val editor=getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).edit();names.forEach {editor.putBoolean("requested:$it",true)};editor.apply()}
+                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\MainActivity.kt:190: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+    private fun appPermissionSettings(){startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:$packageName")))}
+                                                                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\ReportsPage.kt:81: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+        data.filter { it.second.amount.minor>0 }.forEach { (c,total)->val sweep=(total.amount.minor.toDouble()/sum*360).toFloat();drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));start+=sweep }
+                                                                                                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\Ui.kt:463: Warning: Use the KTX extension function String.toColorInt instead? [UseKtx]
+    if(sum>0)Canvas(Modifier.fillMaxWidth().height(190.dp).testTag("category-chart-monthly")){val stroke=minOf(36f,size.width,size.height);var start=-90f;val diameter=minOf(size.width,size.height)-stroke;val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,(size.height-diameter)/2);data.filter { it.second>0 }.forEach { (c,n)->val sweep=n.toFloat()/sum*360;drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));start+=sweep} }
+                                                                                                                                                                                                                                                                                                                                                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling
+
+   ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+R:\app\src\main\java\com\saldovault\app\BudgetDetails.kt:113: Warning: Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps [AccessibilityFocus]
+                    if(view.context.getSystemService(android.view.accessibility.AccessibilityManager::class.java).isTouchExplorationEnabled)view.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,null)
+                                                                                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+R:\app\src\main\java\com\saldovault\app\BudgetDetails.kt:190: Warning: Do not force accessibility focus, as this interferes with screen readers and gives an inconsistent user experience, especially across apps [AccessibilityFocus]
+                            if(view.context.getSystemService(android.view.accessibility.AccessibilityManager::class.java).isTouchExplorationEnabled)view.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,null)
+                                                                                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AccessibilityFocus":
+   Forcing accessibility focus interferes with screen readers and gives an
+   inconsistent user experience, especially across apps.
+
+0 errors, 28 warnings, 2 hints

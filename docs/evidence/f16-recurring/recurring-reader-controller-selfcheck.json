@@ -1,0 +1,57 @@
+{
+  "scope": "Source-only recurring reader coordinator preparation, never executed on Android",
+  "utc": "2026-10-29T12:21:13.362695+00:00",
+  "checks": [
+    {
+      "name": "selfcheck",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "stdout": "recurring-reader-source02-selfcheck.stdout.log",
+      "stderr": "recurring-reader-source02-selfcheck.stderr.log"
+    },
+    {
+      "name": "optimized-refusal",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "stdout": "recurring-reader-source02-optimized-refusal.stdout.log",
+      "stderr": "recurring-reader-source02-optimized-refusal.stderr.log"
+    },
+    {
+      "name": "execution-refusal",
+      "exitCode": 2,
+      "expectedExitCode": 2,
+      "stdout": "recurring-reader-source02-execution-refusal.stdout.log",
+      "stderr": "recurring-reader-source02-execution-refusal.stderr.log"
+    },
+    {
+      "name": "syntax",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "stdout": "recurring-reader-source02-syntax.stdout.log",
+      "stderr": "recurring-reader-source02-syntax.stderr.log"
+    }
+  ],
+  "sourceSha256": {
+    "docs/evidence/f16-recurring/recurring_reader_qa.py": "2762addee88db3a940e9d56c8f3d5f1ee4add1056f60494a0b2c5d8dee53af28",
+    "docs/evidence/f16-recurring/recurring_reader_qa_selfcheck.py": "69ca0632faca35dfa6787d4d6226509a8a87f9fd1b1e211476d1072cd64a9df9",
+    "docs/evidence/f16-recurring/recurring_journey.py": "7885c914fd5125e6b74e1e8611fcd796a6e1d7e91db23eaad398f35d312e65bd",
+    "scripts/run_talkback_qa.py": "98dcf69906245c3639bb00a5547ff9cfd9c5bb44b4b1132c413fd8f6af0d9eb6",
+    "scripts/summarize_android.py": "1a244c257a078eeca58d3f54a4e27411ec9a44c6c95b862a2ffebf27a27c568b",
+    "app/src/androidTest/java/com/saldovault/app/RecurringTalkBackPhase.kt": "af285fe028ccfa349be37637eeb2ff54b8591c7dd4e4baf988e0001a154528ef"
+  },
+  "deviceCommandsExecuted": false,
+  "buildExecuted": false,
+  "setupExecuted": false,
+  "readerExecuted": false,
+  "checksInclude": "14 pure/mock controls; real local summarizer green and late-cleanup-negative controls; global live-device/subprocess fence",
+  "readerBudgetSeconds": 5400,
+  "requiredTransport": {
+    "serial": "127.0.0.1:18821",
+    "avd": "SaldoVault_Recurring_API36",
+    "adbServerPort": 18828
+  },
+  "setupReceiptSchema": "recurring-reader-setup-v1",
+  "runtimeAndVisualQualificationPending": true,
+  "releaseAuthorized": false,
+  "priorHostValidationFailure": "Initial wrapper expected argparse refusal exit1 from shell-wrapped output; direct subprocess returns2. Original source-* logs retained; source02 uses observed2. No Android calls."
+}

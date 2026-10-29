@@ -1,0 +1,883 @@
+{
+  "logicalBytes": 7309895570,
+  "fileCount": 22,
+  "processes": [
+    {
+      "path": "C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+      "createdUtc": "2026-10-29T05:52:53.1031230Z",
+      "parent": 47312,
+      "name": "adb.exe",
+      "command": "adb -L tcp:5037 fork-server server --reply-fd 752",
+      "pid": 48240
+    },
+    {
+      "path": "C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\emulator\\emulator.exe",
+      "createdUtc": "2026-10-29T05:58:12.8081030Z",
+      "parent": 51316,
+      "name": "emulator.exe",
+      "command": "\"C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\emulator\\emulator.exe\" -avd SaldoVault_Recurring_API36 -port 18820 -no-window -no-audio -no-snapshot -no-boot-anim -gpu software -no-metrics -memory 2048 -cores 2",
+      "pid": 40460
+    },
+    {
+      "path": "C:\\WINDOWS\\system32\\conhost.exe",
+      "createdUtc": "2026-10-29T05:58:12.8169570Z",
+      "parent": 40460,
+      "name": "conhost.exe",
+      "command": "\\??\\C:\\WINDOWS\\system32\\conhost.exe 0x4",
+      "pid": 52024
+    },
+    {
+      "path": "C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\emulator\\crashpad_handler.exe",
+      "createdUtc": "2026-10-29T05:58:12.8741770Z",
+      "parent": 40460,
+      "name": "crashpad_handler.exe",
+      "command": "C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\emulator\\crashpad_handler.exe --no-rate-limit --database=C:\\Users\\User\\AppData\\Local\\Temp\\\\AndroidEmulator\\emu-crash-36.4.9.db --url=https://clients2.google.com/cr/report --annotation=prod=AndroidEmulator --annotation=ver=36.4.9-14788078 --initial-client-data=0x2d4,0x2d8,0x2dc,0x2b0,0x2e0,0x7ff7f89604a0,0x7ff7f89604b0,0x7ff7f8960470",
+      "pid": 50840
+    },
+    {
+      "path": "C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\emulator\\qemu\\windows-x86_64\\qemu-system-x86_64-headless.exe",
+      "createdUtc": "2026-10-29T05:58:12.9400130Z",
+      "parent": 40460,
+      "name": "qemu-system-x86_64-headless.exe",
+      "command": "C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\emulator\\qemu\\windows-x86_64\\qemu-system-x86_64-headless.exe -avd SaldoVault_Recurring_API36 -port 18820 -no-window -no-audio -no-snapshot -no-boot-anim -gpu software -no-metrics -memory 2048 -cores 2",
+      "pid": 56348
+    },
+    {
+      "path": "C:\\Program Files\\Python311\\python.exe",
+      "createdUtc": "2026-10-29T06:02:53.4766970Z",
+      "parent": 39488,
+      "name": "python.exe",
+      "command": "\"C:\\Program Files\\Python311\\python.exe\" -m http.server 18826 --bind 127.0.0.1 --directory D:\\_Personal_Apps\\SaldoVault\\worktrees\\recurring-bills-loans-mortgages",
+      "pid": 1324
+    },
+    {
+      "path": "C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+      "createdUtc": "2026-10-29T06:05:50.3746820Z",
+      "parent": 46432,
+      "name": "adb.exe",
+      "command": "adb -L tcp:5071 fork-server server --reply-fd 716",
+      "pid": 64364
+    },
+    {
+      "path": "C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+      "createdUtc": "2026-10-29T08:07:37.7648960Z",
+      "parent": 540,
+      "name": "adb.exe",
+      "command": "adb -L tcp:5082 fork-server server --reply-fd 740",
+      "pid": 30332
+    },
+    {
+      "path": "C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+      "createdUtc": "2026-10-29T17:55:04.8414970Z",
+      "parent": 67200,
+      "name": "adb.exe",
+      "command": "adb -L tcp:18828 fork-server server --reply-fd 700",
+      "pid": 66524
+    },
+    {
+      "path": "C:\\Users\\User\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe",
+      "createdUtc": "2026-10-29T20:14:44.1951160Z",
+      "parent": 23756,
+      "name": "pwsh.exe",
+      "command": "\"C:\\Users\\User\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe\" -Command \"try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\n@'\nfrom pathlib import Path\np=Path('docs/evidence/f16-recurring/final-owned-retirement01')\n(p/'path-guard-attempt01.txt').write_text('Split-Path -LiteralPath with -Parent is an unsupported parameter set on this host. Guard stopped before inventory, shutdown or deletion. Corrected to [IO.Directory]::GetParent with identical ancestor/reparse refusal.\\n',encoding='utf8')\n(p/'inventory.ps1').write_text(r'''$ErrorActionPreference='Stop'\n$retireRoot='R:\\docs\\evidence\\f16-recurring\\final-owned-retirement01'\n$ownedAvd='D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd'\n$ownedIni='C:\\Users\\User\\.android\\avd\\SaldoVault_Recurring_API36.ini'\nif ((Resolve-Path -LiteralPath $ownedAvd).Path -cne $ownedAvd) {throw 'Unexpected AVD resolution'}\nforeach($target in @($ownedAvd,$ownedIni)) {\n $item=Get-Item -LiteralPath $target -Force\n do {\n  if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) {throw \\\"Reparse ancestor $($item.FullName)\\\"}\n  $parent=[IO.Directory]::GetParent($item.FullName)\n  if ($null -eq $parent) {break}\n  $item=Get-Item -LiteralPath $parent.FullName -Force\n } while($true)\n}\n$children=@(Get-ChildItem -LiteralPath $ownedAvd -Force -Recurse)\nif (@($children|Where-Object {($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0}).Count) {throw 'Reparse child'}\nif (@($children|Where-Object {$_.Name -eq '.git'}).Count) {throw 'Git marker'}\n$procs=@(Get-CimInstance Win32_Process)\n$selected=@($procs|Where-Object {$_.ProcessId -in @(40460,66524,48240,64364,30332,1324) -or $_.ParentProcessId -eq 40460 -or $_.CommandLine -match 'SaldoVault_Recurring_API36'}|ForEach-Object {@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;name=$_.Name;path=$_.ExecutablePath;command=$_.CommandLine;createdUtc=$_.CreationDate.ToUniversalTime().ToString('o')}})\n$ports=@(Get-CimInstance -Namespace root/StandardCimv2 -ClassName MSFT_NetTCPConnection -Filter 'LocalPort = 18820 OR LocalPort = 18821 OR LocalPort = 18828 OR LocalPort = 5037 OR LocalPort = 5071 OR LocalPort = 5082 OR LocalPort = 18826 OR LocalPort = 18840 OR LocalPort = 18920'|ForEach-Object {@{pid=[int]$_.OwningProcess;port=[int]$_.LocalPort;address=$_.LocalAddress;remotePort=[int]$_.RemotePort;remoteAddress=$_.RemoteAddress;observedState=[int]$_.State}})\n$otherInis=@(Get-ChildItem -LiteralPath 'C:\\Users\\User\\.android\\avd' -Filter '*.ini' -File|Where-Object {$_.FullName -cne $ownedIni}|ForEach-Object {@{path=$_.FullName;sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()}})\n$data=@{ownedAvd=$ownedAvd;ownedIni=$ownedIni;canonicalNoReparse=$true;fileCount=@($children|Where-Object {-not $_.PSIsContainer}).Count;logicalBytes=[long](($children|Where-Object {-not $_.PSIsContainer}|Measure-Object -Property Length -Sum).Sum);files=@($children|Where-Object {-not $_.PSIsContainer}|ForEach-Object {@{path=$_.FullName;length=[long]$_.Length;modifiedUtc=$_.LastWriteTimeUtc.ToString('o')}});processes=$selected;endpoints=$ports;otherIniPins=$otherInis;freeD=[IO.DriveInfo]::new('D:\\').AvailableFreeSpace;freeC=[IO.DriveInfo]::new('C:\\').AvailableFreeSpace}\n$data|ConvertTo-Json -Depth 8|Set-Content -LiteralPath \\\"$retireRoot\\initial-owner-path-inventory.json\\\" -Encoding utf8\n@{files=$data.fileCount;logicalBytes=$data.logicalBytes;freeD=$data.freeD;processes=@($selected|ForEach-Object {@{pid=$_.pid;name=$_.name;parent=$_.parent}})}|ConvertTo-Json -Depth 4\n''',encoding='utf8')\n'@ | python -B -\n& ./docs/evidence/f16-recurring/final-owned-retirement01/inventory.ps1\"",
+      "pid": 71676
+    }
+  ],
+  "freeC": 394540322816,
+  "endpoints": [
+    {
+      "remoteAddress": "::",
+      "observedState": 0,
+      "remotePort": 0,
+      "address": "::1",
+      "port": 18821,
+      "pid": 56348
+    },
+    {
+      "remoteAddress": "::",
+      "observedState": 0,
+      "remotePort": 0,
+      "address": "::1",
+      "port": 18820,
+      "pid": 56348
+    },
+    {
+      "remoteAddress": "0.0.0.0",
+      "observedState": 0,
+      "remotePort": 0,
+      "address": "127.0.0.1",
+      "port": 18828,
+      "pid": 66524
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 9368,
+      "address": "127.0.0.1",
+      "port": 18826,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11985,
+      "address": "127.0.0.1",
+      "port": 18826,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 10961,
+      "address": "127.0.0.1",
+      "port": 18826,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11493,
+      "address": "127.0.0.1",
+      "port": 18826,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 9547,
+      "address": "127.0.0.1",
+      "port": 18826,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "0.0.0.0",
+      "observedState": 0,
+      "remotePort": 0,
+      "address": "127.0.0.1",
+      "port": 18826,
+      "pid": 1324
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 0,
+      "remotePort": 9456,
+      "address": "127.0.0.1",
+      "port": 18821,
+      "pid": 56348
+    },
+    {
+      "remoteAddress": "0.0.0.0",
+      "observedState": 0,
+      "remotePort": 0,
+      "address": "127.0.0.1",
+      "port": 18821,
+      "pid": 56348
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 5,
+      "remotePort": 11112,
+      "address": "127.0.0.1",
+      "port": 18821,
+      "pid": 56348
+    },
+    {
+      "remoteAddress": "0.0.0.0",
+      "observedState": 0,
+      "remotePort": 0,
+      "address": "127.0.0.1",
+      "port": 18820,
+      "pid": 56348
+    },
+    {
+      "remoteAddress": "0.0.0.0",
+      "observedState": 0,
+      "remotePort": 0,
+      "address": "127.0.0.1",
+      "port": 5082,
+      "pid": 30332
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7240,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 1,
+      "remotePort": 7251,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11954,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11936,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11930,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7234,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7231,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7269,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7837,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7270,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7267,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7838,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11947,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 6,
+      "remotePort": 11941,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 2,
+      "remotePort": 7245,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7260,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 8623,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 6574,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7264,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 8624,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7840,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7257,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11953,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11951,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 1,
+      "remotePort": 11950,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11948,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11945,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11944,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11942,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11939,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11938,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11935,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11933,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 11932,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 0,
+      "remotePort": 11929,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 8627,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 8626,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 1,
+      "remotePort": 8621,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 8620,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 8618,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 8617,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7841,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7266,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7263,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 2,
+      "remotePort": 7261,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7258,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 2,
+      "remotePort": 7255,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7254,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7252,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7248,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7247,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7244,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7241,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7238,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7237,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7235,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 7232,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "127.0.0.1",
+      "observedState": 11,
+      "remotePort": 6573,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 0
+    },
+    {
+      "remoteAddress": "0.0.0.0",
+      "observedState": 0,
+      "remotePort": 0,
+      "address": "127.0.0.1",
+      "port": 5071,
+      "pid": 64364
+    },
+    {
+      "remoteAddress": "0.0.0.0",
+      "observedState": 0,
+      "remotePort": 0,
+      "address": "127.0.0.1",
+      "port": 5037,
+      "pid": 48240
+    }
+  ],
+  "freeD": 444266061824,
+  "canonicalNoReparse": true,
+  "otherIniPins": [
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\Ekhtarly_EK0310_API35_20261029.ini",
+      "sha256": "ae5fc31c1ef4c85887816d2f9f4fb37dd48c0a51e06df14f24e399c232d6cc43"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\Ekhtarly_Identity_API35_20261028.ini",
+      "sha256": "4873436fcd962213feb4405c52d505acf3db10d12cec5baa5d3d1b9669cf3061"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\Ekhtarly_Trades_API35_20261028.ini",
+      "sha256": "6728be8511e9545ea4f3e299e0f192776641c9e9ba95a4f6d812a7d3313e728b"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\Pixel_6_API_35_matrix.ini",
+      "sha256": "cf8e93013912c5cb75c175354fa8068e12660d39ad237723f41cf87effb8a431"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\Pixel_7_API_35.ini",
+      "sha256": "6953068ec1cffd68897bec609f8902af4e1677b3a79e428eb9c8f5ae6669e0d6"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\SaldoVault_Accounts_API36.ini",
+      "sha256": "057344939c95fa3adec9eee76888fbf1a42b41e06e6fb13d90a4a4da791fab3f"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\SaldoVault_Budgets_API36_20261029.ini",
+      "sha256": "b50c4af2b6cecb7136cac8210501b758f4185310326a90bd37d55f82030ceb43"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\SaldoVault_Feature_QA_API36.ini",
+      "sha256": "7cfcdd7c27f20f40d98530caa5f7e51b71768f29db28bc69aa17fd4ff4aa8a9b"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\SaldoVault_LED04_Scale_API36.ini",
+      "sha256": "48e87a04cce0bb0d24e11021bb9b593ad764c33d07aeb8ac0ebdaa9c312f462c"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\SaldoVault_Ledger_Lifecycle_API36.ini",
+      "sha256": "f4e11a0db9197a9059616e19aa9bee4fcd68ecb3236bd9e794d668029bc284f3"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\SaldoVault_Owner_QA_API36.ini",
+      "sha256": "65168aa3bade84b7096ea0ac19f5c93d3485ad290c897ae05df468a9ac07929e"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\SaldoVault_PERM01_Allow_API36.ini",
+      "sha256": "036e3247b547bf3d68a84a56e9aa8eb600c271e980d40b3767cd6b8eb1ab0fbf"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\SaldoVault_PERM01_Interrupted_API36.ini",
+      "sha256": "2be802f6c0783f0ecfa93b112abf7837cd1edab6857cc57c0b423ab172df479f"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\SaldoVault_PERM01_Skip_API36.ini",
+      "sha256": "155d94521d0e80b03f8b7730ba23d23e58d5c067bb1befc50d5ebd9c171ffcc1"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\SaldoVault_QA_API35.ini",
+      "sha256": "e9bf08b4198e7ce52afbbb3f70e78ae17e37db7f2bf67d284be7faab13f559fb"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\SaldoVault_QA_API36.ini",
+      "sha256": "cb51d008ca360c9976fae3e78303f9742a3f1787310b4da713337a75d5161624"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\SaldoVault_Recovery_DEV22_API36.ini",
+      "sha256": "6fb1aa3e4c424f9ed77423bf379378fbdbd5ccb728174cbb598daa658d84cf1e"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\SaldoVault_Recovery_DEV23_API36.ini",
+      "sha256": "4c973563f3557150f5d7a8a6b79f011f93cf0a6c41eb20633adcacfe483d975d"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\SaldoVault_Recovery_QA_API36.ini",
+      "sha256": "2a2ab67878009bb5072798849e86a69b57946c1a01930b15bb1d1d0ac3cd4bd7"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\SaldoVault_UX01_API36.ini",
+      "sha256": "09b799f736e85462715b5abb9b2602e0677d4922488abca662e93bee81780f62"
+    },
+    {
+      "path": "C:\\Users\\User\\.android\\avd\\SaldoVault_UXF20_Reports_API36.ini",
+      "sha256": "6d4d3a4ba02c981f71b2f154acf366b22263ef0721317b0ef513ea28bd525466"
+    }
+  ],
+  "ownedIni": "C:\\Users\\User\\.android\\avd\\SaldoVault_Recurring_API36.ini",
+  "ownedAvd": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd",
+  "files": [
+    {
+      "modifiedUtc": "2026-10-29T14:50:40.0570505Z",
+      "length": 0,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\bootcompleted.ini"
+    },
+    {
+      "modifiedUtc": "2026-10-28T07:51:22.0335121Z",
+      "length": 69206016,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\cache.img"
+    },
+    {
+      "modifiedUtc": "2026-10-28T07:51:22.4242449Z",
+      "length": 197120,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\cache.img.qcow2"
+    },
+    {
+      "modifiedUtc": "2026-10-28T07:51:18.1243084Z",
+      "length": 618,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\config.ini"
+    },
+    {
+      "modifiedUtc": "2026-10-29T05:58:12.9385986Z",
+      "length": 290,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\emu-launch-params.txt"
+    },
+    {
+      "modifiedUtc": "2026-10-21T15:33:25.6727110Z",
+      "length": 18874368,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\encryptionkey.img"
+    },
+    {
+      "modifiedUtc": "2026-10-28T11:31:26.8008968Z",
+      "length": 7929856,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\encryptionkey.img.qcow2"
+    },
+    {
+      "modifiedUtc": "2026-10-29T05:58:13.6041177Z",
+      "length": 4441,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\hardware-qemu.ini"
+    },
+    {
+      "modifiedUtc": "2026-10-29T05:58:13.6031182Z",
+      "length": 2186068,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\initrd"
+    },
+    {
+      "modifiedUtc": "2026-10-29T05:58:13.1440300Z",
+      "length": 0,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\multiinstance.lock"
+    },
+    {
+      "modifiedUtc": "2026-10-28T07:51:22.6288110Z",
+      "length": 38,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\netsim.ini"
+    },
+    {
+      "modifiedUtc": "2026-10-29T05:58:13.6378051Z",
+      "length": 0,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\read-snapshot.txt"
+    },
+    {
+      "modifiedUtc": "2026-10-28T07:51:21.3876480Z",
+      "length": 6356992,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\userdata-qemu.img"
+    },
+    {
+      "modifiedUtc": "2026-10-28T22:29:33.7128790Z",
+      "length": 5057544192,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\userdata-qemu.img.qcow2"
+    },
+    {
+      "modifiedUtc": "2026-10-28T07:51:22.4372856Z",
+      "length": 10,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\version_num.cache"
+    },
+    {
+      "modifiedUtc": "2026-10-29T05:58:13.1440300Z",
+      "length": 0,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\hardware-qemu.ini.lock\\pid"
+    },
+    {
+      "modifiedUtc": "2026-10-21T15:33:24.6907112Z",
+      "length": 16537,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\modem_simulator\\iccprofile_for_carrierapitests.xml"
+    },
+    {
+      "modifiedUtc": "2026-10-21T15:33:25.4783355Z",
+      "length": 14474,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\modem_simulator\\iccprofile_for_sim_tel_alaska.xml"
+    },
+    {
+      "modifiedUtc": "2026-10-29T14:50:41.6411223Z",
+      "length": 14894,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\modem_simulator\\iccprofile_for_sim0.xml"
+    },
+    {
+      "modifiedUtc": "2026-10-29T14:50:50.1156523Z",
+      "length": 175,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\modem_simulator\\modem_nvram.json"
+    },
+    {
+      "modifiedUtc": "2026-10-21T15:33:24.6894745Z",
+      "length": 297,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\modem_simulator\\etc\\modem_simulator\\files\\numeric_operator.xml"
+    },
+    {
+      "modifiedUtc": "2026-10-28T07:51:22.4463841Z",
+      "length": 2147549184,
+      "path": "D:\\_Personal_Apps\\SaldoVault\\avds\\SaldoVault_Recurring_API36.avd\\snapshots\\default_boot\\ram.img"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+class ArgvProbe { public static void main(String[] args) { System.out.println(System.getProperty("file.encoding")); System.out.println(System.getProperty("sun.jnu.encoding")); for(char c:args[0].toCharArray()) System.out.printf("%04x ",(int)c); } }

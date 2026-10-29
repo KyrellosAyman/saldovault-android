@@ -48,6 +48,7 @@ class LocalizationFeedbackTest {
         ui.waitUntil(30000){model.state.value!=null&&ui.onAllNodesWithTag("nav-more").fetchSemanticsNodes().isNotEmpty()}
     }
     @After fun close()=runBlocking {
+        context.getSystemService(NotificationManager::class.java).cancel("qa-f02-reminder",0)
         context.getSystemService(NotificationManager::class.java).cancel("qa-f02-reminder".hashCode())
         if(::prior.isInitialized) {
             repo.db.withTransaction { prior.forEach { (key,row)->if(row==null)repo.dao.deleteDocument("setting:$key")else repo.dao.document(row) } }
@@ -135,11 +136,11 @@ class LocalizationFeedbackTest {
             mode(ar,"dark")
             VaultJobs.notice(context,"qa-f02-reminder","Backup needs attention","Open SaldoVault to reconnect Google Drive")
             assertEquals(if(ar)"التذكيرات المالية"else"Financial reminders",manager.getNotificationChannel("finance").name.toString())
-            ui.waitUntil(10000){manager.activeNotifications.any { it.id=="qa-f02-reminder".hashCode()&&it.notification.extras.getString("android.title")==if(ar)"تحتاج النسخة الاحتياطية إلى مراجعة"else"Backup needs attention" }}
-            val notice=manager.activeNotifications.single { it.id=="qa-f02-reminder".hashCode() }.notification
+            ui.waitUntil(10000){manager.activeNotifications.any { it.tag=="qa-f02-reminder"&&it.id==0&&it.notification.extras.getString("android.title")==if(ar)"تحتاج النسخة الاحتياطية إلى مراجعة"else"Backup needs attention" }}
+            val notice=manager.activeNotifications.single { it.tag=="qa-f02-reminder"&&it.id==0 }.notification
             assertEquals(if(ar)"تحتاج النسخة الاحتياطية إلى مراجعة"else"Backup needs attention",notice.extras.getString("android.title"))
             assertEquals(if(ar)"افتح SaldoVault لإعادة ربط Google Drive"else"Open SaldoVault to reconnect Google Drive",notice.extras.getString("android.text"))
         }
-        manager.cancel("qa-f02-reminder".hashCode())
+        manager.cancel("qa-f02-reminder",0)
     }
 }

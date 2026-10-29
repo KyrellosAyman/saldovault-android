@@ -1,0 +1,1285 @@
+Compiled from "NotificationCompatBuilder.java"
+class androidx.core.app.NotificationCompatBuilder implements androidx.core.app.NotificationBuilderWithBuilderAccessor {
+  private final android.content.Context mContext;
+
+  private final android.app.Notification$Builder mBuilder;
+
+  private final androidx.core.app.NotificationCompat$Builder mBuilderCompat;
+
+  private android.widget.RemoteViews mContentView;
+
+  private android.widget.RemoteViews mBigContentView;
+
+  private final java.util.List<android.os.Bundle> mActionExtrasList;
+
+  private final android.os.Bundle mExtras;
+
+  private int mGroupAlertBehavior;
+
+  private android.widget.RemoteViews mHeadsUpContentView;
+
+  androidx.core.app.NotificationCompatBuilder(androidx.core.app.NotificationCompat$Builder);
+    Code:
+       0: aload_0
+       1: invokespecial #3                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: new           #9                  // class java/util/ArrayList
+       8: dup
+       9: invokespecial #11                 // Method java/util/ArrayList."<init>":()V
+      12: putfield      #12                 // Field mActionExtrasList:Ljava/util/List;
+      15: aload_0
+      16: new           #18                 // class android/os/Bundle
+      19: dup
+      20: invokespecial #20                 // Method android/os/Bundle."<init>":()V
+      23: putfield      #21                 // Field mExtras:Landroid/os/Bundle;
+      26: aload_0
+      27: aload_1
+      28: putfield      #25                 // Field mBuilderCompat:Landroidx/core/app/NotificationCompat$Builder;
+      31: aload_0
+      32: aload_1
+      33: getfield      #29                 // Field androidx/core/app/NotificationCompat$Builder.mContext:Landroid/content/Context;
+      36: putfield      #35                 // Field mContext:Landroid/content/Context;
+      39: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+      42: bipush        26
+      44: if_icmplt     65
+      47: aload_0
+      48: aload_1
+      49: getfield      #29                 // Field androidx/core/app/NotificationCompat$Builder.mContext:Landroid/content/Context;
+      52: aload_1
+      53: getfield      #42                 // Field androidx/core/app/NotificationCompat$Builder.mChannelId:Ljava/lang/String;
+      56: invokestatic  #46                 // Method androidx/core/app/NotificationCompatBuilder$Api26Impl.createBuilder:(Landroid/content/Context;Ljava/lang/String;)Landroid/app/Notification$Builder;
+      59: putfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+      62: goto          80
+      65: aload_0
+      66: new           #56                 // class android/app/Notification$Builder
+      69: dup
+      70: aload_1
+      71: getfield      #29                 // Field androidx/core/app/NotificationCompat$Builder.mContext:Landroid/content/Context;
+      74: invokespecial #58                 // Method android/app/Notification$Builder."<init>":(Landroid/content/Context;)V
+      77: putfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+      80: aload_1
+      81: getfield      #61                 // Field androidx/core/app/NotificationCompat$Builder.mNotification:Landroid/app/Notification;
+      84: astore_2
+      85: aload_0
+      86: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+      89: aload_2
+      90: getfield      #65                 // Field android/app/Notification.when:J
+      93: invokevirtual #71                 // Method android/app/Notification$Builder.setWhen:(J)Landroid/app/Notification$Builder;
+      96: aload_2
+      97: getfield      #75                 // Field android/app/Notification.icon:I
+     100: aload_2
+     101: getfield      #78                 // Field android/app/Notification.iconLevel:I
+     104: invokevirtual #81                 // Method android/app/Notification$Builder.setSmallIcon:(II)Landroid/app/Notification$Builder;
+     107: aload_2
+     108: getfield      #85                 // Field android/app/Notification.contentView:Landroid/widget/RemoteViews;
+     111: invokevirtual #89                 // Method android/app/Notification$Builder.setContent:(Landroid/widget/RemoteViews;)Landroid/app/Notification$Builder;
+     114: aload_2
+     115: getfield      #93                 // Field android/app/Notification.tickerText:Ljava/lang/CharSequence;
+     118: aload_1
+     119: getfield      #97                 // Field androidx/core/app/NotificationCompat$Builder.mTickerView:Landroid/widget/RemoteViews;
+     122: invokevirtual #100                // Method android/app/Notification$Builder.setTicker:(Ljava/lang/CharSequence;Landroid/widget/RemoteViews;)Landroid/app/Notification$Builder;
+     125: aload_2
+     126: getfield      #104                // Field android/app/Notification.vibrate:[J
+     129: invokevirtual #108                // Method android/app/Notification$Builder.setVibrate:([J)Landroid/app/Notification$Builder;
+     132: aload_2
+     133: getfield      #112                // Field android/app/Notification.ledARGB:I
+     136: aload_2
+     137: getfield      #115                // Field android/app/Notification.ledOnMS:I
+     140: aload_2
+     141: getfield      #118                // Field android/app/Notification.ledOffMS:I
+     144: invokevirtual #121                // Method android/app/Notification$Builder.setLights:(III)Landroid/app/Notification$Builder;
+     147: aload_2
+     148: getfield      #125                // Field android/app/Notification.flags:I
+     151: iconst_2
+     152: iand
+     153: ifeq          160
+     156: iconst_1
+     157: goto          161
+     160: iconst_0
+     161: invokevirtual #128                // Method android/app/Notification$Builder.setOngoing:(Z)Landroid/app/Notification$Builder;
+     164: aload_2
+     165: getfield      #125                // Field android/app/Notification.flags:I
+     168: bipush        8
+     170: iand
+     171: ifeq          178
+     174: iconst_1
+     175: goto          179
+     178: iconst_0
+     179: invokevirtual #132                // Method android/app/Notification$Builder.setOnlyAlertOnce:(Z)Landroid/app/Notification$Builder;
+     182: aload_2
+     183: getfield      #125                // Field android/app/Notification.flags:I
+     186: bipush        16
+     188: iand
+     189: ifeq          196
+     192: iconst_1
+     193: goto          197
+     196: iconst_0
+     197: invokevirtual #135                // Method android/app/Notification$Builder.setAutoCancel:(Z)Landroid/app/Notification$Builder;
+     200: aload_2
+     201: getfield      #138                // Field android/app/Notification.defaults:I
+     204: invokevirtual #141                // Method android/app/Notification$Builder.setDefaults:(I)Landroid/app/Notification$Builder;
+     207: aload_1
+     208: getfield      #145                // Field androidx/core/app/NotificationCompat$Builder.mContentTitle:Ljava/lang/CharSequence;
+     211: invokevirtual #148                // Method android/app/Notification$Builder.setContentTitle:(Ljava/lang/CharSequence;)Landroid/app/Notification$Builder;
+     214: aload_1
+     215: getfield      #152                // Field androidx/core/app/NotificationCompat$Builder.mContentText:Ljava/lang/CharSequence;
+     218: invokevirtual #155                // Method android/app/Notification$Builder.setContentText:(Ljava/lang/CharSequence;)Landroid/app/Notification$Builder;
+     221: aload_1
+     222: getfield      #158                // Field androidx/core/app/NotificationCompat$Builder.mContentInfo:Ljava/lang/CharSequence;
+     225: invokevirtual #161                // Method android/app/Notification$Builder.setContentInfo:(Ljava/lang/CharSequence;)Landroid/app/Notification$Builder;
+     228: aload_1
+     229: getfield      #164                // Field androidx/core/app/NotificationCompat$Builder.mContentIntent:Landroid/app/PendingIntent;
+     232: invokevirtual #168                // Method android/app/Notification$Builder.setContentIntent:(Landroid/app/PendingIntent;)Landroid/app/Notification$Builder;
+     235: aload_2
+     236: getfield      #172                // Field android/app/Notification.deleteIntent:Landroid/app/PendingIntent;
+     239: invokevirtual #175                // Method android/app/Notification$Builder.setDeleteIntent:(Landroid/app/PendingIntent;)Landroid/app/Notification$Builder;
+     242: aload_1
+     243: getfield      #178                // Field androidx/core/app/NotificationCompat$Builder.mFullScreenIntent:Landroid/app/PendingIntent;
+     246: aload_2
+     247: getfield      #125                // Field android/app/Notification.flags:I
+     250: sipush        128
+     253: iand
+     254: ifeq          261
+     257: iconst_1
+     258: goto          262
+     261: iconst_0
+     262: invokevirtual #181                // Method android/app/Notification$Builder.setFullScreenIntent:(Landroid/app/PendingIntent;Z)Landroid/app/Notification$Builder;
+     265: aload_1
+     266: getfield      #185                // Field androidx/core/app/NotificationCompat$Builder.mNumber:I
+     269: invokevirtual #188                // Method android/app/Notification$Builder.setNumber:(I)Landroid/app/Notification$Builder;
+     272: aload_1
+     273: getfield      #191                // Field androidx/core/app/NotificationCompat$Builder.mProgressMax:I
+     276: aload_1
+     277: getfield      #194                // Field androidx/core/app/NotificationCompat$Builder.mProgress:I
+     280: aload_1
+     281: getfield      #197                // Field androidx/core/app/NotificationCompat$Builder.mProgressIndeterminate:Z
+     284: invokevirtual #201                // Method android/app/Notification$Builder.setProgress:(IIZ)Landroid/app/Notification$Builder;
+     287: pop
+     288: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+     291: bipush        23
+     293: if_icmpge     325
+     296: aload_0
+     297: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     300: aload_1
+     301: getfield      #205                // Field androidx/core/app/NotificationCompat$Builder.mLargeIcon:Landroidx/core/graphics/drawable/IconCompat;
+     304: ifnonnull     311
+     307: aconst_null
+     308: goto          318
+     311: aload_1
+     312: getfield      #205                // Field androidx/core/app/NotificationCompat$Builder.mLargeIcon:Landroidx/core/graphics/drawable/IconCompat;
+     315: invokevirtual #209                // Method androidx/core/graphics/drawable/IconCompat.getBitmap:()Landroid/graphics/Bitmap;
+     318: invokevirtual #215                // Method android/app/Notification$Builder.setLargeIcon:(Landroid/graphics/Bitmap;)Landroid/app/Notification$Builder;
+     321: pop
+     322: goto          355
+     325: aload_0
+     326: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     329: aload_1
+     330: getfield      #205                // Field androidx/core/app/NotificationCompat$Builder.mLargeIcon:Landroidx/core/graphics/drawable/IconCompat;
+     333: ifnonnull     340
+     336: aconst_null
+     337: goto          351
+     340: aload_1
+     341: getfield      #205                // Field androidx/core/app/NotificationCompat$Builder.mLargeIcon:Landroidx/core/graphics/drawable/IconCompat;
+     344: aload_0
+     345: getfield      #35                 // Field mContext:Landroid/content/Context;
+     348: invokevirtual #219                // Method androidx/core/graphics/drawable/IconCompat.toIcon:(Landroid/content/Context;)Landroid/graphics/drawable/Icon;
+     351: invokestatic  #223                // Method androidx/core/app/NotificationCompatBuilder$Api23Impl.setLargeIcon:(Landroid/app/Notification$Builder;Landroid/graphics/drawable/Icon;)Landroid/app/Notification$Builder;
+     354: pop
+     355: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+     358: bipush        21
+     360: if_icmpge     379
+     363: aload_0
+     364: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     367: aload_2
+     368: getfield      #228                // Field android/app/Notification.sound:Landroid/net/Uri;
+     371: aload_2
+     372: getfield      #232                // Field android/app/Notification.audioStreamType:I
+     375: invokevirtual #235                // Method android/app/Notification$Builder.setSound:(Landroid/net/Uri;I)Landroid/app/Notification$Builder;
+     378: pop
+     379: aload_0
+     380: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     383: aload_1
+     384: getfield      #239                // Field androidx/core/app/NotificationCompat$Builder.mSubText:Ljava/lang/CharSequence;
+     387: invokevirtual #242                // Method android/app/Notification$Builder.setSubText:(Ljava/lang/CharSequence;)Landroid/app/Notification$Builder;
+     390: astore_3
+     391: aload_3
+     392: aload_1
+     393: getfield      #245                // Field androidx/core/app/NotificationCompat$Builder.mUseChronometer:Z
+     396: invokevirtual #248                // Method android/app/Notification$Builder.setUsesChronometer:(Z)Landroid/app/Notification$Builder;
+     399: astore        4
+     401: aload         4
+     403: aload_1
+     404: getfield      #251                // Field androidx/core/app/NotificationCompat$Builder.mPriority:I
+     407: invokevirtual #254                // Method android/app/Notification$Builder.setPriority:(I)Landroid/app/Notification$Builder;
+     410: pop
+     411: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+     414: bipush        20
+     416: if_icmplt     484
+     419: aload_1
+     420: getfield      #257                // Field androidx/core/app/NotificationCompat$Builder.mStyle:Landroidx/core/app/NotificationCompat$Style;
+     423: instanceof    #261                // class androidx/core/app/NotificationCompat$CallStyle
+     426: ifeq          484
+     429: aload_1
+     430: getfield      #257                // Field androidx/core/app/NotificationCompat$Builder.mStyle:Landroidx/core/app/NotificationCompat$Style;
+     433: checkcast     #261                // class androidx/core/app/NotificationCompat$CallStyle
+     436: invokevirtual #263                // Method androidx/core/app/NotificationCompat$CallStyle.getActionsListWithSystemActions:()Ljava/util/ArrayList;
+     439: astore        5
+     441: aload         5
+     443: invokeinterface #267,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+     448: astore        6
+     450: aload         6
+     452: invokeinterface #273,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+     457: ifeq          481
+     460: aload         6
+     462: invokeinterface #279,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     467: checkcast     #283                // class androidx/core/app/NotificationCompat$Action
+     470: astore        7
+     472: aload_0
+     473: aload         7
+     475: invokespecial #285                // Method addAction:(Landroidx/core/app/NotificationCompat$Action;)V
+     478: goto          450
+     481: goto          524
+     484: aload_1
+     485: getfield      #289                // Field androidx/core/app/NotificationCompat$Builder.mActions:Ljava/util/ArrayList;
+     488: invokevirtual #293                // Method java/util/ArrayList.iterator:()Ljava/util/Iterator;
+     491: astore        5
+     493: aload         5
+     495: invokeinterface #273,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+     500: ifeq          524
+     503: aload         5
+     505: invokeinterface #279,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     510: checkcast     #283                // class androidx/core/app/NotificationCompat$Action
+     513: astore        6
+     515: aload_0
+     516: aload         6
+     518: invokespecial #285                // Method addAction:(Landroidx/core/app/NotificationCompat$Action;)V
+     521: goto          493
+     524: aload_1
+     525: getfield      #294                // Field androidx/core/app/NotificationCompat$Builder.mExtras:Landroid/os/Bundle;
+     528: ifnull        542
+     531: aload_0
+     532: getfield      #21                 // Field mExtras:Landroid/os/Bundle;
+     535: aload_1
+     536: getfield      #294                // Field androidx/core/app/NotificationCompat$Builder.mExtras:Landroid/os/Bundle;
+     539: invokevirtual #295                // Method android/os/Bundle.putAll:(Landroid/os/Bundle;)V
+     542: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+     545: bipush        20
+     547: if_icmpge     642
+     550: aload_1
+     551: getfield      #299                // Field androidx/core/app/NotificationCompat$Builder.mLocalOnly:Z
+     554: ifeq          568
+     557: aload_0
+     558: getfield      #21                 // Field mExtras:Landroid/os/Bundle;
+     561: ldc_w         #304                // String android.support.localOnly
+     564: iconst_1
+     565: invokevirtual #306                // Method android/os/Bundle.putBoolean:(Ljava/lang/String;Z)V
+     568: aload_1
+     569: getfield      #310                // Field androidx/core/app/NotificationCompat$Builder.mGroupKey:Ljava/lang/String;
+     572: ifnull        621
+     575: aload_0
+     576: getfield      #21                 // Field mExtras:Landroid/os/Bundle;
+     579: ldc_w         #313                // String android.support.groupKey
+     582: aload_1
+     583: getfield      #310                // Field androidx/core/app/NotificationCompat$Builder.mGroupKey:Ljava/lang/String;
+     586: invokevirtual #315                // Method android/os/Bundle.putString:(Ljava/lang/String;Ljava/lang/String;)V
+     589: aload_1
+     590: getfield      #319                // Field androidx/core/app/NotificationCompat$Builder.mGroupSummary:Z
+     593: ifeq          610
+     596: aload_0
+     597: getfield      #21                 // Field mExtras:Landroid/os/Bundle;
+     600: ldc_w         #322                // String android.support.isGroupSummary
+     603: iconst_1
+     604: invokevirtual #306                // Method android/os/Bundle.putBoolean:(Ljava/lang/String;Z)V
+     607: goto          621
+     610: aload_0
+     611: getfield      #21                 // Field mExtras:Landroid/os/Bundle;
+     614: ldc_w         #326                // String android.support.useSideChannel
+     617: iconst_1
+     618: invokevirtual #306                // Method android/os/Bundle.putBoolean:(Ljava/lang/String;Z)V
+     621: aload_1
+     622: getfield      #328                // Field androidx/core/app/NotificationCompat$Builder.mSortKey:Ljava/lang/String;
+     625: ifnull        642
+     628: aload_0
+     629: getfield      #21                 // Field mExtras:Landroid/os/Bundle;
+     632: ldc_w         #331                // String android.support.sortKey
+     635: aload_1
+     636: getfield      #328                // Field androidx/core/app/NotificationCompat$Builder.mSortKey:Ljava/lang/String;
+     639: invokevirtual #315                // Method android/os/Bundle.putString:(Ljava/lang/String;Ljava/lang/String;)V
+     642: aload_0
+     643: aload_1
+     644: getfield      #333                // Field androidx/core/app/NotificationCompat$Builder.mContentView:Landroid/widget/RemoteViews;
+     647: putfield      #336                // Field mContentView:Landroid/widget/RemoteViews;
+     650: aload_0
+     651: aload_1
+     652: getfield      #337                // Field androidx/core/app/NotificationCompat$Builder.mBigContentView:Landroid/widget/RemoteViews;
+     655: putfield      #340                // Field mBigContentView:Landroid/widget/RemoteViews;
+     658: aload_0
+     659: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     662: aload_1
+     663: getfield      #341                // Field androidx/core/app/NotificationCompat$Builder.mShowWhen:Z
+     666: invokevirtual #344                // Method android/app/Notification$Builder.setShowWhen:(Z)Landroid/app/Notification$Builder;
+     669: pop
+     670: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+     673: bipush        21
+     675: if_icmpge     739
+     678: aload_1
+     679: getfield      #347                // Field androidx/core/app/NotificationCompat$Builder.mPersonList:Ljava/util/ArrayList;
+     682: invokestatic  #350                // Method getPeople:(Ljava/util/List;)Ljava/util/List;
+     685: aload_1
+     686: getfield      #354                // Field androidx/core/app/NotificationCompat$Builder.mPeople:Ljava/util/ArrayList;
+     689: invokestatic  #357                // Method combineLists:(Ljava/util/List;Ljava/util/List;)Ljava/util/List;
+     692: astore        5
+     694: aload         5
+     696: ifnull        739
+     699: aload         5
+     701: invokeinterface #361,  1          // InterfaceMethod java/util/List.isEmpty:()Z
+     706: ifne          739
+     709: aload_0
+     710: getfield      #21                 // Field mExtras:Landroid/os/Bundle;
+     713: ldc_w         #364                // String android.people
+     716: aload         5
+     718: aload         5
+     720: invokeinterface #366,  1          // InterfaceMethod java/util/List.size:()I
+     725: anewarray     #370                // class java/lang/String
+     728: invokeinterface #372,  2          // InterfaceMethod java/util/List.toArray:([Ljava/lang/Object;)[Ljava/lang/Object;
+     733: checkcast     #376                // class "[Ljava/lang/String;"
+     736: invokevirtual #378                // Method android/os/Bundle.putStringArray:(Ljava/lang/String;[Ljava/lang/String;)V
+     739: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+     742: bipush        20
+     744: if_icmplt     803
+     747: aload_0
+     748: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     751: aload_1
+     752: getfield      #299                // Field androidx/core/app/NotificationCompat$Builder.mLocalOnly:Z
+     755: invokestatic  #382                // Method androidx/core/app/NotificationCompatBuilder$Api20Impl.setLocalOnly:(Landroid/app/Notification$Builder;Z)Landroid/app/Notification$Builder;
+     758: pop
+     759: aload_0
+     760: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     763: aload_1
+     764: getfield      #310                // Field androidx/core/app/NotificationCompat$Builder.mGroupKey:Ljava/lang/String;
+     767: invokestatic  #388                // Method androidx/core/app/NotificationCompatBuilder$Api20Impl.setGroup:(Landroid/app/Notification$Builder;Ljava/lang/String;)Landroid/app/Notification$Builder;
+     770: pop
+     771: aload_0
+     772: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     775: aload_1
+     776: getfield      #328                // Field androidx/core/app/NotificationCompat$Builder.mSortKey:Ljava/lang/String;
+     779: invokestatic  #392                // Method androidx/core/app/NotificationCompatBuilder$Api20Impl.setSortKey:(Landroid/app/Notification$Builder;Ljava/lang/String;)Landroid/app/Notification$Builder;
+     782: pop
+     783: aload_0
+     784: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     787: aload_1
+     788: getfield      #319                // Field androidx/core/app/NotificationCompat$Builder.mGroupSummary:Z
+     791: invokestatic  #395                // Method androidx/core/app/NotificationCompatBuilder$Api20Impl.setGroupSummary:(Landroid/app/Notification$Builder;Z)Landroid/app/Notification$Builder;
+     794: pop
+     795: aload_0
+     796: aload_1
+     797: getfield      #398                // Field androidx/core/app/NotificationCompat$Builder.mGroupAlertBehavior:I
+     800: putfield      #401                // Field mGroupAlertBehavior:I
+     803: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+     806: bipush        21
+     808: if_icmplt     1121
+     811: aload_0
+     812: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     815: aload_1
+     816: getfield      #402                // Field androidx/core/app/NotificationCompat$Builder.mCategory:Ljava/lang/String;
+     819: invokestatic  #405                // Method androidx/core/app/NotificationCompatBuilder$Api21Impl.setCategory:(Landroid/app/Notification$Builder;Ljava/lang/String;)Landroid/app/Notification$Builder;
+     822: pop
+     823: aload_0
+     824: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     827: aload_1
+     828: getfield      #410                // Field androidx/core/app/NotificationCompat$Builder.mColor:I
+     831: invokestatic  #413                // Method androidx/core/app/NotificationCompatBuilder$Api21Impl.setColor:(Landroid/app/Notification$Builder;I)Landroid/app/Notification$Builder;
+     834: pop
+     835: aload_0
+     836: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     839: aload_1
+     840: getfield      #417                // Field androidx/core/app/NotificationCompat$Builder.mVisibility:I
+     843: invokestatic  #420                // Method androidx/core/app/NotificationCompatBuilder$Api21Impl.setVisibility:(Landroid/app/Notification$Builder;I)Landroid/app/Notification$Builder;
+     846: pop
+     847: aload_0
+     848: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     851: aload_1
+     852: getfield      #423                // Field androidx/core/app/NotificationCompat$Builder.mPublicVersion:Landroid/app/Notification;
+     855: invokestatic  #426                // Method androidx/core/app/NotificationCompatBuilder$Api21Impl.setPublicVersion:(Landroid/app/Notification$Builder;Landroid/app/Notification;)Landroid/app/Notification$Builder;
+     858: pop
+     859: aload_0
+     860: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     863: aload_2
+     864: getfield      #228                // Field android/app/Notification.sound:Landroid/net/Uri;
+     867: aload_2
+     868: getfield      #430                // Field android/app/Notification.audioAttributes:Landroid/media/AudioAttributes;
+     871: invokestatic  #434                // Method androidx/core/app/NotificationCompatBuilder$Api21Impl.setSound:(Landroid/app/Notification$Builder;Landroid/net/Uri;Ljava/lang/Object;)Landroid/app/Notification$Builder;
+     874: pop
+     875: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+     878: bipush        28
+     880: if_icmpge     902
+     883: aload_1
+     884: getfield      #347                // Field androidx/core/app/NotificationCompat$Builder.mPersonList:Ljava/util/ArrayList;
+     887: invokestatic  #350                // Method getPeople:(Ljava/util/List;)Ljava/util/List;
+     890: aload_1
+     891: getfield      #354                // Field androidx/core/app/NotificationCompat$Builder.mPeople:Ljava/util/ArrayList;
+     894: invokestatic  #357                // Method combineLists:(Ljava/util/List;Ljava/util/List;)Ljava/util/List;
+     897: astore        5
+     899: goto          908
+     902: aload_1
+     903: getfield      #354                // Field androidx/core/app/NotificationCompat$Builder.mPeople:Ljava/util/ArrayList;
+     906: astore        5
+     908: aload         5
+     910: ifnull        967
+     913: aload         5
+     915: invokeinterface #361,  1          // InterfaceMethod java/util/List.isEmpty:()Z
+     920: ifne          967
+     923: aload         5
+     925: invokeinterface #267,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+     930: astore        6
+     932: aload         6
+     934: invokeinterface #273,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+     939: ifeq          967
+     942: aload         6
+     944: invokeinterface #279,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     949: checkcast     #370                // class java/lang/String
+     952: astore        7
+     954: aload_0
+     955: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     958: aload         7
+     960: invokestatic  #437                // Method androidx/core/app/NotificationCompatBuilder$Api21Impl.addPerson:(Landroid/app/Notification$Builder;Ljava/lang/String;)Landroid/app/Notification$Builder;
+     963: pop
+     964: goto          932
+     967: aload_0
+     968: aload_1
+     969: getfield      #440                // Field androidx/core/app/NotificationCompat$Builder.mHeadsUpContentView:Landroid/widget/RemoteViews;
+     972: putfield      #443                // Field mHeadsUpContentView:Landroid/widget/RemoteViews;
+     975: aload_1
+     976: getfield      #444                // Field androidx/core/app/NotificationCompat$Builder.mInvisibleActions:Ljava/util/ArrayList;
+     979: invokevirtual #447                // Method java/util/ArrayList.size:()I
+     982: ifle          1121
+     985: aload_1
+     986: invokevirtual #448                // Method androidx/core/app/NotificationCompat$Builder.getExtras:()Landroid/os/Bundle;
+     989: ldc_w         #454                // String android.car.EXTENSIONS
+     992: invokevirtual #456                // Method android/os/Bundle.getBundle:(Ljava/lang/String;)Landroid/os/Bundle;
+     995: astore        6
+     997: aload         6
+     999: ifnonnull     1011
+    1002: new           #18                 // class android/os/Bundle
+    1005: dup
+    1006: invokespecial #20                 // Method android/os/Bundle."<init>":()V
+    1009: astore        6
+    1011: new           #18                 // class android/os/Bundle
+    1014: dup
+    1015: aload         6
+    1017: invokespecial #460                // Method android/os/Bundle."<init>":(Landroid/os/Bundle;)V
+    1020: astore        7
+    1022: new           #18                 // class android/os/Bundle
+    1025: dup
+    1026: invokespecial #20                 // Method android/os/Bundle."<init>":()V
+    1029: astore        8
+    1031: iconst_0
+    1032: istore        9
+    1034: iload         9
+    1036: aload_1
+    1037: getfield      #444                // Field androidx/core/app/NotificationCompat$Builder.mInvisibleActions:Ljava/util/ArrayList;
+    1040: invokevirtual #447                // Method java/util/ArrayList.size:()I
+    1043: if_icmpge     1077
+    1046: aload         8
+    1048: iload         9
+    1050: invokestatic  #462                // Method java/lang/Integer.toString:(I)Ljava/lang/String;
+    1053: aload_1
+    1054: getfield      #444                // Field androidx/core/app/NotificationCompat$Builder.mInvisibleActions:Ljava/util/ArrayList;
+    1057: iload         9
+    1059: invokevirtual #468                // Method java/util/ArrayList.get:(I)Ljava/lang/Object;
+    1062: checkcast     #283                // class androidx/core/app/NotificationCompat$Action
+    1065: invokestatic  #472                // Method androidx/core/app/NotificationCompatJellybean.getBundleForAction:(Landroidx/core/app/NotificationCompat$Action;)Landroid/os/Bundle;
+    1068: invokevirtual #478                // Method android/os/Bundle.putBundle:(Ljava/lang/String;Landroid/os/Bundle;)V
+    1071: iinc          9, 1
+    1074: goto          1034
+    1077: aload         6
+    1079: ldc_w         #482                // String invisible_actions
+    1082: aload         8
+    1084: invokevirtual #478                // Method android/os/Bundle.putBundle:(Ljava/lang/String;Landroid/os/Bundle;)V
+    1087: aload         7
+    1089: ldc_w         #482                // String invisible_actions
+    1092: aload         8
+    1094: invokevirtual #478                // Method android/os/Bundle.putBundle:(Ljava/lang/String;Landroid/os/Bundle;)V
+    1097: aload_1
+    1098: invokevirtual #448                // Method androidx/core/app/NotificationCompat$Builder.getExtras:()Landroid/os/Bundle;
+    1101: ldc_w         #454                // String android.car.EXTENSIONS
+    1104: aload         6
+    1106: invokevirtual #478                // Method android/os/Bundle.putBundle:(Ljava/lang/String;Landroid/os/Bundle;)V
+    1109: aload_0
+    1110: getfield      #21                 // Field mExtras:Landroid/os/Bundle;
+    1113: ldc_w         #454                // String android.car.EXTENSIONS
+    1116: aload         7
+    1118: invokevirtual #478                // Method android/os/Bundle.putBundle:(Ljava/lang/String;Landroid/os/Bundle;)V
+    1121: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+    1124: bipush        23
+    1126: if_icmplt     1148
+    1129: aload_1
+    1130: getfield      #484                // Field androidx/core/app/NotificationCompat$Builder.mSmallIcon:Ljava/lang/Object;
+    1133: ifnull        1148
+    1136: aload_0
+    1137: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1140: aload_1
+    1141: getfield      #484                // Field androidx/core/app/NotificationCompat$Builder.mSmallIcon:Ljava/lang/Object;
+    1144: invokestatic  #488                // Method androidx/core/app/NotificationCompatBuilder$Api23Impl.setSmallIcon:(Landroid/app/Notification$Builder;Ljava/lang/Object;)Landroid/app/Notification$Builder;
+    1147: pop
+    1148: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+    1151: bipush        24
+    1153: if_icmplt     1237
+    1156: aload_0
+    1157: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1160: aload_1
+    1161: getfield      #294                // Field androidx/core/app/NotificationCompat$Builder.mExtras:Landroid/os/Bundle;
+    1164: invokevirtual #491                // Method android/app/Notification$Builder.setExtras:(Landroid/os/Bundle;)Landroid/app/Notification$Builder;
+    1167: pop
+    1168: aload_0
+    1169: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1172: aload_1
+    1173: getfield      #495                // Field androidx/core/app/NotificationCompat$Builder.mRemoteInputHistory:[Ljava/lang/CharSequence;
+    1176: invokestatic  #499                // Method androidx/core/app/NotificationCompatBuilder$Api24Impl.setRemoteInputHistory:(Landroid/app/Notification$Builder;[Ljava/lang/CharSequence;)Landroid/app/Notification$Builder;
+    1179: pop
+    1180: aload_1
+    1181: getfield      #333                // Field androidx/core/app/NotificationCompat$Builder.mContentView:Landroid/widget/RemoteViews;
+    1184: ifnull        1199
+    1187: aload_0
+    1188: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1191: aload_1
+    1192: getfield      #333                // Field androidx/core/app/NotificationCompat$Builder.mContentView:Landroid/widget/RemoteViews;
+    1195: invokestatic  #505                // Method androidx/core/app/NotificationCompatBuilder$Api24Impl.setCustomContentView:(Landroid/app/Notification$Builder;Landroid/widget/RemoteViews;)Landroid/app/Notification$Builder;
+    1198: pop
+    1199: aload_1
+    1200: getfield      #337                // Field androidx/core/app/NotificationCompat$Builder.mBigContentView:Landroid/widget/RemoteViews;
+    1203: ifnull        1218
+    1206: aload_0
+    1207: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1210: aload_1
+    1211: getfield      #337                // Field androidx/core/app/NotificationCompat$Builder.mBigContentView:Landroid/widget/RemoteViews;
+    1214: invokestatic  #509                // Method androidx/core/app/NotificationCompatBuilder$Api24Impl.setCustomBigContentView:(Landroid/app/Notification$Builder;Landroid/widget/RemoteViews;)Landroid/app/Notification$Builder;
+    1217: pop
+    1218: aload_1
+    1219: getfield      #440                // Field androidx/core/app/NotificationCompat$Builder.mHeadsUpContentView:Landroid/widget/RemoteViews;
+    1222: ifnull        1237
+    1225: aload_0
+    1226: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1229: aload_1
+    1230: getfield      #440                // Field androidx/core/app/NotificationCompat$Builder.mHeadsUpContentView:Landroid/widget/RemoteViews;
+    1233: invokestatic  #512                // Method androidx/core/app/NotificationCompatBuilder$Api24Impl.setCustomHeadsUpContentView:(Landroid/app/Notification$Builder;Landroid/widget/RemoteViews;)Landroid/app/Notification$Builder;
+    1236: pop
+    1237: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+    1240: bipush        26
+    1242: if_icmplt     1357
+    1245: aload_0
+    1246: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1249: aload_1
+    1250: getfield      #515                // Field androidx/core/app/NotificationCompat$Builder.mBadgeIcon:I
+    1253: invokestatic  #518                // Method androidx/core/app/NotificationCompatBuilder$Api26Impl.setBadgeIconType:(Landroid/app/Notification$Builder;I)Landroid/app/Notification$Builder;
+    1256: pop
+    1257: aload_0
+    1258: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1261: aload_1
+    1262: getfield      #521                // Field androidx/core/app/NotificationCompat$Builder.mSettingsText:Ljava/lang/CharSequence;
+    1265: invokestatic  #524                // Method androidx/core/app/NotificationCompatBuilder$Api26Impl.setSettingsText:(Landroid/app/Notification$Builder;Ljava/lang/CharSequence;)Landroid/app/Notification$Builder;
+    1268: pop
+    1269: aload_0
+    1270: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1273: aload_1
+    1274: getfield      #528                // Field androidx/core/app/NotificationCompat$Builder.mShortcutId:Ljava/lang/String;
+    1277: invokestatic  #531                // Method androidx/core/app/NotificationCompatBuilder$Api26Impl.setShortcutId:(Landroid/app/Notification$Builder;Ljava/lang/String;)Landroid/app/Notification$Builder;
+    1280: pop
+    1281: aload_0
+    1282: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1285: aload_1
+    1286: getfield      #534                // Field androidx/core/app/NotificationCompat$Builder.mTimeout:J
+    1289: invokestatic  #537                // Method androidx/core/app/NotificationCompatBuilder$Api26Impl.setTimeoutAfter:(Landroid/app/Notification$Builder;J)Landroid/app/Notification$Builder;
+    1292: pop
+    1293: aload_0
+    1294: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1297: aload_1
+    1298: getfield      #398                // Field androidx/core/app/NotificationCompat$Builder.mGroupAlertBehavior:I
+    1301: invokestatic  #541                // Method androidx/core/app/NotificationCompatBuilder$Api26Impl.setGroupAlertBehavior:(Landroid/app/Notification$Builder;I)Landroid/app/Notification$Builder;
+    1304: pop
+    1305: aload_1
+    1306: getfield      #544                // Field androidx/core/app/NotificationCompat$Builder.mColorizedSet:Z
+    1309: ifeq          1324
+    1312: aload_0
+    1313: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1316: aload_1
+    1317: getfield      #547                // Field androidx/core/app/NotificationCompat$Builder.mColorized:Z
+    1320: invokestatic  #550                // Method androidx/core/app/NotificationCompatBuilder$Api26Impl.setColorized:(Landroid/app/Notification$Builder;Z)Landroid/app/Notification$Builder;
+    1323: pop
+    1324: aload_1
+    1325: getfield      #42                 // Field androidx/core/app/NotificationCompat$Builder.mChannelId:Ljava/lang/String;
+    1328: invokestatic  #553                // Method android/text/TextUtils.isEmpty:(Ljava/lang/CharSequence;)Z
+    1331: ifne          1357
+    1334: aload_0
+    1335: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1338: aconst_null
+    1339: invokevirtual #558                // Method android/app/Notification$Builder.setSound:(Landroid/net/Uri;)Landroid/app/Notification$Builder;
+    1342: iconst_0
+    1343: invokevirtual #141                // Method android/app/Notification$Builder.setDefaults:(I)Landroid/app/Notification$Builder;
+    1346: iconst_0
+    1347: iconst_0
+    1348: iconst_0
+    1349: invokevirtual #121                // Method android/app/Notification$Builder.setLights:(III)Landroid/app/Notification$Builder;
+    1352: aconst_null
+    1353: invokevirtual #108                // Method android/app/Notification$Builder.setVibrate:([J)Landroid/app/Notification$Builder;
+    1356: pop
+    1357: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+    1360: bipush        28
+    1362: if_icmplt     1412
+    1365: aload_1
+    1366: getfield      #347                // Field androidx/core/app/NotificationCompat$Builder.mPersonList:Ljava/util/ArrayList;
+    1369: invokevirtual #293                // Method java/util/ArrayList.iterator:()Ljava/util/Iterator;
+    1372: astore        5
+    1374: aload         5
+    1376: invokeinterface #273,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+    1381: ifeq          1412
+    1384: aload         5
+    1386: invokeinterface #279,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+    1391: checkcast     #561                // class androidx/core/app/Person
+    1394: astore        6
+    1396: aload_0
+    1397: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1400: aload         6
+    1402: invokevirtual #563                // Method androidx/core/app/Person.toAndroidPerson:()Landroid/app/Person;
+    1405: invokestatic  #567                // Method androidx/core/app/NotificationCompatBuilder$Api28Impl.addPerson:(Landroid/app/Notification$Builder;Landroid/app/Person;)Landroid/app/Notification$Builder;
+    1408: pop
+    1409: goto          1374
+    1412: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+    1415: bipush        29
+    1417: if_icmplt     1469
+    1420: aload_0
+    1421: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1424: aload_1
+    1425: getfield      #572                // Field androidx/core/app/NotificationCompat$Builder.mAllowSystemGeneratedContextualActions:Z
+    1428: invokestatic  #575                // Method androidx/core/app/NotificationCompatBuilder$Api29Impl.setAllowSystemGeneratedContextualActions:(Landroid/app/Notification$Builder;Z)Landroid/app/Notification$Builder;
+    1431: pop
+    1432: aload_0
+    1433: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1436: aload_1
+    1437: getfield      #580                // Field androidx/core/app/NotificationCompat$Builder.mBubbleMetadata:Landroidx/core/app/NotificationCompat$BubbleMetadata;
+    1440: invokestatic  #584                // Method androidx/core/app/NotificationCompat$BubbleMetadata.toPlatform:(Landroidx/core/app/NotificationCompat$BubbleMetadata;)Landroid/app/Notification$BubbleMetadata;
+    1443: invokestatic  #590                // Method androidx/core/app/NotificationCompatBuilder$Api29Impl.setBubbleMetadata:(Landroid/app/Notification$Builder;Landroid/app/Notification$BubbleMetadata;)Landroid/app/Notification$Builder;
+    1446: pop
+    1447: aload_1
+    1448: getfield      #594                // Field androidx/core/app/NotificationCompat$Builder.mLocusId:Landroidx/core/content/LocusIdCompat;
+    1451: ifnull        1469
+    1454: aload_0
+    1455: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1458: aload_1
+    1459: getfield      #594                // Field androidx/core/app/NotificationCompat$Builder.mLocusId:Landroidx/core/content/LocusIdCompat;
+    1462: invokevirtual #598                // Method androidx/core/content/LocusIdCompat.toLocusId:()Landroid/content/LocusId;
+    1465: invokestatic  #604                // Method androidx/core/app/NotificationCompatBuilder$Api29Impl.setLocusId:(Landroid/app/Notification$Builder;Ljava/lang/Object;)Landroid/app/Notification$Builder;
+    1468: pop
+    1469: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+    1472: bipush        31
+    1474: if_icmplt     1496
+    1477: aload_1
+    1478: getfield      #607                // Field androidx/core/app/NotificationCompat$Builder.mFgsDeferBehavior:I
+    1481: ifeq          1496
+    1484: aload_0
+    1485: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1488: aload_1
+    1489: getfield      #607                // Field androidx/core/app/NotificationCompat$Builder.mFgsDeferBehavior:I
+    1492: invokestatic  #610                // Method androidx/core/app/NotificationCompatBuilder$Api31Impl.setForegroundServiceBehavior:(Landroid/app/Notification$Builder;I)Landroid/app/Notification$Builder;
+    1495: pop
+    1496: aload_1
+    1497: getfield      #615                // Field androidx/core/app/NotificationCompat$Builder.mSilent:Z
+    1500: ifeq          1622
+    1503: aload_0
+    1504: getfield      #25                 // Field mBuilderCompat:Landroidx/core/app/NotificationCompat$Builder;
+    1507: getfield      #319                // Field androidx/core/app/NotificationCompat$Builder.mGroupSummary:Z
+    1510: ifeq          1521
+    1513: aload_0
+    1514: iconst_2
+    1515: putfield      #401                // Field mGroupAlertBehavior:I
+    1518: goto          1526
+    1521: aload_0
+    1522: iconst_1
+    1523: putfield      #401                // Field mGroupAlertBehavior:I
+    1526: aload_0
+    1527: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1530: aconst_null
+    1531: invokevirtual #108                // Method android/app/Notification$Builder.setVibrate:([J)Landroid/app/Notification$Builder;
+    1534: pop
+    1535: aload_0
+    1536: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1539: aconst_null
+    1540: invokevirtual #558                // Method android/app/Notification$Builder.setSound:(Landroid/net/Uri;)Landroid/app/Notification$Builder;
+    1543: pop
+    1544: aload_2
+    1545: dup
+    1546: getfield      #138                // Field android/app/Notification.defaults:I
+    1549: bipush        -2
+    1551: iand
+    1552: putfield      #138                // Field android/app/Notification.defaults:I
+    1555: aload_2
+    1556: dup
+    1557: getfield      #138                // Field android/app/Notification.defaults:I
+    1560: bipush        -3
+    1562: iand
+    1563: putfield      #138                // Field android/app/Notification.defaults:I
+    1566: aload_0
+    1567: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1570: aload_2
+    1571: getfield      #138                // Field android/app/Notification.defaults:I
+    1574: invokevirtual #141                // Method android/app/Notification$Builder.setDefaults:(I)Landroid/app/Notification$Builder;
+    1577: pop
+    1578: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+    1581: bipush        26
+    1583: if_icmplt     1622
+    1586: aload_0
+    1587: getfield      #25                 // Field mBuilderCompat:Landroidx/core/app/NotificationCompat$Builder;
+    1590: getfield      #310                // Field androidx/core/app/NotificationCompat$Builder.mGroupKey:Ljava/lang/String;
+    1593: invokestatic  #553                // Method android/text/TextUtils.isEmpty:(Ljava/lang/CharSequence;)Z
+    1596: ifeq          1610
+    1599: aload_0
+    1600: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1603: ldc_w         #618                // String silent
+    1606: invokestatic  #388                // Method androidx/core/app/NotificationCompatBuilder$Api20Impl.setGroup:(Landroid/app/Notification$Builder;Ljava/lang/String;)Landroid/app/Notification$Builder;
+    1609: pop
+    1610: aload_0
+    1611: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+    1614: aload_0
+    1615: getfield      #401                // Field mGroupAlertBehavior:I
+    1618: invokestatic  #541                // Method androidx/core/app/NotificationCompatBuilder$Api26Impl.setGroupAlertBehavior:(Landroid/app/Notification$Builder;I)Landroid/app/Notification$Builder;
+    1621: pop
+    1622: return
+
+  private static java.util.List<java.lang.String> combineLists(java.util.List<java.lang.String>, java.util.List<java.lang.String>);
+    Code:
+       0: aload_0
+       1: ifnonnull     6
+       4: aload_1
+       5: areturn
+       6: aload_1
+       7: ifnonnull     12
+      10: aload_0
+      11: areturn
+      12: new           #620                // class androidx/collection/ArraySet
+      15: dup
+      16: aload_0
+      17: invokeinterface #366,  1          // InterfaceMethod java/util/List.size:()I
+      22: aload_1
+      23: invokeinterface #366,  1          // InterfaceMethod java/util/List.size:()I
+      28: iadd
+      29: invokespecial #622                // Method androidx/collection/ArraySet."<init>":(I)V
+      32: astore_2
+      33: aload_2
+      34: aload_0
+      35: invokevirtual #625                // Method androidx/collection/ArraySet.addAll:(Ljava/util/Collection;)Z
+      38: pop
+      39: aload_2
+      40: aload_1
+      41: invokevirtual #625                // Method androidx/collection/ArraySet.addAll:(Ljava/util/Collection;)Z
+      44: pop
+      45: new           #9                  // class java/util/ArrayList
+      48: dup
+      49: aload_2
+      50: invokespecial #629                // Method java/util/ArrayList."<init>":(Ljava/util/Collection;)V
+      53: areturn
+
+  private static java.util.List<java.lang.String> getPeople(java.util.List<androidx.core.app.Person>);
+    Code:
+       0: aload_0
+       1: ifnonnull     6
+       4: aconst_null
+       5: areturn
+       6: new           #9                  // class java/util/ArrayList
+       9: dup
+      10: aload_0
+      11: invokeinterface #366,  1          // InterfaceMethod java/util/List.size:()I
+      16: invokespecial #632                // Method java/util/ArrayList."<init>":(I)V
+      19: astore_1
+      20: aload_0
+      21: invokeinterface #267,  1          // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;
+      26: astore_2
+      27: aload_2
+      28: invokeinterface #273,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      33: ifeq          58
+      36: aload_2
+      37: invokeinterface #279,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      42: checkcast     #561                // class androidx/core/app/Person
+      45: astore_3
+      46: aload_1
+      47: aload_3
+      48: invokevirtual #633                // Method androidx/core/app/Person.resolveToLegacyUri:()Ljava/lang/String;
+      51: invokevirtual #637                // Method java/util/ArrayList.add:(Ljava/lang/Object;)Z
+      54: pop
+      55: goto          27
+      58: aload_1
+      59: areturn
+
+  public android.app.Notification$Builder getBuilder();
+    Code:
+       0: aload_0
+       1: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+       4: areturn
+
+  android.content.Context getContext();
+    Code:
+       0: aload_0
+       1: getfield      #35                 // Field mContext:Landroid/content/Context;
+       4: areturn
+
+  public android.app.Notification build();
+    Code:
+       0: aload_0
+       1: getfield      #25                 // Field mBuilderCompat:Landroidx/core/app/NotificationCompat$Builder;
+       4: getfield      #257                // Field androidx/core/app/NotificationCompat$Builder.mStyle:Landroidx/core/app/NotificationCompat$Style;
+       7: astore_1
+       8: aload_1
+       9: ifnull        17
+      12: aload_1
+      13: aload_0
+      14: invokevirtual #641                // Method androidx/core/app/NotificationCompat$Style.apply:(Landroidx/core/app/NotificationBuilderWithBuilderAccessor;)V
+      17: aload_1
+      18: ifnull        29
+      21: aload_1
+      22: aload_0
+      23: invokevirtual #647                // Method androidx/core/app/NotificationCompat$Style.makeContentView:(Landroidx/core/app/NotificationBuilderWithBuilderAccessor;)Landroid/widget/RemoteViews;
+      26: goto          30
+      29: aconst_null
+      30: astore_2
+      31: aload_0
+      32: invokevirtual #651                // Method buildInternal:()Landroid/app/Notification;
+      35: astore_3
+      36: aload_2
+      37: ifnull        48
+      40: aload_3
+      41: aload_2
+      42: putfield      #85                 // Field android/app/Notification.contentView:Landroid/widget/RemoteViews;
+      45: goto          69
+      48: aload_0
+      49: getfield      #25                 // Field mBuilderCompat:Landroidx/core/app/NotificationCompat$Builder;
+      52: getfield      #333                // Field androidx/core/app/NotificationCompat$Builder.mContentView:Landroid/widget/RemoteViews;
+      55: ifnull        69
+      58: aload_3
+      59: aload_0
+      60: getfield      #25                 // Field mBuilderCompat:Landroidx/core/app/NotificationCompat$Builder;
+      63: getfield      #333                // Field androidx/core/app/NotificationCompat$Builder.mContentView:Landroid/widget/RemoteViews;
+      66: putfield      #85                 // Field android/app/Notification.contentView:Landroid/widget/RemoteViews;
+      69: aload_1
+      70: ifnull        91
+      73: aload_1
+      74: aload_0
+      75: invokevirtual #655                // Method androidx/core/app/NotificationCompat$Style.makeBigContentView:(Landroidx/core/app/NotificationBuilderWithBuilderAccessor;)Landroid/widget/RemoteViews;
+      78: astore        4
+      80: aload         4
+      82: ifnull        91
+      85: aload_3
+      86: aload         4
+      88: putfield      #658                // Field android/app/Notification.bigContentView:Landroid/widget/RemoteViews;
+      91: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+      94: bipush        21
+      96: if_icmplt     127
+      99: aload_1
+     100: ifnull        127
+     103: aload_0
+     104: getfield      #25                 // Field mBuilderCompat:Landroidx/core/app/NotificationCompat$Builder;
+     107: getfield      #257                // Field androidx/core/app/NotificationCompat$Builder.mStyle:Landroidx/core/app/NotificationCompat$Style;
+     110: aload_0
+     111: invokevirtual #661                // Method androidx/core/app/NotificationCompat$Style.makeHeadsUpContentView:(Landroidx/core/app/NotificationBuilderWithBuilderAccessor;)Landroid/widget/RemoteViews;
+     114: astore        4
+     116: aload         4
+     118: ifnull        127
+     121: aload_3
+     122: aload         4
+     124: putfield      #664                // Field android/app/Notification.headsUpContentView:Landroid/widget/RemoteViews;
+     127: aload_1
+     128: ifnull        148
+     131: aload_3
+     132: invokestatic  #667                // Method androidx/core/app/NotificationCompat.getExtras:(Landroid/app/Notification;)Landroid/os/Bundle;
+     135: astore        4
+     137: aload         4
+     139: ifnull        148
+     142: aload_1
+     143: aload         4
+     145: invokevirtual #670                // Method androidx/core/app/NotificationCompat$Style.addCompatExtras:(Landroid/os/Bundle;)V
+     148: aload_3
+     149: areturn
+
+  private void addAction(androidx.core.app.NotificationCompat$Action);
+    Code:
+       0: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+       3: bipush        20
+       5: if_icmplt     281
+       8: aload_1
+       9: invokevirtual #673                // Method androidx/core/app/NotificationCompat$Action.getIconCompat:()Landroidx/core/graphics/drawable/IconCompat;
+      12: astore_3
+      13: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+      16: bipush        23
+      18: if_icmplt     48
+      21: aload_3
+      22: ifnull        32
+      25: aload_3
+      26: invokevirtual #677                // Method androidx/core/graphics/drawable/IconCompat.toIcon:()Landroid/graphics/drawable/Icon;
+      29: goto          33
+      32: aconst_null
+      33: aload_1
+      34: invokevirtual #680                // Method androidx/core/app/NotificationCompat$Action.getTitle:()Ljava/lang/CharSequence;
+      37: aload_1
+      38: invokevirtual #684                // Method androidx/core/app/NotificationCompat$Action.getActionIntent:()Landroid/app/PendingIntent;
+      41: invokestatic  #688                // Method androidx/core/app/NotificationCompatBuilder$Api23Impl.createBuilder:(Landroid/graphics/drawable/Icon;Ljava/lang/CharSequence;Landroid/app/PendingIntent;)Landroid/app/Notification$Action$Builder;
+      44: astore_2
+      45: goto          72
+      48: aload_3
+      49: ifnull        59
+      52: aload_3
+      53: invokevirtual #691                // Method androidx/core/graphics/drawable/IconCompat.getResId:()I
+      56: goto          60
+      59: iconst_0
+      60: aload_1
+      61: invokevirtual #680                // Method androidx/core/app/NotificationCompat$Action.getTitle:()Ljava/lang/CharSequence;
+      64: aload_1
+      65: invokevirtual #684                // Method androidx/core/app/NotificationCompat$Action.getActionIntent:()Landroid/app/PendingIntent;
+      68: invokestatic  #694                // Method androidx/core/app/NotificationCompatBuilder$Api20Impl.createBuilder:(ILjava/lang/CharSequence;Landroid/app/PendingIntent;)Landroid/app/Notification$Action$Builder;
+      71: astore_2
+      72: aload_1
+      73: invokevirtual #697                // Method androidx/core/app/NotificationCompat$Action.getRemoteInputs:()[Landroidx/core/app/RemoteInput;
+      76: ifnull        123
+      79: aload_1
+      80: invokevirtual #697                // Method androidx/core/app/NotificationCompat$Action.getRemoteInputs:()[Landroidx/core/app/RemoteInput;
+      83: invokestatic  #701                // Method androidx/core/app/RemoteInput.fromCompat:([Landroidx/core/app/RemoteInput;)[Landroid/app/RemoteInput;
+      86: astore        4
+      88: aload         4
+      90: arraylength
+      91: istore        5
+      93: iconst_0
+      94: istore        6
+      96: iload         6
+      98: iload         5
+     100: if_icmpge     123
+     103: aload         4
+     105: iload         6
+     107: aaload
+     108: astore        7
+     110: aload_2
+     111: aload         7
+     113: invokestatic  #707                // Method androidx/core/app/NotificationCompatBuilder$Api20Impl.addRemoteInput:(Landroid/app/Notification$Action$Builder;Landroid/app/RemoteInput;)Landroid/app/Notification$Action$Builder;
+     116: pop
+     117: iinc          6, 1
+     120: goto          96
+     123: aload_1
+     124: invokevirtual #711                // Method androidx/core/app/NotificationCompat$Action.getExtras:()Landroid/os/Bundle;
+     127: ifnull        146
+     130: new           #18                 // class android/os/Bundle
+     133: dup
+     134: aload_1
+     135: invokevirtual #711                // Method androidx/core/app/NotificationCompat$Action.getExtras:()Landroid/os/Bundle;
+     138: invokespecial #460                // Method android/os/Bundle."<init>":(Landroid/os/Bundle;)V
+     141: astore        4
+     143: goto          155
+     146: new           #18                 // class android/os/Bundle
+     149: dup
+     150: invokespecial #20                 // Method android/os/Bundle."<init>":()V
+     153: astore        4
+     155: aload         4
+     157: ldc_w         #712                // String android.support.allowGeneratedReplies
+     160: aload_1
+     161: invokevirtual #714                // Method androidx/core/app/NotificationCompat$Action.getAllowGeneratedReplies:()Z
+     164: invokevirtual #306                // Method android/os/Bundle.putBoolean:(Ljava/lang/String;Z)V
+     167: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+     170: bipush        24
+     172: if_icmplt     184
+     175: aload_2
+     176: aload_1
+     177: invokevirtual #714                // Method androidx/core/app/NotificationCompat$Action.getAllowGeneratedReplies:()Z
+     180: invokestatic  #717                // Method androidx/core/app/NotificationCompatBuilder$Api24Impl.setAllowGeneratedReplies:(Landroid/app/Notification$Action$Builder;Z)Landroid/app/Notification$Action$Builder;
+     183: pop
+     184: aload         4
+     186: ldc_w         #721                // String android.support.action.semanticAction
+     189: aload_1
+     190: invokevirtual #723                // Method androidx/core/app/NotificationCompat$Action.getSemanticAction:()I
+     193: invokevirtual #726                // Method android/os/Bundle.putInt:(Ljava/lang/String;I)V
+     196: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+     199: bipush        28
+     201: if_icmplt     213
+     204: aload_2
+     205: aload_1
+     206: invokevirtual #723                // Method androidx/core/app/NotificationCompat$Action.getSemanticAction:()I
+     209: invokestatic  #730                // Method androidx/core/app/NotificationCompatBuilder$Api28Impl.setSemanticAction:(Landroid/app/Notification$Action$Builder;I)Landroid/app/Notification$Action$Builder;
+     212: pop
+     213: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+     216: bipush        29
+     218: if_icmplt     230
+     221: aload_2
+     222: aload_1
+     223: invokevirtual #734                // Method androidx/core/app/NotificationCompat$Action.isContextual:()Z
+     226: invokestatic  #737                // Method androidx/core/app/NotificationCompatBuilder$Api29Impl.setContextual:(Landroid/app/Notification$Action$Builder;Z)Landroid/app/Notification$Action$Builder;
+     229: pop
+     230: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+     233: bipush        31
+     235: if_icmplt     247
+     238: aload_2
+     239: aload_1
+     240: invokevirtual #740                // Method androidx/core/app/NotificationCompat$Action.isAuthenticationRequired:()Z
+     243: invokestatic  #743                // Method androidx/core/app/NotificationCompatBuilder$Api31Impl.setAuthenticationRequired:(Landroid/app/Notification$Action$Builder;Z)Landroid/app/Notification$Action$Builder;
+     246: pop
+     247: aload         4
+     249: ldc_w         #746                // String android.support.action.showsUserInterface
+     252: aload_1
+     253: invokevirtual #748                // Method androidx/core/app/NotificationCompat$Action.getShowsUserInterface:()Z
+     256: invokevirtual #306                // Method android/os/Bundle.putBoolean:(Ljava/lang/String;Z)V
+     259: aload_2
+     260: aload         4
+     262: invokestatic  #751                // Method androidx/core/app/NotificationCompatBuilder$Api20Impl.addExtras:(Landroid/app/Notification$Action$Builder;Landroid/os/Bundle;)Landroid/app/Notification$Action$Builder;
+     265: pop
+     266: aload_0
+     267: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     270: aload_2
+     271: invokestatic  #755                // Method androidx/core/app/NotificationCompatBuilder$Api20Impl.build:(Landroid/app/Notification$Action$Builder;)Landroid/app/Notification$Action;
+     274: invokestatic  #759                // Method androidx/core/app/NotificationCompatBuilder$Api20Impl.addAction:(Landroid/app/Notification$Builder;Landroid/app/Notification$Action;)Landroid/app/Notification$Builder;
+     277: pop
+     278: goto          299
+     281: aload_0
+     282: getfield      #12                 // Field mActionExtrasList:Ljava/util/List;
+     285: aload_0
+     286: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     289: aload_1
+     290: invokestatic  #762                // Method androidx/core/app/NotificationCompatJellybean.writeActionAndGetExtras:(Landroid/app/Notification$Builder;Landroidx/core/app/NotificationCompat$Action;)Landroid/os/Bundle;
+     293: invokeinterface #766,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+     298: pop
+     299: return
+
+  protected android.app.Notification buildInternal();
+    Code:
+       0: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+       3: bipush        26
+       5: if_icmplt     16
+       8: aload_0
+       9: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+      12: invokevirtual #767                // Method android/app/Notification$Builder.build:()Landroid/app/Notification;
+      15: areturn
+      16: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+      19: bipush        24
+      21: if_icmplt     103
+      24: aload_0
+      25: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+      28: invokevirtual #767                // Method android/app/Notification$Builder.build:()Landroid/app/Notification;
+      31: astore_1
+      32: aload_0
+      33: getfield      #401                // Field mGroupAlertBehavior:I
+      36: ifeq          101
+      39: aload_1
+      40: invokestatic  #769                // Method androidx/core/app/NotificationCompatBuilder$Api20Impl.getGroup:(Landroid/app/Notification;)Ljava/lang/String;
+      43: ifnull        70
+      46: aload_1
+      47: getfield      #125                // Field android/app/Notification.flags:I
+      50: sipush        512
+      53: iand
+      54: ifeq          70
+      57: aload_0
+      58: getfield      #401                // Field mGroupAlertBehavior:I
+      61: iconst_2
+      62: if_icmpne     70
+      65: aload_0
+      66: aload_1
+      67: invokespecial #773                // Method removeSoundAndVibration:(Landroid/app/Notification;)V
+      70: aload_1
+      71: invokestatic  #769                // Method androidx/core/app/NotificationCompatBuilder$Api20Impl.getGroup:(Landroid/app/Notification;)Ljava/lang/String;
+      74: ifnull        101
+      77: aload_1
+      78: getfield      #125                // Field android/app/Notification.flags:I
+      81: sipush        512
+      84: iand
+      85: ifne          101
+      88: aload_0
+      89: getfield      #401                // Field mGroupAlertBehavior:I
+      92: iconst_1
+      93: if_icmpne     101
+      96: aload_0
+      97: aload_1
+      98: invokespecial #773                // Method removeSoundAndVibration:(Landroid/app/Notification;)V
+     101: aload_1
+     102: areturn
+     103: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+     106: bipush        21
+     108: if_icmplt     247
+     111: aload_0
+     112: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     115: aload_0
+     116: getfield      #21                 // Field mExtras:Landroid/os/Bundle;
+     119: invokevirtual #491                // Method android/app/Notification$Builder.setExtras:(Landroid/os/Bundle;)Landroid/app/Notification$Builder;
+     122: pop
+     123: aload_0
+     124: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     127: invokevirtual #767                // Method android/app/Notification$Builder.build:()Landroid/app/Notification;
+     130: astore_1
+     131: aload_0
+     132: getfield      #336                // Field mContentView:Landroid/widget/RemoteViews;
+     135: ifnull        146
+     138: aload_1
+     139: aload_0
+     140: getfield      #336                // Field mContentView:Landroid/widget/RemoteViews;
+     143: putfield      #85                 // Field android/app/Notification.contentView:Landroid/widget/RemoteViews;
+     146: aload_0
+     147: getfield      #340                // Field mBigContentView:Landroid/widget/RemoteViews;
+     150: ifnull        161
+     153: aload_1
+     154: aload_0
+     155: getfield      #340                // Field mBigContentView:Landroid/widget/RemoteViews;
+     158: putfield      #658                // Field android/app/Notification.bigContentView:Landroid/widget/RemoteViews;
+     161: aload_0
+     162: getfield      #443                // Field mHeadsUpContentView:Landroid/widget/RemoteViews;
+     165: ifnull        176
+     168: aload_1
+     169: aload_0
+     170: getfield      #443                // Field mHeadsUpContentView:Landroid/widget/RemoteViews;
+     173: putfield      #664                // Field android/app/Notification.headsUpContentView:Landroid/widget/RemoteViews;
+     176: aload_0
+     177: getfield      #401                // Field mGroupAlertBehavior:I
+     180: ifeq          245
+     183: aload_1
+     184: invokestatic  #769                // Method androidx/core/app/NotificationCompatBuilder$Api20Impl.getGroup:(Landroid/app/Notification;)Ljava/lang/String;
+     187: ifnull        214
+     190: aload_1
+     191: getfield      #125                // Field android/app/Notification.flags:I
+     194: sipush        512
+     197: iand
+     198: ifeq          214
+     201: aload_0
+     202: getfield      #401                // Field mGroupAlertBehavior:I
+     205: iconst_2
+     206: if_icmpne     214
+     209: aload_0
+     210: aload_1
+     211: invokespecial #773                // Method removeSoundAndVibration:(Landroid/app/Notification;)V
+     214: aload_1
+     215: invokestatic  #769                // Method androidx/core/app/NotificationCompatBuilder$Api20Impl.getGroup:(Landroid/app/Notification;)Ljava/lang/String;
+     218: ifnull        245
+     221: aload_1
+     222: getfield      #125                // Field android/app/Notification.flags:I
+     225: sipush        512
+     228: iand
+     229: ifne          245
+     232: aload_0
+     233: getfield      #401                // Field mGroupAlertBehavior:I
+     236: iconst_1
+     237: if_icmpne     245
+     240: aload_0
+     241: aload_1
+     242: invokespecial #773                // Method removeSoundAndVibration:(Landroid/app/Notification;)V
+     245: aload_1
+     246: areturn
+     247: getstatic     #36                 // Field android/os/Build$VERSION.SDK_INT:I
+     250: bipush        20
+     252: if_icmplt     376
+     255: aload_0
+     256: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     259: aload_0
+     260: getfield      #21                 // Field mExtras:Landroid/os/Bundle;
+     263: invokevirtual #491                // Method android/app/Notification$Builder.setExtras:(Landroid/os/Bundle;)Landroid/app/Notification$Builder;
+     266: pop
+     267: aload_0
+     268: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     271: invokevirtual #767                // Method android/app/Notification$Builder.build:()Landroid/app/Notification;
+     274: astore_1
+     275: aload_0
+     276: getfield      #336                // Field mContentView:Landroid/widget/RemoteViews;
+     279: ifnull        290
+     282: aload_1
+     283: aload_0
+     284: getfield      #336                // Field mContentView:Landroid/widget/RemoteViews;
+     287: putfield      #85                 // Field android/app/Notification.contentView:Landroid/widget/RemoteViews;
+     290: aload_0
+     291: getfield      #340                // Field mBigContentView:Landroid/widget/RemoteViews;
+     294: ifnull        305
+     297: aload_1
+     298: aload_0
+     299: getfield      #340                // Field mBigContentView:Landroid/widget/RemoteViews;
+     302: putfield      #658                // Field android/app/Notification.bigContentView:Landroid/widget/RemoteViews;
+     305: aload_0
+     306: getfield      #401                // Field mGroupAlertBehavior:I
+     309: ifeq          374
+     312: aload_1
+     313: invokestatic  #769                // Method androidx/core/app/NotificationCompatBuilder$Api20Impl.getGroup:(Landroid/app/Notification;)Ljava/lang/String;
+     316: ifnull        343
+     319: aload_1
+     320: getfield      #125                // Field android/app/Notification.flags:I
+     323: sipush        512
+     326: iand
+     327: ifeq          343
+     330: aload_0
+     331: getfield      #401                // Field mGroupAlertBehavior:I
+     334: iconst_2
+     335: if_icmpne     343
+     338: aload_0
+     339: aload_1
+     340: invokespecial #773                // Method removeSoundAndVibration:(Landroid/app/Notification;)V
+     343: aload_1
+     344: invokestatic  #769                // Method androidx/core/app/NotificationCompatBuilder$Api20Impl.getGroup:(Landroid/app/Notification;)Ljava/lang/String;
+     347: ifnull        374
+     350: aload_1
+     351: getfield      #125                // Field android/app/Notification.flags:I
+     354: sipush        512
+     357: iand
+     358: ifne          374
+     361: aload_0
+     362: getfield      #401                // Field mGroupAlertBehavior:I
+     365: iconst_1
+     366: if_icmpne     374
+     369: aload_0
+     370: aload_1
+     371: invokespecial #773                // Method removeSoundAndVibration:(Landroid/app/Notification;)V
+     374: aload_1
+     375: areturn
+     376: aload_0
+     377: getfield      #12                 // Field mActionExtrasList:Ljava/util/List;
+     380: invokestatic  #777                // Method androidx/core/app/NotificationCompatJellybean.buildActionExtrasMap:(Ljava/util/List;)Landroid/util/SparseArray;
+     383: astore_1
+     384: aload_1
+     385: ifnull        399
+     388: aload_0
+     389: getfield      #21                 // Field mExtras:Landroid/os/Bundle;
+     392: ldc_w         #781                // String android.support.actionExtras
+     395: aload_1
+     396: invokevirtual #783                // Method android/os/Bundle.putSparseParcelableArray:(Ljava/lang/String;Landroid/util/SparseArray;)V
+     399: aload_0
+     400: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     403: aload_0
+     404: getfield      #21                 // Field mExtras:Landroid/os/Bundle;
+     407: invokevirtual #491                // Method android/app/Notification$Builder.setExtras:(Landroid/os/Bundle;)Landroid/app/Notification$Builder;
+     410: pop
+     411: aload_0
+     412: getfield      #52                 // Field mBuilder:Landroid/app/Notification$Builder;
+     415: invokevirtual #767                // Method android/app/Notification$Builder.build:()Landroid/app/Notification;
+     418: astore_2
+     419: aload_0
+     420: getfield      #336                // Field mContentView:Landroid/widget/RemoteViews;
+     423: ifnull        434
+     426: aload_2
+     427: aload_0
+     428: getfield      #336                // Field mContentView:Landroid/widget/RemoteViews;
+     431: putfield      #85                 // Field android/app/Notification.contentView:Landroid/widget/RemoteViews;
+     434: aload_0
+     435: getfield      #340                // Field mBigContentView:Landroid/widget/RemoteViews;
+     438: ifnull        449
+     441: aload_2
+     442: aload_0
+     443: getfield      #340                // Field mBigContentView:Landroid/widget/RemoteViews;
+     446: putfield      #658                // Field android/app/Notification.bigContentView:Landroid/widget/RemoteViews;
+     449: aload_2
+     450: areturn
+
+  private void removeSoundAndVibration(android.app.Notification);
+    Code:
+       0: aload_1
+       1: aconst_null
+       2: putfield      #228                // Field android/app/Notification.sound:Landroid/net/Uri;
+       5: aload_1
+       6: aconst_null
+       7: putfield      #104                // Field android/app/Notification.vibrate:[J
+      10: aload_1
+      11: dup
+      12: getfield      #138                // Field android/app/Notification.defaults:I
+      15: bipush        -2
+      17: iand
+      18: putfield      #138                // Field android/app/Notification.defaults:I
+      21: aload_1
+      22: dup
+      23: getfield      #138                // Field android/app/Notification.defaults:I
+      26: bipush        -3
+      28: iand
+      29: putfield      #138                // Field android/app/Notification.defaults:I
+      32: return
+}

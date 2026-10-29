@@ -1,0 +1,134 @@
+{
+  "scope": "In-memory native components, semantic actions, no valid financial Save; actual OS and TalkBack qualification remain separate",
+  "head": "e664868e413fdac936963981a4654bed8b3bcc2a",
+  "before": {
+    "avd": "SaldoVault_Recurring_API36",
+    "boot": "1",
+    "size": "Physical size: 480x1000",
+    "density": "Physical density: 200",
+    "font": "1.0",
+    "reader": "null",
+    "readerEnabled": "0",
+    "keyboard": "0"
+  },
+  "runs": [
+    {
+      "mode": "normal",
+      "font": "1.0",
+      "display": null,
+      "adbExit": 0,
+      "summary": {
+        "log": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\recurring-bills-loans-mortgages\\docs\\evidence\\f16-recurring\\ux-f16-matrix08-normal-native.log",
+        "expected": 13,
+        "completed_cases": 13,
+        "passed": 11,
+        "failed": 2,
+        "skipped": 0,
+        "runner_completed": true,
+        "all_passed": false,
+        "cases": [
+          {
+            "test": "com.saldovault.app.RecurringPresentationTest#oldHistoryRemainsReachableAndBlankCorrectionStaysInline",
+            "status_code": 0,
+            "passed": true
+          },
+          {
+            "test": "com.saldovault.app.RecurringPresentationTest#commonEditorDisclosesAdvancedFieldsAndPreviewsDates",
+            "status_code": 0,
+            "passed": true
+          },
+          {
+            "test": "com.saldovault.app.RecurringPresentationTest#dueTodayUpcomingPreparedAndEmptyStatesRemainDistinct",
+            "status_code": 0,
+            "passed": true
+          },
+          {
+            "test": "com.saldovault.app.RecurringPresentationTest#unpaidRowsPrecedeSchedulesAndPartialOverdueKeepsBothFacts",
+            "status_code": 0,
+            "passed": true
+          },
+          {
+            "test": "com.saldovault.app.RecurringPresentationTest#legacyUndatedPaymentHistoryDoesNotInventDateOrCrash",
+            "status_code": 0,
+            "passed": true
+          },
+          {
+            "test": "com.saldovault.app.RecurringPresentationTest#editLoadsSavedZoneLimitsAndLegacyAutomationOff",
+            "status_code": 0,
+            "passed": true
+          },
+          {
+            "test": "com.saldovault.app.RecurringPresentationTest#interestOnlyActualPaymentStillShowsPartialOverdue",
+            "status_code": -2,
+            "passed": false
+          },
+          {
+            "test": "com.saldovault.app.RecurringPresentationTest#aggregateOverflowShowsRecoverableNativeError",
+            "status_code": 0,
+            "passed": true
+          },
+          {
+            "test": "com.saldovault.app.RecurringPresentationTest#paymentInvalidInputsRemainInlineClearAndNeverPost",
+            "status_code": 0,
+            "passed": true
+          },
+          {
+            "test": "com.saldovault.app.RecurringPresentationTest#paymentShowsExactCashTotalAndKeepsErrorsInline",
+            "status_code": 0,
+            "passed": true
+          },
+          {
+            "test": "com.saldovault.app.RecurringPresentationTest#captureCurrentBillsEmptyNewPaymentAndInvalidStates",
+            "status_code": 0,
+            "passed": true
+          },
+          {
+            "test": "com.saldovault.app.RecurringPresentationTest#allPresetsAndAdvancedLimitsPreviewWithoutPosting",
+            "status_code": -2,
+            "passed": false
+          },
+          {
+            "test": "com.saldovault.app.RecurringPresentationTest#reselectingCompatibleSourceKeepsMortgageAndCurrencyChangeClearsIt",
+            "status_code": 0,
+            "passed": true
+          }
+        ],
+        "release_authorized": false
+      }
+    }
+  ],
+  "sourceHashes": {
+    "app/src/main/java/com/saldovault/app/Editors.kt": "e3f113f55d889a18ac3c512ab67fc78698fe9413b346c09e5efa6ac39b286fc3",
+    "app/src/main/java/com/saldovault/app/Ui.kt": "0bc613f82e75c15ae010be049d71e08b15647d74b79aca1887a4f3090a10c9d8",
+    "app/src/main/java/com/saldovault/app/GoogleAuthorizationError.kt": "cdc8b55e26aa09d4b4a26c2d3f7ef9744704ccd609af6e2dfb45d9b74907d907",
+    "app/src/androidTest/java/com/saldovault/app/RecurringPresentationTest.kt": "0db97e5f27a214845f87d94f6d58cb5850123586235eea1b35c2dd479dfff366",
+    "app/src/androidTest/java/com/saldovault/app/EntryEditorSurveyPhase.kt": "0775d41d01417b2ba164bec406ce24c21020a3f41b44b020647a5840526f86e4",
+    "app/src/androidTest/java/com/saldovault/app/NativeScreenshots.kt": "a5222ef559f6044aee940d079fe201c956dc187fb3312c02542380b031ee4846",
+    "app/src/test/java/com/saldovault/app/RecurringPreviewTest.kt": "522179b445d04cb1cf0cd6498a96b0e0dab127a165d4ea69950782b4069cabd4",
+    "app/src/test/java/com/saldovault/app/SetupAndAuthorizationTest.kt": "b3f261d1bad97792db5d964910455bdac19951cd75510f0a496ad16ced690552",
+    "scripts/ux_f16_presentation_qa.py": "a0029b901568ce3a47b0b136c8bc902f5b030c1cbae263dd2d9f091c5fdd0567"
+  },
+  "installedApks": {
+    "com.saldovault.app": {
+      "path": "/data/app/~~gKeXw153yNoNDTwhvYDcAQ==/com.saldovault.app-w1zh_EbT15WOtSZA0GJt_g==/base.apk",
+      "sha256": "c0b1367fb3850f1a5be30a3598527880e031b25719cd97e292d33c092dfe6b77"
+    },
+    "com.saldovault.app.test": {
+      "path": "/data/app/~~m6on2HiVsxRIOJr6l1VSfQ==/com.saldovault.app.test-a8OAYVwF6S5Z3h3tKDp-ig==/base.apk",
+      "sha256": "f58c79b6bbcdf08d735f382f565ff6a2d928e16e63f4d9ac37f79e52e1ae114b"
+    }
+  },
+  "after": {
+    "avd": "SaldoVault_Recurring_API36",
+    "boot": "1",
+    "size": "Physical size: 480x1000",
+    "density": "Physical density: 200",
+    "font": "1.0",
+    "reader": "null",
+    "readerEnabled": "0",
+    "keyboard": "0"
+  },
+  "sourceUnchanged": true,
+  "deviceRestored": true,
+  "allPassed": false
+}

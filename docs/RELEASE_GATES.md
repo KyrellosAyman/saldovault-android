@@ -1,5 +1,28 @@
 # Release gates — final release withheld
 
+29 October2026 F16 completion: all six tickets are verified in their declared
+API36 debug emulator scopes. Merged10 source `aa4a9c9b` implements the reviewed
+restored-payment identity and reversal-ownership guards.239 fresh JVM cases and77
+selected Android executions/70 distinct methods pass, including all18 allocation
+cases and an actual reboot.17 supporting cold guards preserve the exact wallet
+and raw Room state. Original OS/permission flags restore; both unsigned consumer
+APKs remain below150MB with16KB alignment and nine pinned models. Lint has0errors,
+28warnings and2hints. All eight financial OS modes now pass on those app/test
+binaries: English/Arabic, both themes, normal/200% text, 72 native phases,
+actual payment/correction, cold readback and exact wallet/OS recovery. Independent
+review rehashes 5,141 originals, and 112 PNGs have direct visual review. The failed
+initial Arabic-light attempt is retained separately; the reviewed host arrival
+guard passes the fresh complete journey. Both landscape/IME and both same-fixture
+before/current comparisons pass with exact wallet/OS recovery. Four read-only
+Maestro modes are independently qualified, including 16 native fixture/restore
+cases and 12 reviewed originals. Eight actual TalkBack modes pass with 1,284
+hardware shortcuts and 64 Switch role/state proofs, retaining the normal and
+enlarged test-binary scopes separately. Final AndroidTest lint analysis passes
+with zero errors, 28 warnings and two hints. The bounded runtime audit finds no
+target-app crash or ANR, with historical system failures retained. This closes no independent
+physical, signed-release or speech gate. See [current evidence](F16_RECURRING.md)
+and [final acceptance](evidence/f16-recurring/ux-f16-final-acceptance01.json).
+
 F17 budgets and historical rollover completes all four tickets in its declared
 API36 x86_64 debug emulator scope. Normal/enlarged UI,140% and compact200%,
 encrypted persistence, eight actual TalkBack modes/1038 shortcuts, read-only
@@ -22,6 +45,60 @@ and the whole-screen matrix, as [assessment56](UX01_CLOSURE_GATES.md) records.
 Earlier watchdog/teardown failures remain unresolved and retained. No physical,
 acoustic, ARM/minified runtime, signing or final-release gate is closed.
 
+F16 UI implementation, 29 October 2026: candidate07 implements the bills,
+schedule-edit and actual-payment refinements. Source review and 70 fresh app
+JVM tests pass. Thirteen normal-text component methods have scoped passing
+results across retained test versions on the same app APK; this does not qualify
+the final whole class or enlarged matrix. Exact empty-wallet guards pass.
+Parallel F15/F03 integration, full viewport and actual OS/reader journeys remain
+pending. See [presentation scope](evidence/f16-recurring/ux-f16-presentation-acceptance.json).
+
+F16 prerequisite FX-02, 28 October 2026: 164 fresh core tests and two current
+API36/x86_64/debug native cases pass. Actual transfers and fees remain separate
+from reference quotes through mortgage allocation, reversal, correction and
+encrypted database reopen. No production change; private cleanup and exact
+wallet preservation pass. Whole FX UI/live-provider, UX-F16 and independent
+release gates remain open. See [acceptance](evidence/f16-recurring/fx02-acceptance.json).
+
+F16 REC-05, 28 October 2026: explicit default-off consent and funded due
+preparation are implemented without ledger/payment initiation. Current native
+qualification passes 67 executions across 60 distinct methods, including
+preparation, accounting, matching, funding, actual worker and four-mode minimal
+UI checks. Exact wallet, private cleanup and restored host settings pass. Failed
+product tests and harness diagnostics remain retained. Actual save/edit/opt-out,
+full UX/accessibility, FX-02 integration and independent release gates remain
+open. See [acceptance](evidence/f16-recurring/rec05-acceptance.json).
+
+F16 REC-04, 28 October 2026: eleven focused encrypted native cases and twenty-four
+existing regressions pass on development25/API36/x86_64/debug. Principal,
+interest/fees, partial and overdue history, all three native currencies, immutable
+bank evidence and allocation-specific correction are verified. New identity and
+economic ownership guards refuse ambiguous history atomically. Exact actual
+wallet and private cleanup guards pass. REC-05, full payment UX and independent
+release gates remain open. See [acceptance](evidence/f16-recurring/rec04-acceptance.json).
+
+F16 REC-03, 28 October 2026: twenty current development25 debug native cases
+pass on the dedicated API36 x86_64 emulator. Same-account due ordering, committed
+balance/payment rechecks, denied/granted delivery, collision-safe notification
+identities and legacy migration are implemented and tested. Seven actual-wallet
+fixtures restore exactly; four normal-text EN/AR theme renders cover only the
+shared funding caption. REC-04–05, complete UX and independent release gates
+remain open. See [acceptance](evidence/f16-recurring/rec03-acceptance.json).
+
+F16 REC-02,28 October2026: current encrypted scheduling7/7 and actual reboot
+prepare/verify1/1 each pass on their pinned development25 debug APKs. Future-only
+edits preserve audited history and original slot IDs; a same-day backward-time
+regression is fixed after a retained failure. Implemented/tested service scope
+is separate from pending UI edit controls, REC-03–05, UX-F16 and final release.
+See [current receipt](evidence/f16-recurring/rec02-acceptance-02.json).
+
+28 October 2026, F16: REC-01 is implemented and verified only for development25
+debug recurrence scope:164 fresh core tests and2 API36 x86_64 encrypted-storage
+cases pass. Selected weekdays/count persist; month-end/nth anchors, DST gap and
+overlap, and pause/resume are covered. REC-02–05 and UX-F16 remain open. Long-path
+build failure and native/core red results are retained. This does not qualify a
+signed release, physical device, or unrelated feature. See
+[scope and evidence](F16_RECURRING.md).
 
 F15 completes all seven multi-currency/automatic-FX tickets in their recorded
 scopes. Final debug25/API36 x86_64 acceptance passes 226 JVM, 74 selected native,

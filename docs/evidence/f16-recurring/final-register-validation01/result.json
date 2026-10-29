@@ -1,0 +1,44 @@
+{
+  "scope": "Final saved register and renderer validation after feature closure and cleanup",
+  "utc": "2026-10-29T20:31:01.495066+00:00",
+  "htmlSha256": "52b2f0d1023ff5191e918590be64bbd61cbc1d107aab098bd516aaac5a3164b5",
+  "checks": [
+    {
+      "name": "register",
+      "command": [
+        "C:\\Program Files\\Python311\\python.exe",
+        "-B",
+        "scripts/check_feature_progress.py"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "94973a27e43e3b79f726bebb7d51a123e88d58ecd05e0ceb35ae237ca9f3c263",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "renderer",
+      "command": [
+        "node",
+        "scripts/check_feature_progress.mjs"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "26637a0f9ba884232d20c023c37adb3173a38a5dbcfeff0258247c8ecc14171e",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "negative-controls",
+      "command": [
+        "C:\\Program Files\\Python311\\python.exe",
+        "-B",
+        "scripts/test_feature_progress.py"
+      ],
+      "exitCode": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e13e448ab7d1a94dbf31a2fe161021264b1fec2ab90cbaef00f093d121b48164"
+    }
+  ],
+  "negativeControls": 9,
+  "f16VerifiedTickets": 6,
+  "allVerifiedTickets": 81,
+  "unfinishedTickets": 74,
+  "publishedTestUnchanged": 24
+}
