@@ -1,5 +1,16 @@
 # Release gates — final release withheld
 
+29 October 2026: UX-01.1 has bounded Statistics acceptance53. Normal/enlarged
+native and OS-input checks, four actual TalkBack modes/268 hardware shortcuts,
+exact wallet/device restoration and independent runtime52 pass. Production13
+executes226 JVM cases; final native-only50 retains that unchanged production
+scope with fresh lint0errors21warnings. Inventory54 covers native routes,
+dialogs, providers and notifications; shared review55 retains byte-identical
+F03 components. UX-01.4 remains blocked on17 incoming feature-design acceptances
+and the whole-screen matrix, as [assessment56](UX01_CLOSURE_GATES.md) records.
+Earlier watchdog/teardown failures remain unresolved and retained. No physical,
+acoustic, ARM/minified runtime, signing or final-release gate is closed.
+
 F16 UI implementation, 29 October 2026: candidate07 implements the bills,
 schedule-edit and actual-payment refinements. Source review and 70 fresh app
 JVM tests pass. Thirteen normal-text component methods have scoped passing
