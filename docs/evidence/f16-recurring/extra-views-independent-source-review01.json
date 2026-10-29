@@ -1,0 +1,28 @@
+{
+  "scope": "Independent pure host controls and source review only; no ADB/build/native dispatch",
+  "utc": "2026-10-29T17:16:24.396031+00:00",
+  "producerSha256": "abe966e2cfd69e56be7f645c016cd98d2869ed93917aa9785a8c113690be5b19",
+  "normalSelfcheck": {
+    "exit": 0,
+    "stdout": "Extra-view clearance and strict regular-file/absence/denied/empty/wrong-type controls pass; no device access\r\n",
+    "stderr": ""
+  },
+  "optimizedRefusal": {
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Run without -O: extra-view guards must remain enabled\r\n"
+  },
+  "sourceReview": {
+    "actualKeyboardAndFull48dpActionsRequired": true,
+    "currentAndOldArtifactShaBoundBeforeInstall": true,
+    "currentTestApkAlwaysPinned": true,
+    "pendingNativeRetainsOfflineAndCheckpoint": true,
+    "regularCheckpointRequiresQualifiedExitTypePathAndExactRunBaselineRawPreimage": true,
+    "missingCheckpointFallbackUsesExistingReadOnlyExactRawBaselineGuard": true,
+    "qualifiedWalletRestoreAndSupportedIdleRequiredBeforeHostNetworkRestoration": true,
+    "boundedModesENdarkNormalAndARlight200Only": true
+  },
+  "actualRuntimeQualifiedHere": false,
+  "deviceCommandsExecuted": false,
+  "sourceWrites": false
+}

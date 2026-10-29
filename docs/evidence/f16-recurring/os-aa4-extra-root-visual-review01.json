@@ -1,0 +1,74 @@
+{
+  "scope": "Root direct original-pixel review of bounded extra views; no financial UI Save, TalkBack or whole-feature acceptance inferred",
+  "utc": "2026-10-29T17:35:42.287355+00:00",
+  "appSha256": "2c3048e5014ee6870d9301d8a10c33708ede69f776abf10b9ab88a8616facfaf",
+  "testSha256": "8e756f7c9f54ac539732fac441c90da431dc46f06b41f7d6b95e16418a50964b",
+  "observations": [
+    {
+      "run": "os-aa4-land-en-dark-100-01",
+      "originalImageSha256": {
+        "01-current-full-main.png": "8cb9ab38af2f3eed3f07086fe3e4ebcfe65f1027bd8d2d50a554d042c56ed80d",
+        "02-numeric-ime.png": "bb2a691abb72ad1a8535f60ef195be6e61241c0369192510f45e38589a19b606",
+        "03-alphabetic-ime.png": "acdcb31f1f7aec6a9a03a49c9c9562750c7c29e8a326b802fcf3fafdcb2011ed",
+        "04-cancelled-full-main.png": "cc3c405bbdbbbc4e864c459e1d7f599e678f01e1df913242b76e845e4056d2f9"
+      },
+      "directOriginalPixelReview": true,
+      "observation": "Original full-root landscape captures reviewed. Numeric and alphabetic inputs are visible, Save and Cancel remain above the actual IME, and cancellation returns to the original list. Compact dialog heading and long list cards may extend beyond the single viewport; no whole-card visibility claim."
+    },
+    {
+      "run": "os-aa4-cap-en-dark-100-01",
+      "originalImageSha256": {
+        "01-current-full-main.png": "ef0d26f05a0d18666ea6d3c514488832726b71cf1ceee7f22cd03824acd93163",
+        "02-before-full-main.png": "0002eebd389e1b12c1433905da70ac7d7f7fa65e7f53cc884f941e92b66857c9"
+      },
+      "directOriginalPixelReview": true,
+      "observation": "Same synthetic fixture and real app chrome retained. Current shows a distinct unpaid-obligations heading and exact remaining amount; before leads with the general automation explanation and preparation switch. Current binary is restored before native readback. This comparison includes upstream shared UI changes and does not isolate F16 styling alone."
+    },
+    {
+      "run": "os-aa4-land-ar-light-200-01",
+      "originalImageSha256": {
+        "failure-screen.png": "aa817f23b14752f8a757f66af52473c7e96eadfe8872fd8ccef561034b9eaaf2"
+      },
+      "directOriginalPixelReview": true,
+      "observation": "Failed attempt only, excluded from landscape acceptance. The focused empty text area and cursor are visible above the alphabetic IME and Save/Cancel are visible beside it. Outer editable bounds clip at the scroll top; no successful replacement or full journey is inferred."
+    },
+    {
+      "run": "os-aa4-cap-ar-light-200-02",
+      "originalImageSha256": {
+        "01-current-full-main.png": "5df4e24063a1af0c744c1e542af4565b3aff6d1c02ecd9918f4c73d826b9d91f",
+        "02-before-full-main.png": "aae69e963eee34254de707e16f4ab8a93f01b6fd3945114e5c113da850f8ac1c"
+      },
+      "directOriginalPixelReview": true,
+      "observation": "Arabic 200% full-root before/current images reviewed. Current shows unpaid-obligations heading and exact remaining amount before the automation explanation. Large cards extend below the viewport and remain scrollable; no complete-card visibility claim. Upstream shared responsive navigation also differs, so the comparison does not isolate F16 styling alone."
+    },
+    {
+      "run": "os-aa4-land-ar-light-200-02",
+      "originalImageSha256": {
+        "01-current-full-main.png": "dfff595cbd87fefe2ff45c801817413c3e0fc6824acc271fc576e0448204ea76",
+        "02-numeric-ime.png": "22b2df43b078246f8723e6cd832d0c66bacdef765438b20ec5b3bb5ea8ade18e",
+        "03-alphabetic-ime.png": "9c8ae2fff6a3265e472d2cd64bd49acd6b256c8a84c419fe4262fcf660f5ce2e",
+        "04-cancelled-full-main.png": "3183655ba0c64a0f4843c5332b22a097cfa404cb38ec1b042a1dbb960389163d"
+      },
+      "directOriginalPixelReview": true,
+      "observation": "Actual Arabic light 200% landscape originals show numeric100.00 and alphabetic F16 landscape alpha above the actual IME. Save and Cancel remain fully visible beside the form with87px action height. Numeric IME begins252px and action bottom202px; alphabetic IME begins204px and action bottom178px. Body/heading may scroll outside this short viewport; no full outer-field or full-card visibility claim. Cancellation returns to the list."
+    }
+  ],
+  "nativeReceiptReview": [
+    "os-aa4-land-en-dark-100-01-independent-review.json",
+    "os-aa4-cap-en-dark-100-01-independent-review.json",
+    "os-aa4-land-ar-light-200-01-independent-failure-review02.json",
+    "os-aa4-cap-ar-light-200-02-independent-review.json",
+    "os-aa4-land-ar-light-200-02-independent-review.json"
+  ],
+  "pending": [
+    "Maestro read-only matrix",
+    "Actual TalkBack keyboard matrix"
+  ],
+  "releaseAuthorized": false,
+  "allFourPassedExtraViewManifestsRehashed": 504,
+  "extraFinancialUiSaveExecuted": false,
+  "rejectedAttemptsRetained": [
+    "os-aa4-land-ar-light-200-01",
+    "os-aa4-cap-ar-light-200-01"
+  ]
+}

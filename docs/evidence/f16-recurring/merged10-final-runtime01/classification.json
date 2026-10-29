@@ -1,0 +1,81 @@
+{
+  "scope": "Bounded final runtime observation, not whole-session historical absence",
+  "noTargetAppAnrOrCrashFoundInCapturedSources": true,
+  "currentLogcatWindows": {
+    "events": {
+      "firstRetainedTimestamp": "10-29 21:52:02.939",
+      "lastRetainedTimestamp": "10-29 23:06:10.695",
+      "bytes": 976190
+    },
+    "main": {
+      "firstRetainedTimestamp": "10-29 23:00:24.368",
+      "lastRetainedTimestamp": "10-29 23:06:11.784",
+      "bytes": 1031666
+    },
+    "system": {
+      "firstRetainedTimestamp": "10-29 22:42:13.646",
+      "lastRetainedTimestamp": "10-29 23:06:10.695",
+      "bytes": 1267155
+    },
+    "crash": {
+      "firstRetainedTimestamp": null,
+      "lastRetainedTimestamp": null,
+      "bytes": 0
+    }
+  },
+  "logcatCapacityAsReported": "main: ring buffer is 256 KiB (247 KiB consumed, 951 KiB readable), max entry is 5120 B, max payload is 4068 B\nevents: ring buffer is 256 KiB (255 KiB consumed, 900 KiB readable), max entry is 5120 B, max payload is 4068 B\nsystem: ring buffer is 256 KiB (249 KiB consumed, 1 MiB readable), max entry is 5120 B, max payload is 4068 B\ncrash: ring buffer is 256 KiB (0 B consumed, 0 B readable), max entry is 5120 B, max payload is 4068 B\n",
+  "retainedDropBoxEntries": 233,
+  "retainedSystemAppAnrs": [
+    {
+      "dateTimeAsReported": "2026-10-28 10:53:00",
+      "process": "com.google.android.gms.persistent",
+      "pid": 1359,
+      "subject": "Broadcast of Intent { act=android.intent.action.SIM_STATE_CHANGED flg=0x15000010 xflg=0x4 cmp=com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver (has extras) }"
+    },
+    {
+      "dateTimeAsReported": "2026-10-28 10:56:07",
+      "process": "com.google.android.googlequicksearchbox:search",
+      "pid": 4434,
+      "subject": "Process ProcessRecord{a9a8437 4434:com.google.android.googlequicksearchbox:search/u0a147} failed to complete startup"
+    },
+    {
+      "dateTimeAsReported": "2026-10-28 10:56:18",
+      "process": "com.android.settings",
+      "pid": 1249,
+      "subject": "ContentProvider not responding"
+    },
+    {
+      "dateTimeAsReported": "2026-10-28 14:31:45",
+      "process": "com.android.systemui",
+      "pid": 901,
+      "subject": "executing service com.android.systemui/.keyguard.KeyguardService, waited 20076ms"
+    },
+    {
+      "dateTimeAsReported": "2026-10-28 14:31:58",
+      "process": "com.google.android.as",
+      "pid": 1388,
+      "subject": "No response to onStartJob"
+    },
+    {
+      "dateTimeAsReported": "2026-10-29 11:09:29",
+      "process": "com.google.android.bluetooth",
+      "pid": 22090,
+      "subject": "Process ProcessRecord{b54a7e7 22090:com.google.android.bluetooth/1002} failed to complete startup"
+    }
+  ],
+  "targetNameMentionInSystemAnrIsCpuUsageContextNotProcessHeader": true,
+  "correlatedKnownBeforeSystemUiAnr": {
+    "dateTimeAsReported": "2026-10-28 14:31:45",
+    "process": "com.android.systemui",
+    "pid": 901,
+    "subject": "executing service com.android.systemui/.keyguard.KeyguardService, waited 20076ms"
+  },
+  "otherNonAppAnrsNotClassifiedAsNewWithoutCompleteBeforeBaseline": true,
+  "appExitInfoRetainedCount": 16,
+  "appExitInfoReasons": [
+    "10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0"
+  ],
+  "lastAnrSinceCurrentBoot": "none reported",
+  "historicalCoverageLimits": "Current logcat ring buffers rotate (256KiB configured each); DropBox retained233 entries, limit1000, with6 non-target system-app ANRs. Only one positive before-event file exists. No whole-history crash/ANR absence claimed.",
+  "finalState": "OwnedAVD retained; app stopped; native/knownclientsinactive; fullOS/perms/entiresecuremap exact; adbd2000; intendedapp2c/testd6."
+}

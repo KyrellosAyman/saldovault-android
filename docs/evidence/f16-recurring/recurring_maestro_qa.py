@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import re
+import socket
 import struct
 import subprocess
 import sys
@@ -37,8 +38,8 @@ PORT_QUERY = r"""$ErrorActionPreference='Stop'
 $all=@(Get-CimInstance Win32_Process -Filter "Name = 'java.exe' OR Name = 'javaw.exe'")
 if(@($all | Where-Object {-not $_.CommandLine}).Count){throw 'Cannot identify an existing Java process'}
 $java=@($all | Where-Object {$_.CommandLine -match '(?i)(maestro\.cli\.AppKt|[\\/]\.maestro[\\/]|maestro-cli)'} | ForEach-Object {[pscustomobject]@{pid=[int]$_.ProcessId;commandSha256=([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($_.CommandLine)))).Replace('-','').ToLowerInvariant();executable=$_.ExecutablePath;created=$_.CreationDate.ToString('o')}})
-$listen=@(Get-NetTCPConnection -State Listen | Where-Object {$_.LocalPort -eq 7001} | ForEach-Object {[pscustomobject]@{pid=[int]$_.OwningProcess;port=[int]$_.LocalPort;address=$_.LocalAddress}})
-ConvertTo-Json -Depth 5 -Compress -InputObject ([pscustomobject]@{java=$java;listeners=$listen})
+$endpoints=@(Get-CimInstance -Namespace root/StandardCimv2 -ClassName MSFT_NetTCPConnection -Filter "LocalPort = 7001" -ErrorAction Stop | ForEach-Object {[pscustomobject]@{pid=[int]$_.OwningProcess;port=[int]$_.LocalPort;address=$_.LocalAddress;remotePort=[int]$_.RemotePort;remoteAddress=$_.RemoteAddress;observedState=[int]$_.State}})
+ConvertTo-Json -Depth 5 -Compress -InputObject ([pscustomobject]@{java=$java;boundEndpoints=$endpoints})
 """
 
 
@@ -47,17 +48,64 @@ def sha(path):
 
 
 def exclusive(snapshot, owner=None):
-    assert isinstance(snapshot, dict) and set(snapshot) == {"java", "listeners"}
-    assert isinstance(snapshot["java"], list) and isinstance(snapshot["listeners"], list)
+    assert isinstance(snapshot, dict) and set(snapshot) == {"java", "boundEndpoints"}
+    assert isinstance(snapshot["java"], list) and isinstance(snapshot["boundEndpoints"], list)
     for row in snapshot["java"]:
         assert type(row["pid"]) is int and row["pid"] > 0 and re.fullmatch(r"[a-f0-9]{64}", row["commandSha256"]) and row["executable"] and row["created"]
         assert owner is not None and row["pid"] == owner, "Another Maestro Java process exists"
-    for row in snapshot["listeners"]:
-        assert row["port"] == 7001 and type(row["pid"]) is int and row["pid"] > 0 and row["address"]
-        assert owner is not None and row["pid"] == owner, "Port7001 is not exclusively owned"
-    if snapshot["listeners"]:
-        assert len(snapshot["java"]) == 1 and snapshot["java"][0]["pid"] == owner, "Listener lacks the observed owned Java identity"
-    return bool(snapshot["listeners"])
+    bound = []
+    for row in snapshot["boundEndpoints"]:
+        assert row["port"] == 7001 and type(row["pid"]) is int and row["pid"] >= 0 and row["address"]
+        assert type(row["remotePort"]) is int and 0 <= row["remotePort"] <= 65535 and row["remoteAddress"]
+        assert type(row["observedState"]) is int, "Missing raw provider state observation"
+        if row["remotePort"] != 0:
+            assert row["pid"] == 0 or (owner is not None and row["pid"] == owner), "Foreign live connected endpoint uses port7001"
+            continue  # Connected/TIME_WAIT rows are retained, never used as bound-endpoint proof.
+        assert row["remoteAddress"] in ("0.0.0.0", "::"), "Unknown zero-remote-port endpoint"
+        assert row["pid"] > 0 and owner is not None and row["pid"] == owner, "Port7001 bound endpoint is not exclusively owned"
+        bound.append(row)
+    if bound:
+        assert len(snapshot["java"]) == 1 and snapshot["java"][0]["pid"] == owner, "Bound endpoint lacks the observed owned Java identity"
+    return bool(bound)
+
+
+def exclusive_free_bind():
+    assert os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"), "Require calibrated Windows exclusive binding"
+    owned = [];proof = [];primary = None
+    try:
+        for name, family, address in (("ipv4", socket.AF_INET, "0.0.0.0"), ("ipv6", socket.AF_INET6, "::")):
+            endpoint = socket.socket(family, socket.SOCK_STREAM);owned.append(endpoint)
+            endpoint.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            if family == socket.AF_INET6:
+                endpoint.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
+            endpoint.bind((address, 7001))
+            assert endpoint.getsockname()[1] == 7001
+            proof.append({"family": name, "address": address, "port": 7001, "exclusive": True, "listenCalled": False})
+    except BaseException as error:
+        primary = error
+    finally:
+        for endpoint in reversed(owned):
+            try:
+                endpoint.close()
+            except BaseException as cleanup:
+                if primary is None:primary = cleanup
+                else:primary.add_note("Owned exclusive-bind socket close failed: " + repr(cleanup))
+    if primary is not None:
+        raise primary
+    return {"families": proof, "allOwnedSocketsClosed": True}
+
+
+def validate_driver_selection(folder):
+    logs = sorted((folder / "debug").rglob("maestro.log"));selected = [];originals = {}
+    for path in logs:
+        raw = path.read_bytes();originals[path.relative_to(folder).as_posix()] = hashlib.sha256(raw).hexdigest()
+        for line in raw.decode("utf8").splitlines():
+            if "TestCommand.runShardSuite:" in line and "Selected device" in line:
+                match = re.fullmatch(r".*TestCommand\.runShardSuite: \[shard (\d+)\] Selected device (\S+) using port (\d+) with execution plan .+", line)
+                assert match is not None, "Unrecognized selected-device/port log"
+                selected.append({"shard": match[1], "device": match[2], "port": match[3], "line": line})
+    assert len(selected) == 1 and (selected[0]["shard"], selected[0]["device"], selected[0]["port"]) == ("1", "emulator-18820", "7001"), "Driver selection differs or is ambiguous"
+    return {"selected": selected[0], "logSha256": originals}
 
 
 def validate_png(raw):
@@ -94,8 +142,35 @@ def validate_flow(text):
     assert not re.search(r"(?:launchApp|setPermissions|clearState|inputText|eraseText|runFlow|evalScript):", text)
 
 
+def selected_modes(names):
+    choices = {language + "-" + font[0] + "-" + theme: (language, font, theme) for language, font, theme in MODES}
+    if names is None:
+        return list(MODES)
+    assert type(names) is list and names and all(type(name) is str and name in choices for name in names), "Require fixed qualified mode names"
+    assert len(names) == len(set(names)), "Duplicate mode requested"
+    return [choices[name] for name in names]
+
+
+def write_mode_flow(path, values):
+    assert set(values) == {"FIXTURE_NAME", "ARTIFACT_DIR", "NEW", "SAVE", "NAME_ERROR", "ADVANCED", "EVERY", "CANCEL"}
+    assert all(type(value) is str and value and "\0" not in value for value in values.values())
+    original = FLOW.read_bytes()
+    separator = b"\r\n---\r\n" if b"\r\n---\r\n" in original else b"\n---\n"
+    header, body = original.split(separator)
+    assert header.decode("utf8").splitlines() == ["appId: com.saldovault.app", "name: Inspect recurring disclosure and cancel an invalid draft"]
+    newline = separator.split(b"---")[0]
+    env = "env:" + "".join("\n  " + key + ": " + json.dumps(value, ensure_ascii=False) for key, value in values.items())
+    rendered = header + newline + env.encode("utf8").replace(b"\n", newline) + separator + body
+    validate_flow(rendered.decode("utf8").replace("\r\n", "\n"))
+    with path.open("xb") as output:
+        output.write(rendered)
+    assert path.read_bytes().split(separator)[1] == body
+    return path
+
+
 class Run:
-    def __init__(self, label, java):
+    def __init__(self, label, java, modes=None):
+        self.modes = selected_modes(modes)
         self.label = label;self.java = java
         options = argparse.Namespace(run="maestro-f16-" + label, restore_only=False,
             app_apk=ROOT / "app/build/outputs/apk/debug/app-x86_64-debug.apk",
@@ -110,8 +185,16 @@ class Run:
         (self.folder / name).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
 
     def host(self):
-        result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", PORT_QUERY], capture_output=True, timeout=20)
         self.observation += 1
+        try:
+            result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", PORT_QUERY], capture_output=True, timeout=20)
+        except subprocess.TimeoutExpired as primary:
+            try:
+                self.write(f"host-ownership-{self.observation:04d}-failed.json", {"type": "TimeoutExpired", "budgetSeconds": 20,
+                    "stdoutHex": (primary.output or b"").hex(), "stderrHex": (primary.stderr or b"").hex()})
+            except BaseException as diagnostic:
+                primary.add_note("Ownership diagnostic write failed: " + repr(diagnostic))
+            raise
         try:
             result.check_returncode()
             data = json.loads(result.stdout.decode("utf-8-sig"))
@@ -186,6 +269,8 @@ class Run:
     def maestro(self, command, folder):
         exclusive(self.host());self.idle();self.unchanged()
         primary = None;seen = False
+        self.write(folder.name + "-7001-free-bind.json", exclusive_free_bind())
+        exclusive(self.host())
         with (folder / "maestro.stdout.log").open("xb") as out, (folder / "maestro.stderr.log").open("xb") as err:
             process = subprocess.Popen(command, cwd=ROOT, stdout=out, stderr=err)
             self.pending = {"kind": "maestro-java", "pid": process.pid, "command": command}
@@ -204,7 +289,7 @@ class Run:
             if process.poll() is not None:
                 self.pending = None
             try:
-                self.write(folder.name + "-driver.json", {"pid": process.pid, "owned7001ListenerObserved": seen, "returncode": process.poll(),
+                self.write(folder.name + "-driver.json", {"pid": process.pid, "owned7001BoundEndpointObserved": seen, "returncode": process.poll(),
                     "pending": self.pending, "primaryFailure": repr(primary) if primary else None})
             except BaseException as diagnostic:
                 if primary is None:
@@ -213,7 +298,8 @@ class Run:
                     primary.add_note("Driver receipt write failed: " + repr(diagnostic))
         if primary is not None:
             raise primary
-        assert process.returncode == 0 and seen, "Maestro success lacks observed owned7001 listener"
+        assert process.returncode == 0, "Maestro CLI failed; inspect retained report and driver returncode"
+        assert seen, "Maestro success lacks observed owned7001 bound endpoint"
         exclusive(self.host());self.unchanged()
 
     def mode(self, language, font, theme):
@@ -246,11 +332,14 @@ class Run:
                 "ADVANCED": "خيارات الجدول المتقدمة" if ar else "Advanced schedule", "EVERY": "كل" if ar else "Every", "CANCEL": "إلغاء" if ar else "Cancel"}
             command = [str(self.java), "-classpath", str(CLI / "lib") + "/*", "maestro.cli.AppKt", "--device", "emulator-18820", "--platform", "android",
                 "test", "--format", "junit", "--output", str(folder / "report.xml"), "--debug-output", str(folder / "debug")]
-            for key, value in values.items():
-                command += ["-e", key + "=" + value]
-            command += [str(FLOW)]
-            self.write(label + "-command.json", {"command": command, "environment": values, "uid": d.uid, "frame": d.size})
+            mode_flow = write_mode_flow(folder / "flow.yaml", values)
+            self.pins[str(mode_flow)] = sha(mode_flow)
+            command += [str(mode_flow)]
+            assert all(argument.isascii() for argument in command), "Non-ASCII argv is not qualified on this Windows JDK"
+            self.write(label + "-command.json", {"command": command, "environment": values, "uid": d.uid, "frame": d.size,
+                "flowSha256": sha(mode_flow), "flowEncoding": "UTF-8", "originalFlowSha256": sha(FLOW)})
             self.maestro(command, folder)
+            self.write(label + "-driver-selection.json", validate_driver_selection(folder))
             validate_junit((folder / "report.xml").read_bytes())
             for name in ("bills", "name-error", "advanced"):
                 validate_png((originals / (name + ".png")).read_bytes())
@@ -310,13 +399,13 @@ class Run:
             sources += [path for root in ("app/src/main", "core/src/main") for path in (ROOT / root).rglob("*.kt")]
             self.pins = {str(path): sha(path) for path in sorted(set(sources))}
             self.write("preflight.json", {"settings": self.before, "secureSettings": self.secure_before, "permissions": self.permissions,
-                "installedApkSha256": self.installed, "sourceRuntimeFlowSha256": self.pins, "classpathJars": self.jars, "modes": MODES, "fixedHostPort": 7001})
+                "installedApkSha256": self.installed, "sourceRuntimeFlowSha256": self.pins, "classpathJars": self.jars, "modes": self.modes, "fixedHostPort": 7001})
             exclusive(self.host());self.idle()
             assert tuple(map(int, re.findall(r"(\d+)x(\d+)", d.shell("wm", "size").decode())[-1])) == (480, 1000)
             d.size = (480, 1000)
             d.shell("cmd", "connectivity", "airplane-mode", "enable");d.shell("svc", "wifi", "disable")
             d.wait_setting("global", "airplane_mode_on", "1");d.wait_setting("global", "wifi_on", "0");self.offline = True
-            for mode in MODES:
+            for mode in self.modes:
                 self.mode(*mode)
         except BaseException as error:
             primary = error
@@ -337,9 +426,9 @@ class Run:
                 else:
                     primary.add_note("Original network restoration withheld or failed: " + repr(cleanup))
             try:
-                self.write("controller.json", {"passed": primary is None and len(self.results) == 4, "primaryFailure": repr(primary) if primary else None,
+                self.write("controller.json", {"passed": primary is None and len(self.results) == len(self.modes), "primaryFailure": repr(primary) if primary else None,
                     "primaryNotes": getattr(primary, "__notes__", []), "cleanupFailures": self.errors, "hostSettingsRestored": self.host_restored,
-                    "fixtureClosed": self.fixture_closed, "pendingProcess": self.pending, "results": self.results, "releaseAuthorized": False})
+                    "fixtureClosed": self.fixture_closed, "pendingProcess": self.pending, "results": self.results, "requestedModes": self.modes, "releaseAuthorized": False})
             except BaseException as diagnostic:
                 if primary is None:
                     primary = diagnostic
@@ -353,11 +442,31 @@ def self_check():
     from tempfile import TemporaryDirectory
     from unittest.mock import Mock, patch
     from types import SimpleNamespace
-    empty = {"java": [], "listeners": []}
+    empty = {"java": [], "boundEndpoints": []}
     own = {"java": [{"pid": 101, "commandSha256": "a" * 64, "executable": "java.exe", "created": "now"}],
-        "listeners": [{"pid": 101, "port": 7001, "address": "127.0.0.1"}]}
+        "boundEndpoints": [{"pid": 101, "port": 7001, "address": "127.0.0.1", "remotePort": 0, "remoteAddress": "0.0.0.0", "observedState": 0}]}
     assert not exclusive(empty) and exclusive(own, 101)
-    for data, owner in ((own, None), (own, 102), ({"java": [], "listeners": own["listeners"]}, 101)):
+    from copy import deepcopy
+    for change in ({"pid": 0}, {"pid": 202}, {"remoteAddress": "127.0.0.2"}, {"remotePort": False}, {"observedState": None}):
+        data = deepcopy(own);data["boundEndpoints"][0].update(change)
+        try:exclusive(data, 101)
+        except AssertionError:pass
+        else:raise AssertionError("Unknown or foreign bound endpoint admitted")
+    for state in (0, 2):
+        data = deepcopy(own);data["boundEndpoints"][0]["observedState"] = state
+        assert exclusive(data, 101)  # Raw provider state is retained, never a Listen classification.
+    connected = deepcopy(empty)
+    connected["boundEndpoints"] = [{"pid": 0, "port": 7001, "address": "127.0.0.1", "remotePort": 49000, "remoteAddress": "127.0.0.1", "observedState": 11}]
+    assert not exclusive(connected), "Non-bound row became ownership proof"
+    own_connected = deepcopy(connected);own_connected["java"] = deepcopy(own["java"]);own_connected["boundEndpoints"][0]["pid"] = 101
+    assert not exclusive(own_connected, 101), "Owned connected row became bound-endpoint proof"
+    foreign_connected = deepcopy(connected);foreign_connected["boundEndpoints"][0]["pid"] = 202
+    mixed = deepcopy(own);mixed["boundEndpoints"].extend(foreign_connected["boundEndpoints"])
+    for data, owner in ((foreign_connected, None), (mixed, 101)):
+        try:exclusive(data, owner)
+        except AssertionError:pass
+        else:raise AssertionError("Foreign live connected endpoint admitted")
+    for data, owner in ((own, None), (own, 102), ({"java": [], "boundEndpoints": own["boundEndpoints"]}, 101)):
         try:
             exclusive(data, owner)
         except AssertionError:
@@ -387,9 +496,64 @@ def self_check():
         else:
             raise AssertionError("Wrong/incomplete PNG accepted")
     with TemporaryDirectory() as folder:
+        selection = Path(folder) / "selection" / "debug";selection.mkdir(parents=True)
+        log = selection / "maestro.log"
+        line = "20:48:32.834 [ INFO] maestro.cli.command.TestCommand.runShardSuite: [shard 1] Selected device emulator-18820 using port 7001 with execution plan ExecutionPlan()"
+        log.write_text(line + "\n", encoding="utf8")
+        assert validate_driver_selection(selection.parent)["selected"]["port"] == "7001"
+        for bad in ("", line.replace("18820", "5554"), line.replace("7001", "7002"), line.replace("shard 1", "shard 2"), line + "\n" + line):
+            log.write_text(bad + "\n", encoding="utf8")
+            try:validate_driver_selection(selection.parent)
+            except AssertionError:pass
+            else:raise AssertionError("Wrong or ambiguous selected-device/port log accepted")
+        assert validate_driver_selection(EVIDENCE / "maestro-f16-m10q02/en-1-dark")["selected"]["device"] == "emulator-18820"
+        for failure in (None, "bind", "close", "bind-and-close"):
+            sockets = [];primary = OSError("owned probe refused")
+            def make_socket(family, kind):
+                endpoint = Mock();endpoint.getsockname.return_value = ("owned", 7001);sockets.append(endpoint)
+                if failure in ("bind", "bind-and-close") and len(sockets) == 2:endpoint.bind.side_effect = primary
+                if failure == "close" and len(sockets) == 2:endpoint.close.side_effect = primary
+                if failure == "bind-and-close" and len(sockets) == 2:endpoint.close.side_effect = OSError("secondary close refused")
+                return endpoint
+            with patch.object(socket, "socket", side_effect=make_socket):
+                try:proof = exclusive_free_bind()
+                except OSError as error:
+                    assert failure and error is primary
+                    if failure == "bind-and-close":assert "secondary close refused" in error.__notes__[0]
+                else:assert failure is None and proof["allOwnedSocketsClosed"] and len(proof["families"]) == 2
+            assert len(sockets) == 2 and all(endpoint.close.call_count == 1 for endpoint in sockets)
+            for endpoint in sockets:endpoint.listen.assert_not_called()
         d = SimpleNamespace(folder=Path(folder), adb=lambda *a: b"absent")
         with patch.object(journey, "Device", return_value=d):
             r = Run("mock", JAVA)
+        r.host = lambda: empty;r.idle = Mock();r.unchanged = Mock()
+        refused = OSError("bound elsewhere")
+        with patch.object(sys.modules[__name__], "exclusive_free_bind", side_effect=refused), patch.object(subprocess, "Popen") as start:
+            try:r.maestro(["mock-java"], Path(folder))
+            except OSError as error:assert error is refused and r.pending is None
+            else:raise AssertionError("Failed exclusive-bind probe started Java")
+            start.assert_not_called()
+        del r.host
+        for write_failure in [False,True]:
+            primary=subprocess.TimeoutExpired("owned PS observer",20,output=b"partial\r\n",stderr=b"diagnostic\xff")
+            original_write=r.write
+            if write_failure:r.write=Mock(side_effect=OSError("write refused"))
+            with patch.object(subprocess,"run",side_effect=primary):
+                try:r.host()
+                except subprocess.TimeoutExpired as actual:
+                    assert actual is primary
+                    if write_failure:assert "write refused" in actual.__notes__[0]
+                    else:
+                        data=json.loads((r.folder/f"host-ownership-{r.observation:04d}-failed.json").read_bytes())
+                        assert data["stdoutHex"]==b"partial\r\n".hex() and data["stderrHex"]==b"diagnostic\xff".hex() and data["budgetSeconds"]==20
+                else:raise AssertionError("Observer timeout swallowed")
+            r.write=original_write
+        with patch.object(subprocess,"run",return_value=subprocess.CompletedProcess([],0,json.dumps(empty).encode(),b"")):
+            assert r.host()==empty
+        with patch.object(subprocess,"run",return_value=subprocess.CompletedProcess([],1,b"",b"provider refused")):
+            try:r.host()
+            except subprocess.CalledProcessError:pass
+            else:raise AssertionError("Provider failure became empty ownership")
         r.host = lambda: own;r.idle = Mock();r.unchanged = Mock();r.child = Mock()
         try:
             r.mode("en", "1.0", "dark")
@@ -416,7 +580,7 @@ def self_check():
             raise AssertionError("Child failure became a pass after rollback")
         for name, during, pending in (("owned", own, False), ("unobserved", empty, False), ("pending", own, True)):
             r.folder = Path(folder) / name;r.folder.mkdir()
-            observations = iter([empty, during, empty]);r.host = lambda: next(observations)
+            observations = iter([empty, empty, during, empty]);r.host = lambda: next(observations)
             r.pending = None
             class Process:
                 pid = 101
@@ -428,7 +592,7 @@ def self_check():
                 def wait(self, timeout):
                     raise subprocess.TimeoutExpired("mock owned Java", timeout)
             times = [0, 241, 242] if pending else [0, 1]
-            with patch.object(subprocess, "Popen", return_value=Process()) as start, patch.object(time, "monotonic", side_effect=times), patch.object(time, "sleep"):
+            with patch.object(subprocess, "Popen", return_value=Process()) as start, patch.object(time, "monotonic", side_effect=times), patch.object(time, "sleep"), patch.object(sys.modules[__name__], "exclusive_free_bind", return_value={"allOwnedSocketsClosed": True}):
                 try:
                     r.maestro(["mock-java"], r.folder)
                 except AssertionError:
@@ -445,11 +609,12 @@ def main():
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--run")
     parser.add_argument("--java", type=Path, default=JAVA)
+    parser.add_argument("--mode", action="append", choices=[language + "-" + font[0] + "-" + theme for language, font, theme in MODES])
     args = parser.parse_args()
     if args.self_check:
         self_check();return
     assert args.execute and re.fullmatch(r"[a-z0-9]{1,8}", args.run or ""), "Require explicit exclusive device/port baton and fresh label"
-    Run(args.run, args.java).execute()
+    Run(args.run, args.java, args.mode).execute()
 
 
 if __name__ == "__main__":

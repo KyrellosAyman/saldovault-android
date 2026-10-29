@@ -1,0 +1,67 @@
+Compiled from "TcpForwarder.kt"
+final class dadb.forwarding.TcpForwarder$start$2 extends kotlin.jvm.internal.Lambda implements kotlin.jvm.functions.Function0<kotlin.Unit> {
+  final dadb.forwarding.TcpForwarder this$0;
+
+  dadb.forwarding.TcpForwarder$start$2(dadb.forwarding.TcpForwarder);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #13                 // Field this$0:Ldadb/forwarding/TcpForwarder;
+       5: aload_0
+       6: iconst_0
+       7: invokespecial #16                 // Method kotlin/jvm/internal/Lambda."<init>":(I)V
+      10: return
+
+  public final void invoke();
+    Code:
+       0: nop
+       1: aload_0
+       2: getfield      #13                 // Field this$0:Ldadb/forwarding/TcpForwarder;
+       5: invokestatic  #30                 // Method dadb/forwarding/TcpForwarder.access$handleForwarding:(Ldadb/forwarding/TcpForwarder;)V
+       8: aload_0
+       9: getfield      #13                 // Field this$0:Ldadb/forwarding/TcpForwarder;
+      12: getstatic     #36                 // Field dadb/forwarding/TcpForwarder$State.STOPPED:Ldadb/forwarding/TcpForwarder$State;
+      15: invokestatic  #40                 // Method dadb/forwarding/TcpForwarder.access$moveToState:(Ldadb/forwarding/TcpForwarder;Ldadb/forwarding/TcpForwarder$State;)V
+      18: goto          76
+      21: astore_1
+      22: aload_0
+      23: getfield      #13                 // Field this$0:Ldadb/forwarding/TcpForwarder;
+      26: getstatic     #36                 // Field dadb/forwarding/TcpForwarder$State.STOPPED:Ldadb/forwarding/TcpForwarder$State;
+      29: invokestatic  #40                 // Method dadb/forwarding/TcpForwarder.access$moveToState:(Ldadb/forwarding/TcpForwarder;Ldadb/forwarding/TcpForwarder$State;)V
+      32: goto          76
+      35: astore_1
+      36: new           #42                 // class dadb/forwarding/TcpForwarder$start$2$1
+      39: dup
+      40: aload_1
+      41: invokespecial #45                 // Method dadb/forwarding/TcpForwarder$start$2$1."<init>":(Ljava/io/IOException;)V
+      44: checkcast     #7                  // class kotlin/jvm/functions/Function0
+      47: invokestatic  #51                 // Method dadb/LoggingKt.log:(Lkotlin/jvm/functions/Function0;)V
+      50: aload_0
+      51: getfield      #13                 // Field this$0:Ldadb/forwarding/TcpForwarder;
+      54: getstatic     #36                 // Field dadb/forwarding/TcpForwarder$State.STOPPED:Ldadb/forwarding/TcpForwarder$State;
+      57: invokestatic  #40                 // Method dadb/forwarding/TcpForwarder.access$moveToState:(Ldadb/forwarding/TcpForwarder;Ldadb/forwarding/TcpForwarder$State;)V
+      60: goto          76
+      63: astore_1
+      64: aload_0
+      65: getfield      #13                 // Field this$0:Ldadb/forwarding/TcpForwarder;
+      68: getstatic     #36                 // Field dadb/forwarding/TcpForwarder$State.STOPPED:Ldadb/forwarding/TcpForwarder$State;
+      71: invokestatic  #40                 // Method dadb/forwarding/TcpForwarder.access$moveToState:(Ldadb/forwarding/TcpForwarder;Ldadb/forwarding/TcpForwarder$State;)V
+      74: aload_1
+      75: athrow
+      76: return
+    Exception table:
+       from    to  target type
+           0     8    21   Class java/net/SocketException
+           0     8    35   Class java/io/IOException
+           0     8    63   any
+          21    22    63   any
+          35    50    63   any
+          63    64    63   any
+
+  public java.lang.Object invoke();
+    Code:
+       0: aload_0
+       1: invokevirtual #58                 // Method invoke:()V
+       4: getstatic     #64                 // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+       7: areturn
+}

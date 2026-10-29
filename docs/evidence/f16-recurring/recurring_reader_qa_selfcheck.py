@@ -28,7 +28,7 @@ def coordinator(folder):
     c.folder = Path(folder); c.pending = None; c.sequence = 0; c.pins = {}; c.results = []
     c.ready = True; c.baseline_failed = False; c.reader_started = True; c.last_child = c.folder / "normal"
     c.last_child.mkdir(); c.original = receipt()["original"]; c.installed = c.original["installedApkSha256"]
-    c.permissions = c.original["permissions"]; c.cleanup_errors = []; c.host_restored = False; c.completed_fonts = []
+    c.permissions = c.original["permissions"]; c.cleanup_errors = []; c.host_restored = False; c.completed_fonts = []; c.requested_fonts = ["1.0", "2.0"]
     c.device = SimpleNamespace(uid=12345, identity=Mock(), shell=Mock(), record=Mock(), cold_stop=Mock(),
         wait_setting=Mock(), permissions=Mock(return_value=c.permissions), installed_pins=Mock(return_value=c.installed),
         restore_host=Mock())
@@ -36,6 +36,91 @@ def coordinator(folder):
 
 
 class ReaderSafety(unittest.TestCase):
+    def test_requested_font_default_and_selected_execute_only_actual_body_scope(self):
+        self.assertEqual(Path(qa.__file__).resolve(), Path(__file__).with_name("recurring_reader_qa.py").resolve())
+        for choice, expected in ((None, ["1.0", "2.0"]), ("1.0", ["1.0"]), ("2.0", ["2.0"])):
+            with self.subTest(choice=choice), TemporaryDirectory() as folder:
+                original = receipt(); source = Path(folder) / "setup.json"; source.write_text(json.dumps(original), encoding="utf8")
+                device = Mock(); device.folder = Path(folder) / "owned-output"
+                with patch.object(qa.journey, "Device", return_value=device):
+                    c = qa.Coordinator(SimpleNamespace(run="font-scope", setup_receipt=source, font_scale=choice))
+                self.assertEqual(c.requested_fonts, expected); self.assertEqual(c.original, original["original"])
+                c.baseline = Mock(); c.idle = Mock(); c.unchanged = Mock(); c.run_process = Mock(); c.admit_reader = Mock(); c.checkpoint = Mock(return_value=None)
+                c.body()
+                self.assertEqual(c.completed_fonts, expected); self.assertEqual(c.requested_fonts, expected)
+                self.assertEqual([call.args[-1] for call in device.shell.call_args_list], expected)
+                self.assertEqual([call.args[1] for call in c.admit_reader.call_args_list], expected)
+                self.assertEqual(c.run_process.call_count, len(expected))
+                self.assertEqual([call.args[1] for call in c.run_process.call_args_list], [("normal" if font == "1.0" else "large") + "-reader-host" for font in expected])
+                self.assertEqual([call.args[0] for call in c.baseline.call_args_list], ["before-reader", *["after-" + ("normal" if font == "1.0" else "large") for font in expected]])
+
+    def test_unsupported_requested_font_refuses_before_device_or_setup_read(self):
+        with patch.object(qa.journey, "Device") as device:
+            with self.assertRaisesRegex(AssertionError, "Unsupported reader font scope"):
+                qa.Coordinator(SimpleNamespace(run="font-scope", setup_receipt=Path("must-not-be-read.json"), font_scale="3.0"))
+            device.assert_not_called()
+        with patch.object(qa.sys, "argv", ["reader", "--execute", "--run", "guard", "--setup-receipt", "unused", "--font-scale", "3.0"]), patch.object(qa, "Coordinator") as start:
+            with self.assertRaises(SystemExit) as error: qa.main()
+            self.assertEqual(error.exception.code, 2); start.assert_not_called()
+
+    def test_selected_scope_is_recorded_separately_from_completed_scope(self):
+        with TemporaryDirectory() as folder:
+            c = coordinator(folder); c.requested_fonts = ["2.0"]
+            c.preflight = Mock(); c.body = Mock(); c.restore_scope = Mock(); c.execute()
+            recorded = json.loads((Path(folder) / "controller.json").read_bytes())
+            self.assertEqual(recorded["requestedFontScales"], ["2.0"])
+            self.assertEqual(recorded["completedFontScales"], [])
+
+    def test_explicit_test_artifact_transition_preserves_true_original_and_legacy(self):
+        legacy = receipt(); original = copy.deepcopy(legacy)
+        self.assertEqual(qa.intended_installed(legacy), legacy["original"]["installedApkSha256"])
+        valid = copy.deepcopy(legacy)
+        valid["intendedTestArtifact"] = {"originalSha256": "b" * 64, "installedSha256": "d" * 64, "readerSourceSha256": "e" * 64}
+        qa.validate_setup(valid); expected = qa.intended_installed(valid)
+        self.assertEqual(expected, {qa.journey.PACKAGE: "a" * 64, qa.journey.PACKAGE + ".test": "d" * 64})
+        self.assertEqual(valid["original"], original["original"]); self.assertEqual(legacy, original)
+        for field, value in (("originalSha256", "c" * 64), ("installedSha256", "b" * 64),
+                             ("installedSha256", "invalid"), ("readerSourceSha256", None), ("extra", "f" * 64)):
+            bad = copy.deepcopy(valid); bad["intendedTestArtifact"][field] = value
+            with self.assertRaises(AssertionError): qa.validate_setup(bad)
+        for value in (None, [], "d" * 64, {}):
+            bad = copy.deepcopy(valid); bad["intendedTestArtifact"] = value
+            with self.assertRaises(AssertionError): qa.validate_setup(bad)
+
+    def test_intended_native_source_binding_refuses_before_reader_preflight_actions(self):
+        with TemporaryDirectory() as folder:
+            c = coordinator(folder); c.setup = receipt()
+            c.setup["intendedTestArtifact"] = {"originalSha256": "b" * 64, "installedSha256": "d" * 64, "readerSourceSha256": "e" * 64}
+            c.device.installed_pins.return_value = qa.intended_installed(c.setup)
+            with patch.object(qa, "sha", return_value="f" * 64):
+                with self.assertRaisesRegex(AssertionError, "Intended native reader source differs"): c.preflight()
+            c.device.shell.assert_not_called(); c.device.cold_stop.assert_not_called()
+            c.device.settings = Mock(side_effect=RuntimeError("source binding passed"))
+            with patch.object(qa, "sha", return_value="e" * 64):
+                with self.assertRaisesRegex(RuntimeError, "source binding passed"): c.preflight()
+
+    def test_intended_test_is_retained_while_original_os_scope_is_restored(self):
+        with TemporaryDirectory() as folder:
+            c = coordinator(folder); original = copy.deepcopy(c.original)
+            c.installed = dict(c.original["installedApkSha256"]); c.installed[qa.journey.PACKAGE + ".test"] = "d" * 64
+            c.idle = Mock(); c.unchanged = Mock(); c.baseline = Mock()
+            def shell(*args):
+                if args[:2] == ("settings", "get"):
+                    value = c.original["secure"][args[3]]
+                    return ("null" if value is None else value).encode()
+                return b""
+            c.device.shell.side_effect = shell; c.restore_scope()
+            c.device.restore_host.assert_called_once_with(original["settings"], original["permissions"], c.installed)
+            self.assertEqual(c.original, original); self.assertTrue(c.host_restored)
+
+    def test_known_vendor_and_updated_talkback_paths(self):
+        for path in ("/product/app/talkback/talkback.apk", "/data/app/~~qualified/vendor/base.apk"):
+            self.assertEqual(qa.talkback_apk_path("package:" + path), path)
+        for path in ("/product/app/other/base.apk", "/system/app/talkback.apk", "/product/app/talkback/talkback.apk.extra",
+                     "/product/app/talkback/talkback.apk\npackage:/data/app/other/base.apk", ""):
+            with self.assertRaisesRegex(AssertionError, "TalkBack APK location"):
+                qa.talkback_apk_path("package:" + path)
+
     def test_setup_originals_and_exact_transport(self):
         qa.validate_setup(receipt())
         for key, value in (("font", None), ("font", "NaN"), ("font", "0"), ("port", 5037), ("serial", "emulator-18820")):

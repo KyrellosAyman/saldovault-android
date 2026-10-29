@@ -44,6 +44,23 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def talkback_apk_path(location):
+    assert re.fullmatch(r"package:(?:/data/app/[^\r\n]+/base\.apk|/product/app/talkback/talkback\.apk)", location), "Unexpected installed TalkBack APK location"
+    return location.removeprefix("package:")
+
+
+def intended_installed(value):
+    expected = dict(value["original"]["installedApkSha256"])
+    if "intendedTestArtifact" in value:
+        artifact = value["intendedTestArtifact"]
+        assert isinstance(artifact, dict) and set(artifact) == {"originalSha256", "installedSha256", "readerSourceSha256"}
+        assert all(isinstance(digest, str) and re.fullmatch(r"[a-f0-9]{64}", digest) for digest in artifact.values())
+        assert artifact["originalSha256"] == expected[journey.PACKAGE + ".test"]
+        assert artifact["installedSha256"] != artifact["originalSha256"]
+        expected[journey.PACKAGE + ".test"] = artifact["installedSha256"]
+    return expected
+
+
 def validate_setup(value):
     assert value["schema"] == "recurring-reader-setup-v1" and value["identity"] == IDENTITY, "Setup receipt ownership differs"
     original = value["original"]; settings = original["settings"]; secure = original["secure"]
@@ -58,6 +75,7 @@ def validate_setup(value):
     assert isinstance(original["permissions"], list) and original["permissions"] and all(isinstance(line, str) and "granted=" in line for line in original["permissions"])
     assert set(original["installedApkSha256"]) == {journey.PACKAGE, journey.PACKAGE + ".test"}
     assert all(re.fullmatch(r"[a-f0-9]{64}", digest) for digest in original["installedApkSha256"].values())
+    intended_installed(value)
     service = value["talkBack"]
     assert service["package"] == TALKBACK and re.fullmatch(re.escape(TALKBACK) + r"/[\w.$]+", service["service"])
     assert isinstance(service["versionName"], str) and service["versionName"] and re.fullmatch(r"\d+", service["versionCode"])
@@ -115,6 +133,9 @@ def validate_png(raw):
 class Coordinator:
     def __init__(self, options):
         assert re.fullmatch(r"[a-zA-Z0-9-]{1,50}", options.run)
+        font = getattr(options, "font_scale", None)
+        assert font in (None, "1.0", "2.0"), "Unsupported reader font scope"
+        self.requested_fonts = [font] if font is not None else ["1.0", "2.0"]
         self.setup_path = options.setup_receipt.resolve(strict=True)
         assert self.setup_path.is_file() and self.setup_path.suffix == ".json"
         self.setup_bytes = self.setup_path.read_bytes(); self.setup = json.loads(self.setup_bytes)
@@ -206,6 +227,10 @@ class Coordinator:
 
     def preflight(self):
         d = self.device; d.identity(); self.permissions = d.permissions(); self.uid = d.uid; self.installed = d.installed_pins()
+        expected_installed = intended_installed(self.setup)
+        artifact = self.setup.get("intendedTestArtifact")
+        if artifact:
+            assert sha(ROOT / "app/src/androidTest/java/com/saldovault/app/RecurringTalkBackPhase.kt") == artifact["readerSourceSha256"], "Intended native reader source differs"
         settings = d.settings()
         secure = {key: d.shell("settings", "get", "secure", key).decode().strip() for key in self.original["secure"]}
         talkback = self.setup["talkBack"]; cached = Path(talkback["cachedApk"])
@@ -218,20 +243,20 @@ class Coordinator:
         self.pins = {str(path.resolve()): sha(path) for path in sorted(set(paths))}
         package = d.shell("dumpsys", "package", TALKBACK).decode()
         location = d.shell("pm", "path", TALKBACK).decode().strip()
-        assert re.fullmatch(r"package:/data/app/[^\r\n]+/base\.apk", location)
-        installed_talkback = d.shell("sha256sum", location.removeprefix("package:")).decode().split()[0]
+        installed_talkback = d.shell("sha256sum", talkback_apk_path(location)).decode().split()[0]
         hardware = d.shell("getprop", "ro.hardware"); root = d.shell("id"); input_name = d.shell("cat", "/sys/class/input/event13/device/name")
         app = d.shell("dumpsys", "package", journey.PACKAGE)
         reader.verify_device(hardware, root, input_name, app)
         accessibility = d.shell("dumpsys", "accessibility").decode()
         self.write("preflight.json", {"identity": IDENTITY, "targetUid": self.uid, "currentSettings": settings, "currentSecure": secure,
             "trueOriginalScope": self.original, "fullPermissionLines": self.permissions, "installedApkSha256": self.installed,
+            "intendedInstalledApkSha256": expected_installed, "intendedTestArtifact": artifact, "requestedFontScales": self.requested_fonts,
             "sourceAndApkSha256": self.pins, "setupReceiptPath": str(self.setup_path), "talkBack": talkback,
             "installedTalkBackSha256": installed_talkback, "talkBackPackageDump": package, "accessibilityDump": accessibility,
             "hardware": hardware.decode().strip(), "rootIdentity": root.decode().strip(), "inputDevice": "/dev/input/event13", "inputName": input_name.decode().strip(),
             "nativeBaselineLabel": BASELINE_LABEL, "baselineFingerprint": BASELINE, "baselineRawSha256": RAW})
         assert settings["global:airplane_mode_on"] == "1" and settings["global:wifi_on"] == "0", "Qualified setup must already be offline"
-        assert self.permissions == self.original["permissions"] and self.installed == self.original["installedApkSha256"], "True original permissions/APKs differ"
+        assert self.permissions == self.original["permissions"] and self.installed == expected_installed, "Original permissions or explicitly intended APKs differ"
         assert secure["accessibility_enabled"] == "1" and talkback["service"] in secure["enabled_accessibility_services"].split(":"), "TalkBack service is not enabled"
         assert re.findall(r"^\s+versionName=([^\r\n]+)", package, re.M) == [talkback["versionName"]]
         assert re.findall(r"^\s+versionCode=(\d+)\b", package, re.M) == [talkback["versionCode"]]
@@ -290,6 +315,7 @@ class Coordinator:
     def body(self):
         self.baseline("before-reader")
         for font, label in (("1.0", "normal"), ("2.0", "large")):
+            if font not in self.requested_fonts: continue
             self.idle(); self.unchanged()
             self.device.shell("settings", "put", "system", "font_scale", font); self.device.wait_setting("system", "font_scale", font)
             self.last_child = self.folder / label; assert not self.last_child.exists()
@@ -358,7 +384,7 @@ class Coordinator:
         try:
             self.write("controller.json", {"passed": primary is None, "primaryFailure": repr(primary) if primary else None,
                 "primaryNotes": getattr(primary, "__notes__", []), "cleanupFailures": self.cleanup_errors, "hostSettingsRestored": self.host_restored,
-                "pendingProcess": self.pending, "pendingNativeStopRequested": False, "completedFontScales": self.completed_fonts,
+                "pendingProcess": self.pending, "pendingNativeStopRequested": False, "completedFontScales": self.completed_fonts, "requestedFontScales": self.requested_fonts,
                 "baselineGuardFailed": self.baseline_failed, "results": self.results, "releaseAuthorized": False})
         except BaseException as diagnostic:
             if primary is None: primary = diagnostic
@@ -370,6 +396,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-check", action="store_true"); parser.add_argument("--execute", action="store_true")
     parser.add_argument("--run"); parser.add_argument("--setup-receipt", type=Path)
+    parser.add_argument("--font-scale", choices=("1.0", "2.0"), help="Qualify only this font; omission retains both fonts")
     options = parser.parse_args()
     if options.self_check:
         import recurring_reader_qa_selfcheck

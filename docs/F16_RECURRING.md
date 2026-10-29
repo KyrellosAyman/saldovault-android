@@ -1,5 +1,131 @@
 # Recurring bills, loans and mortgages
 
+All six F16 tickets are verified in their declared API36 debug emulator scopes.
+The [final acceptance](evidence/f16-recurring/ux-f16-final-acceptance01.json)
+binds 239 JVM cases, 77 selected native regressions, the actual reboot, eight
+financial OS modes, eight actual TalkBack modes and four Maestro flows. All
+captured financial state, permissions and OS settings restore exactly. Final
+lint has zero errors, 28 warnings and two hints. The bounded runtime audit found
+no target-app crash or ANR; historical system failures remain retained.
+
+Production APK `2c3048e5` and both unsigned consumer APKs are unchanged. Normal
+reader and English Maestro results retain test APK `4b44ad90`; enlarged reader
+and the remaining Maestro flows use test APK `d6f84efc`. Financial and regression
+results keep their original `8e756f7c` test scope. Physical-device, audible speech,
+owner-signing and independent release gates remain open. No final release is
+claimed.
+
+The owned QA emulator and private ADB server are retired. Other emulators,
+shared servers, the progress preview, models and APK archives remain intact.
+Superseded helper copies, derived bytecode caches and the obsolete merge index
+are removed; their source evidence remains archived. No Docker was used. See
+[cleanup verification](evidence/f16-recurring/final-cleanup-root-review01.json).
+
+Merged budgets checkpoint,29 October2026: source `aa4a9c9b` passes239 fresh JVM
+cases,77 selected Android executions/70 distinct methods and17 supporting cold
+wallet guards. The actual reboot pair and all18 allocation methods pass without
+failures or skips. Wallet/raw Room and original OS flags restore exactly. The
+debug/test signing identity is unchanged; unsigned ARM/x86 consumers remain
+137,956,181/139,140,580bytes with16KB ELF/ZIP alignment and all nine model pins.
+Lint has0errors,28warnings and2hints. See [build and packaging](evidence/f16-recurring/merged10-build-packaging.json),
+[native acceptance](evidence/f16-recurring/merged10-regression-acceptance.json)
+and [independent native verification](evidence/f16-recurring/merged10-regression-independent-verification.json).
+Current financial OS acceptance covers all eight modes, English and Arabic in
+both themes at normal and 200% text, on the same merged10 app/test binaries. Each uses OS input
+to create and edit a schedule, opt out and pause it, record a partial payment and
+correct it. New-process cold readback and exact wallet/OS restoration pass.
+All 72 native phases and 88 original JSON receipts pass; independent review
+rehashes 5,141 originals. Direct visual review covers 112 original PNGs, retaining
+partial viewport limits. Both landscape modes and both same-fixture before/current
+comparisons pass with exact wallet/OS recovery. At that checkpoint, final reader checks were still open; earlier
+viewport and OS receipts keep their binaries. See
+[the complete financial matrix](evidence/f16-recurring/os-aa4-final-eight-independent-closed-review.json)
+and [original-frame review](evidence/f16-recurring/os-aa4-root-visual-review01.json).
+
+[Extra-view originals](evidence/f16-recurring/os-aa4-extra-root-visual-review01.json)
+show the unpaid-obligation hierarchy before the automation explanation. The
+comparisons also include upstream responsive UI changes. The initial Arabic
+landscape attempt refused a read-only focused-field lookup after a valid tap;
+its [independent classification](evidence/f16-recurring/os-aa4-land-ar-light-200-01-independent-observer-classification-review03.json)
+distinguishes the partly clipped outer field from its fully visible text area.
+The extra-only focused-value observer passes the fresh Arabic 200% landscape
+retry; all strict pointer, Save and IME-clearance guards remain unchanged.
+All 504 accepted extra-view originals match their manifests, with 12 accepted
+screenshots directly reviewed. No financial Save occurred in these extra views,
+and exact recovery passes. The first Arabic APK
+comparison lost ADB transport after the old install and remains failed; its
+authenticated recovery and the fresh passing comparison are retained separately.
+
+The first actual reader run remains failed: its parent-class assertion rejected
+a focused, checkable row with a direct native Switch role proxy. Its
+[independent failure and recovery audit](evidence/f16-recurring/reader-m10r01-independent-failure-recovery-review.json)
+retains all original key/focus evidence and verifies the exact wallet, raw Room,
+OS and non-root restoration. No financial fixture was replayed for recovery.
+The [test-only correction](evidence/f16-recurring/reader-switch-oracle-independent-source-review01.json)
+checks the actual focused control, exact label/state and a strictly bounded
+native role proxy at all three affected call sites. Host validation independently
+checks the recorded role and state sequence.
+
+The [test-only build](evidence/f16-recurring/reader-switch-oracle-build01/build-result.json)
+keeps production app `2c3048e5` unchanged and changes only reader test classes.
+The intended test-APK update from `8e756f7c` to `4b44ad90` is
+[explicitly recorded](evidence/f16-recurring/reader-test-transition-independent-review01.json);
+the true original setup remains immutable. The financial and regression receipts
+retain their original test binary and unchanged financial test classes. The
+[normal four reader modes](evidence/f16-recurring/reader-m10r02-normal-independent-admission.json)
+pass with 674 acknowledged hardware shortcuts, 533 ordered focus observations and 32
+strict Switch role/state proofs. All original wallet and OS guards pass.
+[Original-frame review](evidence/f16-recurring/reader-m10r02-root-visual-review01.json)
+covers all four normal correction-error frames. The first 200% reader mode failed
+while searching forward from the original time field back to Advanced schedule;
+the actual trace reaches Save without finding that earlier disclosure. The first
+shortcut landing was not recorded, so its precise cause remains unproven. Exact
+wallet/OS recovery and non-root restoration pass. The reviewed test-only routes
+now traverse backward from the qualified time field to Advanced and from the
+returned Edit opener to the earlier preparation switch. The
+[navigation build and install audit](evidence/f16-recurring/reader-navigation-build-install02-independent-review01.json)
+binds native source `eeec2b3b` and test APK `d6f84efc`, with production and every
+non-reader compiled class unchanged. The four enlarged reader modes pass in
+400.047 seconds. Normal four-mode results retain their original `c92fb285`/`4b44ad90`
+protocol, and the earlier failed large run remains failed.
+
+All four read-only Maestro flows pass: English dark at normal text in `m10q03`,
+then Arabic light at normal text, Arabic dark at 200% and English light at 200%
+in `m10q04`. Exact wallet/OS recovery passes. The Windows JDK had replaced Arabic
+command arguments with question marks; the reviewed UTF-8 flow header preserves
+the original action body and the actual installed parser reads each label exactly.
+The three-mode continuation's original report remains `passed:false` because its
+counter still expected four modes. A
+[separate qualification](evidence/f16-recurring/maestro-report-preparation03/q04-qualified-sidecar.json)
+checks all three completed modes and 12 native fixture/restore cases without a
+replay or original-file replacement. The
+[one-predicate reporting fix](evidence/f16-recurring/maestro-report-root-adoption03.json)
+passes seven actual execution controls. Direct original-pixel review covers all
+12 Maestro captures, retaining the scroll-viewport limits. The
+[final four-mode packet](evidence/f16-recurring/maestro-final-four-scoped-acceptance01.json)
+combines the independently reviewed scopes and 16 accepted native fixture/restore
+cases. The [final reader packet](evidence/f16-recurring/reader-final-eight-scoped-acceptance01.json)
+combines eight modes, 1,284 acknowledged shortcuts, 1,010 ordered focus rows and
+64 native Switch role/state proofs. Eight original reader frames have direct
+review, retaining their scroll-viewport and OS-overlay limits. The
+[independent runtime and lint audit](evidence/f16-recurring/merged10-final-runtime-lint-independent-review01.json)
+confirms exact post-unroot restoration. Its log buffers and retained DropBox
+entries provide bounded coverage rather than complete historical absence.
+
+The initial Arabic-light attempt stopped during keyboard arrival before edit
+Save or payment; [its failed scope and exact recovery](evidence/f16-recurring/os-aa4-ar-light-100-01-independent-failure-review.json)
+remain retained. An arrival-only host guard now requires stable, owned keyboard
+geometry and retains original byte output before parsing. Raw CRLF/LF and
+diagnostic-retention controls, then the fresh complete Arabic-light journey pass.
+The [independent source review](evidence/f16-recurring/os-aa4-ime-arrival-independent-source-review02.json)
+keeps the ordinary touch/Save geometry guards strict. No app or native-test
+rebuild was needed. Final [production source review](evidence/f16-recurring/merged10-final-production-review01.json)
+found no additional actionable issues in the eight changed production files.
+
+The unused failed CMake cache is removed through scoped Git cleanup: 121 files,
+31,387,344 file bytes. Tested APKs and all 275 build source hashes remain exact.
+See [cleanup verification](evidence/f16-recurring/cleanup-failed-cmake-git01.json).
+
 Final source review reopened REC-04 on29 October: restored journals can reserve a
 derived matching/correction key, or an allocation can point at unrelated matched
 evidence. Five explicit native cases reproduce those defects on unchanged merged09
@@ -8,8 +134,10 @@ See [the retained RED](evidence/f16-recurring/rec04-correction-red01/result.json
 Two additional methods reproduce already-reversed installment and bank-link
 ownership defects in the first guard candidate; [RED02](evidence/f16-recurring/rec04-correction-red02/result.json)
 also retains exact private cleanup and original wallet/OS restoration.
-Atomic ownership and key-conflict guards still need current green regression
-coverage. Earlier passing receipts retain their recorded scope.
+Atomic ownership and key-conflict guards now pass all18 allocation methods and24
+payment/planning regressions on merged10. The counter-reclassified bank variant
+runs in the completed green table method; its earlier RED stopped at the first
+extra-bank-reversal variant. Earlier receipts retain their recorded scopes.
 
 Merged Statistics checkpoint,29 October2026: source565f7de9 builds debug/test and both unsigned consumer APKs. App71 JVM cases execute freshly; core167 reuse unchanged inputs. All pass without skips; debug lint has0errors/0fatal,21warnings and2hints. ARM/x86 consumer APKs remain137,907,029/139,091,428bytes, each11native libraries aligned to16KB and9exact bundled model pins. Artifact/source/report hashes and retained APK locations are in [merged09](evidence/f16-recurring/merged09-build-packaging.json). The earlier56-run viewport packet remains scoped to its original binary; all recorded F16 production surfaces, native screenshot helper and presentation test are byte-identical. The unrelated EntryEditorSurveyPhase gained upstream Statistics setup/tests. Current full MainActivity OS journeys and TalkBack qualification remain in progress.
 

@@ -1,5 +1,28 @@
 # Release gates — final release withheld
 
+29 October2026 F16 completion: all six tickets are verified in their declared
+API36 debug emulator scopes. Merged10 source `aa4a9c9b` implements the reviewed
+restored-payment identity and reversal-ownership guards.239 fresh JVM cases and77
+selected Android executions/70 distinct methods pass, including all18 allocation
+cases and an actual reboot.17 supporting cold guards preserve the exact wallet
+and raw Room state. Original OS/permission flags restore; both unsigned consumer
+APKs remain below150MB with16KB alignment and nine pinned models. Lint has0errors,
+28warnings and2hints. All eight financial OS modes now pass on those app/test
+binaries: English/Arabic, both themes, normal/200% text, 72 native phases,
+actual payment/correction, cold readback and exact wallet/OS recovery. Independent
+review rehashes 5,141 originals, and 112 PNGs have direct visual review. The failed
+initial Arabic-light attempt is retained separately; the reviewed host arrival
+guard passes the fresh complete journey. Both landscape/IME and both same-fixture
+before/current comparisons pass with exact wallet/OS recovery. Four read-only
+Maestro modes are independently qualified, including 16 native fixture/restore
+cases and 12 reviewed originals. Eight actual TalkBack modes pass with 1,284
+hardware shortcuts and 64 Switch role/state proofs, retaining the normal and
+enlarged test-binary scopes separately. Final AndroidTest lint analysis passes
+with zero errors, 28 warnings and two hints. The bounded runtime audit finds no
+target-app crash or ANR, with historical system failures retained. This closes no independent
+physical, signed-release or speech gate. See [current evidence](F16_RECURRING.md)
+and [final acceptance](evidence/f16-recurring/ux-f16-final-acceptance01.json).
+
 F17 budgets and historical rollover completes all four tickets in its declared
 API36 x86_64 debug emulator scope. Normal/enlarged UI,140% and compact200%,
 encrypted persistence, eight actual TalkBack modes/1038 shortcuts, read-only

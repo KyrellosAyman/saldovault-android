@@ -225,6 +225,34 @@ def validate_recurring_observations(row):
                 "سبب التصحيح" if ar else "Correction reason",
                 "اكتب سبب التصحيح، حتى ٥٠٠ حرف." if ar else "Enter a correction reason, up to 500 characters."]
     assert all(any(value in item["expectedContent"] for item in observations) for value in required)
+    separate = "هذه معاملة أخرى مستقلة" if ar else "This was a separate payment"
+    pause = "تجهيز الاستحقاقات القادمة" if ar else "Prepare future occurrences"
+    expected = [(separate, False), (separate, True), (separate, False),
+                ("الاثنين" if ar else "Monday", True), ("الأربعاء" if ar else "Wednesday", True),
+                (pause, True), (pause, False), (pause, True)]
+    switches = [item for item in observations if "switchProof" in item]
+    assert len(switches) == len(expected), "Missing switch state observations"
+    for item, (label, checked) in zip(switches, expected):
+        proof = item["switchProof"]; nodes = item["focusedSubtree"]; parent = nodes[0]
+        assert proof["label"] == label and proof["checked"] is checked and item["expectedContent"] == [label]
+        assert parent["package"] == PACKAGE and all(parent[key] is True for key in ("visible", "accessibilityFocused", "enabled", "clickable", "checkable"))
+        assert parent["editable"] is False and parent["checked"] is checked
+        assert all(item[key] == parent[key] for key in ("package", "visible", "accessibilityFocused"))
+        rectangle = [int(value) for value in parent["bounds"].split()]
+        assert len(rectangle) == 4 and rectangle[0] < rectangle[2] and rectangle[1] < rectangle[3]
+        if parent["class"] == "android.widget.Switch":
+            kind, index = "native-class", 0
+        else:
+            assert parent["class"] == "android.view.View"
+            proxies = [i for i, node in enumerate(nodes[1:], 1) if node.get("role") == "Switch"]
+            assert len(proxies) == 1, "Switch needs exactly one native role proxy"
+            index = proxies[0]; proxy = nodes[index]
+            assert proxy["parent"] == 0 and proxy["depth"] == 1 and proxy["window"] == parent["window"] and proxy["bounds"] == parent["bounds"]
+            assert proxy["package"] == PACKAGE and proxy["class"] == "android.view.View" and proxy["visible"] is True and proxy["enabled"] is True
+            assert all(proxy[key] is False for key in ("clickable", "checkable", "editable", "checked"))
+            assert not any(node["parent"] == index for node in nodes[1:]), "Switch role proxy is not a leaf"
+            kind = "direct-role-proxy"
+        assert proof["kind"] == kind and type(proof["proxyIndex"]) is int and proof["proxyIndex"] == index
 
 
 def shortcut(code, control=False):
@@ -580,6 +608,17 @@ def main():
                        "سبب التصحيح" if ar else "Correction reason",
                        "اكتب سبب التصحيح، حتى ٥٠٠ حرف." if ar else "Enter a correction reason, up to 500 characters."]]
             proof = {"language": language, "observations": [focused(value) for value in values]}
+            separate = "هذه معاملة أخرى مستقلة" if ar else "This was a separate payment"
+            pause = "تجهيز الاستحقاقات القادمة" if ar else "Prepare future occurrences"
+            for label, checked in [(separate, False), (separate, True), (separate, False),
+                                   ("الاثنين" if ar else "Monday", True), ("الأربعاء" if ar else "Wednesday", True),
+                                   (pause, True), (pause, False), (pause, True)]:
+                switch = focused([label]); node = switch["focusedSubtree"][0]
+                node.update({"text": label, "class": "android.widget.Switch", "editable": False, "checkable": True,
+                             "checked": checked, "package": PACKAGE, "visible": True, "accessibilityFocused": True})
+                switch.update(node); switch["focusedSubtree"] = [node]
+                switch["switchProof"] = {"kind": "native-class", "proxyIndex": 0, "label": label, "checked": checked}
+                proof["observations"].append(switch)
             validate_recurring_observations(proof)
             wrong_role = copy.deepcopy(proof)
             wrong_role["observations"][0]["editable"] = False

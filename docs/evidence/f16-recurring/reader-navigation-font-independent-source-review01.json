@@ -1,0 +1,48 @@
+{
+  "scope": "Host-only independent source and pure controls; no navigation/native or matrix acceptance",
+  "nativeCandidate": {
+    "sha256": "eeec2b3b105d7cec0ebe8c08f0422165a3cfb3d87ce56665570ebc34a235e961",
+    "hostSourceContractControls": {
+      "hostOnly": true,
+      "sourceContractPass": true,
+      "refusedMutations": [
+        "default-forward",
+        "optional-direction-used",
+        "third-backward-caller",
+        "finite-steps",
+        "finite-deadline",
+        "event-budget",
+        "actual-event",
+        "fresh-known-origin",
+        "target-window",
+        "pause-target-window",
+        "role-state-oracle",
+        "manufactured-focus"
+      ],
+      "declaredBackwardCallers": [
+        "advanced",
+        "pause"
+      ],
+      "nativeNavigationExecution": false,
+      "normalFourModeScopeUnchanged": "c92 reader /4b test /2c production"
+    },
+    "protectedMovementEventAndRestorationBytesPreserved": true
+  },
+  "fontCandidate": {
+    "sha256": "45daa125e7dfad4daa3ab4fdb7c6fedbc080875f969481fb2b5246bd83222a85",
+    "selfcheckSha256": "0caa13beb74577306778a3db9d636418c93922ae2b993eb10bbbd3ea17308755",
+    "tests": 21,
+    "changedAstMembers": [
+      "Coordinator.__init__",
+      "Coordinator.preflight",
+      "Coordinator.body",
+      "Coordinator.execute",
+      "main"
+    ],
+    "defaultBothAndNormalOnlyAndLargeOnlyActualBodyControlsPassed": true,
+    "protectedRestoreAdmissionPendingAndNativeMembersAstExact": true
+  },
+  "allFrozenCandidateAndEvidenceBytesUnchanged": true,
+  "deviceJavaCimOrSocketCommandsExecuted": false,
+  "runtimeClaim": false
+}

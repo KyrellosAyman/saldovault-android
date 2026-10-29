@@ -1,0 +1,28 @@
+{
+  "scope": "Host-only actual JDK17 Unicode argv probe, no ADB or fixture writes",
+  "javaSha256": "1977f302375adbb920d41dac65c7e22eb9c2ed8e1e8d6258964154ff16f14406",
+  "input": "مصروف متكرر جديد",
+  "results": [
+    {
+      "mode": "default",
+      "exit": 0,
+      "actual": "Cp1252\r\nCp1252\r\n003f 003f 003f 003f 003f 0020 003f 003f 003f 003f 003f 0020 003f 003f 003f 003f ",
+      "expectedCodepoints": "0645 0635 0631 0648 0641 0020 0645 062a 0643 0631 0631 0020 062c 062f 064a 062f",
+      "exact": false
+    },
+    {
+      "mode": "utf8",
+      "exit": 0,
+      "actual": "UTF-8\r\nCp1252\r\n003f 003f 003f 003f 003f 0020 003f 003f 003f 003f 003f 0020 003f 003f 003f 003f ",
+      "expectedCodepoints": "0645 0635 0631 0648 0641 0020 0645 062a 0643 0631 0631 0020 062c 062f 064a 062f",
+      "exact": false
+    },
+    {
+      "mode": "both",
+      "exit": 0,
+      "actual": "UTF-8\r\nCp1252\r\n003f 003f 003f 003f 003f 0020 003f 003f 003f 003f 003f 0020 003f 003f 003f 003f ",
+      "expectedCodepoints": "0645 0635 0631 0648 0641 0020 0645 062a 0643 0631 0631 0020 062c 062f 064a 062f",
+      "exact": false
+    }
+  ]
+}

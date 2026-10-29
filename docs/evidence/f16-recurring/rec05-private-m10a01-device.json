@@ -1,0 +1,79 @@
+{
+  "serial": "emulator-18820",
+  "avd": "SaldoVault_Recurring_API36",
+  "notificationGrantedBefore": false,
+  "airplaneBefore": "1",
+  "wifiBefore": "0",
+  "settingsBefore": {
+    "screen_off_timeout": "2147483647",
+    "stay_on_while_plugged_in": "1"
+  },
+  "uid": 10216,
+  "runner": "com.saldovault.app.test/com.saldovault.app.VaultTestRunner",
+  "frozenProducer": {
+    "commit": "5e39ba749203881fe1deadc38bd0e7e16feee754",
+    "path": "docs/evidence/f16-recurring/rec03_qa.py",
+    "blob": "c2217faff1087fe616eb706d89cb5ec9c045ea0d",
+    "sha256": "8145e472a8318b890247de6f3b79e1ce7a1768cff6b97fb1f7237ffad205df89"
+  },
+  "cleanupInstrumentation": [
+    {
+      "uid": 10216,
+      "runner": "com.saldovault.app.test/com.saldovault.app.VaultTestRunner",
+      "state": "idle",
+      "dump": "rec05-private-m10a01-cleanup-am-01.txt"
+    },
+    {
+      "uid": 10216,
+      "runner": "com.saldovault.app.test/com.saldovault.app.VaultTestRunner",
+      "state": "idle",
+      "dump": "rec05-private-m10a01-cleanup-am-02.txt"
+    },
+    {
+      "uid": 10216,
+      "runner": "com.saldovault.app.test/com.saldovault.app.VaultTestRunner",
+      "state": "idle",
+      "dump": "rec05-private-m10a01-cleanup-am-03.txt"
+    },
+    {
+      "uid": 10216,
+      "runner": "com.saldovault.app.test/com.saldovault.app.VaultTestRunner",
+      "state": "idle",
+      "dump": "rec05-private-m10a01-cleanup-am-04.txt"
+    }
+  ],
+  "temporaryNativeArtifactsRemoved": true,
+  "cleanupMutations": [
+    [
+      "shell",
+      "pm",
+      "revoke",
+      "com.saldovault.app",
+      "android.permission.POST_NOTIFICATIONS"
+    ],
+    [
+      "shell",
+      "cmd",
+      "connectivity",
+      "airplane-mode",
+      "enable"
+    ],
+    [
+      "shell",
+      "svc",
+      "wifi",
+      "disable"
+    ]
+  ],
+  "notificationGrantedAfter": false,
+  "airplaneAfter": "1",
+  "wifiAfter": "0",
+  "settingsAfter": {
+    "screen_off_timeout": "2147483647",
+    "stay_on_while_plugged_in": "1"
+  },
+  "cleanupFailures": [],
+  "cleanupComplete": true,
+  "primaryFailure": null,
+  "primaryNotes": []
+}

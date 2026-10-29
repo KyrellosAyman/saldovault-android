@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "D:\_Personal_Apps\SaldoVault\worktrees\recurring-bills-loans-mortgages\docs\evidence\f16-recurring\recurring_journey.py", line 970, in main
+    d.full_journey()
+  File "D:\_Personal_Apps\SaldoVault\worktrees\recurring-bills-loans-mortgages\docs\evidence\f16-recurring\recurring_journey.py", line 616, in full_journey
+    self.replace(self.tr("Name", "الاسم"), state["editedName"], direction="up")
+  File "D:\_Personal_Apps\SaldoVault\worktrees\recurring-bills-loans-mortgages\docs\evidence\f16-recurring\recurring_journey.py", line 513, in replace
+    while not self.ime():
+              ^^^^^^^^^^
+  File "D:\_Personal_Apps\SaldoVault\worktrees\recurring-bills-loans-mortgages\docs\evidence\f16-recurring\recurring_journey.py", line 367, in ime
+    candidates.append(ime_frame(block))
+                      ^^^^^^^^^^^^^^^^
+  File "D:\_Personal_Apps\SaldoVault\worktrees\recurring-bills-loans-mortgages\docs\evidence\f16-recurring\recurring_journey.py", line 65, in ime_frame
+    return bounds(f"[{left+inset[0]},{top+inset[1]}][{right-inset[2]},{bottom-inset[3]}]")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\_Personal_Apps\SaldoVault\worktrees\recurring-bills-loans-mortgages\docs\evidence\f16-recurring\recurring_journey.py", line 40, in bounds
+    raise ValueError("Empty or off-screen native rectangle")
+ValueError: Empty or off-screen native rectangle

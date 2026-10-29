@@ -1,0 +1,45 @@
+{
+  "scope": "Host-only narrow foreign connected-endpoint ownership correction candidate; no runtime adoption",
+  "utc": "2026-10-29T18:11:32.397677+00:00",
+  "candidate": "recurring_maestro_qa_bound_candidate02.py",
+  "candidateSha256": "6b7b5ee8cc1a739e4f3b79f420d39c88eadc23ffb08a0ee95092dedc521cfa52",
+  "priorCandidateSha256": "3b2e5de6971301e1b7ce96b46d4e8407070344ff2704d33721f25abb5edb5743",
+  "canonicalSha256": "6fb1d03e2e02059deb3874c363728a9852cdb867e29877b0a144554f7c1b1010",
+  "redReceipt": {
+    "path": "maestro-bound-foreign-connected-independent-red01.json",
+    "sha256": "10b570e8e644f66499be1b97403285d32a73832851a735a1db5189ec086da001"
+  },
+  "change": "Before ignoring nonzero-remote-port rows as non-proof, refuse any positive PID different from the supplied owner or when no owner is supplied. PID0 retired rows and exact ownPID connected rows remain non-proof.",
+  "freshHostChecks": [
+    {
+      "command": [
+        "C:\\Program Files\\Python311\\python.exe",
+        "-B",
+        "D:\\_Personal_Apps\\SaldoVault\\worktrees\\recurring-bills-loans-mortgages\\docs\\evidence\\f16-recurring\\recurring_maestro_qa_bound_candidate02.py",
+        "--self-check"
+      ],
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "C:\\Program Files\\Python311\\python.exe",
+        "-B",
+        "-O",
+        "D:\\_Personal_Apps\\SaldoVault\\worktrees\\recurring-bills-loans-mortgages\\docs\\evidence\\f16-recurring\\recurring_maestro_qa_bound_candidate02.py",
+        "--self-check"
+      ],
+      "exitCode": 1
+    }
+  ],
+  "controls": [
+    "ForeignpositivePIDconnected preflight refuses.",
+    "OwnedboundPID plus foreignpositivePIDconnected refuses.",
+    "ExactownPIDconnected alone is allowed but never boundauthority.",
+    "PID0retiredconnected alone is allowed but never boundauthority.",
+    "All previous probe/log/unknownboundPID/timeout/primary/rollback/artifact controls retained."
+  ],
+  "productionChanges": false,
+  "canonicalAndPriorCandidateUnchanged": true,
+  "actualSocketsJavaDeviceOrHostQueries": false,
+  "independentReviewPending": true
+}

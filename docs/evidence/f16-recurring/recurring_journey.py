@@ -65,6 +65,36 @@ def ime_frame(block):
     return bounds(f"[{left+inset[0]},{top+inset[1]}][{right-inset[2]},{bottom-inset[3]}]")
 
 
+def arrival_ime_frame(method, windows, expected):
+    method=method.replace("\r\n","\n");windows=windows.replace("\r\n","\n")
+    block=focused_window(windows,expected["uid"],expected["scope"],expected["title"])
+    assert re.search(r"Window #\d+ Window\{(\S+)",block)[1]==expected["token"],"App window changed during IME arrival"
+    def one(pattern):
+        values=re.findall(pattern,method,re.M);assert len(values)==1,"Unknown/ambiguous current IME identity"
+        return values[0]
+    assert one(r"^\s+mCurId=(\S+)$")==expected["component"]
+    assert one(r"^\s+mCurIntent=Intent \{[^\n]*\bcmp=(\S+)[^\n]*\}")==expected["component"]
+    client=one(r"^\s+mCurClient=ClientState\{[^\n]*\bmUid=(\d+) mPid=(\d+) [^\n]*\}$")
+    assert client==(str(expected["uid"]),expected["pid"]),"IME client has another owner/process"
+    shown=one(r"^\s+mInputShown=(true|false)$")=="true"
+    candidates=[part for part in re.split(r"(?=\s+Window #\d+ Window\{)",windows)
+        if re.search(r"\bty=(INPUT_METHOD|2011)\b",part) and "mHasSurface=true" in part and "isVisible=true" in part]
+    assert len(candidates)<=1,"IME arrival surface is ambiguous"
+    if not candidates:return None
+    candidate=candidates[0]
+    assert re.search(r"mOwnerUid="+str(expected["imeUid"])+r"\b",candidate) and re.search(r"\bpackage="+re.escape(expected["component"].split("/")[0])+r"\s",candidate),"IME surface has another owner"
+    token=re.search(r"Window #\d+ Window\{(\S+)",candidate)[1]
+    assert re.findall(r"mInputMethodWindow=Window\{(\S+) u\d+ InputMethod\}",windows)==[token],"Current IME window identity differs"
+    rectangle=window_frame(candidate)
+    assert rectangle[2]<=expected["size"][0] and rectangle[3]<=expected["size"][1],"IME arrival window exceeds display"
+    values=re.findall(r"\bmGivenVisibleInsets=(\[\d+,\d+\]\[\d+,\d+\])",candidate);assert len(values)==1
+    inset=list(map(int,re.findall(r"\d+",values[0])))
+    # Only arrival may wait on the observed full-height inset; ordinary geometry stays strict.
+    if inset==[0,rectangle[3]-rectangle[1],0,0]:return None
+    frame=ime_frame(candidate)
+    return frame if shown else None
+
+
 def switch_parent(parent, label, checked):
     assert parent.get("package")==PACKAGE and parent.get("enabled")=="true" and parent.get("clickable")=="true" and parent.get("checkable")=="true","Invalid native switch parent"
     assert parent.get("checked")==str(checked).lower(),"Native switch state differs before input"
@@ -370,6 +400,33 @@ class Device:
             assert time.monotonic()<deadline,"Shown IME never acquired a visible native surface"
             time.sleep(0.05)
 
+    def wait_ime_arrival(self):
+        component=self.shell("settings","get","secure","default_input_method").decode().strip()
+        assert re.fullmatch(r"[\w.]+/[\w.$]+",component),"Unknown configured IME"
+        package=self.shell("dumpsys","package",component.split("/")[0]).decode()
+        identities=set(re.findall(r"^\s+(?:appId|userId)=(\d+)\s*$",package,re.M));assert len(identities)==1
+        expected={"uid":self.uid,"pid":self.live_pid,"token":self.focused_token,"scope":self.scope,"title":self.title,
+            "component":component,"imeUid":int(identities.pop()),"size":self.size}
+        if self.scope=="dialog":assert self.dialog_tokens.get(self.focused_token)==self.title
+        deadline=time.monotonic()+10;previous=None
+        while True:
+            raw_method=self.shell("dumpsys","input_method");raw_windows=self.shell("dumpsys","window","-a")
+            raw_pid=self.shell("pidof",PACKAGE)
+            number=len(list(self.folder.glob("ime-arrival-*-method.txt")));stem=f"ime-arrival-{number:03d}"
+            (self.folder/(stem+"-method.txt")).write_bytes(raw_method)
+            (self.folder/(stem+"-windows.txt")).write_bytes(raw_windows)
+            (self.folder/(stem+"-pid.txt")).write_bytes(raw_pid)
+            pid=raw_pid.decode().strip()
+            self.record("ime-arrival-observation",stem=stem,pid=pid,expected=expected)
+            assert pid==expected["pid"],"App process changed during IME arrival"
+            frame=arrival_ime_frame(raw_method.decode(),raw_windows.decode(),expected)
+            assert time.monotonic()<deadline,"Actual IME arrival did not acquire stable valid geometry"
+            if frame is not None and frame==previous:
+                self.record("ime-arrival-stable",frame=frame,latestStem=stem,consecutiveEqualValid=2)
+                return frame
+            previous=frame
+            time.sleep(0.05)
+
     def capture(self, name):
         self.observe()
         data = self.adb("exec-out", "screencap", "-p")
@@ -509,9 +566,7 @@ class Device:
         assert re.fullmatch(r"[A-Za-z0-9 .:_-]{1,80}", value)
         node = self.target(label, direction=direction, prefix=prefix, editable=True)
         self.touch(node, label)
-        deadline = time.monotonic()+10
-        while not self.ime():
-            assert time.monotonic() < deadline, "An OS field tap did not open the actual IME"
+        self.wait_ime_arrival()
         node = self.target(label, direction=direction, prefix=prefix, editable=True)
         previous = node.get("text", "");assert len(previous) <= 80 and previous != label
         self.shell("input", "keyevent", "123")
@@ -642,6 +697,72 @@ def self_check():
         try:assert_native_log_clean(good_log+late)
         except AssertionError:continue
         raise AssertionError("Successful runner summary hid a late native failure")
+    from tempfile import TemporaryDirectory
+    from unittest.mock import patch
+    failed=ROOT/"docs/evidence/f16-recurring/os-aa4-ar-light-100-01"
+    method=(failed/"failure-00-ime.txt").read_bytes().decode("utf8")
+    windows=(failed/"failure-00-windows.txt").read_bytes().decode("utf8")
+    assert "\r\n" in method and "\r\n" in windows,"Retained transport control must exercise actual CRLF bytes"
+    token=re.search(r"mCurrentFocus=Window\{(\S+)",windows)[1]
+    expected={"uid":10216,"pid":"30872","token":token,"scope":"dialog","title":"تعديل المصروف المتكرر",
+        "component":"com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME","imeUid":10154,"size":(480,1000)}
+    assert arrival_ime_frame(method,windows,expected)==(0,656,480,1000)
+    for ending in ["\n","\r\n"]:
+        assert arrival_ime_frame(method.replace("\r\n","\n").replace("\n",ending),windows.replace("\r\n","\n").replace("\n",ending),expected)==(0,656,480,1000)
+    hidden=(failed/"065-windows.txt").read_bytes().decode("utf8")
+    assert arrival_ime_frame(method,hidden,expected) is None
+    zero=windows.replace("mGivenVisibleInsets=[0,621][0,0]","mGivenVisibleInsets=[0,965][0,0]")
+    assert zero!=windows and arrival_ime_frame(method,zero,expected) is None
+    ime_block=next(block for block in re.split(r"(?=\s+Window #\d+ Window\{)",windows) if re.search(r"\bty=(INPUT_METHOD|2011)\b",block))
+    try:ime_frame(ime_block.replace("mGivenVisibleInsets=[0,621][0,0]","mGivenVisibleInsets=[0,965][0,0]"))
+    except ValueError:pass
+    else:raise AssertionError("Ordinary IME geometry admitted an empty frame")
+    def arrival_control(frames, *, bad_pid=False, malformed_pid=False):
+        with TemporaryDirectory() as temporary:
+            device=object.__new__(Device);device.folder=Path(temporary);device.uid=10216;device.live_pid="30872";device.focused_token=token
+            device.scope="dialog";device.title=expected["title"];device.dialog_tokens={token:device.title};device.size=(480,1000)
+            state={"poll":0,"clock":0.0,"records":[]}
+            def shell(*args):
+                if args==("settings","get","secure","default_input_method"):return expected["component"].encode()
+                if args==("dumpsys","package",expected["component"].split("/")[0]):return b" appId=10154\n"
+                if args==("dumpsys","input_method"):return method.encode()
+                if args==("dumpsys","window","-a"):
+                    value=frames[min(state["poll"],len(frames)-1)];state["poll"]+=1;return value.encode()
+                if args==("pidof",PACKAGE):return b"\xff" if malformed_pid else b"99999\r\n" if bad_pid else b"30872\r\n"
+                raise AssertionError("Arrival wait attempted physical input or an unknown operation")
+            def sleep(_):state["clock"]+=1.0
+            device.shell=shell;device.record=lambda *args,**kwargs:state["records"].append(kwargs)
+            with patch.object(time,"monotonic",lambda:state["clock"]),patch.object(time,"sleep",sleep):
+                if malformed_pid:
+                    try:device.wait_ime_arrival()
+                    except UnicodeDecodeError:
+                        assert (device.folder/"ime-arrival-000-method.txt").read_bytes()==method.encode()
+                        assert (device.folder/"ime-arrival-000-windows.txt").read_bytes()==frames[0].encode()
+                        assert (device.folder/"ime-arrival-000-pid.txt").read_bytes()==b"\xff"
+                        return None,state
+                    raise AssertionError("Malformed PID was accepted")
+                result=device.wait_ime_arrival()
+            assert len(list(device.folder.glob("ime-arrival-*-method.txt")))==state["poll"]
+            assert all(path.read_bytes()==method.encode() for path in device.folder.glob("ime-arrival-*-method.txt")),"Raw transport bytes were rewritten"
+            assert all(path.read_bytes()==frames[min(index,len(frames)-1)].encode() for index,path in enumerate(sorted(device.folder.glob("ime-arrival-*-windows.txt"))))
+            assert all(path.read_bytes()==b"30872\r\n" for path in device.folder.glob("ime-arrival-*-pid.txt"))
+            return result,state
+    result,state=arrival_control([zero,windows,windows]);assert result==(0,656,480,1000) and state["poll"]==3
+    result,state=arrival_control([windows,zero,windows,windows]);assert state["poll"]==4
+    result,state=arrival_control([windows],malformed_pid=True);assert result is None and state["poll"]==1
+    for changed_method,changed_expected in [(method,{**expected,"token":"stale"}),(method.replace("mCurId="+expected["component"],"mCurId=foreign/.Ime"),expected)]:
+        try:arrival_ime_frame(changed_method,windows,changed_expected)
+        except AssertionError:continue
+        raise AssertionError("Stale app window or changed current IME identity was accepted")
+    wrong_app=windows.replace("mOwnerUid=10216 ","mOwnerUid=99999 ")
+    wrong_ime=windows.replace("mOwnerUid=10154 ","mOwnerUid=99999 ")
+    negative=windows.replace("mGivenVisibleInsets=[0,621][0,0]","mGivenVisibleInsets=[0,1001][0,0]")
+    malformed=windows.replace("mGivenVisibleInsets=[0,621][0,0]","mGivenVisibleInsets=unknown")
+    oversize=windows.replace(ime_block,ime_block.replace("frame=[0,35][480,1000]","frame=[0,35][500,1000]"))
+    for frames,bad_pid in [([zero],False),([wrong_app],False),([wrong_ime],False),([negative],False),([malformed],False),([oversize],False),([windows+ime_block],False),([windows],True)]:
+        try:arrival_control(frames,bad_pid=bad_pid)
+        except (AssertionError,ValueError):continue
+        raise AssertionError("Invalid, ambiguous, wrong-owner or deadline IME arrival was accepted")
     assert ime_frame(" Frames: parent=[0,136][480,1000] frame=[0,136][480,1000]\n mGivenVisibleInsets=[0,520][0,0]")==(0,656,480,1000)
     for component in ["com.saldovault.app/.MainActivity","com.saldovault.app/com.saldovault.app.MainActivity"]:
         assert main_activity_resumed("    topResumedActivity=ActivityRecord{40309109 u0 "+component+" t292}")

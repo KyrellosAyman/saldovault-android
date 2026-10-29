@@ -1,0 +1,328 @@
+Compiled from "Commands.kt"
+public final class maestro.orchestra.DefineVariablesCommand implements maestro.orchestra.Command {
+  private final java.util.Map<java.lang.String, java.lang.String> env;
+
+  private final java.lang.String label;
+
+  private final boolean optional;
+
+  public maestro.orchestra.DefineVariablesCommand(java.util.Map<java.lang.String, java.lang.String>, java.lang.String, boolean);
+    Code:
+       0: aload_1
+       1: ldc           #13                 // String env
+       3: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_0
+       7: invokespecial #22                 // Method java/lang/Object."<init>":()V
+      10: aload_0
+      11: aload_1
+      12: putfield      #25                 // Field env:Ljava/util/Map;
+      15: aload_0
+      16: aload_2
+      17: putfield      #29                 // Field label:Ljava/lang/String;
+      20: aload_0
+      21: iload_3
+      22: putfield      #33                 // Field optional:Z
+      25: return
+
+  public maestro.orchestra.DefineVariablesCommand(java.util.Map, java.lang.String, boolean, int, kotlin.jvm.internal.DefaultConstructorMarker);
+    Code:
+       0: iload         4
+       2: iconst_2
+       3: iand
+       4: ifeq          9
+       7: aconst_null
+       8: astore_2
+       9: iload         4
+      11: iconst_4
+      12: iand
+      13: ifeq          18
+      16: iconst_0
+      17: istore_3
+      18: aload_0
+      19: aload_1
+      20: aload_2
+      21: iload_3
+      22: invokespecial #38                 // Method "<init>":(Ljava/util/Map;Ljava/lang/String;Z)V
+      25: return
+
+  public final java.util.Map<java.lang.String, java.lang.String> getEnv();
+    Code:
+       0: aload_0
+       1: getfield      #25                 // Field env:Ljava/util/Map;
+       4: areturn
+
+  public java.lang.String getLabel();
+    Code:
+       0: aload_0
+       1: getfield      #29                 // Field label:Ljava/lang/String;
+       4: areturn
+
+  public boolean getOptional();
+    Code:
+       0: aload_0
+       1: getfield      #33                 // Field optional:Z
+       4: ireturn
+
+  public java.lang.String getOriginalDescription();
+    Code:
+       0: ldc           #48                 // String Define variables
+       2: areturn
+
+  public maestro.orchestra.DefineVariablesCommand evaluateScripts(maestro.js.JsEngine);
+    Code:
+       0: aload_1
+       1: ldc           #52                 // String jsEngine
+       3: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_0
+       7: aload_0
+       8: getfield      #25                 // Field env:Ljava/util/Map;
+      11: astore_2
+      12: astore        18
+      14: iconst_0
+      15: istore_3
+      16: aload_2
+      17: astore        4
+      19: new           #54                 // class java/util/LinkedHashMap
+      22: dup
+      23: aload_2
+      24: invokeinterface #60,  1           // InterfaceMethod java/util/Map.size:()I
+      29: invokestatic  #66                 // Method kotlin/collections/MapsKt.mapCapacity:(I)I
+      32: invokespecial #69                 // Method java/util/LinkedHashMap."<init>":(I)V
+      35: checkcast     #56                 // class java/util/Map
+      38: astore        5
+      40: iconst_0
+      41: istore        6
+      43: aload         4
+      45: invokeinterface #73,  1           // InterfaceMethod java/util/Map.entrySet:()Ljava/util/Set;
+      50: checkcast     #75                 // class java/lang/Iterable
+      53: astore        7
+      55: aload         5
+      57: astore        8
+      59: iconst_0
+      60: istore        9
+      62: aload         7
+      64: invokeinterface #79,  1           // InterfaceMethod java/lang/Iterable.iterator:()Ljava/util/Iterator;
+      69: astore        10
+      71: aload         10
+      73: invokeinterface #84,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z
+      78: ifeq          166
+      81: aload         10
+      83: invokeinterface #88,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      88: astore        11
+      90: aload         8
+      92: aload         11
+      94: checkcast     #90                 // class java/util/Map$Entry
+      97: astore        12
+      99: astore        13
+     101: iconst_0
+     102: istore        14
+     104: aload         12
+     106: invokeinterface #93,  1           // InterfaceMethod java/util/Map$Entry.getKey:()Ljava/lang/Object;
+     111: aload         13
+     113: swap
+     114: aload         11
+     116: checkcast     #90                 // class java/util/Map$Entry
+     119: astore        15
+     121: astore        20
+     123: astore        19
+     125: iconst_0
+     126: istore        16
+     128: aload         15
+     130: invokeinterface #96,  1           // InterfaceMethod java/util/Map$Entry.getValue:()Ljava/lang/Object;
+     135: checkcast     #98                 // class java/lang/String
+     138: astore        17
+     140: getstatic     #104                // Field maestro/orchestra/util/Env.INSTANCE:Lmaestro/orchestra/util/Env;
+     143: aload         17
+     145: aload_1
+     146: invokevirtual #107                // Method maestro/orchestra/util/Env.evaluateScripts:(Ljava/lang/String;Lmaestro/js/JsEngine;)Ljava/lang/String;
+     149: astore        21
+     151: aload         19
+     153: aload         20
+     155: aload         21
+     157: invokeinterface #111,  3          // InterfaceMethod java/util/Map.put:(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+     162: pop
+     163: goto          71
+     166: aload         8
+     168: nop
+     169: nop
+     170: aload         18
+     172: swap
+     173: aload_0
+     174: invokevirtual #113                // Method getLabel:()Ljava/lang/String;
+     177: dup
+     178: ifnull        192
+     181: getstatic     #104                // Field maestro/orchestra/util/Env.INSTANCE:Lmaestro/orchestra/util/Env;
+     184: swap
+     185: aload_1
+     186: invokevirtual #107                // Method maestro/orchestra/util/Env.evaluateScripts:(Ljava/lang/String;Lmaestro/js/JsEngine;)Ljava/lang/String;
+     189: goto          194
+     192: pop
+     193: aconst_null
+     194: iconst_0
+     195: iconst_4
+     196: aconst_null
+     197: invokestatic  #117                // Method copy$default:(Lmaestro/orchestra/DefineVariablesCommand;Ljava/util/Map;Ljava/lang/String;ZILjava/lang/Object;)Lmaestro/orchestra/DefineVariablesCommand;
+     200: areturn
+
+  public boolean visible();
+    Code:
+       0: iconst_0
+       1: ireturn
+
+  public final java.util.Map<java.lang.String, java.lang.String> component1();
+    Code:
+       0: aload_0
+       1: getfield      #25                 // Field env:Ljava/util/Map;
+       4: areturn
+
+  public final java.lang.String component2();
+    Code:
+       0: aload_0
+       1: getfield      #29                 // Field label:Ljava/lang/String;
+       4: areturn
+
+  public final boolean component3();
+    Code:
+       0: aload_0
+       1: getfield      #33                 // Field optional:Z
+       4: ireturn
+
+  public final maestro.orchestra.DefineVariablesCommand copy(java.util.Map<java.lang.String, java.lang.String>, java.lang.String, boolean);
+    Code:
+       0: aload_1
+       1: ldc           #13                 // String env
+       3: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: new           #2                  // class maestro/orchestra/DefineVariablesCommand
+       9: dup
+      10: aload_1
+      11: aload_2
+      12: iload_3
+      13: invokespecial #38                 // Method "<init>":(Ljava/util/Map;Ljava/lang/String;Z)V
+      16: areturn
+
+  public static maestro.orchestra.DefineVariablesCommand copy$default(maestro.orchestra.DefineVariablesCommand, java.util.Map, java.lang.String, boolean, int, java.lang.Object);
+    Code:
+       0: iload         4
+       2: iconst_1
+       3: iand
+       4: ifeq          12
+       7: aload_0
+       8: getfield      #25                 // Field env:Ljava/util/Map;
+      11: astore_1
+      12: iload         4
+      14: iconst_2
+      15: iand
+      16: ifeq          24
+      19: aload_0
+      20: getfield      #29                 // Field label:Ljava/lang/String;
+      23: astore_2
+      24: iload         4
+      26: iconst_4
+      27: iand
+      28: ifeq          36
+      31: aload_0
+      32: getfield      #33                 // Field optional:Z
+      35: istore_3
+      36: aload_0
+      37: aload_1
+      38: aload_2
+      39: iload_3
+      40: invokevirtual #146                // Method copy:(Ljava/util/Map;Ljava/lang/String;Z)Lmaestro/orchestra/DefineVariablesCommand;
+      43: areturn
+
+  public java.lang.String toString();
+    Code:
+       0: aload_0
+       1: getfield      #25                 // Field env:Ljava/util/Map;
+       4: aload_0
+       5: getfield      #29                 // Field label:Ljava/lang/String;
+       8: aload_0
+       9: getfield      #33                 // Field optional:Z
+      12: invokedynamic #159,  0            // InvokeDynamic #0:makeConcatWithConstants:(Ljava/util/Map;Ljava/lang/String;Z)Ljava/lang/String;
+      17: areturn
+
+  public int hashCode();
+    Code:
+       0: aload_0
+       1: getfield      #25                 // Field env:Ljava/util/Map;
+       4: invokevirtual #162                // Method java/lang/Object.hashCode:()I
+       7: istore_1
+       8: iload_1
+       9: bipush        31
+      11: imul
+      12: aload_0
+      13: getfield      #29                 // Field label:Ljava/lang/String;
+      16: ifnonnull     23
+      19: iconst_0
+      20: goto          30
+      23: aload_0
+      24: getfield      #29                 // Field label:Ljava/lang/String;
+      27: invokevirtual #163                // Method java/lang/String.hashCode:()I
+      30: iadd
+      31: istore_1
+      32: iload_1
+      33: bipush        31
+      35: imul
+      36: aload_0
+      37: getfield      #33                 // Field optional:Z
+      40: invokestatic  #168                // Method java/lang/Boolean.hashCode:(Z)I
+      43: iadd
+      44: istore_1
+      45: iload_1
+      46: ireturn
+
+  public boolean equals(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: if_acmpne     7
+       5: iconst_1
+       6: ireturn
+       7: aload_1
+       8: instanceof    #2                  // class maestro/orchestra/DefineVariablesCommand
+      11: ifne          16
+      14: iconst_0
+      15: ireturn
+      16: aload_1
+      17: checkcast     #2                  // class maestro/orchestra/DefineVariablesCommand
+      20: astore_2
+      21: aload_0
+      22: getfield      #25                 // Field env:Ljava/util/Map;
+      25: aload_2
+      26: getfield      #25                 // Field env:Ljava/util/Map;
+      29: invokestatic  #175                // Method kotlin/jvm/internal/Intrinsics.areEqual:(Ljava/lang/Object;Ljava/lang/Object;)Z
+      32: ifne          37
+      35: iconst_0
+      36: ireturn
+      37: aload_0
+      38: getfield      #29                 // Field label:Ljava/lang/String;
+      41: aload_2
+      42: getfield      #29                 // Field label:Ljava/lang/String;
+      45: invokestatic  #175                // Method kotlin/jvm/internal/Intrinsics.areEqual:(Ljava/lang/Object;Ljava/lang/Object;)Z
+      48: ifne          53
+      51: iconst_0
+      52: ireturn
+      53: aload_0
+      54: getfield      #33                 // Field optional:Z
+      57: aload_2
+      58: getfield      #33                 // Field optional:Z
+      61: if_icmpeq     66
+      64: iconst_0
+      65: ireturn
+      66: iconst_1
+      67: ireturn
+
+  public java.lang.String description();
+    Code:
+       0: aload_0
+       1: invokespecial #179                // InterfaceMethod maestro/orchestra/Command.description:()Ljava/lang/String;
+       4: areturn
+
+  public maestro.orchestra.Command evaluateScripts(maestro.js.JsEngine);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokevirtual #182                // Method evaluateScripts:(Lmaestro/js/JsEngine;)Lmaestro/orchestra/DefineVariablesCommand;
+       5: checkcast     #6                  // class maestro/orchestra/Command
+       8: areturn
+}

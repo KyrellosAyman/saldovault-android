@@ -1,0 +1,1225 @@
+Compiled from "PathReadWrite.kt"
+class kotlin.io.path.PathsKt__PathReadWriteKt {
+  private static final java.io.InputStreamReader reader(java.nio.file.Path, java.nio.charset.Charset, java.nio.file.OpenOption...) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc           #22                 // String charset
+       9: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_2
+      13: ldc           #24                 // String options
+      15: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      18: new           #26                 // class java/io/InputStreamReader
+      21: dup
+      22: aload_0
+      23: aload_2
+      24: aload_2
+      25: arraylength
+      26: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      29: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      32: invokestatic  #40                 // Method java/nio/file/Files.newInputStream:(Ljava/nio/file/Path;[Ljava/nio/file/OpenOption;)Ljava/io/InputStream;
+      35: aload_1
+      36: invokespecial #44                 // Method java/io/InputStreamReader."<init>":(Ljava/io/InputStream;Ljava/nio/charset/Charset;)V
+      39: areturn
+
+  static java.io.InputStreamReader reader$default(java.nio.file.Path, java.nio.charset.Charset, java.nio.file.OpenOption[], int, java.lang.Object) throws java.io.IOException;
+    Code:
+       0: iload_3
+       1: iconst_1
+       2: iand
+       3: ifeq          10
+       6: getstatic     #54                 // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+       9: astore_1
+      10: aload_0
+      11: ldc           #14                 // String <this>
+      13: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      16: aload_1
+      17: ldc           #22                 // String charset
+      19: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      22: aload_2
+      23: ldc           #24                 // String options
+      25: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      28: new           #26                 // class java/io/InputStreamReader
+      31: dup
+      32: aload_0
+      33: aload_2
+      34: aload_2
+      35: arraylength
+      36: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      39: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      42: invokestatic  #40                 // Method java/nio/file/Files.newInputStream:(Ljava/nio/file/Path;[Ljava/nio/file/OpenOption;)Ljava/io/InputStream;
+      45: aload_1
+      46: invokespecial #44                 // Method java/io/InputStreamReader."<init>":(Ljava/io/InputStream;Ljava/nio/charset/Charset;)V
+      49: areturn
+
+  private static final java.io.BufferedReader bufferedReader(java.nio.file.Path, java.nio.charset.Charset, int, java.nio.file.OpenOption...) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc           #22                 // String charset
+       9: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_3
+      13: ldc           #24                 // String options
+      15: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      18: new           #59                 // class java/io/BufferedReader
+      21: dup
+      22: new           #26                 // class java/io/InputStreamReader
+      25: dup
+      26: aload_0
+      27: aload_3
+      28: aload_3
+      29: arraylength
+      30: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      33: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      36: invokestatic  #40                 // Method java/nio/file/Files.newInputStream:(Ljava/nio/file/Path;[Ljava/nio/file/OpenOption;)Ljava/io/InputStream;
+      39: aload_1
+      40: invokespecial #44                 // Method java/io/InputStreamReader."<init>":(Ljava/io/InputStream;Ljava/nio/charset/Charset;)V
+      43: checkcast     #61                 // class java/io/Reader
+      46: iload_2
+      47: invokespecial #64                 // Method java/io/BufferedReader."<init>":(Ljava/io/Reader;I)V
+      50: areturn
+
+  static java.io.BufferedReader bufferedReader$default(java.nio.file.Path, java.nio.charset.Charset, int, java.nio.file.OpenOption[], int, java.lang.Object) throws java.io.IOException;
+    Code:
+       0: iload         4
+       2: iconst_1
+       3: iand
+       4: ifeq          11
+       7: getstatic     #54                 // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+      10: astore_1
+      11: iload         4
+      13: iconst_2
+      14: iand
+      15: ifeq          22
+      18: sipush        8192
+      21: istore_2
+      22: aload_0
+      23: ldc           #14                 // String <this>
+      25: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      28: aload_1
+      29: ldc           #22                 // String charset
+      31: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      34: aload_3
+      35: ldc           #24                 // String options
+      37: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      40: new           #59                 // class java/io/BufferedReader
+      43: dup
+      44: new           #26                 // class java/io/InputStreamReader
+      47: dup
+      48: aload_0
+      49: aload_3
+      50: aload_3
+      51: arraylength
+      52: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      55: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      58: invokestatic  #40                 // Method java/nio/file/Files.newInputStream:(Ljava/nio/file/Path;[Ljava/nio/file/OpenOption;)Ljava/io/InputStream;
+      61: aload_1
+      62: invokespecial #44                 // Method java/io/InputStreamReader."<init>":(Ljava/io/InputStream;Ljava/nio/charset/Charset;)V
+      65: checkcast     #61                 // class java/io/Reader
+      68: iload_2
+      69: invokespecial #64                 // Method java/io/BufferedReader."<init>":(Ljava/io/Reader;I)V
+      72: areturn
+
+  private static final java.io.OutputStreamWriter writer(java.nio.file.Path, java.nio.charset.Charset, java.nio.file.OpenOption...) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc           #22                 // String charset
+       9: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_2
+      13: ldc           #24                 // String options
+      15: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      18: new           #74                 // class java/io/OutputStreamWriter
+      21: dup
+      22: aload_0
+      23: aload_2
+      24: aload_2
+      25: arraylength
+      26: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      29: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      32: invokestatic  #78                 // Method java/nio/file/Files.newOutputStream:(Ljava/nio/file/Path;[Ljava/nio/file/OpenOption;)Ljava/io/OutputStream;
+      35: aload_1
+      36: invokespecial #81                 // Method java/io/OutputStreamWriter."<init>":(Ljava/io/OutputStream;Ljava/nio/charset/Charset;)V
+      39: areturn
+
+  static java.io.OutputStreamWriter writer$default(java.nio.file.Path, java.nio.charset.Charset, java.nio.file.OpenOption[], int, java.lang.Object) throws java.io.IOException;
+    Code:
+       0: iload_3
+       1: iconst_1
+       2: iand
+       3: ifeq          10
+       6: getstatic     #54                 // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+       9: astore_1
+      10: aload_0
+      11: ldc           #14                 // String <this>
+      13: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      16: aload_1
+      17: ldc           #22                 // String charset
+      19: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      22: aload_2
+      23: ldc           #24                 // String options
+      25: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      28: new           #74                 // class java/io/OutputStreamWriter
+      31: dup
+      32: aload_0
+      33: aload_2
+      34: aload_2
+      35: arraylength
+      36: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      39: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      42: invokestatic  #78                 // Method java/nio/file/Files.newOutputStream:(Ljava/nio/file/Path;[Ljava/nio/file/OpenOption;)Ljava/io/OutputStream;
+      45: aload_1
+      46: invokespecial #81                 // Method java/io/OutputStreamWriter."<init>":(Ljava/io/OutputStream;Ljava/nio/charset/Charset;)V
+      49: areturn
+
+  private static final java.io.BufferedWriter bufferedWriter(java.nio.file.Path, java.nio.charset.Charset, int, java.nio.file.OpenOption...) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc           #22                 // String charset
+       9: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_3
+      13: ldc           #24                 // String options
+      15: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      18: new           #89                 // class java/io/BufferedWriter
+      21: dup
+      22: new           #74                 // class java/io/OutputStreamWriter
+      25: dup
+      26: aload_0
+      27: aload_3
+      28: aload_3
+      29: arraylength
+      30: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      33: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      36: invokestatic  #78                 // Method java/nio/file/Files.newOutputStream:(Ljava/nio/file/Path;[Ljava/nio/file/OpenOption;)Ljava/io/OutputStream;
+      39: aload_1
+      40: invokespecial #81                 // Method java/io/OutputStreamWriter."<init>":(Ljava/io/OutputStream;Ljava/nio/charset/Charset;)V
+      43: checkcast     #91                 // class java/io/Writer
+      46: iload_2
+      47: invokespecial #94                 // Method java/io/BufferedWriter."<init>":(Ljava/io/Writer;I)V
+      50: areturn
+
+  static java.io.BufferedWriter bufferedWriter$default(java.nio.file.Path, java.nio.charset.Charset, int, java.nio.file.OpenOption[], int, java.lang.Object) throws java.io.IOException;
+    Code:
+       0: iload         4
+       2: iconst_1
+       3: iand
+       4: ifeq          11
+       7: getstatic     #54                 // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+      10: astore_1
+      11: iload         4
+      13: iconst_2
+      14: iand
+      15: ifeq          22
+      18: sipush        8192
+      21: istore_2
+      22: aload_0
+      23: ldc           #14                 // String <this>
+      25: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      28: aload_1
+      29: ldc           #22                 // String charset
+      31: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      34: aload_3
+      35: ldc           #24                 // String options
+      37: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      40: new           #89                 // class java/io/BufferedWriter
+      43: dup
+      44: new           #74                 // class java/io/OutputStreamWriter
+      47: dup
+      48: aload_0
+      49: aload_3
+      50: aload_3
+      51: arraylength
+      52: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      55: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      58: invokestatic  #78                 // Method java/nio/file/Files.newOutputStream:(Ljava/nio/file/Path;[Ljava/nio/file/OpenOption;)Ljava/io/OutputStream;
+      61: aload_1
+      62: invokespecial #81                 // Method java/io/OutputStreamWriter."<init>":(Ljava/io/OutputStream;Ljava/nio/charset/Charset;)V
+      65: checkcast     #91                 // class java/io/Writer
+      68: iload_2
+      69: invokespecial #94                 // Method java/io/BufferedWriter."<init>":(Ljava/io/Writer;I)V
+      72: areturn
+
+  private static final byte[] readBytes(java.nio.file.Path) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_0
+       7: invokestatic  #103                // Method java/nio/file/Files.readAllBytes:(Ljava/nio/file/Path;)[B
+      10: dup
+      11: ldc           #105                // String readAllBytes(...)
+      13: invokestatic  #108                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      16: areturn
+
+  private static final void writeBytes(java.nio.file.Path, byte[], java.nio.file.OpenOption...) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc           #113                // String array
+       9: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_2
+      13: ldc           #24                 // String options
+      15: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      18: aload_0
+      19: aload_1
+      20: aload_2
+      21: aload_2
+      22: arraylength
+      23: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      26: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      29: invokestatic  #117                // Method java/nio/file/Files.write:(Ljava/nio/file/Path;[B[Ljava/nio/file/OpenOption;)Ljava/nio/file/Path;
+      32: pop
+      33: return
+
+  private static final void appendBytes(java.nio.file.Path, byte[]) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc           #113                // String array
+       9: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_0
+      13: aload_1
+      14: iconst_1
+      15: anewarray     #123                // class java/nio/file/OpenOption
+      18: astore_2
+      19: aload_2
+      20: iconst_0
+      21: getstatic     #129                // Field java/nio/file/StandardOpenOption.APPEND:Ljava/nio/file/StandardOpenOption;
+      24: aastore
+      25: aload_2
+      26: invokestatic  #117                // Method java/nio/file/Files.write:(Ljava/nio/file/Path;[B[Ljava/nio/file/OpenOption;)Ljava/nio/file/Path;
+      29: pop
+      30: return
+
+  public static final java.lang.String readText(java.nio.file.Path, java.nio.charset.Charset) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc           #22                 // String charset
+       9: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_0
+      13: astore_2
+      14: iconst_0
+      15: anewarray     #123                // class java/nio/file/OpenOption
+      18: astore_3
+      19: new           #26                 // class java/io/InputStreamReader
+      22: dup
+      23: aload_2
+      24: aload_3
+      25: aload_3
+      26: arraylength
+      27: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      30: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      33: invokestatic  #40                 // Method java/nio/file/Files.newInputStream:(Ljava/nio/file/Path;[Ljava/nio/file/OpenOption;)Ljava/io/InputStream;
+      36: aload_1
+      37: invokespecial #44                 // Method java/io/InputStreamReader."<init>":(Ljava/io/InputStream;Ljava/nio/charset/Charset;)V
+      40: checkcast     #137                // class java/io/Closeable
+      43: astore_2
+      44: aconst_null
+      45: astore_3
+      46: nop
+      47: aload_2
+      48: checkcast     #26                 // class java/io/InputStreamReader
+      51: astore        4
+      53: iconst_0
+      54: istore        5
+      56: aload         4
+      58: checkcast     #61                 // class java/io/Reader
+      61: invokestatic  #142                // Method kotlin/io/TextStreamsKt.readText:(Ljava/io/Reader;)Ljava/lang/String;
+      64: astore        4
+      66: aload_2
+      67: aload_3
+      68: invokestatic  #148                // Method kotlin/io/CloseableKt.closeFinally:(Ljava/io/Closeable;Ljava/lang/Throwable;)V
+      71: aload         4
+      73: goto          94
+      76: astore        5
+      78: aload         5
+      80: astore_3
+      81: aload         5
+      83: athrow
+      84: astore        5
+      86: aload_2
+      87: aload_3
+      88: invokestatic  #148                // Method kotlin/io/CloseableKt.closeFinally:(Ljava/io/Closeable;Ljava/lang/Throwable;)V
+      91: aload         5
+      93: athrow
+      94: areturn
+    Exception table:
+       from    to  target type
+          46    66    76   Class java/lang/Throwable
+          46    66    84   any
+          76    84    84   any
+          84    86    84   any
+
+  public static java.lang.String readText$default(java.nio.file.Path, java.nio.charset.Charset, int, java.lang.Object) throws java.io.IOException;
+    Code:
+       0: iload_2
+       1: iconst_1
+       2: iand
+       3: ifeq          10
+       6: getstatic     #54                 // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+       9: astore_1
+      10: aload_0
+      11: aload_1
+      12: invokestatic  #164                // Method kotlin/io/path/PathsKt.readText:(Ljava/nio/file/Path;Ljava/nio/charset/Charset;)Ljava/lang/String;
+      15: areturn
+
+  public static final void writeText(java.nio.file.Path, java.lang.CharSequence, java.nio.charset.Charset, java.nio.file.OpenOption...) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc           #168                // String text
+       9: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_2
+      13: ldc           #22                 // String charset
+      15: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      18: aload_3
+      19: ldc           #24                 // String options
+      21: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      24: aload_0
+      25: aload_3
+      26: aload_3
+      27: arraylength
+      28: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      31: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      34: invokestatic  #78                 // Method java/nio/file/Files.newOutputStream:(Ljava/nio/file/Path;[Ljava/nio/file/OpenOption;)Ljava/io/OutputStream;
+      37: checkcast     #137                // class java/io/Closeable
+      40: astore        4
+      42: aconst_null
+      43: astore        5
+      45: nop
+      46: aload         4
+      48: checkcast     #170                // class java/io/OutputStream
+      51: astore        6
+      53: iconst_0
+      54: istore        7
+      56: aload_1
+      57: instanceof    #158                // class java/lang/String
+      60: ifeq          81
+      63: aload         6
+      65: invokestatic  #174                // Method kotlin/jvm/internal/Intrinsics.checkNotNull:(Ljava/lang/Object;)V
+      68: aload         6
+      70: aload_1
+      71: checkcast     #158                // class java/lang/String
+      74: aload_2
+      75: invokestatic  #180                // Method kotlin/io/FilesKt.writeTextImpl:(Ljava/io/OutputStream;Ljava/lang/String;Ljava/nio/charset/Charset;)V
+      78: goto          215
+      81: aload_2
+      82: invokestatic  #184                // Method kotlin/io/FilesKt.newReplaceEncoder:(Ljava/nio/charset/Charset;)Ljava/nio/charset/CharsetEncoder;
+      85: astore        8
+      87: aload_1
+      88: instanceof    #186                // class java/nio/CharBuffer
+      91: ifeq          104
+      94: aload_1
+      95: checkcast     #186                // class java/nio/CharBuffer
+      98: invokevirtual #190                // Method java/nio/CharBuffer.asReadOnlyBuffer:()Ljava/nio/CharBuffer;
+     101: goto          108
+     104: aload_1
+     105: invokestatic  #194                // Method java/nio/CharBuffer.wrap:(Ljava/lang/CharSequence;)Ljava/nio/CharBuffer;
+     108: astore        9
+     110: aload_1
+     111: invokeinterface #200,  1          // InterfaceMethod java/lang/CharSequence.length:()I
+     116: sipush        8192
+     119: invokestatic  #206                // Method java/lang/Math.min:(II)I
+     122: aload         8
+     124: invokestatic  #174                // Method kotlin/jvm/internal/Intrinsics.checkNotNull:(Ljava/lang/Object;)V
+     127: aload         8
+     129: invokestatic  #210                // Method kotlin/io/FilesKt.byteBufferForEncoding:(ILjava/nio/charset/CharsetEncoder;)Ljava/nio/ByteBuffer;
+     132: astore        10
+     134: aload         9
+     136: invokevirtual #214                // Method java/nio/CharBuffer.hasRemaining:()Z
+     139: ifeq          214
+     142: aload         8
+     144: aload         9
+     146: aload         10
+     148: iconst_1
+     149: invokevirtual #220                // Method java/nio/charset/CharsetEncoder.encode:(Ljava/nio/CharBuffer;Ljava/nio/ByteBuffer;Z)Ljava/nio/charset/CoderResult;
+     152: astore        11
+     154: aload         11
+     156: astore        12
+     158: iconst_0
+     159: istore        13
+     161: aload         12
+     163: invokevirtual #225                // Method java/nio/charset/CoderResult.isError:()Z
+     166: ifne          173
+     169: iconst_1
+     170: goto          174
+     173: iconst_0
+     174: ifne          187
+     177: new           #227                // class java/lang/IllegalStateException
+     180: dup
+     181: ldc           #229                // String Check failed.
+     183: invokespecial #232                // Method java/lang/IllegalStateException."<init>":(Ljava/lang/String;)V
+     186: athrow
+     187: nop
+     188: nop
+     189: aload         6
+     191: aload         10
+     193: invokevirtual #237                // Method java/nio/ByteBuffer.array:()[B
+     196: iconst_0
+     197: aload         10
+     199: invokevirtual #240                // Method java/nio/ByteBuffer.position:()I
+     202: invokevirtual #243                // Method java/io/OutputStream.write:([BII)V
+     205: aload         10
+     207: invokevirtual #247                // Method java/nio/ByteBuffer.clear:()Ljava/nio/Buffer;
+     210: pop
+     211: goto          134
+     214: nop
+     215: getstatic     #253                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+     218: astore        6
+     220: aload         4
+     222: aload         5
+     224: invokestatic  #148                // Method kotlin/io/CloseableKt.closeFinally:(Ljava/io/Closeable;Ljava/lang/Throwable;)V
+     227: goto          251
+     230: astore        7
+     232: aload         7
+     234: astore        5
+     236: aload         7
+     238: athrow
+     239: astore        7
+     241: aload         4
+     243: aload         5
+     245: invokestatic  #148                // Method kotlin/io/CloseableKt.closeFinally:(Ljava/io/Closeable;Ljava/lang/Throwable;)V
+     248: aload         7
+     250: athrow
+     251: return
+    Exception table:
+       from    to  target type
+          45   220   230   Class java/lang/Throwable
+          45   220   239   any
+         230   239   239   any
+         239   241   239   any
+
+  public static void writeText$default(java.nio.file.Path, java.lang.CharSequence, java.nio.charset.Charset, java.nio.file.OpenOption[], int, java.lang.Object) throws java.io.IOException;
+    Code:
+       0: iload         4
+       2: iconst_2
+       3: iand
+       4: ifeq          11
+       7: getstatic     #54                 // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+      10: astore_2
+      11: aload_0
+      12: aload_1
+      13: aload_2
+      14: aload_3
+      15: invokestatic  #270                // Method kotlin/io/path/PathsKt.writeText:(Ljava/nio/file/Path;Ljava/lang/CharSequence;Ljava/nio/charset/Charset;[Ljava/nio/file/OpenOption;)V
+      18: return
+
+  public static final void appendText(java.nio.file.Path, java.lang.CharSequence, java.nio.charset.Charset) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc           #168                // String text
+       9: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_2
+      13: ldc           #22                 // String charset
+      15: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      18: aload_0
+      19: aload_1
+      20: aload_2
+      21: iconst_1
+      22: anewarray     #123                // class java/nio/file/OpenOption
+      25: astore_3
+      26: aload_3
+      27: iconst_0
+      28: getstatic     #129                // Field java/nio/file/StandardOpenOption.APPEND:Ljava/nio/file/StandardOpenOption;
+      31: aastore
+      32: aload_3
+      33: invokestatic  #270                // Method kotlin/io/path/PathsKt.writeText:(Ljava/nio/file/Path;Ljava/lang/CharSequence;Ljava/nio/charset/Charset;[Ljava/nio/file/OpenOption;)V
+      36: return
+
+  public static void appendText$default(java.nio.file.Path, java.lang.CharSequence, java.nio.charset.Charset, int, java.lang.Object) throws java.io.IOException;
+    Code:
+       0: iload_3
+       1: iconst_2
+       2: iand
+       3: ifeq          10
+       6: getstatic     #54                 // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+       9: astore_2
+      10: aload_0
+      11: aload_1
+      12: aload_2
+      13: invokestatic  #277                // Method kotlin/io/path/PathsKt.appendText:(Ljava/nio/file/Path;Ljava/lang/CharSequence;Ljava/nio/charset/Charset;)V
+      16: return
+
+  private static final void forEachLine(java.nio.file.Path, java.nio.charset.Charset, kotlin.jvm.functions.Function1<? super java.lang.String, kotlin.Unit>) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc           #22                 // String charset
+       9: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_2
+      13: ldc_w         #282                // String action
+      16: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      19: aload_0
+      20: aload_1
+      21: invokestatic  #286                // Method java/nio/file/Files.newBufferedReader:(Ljava/nio/file/Path;Ljava/nio/charset/Charset;)Ljava/io/BufferedReader;
+      24: dup
+      25: ldc_w         #288                // String newBufferedReader(...)
+      28: invokestatic  #108                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      31: checkcast     #61                 // class java/io/Reader
+      34: astore_3
+      35: iconst_0
+      36: istore        4
+      38: aload_3
+      39: astore        5
+      41: aload         5
+      43: checkcast     #59                 // class java/io/BufferedReader
+      46: checkcast     #137                // class java/io/Closeable
+      49: astore        5
+      51: aconst_null
+      52: astore        6
+      54: nop
+      55: aload         5
+      57: checkcast     #59                 // class java/io/BufferedReader
+      60: astore        7
+      62: iconst_0
+      63: istore        8
+      65: aload         7
+      67: invokestatic  #292                // Method kotlin/io/TextStreamsKt.lineSequence:(Ljava/io/BufferedReader;)Lkotlin/sequences/Sequence;
+      70: astore        9
+      72: iconst_0
+      73: istore        10
+      75: aload         9
+      77: astore        11
+      79: iconst_0
+      80: istore        12
+      82: aload         11
+      84: invokeinterface #298,  1          // InterfaceMethod kotlin/sequences/Sequence.iterator:()Ljava/util/Iterator;
+      89: astore        13
+      91: aload         13
+      93: invokeinterface #303,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      98: ifeq          122
+     101: aload         13
+     103: invokeinterface #307,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     108: astore        14
+     110: aload_2
+     111: aload         14
+     113: invokeinterface #313,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+     118: pop
+     119: goto          91
+     122: nop
+     123: nop
+     124: getstatic     #253                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+     127: astore        7
+     129: iconst_1
+     130: invokestatic  #319                // Method kotlin/jvm/internal/InlineMarker.finallyStart:(I)V
+     133: aload         5
+     135: aload         6
+     137: invokestatic  #148                // Method kotlin/io/CloseableKt.closeFinally:(Ljava/io/Closeable;Ljava/lang/Throwable;)V
+     140: iconst_1
+     141: invokestatic  #322                // Method kotlin/jvm/internal/InlineMarker.finallyEnd:(I)V
+     144: goto          176
+     147: astore        8
+     149: aload         8
+     151: astore        6
+     153: aload         8
+     155: athrow
+     156: astore        8
+     158: iconst_1
+     159: invokestatic  #319                // Method kotlin/jvm/internal/InlineMarker.finallyStart:(I)V
+     162: aload         5
+     164: aload         6
+     166: invokestatic  #148                // Method kotlin/io/CloseableKt.closeFinally:(Ljava/io/Closeable;Ljava/lang/Throwable;)V
+     169: iconst_1
+     170: invokestatic  #322                // Method kotlin/jvm/internal/InlineMarker.finallyEnd:(I)V
+     173: aload         8
+     175: athrow
+     176: nop
+     177: return
+    Exception table:
+       from    to  target type
+          54   129   147   Class java/lang/Throwable
+          54   129   156   any
+         147   156   156   any
+         156   158   156   any
+
+  static void forEachLine$default(java.nio.file.Path, java.nio.charset.Charset, kotlin.jvm.functions.Function1, int, java.lang.Object) throws java.io.IOException;
+    Code:
+       0: iload_3
+       1: iconst_1
+       2: iand
+       3: ifeq          10
+       6: getstatic     #54                 // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+       9: astore_1
+      10: aload_0
+      11: ldc           #14                 // String <this>
+      13: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      16: aload_1
+      17: ldc           #22                 // String charset
+      19: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      22: aload_2
+      23: ldc_w         #282                // String action
+      26: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      29: aload_0
+      30: aload_1
+      31: invokestatic  #286                // Method java/nio/file/Files.newBufferedReader:(Ljava/nio/file/Path;Ljava/nio/charset/Charset;)Ljava/io/BufferedReader;
+      34: dup
+      35: ldc_w         #288                // String newBufferedReader(...)
+      38: invokestatic  #108                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      41: checkcast     #61                 // class java/io/Reader
+      44: astore_3
+      45: iconst_0
+      46: istore        4
+      48: aload_3
+      49: astore        5
+      51: aload         5
+      53: checkcast     #59                 // class java/io/BufferedReader
+      56: checkcast     #137                // class java/io/Closeable
+      59: astore        5
+      61: aconst_null
+      62: astore        6
+      64: nop
+      65: aload         5
+      67: checkcast     #59                 // class java/io/BufferedReader
+      70: astore        7
+      72: iconst_0
+      73: istore        8
+      75: aload         7
+      77: invokestatic  #292                // Method kotlin/io/TextStreamsKt.lineSequence:(Ljava/io/BufferedReader;)Lkotlin/sequences/Sequence;
+      80: astore        9
+      82: iconst_0
+      83: istore        10
+      85: aload         9
+      87: astore        11
+      89: iconst_0
+      90: istore        12
+      92: aload         11
+      94: invokeinterface #298,  1          // InterfaceMethod kotlin/sequences/Sequence.iterator:()Ljava/util/Iterator;
+      99: astore        13
+     101: aload         13
+     103: invokeinterface #303,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+     108: ifeq          132
+     111: aload         13
+     113: invokeinterface #307,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     118: astore        14
+     120: aload_2
+     121: aload         14
+     123: invokeinterface #313,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+     128: pop
+     129: goto          101
+     132: nop
+     133: nop
+     134: getstatic     #253                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+     137: astore        7
+     139: iconst_1
+     140: invokestatic  #319                // Method kotlin/jvm/internal/InlineMarker.finallyStart:(I)V
+     143: aload         5
+     145: aload         6
+     147: invokestatic  #148                // Method kotlin/io/CloseableKt.closeFinally:(Ljava/io/Closeable;Ljava/lang/Throwable;)V
+     150: iconst_1
+     151: invokestatic  #322                // Method kotlin/jvm/internal/InlineMarker.finallyEnd:(I)V
+     154: goto          186
+     157: astore        8
+     159: aload         8
+     161: astore        6
+     163: aload         8
+     165: athrow
+     166: astore        8
+     168: iconst_1
+     169: invokestatic  #319                // Method kotlin/jvm/internal/InlineMarker.finallyStart:(I)V
+     172: aload         5
+     174: aload         6
+     176: invokestatic  #148                // Method kotlin/io/CloseableKt.closeFinally:(Ljava/io/Closeable;Ljava/lang/Throwable;)V
+     179: iconst_1
+     180: invokestatic  #322                // Method kotlin/jvm/internal/InlineMarker.finallyEnd:(I)V
+     183: aload         8
+     185: athrow
+     186: nop
+     187: return
+    Exception table:
+       from    to  target type
+          64   139   157   Class java/lang/Throwable
+          64   139   166   any
+         157   166   166   any
+         166   168   166   any
+
+  private static final java.io.InputStream inputStream(java.nio.file.Path, java.nio.file.OpenOption...) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc           #24                 // String options
+       9: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_0
+      13: aload_1
+      14: aload_1
+      15: arraylength
+      16: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      19: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      22: invokestatic  #40                 // Method java/nio/file/Files.newInputStream:(Ljava/nio/file/Path;[Ljava/nio/file/OpenOption;)Ljava/io/InputStream;
+      25: dup
+      26: ldc_w         #342                // String newInputStream(...)
+      29: invokestatic  #108                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      32: areturn
+
+  private static final java.io.OutputStream outputStream(java.nio.file.Path, java.nio.file.OpenOption...) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc           #24                 // String options
+       9: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_0
+      13: aload_1
+      14: aload_1
+      15: arraylength
+      16: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      19: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      22: invokestatic  #78                 // Method java/nio/file/Files.newOutputStream:(Ljava/nio/file/Path;[Ljava/nio/file/OpenOption;)Ljava/io/OutputStream;
+      25: dup
+      26: ldc_w         #346                // String newOutputStream(...)
+      29: invokestatic  #108                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      32: areturn
+
+  private static final java.util.List<java.lang.String> readLines(java.nio.file.Path, java.nio.charset.Charset) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc           #22                 // String charset
+       9: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_0
+      13: aload_1
+      14: invokestatic  #353                // Method java/nio/file/Files.readAllLines:(Ljava/nio/file/Path;Ljava/nio/charset/Charset;)Ljava/util/List;
+      17: dup
+      18: ldc_w         #355                // String readAllLines(...)
+      21: invokestatic  #108                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      24: areturn
+
+  static java.util.List readLines$default(java.nio.file.Path, java.nio.charset.Charset, int, java.lang.Object) throws java.io.IOException;
+    Code:
+       0: iload_2
+       1: iconst_1
+       2: iand
+       3: ifeq          10
+       6: getstatic     #54                 // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+       9: astore_1
+      10: aload_0
+      11: ldc           #14                 // String <this>
+      13: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      16: aload_1
+      17: ldc           #22                 // String charset
+      19: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      22: aload_0
+      23: aload_1
+      24: invokestatic  #353                // Method java/nio/file/Files.readAllLines:(Ljava/nio/file/Path;Ljava/nio/charset/Charset;)Ljava/util/List;
+      27: dup
+      28: ldc_w         #355                // String readAllLines(...)
+      31: invokestatic  #108                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      34: areturn
+
+  private static final <T> T useLines(java.nio.file.Path, java.nio.charset.Charset, kotlin.jvm.functions.Function1<? super kotlin.sequences.Sequence<java.lang.String>, ? extends T>) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc           #22                 // String charset
+       9: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_2
+      13: ldc_w         #364                // String block
+      16: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      19: aload_0
+      20: aload_1
+      21: invokestatic  #286                // Method java/nio/file/Files.newBufferedReader:(Ljava/nio/file/Path;Ljava/nio/charset/Charset;)Ljava/io/BufferedReader;
+      24: checkcast     #137                // class java/io/Closeable
+      27: astore_3
+      28: aconst_null
+      29: astore        4
+      31: nop
+      32: aload_3
+      33: checkcast     #59                 // class java/io/BufferedReader
+      36: astore        5
+      38: iconst_0
+      39: istore        6
+      41: aload_2
+      42: aload         5
+      44: invokestatic  #174                // Method kotlin/jvm/internal/Intrinsics.checkNotNull:(Ljava/lang/Object;)V
+      47: aload         5
+      49: invokestatic  #292                // Method kotlin/io/TextStreamsKt.lineSequence:(Ljava/io/BufferedReader;)Lkotlin/sequences/Sequence;
+      52: invokeinterface #313,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+      57: astore        5
+      59: iconst_1
+      60: invokestatic  #319                // Method kotlin/jvm/internal/InlineMarker.finallyStart:(I)V
+      63: aload_3
+      64: aload         4
+      66: invokestatic  #148                // Method kotlin/io/CloseableKt.closeFinally:(Ljava/io/Closeable;Ljava/lang/Throwable;)V
+      69: iconst_1
+      70: invokestatic  #322                // Method kotlin/jvm/internal/InlineMarker.finallyEnd:(I)V
+      73: aload         5
+      75: goto          106
+      78: astore        6
+      80: aload         6
+      82: astore        4
+      84: aload         6
+      86: athrow
+      87: astore        6
+      89: iconst_1
+      90: invokestatic  #319                // Method kotlin/jvm/internal/InlineMarker.finallyStart:(I)V
+      93: aload_3
+      94: aload         4
+      96: invokestatic  #148                // Method kotlin/io/CloseableKt.closeFinally:(Ljava/io/Closeable;Ljava/lang/Throwable;)V
+      99: iconst_1
+     100: invokestatic  #322                // Method kotlin/jvm/internal/InlineMarker.finallyEnd:(I)V
+     103: aload         6
+     105: athrow
+     106: areturn
+    Exception table:
+       from    to  target type
+          31    59    78   Class java/lang/Throwable
+          31    59    87   any
+          78    87    87   any
+          87    89    87   any
+
+  static java.lang.Object useLines$default(java.nio.file.Path, java.nio.charset.Charset, kotlin.jvm.functions.Function1, int, java.lang.Object) throws java.io.IOException;
+    Code:
+       0: iload_3
+       1: iconst_1
+       2: iand
+       3: ifeq          10
+       6: getstatic     #54                 // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+       9: astore_1
+      10: aload_0
+      11: ldc           #14                 // String <this>
+      13: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      16: aload_1
+      17: ldc           #22                 // String charset
+      19: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      22: aload_2
+      23: ldc_w         #364                // String block
+      26: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      29: aload_0
+      30: aload_1
+      31: invokestatic  #286                // Method java/nio/file/Files.newBufferedReader:(Ljava/nio/file/Path;Ljava/nio/charset/Charset;)Ljava/io/BufferedReader;
+      34: checkcast     #137                // class java/io/Closeable
+      37: astore_3
+      38: aconst_null
+      39: astore        4
+      41: nop
+      42: aload_3
+      43: checkcast     #59                 // class java/io/BufferedReader
+      46: astore        5
+      48: iconst_0
+      49: istore        6
+      51: aload_2
+      52: aload         5
+      54: invokestatic  #174                // Method kotlin/jvm/internal/Intrinsics.checkNotNull:(Ljava/lang/Object;)V
+      57: aload         5
+      59: invokestatic  #292                // Method kotlin/io/TextStreamsKt.lineSequence:(Ljava/io/BufferedReader;)Lkotlin/sequences/Sequence;
+      62: invokeinterface #313,  2          // InterfaceMethod kotlin/jvm/functions/Function1.invoke:(Ljava/lang/Object;)Ljava/lang/Object;
+      67: astore        5
+      69: iconst_1
+      70: invokestatic  #319                // Method kotlin/jvm/internal/InlineMarker.finallyStart:(I)V
+      73: aload_3
+      74: aload         4
+      76: invokestatic  #148                // Method kotlin/io/CloseableKt.closeFinally:(Ljava/io/Closeable;Ljava/lang/Throwable;)V
+      79: iconst_1
+      80: invokestatic  #322                // Method kotlin/jvm/internal/InlineMarker.finallyEnd:(I)V
+      83: aload         5
+      85: goto          116
+      88: astore        6
+      90: aload         6
+      92: astore        4
+      94: aload         6
+      96: athrow
+      97: astore        6
+      99: iconst_1
+     100: invokestatic  #319                // Method kotlin/jvm/internal/InlineMarker.finallyStart:(I)V
+     103: aload_3
+     104: aload         4
+     106: invokestatic  #148                // Method kotlin/io/CloseableKt.closeFinally:(Ljava/io/Closeable;Ljava/lang/Throwable;)V
+     109: iconst_1
+     110: invokestatic  #322                // Method kotlin/jvm/internal/InlineMarker.finallyEnd:(I)V
+     113: aload         6
+     115: athrow
+     116: areturn
+    Exception table:
+       from    to  target type
+          41    69    88   Class java/lang/Throwable
+          41    69    97   any
+          88    97    97   any
+          97    99    97   any
+
+  private static final java.nio.file.Path writeLines(java.nio.file.Path, java.lang.Iterable<? extends java.lang.CharSequence>, java.nio.charset.Charset, java.nio.file.OpenOption...) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc_w         #374                // String lines
+      10: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      13: aload_2
+      14: ldc           #22                 // String charset
+      16: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      19: aload_3
+      20: ldc           #24                 // String options
+      22: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      25: aload_0
+      26: aload_1
+      27: aload_2
+      28: aload_3
+      29: aload_3
+      30: arraylength
+      31: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      34: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      37: invokestatic  #376                // Method java/nio/file/Files.write:(Ljava/nio/file/Path;Ljava/lang/Iterable;Ljava/nio/charset/Charset;[Ljava/nio/file/OpenOption;)Ljava/nio/file/Path;
+      40: dup
+      41: ldc_w         #378                // String write(...)
+      44: invokestatic  #108                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      47: areturn
+
+  static java.nio.file.Path writeLines$default(java.nio.file.Path, java.lang.Iterable, java.nio.charset.Charset, java.nio.file.OpenOption[], int, java.lang.Object) throws java.io.IOException;
+    Code:
+       0: iload         4
+       2: iconst_2
+       3: iand
+       4: ifeq          11
+       7: getstatic     #54                 // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+      10: astore_2
+      11: aload_0
+      12: ldc           #14                 // String <this>
+      14: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      17: aload_1
+      18: ldc_w         #374                // String lines
+      21: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      24: aload_2
+      25: ldc           #22                 // String charset
+      27: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      30: aload_3
+      31: ldc           #24                 // String options
+      33: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      36: aload_0
+      37: aload_1
+      38: aload_2
+      39: aload_3
+      40: aload_3
+      41: arraylength
+      42: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      45: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      48: invokestatic  #376                // Method java/nio/file/Files.write:(Ljava/nio/file/Path;Ljava/lang/Iterable;Ljava/nio/charset/Charset;[Ljava/nio/file/OpenOption;)Ljava/nio/file/Path;
+      51: dup
+      52: ldc_w         #378                // String write(...)
+      55: invokestatic  #108                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      58: areturn
+
+  private static final java.nio.file.Path writeLines(java.nio.file.Path, kotlin.sequences.Sequence<? extends java.lang.CharSequence>, java.nio.charset.Charset, java.nio.file.OpenOption...) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc_w         #374                // String lines
+      10: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      13: aload_2
+      14: ldc           #22                 // String charset
+      16: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      19: aload_3
+      20: ldc           #24                 // String options
+      22: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      25: aload_0
+      26: aload_1
+      27: invokestatic  #391                // Method kotlin/sequences/SequencesKt.asIterable:(Lkotlin/sequences/Sequence;)Ljava/lang/Iterable;
+      30: aload_2
+      31: aload_3
+      32: aload_3
+      33: arraylength
+      34: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      37: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      40: invokestatic  #376                // Method java/nio/file/Files.write:(Ljava/nio/file/Path;Ljava/lang/Iterable;Ljava/nio/charset/Charset;[Ljava/nio/file/OpenOption;)Ljava/nio/file/Path;
+      43: dup
+      44: ldc_w         #378                // String write(...)
+      47: invokestatic  #108                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      50: areturn
+
+  static java.nio.file.Path writeLines$default(java.nio.file.Path, kotlin.sequences.Sequence, java.nio.charset.Charset, java.nio.file.OpenOption[], int, java.lang.Object) throws java.io.IOException;
+    Code:
+       0: iload         4
+       2: iconst_2
+       3: iand
+       4: ifeq          11
+       7: getstatic     #54                 // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+      10: astore_2
+      11: aload_0
+      12: ldc           #14                 // String <this>
+      14: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      17: aload_1
+      18: ldc_w         #374                // String lines
+      21: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      24: aload_2
+      25: ldc           #22                 // String charset
+      27: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      30: aload_3
+      31: ldc           #24                 // String options
+      33: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      36: aload_0
+      37: aload_1
+      38: invokestatic  #391                // Method kotlin/sequences/SequencesKt.asIterable:(Lkotlin/sequences/Sequence;)Ljava/lang/Iterable;
+      41: aload_2
+      42: aload_3
+      43: aload_3
+      44: arraylength
+      45: invokestatic  #32                 // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      48: checkcast     #34                 // class "[Ljava/nio/file/OpenOption;"
+      51: invokestatic  #376                // Method java/nio/file/Files.write:(Ljava/nio/file/Path;Ljava/lang/Iterable;Ljava/nio/charset/Charset;[Ljava/nio/file/OpenOption;)Ljava/nio/file/Path;
+      54: dup
+      55: ldc_w         #378                // String write(...)
+      58: invokestatic  #108                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      61: areturn
+
+  private static final java.nio.file.Path appendLines(java.nio.file.Path, java.lang.Iterable<? extends java.lang.CharSequence>, java.nio.charset.Charset) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc_w         #374                // String lines
+      10: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      13: aload_2
+      14: ldc           #22                 // String charset
+      16: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      19: aload_0
+      20: aload_1
+      21: aload_2
+      22: iconst_1
+      23: anewarray     #123                // class java/nio/file/OpenOption
+      26: astore_3
+      27: aload_3
+      28: iconst_0
+      29: getstatic     #129                // Field java/nio/file/StandardOpenOption.APPEND:Ljava/nio/file/StandardOpenOption;
+      32: aastore
+      33: aload_3
+      34: invokestatic  #376                // Method java/nio/file/Files.write:(Ljava/nio/file/Path;Ljava/lang/Iterable;Ljava/nio/charset/Charset;[Ljava/nio/file/OpenOption;)Ljava/nio/file/Path;
+      37: dup
+      38: ldc_w         #378                // String write(...)
+      41: invokestatic  #108                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      44: areturn
+
+  static java.nio.file.Path appendLines$default(java.nio.file.Path, java.lang.Iterable, java.nio.charset.Charset, int, java.lang.Object) throws java.io.IOException;
+    Code:
+       0: iload_3
+       1: iconst_2
+       2: iand
+       3: ifeq          10
+       6: getstatic     #54                 // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+       9: astore_2
+      10: aload_0
+      11: ldc           #14                 // String <this>
+      13: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      16: aload_1
+      17: ldc_w         #374                // String lines
+      20: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      23: aload_2
+      24: ldc           #22                 // String charset
+      26: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      29: aload_0
+      30: aload_1
+      31: aload_2
+      32: iconst_1
+      33: anewarray     #123                // class java/nio/file/OpenOption
+      36: astore        4
+      38: aload         4
+      40: iconst_0
+      41: getstatic     #129                // Field java/nio/file/StandardOpenOption.APPEND:Ljava/nio/file/StandardOpenOption;
+      44: aastore
+      45: aload         4
+      47: invokestatic  #376                // Method java/nio/file/Files.write:(Ljava/nio/file/Path;Ljava/lang/Iterable;Ljava/nio/charset/Charset;[Ljava/nio/file/OpenOption;)Ljava/nio/file/Path;
+      50: dup
+      51: ldc_w         #378                // String write(...)
+      54: invokestatic  #108                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      57: areturn
+
+  private static final java.nio.file.Path appendLines(java.nio.file.Path, kotlin.sequences.Sequence<? extends java.lang.CharSequence>, java.nio.charset.Charset) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #14                 // String <this>
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_1
+       7: ldc_w         #374                // String lines
+      10: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      13: aload_2
+      14: ldc           #22                 // String charset
+      16: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      19: aload_0
+      20: aload_1
+      21: invokestatic  #391                // Method kotlin/sequences/SequencesKt.asIterable:(Lkotlin/sequences/Sequence;)Ljava/lang/Iterable;
+      24: aload_2
+      25: iconst_1
+      26: anewarray     #123                // class java/nio/file/OpenOption
+      29: astore_3
+      30: aload_3
+      31: iconst_0
+      32: getstatic     #129                // Field java/nio/file/StandardOpenOption.APPEND:Ljava/nio/file/StandardOpenOption;
+      35: aastore
+      36: aload_3
+      37: invokestatic  #376                // Method java/nio/file/Files.write:(Ljava/nio/file/Path;Ljava/lang/Iterable;Ljava/nio/charset/Charset;[Ljava/nio/file/OpenOption;)Ljava/nio/file/Path;
+      40: dup
+      41: ldc_w         #378                // String write(...)
+      44: invokestatic  #108                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      47: areturn
+
+  static java.nio.file.Path appendLines$default(java.nio.file.Path, kotlin.sequences.Sequence, java.nio.charset.Charset, int, java.lang.Object) throws java.io.IOException;
+    Code:
+       0: iload_3
+       1: iconst_2
+       2: iand
+       3: ifeq          10
+       6: getstatic     #54                 // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+       9: astore_2
+      10: aload_0
+      11: ldc           #14                 // String <this>
+      13: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      16: aload_1
+      17: ldc_w         #374                // String lines
+      20: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      23: aload_2
+      24: ldc           #22                 // String charset
+      26: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      29: aload_0
+      30: aload_1
+      31: invokestatic  #391                // Method kotlin/sequences/SequencesKt.asIterable:(Lkotlin/sequences/Sequence;)Ljava/lang/Iterable;
+      34: aload_2
+      35: iconst_1
+      36: anewarray     #123                // class java/nio/file/OpenOption
+      39: astore        4
+      41: aload         4
+      43: iconst_0
+      44: getstatic     #129                // Field java/nio/file/StandardOpenOption.APPEND:Ljava/nio/file/StandardOpenOption;
+      47: aastore
+      48: aload         4
+      50: invokestatic  #376                // Method java/nio/file/Files.write:(Ljava/nio/file/Path;Ljava/lang/Iterable;Ljava/nio/charset/Charset;[Ljava/nio/file/OpenOption;)Ljava/nio/file/Path;
+      53: dup
+      54: ldc_w         #378                // String write(...)
+      57: invokestatic  #108                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+      60: areturn
+
+  public kotlin.io.path.PathsKt__PathReadWriteKt();
+    Code:
+       0: aload_0
+       1: invokespecial #405                // Method java/lang/Object."<init>":()V
+       4: return
+}

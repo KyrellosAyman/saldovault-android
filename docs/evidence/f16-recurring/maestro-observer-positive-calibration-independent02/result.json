@@ -1,0 +1,81 @@
+{
+  "scope": "Read-only existing18826 HTTPserver and5037 listener positive controls, filtered nativeTCP/.NET/provider comparison; no body dump/device/Java/listener/process mutations",
+  "queryExitCode": 0,
+  "wallSeconds": 6.4060000000026776,
+  "query": {
+    "utc": "2026-10-29T17:56:05.8350006Z",
+    "nativeDotNet": [],
+    "filteredNetstatListening": [],
+    "netstatExit": 0,
+    "providers": [
+      {
+        "kind": "cimPort",
+        "port": 18826,
+        "success": true,
+        "totalRows": 10,
+        "nativeOwnerLinkedRows": [],
+        "otherRowCount": 10,
+        "elapsedMs": 1057
+      },
+      {
+        "kind": "cimPortState",
+        "port": 18826,
+        "success": true,
+        "totalRows": 0,
+        "nativeOwnerLinkedRows": [],
+        "otherRowCount": 0,
+        "elapsedMs": 1162
+      },
+      {
+        "kind": "cmdletListen",
+        "port": 18826,
+        "success": true,
+        "totalRows": 1,
+        "nativeOwnerLinkedRows": [],
+        "otherRowCount": 1,
+        "elapsedMs": 1324
+      },
+      {
+        "kind": "cimPort",
+        "port": 5037,
+        "success": true,
+        "totalRows": 1,
+        "nativeOwnerLinkedRows": [],
+        "otherRowCount": 1,
+        "elapsedMs": 1094
+      },
+      {
+        "kind": "cimPortState",
+        "port": 5037,
+        "success": true,
+        "totalRows": 0,
+        "nativeOwnerLinkedRows": [],
+        "otherRowCount": 0,
+        "elapsedMs": 738
+      },
+      {
+        "kind": "cmdletListen",
+        "port": 5037,
+        "success": false,
+        "errorType": "Microsoft.PowerShell.Cmdletization.Cim.CimJobException",
+        "errorId": "CmdletizationQuery_NotFound,Get-NetTCPConnection",
+        "message": "No matching MSFT_NetTCPConnection objects found by CIM query for instances of the ROOT/StandardCimv2/MSFT_NetTCPConnection class on the  CIM server: SELECT * FROM MSFT_NetTCPConnection  WHERE ((LocalPort = 5037)) AND ((State = 2)). Verify query parameters and retry.",
+        "elapsedMs": 676
+      }
+    ],
+    "owners": []
+  },
+  "http": {
+    "url": "http://127.0.0.1:18826/features_progress.html",
+    "method": "HEAD",
+    "status": 200,
+    "headers": {
+      "Server": "SimpleHTTP/0.6 Python/3.11.0",
+      "Date": "Thu, 29 Oct 2026 17:56:05 GMT",
+      "Content-type": "text/html",
+      "Content-Length": "486705",
+      "Last-Modified": "Thu, 29 Oct 2026 17:41:23 GMT"
+    },
+    "utc": "2026-10-29T17:56:05.890606+00:00"
+  }
+}

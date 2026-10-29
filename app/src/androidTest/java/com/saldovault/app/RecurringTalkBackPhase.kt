@@ -86,6 +86,7 @@ class RecurringTalkBackPhase {
             check(depth<=16&&subtree.length()<128) { "Focused subtree exceeds the complete recording bound" }
             val bounds=android.graphics.Rect().also(current::getBoundsInScreen)
             val row=JSONObject().put("parent",parent).put("depth",depth).put("window",current.windowId)
+                .put("package",current.packageName?.toString()?:JSONObject.NULL).put("visible",current.isVisibleToUser).put("accessibilityFocused",current.isAccessibilityFocused)
                 .put("class",current.className).put("role",androidx.core.view.accessibility.AccessibilityNodeInfoCompat.wrap(current).roleDescription)
                 .put("bounds",bounds.flattenToString()).put("enabled",current.isEnabled).put("clickable",current.isClickable)
                 .put("editable",current.isEditable).put("checkable",current.isCheckable).put("checked",current.isChecked).put("selected",current.isSelected)
@@ -100,6 +101,29 @@ class RecurringTalkBackPhase {
         check(expected.all { it in content }) { "Focused subtree did not retain exact expected content: $expected" }
         return JSONObject(subtree.getJSONObject(0).toString()).put("native",node.toString()).put("focusedSubtree",subtree)
             .put("subtreeComplete",true).put("expectedContent",JSONArray(expected))
+    }
+    private fun switchObservation(label:String,checked:Boolean):JSONObject {
+        val node=requireNotNull(focus())
+        check(node.windowId==automation.rootInActiveWindow?.windowId&&node.isAccessibilityFocused&&node.isVisibleToUser&&
+            node.packageName?.toString()==context.packageName&&node.isEnabled&&node.isClickable&&node.isCheckable&&!node.isEditable&&node.isChecked==checked&&named(node,label))
+        val recorded=observation(node,listOf(label));val nodes=recorded.getJSONArray("focusedSubtree")
+        val root=nodes.getJSONObject(0)
+        check(node==focus()&&root.getBoolean("accessibilityFocused")&&root.getBoolean("checked")==checked)
+        val proxy=if(root.getString("class")=="android.widget.Switch")0 else {
+            check(root.getString("class")=="android.view.View")
+            val matches=(1 until nodes.length()).filter { nodes.getJSONObject(it).optString("role")=="Switch" }
+            check(matches.size==1) { "Switch requires exactly one native role proxy" }
+            matches.single().also { index->
+                val child=nodes.getJSONObject(index)
+                check(child.getInt("parent")==0&&child.getInt("depth")==1&&child.getInt("window")==root.getInt("window")&&
+                    child.getString("bounds")==root.getString("bounds")&&child.getString("package")==context.packageName&&
+                    child.getString("class")=="android.view.View"&&child.getBoolean("visible")&&child.getBoolean("enabled")&&
+                    !child.getBoolean("clickable")&&!child.getBoolean("checkable")&&!child.getBoolean("editable")&&!child.getBoolean("checked")&&
+                    (1 until nodes.length()).none { nodes.getJSONObject(it).getInt("parent")==index }) { "Invalid native switch role proxy" }
+            }
+        }
+        return recorded.put("switchProof",JSONObject().put("kind",if(proxy==0)"native-class" else "direct-role-proxy")
+            .put("proxyIndex",proxy).put("label",label).put("checked",checked))
     }
     private fun alt(key:Int,control:Boolean=false) {
         check(++sequence<=1600) { "Finite reader shortcut budget exhausted" }
@@ -116,10 +140,10 @@ class RecurringTalkBackPhase {
         alt(KeyEvent.KEYCODE_DPAD_LEFT,true)
         waitFor("Actual reader focus unavailable after first-item shortcut") { focus()!=null }
     }
-    private fun walk(goal:String,predicate:(AccessibilityNodeInfo)->Boolean):AccessibilityNodeInfo {
+    private fun walk(goal:String,startBackwards:Boolean=false,predicate:(AccessibilityNodeInfo)->Boolean):AccessibilityNodeInfo {
         val end=SystemClock.uptimeMillis()+180000
         val seen=mutableSetOf<String>()
-        var backwards=false
+        var backwards=startBackwards
         repeat(90) {
             val current=focus()
             if(current!=null&&predicate(current))return current.also { check(it.isVisibleToUser&&it.isEnabled) }
@@ -278,6 +302,7 @@ class RecurringTalkBackPhase {
                 val ar=language=="ar";fun tr(en:String,arabic:String)=if(ar)arabic else en
                 val row=JSONObject().put("language",language).put("theme",theme).put("fontScale",context.resources.configuration.fontScale)
                 val observed=JSONArray();row.put("observations",observed);results.put(row)
+                val routes=JSONArray();row.put("navigationRoutes",routes)
                 runBlocking { repo.setting("language",language);repo.setting("theme",theme) }
                 host.recreate()
                 waitFor("Reader appearance did not settle") {
@@ -315,9 +340,11 @@ class RecurringTalkBackPhase {
                 check(contains(focus(),"Reader bank evidence")||focus()?.stateDescription?.contains("Reader bank evidence")==true)
                 first()
                 val separate=tr("This was a separate payment","هذه معاملة أخرى مستقلة")
-                val separateNode=walk(separate) { it.isCheckable&&named(it,separate) };check(!separateNode.isChecked&&separateNode.className?.toString()=="android.widget.Switch")
+                walk(separate) { it.isCheckable&&named(it,separate) };observed.put(switchObservation(separate,false))
                 alt(KeyEvent.KEYCODE_ENTER);waitFor("Separate payment switch did not enable") { focus()?.let { named(it,separate)&&it.isChecked }==true }
+                observed.put(switchObservation(separate,true))
                 alt(KeyEvent.KEYCODE_ENTER);waitFor("Separate payment switch did not disable") { focus()?.let { named(it,separate)&&!it.isChecked }==true }
+                observed.put(switchObservation(separate,false))
                 first();click(tr("Cancel","إلغاء"));returned(parentWindow,record)
                 row.put("paymentFieldsRead",true).put("bankMatchRead",true).put("separatePaymentToggled",true).put("paymentCancelFocusReturned",true)
 
@@ -332,25 +359,40 @@ class RecurringTalkBackPhase {
                 observed.put(observation(requireNotNull(focus()),listOf(advanced,tr("Expanded","موسع"))))
                 val timeLabel=tr("Time · HH:mm · ","الوقت · ساعة:دقيقة · ")+timeZoneLabel(ZoneId.of("Asia/Tokyo"),ar)
                 observed.put(observation(walk("original zone time field") { it.isEditable&&contains(it,timeLabel) },listOf(timeLabel,"09:15")))
-                first();action(advanced);alt(KeyEvent.KEYCODE_ENTER)
+                val collapseStart=requireNotNull(focus())
+                check(collapseStart.windowId==automation.rootInActiveWindow?.windowId&&collapseStart.isVisibleToUser&&collapseStart.isEnabled&&collapseStart.isEditable&&contains(collapseStart,timeLabel))
+                val collapseRoute=JSONObject().put("goal",advanced).put("direction","backward").put("startSequence",sequence)
+                    .put("before",observation(collapseStart,listOf(timeLabel,"09:15"))).put("completed",false);routes.put(collapseRoute)
+                val collapse=walk(advanced,startBackwards=true) { it.isClickable&&named(it,advanced) }
+                check(collapse==focus()&&collapse.windowId==collapseStart.windowId&&collapse.stateDescription?.toString()==tr("Expanded","موسع"))
+                collapseRoute.put("after",observation(collapse,listOf(advanced,tr("Expanded","موسع")))).put("endSequence",sequence).put("completed",true)
+                alt(KeyEvent.KEYCODE_ENTER)
                 waitFor("Advanced disclosure did not collapse") { focus()?.let { named(it,advanced)&&it.stateDescription?.toString()==tr("Collapsed","مطوي") }==true }
                 for(day in listOf(DayOfWeek.MONDAY,DayOfWeek.WEDNESDAY)) {
                     val dayLabel=day.getDisplayName(TextStyle.FULL,if(ar)Locale("ar")else Locale.ENGLISH)
-                    val selected=walk(dayLabel) { it.isCheckable&&named(it,dayLabel) };check(selected.isChecked&&selected.className?.toString()=="android.widget.Switch")
-                    observed.put(observation(selected,listOf(dayLabel)))
+                    walk(dayLabel) { it.isCheckable&&named(it,dayLabel) };observed.put(switchObservation(dayLabel,true))
                 }
                 first();click(tr("Cancel","إلغاء"));returned(parentWindow,tr("Edit schedule","تعديل الجدول"))
                 row.put("originalZoneRead",true).put("advancedExpandedAndCollapsed",true).put("selectedWeekdayRolesRead",true).put("editCancelFocusReturned",true)
 
-                first();val pause=tr("Prepare future occurrences","تجهيز الاستحقاقات القادمة")
-                val toggle=walk(pause) { it.isCheckable&&named(it,pause) };check(toggle.isChecked&&toggle.className?.toString()=="android.widget.Switch")
+                val pause=tr("Prepare future occurrences","تجهيز الاستحقاقات القادمة")
+                val pauseStart=requireNotNull(focus())
+                check(pauseStart.windowId==parentWindow&&pauseStart.isVisibleToUser&&pauseStart.isEnabled&&pauseStart.isClickable&&named(pauseStart,tr("Edit schedule","تعديل الجدول")))
+                val pauseRoute=JSONObject().put("goal",pause).put("direction","backward").put("startSequence",sequence)
+                    .put("before",observation(pauseStart,listOf(tr("Edit schedule","تعديل الجدول")))).put("completed",false);routes.put(pauseRoute)
+                val pauseTarget=walk(pause,startBackwards=true) { it.isCheckable&&named(it,pause) }
+                check(pauseTarget==focus()&&pauseTarget.windowId==pauseStart.windowId)
+                val pauseObservation=switchObservation(pause,true);observed.put(pauseObservation)
+                pauseRoute.put("after",pauseObservation).put("endSequence",sequence).put("completed",true)
                 val latest=runBlocking { requireNotNull(repo.dao.document(rule)).let { it.copy(payload=JSONObject(it.payload).put("readerLatestMarker","$runId:$language:$theme").toString()) }.also { repo.dao.document(it) } }
                 alt(KeyEvent.KEYCODE_ENTER)
                 waitFor("Pause did not persist latest schedule") { runBlocking { repo.dao.document(rule)?.let { JSONObject(it.payload).toString()==JSONObject(latest.payload).put("active",false).toString() }==true } }
                 waitFor("Pause state not exposed to reader") { focus()?.let { named(it,pause)&&!it.isChecked }==true }
+                observed.put(switchObservation(pause,false))
                 alt(KeyEvent.KEYCODE_ENTER)
                 waitFor("Resume did not preserve latest schedule") { runBlocking { repo.dao.document(rule)?.payload==JSONObject(latest.payload).put("active",true).toString() } }
                 waitFor("Resume state not exposed to reader") { focus()?.let { named(it,pause)&&it.isChecked }==true }
+                observed.put(switchObservation(pause,true))
                 row.put("pauseResumePreservedLatestDocument",true)
 
                 val correct=tr("Correct this payment","تصحيح هذا السداد")

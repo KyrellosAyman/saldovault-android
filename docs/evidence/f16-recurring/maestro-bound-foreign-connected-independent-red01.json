@@ -1,0 +1,63 @@
+{
+  "scope": "Pure host-only RED, no Java/socket/query/device calls",
+  "utc": "2026-10-29T18:10:45.425237+00:00",
+  "frozenCandidateSha256": "3b2e5de6971301e1b7ce96b46d4e8407070344ff2704d33721f25abb5edb5743",
+  "frozenPreparationCandidateSha256": "3b2e5de6971301e1b7ce96b46d4e8407070344ff2704d33721f25abb5edb5743",
+  "finding": "Positive foreign PID local7001 connected rows bypass exclusivity ownership validation before continue",
+  "controls": [
+    {
+      "snapshot": {
+        "java": [
+          {
+            "pid": 101,
+            "commandSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "executable": "java.exe",
+            "created": "owned"
+          }
+        ],
+        "boundEndpoints": [
+          {
+            "pid": 101,
+            "port": 7001,
+            "address": "127.0.0.1",
+            "remotePort": 0,
+            "remoteAddress": "0.0.0.0",
+            "observedState": 0
+          },
+          {
+            "pid": 202,
+            "port": 7001,
+            "address": "127.0.0.1",
+            "remotePort": 49000,
+            "remoteAddress": "127.0.0.1",
+            "observedState": 0
+          }
+        ]
+      },
+      "owner": 101,
+      "actualReturn": true,
+      "requiredRefusal": true
+    },
+    {
+      "snapshot": {
+        "java": [],
+        "boundEndpoints": [
+          {
+            "pid": 202,
+            "port": 7001,
+            "address": "127.0.0.1",
+            "remotePort": 49000,
+            "remoteAddress": "127.0.0.1",
+            "observedState": 0
+          }
+        ]
+      },
+      "owner": null,
+      "actualReturn": false,
+      "requiredRefusal": true
+    }
+  ],
+  "canonical6fbUnchangedSha256": "6fb1d03e2e02059deb3874c363728a9852cdb867e29877b0a144554f7c1b1010",
+  "sourceWrites": false,
+  "liveSocketOrQueryOrDeviceCalls": false
+}
