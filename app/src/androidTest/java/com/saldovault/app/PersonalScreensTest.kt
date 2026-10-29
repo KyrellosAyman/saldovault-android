@@ -168,6 +168,13 @@ class PersonalScreensTest {
         }
         println("Budget graph loaded in ${android.os.SystemClock.elapsedRealtime()-graphStarted}ms on this test target")
         ui.onNode(hasVisibleText("Over budget by 250 EGP") and hasAnyAncestor(isDialog())).performScrollTo().assertIsDisplayed();ui.onNodeWithText("Cumulative spending").performScrollTo().assertIsDisplayed()
+        runBlocking {
+            val snapshot=repo.snapshot();val original=snapshot.entries.single { it.idempotencyKey=="budget-dinner:$suffix" }
+            assertEquals(-2500L,original.postings.single { it.accountId==account }.signedMinor)
+            val saved=snapshot.fxSnapshots().single { it.id==original.fxSnapshotId }
+            assertEquals(java.math.BigDecimal.ONE,saved.perUsd.getValue(Currency.EUR))
+            assertEquals(java.math.BigDecimal("50"),saved.perUsd.getValue(Currency.EGP))
+        }
     }
 
 }

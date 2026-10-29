@@ -1,0 +1,53 @@
+INSTRUMENTATION_STATUS: class=com.saldovault.app.PersonalScreensTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.saldovault.app.PersonalScreensTest:
+INSTRUMENTATION_STATUS: test=budgetGraphUsesScopedHistoricalEuroSpendingAndShowsOverspend
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.saldovault.app.PersonalScreensTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Budget graph did not show1250EGP. Dialog text=[Budget 2ae54f9c, Month2026-10, Month, 2026-10, ⌄, Done]; clockBefore=27520; afterClock=[Budget 2ae54f9c, Month2026-10, Month, 2026-10, ⌄, Done]; journals=28; scopedTotal=ReportTotal(amount=Money(minor=125000, currency=EGP), complete=true); queryMs=1; fixture=JournalEntry(id=169da081-19e3-4899-ae8d-d95f1b2b1f8d, idempotencyKey=budget-dinner:2ae54f9c, kind=EXPENSE, occurredAt=2026-10-28T22:20:33.246Z, note=Budget dinner, postings=[Posting(accountId=budget-euro:2ae54f9c, signedMinor=-2500, currency=EUR, categoryId=null), Posting(accountId=food:EUR, signedMinor=2500, currency=EUR, categoryId=food:EUR)], fxSnapshotId=budget-rate:2ae54f9c, evidenceId=null, reversesId=null)
+	at com.saldovault.app.PersonalScreensTest.budgetGraphUsesScopedHistoricalEuroSpendingAndShowsOverspend(PersonalScreensTest.kt:167)
+	... 67 trimmed
+Caused by: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 30000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:755)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:362)
+	at com.saldovault.app.PersonalScreensTest.budgetGraphUsesScopedHistoricalEuroSpendingAndShowsOverspend(PersonalScreensTest.kt:153)
+	... 68 more
+
+INSTRUMENTATION_STATUS: stream=
+Error in budgetGraphUsesScopedHistoricalEuroSpendingAndShowsOverspend(com.saldovault.app.PersonalScreensTest):
+java.lang.AssertionError: Budget graph did not show1250EGP. Dialog text=[Budget 2ae54f9c, Month2026-10, Month, 2026-10, ⌄, Done]; clockBefore=27520; afterClock=[Budget 2ae54f9c, Month2026-10, Month, 2026-10, ⌄, Done]; journals=28; scopedTotal=ReportTotal(amount=Money(minor=125000, currency=EGP), complete=true); queryMs=1; fixture=JournalEntry(id=169da081-19e3-4899-ae8d-d95f1b2b1f8d, idempotencyKey=budget-dinner:2ae54f9c, kind=EXPENSE, occurredAt=2026-10-28T22:20:33.246Z, note=Budget dinner, postings=[Posting(accountId=budget-euro:2ae54f9c, signedMinor=-2500, currency=EUR, categoryId=null), Posting(accountId=food:EUR, signedMinor=2500, currency=EUR, categoryId=food:EUR)], fxSnapshotId=budget-rate:2ae54f9c, evidenceId=null, reversesId=null)
+	at com.saldovault.app.PersonalScreensTest.budgetGraphUsesScopedHistoricalEuroSpendingAndShowsOverspend(PersonalScreensTest.kt:167)
+	... 67 trimmed
+Caused by: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 30000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:755)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:362)
+	at com.saldovault.app.PersonalScreensTest.budgetGraphUsesScopedHistoricalEuroSpendingAndShowsOverspend(PersonalScreensTest.kt:153)
+	... 68 more
+
+INSTRUMENTATION_STATUS: test=budgetGraphUsesScopedHistoricalEuroSpendingAndShowsOverspend
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 34.255
+There was 1 failure:
+1) budgetGraphUsesScopedHistoricalEuroSpendingAndShowsOverspend(com.saldovault.app.PersonalScreensTest)
+java.lang.AssertionError: Budget graph did not show1250EGP. Dialog text=[Budget 2ae54f9c, Month2026-10, Month, 2026-10, ⌄, Done]; clockBefore=27520; afterClock=[Budget 2ae54f9c, Month2026-10, Month, 2026-10, ⌄, Done]; journals=28; scopedTotal=ReportTotal(amount=Money(minor=125000, currency=EGP), complete=true); queryMs=1; fixture=JournalEntry(id=169da081-19e3-4899-ae8d-d95f1b2b1f8d, idempotencyKey=budget-dinner:2ae54f9c, kind=EXPENSE, occurredAt=2026-10-28T22:20:33.246Z, note=Budget dinner, postings=[Posting(accountId=budget-euro:2ae54f9c, signedMinor=-2500, currency=EUR, categoryId=null), Posting(accountId=food:EUR, signedMinor=2500, currency=EUR, categoryId=food:EUR)], fxSnapshotId=budget-rate:2ae54f9c, evidenceId=null, reversesId=null)
+	at com.saldovault.app.PersonalScreensTest.budgetGraphUsesScopedHistoricalEuroSpendingAndShowsOverspend(PersonalScreensTest.kt:167)
+	... 67 trimmed
+Caused by: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 30000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:755)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:362)
+	at com.saldovault.app.PersonalScreensTest.budgetGraphUsesScopedHistoricalEuroSpendingAndShowsOverspend(PersonalScreensTest.kt:153)
+	... 68 more
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

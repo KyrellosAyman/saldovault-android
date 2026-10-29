@@ -50,10 +50,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-28T17:43:08.198123+00:00",
+  "updatedAt": "2026-10-29T01:28:28+03:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "F03 accessibility, themes and typography complete in declared scope; UX-01 restored as prior main selection",
-  "currentTicket": "UX-01",
+  "working": "F17 budgets: loading correction verified on clean06; BUD-01 persistence and rollover verification active",
+  "currentTicket": "BUD-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
     "F03 complete in declared emulator scope: all five tickets verified. Current native2437/7 (60 compact200 views,180 landscape real-IME records), four-mode enlarged actual More232/Rates245,226 fresh JVM,lint0errors21warnings and both-ABI unsigned consumer packaging pass. Exact full wallet/device restored. Earlier all-body/nested/font evidence retains its actual build scope; physical/acoustic/signing/minified runtime and independent release gates stay open. UX-01 returns to the prior main selection.",
@@ -945,7 +945,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-01",
           "title": "Audit every page and dialog in the native APK",
-          "status": "active",
+          "status": "review",
           "accept": [
             "Capture English/Arabic, dark/light and normal/enlarged fonts for every page and dialog, including selected, disabled, empty, loading and error states.",
             "Fix clipping, excessive spacing, duplicate headings and contrast problems without shrinking text or disabling font scaling."
@@ -3272,36 +3272,50 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "QA-04C7-B1",
           "title": "Diagnose the intermittent budget-loading failure",
-          "status": "finding",
+          "status": "verified",
           "accept": [
             "Own a current failure and establish its cause before changing code; keep the existing 30s amount assertion.",
             "The fixture must show1250EGP spending and250EGP overspend, with the original25EUR entry and50 historical rate preserved."
           ],
-          "note": "Current20 normal03 is71/72 with a30s loading failure and correct independent125000minor EGP total. Diagnostic-only build passes72/72 plus three5/5; native original-fixture Maestro1/1 shows1250/250EGP and graph. Cause remains unexplained; probes removed without a production budget change. Current22 f9524ac context72/72 in183.758s also passes the unchanged30second budget1250/250EGP/graph assertions. No budget source change, cause or correction; original finding remains open.",
+          "note": "Current20 normal03 is71/72 with a30s loading failure and correct independent125000minor EGP total. Diagnostic-only build passes72/72 plus three5/5; native original-fixture Maestro1/1 shows1250/250EGP and graph. Cause remains unexplained; probes removed without a production budget change. Current22 f9524ac context72/72 in183.758s also passes the unchanged30second budget1250/250EGP/graph assertions. No budget source change, cause or correction; original finding remains open. Current F17 investigation begins on isolated a8f74bb2 with unchanged 30-second money oracle; see docs/F17_BUDGETS.md. F17 diagnostic02 now reproduces the unchanged30s failure: history/daily calculation and assignment finish in15ms, loading composition applies and no ready render follows. Independent125000minor EGP, original25EUR and immutable50 rate remain. Owner-read placement experiment is pending; no confirmed framework defect. Owner-read placement fixes the reproduced publication/observation failure. Diagnostic05 passes3/3 with ready render; clean06 passes3/3 with all probes removed. Framework internal mechanism remains inferred. Eight before-design modes load exact money and graph; see current loading note.",
           "evidence": [
             "docs/QA04_BUDGET_LOADING.md",
             "docs/evidence/qa08r1-category/context-01.json",
-            "docs/evidence/qa08r1-category/selection-01.json"
+            "docs/evidence/qa08r1-category/selection-01.json",
+            "docs/F17_BUDGETS.md",
+            "docs/evidence/f17-budgets/clean-hoist-06-apks.json",
+            "docs/evidence/f17-budgets/loading-clean-01-summary.json",
+            "docs/evidence/f17-budgets/loading-clean-02-summary.json",
+            "docs/evidence/f17-budgets/loading-clean-03-summary.json"
           ],
           "steps": [
             {
               "id": "QA-04C7-B1.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Reproduce the unchanged 30-second budget oracle and retain the loading failure",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/f17-budgets/loading-diagnostic-01.log",
+                "docs/evidence/f17-budgets/loading-diagnostic-01-producer.txt",
+                "docs/QA04_BUDGET_LOADING.md",
+                "docs/evidence/f17-budgets/loading-clean-03-summary.json"
+              ]
             },
             {
               "id": "QA-04C7-B1.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Trace the actual blocking cause; assert 1250 EGP spending, 250 EGP overspend and original 25 EUR at historical rate 50",
-              "evidence": []
+              "evidence": [
+                "docs/QA04_BUDGET_LOADING.md",
+                "docs/evidence/f17-budgets/loading-clean-03-summary.json"
+              ]
             }
-          ]
+          ],
+          "scope": "Development25 clean06 / API36 x86_64 synthetic emulator; three original30s repeats after diagnostic red and three traced green repeats; original25EUR at50 preserved"
         },
         {
           "id": "BUD-01",
           "title": "Verify scope, dated target changes and rollover",
-          "status": "review",
+          "status": "active",
           "accept": [
             "Account/category/month scopes and reset/unused rollover preserve previous months.",
             "Refunds, missing historical rates, zero/negative totals and archive remain exact and visibly qualified."
@@ -3309,7 +3323,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "BUD-01.1",
-              "status": "queued",
+              "status": "active",
               "check": "Create category/account/month budgets and change a target effective next period",
               "evidence": []
             },

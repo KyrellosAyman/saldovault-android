@@ -38,9 +38,10 @@ import java.time.*
             history to daily
         }
     }
+    // Observe completion in the dialog owner so its content receives the new result.
+    val result=data
     AlertDialog(modifier=Modifier.semantics { paneTitle="" },onDismissRequest=close,title={DialogHeading(j.getString("name"))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Choice(tr("Month","الشهر"),selected,months.asReversed().map { it.toString() to it.toString() }){selected=it}
-        val result=data
         if(result==null)LinearProgressIndicator(Modifier.fillMaxWidth())else {
             val (history,daily)=result;val period=history.first { it.month==month }
             Text(tr("Monthly target: ","الهدف الشهري: ")+money(period.target,currency));Text(tr("Unused funds carried: ","المتبقي المرحل: ")+money(period.carried,currency));Text(tr("Budget allowance: ","المتاح للميزانية: ")+money(period.available,currency))
