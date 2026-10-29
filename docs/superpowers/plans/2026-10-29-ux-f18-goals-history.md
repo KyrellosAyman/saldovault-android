@@ -85,7 +85,12 @@ isolated native capacity case retain their unchanged domain-source scopes.
 
 - [x] Obtain independent source, native/pixel and reader reviews of the final bound inputs.
 - [x] Update only UX-F18 and the selected-ticket handoff in `features_progress.html`, with an archived preimage, validated candidate, atomic replacement and readback. Keep historical functional tickets and external gates unchanged.
-- [ ] Update release/design evidence, verify all staged raw bytes and the configured Git identity, then commit. Keep the progress page open. The root PR, main merge/push and owned-resource cleanup follow all actionable requested work.
+- [x] Update release/design evidence, verify all staged raw bytes and the configured Git identity, then commit. Keep the progress page open. The root PR, main merge/push and owned-resource cleanup follow all actionable requested work.
+
+Commit `5a69c242eacda00d1e6c790223b12b0b2cf507a3` records this F18
+checkpoint under the verified user identity. Staged-byte audit28 covers all
+3,048 feature files before its own receipt, including 3,037 byte-exact native
+evidence files. The dashboard now selects UX-F17 for incoming-main integration.
 
 ## Limits that remain explicit
 
