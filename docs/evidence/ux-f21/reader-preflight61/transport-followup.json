@@ -1,0 +1,74 @@
+{
+  "original": "Secure setting read returned nonzero before any service write or reader invocation.",
+  "readbacks": [
+    {
+      "command": [
+        "shell",
+        "getprop",
+        "ro.boot.qemu.avd_name"
+      ],
+      "exit": 0,
+      "stdout": "SaldoVault_UXF20_Reports_API36\r\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "shell",
+        "getprop",
+        "sys.boot_completed"
+      ],
+      "exit": 0,
+      "stdout": "1\r\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "shell",
+        "settings",
+        "get",
+        "secure",
+        "enabled_accessibility_services"
+      ],
+      "exit": 0,
+      "stdout": "null\r\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "shell",
+        "settings",
+        "get",
+        "secure",
+        "accessibility_enabled"
+      ],
+      "exit": 0,
+      "stdout": "0\r\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "shell",
+        "settings",
+        "get",
+        "secure",
+        "touch_exploration_enabled"
+      ],
+      "exit": 0,
+      "stdout": "0\r\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "shell",
+        "run-as",
+        "com.saldovault.app",
+        "ls",
+        "-1",
+        "no_backup"
+      ],
+      "exit": 0,
+      "stdout": "androidx.work.workdb\r\nandroidx.work.workdb-shm\r\nandroidx.work.workdb-wal\r\ndatabase-key.v1\r\nvoice\r\n",
+      "stderr": ""
+    }
+  ]
+}

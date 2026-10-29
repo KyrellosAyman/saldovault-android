@@ -261,14 +261,95 @@ class BackupControlsTest {
                 ui.onNodeWithText(secret).performScrollTo().performTextInput("Synthetic recovery 2026");ui.onNodeWithText(secret).performImeAction()
                 waitForKeyboard(false)
                 ui.onNodeWithText(error).assertDoesNotExist()
-                val button=ui.onNodeWithText(restart).performScrollTo().assertIsDisplayed()
+                val button=ui.onNodeWithTag("backup-restart").performScrollTo().assertIsDisplayed()
                 assertTrue(button.fetchSemanticsNode().touchBoundsInRoot.height+0.5f>=48*context.resources.displayMetrics.density)
                 capture("${if(ar)"ar"else"en"}-$theme-review")
                 button.performTouchInput { click() }
                 ui.onNodeWithText(if(ar)"بدء نسخة جديدة؟"else"Start a new backup?").assertIsDisplayed()
                 capture("${if(ar)"ar"else"en"}-$theme-confirm")
+                val warning=if(ar)"استبدل النسخة غير المكتملة على الهاتف ببياناتك الحالية دون تغيير سجلك. بعد التحقق من النسخة الجديدة تُحفظ أحدث ثلاث نسخ على Drive."else"Replace the unfinished copy on this phone with your current records. Your ledger stays unchanged. A verified new backup keeps the newest three Drive copies."
+                val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                ui.onNodeWithText(warning).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult){it(layouts)}
+                val layout=layouts.single()
+                val observation=org.json.JSONObject().put("fullWarning",warning).put("width",layout.size.width).put("height",layout.size.height).put("paragraphHeight",layout.multiParagraph.height).put("overflow",layout.hasVisualOverflow).put("lastLineBottom",layout.getLineBottom(layout.lineCount-1))
+                val report=java.io.File(context.filesDir,"qa09-pending/$suffix-${context.resources.configuration.fontScale}-${if(ar)"ar"else"en"}-$theme-layout.json")
+                report.writeText(observation.toString(2))
+                assertFalse("Restart warning is clipped",layout.hasVisualOverflow)
+                fun actionBounds(text:String):androidx.compose.ui.geometry.Rect {
+                    val node=ui.onNodeWithText(text).assertIsDisplayed().assertIsEnabled().fetchSemanticsNode()
+                    val pos=node.positionOnScreen;val metrics=context.resources.displayMetrics
+                    assertTrue(node.touchBoundsInRoot.height+0.5f>=48*metrics.density&&node.touchBoundsInRoot.width+0.5f>=48*metrics.density)
+                    assertTrue(node.boundsInRoot.height+0.5f>=node.size.height&&node.boundsInRoot.width+0.5f>=node.size.width)
+                    assertTrue(pos.x>=0&&pos.y>=0&&pos.x+node.size.width<=metrics.widthPixels+0.5f&&pos.y+node.size.height<=metrics.heightPixels+0.5f)
+                    return node.touchBoundsInRoot
+                }
+                val cancelLabel=if(ar)"إلغاء"else"Cancel"
+                val confirmLabel=if(ar)"بدء نسخة جديدة الآن"else"Start new backup"
+                val cancelBounds=actionBounds(cancelLabel);val confirmBounds=actionBounds(confirmLabel)
+                val overlap=cancelBounds.intersect(confirmBounds)
+                assertTrue("Restart actions overlap",overlap.width<=0||overlap.height<=0)
+                val body=ui.onNode(hasScrollAction() and hasAnyDescendant(hasText(warning)))
+                val range=body.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange]
+                var gestures=0
+                while(range.value()+0.5f<range.maxValue()&&gestures<6) {
+                    body.performTouchInput { swipeUp() };ui.waitForIdle();gestures++
+                }
+                assertTrue("Warning end not reachable by touch",range.value()+0.5f>=range.maxValue())
+                if(gestures>0)capture("${if(ar)"ar"else"en"}-$theme-warning-end")
+                val warningNode=ui.onNodeWithText(warning).fetchSemanticsNode();val viewport=body.fetchSemanticsNode()
+                assertTrue("Warning last line remains below its viewport",warningNode.positionOnScreen.y+layout.getLineBottom(layout.lineCount-1)<=viewport.positionOnScreen.y+viewport.size.height+0.5f)
+                actionBounds(cancelLabel);actionBounds(confirmLabel)
+                report.writeText(observation.put("scrollGestures",gestures).put("scrollValue",range.value()).put("scrollMax",range.maxValue()).put("scrolled",gestures>0).put("lastLineReachable",true).put("actionsFullyVisibleAndDisjoint",true).toString(2))
                 ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performTouchInput { click() }
                 assertEquals(copy,model.pendingBackup.value);assertFalse(model.busy.value)
+                val instrumentation=InstrumentationRegistry.getInstrumentation();val automation=instrumentation.uiAutomation
+                automation.serviceInfo=automation.serviceInfo.apply { flags=flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
+                fun focusedWindow(title:String):Boolean {
+                    if(android.os.Build.VERSION.SDK_INT>=34)automation.clearCache()
+                    val root=automation.rootInActiveWindow?:return false
+                    val window=root.window?:return false
+                    return root.packageName?.toString()==context.packageName&&window.isActive&&window.isFocused&&window.title?.toString()==title
+                }
+                fun focusedAction(name:String):Boolean {
+                    if(android.os.Build.VERSION.SDK_INT>=34)automation.clearCache()
+                    val focused=automation.rootInActiveWindow?.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT)?:return false
+                    fun named(node:android.view.accessibility.AccessibilityNodeInfo):Boolean = node.text?.toString()==name||node.contentDescription?.toString()==name||(0 until node.childCount).any { node.getChild(it)?.let(::named)==true }
+                    return focused.packageName?.toString()==context.packageName&&focused.isVisibleToUser&&focused.isClickable&&focused.isEnabled&&named(focused)
+                }
+                val dialogTitle=if(ar)"بدء نسخة جديدة؟"else"Start a new backup?"
+                try {
+                    ui.waitUntil(10000){focusedWindow(if(ar)"النسخ والاستعادة"else"Backup & restore")}
+                    button.performScrollTo().performTouchInput { click() }
+                    ui.waitUntil(10000){focusedWindow(dialogTitle)}
+                    repeat(16) { if(!focusedAction(cancelLabel)){instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_TAB);ui.waitForIdle()} }
+                    assertTrue("Native Tab did not focus restart Cancel",focusedAction(cancelLabel))
+                }catch(failure:Throwable) {
+                    runCatching {
+                    val focus=automation.rootInActiveWindow?.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT)
+                    java.io.File(context.filesDir,"qa09-pending/$suffix-${context.resources.configuration.fontScale}-${if(ar)"ar"else"en"}-$theme-tab-keyboard-focus.json").writeText(org.json.JSONObject().put("expected",cancelLabel).put("expectedWindow",dialogTitle).put("automationFlags",automation.serviceInfo.flags).put("failure",failure.toString()).put("focus",focus?.toString()).put("window",automation.rootInActiveWindow?.window?.toString()).toString(2))
+                    automation.takeScreenshot()?.let { bitmap->try { java.io.File(context.filesDir,"qa09-pending/$suffix-${context.resources.configuration.fontScale}-${if(ar)"ar"else"en"}-$theme-tab-failure.png").outputStream().use { check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)) } }finally { bitmap.recycle() } }
+                    }.exceptionOrNull()?.let(failure::addSuppressed)
+                    throw failure
+                }
+                instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_ENTER)
+                ui.waitUntil(10000){ui.onAllNodesWithText(if(ar)"بدء نسخة جديدة؟"else"Start a new backup?").fetchSemanticsNodes().isEmpty()}
+                assertEquals(copy,model.pendingBackup.value);assertFalse(model.busy.value)
+                // The Activity window can regain focus after the dialog semantics disappear.
+                try { ui.waitUntil(10000){focusedAction(restart)} }finally {
+                capture("${if(ar)"ar"else"en"}-$theme-keyboard-return")
+                if(android.os.Build.VERSION.SDK_INT>=34)automation.clearCache()
+                val nativeFocus=automation.rootInActiveWindow?.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT)
+                java.io.File(context.filesDir,"qa09-pending/$suffix-${context.resources.configuration.fontScale}-${if(ar)"ar"else"en"}-$theme-keyboard-focus.json").writeText(org.json.JSONObject().put("expected",restart).put("focusedNode",nativeFocus?.toString()).put("focusedParent",nativeFocus?.parent?.toString()).toString(2))
+                android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("dumpsys activity top")).use { input->java.io.File(context.filesDir,"qa09-pending/$suffix-${context.resources.configuration.fontScale}-${if(ar)"ar"else"en"}-$theme-keyboard-native.txt").writeBytes(input.readBytes()) }
+                }
+                waitForKeyboard(false)
+                assertTrue("Native keyboard cancellation lost the restart opener",focusedAction(restart))
+                val backupNow=if(ar)"نسخ الآن"else"Back up now"
+                instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_TAB)
+                ui.waitUntil(10000){focusedAction(backupNow)}
+                actionBounds(backupNow)
+                capture("${if(ar)"ar"else"en"}-$theme-keyboard-next")
+                report.writeText(observation.put("ordinaryKeyboardCancelVerified",true).put("ordinaryKeyboardOpenerRestored",true).put("ordinaryKeyboardNextBackupActionVerified",true).toString(2))
                 scenario.onActivity { model.reviewBackup(copy.copy(damaged=true)) }
                 ui.onNodeWithText(resume).performScrollTo().assertIsNotEnabled()
                 scenario.onActivity { model.reviewBackup(copy) }
@@ -300,6 +381,8 @@ class BackupControlsTest {
         val suffix=java.util.UUID.randomUUID().toString().take(8)
         val context=InstrumentationRegistry.getInstrumentation().targetContext
         val before=runBlocking { repo.snapshot().entries }
+        val verifiedAt="2026-10-23T10:30:00Z"
+        runBlocking { repo.setting("backupLastSuccess",verifiedAt) }
         fun capture(name:String) {
             ui.waitForIdle()
             val automatic=ui.mainClock.autoAdvance
@@ -322,6 +405,7 @@ class BackupControlsTest {
                 runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",theme) }
                 ui.waitUntil(30000){model.state.value?.setting("language","en")== (if(ar)"ar"else"en")&&model.state.value?.setting("theme","dark")==theme}
                 ui.waitForIdle()
+                ui.onNodeWithText((if(ar)"آخر نسخة: "else"Last backup: ")+displayDateTime(java.time.Instant.parse(verifiedAt),requireNotNull(model.state.value).homeZone(),ar)).assertExists()
                 scenario.onActivity { model.startBackup {
                     entered.complete(Unit)
                     try { check(gate.await(60,java.util.concurrent.TimeUnit.SECONDS));currentCoroutineContext().ensureActive() }finally { done.complete(Unit) }
@@ -338,6 +422,40 @@ class BackupControlsTest {
                 gate.countDown()
                 ui.waitUntil(10000){done.isCompleted&&!model.busy.value&&model.backupRun.value==BackupRun.IDLE}
                 ui.onNodeWithText(label).assertDoesNotExist()
+                capture("${if(ar)"ar"else"en"}-$theme-stopped")
+                val stoppedLabel=if(ar)"توقف النسخ."else"Backup stopped."
+                val firstDisplayed=ui.onNodeWithText(stoppedLabel).isDisplayed()
+                val began=android.os.SystemClock.uptimeMillis();var stableAt=began
+                var priorBounds:androidx.compose.ui.geometry.Rect?=null
+                var fullyVisible=false;var lastGeometry=""
+                try { ui.waitUntil(10000) {
+                    val node=ui.onAllNodesWithText(stoppedLabel).fetchSemanticsNodes().singleOrNull()
+                    val bounds=node?.boundsInRoot;val now=android.os.SystemClock.uptimeMillis()
+                    val valid=node!=null&&node.size.height>0&&bounds!!.height+0.5f>=node.size.height&&bounds.width+0.5f>=node.size.width
+                    if(bounds!=priorBounds||!valid){stableAt=now;priorBounds=bounds}
+                    lastGeometry="position=${node?.positionOnScreen};clipped=$bounds;size=${node?.size}"
+                    fullyVisible=valid&&now-stableAt>=100
+                    fullyVisible
+                } }finally {
+                    val automation=InstrumentationRegistry.getInstrumentation().uiAutomation
+                    if(android.os.Build.VERSION.SDK_INT>=34)automation.clearCache()
+                    val nativeFocus=automation.rootInActiveWindow?.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT)
+                    val focused=ui.onAllNodes(isFocused(),useUnmergedTree=true).fetchSemanticsNodes().map { it.config.toString() }
+                    val scrolls=ui.onAllNodes(hasScrollAction()).fetchSemanticsNodes().map { node->if(node.config.contains(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange))node.config[androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange].let { "value=${it.value()},max=${it.maxValue()},bounds=${node.boundsInRoot}" }else"horizontal" }
+                    var nativeViewFocus=""
+                    scenario.onActivity { activity->nativeViewFocus="touchMode=${activity.window.decorView.isInTouchMode};focus=${activity.currentFocus};touchFocusable=${activity.currentFocus?.isFocusableInTouchMode}" }
+                    java.io.File(context.filesDir,"qa09-controls/$suffix-${context.resources.configuration.fontScale}-${if(ar)"ar"else"en"}-$theme-stopped-observation.json").writeText(org.json.JSONObject().put("firstDisplayed",firstDisplayed).put("modelStopped",model.backupStopped.value).put("fontScale",context.resources.configuration.fontScale).put("fullyVisible",fullyVisible).put("readinessMilliseconds",android.os.SystemClock.uptimeMillis()-began).put("geometry",lastGeometry).put("testScrollOrFocusActions",0).put("nativeInputFocus",nativeFocus?.toString()).put("nativeInputDescription",nativeFocus?.contentDescription?.toString()).put("nativeViewFocus",nativeViewFocus).put("composeInputFocus",org.json.JSONArray(focused)).put("scrolls",org.json.JSONArray(scrolls)).toString(2))
+                }
+                capture("${if(ar)"ar"else"en"}-$theme-stopped-ready")
+                ui.onNodeWithText(stoppedLabel).assertIsDisplayed()
+                assertEquals("Stopping must preserve an already recorded result",verifiedAt,runBlocking { repo.metadata(listOf("setting")).setting("backupLastSuccess","") })
+                scenario.onActivity { model.startBackup { } }
+                ui.waitUntil(10000){!model.busy.value&&model.backupRun.value==BackupRun.IDLE&&!model.backupStopped.value}
+                ui.onNodeWithText(if(ar)"توقف النسخ."else"Backup stopped.").assertDoesNotExist()
+                scenario.onActivity { model.startBackup { throw CancellationException("Synthetic cancellation without a stop request") } }
+                ui.waitUntil(10000){!model.busy.value&&model.backupRun.value==BackupRun.IDLE&&!model.backupStopped.value}
+                ui.onNodeWithText(if(ar)"توقف النسخ."else"Backup stopped.").assertDoesNotExist()
+                assertEquals(verifiedAt,runBlocking { repo.metadata(listOf("setting")).setting("backupLastSuccess","") })
             }finally {
                 gate.countDown();scenario.onActivity { model.cancelBackup() }
                 if(entered.isCompleted)runBlocking { withTimeout(10000){done.await()} }
@@ -376,7 +494,7 @@ class BackupControlsTest {
                 checkGuidance(if(ar)"عرض نسخ Drive"else"Find Drive copies",capture=true)
                 scenario.onActivity { model.reviewBackup(com.saldovault.app.integration.PendingDriveBackup(null,null,false,"synthetic","revision")) }
                 checkGuidance(if(ar)"استكمال النسخة"else"Resume backup")
-                ui.onNodeWithText(if(ar)"بدء نسخة جديدة"else"Start a new backup").performScrollTo().performTouchInput { click() }
+                ui.onNodeWithTag("backup-restart").performScrollTo().performTouchInput { click() }
                 checkGuidance(if(ar)"بدء نسخة جديدة الآن"else"Start new backup",dialog=true)
                 scenario.onActivity { model.reviewBackup(null) }
                 val enable=if(ar)"تفعيل النسخ المجدول"else"Enable scheduled backup"

@@ -1,0 +1,12 @@
+{
+  "installedComposeUi": "1.9.4",
+  "sourcesJarSha256": "37d5c6618beb1df4a6256824dd47b6b88cd149acb1e445e3d0cc7222d02151d3",
+  "installedSource": [
+    {
+      "file": "androidMain/androidx/compose/ui/platform/AndroidComposeView.android.kt",
+      "snippet": "anything, but just return true if we are already in touch mode.\n                    Touch -> isInTouchMode\n\n                    // If we are already in keyboard mode, we return true, otherwise, we call\n                    // requestFocusFromTouch, which puts the system in non-touch mode.\n                    Keyboard -> if (isInTouchMode) requestFocusFromTouch() else true\n                    else -> false\n                }\n            },\n        )\n    override val inputModeManager: InputModeManager\n        get() = _inputModeManager\n\n    override val modifierLocalManager: Mod"
+    }
+  ],
+  "officialPrimarySource": "https://android.googlesource.com/platform/frameworks/support/+/a3b31c9837990f5d556aeda56c056d464848af3a%5E%21/",
+  "qualification": "Pinned Focusability.SystemDefined rejects Touch input mode; AndroidComposeView uses requestFocusFromTouch for a Keyboard mode request. Compact14 failed at a setup request before any accepted ordinary Tab. The new test records actual before/after mode, retains focused-row and single OS Tab-to-field assertions; native qualification pending."
+}

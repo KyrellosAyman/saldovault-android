@@ -1,0 +1,1078 @@
+diff --git a/app/src/androidTest/java/com/saldovault/app/BudgetPersistenceTest.kt b/app/src/androidTest/java/com/saldovault/app/BudgetPersistenceTest.kt
+new file mode 100644
+index 00000000..9f30ac32
+--- /dev/null
++++ b/app/src/androidTest/java/com/saldovault/app/BudgetPersistenceTest.kt
+@@ -0,0 +1,105 @@
++package com.saldovault.app
++
++import androidx.room.Room
++import androidx.test.platform.app.InstrumentationRegistry
++import com.saldovault.app.data.*
++import com.saldovault.app.integration.*
++import com.saldovault.core.*
++import kotlinx.coroutines.runBlocking
++import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
++import org.json.JSONArray
++import org.json.JSONObject
++import org.junit.*
++import org.junit.Assert.*
++import java.math.BigDecimal
++import java.time.*
++import java.util.UUID
++
++/** Each test owns an encrypted database, including its history and immutable quote. */
++class BudgetPersistenceTest {
++    private val context=InstrumentationRegistry.getInstrumentation().targetContext
++    private val name="budget-${UUID.randomUUID()}.db"
++    private lateinit var db:VaultDatabase
++    private lateinit var repo:VaultRepository
++    private val month=YearMonth.of(2026,8)
++    private val zone=ZoneId.of("Africa/Cairo")
++    @Before fun setup()=runBlocking {
++        System.loadLibrary("sqlcipher")
++        db=Room.databaseBuilder(context,VaultDatabase::class.java,name).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){67})).build()
++        repo=VaultRepository(db);repo.seed()
++        repo.createAccount("Budget euro",Currency.EUR,AccountType.ASSET,100000,PaymentMethod.DEBIT,null,"euro")
++        repo.createAccount("Other euro",Currency.EUR,AccountType.ASSET,100000,PaymentMethod.DEBIT,null,"other")
++        val at=month.atDay(1).atStartOfDay(zone).toInstant()
++        repo.saveFx(FxSnapshot("fx:budget","Synthetic historical",at,at,null,mapOf(Currency.USD to BigDecimal.ONE,Currency.EUR to BigDecimal.ONE,Currency.EGP to BigDecimal("50"))))
++    }
++    @After fun cleanup(){if(::db.isInitialized)db.close();context.deleteDatabase(name)}
++    private suspend fun post(key:String,minor:Long,offset:Long=0,account:String="euro",category:String="food",kind:EntryKind=EntryKind.EXPENSE,quote:String?="fx:budget") {
++        val s=repo.snapshot();val at=month.plusMonths(offset).atDay(15).atTime(12,0).atZone(zone).toInstant()
++        repo.post(Ledger.payment(key,key,s.accounts.single { it.id==account }.domain(),s.accounts.single { it.id=="$category:EUR" }.domain(),Money(minor,Currency.EUR),kind,key,at,quote))
++    }
++    private suspend fun plan(id:String="budget",rollover:BudgetRollover=BudgetRollover.UNUSED,target:Long=100000):DocumentRow {
++        val row=DocumentRow(id,"budgets",JSONObject().put("name","Historical dining").put("target",target).put("currency","EGP").put("account","euro").put("category","food").put("archived",false).put("startedMonth",month.toString()).put("rules",JSONArray().put(JSONObject().put("effective",month.toString()).put("target",target).put("rollover",rollover.name))).toString())
++        repo.dao.document(row);BudgetPlans.validate(row);return row
++    }
++    @Test fun scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover()=runBlocking {
++        post("dinner",2500);post("other-account",9999,account="other");post("transport",9999,category="transport");post("next-month",100,1)
++        val row=plan();val before=repo.snapshot();val original=before.entries.single { it.id=="dinner" }
++        var periods=BudgetPlans.periods(before,row,month.plusMonths(1))
++        assertEquals(listOf(125000L,5000L),periods.map { it.spent });assertEquals(listOf(100000L,100000L),periods.map { it.available })
++        assertEquals(-25000L,periods[0].remaining)
++        post("refund",1000,kind=EntryKind.REFUND)
++        periods=BudgetPlans.periods(repo.snapshot(),row,month.plusMonths(1))
++        assertEquals(listOf(75000L,5000L),periods.map { it.spent });assertEquals(125000L,periods[1].available)
++        val prior=before.fxSnapshots().single();val later=prior.effectiveAt.plusSeconds(86400)
++        repo.saveFx(prior.copy(id="fx:new",effectiveAt=later,fetchedAt=later,perUsd=prior.perUsd+(Currency.EGP to BigDecimal("55"))))
++        assertEquals(periods,BudgetPlans.periods(repo.snapshot(),row,month.plusMonths(1)))
++        assertEquals(original,repo.snapshot().entries.single { it.id=="dinner" });assertEquals(-2500L,original.postings.single { it.accountId=="euro" }.signedMinor)
++        assertEquals(BigDecimal("50"),repo.snapshot().fxSnapshots().single { it.id=="fx:budget" }.perUsd[Currency.EGP])
++    }
++    @Test fun allAccountCategoryAndMonthScopesReconcileExactExpensePostings()=runBlocking {
++        post("dinner",2500);post("other-food",100,account="other");post("transport",200,category="transport");post("next-month",300,1)
++        val row=plan()
++        for((account,category,expected)in listOf(Triple(null,null,140000L),Triple("euro",null,135000L),Triple(null,"food",130000L),Triple("euro","food",125000L))) {
++            val j=JSONObject(row.payload).put("account",account?:JSONObject.NULL).put("category",category?:JSONObject.NULL)
++            val scoped=row.copy(payload=j.toString());BudgetPlans.validate(scoped)
++            val periods=BudgetPlans.periods(repo.snapshot(),scoped,month.plusMonths(1))
++            assertEquals(expected,periods[0].spent);assertEquals(15000L,periods[1].spent)
++        }
++    }
++    @Test fun missingRateStopsCarryUntilResetAndNeverBecomesACompleteZero()=runBlocking {
++        post("unknown",2500,quote=null);val row=plan()
++        val p=BudgetPlans.periods(repo.snapshot(),row,month.plusMonths(1))
++        assertFalse(p[0].complete);assertFalse(p[1].complete);assertEquals(0L,p[0].spent);assertEquals(0L,p[1].carried)
++        val j=JSONObject(row.payload);j.getJSONArray("rules").put(JSONObject().put("effective",month.plusMonths(1).toString()).put("target",80000).put("rollover","RESET"))
++        val reset=row.copy(payload=j.toString());repo.dao.document(reset)
++        val changed=BudgetPlans.periods(repo.snapshot(),reset,month.plusMonths(1))
++        assertEquals(p[0],changed[0]);assertTrue(changed[1].complete);assertEquals(80000L,changed[1].available)
++    }
++    @Test fun negativeAndZeroSpendingRetainExactAllowanceAndArchiveHistory()=runBlocking {
++        post("refund",100,kind=EntryKind.REFUND);val row=plan()
++        val before=repo.snapshot();val periods=BudgetPlans.periods(before,row,month.plusMonths(1))
++        assertEquals(-5000L,periods[0].spent);assertEquals(0L,periods[1].spent);assertEquals(205000L,periods[1].available)
++        SavingsPlans(repo).archive(row.id,true)
++        val archived=repo.dao.document(row.id)!!;assertTrue(JSONObject(archived.payload).getBoolean("archived"))
++        assertEquals(periods,BudgetPlans.periods(repo.snapshot(),archived,month.plusMonths(1)))
++        SavingsPlans(repo).archive(row.id,false)
++        assertEquals(before.entries,repo.snapshot().entries);assertEquals(before.accounts,repo.snapshot().accounts)
++        assertEquals(periods,BudgetPlans.periods(repo.snapshot(),repo.dao.document(row.id)!!,month.plusMonths(1)))
++    }
++    @Test fun nextPeriodTargetSurvivesEncryptedReopenAndCannotChangeScope()=runBlocking {
++        val now=YearMonth.now(zone);val service=SavingsPlans(repo)
++        service.budget("dated","Dining",Money(100000,Currency.EGP),"euro","food",BudgetRollover.UNUSED,now)
++        val original=BudgetPlans.periods(repo.snapshot(),repo.dao.document("dated")!!,now).single()
++        service.budget("dated","Dining",Money(150000,Currency.EGP),"euro","food",BudgetRollover.UNUSED,now.plusMonths(1))
++        val before=repo.snapshot();val fingerprint=repo.fingerprint()
++        assertEquals(original,BudgetPlans.periods(before,repo.dao.document("dated")!!,now.plusMonths(1))[0])
++        assertEquals(250000L,BudgetPlans.periods(before,repo.dao.document("dated")!!,now.plusMonths(1))[1].available)
++        for((account,category,currency)in listOf(Triple("other","food",Currency.EGP),Triple("euro","transport",Currency.EGP),Triple("euro","food",Currency.EUR))) {
++            assertTrue(runCatching { service.budget("dated","Changed",Money(100000,currency),account,category) }.isFailure);assertEquals(fingerprint,repo.fingerprint())
++        }
++        db.close();db=Room.databaseBuilder(context,VaultDatabase::class.java,name).openHelperFactory(SupportOpenHelperFactory(ByteArray(32){67})).build();repo=VaultRepository(db)
++        assertEquals(fingerprint,repo.fingerprint());assertEquals(before.entries,repo.snapshot().entries)
++        assertEquals(listOf(100000L,150000L),BudgetPlans.rules(repo.dao.document("dated")!!).map { it.target })
++        assertEquals(1,repo.snapshot().docs("budgetRevision").size)
++    }
++}
+diff --git a/app/src/androidTest/java/com/saldovault/app/BudgetUiPhase.kt b/app/src/androidTest/java/com/saldovault/app/BudgetUiPhase.kt
+new file mode 100644
+index 00000000..60f19f1c
+--- /dev/null
++++ b/app/src/androidTest/java/com/saldovault/app/BudgetUiPhase.kt
+@@ -0,0 +1,391 @@
++package com.saldovault.app
++
++import android.graphics.Bitmap
++import android.os.Build
++import androidx.compose.ui.semantics.SemanticsActions
++import androidx.compose.ui.semantics.SemanticsProperties
++import androidx.compose.ui.graphics.toArgb
++import androidx.compose.ui.layout.view
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createEmptyComposeRule
++import androidx.compose.ui.text.TextLayoutResult
++import androidx.compose.ui.text.MultiParagraph
++import androidx.compose.ui.text.MultiParagraphIntrinsics
++import androidx.compose.ui.text.resolveDefaults
++import androidx.lifecycle.ViewModelProvider
++import androidx.room.withTransaction
++import androidx.test.core.app.ActivityScenario
++import androidx.test.platform.app.InstrumentationRegistry
++import com.saldovault.app.data.*
++import com.saldovault.app.integration.*
++import com.saldovault.core.*
++import kotlinx.coroutines.*
++import org.json.JSONObject
++import org.junit.*
++import org.junit.Assert.*
++import java.io.File
++import java.math.BigDecimal
++import java.time.*
++
++/** Explicit synthetic emulator phase. Restore owned rows before independent wallet checks. */
++class BudgetUiPhase {
++    @get:Rule val ui=createEmptyComposeRule()
++    @get:Rule val testName=org.junit.rules.TestName()
++    private val ins get()=InstrumentationRegistry.getInstrumentation()
++    private val context get()=ins.targetContext
++    private val repo get()=(context.applicationContext as VaultApp).repository
++    private lateinit var scenario:ActivityScenario<MainActivity>
++    private lateinit var model:VaultModel
++    private lateinit var before:VaultState
++    private lateinit var fingerprint:String
++    private lateinit var folder:File
++    private val createdPlans=mutableSetOf<String>()
++    private val osEvents=org.json.JSONArray()
++    private val settings=setOf("setting:language","setting:theme","setting:currency","setting:appLock","setting:privacyScreen")
++    private val month get()=YearMonth.now(ZoneId.of("Africa/Cairo"))
++    @Before fun setup()=runBlocking {
++        ins.uiAutomation.serviceInfo=ins.uiAutomation.serviceInfo.apply { flags=flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
++        check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
++        check(context.getSystemService(android.net.ConnectivityManager::class.java).activeNetwork==null)
++        withTimeout(30000){(context.applicationContext as VaultApp).scope.coroutineContext[Job]!!.children.toList().forEach { it.join() }}
++        before=repo.snapshot();check(before.accounts.none { it.id.startsWith("f17-") });check(before.documents.none { it.id.contains("f17-") });check(before.entries.none { it.idempotencyKey.startsWith("f17-") })
++        fingerprint=repo.fingerprint()
++        val label=requireNotNull(InstrumentationRegistry.getArguments().getString("evaluationLabel"));require(Regex("[a-z0-9-]{1,32}").matches(label))
++        folder=File(context.filesDir,"qa-budgets/$label/${testName.methodName}");check(!folder.exists());check(folder.mkdirs())
++        repo.saveCategory(Category("f17-food","Everyday family food, groceries and dining","الطعام والبقالة والمطاعم اليومية للعائلة","lucide:utensils","#66D0AE",emptyList()))
++        repo.createAccount("Budget euro · اليورو",Currency.EUR,AccountType.ASSET,100000,PaymentMethod.DEBIT,null,"f17-euro")
++        val at=Instant.ofEpochMilli(System.currentTimeMillis()-1000)
++        repo.saveFx(FxSnapshot("fx:f17-rate","Synthetic reference",at,at,null,mapOf(Currency.USD to BigDecimal.ONE,Currency.EUR to BigDecimal.ONE,Currency.EGP to BigDecimal("50"))))
++        val s=repo.snapshot()
++        repo.post(Ledger.payment("f17-dinner","f17-dinner",s.accounts.single { it.id=="f17-euro" }.domain(),s.accounts.single { it.id=="f17-food:EUR" }.domain(),Money(2500,Currency.EUR),EntryKind.EXPENSE,"Family dinner · عشاء العائلة",at,"fx:f17-rate"))
++        SavingsPlans(repo).budget("f17-budget","Family dining · ميزانية طعام العائلة",Money(100000,Currency.EGP),"f17-euro","f17-food")
++        val row=repo.dao.document("f17-budget")!!;val j=JSONObject(row.payload)
++        j.put("startedMonth",month.minusMonths(1).toString());j.getJSONArray("rules").getJSONObject(0).put("effective",month.minusMonths(1).toString())
++        repo.dao.document(row.copy(payload=j.toString()))
++        repo.setting("appLock","false");repo.setting("privacyScreen","false");repo.setting("currency","EGP");repo.setting("language","en");repo.setting("theme","dark")
++        scenario=ActivityScenario.launch(MainActivity::class.java);scenario.onActivity { model=ViewModelProvider(it)[VaultModel::class.java] }
++        ui.waitUntil(60000){ui.onAllNodesWithTag("nav-more").fetchSemanticsNodes().isNotEmpty()}
++    }
++    @After fun restore()=runBlocking { withContext(NonCancellable) {
++        if(::fingerprint.isInitialized) {
++            repo.db.withTransaction {
++                val current=repo.snapshot();val writer=repo.db.openHelper.writableDatabase
++                current.entries.filter { it.idempotencyKey in setOf("opening:f17-euro","f17-dinner","f17-refund","f17-negative-refund")||it.idempotencyKey in (0..7).map { n->"f17-scroll-$n" } }.forEach { entry->writer.execSQL("DELETE FROM postings WHERE entryId=?",arrayOf(entry.id));writer.execSQL("DELETE FROM entries WHERE id=?",arrayOf(entry.id)) }
++                current.documents.filter { it.id.contains("f17-")||it.id in settings||it.id in createdPlans||createdPlans.any { id->it.id.startsWith("budgetRevision:$id:")||it.id.startsWith("planRevision:$id:") } }.forEach { repo.dao.deleteDocument(it.id) }
++                current.accounts.filter { it.id.startsWith("f17-") }.forEach { writer.execSQL("DELETE FROM accounts WHERE id=?",arrayOf(it.id)) }
++                before.documents.filter { it.id in settings }.forEach { repo.dao.document(it) }
++            }
++            assertEquals("Budget journey changed the original wallet",fingerprint,repo.fingerprint())
++            File(folder,"wallet.json").writeText(JSONObject().put("fullWalletRestored",true).put("originalFingerprint",fingerprint).put("finalFingerprint",repo.fingerprint()).toString(2))
++        }
++        if(::scenario.isInitialized)scenario.close()
++    } }
++    private fun ar()=model.state.value?.setting("language","en")=="ar"
++    private fun text(en:String,arabic:String)=if(ar())arabic else en
++    private fun mode(language:String,theme:String) {
++        runBlocking { repo.setting("language",language);repo.setting("theme",theme) }
++        ui.waitUntil(30000){model.state.value?.let { it.setting("language","en")==language&&it.setting("theme","dark")==theme }==true}
++    }
++    private fun open(spending:Long=125000L) {
++        ui.onNodeWithTag("nav-more").performClick();ui.onNodeWithText(text("Budgets","الميزانيات"),substring=false).performScrollTo().performClick()
++        ui.onNodeWithTag("budget-details:f17-budget").performScrollTo().performClick()
++        val amount=BigDecimal.valueOf(spending,2).stripTrailingZeros().toPlainString()+" EGP"
++        ui.waitUntil(30000){ui.onAllNodes(hasVisibleText(text("Net spending: ","صافي الإنفاق: ")+amount) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()}
++    }
++    private fun capture(name:String) {
++        val bitmap=ui.stableNativeScreenshot(ins.uiAutomation)
++        try { File(folder,"$name.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG,100,it)) } }finally { bitmap.recycle() }
++        File(folder,"$name.txt").writeText(ui.onAllNodes(isRoot(),useUnmergedTree=true).printToString(maxDepth=35))
++    }
++    private fun readable(label:String) {
++        val node=ui.onNode(hasText(label,substring=true) and !hasClickAction() and inBudgetDialog(false)).performScrollTo().assertIsDisplayed()
++        val layouts=mutableListOf<TextLayoutResult>();node.performSemanticsAction(SemanticsActions.GetTextLayoutResult){it(layouts)}
++        assertTrue(layouts.isNotEmpty());layouts.forEach { raw->
++            val input=raw.layoutInput
++            // Match the calibrated Compose 1.9.4 String-text audit used by AccessibilityDesignTest.
++            val r=TextLayoutResult(input,MultiParagraph(MultiParagraphIntrinsics(input.text,resolveDefaults(input.style,input.layoutDirection),input.placeholders,input.density,input.fontFamilyResolver),input.constraints,input.maxLines,input.overflow),raw.size)
++            File(folder,"text-layout.txt").appendText("$label size=${r.size} paragraph=${r.multiParagraph.width}/${r.multiParagraph.height} overflow=${r.didOverflowWidth}/${r.didOverflowHeight} lines="+(0 until r.lineCount).joinToString { "${r.getLineLeft(it)}/${r.getLineRight(it)}/${r.getLineBottom(it)}" }+"\n")
++            try {
++                assertFalse("Clipped $label",r.didOverflowHeight)
++                (0 until r.lineCount).forEach { line->
++                    assertFalse(r.isLineEllipsized(line));assertTrue("Glyph bounds overflow $label",r.getLineRight(line)-r.getLineLeft(line)<=r.size.width+1f&&r.getLineBottom(line)<=r.size.height+0.5f)
++                }
++            }catch(failure:AssertionError) {
++                runCatching { capture("text-failure-${label.hashCode()}") }.exceptionOrNull()?.let(failure::addSuppressed)
++                throw failure
++            }
++        }
++    }
++    private fun nativeSourceText(tag:String,fragment:String) {
++        val host=checkNotNull(ui.onNodeWithTag(tag).fetchSemanticsNode().layoutInfo.view)
++        ins.runOnMainSync {
++            val button=checkNotNull(host.findViewWithTag<android.widget.Button>(tag))
++            val label=button.text.toString().replace(Regex("[\\u2066-\\u2069]"),"")
++            assertTrue("Native source label missing $fragment",label.contains(fragment))
++            val layout=checkNotNull(button.layout)
++            assertTrue(layout.height<=button.height-button.compoundPaddingTop-button.compoundPaddingBottom)
++            repeat(layout.lineCount){line->assertEquals(0,layout.getEllipsisCount(line));assertTrue(layout.getLineRight(line)-layout.getLineLeft(line)<=layout.width+1f)}
++            val visible=android.graphics.Rect();assertTrue(button.getGlobalVisibleRect(visible));assertEquals(button.height,visible.height());assertEquals(button.width,visible.width())
++            assertEquals(button.resources.getFont(if(ar())R.font.noto_arabic_600 else R.font.manrope_600),button.typeface)
++            File(folder,"native-source-layout.txt").appendText("$tag label=$label width=${button.width} height=${button.height} lines=${layout.lineCount}\n")
++        }
++    }
++    private fun nativeEntryLabel() {
++        val tag="budget-entry:f17-dinner";val host=checkNotNull(ui.onNodeWithTag(tag).fetchSemanticsNode().layoutInfo.view)
++        ins.runOnMainSync {
++            val button=checkNotNull(host.findViewWithTag<android.widget.Button>(tag));val node=button.createAccessibilityNodeInfo()
++            val label=node.contentDescription.toString().replace(Regex("[\\u2066-\\u2069]"),"")
++            assertEquals(listOf("-25 EUR","Budget euro · اليورو",text("Everyday family food, groceries and dining","الطعام والبقالة والمطاعم اليومية للعائلة"),LocalDate.now(ZoneId.of("Africa/Cairo")).toString(),"Family dinner · عشاء العائلة"),label.lines())
++            assertEquals("android.widget.Button",node.className);assertTrue(node.isClickable&&node.isEnabled);assertEquals(0,node.childCount)
++            val visible=android.graphics.Rect();assertTrue(button.getGlobalVisibleRect(visible));assertEquals(button.height,visible.height());assertEquals(button.width,visible.width())
++            assertTrue(button.height+1>=48*context.resources.displayMetrics.density)
++            File(folder,"native-entry-label.txt").appendText("$tag $node label=$label\n")
++        }
++    }
++    private fun back() { android.os.ParcelFileDescriptor.AutoCloseInputStream(ins.uiAutomation.executeShellCommand("input keyevent 4")).use { it.readBytes() };ui.waitForIdle() }
++    private fun inBudgetDialog(matching:Boolean)=hasAnyAncestor(isDialog() and hasAnyDescendant(hasText(if(matching)text("Matching entries","المعاملات المطابقة")else "Family dining · ميزانية طعام العائلة") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)))
++    private fun dialogScroll(matching:Boolean=false)=ui.onNode(hasScrollAction() and inBudgetDialog(matching)).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
++    private fun waitForMatching()=ui.waitUntil(5000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().size==2&&ui.onAllNodes(hasText(text("Matching entries","المعاملات المطابقة")) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)).fetchSemanticsNodes().size==1}
++    private fun waitForOverview()=ui.waitUntil(5000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().size==1&&ui.onAllNodes(hasText(text("Matching entries","المعاملات المطابقة")) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)).fetchSemanticsNodes().isEmpty()}
++    @Test fun overviewGraphAndMatchingEntriesInFourModes() {
++        runBlocking {
++            val s=repo.snapshot()
++            repeat(8) { n->repo.post(Ledger.payment("f17-scroll-$n","f17-scroll-$n",s.accounts.single { it.id=="f17-euro" }.domain(),s.accounts.single { it.id=="f17-food:EUR" }.domain(),Money(1,Currency.EUR),if(n%2==0)EntryKind.EXPENSE else EntryKind.REFUND,"Scroll fixture $n",Instant.now(),"fx:f17-rate")) }
++        }
++        val beforeStage=InstrumentationRegistry.getArguments().getString("qaStage")=="before"
++        for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
++            mode(language,theme);open();capture("$language-$theme-overview")
++            val palette=vaultColorScheme(theme=="dark");val surface=palette.surfaceContainerHigh.toArgb()
++            for(color in listOf(palette.onSurface,palette.onSurfaceVariant,palette.primary,palette.error))assertTrue("Budget text contrast below4.5",ChartColors.contrast(color.toArgb(),surface)>=4.5)
++            assertTrue(ChartColors.contrast(ChartColors.visible(android.graphics.Color.parseColor("#66D0AE"),surface),surface)>=3.0)
++            ui.onNodeWithTag("budget-matching").performScrollTo().assertIsDisplayed()
++            val touch=ui.onNodeWithTag("budget-matching").fetchSemanticsNode().touchBoundsInRoot
++            assertTrue(touch.width+1>=48*context.resources.displayMetrics.density&&touch.height+1>=48*context.resources.displayMetrics.density)
++            nativeSourceText("budget-matching",text("Matching entries","المعاملات المطابقة"))
++            if(beforeStage) {
++                ui.onNodeWithText(text("Cumulative spending","الإنفاق التراكمي"),substring=false).performScrollTo().assertIsDisplayed();capture("$language-$theme-graph")
++                ui.onNodeWithText(text("Done","تم"),substring=false).performClick();continue
++            }
++            readable(text("Over budget by ","تجاوز الميزانية بـ ")+money(25000,Currency.EGP))
++            readable(text("Cumulative spending","الإنفاق التراكمي"))
++            readable(text("Everyday family food, groceries and dining","الطعام والبقالة والمطاعم اليومية للعائلة"))
++            readable(text("Budget allowance: ","المتاح للميزانية: ")+money(100000,Currency.EGP));capture("$language-$theme-graph")
++            readable(text("Zero baseline: ","خط الصفر: ")+money(0,Currency.EGP));capture("$language-$theme-baseline")
++            ui.onNodeWithTag("budget-chart").performScrollTo().assertIsDisplayed();capture("$language-$theme-plot")
++            ui.onNodeWithTag("budget-matching").performScrollTo().performClick()
++            try {waitForMatching()}catch(failure:Throwable) {
++                capture("matching-not-open")
++                val host=checkNotNull(ui.onNodeWithTag("budget-matching").fetchSemanticsNode().layoutInfo.view)
++                ins.runOnMainSync {
++                    val button=checkNotNull(host.findViewWithTag<android.widget.Button>("budget-matching"))
++                    File(folder,"matching-native-state.json").writeText(JSONObject().put("inputFocused",button.isFocused).put("focusableInTouchMode",button.isFocusableInTouchMode).put("inTouchMode",button.isInTouchMode).put("windowFocused",button.hasWindowFocus()).put("clickable",button.isClickable).put("node",button.createAccessibilityNodeInfo().toString()).toString(2))
++                }
++                File(folder,"matching-merged-tree.txt").writeText(ui.onAllNodes(isRoot()).printToString(maxDepth=35))
++                throw failure
++            }
++            ui.onNodeWithTag("budget-entry:f17-dinner").performScrollTo().assertIsDisplayed();capture("$language-$theme-entries")
++            nativeEntryLabel()
++            val listScroll=dialogScroll(true);assertTrue("Source row did not exercise list scrolling",listScroll>0)
++            ui.onNodeWithTag("budget-entry:f17-dinner").performClick()
++            ui.onNodeWithText(text("Transaction details","تفاصيل المعاملة"),substring=false).assertIsDisplayed()
++            ui.onNodeWithTag("detail-amount-f17-euro").assertTextEquals(money(-2500,Currency.EUR,true));capture("$language-$theme-source")
++            back();try { waitForMatching() }catch(failure:Throwable){capture("back-failure");File(folder,"back-window.txt").writeBytes(android.os.ParcelFileDescriptor.AutoCloseInputStream(ins.uiAutomation.executeShellCommand("dumpsys window windows")).use { it.readBytes() });throw failure};capture("$language-$theme-returned-entries");ui.onNode(hasText(text("Matching entries","المعاملات المطابقة")) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)).assertExists()
++            assertEquals("Matching list lost scroll",listScroll,dialogScroll(true),1f)
++            back();waitForOverview()
++            ui.onNodeWithText(text("Cumulative spending","الإنفاق التراكمي"),substring=false).assertExists()
++            ui.onNodeWithText(text("Daily cumulative spending values","قيم الإنفاق التراكمي اليومية"),substring=false).performScrollTo().performSemanticsAction(SemanticsActions.OnClick){it()}
++            ui.onNodeWithTag("budget-day:${month.atDay(1)}").performScrollTo();val dayScroll=dialogScroll()
++            nativeSourceText("budget-day:${month.atDay(1)}",month.atDay(1).toString())
++            val dayTouch=ui.onNodeWithTag("budget-day:${month.atDay(1)}").fetchSemanticsNode().touchBoundsInRoot
++            assertTrue(dayTouch.width+1>=48*context.resources.displayMetrics.density&&dayTouch.height+1>=48*context.resources.displayMetrics.density)
++            ui.onNodeWithTag("budget-day:${month.atDay(1)}").performClick()
++            waitForMatching();capture("$language-$theme-daily-empty-initial")
++            ui.onNodeWithText(text("No spending entries in this period.","لا توجد معاملات إنفاق في هذه الفترة."),substring=false).performScrollTo().assertIsDisplayed();capture("$language-$theme-daily-empty")
++            back();waitForOverview()
++            assertEquals("Daily overview lost scroll",dayScroll,dialogScroll(),1f)
++            ui.onNodeWithTag("budget-day:${LocalDate.now(ZoneId.of("Africa/Cairo"))}").performScrollTo().performClick()
++            ui.onNodeWithTag("budget-entry:f17-dinner").assertExists();capture("$language-$theme-daily-entries")
++            back()
++            ui.onNodeWithText(text("Month","الشهر"),substring=false).performScrollTo().performClick()
++            ui.onNodeWithText(month.minusMonths(1).toString(),substring=false).performClick()
++            readable(text("Net spending: ","صافي الإنفاق: ")+money(0,Currency.EGP))
++            ui.onNodeWithTag("budget-matching").performScrollTo().performClick()
++            ui.onNodeWithText(text("No spending entries in this period.","لا توجد معاملات إنفاق في هذه الفترة."),substring=false).performScrollTo().assertIsDisplayed();capture("$language-$theme-empty")
++            back();waitForOverview()
++            ui.onNodeWithContentDescription(text("Month","الشهر")).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,month.minusMonths(1).toString()))
++            ui.onNodeWithText(text("Done","تم"),substring=false).performClick()
++            assertEquals(97500L,runBlocking { repo.snapshot() }.balance("f17-euro"))
++        }
++    }
++    @Test fun missingRateAndRefundNeverPresentAPartialRemainingAsComplete() {
++        val row=runBlocking { repo.dao.document("fx:f17-rate")!! }
++        for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
++            mode(language,theme);runBlocking { repo.dao.deleteDocument(row.id) }
++            ui.onNodeWithTag("nav-more").performClick();ui.onNodeWithText(text("Budgets","الميزانيات"),substring=false).performScrollTo().performClick()
++            ui.onNodeWithTag("budget-details:f17-budget").performScrollTo().performClick()
++            readable(text("Incomplete historical conversion.","تحويل تاريخي غير مكتمل."));capture("$language-$theme-missing-rate")
++            ui.onAllNodes(hasText(text("Remaining: ","المتبقي: "),substring=true) and hasAnyAncestor(isDialog())).assertCountEquals(0)
++            ui.onNodeWithTag("budget-chart").performScrollTo().assertIsDisplayed();capture("$language-$theme-missing-plot")
++            ui.onNodeWithText(text("Daily cumulative spending values","قيم الإنفاق التراكمي اليومية"),substring=false).performScrollTo().performSemanticsAction(SemanticsActions.OnClick){it()}
++            val today=LocalDate.now(ZoneId.of("Africa/Cairo"))
++            ui.onNodeWithTag("budget-day:$today").performScrollTo()
++            nativeSourceText("budget-day:$today",text("Partial total · historical rate missing","إجمالي جزئي · سعر تاريخي مفقود"))
++            capture("$language-$theme-partial-day");ui.onNodeWithTag("budget-day:$today").performClick()
++            ui.onNodeWithTag("budget-entry:f17-dinner").performScrollTo().assertIsDisplayed()
++            ui.onNode(hasText(text("Partial total · historical rate missing","إجمالي جزئي · سعر تاريخي مفقود")) and inBudgetDialog(true)).assertExists();capture("$language-$theme-missing-entries")
++            back();waitForOverview()
++            ui.onNodeWithText(text("Done","تم"),substring=false).performClick();runBlocking { repo.dao.document(row) }
++        }
++    }
++    @Test fun zeroNegativeRefundsAndArchivedHistoryStayExactInFourModes() {
++        val original=runBlocking { repo.snapshot().entries.single { it.id=="f17-dinner" } }
++        for((key,refund,expected)in listOf(Triple("f17-refund",2500L,0L),Triple("f17-negative-refund",100L,-5000L))) {
++            runBlocking {
++                val s=repo.snapshot()
++                repo.post(Ledger.payment(key,key,s.accounts.single { it.id=="f17-euro" }.domain(),s.accounts.single { it.id=="f17-food:EUR" }.domain(),Money(refund,Currency.EUR),EntryKind.REFUND,"Synthetic dining refund",Instant.now(),"fx:f17-rate"))
++            }
++            for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
++                mode(language,theme);open(expected)
++                readable(text("Net spending: ","صافي الإنفاق: ")+money(expected,Currency.EGP))
++                readable(text("Remaining: ","المتبقي: ")+money(100000-expected,Currency.EGP))
++                ui.onAllNodes(hasText(text("Over budget by ","تجاوز الميزانية بـ "),substring=true) and hasAnyAncestor(isDialog())).assertCountEquals(0)
++                capture("$language-$theme-${if(expected==0L)"zero"else"negative"}")
++                ui.onNodeWithText(text("Done","تم"),substring=false).performClick()
++            }
++        }
++        val beforeArchive=runBlocking { val s=repo.snapshot();BudgetPlans.periods(s,s.docs("budgets").single { it.id=="f17-budget" },month) }
++        runBlocking { SavingsPlans(repo).archive("f17-budget",true) }
++        ui.waitUntil(30000){ui.onAllNodesWithTag("budget-details:f17-budget").fetchSemanticsNodes().isEmpty()}
++        ui.onNodeWithText(text("Show archived plans","عرض الخطط المؤرشفة")).performScrollTo().performClick()
++        ui.onNodeWithTag("budget-details:f17-budget").performScrollTo().performClick()
++        readable(text("Net spending: ","صافي الإنفاق: ")+money(-5000,Currency.EGP));capture("archived-history")
++        ui.onNodeWithText(text("Done","تم"),substring=false).performClick()
++        runBlocking {
++            val s=repo.snapshot();assertEquals(original,s.entries.single { it.id==original.id });assertEquals(100100L,s.balance("f17-euro"))
++            assertEquals(beforeArchive,BudgetPlans.periods(s,s.docs("budgets").single { it.id=="f17-budget" },month))
++        }
++    }
++    @Test fun unavailableHistoryCanRetryCancelAndRecoverWithoutChangingMoney() {
++        val original=runBlocking { repo.dao.document("f17-budget")!! }
++        val malformed=JSONObject(original.payload).put("target",Long.MAX_VALUE)
++        malformed.getJSONArray("rules").getJSONObject(0).put("target",Long.MAX_VALUE).put("rollover","UNUSED")
++        val financial=runBlocking { repo.snapshot() }.entries
++        for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
++            mode(language,theme);runBlocking { repo.dao.document(original.copy(payload=malformed.toString())) }
++            ui.onNodeWithTag("nav-more").performClick();ui.onNodeWithText(text("Budgets","الميزانيات"),substring=false).performScrollTo().performClick()
++            ui.onNodeWithTag("budget-details:f17-budget").performScrollTo().performClick()
++            readable(text("Budget history is unavailable.","تاريخ الميزانية غير متاح."));capture("$language-$theme-unavailable")
++            ui.onNodeWithText(text("Retry","إعادة المحاولة"),substring=false).performScrollTo().performClick()
++            readable(text("Budget history is unavailable.","تاريخ الميزانية غير متاح."))
++            back();ui.onAllNodes(isDialog()).assertCountEquals(0)
++            runBlocking { repo.dao.document(original) };open()
++            readable(text("Over budget by ","تجاوز الميزانية بـ ")+money(25000,Currency.EGP));capture("$language-$theme-recovered")
++            ui.onNodeWithText(text("Done","تم"),substring=false).performClick()
++        }
++        assertEquals(financial,runBlocking { repo.snapshot() }.entries)
++    }
++    private fun osTap(target:SemanticsNodeInteraction) {
++        val before=target.fetchSemanticsNode()
++        if(generateSequence(before.parent){it.parent}.any { it.config.contains(SemanticsActions.ScrollBy) })target.performScrollTo()
++        val node=target.assertIsDisplayed().assertIsEnabled().fetchSemanticsNode()
++        val point=node.positionOnScreen+androidx.compose.ui.geometry.Offset(node.size.width/2f,node.size.height/2f)
++        val metrics=context.resources.displayMetrics
++        check(point.x in 0f..metrics.widthPixels.toFloat()&&point.y in 0f..metrics.heightPixels.toFloat())
++        val down=android.os.SystemClock.uptimeMillis()
++        for(action in listOf(android.view.MotionEvent.ACTION_DOWN,android.view.MotionEvent.ACTION_UP)) {
++            val event=android.view.MotionEvent.obtain(down,android.os.SystemClock.uptimeMillis(),action,point.x,point.y,0)
++            try { assertTrue("OS touch injection refused",ins.uiAutomation.injectInputEvent(event,true)) }finally { event.recycle() }
++        }
++        osEvents.put(JSONObject().put("kind","OS touch").put("x",point.x).put("y",point.y).put("node",node.id))
++        File(folder,"os-input.json").writeText(osEvents.toString(2));ui.waitForIdle()
++    }
++    private fun osReplace(target:SemanticsNodeInteraction,value:String) {
++        osTap(target)
++        ui.waitUntil(10000){target.fetchSemanticsNode().config.getOrElse(SemanticsProperties.Focused){false}&&ins.uiAutomation.windows.any { it.type==android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }}
++        ins.uiAutomation.waitForIdle(100,5000)
++        val current=target.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
++        check(current.length<=80&&current.all { it.code in 32..126 }&&value.all { it.code in 32..126 })
++        ins.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_MOVE_END)
++        try {
++            repeat(current.length) {
++                val length=target.fetchSemanticsNode().config[SemanticsProperties.EditableText].text.length
++                ins.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_DEL)
++                ui.waitUntil(10000){target.fetchSemanticsNode().config[SemanticsProperties.EditableText].text.length==length-1}
++            }
++        }catch(failure:Throwable) {
++            File(folder,"os-clear-failure.json").writeText(JSONObject().put("original",current).put("actual",target.fetchSemanticsNode().config[SemanticsProperties.EditableText].text).put("focused",target.fetchSemanticsNode().config.getOrElse(SemanticsProperties.Focused){false}).put("selection",target.fetchSemanticsNode().config.getOrElse(SemanticsProperties.TextSelectionRange){androidx.compose.ui.text.TextRange.Zero}.toString()).toString(2))
++            runCatching {capture("os-clear-failure")}.exceptionOrNull()?.let(failure::addSuppressed);throw failure
++        }
++        ins.sendStringSync(value)
++        try { ui.waitUntil(10000){target.fetchSemanticsNode().config[SemanticsProperties.EditableText].text==value} }catch(failure:Throwable) {
++            File(folder,"os-typing-failure.json").writeText(JSONObject().put("expected",value).put("actual",target.fetchSemanticsNode().config[SemanticsProperties.EditableText].text).put("focused",target.fetchSemanticsNode().config.getOrElse(SemanticsProperties.Focused){false}).toString(2))
++            runCatching { capture("os-input-failure") }.exceptionOrNull()?.let(failure::addSuppressed);throw failure
++        }
++        osEvents.put(JSONObject().put("kind","OS keyboard replace").put("value",value));File(folder,"os-input.json").writeText(osEvents.toString(2))
++    }
++    @Test fun osCreateDatedTargetArchiveRestoreAndCancelInFourModes() {
++        val financial=runBlocking { repo.snapshot() }
++        for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
++            mode(language,theme)
++            osTap(ui.onNodeWithTag("nav-more"));osTap(ui.onNode(hasText(text("Budgets","الميزانيات")) and hasClickAction()))
++            capture("$language-$theme-plans-before")
++            val originalBudgets=runBlocking { repo.snapshot().docs("budgets").associateBy { it.id } }
++            osTap(ui.onNodeWithText(text("New budget","ميزانية جديدة")))
++            val name="F17 OS $language $theme"
++            osReplace(ui.onNode(hasText(text("Name","الاسم")) and hasSetTextAction()),name)
++            osTap(ui.onNodeWithContentDescription(text("Account scope","نطاق الحساب")))
++            osTap(ui.onNodeWithText("Budget euro · اليورو · EUR"))
++            osTap(ui.onNodeWithContentDescription(text("Category scope","نطاق الفئة")))
++            osTap(ui.onNodeWithText(text("Everyday family food, groceries and dining","الطعام والبقالة والمطاعم اليومية للعائلة")))
++            val target=ui.onNode(hasText(text("Target","الهدف")+" · EGP") and hasSetTextAction())
++            osReplace(target,"0");osTap(ui.onNodeWithText(text("Save","حفظ")))
++            val reason=operationFailureMessage("Enter an amount greater than zero.",language=="ar")
++            ui.waitUntil(30000){ui.onAllNodesWithText(reason).fetchSemanticsNodes().isNotEmpty()}
++            capture("$language-$theme-invalid-target")
++            assertEquals(originalBudgets,runBlocking { repo.snapshot().docs("budgets").associateBy { it.id } })
++            osReplace(target,"1000");osTap(ui.onNodeWithText(text("Save","حفظ")))
++            ui.waitUntil(30000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
++            val created=runBlocking { repo.snapshot().docs("budgets").filter { it.id !in originalBudgets } }.single();createdPlans+=created.id
++            val j=JSONObject(created.payload);assertEquals(name,j.getString("name"));assertEquals("EGP",j.getString("currency"));assertEquals("f17-euro",j.getString("account"));assertEquals("f17-food",j.getString("category"));assertEquals(100000L,j.getLong("target"))
++            ui.waitUntil(30000){ui.onAllNodesWithTag("budget-details:${created.id}").fetchSemanticsNodes().isNotEmpty()}
++            fun action(label:String)=ui.onNode(hasText(label) and hasClickAction() and hasAnySibling(hasTestTag("budget-details:${created.id}")))
++            osTap(action(text("Edit plan","تعديل الخطة")))
++            osTap(ui.onNodeWithContentDescription(text("Apply target from","تطبيق الهدف من")))
++            osTap(ui.onNodeWithText(month.plusMonths(1).toString()))
++            osTap(ui.onNodeWithContentDescription(text("Rollover","الترحيل")))
++            osTap(ui.onNodeWithText(text("Carry unused funds","ترحيل المتبقي فقط")))
++            osReplace(ui.onNode(hasText(text("Target","الهدف")+" · EGP") and hasSetTextAction()),"2000")
++            osTap(ui.onNodeWithText(text("Save","حفظ")))
++            ui.waitUntil(30000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()}
++            val updated=runBlocking { repo.dao.document(created.id)!! }
++            assertEquals(listOf(BudgetRollover.RESET,BudgetRollover.UNUSED),BudgetPlans.rules(updated).map { it.rollover })
++            val periods=runBlocking { BudgetPlans.periods(repo.snapshot(),updated,month.plusMonths(1)) }
++            assertEquals(listOf(100000L,200000L),periods.map { it.target });assertEquals(listOf(125000L,0L),periods.map { it.spent });assertEquals(200000L,periods.last().available)
++            osTap(ui.onNodeWithTag("budget-details:${created.id}"))
++            ui.waitUntil(30000){ui.onAllNodes(hasVisibleText(text("Net spending: 1250 EGP","صافي الإنفاق: 1250 EGP")) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()}
++            capture("$language-$theme-saved-history")
++            osTap(ui.onNodeWithTag("budget-matching"))
++            osTap(ui.onNodeWithTag("budget-entry:f17-dinner"))
++            ui.waitUntil(10000){ui.onAllNodesWithText(text("Transaction details","تفاصيل المعاملة")).fetchSemanticsNodes().isNotEmpty()}
++            ui.onNodeWithTag("detail-amount-f17-euro").assertTextEquals(money(-2500,Currency.EUR,true));capture("$language-$theme-os-source")
++            back();waitForMatching()
++            back();waitForOverview()
++            osTap(ui.onNodeWithText(text("Done","تم")))
++            osTap(action(text("Archive plan","أرشفة الخطة")))
++            ui.waitUntil(30000){ui.onAllNodesWithTag("budget-details:${created.id}").fetchSemanticsNodes().isEmpty()}
++            osTap(ui.onNodeWithText(text("Show archived plans","عرض الخطط المؤرشفة")))
++            osTap(ui.onNodeWithTag("budget-details:${created.id}"))
++            ui.waitUntil(30000){ui.onAllNodesWithTag("budget-chart").fetchSemanticsNodes().isNotEmpty()};capture("$language-$theme-archived-history")
++            assertEquals(periods,runBlocking { BudgetPlans.periods(repo.snapshot(),repo.dao.document(created.id)!!,month.plusMonths(1)) })
++            osTap(ui.onNodeWithText(text("Done","تم")));osTap(action(text("Restore plan","استعادة الخطة")))
++            ui.waitUntil(30000){!JSONObject(runBlocking { repo.dao.document(created.id)!!.payload }).getBoolean("archived")}
++            osTap(ui.onNodeWithText(text("Show archived plans","عرض الخطط المؤرشفة")))
++            val beforeCancel=runBlocking { repo.dao.document(created.id)!! }
++            osTap(action(text("Edit plan","تعديل الخطة")))
++            osReplace(ui.onNode(hasText(text("Name","الاسم")) and hasSetTextAction()),"Unsaved F17 change")
++            osTap(ui.onNodeWithText(text("Cancel","إلغاء")))
++            ui.waitUntil(30000){ui.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty()};capture("$language-$theme-cancelled")
++            runBlocking { val after=repo.snapshot();assertEquals(beforeCancel,repo.dao.document(created.id));assertEquals(financial.accounts,after.accounts);assertEquals(financial.entries,after.entries) }
++        }
++    }
++}
+diff --git a/app/src/androidTest/java/com/saldovault/app/ExternalActivityStateTest.kt b/app/src/androidTest/java/com/saldovault/app/ExternalActivityStateTest.kt
+index 2b8f84fd..4a42a0d6 100644
+--- a/app/src/androidTest/java/com/saldovault/app/ExternalActivityStateTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/ExternalActivityStateTest.kt
+@@ -47,7 +47,7 @@ class ExternalActivityStateTest {
+         ui.waitUntil(120000){ui.onAllNodesWithText("More").fetchSemanticsNodes().isNotEmpty()}
+         ui.onNodeWithText("More").performClick()
+         ui.onNodeWithText("Backup & restore").performScrollTo().performClick()
+-        ui.onNodeWithText(secretLabel).assertIsDisplayed()
++        ui.onNodeWithText(secretLabel).performScrollTo().assertIsDisplayed()
+     }
+     @Test fun unlockedExternalReturnPreservesPageAndUnsavedRecoveryInput() {
+         openBackup()
+diff --git a/app/src/androidTest/java/com/saldovault/app/PersonalScreensTest.kt b/app/src/androidTest/java/com/saldovault/app/PersonalScreensTest.kt
+index 758eafee..0167eb91 100644
+--- a/app/src/androidTest/java/com/saldovault/app/PersonalScreensTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/PersonalScreensTest.kt
+@@ -168,6 +168,13 @@ class PersonalScreensTest {
+         }
+         println("Budget graph loaded in ${android.os.SystemClock.elapsedRealtime()-graphStarted}ms on this test target")
+         ui.onNode(hasVisibleText("Over budget by 250 EGP") and hasAnyAncestor(isDialog())).performScrollTo().assertIsDisplayed();ui.onNodeWithText("Cumulative spending").performScrollTo().assertIsDisplayed()
++        runBlocking {
++            val snapshot=repo.snapshot();val original=snapshot.entries.single { it.idempotencyKey=="budget-dinner:$suffix" }
++            assertEquals(-2500L,original.postings.single { it.accountId==account }.signedMinor)
++            val saved=snapshot.fxSnapshots().single { it.id==original.fxSnapshotId }
++            assertEquals(java.math.BigDecimal.ONE,saved.perUsd.getValue(Currency.EUR))
++            assertEquals(java.math.BigDecimal("50"),saved.perUsd.getValue(Currency.EGP))
++        }
+     }
+ 
+ }
+diff --git a/app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt b/app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt
+index fb04ac24..3db5521e 100644
+--- a/app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt
++++ b/app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt
+@@ -1064,4 +1064,141 @@ class TalkBackKeyboardPhase {
+             }
+         }finally { runBlocking { repo.setting("privacyScreen","false") };scenario.close() }
+     }
++    @Test fun budgetsSummarySourceAndBackUseActualTalkBackKeyboardInFourModes() {
++        check(Build.HARDWARE in listOf("ranchu","goldfish")&&context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0)
++        check(context.getSystemService(android.net.ConnectivityManager::class.java).activeNetwork==null)
++        automation=instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
++        waitFor("Installed TalkBack must be enabled") { context.getSystemService(AccessibilityManager::class.java).getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN).any { it.id.startsWith("com.google.android.marvin.talkback/") } }
++        dismissSuiteNotificationPrompt()
++        runBlocking { kotlinx.coroutines.withTimeout(30000){(context.applicationContext as VaultApp).scope.coroutineContext[kotlinx.coroutines.Job]!!.children.toList().forEach {it.join()}} }
++        val before=runBlocking {repo.snapshot()};val original=runBlocking {repo.fingerprint()}
++        val source=before.entries.filter {it.idempotencyKey.startsWith("budget-dinner:")}.maxBy {it.occurredAt}
++        val account=source.postings.single {p->p.signedMinor== -2500L&&before.accounts.any {it.id==p.accountId&&it.type=="ASSET"&&it.currency=="EUR"&&!it.archived}}.accountId
++        check(source.postings.single {it.accountId=="food:EUR"}.signedMinor==2500L)
++        val quote=before.fxSnapshots().single {it.id==source.fxSnapshotId};check(quote.perUsd.getValue(Currency.EUR).compareTo(java.math.BigDecimal.ONE)==0&&quote.perUsd.getValue(Currency.EGP).compareTo(java.math.BigDecimal("50"))==0)
++        check(before.entries.filter {e->e.postings.any {it.accountId==account}&&!e.idempotencyKey.startsWith("opening:")}.map {it.id}==listOf(source.id))
++        val id="000-f17-reader:$runId";check(before.documents.none {it.id==id})
++        val title="F17 reader budget";check(before.docs("budgets").none {JSONObject(it.payload).optString("name")==title});val keys=setOf("setting:language","setting:theme","setting:privacyScreen","setting:appLock")
++        val saved=before.documents.filter {it.id in keys}
++        java.io.File(context.filesDir,"qa03-$runId-preimage.json").writeText(JSONObject().put("before",original).put("ownedBudgetId",id).put("sourceEntry",JsonCodec.entry(source)).put("settings",org.json.JSONArray(saved.map {JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt)})).toString(2))
++        val results=org.json.JSONArray();var scenario:ActivityScenario<MainActivity>?=null
++        fun clean(value:CharSequence?)=value?.toString()?.filterNot {it.code in 0x2066..0x2069||it.code==0x200e||it.code==0x200f}.orEmpty()
++        fun label(node:AccessibilityNodeInfo?,name:String)=find(node){clean(it.text)==name||clean(it.contentDescription).lineSequence().any {line->line==name}}!=null
++        fun text(node:AccessibilityNodeInfo?):String {
++            if(node==null)return ""
++            return (listOf(clean(node.text),clean(node.contentDescription))+(0 until node.childCount).map {text(node.getChild(it))}).filter {it.isNotBlank()}.distinct().joinToString(" | ")
++        }
++        var trace=org.json.JSONArray()
++        fun walk(name:String,clickable:Boolean=true) {
++            alt(KeyEvent.KEYCODE_DPAD_LEFT,control=true);waitFor("Reader first focus missing"){focus()!=null}
++            repeat(80) {
++                val node=checkNotNull(focus())
++                trace.put(JSONObject().put("text",clean(node.text)).put("description",clean(node.contentDescription)).put("spoken",text(node)).put("state",node.stateDescription).put("clickable",node.isClickable).put("enabled",node.isEnabled).put("role",node.className).put("native",node.toString()).put("window",node.windowId))
++                java.io.File(context.filesDir,"qa03-$runId-focus.json").writeText(trace.toString(2))
++                if(label(node,name)&&(!clickable||node.isClickable&&node.isEnabled))return
++                val previous=node
++                automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)},{event->event.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&event.packageName?.toString()==context.packageName&&event.source?.let {it!=previous&&it==focus()}==true},5000)
++            }
++            error("Reader keyboard did not reach $name")
++        }
++        fun click(name:String){walk(name);alt(KeyEvent.KEYCODE_ENTER)}
++        fun setupClick(name:String) {
++            waitFor("Setup action missing: $name"){find(automation.rootInActiveWindow){it.isClickable&&label(it,name)}?.performAction(AccessibilityNodeInfo.ACTION_CLICK)==true}
++        }
++        var primaryFailure:Throwable?=null
++        try {
++            runBlocking {com.saldovault.app.integration.SavingsPlans(repo).budget(id,title,Money(100000,Currency.EGP),account,"food");repo.setting("privacyScreen","false");repo.setting("appLock","false")}
++            scenario=ActivityScenario.launch(MainActivity::class.java)
++            for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
++                runBlocking {repo.setting("language",language);repo.setting("theme",theme)}
++                waitFor("Requested budget reader mode not observed") {
++                    var ready=false;checkNotNull(scenario).onActivity {val state=androidx.lifecycle.ViewModelProvider(it)[VaultModel::class.java].state.value;ready=state?.setting("language","en")==language&&state.setting("theme","dark")==theme&&state.docs("budgets").any {row->row.id==id}};ready
++                }
++                val ar=language=="ar";fun tr(en:String,arabic:String)=if(ar)arabic else en
++                fun sourceReady():Boolean {
++                    val root=automation.rootInActiveWindow
++                    return find(root){it.isHeading&&label(it,tr("Matching entries","المعاملات المطابقة"))}!=null&&find(root){clean(it.text)==tr("Net spending: ","صافي الإنفاق: ")+"1250 EGP"}!=null&&find(root){it.isClickable&&label(it,"-25 EUR")&&label(it,before.accounts.single {row->row.id==account}.name)}!=null
++                }
++                if(find(automation.rootInActiveWindow){it.isHeading&&clean(it.text)==tr("Budgets","الميزانيات")}==null) {
++                    setupClick(tr("More","المزيد"));setupClick(tr("Budgets","الميزانيات"))
++                }
++                waitFor("Budget reader route not ready"){find(automation.rootInActiveWindow){it.isHeading&&clean(it.text)==tr("Budgets","الميزانيات")}!=null}
++                automation.waitForIdle(100,5000)
++                trace=org.json.JSONArray()
++                val opener=tr("Budget history & graph","تاريخ الميزانية والرسم")+": "+title
++                var prepared=false
++                repeat((before.docs("budgets").size+1)*3) {
++                    if(find(automation.rootInActiveWindow){it.isClickable&&it.isVisibleToUser&&label(it,opener)}!=null)prepared=true
++                    if(!prepared) {
++                        waitFor("Budget viewport could not advance to owned fixture") {
++                            if(find(automation.rootInActiveWindow){it.isClickable&&it.isVisibleToUser&&label(it,opener)}!=null){prepared=true;true}
++                            else find(automation.rootInActiveWindow){it.isScrollable}?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)==true
++                        }
++                        automation.waitForIdle(100,5000)
++                    }
++                }
++                check(prepared){"Reader budget action not visible after viewport setup"}
++                click(opener)
++                waitFor("Budget heading missing"){find(automation.rootInActiveWindow){it.isHeading&&clean(it.text)==title}!=null}
++                val window=checkNotNull(automation.rootInActiveWindow).windowId;trace=org.json.JSONArray()
++                walk(tr("Month","الشهر"))
++                val summary=(0 until trace.length()).map {trace.getJSONObject(it).getString("spoken")}
++                val spend=summary.indexOfFirst {it.contains(tr("Net spending: ","صافي الإنفاق: "))&&it.contains("1250 EGP")}
++                val overspend=summary.indexOfFirst {it.contains(tr("Over budget by ","تجاوز الميزانية بـ "))&&it.contains("250 EGP")}
++                check(spend>=0&&overspend>spend&&overspend<summary.lastIndex){"Reader summary must precede Month: $summary"}
++                click(tr("Matching entries","المعاملات المطابقة"))
++                // The note can start below the enlarged viewport; actual reader traversal must bring its card into view.
++                waitFor("Matching source amount not present"){sourceReady()}
++                val matchingWindow=checkNotNull(automation.rootInActiveWindow).windowId
++                check(matchingWindow!=window){"Matching entries must own a separate dialog window"}
++                click(entryDisplayNote(source,ar))
++                waitFor("Source details did not open"){find(automation.rootInActiveWindow){it.isHeading&&label(it,tr("Transaction details","تفاصيل المعاملة"))}!=null}
++                check(find(automation.rootInActiveWindow){clean(it.text)=="-25 EUR"}!=null)
++                click(tr("Done","تم"))
++                waitFor("Reader source focus did not return"){automation.rootInActiveWindow?.windowId==matchingWindow&&focus()?.className=="android.widget.Button"&&label(focus(),source.note)&&label(focus(),"-25 EUR")}
++                click(tr("Back","رجوع"))
++                waitFor("Reader overview focus did not return to Matching entries"){automation.rootInActiveWindow?.windowId==window&&focus()?.isClickable==true&&label(focus(),tr("Matching entries","المعاملات المطابقة"))}
++                click(tr("Month","الشهر"))
++                val month=java.time.YearMonth.now(before.homeZone()).toString()
++                waitFor("Current month lacks checked radio state"){find(automation.rootInActiveWindow){it.isCheckable&&it.isChecked&&label(it,month)}!=null}
++                click(tr("Close","إغلاق"))
++                waitFor("Month reader focus did not return"){automation.rootInActiveWindow?.windowId==window&&focus()?.contentDescription?.toString()==tr("Month","الشهر")&&focus()?.stateDescription?.toString()==month}
++                click(tr("Daily cumulative spending values","قيم الإنفاق التراكمي اليومية"))
++                val daily=java.time.LocalDate.now(before.homeZone()).toString()+" · 1250 EGP"
++                click(daily)
++                waitFor("Daily source amount not present"){sourceReady()}
++                val savedBudget=runBlocking {repo.dao.document(id)!!}
++                val invalid=JSONObject(savedBudget.payload);invalid.getJSONArray("rules").getJSONObject(0).put("target",0)
++                runBlocking {repo.dao.document(savedBudget.copy(payload=invalid.toString()))}
++                val unavailable=tr("Budget history is unavailable.","تاريخ الميزانية غير متاح.")
++                waitFor("Reader did not observe unavailable history"){text(automation.rootInActiveWindow).contains(unavailable)}
++                click(tr("Retry","إعادة المحاولة"))
++                waitFor("Reader retry did not retain qualified failure"){text(automation.rootInActiveWindow).contains(unavailable)}
++                runBlocking {repo.dao.document(savedBudget)}
++                waitFor("Reader history did not recover original source amount"){sourceReady()}
++                check(runBlocking {repo.dao.document(id)}==savedBudget)
++                click(tr("Back","رجوع"))
++                waitFor("Reader daily focus did not return"){automation.rootInActiveWindow?.windowId==window&&focus()?.isClickable==true&&label(focus(),daily)}
++                alt(KeyEvent.KEYCODE_DPAD_RIGHT,control=true)
++                waitFor("Reader last-item shortcut did not focus Done"){automation.rootInActiveWindow?.windowId==window&&focus()?.isClickable==true&&label(focus(),tr("Done","تم"))}
++                alt(KeyEvent.KEYCODE_ENTER)
++                waitFor("Reader focus did not return to budget opener"){label(focus(),opener)}
++                val imageName="qa03-$runId-focus-$language-$theme-budgets.png";val image=checkNotNull(automation.takeScreenshot())
++                try {java.io.File(context.filesDir,imageName).outputStream().use {check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it))}}finally {image.recycle()}
++                results.put(JSONObject().put("language",language).put("theme",theme).put("fontScale",context.resources.configuration.fontScale).put("summaryBeforeConfiguration",true).put("sourceOpenedAndFocusReturned",true).put("overviewFocusReturned",true).put("monthRadioAndFocusReturned",true).put("dailySourceAndFocusReturned",true).put("sourceRecreatedAfterReload",true).put("openerFocusReturned",true).put("lastItemShortcutToDone",true).put("focusMoves",trace.length()).put("focusTrace",trace).put("focusImage",imageName))
++                java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
++            }
++        }catch(failure:Throwable){primaryFailure=failure;throw failure}finally {
++            val cleanup=runCatching {
++                runBlocking {repo.db.withTransaction {repo.dao.deleteDocument(id);keys.forEach {repo.dao.deleteDocument(it)};saved.forEach {repo.dao.document(it)}}}
++                val after=runBlocking {repo.fingerprint()}
++                java.io.File(context.filesDir,"qa03-$runId-wallet.json").writeText(JSONObject().put("before",original).put("after",after).put("walletUnchanged",original==after).toString(2))
++                assertEquals("Budget reader changed original wallet",original,after)
++            }.exceptionOrNull()
++            val closure=runCatching {scenario?.close()}.exceptionOrNull()
++            val failures=listOfNotNull(cleanup,closure)
++            if(primaryFailure!=null)failures.forEach {primaryFailure.addSuppressed(it)}
++            else if(failures.isNotEmpty()){failures.drop(1).forEach(failures.first()::addSuppressed);throw failures.first()}
++        }
++    }
+ }
+diff --git a/app/src/main/java/com/saldovault/app/BudgetDetails.kt b/app/src/main/java/com/saldovault/app/BudgetDetails.kt
+index 1053eba1..8a23a8a0 100644
+--- a/app/src/main/java/com/saldovault/app/BudgetDetails.kt
++++ b/app/src/main/java/com/saldovault/app/BudgetDetails.kt
+@@ -3,57 +3,148 @@ package com.saldovault.app
+ import androidx.compose.foundation.Canvas
+ import androidx.compose.foundation.layout.*
+ import androidx.compose.foundation.rememberScrollState
+-import androidx.compose.foundation.verticalScroll
+ import androidx.compose.material3.*
+ import androidx.compose.runtime.*
+ import androidx.compose.runtime.saveable.rememberSaveable
+ import androidx.compose.ui.Modifier
+-import androidx.compose.ui.semantics.heading
+-import androidx.compose.ui.semantics.semantics
+-import androidx.compose.ui.semantics.paneTitle
++import androidx.compose.ui.platform.LocalLayoutDirection
++import androidx.compose.ui.platform.LocalWindowInfo
++import androidx.compose.ui.platform.LocalView
++import androidx.compose.ui.unit.LayoutDirection
++import androidx.compose.ui.viewinterop.AndroidView
+ import androidx.compose.ui.geometry.Offset
++import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.graphics.PathEffect
++import androidx.compose.ui.graphics.toArgb
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.semantics.*
+ import androidx.compose.ui.unit.dp
+ import com.saldovault.app.data.*
+ import com.saldovault.app.integration.BudgetPlans
+ import com.saldovault.core.*
++import kotlinx.coroutines.CancellationException
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.withContext
+ import org.json.JSONObject
+ import java.time.*
++import kotlin.math.roundToInt
+ 
+-@Composable internal fun BudgetDetails(s:VaultState,id:String,close:()->Unit) {
++@Composable private fun BudgetSourceButton(label:String,tag:String,modifier:Modifier=Modifier,open:()->Unit) {
++    val color=MaterialTheme.colorScheme.primary.toArgb();val ripple=MaterialTheme.colorScheme.primary.copy(alpha=0.12f).toArgb()
++    val style=MaterialTheme.typography.labelLarge;val font=if(LocalArabic.current)R.font.noto_arabic_600 else R.font.manrope_600
++    val direction=if(LocalLayoutDirection.current==LayoutDirection.Rtl)android.view.View.LAYOUT_DIRECTION_RTL else android.view.View.LAYOUT_DIRECTION_LTR
++    // Native views expose the public accessibility-focus action needed when this source dialog returns.
++    AndroidView(modifier=modifier.heightIn(min=48.dp).testTag(tag),factory={context->
++        android.widget.Button(context,null,android.R.attr.borderlessButtonStyle).apply {
++            isAllCaps=false;setSingleLine(false);maxLines=Int.MAX_VALUE;includeFontPadding=false;letterSpacing=0f
++            minimumWidth=(48*resources.displayMetrics.density).roundToInt();minimumHeight=minimumWidth
++            val horizontal=(12*resources.displayMetrics.density).roundToInt();val vertical=(8*resources.displayMetrics.density).roundToInt()
++            setPadding(horizontal,vertical,horizontal,vertical);stateListAnimator=null
++        }
++    },update={button->
++        button.tag=tag;if(button.text.toString()!=label)button.text=label
++        button.setTextColor(color);button.typeface=button.resources.getFont(font)
++        button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP,style.fontSize.value)
++        button.setLineHeight(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,style.lineHeight.value,button.resources.displayMetrics).roundToInt())
++        button.layoutDirection=direction
++        button.background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(ripple),null,android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE))
++        button.setOnClickListener {button.requestFocus();open()}
++    })
++}
++
++@Composable private fun BudgetEntryButton(s:VaultState,entry:JournalEntry,open:()->Unit) {
++    val tag="budget-entry:${entry.id}";val accounts=s.userAccounts().associateBy {it.id}
++    val category=s.categoryRows().firstOrNull {c->entry.postings.any {it.accountId.startsWith("${c.id}:")}}
++    val label=(entry.postings.filter {it.accountId in accounts}.flatMap {listOf(money(it.signedMinor,it.currency,true),accountDisplayName(s,it.accountId,LocalArabic.current))}+listOfNotNull(category?.let {categoryName(it,LocalArabic.current)},entry.occurredAt.atZone(s.homeZone()).toLocalDate().toString(),entryDisplayNote(entry,LocalArabic.current))).joinToString("\n")
++    val ripple=MaterialTheme.colorScheme.primary.copy(alpha=0.12f).toArgb()
++    Box(Modifier.fillMaxWidth().heightIn(min=48.dp).testTag(tag)) {
++        Box(Modifier.clearAndSetSemantics { }) {EntryCard(s,entry)}
++        // Keep the house card's paint; one native action owns its complete reader label and return focus.
++        AndroidView(modifier=Modifier.matchParentSize(),factory={context->
++            android.widget.Button(context,null,android.R.attr.borderlessButtonStyle).apply {stateListAnimator=null;setPadding(0,0,0,0)}
++        },update={button->
++            button.tag=tag;button.contentDescription=label
++            button.background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(ripple),null,android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE))
++            button.setOnClickListener {button.requestFocus();open()}
++        })
++    }
++}
++
++@Composable internal fun BudgetDetails(s:VaultState,id:String,onEntry:(String)->Unit,close:()->Unit) {
+     val row=s.docs("budgets").firstOrNull { it.id==id }?:return
+     val j=remember(row.payload){JSONObject(row.payload)};val currency=Currency.valueOf(j.getString("currency"))
+     val zone=s.homeZone();val today=LocalDate.now(zone);val start=BudgetPlans.start(row);val now=YearMonth.from(today)
+     var selected by rememberSaveable(id){mutableStateOf(maxOf(start,now).toString())}
+     val month=YearMonth.parse(selected);val months=generateSequence(start){it.plusMonths(1)}.takeWhile { it<=maxOf(start,now) }.toList()
+-    val rates=remember(s.documents){s.fxSnapshots()}
+-    val data by produceState<Pair<List<BudgetPeriod>,List<Pair<LocalDate,ReportTotal>>>?>(null,row,s.entries,s.accounts,rates,selected,zone) {
+-        value=null
+-        value=withContext(Dispatchers.Default) {
+-            val history=BudgetPlans.periods(s,row,maxOf(start,now));val through=minOf(today,month.atEndOfMonth())
+-            val accounts=s.accounts.map { it.domain() }
+-            val daily=generateSequence(month.atDay(1)){it.plusDays(1)}.takeWhile { it<=through }.map { day->day to FinancialReports.total(accounts,s.entries,rates,AccountType.EXPENSE,currency,ReportScope(month.atDay(1),day,j.optional("account"),j.optional("category")),zone) }.toList()
+-            history to daily
++    var matchingThrough by rememberSaveable(id,selected){mutableStateOf<String?>(null)}
++    var returnSource by rememberSaveable(id,selected){mutableStateOf<String?>(null)}
++    var returnScroll by rememberSaveable(id,selected){mutableIntStateOf(0)}
++    var returnEntry by rememberSaveable(id,selected,matchingThrough){mutableStateOf<String?>(null)}
++    var returnEntryScroll by rememberSaveable(id,selected,matchingThrough){mutableIntStateOf(0)}
++    var dailyExpanded by rememberSaveable(id,selected){mutableStateOf(false)}
++    var count by rememberSaveable(id,selected,matchingThrough){mutableIntStateOf(50)}
++    var retry by remember { mutableIntStateOf(0) }
++    val overviewScroll=rememberScrollState();val entriesScroll=key(selected,matchingThrough){rememberScrollState()}
++    val rates=remember(s.documents){s.fxSnapshots()};val accounts=remember(s.accounts){s.accounts.map { it.domain() }}
++    // Observe completion in the dialog owner; a new scope must start with its own loading state.
++    val result=key(row,s.entries,s.accounts,rates,selected,zone,today,retry) {
++        produceState<Result<Pair<List<BudgetPeriod>,List<Pair<LocalDate,ReportTotal>>>>?>(null) {
++            try {
++                value=Result.success(withContext(Dispatchers.Default) {
++                    val history=BudgetPlans.periods(s,row,maxOf(start,now));val through=minOf(today,month.atEndOfMonth())
++                    val daily=generateSequence(month.atDay(1)){it.plusDays(1)}.takeWhile { it<=through }.map { day->day to FinancialReports.total(accounts,s.entries,rates,AccountType.EXPENSE,currency,ReportScope(month.atDay(1),day,j.optional("account"),j.optional("category")),zone) }.toList()
++                    history to daily
++                })
++            }catch(cancel:CancellationException){throw cancel}catch(failure:Exception){value=Result.failure(failure)}
+         }
+-    }
+-    AlertDialog(modifier=Modifier.semantics { paneTitle="" },onDismissRequest=close,title={DialogHeading(j.getString("name"))},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+-        Choice(tr("Month","الشهر"),selected,months.asReversed().map { it.toString() to it.toString() }){selected=it}
+-        val result=data
+-        if(result==null)LinearProgressIndicator(Modifier.fillMaxWidth())else {
+-            val (history,daily)=result;val period=history.first { it.month==month }
+-            Text(tr("Monthly target: ","الهدف الشهري: ")+money(period.target,currency));Text(tr("Unused funds carried: ","المتبقي المرحل: ")+money(period.carried,currency));Text(tr("Budget allowance: ","المتاح للميزانية: ")+money(period.available,currency))
+-            val spent=daily.lastOrNull()?.second
+-            if(spent!=null)Text(tr("Net spending: ","صافي الإنفاق: ")+money(spent.amount.minor,currency))
+-            if(spent?.complete==true&&period.complete&&spent.amount.minor>period.available)Text(tr("Over budget by ","تجاوز الميزانية بـ ")+money(Math.subtractExact(spent.amount.minor,period.available),currency),color=MaterialTheme.colorScheme.error)
++    }.value
++    VaultDialog(onDismissRequest=close,scroll=overviewScroll,
++        title={DialogHeading(j.getString("name"))},
++        confirmButton={TextButton(onClick=close){Text(tr("Done","تم"))}},text={
++        val windowFocused=LocalWindowInfo.current.isWindowFocused;val overviewView=LocalView.current
++        LaunchedEffect(matchingThrough,windowFocused,result) {
++            val tag=returnSource
++            if(matchingThrough==null&&windowFocused&&result?.isSuccess==true&&tag!=null) {
++                // Loading can replace the source and clamp its scroll; await layout and restored placement.
++                withFrameNanos { };overviewScroll.scrollTo(returnScroll);withFrameNanos { }
++                val view=overviewView.findViewWithTag<android.view.View>(tag)
++                if(returnSource==tag&&view?.isAttachedToWindow==true&&view.isShown&&view.hasWindowFocus()) {
++                    view.requestFocus()
++                    if(view.context.getSystemService(android.view.accessibility.AccessibilityManager::class.java).isTouchExplorationEnabled)view.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,null)
++                }
++                returnSource=null
++            }
++        }
++        Caption(tr("Period: ","الفترة: ")+"\u2066$selected\u2069")
++        val loaded=result?.getOrNull()
++        if(result==null) {
++            Text(tr("Loading budget history…","جارٍ تحميل تاريخ الميزانية…"));LinearProgressIndicator(Modifier.fillMaxWidth())
++        }else if(loaded==null) {
++            Notice(tr("Budget history is unavailable. Review the target and saved records, then retry.","تاريخ الميزانية غير متاح. راجع الهدف والسجلات المحفوظة ثم أعد المحاولة."))
++            TextButton(onClick={retry++}){Text(tr("Retry","إعادة المحاولة"))}
++        }else {
++            val (history,daily)=loaded;val period=history.first { it.month==month }
++            val spent=daily.lastOrNull()?.second?:ReportTotal(Money(0,currency),true)
++            Text(tr("Net spending: ","صافي الإنفاق: ")+money(spent.amount.minor,currency),style=MaterialTheme.typography.titleLarge)
++            if(spent.complete&&period.complete) {
++                val remaining=period.available.toBigInteger()-spent.amount.minor.toBigInteger()
++                Text(if(remaining.signum()<0)tr("Over budget by ","تجاوز الميزانية بـ ")+money(remaining.negate(),currency)else tr("Remaining: ","المتبقي: ")+money(remaining,currency),color=if(remaining.signum()<0)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
++            }
+             if(!period.complete||daily.any { !it.second.complete })Notice(tr("Incomplete historical conversion. Gaps and partial totals must not be treated as a complete allowance or spending history.","تحويل تاريخي غير مكتمل. لا تعتبر الفجوات والإجماليات الجزئية تاريخاً كاملاً للمتاح أو الإنفاق."))
++            BudgetSourceButton(tr("Matching entries","المعاملات المطابقة"),"budget-matching"){returnSource="budget-matching";returnScroll=overviewScroll.value;matchingThrough=minOf(today,month.atEndOfMonth()).toString()}
++            Choice(tr("Month","الشهر"),selected,months.asReversed().map { it.toString() to it.toString() }){selected=it}
+             if(daily.isEmpty())Caption(tr("This budget starts in ","تبدأ هذه الميزانية في ")+start)else {
+-                val complete=daily.filter { it.second.complete };val values=complete.map { it.second.amount.minor.toDouble() }+if(period.complete)listOf(period.available.toDouble())else emptyList()
+-                val low=minOf(0.0,values.minOrNull()?:0.0);val high=maxOf(0.0,values.maxOrNull()?:0.0);val span=(high-low).takeIf { it>0 }?:1.0
+-                val spending=MaterialTheme.colorScheme.error;val allowance=MaterialTheme.colorScheme.primary;val axis=MaterialTheme.colorScheme.onSurfaceVariant
+-                Text(tr("Cumulative spending","الإنفاق التراكمي"),color=spending);Caption(tr("Solid: actual net spending · dashed: budget allowance","متصل: صافي الإنفاق الفعلي · متقطع: المتاح للميزانية"))
+-                Canvas(Modifier.fillMaxWidth().height(180.dp)) {
++                val complete=daily.filter { it.second.complete };val values=complete.map { it.second.amount.minor }+if(period.complete)listOf(period.available)else emptyList()
++                val low=minOf(0L,values.minOrNull()?:0L);val high=maxOf(0L,values.maxOrNull()?:0L);val span=(high.toDouble()-low.toDouble()).takeIf { it>0 }?:1.0
++                val surface=MaterialTheme.colorScheme.surfaceContainerHigh.toArgb()
++                val category=s.categoryRows().firstOrNull { it.id==j.optional("category") }
++                val spending=Color(ChartColors.visible(category?.let { android.graphics.Color.parseColor(it.accent) }?:MaterialTheme.colorScheme.error.toArgb(),surface))
++                val allowance=Color(ChartColors.visible(MaterialTheme.colorScheme.primary.toArgb(),surface));val axis=Color(ChartColors.visible(MaterialTheme.colorScheme.onSurfaceVariant.toArgb(),surface))
++                Text(tr("Cumulative spending","الإنفاق التراكمي"),modifier=Modifier.semantics { heading() })
++                category?.let { Text(categoryName(it,LocalArabic.current)) }
++                Caption(tr("Solid: actual net spending · dashed: budget allowance","متصل: صافي الإنفاق الفعلي · متقطع: المتاح للميزانية"))
++                if(period.complete)Caption(tr("Budget allowance: ","المتاح للميزانية: ")+money(period.available,currency))
++                Canvas(Modifier.fillMaxWidth().height(180.dp).testTag("budget-chart")) {
+                     fun y(n:Double)=(size.height-14-(n-low)/span*(size.height-28)).toFloat()
+                     fun point(index:Int,n:Long)=Offset(10+(size.width-20)*index/maxOf(1,daily.lastIndex),y(n.toDouble()))
+                     drawLine(axis,Offset(10f,y(0.0)),Offset(size.width-10,y(0.0)),1f)
+@@ -61,17 +152,65 @@ import java.time.*
+                     daily.zipWithNext().forEachIndexed { index,(a,b)->if(a.second.complete&&b.second.complete)drawLine(spending,point(index,a.second.amount.minor),point(index+1,b.second.amount.minor),4f) }
+                     if(daily.size==1&&daily[0].second.complete)drawCircle(spending,5f,point(0,daily[0].second.amount.minor))
+                 }
+-                Caption(daily.first().first.toString()+" — "+daily.last().first)
++                Caption(tr("Zero baseline: ","خط الصفر: ")+money(0,currency))
++                Caption(tr("Range: ","النطاق: ")+money(low,currency)+" / "+money(high,currency))
++                Caption("\u2066${daily.first().first}\u2069 · "+tr("through ","حتى ")+"\u2066${daily.last().first}\u2069")
+                 Caption(tr("Only posted spending through today is shown; refunds can reduce the curve. Missing rates produce gaps.","تظهر المصروفات المسجلة حتى اليوم فقط؛ قد تقلل الاستردادات المنحنى. الأسعار المفقودة تُظهر فجوات."))
+-                HelpDetails(tr("Daily cumulative spending values","قيم الإنفاق التراكمي اليومية")) {
++                TextButton(onClick={dailyExpanded=!dailyExpanded},contentPadding=PaddingValues(horizontal=4.dp)) { Text(if(dailyExpanded)tr("Hide details","إخفاء التفاصيل")else tr("Daily cumulative spending values","قيم الإنفاق التراكمي اليومية")) }
++                if(dailyExpanded)Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                     daily.forEach { (date,total)->
+-                        Text(date.toString()+" · "+money(total.amount.minor,currency))
+-                        if(!total.complete)Caption(tr("Partial total · historical rate missing","إجمالي جزئي · سعر تاريخي مفقود"))
++                        val label="\u2066$date\u2069 · "+money(total.amount.minor,currency)+if(!total.complete)"\n"+tr("Partial total · historical rate missing","إجمالي جزئي · سعر تاريخي مفقود")else ""
++                        BudgetSourceButton(label,"budget-day:$date",Modifier.fillMaxWidth()){returnSource="budget-day:$date";returnScroll=overviewScroll.value;matchingThrough=date.toString()}
+                     }
+                 }
+             }
++            HelpDetails(tr("Target and scope","الهدف والنطاق")) {
++                Text(tr("Monthly target: ","الهدف الشهري: ")+money(period.target,currency));Text(tr("Unused funds carried: ","المتبقي المرحل: ")+money(period.carried,currency));Text(tr("Budget allowance: ","المتاح للميزانية: ")+money(period.available,currency))
++                Caption(j.optional("account")?.let { id->s.accounts.firstOrNull { it.id==id }?.name }?:tr("All accounts","كل الحسابات"))
++            }
+             Text(tr("Monthly history","التاريخ الشهري"),style=MaterialTheme.typography.titleMedium,modifier=Modifier.semantics { heading() })
+-            history.asReversed().take(24).forEach { p->HorizontalDivider();Text(p.month.toString());Text(tr("Spent / allowance: ","الإنفاق / المتاح: ")+money(p.spent,currency)+" / "+money(p.available,currency));if(!p.complete)Caption(tr("Incomplete","غير مكتمل")) }
++            history.asReversed().take(24).forEach { p->
++                HorizontalDivider();TextButton(onClick={selected=p.month.toString()}) { Text("\u2066${p.month}\u2069") }
++                Text(tr("Spent / allowance: ","الإنفاق / المتاح: ")+money(p.spent,currency)+" / "+money(p.available,currency));if(!p.complete)Caption(tr("Incomplete","غير مكتمل"))
++            }
+         }
+-    }},confirmButton={TextButton(onClick=close){Text(tr("Done","تم"))}})
++    })
++    if(matchingThrough!=null) {
++        VaultDialog(onDismissRequest={matchingThrough=null},scroll=entriesScroll,
++            title={DialogHeading(tr("Matching entries","المعاملات المطابقة"))},
++            confirmButton={TextButton(onClick={matchingThrough=null}){Text(tr("Back","رجوع"))}},text={
++                val windowFocused=LocalWindowInfo.current.isWindowFocused;val matchingView=LocalView.current
++                LaunchedEffect(windowFocused,result) {
++                    val tag=returnEntry
++                    if(windowFocused&&result?.isSuccess==true&&tag!=null) {
++                        withFrameNanos { };entriesScroll.scrollTo(returnEntryScroll);withFrameNanos { }
++                        val view=matchingView.findViewWithTag<android.view.View>(tag)
++                        if(returnEntry==tag&&view?.isAttachedToWindow==true&&view.isShown&&view.hasWindowFocus()) {
++                            view.requestFocus()
++                            if(view.context.getSystemService(android.view.accessibility.AccessibilityManager::class.java).isTouchExplorationEnabled)view.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,null)
++                        }
++                        returnEntry=null
++                    }
++                }
++                Caption(tr("Period: ","الفترة: ")+"\u2066$selected\u2069")
++                val daily=result?.getOrNull()?.second
++                if(result==null)Text(tr("Loading budget history…","جارٍ تحميل تاريخ الميزانية…"))
++                else if(daily==null) {
++                    Notice(tr("Budget history is unavailable. Review the target and saved records, then retry.","تاريخ الميزانية غير متاح. راجع الهدف والسجلات المحفوظة ثم أعد المحاولة."))
++                    TextButton(onClick={retry++}){Text(tr("Retry","إعادة المحاولة"))}
++                }else {
++                    val through=LocalDate.parse(matchingThrough)
++                    val scope=if(through>=month.atDay(1))ReportScope(month.atDay(1),through,j.optional("account"),j.optional("category"))else null
++                    val total=daily.firstOrNull { it.first==through }?.second?:ReportTotal(Money(0,currency),true)
++                    Caption(j.getString("name"));Caption(tr("Through: ","حتى: ")+"\u2066$through\u2069")
++                    Text(tr("Net spending: ","صافي الإنفاق: ")+money(total.amount.minor,currency))
++                    Caption(tr("The total uses saved rates and scoped expense amounts. Cards show original account amounts.","يستخدم الإجمالي الأسعار المحفوظة ومبالغ المصروفات ضمن النطاق. تعرض البطاقات مبالغ الحساب الأصلية."))
++                    if(!total.complete)Notice(tr("Partial total · historical rate missing","إجمالي جزئي · سعر تاريخي مفقود"))
++                    val entries=remember(s.entries,s.accounts,scope,zone) { if(scope==null)emptyList()else FinancialReports.matchingEntries(accounts,s.entries,AccountType.EXPENSE,scope,zone).sortedByDescending { it.occurredAt } }
++                    if(entries.isEmpty())Text(tr("No spending entries in this period.","لا توجد معاملات إنفاق في هذه الفترة."))
++                    entries.take(count).forEach { entry->BudgetEntryButton(s,entry){returnEntry="budget-entry:${entry.id}";returnEntryScroll=entriesScroll.value;onEntry(entry.id)} }
++                    if(entries.size>count)TextButton(onClick={count+=50}){Text(tr("Show more entries","عرض معاملات أخرى"))}
++                }
++            })
++    }
+ }
+diff --git a/app/src/main/java/com/saldovault/app/Editors.kt b/app/src/main/java/com/saldovault/app/Editors.kt
+index 90a826ff..223ed3b2 100644
+--- a/app/src/main/java/com/saldovault/app/Editors.kt
++++ b/app/src/main/java/com/saldovault/app/Editors.kt
+@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.semantics.Role
+ import androidx.compose.ui.semantics.heading
++import androidx.compose.ui.semantics.contentDescription
+ import androidx.compose.ui.semantics.semantics
+ import androidx.compose.ui.unit.dp
+ import androidx.room.withTransaction
+@@ -229,21 +230,33 @@ import java.util.UUID
+         Caption(tr("Interest and fees do not reduce the remaining installment. Partial payment stays open.","الفوائد والرسوم لا تقلل المتبقي من القسط. السداد الجزئي يظل مفتوحاً."))
+     }
+ }
+-@Composable fun PlansPage(s:VaultState,model:VaultModel,kind:String,onAdd:()->Unit,onEdit:(String)->Unit) {
++@Composable fun PlansPage(s:VaultState,model:VaultModel,kind:String,onAdd:()->Unit,onEdit:(String)->Unit,onEntry:(String)->Unit) {
+     Button(onClick=onAdd){Text(if(kind=="budgets")tr("New budget","ميزانية جديدة")else tr("New savings goal","هدف ادخار جديد"))}
+     val month=YearMonth.now(s.homeZone())
+     var details by rememberSaveable { mutableStateOf<String?>(null) }
+-    details?.let { BudgetDetails(s,it){details=null} }
++    details?.let { BudgetDetails(s,it,onEntry){details=null} }
+     var showArchived by rememberSaveable(kind) { mutableStateOf(false) }
+     Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=showArchived,role=Role.Checkbox,onValueChange={showArchived=it}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Checkbox(showArchived,onCheckedChange=null);Text(tr("Show archived plans","عرض الخطط المؤرشفة"),modifier=Modifier.weight(1f)) }
+     s.docs(kind).filter { showArchived||!JSONObject(it.payload).optBoolean("archived",false) }.forEach { row->
+         val j=JSONObject(row.payload);val currency=Currency.valueOf(j.getString("currency"));val account=j.optional("account");val category=j.optional("category")
+-        val period=if(kind=="budgets")BudgetPlans.periods(s,row,month).lastOrNull()else null
++        val calculation=if(kind=="budgets")runCatching { BudgetPlans.periods(s,row,month).lastOrNull() }else null
++        val period=calculation?.getOrNull()
+         val allowance=period?.available?:j.getLong("target")
+         val current=if(kind=="goals")j.optLong("allocated")else period?.spent?:0L
++        val historyLabel=tr("Budget history & graph","تاريخ الميزانية والرسم")+": "+j.getString("name")
++        val editLabel=tr("Edit plan","تعديل الخطة")+": "+j.getString("name")
++        val archiveAction=if(j.optBoolean("archived",false))tr("Restore plan","استعادة الخطة")else tr("Archive plan","أرشفة الخطة")
+         SurfaceCard {
+-            Text(j.getString("name"));if(j.optBoolean("archived",false))Caption(tr("Archived · history retained","مؤرشفة · التاريخ محفوظ"));Text(money(current,currency)+" / "+money(allowance,currency))
++            Text(j.getString("name"));if(j.optBoolean("archived",false))Caption(tr("Archived · history retained","مؤرشفة · التاريخ محفوظ"))
++            if(kind=="budgets")Caption(tr("Period: ","الفترة: ")+"\u2066$month\u2069")
++            if(calculation?.isFailure==true)Notice(tr("Budget history is unavailable. Open history to retry.","تاريخ الميزانية غير متاح. افتح التاريخ لإعادة المحاولة."))else {
++            Text(if(kind=="budgets")tr("Spent: ","الإنفاق: ")+money(current,currency)else money(current,currency)+" / "+money(allowance,currency))
++            if(kind=="budgets"&&period?.complete==true) {
++                val remaining=allowance.toBigInteger()-current.toBigInteger()
++                Text(if(remaining.signum()<0)tr("Over budget by ","تجاوز الميزانية بـ ")+money(remaining.negate(),currency)else tr("Remaining: ","المتبقي: ")+money(remaining,currency),color=if(remaining.signum()<0)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
++            }
+             LinearProgressIndicator(progress={ (if(allowance>0)current.toDouble()/allowance else 0.0).coerceIn(0.0,1.0).toFloat() },modifier=Modifier.fillMaxWidth())
++            }
+             account?.let { id->Caption(s.accounts.firstOrNull { it.id==id }?.name?:tr("Account unavailable","الحساب غير متاح")) }
+             if(kind=="goals") {
+                 Caption(tr("Allocation labels existing savings; it does not create money.","التخصيص يصف مدخرات موجودة ولا يخلق أموالاً."))
+@@ -255,10 +268,9 @@ import java.util.UUID
+                 Caption(tr("Monthly target: ","الهدف الشهري: ")+money(period?.target?:j.getLong("target"),currency)+" · "+tr("Carried: ","المرحل: ")+money(period?.carried?:0,currency))
+                 Caption(month.toString()+" · "+(category?.let { id->s.categoryRows().firstOrNull { it.id==id }?.let { categoryName(it,LocalArabic.current) } }?:tr("All categories","كل الفئات")))
+                 if(period?.complete==false)Notice(tr("Incomplete: a historical conversion is missing.","غير مكتمل: تحويل تاريخي غير متاح."))
+-                if(current>allowance)Text(tr("Over budget by ","تجاوز الميزانية بـ ")+money(Math.subtractExact(current,allowance),currency),color=MaterialTheme.colorScheme.error)
+             }
+-            if(kind=="budgets")TextButton(onClick={details=row.id},modifier=Modifier.testTag("budget-details:${row.id}")){Text(tr("Budget history & graph","تاريخ الميزانية والرسم"))}
+-            FlowRow { TextButton(onClick={onEdit(row.id)}){Text(tr("Edit plan","تعديل الخطة"))};TextButton(onClick={model.execute { SavingsPlans(model.repo).archive(row.id,!j.optBoolean("archived",false)) }}){Text(if(j.optBoolean("archived",false))tr("Restore plan","استعادة الخطة")else tr("Archive plan","أرشفة الخطة"))} }
++            if(kind=="budgets")TextButton(onClick={details=row.id},modifier=Modifier.testTag("budget-details:${row.id}").semantics { contentDescription=historyLabel }){Text(tr("Budget history & graph","تاريخ الميزانية والرسم"))}
++            FlowRow { TextButton(modifier=Modifier.semantics { contentDescription=editLabel },onClick={onEdit(row.id)}){Text(tr("Edit plan","تعديل الخطة"))};TextButton(modifier=Modifier.semantics { contentDescription=archiveAction+": "+j.getString("name") },onClick={model.execute { SavingsPlans(model.repo).archive(row.id,!j.optBoolean("archived",false)) }}){Text(archiveAction)} }
+         }
+     }
+ }
+diff --git a/app/src/main/java/com/saldovault/app/Ui.kt b/app/src/main/java/com/saldovault/app/Ui.kt
+index 224f708a..18abf96e 100644
+--- a/app/src/main/java/com/saldovault/app/Ui.kt
++++ b/app/src/main/java/com/saldovault/app/Ui.kt
+@@ -142,7 +142,9 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
+             LaunchedEffect(message){message?.let { snackbar.showSnackbar(it,actionLabel=if(ar)"إغلاق"else"Dismiss",duration=SnackbarDuration.Long);model.clearMessage() }}
+             LaunchedEffect(route){model.clearMessage()}
+             LaunchedEffect(dark,ar){activity.updateUiAppearance(dark,ar)}
+-            val shortIme=editor==null&&(LocalConfiguration.current.screenHeightDp<480||route=="categories"&&LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE)&&WindowInsets.ime.getBottom(LocalDensity.current)>0
++            // Keep the inset read in a stable call position when an editor opens or closes.
++            val configuration=LocalConfiguration.current;val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)
++            val shortIme=editor==null&&(configuration.screenHeightDp<480||route=="categories"&&configuration.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE)&&imeBottom>0
+             Scaffold(modifier=Modifier.imePadding(),containerColor=colors.background,
+                 snackbarHost={SnackbarHost(snackbar)},
+                 topBar={if(!shortIme)TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.3f)72.dp else 56.dp,
+@@ -166,7 +168,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
+                         "audit"->AuditPage(state,model)
+                         "review"->ReviewPage(state,model)
+                         "bills"->BillsPage(state,model,{editor="recurring"},{selectedId=it;editor="settle"})
+-                        "budgets","goals"->PlansPage(state,model,route,{selectedId=null;editor=route},{selectedId=it;editor=route})
++                        "budgets","goals"->PlansPage(state,model,route,{selectedId=null;editor=route},{selectedId=it;editor=route},{selectedId=it;editor="detail"})
+                         "rules"->RulesPage(state,model,activity)
+                         "backup"->BackupPage(state,model,activity)
+                         "voice"->VoicePage(state,model,activity)
+diff --git a/core/src/main/kotlin/com/saldovault/core/Reports.kt b/core/src/main/kotlin/com/saldovault/core/Reports.kt
+index 8a084b6c..9f87d45b 100644
+--- a/core/src/main/kotlin/com/saldovault/core/Reports.kt
++++ b/core/src/main/kotlin/com/saldovault/core/Reports.kt
+@@ -7,12 +7,19 @@ data class ReportScope(val from:LocalDate,val through:LocalDate,val accountId:St
+ }
+ data class ReportTotal(val amount:Money,val complete:Boolean)
+ object FinancialReports {
++    fun matchingEntries(accounts:List<Account>,entries:List<JournalEntry>,type:AccountType,scope:ReportScope?=null,zone:ZoneId=ZoneId.of("Africa/Cairo")):List<JournalEntry> {
++        require(type in setOf(AccountType.INCOME,AccountType.EXPENSE))
++        val map=accounts.associateBy { it.id }
++        return entries.filter { e->
++            val day=e.occurredAt.atZone(zone).toLocalDate()
++            (scope==null||(day in scope.from..scope.through&&(scope.accountId==null||e.postings.any { it.accountId==scope.accountId })))&&
++                e.postings.any { map[it.accountId]?.type==type&&(scope?.categoryId==null||it.accountId=="${scope.categoryId}:${it.currency}") }
++        }
++    }
+     fun total(accounts:List<Account>,entries:List<JournalEntry>,snapshots:List<FxSnapshot>,type:AccountType,target:Currency,scope:ReportScope?=null,zone:ZoneId=ZoneId.of("Africa/Cairo")):ReportTotal {
+         require(type in setOf(AccountType.INCOME,AccountType.EXPENSE))
+         val map=accounts.associateBy { it.id };val fx=snapshots.associateBy { it.id };val total=MinorUnitSum();var complete=true
+-        for(e in entries) {
+-            val day=e.occurredAt.atZone(zone).toLocalDate()
+-            if(scope!=null&&(day<scope.from||day>scope.through||scope.accountId!=null&&e.postings.none { it.accountId==scope.accountId }))continue
++        for(e in matchingEntries(accounts,entries,type,scope,zone)) {
+             for(p in e.postings)if(map[p.accountId]?.type==type&&(scope?.categoryId==null||p.accountId=="${scope.categoryId}:${p.currency}")) {
+                 val m=Money(if(type==AccountType.INCOME)Math.negateExact(p.signedMinor)else p.signedMinor,p.currency)
+                 if(p.currency==target)total.add(m.minor)else fx[e.fxSnapshotId]?.let { total.add(m.minor,it.perUsd.getValue(target),it.perUsd.getValue(p.currency)) }?:run { if(m.minor!=0L)complete=false }
+diff --git a/core/src/test/kotlin/com/saldovault/core/ReportsTest.kt b/core/src/test/kotlin/com/saldovault/core/ReportsTest.kt
+index 66cf12fe..83edb52b 100644
+--- a/core/src/test/kotlin/com/saldovault/core/ReportsTest.kt
++++ b/core/src/test/kotlin/com/saldovault/core/ReportsTest.kt
+@@ -21,4 +21,21 @@ class ReportsTest {
+     @Test fun updatedWealthRateDoesNotRewriteHistoricalBudget(){val e=Ledger.payment("one","one",a,food,Money(1000,Currency.EUR),EntryKind.EXPENSE,"Meal",at,"locked");val newer=fx.copy(id="new",perUsd=fx.perUsd+(Currency.EGP to BigDecimal("55")));assertEquals(50000L,total(listOf(e),Currency.EGP,listOf(fx,newer)).amount.minor)}
+     @Test fun goalReservationsDoNotInventAvailableSavings(){assertEquals(400L,FinancialReports.goalCapacity(1000,listOf(400,200)));assertEquals(0L,FinancialReports.goalCapacity(100,listOf(200)));assertEquals(0L,FinancialReports.goalCapacity(-100,emptyList()))}
+     @Test(expected=IllegalArgumentException::class) fun negativeGoalAllocationRejected(){FinancialReports.goalCapacity(1000,listOf(-1))}
++    @Test fun matchingEntriesShareTheExactScopeWithoutRoundingAwaySourceRecords() {
++        val split=Ledger.splitPayment("split","split",a,listOf(food to Money(1,Currency.EUR),travel to Money(200,Currency.EUR)),at,"Split")
++        val refund=Ledger.payment("refund","refund",a,food,Money(1,Currency.EUR),EntryKind.REFUND,"Refund",at)
++        val reversed=split.reversal("reversed",at)
++        val other=Ledger.payment("other","other",b,food,Money(200,Currency.EUR),EntryKind.EXPENSE,"Other",at)
++        val entries=listOf(split,refund,reversed,other,split.copy(id="previous",occurredAt=at.minusSeconds(40*86400)),Ledger.payment("travel","travel",a,travel,Money(1000,Currency.EUR),EntryKind.EXPENSE,"Travel",at))
++        val selected=FinancialReports.matchingEntries(accounts,entries,AccountType.EXPENSE,scope)
++        assertEquals(listOf("split","refund",reversed.id),selected.map { it.id })
++        assertEquals(total(entries),total(selected))
++        assertEquals(ReportTotal(Money(0,Currency.EGP),false),total(selected,Currency.EGP))
++        assertTrue(FinancialReports.matchingEntries(accounts,entries,AccountType.EXPENSE,scope.copy(through=LocalDate.of(2026,10,1))).isEmpty())
++        val fractional=fx.copy(perUsd=fx.perUsd+(Currency.EGP to BigDecimal("0.3")))
++        val tiny=split.copy(fxSnapshotId="locked");val two=listOf(tiny,tiny.copy(id="tiny2"))
++        assertEquals(2,FinancialReports.matchingEntries(accounts,two,AccountType.EXPENSE,scope).size)
++        assertEquals(1L,FinancialReports.total(accounts,two,listOf(fractional),AccountType.EXPENSE,Currency.EGP,scope).amount.minor)
++        assertEquals(FinancialReports.total(accounts,two,listOf(fractional),AccountType.EXPENSE,Currency.EGP,scope),FinancialReports.total(accounts,FinancialReports.matchingEntries(accounts,two,AccountType.EXPENSE,scope),listOf(fractional),AccountType.EXPENSE,Currency.EGP,scope))
++    }
+ }

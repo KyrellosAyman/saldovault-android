@@ -1,5 +1,19 @@
 # UX-01 whole-screen closure gate
 
+30 October scoped checkpoint ([Design PR #9](https://github.com/KyrellosAyman/saldovault-android/pull/9)): F25 schedule acceptance22 and F26 artifact acceptance03 join F16/F17/F20/F21/F23/F27 and earlier owner acceptances. Seventeen of26 other feature-design owners have scoped verification; nine remain in this merged register: UX-F18, UX-F19, UX-F13, UX-F09, UX-F11, UX-F12, UX-F10, UX-F24, UX-F22. The active compact-navigation owner holds the remaining shared/wealth/voice/privacy passes, including an F18 acceptance not yet merged here. The27-feature contact sheet exposes partial native coverage without closing the complete current-build screen matrix. UX-01.4, deferred Google and independent functional/physical/acoustic/minified/signing/release gates remain open.
+
+29 October local backup checkpoint: UX-F21 has bounded candidate68 acceptance, alongside UX-F20 and UX-F27. Its12 ordinary-input/profile cases,8 actual TalkBack modes/454 exact shortcuts,6 native contracts, saved-state restoration and exact wallet/runtime recovery pass.226 fresh JVM tests pass; lint has no errors and24warnings. [Backup scope](UX_F21_BACKUP_DESIGN.md) and [sealed evidence](evidence/ux-f21/acceptance89.json) retain failed controls and historical build limits. UX-01 remains unfinished with its blocked closure step; remaining design dependencies require a fresh ownership check. Independent functional, physical, acoustic, signing and live Google gates remain open.
+
+29 October continuation: UX-F27 delivery and UX-F20 report/CSV design have bounded
+acceptance. [Delivery scope](UX_F27_DELIVERY.md),
+[delivery acceptance](evidence/ux-f27/acceptance.json),
+[report scope](UX_F20_REPORTS_DESIGN.md) and
+[report acceptance](evidence/ux-f20/acceptance45.json) retain exact build and
+emulator qualifications. This reduces outstanding design owners from17 to15;
+the dated assessment below is retained. UX-F21 local backup design is selected
+next, outside the active navigation, recurrence and budget work. No whole-screen,
+independent functional-report or final-release closure is claimed.
+
 The 29 October 2026 assessment leaves UX-01 open. Its Statistics step, native surface inventory and shared-component review are verified in their declared scopes. The final step is blocked on incoming feature-design acceptance, as required by the existing [execution rule](FEATURE_REVIEW_20261026.md). [Exact assessment](evidence/ux01-audit/closure56.json).
 
 Nine of the 26 other feature-design owners have scoped verification. The following 17 remain unverified on the latest fetched main `a8f74bb2`:

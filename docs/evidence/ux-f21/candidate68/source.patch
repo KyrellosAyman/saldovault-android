@@ -1,0 +1,286 @@
+diff --git a/app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt b/app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt
+index 1df1a02f..6a2feb38 100644
+--- a/app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt
++++ b/app/src/androidTest/java/com/saldovault/app/BackupFixturePreimage.kt
+@@ -41,7 +41,7 @@ class BackupFixturePreimage:TestRule {
+         write(context,journal)
+     }
+     companion object {
+-        private val ids=(listOf("language","theme","appLock","privacyScreen","backupEnabled","backupGeneration","backupLastError","backupLastSuccess","backupRetentionError","driveConnected").map { "setting:$it" }+"device:driveAccount").toSet()
++        private val ids=(listOf("language","theme","appLock","privacyScreen","backupAudio","backupEnabled","backupGeneration","backupLastError","backupLastSuccess","backupRetentionError","driveConnected").map { "setting:$it" }+"device:driveAccount").toSet()
+         private val secretNames=listOf("backup-secret.v1","backup-secret.v1.bak","backup-secret.v1.new")
+         private fun context():Context=InstrumentationRegistry.getInstrumentation().targetContext.also {
+             check(Build.HARDWARE in listOf("ranchu","goldfish")&&it.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0) { "Requires a dedicated debug emulator" }
+diff --git a/app/src/androidTest/java/com/saldovault/app/CompactDesignTest.kt b/app/src/androidTest/java/com/saldovault/app/CompactDesignTest.kt
+index ac676e0a..54995acf 100644
+--- a/app/src/androidTest/java/com/saldovault/app/CompactDesignTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/CompactDesignTest.kt
+@@ -201,7 +201,7 @@ class CompactDesignTest {
+         ui.onNodeWithText("Back up now").performScrollTo().performClick()
+         ui.onNodeWithText("Enter a recovery secret of at least 12 characters.").performScrollTo().assertIsDisplayed()
+         ui.onAllNodes(isDialog()).assertCountEquals(0)
+-        ui.onNodeWithText("Restore local copy · replaces records").performScrollTo().performClick()
++        ui.onNodeWithTag("backup-local-restore").performScrollTo().performTouchInput { click() }
+         ui.onAllNodes(isDialog()).assertCountEquals(0)
+         ui.onNodeWithText("Recovery secret · 12+ characters").performScrollTo().performTextInput("Synthetic recovery 2026")
+         ui.onNodeWithText("Recovery secret · 12+ characters").performImeAction()
+diff --git a/app/src/androidTest/java/com/saldovault/app/ExternalActivityStateTest.kt b/app/src/androidTest/java/com/saldovault/app/ExternalActivityStateTest.kt
+index 0438019e..2b8f84fd 100644
+--- a/app/src/androidTest/java/com/saldovault/app/ExternalActivityStateTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/ExternalActivityStateTest.kt
+@@ -120,7 +120,6 @@ class ExternalActivityStateTest {
+             runBlocking { repo.setting("language",language);repo.setting("theme",theme) }
+             val label=if(language=="ar")"سر الاستعادة · ١٢ حرفاً أو أكثر"else secretLabel
+             val navigation=if(language=="ar")"المزيد"else"More"
+-            val restore=if(language=="ar")"استعادة نسخة محلية · تستبدل البيانات"else"Restore local copy · replaces records"
+             ui.waitUntil(120000){ui.onAllNodesWithText(label).fetchSemanticsNodes().size==1}
+             val field=ui.onNodeWithText(label)
+             field.performScrollTo().performClick()
+@@ -142,7 +141,7 @@ class ExternalActivityStateTest {
+                 }
+             }
+             assertTrue("Navigation is covered by the keyboard in $language/$theme: $nav, top=$top",nav.bottom<=top+1f)
+-            val action=ui.onNodeWithText(restore).performScrollTo().assertIsDisplayed().fetchSemanticsNode().boundsInRoot
++            val action=ui.onNodeWithTag("backup-local-restore").performScrollTo().assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+             assertTrue("Restore action is covered by the keyboard in $language/$theme: $action, top=$top",action.bottom<=top+1f)
+             field.performScrollTo().assert(expected).performImeAction()
+             waitForIme(false,language,theme)
+diff --git a/app/src/main/java/com/saldovault/app/ImportPage.kt b/app/src/main/java/com/saldovault/app/ImportPage.kt
+index 2c0ba40f..2639a9d1 100644
+--- a/app/src/main/java/com/saldovault/app/ImportPage.kt
++++ b/app/src/main/java/com/saldovault/app/ImportPage.kt
+@@ -2,37 +2,46 @@ package com.saldovault.app
+ 
+ import androidx.compose.foundation.layout.*
+ import androidx.compose.foundation.lazy.LazyColumn
+-import androidx.compose.foundation.rememberScrollState
+ import androidx.compose.foundation.selection.toggleable
+-import androidx.compose.foundation.verticalScroll
+ import androidx.compose.material3.*
+ import androidx.compose.runtime.*
++import androidx.compose.runtime.saveable.rememberSaveable
+ import kotlinx.coroutines.isActive
+ import androidx.compose.ui.Modifier
+-import androidx.compose.ui.semantics.heading
+ import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.semantics.stateDescription
++import androidx.compose.ui.platform.testTag
++import com.saldovault.app.data.VaultState
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.semantics.Role
+ import androidx.compose.ui.unit.dp
+ import com.saldovault.app.integration.CsvImport
+ import com.saldovault.core.*
+ 
+-@Composable internal fun ImportControls(model:VaultModel,activity:MainActivity) {
++@Composable internal fun ImportControls(s:VaultState,model:VaultModel,activity:MainActivity) {
+     val editorScope=rememberCoroutineScope()
+     val arabic by rememberUpdatedState(LocalArabic.current)
+     var csv by remember { mutableStateOf<String?>(null) };var preview by remember { mutableStateOf<ImportPreview?>(null) };var separate by remember { mutableStateOf(false) }
+     var failure by remember { mutableStateOf<String?>(null) }
++    var formatExpanded by rememberSaveable { mutableStateOf(false) }
+     OutlinedButton(onClick={activity.exportFile(TransactionCsv.template().toByteArray(),"SaldoVault-import-template.csv")}){Text(tr("Download transaction CSV template","تنزيل قالب CSV للمعاملات"))}
+     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={activity.importCsv { text->model.execute(failureMessage={error,currentArabic->csvImportFeedback(error.message,currentArabic)}) {
+         val parsed=CsvImport(model.repo).preview(text)
+         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main){csv=text;preview=parsed;separate=false;failure=null}
+     } }}){Text(tr("Import transaction CSV · preview first","استيراد CSV للمعاملات · معاينة أولاً"))}
+-    Caption(tr("UTF-8 · date, type, amount, currency, account, category, note. Use account/category names or IDs. Positive native-currency amounts. Types: EXPENSE, INCOME, REFUND. Posting-ledger exports are a separate audit format.","UTF-8 · date, type, amount, currency, account, category, note. استخدم أسماء أو معرفات الحساب والفئة. المبالغ موجبة بعملة الحساب. الأنواع EXPENSE وINCOME وREFUND. تصدير قيود السجل صيغة مراجعة مستقلة."))
+-    preview?.let { p->AlertDialog(onDismissRequest={preview=null;csv=null;failure=null},title={Text(tr("Review CSV import","مراجعة استيراد CSV"),modifier=Modifier.semantics { heading() })},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
++    TextButton(colors=readableTextButtonColors(),onClick={formatExpanded=!formatExpanded},modifier=Modifier.heightIn(min=48.dp).testTag("csv-format").semantics { stateDescription=if(formatExpanded){if(arabic)"موسعة"else"Expanded"}else{if(arabic)"مطوية"else"Collapsed"} }) {
++        Text(if(formatExpanded)tr("Hide CSV format","إخفاء تنسيق CSV")else tr("CSV format","تنسيق CSV"))
++    }
++    if(formatExpanded)Caption(tr("UTF-8 · date, type, amount, currency, account, category, note. Use account/category names or IDs. Positive native-currency amounts. Types: EXPENSE, INCOME, REFUND. Posting-ledger exports are a separate audit format.","UTF-8 · date, type, amount, currency, account, category, note. استخدم أسماء أو معرفات الحساب والفئة. المبالغ موجبة بعملة الحساب. الأنواع EXPENSE وINCOME وREFUND. تصدير قيود السجل صيغة مراجعة مستقلة."))
++    preview?.let { p->VaultDialog(onDismissRequest={preview=null;csv=null;failure=null},title={DialogHeading(tr("Review CSV import","مراجعة استيراد CSV"))},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+         Text("${p.transactions.size} "+tr("valid rows","صفوف صالحة")+" · ${p.issues.size} "+tr("errors","أخطاء"))
+         LazyColumn(Modifier.heightIn(max=300.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+             items(p.issues.size){i->val issue=p.issues[i];Text(tr("Row ","الصف ")+issue.row+": "+csvImportFeedback(issue.message,arabic),color=MaterialTheme.colorScheme.error)}
+-            items(p.transactions.size){i->val row=p.transactions[i];val kind=when(row.kind){EntryKind.EXPENSE->tr("Expense","مصروف");EntryKind.INCOME->tr("Income","دخل");else->tr("Refund","استرداد")};Text("${row.date} · $kind\n${money(row.amount.minor,row.amount.currency)} · ${row.note}")}
++            items(p.transactions.size){i->val row=p.transactions[i];val kind=when(row.kind){EntryKind.EXPENSE->tr("Expense","مصروف");EntryKind.INCOME->tr("Income","دخل");else->tr("Refund","استرداد")};Column {
++                Text("${row.date} · $kind\n${money(row.amount.minor,row.amount.currency)} · ${row.note}")
++                Text(tr("Account: ","الحساب: ")+(s.accounts.firstOrNull { it.id==row.accountId }?.name?:row.accountId))
++                Text(tr("Category: ","الفئة: ")+(row.categoryId?.let { id->s.categoryRows().firstOrNull { it.id==id }?.let { categoryName(it,arabic) }?:id }?:tr("None","بدون فئة")))
++            }}
+         }
+         Text(tr("Reopening the same file skips previously imported rows. Similar existing payments block the whole import unless you explicitly confirm they are separate payments.","إعادة استيراد نفس الملف تتخطى الصفوف المحفوظة سابقاً. المعاملات المشابهة تمنع الاستيراد كله حتى تؤكد أنها مدفوعات مستقلة."))
+         failure?.let { Text(it,color=MaterialTheme.colorScheme.error) }
+diff --git a/app/src/main/java/com/saldovault/app/IntegrationPages.kt b/app/src/main/java/com/saldovault/app/IntegrationPages.kt
+index db85401a..07a338a6 100644
+--- a/app/src/main/java/com/saldovault/app/IntegrationPages.kt
++++ b/app/src/main/java/com/saldovault/app/IntegrationPages.kt
+@@ -4,9 +4,19 @@ import android.content.Intent
+ import androidx.room.withTransaction
+ import android.content.pm.PackageManager
+ import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.relocation.BringIntoViewRequester
++import androidx.compose.foundation.relocation.bringIntoViewRequester
+ import androidx.compose.material3.*
+ import androidx.compose.runtime.*
++import androidx.compose.runtime.saveable.rememberSaveable
+ import androidx.compose.ui.Modifier
++import androidx.compose.ui.focus.focusProperties
++import androidx.compose.ui.platform.LocalFocusManager
++import androidx.compose.ui.platform.LocalWindowInfo
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.semantics.clearAndSetSemantics
++import androidx.compose.ui.graphics.toArgb
++import androidx.compose.ui.viewinterop.AndroidView
+ import androidx.compose.ui.semantics.heading
+ import androidx.compose.ui.semantics.semantics
+ import androidx.compose.ui.unit.dp
+@@ -16,6 +26,7 @@ import com.saldovault.app.speech.DiaryService
+ import org.json.JSONObject
+ import java.time.*
+ import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.launch
+ import kotlinx.coroutines.withContext
+ 
+ @Composable fun RulesPage(s:VaultState,model:VaultModel,activity:MainActivity) {
+@@ -30,14 +41,47 @@ import kotlinx.coroutines.withContext
+     s.documents.firstOrNull { it.id=="setting:captureAttention"&&it.payload.isNotBlank() }?.let { Notice(tr("A financial message could not be processed. Check the source message before entering it manually.","تعذرت معالجة رسالة مالية. راجع الرسالة الأصلية قبل إدخالها يدوياً.")) }
+     Caption(tr("Card suffixes and currencies are mapped when creating accounts. Unclear cards, amounts or categories stay in Review.","تُربط أرقام البطاقة والعملات عند إنشاء الحساب. البطاقات أو المبالغ أو الفئات غير الواضحة تظل للمراجعة."))
+ }
++@Composable private fun LocalBackupAction(label:String,tag:String,enabled:Boolean,returnFocus:Boolean,onReturned:()->Unit,onClick:()->Unit) {
++    val reveal=remember { BringIntoViewRequester() }
++    val scope=rememberCoroutineScope()
++    var target by remember { mutableStateOf<android.widget.Button?>(null) }
++    val windowFocused=LocalWindowInfo.current.isWindowFocused
++    val ripple=MaterialTheme.colorScheme.primary.copy(alpha=0.12f).toArgb()
++    LaunchedEffect(returnFocus,windowFocused,enabled) {
++        if(returnFocus&&windowFocused&&enabled) {
++            reveal.bringIntoView();withFrameNanos { }
++            target?.takeIf { it.isAttachedToWindow&&it.isShown&&it.hasWindowFocus() }?.let { button->
++                button.requestFocus()
++                if(button.context.getSystemService(android.view.accessibility.AccessibilityManager::class.java).isTouchExplorationEnabled)button.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,null)
++                onReturned()
++            }
++        }
++    }
++    Box(Modifier.fillMaxWidth().bringIntoViewRequester(reveal).testTag(tag)) {
++        OutlinedButton(colors=readableOutlinedButtonColors(),enabled=enabled,onClick={},modifier=Modifier.fillMaxWidth().focusProperties { canFocus=false }.clearAndSetSemantics { }){Text(label)}
++        // Keep the house button's paint; one native action supports public reader-focus return.
++        AndroidView(modifier=Modifier.matchParentSize(),factory={context->android.widget.Button(context,null,android.R.attr.borderlessButtonStyle).apply {setPadding(0,0,0,0);stateListAnimator=null}},update={button->
++            target=button;button.contentDescription=label;button.isEnabled=enabled
++            button.onFocusChangeListener=android.view.View.OnFocusChangeListener { _,focused->if(focused)scope.launch { reveal.bringIntoView() } }
++            button.background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(ripple),null,android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE))
++            button.setOnClickListener {button.requestFocus();onClick()}
++        })
++    }
++}
+ @Composable fun BackupPage(s:VaultState,model:VaultModel,activity:MainActivity) {
++    val focusManager=LocalFocusManager.current
+     val backupRun by model.backupRun.collectAsState()
+     val pending by model.pendingBackup.collectAsState()
+     var password by remember { mutableStateOf("") }
+     var secretError by remember { mutableStateOf<String?>(null) }
++    val secretTarget=remember { BringIntoViewRequester() }
++    LaunchedEffect(secretError) { if(secretError!=null){withFrameNanos { };secretTarget.bringIntoView()} }
+     var copies by remember { mutableStateOf<List<ReviewedDriveCopy>>(emptyList()) }
+     var selected by remember { mutableStateOf<Pair<ReviewedDriveCopy,String>?>(null) }
+     var localConfirmation by remember { mutableStateOf(false) }
++    var returnLocalExport by remember { mutableStateOf(false) }
++    var returnLocalRestore by remember { mutableStateOf(false) }
++    var preparedArchive by rememberSaveable { mutableStateOf<Pair<Long,Long>?>(null) }
+     var restart by remember { mutableStateOf<PendingDriveBackup?>(null) }
+     val arabic by rememberUpdatedState(LocalArabic.current)
+     fun valid():Boolean { secretError=recoverySecretError(password,arabic);return secretError==null }
+@@ -82,7 +126,9 @@ import kotlinx.coroutines.withContext
+         OutlinedButton(colors=readableOutlinedButtonColors(),enabled=backupRun==BackupRun.RUNNING,onClick=model::cancelBackup,modifier=Modifier.fillMaxWidth()){Text(tr("Cancel backup","إلغاء النسخ"))}
+     }
+     SectionLabel(tr("Protect your backups","حماية النسخ"))
+-    Field(tr("Recovery secret · 12+ characters","سر الاستعادة · ١٢ حرفاً أو أكثر"),password,{password=it;if(secretError!=null)secretError=recoverySecretError(it,arabic)},password=true,error=secretError)
++    Box(Modifier.bringIntoViewRequester(secretTarget)) {
++        Field(tr("Recovery secret · 12+ characters","سر الاستعادة · ١٢ حرفاً أو أكثر"),password,{password=it;if(secretError!=null)secretError=recoverySecretError(it,arabic)},password=true,error=secretError)
++    }
+     Caption(tr("Keep this secret. You need it to restore on another phone.","احتفظ بالسر لاستعادة النسخة على هاتف آخر."))
+     pending?.let { copy->SurfaceCard {
+         Text(tr("Unfinished backup","نسخة غير مكتملة"),style=MaterialTheme.typography.titleMedium,modifier=Modifier.semantics { heading() })
+@@ -106,16 +152,22 @@ import kotlinx.coroutines.withContext
+         withContext(Dispatchers.Main){selected=copy to fingerprint}
+     }} }
+     SectionLabel(tr("On this phone","على هذا الهاتف"))
+-    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())model.execute { activity.exportArchive(PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting("backupAudio","false")=="true"),s.homeZone()) }},modifier=Modifier.fillMaxWidth()){Text(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"))}
+-    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())localConfirmation=true},modifier=Modifier.fillMaxWidth()){Text(tr("Restore local copy · replaces records","استعادة نسخة محلية · تستبدل البيانات"))}
+-    if(localConfirmation)AlertDialog(onDismissRequest={localConfirmation=false},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"),modifier=Modifier.semantics { heading() })},text={Text(tr("Save a backup first. The chosen file must decrypt and validate before replacing your ledger.","احفظ نسخة أولاً. يجب فك تشفير الملف والتحقق منه قبل استبدال السجل."))},confirmButton={Button(onClick={localConfirmation=false;if(valid())activity.importArchive { file->model.execute { try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Choose backup","اختيار النسخة"))}},dismissButton={TextButton(onClick={localConfirmation=false}){Text(tr("Cancel","إلغاء"))}})
++    Caption(tr("Records, icons, transcripts and settings. ","المعاملات والأيقونات والنصوص والإعدادات. ")+if(s.setting("backupAudio","false")=="true")tr("Original audio will be included in the next backup.","سيتضمن النسخ التالي الصوت الأصلي.")else tr("The next backup will not include original audio.","لن يتضمن النسخ التالي الصوت الأصلي."))
++    preparedArchive?.let { (at,bytes)->Caption(tr("Last prepared: ","آخر تجهيز: ")+displayDateTime(Instant.ofEpochMilli(at),s.homeZone(),arabic)+" · "+java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag(if(arabic)"ar"else"en")).format(bytes)+tr(" bytes"," بايت")) }
++    LocalBackupAction(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"),"backup-local-export",!LocalBusy.current,returnLocalExport,{returnLocalExport=false}) {if(valid()){focusManager.clearFocus();model.execute {
++        val file=PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting("backupAudio","false")=="true")
++        preparedArchive=file.lastModified() to file.length()
++        activity.exportArchive(file,s.homeZone()){returnLocalExport=true}
++    }}}
++    LocalBackupAction(tr("Restore local copy · replaces records","استعادة نسخة محلية · تستبدل البيانات"),"backup-local-restore",!LocalBusy.current,returnLocalRestore,{returnLocalRestore=false}) {if(valid()){focusManager.clearFocus();localConfirmation=true}}
++    val cancelLocalRestore={localConfirmation=false;returnLocalRestore=true}
++    if(localConfirmation)VaultDialog(onDismissRequest=cancelLocalRestore,title={DialogHeading(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a backup first. Choosing a file starts restore; it must decrypt and validate before replacing your records.","احفظ نسخة أولاً. اختيار الملف يبدأ الاستعادة؛ يجب فك تشفيره والتحقق منه قبل استبدال بياناتك."))},confirmButton={Button(colors=readableButtonColors(),onClick={localConfirmation=false;if(valid())activity.importArchive(onReturn={returnLocalRestore=true}) { file->model.execute { try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Choose backup","اختيار النسخة"))}},dismissButton={TextButton(colors=readableTextButtonColors(),onClick=cancelLocalRestore){Text(tr("Cancel","إلغاء"))}})
+     if(selected!=null)AlertDialog(onDismissRequest={selected=null},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"),modifier=Modifier.semantics { heading() })},text={Text(tr("Save a local backup before restoring.","احفظ نسخة محلية قبل الاستعادة."))},confirmButton={Button(onClick={val (copy,fingerprint)=requireNotNull(selected);selected=null;if(valid())connectedDrive(expected=copy.privacy) { token,_->model.execute {
+         DriveFiles(activity,model.repo).restore(token,copy,password.toCharArray(),expectedFingerprint=fingerprint)
+         withContext(Dispatchers.Main){copies=emptyList();model.reviewBackup(null)}
+     } }}){Text(tr("Restore","استعادة"))}},dismissButton={TextButton(onClick={selected=null}){Text(tr("Cancel","إلغاء"))}})
+     HelpDetails(tr("Automatic backup & options","النسخ التلقائي والخيارات")) {
+         SettingToggle(tr("Include original audio","تضمين الصوت الأصلي"),checked=s.setting("backupAudio","false")=="true"){model.setting("backupAudio",it.toString())}
+-        Caption(tr("Records, icons, transcripts and settings are included. Audio makes backups larger.","تشمل النسخ المعاملات والأيقونات والنصوص والإعدادات. يزيد الصوت حجم النسخة."))
+         RetentionControls(s,model)
+         var frequency by remember(s.setting("backupUnit","daily")) { mutableStateOf(s.setting("backupUnit","daily")) }
+         var time by remember { mutableStateOf(s.setting("backupTime","02:00")) }
+@@ -143,7 +195,7 @@ import kotlinx.coroutines.withContext
+     }
+     HelpDetails(tr("Import & export","الاستيراد والتصدير")) {
+         OutlinedButton(onClick={model.execute { val snapshot=model.repo.snapshot();activity.exportFile(com.saldovault.core.LedgerCsv.export(snapshot.entries,snapshot.accounts.map { it.domain() }.associateBy { it.id }).toByteArray(),"SaldoVault-ledger.csv") }}){Text(tr("Export ledger CSV","تصدير السجل بصيغة CSV"))}
+-        ImportControls(model,activity)
++        ImportControls(s,model,activity)
+     }
+ }
+ @Composable fun VoicePage(s:VaultState,model:VaultModel,activity:MainActivity) {
+diff --git a/app/src/main/java/com/saldovault/app/MainActivity.kt b/app/src/main/java/com/saldovault/app/MainActivity.kt
+index 6262302d..9927f66d 100644
+--- a/app/src/main/java/com/saldovault/app/MainActivity.kt
++++ b/app/src/main/java/com/saldovault/app/MainActivity.kt
+@@ -79,7 +79,10 @@ class MainActivity:FragmentActivity() {
+     private var inputLimit=128*1024*1024+52
+     private var outputFile:java.io.File?=null
+     private var fileHandler:((java.io.File)->Unit)?=null
++    private var archiveExportReturn:(()->Unit)?=null
++    private var archiveImportReturn:(()->Unit)?=null
+     private val createArchive=registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri->
++        val returned=archiveExportReturn;archiveExportReturn=null;returned?.invoke()
+         val file=outputFile;outputFile=null
+         if(uri!=null&&file==null)error=EXPORT_INTERRUPTED
+         if(file!=null)lifecycleScope.launch(Dispatchers.IO) {
+@@ -89,6 +92,7 @@ class MainActivity:FragmentActivity() {
+         }
+     }
+     private val openArchive=registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri->
++        val returned=archiveImportReturn;archiveImportReturn=null;returned?.invoke()
+         val action=fileHandler;fileHandler=null
+         if(uri!=null&&action==null)error=IMPORT_INTERRUPTED
+         if(uri!=null&&action!=null)lifecycleScope.launch(Dispatchers.IO) {
+@@ -222,6 +226,6 @@ class MainActivity:FragmentActivity() {
+     fun exportBackup(bytes:ByteArray)=exportFile(bytes,"SaldoVault-${java.time.LocalDate.now()}.svbackup")
+     fun importBackup(action:(ByteArray)->Unit){inputLimit=128*1024*1024+52;inputHandler=action;openBackup.launch(arrayOf("application/octet-stream","*/*"))}
+     fun importCsv(action:(String)->Unit){inputLimit=8*1024*1024;inputHandler={bytes->try { action(java.nio.charset.StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()) }catch(e:java.nio.charset.CharacterCodingException){error=trDeviceMessage(arabicAppearance,"This CSV must use UTF-8 text. Export it as UTF-8 and try again.","يجب حفظ ملف CSV بترميز UTF-8 ثم المحاولة مجدداً.")}finally{bytes.fill(0)}};openBackup.launch(arrayOf("text/csv","text/comma-separated-values","text/plain","application/csv","*/*"))}
+-    fun exportArchive(file:java.io.File,zone:java.time.ZoneId){lifecycleScope.launch { outputFile?.delete();outputFile=file;createArchive.launch("SaldoVault-${java.time.LocalDate.now(zone)}.svbackup") }}
+-    fun importArchive(action:(java.io.File)->Unit){fileHandler=action;openArchive.launch(arrayOf("application/octet-stream","*/*"))}
++    fun exportArchive(file:java.io.File,zone:java.time.ZoneId,onReturn:()->Unit={}){lifecycleScope.launch { outputFile?.delete();outputFile=file;archiveExportReturn=onReturn;createArchive.launch("SaldoVault-${java.time.LocalDate.now(zone)}.svbackup") }}
++    fun importArchive(onReturn:()->Unit={},action:(java.io.File)->Unit){fileHandler=action;archiveImportReturn=onReturn;openArchive.launch(arrayOf("application/octet-stream","*/*"))}
+ }
+diff --git a/app/src/main/java/com/saldovault/app/ReportsPage.kt b/app/src/main/java/com/saldovault/app/ReportsPage.kt
+index 8e60c796..3851d65a 100644
+--- a/app/src/main/java/com/saldovault/app/ReportsPage.kt
++++ b/app/src/main/java/com/saldovault/app/ReportsPage.kt
+@@ -102,9 +102,17 @@ private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTim
+         CashflowBar(tr("Income","الدخل"),inc,currency,minimum,maximum,MaterialTheme.colorScheme.secondary)
+         CashflowBar(tr("Net spending","صافي الإنفاق"),spent,currency,minimum,maximum,MaterialTheme.colorScheme.error)
+     } }
++    val reportScopeLabels=listOf(
++        tr("Account: ","الحساب: ")+(if(account.isBlank())tr("All accounts","كل الحسابات")else s.userAccounts().firstOrNull { it.id==account }?.name?:account),
++        tr("Category: ","الفئة: ")+(if(category.isBlank())tr("All categories","كل الفئات")else s.categoryRows().firstOrNull { it.id==category }?.let { categoryName(it,ar) }?:category),
++        tr("Tag: ","الوسم: ")+(tag.ifBlank { if(ar)"كل الوسوم"else"All tags" }),
++        tr("Records: ","السجلات: ")+selected.size
++    )
++    reportScopeLabels.forEach { Caption(it) }
+     val title=if(ar)"تقرير SaldoVault"else"SaldoVault report"
+     Button(onClick={
+         val lines=mutableListOf(title,"\u2066${scope.from}\u2069 — \u2066${scope.through}\u2069",if(ar)"العملة: $currency"else"Currency: $currency",if(complete)""else if(ar)"تحذير: التقرير غير مكتمل"else"Warning: incomplete historical conversion")
++        lines+=reportScopeLabels
+         lines+=if(ar)"الدخل: ${money(income.amount.minor,currency)}"else"Income: ${money(income.amount.minor,currency)}"
+         lines+=if(ar)"المصروفات: ${money(expense.amount.minor,currency)}"else"Expenses: ${money(expense.amount.minor,currency)}"
+         lines+=data.map { (c,total)->categoryName(c,ar)+": "+money(total.amount.minor,currency) }

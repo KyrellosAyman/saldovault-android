@@ -1,0 +1,14 @@
+{
+  "status": "visibility-acceptance-withheld",
+  "interactionResult": "reader-actual-large03/acceptance.json",
+  "interactionResultSha256": "669c99ab51987c9c53ceb80cfdd67c784ed4babdd40c0365bcf58949392e7adc",
+  "interactionScope": "Four modes,149 real hardware shortcuts and exact wallet/font recovery pass.",
+  "counterexamples": [
+    "reader-actual-large03/en-dark-stopped.png",
+    "reader-actual-large03/en-light-stopped.png"
+  ],
+  "finding": "Native bounds are clipped and can change between containment observation and capture. English stopped caption not fully painted before traversal.",
+  "required": "Read-only actual Compose unclipped/full geometry, stable observation around PNG and separate input/reader-focus diagnostics; no acceptance from the minimum12sp diagnostic alone.",
+  "productionUnchanged": "candidate85/result.json",
+  "diagnosticBuild": "native-tests90/result.json; installed but not dispatched"
+}

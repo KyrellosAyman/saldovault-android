@@ -1,0 +1,167 @@
+package com.saldovault.app
+
+import android.content.Intent
+import androidx.room.withTransaction
+import android.content.pm.PackageManager
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.saldovault.app.data.*
+import com.saldovault.app.integration.*
+import com.saldovault.app.speech.DiaryService
+import org.json.JSONObject
+import java.time.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+@Composable fun RulesPage(s:VaultState,model:VaultModel,activity:MainActivity) {
+    var sender by remember { mutableStateOf("") }
+    Caption(tr("Enabled banks only · read only · unclear entries go to Review","البنوك المفعّلة فقط · قراءة فقط · المعاملات غير الواضحة للمراجعة"))
+    Button(onClick=activity::requestSms){Text(tr("Allow read-only SMS capture","السماح بقراءة الرسائل"))}
+    Field(tr("Bank sender ID · exact name","مصدر البنك · الاسم كما يظهر"),sender,{sender=it})
+    Button(onClick={model.execute { require(sender.isNotBlank());model.repo.dao.document(DocumentRow("sender:"+com.saldovault.core.FinancialParser.fingerprint(sender),"sender",JSONObject().put("sender",sender.trim()).put("enabled",true).toString())) };sender=""}){Text(tr("Enable sender","تفعيل المصدر"))}
+    s.docs("sender").forEach { row -> val j=JSONObject(row.payload);SurfaceCard { Text(j.getString("sender"));TextButton(onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Disable sender","إيقاف المصدر"))} } }
+    Button(onClick={model.execute { val count=CaptureService(model.repo).importEnabledMessages(activity);model.report("Messages processed from enabled senders in the last 30 days: $count.","الرسائل التي تمت معالجتها من المصادر المفعلة خلال آخر ٣٠ يوماً: $count.") }}){Text(tr("Import last 30 days · enabled senders","استيراد آخر ٣٠ يوماً · المصادر المفعلة"))}
+    s.docs("smsTemplate").forEach { row->val j=JSONObject(row.payload);SurfaceCard { Text(j.getString("sender"));Caption((s.accounts.firstOrNull { it.id==j.getString("account") }?.name?:tr("Account unavailable","الحساب غير متاح"))+" · "+j.getString("currency"));SettingToggle(tr("Automatic recognition","التعرف التلقائي"),checked=j.optBoolean("enabled"),onChange={ enabled->model.execute { model.repo.dao.document(row.copy(payload=j.put("enabled",enabled).toString())) } }) } }
+    s.documents.firstOrNull { it.id=="setting:captureAttention"&&it.payload.isNotBlank() }?.let { Notice(tr("A financial message could not be processed. Check the source message before entering it manually.","تعذرت معالجة رسالة مالية. راجع الرسالة الأصلية قبل إدخالها يدوياً.")) }
+    Caption(tr("Card suffixes and currencies are mapped when creating accounts. Unclear cards, amounts or categories stay in Review.","تُربط أرقام البطاقة والعملات عند إنشاء الحساب. البطاقات أو المبالغ أو الفئات غير الواضحة تظل للمراجعة."))
+}
+@Composable fun BackupPage(s:VaultState,model:VaultModel,activity:MainActivity) {
+    val backupRun by model.backupRun.collectAsState()
+    val pending by model.pendingBackup.collectAsState()
+    var password by remember { mutableStateOf("") }
+    var secretError by remember { mutableStateOf<String?>(null) }
+    var copies by remember { mutableStateOf<List<ReviewedDriveCopy>>(emptyList()) }
+    var selected by remember { mutableStateOf<Pair<ReviewedDriveCopy,String>?>(null) }
+    var localConfirmation by remember { mutableStateOf(false) }
+    var preparedArchive by rememberSaveable { mutableStateOf<Pair<Long,Long>?>(null) }
+    var restart by remember { mutableStateOf<PendingDriveBackup?>(null) }
+    val arabic by rememberUpdatedState(LocalArabic.current)
+    fun valid():Boolean { secretError=recoverySecretError(password,arabic);return secretError==null }
+    fun connectedDrive(expected:BackupPrivacy?=null,action:(String,BackupPrivacy)->Unit) { model.execute {
+        val privacy=expected?:model.repo.backupPrivacy();privacy.requireDriveConnection();model.repo.guardBackupPrivacy(privacy)
+        withContext(Dispatchers.Main) { activity.drive { token->model.execute {
+            DriveFiles(activity.applicationContext,model.repo).verifyAccount(token,privacy)
+            withContext(Dispatchers.Main){action(token,privacy)}
+        } } }
+    } }
+    fun upload(token:String,privacy:BackupPrivacy,reviewed:PendingDriveBackup?=null,replace:Boolean=false) {
+        val secret=password
+        model.startBackup {
+            model.repo.guardBackupPrivacy(privacy)
+            val files=DriveFiles(activity.applicationContext,model.repo)
+            if(reviewed==null) {
+                val unfinished=files.pending(token)
+                model.reviewBackup(unfinished)
+                if(unfinished!=null)return@startBackup
+            }
+            if(replace) { files.discard(token,requireNotNull(reviewed),privacy=privacy);model.reviewBackup(null) }
+            val resumed=reviewed!=null&&!replace
+            val id=files.upload(token,secret.toCharArray(),resumePending=resumed,expectedPending=reviewed.takeIf { resumed },privacy=privacy)
+            model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("driveConnected","true") };model.reviewBackup(null)
+            if(!resumed)try { DriveBackup(model.repo).retain(token,id,privacy=privacy);model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("backupRetentionError","") } }catch(e:kotlinx.coroutines.CancellationException){throw e}catch(e:BackupPrivacyChanged){throw e}catch(e:Exception){model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("backupRetentionError",e.message?:"Older copies were preserved") } }
+            model.repo.guardBackupPrivacy(privacy)
+            model.report("Backup verified and saved to Drive.","تم التحقق من النسخة وحفظها في Drive.")
+        }
+    }
+    SurfaceCard {
+        Text("Google Drive",style=MaterialTheme.typography.titleMedium,modifier=Modifier.semantics { heading() })
+        Caption(tr("SaldoVault folder · newest 3 verified backups","مجلد SaldoVault · أحدث ٣ نسخ موثقة"))
+        Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={copies=emptyList();selected=null;model.reviewBackup(null);activity.drive { token->model.execute {
+            val files=DriveFiles(activity.applicationContext,model.repo);val privacy=files.connect(token)
+            files.folder(token,privacy);model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("driveConnected","true") };model.reviewBackup(files.pending(token))
+        } }}){Text(if(s.setting("driveConnected","false")=="true")tr("Reconnect Google Drive","إعادة ربط Google Drive")else tr("Connect Google Drive","ربط Google Drive"))}
+        Caption(tr("Last backup: ","آخر نسخة: ")+s.setting("backupLastSuccess","").takeIf { it.isNotBlank() }.orEmpty().ifEmpty { tr("None","لا يوجد") })
+        s.setting("backupLastError","").takeIf { it.isNotBlank() }?.let { Caption(backupStatusMessage(it,arabic)) }
+    }
+    if(backupRun!=BackupRun.IDLE) {
+        Caption(if(backupRun==BackupRun.STOPPING)tr("Stopping backup…","جارٍ إيقاف النسخ…")else tr("Backing up…","جارٍ النسخ…"))
+        OutlinedButton(colors=readableOutlinedButtonColors(),enabled=backupRun==BackupRun.RUNNING,onClick=model::cancelBackup,modifier=Modifier.fillMaxWidth()){Text(tr("Cancel backup","إلغاء النسخ"))}
+    }
+    SectionLabel(tr("Protect your backups","حماية النسخ"))
+    Field(tr("Recovery secret · 12+ characters","سر الاستعادة · ١٢ حرفاً أو أكثر"),password,{password=it;if(secretError!=null)secretError=recoverySecretError(it,arabic)},password=true,error=secretError)
+    Caption(tr("Keep this secret. You need it to restore on another phone.","احتفظ بالسر لاستعادة النسخة على هاتف آخر."))
+    pending?.let { copy->SurfaceCard {
+        Text(tr("Unfinished backup","نسخة غير مكتملة"),style=MaterialTheme.typography.titleMedium,modifier=Modifier.semantics { heading() })
+        copy.snapshotAt?.let { Caption(displayDateTime(Instant.parse(it),s.homeZone(),arabic)) }
+        copy.audio?.let { Caption(if(it)tr("Original audio included","يتضمن الصوت الأصلي")else tr("Without original audio","بدون الصوت الأصلي")) }
+        if(copy.damaged)Caption(tr("This copy cannot resume. Start a new backup.","لا يمكن استكمال هذه النسخة. ابدأ نسخة جديدة."))
+        else Caption(tr("Resume saves this earlier snapshot.","الاستكمال يحفظ هذه النسخة السابقة."))
+        Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&!copy.damaged,onClick={if(valid())connectedDrive { token,privacy->upload(token,privacy,copy) }},modifier=Modifier.fillMaxWidth()){Text(tr("Resume backup","استكمال النسخة"))}
+        OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())restart=copy},modifier=Modifier.fillMaxWidth()){Text(tr("Start a new backup","بدء نسخة جديدة"))}
+    } }
+    if(restart!=null)AlertDialog(onDismissRequest={restart=null},title={Text(tr("Start a new backup?","بدء نسخة جديدة؟"),modifier=Modifier.semantics { heading() })},text={Text(tr("Replace the unfinished copy on this phone with your current records. Your ledger stays unchanged. A verified new backup keeps the newest three Drive copies.","استبدل النسخة غير المكتملة على الهاتف ببياناتك الحالية دون تغيير سجلك. بعد التحقق من النسخة الجديدة تُحفظ أحدث ثلاث نسخ على Drive."))},confirmButton={Button(onClick={val copy=requireNotNull(restart);restart=null;if(valid())connectedDrive { token,privacy->upload(token,privacy,copy,replace=true) }}){Text(tr("Start new backup","بدء نسخة جديدة الآن"))}},dismissButton={TextButton(onClick={restart=null}){Text(tr("Cancel","إلغاء"))}})
+    Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())connectedDrive { token,privacy->upload(token,privacy) }},modifier=Modifier.fillMaxWidth()){Text(tr("Back up now","نسخ الآن"))}
+    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={connectedDrive { token,privacy->model.execute {
+        val files=DriveFiles(activity.applicationContext,model.repo);files.folder(token,privacy)
+        model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("driveConnected","true") }
+        model.reviewBackup(files.pending(token));val found=DriveBackup(model.repo).list(token,privacy=privacy)
+        model.repo.guardBackupPrivacy(privacy);withContext(Dispatchers.Main){copies=found.map { ReviewedDriveCopy(it,privacy) }}
+    } }},modifier=Modifier.fillMaxWidth()){Text(tr("Find Drive copies","عرض نسخ Drive"))}
+    copies.forEach { copy->MenuRow(copy.backup.name){if(!model.busy.value&&valid())model.execute {
+        model.repo.guardBackupPrivacy(copy.privacy);val fingerprint=model.repo.fingerprint()
+        withContext(Dispatchers.Main){selected=copy to fingerprint}
+    }} }
+    SectionLabel(tr("On this phone","على هذا الهاتف"))
+    Caption(tr("Records, icons, transcripts and settings. ","المعاملات والأيقونات والنصوص والإعدادات. ")+if(s.setting("backupAudio","false")=="true")tr("Original audio will be included in the next backup.","سيتضمن النسخ التالي الصوت الأصلي.")else tr("The next backup will not include original audio.","لن يتضمن النسخ التالي الصوت الأصلي."))
+    preparedArchive?.let { (at,bytes)->Caption(tr("Last prepared: ","آخر تجهيز: ")+displayDateTime(Instant.ofEpochMilli(at),s.homeZone(),arabic)+" · "+java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag(if(arabic)"ar"else"en")).format(bytes)+tr(" bytes"," بايت")) }
+    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())model.execute {
+        val file=PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting("backupAudio","false")=="true")
+        preparedArchive=file.lastModified() to file.length()
+        activity.exportArchive(file,s.homeZone())
+    }},modifier=Modifier.fillMaxWidth()){Text(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"))}
+    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())localConfirmation=true},modifier=Modifier.fillMaxWidth()){Text(tr("Restore local copy · replaces records","استعادة نسخة محلية · تستبدل البيانات"))}
+    if(localConfirmation)VaultDialog(onDismissRequest={localConfirmation=false},title={DialogHeading(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a backup first. Choosing a file starts restore; it must decrypt and validate before replacing your records.","احفظ نسخة أولاً. اختيار الملف يبدأ الاستعادة؛ يجب فك تشفيره والتحقق منه قبل استبدال بياناتك."))},confirmButton={Button(colors=readableButtonColors(),onClick={localConfirmation=false;if(valid())activity.importArchive { file->model.execute { try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Choose backup","اختيار النسخة"))}},dismissButton={TextButton(colors=readableTextButtonColors(),onClick={localConfirmation=false}){Text(tr("Cancel","إلغاء"))}})
+    if(selected!=null)AlertDialog(onDismissRequest={selected=null},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"),modifier=Modifier.semantics { heading() })},text={Text(tr("Save a local backup before restoring.","احفظ نسخة محلية قبل الاستعادة."))},confirmButton={Button(onClick={val (copy,fingerprint)=requireNotNull(selected);selected=null;if(valid())connectedDrive(expected=copy.privacy) { token,_->model.execute {
+        DriveFiles(activity,model.repo).restore(token,copy,password.toCharArray(),expectedFingerprint=fingerprint)
+        withContext(Dispatchers.Main){copies=emptyList();model.reviewBackup(null)}
+    } }}){Text(tr("Restore","استعادة"))}},dismissButton={TextButton(onClick={selected=null}){Text(tr("Cancel","إلغاء"))}})
+    HelpDetails(tr("Automatic backup & options","النسخ التلقائي والخيارات")) {
+        SettingToggle(tr("Include original audio","تضمين الصوت الأصلي"),checked=s.setting("backupAudio","false")=="true"){model.setting("backupAudio",it.toString())}
+        RetentionControls(s,model)
+        var frequency by remember(s.setting("backupUnit","daily")) { mutableStateOf(s.setting("backupUnit","daily")) }
+        var time by remember { mutableStateOf(s.setting("backupTime","02:00")) }
+        var every by remember { mutableStateOf(s.setting("backupEvery","1")) }
+        var day by remember { mutableStateOf(s.setting("backupDay","1")) }
+        var weekday by remember { mutableStateOf(s.setting("backupWeekday","1")) }
+        var wifi by remember { mutableStateOf(s.setting("backupWifi","true")=="true") }
+        Choice(tr("Backup frequency","تكرار النسخ"),frequency,listOf("daily" to tr("Daily","يومي"),"weekly" to tr("Weekly","أسبوعي"),"monthly" to tr("Monthly","شهري"))){frequency=it}
+        val scheduled=s.setting("backupEnabled","false")=="true"
+        val scheduleZone=if(scheduled)ZoneId.of(s.setting("backupZone","Africa/Cairo"))else s.homeZone()
+        Field(tr("Time · HH:mm · ","الوقت · ساعة:دقيقة · ")+timeZoneLabel(scheduleZone,arabic),time,{time=it})
+        Field(tr("Every N periods","كل عدد من الفترات"),every,{every=it},numeric=true)
+        if(frequency=="monthly")Field(tr("Day of month","اليوم من الشهر"),day,{day=it},numeric=true)
+        if(frequency=="weekly")Choice(tr("Weekday","اليوم"),weekday,(1..7).map { it.toString() to DayOfWeek.of(it).getDisplayName(java.time.format.TextStyle.FULL,java.util.Locale.forLanguageTag(if(arabic)"ar"else"en")) }){weekday=it}
+        SettingToggle(tr("Wi-Fi only","واي فاي فقط"),checked=wifi){wifi=it}
+        Button(onClick={if(valid())connectedDrive { token,privacy->model.execute {
+            DriveFiles(activity.applicationContext,model.repo).folder(token,privacy)
+            val n=every.toIntOrNull()?:throw IllegalArgumentException(if(arabic)"اكتب عدداً صحيحاً للفترات."else"Enter a whole number of periods.")
+            try { BackupSchedule.enable(activity.applicationContext,model.repo,time=time,unit=frequency,every=n,weekday=weekday.toInt(),day=day.toInt(),wifi=wifi,password=password.toCharArray(),privacy=privacy) }
+            catch(e:IllegalArgumentException){if(e is DriveAccountChanged||e is BackupPrivacyChanged)throw e;throw IllegalArgumentException(if(arabic)"تحقق من وقت النسخ والتكرار واليوم."else"Check the backup time, interval and day.",e)}
+        } }}){Text(tr("Enable scheduled backup","تفعيل النسخ المجدول"))}
+        TextButton(colors=readableTextButtonColors(),enabled=scheduled&&!LocalBusy.current,onClick={model.execute(failureMessage={_,currentArabic->if(currentArabic)"تعذر إيقاف النسخ المجدول. حاول مجدداً."else"Could not disable scheduled backup. Try again."}) { BackupSchedule.disable(activity.applicationContext,model.repo) }}){Text(if(scheduled)tr("Disable scheduled backup","إيقاف النسخ المجدول")else tr("Scheduled backup is off","النسخ المجدول متوقف"))}
+        Caption(tr("Android may delay background work. Failed uploads preserve existing copies.","قد يؤخر أندرويد النسخ بالخلفية. لا تحذف المحاولات الفاشلة النسخ المحفوظة."))
+        s.setting("backupRetentionError","").takeIf { it.isNotBlank() }?.let { Caption(backupStatusMessage(it,arabic,retention=true)) }
+    }
+    HelpDetails(tr("Import & export","الاستيراد والتصدير")) {
+        OutlinedButton(onClick={model.execute { val snapshot=model.repo.snapshot();activity.exportFile(com.saldovault.core.LedgerCsv.export(snapshot.entries,snapshot.accounts.map { it.domain() }.associateBy { it.id }).toByteArray(),"SaldoVault-ledger.csv") }}){Text(tr("Export ledger CSV","تصدير السجل بصيغة CSV"))}
+        ImportControls(s,model,activity)
+    }
+}
+@Composable fun VoicePage(s:VaultState,model:VaultModel,activity:MainActivity) {
+    val ar=LocalArabic.current
+    s.setting("speechAttention","").takeIf { it.isNotBlank() }?.let { Notice(voiceFailureMessage(it,ar)) }
+    val recording=s.docs("voice").any { org.json.JSONObject(it.payload).optString("status")=="recording" }
+    val processing=s.docs("voice").any { org.json.JSONObject(it.payload).optString("status")=="processing" }
+    val active=recording||processing
+    Caption(tr("On-device speech · experimental","تفريغ على الهاتف · تجريبي"))
+    Caption(tr("Included in the app. Check the transcript and every draft before saving.","مدمج في التطبيق. راجع النص وكل مسودة قبل الحفظ."))
+    Button(onClick={if(activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction("start").putExtra("arabic",ar))else activity.requestMicrophone()},enabled=!active&&!LocalBusy.current,colors=readableButtonColors()){Text(tr("Start recording","بدء التسجيل"))}
+    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=active,onClick={activity.startService(Intent(activity,DiaryService::class.java).setAction("stop").putExtra("arabic",ar))}){Text(if(processing&&!recording)tr("Pause processing","إيقاف التفريغ مؤقتاً")else tr("Stop recording","إيقاف التسجيل"))}
+    VoiceSessions(s,model,activity,true)
+}

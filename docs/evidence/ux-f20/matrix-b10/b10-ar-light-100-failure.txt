@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "D:\_Personal_Apps\SaldoVault\worktrees\ux-f27-delivery\docs\evidence\ux-f20\controllers\before-matrix.py", line 111, in <module>
+    wait_text(tr("More"))
+  File "D:\_Personal_Apps\SaldoVault\worktrees\ux-f27-delivery\docs\evidence\ux-f20\controllers\before-matrix.py", line 33, in wait_text
+    while text not in texts():
+                      ^^^^^^^
+  File "D:\_Personal_Apps\SaldoVault\worktrees\ux-f27-delivery\docs\evidence\ux-f20\controllers\before-matrix.py", line 28, in texts
+    return [node.get(attribute, "") for node in tree().iter("node") for attribute in ("text","content-desc")]
+                                                ^^^^^^
+  File "D:\_Personal_Apps\SaldoVault\worktrees\ux-f27-delivery\docs\evidence\ux-f20\controllers\owned.py", line 17, in tree
+    return ET.fromstring(raw[raw.index(b"<?xml"):raw.rindex(b"</hierarchy>") + 12])
+                             ^^^^^^^^^^^^^^^^^^^
+ValueError: subsection not found

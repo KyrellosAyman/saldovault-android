@@ -1,5 +1,17 @@
 # Release gates — final release withheld
 
+30 October UX-01 continuation: UX-F25 has bounded schedule acceptance22 and UX-F26 has [visual artifact acceptance03](evidence/ux-f26/acceptance03.json). The [contact sheet](visual_coverage.html) lists27 feature inventories,155 cards/79 exact originals and explicit missing coverage. Main8ae2acf recurrence/FX records are preserved exactly; combined production97 passes239 fresh JVM cases and four enlarged reader modes. Final integrated compact200/local-validation/backup-stop checks and exact wallet/APK/OS/current-boot runtime pass. [Final delivery acceptance](evidence/ux-integration/delivery-acceptance01.json) preserves exact original wallet/APKs/runtime, current source snapshots and scoped test binaries. The owned emulator/AVD/private ADB and9072 unused generated files are retired; current APKs, proof and the active preview/log remain useful and retained. [Design PR #9](https://github.com/KyrellosAyman/saldovault-android/pull/9) contains these verified updates. Nine registered design owners and the whole-screen matrix remain open; the active peer owns the shared design passes and has an unmerged F18 acceptance. Google and independent release gates remain separate.
+
+29 October UX-F23 checkpoint: [bounded acceptance96](evidence/ux-f23/acceptance96.json) qualifies candidate95/native96 with227 fresh production JVM cases, lint0errors/31warnings, eight actual reader modes/319 exact hardware shortcuts, nine timestamp-qualified polite status events and three final ordinary stopping/navigation cases. Exact wallet/device/runtime recovery, an empty crash buffer and no ANR since boot pass. Pre-reader frames remain observations; full caption geometry is qualified after reader focus. Earlier85 dialogue/ordinary and47 local-file cases retain their exact scopes. Original failures and the explicit criterion correction stay in [the design record](UX_F23_BACKUP_JOBS_DESIGN.md). Live Google, full functional/staging, physical/acoustic, signing/minified/ARM and final-release gates remain open.
+
+29 October local backup checkpoint: UX-F21 has bounded candidate68 acceptance, alongside UX-F20 and UX-F27. Its12 ordinary-input/profile cases,8 actual TalkBack modes/454 exact shortcuts,6 native contracts, saved-state restoration and exact wallet/runtime recovery pass.226 fresh JVM tests pass; lint has no errors and24warnings. [Backup scope](UX_F21_BACKUP_DESIGN.md) and [sealed evidence](evidence/ux-f21/acceptance89.json) retain failed controls and historical build limits. UX-01 remains unfinished with its blocked closure step; remaining design dependencies require a fresh ownership check. Independent functional, physical, acoustic, signing and live Google gates remain open.
+
+29 October continuation: bounded UX-F27 delivery and UX-F20 report/CSV design
+acceptance reduce the remaining UX-01 design owners to15. Their exact scopes are
+in [the closure record](UX01_CLOSURE_GATES.md); the dated17-owner assessment below
+is retained. UX-F21 is the next unowned design dependency. These scoped results
+do not close independent functional, physical, signing or final-release gates.
+
 29 October2026 F16 completion: all six tickets are verified in their declared
 API36 debug emulator scopes. Merged10 source `aa4a9c9b` implements the reviewed
 restored-payment identity and reversal-ownership guards.239 fresh JVM cases and77
@@ -452,3 +464,11 @@ A11Y-01 now has bounded normal-font API36/x86 acceptance: full33 passes all15 pa
 
 
 F03 has bounded combined-main acceptance247. All five tickets are verified in their declared scopes. Current243 native queue passes7/7 including60 compact200 page/mode views and180 landscape real-IME editor records. More232 and populated Rates245 each pass four enlarged actual-reader modes with exact full-wallet/device restoration; source192 primary205/secondary206 retain separate all-body/nested scopes. Fresh226 JVM cases and lint0errors21warnings pass. Unsigned ARM/x86 consumers pass size/assets/ELF and ZIP16KB packaging checks. Original failures stay retained, including233 host acknowledgement timeout with unestablished cause. Physical/ARM/acoustic, signing/minified runtime and whole-app release gates remain open; published24 is unchanged. See [current F03 scope](ACCESSIBILITY_THEMES_TYPOGRAPHY.md) and [acceptance247](evidence/accessibility/acceptance247.json).
+29 October2026, UX-F27: the existing private Development24 TEST page has verified
+download sizes/checksums, descriptive keyboard links and clearer update/local
+recovery guidance. Four actual authenticated assets and the metadata downloaded
+through Chrome match. The downloaded owner-signed x86 APK's confirmation/picker
+cancellation and separate cold empty-wallet readback pass on an owned API36
+emulator, with no crash/ANR. Protected app screenshots are excluded. This changes
+delivery guidance only, without a new APK, upgrade/restore qualification, ARM
+runtime or final-release acceptance. See [UX-F27 scope](UX_F27_DELIVERY.md).
