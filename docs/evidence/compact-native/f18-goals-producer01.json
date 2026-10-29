@@ -1,0 +1,84 @@
+{
+  "ticket": "UX-F18",
+  "createdUtc": "2026-10-29T10:19:16Z",
+  "preparationOnly": true,
+  "newAcceptance": false,
+  "sourcePhase": "copied presentation, no persistence claim",
+  "scope": "Test-only baseline/red producer. This author changed only the new F18GoalsPhase.kt and this unique evidence document. No production, build, device, Git, staging, controller or HTML action was performed.",
+  "source": {
+    "path": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt",
+    "sha256": "770167ae6d9cf6a13acdb427fbb2b2f0928ee2f1f09c0b856c52c22d9d712736",
+    "baseHeadProvidedByCoordinator": "62076b69081fab5f0773e0be681525c181c9ceeb",
+    "productionEditorsSha256AtStaticCheck": "2a1ff84016aab58e37857e88d5e139e1a95dfd78881e3ed83e9c68e8e0956ce0",
+    "productionRatioPresentAtStaticCheck": true,
+    "productionExplicitAllocationLabelPresentAtStaticCheck": false,
+    "theme": "No AppTheme function exists in this source. Uses the actual VaultUi/CompactAuditNavigationPhase vaultColorScheme, compactTypography and MaterialTheme pattern within local EN/AR, amount visibility, busy and layout-direction providers. No stored appearance mutation."
+  },
+  "methods": {
+    "baseline": "com.saldovault.app.F18GoalsPhase#captureGoalCardBaselineInFourModes",
+    "red": "com.saldovault.app.F18GoalsPhase#goalCardAmountsAndFundingStatesAreExplicitInFourModes",
+    "requiredOrder": "Coordinator builds test-only, runs baseline, then runs and retains the exact missing-Target-label red failure before any production edit. Use a new evaluationLabel for each method and font invocation.",
+    "firstRedCase": "partial-en-dark",
+    "firstRedAssertion": "Exact unmerged visible Text equals Target: plus money(5000, EGP), before paint/geometry contract assertions.",
+    "runtimeRedObserved": false,
+    "baselinePolicy": "Records current unlabeled ratio, missing desired labels and full-text paint observations. Missing desired labels or text-paint clipping do not alone fail baseline; unsafe actual placement/native viewport geometry remains a hard failure.",
+    "redPolicy": "Requires exact Target, Allocated existing savings and Remaining to allocate combined strings, truthful Partial/Completed/Review funding, existing account/backing/warning/archive context and complete text paint. Archived cards keep historical values and do not announce active Partial or Completed."
+  },
+  "admission": {
+    "sdk": 36,
+    "abi": "x86_64",
+    "hardware": "ranchu",
+    "debuggable": true,
+    "fontScale": [1, 2],
+    "offline": true,
+    "spokenAccessibilityService": "must be absent; actual reader qualification is a separate phase",
+    "optionalGrants": "READ_SMS, RECEIVE_SMS, RECORD_AUDIO, POST_NOTIFICATIONS all denied",
+    "startupCoroutines": "Await existing VaultApp scope child jobs with a 20-second coroutine timeout before snapshots.",
+    "originalFingerprint": "09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d",
+    "originalCounts": {"accounts": 34, "journals": 2, "rawPostings": 4, "allDocuments": 14},
+    "bank": {"name": "Compact bank", "type": "ASSET", "currency": "EGP", "openingMinor": 10000, "expenseMinor": 1250, "balanceMinor": 8750},
+    "appearance": "appLock=false, privacyScreen=false, hideAmounts=false",
+    "writes": "No seed, settings write, DAO insert/update/delete, Save, archive or restore activation. Add/edit callbacks only refuse. The real PlansPage receives the actual model/repository but its persistence actions are never invoked."
+  },
+  "matrix": {
+    "modes": ["en-dark", "en-light", "ar-dark", "ar-light"],
+    "casesPerMode": ["partial", "zero", "full", "underfunded", "archived", "huge", "empty"],
+    "casesPerMethodPerFont": 28,
+    "fixtures": [
+      {"case": "partial", "targetMinor": 5000, "allocatedMinor": 1250, "remainingMinor": 3750, "copiedBankMinor": 8750},
+      {"case": "zero", "targetMinor": 5000, "allocatedMinor": 0, "remainingMinor": 5000, "copiedBankMinor": 8750},
+      {"case": "full", "targetMinor": 5000, "allocatedMinor": 5000, "remainingMinor": 0, "copiedBankMinor": 8750},
+      {"case": "underfunded", "targetMinor": 5000, "allocatedMinor": 5000, "remainingMinor": 0, "copiedBankMinor": 4000, "hypotheticalOnly": "Replace only the copied balanced expense with 6000 minor. Actual original bank remains 8750. No persisted withdrawal or synthetic FX."},
+      {"case": "archived", "targetMinor": 5000, "allocatedMinor": 5000, "remainingMinor": 0, "copiedBankMinor": 8750},
+      {"case": "huge", "targetMinor": 9223372036854775807, "allocatedMinor": 0, "remainingMinor": 9223372036854775807, "copiedBankMinor": 8750},
+      {"case": "empty", "goals": 0, "copiedBankMinor": 8750}
+    ],
+    "copiedStateValidation": "Exact original accounts retained; original entries retained except explicitly hypothetical underfunded copy; balanced entries validated and goal range/remaining checked. No fixture is persisted.",
+    "eurCase": "Omitted. Native EGP exercises the approved goal contract without invented conversion or extra cases."
+  },
+  "nativeEvidence": {
+    "output": "files/qa-f18-goals/<evaluationLabel>/",
+    "labelPattern": "[a-z0-9-]{1,24}",
+    "ownership": "Fresh label directory plus exclusive file creation; refuses existing label/files. Same label cannot be reused across methods or fonts.",
+    "durability": "Full original raw preimage before Activity launch: accounts, all raw entry fields, posting IDs and fields, every document payload/timestamp and fingerprint. File descriptor sync, explicit UTF-8 readback and supported O_RDONLY directory fsync. Newly created parent/label directory entries are synced.",
+    "render": "Actual PlansPage in an ActivityScenario ComponentActivity host, actual focused/active app native window, scrollable non-lazy Column and original native PNGs.",
+    "paint": "Unmerged actual text leaves; GetTextLayoutResult measured size equals semantic size; resolveDefaults and intrinsic-width clamp; only calibrated intrinsic/full-width allocation accepted; reconstructed paint at actual width. All text, glyph bounds, line starts/ends, ellipsis, overflow and native viewport containment retained. Wrapped labels and huge amounts may use multiple lines.",
+    "placement": "Requires LayoutInfo.isPlaced and full measured node bounds inside clipped root, focused native app window and system-bar/cutout-free viewport. No lazy-prefetch visibility shortcut.",
+    "archiveToggle": "Only Show archived plans is physically activated. Exact Off toggle, enabled state, active/focused app window, no IME, settled geometry for 100ms within 10s, complete visual/touch containment and 48dp target are checked before awaited OS input tap. Archive/Restore buttons never activated.",
+    "screenshots": "Stable native Bitmap saved as original PNG, file/directory synced and recycled in finally by its owner.",
+    "guard": "Exact whole raw-wallet equality, fingerprint, actual bank 8750, environment and voice-artifact absence checked in finally before Activity close. Primary failure preserved with suppressed diagnostic/cleanup errors. No restoration writes because no persisted mutation is authorized.",
+    "closeLimit": "ActivityScenario.close is synchronous and may block. External coordinator controller must bound the complete invocation; the producer does not claim coroutine cancellation can stop close."
+  },
+  "sourceOnlyVerification": {
+    "kotlinPsi": "Kotlin compiler-embeddable 2.2.20 through JShell 17.0.20.1; createForProduction/KtPsiFactory; final explicit F18_FINAL_PSI_ERRORS=0 and F18_FINAL_PSI_ZERO_ERRORS_VERIFIED observed after last source edit.",
+    "staticAssertions": "Passed: exact two test methods, seven cases/four modes/strict fonts, all six bilingual amount label prefixes and bilingual states, durable preimage before launch, guard before close, sole OS command restricted to archived toggle, calibrated paint/actual size/full-text/multiline predicates, bitmap ownership, no forbidden persistence or semantic-click calls, fixture integer arithmetic/ranges and original production ratio/no new allocation label.",
+    "pinnedApiRead": "Installed Compose UI Android 1.9.4 LayoutInfo class contains public isPlaced and no ExperimentalComposeUiApi annotation.",
+    "compiled": false,
+    "instrumentationExecuted": false,
+    "screenshotsInspected": false,
+    "readerOrHardwareQualification": false,
+    "productionModified": false,
+    "gitAction": false
+  },
+  "remaining": "Coordinator must independently review exact source, build/lint, admit the original device and installed artifacts, run baseline then meaningful red, implement approved production only after red, and qualify green matrices, real persistence/history, keyboard/TalkBack, original pixels and release gates separately. This document grants no acceptance."
+}

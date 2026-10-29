@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "ticket": "UX-F18",
+  "createdUtc": "2026-10-29T11:44:57.135194+00:00",
+  "phase": "independent_actual_journey_candidate02_source_quality_review",
+  "verdict": "source_quality_approved_for_bounded_candidate_scope",
+  "candidate": "D:/_Personal_Apps/SaldoVault/artifacts/F18ActualJourneyPhase02.kt",
+  "candidateSha256": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+  "candidateLines": 358,
+  "scope": "Fresh source quality review of immutable external candidate02 and actual callers. No adoption, runtime qualification or whole Task3 completion is claimed. Root retains active-source-hold and adoption ownership.",
+  "blockingFindings": [],
+  "actionableFindings": [],
+  "sourcePins": {
+    "AGENTS.md": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836",
+    "docs/superpowers/plans/2026-10-29-ux-f18-goals-history.md": "ede2fe9c2db50c791ff898b5f7a7c76b8515b3b61e5b06b5a28ff23a4543c78c",
+    "docs/evidence/compact-native/f18-actual-journey-spec-review01.json": "e72cdd36353c8ee3e2064b3cbd62bbf14a881d5b1a831e6c57e2577d7bbe2d99",
+    "docs/evidence/compact-native/f18-actual-journey-preparation02.json": "eabb8452ece241d6c357bdaad625d0864a281295c932103e16761b87a878887f",
+    "app/src/main/java/com/saldovault/app/VaultModel.kt": "80d91f4f332cc7c8b1b68711f63f8b93f441d0b0bf725d9e5be572eee7eecbd1",
+    "app/src/main/java/com/saldovault/app/Editors.kt": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+    "app/src/main/java/com/saldovault/app/Ui.kt": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+    "app/src/main/java/com/saldovault/app/BalanceHistorySection.kt": "76b8d3d7a8ab0fedaa505ea6087e77ceda51862b50607ad5a421cea6a75bab3c",
+    "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e",
+    "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c",
+    "app/src/main/java/com/saldovault/app/data/VaultRepository.kt": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7",
+    "app/src/main/java/com/saldovault/app/VaultApp.kt": "bf45a3f5966ba98d13078c58ede0c03f970cfd74bc544cb9683be7a0d0acdda5",
+    "app/src/androidTest/java/com/saldovault/app/VaultExecutionTest.kt": "8fdf5a57ef8bb91f42b6ef960c8913cfe07565429b82235ff7799a9ac8908511",
+    "app/src/androidTest/java/com/saldovault/app/NativeScreenshots.kt": "a5222ef559f6044aee940d079fe201c956dc187fb3312c02542380b031ee4846"
+  },
+  "reviewEvidence": [
+    {
+      "area": "Write settlement and refusal",
+      "lines": "112-135,223-225,285-302",
+      "assessment": "The absolute 15s main-queue IdleHandler observation checks busy false only after the actual VaultModel.execute IO/callback/finally chain. Exact goal/archive entrypoints execute on Main; this fence avoids joining the perpetual stateIn child. A timed-out later IdleHandler has no DB/cleanup side effects and cannot clear the sticky refusal. Finally settles before discovery or restoration, and settlement refusal prevents guard, restoration claims and Activity close."
+    },
+    {
+      "area": "Ownership and destructive reach",
+      "lines": "216-264,320-337",
+      "assessment": "Save intent precedes UI-generated UUID creation. Discovery requires the unique exact name, UUID shape, original ID absence and closed payload/account/currency/amount constraints. Revision IDs must belong to that goal, be absent originally, have the expected two archive-state preimages and retain captured whole rows including updatedAt. Cleanup checks unrelated rows and transactionally deletes only those exact IDs; no prefix delete or financial writer is called. Unexpected or partially completed states refuse rather than broadening deletion."
+    },
+    {
+      "area": "Raw and appearance preservation",
+      "lines": "75-90,107-111,250-275,281,293",
+      "assessment": "Raw accounts, entries, journal fields, posting IDs and documents/timestamps are retained and compared. Appearance restoration uses exact DocumentRow preimages or original absence. Evidence uses createNewFile refusal, UTF-8 readback, file fsync and parent-directory fsync under the private app files directory. No host copy, logging of raw financial data or external telemetry is introduced. Concurrent producers or hostile replacement of the private evidence directory are outside this admitted single-controller scope."
+    },
+    {
+      "area": "Failure outcomes",
+      "lines": "284-302",
+      "assessment": "Primary failure is kept before screenshot diagnostics; cleanup attempts aggregate suppressed failures. Final result is written after cleanup/service-flag restoration and includes the final failure tree, restoration flag, Activity state and sticky-refusal admission text. It cannot convert failed cleanup into passed=true. External controller must still validate the complete JUnit log and its own failures, including a failed final-result write."
+    },
+    {
+      "area": "Native interactions and font oracles",
+      "lines": "55,96-105,136-215,335,343-354",
+      "assessment": "Font arguments are closed to 1/2 and checked against context, Activity and text-layout density. Geometry checks full measured node/ancestor clipping, focused active app-window containment, viewport and complete touch target. Tap rechecks named native clickable bounds, no IME and awaited OS input completion. Dialog selectors are scoped; Choice Selected and checkbox ToggleableState are correctly distinct. Text replacement, scroll and inset hiding are explicitly preparation. Full-paint reconstruction remains house-calibrated and awaits original screenshot acceptance."
+    },
+    {
+      "area": "Bounded journey assertions",
+      "lines": "320-356",
+      "assessment": "Save 5000/1250, raw no-change Cancel, edit to full5000, same-process Activity relaunch and two archive/restore revisions are independent actual UI stages. The history method chooses the original bank and one Oct28 day, checks native8750 EGP and explicit EUR missing-rate gaps without zero fabrication. Same-process relaunch is explicitly not true process-cold evidence. Copied negative/large states and reader coverage remain separate."
+    }
+  ],
+  "freshStaticVerification": {
+    "method": "Numbered source/caller inspection, fresh SHA256 readback and bounded source assertions; these predicates are not execution tests.",
+    "checks": {
+      "two_original_methods": true,
+      "exact_fixture_pin": true,
+      "single_absolute_settlement_deadline": true,
+      "main_idle_and_busy_check": true,
+      "sticky_refusal": true,
+      "owned_discovery_settles": true,
+      "finally_settles_first": true,
+      "no_view_model_children_join": true,
+      "full_failure_result": true,
+      "explicit_same_process_limit": true,
+      "selected_semantics": true,
+      "no_native_checked_substitution": true,
+      "no_financial_mutator": true
+    },
+    "passed": true
+  },
+  "invocationConstraints": [
+    "Run one selected method per fresh evaluationLabel. Lines271-272 intentionally mkdir one exclusive directory; a whole-class invocation sharing one evaluationLabel will refuse the second method rather than overwrite evidence.",
+    "Use the exact admitted original fixture, exclusive controller and externally bounded whole invocation. Synchronous ActivityScenario.close, screenshot and evidence IO are not made cancellable by settleWrites.",
+    "After any sticky refusal retain private preimage/checkpoints, deny the next producer, independently prove actual pending work settled and recover exact owned state. This controller/recovery protocol is separate and not implemented by this candidate."
+  ],
+  "notQualified": [
+    "Kotlin compilation/lint",
+    "Actual Android delayed-IO, main-idle/busy and sticky-refusal controls",
+    "Actual goal/history journeys at normal or enlarged font",
+    "Native/pixel/original screenshot acceptance",
+    "True process-cold readback",
+    "Copied history negative/large-value qualification",
+    "TalkBack/hardware-key/acoustic qualification",
+    "Outer controller timeout, complete-log validation and recovery implementation",
+    "Independent exact wallet/settings/OS/source/artifact readback",
+    "Domain regression execution and whole Task3/release acceptance"
+  ],
+  "reviewerActions": {
+    "sourceEdits": 0,
+    "builds": 0,
+    "adbOrDeviceActions": 0,
+    "gitActions": 0,
+    "htmlEdits": 0,
+    "productTestsExecuted": 0,
+    "onlyNewReceiptWritten": true
+  },
+  "nextBoundary": "Root may consider adoption only after its active goal green run and source hold end, then bind and qualify the exact candidate with the separate bounded protocol. Source approval is not native acceptance."
+}

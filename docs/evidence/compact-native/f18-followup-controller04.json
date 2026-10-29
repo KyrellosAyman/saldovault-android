@@ -1,0 +1,97 @@
+{
+  "status": "source-ready; native green execution remains root-owned",
+  "controller": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-followup04.py",
+  "archive": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-followup-controller04.py.txt",
+  "sha256": "c91417de06d13362d625d6b8dc135900abbd445f7418752b9721f668eb40d5ac",
+  "bytes": 43603,
+  "frozenBaselineHelperSha256": "3aea348cccc4211062a237ba12de52ed084944e42e41bfdd86958cd7c838e020",
+  "nativeProducerSha256": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83",
+  "greenEditorsSha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+  "greenPinfile": "f18-integration-pins03.json",
+  "greenInvocation": [
+    "python",
+    "-B",
+    "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-followup04.py",
+    "green",
+    "ROOT_SUPPLIED_EXACT_PINFILE_SHA256"
+  ],
+  "greenLabels": [
+    "f18-green-normal02",
+    "f18-green-large02"
+  ],
+  "correctedStaticFinding": {
+    "predecessorArchive": "f18-followup-controller03.py.txt",
+    "predecessorSha256": "0b35b723272b7f128e212da644c1fa00943f5515f86e84d5f0c26bbd3aa9e7b1",
+    "finding": "03 accepted a native1/1 pass summary despite late Suppressed, Caused by or TimeoutException in the complete native log; no native green03 attempt occurred",
+    "correction": "04 checks the full emitted log after every successfully bounded native call, including wallet calls, before returning acceptance. Raw exports remain retained. Existing primary exceptions propagate unchanged.",
+    "rejectionReason": "Unexpected native failure or cleanup cause"
+  },
+  "greenAcceptance": {
+    "fontScales": [
+      1.0,
+      2.0
+    ],
+    "copiedStatesPerFont": 36,
+    "exactAmountLabelsPerFont": 96,
+    "accountlessStatesPerFont": 8,
+    "fullLogCleanupGuard": "shared for green and wallet calls",
+    "fullOriginalWalletAndOsRestorationRequired": true
+  },
+  "selftest": {
+    "selftest": "pass",
+    "adbInvocations": 0,
+    "inheritedBaselineControls": {
+      "selftest": "pass",
+      "observedIdle": true,
+      "busyNegativeControls": 3,
+      "malformedNegativeControls": 4,
+      "baselineExportNegativeControls": 11,
+      "redClassifierNegativeControls": 11,
+      "logOnlyCleanupNegativeControls": 2,
+      "redMissingOriginalNegative": true,
+      "rawPostingIdentityNegative": true,
+      "activeUnknownRestorationRefusals": 2,
+      "timeoutBudgets": [
+        600,
+        120
+      ],
+      "positiveClosedInvocations": 4,
+      "closedInvocationRefusals": 5,
+      "goalFontArgumentBound": true,
+      "walletArgumentsUnchanged": true,
+      "exactFontOnlyRestorationPositive": true,
+      "restorationMismatchControls": 3,
+      "timeoutTerminatesNative": false,
+      "diagnosticFailurePreservesTimeout": true,
+      "optimizedRefusal": true,
+      "adbInvocations": 0
+    },
+    "accountlessRedNegativeControls": 8,
+    "greenRowNegativeControls": 8,
+    "greenPositiveFonts": [
+      1.0,
+      2.0
+    ],
+    "sourceBindingNegativeControls": 7,
+    "followupExportPositives": 2,
+    "followupExportNegativeControls": 3,
+    "uniqueNamespaces": true,
+    "exclusiveDurableOutputs": true,
+    "activeUnknownRestorationRefusals": 2,
+    "timeoutBudgets": [
+      600,
+      120
+    ],
+    "timeoutTerminatesNative": false,
+    "greenProductSourceBound": true,
+    "historicalCandidateLiveRefused": true,
+    "greenClosedInvocationPositives": 2,
+    "greenClosedInvocationNegatives": 3,
+    "originalSummarizerCleanPositives": 2,
+    "originalSummarizerLateCauseNegatives": 6,
+    "greenAndWalletFullLogGuard": true,
+    "lateCauseRejectionReason": "Unexpected native failure or cleanup cause",
+    "optimizedRefusal": true
+  },
+  "scope": "External green controller and this archive/receipt only. No ADB, native execution, build, Git, HTML or product source changes."
+}

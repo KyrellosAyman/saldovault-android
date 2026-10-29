@@ -1,5 +1,11 @@
 # Feature tracking
 
+29 October 2026, UX-F18: goal-card presentation checkpoint04 passes both font
+sizes across 72 copied cases, with independent pixel review and exact original
+wallet/device restoration. Eleven focused capacity/history JVM tests pass.
+UX-F18 remains selected and active for real persisted journeys, history and
+reader qualification. See [the bounded scope](UX01_GOALS_HISTORY_DESIGN.md).
+
 29 October 2026, Compact integration: the register preserves the Statistics
 owner's acceptance53, inventory54 and shared review55 in their original scopes.
 This run continues the17 remaining design passes, so UX-01.4 stays active.

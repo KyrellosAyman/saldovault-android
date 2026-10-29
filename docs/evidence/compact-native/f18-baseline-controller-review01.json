@@ -1,0 +1,164 @@
+{
+  "atUtc": "2026-10-29T10:36:16.093112+00:00",
+  "scope": "Independent SPEC and QUALITY review of prepared external F18 baseline/expected-red controller only. No actual main, ADB, native run, build, install, Git, HTML, source or controller mutation.",
+  "verdict": "request_changes_before_native_execution",
+  "reviewedFiles": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-baseline01.py",
+      "sha256": "9282e744ae2276b2355c8429c829a69650487a5b8665798350d5e6a7647dca6b",
+      "bytes": 50642
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-baseline-controller01.py.txt",
+      "sha256": "9282e744ae2276b2355c8429c829a69650487a5b8665798350d5e6a7647dca6b",
+      "bytes": 50642
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-baseline-controller01.json",
+      "sha256": "a6cd1dc12cd5a7c30dcfbfa5dfb2c5317fb24d51fec13e8ac308d9c3c3df64a8",
+      "bytes": 3989
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\F18-source-pins01.json",
+      "sha256": "570f59eb19c85a2cf11ab8758fe3ffecc794492a9e895aceb816986fc3f71c59",
+      "bytes": 52294
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\F18GoalsPhase.kt",
+      "sha256": "aa7609c209bd38c2fe9de81bc7ba1583e6c0f538b67eb0de376712b761bb7093",
+      "bytes": 27950
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Editors.kt",
+      "sha256": "2a1ff84016aab58e37857e88d5e139e1a95dfd78881e3ed83e9c68e8e0956ce0",
+      "bytes": 44499
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\build\\outputs\\apk\\debug\\app-x86_64-debug.apk",
+      "sha256": "1cc37c36500f74c1262ce13fbc1f2da0063055aff7428e874aad4fee46ef2b07",
+      "bytes": 180547877
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f03-native03.py",
+      "sha256": "47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6",
+      "bytes": 14432
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-statistics-native13.py",
+      "sha256": "27ca2184799dc2720fc84b03b3c721e9d5b21ca115bd9c6aab1b49a4af7008b2",
+      "bytes": 19258
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f03-read-wallet-post10-wallet.json",
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "bytes": 7165
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f03-statistics-controller-idle-activity13.txt",
+      "sha256": "554b126618d820bca48d57a3069315b8e4c76862fbcf5be42a0e6d258e7eea19",
+      "bytes": 377244
+    }
+  ],
+  "freshSourcePins": {
+    "file": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\F18-source-pins01.json",
+      "sha256": "570f59eb19c85a2cf11ab8758fe3ffecc794492a9e895aceb816986fc3f71c59",
+      "bytes": 52294
+    },
+    "count": 297,
+    "mismatches": [],
+    "allMatchedAtReceiptWrite": true
+  },
+  "runtimePins": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-integration-pins01.json",
+    "existsAtReview": false,
+    "future299FilePinsApproved": false,
+    "installedApksApproved": false,
+    "testBuildApproved": false
+  },
+  "selftest": {
+    "command": [
+      "C:/Program Files/Python311/python.exe",
+      "-B",
+      "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-baseline01.py",
+      "--self-test"
+    ],
+    "exitCode": 0,
+    "result": "pass",
+    "adbInvocations": 0,
+    "optimizedRefusalPassed": true,
+    "busyNegativeControls": 3,
+    "malformedNegativeControls": 4,
+    "baselineExportNegativeControls": 11,
+    "redClassifierNegativeControls": 9,
+    "closedInvocationRefusals": 5,
+    "positiveClosedInvocations": 4,
+    "timeoutBudgetsSeconds": [
+      600,
+      120
+    ],
+    "activeUnknownRestorationRefusals": 2
+  },
+  "findings": [
+    {
+      "id": "F18-CONTROLLER-REVIEW01-P1-1",
+      "priority": "P1",
+      "title": "Log-only native cleanup failure is accepted as the intended red",
+      "controllerLines": [
+        118,
+        119,
+        123
+      ],
+      "producerLines": [
+        142,
+        152,
+        154
+      ],
+      "case": "The native contract raises the intended missing Target assertion, then ActivityScenario.close or serviceInfo cleanup raises in finally. failure.json was written before cleanup, so it contains only the intended assertion; the final instrumentation stack adds the cleanup error as Suppressed.",
+      "problem": "classify_red rejects Suppressed, Caused by and timeout indicators only in failure.json, while the native log is checked only for crash/status patterns. Both reviewed log-only cleanup controls were accepted as expected_missing_target_label_red.",
+      "reproduction": {
+        "method": "Pure runpy.run_path with non-main name, q.adb replaced by a raising guard, classify_red called with valid selected-method summary and missing-target failure fixture; no device calls.",
+        "adbInvocations": 0,
+        "controls": [
+          {
+            "logOnlySuffix": "Suppressed: java.lang.RuntimeException: ActivityScenario.close failed",
+            "admitted": true
+          },
+          {
+            "logOnlySuffix": "Suppressed: java.util.concurrent.TimeoutException: timed out closing activity",
+            "admitted": true
+          }
+        ]
+      },
+      "fix": "Reject forbidden cleanup/cause/timeout markers in the actual native log as well as failure.json and add log-only cleanup negative controls; retain native failure summary unchanged.",
+      "impact": "The controller can authorize the next product stage from a native run with an additional cleanup failure, contrary to the exact intended-red-only gate."
+    }
+  ],
+  "reviewedControls": [
+    "Closed labels, selected methods, remote roots and no caller-supplied arguments; exact goal-only qaExpectedFontScale1.0/2.0, wallet arguments unchanged.",
+    "Frozen helper and observed API36 full activity parser hashes; exact private5071/18711 transport plus AVD/API36/x86_64/shell/debug and ranchu guard.",
+    "Per-phase source and installed APK binding calls, pending final root-owned runtime pins.",
+    "Bounded native Popen.wait600 goal/120 wallet; timeouts preserved; client/native left intact; identity-guarded supported activity/window diagnostics.",
+    "Active or unknown activity refuses further native/font/cleanup/readback actions; quiescent restoration changes only original font and compares full wallet and OS.",
+    "Complete current output namespace preflight, nested wallet outputs and font-idle names; no reused label output accepted.",
+    "Current-label export manifest checks, PNG binary signature plus decoding, exact 28 copied cases per font, raw postings/documents/guard and independent wallet equality.",
+    "Native baseline records missing desired labels and incomplete paint without falsely qualifying persistence; expected-red native summary stays failed."
+  ],
+  "limitations": [
+    "No actual controller main or device execution was performed. Future APK/build/runtime qualification remains with root and is not approved here.",
+    "Current self-test success does not cover the discovered log-only cleanup failures; controller execution must wait for a corrected review.",
+    "ActivityScenario.close is synchronous and may block; the bounded host wait and no-kill refusal policy retain that platform limitation honestly.",
+    "Copied presentation evidence cannot establish persistence, TalkBack, acoustic output, physical-device behavior or release readiness.",
+    "Single-owner local execution assumed; no concurrent hostile filesystem/process actor was tested."
+  ],
+  "modifications": {
+    "onlyWrittenFile": "docs/evidence/compact-native/f18-baseline-controller-review01.json",
+    "sourceChanges": 0,
+    "controllerChanges": 0,
+    "deviceActions": 0,
+    "buildActions": 0,
+    "gitActions": 0,
+    "htmlChanges": 0,
+    "acousticClaims": 0
+  }
+}

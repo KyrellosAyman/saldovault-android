@@ -1,0 +1,56 @@
+{
+  "ticket": "UX-F18",
+  "createdUtc": "2026-10-29T10:27:00Z",
+  "preparationOnly": true,
+  "newAcceptance": false,
+  "sourcePhase": "copied presentation, no persistence claim",
+  "scope": "Narrow test-only font protocol correction requested by the source specification reviewer before build. No production, build, device, Git, staging, controller or HTML action.",
+  "supersedesSourceOnly": "docs/evidence/compact-native/f18-goals-producer01.json",
+  "preservedSource01": {
+    "path": "docs/evidence/compact-native/f18-goals-producer01.kt.txt",
+    "sha256": "770167ae6d9cf6a13acdb427fbb2b2f0928ee2f1f09c0b856c52c22d9d712736",
+    "proof": "Read exact current source bytes, required the frozen source01 hash, wrote with exclusive CreateNew and Flush(true), then required exact hash readback before editing. The source01 JSON receipt remains unchanged."
+  },
+  "source02": {
+    "path": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt",
+    "sha256": "aa7609c209bd38c2fe9de81bc7ba1583e6c0f538b67eb0de376712b761bb7093",
+    "change": "Bind requested font independently of the observed configuration. Retain existing strict font admission and every other no-write, fixture, baseline/red, raw preservation, native geometry, placement and paint assertion."
+  },
+  "fontProtocol": {
+    "argument": "qaExpectedFontScale",
+    "required": true,
+    "acceptedExactStrings": ["1.0", "2.0"],
+    "parse": "Required String is checked against the two exact strings, then parsed once into an immutable expectedFontScale Float before environment admission. No trimming, alternate numeric spellings or inference from current configuration.",
+    "coordinatorInvocation": "Pass -e qaExpectedFontScale 1.0 or -e qaExpectedFontScale 2.0 to each of the two F18 goal methods, corresponding to its independently selected font. Wallet admission method is outside this producer.",
+    "targetContext": "Actual targetContext.resources.configuration.fontScale equals expected at initial/final environment admission, before each case, before render and for every paint.",
+    "activity": "Actual Activity.resources.configuration.fontScale equals expected after launch, per copied fixture, before setContent, for every paint and in final cleanup before Activity close.",
+    "paint": "Every actual TextLayoutInput.density.fontScale must equal expected before paint reconstruction and metrics acceptance.",
+    "records": "Preimage records expected and actual context font. Each fixture observation records expected, actual context and actual Activity font. Each paint record adds expected, actual context, actual Activity and actual paint density font. Existing observed fontScale field is retained."
+  },
+  "retainedContract": {
+    "methods": ["captureGoalCardBaselineInFourModes", "goalCardAmountsAndFundingStatesAreExplicitInFourModes"],
+    "cases": ["partial", "zero", "full", "underfunded", "archived", "huge", "empty"],
+    "modes": ["en-dark", "en-light", "ar-dark", "ar-light"],
+    "firstRedCase": "partial-en-dark",
+    "firstRedAssertion": "Exact missing Target label, before paint contract checks.",
+    "output": "files/qa-f18-goals/<evaluationLabel>/; each method/font needs a unique label and existing paths refuse overwrite.",
+    "preservation": "Exact original 09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d wallet, complete raw preimage, file/directory fsync, no persistence writes, actual bank8750 and pre-close guard remain unchanged.",
+    "baselineAndRed": "Baseline still records missing desired labels/text paint observations and fails unsafe actual native geometry. Red still requires all explicit amounts, truthful states, backing/warning/archive context, placement and complete multiline paint.",
+    "helpersComparedExactly": ["rawWallet", "syncDirectory", "write", "frame", "denied", "imeVisible", "geometry", "reveal", "showArchived", "contract"]
+  },
+  "sourceOnlyVerification": {
+    "kotlinPsi": "Kotlin compiler-embeddable2.2.20 through JShell17.0.20.1. Observed explicit F18_SOURCE02_PSI_ERRORS=0 and F18_SOURCE02_PSI_ZERO_ERRORS_VERIFIED after the final source edit.",
+    "immutableProperty": "Kotlin PSI found exactly one expectedFontScale KtProperty, isVar=false, with explicit F18_SOURCE02_IMMUTABLE_EXPECTED_FONT_VERIFIED sentinel.",
+    "staticSourceShape": "Verified exact required String argument and two spellings, one Float parse, context checks at all four source locations, Activity launch/render/helper/final checks, every paint density check, expected/actual records and unchanged helper bodies/test identities. Forbidden persistence and semantic-click call scan passed.",
+    "protocolModelPositiveCases": 2,
+    "protocolModelNegativeCases": 18,
+    "protocolModelScope": "Python model derives the allowed spellings from the actual source. Accepts 1.0/actual1 and 2.0/actual2. Rejects absent, empty, 1, 2, 1.00, 2.00, NaN, Infinity, leading/trailing whitespace, newline, exponent notation, 0.0, 3.0, opposite actual font, off-value actual font and NaN actual. These are source/static model checks, not executed Android admission.",
+    "compiled": false,
+    "instrumentationExecuted": false,
+    "runtimeRedObserved": false,
+    "runtimeFontMismatchRefusalObserved": false,
+    "productionModified": false,
+    "gitAction": false
+  },
+  "remaining": "Independent specification/quality review, coordinator build/lint and explicit-font device runs remain required. No native acceptance is claimed. Synchronous ActivityScenario.close may still block and must remain externally bounded as source01 documents."
+}

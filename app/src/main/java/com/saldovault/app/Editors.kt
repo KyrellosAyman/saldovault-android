@@ -244,16 +244,27 @@ import java.util.UUID
         val period=if(kind=="budgets")BudgetPlans.periods(s,row,month).lastOrNull()else null
         val allowance=period?.available?:j.getLong("target")
         val current=if(kind=="goals")j.optLong("allocated")else period?.spent?:0L
+        val reviewFunding=if(kind=="goals"&&account!=null) {
+            val reserved=s.docs("goals").map { JSONObject(it.payload) }.filter { it.optional("account")==account&&!it.optBoolean("archived",false) }.fold(0L){n,g->Math.addExact(n,g.optLong("allocated",0))}
+            s.balance(account)<reserved
+        }else false
         SurfaceCard {
-            Text(j.getString("name"));if(j.optBoolean("archived",false))Caption(tr("Archived · history retained","مؤرشفة · التاريخ محفوظ"));Text(money(current,currency)+" / "+money(allowance,currency))
+            Text(j.getString("name"));if(j.optBoolean("archived",false))Caption(tr("Archived · history retained","مؤرشفة · التاريخ محفوظ"))
+            if(kind=="goals") {
+                Text(tr("Target: ","الهدف: ")+money(allowance,currency))
+                Text(tr("Allocated existing savings: ","مدخرات مخصصة: ")+money(current,currency))
+                Text(tr("Remaining to allocate: ","المتبقي للتخصيص: ")+money(Math.subtractExact(allowance,current),currency))
+                if(!j.optBoolean("archived",false))Caption(when {
+                    account==null||reviewFunding->tr("Review funding","راجع التمويل")
+                    current<allowance->tr("Partial","جزئي")
+                    else->tr("Completed","مكتمل")
+                })
+            }else Text(money(current,currency)+" / "+money(allowance,currency))
             LinearProgressIndicator(progress={ (if(allowance>0)current.toDouble()/allowance else 0.0).coerceIn(0.0,1.0).toFloat() },modifier=Modifier.fillMaxWidth())
             account?.let { id->Caption(s.accounts.firstOrNull { it.id==id }?.name?:tr("Account unavailable","الحساب غير متاح")) }
             if(kind=="goals") {
                 Caption(tr("Allocation labels existing savings; it does not create money.","التخصيص يصف مدخرات موجودة ولا يخلق أموالاً."))
-                if(account!=null) {
-                    val reserved=s.docs("goals").map { JSONObject(it.payload) }.filter { it.optional("account")==account&&!it.optBoolean("archived",false) }.fold(0L){n,g->Math.addExact(n,g.optLong("allocated",0))}
-                    if(s.balance(account)<reserved)Text(tr("Savings have fallen below your allocations. Review funding.","انخفضت المدخرات عن المخصصات. راجع التمويل."),color=MaterialTheme.colorScheme.error)
-                }
+                if(reviewFunding)Text(tr("Savings have fallen below your allocations. Review funding.","انخفضت المدخرات عن المخصصات. راجع التمويل."),color=MaterialTheme.colorScheme.error)
             }else {
                 Caption(tr("Monthly target: ","الهدف الشهري: ")+money(period?.target?:j.getLong("target"),currency)+" · "+tr("Carried: ","المرحل: ")+money(period?.carried?:0,currency))
                 Caption(month.toString()+" · "+(category?.let { id->s.categoryRows().firstOrNull { it.id==id }?.let { categoryName(it,LocalArabic.current) } }?:tr("All categories","كل الفئات")))

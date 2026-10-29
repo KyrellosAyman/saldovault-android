@@ -1,0 +1,211 @@
+{
+  "atUtc": "2026-10-29T11:27:32.989578+00:00",
+  "scope": "Independent source-only green controller03 review against accepted followup02 and unchanged frozen baseline02. Only this review receipt is written.",
+  "verdict": "request_changes_before_native_green",
+  "reviewedFiles": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-followup03.py",
+      "sha256": "0b35b723272b7f128e212da644c1fa00943f5515f86e84d5f0c26bbd3aa9e7b1",
+      "bytes": 39850
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-followup-controller03.py.txt",
+      "sha256": "0b35b723272b7f128e212da644c1fa00943f5515f86e84d5f0c26bbd3aa9e7b1",
+      "bytes": 39850
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-followup-controller03.json",
+      "sha256": "17c1cf7a480c1567980895087da446b22a8cc3745e91715f224cc96d42faacc8",
+      "bytes": 3286
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-followup02.py",
+      "sha256": "99e50095c961e8c9146f6a64e6715e732df6d6af3cefb7fddcb1b69d20b74840",
+      "bytes": 36876
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-followup-controller02.py.txt",
+      "sha256": "99e50095c961e8c9146f6a64e6715e732df6d6af3cefb7fddcb1b69d20b74840",
+      "bytes": 36876
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-baseline02.py",
+      "sha256": "3aea348cccc4211062a237ba12de52ed084944e42e41bfdd86958cd7c838e020",
+      "bytes": 51518
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Editors.kt",
+      "sha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+      "bytes": 45229
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\F18GoalsPhase.kt",
+      "sha256": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83",
+      "bytes": 29890
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\scripts\\summarize_android.py",
+      "sha256": "1a244c257a078eeca58d3f54a4e27411ec9a44c6c95b862a2ffebf27a27c568b",
+      "bytes": 1741
+    }
+  ],
+  "archiveExactlyMatchesController": true,
+  "findings": [
+    {
+      "id": "F18-GREEN-CLEANUP-01",
+      "priority": "P1",
+      "title": "Reject late native cleanup failures on the green runner path",
+      "file": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-followup03.py",
+      "line": 78,
+      "inheritedFile": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-baseline02.py",
+      "inheritedLine": 174,
+      "trigger": "A complete exact selected-method1/1 pass native log followed by a suppressed cleanup exception, a caused-by exception or cleanup timeout. The unchanged summarize_android.py still reports all_passed=true.",
+      "actualBehavior": "configure wires q.run directly to b.bounded_run. On green this validates summary status/count/selected method but never scans the complete native log. The forbidden-cause regex is restricted to classify_red, which green never calls. Three independently constructed late-cause logs were accepted by q.run as green.",
+      "reproduction": {
+        "adbInvocations": 0,
+        "originalSummarizerUsed": true,
+        "cleanPositiveAccepted": true,
+        "unexpectedAcceptedCauses": [
+          "\tSuppressed: java.lang.RuntimeException: ActivityScenario.close failed",
+          "\tCaused by: java.lang.IllegalStateException: cleanup failed",
+          "\tSuppressed: java.util.concurrent.TimeoutException: cleanup timed out"
+        ],
+        "unexpectedAcceptanceCount": 3,
+        "summaryForEachCause": {
+          "expected": 1,
+          "completed_cases": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runner_completed": true,
+          "all_passed": true
+        }
+      },
+      "requiredChange": "Use the existing complete-log forbidden-cause check before green or wallet invocation success can return. Preserve raw native logs/exports and the primary failure. Add clean1/1 positive plus three log-only cleanup controls that reject for the exact intended reason, even though the original summarizer reports pass. Preserve frozen03 and use a new controller/archive.",
+      "acceptanceReason": "The requested green protocol explicitly requires complete emitted native cleanup failures to reject even when the summary says pass. Exact raw-wallet/OS restoration and screenshots do not turn a native cleanup-failed run into green acceptance."
+    }
+  ],
+  "otherReviewedProtocol": {
+    "greenOnlyLiveCliAndMain": true,
+    "candidateRedRemainsHistoricalAndRefusedLive": true,
+    "greenEditorsSha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+    "producer03Sha256": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83",
+    "expectedPinfile": "f18-integration-pins03.json",
+    "pinPopulation": 299,
+    "nativePerFont": "exact selected method1/1 all pass, no red fallback",
+    "fontArguments": [
+      1.0,
+      2.0
+    ],
+    "copiedCasesPerFont": 36,
+    "exactLabelsPerFont": 96,
+    "accountlessStatusCasesPerFont": 8,
+    "accountlessForbiddenObservationsPerFont": 32,
+    "completeNativeGeometryAndGlyphPaintRequired": true,
+    "originalPngSignaturesAndFullHashManifestsRequired": true,
+    "fullRawPreimagePostingIdsAndGuardRequired": true,
+    "sourceAndInstalledApkBindingsRequired": true,
+    "fontOnlyExactOsRestorationAndFullWalletReadbackRequired": true,
+    "activeUnknownNativeRefusesRestoration": true,
+    "timeoutBudgetsSeconds": [
+      600,
+      120
+    ],
+    "timeoutKillClientOrNative": false
+  },
+  "freshSelftest": {
+    "command": [
+      "C:\\Program Files\\Python311\\python.exe",
+      "-B",
+      "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-followup03.py",
+      "--self-test"
+    ],
+    "exitCode": 0,
+    "result": {
+      "selftest": "pass",
+      "adbInvocations": 0,
+      "inheritedBaselineControls": {
+        "selftest": "pass",
+        "observedIdle": true,
+        "busyNegativeControls": 3,
+        "malformedNegativeControls": 4,
+        "baselineExportNegativeControls": 11,
+        "redClassifierNegativeControls": 11,
+        "logOnlyCleanupNegativeControls": 2,
+        "redMissingOriginalNegative": true,
+        "rawPostingIdentityNegative": true,
+        "activeUnknownRestorationRefusals": 2,
+        "timeoutBudgets": [
+          600,
+          120
+        ],
+        "positiveClosedInvocations": 4,
+        "closedInvocationRefusals": 5,
+        "goalFontArgumentBound": true,
+        "walletArgumentsUnchanged": true,
+        "exactFontOnlyRestorationPositive": true,
+        "restorationMismatchControls": 3,
+        "timeoutTerminatesNative": false,
+        "diagnosticFailurePreservesTimeout": true,
+        "optimizedRefusal": true,
+        "adbInvocations": 0
+      },
+      "accountlessRedNegativeControls": 8,
+      "greenRowNegativeControls": 8,
+      "greenPositiveFonts": [
+        1.0,
+        2.0
+      ],
+      "sourceBindingNegativeControls": 7,
+      "followupExportPositives": 2,
+      "followupExportNegativeControls": 3,
+      "uniqueNamespaces": true,
+      "exclusiveDurableOutputs": true,
+      "activeUnknownRestorationRefusals": 2,
+      "timeoutBudgets": [
+        600,
+        120
+      ],
+      "timeoutTerminatesNative": false,
+      "greenProductSourceBound": true,
+      "historicalCandidateLiveRefused": true,
+      "greenClosedInvocationPositives": 2,
+      "greenClosedInvocationNegatives": 3,
+      "optimizedRefusal": true
+    },
+    "limits": "Pass does not cover the confirmed late-log green false acceptance. Its three new green negatives alter only failed, incomplete and stale summary fields; they are not late-cleanup log controls."
+  },
+  "independentOptimizedRefusal": {
+    "exitCode": 1,
+    "expectedError": "QA assertions require normal Python",
+    "stdoutEmpty": true
+  },
+  "admission": {
+    "pinfile03ExistsAtReview": false,
+    "currentPinfile03NotChecked": true,
+    "installedApksNotChecked": true,
+    "missingPendingPinsIsNotAReviewFinding": true,
+    "rootMustValidateActualBuilt299PinsAndInstalledArtifactsLater": true
+  },
+  "preservation": {
+    "reviewedControllersSourcesAndSummarizerUnchangedAtWrite": true,
+    "reviewerOnlyOutput": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-followup-controller-review03.json"
+  },
+  "reviewerActions": {
+    "adb": 0,
+    "nativeMain": 0,
+    "builds": 0,
+    "git": 0,
+    "productEdits": 0,
+    "htmlEdits": 0,
+    "controllerEdits": 0
+  },
+  "notQualified": {
+    "nativeGreen": false,
+    "currentNativePaintOrBounds": false,
+    "persistence": false,
+    "history": false,
+    "reader": false,
+    "release": false
+  }
+}

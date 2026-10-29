@@ -1,0 +1,65 @@
+{
+  "ticket": "UX-F18",
+  "createdUtc": "2026-10-29T11:21:19Z",
+  "phase": "production_missing_backing_status_source_candidate",
+  "runtimeAccepted": false,
+  "resolvesFinding": "F18-SPEC-01",
+  "priorChangeReceipt": "docs/evidence/compact-native/f18-goal-card-change01.json",
+  "sourceHold": {
+    "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "beforeArchive": "docs/evidence/compact-native/f18-editors-candidate02.kt.txt",
+    "beforeSha256": "6d1168f77a21857e176b7b316945c7f6d48d666b9889227d0fdc0b2a67c87616",
+    "afterSha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+    "fixedPendingCoordinatorReviewAndBuild": true,
+    "changedLine": 258,
+    "oldStatusGuard": "reviewFunding->tr(\"Review funding\",\"راجع التمويل\")",
+    "newStatusGuard": "account==null||reviewFunding->tr(\"Review funding\",\"راجع التمويل\")",
+    "addedLines": 1,
+    "deletedLines": 1
+  },
+  "nativeRedBeforeCorrection": {
+    "rootEvidence": "docs/evidence/compact-native/f18-root-accountless-red-postflight02.json",
+    "classification": "expected_missing_accountless_funding_status_red",
+    "selectedMethod": "com.saldovault.app.F18GoalsPhase#accountlessGoalsRequireFundingReviewInFourModes",
+    "firstCase": "accountless-full-en-dark",
+    "missingExactStatus": "Review funding",
+    "assertionMarker": "accountless-full-en-dark missing required accountless funding status: Review funding",
+    "runnerCompleted": true,
+    "failedSelectedMethods": 1,
+    "nativeFailureRetained": true,
+    "rootPostflight": "All299 source/APK pins matched, three complete raw-wallet readbacks matched, original wallet and OS restored. Existing failure evidence remains unchanged."
+  },
+  "change": "Active goals with absent or JSON-null backing account display Review funding rather than Partial or Completed. Existing actual underfunding also continues to display Review funding.",
+  "preserved": [
+    "The old fallen-balance warning remains conditional on reviewFunding alone, because a missing account does not prove savings fell.",
+    "Archived status guard, historical amounts, progress, localized labels, account caption, actions and allocation explanation are unchanged.",
+    "Budget branch, all other Editors functions, callers, models, financial policy, storage and dependencies are unchanged.",
+    "No test source or historical native evidence changed."
+  ],
+  "sourceOnlyVerification": {
+    "observedSentinel": "F18_MISSING_ACCOUNT_EXACT_ONE_LINE_FIX_VERIFIED",
+    "exitCode": 0,
+    "rawByteComparison": "Current Editors bytes exactly equal the archived candidate02 bytes with the single expected status-guard replacement. Required exactly one occurrence before replacement.",
+    "everyOtherByteIdentical": true,
+    "producerPath": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt",
+    "producerSha256Unchanged": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83",
+    "finalSourceHashesReadBack": true,
+    "projectCompilationOrTypeResolution": false,
+    "kotlinPsiRerunForOneLineCorrection": false
+  },
+  "agentMutationScope": [
+    "app/src/main/java/com/saldovault/app/Editors.kt: single PlansPage status guard",
+    "docs/evidence/compact-native/f18-goal-card-change02.json"
+  ],
+  "limits": {
+    "buildsRunByImplementer": 0,
+    "testsRunByImplementer": 0,
+    "deviceActions": 0,
+    "gitActions": 0,
+    "htmlOrControllerChanges": 0,
+    "nativeGreenUnverified": true,
+    "nativePaintAndBoundsUnverified": true,
+    "persistenceAndReaderAcceptanceUnverified": true,
+    "coordinatorOwnsSpecAndQualityReviewsBuildDeviceAndCanonicalProgress": true
+  }
+}

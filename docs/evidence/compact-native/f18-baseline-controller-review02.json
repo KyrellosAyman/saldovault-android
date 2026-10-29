@@ -1,0 +1,176 @@
+{
+  "atUtc": "2026-10-29T10:40:37.965386+00:00",
+  "scope": "Independent SPEC and QUALITY re-review of controller02 minimal P1 fix only; previous other review conclusions retained by exact diff. Only this new review receipt written; no actual main, device, build, install, Git, HTML, source or controller changes.",
+  "verdict": "approved_for_guarded_runtime_execution",
+  "runtimeQualified": false,
+  "newFindings": [],
+  "closedFinding": {
+    "id": "F18-CONTROLLER-REVIEW01-P1-1",
+    "status": "resolved",
+    "reason": "The same forbidden-cause regex now checks both captured failure stack and full emitted native log. Original log-only suppressed cleanup cases refuse for the exact intended assertion reason. Existing valid red still records nativePassed=false."
+  },
+  "reviewedFiles": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-baseline01.py",
+      "sha256": "9282e744ae2276b2355c8429c829a69650487a5b8665798350d5e6a7647dca6b",
+      "bytes": 50642
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-baseline-controller01.py.txt",
+      "sha256": "9282e744ae2276b2355c8429c829a69650487a5b8665798350d5e6a7647dca6b",
+      "bytes": 50642
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-baseline-controller01.json",
+      "sha256": "a6cd1dc12cd5a7c30dcfbfa5dfb2c5317fb24d51fec13e8ac308d9c3c3df64a8",
+      "bytes": 3989
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-baseline-controller-review01.json",
+      "sha256": "c1673442eb4fe2871462a65ab5b79871e377e0ab5f205649d029a9f5f5802e5e",
+      "bytes": 8510
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-baseline02.py",
+      "sha256": "3aea348cccc4211062a237ba12de52ed084944e42e41bfdd86958cd7c838e020",
+      "bytes": 51518
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-baseline-controller02.py.txt",
+      "sha256": "3aea348cccc4211062a237ba12de52ed084944e42e41bfdd86958cd7c838e020",
+      "bytes": 51518
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-baseline-controller02.json",
+      "sha256": "9afa883974c478b5cc5cd6a803f6a1ea6f2e0bd3ee859f382ac0138e019a559d",
+      "bytes": 5289
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\F18-source-pins01.json",
+      "sha256": "570f59eb19c85a2cf11ab8758fe3ffecc794492a9e895aceb816986fc3f71c59",
+      "bytes": 52294
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-integration-pins01.json",
+      "sha256": "03cd04f1dd8c5a160b3e37bdd51343510d2c31bd7f9bfa376b368c1e86ce0116",
+      "bytes": 52558
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\F18GoalsPhase.kt",
+      "sha256": "aa7609c209bd38c2fe9de81bc7ba1583e6c0f538b67eb0de376712b761bb7093",
+      "bytes": 27950
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Editors.kt",
+      "sha256": "2a1ff84016aab58e37857e88d5e139e1a95dfd78881e3ed83e9c68e8e0956ce0",
+      "bytes": 44499
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\build\\outputs\\apk\\debug\\app-x86_64-debug.apk",
+      "sha256": "1cc37c36500f74c1262ce13fbc1f2da0063055aff7428e874aad4fee46ef2b07",
+      "bytes": 180547877
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\build\\outputs\\apk\\androidTest\\debug\\app-debug-androidTest.apk",
+      "sha256": "6240e1945d1f38f9bcdf85f70a1f3efda41da418360e2873e1c605b8ab23ec67",
+      "bytes": 13213251
+    }
+  ],
+  "exactDiff": {
+    "sha256OfUtf8UnifiedDiff": "2926d0d7aa104389066e6c5202250fef39732ebf005fe4291374d24a4c0a8fae",
+    "changes": [
+      "ARCHIVE constant01 to02",
+      "Existing forbidden-cause regex checks stack and full native log with explicit refusal reason",
+      "Two log-only Suppressed RuntimeException/TimeoutException negatives and repeated positive red",
+      "Self-test reports11 red negatives and2 log-only cleanup negatives"
+    ],
+    "otherControllerBehaviorChanged": false
+  },
+  "freshSourceAndLocalRuntimePins": {
+    "sourceFile": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\F18-source-pins01.json",
+      "sha256": "570f59eb19c85a2cf11ab8758fe3ffecc794492a9e895aceb816986fc3f71c59",
+      "bytes": 52294
+    },
+    "runtimeFile": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-integration-pins01.json",
+      "sha256": "03cd04f1dd8c5a160b3e37bdd51343510d2c31bd7f9bfa376b368c1e86ce0116",
+      "bytes": 52558
+    },
+    "sourceCount": 297,
+    "runtimeCount": 299,
+    "allSourceBindingsRetained": true,
+    "localMismatches": [],
+    "allMatchedAtReceiptWrite": true,
+    "additionalFiles": [
+      "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "app/build/outputs/apk/debug/app-x86_64-debug.apk"
+    ],
+    "installedApksIndependentlyReviewed": false
+  },
+  "freshSelftest": {
+    "command": [
+      "C:/Program Files/Python311/python.exe",
+      "-B",
+      "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-baseline02.py",
+      "--self-test"
+    ],
+    "exitCode": 0,
+    "selftest": "pass",
+    "adbInvocations": 0,
+    "optimizedRefusal": true,
+    "redClassifierNegativeControls": 11,
+    "logOnlyCleanupNegativeControls": 2,
+    "baselineExportNegativeControls": 11,
+    "positiveClosedInvocations": 4,
+    "closedInvocationRefusals": 5,
+    "timeoutBudgetsSeconds": [
+      600,
+      120
+    ],
+    "activeUnknownRestorationRefusals": 2
+  },
+  "independentP1Reproduction": {
+    "method": "Pure runpy non-main import with q.adb replaced by raising guard; same original01 summary/failure fixtures and log-only late cleanup errors.",
+    "adbInvocations": 0,
+    "controls": [
+      {
+        "logOnlyFailure": "Suppressed: java.lang.RuntimeException: ActivityScenario.close failed",
+        "refused": true,
+        "reason": "Unexpected native failure or cleanup cause"
+      },
+      {
+        "logOnlyFailure": "Suppressed: java.util.concurrent.TimeoutException: timed out closing activity",
+        "refused": true,
+        "reason": "Unexpected native failure or cleanup cause"
+      }
+    ],
+    "positive": {
+      "classification": "expected_missing_target_label_red",
+      "nativePassed": false,
+      "firstCase": "partial-en-dark",
+      "failedSelectedMethods": 1
+    }
+  },
+  "retainedPriorReview": "Closed class/label/argument boundaries, font arguments only for goal methods, bounded600/120 native waits, no-kill timeout policy, strict observed activity parser, quiescent-only restoration/readbacks, output namespaces, PNG/manifest provenance, copied-state/raw-wallet guards and exact native failure summary remain unchanged from reviewed01.",
+  "limitations": [
+    "Approval permits root-owned guarded runtime execution of frozen02; it is not a native result, APK build approval, installed APK verification or runtime acceptance.",
+    "Root-reported installed APK and build status were not independently re-executed in this review. Controller must enforce runtime bindings and private device admission itself.",
+    "Synchronous ActivityScenario.close may block. The controller retains bounded host timeout, no-kill behavior and refusal while active/unknown.",
+    "Copied presentation evidence does not prove persistence, TalkBack, acoustic output, physical-device behavior or release readiness."
+  ],
+  "reviewToolFailureRetained": {
+    "action": "First UTF8 controller diff read used Python default text encoding",
+    "result": "UnicodeDecodeError before diff output; corrected by explicit encoding=utf-8; no mutation or source effect."
+  },
+  "modifications": {
+    "onlyWrittenFile": "docs/evidence/compact-native/f18-baseline-controller-review02.json",
+    "controllerChanges": 0,
+    "sourceChanges": 0,
+    "deviceActions": 0,
+    "buildActions": 0,
+    "gitActions": 0,
+    "htmlChanges": 0,
+    "acousticClaims": 0
+  }
+}

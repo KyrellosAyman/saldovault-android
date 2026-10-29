@@ -1,0 +1,200 @@
+{
+  "ticket": "UX-F18",
+  "reviewKind": "independent code quality source review",
+  "reviewer": "/root/f18_native_quality_review01",
+  "createdUtc": "2026-10-29T10:35:02.7725778Z",
+  "preparationOnly": true,
+  "newAcceptance": false,
+  "verdict": "approved_at_source_level",
+  "findings": [],
+  "scope": "Frozen copied native goal baseline/red test producer only. This review writes only docs/evidence/compact-native/f18-goals-quality-review01.json. No production or test source, build input, device, controller, HTML or Git action.",
+  "whatThisChangeDoes": "Adds two native presentation probes around the existing PlansPage. Seven copied goal states run through the real color, typography and localization providers in four modes, without saving copied goals or posting money.",
+  "inputs": {
+    "coordinatorReportedHead": "2e9741cb6aaf5e895778f331fee5092599992986",
+    "headIndependentlyRead": false,
+    "source": {
+      "path": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt",
+      "sha256": "aa7609c209bd38c2fe9de81bc7ba1583e6c0f538b67eb0de376712b761bb7093",
+      "lines": 284
+    },
+    "producerReceipt": {
+      "path": "docs/evidence/compact-native/f18-goals-producer02.json",
+      "sha256": "6464e503b567b6a15349c537a0103860bc2f4f986bcb407371e8391734782d37"
+    },
+    "specificationReceipt": {
+      "path": "docs/evidence/compact-native/f18-goals-spec-review02.json",
+      "sha256": "83a53a8f324dc8df188b5ec97db89a7163376d1ab1ead04dde888295515550fc",
+      "meaning": "Context only. Approval was not inferred from this receipt."
+    },
+    "plan": {
+      "path": "docs/superpowers/plans/2026-10-29-ux-f18-goals-history.md",
+      "sha256": "ede2fe9c2db50c791ff898b5f7a7c76b8515b3b61e5b06b5a28ff23a4543c78c"
+    },
+    "sourcePins": {
+      "path": "docs/evidence/compact-native/f18-source-pins01.json",
+      "sha256": "570f59eb19c85a2cf11ab8758fe3ffecc794492a9e895aceb816986fc3f71c59",
+      "files": 297,
+      "allCurrentHashesMatch": true
+    },
+    "connectedSourceRead": [
+      "AGENTS.md",
+      "app/src/main/java/com/saldovault/app/Editors.kt:235",
+      "app/src/main/java/com/saldovault/app/VaultModel.kt:18",
+      "app/src/main/java/com/saldovault/app/VaultApp.kt:11",
+      "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt:13",
+      "app/src/main/java/com/saldovault/app/data/VaultRepository.kt:33",
+      "app/src/main/java/com/saldovault/app/data/StateFingerprint.kt:9",
+      "app/src/main/java/com/saldovault/app/Ui.kt:89",
+      "app/src/main/java/com/saldovault/app/DesignSystem.kt:36",
+      "app/src/androidTest/java/com/saldovault/app/NativeScreenshots.kt:9",
+      "app/src/androidTest/java/com/saldovault/app/DirectionPresentationTest.kt:98"
+    ]
+  },
+  "qualityChecks": [
+    {
+      "name": "Smallest complete source scope",
+      "lines": [
+        58,
+        198,
+        219,
+        275,
+        282,
+        283
+      ],
+      "result": "source_verified",
+      "evidence": "Reuses PlansPage, VaultModel, money, theme/typography/local providers and stableNativeScreenshot. No new dependency, production abstraction, model behavior or financial calculation. The local guards and evidence helpers are appropriate to a fixture whose preservation must remain readable as a unit; a shared test framework is not needed for this change."
+    },
+    {
+      "name": "Trust boundaries and copied-state safety",
+      "lines": [
+        106,
+        114,
+        123,
+        129,
+        198,
+        219
+      ],
+      "result": "source_verified",
+      "evidence": "Strict API36/ranchu/x86_64/debug, offline, denied optional grants and no spoken service admission precedes the copied run. Exact original fingerprint, counts, postings, bank8750 and empty goals are required. Actual Application startup work is awaited before the preimage, rather than described as absent. Model construction has no write initializer. Add/Edit callbacks throw. The real Archive/Restore callback remains present in PlansPage but the producer never activates it; only the guarded Show archived state toggle is tapped."
+    },
+    {
+      "name": "Complete raw guard and durable ownership",
+      "lines": [
+        78,
+        86,
+        90,
+        95,
+        126,
+        129,
+        132,
+        147
+      ],
+      "result": "source_verified",
+      "evidence": "rawWallet contains every current AccountRow, EntryRow, PostingRow and DocumentRow field, including raw posting IDs omitted by the domain fingerprint. Reads use a Room transaction and stable row ordering. Unique evaluation directories and exclusive files refuse overwrites. Full original rows and preimage are UTF-8 read back, fd-synced and parent-directory-synced before Activity launch; screenshot Bitmap ownership closes in finally."
+    },
+    {
+      "name": "Failure and cleanup paths",
+      "lines": [
+        136,
+        141,
+        145,
+        147,
+        152,
+        154
+      ],
+      "result": "source_verified_with_disclosed_bound",
+      "evidence": "Primary failure is retained before diagnostic writes and screenshots. The raw equality guard runs before Activity close; cleanup attempts preserve the first cleanup error and suppress later failures onto it or the primary error. A guard failure does not skip the independent close and automation-flag restoration attempts. Synchronous screenshot/Compose and Activity close can still block, so the external controller bound and independent final readback are necessary."
+    },
+    {
+      "name": "Explicit font binding",
+      "lines": [
+        64,
+        108,
+        139,
+        150,
+        161,
+        207,
+        212,
+        214,
+        231,
+        241,
+        278
+      ],
+      "result": "source_verified",
+      "evidence": "One immutable expectedFontScale requires exactly String 1.0 or 2.0, then parses once. Context, current Activity and every actual text layout density must equal it throughout cases, paint and final pre-close admission. Evidence records the expected and actual values. Merely accepting either font no longer permits a nominal 200 percent run to pass at normal font."
+    },
+    {
+      "name": "Baseline and intended-red oracle",
+      "lines": [
+        246,
+        251,
+        254,
+        256,
+        258,
+        265,
+        272,
+        275
+      ],
+      "result": "source_verified_runtime_unverified",
+      "evidence": "The loop deliberately begins partial-en-dark. Exact Target plus the real money formatter is asserted before contract paint checks, and current production still renders only the old ratio. Baseline records missing desired labels and paint clipping without treating them as a failure, while native geometry remains mandatory. Red requires all three amounts, truthful active funding state, backing warning, allocation explanation and archived context. A setup failure is still possible and must not be mislabeled as the intended missing-Target red."
+    },
+    {
+      "name": "Native touch and physical visibility",
+      "lines": [
+        165,
+        179,
+        186,
+        190,
+        191,
+        192,
+        194
+      ],
+      "result": "source_verified_runtime_unverified",
+      "evidence": "Placed layout is already checked before complete geometry is returned. Active/focused app window, host focus, whole visual bounds, root clipping, system-bar/cutout viewport, touch containment, actual IME absence, enabled/off state, 48dp touch size and stable observations gate the sole OS tap. ScrollBy ancestry gates semantic preparation. Semantic preparation is explicitly distinguished from physical activation and persistence."
+    },
+    {
+      "name": "Text-paint false-pass protections",
+      "lines": [
+        228,
+        230,
+        232,
+        234,
+        236,
+        237,
+        238,
+        240,
+        244,
+        272
+      ],
+      "result": "source_verified_runtime_unverified",
+      "evidence": "Collects and measures unmerged text nodes consistently. Requires raw measured size equal actual semantic size and permits only the documented intrinsic/full-width allocations. Reconstruction resolves actual layout direction/defaults and uses observed width. Complete final text end, all line ranges/bounds, no ellipsis/overflow and all nonformat glyph boxes are checked, with legitimate multiline text allowed. This is a source review of the calibrated approach, not new renderer calibration or pixel proof."
+    }
+  ],
+  "verification": {
+    "assignedInputHashesMatched": true,
+    "all297FrozenSourceHashesMatched": true,
+    "twoExpectedTestMethodsOnly": true,
+    "staticNoProducerPersistenceOrSemanticClickScanPassed": true,
+    "strictArgumentPlacementDurabilityAndErrorTokensChecked": true,
+    "redAssertionPrecedesContractPaint": true,
+    "receiptJsonReadbackVerified": true,
+    "compiled": false,
+    "lintExecuted": false,
+    "instrumentationExecuted": false,
+    "runtimeRedObserved": false,
+    "runtimeFontMismatchRefusalObserved": false,
+    "pixelsInspected": false,
+    "deviceOrControllerAction": false,
+    "gitAction": false,
+    "sourceModified": false
+  },
+  "currentLimits": [
+    "Source approval only. The coordinator owns the active build and must independently verify build/lint and installed APK/source identity before native execution.",
+    "Baseline, exact missing-Target red, both 28-case font matrices, actual font mismatch refusal, native geometry/paint and original pixels have not been observed by this reviewer.",
+    "Synchronous ActivityScenario.close remains externally bounded. Guard evidence before close alone cannot establish post-close wallet, OS, permissions or source restoration; independent controller readback remains required.",
+    "Copied presentation does not prove Save/edit/cancel/archive/restore persistence, history, TalkBack or keyboard traversal, acoustic output, physical/ARM/minified behavior or release acceptance.",
+    "No blocking quality finding was identified in these exact source bytes. Renderer calibration, controller qualification and runtime evidence remain separate."
+  ],
+  "notChecked": "Build, lint, device, controller, original pixels and Git state were not checked by this source-only reviewer.",
+  "risk": "Do not turn this source approval into native or release acceptance. Keep production unchanged until the coordinator retains the intended native red."
+}

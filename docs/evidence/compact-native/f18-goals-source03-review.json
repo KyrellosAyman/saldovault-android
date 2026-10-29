@@ -1,0 +1,155 @@
+{
+  "ticket": "UX-F18",
+  "createdUtc": "2026-10-29T11:12:25.025118+00:00",
+  "phase": "independent_source03_test_protocol_spec_and_quality_review",
+  "verdict": "source_only_protocol_approved",
+  "blockingProtocolFindings": [],
+  "scope": "Review of test producer additions only. No product specification approval; F18-SPEC-01 remains open on production6d1168. Candidate build02 was reported active by coordinator, and no build state or result was inspected or accepted by this reviewer.",
+  "sourcePins": {
+    "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83",
+    "docs/evidence/compact-native/f18-goals-producer02.kt.txt": "aa7609c209bd38c2fe9de81bc7ba1583e6c0f538b67eb0de376712b761bb7093",
+    "docs/evidence/compact-native/f18-goals-producer03.kt.txt": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83",
+    "docs/evidence/compact-native/f18-goals-producer03.json": "0c110d7a741be82becec1b7fbb48e0191b38173eca43ddf727148a6972eb6518",
+    "app/src/main/java/com/saldovault/app/Editors.kt": "6d1168f77a21857e176b7b316945c7f6d48d666b9889227d0fdc0b2a67c87616",
+    "app/src/main/java/com/saldovault/app/data/VaultRepository.kt": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7",
+    "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c",
+    "docs/evidence/compact-native/f18-goal-card-spec-review01.json": "328b579a45c48f8aeeff89b79d23d230260c57effbfeff466b70f100fe939708"
+  },
+  "staticValidation": {
+    "sentinel": "F18_SOURCE03_INDEPENDENT_STATIC_PROTOCOL_VERIFIED",
+    "exitCode": 0,
+    "currentEqualsSource03ArchiveRawBytes": true,
+    "entirePrefixBeforeFixtureByteIdentical": true,
+    "changedExistingFunctions": [
+      "fixture",
+      "contract",
+      "goalCardAmountsAndFundingStatesAreExplicitInFourModes"
+    ],
+    "addedFunctions": [
+      "accountlessCases",
+      "accountlessGoalsRequireFundingReviewInFourModes"
+    ],
+    "unchangedExistingFunctions": [
+      "label",
+      "rawWallet",
+      "syncDirectory",
+      "write",
+      "frame",
+      "denied",
+      "environment",
+      "guarded",
+      "imeVisible",
+      "actualActivityFontScale",
+      "geometry",
+      "reveal",
+      "showArchived",
+      "render",
+      "paint",
+      "cases",
+      "captureGoalCardBaselineInFourModes"
+    ],
+    "method": "Python standard-library raw-byte equality and anchored member-boundary comparisons plus direct review of complete diff and guard/fixture/contract/render/paint paths. No Kotlin/product execution."
+  },
+  "specReview": {
+    "accountlessFull": {
+      "sourceLines": [
+        200,
+        201,
+        202,
+        207,
+        208
+      ],
+      "targetMinor": 5000,
+      "allocatedMinor": 5000,
+      "remainingMinor": 0,
+      "representation": "Explicit JSONObject.NULL at account member; JSONObject.optional returns null."
+    },
+    "accountlessPartial": {
+      "sourceLines": [
+        200,
+        201,
+        202,
+        207,
+        208
+      ],
+      "targetMinor": 5000,
+      "allocatedMinor": 1250,
+      "remainingMinor": 3750,
+      "representation": "Kotlin null passed to JSONObject.put(account,value) omits account member; JSONObject.optional returns null."
+    },
+    "supportedInputBasis": "VaultRepository.restoreJson231 validates account only inside p.optional(account)?.let. Both absent/null cases satisfy positive target, nonblank name, recognized currency and allocated range; restore does not subsequently require a goal account before document persistence264. A non-null unknown account remains rejected and is not used by these cases.",
+    "requiredPresentation": [
+      "Exact localized Review funding status",
+      "Exact Target, Allocated existing savings and Remaining to allocate using existing isolated money formatter and checked integer remaining",
+      "Goal name, allocation explanation, Edit and Archive controls",
+      "Existing native text paint and geometry contract"
+    ],
+    "forbiddenPresentation": [
+      "Exact localized Completed",
+      "Exact localized Partial",
+      "Exact existing localized fallen-balance warning",
+      "Compact bank"
+    ],
+    "negativeChecks": "Contract267-270 records forbiddenText/present then immediately executes assertDoesNotExist for each exact string. The preceding required-status assertion must pass before these checks are reached; failures do not produce false negative-check acceptance.",
+    "localization": "Both English and Arabic status/absence labels match the retained production/localized strings; source03 receipt was decoded explicitly as UTF-8 and its Arabic values checked, avoiding a console decoding artifact."
+  },
+  "executionProtocolReview": {
+    "focusedMethod": "com.saldovault.app.F18GoalsPhase#accountlessGoalsRequireFundingReviewInFourModes",
+    "focusedGuard": "guarded(true)",
+    "firstFocusedCase": "accountless-full-en-dark",
+    "firstCardContractAssertion": "Exact Review funding at source296, marker accountless-full-en-dark missing required accountless funding status: Review funding",
+    "assertionOrder": "Existing wallet/environment guards, render/idle/IME check and before screenshot occur first. accountlessCases records requiredStatus then asserts it before invoking contract; therefore normal amount assertions, forbidden text and text paint cannot mask this intended status red.",
+    "focusedPlannedStatesPerFont": 8,
+    "focusedModeOrder": [
+      "en-dark",
+      "en-light",
+      "ar-dark",
+      "ar-light"
+    ],
+    "focusedCaseOrder": [
+      "accountless-full",
+      "accountless-partial"
+    ],
+    "mainGreenPlannedStatesPerFont": 36,
+    "mainGreenOrder": "28 original seven-case states through unchanged cases(true), then8 accountless states through accountlessCases.",
+    "baselinePlannedStatesPerFont": 28,
+    "baselineMethodBodyUnchanged": true,
+    "historicalFirstAmountRedPreserved": "Original cases begins partial-en-dark and amount Target assertion remains first normal contract assertion. Historical source02 native evidence is not rewritten or extended by this review.",
+    "earlyFailureLimit": "The focused method naturally stops at first failed required-status assertion;8/36/28 are planned complete-pass state counts, not observed execution counts."
+  },
+  "qualityReview": {
+    "smallCompleteExtension": true,
+    "newDependencyOrAbstraction": false,
+    "newAccountlessHelperJustification": "One shared accountlessCases body serves focused red and complete main green to prevent divergent status contracts.",
+    "noNewDatabaseMutationPath": true,
+    "mutationAnalysis": "New fixture appends DocumentRow only to wallet.documents in a VaultState.copy; original accounts and entries remain unchanged and exact8750 bank balance is asserted. No repository save, restore, goal, revision or ledger write is introduced. onAdd/onEdit still throw; only existing guarded Show archived OS tap remains.",
+    "guardPreservation": "Raw wallet/fingerprint/original09d admission, strict context/Activity/paint expected font, optional grants/offline admission, exclusive evidence creation, UTF-8 readback/fsync, full raw-wallet finally check, cleanup error retention and external bound caveat for synchronous ActivityScenario.close are byte-identical.",
+    "renderPaintPreservation": "Existing render, geometry, reveal, paint and screenshot helpers are byte-identical, with no font shrink or layout replacement.",
+    "originalCasesPreserved": "For original seven case names, fixture target/allocated/account/entries and all asserted amounts/status/caption branches retain their source02 behavior. New accountless observations run only when accountless is true."
+  },
+  "productionStatus": {
+    "editorsSha256": "6d1168f77a21857e176b7b316945c7f6d48d666b9889227d0fdc0b2a67c87616",
+    "finding": "F18-SPEC-01",
+    "status": "intentionally_unfixed_pending_focused_native_red",
+    "productSpecApproved": false,
+    "source03NativeRedObservedByReviewer": false,
+    "source03NativeGreenObservedByReviewer": false,
+    "runtimeOrPaintAcceptance": false
+  },
+  "reviewerActions": {
+    "ownedNewReceiptOnly": true,
+    "sourceEdits": 0,
+    "builds": 0,
+    "deviceActions": 0,
+    "gitActions": 0,
+    "controllerActions": 0,
+    "htmlEdits": 0,
+    "productTestsExecuted": 0
+  },
+  "limits": [
+    "Source-only protocol spec and quality review; no claim that source03 compiles or executes.",
+    "Copied states do not qualify real restore or persisted goal journey.",
+    "No TalkBack, hardware keyboard, acoustic, history or release acceptance.",
+    "Root owns build02 results, genuine focused red, minimal production correction, subsequent product reviews and bound native green."
+  ]
+}

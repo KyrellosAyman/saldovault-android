@@ -1,0 +1,71 @@
+{
+  "failure": "java.lang.AssertionError: accountless-full-en-dark missing required accountless funding status: Review funding\nReason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'Review funding' (ignoreCase: false))\n\n\tat androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:178)\n\tat androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)\n\tat androidx.compose.ui.test.SemanticsNodeInteraction.assertExists(SemanticsNodeInteraction.kt:125)\n\tat com.saldovault.app.F18GoalsPhase.accountlessCases(F18GoalsPhase.kt:296)\n\tat com.saldovault.app.F18GoalsPhase.accountlessGoalsRequireFundingReviewInFourModes$lambda$0(F18GoalsPhase.kt:301)\n\tat com.saldovault.app.F18GoalsPhase.$r8$lambda$bhtru1Axq8lYu7XTH4uPPMpWsaM(Unknown Source:0)\n\tat com.saldovault.app.F18GoalsPhase$$ExternalSyntheticLambda15.invoke(D8$$SyntheticClass:0)\n\tat com.saldovault.app.F18GoalsPhase.guarded(F18GoalsPhase.kt:140)\n\tat com.saldovault.app.F18GoalsPhase.accountlessGoalsRequireFundingReviewInFourModes(F18GoalsPhase.kt:301)\n\tat java.lang.reflect.Method.invoke(Native Method)\n\tat org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)\n\tat org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)\n\tat org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)\n\tat org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:306)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:318)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(Unknown Source:8)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(Unknown Source:4)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:569)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(Unknown Source:8)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(Unknown Source:2)\n\tat androidx.compose.ui.test.EspressoLink.withStrategy(EspressoLink.android.kt:69)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend(ComposeUiTest.android.kt:566)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(Unknown Source:8)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(Unknown Source:4)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)\n\tat kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)\n\tat kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)\n\tat kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)\n\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)\n\tat kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)\n\tat kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)\n\tat kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)\n\tat kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)\n\tat kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)\n\tat kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)\n\tat kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source:1)\n\tat kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)\n\tat kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source:1)\n\tat androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:549)\n\tat androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:318)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)\n\tat org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)\n\tat org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)\n\tat org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)\n\tat org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)\n\tat org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)\n\tat org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)\n\tat org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)\n\tat org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.junit.runners.ParentRunner.run(ParentRunner.java:413)\n\tat org.junit.runners.Suite.runChild(Suite.java:128)\n\tat org.junit.runners.Suite.runChild(Suite.java:27)\n\tat org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)\n\tat org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)\n\tat org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)\n\tat org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)\n\tat org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)\n\tat org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)\n\tat org.junit.runners.ParentRunner.run(ParentRunner.java:413)\n\tat org.junit.runner.JUnitCore.run(JUnitCore.java:137)\n\tat org.junit.runner.JUnitCore.run(JUnitCore.java:115)\n\tat androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)\n\tat androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)\n\tat androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:467)\n\tat com.saldovault.app.VaultTestRunner.onStart(VaultTestRunner.kt:9)\n\tat android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2597)\n",
+  "observations": [
+    {
+      "case": "accountless-full-en-dark",
+      "expectedFontScale": 1,
+      "actualContextFontScale": 1,
+      "actualActivityFontScale": 1,
+      "sourcePhase": "copied presentation, no persistence claim",
+      "hypotheticalCopiedExpense": false,
+      "copiedBankBalance": 8750,
+      "actualOriginalBankBalance": 8750,
+      "copiedGoals": [
+        {
+          "name": "F18 accountless-full",
+          "target": 5000,
+          "allocated": 5000,
+          "currency": "EGP",
+          "account": null,
+          "archived": false
+        }
+      ],
+      "copiedEntries": [
+        {
+          "id": "6d5eafc2-6377-4915-8736-be1cd3368779",
+          "key": "6cac01fe-fde2-4221-8823-1499c522578b",
+          "kind": "EXPENSE",
+          "at": 1793141061210,
+          "note": "Food & dining",
+          "postings": [
+            {
+              "account": "fdd0ff6d-4d00-462b-a0af-48dcfd76a9eb",
+              "minor": -1250,
+              "currency": "EGP"
+            },
+            {
+              "account": "food:EGP",
+              "minor": 1250,
+              "currency": "EGP",
+              "category": "food:EGP"
+            }
+          ]
+        },
+        {
+          "id": "3fdb18d7-c7fa-4936-a0a0-20650c90d2b7",
+          "key": "opening:fdd0ff6d-4d00-462b-a0af-48dcfd76a9eb",
+          "kind": "OPENING",
+          "at": 1793141059146,
+          "note": "Opening balance",
+          "postings": [
+            {
+              "account": "fdd0ff6d-4d00-462b-a0af-48dcfd76a9eb",
+              "minor": 10000,
+              "currency": "EGP"
+            },
+            {
+              "account": "equity:EGP",
+              "minor": -10000,
+              "currency": "EGP"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "accountless-full-en-dark",
+      "requiredStatus": "Review funding",
+      "present": false
+    }
+  ]
+}

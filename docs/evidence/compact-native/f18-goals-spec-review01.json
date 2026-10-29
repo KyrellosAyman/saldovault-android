@@ -1,0 +1,100 @@
+{
+  "ticket": "UX-F18",
+  "reviewKind": "independent specification source review",
+  "createdUtc": "2026-10-29T10:26:12Z",
+  "preparationOnly": true,
+  "newAcceptance": false,
+  "verdict": "changes_requested_before_source_freeze",
+  "scope": "Review of the copied native goal baseline/red producer only. This reviewer writes only this unique receipt. No production/test source, Git, build, controller, device, HTML or other receipt changes.",
+  "inputs": {
+    "coordinatorReportedHead": "2e9741cb",
+    "headIndependentlyRead": false,
+    "plan": {
+      "path": "docs/superpowers/plans/2026-10-29-ux-f18-goals-history.md",
+      "sha256": "00eac20bbfa00fa01eff41c6258f1ea52d57ed4d169ae16ae8714e519364e096"
+    },
+    "preparation": {
+      "path": "docs/evidence/compact-native/f18-design-preparation01.json",
+      "sha256": "535bea288931e06c68b74c4109f36d075dbd49543d0e4d57409a6ba95b37cd29"
+    },
+    "producer": {
+      "path": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt",
+      "lines": 273,
+      "sha256": "770167ae6d9cf6a13acdb427fbb2b2f0928ee2f1f09c0b856c52c22d9d712736"
+    },
+    "authorReceipt": {
+      "path": "docs/evidence/compact-native/f18-goals-producer01.json",
+      "sha256": "f6a2fd7a15ec4ef41e413a6d86c16267b2a83b175c9c38b7f429b1178a25e212"
+    },
+    "productionEditorsSha256": "2a1ff84016aab58e37857e88d5e139e1a95dfd78881e3ed83e9c68e8e0956ce0",
+    "supportingSourceRead": [
+      "AGENTS.md",
+      "app/src/main/java/com/saldovault/app/Editors.kt:235",
+      "app/src/main/java/com/saldovault/app/VaultModel.kt:18",
+      "app/src/main/java/com/saldovault/app/VaultApp.kt:11",
+      "app/src/main/java/com/saldovault/app/data/VaultRepository.kt:33",
+      "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt:13",
+      "app/src/main/java/com/saldovault/app/DesignSystem.kt:36",
+      "app/src/main/java/com/saldovault/app/Ui.kt:93",
+      "app/src/androidTest/java/com/saldovault/app/NativeScreenshots.kt:9",
+      "core/src/main/kotlin/com/saldovault/core/Reports.kt:23"
+    ]
+  },
+  "findings": [
+    {
+      "id": "F18-SPEC-01",
+      "priority": "P2",
+      "path": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt",
+      "lines": [105, 129, 146, 203, 221, 267],
+      "title": "Bind each case to the invocation's expected font scale",
+      "evidence": "environment() accepts either 1f or 2f at admission and teardown. preimage records one context fontScale, but no immutable expected/admitted scale is enforced across cases. render(), paint() and observations do not require or retain each case's actual Activity/Compose font scale.",
+      "consequence": "A nominal 200% invocation can start at 1f, or change between 1f and 2f during the 28 cases, and still pass the native checks. The per-font matrix claim is therefore not established by this producer's own evidence.",
+      "requiredChange": "Bind an explicit expected scale in {1f,2f} from the guarded invocation, or bind an immutable admitted scale to an independently checked controller expectation. Require exact equality for the active Activity and actual Compose TextLayoutResult.layoutInput.density.fontScale while collecting each case, and retain that observed scale with case evidence. Keep the final exact-scale check and refuse drift.",
+      "verification": "Source checks must reject an unsupported expected scale and show that every case's actual layout scale is compared with the same immutable expectation. Actual normal/enlarged runs must retain 28 matching case records each; a mismatched claimed/actual scale must fail before acceptance. This reviewer did not execute these controls."
+    }
+  ],
+  "specificationChecks": [
+    {
+      "contract": "Original-wallet admission and preservation",
+      "result": "source_aligned",
+      "evidence": "Lines103-128 require API36/ranchu/x86_64/debug, offline, no spoken service, four denied optional grants, original account/journal/document counts, opening and expense postings, bank8750, original fingerprint and four raw postings. rawWallet serializes every current AccountRow, EntryRow, PostingRow and DocumentRow field. Lines143-150 compare full raw JSON before Activity close, preserve the primary exception and suppress cleanup failures. Startup work is awaited before the preimage; this is not a claim that Application.onCreate performs no ordinary startup work."
+    },
+    {
+      "contract": "Durable evidence and bounded ownership",
+      "result": "source_aligned",
+      "evidence": "Fresh evaluation-label directory and exclusive file creation refuse reuse. The full preimage is persisted before Activity launch using explicit UTF-8 readback, fd sync and parent-directory sync. Screenshot bitmap ownership is closed in finally. The synchronous Activity close limitation is accurately disclosed and still needs the coordinator's external bound."
+    },
+    {
+      "contract": "Copied presentation with no persisted journey claim",
+      "result": "source_aligned",
+      "evidence": "Seven copied cases run in four language/theme modes through actual PlansPage and existing typography/color/local providers. Fixture accounts stay equal to the original; only the underfunded in-memory balanced expense differs, yielding bank4000. Goal values use checked integer subtraction, including Long.MAX_VALUE. No producer calls seed, setting writes, DAO mutations, Save or Archive/Restore. Add/Edit refuse. The sole OS input command targets Show archived after focused window, geometry, IME, enabled, off-state, 48dp and stability gates. Actual PlansPage archive callbacks remain live but are not activated by this producer."
+    },
+    {
+      "contract": "Meaningful baseline and red separation",
+      "result": "source_aligned_runtime_unverified",
+      "evidence": "The baseline records label presence, the old ratio and paint without failing solely on absent desired labels or clipping. Unsafe geometry still fails. The red loop starts partial-en-dark and checks exact Target plus money(5000,EGP) before contract paint checks, then requires allocation, remaining, backing warning and truthful active/archive states. Production still contains the old ratio. Setup/render/screenshot must first succeed in the real run; the intended red failure has not been observed."
+    },
+    {
+      "contract": "Placed, complete native text with legitimate wrapping",
+      "result": "source_aligned_runtime_unverified",
+      "evidence": "geometry line158 explicitly checks layoutInfo.isPlaced before returning any complete result. Omitting isPlaced from the later complete expression is not a false-pass defect. Measured/root clipping, actual native app window and inset viewport are checked. Paint uses actual measured width, calibrated intrinsic/full-width allocation, all glyph bounds, complete line ranges, ellipsis/overflow and line bounds without requiring one line. The scroll host is non-lazy. Actual reconstructed-paint calibration and pixels still need native qualification."
+    }
+  ],
+  "verification": {
+    "sourceAndReceiptHashesMatchedAssignment": true,
+    "planAndProductionHashesRead": true,
+    "reviewReceiptJsonParsed": true,
+    "compiled": false,
+    "lintExecuted": false,
+    "instrumentationExecuted": false,
+    "pixelsInspected": false,
+    "deviceOrControllerAction": false,
+    "gitAction": false
+  },
+  "limits": [
+    "No critical financial mutation or data-preservation source defect identified in the assigned producer. This is not runtime proof.",
+    "F18-SPEC-01 remains open on the reviewed SHA; a fix needs a fresh source binding and review.",
+    "Copied presentation does not establish Save/edit/cancel/archive/restore persistence, history behavior, TalkBack, keyboard delivery, acoustic output or release acceptance.",
+    "Build/lint, original device and APK admission, baseline then retained intended red, independent raw SQL/OS readback, complete native geometry/paint and both font matrices remain coordinator work."
+  ]
+}

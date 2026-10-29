@@ -1,5 +1,12 @@
 # Release gates — final release withheld
 
+29 October 2026, UX-F18: goal-card presentation checkpoint04 has scoped debug
+emulator acceptance for 72 copied cases at normal/200% text, with independent
+review and exact full-wallet/device restoration. Eleven focused JVM tests pass.
+Actual persistence, history, process-cold and reader journeys remain open;
+neither UX-F18 nor final release is accepted. See
+[the evidence and limits](UX01_GOALS_HISTORY_DESIGN.md).
+
 29 October 2026, Compact Statistics integration: checkpoint15 has scoped
 debug emulator acceptance on the original 09d wallet. Native14 and reader14 each
 pass both fonts across four language/theme modes. Independent reviews verify

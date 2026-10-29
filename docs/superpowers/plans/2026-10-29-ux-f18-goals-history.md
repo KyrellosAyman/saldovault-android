@@ -22,20 +22,22 @@ The user authorized all remaining feature design passes. This plan implements th
 
 **Create:** `app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt`.
 
-- [ ] Admit only the exact original Compact API36 x86_64 debug fixture, strict font 1 or 2, offline and all four optional grants denied. Assert original09d accounts/journals/raw postings/documents and exact bank balance. Retain the full raw preimage with UTF-8 readback and fsync.
-- [ ] Render copied `VaultState` goal documents through the real `PlansPage`, using existing theme/localization and native screenshot/paint patterns. Do not insert fixture goals or financial rows, call seed, activate archive, or change stored appearance settings.
-- [ ] Capture zero/partial/full/underfunded/archived/large-value cards in EN/AR and dark/light. Distinguish copied presentation state from a persisted journey. Preserve complete raw-wallet equality on success and failure.
-- [ ] Add separate baseline and red methods: `captureGoalCardBaselineInFourModes` records the existing ratio; `goalCardAmountsAndFundingStatesAreExplicitInFourModes` requires the new labels and truthful state. Run the baseline first, then retain the exact missing-label red failure before changing production.
-- [ ] Build test-only with `toolchains/ux01_build.ps1`, a unique log and `:app:assembleDebugAndroidTest`, `:app:lintDebug`, `-Pkotlin.compiler.execution.strategy=in-process`. Pin all sources and installed artifacts. Use a bounded, identity-guarded native controller with disjoint output namespaces and independent raw SQL/OS readback.
+- [x] Admit only the exact original Compact API36 x86_64 debug fixture, strict font 1 or 2, offline and all four optional grants denied. Require `qaExpectedFontScale` to bind each case's Activity resources and Compose text-layout density to the invocation. Assert original09d accounts/journals/raw postings/documents and exact bank balance. Retain the full raw preimage with UTF-8 readback and fsync.
+- [x] Render copied `VaultState` goal documents through the real `PlansPage`, using existing theme/localization and native screenshot/paint patterns. Do not insert fixture goals or financial rows, call seed, activate archive, or change stored appearance settings.
+- [x] Capture zero/partial/full/underfunded/archived/large-value cards in EN/AR and dark/light. Distinguish copied presentation state from a persisted journey. Preserve complete raw-wallet equality on success and failure.
+- [x] Add separate baseline and red methods: `captureGoalCardBaselineInFourModes` records the existing ratio; `goalCardAmountsAndFundingStatesAreExplicitInFourModes` requires the new labels and truthful state. Run the baseline first, then retain the exact missing-label red failure before changing production.
+- [x] Build test-only with `D:/_Personal_Apps/SaldoVault/toolchains/ux01_build.ps1`, a unique relative log and `:app:assembleDebugAndroidTest`, `:app:lintDebug`, `-Pkotlin.compiler.execution.strategy=in-process`. Pin all sources and installed artifacts. Use a bounded, identity-guarded native controller with disjoint output namespaces and independent raw SQL/OS readback.
 
 ## Task 2: Add the smallest goal-card change
 
 **Modify:** only the goal-specific presentation in `app/src/main/java/com/saldovault/app/Editors.kt` `PlansPage`.
 
-- [ ] Replace the unlabeled goal ratio with Target, Allocated existing savings and Remaining to allocate, using the existing isolated money formatter and checked integer target-minus-allocation. Preserve the budget branch.
-- [ ] Display Partial or Completed only with the existing account-backing context intact. If active account reservations exceed the balance, show Review funding and the existing warning instead of unqualified completion. Archived cards remain explicitly archived and retain their historical numbers.
-- [ ] Keep account/currency, allocation explanation, progress, Show archived, Edit and Archive/Restore behavior. Reuse the existing privacy gate. Do not reinterpret allocations as available cash or introduce a new apportionment policy after a withdrawal.
-- [ ] Run the red check green, then inspect complete text paint and native bounds at both font sizes. Exercise zero, partial, full, funding loss, archive and the largest supported amount strings. Review source and original before/after pixels independently.
+- [x] Replace the unlabeled goal ratio with Target, Allocated existing savings and Remaining to allocate, using the existing isolated money formatter and checked integer target-minus-allocation. Preserve the budget branch.
+- [x] Display Partial or Completed only with the existing account-backing context intact. If active account reservations exceed the balance, show Review funding and the existing warning instead of unqualified completion. Archived cards remain explicitly archived and retain their historical numbers.
+- [x] Keep account/currency, allocation explanation, progress, Show archived, Edit and Archive/Restore behavior. Reuse the existing privacy gate. Do not reinterpret allocations as available cash or introduce a new apportionment policy after a withdrawal.
+- [x] Run the red check green, then inspect complete text paint and native bounds at both font sizes. Exercise zero, partial, full, funding loss, archive and the largest supported amount strings. Review source and original before/after pixels independently.
+
+Checkpoint04: Tasks1-2 have copied-presentation acceptance in `docs/evidence/compact-native/f18-goal-presentation-acceptance04.json`. The supported accountless import case is included. Actual persistence, history, process-cold and reader results below remain pending.
 
 ## Task 3: Verify the real goal journey and existing history
 
