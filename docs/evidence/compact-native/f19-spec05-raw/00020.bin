@@ -1,0 +1,111 @@
+"""Focused SPEC05 controls; external I/O virtual, actual main and writers real."""
+import sys
+sys.dont_write_bytecode = True
+from pathlib import Path
+from contextlib import ExitStack
+from unittest.mock import patch
+import importlib.util
+import subprocess
+import tempfile
+import hashlib
+import json
+import os
+import difflib
+
+HOME = Path(__file__).parent
+ART = HOME.parent
+SOURCE = ART / 'compact-f19-baseline05.py'
+PREP = ART / 'f19-baseline-controller05'
+def sha(raw): return hashlib.sha256(raw).hexdigest()
+def load(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+forbidden = []
+def deny(*args, **kwargs):
+    forbidden.append(repr(args[:1]))
+    raise AssertionError('No real process/SDK permitted')
+original_open, original_iterdir, original_glob, original_rglob = Path.open, Path.iterdir, Path.glob, Path.rglob
+tempbase = Path(tempfile.gettempdir()).resolve()
+def permitted(path):
+    resolved = path.resolve()
+    return resolved.is_relative_to(HOME.resolve()) or resolved.is_relative_to(tempbase)
+def safe_open(path, mode='r', *args, **kwargs):
+    if any(flag in mode for flag in 'wax+'): assert permitted(path), ('Unfenced write', path)
+    return original_open(path, mode, *args, **kwargs)
+def safe_scan(func):
+    def checked(path, *args, **kwargs):
+        assert permitted(path), ('Real evidence/source scan forbidden', path)
+        return func(path, *args, **kwargs)
+    return checked
+with ExitStack() as blockers:
+    for name in ('Popen', 'run', 'call', 'check_call', 'check_output', 'getoutput', 'getstatusoutput'):
+        blockers.enter_context(patch.object(subprocess, name, side_effect=deny))
+    for name in ('system','popen','startfile','kill','killpg','fork','forkpty','posix_spawn','posix_spawnp','execv','execve','spawnv','spawnve'):
+        if hasattr(os, name): blockers.enter_context(patch.object(os, name, side_effect=deny))
+    blockers.enter_context(patch.object(Path, 'open', safe_open))
+    for name, func in [('iterdir',original_iterdir),('glob',original_glob),('rglob',original_rglob)]:
+        blockers.enter_context(patch.object(Path, name, safe_scan(func)))
+    receipt = json.loads((PREP / 'receipt.json').read_bytes())
+    assert sha(SOURCE.read_bytes()) == receipt['controllerSha256'] == '4e7e4617abc1e7a45bbb7249f67f6086dce63a886d79cfbcf2423c1035f0c5e7'
+    assert sha((PREP/'receipt.json').read_bytes()) == '5cdffdaef85372e778747ba3d120963aa984dfed1a0a84b02738bd83ecd34c11'
+    for row in receipt['manifest'] + receipt['allInputFixturePins']:
+        raw = Path(row['path']).read_bytes()
+        assert len(raw) == row['bytes'] and sha(raw) == row['sha256'], row['path']
+    closure_manifest = receipt['producerClosureManifest']
+    closure_path = Path(closure_manifest['path'])
+    assert sha(closure_path.read_bytes()) == closure_manifest['sha256']
+    assert json.loads(closure_path.read_bytes()) == receipt['producerClosure']
+    for row in receipt['producerClosure']:
+        raw = (closure_path.parent/row['path']).read_bytes()
+        assert len(raw) == row['bytes'] and sha(raw) == row['sha256']
+        assert Path(row['source']).read_bytes() == raw
+    derivation = json.loads((PREP/'library-derivation.json').read_bytes())
+    actual_diff = list(difflib.unified_diff(Path(derivation['original']['path']).read_text().splitlines(),Path(derivation['derived']['path']).read_text().splitlines(),fromfile='compact-f17-combined-native05.py',tofile='compact-f19-client-library05.py',lineterm=''))
+    assert actual_diff == derivation['diff']
+    h = load(PREP/'self_controls.py', 'spec05_harness')
+    h.HOME = HOME
+    m = load(SOURCE, 'spec05_candidate')
+    c = m.c
+    for module in c.MODULES:
+        if hasattr(module, 'adb'): blockers.enter_context(patch.object(module, 'adb', side_effect=deny))
+    real_root = c.ROOT
+    c.PIN_SHA, c.BUILD_SHA, c.SOURCE_SHA = m.PIN_SHA, m.BUILD_SHA, m.SOURCE_SHA
+    profile = c.validate_profile()
+    assert len(profile['files']) == 305
+    originals = {'root':real_root, 'reference': c.b.REFERENCE.read_bytes(), 'idle':c.b.IDLE_ORIGINAL.read_bytes(),
+        'os':json.loads((c.BASE_EV/'f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/environment-before.json').read_bytes()),
+        'tree':(c.BASE_EV/'f03-gui07/start.xml').read_bytes(), 'window':(c.BASE_EV/'f03-gui07/start-window.txt').read_bytes(),
+        'png':(c.BASE_EV/'f03-gui07/start.png').read_bytes(), 'log':(c.BASE_EV/'f18-ggw-before02.log').read_bytes()}
+    for name in ('SOURCE','BUILD','PINS','OLD_SOURCE','PACKAGE_RECEIPT','ADMISSION'): originals[name] = getattr(c,name).read_bytes()
+    for phase in ('before02','after02'):
+        for key, filename in [('package','package.txt'),('uid','app-uid.txt')]:
+            originals[key+'-'+phase] = (c.BASE_EV/('f17-runtime12-retry05-'+phase)/filename).read_bytes()
+    originals['inputs'] = {row['path']:(real_root/row['path']).read_bytes() if row['path'] not in (c.APP_APK,c.TEST_APK) else row['path'].encode() for row in profile['files']}
+    build = json.loads(originals['BUILD'])
+    originals['inputs'][build['log']['path']] = (real_root/build['log']['path']).read_bytes()
+    cases = [
+        ('ordinary-positive', {}),
+        ('pending-tap-keyboardinterrupt',dict(initial_wait='tap',wait_error=KeyboardInterrupt,host_state=None)),
+        ('pending-final-wallet-systemexit',dict(initial_wait='wallet-final',wait_error=SystemExit,host_state=None)),
+        ('unknown-tap-oserror',dict(initial_wait='tap',wait_error=OSError,host_state='unknown')),
+        ('unknown-final-wallet-keyboardinterrupt',dict(initial_wait='wallet-final',wait_error=KeyboardInterrupt,host_state='unknown')),
+        ('completed-tap-systemexit-nonzero',dict(initial_wait='tap',wait_error=SystemExit,host_state=3)),
+        ('completed-final-wallet-oserror-zero',dict(initial_wait='wallet-final',wait_error=OSError,host_state=0)),
+        ('unknown-tap-timeout-secondary-keyboardinterrupt',dict(timeout='tap',host_state='unknown',secondary=KeyboardInterrupt))]
+    results = []
+    for name, args in cases:
+        row = h.scenario(m, originals, **args)
+        results.append({'name':name,'result':row})
+        print(name, 'pass')
+    assert not forbidden and not h.FORBIDDEN
+    result = {'status':'pass','controllerSha256':sha(SOURCE.read_bytes()),'librarySha256':sha(m.LIBRARY.read_bytes()),
+        'receiptSha256':sha((PREP/'receipt.json').read_bytes()),'manifestEntriesRehashed':len(receipt['manifest']),
+        'fixturePinsRehashed':len(receipt['allInputFixturePins']),'closureEntriesRehashed':len(receipt['producerClosure']),
+        'currentLocalBindingsMatched':len(profile['files']),'freshActualMainCases':results,
+        'reusedHarness':{'path':str(PREP/'self_controls.py'),'sha256':sha((PREP/'self_controls.py').read_bytes())},
+        'boundary':'All process/SDK entrypoints denied; actual main/admit/inactive/wallet/restore and exclusive writers real. Imported roots/store fenced by harness; real source/evidence directory scans forbidden. APK fixture bytes synthetic inside TempDir only.',
+        'forbiddenCalls':forbidden,'allFreshChecks':h.CHECKS}
+    with (HOME/'results.json').open('xb') as stream: stream.write((json.dumps(result,indent=2)+'\n').encode())
+print('focused_actual_main_controls',len(results),'manifest',len(receipt['manifest']),'fixtures',len(receipt['allInputFixturePins']),'closure',len(receipt['producerClosure']))

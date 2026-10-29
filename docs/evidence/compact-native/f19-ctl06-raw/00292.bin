@@ -1,0 +1,167 @@
+"""Publish one immutable05 preparation receipt after fresh local-only readback."""
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+from pathlib import Path
+from contextlib import ExitStack
+from unittest.mock import patch
+import importlib.util
+import json
+import subprocess
+import difflib
+
+HOME = Path(__file__).parent
+SOURCE = HOME.parent / 'compact-f19-baseline05.py'
+
+
+def deny(*args, **kwargs): raise AssertionError('Publication permits no SDK/process call')
+
+
+with ExitStack() as stack:
+    for name in ('Popen', 'run', 'call', 'check_call', 'check_output', 'getoutput', 'getstatusoutput'): stack.enter_context(patch.object(subprocess, name, side_effect=deny))
+    spec = importlib.util.spec_from_file_location('f19_publish_target05', SOURCE);m = importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+    c = m.c;c.PIN_SHA, c.BUILD_SHA, c.SOURCE_SHA = m.PIN_SHA, m.BUILD_SHA, m.SOURCE_SHA
+    assert len(c.validate_profile()['files']) == 305
+    source_sha = c.digest(SOURCE.read_bytes())
+    run = HOME / 'run02'
+    controls_path = run / 'self-controls05.json';extra_path = run / 'extra-controls05.json'
+    controls = json.loads(controls_path.read_bytes());extra = json.loads(extra_path.read_bytes())
+    assert controls['status'] == extra['status'] == 'pass'
+    assert controls['controllerSha256'] == extra['controllerSha256'] == source_sha
+    assert controls['realDeviceOrProcessCalls'] == extra['importAndHelpExternalCalls'] == 0
+    assert len(controls['timeoutOrchestrations']) == 38 and len(controls['successfulOrchestrations']) == len(extra['uidPositiveProtocols']) == 4
+    assert len(controls['producerClosure']) == 11
+    assert (HOME / 'self_controls.py').read_bytes() == (run / 'self_controls.py').read_bytes()
+    assert (HOME / 'extra_controls.py').read_bytes() == (run / 'extra_controls.py').read_bytes()
+    raw_cases = {row['case']: row for row in controls['negativeOrchestrations'] if row['case'] in ('raw-bytes-before', 'raw-bytes-final')}
+    assert set(raw_cases) == {'raw-bytes-before', 'raw-bytes-final'}
+    for row in raw_cases.values():
+        assert len(row['rawWalletDrift']) == 1 and row['rawWalletDrift'][0]['jsonEqual'] and row['rawWalletDrift'][0]['rawChanged']
+        assert 'Full original raw wallet bytes differ' in row['error'] and not row['restoration']['walletExactlyRestored']
+        assert row['restoration']['restorationStatus'] == 'failed_or_unverified'
+    for row in controls['successfulOrchestrations']:
+        assert row['realExclusiveCreations'] == len(row['namespacePlan']['successfulWriteOwners']) == 111
+        assert row['fontWrites'] == ['1.0'] and row['restoration']['restorationStatus'] == 'verified'
+        assert row['nativeInvocations'] == ['wallet', 'launch', 'dump', 'tap', 'dump', 'dump', 'wallet']
+        assert row['restoration']['hostClientsCompleted'] and len(row['restoration']['ownedHostClients']) == 7
+    initial_waits = controls['initialWaitOrchestrations']
+    expected = {(phase, kind, state) for phase in ('wallet', 'wallet-final', 'launch', 'tap', 'dump') for kind in ('OSError', 'KeyboardInterrupt', 'SystemExit') for state in (None, 'unknown', 0, 3)}
+    assert len(initial_waits) == len(expected) == 60
+    assert {(row['initialWaitEvidence']['phase'], row['initialWaitEvidence']['exceptionClass'], row['initialWaitEvidence']['state']) for row in initial_waits} == expected
+    wait_files = []
+    for row in initial_waits:
+        proof = row['initialWaitEvidence'];assert proof['firstExceptionIdentityPreserved'] and proof['failureObservation']['registryOwnedBeforeWait']
+        assert row['restoration']['primaryFailure'] == row['error'] and row['error'] == proof['failureObservation']['exception']
+        if proof['state'] in (None, 'unknown'):
+            assert not row['restoration']['hostClientsCompleted'] and row['restoration']['ownedHostClients'] is None
+            assert proof['callsAfterFailure'] == proof['nativeDispatchesAfterFailure'] == proof['fontWritesAfterFailure'] == 0
+        folder = Path(proof['path']);assert folder.resolve().is_relative_to(HOME.resolve())
+        for name, data in proof['files'].items():
+            path = folder / name;assert path.stat().st_size == data['bytes'] and c.digest(path.read_bytes()) == data['sha256'];wait_files.append(path)
+    ancestor_cases = {row['case']: row for row in controls['negativeOrchestrations'] if row['ancestorMutation'] is not None}
+    assert set(ancestor_cases) == {'pre-tap-invalid-app-ancestor', 'after-more-hidden-scroll'}
+    assert len(extra['syntheticAncestorRefusals']) == 90 and len(extra['unrelatedDisabledBoundaries']) == 2
+    ancestor_files = []
+    for row in ancestor_cases.values():
+        assert row['error'] and row['retainedSyntheticEvidence']['syntheticContractMutation'] and not row['retainedSyntheticEvidence']['actualNativeReproduction']
+        folder = Path(row['retainedSyntheticEvidence']['path'])
+        assert folder.resolve().is_relative_to(HOME.resolve()) and not (folder / 'packet.json').exists() and not (folder / 'baseline.json').exists()
+        assert {path.name for path in folder.iterdir()} == set(row['retainedSyntheticEvidence']['files'])
+        for name, evidence in row['retainedSyntheticEvidence']['files'].items():
+            path = folder / name
+            assert path.stat().st_size == evidence['bytes'] and c.digest(path.read_bytes()) == evidence['sha256']
+            ancestor_files.append(path)
+    assert 'tap' not in ancestor_cases['pre-tap-invalid-app-ancestor']['nativeInvocations']
+    assert ancestor_cases['after-more-hidden-scroll']['nativeInvocations'].count('tap') == 1
+    assert (run / 'attempt01.stderr.log').read_bytes() == (run / 'extra-controls05-attempt02.stderr.log').read_bytes() == b''
+    assert (HOME / 'optimized-final.stdout.log').read_bytes() == b''
+    assert (HOME / 'optimized-final.stderr.log').read_text(encoding='utf-8').strip() == 'QA assertions require normal Python'
+    assert '--run-uuid' in (HOME / 'help-final.stdout.log').read_text(encoding='utf-8') and (HOME / 'help-final.stderr.log').read_bytes() == b''
+    old_quality_path = HOME / 'predecessor04/f19-baseline-quality04.json'
+    assert c.digest(old_quality_path.read_bytes()) == '103e31c131071c5c1688b2220aaad1197716689c44baec0c246a0c731736e343'
+    old_quality = json.loads(old_quality_path.read_bytes());assert old_quality['status'] == 'fail' and old_quality['findings'][0]['id'] == 'F19-QUALITY04-01'
+    fixture_paths = [c.b.REFERENCE, c.b.IDLE_ORIGINAL, c.BASE_EV / 'f17-combined04-1115da31-b4a7-4c40-ba3a-9dc93a5578b6/environment-before.json',
+                     c.BASE_EV / 'f03-gui07/start.xml', c.BASE_EV / 'f03-gui07/start-window.txt', c.BASE_EV / 'f03-gui07/start.png', c.BASE_EV / 'f18-ggw-before02.log',
+                     c.SOURCE, c.BUILD, c.PINS, c.OLD_SOURCE, c.PACKAGE_RECEIPT, c.ADMISSION]
+    fixture_pins = [{'path': str(path), 'bytes': path.stat().st_size, 'sha256': c.digest(path.read_bytes())} for path in fixture_paths]
+    fixture_pins += controls['currentPackageFixturePins']
+    assert controls['currentPackageFixturePins'] == extra['currentPackageFixturePins']
+    for fixture in fixture_pins:
+        path = Path(fixture['path']);assert len(path.read_bytes()) == fixture['bytes'] and c.digest(path.read_bytes()) == fixture['sha256']
+    for row in controls['successfulOrchestrations']:
+        def protocol(raw):
+            raw = raw.replace(b'\r\n', b'\n')
+            return raw if row['newline'] == 'LF' else raw.replace(b'\n', b'\r\n')
+        assert row['files']['before-input.xml']['sha256'] == c.digest(protocol((c.BASE_EV / 'f03-gui07/start.xml').read_bytes()))
+        assert row['files']['before-input-window-before.txt']['sha256'] == c.digest(protocol((c.BASE_EV / 'f03-gui07/start-window.txt').read_bytes()))
+        assert row['files']['before-input.png']['sha256'] == c.digest((c.BASE_EV / 'f03-gui07/start.png').read_bytes())
+        fixture = c.BASE_EV / ('f17-runtime12-retry05-' + row['packageFixture'])
+        assert row['files']['package.txt']['sha256'] == c.digest(protocol((fixture / 'package.txt').read_bytes()))
+        assert row['files']['app-uid.txt']['sha256'] == c.digest(protocol((fixture / 'app-uid.txt').read_bytes()))
+    original_library = m.ORIGINAL_LIBRARY.read_bytes();derived_library = m.LIBRARY.read_bytes()
+    assert c.digest(original_library) == m.ORIGINAL_LIBRARY_SHA and c.digest(derived_library) == m.LIBRARY_SHA
+    derivation = {'original': {'path': str(m.ORIGINAL_LIBRARY), 'sha256': m.ORIGINAL_LIBRARY_SHA},
+                  'derived': {'path': str(m.LIBRARY), 'sha256': m.LIBRARY_SHA},
+                  'scope': 'Immediate ownership before first wait; fresh final-client completion; original cleanup-error preservation; owned-client report names. Full historical matrix is not dispatched or newly qualified.',
+                  'diff': list(difflib.unified_diff(original_library.decode('utf-8').splitlines(), derived_library.decode('utf-8').splitlines(), fromfile=m.ORIGINAL_LIBRARY.name, tofile=m.LIBRARY.name, lineterm=''))}
+    derivation_path = HOME / 'library-derivation.json'
+    with derivation_path.open('xb') as stream: stream.write((json.dumps(derivation, indent=2) + '\n').encode('utf-8'))
+    raw = SOURCE.read_bytes();archive = HOME / 'compact-f19-baseline05.py.txt'
+    with archive.open('xb') as stream: stream.write(raw)
+    assert archive.read_bytes() == raw
+    closure_matches = [path for path in run.glob('producer-preimage-*/manifest.json') if json.loads(path.read_bytes()) == controls['producerClosure']]
+    assert len(closure_matches) == 1, 'Final exact producer closure not uniquely retained'
+    closure_manifest = closure_matches[0]
+    closure_files = [closure_manifest]
+    for entry in controls['producerClosure']:
+        path = closure_manifest.parent / entry['path']
+        assert path.stat().st_size == entry['bytes'] and c.digest(path.read_bytes()) == entry['sha256']
+        closure_files.append(path)
+    failed_run_files = [path for path in (HOME / 'first-run-producer').iterdir() if path.is_file()]
+    for manifest_path in HOME.glob('producer-preimage-*/manifest.json'):
+        failed_run_files.append(manifest_path)
+        for entry in json.loads(manifest_path.read_bytes()):
+            path = manifest_path.parent / entry['path']
+            assert path.stat().st_size == entry['bytes'] and c.digest(path.read_bytes()) == entry['sha256'];failed_run_files.append(path)
+    failed_trees = list(HOME.glob('failed-scenario-*'))
+    assert len(failed_trees) == 1
+    for folder in failed_trees:
+        failed_run_files += [path for path in folder.rglob('*') if path.is_file()]
+    files = [SOURCE, archive, m.LIBRARY, m.ORIGINAL_LIBRARY, derivation_path, Path(__file__), HOME / 'self_controls.py', HOME / 'extra_controls.py', run / 'self_controls.py', run / 'extra_controls.py', controls_path, extra_path,
+             HOME / 'attempt01.stdout.log', HOME / 'attempt01.stderr.log', HOME / 'extra-controls05.stdout.log', HOME / 'extra-controls05.stderr.log',
+             run / 'attempt01.stdout.log', run / 'attempt01.stderr.log', run / 'extra-controls05.stdout.log', run / 'extra-controls05.stderr.log', run / 'extra-controls05-attempt02.stdout.log', run / 'extra-controls05-attempt02.stderr.log',
+             HOME / 'help-final.stdout.log', HOME / 'help-final.stderr.log', HOME / 'optimized-final.stdout.log', HOME / 'optimized-final.stderr.log',
+             *closure_files, *ancestor_files, *wait_files, *failed_run_files, HOME / 'predecessor04/source-map.json',
+             *[HOME / 'predecessor04' / name for name in ('compact-f19-baseline04.py', 'compact-f17-combined-native05.py', 'self_controls.py', 'extra_controls.py', 'publish_receipt.py', 'receipt.json', 'f19-baseline-spec04.json', 'f19-baseline-quality04.json', 'results.json')],
+             HOME / 'predecessor04/producer-closure/manifest.json',
+             *[HOME / 'predecessor04/producer-closure' / row['path'] for row in json.loads((HOME / 'predecessor04/producer-closure/manifest.json').read_bytes())]]
+    manifest = [{'path': str(path), 'bytes': path.stat().st_size, 'sha256': c.digest(path.read_bytes())} for path in files]
+    count = len(controls['checks']) + len(extra['negativeChecks'])
+    receipt = {'status': 'offline_preparation_passed_native_not_executed', 'controller': str(SOURCE), 'controllerSha256': source_sha,
+        'library': str(m.LIBRARY), 'librarySha256': m.LIBRARY_SHA, 'sourcePinsSha256': m.SOURCE_SHA,
+        'originalLibrary': str(m.ORIGINAL_LIBRARY), 'originalLibrarySha256': m.ORIGINAL_LIBRARY_SHA, 'libraryDerivation': str(derivation_path),
+        'buildReceiptSha256': m.BUILD_SHA, 'pinsSha256': m.PIN_SHA, 'freshLocalBindingsMatched': 305, 'sourceBindings': 303,
+        'successfulActualOrchestrationControls': 4, 'exclusiveRealFilesEach': 111, 'negativeChecks': count, 'timeoutOrchestrations': 38,
+        'initialWaitOrchestrations': 60, 'initialWaitControls': initial_waits,
+        'sdkAndDeviceCalls': 0, 'hostExternalProcessCallsWithinControls': 0, 'nativeExecuted': False, 'installedDeviceClaim': False,
+        'helpExitCode': 0, 'optimizedRefusalExitCode': 1, 'currentPackageFixturePins': controls['currentPackageFixturePins'],
+        'activeAppTreeCalibration': extra['activeAppTreeCalibration'],
+        'ancestorGuard': 'One pure app_path follows node through the calibrated app root and derives ownership/enabled/effective visibility. Input More and selected More require all path states; prefix observations require owned/enabled paths and inherited visibility. Unrelated disabled controls remain allowed. Local reported visibility, inherited visibility, geometric intersection and containment are recorded separately and do not prove whole painting.',
+        'syntheticAncestorRefusals': ancestor_cases, 'pureAncestorRefusalCases': extra['syntheticAncestorRefusals'], 'unrelatedDisabledBoundaries': extra['unrelatedDisabledBoundaries'],
+        'allInputFixturePins': fixture_pins, 'uidGuard': 'Retain owned run-as PACKAGE id-u bytes before parsing; require numeric user0 application UID, unique matching actual package appId/debug/user0 installation and focused native-window owner. Actual before/after retained LF/CRLF protocols pass.',
+        'initialViewportScope': 'Selected More plus ordered visible source prefix Capture/threeCaptureRows/PlanAndOrganize minimum. Record observedNativeLabels/native bounds separately from full sourceGroups11rows and unobservedSourceRows. Partially clipped later labels remain observations. No all-rows-visible or full-layout acceptance; native absence is scoped to current viewport, source absence to pinned DesignSystem/Ui.',
+        'sameValueOsWriteScope': 'Derived restore attempts settings put system font_scale1.0 once even without appearance variation; all four positives observed it. Pending/unknown initial clients block that write; a finalw8 failure honestly retains the preceding permitted same-value write.',
+        'clientCustody': 'Every successful wallet/UI Popen enters the owned registry before its first wait. The private TIMED_OUT name is retained for reuse, but reports use ownedHostAdbPids/ownedHostClients and include ordinary naturally completed clients. Fresh final completion includesw8. Pending/unknown completion fences all later native/OS calls, no kill/replay; OSError/KeyboardInterrupt/SystemExit remain the exact first exception across initial and final wallet, launch, tap and dump. Existing timeout grace remains bounded and preserves its first exception.',
+        'rawWalletGuard': 'Both wallet calls retain the original parsed comparison and additionally require saved packet bytes equal qualified7165-byte reference; actual-main w0/w8 JSON-equivalent newline drift refuses with explicit error and no pass packet.',
+        'rawWalletDriftControls': raw_cases, 'predecessor04CustodyRED': {'report': str(old_quality_path), 'sha256': c.digest(old_quality_path.read_bytes()), 'finding': 'F19-QUALITY04-01', 'status': 'retained fully fenced pending tap-client counterexample; no actual SDK execution'},
+        'nativeBaselinePending': 'Root fresh SPEC05 then QUALITY, exact-byte adoption, one owned native calibration dispatch and independent original PNG/tree review required.',
+        'fixtureScope': 'More labels/bounds/selection are synthetic offline prefixes derived from retained native start-tree shape. Historical screenshots/windows/wallet logs and four exact current package/UID fixtures are calibration inputs, not actual More native acceptance.',
+        'failureRetention': 'All01-04 published files remain unchanged; complete04 producer closure, original library, producer scripts, receipts and immutable SPEC04/QUALITY04/results copied before05 edits. The first05 control run and its empty-tap-stdout harness refusal remain retained; final run02 accepts exact zero-length output. The relocated extra-harness path refusal is retained separately. Controller/library bytes were unchanged by those harness fixes.',
+        'failedSyntheticControlTrees': [str(path) for path in failed_trees],
+        'limits': 'Only original EN/light/font1 initial More viewport and one OS route tap. No scrolling, financial/settings/privacy actions, other destinations, full layout, multiappearance, reader/acoustic/editor/persistence, physical-device or release acceptance.',
+        'manifest': manifest, 'producerClosureManifest': {'path': str(closure_manifest), 'sha256': c.digest(closure_manifest.read_bytes())},
+        'producerClosure': controls['producerClosure']}
+    path = HOME / 'receipt.json'
+    with path.open('xb') as stream: stream.write((json.dumps(receipt, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
+    assert json.loads(path.read_bytes()) == receipt
+    print(json.dumps({'receipt': str(path), 'receiptSha256': c.digest(path.read_bytes()), 'controllerSha256': source_sha, 'negativeChecks': count, 'status': receipt['status']}))

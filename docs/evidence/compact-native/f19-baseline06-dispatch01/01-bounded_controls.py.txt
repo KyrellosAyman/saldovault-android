@@ -1,0 +1,115 @@
+"""Bounded06 offline orchestration and retained-protocol audit; no SDK/process calls."""
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+from pathlib import Path
+from contextlib import ExitStack, redirect_stdout
+from unittest.mock import patch
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import re
+import runpy
+import subprocess
+
+HOME = Path(__file__).parent
+ART = HOME.parent
+SOURCE = ART / 'compact-f19-baseline06.py'
+CALLS = []
+
+
+def deny(*args, **kwargs):
+    CALLS.append(repr(args));raise AssertionError('Bounded06 controls forbid SDK/process actions')
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path);module = importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+
+
+def save(path, data):
+    with path.open('xb') as stream: stream.write((json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
+
+
+with ExitStack() as fence:
+    for name in ('Popen', 'run', 'call', 'check_call', 'check_output', 'getoutput', 'getstatusoutput'): fence.enter_context(patch.object(subprocess, name, side_effect=deny))
+    for name in ('system', 'popen', 'startfile', 'kill', 'killpg', 'fork', 'forkpty', 'posix_spawn', 'posix_spawnp', 'execv', 'execve', 'spawnv', 'spawnve'):
+        if hasattr(os, name): fence.enter_context(patch.object(os, name, side_effect=deny))
+    helper = load('f19_bounded_orchestration06', HOME / 'orchestration_controls.py')
+    helper.HOME = HOME / 'controls';helper.HOME.mkdir()
+    m = load('f19_bounded_target06', SOURCE);c = m.c;real_root = c.ROOT
+    c.PIN_SHA, c.BUILD_SHA, c.SOURCE_SHA = m.PIN_SHA, m.BUILD_SHA, m.SOURCE_SHA
+    assert len(c.validate_profile()['files']) == 305
+    predecessor = (HOME / 'predecessor05/compact-f19-baseline05.py').read_bytes()
+    expected = predecessor.replace(b'f19-baseline05-', b'f19-baseline06-').replace(b"'--brief'", b"'--components'")
+    assert SOURCE.read_bytes() == expected, '06 must change only query mode and fresh namespaces'
+    assert c.digest(m.LIBRARY.read_bytes()) == 'aecdc043692126272c9736702eaa8d51ea4aeb76dec712a8c726536a866b39c7'
+    fixture_manifest = json.loads((HOME / 'fixtures/manifest.json').read_bytes())
+    for row in fixture_manifest:
+        raw = Path(row['path']).read_bytes();assert len(raw) == row['bytes'] and c.digest(raw) == row['sha256']
+        assert Path(row['source']).read_bytes() == raw
+    fixture = lambda name: (HOME / 'fixtures' / name).read_bytes()
+    components = fixture('components.stdout');brief = fixture('brief-failed.stdout')
+    assert len(components) == 34 and c.digest(components) == 'a9d663da724c507ec054987ce78e0073d8c8e7b9d0061526113772d97d88a9cd'
+    assert '--components' in fixture('package-help.stdout').decode('utf-8')
+    assert components.decode().strip() == m.COMPONENT and brief.decode().strip() not in (m.COMPONENT, m.PACKAGE + '/' + m.PACKAGE + '.MainActivity')
+    reference = fixture('runtime-wallet-before.json');assert reference == fixture('runtime-wallet-final.json') == c.b.REFERENCE.read_bytes()
+    assert c.digest(reference) == c.b.REFERENCE_SHA and len(reference) == 7165
+    c.clean_native(fixture('runtime-wallet-before.log'), [c.WALLET]);c.clean_native(fixture('runtime-wallet-final.log'), [c.WALLET])
+    actual_idle = c.a.activity_state(fixture('postflight-activity.txt'));assert actual_idle['inactive']
+    uid = m.application_uid(fixture('runtime-package.txt'), fixture('runtime-app-uid.txt'));assert uid == 10236
+    launch = fixture('historical-launch.txt').decode('utf-8').replace('\r\n', '\n')
+    assert re.findall(r'(?m)^Status: (\w+)\s*$', launch) == ['ok'] and not re.search(r'Error|Exception', launch)
+    database = fixture('runtime-db-before.txt');assert database == fixture('runtime-db-final.txt') and 'databases/saldovault.db' in database.decode().splitlines()
+    native_cleanup = json.loads(fixture('runtime-restored.json'));postflight = json.loads(fixture('postflight.json'))
+    assert native_cleanup['restorationStatus'] == 'verified' and native_cleanup['walletExactlyRestored'] and native_cleanup['databaseFileSetExactlyRestored'] and native_cleanup['matchesOriginal']
+    assert len(native_cleanup['ownedHostClients']) == 2 and all(row['returncode'] == 0 for row in native_cleanup['ownedHostClients'])
+    assert postflight['all305LocalAndInstalledBindingsMatch'] and postflight['historicalOriginalOSExact'] and postflight['nativeInactive']['inactive']
+    originals = {'root': real_root, 'reference': reference, 'idle': fixture('postflight-activity.txt'), 'os': json.loads(fixture('runtime-os.json')),
+        'tree': (c.BASE_EV / 'f03-gui07/start.xml').read_bytes(), 'window': (c.BASE_EV / 'f03-gui07/start-window.txt').read_bytes(),
+        'png': (c.BASE_EV / 'f03-gui07/start.png').read_bytes(), 'log': fixture('runtime-wallet-before.log'),
+        'package-runtime05': fixture('runtime-package.txt'), 'uid-runtime05': fixture('runtime-app-uid.txt'),
+        'components': components, 'brief': brief, 'launchLog': fixture('historical-launch.txt'), 'database': database}
+    assert m.window(originals['window'], uid)['uid'] == uid and m.more_target(originals['tree'])['label'] == 'More'
+    for name in ('SOURCE', 'BUILD', 'PINS', 'OLD_SOURCE', 'PACKAGE_RECEIPT', 'ADMISSION'): originals[name] = getattr(c, name).read_bytes()
+    originals['inputs'] = {row['path']: (real_root / row['path']).read_bytes() if row['path'] not in (c.APP_APK, c.TEST_APK) else row['path'].encode()
+                           for row in json.loads(originals['PINS'])['files']}
+    build = json.loads(originals['BUILD']);originals['inputs'][build['log']['path']] = (real_root / build['log']['path']).read_bytes()
+    producer_paths = [SOURCE, HOME / 'bounded_controls.py', HOME / 'orchestration_controls.py', m.LIBRARY, m.ORIGINAL_LIBRARY, *[ART / name for name in c.FROZEN]]
+    producers = {str(path): path.read_bytes() for path in producer_paths}
+    archive = HOME / 'producer-closure';archive.mkdir();closure = []
+    for index, (name, raw) in enumerate(producers.items()):
+        path = archive / (str(index).zfill(2) + '-' + Path(name).name)
+        with path.open('xb') as stream: stream.write(raw)
+        assert path.read_bytes() == raw;closure.append({'source': name, 'path': path.name, 'bytes': len(raw), 'sha256': c.digest(raw)})
+    save(archive / 'manifest.json', closure)
+    positive = [helper.scenario(m, originals, newline=newline, package_phase='runtime05') for newline in ('LF', 'CRLF')]
+    resolver = [helper.scenario(m, originals, case=case, newline=newline, package_phase='runtime05')
+                for case in ('resolver-wrong', 'resolver-duplicate', 'resolver-header') for newline in ('LF', 'CRLF')]
+    guards = [helper.scenario(m, originals, case=case, package_phase='runtime05') for case in
+              ('raw-bytes-before', 'raw-bytes-final', 'missing-main-db', 'native-uid-mismatch', 'window-uid-mismatch', 'local-drift', 'installed-drift', 'pre-tap-invalid-app-ancestor', 'after-more-hidden-scroll')]
+    wait_specs = [('tap', KeyboardInterrupt, None), ('tap', OSError, 'unknown'), ('wallet-final', SystemExit, None), ('wallet-final', OSError, 'unknown'), ('tap', KeyboardInterrupt, 0), ('wallet-final', SystemExit, 3)]
+    waits = [helper.scenario(m, originals, initial_wait=phase, wait_error=kind, host_state=state, package_phase='runtime05') for phase, kind, state in wait_specs]
+    timeouts = [helper.scenario(m, originals, timeout='tap', host_state=None, secondary=OSError, package_phase='runtime05'),
+                helper.scenario(m, originals, case='active-after-ui-timeout', timeout='tap', host_state=0, package_phase='runtime05')]
+    with patch.object(sys, 'argv', [str(SOURCE), '--help']), redirect_stdout(io.StringIO()) as output:
+        try: runpy.run_path(str(SOURCE), run_name='__main__')
+        except SystemExit as error: assert error.code == 0
+        else: raise AssertionError('Help did not exit')
+    assert '--run-uuid' in output.getvalue() and not CALLS and not helper.FORBIDDEN
+    for path, raw in producers.items(): assert Path(path).read_bytes() == raw
+    audit = {'status': 'bounded_retained_protocol_audit_passed', 'resolver': 'Actual supported --components raw34bytes accepted; original --brief priority-header output remains a failed scope and is rejected.',
+        'currentBuild12Verified': ['exact initial/final raw7165-byte wallet packets and complete native logs', 'run-as UID10236 and actual appId/debug/user0 package', 'complete inactive ActivityManager envelope', 'known main database before/final sets', 'exact OS and305local/installed Root postflight attestation'],
+        'sameImageHistoricalCalibration': ['am start -W Status:ok output', 'full dumpsys window ownership/focus/IME envelope', 'native initial Records hierarchy and More target bounds', 'PNG dimensions match current540x1200 OS profile'],
+        'queryMatchingCaution': 'Current postflight windows.txt is dumpsys window windows only; it is not substituted for the full dumpsys window query used before input.',
+        'stillNotObserved': ['current More native hierarchy/selected prefix and original More pixels', 'post-launch current focused full-window capture'],
+        'scope': 'No new SDK/UI calls. Unobserved current More shape is left for Root retry; no invented SDK positive or full painting claim.'}
+    save(HOME / 'protocol-audit.json', audit)
+    report = {'status': 'pass', 'controllerSha256': c.digest(SOURCE.read_bytes()), 'librarySha256': m.LIBRARY_SHA,
+        'positiveOrchestrations': positive, 'resolverRefusals': resolver, 'criticalGuardRefusals': guards, 'criticalWaitRefusals': waits, 'criticalTimeoutRefusals': timeouts,
+        'freshActualOrchestrationPositiveCount': len(positive), 'freshRefusalCount': len(helper.CHECKS), 'freshWaitCount': len(waits), 'freshTimeoutCount': len(timeouts),
+        'currentFixturePins': fixture_manifest, 'producerClosure': closure, 'protocolAudit': audit,
+        'externalSdkOrProcessCalls': 0, 'nativeExecuted': False, 'importAndHelpDeniedExternalCalls': len(CALLS)}
+    save(HOME / 'bounded-controls06.json', report)
+    print(json.dumps({'status': 'pass', 'freshPositiveOrchestrations': len(positive), 'exclusiveFilesEach': [row['realExclusiveCreations'] for row in positive], 'freshRefusals': len(helper.CHECKS), 'criticalWaitCases': len(waits), 'criticalTimeoutCases': len(timeouts), 'sdkCalls': 0}))

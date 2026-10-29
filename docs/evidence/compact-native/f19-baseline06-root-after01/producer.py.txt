@@ -1,0 +1,106 @@
+import sys
+if sys.flags.optimize:
+    raise SystemExit('Normal Python required')
+sys.dont_write_bytecode = True
+from pathlib import Path
+import hashlib
+import json
+import re
+import subprocess
+import types
+
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ART = Path('D:/_Personal_Apps/SaldoVault/artifacts')
+EV = ROOT / 'docs/evidence/compact-native'
+RUN = EV / 'f19-baseline06-b26648a9-5ba9-4c53-8608-01a0e2f5b9db'
+OUT = EV / 'f19-baseline06-root-after01'
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+restored = json.loads((RUN / 'environment-restored.json').read_bytes())
+assert restored['restorationStatus'] == 'verified' and not restored['cleanupErrors']
+assert restored['hostClientsCompleted'] and len(restored['ownedHostClients']) == 7
+assert all(row['returncode'] == 0 for row in restored['ownedHostClients'])
+assert restored['before'] == restored['after']
+packet = json.loads((RUN / 'packet.json').read_bytes())
+baseline = json.loads((RUN / 'baseline.json').read_bytes())
+assert packet['baseline'] == baseline
+assert packet['walletAndOsVerified'] and packet['walletRawBytesVerified'] and packet['readOnlyWalletInvocations'] == 2
+assert baseline['osRoutedTaps'] == 1 and baseline['stableCapture'] == 'more-1' and not baseline['settleRejectedFrames']
+assert baseline['unobservedSourceRows'] == ['Settings'] and len(baseline['observedNativeLabels']) == 13
+assert sorted(p.name for p in RUN.glob('*.png')) == ['before-input.png', 'more-0.png', 'more-1.png']
+readback = json.loads((RUN / 'output-readback.json').read_bytes())
+assert readback['selfExcluded'] == 'output-readback.json'
+assert {row['path'] for row in readback['files']} == {p.name for p in RUN.iterdir() if p.is_file() and p.name != 'output-readback.json'}
+for row in readback['files']:
+    raw = (RUN / row['path']).read_bytes()
+    assert len(raw) == row['bytes'] and sha(raw) == row['sha256']
+assert len(readback['files']) == 110
+for name in ['budget-db-before.txt', 'budget-db-final.txt']:
+    paths = (RUN / name).read_bytes().decode().splitlines()
+    assert len(paths) == len(set(paths)) == 3
+    assert set(paths) == {'databases/saldovault.db', 'databases/saldovault.db-wal', 'databases/saldovault.db-shm'}
+observer = json.loads((EV / 'f19-runtime03-after02/observation.json').read_bytes())
+assert observer['all305LocalAndInstalledBindingsMatch'] and observer['historicalOriginalOSExact'] and observer['nativeInactive']['inactive']
+source = ART / 'compact-f19-client-library05.py'
+assert sha(source.read_bytes()) == 'aecdc043692126272c9736702eaa8d51ea4aeb76dec712a8c726536a866b39c7'
+c = types.ModuleType('f19_root_failed_native_readback05')
+c.__file__ = str(source)
+exec(compile(source.read_bytes(), str(source), 'exec'), c.__dict__)
+identity = json.loads((RUN / 'source-identity.json').read_bytes())
+wallets = []
+reference = (EV / 'f03-read-wallet-post10-wallet.json').read_bytes()
+assert sha(reference) == 'f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a'
+assert len(identity['jobs']) == 2
+for label, method in identity['jobs'].items():
+    raw = (RUN / (label + '-wallet.json')).read_bytes()
+    assert raw == reference and json.loads(raw) == json.loads(reference)
+    c.clean_native((RUN / (label + '.log')).read_bytes(), [method])
+    wallets.append({'label': label, 'method': method, 'bytes': len(raw), 'sha256': sha(raw)})
+controller_path = ART / 'compact-f19-baseline06.py'
+assert sha(controller_path.read_bytes()) == 'a08b62b3cb6e95e5969dc78066c81dc03d2274e971bcd1921aa83f6de87afd77'
+ctrl = types.ModuleType('f19_root_native_baseline06')
+ctrl.__file__ = str(controller_path)
+exec(compile(controller_path.read_bytes(), str(controller_path), 'exec'), ctrl.__dict__)
+uid = ctrl.application_uid((RUN / 'package.txt').read_bytes(), (RUN / 'app-uid.txt').read_bytes())
+assert uid == observer['appUid'] == 10236
+assert ctrl.more_target((RUN / 'before-input.xml').read_bytes()) == baseline['routeTarget']
+for stage in ['more-0', 'more-1']:
+    actual = ctrl.baseline((RUN / (stage + '.xml')).read_bytes())
+    assert all(baseline[key] == value for key, value in actual.items())
+windows = []
+for stage in ['before-input', 'more-0', 'more-1']:
+    for suffix in ['-window-before.txt', '-window-after.txt']:
+        raw = (RUN / (stage + suffix)).read_bytes()
+        state = ctrl.window(raw, uid)
+        windows.append({'path': stage + suffix, 'sha256': sha(raw), 'parsed': state})
+durations = [json.loads(p.read_bytes()) for p in RUN.glob('*-duration.json')]
+assert len(durations) == 7 and all(row['returncode'] == 0 for row in durations)
+assert (EV / 'f19-runtime03-after02/app-crash.txt').read_bytes() == b''
+OUT.mkdir(exist_ok=False)
+
+def save(name, raw):
+    with (OUT / name).open('xb') as stream:
+        stream.write(raw)
+    assert (OUT / name).read_bytes() == raw
+
+prefix = ['C:/Users/User/AppData/Local/Android/Sdk/platform-tools/adb.exe', '-P', '5071', '-s', '127.0.0.1:18711']
+pairs = []
+for package, local in [('com.saldovault.app', 'app/build/outputs/apk/debug/app-x86_64-debug.apk'), ('com.saldovault.app.test', 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk')]:
+    result = subprocess.run(prefix + ['shell', 'pm', 'path', package], capture_output=True, check=True, timeout=30)
+    assert not result.stderr
+    save(package + '-pm-path.txt', result.stdout)
+    lines = result.stdout.splitlines()
+    assert len(lines) == 1 and lines[0].startswith(b'package:')
+    remote = lines[0][8:]
+    assert re.fullmatch(rb'/data/app/[A-Za-z0-9_~./=+\-]+/base.apk', remote) and b'..' not in remote
+    result = subprocess.run(prefix + ['shell', 'sha256sum', remote.decode('ascii')], capture_output=True, check=True, timeout=30)
+    assert not result.stderr
+    save(package + '-sha256.txt', result.stdout)
+    digest, path = result.stdout.strip().split(maxsplit=1)
+    assert path == remote and digest.decode() == sha((ROOT / local).read_bytes())
+    pairs.append({'package': package, 'remote': remote.decode(), 'local': local, 'sha256': digest.decode()})
+files = [{'path': p.name, 'bytes': p.stat().st_size, 'sha256': sha(p.read_bytes())} for p in sorted(RUN.iterdir()) if p.is_file()]
+report = {'scope': 'Current BUILD12 initial More viewport in original EN/light/font1; two read-only wallets and one OS route tap only', 'controllerSession': 9623, 'controllerExitCode': 0, 'nativeWalletCasesPassed': 2, 'walletRawAndParsedExact': wallets, 'restorationVerified': True, 'allOwnedClientsNaturallyCompleted': restored['ownedHostClients'], 'sameValueFontRestore': True, 'completeNativeInactiveAfter': True, 'all305LocalAndInstalledBindingsMatchAfter': True, 'actualInstalledPairs': pairs, 'originalOsExactAfter': True, 'knownMainDbAndSameThreeFileSet': True, 'observedNativeLabels': baseline['observedNativeLabels'], 'unobservedSourceRows': baseline['unobservedSourceRows'], 'selectedMoreBounds': baseline['selectedMoreNativeBounds'], 'routeTap': baseline['routeTarget']['tap'], 'nativeWindowsIndependentlyParsed': windows, 'originalPngFiles': ['before-input.png', 'more-0.png', 'more-1.png'], 'rootOriginalPixelInspection': 'All three originals directly viewed. More0/1 show readable observed labels and selected More. Settings text is below the viewport; no all-menu claim.', 'nativeAcceptance': False, 'independentRuntimeReviewPending': True, 'runFiles': files, 'postflightObserverSha256': sha((EV / 'f19-runtime03-after02/observation.json').read_bytes())}
+raw = (json.dumps(report, indent=2) + '\n').encode()
+save('readback.json', raw)
+save('producer.py.txt', Path(__file__).read_bytes())
+print(json.dumps({'readbackSha256': sha(raw), 'strictNativeWalletCases': 2, 'fullRawWalletExact': True, 'installedPairsMatch': 2, 'nativeAcceptance': False}))

@@ -1,0 +1,117 @@
+"""Focused SPEC06: real orchestration/writers, virtual external I/O only."""
+import sys
+sys.dont_write_bytecode = True
+from pathlib import Path
+from contextlib import ExitStack
+from unittest.mock import patch
+import hashlib
+import importlib.util
+import json
+import os
+import subprocess
+import tempfile
+
+HOME = Path(__file__).parent
+ART = HOME.parent
+PREP = ART / 'f19-baseline-controller06'
+SOURCE = ART / 'compact-f19-baseline06.py'
+def sha(raw): return hashlib.sha256(raw).hexdigest()
+def load(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+def checked(row, path=None):
+    raw = Path(path or row['path']).read_bytes()
+    assert len(raw) == row['bytes'] and sha(raw) == row['sha256'], row
+    return raw
+forbidden = []
+def deny(*args, **kwargs):
+    forbidden.append(repr(args[:1]))
+    raise AssertionError('No external process/SDK permitted')
+original_open = Path.open
+tempbase = Path(tempfile.gettempdir()).resolve()
+def permitted(path):
+    resolved = path.resolve()
+    return resolved.is_relative_to(HOME.resolve()) or resolved.is_relative_to(tempbase)
+def safe_open(path, mode='r', *args, **kwargs):
+    if any(flag in mode for flag in 'wax+'): assert permitted(path), ('Unfenced write', path)
+    return original_open(path, mode, *args, **kwargs)
+def safe_scan(func):
+    def checked_scan(path, *args, **kwargs):
+        assert permitted(path), ('Real source/evidence scan forbidden', path)
+        return func(path, *args, **kwargs)
+    return checked_scan
+
+with ExitStack() as fence:
+    for name in ('Popen', 'run', 'call', 'check_call', 'check_output', 'getoutput', 'getstatusoutput'):
+        fence.enter_context(patch.object(subprocess, name, side_effect=deny))
+    for name in ('system', 'popen', 'startfile', 'kill', 'killpg', 'fork', 'forkpty', 'posix_spawn', 'posix_spawnp', 'execv', 'execve', 'spawnv', 'spawnve'):
+        if hasattr(os, name): fence.enter_context(patch.object(os, name, side_effect=deny))
+    fence.enter_context(patch.object(Path, 'open', safe_open))
+    for name in ('iterdir', 'glob', 'rglob'): fence.enter_context(patch.object(Path, name, safe_scan(getattr(Path, name))))
+    receipt_path = PREP / 'receipt.json'
+    assert sha(receipt_path.read_bytes()) == 'd4f7f67f60eb33b9f706b06839a6362eb2a656da976a6cfe796133fe24879234'
+    receipt = json.loads(receipt_path.read_bytes())
+    assert sha(SOURCE.read_bytes()) == receipt['controllerSha256'] == 'a08b62b3cb6e95e5969dc78066c81dc03d2274e971bcd1921aa83f6de87afd77'
+    predecessor = (PREP / 'predecessor05/compact-f19-baseline05.py').read_bytes()
+    assert SOURCE.read_bytes() == predecessor.replace(b'f19-baseline05-', b'f19-baseline06-').replace(b"'--brief'", b"'--components'")
+    for row in receipt['manifest']: checked(row)
+    for row in receipt['currentFixturePins']:
+        assert checked(row) == Path(row['source']).read_bytes()
+    closure_path = Path(receipt['producerClosureManifest']['path'])
+    assert sha(closure_path.read_bytes()) == receipt['producerClosureManifest']['sha256']
+    assert json.loads(closure_path.read_bytes()) == receipt['producerClosure']
+    for row in receipt['producerClosure']:
+        assert checked(row, closure_path.parent / row['path']) == Path(row['source']).read_bytes()
+    carried = receipt['carriedRehashedNotFresh']
+    assert sha(Path(carried['receipt']).read_bytes()) == carried['receiptSha256']
+    old_receipt = json.loads(Path(carried['receipt']).read_bytes())
+    for row in old_receipt['manifest']: checked(row)
+    for name, expected in [('f19-baseline-spec05.json','9f1fe82779d99b80deb104b221d9d54e983d5d217a6076cd7b2262f8fda081f6'),('f19-baseline-quality05.json','8c40ceba37b2f31449bf87deeec3ee5c0cef06be4125303229c0969010b9188d')]:
+        assert sha((ART/name).read_bytes()) == expected
+    h = load(PREP / 'orchestration_controls.py', 'spec06_harness')
+    h.HOME = HOME
+    m = load(SOURCE, 'spec06_candidate')
+    c = m.c
+    for module in c.MODULES:
+        if hasattr(module, 'adb'): fence.enter_context(patch.object(module, 'adb', side_effect=deny))
+    real_root = c.ROOT
+    c.PIN_SHA, c.BUILD_SHA, c.SOURCE_SHA = m.PIN_SHA, m.BUILD_SHA, m.SOURCE_SHA
+    profile = c.validate_profile()
+    assert len(profile['files']) == 305
+    fixture = lambda name: (PREP/'fixtures'/name).read_bytes()
+    originals = {'root':real_root, 'reference':fixture('runtime-wallet-before.json'), 'idle':fixture('postflight-activity.txt'),
+        'os':json.loads(fixture('runtime-os.json')), 'tree':(c.BASE_EV/'f03-gui07/start.xml').read_bytes(),
+        'window':(c.BASE_EV/'f03-gui07/start-window.txt').read_bytes(), 'png':(c.BASE_EV/'f03-gui07/start.png').read_bytes(),
+        'log':fixture('runtime-wallet-before.log'), 'package-runtime05':fixture('runtime-package.txt'), 'uid-runtime05':fixture('runtime-app-uid.txt'),
+        'components':fixture('components.stdout'), 'brief':fixture('brief-failed.stdout'), 'launchLog':fixture('historical-launch.txt'), 'database':fixture('runtime-db-before.txt')}
+    assert originals['reference'] == fixture('runtime-wallet-final.json') == c.b.REFERENCE.read_bytes()
+    assert len(originals['reference']) == 7165
+    assert originals['components'] == b'com.saldovault.app/.MainActivity\r\n'
+    assert b'priority=' in originals['brief']
+    assert b'resolve-activity [--brief] [--components]' in fixture('package-help.stdout')
+    assert c.a.activity_state(originals['idle'])['inactive']
+    assert m.application_uid(originals['package-runtime05'], originals['uid-runtime05']) == 10236
+    for name in ('SOURCE','BUILD','PINS','OLD_SOURCE','PACKAGE_RECEIPT','ADMISSION'): originals[name] = getattr(c,name).read_bytes()
+    originals['inputs'] = {row['path']:(real_root/row['path']).read_bytes() if row['path'] not in (c.APP_APK,c.TEST_APK) else row['path'].encode() for row in profile['files']}
+    build = json.loads(originals['BUILD'])
+    originals['inputs'][build['log']['path']] = (real_root/build['log']['path']).read_bytes()
+    results = []
+    for newline in ('LF','CRLF'):
+        for case in ('positive','resolver-header'):
+            result = h.scenario(m, originals, case=case, newline=newline, package_phase='runtime05')
+            results.append(result)
+            print(case, newline, 'pass', result['realExclusiveCreations'])
+    assert not forbidden and not h.FORBIDDEN
+    for row in profile['files']: checked(row, real_root/row['path'])
+    assert sha(SOURCE.read_bytes()) == receipt['controllerSha256']
+    assert sha(m.LIBRARY.read_bytes()) == receipt['librarySha256'] == 'aecdc043692126272c9736702eaa8d51ea4aeb76dec712a8c726536a866b39c7'
+    report = {'status':'pass', 'controllerSha256':receipt['controllerSha256'], 'librarySha256':receipt['librarySha256'],
+        'receiptSha256':sha(receipt_path.read_bytes()), 'manifestEntriesRehashed':len(receipt['manifest']),
+        'fixturePinsRehashed':len(receipt['currentFixturePins']), 'producerClosureEntriesRehashed':len(receipt['producerClosure']),
+        'historical05ManifestEntriesRehashed':len(old_receipt['manifest']), 'currentLocalBindingsMatchedBefore':len(profile['files']),
+        'currentLocalBindingsMatchedAfter':len(profile['files']), 'freshActualMainCases':results, 'freshChecks':h.CHECKS,
+        'forbiddenExternalCalls':forbidden, 'scope':'Actual controller main/admit/wallet/restore/exclusive writers real; SDK/process I/O virtual; imported roots/store TempDir-fenced. More XML is an explicitly synthetic contract fixture, initial Records and window/launch/PNG are retained historical calibration. No SDK/native acceptance.'}
+    with (HOME/'results.json').open('xb') as stream: stream.write((json.dumps(report,indent=2)+'\n').encode())
+print('SPEC06 focused controls pass; 4 actual-main cases, 305 current bindings before/after, no SDK/process calls')

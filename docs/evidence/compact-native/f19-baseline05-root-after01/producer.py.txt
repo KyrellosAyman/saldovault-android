@@ -1,0 +1,71 @@
+import sys
+if sys.flags.optimize:
+    raise SystemExit('Normal Python required')
+sys.dont_write_bytecode = True
+from pathlib import Path
+import hashlib
+import json
+import re
+import subprocess
+import types
+
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ART = Path('D:/_Personal_Apps/SaldoVault/artifacts')
+EV = ROOT / 'docs/evidence/compact-native'
+RUN = EV / 'f19-baseline05-1448e98b-84cc-4c4b-b981-0283b941df21'
+OUT = EV / 'f19-baseline05-root-after01'
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+restored = json.loads((RUN / 'environment-restored.json').read_bytes())
+assert restored['restorationStatus'] == 'verified' and not restored['cleanupErrors']
+assert restored['hostClientsCompleted'] and len(restored['ownedHostClients']) == 2
+assert all(row['returncode'] == 0 for row in restored['ownedHostClients'])
+assert restored['before'] == restored['after']
+assert not (RUN / 'packet.json').exists() and not (RUN / 'baseline.json').exists()
+assert not (RUN / 'launch.log').exists() and not (RUN / 'tap.log').exists()
+assert not list(RUN.glob('*.png'))
+observer = json.loads((EV / 'f19-runtime02-after02/observation.json').read_bytes())
+assert observer['all305LocalAndInstalledBindingsMatch'] and observer['historicalOriginalOSExact'] and observer['nativeInactive']['inactive']
+source = ART / 'compact-f19-client-library05.py'
+assert sha(source.read_bytes()) == 'aecdc043692126272c9736702eaa8d51ea4aeb76dec712a8c726536a866b39c7'
+c = types.ModuleType('f19_root_failed_native_readback05')
+c.__file__ = str(source)
+exec(compile(source.read_bytes(), str(source), 'exec'), c.__dict__)
+identity = json.loads((RUN / 'source-identity.json').read_bytes())
+wallets = []
+reference = (EV / 'f03-read-wallet-post10-wallet.json').read_bytes()
+assert sha(reference) == 'f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a'
+assert len(identity['jobs']) == 2
+for label, method in identity['jobs'].items():
+    raw = (RUN / (label + '-wallet.json')).read_bytes()
+    assert raw == reference and json.loads(raw) == json.loads(reference)
+    c.clean_native((RUN / (label + '.log')).read_bytes(), [method])
+    wallets.append({'label': label, 'method': method, 'bytes': len(raw), 'sha256': sha(raw)})
+OUT.mkdir(exist_ok=False)
+
+def save(name, raw):
+    with (OUT / name).open('xb') as stream:
+        stream.write(raw)
+    assert (OUT / name).read_bytes() == raw
+
+prefix = ['C:/Users/User/AppData/Local/Android/Sdk/platform-tools/adb.exe', '-P', '5071', '-s', '127.0.0.1:18711']
+pairs = []
+for package, local in [('com.saldovault.app', 'app/build/outputs/apk/debug/app-x86_64-debug.apk'), ('com.saldovault.app.test', 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk')]:
+    result = subprocess.run(prefix + ['shell', 'pm', 'path', package], capture_output=True, check=True, timeout=30)
+    assert not result.stderr
+    save(package + '-pm-path.txt', result.stdout)
+    lines = result.stdout.splitlines()
+    assert len(lines) == 1 and lines[0].startswith(b'package:')
+    remote = lines[0][8:]
+    assert re.fullmatch(rb'/data/app/[A-Za-z0-9_~./=+\-]+/base.apk', remote) and b'..' not in remote
+    result = subprocess.run(prefix + ['shell', 'sha256sum', remote.decode('ascii')], capture_output=True, check=True, timeout=30)
+    assert not result.stderr
+    save(package + '-sha256.txt', result.stdout)
+    digest, path = result.stdout.strip().split(maxsplit=1)
+    assert path == remote and digest.decode() == sha((ROOT / local).read_bytes())
+    pairs.append({'package': package, 'remote': remote.decode(), 'local': local, 'sha256': digest.decode()})
+files = [{'path': p.name, 'bytes': p.stat().st_size, 'sha256': sha(p.read_bytes())} for p in sorted(RUN.iterdir()) if p.is_file()]
+report = {'scope': 'Failed baseline05 closed after two read-only wallet cases, before launch or tap; not native baseline acceptance', 'controllerSession': 84733, 'controllerExitCode': 1, 'primaryFailure': restored['primaryFailure'], 'nativeWalletCasesPassed': 2, 'walletRawAndParsedExact': wallets, 'restorationVerified': True, 'allOwnedClientsNaturallyCompleted': restored['ownedHostClients'], 'sameValueFontRestore': True, 'completeNativeInactiveAfter': True, 'all305LocalAndInstalledBindingsMatchAfter': True, 'actualInstalledPairs': pairs, 'originalOsExactAfter': True, 'nativeLaunchTapOrPixelsProduced': False, 'nativeAcceptance': False, 'failedRunFiles': files, 'postflightObserverSha256': sha((EV / 'f19-runtime02-after02/observation.json').read_bytes())}
+raw = (json.dumps(report, indent=2) + '\n').encode()
+save('readback.json', raw)
+save('producer.py.txt', Path(__file__).read_bytes())
+print(json.dumps({'readbackSha256': sha(raw), 'strictNativeWalletCases': 2, 'fullRawWalletExact': True, 'installedPairsMatch': 2, 'nativeAcceptance': False}))
