@@ -90,11 +90,11 @@ class BackupScheduleDesignTest {
         return JSONObject().put("position",position.toString()).put("size",target.size.toString()).put("clipped",target.boundsInRoot.toString()).put("viewport",viewport.toString()).put("valid",valid).put("imeBottom",ime).put("imeWindows",imeWindows).put("signature","$position/${target.size}/${target.boundsInRoot}/$viewport/$ime/$imeWindows")
     }
     private fun whole(node:SemanticsNodeInteraction)=geometry(node).also { assertTrue("Target clipped or outside viewport: $it",it.getBoolean("valid")) }
-    private fun keyboardFrame(node:SemanticsNodeInteraction):JSONObject {
+    private fun keyboardFrame(node:SemanticsNodeInteraction,imeShown:Boolean=false):JSONObject {
         var signature="";var stableAt=android.os.SystemClock.uptimeMillis();var result=JSONObject()
         ui.waitUntil(15000) {
             result=geometry(node);val next=result.getString("signature");val now=android.os.SystemClock.uptimeMillis()
-            val valid=result.getBoolean("valid")&&((result.getInt("imeBottom")==0)==(result.getInt("imeWindows")==0))
+            val valid=result.getBoolean("valid")&&if(imeShown)result.getInt("imeBottom")>0&&result.getInt("imeWindows")==1 else result.getInt("imeBottom")==0&&result.getInt("imeWindows")==0
             if(next!=signature){keyboardFrames.put(result);signature=next;stableAt=now}
             if(!valid)stableAt=now
             valid&&now-stableAt>=300
@@ -156,7 +156,7 @@ class BackupScheduleDesignTest {
             val window=checkNotNull(instrumentation.uiAutomation.rootInActiveWindow?.window)
             check(window.isActive&&window.isFocused)
             instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_TAB)
-            ui.waitForIdle();ui.onNodeWithText(interval).assertIsFocused();val keyboardBounds=keyboardFrame(ui.onNodeWithText(interval));capture(ar,theme,"keyboard-next")
+            ui.waitForIdle();ui.onNodeWithText(interval).assertIsFocused();val keyboardBounds=keyboardFrame(ui.onNodeWithText(interval),imeShown=true);capture(ar,theme,"keyboard-next")
             assertEquals(keyboardBounds.getString("signature"),geometry(ui.onNodeWithText(interval)).getString("signature"))
             instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_TAB)
             ui.waitForIdle();val wifiControl=ui.onNodeWithText(tr(ar,"Wi-Fi only","واي فاي فقط"));wifiControl.assertIsFocused()

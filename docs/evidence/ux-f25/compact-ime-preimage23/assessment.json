@@ -1,0 +1,18 @@
+{
+  "failure": "../f25i19/result.json",
+  "retainedProducerSha256": "1640dbf9c22c94b324ddf8eb88eb8bc506a4f3ef345d264458f123c6bfe4998b",
+  "observedBeforeIme": {
+    "position": "Offset(21.0, 499.0)",
+    "size": "378 x 149",
+    "clipped": "Rect.fromLTRB(21.0, 499.0, 399.0, 648.0)",
+    "viewport": "Rect.fromLTRB(0.0, 172.0, 420.0, 648.0)",
+    "valid": true,
+    "imeBottom": 0,
+    "imeWindows": 0,
+    "signature": "Offset(21.0, 499.0)/378 x 149/Rect.fromLTRB(21.0, 499.0, 399.0, 648.0)/Rect.fromLTRB(0.0, 172.0, 420.0, 648.0)/0/0"
+  },
+  "observedComparison": "org.junit.ComparisonFailure: expected:<Offset(21.0, [499.0)/378 x 149/Rect.fromLTRB(21.0, 499.0, 399.0, 648.0)/Rect.fromLTRB(0.0, 172.0, 420.0, 648.0)/0/0]> but was:<Offset(21.0, [240.0)/378 x 149/Rect.fromLTRB(21.0, 240.0, 399.0, 389.0)/Rect.fromLTRB(0.0, 172.0, 420.0, 389.0)/291/1]>",
+  "classification": "Stable valid pre-IME geometry was accepted, then capture observed realIME291/1. Both shown rectangles contain the full149px target; this is an arrival-precondition gap.",
+  "correction": "Require actual IME present for field entry and actual absent for exit/validation before unchanged300ms stable and post-PNG geometry assertions. No production change.",
+  "exactWalletAndNativeRecovery": true
+}

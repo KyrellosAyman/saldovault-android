@@ -1,0 +1,3877 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>SaldoVault · Visual coverage</title>
+<style>
+@font-face{font-family:Manrope;src:url('../app/src/main/res/font/manrope_400.ttf')}@font-face{font-family:Manrope;src:url('../app/src/main/res/font/manrope_700.ttf');font-weight:700}
+:root{--paper:#f5f3ed;--ink:#24272b;--muted:#555c65;--line:#c9c9bf;--accent:#78551b;--panel:#fffefa;--danger:#922e25;--focus:#1c63a0}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.6 Manrope,'Segoe UI',sans-serif}a{color:var(--accent);text-underline-offset:3px}a:hover{color:var(--ink)}:focus-visible{outline:3px solid var(--focus);outline-offset:4px}a,summary,select{touch-action:manipulation}.skip{position:fixed;top:-6rem;left:1rem;background:white;padding:1rem;z-index:5}.skip:focus{top:1rem}.shell{max-width:1500px;margin:auto;padding:2rem clamp(1rem,4vw,3rem)}header{border-top:5px solid var(--ink);padding-top:1rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem}.eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}h1{font-size:clamp(2rem,5vw,3.7rem);line-height:1.08;letter-spacing:-.05em;margin:.4rem 0 1rem}h2{font-size:1.35rem;line-height:1.3;margin:.3rem 0}h3{font-size:1rem;margin:.3rem 0}p{margin:.4rem 0 .8rem}.intro{max-width:57rem;color:var(--muted)}nav{display:flex;gap:.4rem 1rem;flex-wrap:wrap;align-content:start}nav a{display:inline-flex;align-items:center;min-height:44px}code{font-size:.75rem;overflow-wrap:anywhere}.scope{border:1px solid var(--line);border-left:4px solid var(--accent);padding:1rem;margin:1rem 0;background:var(--panel)}.scope p:last-child{margin-bottom:0}.scope strong{font-size:1rem}.muted{color:var(--muted)}.filters{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:.7rem;margin:1.5rem 0 .8rem}.filters label{display:grid;gap:.3rem;font-size:.8rem;font-weight:700}.filters select{width:100%;min-width:0;min-height:44px;padding:.4rem .55rem;background:var(--panel);color:var(--ink);font:inherit;border:1px solid #8b8f91;border-radius:3px}.tools{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:1rem;font-size:.8rem}.feature{padding:1.6rem 0 2rem;border-bottom:1px solid var(--line);scroll-margin-top:1rem}.feature-heading{display:flex;gap:.7rem;align-items:baseline}.feature-id{font-weight:700;color:var(--accent);font-size:.8rem}.owner{font-size:.75rem;color:var(--muted)}.inventory{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0;font-size:.85rem}.inventory p{margin:0}.inventory strong{display:block;color:var(--ink);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem}.remaining{border-left:2px solid var(--accent);padding-left:1rem;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem;align-items:start}.card{margin:0;min-width:0;border:1px solid var(--line);background:var(--panel)}.image-link{display:flex;justify-content:center;align-items:center;background:#e4e3de;min-height:12rem;padding:.7rem}.image-link img{display:block;max-width:100%;width:auto;height:22rem;object-fit:contain}.caption{padding:.9rem}.tag{font-size:.67rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);font-weight:700}.before .tag{color:var(--danger)}.mode{font-size:.77rem;color:var(--muted)}.build{font-size:.74rem;color:var(--muted);overflow-wrap:anywhere}.card a{display:inline-flex;align-items:center;min-height:44px}.card details{font-size:.75rem;border-top:1px solid var(--line);margin-top:.4rem;padding-top:.3rem}.card summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.card code{display:block;margin:.3rem 0}.refs{margin-top:1rem;font-size:.8rem}.refs summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.refs ul{padding-left:1.2rem}.refs li{margin:.3rem 0;overflow-wrap:anywhere}.empty{border:1px dashed #8b8f91;padding:1rem;color:var(--muted)}footer{padding:1.5rem 0;font-size:.8rem;color:var(--muted)}[hidden]{display:none!important}
+.card .image-link{display:flex;width:100%}
+@media(max-width:760px){header{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}.inventory{grid-template-columns:1fr}.image-link img{height:25rem}}
+@media print{body{background:white}.filters,.skip{display:none}.shell{padding:0}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.image-link img{height:16rem}.card{break-inside:avoid}a{color:inherit}.feature{break-before:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#coverage">Skip to visual coverage</a>
+<div class="shell">
+<header><div><div class="eyebrow">SaldoVault / QA evidence</div><h1>What has been seen.</h1><p class="intro">A route and state contact sheet for all 27 features. Each frame opens its original pixels and the evidence that records its actual build. Use it to review coverage, compare defects and find the work still missing.</p></div><nav aria-label="Evidence navigation"><a href="../features_progress.html#F26">Feature progress</a><a href="evidence/ux-f26/coverage.json">Machine-readable index</a></nav></header>
+<aside class="scope" aria-label="Coverage boundary"><strong>Samples are scoped. Gaps remain visible.</strong><p>Historical primary-route frames cover 15 routes in English and Arabic, both themes, at 200% text on their recorded APKs. Additional samples show actual keyboard, TalkBack, financial and recovery journeys. A frame is evidence for its named state and build.</p><p class="muted">This index does not close the complete current-build screen matrix, physical or acoustic checks, live Google, minified runtime, signing or release gates. Unindexed means absent from this contact sheet, not necessarily untested.</p></aside>
+<form class="filters" aria-label="Filter visual evidence" onsubmit="return false">
+<label>Feature<select id="feature"><option value="all">All 27 features</option></select></label>
+<label>Language<select id="language"><option value="all">Both languages</option><option value="en">English</option><option value="ar">Arabic</option></select></label>
+<label>Text size<select id="font"><option value="all">All recorded sizes</option><option value="1">100%</option><option value="2">200%</option></select></label>
+<label>Theme<select id="theme"><option value="all">Both themes</option><option value="dark">Dark</option><option value="light">Light</option></select></label>
+<label>Evidence<select id="kind"><option value="all">Native + browser</option><option value="native">Native originals</option><option value="comparison">Before / after controls</option><option value="browser">Browser delivery</option></select></label>
+</form>
+<div class="tools"><output id="count" aria-live="polite"></output><span id="snapshot"></span></div>
+<main id="coverage" tabindex="-1"></main>
+<noscript><p>Enable JavaScript to filter the contact sheet, or open the <a href="evidence/ux-f26/coverage.json">complete machine-readable inventory</a>.</p></noscript>
+<footer>Original images remain in their existing evidence packets. No screenshots are redrawn or copied. Feature-owner acceptance and whole-app release acceptance remain separate.</footer>
+</div>
+<script type="application/json" id="coverage-data">
+{
+  "schema": 1,
+  "builtAt": "2026-10-30T00:29:24+02:00",
+  "inventoryCommit": "f4897266bed3f5a0cef387746ba66a21a56fe0f5",
+  "registerSnapshotSha256": "03a25c509cb885c51fea80f5b454cad4ec2313d3c2b7251f4fb68656cad5453c",
+  "staticOwnershipInventory": "docs/evidence/ux01-audit/inventory54.json",
+  "scope": "Historical native primary-route matrix plus explicitly scoped actual journey samples. This index does not requalify historical APKs as current or close the whole-screen/release matrix.",
+  "primaryRoutes": [
+    "home",
+    "stats",
+    "accounts",
+    "more",
+    "rates",
+    "settings",
+    "categories",
+    "audit",
+    "review",
+    "bills",
+    "budgets",
+    "goals",
+    "rules",
+    "backup",
+    "voice"
+  ],
+  "features": [
+    {
+      "id": "F05",
+      "name": "Accounts, instruments and liabilities",
+      "owner": "UX-F05",
+      "ownerStatusAtInventory": "verified",
+      "routes": [
+        "accounts"
+      ],
+      "statesToReview": "Empty/native/partial-valued accounts; detail,rename,instrument and missing-rate states.",
+      "references": [
+        "docs/UX_F05_ACCOUNTS.md",
+        "docs/evidence/ux-f05-accounts/acceptance.json",
+        "docs/evidence/ux-f05-accounts/final-build-results.json",
+        "docs/evidence/ux-f05-accounts/final-runtime-pins.json",
+        "docs/evidence/ux-f05-accounts/postflight/result.json",
+        "docs/evidence/ux-f05-accounts/visual-review.json",
+        "docs/evidence/ux-f05-accounts/software-prepare-01.json",
+        "docs/evidence/ux-f05-accounts/software-verify-01.json",
+        "docs/evidence/ux-f05-accounts/maestro-final-normal/result.xml",
+        "docs/evidence/ux-f05-accounts/maestro-final-large/result.xml",
+        "docs/evidence/ux-f05-accounts/browser-result.json",
+        "docs/evidence/ux-f05-accounts/framework-crash-01/capture.json"
+      ],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-accounts-2.0.png",
+          "sha256": "bb193ce3a0b2ad14119172dea241055067e030a10509ffaacd8c2f3fed681a35",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "accounts · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-accounts-2.0.png",
+          "sha256": "21bc60edb19c6f503cdcd0b529b254abe3a529c5a800b7bff8b63e83f013b579",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "accounts · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-accounts-2.0.png",
+          "sha256": "bbbf172b2fc9dd809fad495952683938b0ee9a1133fd9a83b23b65bd5c12ea8a",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "accounts · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-accounts-2.0.png",
+          "sha256": "d6ce5f83d04cc2ef4f3ab3ad9d0d7ee349df32937bb35dce81f802e95ea9f931",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "accounts · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "name": "Exact ledger and record lifecycle",
+      "owner": "UX-F06",
+      "ownerStatusAtInventory": "verified",
+      "routes": [
+        "home",
+        "audit"
+      ],
+      "statesToReview": "Empty/search/calendar/pagination; draft validation,split,transfer,correction,reversal,reconciliation and cancel/undo.",
+      "references": [
+        "docs/UX_F06_LEDGER_LIFECYCLE.md",
+        "docs/evidence/ux-f06-ledger/acceptance.json",
+        "docs/evidence/ux-f06-ledger/pins-delivery.json",
+        "docs/evidence/ux-f06-ledger/postflight-classification.json",
+        "docs/evidence/ux-f06-ledger/visual-review.json",
+        "docs/evidence/ux-f06-ledger/native-regression.json"
+      ],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-corrections-history-2.0.png",
+          "sha256": "aed9a5a251389d38b14a9b551662914b2fb9e5c62b46bf7c35fd172d5eb00bff",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "audit · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-home-2.0.png",
+          "sha256": "8d382161ede4bef7b25efe7f7b9753a65ffe167fa6ed92d147d46b0c2b6d5d73",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "home · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-corrections-history-2.0.png",
+          "sha256": "e217567b5e9256b4963fd310eb82bdab090b438770d6a161bc3c9159d9d44ce6",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "audit · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-home-2.0.png",
+          "sha256": "0c4c42a8f92e4e08d0083383815a26dbb728728a7fb389a47796e9c3354e0ce1",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "home · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-corrections-history-2.0.png",
+          "sha256": "9e1570745f967ab5ede8a89dabe72c1bf638ef326beec001f03aa64354730f57",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "audit · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-home-2.0.png",
+          "sha256": "ac0ae856efd33366b4ce26e2cd3d4b5b53338819dd5ca3509e543ead03a6fa5f",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "home · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-corrections-history-2.0.png",
+          "sha256": "bac10c92585b03c42a29b6a005329b3d5c9c4c68bfc5d95229d1680aac2544c9",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "audit · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-home-2.0.png",
+          "sha256": "f17a75e378c72bf328931bbbcbe72df574294a7bce36aed432aefd02ef518372",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "home · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "name": "Credit statements and payment allocation",
+      "owner": "UX-F07",
+      "ownerStatusAtInventory": "verified",
+      "routes": [
+        "accounts"
+      ],
+      "statesToReview": "Unknown/empty/overdue/partial statements; payment allocation review,errors,cancel and exact saved readback.",
+      "references": [
+        "docs/UX_F07_CREDIT.md",
+        "docs/evidence/ux-f07-credit/acceptance-final-58.json",
+        "docs/evidence/ux-f07-credit/build-pins-52.json",
+        "docs/evidence/ux-f07-credit/visual-review-final-58.json",
+        "docs/evidence/ux-f07-credit/review-combined-accounts-52.md",
+        "docs/evidence/ux-f07-credit/postflight-final-58.json"
+      ],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-accounts-2.0.png",
+          "sha256": "bb193ce3a0b2ad14119172dea241055067e030a10509ffaacd8c2f3fed681a35",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "accounts · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-accounts-2.0.png",
+          "sha256": "21bc60edb19c6f503cdcd0b529b254abe3a529c5a800b7bff8b63e83f013b579",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "accounts · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-accounts-2.0.png",
+          "sha256": "bbbf172b2fc9dd809fad495952683938b0ee9a1133fd9a83b23b65bd5c12ea8a",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "accounts · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-accounts-2.0.png",
+          "sha256": "d6ce5f83d04cc2ef4f3ab3ad9d0d7ee349df32937bb35dce81f802e95ea9f931",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "accounts · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "name": "Evidence and duplicate prevention",
+      "owner": "UX-F08",
+      "ownerStatusAtInventory": "verified",
+      "routes": [
+        "review"
+      ],
+      "statesToReview": "Empty/ambiguous/duplicate evidence; link reasons,unlink/cancel and preserved originals.",
+      "references": [
+        "docs/UX_F08_EVIDENCE.md",
+        "docs/evidence/ux-f08-evidence/acceptance.json",
+        "docs/evidence/ux-f08-evidence/source-pins-integrated22.json",
+        "docs/evidence/ux-f08-evidence/visual-review.json",
+        "docs/evidence/ux-f08-evidence/runtime-closed22.json"
+      ],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-review-inbox-2.0.png",
+          "sha256": "1f5de77ec98697565acf8b06456daa354e9c86fb70c01d7607bc674ff367adff",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "review · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-review-inbox-2.0.png",
+          "sha256": "e4c7097c574f03662d6fc63c065b71ce1dca8bfc4e438547b224207cbc77c3e8",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "review · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-review-inbox-2.0.png",
+          "sha256": "5d2b64070ce760c0eeb8642fff599c55729389f4e266dbf7d899e365279b6235",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "review · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-review-inbox-2.0.png",
+          "sha256": "99598dbb92eb2220bb521883a530295f26eef8463c523ace180621ab8370641b",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "review · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "name": "First launch and permission lifecycle",
+      "owner": "UX-F04",
+      "ownerStatusAtInventory": "verified",
+      "routes": [
+        "settings"
+      ],
+      "statesToReview": "First launch,skip,individual/all/none access,denial,retry,busy/cancel and returning Android permission dialogs.",
+      "references": [
+        "docs/UX_F04_FIRST_LAUNCH.md",
+        "docs/evidence/ux-f04/acceptance.json",
+        "docs/evidence/ux-f04/green-pins.json",
+        "docs/evidence/ux-f04/harness-pins-07.json",
+        "docs/evidence/ux-f04/postflight.json",
+        "docs/evidence/ux-f04/visual-review.json",
+        "docs/evidence/ux-f04/review.json"
+      ],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-settings-2.0.png",
+          "sha256": "ea4a358ccfd7ac47dc5738a1c04687504590182bc9c902dc0781682f9555e371",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-settings-2.0.png",
+          "sha256": "d0deba60e7893013dbc21e5e454c52ddbd9894e6f532cdf702807f64694d5ed1",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-settings-2.0.png",
+          "sha256": "1a2579051d25430bb083c3db90362277db7bacc5c27e2a88eeb8878c257b73a4",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-settings-2.0.png",
+          "sha256": "cec1342adc481695f57515fb8a452873496ff70e79e1ca09fb6fcb814e6ab82b",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F01",
+      "name": "Compact native app and navigation",
+      "owner": "UX-01",
+      "ownerStatusAtInventory": "active",
+      "routes": [
+        "more",
+        "settings"
+      ],
+      "statesToReview": "Startup loading and empty accounts; all15 routes,return,recreation and retained editor state; global feedback.",
+      "references": [
+        "docs/DEV12_DESIGN.md",
+        "docs/QA_RUNBOOK.md",
+        "docs/evidence/acc01-accounts/acceptance-03.json",
+        "docs/ACC02_INSTRUMENTS.md",
+        "docs/evidence/led01-ledger/maestro-ar-01/ar-expense-record.png",
+        "docs/evidence/led02-corrections/maestro-refund-ar-green03/ar-remaining-refund-editor.png",
+        "docs/evidence/led02-corrections/maestro-payment-ar-green03/ar-correction-editor.png",
+        "docs/evidence/led02-corrections/maestro-split-green03/en-split-record.png",
+        "docs/evidence/led02-corrections/maestro-split-green03/en-split-editor.png",
+        "docs/evidence/led03-undo/maestro-ar-03/ar-transcript-editor.png",
+        "docs/evidence/led03-undo/maestro-ar-03/ar-reversed-original.png",
+        "docs/evidence/card01-statements/visual-review-01.json"
+      ],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-more-2.0.png",
+          "sha256": "65e1c55abf10843b46457a4f311376d62b6c8331cd0682c6bc785862f54fad86",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "more · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-settings-2.0.png",
+          "sha256": "ea4a358ccfd7ac47dc5738a1c04687504590182bc9c902dc0781682f9555e371",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-more-2.0.png",
+          "sha256": "87fbf43fa16a2e9fa7e1ec23d0c023e0a45b1c5cf6362c4477ff83e8456d7f22",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "more · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-settings-2.0.png",
+          "sha256": "d0deba60e7893013dbc21e5e454c52ddbd9894e6f532cdf702807f64694d5ed1",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-more-2.0.png",
+          "sha256": "41a80d3341454dc2f24383c1546f7ee8eb94e84228d0138f330cfebf9b13710a",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "more · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-settings-2.0.png",
+          "sha256": "1a2579051d25430bb083c3db90362277db7bacc5c27e2a88eeb8878c257b73a4",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-more-2.0.png",
+          "sha256": "218ea226f83983c9e00b38c1d2269d36b977660135e34a3c0e7363f17e6d1d2a",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "more · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-settings-2.0.png",
+          "sha256": "cec1342adc481695f57515fb8a452873496ff70e79e1ca09fb6fcb814e6ab82b",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "name": "English, Arabic and mixed-direction text",
+      "owner": "UX-F02",
+      "ownerStatusAtInventory": "verified",
+      "routes": [
+        "settings"
+      ],
+      "statesToReview": "English/Arabic,mixed amounts/dates,timezone choice and localized Android/provider surfaces.",
+      "references": [
+        "docs/F02_LANGUAGES.md",
+        "docs/evidence/f02-languages/ux-f02-acceptance49.json"
+      ],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-settings-2.0.png",
+          "sha256": "ea4a358ccfd7ac47dc5738a1c04687504590182bc9c902dc0781682f9555e371",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-settings-2.0.png",
+          "sha256": "d0deba60e7893013dbc21e5e454c52ddbd9894e6f532cdf702807f64694d5ed1",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-settings-2.0.png",
+          "sha256": "1a2579051d25430bb083c3db90362277db7bacc5c27e2a88eeb8878c257b73a4",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-settings-2.0.png",
+          "sha256": "cec1342adc481695f57515fb8a452873496ff70e79e1ca09fb6fcb814e6ab82b",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "name": "Accessibility, themes and typography",
+      "owner": "UX-F03",
+      "ownerStatusAtInventory": "verified",
+      "routes": [
+        "settings"
+      ],
+      "statesToReview": "Normal/140/200%,compact/landscape,light/dark/system,contrast,48dp,real reader and keyboard/IME.",
+      "references": [
+        "docs/evidence/accessibility/focus-baseline185/result.json",
+        "docs/evidence/accessibility/focus-baseline185/focus-cues.json",
+        "docs/evidence/accessibility/final-matrix195.json",
+        "docs/evidence/accessibility/quality196/result.json",
+        "docs/evidence/accessibility/review201.json",
+        "docs/evidence/accessibility/ux-f03-native202.json",
+        "docs/evidence/accessibility/consumer-packaging200/result.json",
+        "docs/evidence/accessibility/final-reader197.json",
+        "docs/evidence/accessibility/reader-cancel204.json",
+        "docs/evidence/accessibility/reader-deadline204.json",
+        "docs/evidence/accessibility/reader-final205/result.json",
+        "docs/evidence/accessibility/reader-final205/guard.json"
+      ],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-settings-2.0.png",
+          "sha256": "ea4a358ccfd7ac47dc5738a1c04687504590182bc9c902dc0781682f9555e371",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-settings-2.0.png",
+          "sha256": "d0deba60e7893013dbc21e5e454c52ddbd9894e6f532cdf702807f64694d5ed1",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-settings-2.0.png",
+          "sha256": "1a2579051d25430bb083c3db90362277db7bacc5c27e2a88eeb8878c257b73a4",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-settings-2.0.png",
+          "sha256": "cec1342adc481695f57515fb8a452873496ff70e79e1ca09fb6fcb814e6ab82b",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F14",
+      "name": "Categories, icons and personal vocabulary",
+      "owner": "UX-F14",
+      "ownerStatusAtInventory": "verified",
+      "routes": [
+        "categories"
+      ],
+      "statesToReview": "Search/no result,category validation,hierarchy/aliases,icon/emoji,photo error/preview/picker/cancel/save.",
+      "references": [
+        "docs/F14_CATEGORIES.md",
+        "docs/evidence/f14-categories/ux-disclosure-red01.json",
+        "docs/evidence/f14-categories/ux-landscape-red01.json",
+        "docs/evidence/f14-categories/landscape-red02-interruption.json",
+        "docs/evidence/f14-categories/ux-landscape-recovery01.json",
+        "docs/evidence/f14-categories/ux-landscape-wallet01.json",
+        "docs/evidence/f14-categories/ux-large01.json",
+        "docs/evidence/f14-categories/ux-keyboard-probe02.json",
+        "docs/evidence/f14-categories/ux-landscape02.json",
+        "docs/evidence/f14-categories/ux-landscape08.json",
+        "docs/evidence/f14-categories/ux-landscape09.json",
+        "docs/evidence/f14-categories/ux-installed10.json"
+      ],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-categories-icons-2.0.png",
+          "sha256": "bfd80102eb3f3abe3cb40f5b08a01dc17e0d2b3a2833db10465646246a9d1fdd",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "categories · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-categories-icons-2.0.png",
+          "sha256": "463569a23d1ddf1543e2b2f3d06ed818687d6cc2f56f38b0b5dbdfb1f58eb0cd",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "categories · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-categories-icons-2.0.png",
+          "sha256": "ea90f0b7bc9bf48bbd7eb8d56b79586a32f8172e3dd618f8827117f5a62a5c54",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "categories · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-categories-icons-2.0.png",
+          "sha256": "770cc6eae13473c348e6ae2159a84a7e8fe22297cc66adbf509521fb5632ab03",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "categories · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F15",
+      "name": "Multi-currency valuation and automatic FX",
+      "owner": "UX-F15",
+      "ownerStatusAtInventory": "verified",
+      "routes": [
+        "rates"
+      ],
+      "statesToReview": "Unavailable/stale/partial/complete FX,refresh busy/error,offline worker and historical rate gaps.",
+      "references": [
+        "docs/evidence/f15-fx/ui-mirror-normal-01.log",
+        "docs/evidence/f15-fx/ui-mirror-large-01.log",
+        "docs/evidence/f15-fx/talkback-normal-02/instrumentation.txt",
+        "docs/evidence/f15-fx/talkback-normal-02/result.json",
+        "docs/evidence/f15-fx/talkback-large-01/instrumentation.txt",
+        "docs/evidence/f15-fx/talkback-large-01/result.json",
+        "docs/evidence/f15-fx/ui-before-02.log",
+        "docs/evidence/f15-fx/ui-before-large-01.log",
+        "docs/evidence/f15-fx/before-large-source.json"
+      ],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-currencies-rates-2.0.png",
+          "sha256": "4c3e81557afdb970aa38fcc13b8a9649a52679bf1650ff32ba75effbb257a5f2",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "rates · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-currencies-rates-2.0.png",
+          "sha256": "57bbbc1625316585fcdd986aac329b28bfb8a677525ffc23337ccf8240092b91",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "rates · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-currencies-rates-2.0.png",
+          "sha256": "826adbd338593558b32bb567348caac1b98728495a6ac846ae7f9c747f2e82fd",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "rates · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-currencies-rates-2.0.png",
+          "sha256": "0ed4402454d60615a89b12ef61ff5614e133aff2ae26f9b2bf6d4f5e1f79d4e3",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "rates · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F16",
+      "name": "Recurring bills, loans and mortgages",
+      "owner": "UX-F16",
+      "ownerStatusAtInventory": "verified",
+      "routes": [
+        "bills"
+      ],
+      "statesToReview": "Empty/invalid recurrence,due/overdue/partial/confirmed payment,matching,funding warnings,retry and correction.",
+      "references": [
+        "docs/evidence/f16-recurring/ux-f16-final-acceptance01.json",
+        "docs/F16_RECURRING.md",
+        "docs/evidence/f16-recurring/ux-f16-baseline-acceptance.json",
+        "docs/evidence/f16-recurring/ux-f16-presentation-acceptance.json",
+        "docs/evidence/f16-recurring/ux-f16-merged08-presentation-acceptance.json",
+        "docs/evidence/f16-recurring/merged09-build-packaging.json",
+        "docs/evidence/f16-recurring/ux-f16-merged08-independent-verification.json",
+        "docs/evidence/f16-recurring/os-565f-en-dark-100-02/independent-complete-financial-verification.json",
+        "docs/evidence/f16-recurring/os-565f-normal-four-independent-verification.json",
+        "docs/evidence/f16-recurring/os-565f-prior-binary-five-verification01.json",
+        "docs/evidence/f16-recurring/merged10-build-packaging.json",
+        "docs/evidence/f16-recurring/merged10-regression-acceptance.json"
+      ],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-recurring-expenses-2.0.png",
+          "sha256": "655550862266ac85384c4a329aadd1ed3b92da6b03de67fb276bde54000920af",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "bills · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-recurring-expenses-2.0.png",
+          "sha256": "43b48ab65f3b2bca15ba20bf63c130fe5f4d1d14c693b9fa7db3cc66a884b40e",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "bills · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-recurring-expenses-2.0.png",
+          "sha256": "7581b65508dd7a4bce333c89be87145c226131a2214554b6aff02c10d6261134",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "bills · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-recurring-expenses-2.0.png",
+          "sha256": "542212daeb84d5d7c315fd9e7cf2dd064fa9760d0ccf0db2ccfb6f34c83b08c9",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "bills · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/f16-recurring/os-aa4-en-dark-100-01/01-full-main-empty.png",
+          "sha256": "588571ac8d6de100292e893222b6c585a741bc02c5c322145ba58e569511b1eb",
+          "pixels": [
+            480,
+            1000
+          ],
+          "state": "Recurring bills · empty list",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 1.0,
+          "kind": "native",
+          "classification": "Accepted journey sample",
+          "build": "F16 os-aa4 · exact app/test pair in proof",
+          "proof": "docs/evidence/f16-recurring/os-aa4-root-visual-review01.json",
+          "proofSha256": "d67a42c8b80874f9c5193584371ec5278786b1ff8c4631ffe1c5592dcfb96738",
+          "apks": {
+            "app": "2c3048e5014ee6870d9301d8a10c33708ede69f776abf10b9ab88a8616facfaf",
+            "test": "8e756f7c9f54ac539732fac441c90da431dc46f06b41f7d6b95e16418a50964b"
+          }
+        },
+        {
+          "path": "docs/evidence/f16-recurring/os-aa4-en-dark-100-01/02-create-ime-actions.png",
+          "sha256": "84659cf0a36aea9afb13c190332695079f4248348d46b448721deff8b0f06a59",
+          "pixels": [
+            480,
+            1000
+          ],
+          "state": "Create bill · keyboard and actions",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 1.0,
+          "kind": "native",
+          "classification": "Accepted journey sample",
+          "build": "F16 os-aa4 · exact app/test pair in proof",
+          "proof": "docs/evidence/f16-recurring/os-aa4-root-visual-review01.json",
+          "proofSha256": "d67a42c8b80874f9c5193584371ec5278786b1ff8c4631ffe1c5592dcfb96738",
+          "apks": {
+            "app": "2c3048e5014ee6870d9301d8a10c33708ede69f776abf10b9ab88a8616facfaf",
+            "test": "8e756f7c9f54ac539732fac441c90da431dc46f06b41f7d6b95e16418a50964b"
+          }
+        },
+        {
+          "path": "docs/evidence/f16-recurring/os-aa4-en-dark-100-01/05-partial-payment-saved.png",
+          "sha256": "d4d6db726011ed091faabe4d4b0778f5e341ce00adfc30e337dde73695627735",
+          "pixels": [
+            480,
+            1000
+          ],
+          "state": "Installment after partial payment",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 1.0,
+          "kind": "native",
+          "classification": "Accepted journey sample",
+          "build": "F16 os-aa4 · exact app/test pair in proof",
+          "proof": "docs/evidence/f16-recurring/os-aa4-root-visual-review01.json",
+          "proofSha256": "d67a42c8b80874f9c5193584371ec5278786b1ff8c4631ffe1c5592dcfb96738",
+          "apks": {
+            "app": "2c3048e5014ee6870d9301d8a10c33708ede69f776abf10b9ab88a8616facfaf",
+            "test": "8e756f7c9f54ac539732fac441c90da431dc46f06b41f7d6b95e16418a50964b"
+          }
+        },
+        {
+          "path": "docs/evidence/f16-recurring/os-aa4-en-dark-100-01/06-correction-saved.png",
+          "sha256": "6ade98ccedf4296c69d9e251a3ce11936c481e976ccccd07e733bcc0f01056c0",
+          "pixels": [
+            480,
+            1000
+          ],
+          "state": "Installment after correction",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 1.0,
+          "kind": "native",
+          "classification": "Accepted journey sample",
+          "build": "F16 os-aa4 · exact app/test pair in proof",
+          "proof": "docs/evidence/f16-recurring/os-aa4-root-visual-review01.json",
+          "proofSha256": "d67a42c8b80874f9c5193584371ec5278786b1ff8c4631ffe1c5592dcfb96738",
+          "apks": {
+            "app": "2c3048e5014ee6870d9301d8a10c33708ede69f776abf10b9ab88a8616facfaf",
+            "test": "8e756f7c9f54ac539732fac441c90da431dc46f06b41f7d6b95e16418a50964b"
+          }
+        },
+        {
+          "path": "docs/evidence/f16-recurring/os-aa4-ar-light-200-01/01-full-main-empty.png",
+          "sha256": "54612e023ab4687801af7dacbdd58a4f7dfe4dbf20f3cedbb3e6aea70ed7f1f5",
+          "pixels": [
+            480,
+            1000
+          ],
+          "state": "Recurring bills · empty list",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Accepted journey sample",
+          "build": "F16 os-aa4 · exact app/test pair in proof",
+          "proof": "docs/evidence/f16-recurring/os-aa4-root-visual-review01.json",
+          "proofSha256": "d67a42c8b80874f9c5193584371ec5278786b1ff8c4631ffe1c5592dcfb96738",
+          "apks": {
+            "app": "2c3048e5014ee6870d9301d8a10c33708ede69f776abf10b9ab88a8616facfaf",
+            "test": "8e756f7c9f54ac539732fac441c90da431dc46f06b41f7d6b95e16418a50964b"
+          }
+        },
+        {
+          "path": "docs/evidence/f16-recurring/os-aa4-ar-light-200-01/02-create-ime-actions.png",
+          "sha256": "9de0c9805e4e11bbc1b32c5a3010dca70aa6e54ddb5470209c62caf5e5df5d92",
+          "pixels": [
+            480,
+            1000
+          ],
+          "state": "Create bill · keyboard and actions",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Accepted journey sample",
+          "build": "F16 os-aa4 · exact app/test pair in proof",
+          "proof": "docs/evidence/f16-recurring/os-aa4-root-visual-review01.json",
+          "proofSha256": "d67a42c8b80874f9c5193584371ec5278786b1ff8c4631ffe1c5592dcfb96738",
+          "apks": {
+            "app": "2c3048e5014ee6870d9301d8a10c33708ede69f776abf10b9ab88a8616facfaf",
+            "test": "8e756f7c9f54ac539732fac441c90da431dc46f06b41f7d6b95e16418a50964b"
+          }
+        },
+        {
+          "path": "docs/evidence/f16-recurring/os-aa4-ar-light-200-01/05-partial-payment-saved.png",
+          "sha256": "f563a9eadd10479a8cd089aca272642636eeeadabeaad64a253177a0607809b1",
+          "pixels": [
+            480,
+            1000
+          ],
+          "state": "Installment after partial payment",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Accepted journey sample",
+          "build": "F16 os-aa4 · exact app/test pair in proof",
+          "proof": "docs/evidence/f16-recurring/os-aa4-root-visual-review01.json",
+          "proofSha256": "d67a42c8b80874f9c5193584371ec5278786b1ff8c4631ffe1c5592dcfb96738",
+          "apks": {
+            "app": "2c3048e5014ee6870d9301d8a10c33708ede69f776abf10b9ab88a8616facfaf",
+            "test": "8e756f7c9f54ac539732fac441c90da431dc46f06b41f7d6b95e16418a50964b"
+          }
+        },
+        {
+          "path": "docs/evidence/f16-recurring/os-aa4-ar-light-200-01/06-correction-saved.png",
+          "sha256": "6aa96b50cd9f7ffb9e72405b9f0227e03f8a3e899d6bd3228e490bd2aebf43a7",
+          "pixels": [
+            480,
+            1000
+          ],
+          "state": "Installment after correction",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Accepted journey sample",
+          "build": "F16 os-aa4 · exact app/test pair in proof",
+          "proof": "docs/evidence/f16-recurring/os-aa4-root-visual-review01.json",
+          "proofSha256": "d67a42c8b80874f9c5193584371ec5278786b1ff8c4631ffe1c5592dcfb96738",
+          "apks": {
+            "app": "2c3048e5014ee6870d9301d8a10c33708ede69f776abf10b9ab88a8616facfaf",
+            "test": "8e756f7c9f54ac539732fac441c90da431dc46f06b41f7d6b95e16418a50964b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F17",
+      "name": "Budgets and historical rollover",
+      "owner": "UX-F17",
+      "ownerStatusAtInventory": "verified",
+      "routes": [
+        "budgets"
+      ],
+      "statesToReview": "Empty/invalid budget,month selector,rollover/history/drill-down and original intermittent-loading condition.",
+      "references": [
+        "docs/evidence/f17-budgets/UXF17-visual-baseline.json",
+        "docs/evidence/f17-budgets/UXF17-os-acceptance.json",
+        "docs/evidence/f17-budgets/UXF17-reader-checkpoint55.json",
+        "docs/evidence/f17-budgets/validation53/result.json",
+        "docs/evidence/f17-budgets/candidate53-identities.json",
+        "docs/evidence/f17-budgets/recovery56-wallet-equality.json",
+        "docs/evidence/f17-budgets/candidate58-identities.json",
+        "docs/evidence/f17-budgets/reader-normal56/kernel-verification.json",
+        "docs/evidence/f17-budgets/candidate60-identities.json",
+        "docs/evidence/f17-budgets/validation60/result.json",
+        "docs/evidence/f17-budgets/reader-large61/kernel-verification.json",
+        "docs/evidence/f17-budgets/reader-large61/wallet.json"
+      ],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-budgets-2.0.png",
+          "sha256": "e3c3bb7c3468d41fc993d6779f8206afe22c36c7aca20816cd2ff69304b5bffc",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "budgets · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-budgets-2.0.png",
+          "sha256": "4836106532408445579738bd3eb01937ee0e27e86701e7102b8284fe82df8005",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "budgets · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-budgets-2.0.png",
+          "sha256": "d80f8e6bd03e647d30ca38fb7190e4716459f31477a4e51c6475e8ba3e01af11",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "budgets · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-budgets-2.0.png",
+          "sha256": "245934d194e0e6f7f9aa7860dfce05b83dc4dbf412c7c9dab38eaf66291a445f",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "budgets · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F18",
+      "name": "Savings goals and account balance history",
+      "owner": "UX-F18",
+      "ownerStatusAtInventory": "queued",
+      "routes": [
+        "stats",
+        "goals"
+      ],
+      "statesToReview": "Empty/invalid/overallocated goal,account selection; balance history gaps/native currency and missing rates.",
+      "references": [],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-savings-goals-2.0.png",
+          "sha256": "d4ea54b1737030ff6991d9062cffccb9465939e34bd17311137096db493e7124",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "goals · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-stats-2.0.png",
+          "sha256": "6c885e71080a30e21b3ea466d7d17e665cfd4391299ad502324075c2ccc93165",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "stats · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-savings-goals-2.0.png",
+          "sha256": "d38f8f0dab6ac3baec58b83edb9005b6a3a23c342e9f2c6e7087a7207cb18cb3",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "goals · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-stats-2.0.png",
+          "sha256": "be158255ad0a3896223a9f04387f7060f2b9998151fb129fdd29105e1cc2b750",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "stats · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-savings-goals-2.0.png",
+          "sha256": "2959c8b066f0c20a09aa9531d8844f9d7c96fa63cad6f358f660dd2cb2ba22df",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "goals · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-stats-2.0.png",
+          "sha256": "a3806bd289e58d85b284571fc42ac7e301b6dcf55d04841ad5de878df041406f",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "stats · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-savings-goals-2.0.png",
+          "sha256": "248075d66c9acf1262c84123f9e5a1b72d91ca40dc6be57091ff63fb9c6801d3",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "goals · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-stats-2.0.png",
+          "sha256": "9c2c23a127f98db57420349e6665749341d6c274648e3c630ad5ca3a6c3e51bd",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "stats · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F19",
+      "name": "Valuations, reimbursements and reusable plans",
+      "owner": "UX-F19",
+      "ownerStatusAtInventory": "queued",
+      "routes": [
+        "accounts",
+        "goals"
+      ],
+      "statesToReview": "Manual valuations,liabilities,reimbursements and reusable plans need their owning implementation/design audit.",
+      "references": [],
+      "remaining": "Accounts/goals primary frames do not verify wealth or reusable-plan editors. UX-F19/WEALTH-01 is underway in the other worktree; those new states remain unindexed.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-accounts-2.0.png",
+          "sha256": "bb193ce3a0b2ad14119172dea241055067e030a10509ffaacd8c2f3fed681a35",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "accounts · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-savings-goals-2.0.png",
+          "sha256": "d4ea54b1737030ff6991d9062cffccb9465939e34bd17311137096db493e7124",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "goals · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-accounts-2.0.png",
+          "sha256": "21bc60edb19c6f503cdcd0b529b254abe3a529c5a800b7bff8b63e83f013b579",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "accounts · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-savings-goals-2.0.png",
+          "sha256": "d38f8f0dab6ac3baec58b83edb9005b6a3a23c342e9f2c6e7087a7207cb18cb3",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "goals · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-accounts-2.0.png",
+          "sha256": "bbbf172b2fc9dd809fad495952683938b0ee9a1133fd9a83b23b65bd5c12ea8a",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "accounts · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-savings-goals-2.0.png",
+          "sha256": "2959c8b066f0c20a09aa9531d8844f9d7c96fa63cad6f358f660dd2cb2ba22df",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "goals · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-accounts-2.0.png",
+          "sha256": "d6ce5f83d04cc2ef4f3ab3ad9d0d7ee349df32937bb35dce81f802e95ea9f931",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "accounts · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-savings-goals-2.0.png",
+          "sha256": "248075d66c9acf1262c84123f9e5a1b72d91ca40dc6be57091ff63fb9c6801d3",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "goals · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F20",
+      "name": "Statistics, CSV and bilingual PDF reports",
+      "owner": "UX-F20",
+      "ownerStatusAtInventory": "verified",
+      "routes": [
+        "stats",
+        "backup"
+      ],
+      "statesToReview": "Spending scopes/empty/invalid dates,CSV preview/atomic errors and actual English/Arabic native PDF output.",
+      "references": [
+        "docs/UX_F20_REPORTS_DESIGN.md",
+        "docs/evidence/ux-f20/acceptance45.json"
+      ],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-backup-restore-2.0.png",
+          "sha256": "2b212eb51ee8b5f703ad368384f56c510dff53eb0d846dbd070871415ece3f83",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-stats-2.0.png",
+          "sha256": "6c885e71080a30e21b3ea466d7d17e665cfd4391299ad502324075c2ccc93165",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "stats · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-backup-restore-2.0.png",
+          "sha256": "a3245fd58e5dc2a3614f386177f4c7037c7031ca63ecf4b8d0ea605775726256",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-stats-2.0.png",
+          "sha256": "be158255ad0a3896223a9f04387f7060f2b9998151fb129fdd29105e1cc2b750",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "stats · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-backup-restore-2.0.png",
+          "sha256": "a67634662cc57395b29cb83b68c9acc3e825aea6603d93a6af0f417741aa358c",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-stats-2.0.png",
+          "sha256": "a3806bd289e58d85b284571fc42ac7e301b6dcf55d04841ad5de878df041406f",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "stats · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-backup-restore-2.0.png",
+          "sha256": "ea99564424a092f105b2fb68bc8d81885a188495ca00f24144966567fd8d5a52",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-stats-2.0.png",
+          "sha256": "9c2c23a127f98db57420349e6665749341d6c274648e3c630ad5ca3a6c3e51bd",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "stats · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F13",
+      "name": "Local extraction, Review and learning",
+      "owner": "UX-F13",
+      "ownerStatusAtInventory": "queued",
+      "routes": [
+        "review"
+      ],
+      "statesToReview": "Empty/uncertain Review,manual capture,field correction,duplicate handling,learning and undo.",
+      "references": [],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-review-inbox-2.0.png",
+          "sha256": "1f5de77ec98697565acf8b06456daa354e9c86fb70c01d7607bc674ff367adff",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "review · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-review-inbox-2.0.png",
+          "sha256": "e4c7097c574f03662d6fc63c065b71ce1dca8bfc4e438547b224207cbc77c3e8",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "review · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-review-inbox-2.0.png",
+          "sha256": "5d2b64070ce760c0eeb8642fff599c55729389f4e266dbf7d899e365279b6235",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "review · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-review-inbox-2.0.png",
+          "sha256": "99598dbb92eb2220bb521883a530295f26eef8463c523ace180621ab8370641b",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "review · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F09",
+      "name": "Read-only financial SMS",
+      "owner": "UX-F09",
+      "ownerStatusAtInventory": "queued",
+      "routes": [
+        "rules"
+      ],
+      "statesToReview": "No permission,empty/unsupported SMS/rules,scan retry and restricted installer/provider-preservation gates.",
+      "references": [],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-read-only-bank-messages-2.0.png",
+          "sha256": "f1caa93b9fad0049e61f19a4f0d6ff1e694b83aaa925e12f7ffbd7f86735a655",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "rules · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-read-only-bank-messages-2.0.png",
+          "sha256": "9b69636039d532c6b6e734e6e3869c658bf7b346179f0c7ee338f16ef749c245",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "rules · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-read-only-bank-messages-2.0.png",
+          "sha256": "b3652c1c0168cfe8cced914933a433c62a00f3af046706c33a059fd09f69bf67",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "rules · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-read-only-bank-messages-2.0.png",
+          "sha256": "6c83815f96d37e544322f53a44687a2a472a7c85f5947074b00e583d390b5d7f",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "rules · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "name": "Bundled compact offline speech",
+      "owner": "UX-F11",
+      "ownerStatusAtInventory": "queued",
+      "routes": [
+        "settings",
+        "voice"
+      ],
+      "statesToReview": "Bundled model loading/ready/error,offline backend fallback and unsupported resource targets.",
+      "references": [],
+      "remaining": "Voice/settings primary frames do not verify recording/recovery states, acoustic accuracy, latency or physical microphones. Shared voice design work remains with its owner.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-settings-2.0.png",
+          "sha256": "ea4a358ccfd7ac47dc5738a1c04687504590182bc9c902dc0781682f9555e371",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-voice-diary-2.0.png",
+          "sha256": "ef96d4ac3d15167611fc2b7a6a5f1c0ca87f18b467336c5533c8cd9c045b7b4a",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "voice · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-settings-2.0.png",
+          "sha256": "d0deba60e7893013dbc21e5e454c52ddbd9894e6f532cdf702807f64694d5ed1",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-voice-diary-2.0.png",
+          "sha256": "6221d1e48112d6eaa48fa2e1d0e548d0f24252da4fb3b38c0a7a5642d48e349d",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "voice · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-settings-2.0.png",
+          "sha256": "1a2579051d25430bb083c3db90362277db7bacc5c27e2a88eeb8878c257b73a4",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-voice-diary-2.0.png",
+          "sha256": "39ee295d1764523d517ff256da733e93b1b77a818f285770beb6f33554d70f00",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "voice · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-settings-2.0.png",
+          "sha256": "cec1342adc481695f57515fb8a452873496ff70e79e1ca09fb6fcb814e6ab82b",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-voice-diary-2.0.png",
+          "sha256": "39f66a157e0b4f01e837542857cba622bcc72e7c602cec4f1c4934f95331dc89",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "voice · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F12",
+      "name": "Bilingual speech accuracy and speed",
+      "owner": "UX-F12",
+      "ownerStatusAtInventory": "queued",
+      "routes": [
+        "settings",
+        "voice"
+      ],
+      "statesToReview": "Language/backend choice,uncertain/mixed transcript,short/long speech,correction and acoustic/accuracy gates.",
+      "references": [],
+      "remaining": "Voice/settings primary frames do not verify recording/recovery states, acoustic accuracy, latency or physical microphones. Shared voice design work remains with its owner.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-settings-2.0.png",
+          "sha256": "ea4a358ccfd7ac47dc5738a1c04687504590182bc9c902dc0781682f9555e371",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-voice-diary-2.0.png",
+          "sha256": "ef96d4ac3d15167611fc2b7a6a5f1c0ca87f18b467336c5533c8cd9c045b7b4a",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "voice · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-settings-2.0.png",
+          "sha256": "d0deba60e7893013dbc21e5e454c52ddbd9894e6f532cdf702807f64694d5ed1",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-voice-diary-2.0.png",
+          "sha256": "6221d1e48112d6eaa48fa2e1d0e548d0f24252da4fb3b38c0a7a5642d48e349d",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "voice · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-settings-2.0.png",
+          "sha256": "1a2579051d25430bb083c3db90362277db7bacc5c27e2a88eeb8878c257b73a4",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-voice-diary-2.0.png",
+          "sha256": "39ee295d1764523d517ff256da733e93b1b77a818f285770beb6f33554d70f00",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "voice · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-settings-2.0.png",
+          "sha256": "cec1342adc481695f57515fb8a452873496ff70e79e1ca09fb6fcb814e6ab82b",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-voice-diary-2.0.png",
+          "sha256": "39f66a157e0b4f01e837542857cba622bcc72e7c602cec4f1c4934f95331dc89",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "voice · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "name": "Long voice capture and recovery",
+      "owner": "UX-F10",
+      "ownerStatusAtInventory": "queued",
+      "routes": [
+        "voice"
+      ],
+      "statesToReview": "Idle/recording/interrupted/paused,playback,edit transcript,confirmed audio deletion and storage/process recovery.",
+      "references": [],
+      "remaining": "Voice/settings primary frames do not verify recording/recovery states, acoustic accuracy, latency or physical microphones. Shared voice design work remains with its owner.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-voice-diary-2.0.png",
+          "sha256": "ef96d4ac3d15167611fc2b7a6a5f1c0ca87f18b467336c5533c8cd9c045b7b4a",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "voice · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-voice-diary-2.0.png",
+          "sha256": "6221d1e48112d6eaa48fa2e1d0e548d0f24252da4fb3b38c0a7a5642d48e349d",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "voice · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-voice-diary-2.0.png",
+          "sha256": "39ee295d1764523d517ff256da733e93b1b77a818f285770beb6f33554d70f00",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "voice · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-voice-diary-2.0.png",
+          "sha256": "39f66a157e0b4f01e837542857cba622bcc72e7c602cec4f1c4934f95331dc89",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "voice · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F21",
+      "name": "Encrypted portable backup and recovery",
+      "owner": "UX-F21",
+      "ownerStatusAtInventory": "verified",
+      "routes": [
+        "backup"
+      ],
+      "statesToReview": "No copy,wrong secret/corruption,file-picker cancel,confirmed replacement,large/independent-device recovery.",
+      "references": [
+        "docs/UX_F21_BACKUP_DESIGN.md",
+        "docs/evidence/ux-f21/acceptance89.json"
+      ],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-backup-restore-2.0.png",
+          "sha256": "2b212eb51ee8b5f703ad368384f56c510dff53eb0d846dbd070871415ece3f83",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-backup-restore-2.0.png",
+          "sha256": "a3245fd58e5dc2a3614f386177f4c7037c7031ca63ecf4b8d0ea605775726256",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-backup-restore-2.0.png",
+          "sha256": "a67634662cc57395b29cb83b68c9acc3e825aea6603d93a6af0f417741aa358c",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-backup-restore-2.0.png",
+          "sha256": "ea99564424a092f105b2fb68bc8d81885a188495ca00f24144966567fd8d5a52",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/ux-f21/c70-en-dark-kbd-keyboard-next/screen.png",
+          "sha256": "a8df5cdb3debc1a1cb2e18e71e3a97d244ab1dd5456252573b62418bc744a0dc",
+          "pixels": [
+            540,
+            1200
+          ],
+          "state": "Local recovery input · actual OS keyboard",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 1.0,
+          "kind": "native",
+          "classification": "Accepted journey sample",
+          "build": "candidate68 production · exact runtime test in proof",
+          "proof": "docs/evidence/ux-f21/c70-en-dark-kbd/admission.json",
+          "proofSha256": "2e7edcaeacf96797aa087bcdb7d660eecb90dbfe523ae3876de6a2678cd79d0c",
+          "apks": {
+            "app": "44e374db14ae5c207a6435806893760c285d1ebef34092d6c0eeb4b64df5de12",
+            "test": "83fab26dbe48a3d3e60d4882944a5de11b945d97c79bbec1bb455375887fb799"
+          }
+        },
+        {
+          "path": "docs/evidence/ux-f21/c71-ar-light-kbd-keyboard-next/screen.png",
+          "sha256": "737120004ca1bfd6c7365c53f3d91a4df5325a2f9c2fb29a70be1e1c5c830440",
+          "pixels": [
+            540,
+            1200
+          ],
+          "state": "Local recovery input · actual OS keyboard",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Accepted journey sample",
+          "build": "candidate68 production · exact runtime test in proof",
+          "proof": "docs/evidence/ux-f21/c71-ar-light-kbd/admission.json",
+          "proofSha256": "0772d2220d08a028e29769a3d1382ca8fbf4b628a7342242fb82de096eb36272",
+          "apks": {
+            "app": "44e374db14ae5c207a6435806893760c285d1ebef34092d6c0eeb4b64df5de12",
+            "test": "83fab26dbe48a3d3e60d4882944a5de11b945d97c79bbec1bb455375887fb799"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F23",
+      "name": "Durable backup jobs and safe staging cleanup",
+      "owner": "UX-F23",
+      "ownerStatusAtInventory": "verified",
+      "routes": [
+        "backup"
+      ],
+      "statesToReview": "Busy/interrupted checkpoint,resume/retry/cancel/restart,ownership and safe abandoned-stage cleanup.",
+      "references": [
+        "docs/UX_F23_BACKUP_JOBS_DESIGN.md",
+        "docs/evidence/ux-f23/acceptance96.json",
+        "docs/evidence/ux-f23/source-scope95.json",
+        "docs/evidence/ux-f23/status-criteria97.json",
+        "docs/evidence/ux-f23/visual-review02.json",
+        "docs/evidence/ux-f23/visual-review03.json"
+      ],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-backup-restore-2.0.png",
+          "sha256": "2b212eb51ee8b5f703ad368384f56c510dff53eb0d846dbd070871415ece3f83",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-backup-restore-2.0.png",
+          "sha256": "a3245fd58e5dc2a3614f386177f4c7037c7031ca63ecf4b8d0ea605775726256",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-backup-restore-2.0.png",
+          "sha256": "a67634662cc57395b29cb83b68c9acc3e825aea6603d93a6af0f417741aa358c",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-backup-restore-2.0.png",
+          "sha256": "ea99564424a092f105b2fb68bc8d81885a188495ca00f24144966567fd8d5a52",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/ux-f23/reader-final-normal09/en-light-stopped.png",
+          "sha256": "d67b415384b22c8a87d6794a6eef225379bb22431018945e29ee755066d9ff12",
+          "pixels": [
+            540,
+            1200
+          ],
+          "state": "Stopped status after actual reader focus",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 1.0,
+          "kind": "native",
+          "classification": "Accepted journey sample",
+          "build": "candidate95 / native96",
+          "proof": "docs/evidence/ux-f23/reader-final-normal09/admission.json",
+          "proofSha256": "b8912e38d44a08b0508ffe5159a3eeedbf8863d18cb153dbae3ae92b4a1bc043",
+          "apks": {
+            "app": "f7c6f0237174ff8c5e718857845afbeb9e479400127ab91783b646335115ba8f",
+            "test": "ff0b98b3493a96850879c9c37c01a642933283e4df1c25e21f1d8970da6905a8"
+          }
+        },
+        {
+          "path": "docs/evidence/ux-f23/reader-final-normal09/ar-dark-stopped.png",
+          "sha256": "563f71129083aa3fc8cb4157bbea40e734004dff19dbabb5209d005e020c91a7",
+          "pixels": [
+            540,
+            1200
+          ],
+          "state": "Stopped status after actual reader focus",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 1.0,
+          "kind": "native",
+          "classification": "Accepted journey sample",
+          "build": "candidate95 / native96",
+          "proof": "docs/evidence/ux-f23/reader-final-normal09/admission.json",
+          "proofSha256": "b8912e38d44a08b0508ffe5159a3eeedbf8863d18cb153dbae3ae92b4a1bc043",
+          "apks": {
+            "app": "f7c6f0237174ff8c5e718857845afbeb9e479400127ab91783b646335115ba8f",
+            "test": "ff0b98b3493a96850879c9c37c01a642933283e4df1c25e21f1d8970da6905a8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F24",
+      "name": "Privacy, encryption and local protection",
+      "owner": "UX-F24",
+      "ownerStatusAtInventory": "queued",
+      "routes": [
+        "settings"
+      ],
+      "statesToReview": "Locked/unlock cancel/fallback,secure window,background return,key loss and causal privacy/storage failures.",
+      "references": [],
+      "remaining": "Settings primary frames only. Lock, encrypted recovery, masking and protected task snapshots require their owning evidence. Black protected frames are not readable-layout acceptance.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-settings-2.0.png",
+          "sha256": "ea4a358ccfd7ac47dc5738a1c04687504590182bc9c902dc0781682f9555e371",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-settings-2.0.png",
+          "sha256": "d0deba60e7893013dbc21e5e454c52ddbd9894e6f532cdf702807f64694d5ed1",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-settings-2.0.png",
+          "sha256": "1a2579051d25430bb083c3db90362277db7bacc5c27e2a88eeb8878c257b73a4",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-settings-2.0.png",
+          "sha256": "cec1342adc481695f57515fb8a452873496ff70e79e1ca09fb6fcb814e6ab82b",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F25",
+      "name": "Background schedules, failures and notifications",
+      "owner": "UX-F25",
+      "ownerStatusAtInventory": "verified",
+      "routes": [
+        "settings",
+        "backup"
+      ],
+      "statesToReview": "Notification refusal/stale action,worker generations/cancel/failure,schedules,costs and licenses.",
+      "references": [
+        "docs/UX_F25_BACKUP_SCHEDULE_DESIGN.md",
+        "docs/evidence/ux-f25/acceptance22.json",
+        "docs/evidence/ux-f25/final-source22.json"
+      ],
+      "remaining": "Partial index. Unindexed empty, error, editor, dialog and current combined-build states remain explicit review work. Unindexed does not mean untested; each owner acceptance keeps its own scope.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-backup-restore-2.0.png",
+          "sha256": "2b212eb51ee8b5f703ad368384f56c510dff53eb0d846dbd070871415ece3f83",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-settings-2.0.png",
+          "sha256": "ea4a358ccfd7ac47dc5738a1c04687504590182bc9c902dc0781682f9555e371",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-backup-restore-2.0.png",
+          "sha256": "a3245fd58e5dc2a3614f386177f4c7037c7031ca63ecf4b8d0ea605775726256",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-settings-2.0.png",
+          "sha256": "d0deba60e7893013dbc21e5e454c52ddbd9894e6f532cdf702807f64694d5ed1",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-backup-restore-2.0.png",
+          "sha256": "a67634662cc57395b29cb83b68c9acc3e825aea6603d93a6af0f417741aa358c",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-settings-2.0.png",
+          "sha256": "1a2579051d25430bb083c3db90362277db7bacc5c27e2a88eeb8878c257b73a4",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-backup-restore-2.0.png",
+          "sha256": "ea99564424a092f105b2fb68bc8d81885a188495ca00f24144966567fd8d5a52",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-settings-2.0.png",
+          "sha256": "cec1342adc481695f57515fb8a452873496ff70e79e1ca09fb6fcb814e6ab82b",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/ux-f25/reader-schedule04/en-light-popup.png",
+          "sha256": "713a3fca94727289f369e518e6ac259c04ccb521ea5e22ba4decb8987631c21f",
+          "pixels": [
+            540,
+            1200
+          ],
+          "state": "popup · actual TalkBack",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 1.0,
+          "kind": "native",
+          "classification": "Accepted journey sample",
+          "build": "candidate13 test / production06 bytes",
+          "proof": "docs/evidence/ux-f25/reader-schedule04/admission.json",
+          "proofSha256": "ededef7fa4e15ed13db393263af678ea7fe62ad0bf5093111be79a70960a9d9b",
+          "apks": {
+            "app": "50d681712ce75f5576dc23876ab2168710da2cbcee52a9d96df306319aa2a8e5",
+            "test": "70364b1a92d5002e4ee55c982765d83d60c92f68fee1204dc1bdc86380759254"
+          }
+        },
+        {
+          "path": "docs/evidence/ux-f25/reader-schedule05/en-dark-interval.png",
+          "sha256": "562e8c68f6ed2628c38b5a13049dad90267dc988ba339509ba5cf79bbfe02755",
+          "pixels": [
+            540,
+            1200
+          ],
+          "state": "interval · actual TalkBack",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Accepted journey sample",
+          "build": "candidate13 test / production06 bytes",
+          "proof": "docs/evidence/ux-f25/reader-schedule05/admission.json",
+          "proofSha256": "25e109611623dde09797ab9c5fd9dd394b493ae4d30e8c10d18e713308313eee",
+          "apks": {
+            "app": "50d681712ce75f5576dc23876ab2168710da2cbcee52a9d96df306319aa2a8e5",
+            "test": "70364b1a92d5002e4ee55c982765d83d60c92f68fee1204dc1bdc86380759254"
+          }
+        },
+        {
+          "path": "docs/evidence/ux-f25/reader-schedule05/ar-light-validation.png",
+          "sha256": "80da7ba861279621a567f31012ad461b09841f9eebdf00b08b04fff058bbd0ae",
+          "pixels": [
+            540,
+            1200
+          ],
+          "state": "validation · actual TalkBack",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Accepted journey sample",
+          "build": "candidate13 test / production06 bytes",
+          "proof": "docs/evidence/ux-f25/reader-schedule05/admission.json",
+          "proofSha256": "25e109611623dde09797ab9c5fd9dd394b493ae4d30e8c10d18e713308313eee",
+          "apks": {
+            "app": "50d681712ce75f5576dc23876ab2168710da2cbcee52a9d96df306319aa2a8e5",
+            "test": "70364b1a92d5002e4ee55c982765d83d60c92f68fee1204dc1bdc86380759254"
+          }
+        },
+        {
+          "path": "docs/evidence/ux-f25/reader-schedule05/ar-dark-enable.png",
+          "sha256": "1ff481015688ecde74f7ab6e2cdc6536884d5ba21623a285c751501ffb21848d",
+          "pixels": [
+            540,
+            1200
+          ],
+          "state": "enable · actual TalkBack",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Accepted journey sample",
+          "build": "candidate13 test / production06 bytes",
+          "proof": "docs/evidence/ux-f25/reader-schedule05/admission.json",
+          "proofSha256": "25e109611623dde09797ab9c5fd9dd394b493ae4d30e8c10d18e713308313eee",
+          "apks": {
+            "app": "50d681712ce75f5576dc23876ab2168710da2cbcee52a9d96df306319aa2a8e5",
+            "test": "70364b1a92d5002e4ee55c982765d83d60c92f68fee1204dc1bdc86380759254"
+          }
+        },
+        {
+          "path": "docs/evidence/ux-f25/f25r11/originals/qa-f25-design/04d41291-c041-4a38-9c4c-453b9f91e99e-1.0-failure.png",
+          "sha256": "5663257182c2d2766742fe2aa452efd391f79d0ca9f10a1bd270f773d1b9e6c0",
+          "pixels": [
+            540,
+            1200
+          ],
+          "state": "Before · Enable clipped:39 of58px visible",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 1.0,
+          "kind": "native",
+          "classification": "Failed before control",
+          "build": "Exact separate before/after app/test pairs in proof",
+          "proof": "docs/evidence/ux-f25/f25r11/admission.json",
+          "proofSha256": "64af22857c04ea8ad9b577a5cc1a84063064e788d4fb5fe713f35faf2024941c",
+          "apks": {
+            "app": "e11757f98465232c75751991cb3f133bf03805f9da294e892b4567396c11d7c7",
+            "test": "63e36631edef55990171955e3537fe57bd054fd89e1589d9433a4ad8084875cb"
+          }
+        },
+        {
+          "path": "docs/evidence/ux-f25/f25v12/originals/qa-f25-design/6416ad5f-6945-4359-894c-6d8a497cd29d-1.0-ar-dark-invalid-time.png",
+          "sha256": "b45deaf7826e1821d7e00c723a4ba874c7e543f9665162e7f784786bd39e360a",
+          "pixels": [
+            540,
+            1200
+          ],
+          "state": "After · complete error and Enable above navigation",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 1.0,
+          "kind": "native",
+          "classification": "Accepted after control",
+          "build": "Exact separate before/after app/test pairs in proof",
+          "proof": "docs/evidence/ux-f25/f25v12/admission.json",
+          "proofSha256": "742e82f3b9dfa64de27f960bf2a42f151969d5cd78b4b8b021bec81b0bd8712a",
+          "apks": {
+            "app": "50d681712ce75f5576dc23876ab2168710da2cbcee52a9d96df306319aa2a8e5",
+            "test": "63e36631edef55990171955e3537fe57bd054fd89e1589d9433a4ad8084875cb"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F22",
+      "name": "Native Google Drive connection and copies",
+      "owner": "UX-F22",
+      "ownerStatusAtInventory": "queued",
+      "routes": [
+        "backup"
+      ],
+      "statesToReview": "No connection,Google cancel/account switch/expired scope,offline errors,copy verification/retention/live restore.",
+      "references": [],
+      "remaining": "Disconnected backup primary frames only. Native Google registration, signed-in account, live copies/transfers and recovery remain deferred/blocked; a connected browser account is not native acceptance.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-backup-restore-2.0.png",
+          "sha256": "2b212eb51ee8b5f703ad368384f56c510dff53eb0d846dbd070871415ece3f83",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-backup-restore-2.0.png",
+          "sha256": "a3245fd58e5dc2a3614f386177f4c7037c7031ca63ecf4b8d0ea605775726256",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-backup-restore-2.0.png",
+          "sha256": "a67634662cc57395b29cb83b68c9acc3e825aea6603d93a6af0f417741aa358c",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-backup-restore-2.0.png",
+          "sha256": "ea99564424a092f105b2fb68bc8d81885a188495ca00f24144966567fd8d5a52",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "backup · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F26",
+      "name": "Compatibility, performance and complete QA",
+      "owner": "UX-F26",
+      "ownerStatusAtInventory": "queued",
+      "routes": [],
+      "statesToReview": "Current compatibility matrix,resource pressure,ARM/16KB/minified runtime and retained crash/ANR causes.",
+      "references": [],
+      "remaining": "This external QA artifact has no new in-app route. All feature surfaces are inventoried, but the complete current-build state matrix, ARM/physical, pressure, minified runtime and release gates remain open.",
+      "screens": []
+    },
+    {
+      "id": "F27",
+      "name": "Versioning, signing and delivery",
+      "owner": "UX-F27",
+      "ownerStatusAtInventory": "verified",
+      "routes": [
+        "settings"
+      ],
+      "statesToReview": "Development/TEST/final guidance,licenses,owner signing,update/recovery and private distribution.",
+      "references": [
+        "docs/UX_F27_DELIVERY.md",
+        "docs/DEV24_DOWNLOAD_GUIDE.md",
+        "docs/evidence/ux-f27/acceptance.json"
+      ],
+      "remaining": "Historical native Settings and actual published Development24 browser delivery evidence stay separate. They do not qualify a signed Development25 release or native update/recovery.",
+      "screens": [
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-dark-settings-2.0.png",
+          "sha256": "ea4a358ccfd7ac47dc5738a1c04687504590182bc9c902dc0781682f9555e371",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-false-light-settings-2.0.png",
+          "sha256": "d0deba60e7893013dbc21e5e454c52ddbd9894e6f532cdf702807f64694d5ed1",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-dark-settings-2.0.png",
+          "sha256": "1a2579051d25430bb083c3db90362277db7bacc5c27e2a88eeb8878c257b73a4",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "dark",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/accessibility/pages-lazy243/layout-true-light-settings-2.0.png",
+          "sha256": "cec1342adc481695f57515fb8a452873496ff70e79e1ca09fb6fcb814e6ab82b",
+          "pixels": [
+            420,
+            960
+          ],
+          "state": "settings · primary route viewport",
+          "language": "ar",
+          "theme": "light",
+          "fontScale": 2.0,
+          "kind": "native",
+          "classification": "Historical primary route",
+          "build": "lazy-survey242 / pages-lazy243 · 420×960",
+          "proof": "docs/evidence/accessibility/pages-lazy243/result.json",
+          "proofSha256": "7780f395b2919f0cd2659b8e7b38ac577e68e91d54e6d71d08a4ad9627dd9923",
+          "apks": {
+            "app": "9567aa0b754dbbb7c158c74d778254cc30dd344759c30f7f04a1dcc374e1c95d",
+            "test": "13088884492f74fbc2cc8ccb0876929c2e64453b13616cd2f10b493374454459"
+          }
+        },
+        {
+          "path": "docs/evidence/ux-f27/release-final.jpg",
+          "sha256": "32e3173d29739dadc5a6040280950f87748a710068deb05c7e399e8b44a9296c",
+          "pixels": [
+            1521,
+            722
+          ],
+          "state": "Published Development24 delivery page",
+          "language": "en",
+          "theme": "light",
+          "fontScale": 1.0,
+          "kind": "browser",
+          "classification": "Browser delivery sample",
+          "build": "Published Development24 · browser only",
+          "proof": "docs/evidence/ux-f27/acceptance.json",
+          "proofSha256": "d636ac5053778ad09378c520d1c8cf8728a69a11948d8a96cb84aeb268baa3f2",
+          "apks": null
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('coverage-data').textContent);
+const controls=Object.fromEntries(['feature','language','font','theme','kind'].map(id=>[id,document.getElementById(id)]));
+const features=[...data.features].sort((a,b)=>a.id.localeCompare(b.id));
+const node=(tag,text,attrs={})=>{const e=document.createElement(tag);if(text!==null)e.textContent=text;for(const [k,v]of Object.entries(attrs))e.setAttribute(k,String(v));return e};
+const link=(name,label)=>node('a',label,{href:'../'+name});
+for(const f of features)controls.feature.append(node('option',f.id+' · '+f.name,{value:f.id}));
+document.getElementById('snapshot').textContent='Inventory captured '+new Date(data.builtAt).toLocaleDateString('en-GB')+' · exact scopes in each proof';
+function render(){
+ const target=document.getElementById('coverage');target.replaceChildren();let shown=0,rows=0;
+ for(const f of features){
+  if(controls.feature.value!=='all'&&controls.feature.value!==f.id)continue;
+  rows++;const section=node('section',null,{class:'feature',id:f.id,'aria-labelledby':f.id+'-title'});
+  const heading=node('div',null,{class:'feature-heading'});heading.append(node('span',f.id,{class:'feature-id'}),node('h2',f.name,{id:f.id+'-title'}));
+  section.append(heading,node('p',f.owner+' · owner status at inventory: '+f.ownerStatusAtInventory,{class:'owner'}));
+  const inventory=node('div',null,{class:'inventory'});const states=node('p',null);states.append(node('strong','States to review'),document.createTextNode(f.statesToReview));const gap=node('p',null,{class:'remaining'});gap.append(node('strong','Coverage still to establish'),document.createTextNode(f.remaining));inventory.append(states,gap);section.append(inventory);
+  const cards=f.screens.filter(c=>(controls.language.value==='all'||c.language===controls.language.value)&&(controls.font.value==='all'||String(c.fontScale)===controls.font.value)&&(controls.theme.value==='all'||c.theme===controls.theme.value)&&(controls.kind.value==='all'||(controls.kind.value==='comparison'?['Failed before control','Accepted after control'].includes(c.classification):c.kind===controls.kind.value)));
+  const grid=node('div',null,{class:'grid'});
+  for(const c of cards){
+   shown++;const card=node('figure',null,{class:'card'+(c.classification==='Failed before control'?' before':'')});
+   const open=link(c.path,null);open.className='image-link';open.setAttribute('aria-label','Open '+f.id+' '+c.state+' original');
+   open.append(node('img',null,{src:'../'+c.path,alt:(c.language==='ar'?'Arabic':'English')+' '+c.theme+' '+(c.fontScale*100)+'%: '+c.state,loading:'lazy',decoding:'async',width:c.pixels[0],height:c.pixels[1]}));
+   const caption=node('figcaption',null,{class:'caption'});caption.append(node('div',c.classification,{class:'tag'}),node('h3',c.state),node('p',(c.language==='ar'?'Arabic':'English')+' · '+c.theme+' · '+(c.fontScale*100)+'% · '+c.pixels.join('×'),{class:'mode'}),node('p',c.build,{class:'build'}),link(c.path,c.kind==='native'?'Open native original':'Open browser original'));
+   const detail=node('details',null);detail.append(node('summary','Exact evidence'),link(c.proof,'Open recorded proof'),node('code','Image SHA-256: '+c.sha256));
+   if(c.apks){detail.append(node('code','App APK: '+c.apks.app),node('code','Test APK: '+c.apks.test));}else detail.append(node('p','Browser evidence; no native APK acceptance.'));
+   caption.append(detail);card.append(open,caption);grid.append(card);
+  }
+  section.append(cards.length?grid:node('p',f.screens.length?'No indexed originals match these filters. The coverage gap remains listed above.':'No native user-facing route is introduced for this QA artifact. Use the route/state inventory and owning evidence.',{class:'empty'}));
+  const refs=node('details',null,{class:'refs'});refs.append(node('summary','Owning acceptance and unindexed state evidence'));const list=node('ul',null);for(const ref of f.references){const item=node('li',null);item.append(link(ref,ref));list.append(item);}refs.append(list);section.append(refs);target.append(section);
+ }
+ document.getElementById('count').textContent=shown+' indexed frames · '+rows+' feature inventories shown. Every listed feature retains explicit coverage gaps.';
+}
+for(const control of Object.values(controls))control.addEventListener('change',render);
+// Browser history restores native select values after the initial render.
+addEventListener('pageshow',()=>requestAnimationFrame(render));
+render();
+</script>
+</body>
+</html>
