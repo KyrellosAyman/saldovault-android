@@ -1,5 +1,29 @@
 # Budget loading follow-up
 
+29 October 2026, F17 current investigation: the original unchanged 30-second
+assertion reproduces on diagnostic02. Generation1 calculates history and daily
+totals and assigns its result in15ms, with no cancellation, exception or restart.
+The loading composition applies and no ready composition follows, even after the
+existing extra1000ms test-clock advance. Independent total remains125000minor EGP;
+the retained journal is25EUR at its original50 EGP/EUR quote. See
+`evidence/f17-budgets/loading-diagnostic-01.log` and its producer trace.
+
+The minimal correction reads the produced value in the BudgetDetails owner,
+before constructing AlertDialog, matching the existing EntryDetails pattern.
+The same diagnostic then produces a ready render and passes three repeats.
+Clean06 removes every producer probe and passes three further unchanged30s
+assertions, now with explicit native debit and saved-rate assertions. Eight
+before-design language/theme/font modes also load the money and graph with the
+owner-read change. Exact source and APK identities are retained under
+`evidence/f17-budgets`; `budget-clean-hoist.kt.txt` is the entire clean change.
+
+This establishes a state observation-placement correction for the reproduced
+failure. A particular internal Compose snapshot/invalidation mechanism remains
+an inference, not a confirmed framework defect. The prior failures remain
+retained. Baseline current72 is70/72: its budget case passes, while the unrelated
+review-confirmation selector and app-lock lifecycle checks fail. Those baseline
+failures are not converted into feature passes or fixed by this change.
+
 Current development22 checkpoint f9524ac: the exact original category-failure context passes 72/72 in 183.758 seconds, including the unchanged budget 30-second assertion for 1250 EGP spending, 250 EGP overspend and the cumulative graph. No budget source or APK change was made, and no failure diagnostic fired. This is an additional bounded current replay, not a cause or fix for the earlier budget loading failure. Evidence: evidence/qa08r1-category/context-01.json and selection-01.json. The original finding remains open.
 
 Start at655944b722968bafc416f0476d1d248fde01f95c, after the verified development17 TEST publication. The prior budget assertion intermittently times out with only title/Month/Done in its dialog; the independently calculated historical scoped total is correct. Current normal05 passes71/71, so neither arithmetic nor the earlier loading failure is assumed fixed.

@@ -13,6 +13,16 @@ work. UX-01 remains review with its blocked closure step and15 incoming design
 owners. [Report evidence](UX_F20_REPORTS_DESIGN.md),
 [delivery evidence](UX_F27_DELIVERY.md). Independent functional/release gates remain.
 
+29 October2026: all four F17 budgets and historical rollover tickets and11 steps
+are verified in their declared API36 debug emulator scope. Current normal/200% UI,
+140% and compact layouts, encrypted persistence, eight actual TalkBack modes
+(1038 shortcuts), read-only Maestro and the unchanged historical30s oracle pass.
+Original financial rows are exact; the historical replay adds its explicit fixture.
+The register preserves every non-F17 feature from current main and returns UX-01
+to the incoming selection. See [F17 acceptance](F17_BUDGETS.md) and its
+[final evidence packet](evidence/f17-budgets/acceptance-final69.json).
+Physical/acoustic, owner signing and independent release gates remain open.
+
 29 October 2026: UX-01.1–.3 have scoped verification through Statistics
 acceptance53, native inventory54 and shared review55. UX-01.4 is blocked on17
 unverified feature-design owners and the whole-screen matrix. UX-01 stays
