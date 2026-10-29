@@ -79,7 +79,10 @@ class MainActivity:FragmentActivity() {
     private var inputLimit=128*1024*1024+52
     private var outputFile:java.io.File?=null
     private var fileHandler:((java.io.File)->Unit)?=null
+    private var archiveExportReturn:(()->Unit)?=null
+    private var archiveImportReturn:(()->Unit)?=null
     private val createArchive=registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri->
+        val returned=archiveExportReturn;archiveExportReturn=null;returned?.invoke()
         val file=outputFile;outputFile=null
         if(uri!=null&&file==null)error=EXPORT_INTERRUPTED
         if(file!=null)lifecycleScope.launch(Dispatchers.IO) {
@@ -89,6 +92,7 @@ class MainActivity:FragmentActivity() {
         }
     }
     private val openArchive=registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri->
+        val returned=archiveImportReturn;archiveImportReturn=null;returned?.invoke()
         val action=fileHandler;fileHandler=null
         if(uri!=null&&action==null)error=IMPORT_INTERRUPTED
         if(uri!=null&&action!=null)lifecycleScope.launch(Dispatchers.IO) {
@@ -222,6 +226,6 @@ class MainActivity:FragmentActivity() {
     fun exportBackup(bytes:ByteArray)=exportFile(bytes,"SaldoVault-${java.time.LocalDate.now()}.svbackup")
     fun importBackup(action:(ByteArray)->Unit){inputLimit=128*1024*1024+52;inputHandler=action;openBackup.launch(arrayOf("application/octet-stream","*/*"))}
     fun importCsv(action:(String)->Unit){inputLimit=8*1024*1024;inputHandler={bytes->try { action(java.nio.charset.StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()) }catch(e:java.nio.charset.CharacterCodingException){error=trDeviceMessage(arabicAppearance,"This CSV must use UTF-8 text. Export it as UTF-8 and try again.","يجب حفظ ملف CSV بترميز UTF-8 ثم المحاولة مجدداً.")}finally{bytes.fill(0)}};openBackup.launch(arrayOf("text/csv","text/comma-separated-values","text/plain","application/csv","*/*"))}
-    fun exportArchive(file:java.io.File,zone:java.time.ZoneId){lifecycleScope.launch { outputFile?.delete();outputFile=file;createArchive.launch("SaldoVault-${java.time.LocalDate.now(zone)}.svbackup") }}
-    fun importArchive(action:(java.io.File)->Unit){fileHandler=action;openArchive.launch(arrayOf("application/octet-stream","*/*"))}
+    fun exportArchive(file:java.io.File,zone:java.time.ZoneId,onReturn:()->Unit={}){lifecycleScope.launch { outputFile?.delete();outputFile=file;archiveExportReturn=onReturn;createArchive.launch("SaldoVault-${java.time.LocalDate.now(zone)}.svbackup") }}
+    fun importArchive(onReturn:()->Unit={},action:(java.io.File)->Unit){fileHandler=action;archiveImportReturn=onReturn;openArchive.launch(arrayOf("application/octet-stream","*/*"))}
 }

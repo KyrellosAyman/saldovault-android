@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "D:\_Personal_Apps\SaldoVault\worktrees\ux-f27-delivery\docs\evidence\ux-f21\controllers\journey.py", line 69, in <module>
+    wait_text(tr("More","المزيد"));tap_native(owner="com.saldovault.app",text=tr("More","المزيد"));wait_text(tr("Backup & restore","النسخ والاستعادة"));reach(tr("Backup & restore","النسخ والاستعادة"))
+                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\_Personal_Apps\SaldoVault\worktrees\ux-f27-delivery\docs\evidence\ux-f21\controllers\journey.py", line 41, in wait_text
+    def wait_text(text):return wait_for(lambda t:text in texts(t),"Missing native text: "+text)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\_Personal_Apps\SaldoVault\worktrees\ux-f27-delivery\docs\evidence\ux-f21\controllers\f21_device.py", line 20, in wait_for
+    raise RuntimeError(message)
+RuntimeError: Missing native text: Backup & restore

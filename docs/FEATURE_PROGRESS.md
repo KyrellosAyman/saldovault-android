@@ -1,5 +1,18 @@
 # Feature tracking
 
+29 October local backup checkpoint: UX-F21 has bounded candidate68 acceptance, alongside UX-F20 and UX-F27. Its12 ordinary-input/profile cases,8 actual TalkBack modes/454 exact shortcuts,6 native contracts, saved-state restoration and exact wallet/runtime recovery pass.226 fresh JVM tests pass; lint has no errors and24warnings. [Backup scope](UX_F21_BACKUP_DESIGN.md) and [sealed evidence](evidence/ux-f21/acceptance89.json) retain failed controls and historical build limits. UX-01 remains unfinished with its blocked closure step; remaining design dependencies require a fresh ownership check. Independent functional, physical, acoustic, signing and live Google gates remain open.
+
+29 October continuation: UX-F27 delivery and UX-F20 report/CSV design have bounded
+acceptance. UX-F20 adds ten scoped CSV appearance cases, two actual saved PDFs,
+eight Statistics modes, eight TalkBack modes with488 hardware shortcuts, and
+staged financial imports with exact original-row and cold-wallet checks.
+Candidate14 has226 fresh JVM tests; native-tests39 reuses unchanged production
+with fresh test APK/lint, zero errors and21 warnings. The register selects UX-F21
+local backup design next, avoiding the active navigation, recurrence and budget
+work. UX-01 remains review with its blocked closure step and15 incoming design
+owners. [Report evidence](UX_F20_REPORTS_DESIGN.md),
+[delivery evidence](UX_F27_DELIVERY.md). Independent functional/release gates remain.
+
 29 October 2026: UX-01.1–.3 have scoped verification through Statistics
 acceptance53, native inventory54 and shared review55. UX-01.4 is blocked on17
 unverified feature-design owners and the whole-screen matrix. UX-01 stays

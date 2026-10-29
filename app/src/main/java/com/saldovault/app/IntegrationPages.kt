@@ -4,9 +4,19 @@ import android.content.Intent
 import androidx.room.withTransaction
 import android.content.pm.PackageManager
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -16,6 +26,7 @@ import com.saldovault.app.speech.DiaryService
 import org.json.JSONObject
 import java.time.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable fun RulesPage(s:VaultState,model:VaultModel,activity:MainActivity) {
@@ -30,14 +41,47 @@ import kotlinx.coroutines.withContext
     s.documents.firstOrNull { it.id=="setting:captureAttention"&&it.payload.isNotBlank() }?.let { Notice(tr("A financial message could not be processed. Check the source message before entering it manually.","تعذرت معالجة رسالة مالية. راجع الرسالة الأصلية قبل إدخالها يدوياً.")) }
     Caption(tr("Card suffixes and currencies are mapped when creating accounts. Unclear cards, amounts or categories stay in Review.","تُربط أرقام البطاقة والعملات عند إنشاء الحساب. البطاقات أو المبالغ أو الفئات غير الواضحة تظل للمراجعة."))
 }
+@Composable private fun LocalBackupAction(label:String,tag:String,enabled:Boolean,returnFocus:Boolean,onReturned:()->Unit,onClick:()->Unit) {
+    val reveal=remember { BringIntoViewRequester() }
+    val scope=rememberCoroutineScope()
+    var target by remember { mutableStateOf<android.widget.Button?>(null) }
+    val windowFocused=LocalWindowInfo.current.isWindowFocused
+    val ripple=MaterialTheme.colorScheme.primary.copy(alpha=0.12f).toArgb()
+    LaunchedEffect(returnFocus,windowFocused,enabled) {
+        if(returnFocus&&windowFocused&&enabled) {
+            reveal.bringIntoView();withFrameNanos { }
+            target?.takeIf { it.isAttachedToWindow&&it.isShown&&it.hasWindowFocus() }?.let { button->
+                button.requestFocus()
+                if(button.context.getSystemService(android.view.accessibility.AccessibilityManager::class.java).isTouchExplorationEnabled)button.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,null)
+                onReturned()
+            }
+        }
+    }
+    Box(Modifier.fillMaxWidth().bringIntoViewRequester(reveal).testTag(tag)) {
+        OutlinedButton(colors=readableOutlinedButtonColors(),enabled=enabled,onClick={},modifier=Modifier.fillMaxWidth().focusProperties { canFocus=false }.clearAndSetSemantics { }){Text(label)}
+        // Keep the house button's paint; one native action supports public reader-focus return.
+        AndroidView(modifier=Modifier.matchParentSize(),factory={context->android.widget.Button(context,null,android.R.attr.borderlessButtonStyle).apply {setPadding(0,0,0,0);stateListAnimator=null}},update={button->
+            target=button;button.contentDescription=label;button.isEnabled=enabled
+            button.onFocusChangeListener=android.view.View.OnFocusChangeListener { _,focused->if(focused)scope.launch { reveal.bringIntoView() } }
+            button.background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(ripple),null,android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE))
+            button.setOnClickListener {button.requestFocus();onClick()}
+        })
+    }
+}
 @Composable fun BackupPage(s:VaultState,model:VaultModel,activity:MainActivity) {
+    val focusManager=LocalFocusManager.current
     val backupRun by model.backupRun.collectAsState()
     val pending by model.pendingBackup.collectAsState()
     var password by remember { mutableStateOf("") }
     var secretError by remember { mutableStateOf<String?>(null) }
+    val secretTarget=remember { BringIntoViewRequester() }
+    LaunchedEffect(secretError) { if(secretError!=null){withFrameNanos { };secretTarget.bringIntoView()} }
     var copies by remember { mutableStateOf<List<ReviewedDriveCopy>>(emptyList()) }
     var selected by remember { mutableStateOf<Pair<ReviewedDriveCopy,String>?>(null) }
     var localConfirmation by remember { mutableStateOf(false) }
+    var returnLocalExport by remember { mutableStateOf(false) }
+    var returnLocalRestore by remember { mutableStateOf(false) }
+    var preparedArchive by rememberSaveable { mutableStateOf<Pair<Long,Long>?>(null) }
     var restart by remember { mutableStateOf<PendingDriveBackup?>(null) }
     val arabic by rememberUpdatedState(LocalArabic.current)
     fun valid():Boolean { secretError=recoverySecretError(password,arabic);return secretError==null }
@@ -82,7 +126,9 @@ import kotlinx.coroutines.withContext
         OutlinedButton(colors=readableOutlinedButtonColors(),enabled=backupRun==BackupRun.RUNNING,onClick=model::cancelBackup,modifier=Modifier.fillMaxWidth()){Text(tr("Cancel backup","إلغاء النسخ"))}
     }
     SectionLabel(tr("Protect your backups","حماية النسخ"))
-    Field(tr("Recovery secret · 12+ characters","سر الاستعادة · ١٢ حرفاً أو أكثر"),password,{password=it;if(secretError!=null)secretError=recoverySecretError(it,arabic)},password=true,error=secretError)
+    Box(Modifier.bringIntoViewRequester(secretTarget)) {
+        Field(tr("Recovery secret · 12+ characters","سر الاستعادة · ١٢ حرفاً أو أكثر"),password,{password=it;if(secretError!=null)secretError=recoverySecretError(it,arabic)},password=true,error=secretError)
+    }
     Caption(tr("Keep this secret. You need it to restore on another phone.","احتفظ بالسر لاستعادة النسخة على هاتف آخر."))
     pending?.let { copy->SurfaceCard {
         Text(tr("Unfinished backup","نسخة غير مكتملة"),style=MaterialTheme.typography.titleMedium,modifier=Modifier.semantics { heading() })
@@ -106,16 +152,22 @@ import kotlinx.coroutines.withContext
         withContext(Dispatchers.Main){selected=copy to fingerprint}
     }} }
     SectionLabel(tr("On this phone","على هذا الهاتف"))
-    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())model.execute { activity.exportArchive(PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting("backupAudio","false")=="true"),s.homeZone()) }},modifier=Modifier.fillMaxWidth()){Text(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"))}
-    OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())localConfirmation=true},modifier=Modifier.fillMaxWidth()){Text(tr("Restore local copy · replaces records","استعادة نسخة محلية · تستبدل البيانات"))}
-    if(localConfirmation)AlertDialog(onDismissRequest={localConfirmation=false},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"),modifier=Modifier.semantics { heading() })},text={Text(tr("Save a backup first. The chosen file must decrypt and validate before replacing your ledger.","احفظ نسخة أولاً. يجب فك تشفير الملف والتحقق منه قبل استبدال السجل."))},confirmButton={Button(onClick={localConfirmation=false;if(valid())activity.importArchive { file->model.execute { try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Choose backup","اختيار النسخة"))}},dismissButton={TextButton(onClick={localConfirmation=false}){Text(tr("Cancel","إلغاء"))}})
+    Caption(tr("Records, icons, transcripts and settings. ","المعاملات والأيقونات والنصوص والإعدادات. ")+if(s.setting("backupAudio","false")=="true")tr("Original audio will be included in the next backup.","سيتضمن النسخ التالي الصوت الأصلي.")else tr("The next backup will not include original audio.","لن يتضمن النسخ التالي الصوت الأصلي."))
+    preparedArchive?.let { (at,bytes)->Caption(tr("Last prepared: ","آخر تجهيز: ")+displayDateTime(Instant.ofEpochMilli(at),s.homeZone(),arabic)+" · "+java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag(if(arabic)"ar"else"en")).format(bytes)+tr(" bytes"," بايت")) }
+    LocalBackupAction(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"),"backup-local-export",!LocalBusy.current,returnLocalExport,{returnLocalExport=false}) {if(valid()){focusManager.clearFocus();model.execute {
+        val file=PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting("backupAudio","false")=="true")
+        preparedArchive=file.lastModified() to file.length()
+        activity.exportArchive(file,s.homeZone()){returnLocalExport=true}
+    }}}
+    LocalBackupAction(tr("Restore local copy · replaces records","استعادة نسخة محلية · تستبدل البيانات"),"backup-local-restore",!LocalBusy.current,returnLocalRestore,{returnLocalRestore=false}) {if(valid()){focusManager.clearFocus();localConfirmation=true}}
+    val cancelLocalRestore={localConfirmation=false;returnLocalRestore=true}
+    if(localConfirmation)VaultDialog(onDismissRequest=cancelLocalRestore,title={DialogHeading(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a backup first. Choosing a file starts restore; it must decrypt and validate before replacing your records.","احفظ نسخة أولاً. اختيار الملف يبدأ الاستعادة؛ يجب فك تشفيره والتحقق منه قبل استبدال بياناتك."))},confirmButton={Button(colors=readableButtonColors(),onClick={localConfirmation=false;if(valid())activity.importArchive(onReturn={returnLocalRestore=true}) { file->model.execute { try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Choose backup","اختيار النسخة"))}},dismissButton={TextButton(colors=readableTextButtonColors(),onClick=cancelLocalRestore){Text(tr("Cancel","إلغاء"))}})
     if(selected!=null)AlertDialog(onDismissRequest={selected=null},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"),modifier=Modifier.semantics { heading() })},text={Text(tr("Save a local backup before restoring.","احفظ نسخة محلية قبل الاستعادة."))},confirmButton={Button(onClick={val (copy,fingerprint)=requireNotNull(selected);selected=null;if(valid())connectedDrive(expected=copy.privacy) { token,_->model.execute {
         DriveFiles(activity,model.repo).restore(token,copy,password.toCharArray(),expectedFingerprint=fingerprint)
         withContext(Dispatchers.Main){copies=emptyList();model.reviewBackup(null)}
     } }}){Text(tr("Restore","استعادة"))}},dismissButton={TextButton(onClick={selected=null}){Text(tr("Cancel","إلغاء"))}})
     HelpDetails(tr("Automatic backup & options","النسخ التلقائي والخيارات")) {
         SettingToggle(tr("Include original audio","تضمين الصوت الأصلي"),checked=s.setting("backupAudio","false")=="true"){model.setting("backupAudio",it.toString())}
-        Caption(tr("Records, icons, transcripts and settings are included. Audio makes backups larger.","تشمل النسخ المعاملات والأيقونات والنصوص والإعدادات. يزيد الصوت حجم النسخة."))
         RetentionControls(s,model)
         var frequency by remember(s.setting("backupUnit","daily")) { mutableStateOf(s.setting("backupUnit","daily")) }
         var time by remember { mutableStateOf(s.setting("backupTime","02:00")) }
@@ -143,7 +195,7 @@ import kotlinx.coroutines.withContext
     }
     HelpDetails(tr("Import & export","الاستيراد والتصدير")) {
         OutlinedButton(onClick={model.execute { val snapshot=model.repo.snapshot();activity.exportFile(com.saldovault.core.LedgerCsv.export(snapshot.entries,snapshot.accounts.map { it.domain() }.associateBy { it.id }).toByteArray(),"SaldoVault-ledger.csv") }}){Text(tr("Export ledger CSV","تصدير السجل بصيغة CSV"))}
-        ImportControls(model,activity)
+        ImportControls(s,model,activity)
     }
 }
 @Composable fun VoicePage(s:VaultState,model:VaultModel,activity:MainActivity) {

@@ -50,12 +50,14 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-29T06:56:27.565461+00:00",
+  "updatedAt": "2026-10-29T14:57:51.936298+00:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "UX-01: Statistics accepted; whole-screen closure awaits feature-design evidence",
   "currentTicket": "UX-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "UX-F27 delivery, UX-F20 report/CSV design and UX-F21 local backup design have scoped verification. UX-F21 current68 passes12 ordinary-input/profile cases,8 TalkBack modes/454 hardware shortcuts,6 native contracts, saved-state restoration and exact runtime/wallet recovery. UX-01 retains its blocked closure step; remaining dependencies will be selected after a fresh parallel-ownership check. No whole UX-01 or final-release closure is claimed.",
+    "Earlier checkpoint: UX-F27 is the selected unblocked UX-01 dependency. Separate worktree owns the existing TEST delivery page and download/recovery guidance; F16/F17 and shared native surfaces are under active parallel work. UX-01 remains review with its existing blocked closure step. Published APKs and final-release gates remain unchanged.",
     "UX-01.1–.3 verified in declared scopes: Statistics acceptance53, inventory54 and shared-component review55. UX-01.4 is blocked on17 incoming feature-design acceptances and the whole-screen matrix; assessment56 names every owner. Current Statistics passes native/OS normal and200%,four actual TalkBack modes/268 shortcuts,exact wallet/device restoration and clean runtime52.226 fresh production JVM tests pass;native-only final50 reuses unchanged production results with fresh lint0errors21warnings. Historical failures remain retained; no whole UX-01 or release completion.",
     "F03 complete in declared emulator scope: all five tickets verified. Current native2437/7 (60 compact200 views,180 landscape real-IME records), four-mode enlarged actual More232/Rates245,226 fresh JVM,lint0errors21warnings and both-ABI unsigned consumer packaging pass. Exact full wallet/device restored. Earlier all-body/nested/font evidence retains its actual build scope; physical/acoustic/signing/minified runtime and independent release gates stay open. UX-01 returns to the prior main selection.",
     "F15 complete in declared scope: all seven tickets verified, including unchanged historical FX-03A. Final23 passes226 JVM,74 selected native,5 normal and5 enlarged UI cases,8 actual TalkBack modes/78 keyboard shortcuts, constrained offline workers and live primary/fallback recovery. Exact financial state restored. Physical ARM, minified runtime and final-release gates remain open. UX-01 retains the prior selection.",
@@ -1314,7 +1316,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/UX01_CLOSURE_GATES.md",
             "docs/evidence/ux01-audit/closure56.json"
           ],
-          "note": "UX-01.1–.3 verified in declared scopes: Statistics acceptance53, inventory54 and shared-component review55. UX-01.4 is blocked on17 incoming feature-design acceptances and the whole-screen matrix; assessment56 names every owner. Current Statistics passes native/OS normal and200%,four actual TalkBack modes/268 shortcuts,exact wallet/device restoration and clean runtime52.226 fresh production JVM tests pass;native-only final50 reuses unchanged production results with fresh lint0errors21warnings. Historical failures remain retained; no whole UX-01 or release completion.",
+          "note": "UX-01.1–.3 retain their scoped Statistics, inventory and shared-component verification. Latest continuation accepts UX-F27 delivery and UX-F20 report/CSV design, leaving15 incoming design owners plus the whole-screen matrix. UX-01.4 remains blocked. Assessment56 and its dated17-owner roster remain retained in the closure document; no whole UX-01 or release completion.",
           "steps": [
             {
               "id": "UX-01.1",
@@ -3827,7 +3829,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F20",
           "title": "Refine statistics, CSV and PDF journeys",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Lead with aligned totals and a readable graph; collapse optional filters while keeping selected scope visible.",
             "Make CSV preview and PDF export show scope, counts and a clear next action without technical prose.",
@@ -3836,25 +3838,66 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F20.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/UX_F20_REPORTS_DESIGN.md",
+                "docs/evidence/ux-f20/baseline01/result.json",
+                "docs/evidence/ux-f20/csv-red03-output.txt",
+                "docs/evidence/ux-f20/pdf-before/scope-red-output.txt",
+                "docs/evidence/ux-f20/dialog-actions-red11.txt",
+                "docs/evidence/ux-f20/baseline12.json"
+              ]
             },
             {
               "id": "UX-F20.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Lead with aligned totals and a readable graph; collapse optional filters while keeping selected scope visible. Make CSV preview and PDF export show scope, counts and a clear next action without technical prose. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/ux-f20/candidate14/result.json",
+                "app/src/main/java/com/saldovault/app/ImportPage.kt",
+                "app/src/main/java/com/saldovault/app/ReportsPage.kt"
+              ]
             },
             {
               "id": "UX-F20.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/ux-f20/appearance17.json",
+                "docs/evidence/ux-f20/profile-compact-b18/result.json",
+                "docs/evidence/ux-f20/contacts/sources.json",
+                "docs/evidence/ux-f20/profile-landscape-b20/result.json",
+                "docs/evidence/ux-f20/pdf-en23/inspection.json",
+                "docs/evidence/ux-f20/pdf-ar24/inspection.json",
+                "docs/evidence/ux-f20/stats25/result.json",
+                "docs/evidence/ux-f20/stats26/result.json",
+                "docs/evidence/ux-f20/reader-normal40/result.json",
+                "docs/evidence/ux-f20/reader-normal40/controller.json",
+                "docs/evidence/ux-f20/reader-normal40/guard.json",
+                "docs/evidence/ux-f20/native-tests39/result.json",
+                "docs/evidence/ux-f20/producer-history.json",
+                "docs/evidence/ux-f20/statistics-inspection35.json",
+                "docs/evidence/ux-f20/reader-large41/result.json",
+                "docs/evidence/ux-f20/reader-large41/controller.json",
+                "docs/evidence/ux-f20/reader-large41/guard.json",
+                "docs/evidence/ux-f20/reader-service-restored42.json",
+                "docs/evidence/ux-f20/acceptance45.json",
+                "docs/evidence/ux-f20/postflight44/result.json",
+                "docs/evidence/ux-f20/f20-csv42/invalid/qualification43.json",
+                "docs/evidence/ux-f20/f20-csv42/first/result.json",
+                "docs/evidence/ux-f20/f20-csv42/duplicate/result.json",
+                "docs/evidence/ux-f20/f20-csv42/blocked/result.json",
+                "docs/evidence/ux-f20/f20-csv42/separate/result.json"
+              ]
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/UX_F20_REPORTS_DESIGN.md",
+            "docs/evidence/ux-f20/acceptance45.json"
+          ],
+          "note": "All three design steps are verified in the declared emulator scope. Four baseline presentation regressions are resolved with the existing controls and print adapter. Candidate14 passes226 JVM cases; test-only39 has fresh lint, zero errors and21 warnings. Actual appearance, PDF, Statistics, reader and staged import evidence is sealed in acceptance45. Original failures remain retained. REP-01/02/03 functional scope, whole UX-01 and final release remain open.",
+          "scope": "Candidate14 debug production with native-tests39 on the owned API36 x86 emulator: ten scoped CSV appearance cases, eight Statistics cases, two actual saved EN/AR PDFs, eight TalkBack cases/488 hardware shortcuts and staged Arabic-light100% financial imports with exact original rows and cold-wallet readback. Independent functional, hardware and release gates remain separate."
         }
       ],
       "simplify": "Put report results before report controls.",
@@ -4964,7 +5007,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F21",
           "title": "Refine encrypted portable backup and recovery UI and journeys",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Use one backup format with clear contents, date and size; separate secret setup from file selection.",
             "Show restore impact and wrong-secret/corrupt-file feedback before replacement, with accessible retry/cancel.",
@@ -4973,25 +5016,70 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F21.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/UX_F21_BACKUP_DESIGN.md",
+                "docs/evidence/ux-f21/baseline10.json",
+                "docs/evidence/ux-f21/baseline09-metadata-red.txt",
+                "docs/evidence/ux-f21/baseline08-codec/result.json"
+              ]
             },
             {
               "id": "UX-F21.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Use one backup format with clear contents, date and size; separate secret setup from file selection. Show restore impact and wrong-secret/corrupt-file feedback before replacement, with accessible retry/cancel. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "app/src/main/java/com/saldovault/app/IntegrationPages.kt",
+                "docs/evidence/ux-f21/candidate26/result.json",
+                "docs/evidence/ux-f21/c27-en-dark200/result.json",
+                "docs/evidence/ux-f21/candidate68/result.json"
+              ]
             },
             {
               "id": "UX-F21.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
-              "evidence": []
+              "evidence": [
+                "docs/UX_F21_BACKUP_DESIGN.md",
+                "docs/evidence/ux-f21/appearance-summary50.json",
+                "docs/evidence/ux-f21/destination01/wrong/result.json",
+                "docs/evidence/ux-f21/destination01/corrupt/result.json",
+                "docs/evidence/ux-f21/destination01/restore/result.json",
+                "docs/evidence/ux-f21/destination01/wrong-ar200/result.json",
+                "docs/evidence/ux-f21/destination01/corrupt-ar200/result.json",
+                "docs/evidence/ux-f21/destination01/postflight41/result.json",
+                "docs/evidence/ux-f21/saved-c49/result.json",
+                "docs/evidence/ux-f21/saved-c49/restoration.json",
+                "docs/evidence/ux-f21/saved-state-guard49.json",
+                "docs/evidence/ux-f21/reader-normal53/instrumentation.txt",
+                "docs/evidence/ux-f21/reader-normal53/failure.json",
+                "docs/evidence/ux-f21/reader-normal53/guard.json",
+                "docs/evidence/ux-f21/focus-diagnosis54.json",
+                "docs/evidence/ux-f21/reader-normal57/failure.json",
+                "docs/evidence/ux-f21/reader-normal57/guard.json",
+                "docs/evidence/ux-f21/candidate59/result.json",
+                "docs/evidence/ux-f21/reader-normal62/acceptance.json",
+                "docs/evidence/ux-f21/keyboard-controls60.json",
+                "docs/evidence/ux-f21/reader-large63/acceptance.json",
+                "docs/evidence/ux-f21/reader-preflight61/restored-after63.json",
+                "docs/evidence/ux-f21/c65-en-dark-kbd/result.json",
+                "docs/evidence/ux-f21/c66-ar-light-kbd/result.json",
+                "docs/evidence/ux-f21/tab-diagnosis67.json",
+                "docs/evidence/ux-f21/installed-candidate68/result.json",
+                "docs/evidence/ux-f21/c70-en-dark-kbd/result.json",
+                "docs/evidence/ux-f21/c71-ar-light-kbd/result.json",
+                "docs/evidence/ux-f21/visible-focus-controls69.json",
+                "docs/evidence/ux-f21/acceptance89.json"
+              ]
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/UX_F21_BACKUP_DESIGN.md",
+            "docs/evidence/ux-f21/acceptance89.json"
+          ],
+          "note": "Bounded local backup design verified on candidate68:226 fresh JVM tests, lint with no errors and24warnings,12 ordinary-input/profile cases,90 decoded current PNGs,24 dialog targets,8 actual TalkBack modes/454 exact hardware shortcuts,6 native provider/geometry contracts and actual saved-state process replacement. Final exact wallet/financial rows/documents, installed hashes and original OS/service state pass; no app crash or ANR in the captured runtime. Ten selected current originals are reviewed. Fresh-emulator restore/safe-failure proofs retain candidate26 scope. Physical, acoustic, large/concurrent recovery, live Google and complete functional backup gates remain separate.",
+          "scope": "Candidate68 API36 x86 debug local-backup design: eight touch modes, two ordinary keyboard cases, two measured viewports, eight actual TalkBack modes/454 hardware shortcuts, six existing native contracts, actual idle saved-state process restoration and exact wallet/runtime/OS recovery. Fresh-emulator restore and safe failure/retry retain candidate26 scope. Complete functional backup, large/concurrent recovery, physical, acoustic, signing and live Google gates remain separate."
         }
       ],
       "simplify": "Make recovery understandable before a problem occurs.",
@@ -6648,7 +6736,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F27",
           "title": "Make TEST delivery and update guidance clear",
-          "status": "queued",
+          "status": "verified",
           "accept": [
             "Give the user a concise TEST/final label, version, size, checksum and plain-language known limits.",
             "Provide understandable update/recovery instructions and verify the actual download; no marketing claims of perfection.",
@@ -6657,25 +6745,36 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "UX-F27.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Capture the existing primary journey and its empty/error states; identify one concrete hierarchy or interaction problem. Reuse valid historical evidence only with its exact scope.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/ux-f27/baseline.json"
+              ]
             },
             {
               "id": "UX-F27.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Give the user a concise TEST/final label, version, size, checksum and plain-language known limits. Provide understandable update/recovery instructions and verify the actual download; no marketing claims of perfection. Change one surface at a time using existing native components.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/ux-f27/publication.json"
+              ]
             },
             {
               "id": "UX-F27.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Open the actual delivery page, verify labels and keyboard-accessible download links, then compare downloaded bytes and metadata with the qualified APK. Record TEST limitations explicitly.",
-              "evidence": []
+              "evidence": [
+                "docs/evidence/ux-f27/acceptance.json"
+              ]
             }
           ],
-          "evidence": [],
-          "note": "New design scope requested 26 October 2026. Earlier functional passes remain valid only in their recorded scope. This ticket is not yet implemented or visually accepted. For QA/delivery features, improve their user-facing artifacts and existing flows, not a new in-app QA screen."
+          "evidence": [
+            "docs/UX_F27_DELIVERY.md",
+            "docs/DEV24_DOWNLOAD_GUIDE.md",
+            "docs/evidence/ux-f27/acceptance.json"
+          ],
+          "note": "All three design steps verified in the delivery-only scope. Original qualification, tag, APKs and prior release evidence retained. Four downloads match; final keyboard links and actual browser metadata download pass. Two guidance P2s corrected. Original cold-timing/preflight/CRLF/image-representation failures remain documented.",
+          "scope": "Existing published private Development24 TEST page and its exact artifacts: actual authenticated downloads, owner signatures/package/versions, browser links/390px layout and safe update/recovery guidance. Owned signed x86 confirmation/picker cancel and separate cold empty-wallet readback only; no new APK, upgrade, restore, ARM or native whole-screen acceptance."
         }
       ],
       "simplify": "Make installation and release status unambiguous.",

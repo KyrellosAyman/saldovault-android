@@ -120,7 +120,6 @@ class ExternalActivityStateTest {
             runBlocking { repo.setting("language",language);repo.setting("theme",theme) }
             val label=if(language=="ar")"سر الاستعادة · ١٢ حرفاً أو أكثر"else secretLabel
             val navigation=if(language=="ar")"المزيد"else"More"
-            val restore=if(language=="ar")"استعادة نسخة محلية · تستبدل البيانات"else"Restore local copy · replaces records"
             ui.waitUntil(120000){ui.onAllNodesWithText(label).fetchSemanticsNodes().size==1}
             val field=ui.onNodeWithText(label)
             field.performScrollTo().performClick()
@@ -142,7 +141,7 @@ class ExternalActivityStateTest {
                 }
             }
             assertTrue("Navigation is covered by the keyboard in $language/$theme: $nav, top=$top",nav.bottom<=top+1f)
-            val action=ui.onNodeWithText(restore).performScrollTo().assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            val action=ui.onNodeWithTag("backup-local-restore").performScrollTo().assertIsDisplayed().fetchSemanticsNode().boundsInRoot
             assertTrue("Restore action is covered by the keyboard in $language/$theme: $action, top=$top",action.bottom<=top+1f)
             field.performScrollTo().assert(expected).performImeAction()
             waitForIme(false,language,theme)
