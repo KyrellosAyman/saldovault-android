@@ -1,0 +1,997 @@
+{
+  "schemaVersion": 1,
+  "ticket": "UX-F19 / WEALTH-01",
+  "purpose": "Independent read-only design critique before implementation",
+  "newAcceptance": false,
+  "implementationOrTestExecution": false,
+  "sourceBuildDeviceGitMutation": false,
+  "workspace": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation",
+  "headSuppliedByRoot": "84130971e93df4ae22ee1c63c741c267efa8bddc",
+  "inventory": {
+    "path": "D:/_Personal_Apps/SaldoVault/artifacts/f19-inventory01.json",
+    "sha256": "990d6274913c3950307ffd201e281213da49bb65e70927ac3a537e6b8a97c6e5",
+    "freshBindingVerification": "All 31 sourceBindings hashes and all 58 sourceReferences line/anchor pairs match current files. HEAD itself was supplied, not independently resolved through Git."
+  },
+  "scope": {
+    "in": [
+      "Manual dated whole-asset valuation for property, investment, deposit, gold and other assets",
+      "Native currency, optional units and known historical cost basis",
+      "Full disposal to same-currency ordinary asset cash account",
+      "Immutable audit events and latest eligible undo",
+      "Funding admission, history, capture duplication and backup boundaries necessarily affected by introducing managed ASSET accounts"
+    ],
+    "out": [
+      "Partial sales or quantity trading",
+      "Purchasing/funding an asset from cash",
+      "FX sale conversion or rate feeds",
+      "Interest/dividend classification",
+      "Receivable implementation",
+      "Recurring pattern and template implementation",
+      "General event framework, schema migration, dependencies or extra services"
+    ],
+    "initialRecognition": "Create records an already-owned asset, not a purchase. Explain this in the form so a purchase is not recorded as both a cash expense and a fresh asset without review. Historical basis is metadata, never an extra asset balance."
+  },
+  "findings": [
+    {
+      "id": "W01",
+      "priority": "P1",
+      "issue": "Core helper guards alone leave public VaultRepository.post(JournalEntry) able to mutate managed accounts. postInside currently returns on any existing key and otherwise only checks JournalEntry.validate.",
+      "evidence": [
+        "app/src/main/java/com/saldovault/app/data/VaultRepository.kt:131",
+        "app/src/main/java/com/saldovault/app/data/VaultRepository.kt:140",
+        "core/src/main/kotlin/com/saldovault/core/Ledger.kt:19"
+      ],
+      "minimumResolution": "Keep one ManualAssets.validate(VaultState) ownership/sequence validator. Owning commands insert immutable header/event documents before their single optional journal inside ledgerTransaction. For a candidate touching any reserved managed account, valuation equity, or wealth operation key, postInside validates prospective snapshot(entries plus candidate) before insertion. Metadata-only commands call the same validator before commit. Validate once more at the owning command end, including existing-key paths, so an early no-op cannot commit dangling new docs. No public allowManaged flag or permission context. Public generic posting with no newly-owned exact event fails, while the dedicated command satisfies the same invariant."
+    },
+    {
+      "id": "W02",
+      "priority": "P1",
+      "issue": "ADJUSTMENT disposal would miss the existing receipt duplicate matcher. TRANSFER is an existing, semantically sound smaller representation for converting held asset value to cash with an EQUITY residual.",
+      "evidence": [
+        "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt:34",
+        "core/src/main/kotlin/com/saldovault/core/RecordMatcher.kt:12",
+        "app/src/main/java/com/saldovault/app/integration/CaptureService.kt:41",
+        "app/src/main/java/com/saldovault/app/integration/CsvImport.kt:18"
+      ],
+      "minimumResolution": "Use EntryKind.TRANSFER for the dedicated DISPOSE journal. Existing SQL activePayments and RecordMatcher already match its cash leg as possible inbound income, preventing automatic bank salary posting through the existing review path. The immutable DISPOSE event and exact-leg validator distinguish this from ordinary transfers; localized UI labels it disposal. Ledger.transfer remains unavailable to managed accounts; dedicated disposal constructs its owned journal directly. No SQL/RecordMatcher filter change is needed. FinancialReports classifies postings by account type, so residual EQUITY is not income. CardStatements only allocates credits to LIABILITY accounts, while disposal destination is an ordinary ASSET, so disposal cannot become card repayment. Before disposal, prior possible inbound cash receipt conflicts refuse atomically with existing-record/correction guidance. Do not introduce automatic receipt reclassification or a generalized matching framework.",
+      "examinedAlternative": "If a later approved contract requires ADJUSTMENT specifically for disposal, both SQL preselection and the repeated core matcher predicate must narrowly admit typed owned disposals. It is unnecessary under the recommended TRANSFER design."
+    },
+    {
+      "id": "W03",
+      "priority": "P1",
+      "issue": "Undo needs separate effective and recorded timestamps. A reversal at today's timestamp changes historical carrying values instead of correcting the target event.",
+      "evidence": [
+        "app/src/main/java/com/saldovault/app/data/VaultRepository.kt:159",
+        "core/src/main/kotlin/com/saldovault/core/BalanceHistory.kt:17"
+      ],
+      "minimumResolution": "Use existing JournalEntry.reversal at target occurredAt for an explicit correction/undo. Record the undo operation's recordedAt and reason in a new immutable event. Do not rewind the revision counter or delete target docs. The latest active non-VOID event is found by replay, ignoring targets already voided; undo may expose an earlier event as the next latest eligible target. Reject undo of initial recognition in the first version, reversal-of-reversal, a nonlatest active target, or an already voided target with a new key. A genuine later value change uses a new estimate rather than historical undo."
+    },
+    {
+      "id": "W04",
+      "priority": "P2",
+      "issue": "Zero initial value and unchanged estimates are not the only metadata-only cases: disposal of a zero-valued asset for zero proceeds has no valid journal.",
+      "evidence": [
+        "core/src/main/kotlin/com/saldovault/core/Ledger.kt:21"
+      ],
+      "minimumResolution": "Store the actual event with entryId=null whenever every expected leg is zero, including its later undo. For zero carrying and positive proceeds, post cash plus residual equity; for positive carrying and zero proceeds, post asset plus residual equity. Filter zero legs and never manufacture a zero journal or relax JournalEntry.validate."
+    },
+    {
+      "id": "W05",
+      "priority": "P2",
+      "issue": "RestoreValidator is not an existing class at this HEAD; restore validation is inline in restoreJson.",
+      "evidence": [
+        "app/src/main/java/com/saldovault/app/data/VaultRepository.kt:200"
+      ],
+      "minimumResolution": "Call focused ManualAssets.validate(restored) and managed funding-reference checks before dao.clearPostings/clearEntries/clearAccounts/clearDocuments. Reuse that exact domain validator for prospective managed writes; do not extract a generic restore framework as part of WEALTH-01."
+    },
+    {
+      "id": "W06",
+      "priority": "P2",
+      "issue": "A single global filter on userAccounts would hide amounts in existing entry detail, export, reports and history. Generic Accounts detail also exposes payment methods, rename and archive on every ASSET.",
+      "evidence": [
+        "app/src/main/java/com/saldovault/app/Ui.kt:98",
+        "app/src/main/java/com/saldovault/app/Ui.kt:485",
+        "app/src/main/java/com/saldovault/app/AccountDetails.kt:78",
+        "app/src/main/java/com/saldovault/app/ReportsPage.kt:113"
+      ],
+      "minimumResolution": "Keep userAccounts as financial display enumeration. Add a funding selector for ordinary active ASSET/LIABILITY choices; route a managed account row into its manual asset details, or suppress generic mutation/payment-method actions there. At write boundaries reject reserved managed identifiers even when the header is missing; at restore reject missing/forged headers as well."
+    }
+  ],
+  "minimumRepresentation": {
+    "storage": "Two new DocumentRow kinds only: manualAsset immutable header and manualAssetEvent immutable operation. Use current accounts/entries/postings tables and existing ADJUSTMENT for valuation, TRANSFER for disposal, REVERSAL for undo. No mutable current-state cache is necessary for the first version.",
+    "identity": "Reserve managed: as the nonfunding account namespace in one core predicate. Manual asset account is managed:wealth:<UUID>; valuation equity is system:valuation:<CURRENCY>. Header ID manual-asset:<UUID>; event ID manual-asset-event:<UUID>:<positive revision>. Reject ordinary createAccount attempts to reserve these identities. The full validator binds IDs, kinds, UUID, native currency and exact account type, and rejects orphan reserved rows. A future receivable may use the same reserved managed namespace without changing ordinary funding admission.",
+    "headerFields": [
+      "version=1",
+      "asset UUID",
+      "account ID",
+      "kind PROPERTY|INVESTMENT|DEPOSIT|GOLD|OTHER",
+      "name trimmed, 1..80 characters",
+      "currency EGP|EUR|USD",
+      "optional units as canonical positive decimal string and nonblank unit label as a pair",
+      "optional nonnegative knownCostBasisMinor, null means unknown"
+    ],
+    "eventCommonFields": [
+      "version=1",
+      "asset UUID",
+      "revision contiguous from 1 across every operation, including VOID",
+      "key unique across all manual asset events",
+      "operation CREATE|ESTIMATE|DISPOSE|VOID",
+      "occurredAt epoch milliseconds for financial effect",
+      "recordedAt epoch milliseconds for audit",
+      "optional entryId and optional original evidenceId"
+    ],
+    "eventSpecificFields": {
+      "CREATE": "initial nonnegative valueMinor; must be revision 1",
+      "ESTIMATE": "new nonnegative valueMinor and optional bounded note/reason",
+      "DISPOSE": "nonnegative proceedsMinor and same-currency ordinary ASSET cashAccountId; full carrying value derived by replay",
+      "VOID": "targetRevision and required bounded reason; target must be latest eligible active ESTIMATE or DISPOSE, never another VOID"
+    },
+    "doNotStore": [
+      "A second ledger balance or duplicated current value",
+      "Calculated gain, delta or disposal carrying value as an independently authoritative number",
+      "Current revision in both header and events",
+      "Mutable voided/status flags on old events",
+      "FX conversion of historical basis",
+      "Unit price multiplication when value is already whole-asset value"
+    ],
+    "canonicalPayload": "Compare decoded typed request values, including operation, asset, supplied expectedRevision, date, amounts, cash destination, metadata and note/evidence, before replay returns. Generated event/entry IDs and recordedAt are not request inputs. Normalize decimal units once. Reject different payload reuse of a key, including keys of metadata-only events. Bound raw text before BigDecimal parsing, use plain decimal syntax and supported precision/scale; existing FxSnapshot precision 30/scale 20 is a reusable bound."
+  },
+  "minimumFunctions": [
+    "Core Ledger.isManagedAccountId(id) or equivalent single reserved-prefix predicate; ordinary funding predicate retains account type and active/archive checks at relevant callers.",
+    "ManualAssets.readHeader/readEvent(DocumentRow): typed strict decoding with version/identity/type/range validation, no new generalized codec framework.",
+    "ManualAssets.validate(VaultState): replay each asset by contiguous revision, return derived latest revision, active/disposed status, carrying value, last active effective date and eligible undo target. Also verify exact journals and forbid unowned managed legs.",
+    "VaultRepository.createManualAsset(id, metadata, initialValue, occurredAt, key, evidence?) inside ledgerTransaction.",
+    "VaultRepository.estimateManualAsset(assetId, expectedRevision, value, occurredAt, key, note?, evidence?) inside ledgerTransaction.",
+    "VaultRepository.disposeManualAsset(assetId, expectedRevision, cashAccountId, proceeds, occurredAt, key, evidence?) inside ledgerTransaction.",
+    "VaultRepository.voidManualAssetEvent(assetId, expectedRevision, targetRevision, reason, key) inside ledgerTransaction."
+  ],
+  "commandOrder": [
+    "Decode and normalize the request; look up the stable operation key first. Exact persisted-request replay returns its existing result even if expectedRevision is now old. Mismatched replay fails without mutation.",
+    "Load current complete owning state inside ledgerTransaction; validate it; require expectedRevision equals latest persisted revision for a new request. Creation requires no existing header/account and initial revision 1.",
+    "Check new estimate/disposal date is not earlier than the latest active effective date and not a future instant. Same timestamp is allowed because revision resolves ordering. After undo, compare against the restored latest active date; don't compare a corrective VOID's recordedAt as a new valuation date.",
+    "Build the single immutable event and optional exact journal. Insert required new equity/account/header/event documents before journal, all in the same transaction. Confirm no existing identity belongs to another kind/payload; never overwrite old event/header docs with DAO upsert.",
+    "Use prospective-state validation at the shared posting boundary and complete-state validation before transaction commit; existing ledgerTransaction balance-overflow checks still run. Return typed owning state or event identity for UI refresh."
+  ],
+  "accounting": {
+    "initialOrEstimate": "delta = targetValue - currentCarrying (initial current=0). ADJUSTMENT: managed asset +delta; native valuation EQUITY -delta. No INCOME/EXPENSE, no FX snapshot required for native postings.",
+    "disposal": "Let C=current carrying and P=proceeds. TRANSFER: ordinary same-currency ASSET cash +P; managed asset -C; valuation EQUITY +(C-P). Drop zero legs; when C=P=0 no journal. The dedicated DISPOSE event owns conversion semantics and residual gain, not generic Ledger.transfer. Property leaves current wealth once and cash enters once. Do not archive either account as a side effect; disposed status is event-derived and blocks revaluation/disposal until undo.",
+    "gainDisplay": "Known basis B: show P, B, P-B and separately P-C with explicit labels. Unknown basis: show unknown gain, never assume C or zero is basis. Both figures are native currency. The valuation residual is not salary.",
+    "undo": "Opposite exact original journal using original effective timestamp, same evidence link, REVERSAL kind and reversesId of its owned entry. Metadata-only target has no reversal journal. Undo disposal restores carrying, removes proceeds and reopens asset. Archived cash accounts remain archived; existing REVERSAL archive exemption is retained.",
+    "wealthAndHistory": "Existing currentValuation and BalanceHistory already enumerate ASSET/LIABILITY accounts and ledger postings, so add no independent asset metadata total. Native value stays in its currency; existing Valuator missing-rate and exact-rounding behavior remains. FinancialReports sees no valuation income/expense because all counterpart accounts are EQUITY."
+  },
+  "restoreInvariants": [
+    "Validate every manual header/event schema/version, canonical ID, strict numeric/string types, known currency, bounds, milliseconds and optional evidence source reference before replacement.",
+    "Require exactly one ASSET account per header with matching native currency/name, no payment instrument for managed account, and exactly one valid nonarchived EQUITY valuation account per referenced currency. Unknown/orphan managed account or valuation key refuses restore.",
+    "Require every asset begins at CREATE revision1; contiguous unique revisions; globally unique operation keys; no later CREATE; no illegal operations after disposal; no future financial dates; monotonic active valuation/disposal dates with same-time revision ordering.",
+    "Replay VOID targets against the current active stack, prohibit cycles/double void/nonlatest target/initial void, and never infer lifecycle solely from JournalEntry.reversesId.",
+    "For each event recompute exact nonzero journal legs, kind, native currencies, effective date, operation idempotency key, evidence, entryId and reversal target. Null entryId is allowed if and only if the computed effect is all zero. Reject extra/missing/duplicate journals and any journal touching reserved accounts without its matching owning event.",
+    "Require replayed current carrying equals actual ledger managed balance and is nonnegative; disposed asset balance is zero. Preserve existing aggregate Long-range check, originals and evidence.",
+    "Reject managed-account references in instrument, recurring and occurrence funding, savings goal backing, and capture/template payment mappings/reviews. Budget/report historical account scope is a view, not funding, and need not lose managed history.",
+    "Allow historical ordinary archived cash destinations and original reversal archive behavior. Do not demand they are active at restore time, since archive may follow disposal. Validate their ordinary ASSET identity, native currency and exact owned leg.",
+    "Existing exportJson already carries all portable DocumentRows and StateFingerprint already includes their payload/timestamps. Portable backup framing needs feature-specific round-trip proof, no new archive format. Ledger CSV is a ledger export, not full domain recovery metadata."
+  ],
+  "callerReach": {
+    "core": [
+      "Ledger.kt payment, splitPayment, transfer (both sides), installment source, reconcile",
+      "Capture.kt Instrument.supports and FinancialParser possible account filtering",
+      "TransactionCsv.kt parse ordinary account admission",
+      "RecordMatcher.kt existing TRANSFER duplicate behavior is reused unchanged; regression test disposal cash leg"
+    ],
+    "repository": [
+      "VaultRepository.kt createAccount reserved identity admission; saveInstrument; postInside prospective invariant; postPayment; split; reconcile; reverse; renameAccount/archiveAccount; restoreJson",
+      "PersonalLedger.kt correctPayment/correctSplit reject managed originals and destinations before reversing anything"
+    ],
+    "integration": [
+      "Planning.kt create and settle validate funding; actual loan principal remains LIABILITY",
+      "SavingsPlans.kt goal and goal restore validate ordinary ASSET backing; budgets retain valid report scope",
+      "CaptureService.kt confirm and approveTemplate admission; ingest uses core parser and repository guards",
+      "CsvImport.kt preview/commit duplicate selection and write rejection"
+    ],
+    "ui": [
+      "DesignSystem.kt actual MorePage row",
+      "Ui.kt route/title/parent return/editor dispatch/privacy gate/accountOptions; Accounts transfer enablement uses eligible ordinary count",
+      "Editors.kt payment/transfer/recurring/goal/reconcile default account as well as options",
+      "SplitEditor.kt funding default/options",
+      "AccountDetails.kt managed row routes or suppress generic rename/archive/payment instrument actions",
+      "EntryDetails.kt and Editors AuditPage managed entry directs to owning lifecycle instead of generic reverse/correct",
+      "RecordText.kt accountDisplayName and localized typed wealth labels",
+      "Keep BudgetDetails, EntryCard, records filters, ReportsPage export and userAccounts display enumeration intact"
+    ]
+  },
+  "testPlan": {
+    "coreFocused": [
+      "All five funding helper families reject managed ASSET IDs with valid type/currency, transfer rejects either side; ordinary ASSET/LIABILITY behavior remains",
+      "Instrument/financial parser/CSV admission rejects managed account, including absent header",
+      "Existing RecordMatcher TRANSFER behavior includes exact inbound disposal cash leg and ignores ordinary ADJUSTMENT/revaluation, reversed disposal, wrong sign/currency/amount/date; no new matcher implementation required",
+      "Existing FinanceTest exact rounding/missing FX and ReportsTest historical saved-rate cases remain"
+    ],
+    "isolatedRepository": [
+      "Create nonzero and zero initial estimates with units and known/unknown basis; exact wealth amount once and no income/expense",
+      "Up/down/zero/unchanged estimates, same timestamp revision ordering, earlier/future dates refused, negative/malformed/overflow values roll back",
+      "Exact stable-key retries return no new rows across later revisions, changed payload conflict, metadata-only key conflict, concurrent expectedRevision conflict",
+      "Full disposal P>C, P=C, P<C, P=0 with C>0, C=0 with P>0, C=P=0; negative proceeds, liability/managed/archived/wrong-currency destination refused",
+      "Known basis 10000, carrying 14000, proceeds13000 yields basis gain3000 and carrying change-1000 without income; unknown basis stays unknown",
+      "Void latest estimate/disposal including metadata-only; repeated exact-key replay; new-key duplicate void/nonlatest/CREATE/VOID target rejected; restoring disposed asset and archived cash destination case",
+      "Public raw post, generic reverse/correct/reconcile/rename/archive, ordinary reserved-ID account creation, instrument, goal and installment funding cannot bypass ownership; refusal preserves complete fingerprint",
+      "Disposal then bank capture becomes review/link, not auto income; existing inbound cash record blocks disposal until explicitly reviewed; CSV flags typed disposal duplicate",
+      "Native dated BalanceHistory after estimate/disposal/undo and saved historical report rates remain correct",
+      "Export/reopen/fresh-key portable restore preserves every header/event/journal/evidence and current derived state"
+    ],
+    "adversarialRestore": [
+      "Mutate one field/reference/revision/key/date/currency/amount at a time, add orphan managed account or extra journal, remove event or journal, replace expected legs with different balanced legs, corrupt VOID target/order, swap cost unknown to implied zero, add instrument/goal/recurrence managed funding",
+      "Each rejection occurs before replacement and preserves exact destination fingerprint including document timestamps; valid archived historical destination restores"
+    ],
+    "nativeLaterOwnedByRoot": [
+      "Actual More group row/title/back/More focus return and saveable form isolation",
+      "Create/revalue/dispose/undo success and error, save cancellation/busy behavior and no duplicate commit",
+      "English/Arabic RTL, dark/light, large text, IME-visible save/cancel, keyboard/TalkBack focus, native date/currency semantics",
+      "Privacy mode hides values, basis, notes and error details consistently with current shell gate",
+      "Display clear manual estimate versus income and known/unknown basis labels"
+    ],
+    "reuse": [
+      "PersonalFinanceIntegrationTest random encrypted personal-UUID.db setup/cleanup and atomic correction/fresh-key metadata restore patterns",
+      "PersistenceTest random database and encrypted backup fresh-key patterns",
+      "FinanceTest valuationKeepsExactFractionsUntilTheFinalMinorUnit",
+      "ReportsTest updatedWealthRateDoesNotRewriteHistoricalBudget",
+      "F15NativeBaselinePhase exact 09d admission and in-memory ComponentActivity presentation pattern only"
+    ],
+    "baselineRestriction": "Do not run CompactDesignTest or NavigationStatePhase unchanged against preserved 09d. Root owns device/build admission. Require current exact fingerprint and full accounts34/journals2/postings4/documents14 witness before any admitted physical baseline; this reviewer did not query a device, take a real financial snapshot, invoke SDK/build tooling or run tests."
+  },
+  "limits": [
+    "Independent design recommendations, not acceptance or implemented capability",
+    "Approved PDF statements are inherited from the hash-bound inventory extraction; reviewer did not re-extract PDF",
+    "No source/test/config/build/Git/device or Planning mutations; only this external review artifact was written",
+    "No feeds, dependencies, schema migration, event framework, external browsing or other-chat coordination"
+  ],
+  "boundSourceReferences": [
+    {
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "line": 49,
+      "anchor": "fun MenuRow("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "line": 66,
+      "anchor": "fun MorePage("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "line": 83,
+      "anchor": "fun WalletNavigation("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 98,
+      "anchor": "fun VaultState.userAccounts()"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 133,
+      "anchor": "var route by"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 145,
+      "anchor": "val pageTitle="
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 167,
+      "anchor": "\"more\"->MorePage"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 176,
+      "anchor": "\"bills\"->BillsPage"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 177,
+      "anchor": "\"budgets\",\"goals\"->PlansPage"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 190,
+      "anchor": "when(editor)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 213,
+      "anchor": "fun Field("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 240,
+      "anchor": "fun DateField("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 243,
+      "anchor": "fun Choice("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 264,
+      "anchor": "fun Editor("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 277,
+      "anchor": "fun VaultDialog("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "line": 327,
+      "anchor": "fun accountOptions("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 22,
+      "anchor": "suspend fun <T> VaultRepository.ledgerTransaction"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 43,
+      "anchor": "fun currentValuation("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 51,
+      "anchor": "suspend fun setting("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 100,
+      "anchor": "suspend fun createAccount("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 122,
+      "anchor": "suspend fun saveInstrument("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 133,
+      "anchor": "private suspend fun postInside("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 141,
+      "anchor": "suspend fun split("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 148,
+      "anchor": "suspend fun reconcile("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 153,
+      "anchor": "suspend fun reverse("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 165,
+      "anchor": "suspend fun archiveAccount("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 170,
+      "anchor": "suspend fun postPayment("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 196,
+      "anchor": "suspend fun exportJson("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 200,
+      "anchor": "suspend fun restoreJson("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 226,
+      "anchor": "when(row.kind)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+      "line": 16,
+      "anchor": "suspend fun VaultRepository.correctPayment"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+      "line": 37,
+      "anchor": "suspend fun VaultRepository.correctSplit"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt",
+      "line": 21,
+      "anchor": "data class DocumentRow"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt",
+      "line": 29,
+      "anchor": "fun observeDocuments"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt",
+      "line": 45,
+      "anchor": "suspend fun document(row:"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt",
+      "line": 68,
+      "anchor": "\"saldovault.db\""
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+      "line": 15,
+      "anchor": "class PlanningService"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+      "line": 16,
+      "anchor": "suspend fun create("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+      "line": 37,
+      "anchor": "suspend fun settle("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+      "line": 63,
+      "anchor": "suspend fun voidPayment("
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+      "line": 37,
+      "anchor": "suspend fun goal("
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+      "line": 7,
+      "anchor": "enum class AccountType"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+      "line": 10,
+      "anchor": "enum class EntryKind"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+      "line": 16,
+      "anchor": "fun validate("
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+      "line": 44,
+      "anchor": "fun splitPayment("
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+      "line": 50,
+      "anchor": "fun reconcile("
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+      "line": 70,
+      "anchor": "fun transfer("
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Reports.kt",
+      "line": 10,
+      "anchor": "fun matchingEntries("
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Reports.kt",
+      "line": 19,
+      "anchor": "fun total("
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/F15NativeBaselinePhase.kt",
+      "line": 59,
+      "anchor": "private val original09d"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/F15NativeBaselinePhase.kt",
+      "line": 67,
+      "anchor": "private fun rawWallet"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/F15NativeBaselinePhase.kt",
+      "line": 192,
+      "anchor": "private fun assertWalletUnchanged"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/F15NativeBaselinePhase.kt",
+      "line": 199,
+      "anchor": "@Test fun missingFresh"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/CompactDesignTest.kt",
+      "line": 20,
+      "anchor": "@Before fun prepare()"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/NavigationStatePhase.kt",
+      "line": 23,
+      "anchor": "@Before fun prepare()"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt",
+      "line": 26,
+      "anchor": "private val name="
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt",
+      "line": 29,
+      "anchor": "@Before fun setup()"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/PersonalFinanceIntegrationTest.kt",
+      "line": 35,
+      "anchor": "@After fun cleanup()"
+    }
+  ],
+  "inheritedCallerInventory": {
+    "accountEnumerationOrEligibility": [
+      {
+        "path": "app/src/main/java/com/saldovault/app/BudgetDetails.kt",
+        "line": 56,
+        "text": "val tag=\"budget-entry:${entry.id}\";val accounts=s.userAccounts().associateBy {it.id}"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+        "line": 27,
+        "text": "val oldAccount=s.accounts.first { row->old.postings.any { it.accountId==row.id }&&row.type in listOf(\"ASSET\",\"LIABILITY\") }"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+        "line": 46,
+        "text": "val oldAccount=s.accounts.first { row->old.postings.any { it.accountId==row.id }&&row.type in listOf(\"ASSET\",\"LIABILITY\") }"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+        "line": 43,
+        "text": "fun currentValuation(target:Currency)=Valuator.total(accounts.filter { it.type in listOf(\"ASSET\",\"LIABILITY\") }.map { Money(balance(it.id),Currency.valueOf(it.currency)) },target,latestFx())"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+        "line": 162,
+        "text": "val a=dao.accounts().first { it.id==id };require(a.type in listOf(\"ASSET\",\"LIABILITY\"))"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+        "line": 166,
+        "text": "val a=dao.accounts().first { it.id==id };require(a.type in listOf(\"ASSET\",\"LIABILITY\"))"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 51,
+        "text": "val originalAccount=original?.postings?.firstOrNull { p->s.userAccounts().any { it.id==p.accountId } }"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 53,
+        "text": "var account by rememberSaveable { mutableStateOf(originalAccount?.accountId?:s.userAccounts().firstOrNull()?.id?:\"\") }"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 76,
+        "text": "Choice(tr(\"Account\",\"الحساب\"),account,accountOptions(s)){account=it;saveError=null}"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 89,
+        "text": "var source by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:\"\") };var destination by rememberSaveable { mutableStateOf(s.userAccounts().getOrNull(1)?.id?:\"\") };var debit by rememberSaveable { mutableStateOf(\"\") };var credit by rememberSaveable { mutableStateOf(\"\") };var fees by rememberSaveable { mutableStateOf(\"0\") }"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 93,
+        "text": "Choice(tr(\"From\",\"من\"),source,accountOptions(s)){source=it};Choice(tr(\"To\",\"إلى\"),destination,accountOptions(s)){destination=it};Field(tr(\"Total debited\",\"إجمالي الخصم\")+\" · \"+a?.currency,debit,{debit=it},numeric=true);if(a?.currency!=b?.currency)Field(tr(\"Received\",\"المبلغ المستلم\")+\" · \"+b?.currency,credit,{credit=it},numeric=true);Field(tr(\"Fee\",\"الرسوم\")+\" · \"+a?.currency,fees,{fees=it},numeric=true);Caption(tr(\"Fee is included in the total.\",\"الرسوم ضمن إجمالي الخصم.\"))"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 150,
+        "text": "Choice(tr(\"Account\",\"الحساب\"),account,accountOptions(s)){account=it;saveError=null}"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 201,
+        "text": "var name by rememberSaveable { mutableStateOf(\"\") };var account by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:\"\") };var category by rememberSaveable { mutableStateOf(\"housing\") };var amount by rememberSaveable { mutableStateOf(\"\") };var every by rememberSaveable { mutableStateOf(\"1\") };var unit by rememberSaveable { mutableStateOf(\"MONTHS\") };var date by rememberSaveable { mutableStateOf(LocalDate.now(s.homeZone()).toString()) };var time by rememberSaveable { mutableStateOf(\"09:00\") };var lead by rememberSaveable { mutableStateOf(\"7\") };var nth by rememberSaveable { mutableStateOf(\"-1\") };var weekday by rememberSaveable { mutableStateOf(\"5\") };var loan by rememberSaveable { mutableStateOf(\"\") }"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 214,
+        "text": "Field(tr(\"Name\",\"الاسم\"),name,{name=it;saveError=null});Choice(tr(\"Source account\",\"حساب الخصم\"),account,accountOptions(s)){account=it;saveError=null};Choice(tr(\"Category\",\"الفئة\"),category,categoryOptions(s)){category=it;saveError=null};Field(tr(\"Amount · account currency\",\"المبلغ · بعملة الحساب\"),amount,{amount=it;saveError=null},numeric=true);Field(tr(\"Every\",\"كل\"),every,{every=it;saveError=null},numeric=true);Choice(tr(\"Period\",\"الفترة\"),unit,listOf(\"DAYS\" to tr(\"Days\",\"أيام\"),\"WEEKS\" to tr(\"Weeks\",\"أسابيع\"),\"MONTHS\" to tr(\"Months\",\"أشهر\"),\"YEARS\" to tr(\"Years\",\"سنوات\"),\"MONTH_WEEKDAY\" to tr(\"Weekday each month\",\"يوم محدد كل شهر\"))){unit=it;saveError=null};if(unit==\"MONTH_WEEKDAY\"){Choice(tr(\"Occurrence\",\"ترتيب اليوم\"),nth,listOf(\"1\" to \"1\",\"2\" to \"2\",\"3\" to \"3\",\"4\" to \"4\",\"-1\" to tr(\"Last\",\"الأخير\"))){nth=it;saveError=null};Choice(tr(\"Weekday\",\"اليوم\"),weekday,(1..7).map { it.toString() to DayOfWeek.of(it).getDisplayName(TextStyle.FULL,weekdayLocale) }){weekday=it;saveError=null}};Choice(tr(\"Principal reduces debt · optional\",\"الأصل يقلل ديناً · اختياري\"),loan,listOf(\"\" to tr(\"Record as expense\",\"تسجيل كمصروف\"))+s.userAccounts().filter { it.type==\"LIABILITY\"&&it.id!=account&&it.currency==s.accounts.firstOrNull { a->a.id==account }?.currency }.map { it.id to it.name }){loan=it;saveError=null};DateField(tr(\"First date · YYYY-MM-DD\",\"أول تاريخ · سنة-شهر-يوم\"),date,{date=it;saveError=null});Field(tr(\"Time · HH:mm · \",\"الوقت · ساعة:دقيقة · \")+timeZoneLabel(s.homeZone(),LocalArabic.current),time,{time=it;saveError=null});Field(tr(\"Warn before · days\",\"التنبيه قبل · أيام\"),lead,{lead=it;saveError=null},numeric=true)"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 297,
+        "text": "var account by rememberSaveable { mutableStateOf(original?.optional(\"account\")?:if(kind==\"goals\")s.accounts.firstOrNull { it.type==\"ASSET\"&&!it.archived }?.id?:\"\"else\"\") }"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 308,
+        "text": "if(kind==\"budgets\") { if(original==null){Choice(tr(\"Currency\",\"العملة\"),cur,Currency.entries.map { it.name to it.name }){cur=it;saveError=null};Choice(tr(\"Account scope\",\"نطاق الحساب\"),account,listOf(\"\" to tr(\"All accounts\",\"كل الحسابات\"))+accountOptions(s)){account=it;saveError=null};Choice(tr(\"Category scope\",\"نطاق الفئة\"),category,listOf(\"\" to tr(\"All categories\",\"كل الفئات\"))+categoryOptions(s)){category=it;saveError=null};}else{Caption(tr(\"Fixed currency and scope: \",\"العملة والنطاق الثابتان: \")+cur+\" · \"+(s.accounts.firstOrNull { it.id==account }?.name?:tr(\"All accounts\",\"كل الحسابات\"))+\" · \"+(s.categoryRows().firstOrNull { it.id==category }?.let { categoryName(it,LocalArabic.current) }?:tr(\"All categories\",\"كل الفئات\")))};Choice(tr(\"Rollover\",\"الترحيل\"),rollover,listOf(\"RESET\" to tr(\"Reset monthly\",\"تجديد شهري\"),\"UNUSED\" to tr(\"Carry unused funds\",\"ترحيل المتبقي فقط\"))){rollover=it;saveError=null};Choice(tr(\"Apply target from\",\"تطبيق الهدف من\"),effective,(0L..1L).map { YearMonth.now(s.homeZone()).plusMonths(it).toString().let { m->m to m } }){effective=it;saveError=null};Caption(tr(\"Unused funds may carry forward; overspending does not become next month’s debt. Currency and scope stay fixed. Earlier months keep their dated targets.\",\"يمكن ترحيل المتبقي؛ التجاوز لا يصبح ديناً للشهر التالي. العملة والنطاق ثابتان. تحتفظ الأشهر السابقة بأهدافها المؤرخة.\")) }"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 309,
+        "text": "else Choice(tr(\"Savings account\",\"حساب الادخار\"),account,s.accounts.filter { it.type==\"ASSET\"&&!it.archived }.map { it.id to (it.name+\" · \"+it.currency) }){account=it;saveError=null}"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 318,
+        "text": "var account by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:\"\") };var actual by rememberSaveable { mutableStateOf(\"\") };var reason by rememberSaveable { mutableStateOf(\"\") }"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 322,
+        "text": "Choice(tr(\"Account\",\"الحساب\"),account,accountOptions(s)){account=it;saveError=null};Caption(tr(\"Recorded balance: \",\"الرصيد المسجل: \")+money(s.balance(account),Currency.valueOf(s.accounts.firstOrNull { it.id==account }?.currency?:\"EGP\")));Field(tr(\"Actual signed balance · negative if owed\",\"الرصيد الفعلي · سالب للدين\"),actual,{actual=it;saveError=null},numeric=true,leftToRight=true);Field(tr(\"Statement reference / reason\",\"مرجع الكشف / السبب\"),reason,{reason=it;saveError=null});Caption(tr(\"A visible adjustment balances the difference. It does not create income or spending.\",\"يُسجل فرق ظاهر للمطابقة ولا ينشئ دخلاً أو مصروفاً.\"))"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/EntryDetails.kt",
+        "line": 47,
+        "text": "val accounts=s.userAccounts().map { it.id }.toSet()"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+        "line": 18,
+        "text": "val a=repo.dao.accounts().first { it.id==account };require(a.type in listOf(\"ASSET\",\"LIABILITY\"))"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+        "line": 14,
+        "text": "if(account!=null)require(s.accounts.any { it.id==account&&it.type in listOf(\"ASSET\",\"LIABILITY\")&&!it.archived })"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+        "line": 41,
+        "text": "val s=repo.snapshot();require(s.accounts.any { it.id==account&&it.type==\"ASSET\"&&!it.archived&&it.currency==target.currency.name })"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/RecordText.kt",
+        "line": 51,
+        "text": "val accounts=state.userAccounts().map { it.id }.toSet()"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/ReportsPage.kt",
+        "line": 47,
+        "text": "val activeFilters=listOfNotNull(s.userAccounts().firstOrNull { it.id==account }?.let { it.name+\" · \"+it.currency },s.categoryRows().firstOrNull { it.id==category }?.let { categoryName(it,ar) },tag.takeIf { it.isNotBlank() })"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/ReportsPage.kt",
+        "line": 52,
+        "text": "Choice(tr(\"Account\",\"الحساب\"),account,listOf(\"\" to tr(\"All accounts\",\"كل الحسابات\"))+s.userAccounts().map { it.id to (it.name+\" · \"+it.currency) }){account=it}"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/ReportsPage.kt",
+        "line": 113,
+        "text": "selected.forEach { e->lines+=\"\\u2066${e.occurredAt.atZone(s.homeZone()).toLocalDate()}\\u2069 · \"+entryDisplayNote(e,ar);e.postings.filter { p->s.userAccounts().any { it.id==p.accountId } }.forEach { p->lines+=(s.accounts.first { it.id==p.accountId }.name+\": \"+money(p.signedMinor,p.currency)) } }"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/SplitEditor.kt",
+        "line": 23,
+        "text": "var account by rememberSaveable { mutableStateOf(original?.postings?.firstOrNull { p->s.userAccounts().any { it.id==p.accountId } }?.accountId?:s.userAccounts().firstOrNull()?.id?:\"\") }"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/SplitEditor.kt",
+        "line": 40,
+        "text": "Choice(tr(\"Paid from\",\"تم الدفع من\"),account,accountOptions(s)){account=it;saveError=null}"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+        "line": 98,
+        "text": "internal fun VaultState.userAccounts()=accounts.filter { it.type in listOf(\"ASSET\",\"LIABILITY\") }"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+        "line": 165,
+        "text": "if(state.userAccounts().isEmpty()&&route in listOf(\"home\",\"accounts\")){Title(tr(\"Your money, in balance.\",\"أموالك، في توازن.\"));Text(tr(\"Create your first account. Your records stay on this device.\",\"أنشئ حسابك الأول. بياناتك تبقى على هذا الجهاز.\"));Button(onClick={editor=\"account\"}){Text(tr(\"Create account\",\"إنشاء حساب\"))}}"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+        "line": 327,
+        "text": "internal fun accountOptions(s:VaultState)=s.userAccounts().filter { !it.archived }.map { it.id to \"${it.name} · ${it.currency}\" }"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+        "line": 342,
+        "text": "s.userAccounts().forEach { a ->SurfaceCard(Modifier.heightIn(min=48.dp).clickable(role=Role.Button){onAccount(a.id)}) {"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+        "line": 355,
+        "text": "OutlinedButton(onClick=onTransfer,enabled=s.userAccounts().size>=2,colors=readableOutlinedButtonColors()){Text(tr(\"Transfer between accounts\",\"تحويل بين الحسابات\"))}"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+        "line": 356,
+        "text": "if(s.userAccounts().size<2)Caption(tr(\"Transfers need at least two accounts.\",\"يتطلب التحويل حسابين على الأقل.\"))"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+        "line": 425,
+        "text": "Choice(tr(\"Account\",\"الحساب\"),account,listOf(\"\" to tr(\"All accounts\",\"كل الحسابات\"))+s.userAccounts().map { it.id to (it.name+\" · \"+it.currency) }){account=it}"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+        "line": 434,
+        "text": "val active=listOfNotNull(s.userAccounts().firstOrNull { it.id==account }?.let { it.name+\" · \"+it.currency },tag.takeIf { it.isNotBlank() }?.let { if(LocalAmountsHidden.current)tr(\"Tag filter applied\",\"فلتر وسم مطبق\")else \"#$it\" },search.takeIf { it.isNotBlank() }?.let { if(LocalAmountsHidden.current)tr(\"Search filter applied\",\"فلتر بحث مطبق\")else it })"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+        "line": 485,
+        "text": "val ids=s.userAccounts().map { it.id }.toSet()"
+      }
+    ],
+    "splitPostingAndCorrection": [
+      {
+        "path": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+        "line": 148,
+        "text": "model.repo.saveInstrument(key,Instrument(accountId,PaymentMethod.valueOf(method),if(method==\"CASH\")null else suffix,aliases.split(',', '،')))"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/CategoryStudio.kt",
+        "line": 110,
+        "text": "model.repo.saveCategory(Category(categoryKey,english.trim(),arabic.trim().ifBlank { english.trim() },icon,color,aliases.split(',', '،').map { it.trim() }.filter { it.isNotBlank() }.distinct(),parent.ifBlank { null },notes.trim(),old?.archivedAt,old?.revision?:1),pendingAsset?.takeIf { it.id==icon })"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+        "line": 37,
+        "text": "suspend fun VaultRepository.correctSplit(original:String,account:String,parts:List<Pair<String,Long>>,note:String,at:Instant,reason:String,key:String,tags:List<String>)=ledgerTransaction {"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+        "line": 49,
+        "text": "val replacement=Ledger.splitPayment(java.util.UUID.randomUUID().toString(),\"correction:$key\",a,categories,at,note,quote).copy(evidenceId=old.evidenceId)"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+        "line": 146,
+        "text": "postInside(Ledger.splitPayment(UUID.randomUUID().toString(),key,account,categories,at,note,fx?.id))"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 70,
+        "text": "val parsedTags=EntryTags.validate(tags.split(',', '،').map { it.trim() }.filter(String::isNotBlank))"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/EntryDetails.kt",
+        "line": 72,
+        "text": "OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={model.execute { model.repo.setEntryTags(id,tags.split(',', '،').map(String::trim).filter(String::isNotBlank)) }}){Text(tr(\"Save tags\",\"حفظ الوسوم\"))}"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/SplitEditor.kt",
+        "line": 36,
+        "text": "val validTags=EntryTags.validate(tags.split(',', '،').map(String::trim).filter(String::isNotBlank))"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/SplitEditor.kt",
+        "line": 37,
+        "text": "if(original!=null)model.repo.correctSplit(original.id,account,amounts,note,at,reason,operationKey,validTags)"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/SplitEditor.kt",
+        "line": 38,
+        "text": "else model.repo.db.withTransaction { model.repo.split(account,amounts,note,at,operationKey);model.repo.setEntryTags(requireNotNull(model.repo.dao.entryByKey(operationKey)).id,validTags) }"
+      },
+      {
+        "path": "core/src/main/kotlin/com/saldovault/core/Capture.kt",
+        "line": 13,
+        "text": "private fun searchForm(s:String)=normalize(s).split(' ').joinToString(\" \") { token->"
+      },
+      {
+        "path": "core/src/main/kotlin/com/saldovault/core/Capture.kt",
+        "line": 69,
+        "text": "val parts=Regex(\"(?i)(?<=;)|(?<=؛)|(?<=\\\\n)|(?=\\\\b(?:I paid|I spent|I received)\\\\b)|(?=(?:ودفعت|واستلمت))\").split(normalized).filter { it.isNotBlank() }"
+      },
+      {
+        "path": "core/src/main/kotlin/com/saldovault/core/CaptureDates.kt",
+        "line": 11,
+        "text": "val date=runCatching { val n=m.value.split('-','/').map(String::toInt);if(n[0]>31)LocalDate.of(n[0],n[1],n[2])else LocalDate.of(n[2],n[1],n[0]) }.getOrNull()"
+      },
+      {
+        "path": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+        "line": 44,
+        "text": "fun splitPayment(id:String,key:String,account:Account,parts:List<Pair<Account,Money>>,at:Instant,note:String, snapshotId:String?=null):JournalEntry {"
+      },
+      {
+        "path": "core/src/main/kotlin/com/saldovault/core/TranscriptJoiner.kt",
+        "line": 8,
+        "text": "val left=previous.trim().split(Regex(\"\\\\s+\"));val right=next.trim().split(Regex(\"\\\\s+\"))"
+      }
+    ],
+    "linkedLifecycle": [
+      {
+        "path": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+        "line": 120,
+        "text": "TextButton(onClick={model.execute(onSuccess=close) { model.repo.archiveAccount(id,!a.archived) }}){Text(if(a.archived)tr(\"Restore account\",\"استعادة الحساب\")else tr(\"Archive account\",\"أرشفة الحساب\"))}"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+        "line": 148,
+        "text": "model.repo.saveInstrument(key,Instrument(accountId,PaymentMethod.valueOf(method),if(method==\"CASH\")null else suffix,aliases.split(',', '،')))"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+        "line": 16,
+        "text": "suspend fun VaultRepository.correctPayment(original:String,account:String,category:String,amount:Long,kind:EntryKind,note:String,at:Instant,reason:String,key:String,tags:List<String>)=ledgerTransaction {"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+        "line": 23,
+        "text": "reverse(original,reason)"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/PersonalLedger.kt",
+        "line": 50,
+        "text": "reverse(original,reason);post(replacement);setEntryTags(replacement.id,tags)"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+        "line": 116,
+        "text": "if(method!=null)saveInstrument(\"instrument:$id\",Instrument(id,method,cleanSuffix))"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+        "line": 122,
+        "text": "suspend fun saveInstrument(id:String,instrument:Instrument)=db.withTransaction {"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+        "line": 148,
+        "text": "suspend fun reconcile(accountId:String,actual:Long,reason:String)=ledgerTransaction {"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+        "line": 151,
+        "text": "Ledger.reconcile(UUID.randomUUID().toString(),UUID.randomUUID().toString(),a,equity,s.balance(accountId),Money(actual,a.currency),Instant.now(),reason)?.let { postInside(it) }"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+        "line": 153,
+        "text": "suspend fun reverse(entryId:String,reason:String)=ledgerTransaction {"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+        "line": 165,
+        "text": "suspend fun archiveAccount(id:String,archived:Boolean)=db.withTransaction {"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+        "line": 170,
+        "text": "suspend fun postPayment(accountId:String,categoryId:String,amount:Long,kind:EntryKind,note:String,at:Instant,key:String=UUID.randomUUID().toString(),evidence:String?=null,tags:List<String> = emptyList()) =ledgerTransaction {"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 72,
+        "text": "if(original==null)model.repo.postPayment(account,category,value.minor,EntryKind.valueOf(kind),text,at,key=entryKey,tags=parsedTags)"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 73,
+        "text": "else model.repo.correctPayment(original.id,account,category,value.minor,EntryKind.valueOf(kind),text,at,reason,entryKey,parsedTags)"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 320,
+        "text": "Editor(tr(\"Reconcile a statement\",\"مطابقة كشف حساب\"),closeEditor,{saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=operationFailureMessage(it.message,arabic)}) { val a=s.accounts.first { it.id==account };model.repo.reconcile(account,Money.parse(actual,Currency.valueOf(a.currency)).minor,reason) }}) {"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 329,
+        "text": "selected?.let { e->Editor(tr(\"Reverse this record?\",\"عكس هذا القيد؟\"),{selected=null},{model.execute { model.repo.reverse(e.id,reason) };selected=null}){Text(auditPostingSummary(s,e,LocalArabic.current),style=MaterialTheme.typography.titleSmall);Text(entryDisplayNote(e,LocalArabic.current));Caption(displayDateTime(e.occurredAt,s.homeZone(),LocalArabic.current));Field(tr(\"Correction reason\",\"سبب التصحيح\"),reason,{reason=it})} }"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/EntryDetails.kt",
+        "line": 99,
+        "text": "require(reason.isNotBlank()&&reason.length<=500){\"Enter a correction reason, up to 500 characters.\"};model.repo.reverse(id,reason)"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+        "line": 56,
+        "text": "repo.postPayment(automatic.accountId!!,automatic.categoryId!!,automatic.amount!!.minor,automatic.kind!!,automatic.text,eventAt,key,evidenceId)"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+        "line": 78,
+        "text": "repo.postPayment(account,category,amount.minor,kind,j.getString(\"text\"),at,candidateId,j.getString(\"evidence\"))"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/integration/CsvImport.kt",
+        "line": 22,
+        "text": "repo.postPayment(row.accountId,row.categoryId?:\"income\",row.amount.minor,row.kind,row.note,at,row.key)"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+        "line": 151,
+        "text": "suspend fun reconcile(context:Context,repo:VaultRepository)=changes.withLock {"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/VaultApp.kt",
+        "line": 34,
+        "text": "runCatching { BackupSchedule.reconcile(this@VaultApp,repository) }.onFailure {"
+      },
+      {
+        "path": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+        "line": 50,
+        "text": "fun reconcile(id:String,key:String,account:Account,equity:Account,recorded:Long,actual:Money,at:Instant,note:String):JournalEntry? {"
+      }
+    ],
+    "scheduleCreation": [
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 183,
+        "text": "LaunchedEffect(Unit){model.execute { PlanningService(model.repo).sync(Instant.now()) }}"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 187,
+        "text": "correction?.let { (occurrence,payment)->Editor(tr(\"Correct actual payment\",\"تصحيح السداد الفعلي\"),{correction=null},{model.execute(onSuccess={correction=null}){PlanningService(model.repo).voidPayment(occurrence,payment,correctionReason)}}){Field(tr(\"Correction reason\",\"سبب التصحيح\"),correctionReason,{correctionReason=it});Caption(tr(\"The allocation is reversed and the installment reopens. A matched bank payment stays in the ledger. Original details remain visible.\",\"يُعكس التخصيص ويُفتح القسط مجدداً. تظل المعاملة البنكية المطابقة في السجل وتظل التفاصيل الأصلية ظاهرة.\"))} }"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 212,
+        "text": "PlanningService(model.repo).create(name,account,category,money.minor,r,reminder,loanAccount=loan.ifBlank { null })"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+        "line": 226,
+        "text": "PlanningService(model.repo).settle(id,paymentId,Money.parse(principal,currency).minor,Money.parse(interest,currency).minor,Money.parse(fees,currency).minor,requireNotNull(at),existing.ifBlank { null },separate)"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+        "line": 15,
+        "text": "class PlanningService(private val repo:VaultRepository) {"
+      },
+      {
+        "path": "app/src/main/java/com/saldovault/app/integration/VaultJobs.kt",
+        "line": 50,
+        "text": "val repo=(applicationContext as VaultApp).repository;val now=Instant.now();PlanningService(repo).sync(now);val s=repo.snapshot()"
+      }
+    ]
+  },
+  "additionalReadBindings": [
+    {
+      "path": "app/src/main/java/com/saldovault/app/AccountDetails.kt",
+      "sha256": "5dd0c49bcc7b7b63bac79c2deb52a38851e4ee21040b55e3197cc307c49ba469"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CaptureService.kt",
+      "sha256": "137bc0b45348c7e1bc8c718ba394ce4123c700883443cd9a7c9e915335957462"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CsvImport.kt",
+      "sha256": "26c58832bfb92a3840e63164212432ef22cb2776824da65c87ae31529c5f78c9"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/RecordText.kt",
+      "sha256": "6d25cbf24efcc6070448c4678f143f27ced026922e953e13b2550294a36309d4"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt",
+      "sha256": "959f6fab0f7742e2ae0501507090387b7194f81358db522d565e440dd29818c5"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/RecordMatcher.kt",
+      "sha256": "ec5475e90d51dcf492f12aea5843ce8f43b2d8b541701d96000f4984c7dc2933"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/SmsTemplate.kt",
+      "sha256": "268c85f8c90bb94cbb0923165dff4e0de5fc8088ea8229a1aa74fcfbf7d3aeff"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/CardStatements.kt",
+      "sha256": "3c43f5b0b7ef7768d751c16b98ca802823a7a1c278f86a840853034bec046850"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/RecordsSelection.kt",
+      "sha256": "ecbb99defc1f01f780c9ef907a6a6437934424885e841ee51bdd591644fb2b53"
+    }
+  ],
+  "designAdjustment": "After checking every production TRANSFER-kind consumer, recommend disposal TRANSFER rather than the root initial ADJUSTMENT proposal. This reduces change reach and uses supported matching behavior without conflating salary. Revaluation remains ADJUSTMENT against distinct valuation EQUITY."
+}
