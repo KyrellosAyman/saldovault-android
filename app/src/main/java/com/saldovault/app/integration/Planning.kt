@@ -118,7 +118,8 @@ class PlanningService(private val repo:VaultRepository) {
         require(j.getJSONArray("allocations").objects().none { it.getString("id")==paymentId&&it.optBoolean("voided",false) }){"A voided payment identity cannot be reused"}
         val previous=PlanCodec.installment(id,j);val allocation=Allocation(paymentId,principal,interest,fees);val next=previous.allocate(allocation)
         if(next==previous)return@ledgerTransaction
-        require(repo.dao.countKey("$id:$paymentId:settlement")==0) { "Payment identity conflicts with an existing settlement" }
+        val settlementKey="$id:$paymentId:settlement";val reclassificationKey="reclassify:$id:$paymentId"
+        require(repo.dao.countKey(settlementKey)==0&&repo.dao.countKey(reclassificationKey)==0) { "Payment identity conflicts with an existing settlement" }
         val account=j.getString("account");val name=j.getString("name")
         val amount=Money(allocation.total(),Currency.valueOf(j.getString("currency")))
         val s=repo.snapshot();val from=s.accounts.first { it.id==account }.domain()
@@ -128,14 +129,14 @@ class PlanningService(private val repo:VaultRepository) {
             require(e!=null&&e.kind==EntryKind.EXPENSE){"Choose an unreversed expense with this exact payment amount and date"}
             require(e.postings.filter { it.accountId!=account }.all { p->s.accounts.first { it.id==p.accountId }.type=="EXPENSE" })
             require(s.docs("occurrence").none { other->JSONObject(other.payload).getJSONArray("allocations").objects().any { !it.optBoolean("voided",false)&&it.optional("matchedEntry")==selected } }){"This bank record is already matched to an installment"}
-            repo.post(e.reversal("reclassify:$id:$paymentId",e.occurredAt).copy(note="Matched to actual installment · $name"))
+            repo.post(e.reversal(reclassificationKey,e.occurredAt).copy(note="Matched to actual installment · $name"))
             e
         }
         require(matches.isEmpty()||original!=null||separatePayment){"A similar payment exists. Match it or confirm a separate payment."}
         val principalAccount=s.accounts.first { it.id==(j.optional("loanAccount")?:"${j.getString("category")}:${from.currency}") }.domain()
         val chargesAccount=s.accounts.first { it.id=="interest:${from.currency}" }.domain()
         val fx=original?.fxSnapshotId?:s.fxAt(paidAt)?.id
-        repo.post(Ledger.installment(UUID.randomUUID().toString(),"$id:$paymentId:settlement",from,principalAccount,chargesAccount,principal,Math.addExact(interest,fees),paidAt,name,fx,original?.evidenceId))
+        repo.post(Ledger.installment(UUID.randomUUID().toString(),settlementKey,from,principalAccount,chargesAccount,principal,Math.addExact(interest,fees),paidAt,name,fx,original?.evidenceId))
         j.getJSONArray("allocations").put(JSONObject().put("id",paymentId).put("principal",principal).put("interest",interest).put("fees",fees).put("paidAt",paidAt.toEpochMilli()).put("matchedEntry",original?.id))
         repo.dao.document(row.copy(payload=j.toString(),updatedAt=System.currentTimeMillis()))
     }
@@ -147,6 +148,7 @@ class PlanningService(private val repo:VaultRepository) {
         val s=repo.snapshot();val key="$id:$paymentId:settlement"
         val original=s.entries.singleOrNull { it.idempotencyKey==key }
         require(original!=null&&original.kind==EntryKind.INSTALLMENT){"Original installment journal is missing"}
+        require(s.entries.none { it.reversesId==original.id }){"The selected record changed. Review it again."}
         require(s.docs("occurrence").sumOf { other->JSONObject(other.payload).getJSONArray("allocations").objects().count { "${other.id}:${it.getString("id")}:settlement"==key } }==1){"Payment identity conflicts with another allocation"}
         val accounts=s.accounts.associate { it.id to it.domain().copy(archived=false) }
         val from=accounts.getValue(j.getString("account"));require(j.getString("currency")==from.currency.name)
@@ -156,11 +158,28 @@ class PlanningService(private val repo:VaultRepository) {
             Math.addExact(allocation.getLong("interest"),allocation.getLong("fees")),original.occurredAt,original.note,original.fxSnapshotId,original.evidenceId)
         val order=compareBy<Posting>({it.accountId},{it.signedMinor},{it.currency.name},{it.categoryId})
         require(original.postings.sortedWith(order)==expected.postings.sortedWith(order)){"Payment allocation does not match its original journal"}
-        repo.post(original.reversal("void-allocation:${original.id}",original.occurredAt).copy(note="Payment correction: $reason"))
-        allocation.optional("matchedEntry")?.let { entryId->
-            val matched=s.entries.first { it.id==entryId }
-            repo.post(matched.copy(id=UUID.randomUUID().toString(),idempotencyKey="restored-match:$id:$paymentId",note=matched.note+" · installment match undone"))
+        val reversalKey="void-allocation:${original.id}";val restoredKey="restored-match:$id:$paymentId"
+        require(repo.dao.countKey(reversalKey)==0&&repo.dao.countKey(restoredKey)==0){"The selected record changed. Review it again."}
+        val reclassification=s.entries.singleOrNull { it.idempotencyKey=="reclassify:$id:$paymentId" }
+        val matchedId=allocation.optional("matchedEntry")
+        require((matchedId==null)==(reclassification==null)){"The selected record changed. Review it again."}
+        val matched=matchedId?.let { entryId->
+            val bank=requireNotNull(s.entries.singleOrNull { it.id==entryId }){"Original payment journals are missing"}
+            val amount=Money(Allocation(paymentId,allocation.getLong("principal"),allocation.getLong("interest"),allocation.getLong("fees")).total(),from.currency)
+            require(bank.kind==EntryKind.EXPENSE&&RecordMatcher.possible(listOf(bank),from.id,amount,EntryKind.EXPENSE,original.occurredAt).singleOrNull()==bank){"The selected record changed. Review it again."}
+            require(bank.postings.filter { it.accountId!=from.id }.all { accounts.getValue(it.accountId).type==AccountType.EXPENSE }){"The selected record changed. Review it again."}
+            require(original.evidenceId==bank.evidenceId&&(bank.fxSnapshotId==null||original.fxSnapshotId==bank.fxSnapshotId)){"The selected record changed. Review it again."}
+            val reclassified=requireNotNull(reclassification)
+            require(reclassified.kind==EntryKind.REVERSAL&&reclassified.reversesId==bank.id&&reclassified.occurredAt==bank.occurredAt&&
+                reclassified.fxSnapshotId==bank.fxSnapshotId&&reclassified.evidenceId==bank.evidenceId&&
+                reclassified.postings.sortedWith(order)==bank.postings.map { it.copy(signedMinor=Math.negateExact(it.signedMinor)) }.sortedWith(order)){"The selected record changed. Review it again."}
+            require(s.entries.filter { it.reversesId==bank.id }.singleOrNull()==reclassified){"The selected record changed. Review it again."}
+            require(s.entries.none { it.reversesId==reclassified.id }){"The selected record changed. Review it again."}
+            require(s.docs("occurrence").sumOf { other->JSONObject(other.payload).getJSONArray("allocations").objects().count { !it.optBoolean("voided",false)&&it.optional("matchedEntry")==bank.id } }==1){"This bank record is already matched to an installment"}
+            bank
         }
+        repo.post(original.reversal(reversalKey,original.occurredAt).copy(note="Payment correction: $reason"))
+        matched?.let { repo.post(it.copy(id=UUID.randomUUID().toString(),idempotencyKey=restoredKey,note=it.note+" · installment match undone")) }
         allocation.put("voided",true).put("voidReason",reason).put("voidedAt",System.currentTimeMillis())
         // JSONArray.objects() returns the live JSON objects; retain them for the audit trail.
         repo.dao.document(row.copy(payload=j.toString(),updatedAt=System.currentTimeMillis()))

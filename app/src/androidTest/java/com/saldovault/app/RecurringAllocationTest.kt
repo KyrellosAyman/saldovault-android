@@ -275,4 +275,136 @@ class RecurringAllocationTest {
         assertTrue(allocations(id).getJSONObject(0).getBoolean("voided"))
         assertTrue(repo.dao.accounts().first { it.id=="loan" }.archived)
     }
+
+    @Test fun reservedReclassificationIdentityRejectsManualAndMatchedSettlement():Unit=runBlocking {
+        val id=occurrence("reserved-reclassification")
+        repo.postPayment("bank","housing",7200,EntryKind.EXPENSE,"Original bank payment",at,"reserved-bank-original")
+        val bank=repo.snapshot().entries.single { it.idempotencyKey=="reserved-bank-original" }
+        repo.postPayment("bank","food",1,EntryKind.EXPENSE,"Unrelated reserved identity",at,"reclassify:$id:payment")
+        val row=repo.dao.document(id)!!
+        for(selected in listOf<String?>(null,bank.id)) {
+            reject { planning.settle(id,"payment",6000,1000,200,at,selected,separatePayment=selected==null) }
+            assertEquals(row,repo.dao.document(id))
+            assertEquals(bank,repo.snapshot().entries.single { it.id==bank.id })
+            assertEquals(0,allocations(id).length())
+        }
+    }
+
+    @Test fun reservedCorrectionIdentityCannotSkipInstallmentReversal():Unit=runBlocking {
+        val id=occurrence("reserved-correction")
+        planning.settle(id,"payment",5000,100,25,at)
+        val original=repo.snapshot().entries.single { it.idempotencyKey=="$id:payment:settlement" }
+        repo.postPayment("bank","food",1,EntryKind.EXPENSE,"Unrelated reserved identity",at,"void-allocation:${original.id}")
+        val row=repo.dao.document(id)!!
+        reject { planning.voidPayment(id,"payment","Reserved reversal identity") }
+        assertEquals(row,repo.dao.document(id));assertEquals(15000L,installment(id).remaining())
+        assertEquals(original,repo.snapshot().entries.single { it.id==original.id })
+    }
+
+    @Test fun reservedMatchedRestorationIdentityCannotSkipBankDebit():Unit=runBlocking {
+        val id=occurrence("reserved-match-restoration")
+        repo.postPayment("bank","housing",7200,EntryKind.EXPENSE,"Original bank payment",at,"restoration-bank-original")
+        val bank=repo.snapshot().entries.single { it.idempotencyKey=="restoration-bank-original" }
+        planning.settle(id,"payment",6000,1000,200,at,bank.id)
+        repo.postPayment("bank","food",1,EntryKind.EXPENSE,"Unrelated reserved identity",at,"restored-match:$id:payment")
+        val row=repo.dao.document(id)!!;val entries=repo.snapshot().entries
+        reject { planning.voidPayment(id,"payment","Reserved bank restoration identity") }
+        assertEquals(row,repo.dao.document(id));assertEquals(14000L,installment(id).remaining())
+        assertEquals(entries,repo.snapshot().entries)
+    }
+
+    @Test fun matchedCorrectionRejectsUnrelatedMissingAndSharedEvidencePointers():Unit=runBlocking {
+        val id=occurrence("matched-evidence-ownership")
+        val source=DocumentRow("matched-ownership-source","source","Immutable synthetic bank evidence")
+        repo.dao.document(source)
+        repo.postPayment("bank","housing",7200,EntryKind.EXPENSE,"Original bank payment",at,"ownership-bank-original",source.id)
+        val bank=repo.snapshot().entries.single { it.idempotencyKey=="ownership-bank-original" }
+        assertNull(bank.fxSnapshotId)
+        val quote=FxSnapshot("ownership-quote","fixture",at.minusSeconds(1),at,null,mapOf(
+            Currency.USD to java.math.BigDecimal.ONE,Currency.EUR to java.math.BigDecimal.ONE,Currency.EGP to java.math.BigDecimal("50")))
+        repo.saveFx(quote)
+        planning.settle(id,"payment",6000,1000,200,at,bank.id)
+        val original=repo.snapshot().entries.single { it.idempotencyKey=="$id:payment:settlement" }
+        assertEquals("A bank record without FX may use the current settlement quote",quote.id,original.fxSnapshotId)
+        repo.postPayment("bank","income",7200,EntryKind.INCOME,"Unrelated income",at,"ownership-unrelated-income")
+        repo.postPayment("bank","food",7200,EntryKind.EXPENSE,"Unrelated equal bank expense",at,"ownership-unrelated-expense")
+        val row=repo.dao.document(id)!!
+        val unrelated=repo.snapshot().entries.filter { it.idempotencyKey in setOf("ownership-unrelated-income","ownership-unrelated-expense") }
+        assertEquals(2,unrelated.size)
+        for(selected in unrelated.map { it.id }+listOf<String?>(null)) {
+            val payload=JSONObject(row.payload);val allocation=payload.getJSONArray("allocations").getJSONObject(0)
+            if(selected==null)allocation.remove("matchedEntry")else allocation.put("matchedEntry",selected)
+            repo.dao.document(row.copy(payload=payload.toString()))
+            reject { planning.voidPayment(id,"payment","Unrelated or missing bank evidence") }
+            assertEquals(original,repo.snapshot().entries.single { it.id==original.id })
+            assertEquals(bank,repo.snapshot().entries.single { it.id==bank.id })
+            repo.dao.document(row)
+        }
+        val other=occurrence("shared-matched-evidence");val otherRow=repo.dao.document(other)!!
+        val shared=JSONObject(otherRow.payload)
+        val alias=JSONObject(JSONObject(row.payload).getJSONArray("allocations").getJSONObject(0).toString()).put("id","shared-payment")
+        shared.getJSONArray("allocations").put(alias)
+        repo.dao.document(otherRow.copy(payload=shared.toString()))
+        reject { planning.voidPayment(id,"payment","Bank evidence shared by active allocations") }
+        alias.put("voided",true)
+        repo.dao.document(otherRow.copy(payload=shared.toString()))
+        val before=repo.snapshot()
+        planning.voidPayment(id,"payment","Correct uniquely owned bank allocation")
+        val after=repo.snapshot()
+        before.entries.forEach { entry->assertEquals(entry,after.entries.single { it.id==entry.id }) }
+        val restored=after.entries.single { it.idempotencyKey=="restored-match:$id:payment" }
+        assertEquals(bank.postings,restored.postings);assertEquals(bank.evidenceId,restored.evidenceId);assertEquals(bank.fxSnapshotId,restored.fxSnapshotId)
+        assertEquals(source,repo.dao.document(source.id));assertTrue(allocations(id).getJSONObject(0).getBoolean("voided"))
+        val fingerprint=repo.fingerprint();repeat(2){planning.voidPayment(id,"payment","Retry")};assertEquals(fingerprint,repo.fingerprint())
+    }
+
+    @Test fun matchedCorrectionRejectsTamperedReclassificationEconomics():Unit=runBlocking {
+        val id=occurrence("reclassification-economics")
+        repo.postPayment("bank","housing",7200,EntryKind.EXPENSE,"Original bank payment",at,"economics-bank-original")
+        val bank=repo.snapshot().entries.single { it.idempotencyKey=="economics-bank-original" }
+        planning.settle(id,"payment",6000,1000,200,at,bank.id)
+        val original=repo.snapshot().entries.single { it.idempotencyKey=="$id:payment:settlement" }
+        val reversal=repo.snapshot().entries.single { it.idempotencyKey=="reclassify:$id:payment" }
+        // A restored balanced journal can retain its identity while carrying different cash economics.
+        repo.db.openHelper.writableDatabase.execSQL("UPDATE postings SET signedMinor = signedMinor / 2 WHERE entryId = ?",arrayOf(reversal.id))
+        val tampered=repo.snapshot()
+        tampered.entries.single { it.id==reversal.id }.validate(tampered.accounts.associate { it.id to it.domain() })
+        assertNotEquals(reversal.postings,tampered.entries.single { it.id==reversal.id }.postings)
+        reject { planning.voidPayment(id,"payment","Reclassification economics changed") }
+        val after=repo.snapshot()
+        assertEquals(original,after.entries.single { it.id==original.id });assertEquals(bank,after.entries.single { it.id==bank.id })
+        assertFalse(allocations(id).getJSONObject(0).optBoolean("voided",false))
+    }
+
+    @Test fun correctionRejectsAnInstallmentAlreadyReversedUnderAnotherIdentity():Unit=runBlocking {
+        val id=occurrence("already-reversed-installment")
+        planning.settle(id,"payment",5000,100,25,at)
+        val original=repo.snapshot().entries.single { it.idempotencyKey=="$id:payment:settlement" }
+        repo.post(original.reversal("restored-installment-reversal",original.occurredAt))
+        val before=repo.snapshot();val row=repo.dao.document(id)!!
+        assertEquals(1,before.entries.count { it.reversesId==original.id })
+        assertEquals(0,repo.dao.countKey("void-allocation:${original.id}"))
+        reject { planning.voidPayment(id,"payment","Installment already has a reversal") }
+        assertEquals(row,repo.dao.document(id));assertEquals(before.entries,repo.snapshot().entries)
+        assertFalse(allocations(id).getJSONObject(0).optBoolean("voided",false))
+    }
+
+    @Test fun matchedCorrectionRejectsAdditionalBankReversalOwnership():Unit=runBlocking {
+        for((index,reverseReclassification)in listOf(false,true).withIndex()) {
+            val id=occurrence("additional-bank-reversal-$index")
+            val bankKey="additional-reversal-bank-original:$index"
+            repo.postPayment("bank","housing",7200,EntryKind.EXPENSE,"Original bank payment",at,bankKey)
+            val bank=repo.snapshot().entries.single { it.idempotencyKey==bankKey }
+            planning.settle(id,"payment",6000,1000,200,at,bank.id)
+            val reclassification=repo.snapshot().entries.single { it.idempotencyKey=="reclassify:$id:payment" }
+            val target=if(reverseReclassification)reclassification else bank
+            repo.post(target.reversal("restored-additional-bank-reversal:$index",target.occurredAt))
+            val before=repo.snapshot();val row=repo.dao.document(id)!!
+            assertEquals(if(reverseReclassification)1 else 2,before.entries.count { it.reversesId==bank.id })
+            assertEquals(if(reverseReclassification)1 else 0,before.entries.count { it.reversesId==reclassification.id })
+            reject { planning.voidPayment(id,"payment","Bank evidence has ambiguous reversal ownership") }
+            assertEquals(row,repo.dao.document(id));assertEquals(before.entries,repo.snapshot().entries)
+            assertFalse(allocations(id).getJSONObject(0).optBoolean("voided",false))
+        }
+    }
 }

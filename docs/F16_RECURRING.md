@@ -1,5 +1,18 @@
 # Recurring bills, loans and mortgages
 
+Final source review reopened REC-04 on29 October: restored journals can reserve a
+derived matching/correction key, or an allocation can point at unrelated matched
+evidence. Five explicit native cases reproduce those defects on unchanged merged09
+production, with zero skips or cleanup failures and exact wallet/OS restoration.
+See [the retained RED](evidence/f16-recurring/rec04-correction-red01/result.json).
+Two additional methods reproduce already-reversed installment and bank-link
+ownership defects in the first guard candidate; [RED02](evidence/f16-recurring/rec04-correction-red02/result.json)
+also retains exact private cleanup and original wallet/OS restoration.
+Atomic ownership and key-conflict guards still need current green regression
+coverage. Earlier passing receipts retain their recorded scope.
+
+Merged Statistics checkpoint,29 October2026: source565f7de9 builds debug/test and both unsigned consumer APKs. App71 JVM cases execute freshly; core167 reuse unchanged inputs. All pass without skips; debug lint has0errors/0fatal,21warnings and2hints. ARM/x86 consumer APKs remain137,907,029/139,091,428bytes, each11native libraries aligned to16KB and9exact bundled model pins. Artifact/source/report hashes and retained APK locations are in [merged09](evidence/f16-recurring/merged09-build-packaging.json). The earlier56-run viewport packet remains scoped to its original binary; all recorded F16 production surfaces, native screenshot helper and presentation test are byte-identical. The unrelated EntryEditorSurveyPhase gained upstream Statistics setup/tests. Current full MainActivity OS journeys and TalkBack qualification remain in progress.
+
 Scope: REC-01 through REC-05 and UX-F16, from design 3.3 sections A14–A15.
 Work starts at `38cb6e6c234d2034433a1c66c0408e263949da93` in the isolated
 `feature/recurring-bills-loans-mortgages` worktree. The main checkout's ongoing

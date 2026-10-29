@@ -50,12 +50,19 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-29T11:26:29.937437+03:00",
+  "updatedAt": "2026-10-29T13:48:53.678349+00:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "F16 viewport56/56 and238 JVM cases pass on the retained accessibility/FX build. Statistics main changes are being integrated before rebuilding and completing actual OS Save/correction/cold readback and TalkBack. Partial OS attempts retain exact wallet restoration; no full journey acceptance yet.",
-  "currentTicket": "UX-F16",
+  "working": "F16 correction review has seven expected native test failures across two diagnostic builds: five reserved-key/evidence cases and two reversal-ownership methods. All private cleanup and original wallet/OS guards pass. Final local guards are under review before budgets-main integration and the current build.77 selected regressions, eight financial OS modes, reader and Maestro remain pending; prior merged09 financial5/8 retains its earlier binary scope.",
+  "currentTicket": "REC-04",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "F16 correction review has seven expected native test failures across two diagnostic builds: five reserved-key/evidence cases and two reversal-ownership methods. All private cleanup and original wallet/OS guards pass. Final local guards are under review before budgets-main integration and the current build.77 selected regressions, eight financial OS modes, reader and Maestro remain pending; prior merged09 financial5/8 retains its earlier binary scope.",
+    "F16 restored-journal edge cases reproduced: five explicit native cases fail exactly as expected on unchanged merged09 production; all private DB/key cleanup, wallet/raw guards and original OS restoration pass. Atomic ownership/key guards and budget-main integration precede the final build. Prior merged09 financial journeys5/8 pass in their retained binary scope; final matrix, reader, Maestro and75 selected regressions remain open.",
+    "F16 final source review reopened REC-04: an unrelated restored journal can occupy a derived correction key, causing a skipped reversal while the installment reopens. Focused native failure coverage and atomic key-conflict guards are next. Normal OS matrix4/4 remains verified in its retained merged09 scope; enlarged journeys, TalkBack, Maestro and final regressions remain open.",
+    "F16 current merged09 normal OS matrix4/4 passes EN/AR and both themes:36 native invocations,44 original JSON receipts, actual payment/correction, new-process readback and exact wallet/settings restoration. The200% matrix is continuing after a retained whole-row targeting refusal; the visible48dp switch uses its verified native hit region. TalkBack, Maestro and final regressions remain pending.",
+    "F16 current merged09 OS matrix3/8 passes actual financial Save/edit/opt-out/pause/payment/correction, new-process cold readback and exact original-wallet/settings restoration. Current mode: os-565f-ar-light-100-01. TalkBack and final native regressions remain pending; full UX acceptance is not yet claimed.",
+    "F16 current merged09 OS matrix1/8 verified: actual create/edit/opt-out/pause/partial payment/correction, new-process cold readback and exact raw-wallet/settings restoration. Original journals and balancing reversal independently checked. Remaining7 modes, TalkBack and final native regressions are in progress. Merged build/JVM/lint/consumer packaging pass in their recorded scope.",
+    "F16 integrated latest Statistics main. Merged09 builds debug/test and both consumer APKs;71 fresh app and167 unchanged cached core cases pass. Lint0errors21warnings; consumer APKs below150MB with16KB alignment. Current OS financial/cold-readback matrix and TalkBack are in progress; retained viewport56/56 keeps its exact earlier binary scope.",
     "F16 viewport56/56 and238 JVM cases pass on the retained accessibility/FX build. Statistics main changes are being integrated before rebuilding and completing actual OS Save/correction/cold readback and TalkBack. Partial OS attempts retain exact wallet restoration; no full journey acceptance yet.",
     "F16 merged viewport matrix56/56 and238 JVM cases pass. Compact/landscape200%,648 originals and56 exact-wallet guards are retained. Consumer APKs are below150MB with16KB alignment; lint0errors21warnings. Actual OS Save/cold readback is in progress; TalkBack follows.",
     "F16 merged normal UI13/13 and238 JVM cases pass. Same emulator data and exact wallet recovered after the host interval interrupted enlarged03; partial evidence is retained. Remaining viewport, actual Save/cold readback and TalkBack checks are in progress.",
@@ -3108,7 +3115,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     {
       "id": "F16",
       "name": "Recurring bills, loans and mortgages",
-      "implementation": "Implemented; merged native journey and accessibility qualification in progress",
+      "implementation": "Implemented; restored correction-key conflict under verification",
       "code": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
       "summary": "Expected obligations, reminders, principal/interest/fees and partial/overdue history, without initiating payment.",
       "tickets": [
@@ -3237,7 +3244,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "REC-04",
           "title": "Verify partial payments and mortgage accounting",
-          "status": "verified",
+          "status": "active",
           "accept": [
             "Actual principal reduces the tracked liability; interest/fees remain expenses and total cash outflow is exact.",
             "Partial/unpaid remainder stays visible; never infer penalties or fabricate a paid installment from the due date."
@@ -3261,7 +3268,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             },
             {
               "id": "REC-04.3",
-              "status": "verified",
+              "status": "active",
               "check": "Correct/reverse an allocation; preserve schedule and paid history with exact totals",
               "evidence": [
                 "docs/evidence/f16-recurring/rec04-acceptance.json"
@@ -3271,8 +3278,14 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "scope": "Development25 debug API36 x86_64 dedicated synthetic emulator. Eleven encrypted allocation cases and twenty-four existing payment-evidence/scheduling regressions pass. Exact principal/liability, expenses, cashflow, partial/overdue history and atomic correction ownership are covered; actual application wallet remains unchanged. Full payment UI, physical and release qualification remain separate.",
           "evidence": [
             "docs/F16_RECURRING.md",
-            "docs/evidence/f16-recurring/rec04-acceptance.json"
-          ]
+            "docs/evidence/f16-recurring/rec04-acceptance.json",
+            "docs/evidence/f16-recurring/rec04-correction-red01/result.json",
+            "docs/evidence/f16-recurring/rec04-correction-red01/evidence-sha256.json",
+            "docs/evidence/f16-recurring/rec04-correction-red02/result.json",
+            "docs/evidence/f16-recurring/rec04-correction-red02/evidence-sha256.json",
+            "docs/evidence/f16-recurring/rec04-correction-red01-independent-review.json"
+          ],
+          "note": "F16 correction review has seven expected native test failures across two diagnostic builds: five reserved-key/evidence cases and two reversal-ownership methods. All private cleanup and original wallet/OS guards pass. Final local guards are under review before budgets-main integration and the current build.77 selected regressions, eight financial OS modes, reader and Maestro remain pending; prior merged09 financial5/8 retains its earlier binary scope."
         },
         {
           "id": "REC-05",
@@ -3317,7 +3330,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "UX-F16",
           "title": "Refine recurring bills UI and journeys",
-          "status": "active",
+          "status": "review",
           "accept": [
             "Use due-date rows with distinct pending/partial/overdue labels and exact remaining amount.",
             "Offer simple recurrence presets with a date preview; disclose advanced patterns and principal/interest/fees.",
@@ -3343,7 +3356,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             },
             {
               "id": "UX-F16.3",
-              "status": "active",
+              "status": "review",
               "check": "Compare original before/after screenshots and perform the real journey under the shared design acceptance. Keep only demonstrable improvement; record a justified no-change decision if the existing surface already meets every criterion.",
               "evidence": []
             }
@@ -3352,9 +3365,14 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/F16_RECURRING.md",
             "docs/evidence/f16-recurring/ux-f16-baseline-acceptance.json",
             "docs/evidence/f16-recurring/ux-f16-presentation-acceptance.json",
-            "docs/evidence/f16-recurring/ux-f16-merged08-presentation-acceptance.json"
+            "docs/evidence/f16-recurring/ux-f16-merged08-presentation-acceptance.json",
+            "docs/evidence/f16-recurring/merged09-build-packaging.json",
+            "docs/evidence/f16-recurring/ux-f16-merged08-independent-verification.json",
+            "docs/evidence/f16-recurring/os-565f-en-dark-100-02/independent-complete-financial-verification.json",
+            "docs/evidence/f16-recurring/os-565f-normal-four-independent-verification.json",
+            "docs/evidence/f16-recurring/os-565f-prior-binary-five-verification01.json"
           ],
-          "note": "Merged F03/F15 source:56 component executions across normal/140/200%,320dp and landscape pass on the pinned c3c97 app/4948 test. 648 original PNGs and56 exact-wallet guards validate presentation. Actual OS financial journeys/cold readback and real TalkBack remain in progress; full UX acceptance is not yet claimed."
+          "note": "Prior merged09 binary has five accepted financial OS cells: normal EN/AR in both themes and EN/dark200%. All45 native invocations and55 original JSON receipts independently verify payment/correction, new-process readback and exact restoration. This does not qualify the upcoming guard build. Final eight modes, landscape/IME, reader and Maestro remain pending."
         }
       ],
       "simplify": "Separate upcoming obligations from actual payments.",

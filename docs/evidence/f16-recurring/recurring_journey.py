@@ -27,6 +27,10 @@ RUNNER = PACKAGE + ".test/" + PACKAGE + ".VaultTestRunner"
 ADB = ["C:/Users/User/AppData/Local/Android/Sdk/platform-tools/adb.exe", "-s", "emulator-18820"]
 
 
+def assert_native_log_clean(content):
+    assert not re.search(r"(?im)^\s*(?:Suppressed:|Caused by:)|TimeoutException|TimeoutCancellationException|timed out|teardown timeout", content),"Unexpected late native failure"
+
+
 def bounds(value):
     match = re.fullmatch(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", value)
     if not match:
@@ -59,6 +63,30 @@ def ime_frame(block):
     assert len(values)==1,"Missing/ambiguous actual IME visible insets"
     inset=list(map(int,re.findall(r"\d+",values[0])))
     return bounds(f"[{left+inset[0]},{top+inset[1]}][{right-inset[2]},{bottom-inset[3]}]")
+
+
+def switch_parent(parent, label, checked):
+    assert parent.get("package")==PACKAGE and parent.get("enabled")=="true" and parent.get("clickable")=="true" and parent.get("checkable")=="true","Invalid native switch parent"
+    assert parent.get("checked")==str(checked).lower(),"Native switch state differs before input"
+    assert sum(named(node,label) for node in parent.iter("node"))==1,"Native switch parent name differs"
+
+
+def switch_child(parent, label, checked, rtl, allow_missing=False):
+    switch_parent(parent,label,checked)
+    parent_bounds=bounds(parent.get("bounds",""));found=[]
+    def blank(node):
+        return node.get("package")==PACKAGE and node.get("class")=="android.view.View" and node.get("enabled")=="true" and all(not node.get(key) for key in ["text","content-desc","hint"]) and node.get("clickable")=="false" and node.get("checkable")=="false"
+    for child in parent:
+        descendants=list(child)
+        if not blank(child) or len(descendants)!=1 or not blank(descendants[0]):continue
+        rectangle=bounds(child.get("bounds",""))
+        if (rectangle[0] if rtl else rectangle[2])!=(parent_bounds[0] if rtl else parent_bounds[2]):continue
+        assert parent_bounds[0]<=rectangle[0]<rectangle[2]<=parent_bounds[2] and parent_bounds[1]<=rectangle[1]<rectangle[3]<=parent_bounds[3],"Native switch child exceeds its parent"
+        found.append(child)
+    assert len(found)<=1,"Native end-side switch child is ambiguous"
+    if not found and allow_missing:return None
+    assert found,"Native end-side switch child is missing"
+    return found[0]
 
 
 def dialog_identity(tree, frame, title, heading_required=True):
@@ -276,7 +304,8 @@ class Device:
         parsed = subprocess.run([sys.executable, str(ROOT / "scripts/summarize_android.py"), str(log), "--output", str(summary)], capture_output=True)
         assert parsed.returncode == 0
         result = json.loads(summary.read_bytes())
-        assert process.returncode == 0 and result["all_passed"] and result["completed_cases"] == 1 and result["skipped"] == 0, method
+        assert process.returncode == 0 and result["runner_completed"] and result["all_passed"] and result["completed_cases"] == result["passed"] == 1 and result["failed"] == result["skipped"] == 0, method
+        assert_native_log_clean(log.read_text(encoding="utf8",errors="replace")+"\n"+log.with_suffix(".stderr.txt").read_text(encoding="utf8",errors="replace"))
         self.record("native-phase", method=method, summary=summary.name)
 
     def native_state(self):
@@ -297,6 +326,7 @@ class Device:
         (self.folder / (stem + "-activity.txt")).write_text(activity, encoding="utf8")
         assert main_activity_resumed(activity), "Full MainActivity is not resumed"
         block=focused_window(windows, self.uid, self.scope, self.title)
+        self.focused_token=re.search(r"Window #\d+ Window\{(\S+)",block)[1]
         assert any(node.get("package") == PACKAGE for node in tree.iter("node")), "AX root is not the app"
         pid=self.shell("pidof",PACKAGE).decode().strip();assert pid.isdigit(),"Main app process identity is ambiguous"
         if pid!=self.live_pid:self.dialog_tokens={}
@@ -347,7 +377,7 @@ class Device:
         assert struct.unpack(">II", data[16:24]) == self.size
         (self.folder / (name + ".png")).write_bytes(data)
 
-    def swipe(self, direction):
+    def swipe(self, direction, distance=None):
         self.observe()
         viewports = [bounds(node.get("bounds", "")) for node in self.tree.iter("node") if node.get("scrollable") == "true"]
         assert viewports, "No native scroll viewport"
@@ -357,8 +387,11 @@ class Device:
             bottom = min(bottom, ime[1]-8)
         assert bottom-top >= 100
         x = (left+right)//2;high = top+(bottom-top)//5;low = bottom-(bottom-top)//5
+        if distance is not None:
+            span=min(int(distance),low-high);assert span>0
+            high=(top+bottom-span)//2;low=high+span
         self.shell("input", "swipe", str(x), str(low if direction == "down" else high), str(x), str(high if direction == "down" else low), "300")
-        self.record("os-swipe", direction=direction, viewport=[left, top, right, bottom])
+        self.record("os-swipe", direction=direction, viewport=[left, top, right, bottom],requestedDistance=distance)
 
     def matches(self, label, *, prefix=False, context=None, editable=False):
         roots = [self.tree]
@@ -368,6 +401,7 @@ class Device:
                 return []
             ancestor = anchors[0]
             while ancestor in self.parents:
+                if ancestor.get("scrollable")=="true":return []
                 found = [node for node in ancestor.iter("node") if named(node, label, prefix)]
                 if len(found) == 1:
                     roots = [ancestor];break
@@ -391,23 +425,67 @@ class Device:
                 found.append(target)
         return found
 
+    def node_viewport(self, node):
+        assert any(current is node for current in self.tree.iter("node")),"Stale native target"
+        assert node.get("package")==PACKAGE,"Native target has another owner"
+        rectangle=bounds(node.get("bounds",""));viewport=(0,0,*self.size)
+        parent=node
+        while parent in self.parents:
+            parent=self.parents[parent]
+            if parent.get("scrollable")=="true":
+                area=bounds(parent.get("bounds",""))
+                viewport=(max(viewport[0],area[0]),max(viewport[1],area[1]),min(viewport[2],area[2]),min(viewport[3],area[3]))
+        ime=self.ime()
+        if ime:viewport=(*viewport[:3],min(viewport[3],ime[1]))
+        assert viewport[0]<viewport[2] and viewport[1]<viewport[3],"No visible native target viewport"
+        return rectangle,viewport
+
+    def target_area(self, node):
+        rectangle,viewport=self.node_viewport(node)
+        assert rectangle[2]-rectangle[0]<=viewport[2]-viewport[0] and rectangle[3]-rectangle[1]<=viewport[3]-viewport[1],"Native target exceeds its visible viewport"
+        assert viewport[0]<=rectangle[0]<rectangle[2]<=viewport[2],"Native target is horizontally clipped"
+        return rectangle,viewport
+
     def target(self, label, *, direction="down", **kwargs):
         for _ in range(14):
             self.observe();found = self.matches(label, **kwargs)
             if len(found) == 1:
-                return found[0]
+                rectangle,viewport=self.target_area(found[0])
+                if viewport[1]<=rectangle[1]<rectangle[3]<=viewport[3] and min(rectangle[2]-rectangle[0],rectangle[3]-rectangle[1])+1>=48*self.density:
+                    return found[0]
+                scroll="up" if rectangle[1]<=viewport[1] else "down" if rectangle[3]>=viewport[3] else direction
+                self.record("native-target-needs-scroll",label=label,bounds=rectangle,viewport=viewport,direction=scroll)
+                overflow=max(viewport[1]-rectangle[1],rectangle[3]-viewport[3],0)
+                self.swipe(scroll,overflow+48*self.density)
+                continue
             assert len(found) <= 1, "Ambiguous native target: " + label
-            self.swipe(direction)
-        raise AssertionError("Native target missing after bounded scroll: " + label)
+            context=kwargs.get("context")
+            self.swipe(direction,48*self.density if context and any(named(node,context) for node in self.tree.iter("node")) else None)
+        raise AssertionError("Native target not fully reachable after bounded scroll: " + label)
+
+    def visible_text(self, label, direction="down"):
+        for _ in range(14):
+            self.observe();found=[node for node in self.tree.iter("node") if node.get("package")==PACKAGE and node.get("text")==label]
+            assert len(found)<=1,"Ambiguous native text: "+label
+            if found:
+                rectangle,viewport=self.target_area(found[0])
+                if viewport[1]<=rectangle[1]<rectangle[3]<=viewport[3]:return found[0]
+                scroll="up" if rectangle[1]<viewport[1] else "down"
+                self.swipe(scroll,max(viewport[1]-rectangle[1],rectangle[3]-viewport[3],0)+48*self.density)
+            else:self.swipe(direction)
+        raise AssertionError("Native text not fully visible after bounded scroll: "+label)
 
     def touch(self, node, label):
+        rectangle,viewport=self.target_area(node)
+        assert viewport[1]<=rectangle[1]<rectangle[3]<=viewport[3],"Native target is vertically clipped"
         rectangle = bounds(node.get("bounds", ""));left, top, right, bottom = rectangle
         assert node.get("enabled") == "true"
         assert 0 <= left < right <= self.size[0] and 0 <= top < bottom <= self.size[1]
         assert min(right-left, bottom-top)+1 >= 48*self.density, "Native action is below48dp: " + label
         ime = self.ime()
         assert not ime or bottom <= ime[1], "Native action overlaps the actual IME"
-        focused_window(self.shell("dumpsys", "window", "-a").decode(), self.uid, self.scope, self.title)
+        current=focused_window(self.shell("dumpsys", "window", "-a").decode(), self.uid, self.scope, self.title)
+        assert re.search(r"Window #\d+ Window\{(\S+)",current)[1]==self.focused_token,"Native window changed after target observation"
         self.shell("input", "tap", str((left+right)//2), str((top+bottom)//2))
         self.record("os-tap", label=label, bounds=rectangle, ime=ime, xml=f"{self.sequence:03d}.xml", min48dp=True)
 
@@ -459,12 +537,40 @@ class Device:
             self.tap(value)
         self.wait_owner("dialog", parent_title)
 
+    def switch_target(self, label, before, direction="down", align_label=False):
+        for _ in range(14):
+            self.observe();found=self.matches(label)
+            assert len(found)<=1,"Ambiguous named native switch"
+            if not found:self.swipe(direction);continue
+            parent=found[0];switch_parent(parent,label,before)
+            parent_bounds,viewport=self.node_viewport(parent)
+            if align_label:
+                if parent_bounds[1]<viewport[1]+48*self.density:
+                    self.swipe("up",max(48*self.density,viewport[1]+48*self.density-parent_bounds[1]));continue
+                return parent,None
+            child=switch_child(parent,label,before,self.options.language=="ar",allow_missing=True)
+            if child is None:self.swipe(direction,48*self.density);continue
+            rectangle,viewport=self.target_area(child)
+            if viewport[1]<=rectangle[1]<rectangle[3]<=viewport[3] and min(rectangle[2]-rectangle[0],rectangle[3]-rectangle[1])+1>=48*self.density:return parent,child
+            scroll="up" if rectangle[1]<viewport[1] else "down"
+            self.swipe(scroll,max(viewport[1]-rectangle[1],rectangle[3]-viewport[3],0)+48*self.density)
+        raise AssertionError("Native switch region not fully reachable after bounded scroll: "+label)
+
     def toggle(self, label, before, direction="down"):
-        node = self.target(label, direction=direction)
-        assert node.get("checkable") == "true" and node.get("checked") == str(before).lower()
+        self.switch_target(label,before,direction,align_label=True)
+        # Retain actual painted label evidence separately from the delegated pointer region.
+        self.capture(f"switch-label-{self.sequence:03d}")
+        parent,node=self.switch_target(label,before,direction)
+        window=self.focused_token;pid=self.live_pid
+        self.record("delegated-switch-target",label=label,parentBounds=bounds(parent.get("bounds")),switchHitBounds=bounds(node.get("bounds")),checkedBefore=before,focusedToken=window,processPid=pid,parentFullyVisibleClaim=False)
         self.touch(node, label)
         deadline = time.monotonic()+10
-        while self.target(label, direction=direction).get("checked") != str(not before).lower():
+        while True:
+            self.observe();found=self.matches(label)
+            assert self.focused_token==window and self.live_pid==pid,"Switch window changed during state readback"
+            assert len(found)==1 and found[0].get("package")==PACKAGE and found[0].get("enabled")=="true" and found[0].get("checkable")=="true","Named switch parent changed during state readback"
+            if found[0].get("checked")==str(not before).lower():break
+            assert found[0].get("checked")==str(before).lower(),"Unknown native switch state"
             assert time.monotonic() < deadline, "The native toggle state did not change"
 
     def save(self, name):
@@ -515,7 +621,7 @@ class Device:
         self.capture("04-paused");self.phase("paused")
         self.open_bills()
         caption=state["anchor"]+" · "+state["bankName"]
-        self.tap(self.tr("Record actual payment", "تسجيل السداد الفعلي"), context=caption, direction="up")
+        self.tap(self.tr("Record actual payment", "تسجيل السداد الفعلي"), context=caption, direction="down")
         self.wait_owner("dialog", self.tr("Actual payment", "السداد الفعلي"))
         self.replace(self.tr("Actual installment paid", "المبلغ المسدد من القسط")+" · EGP", "25.00")
         self.replace(self.tr("Actual interest", "الفائدة الفعلية")+" · EGP", "2.00")
@@ -525,11 +631,17 @@ class Device:
         self.wait_owner("dialog", self.tr("Correct actual payment", "تصحيح السداد الفعلي"))
         self.replace(self.tr("Correction reason", "سبب التصحيح"), "F16 correction", keep_ime=True)
         self.save("06-correction");self.phase("corrected")
-        self.open_bills();self.target(self.tr("Reversed · audit retained", "معكوس · محفوظ للمراجعة"))
+        self.open_bills();self.visible_text(self.tr("Reversed · audit retained", "معكوس · محفوظ للمراجعة"))
         self.capture("07-reversed-audit");self.phase("coldReadback")
 
 
 def self_check():
+    good_log="سجل\nOK (1 test)\nINSTRUMENTATION_CODE: -1\n"
+    assert_native_log_clean(good_log)
+    for late in ["Caused by: java.lang.AssertionError: late", "  Suppressed: java.lang.IllegalStateException: late", "TimeoutCancellationException", "teardown timeout"]:
+        try:assert_native_log_clean(good_log+late)
+        except AssertionError:continue
+        raise AssertionError("Successful runner summary hid a late native failure")
     assert ime_frame(" Frames: parent=[0,136][480,1000] frame=[0,136][480,1000]\n mGivenVisibleInsets=[0,520][0,0]")==(0,656,480,1000)
     for component in ["com.saldovault.app/.MainActivity","com.saldovault.app/com.saldovault.app.MainActivity"]:
         assert main_activity_resumed("    topResumedActivity=ActivityRecord{40309109 u0 "+component+" t292}")
@@ -568,6 +680,129 @@ def self_check():
     device.parents={child:parent for parent in device.tree.iter() for child in parent}
     assert device.matches("Amount",editable=True)[0].get("text")=="100.00"
     assert len(device.matches("Pay"))==2 and len(device.matches("Pay",context="First date"))==1
+    def scrolling_fixture(rectangles):
+        native=object.__new__(Device);native.size=(400,1000);native.density=1.25;native.uid=123;native.scope="activity";native.title=None;native.sequence=0
+        state={"uid":123,"token":"abc","scrolls":[],"distances":[],"taps":[],"index":0}
+        def window():
+            return f"mCurrentFocus=Window{{{state['token']} u0 com.saldovault.app/com.saldovault.app.MainActivity}}\n  Window #0 Window{{{state['token']} u0 com.saldovault.app/com.saldovault.app.MainActivity}}:\n mOwnerUid={state['uid']} mHasSurface=true\n mAttrs={{ty=BASE_APPLICATION}}\n"
+        def observe():
+            focused_window(window(),native.uid,native.scope,native.title)
+            rectangle=rectangles[min(state["index"],len(rectangles)-1)];state["index"]+=1
+            native.tree=ET.fromstring('<hierarchy><node scrollable="true" bounds="[0,100][400,900]"><node text="Action" package="com.saldovault.app" enabled="true" clickable="true" bounds="'+rectangle+'"/></node></hierarchy>')
+            native.parents={child:parent for parent in native.tree.iter() for child in parent};native.focused_token=state["token"];native.sequence+=1
+        def shell(*args):
+            if args==("dumpsys","window","-a"):return window().encode()
+            assert args[:2]==("input","tap"),"Unexpected mocked native command"
+            state["taps"].append(args);return b""
+        native.observe=observe;native.ime=lambda:None;native.record=lambda *args,**kwargs:None
+        def swipe(direction,distance=None):state["scrolls"].append(direction);state["distances"].append(distance)
+        native.swipe=swipe;native.shell=shell
+        return native,state
+    def context_fixture():
+        native,state=scrolling_fixture(["[20,600][200,660]"]);original_observe=native.observe
+        def observe():
+            original_observe()
+            own='<node text="Pay" package="com.saldovault.app" enabled="true" clickable="true" bounds="[0,200][200,260]"/>' if state["scrolls"] and state["scrolls"][-1]=="down" else ""
+            native.tree=ET.fromstring('<hierarchy><node scrollable="true" bounds="[0,100][400,900]"><node><node text="First date"/>'+own+'</node><node><node text="Second date"/><node text="Pay" package="com.saldovault.app" enabled="true" clickable="true" bounds="[0,500][200,560]"/></node></node></hierarchy>')
+            native.parents={child:parent for parent in native.tree.iter() for child in parent}
+        native.observe=observe
+        return native,state
+    context_native,context_state=context_fixture()
+    context_native.tap("Pay",context="First date")
+    assert context_state["scrolls"]==["down"] and context_state["distances"]==[60] and context_state["taps"]==[("input","tap","100","230")],"Context search selected another card or skipped its anchor"
+    context_native,context_state=context_fixture()
+    try:context_native.tap("Pay",context="First date",direction="up")
+    except AssertionError:assert context_state["scrolls"]==["up"]*14 and not context_state["taps"]
+    else:raise AssertionError("Wrong cold-open search direction was accepted")
+    navigation=object.__new__(Device);navigation.options=argparse.Namespace(language="en");calls=[]
+    navigation.native_state=lambda:{"name":"Fixture","editedName":"Edited fixture","bankName":"Fixture bank","loanName":"Fixture loan","anchor":"2026-10-28"}
+    navigation.open_bills=lambda:calls.append(("cold-open",))
+    navigation.tap=lambda label,**kwargs:calls.append(("tap",label,kwargs))
+    for method in ["capture","wait_owner","replace","choice","toggle","save","phase","visible_text"]:setattr(navigation,method,lambda *args,**kwargs:None)
+    navigation.full_journey()
+    opened=0
+    for call in calls:
+        if call[0]=="cold-open":opened+=1;continue
+        assert call[2].get("direction","down")=="down","Cold-open page navigation searched upward"
+        if call[1]=="Record actual payment":assert opened==4 and call[2]=={"context":"2026-10-28 · Fixture bank","direction":"down"}
+    assert opened==6 and sum(call[0]=="tap" and call[1]=="Record actual payment" for call in calls)==1
+    for partial in ["[20,880][200,900]","[20,850][200,930]"]:
+        native,state=scrolling_fixture([partial,"[20,600][200,660]"])
+        native.tap("Action");assert state["scrolls"]==["down"] and len(state["taps"])==1
+        assert 60<=state["distances"][0]<480,"Partial target used an overshooting full-viewport swipe"
+    def overshoot_fixture(force_full):
+        native=object.__new__(Device);native.size=(400,1000);native.density=1.25;native.ime=lambda:None;native.record=lambda *args,**kwargs:None
+        state={"top":850,"swipes":[]}
+        def observe():
+            top=state["top"]
+            node=f'<node package="com.saldovault.app" text="Time" clickable="true" bounds="[20,{top}][200,{top+80}]"/>' if top+80>100 and top<900 else ""
+            native.tree=ET.fromstring('<hierarchy><node scrollable="true" bounds="[0,100][400,900]">'+node+'</node></hierarchy>')
+            native.parents={child:parent for parent in native.tree.iter() for child in parent}
+        def swipe(direction,distance=None):
+            delta=1000 if force_full or distance is None else int(distance)
+            state["swipes"].append((direction,delta));state["top"]+=-delta if direction=="down" else delta
+        def forbidden(*args):raise AssertionError("Target search dispatched an OS command")
+        native.observe=observe;native.swipe=swipe;native.shell=forbidden
+        return native,state
+    native,state=overshoot_fixture(False)
+    assert bounds(native.target("Time",direction="up").get("bounds"))==(20,760,200,840) and state["swipes"]==[("down",90)]
+    native,state=overshoot_fixture(True)
+    try:native.target("Time",direction="up")
+    except AssertionError:assert len(state["swipes"])==14 and state["swipes"][:4]==[("down",1000),("up",1000),("down",1000),("up",1000)]
+    else:raise AssertionError("Overshoot/reversal regression missed")
+    gesture=object.__new__(Device);gesture.tree=ET.fromstring('<hierarchy><node scrollable="true" bounds="[0,100][400,900]"/></hierarchy>')
+    gesture.observe=lambda:None;gesture.ime=lambda:(0,600,400,1000);gesture.record=lambda *args,**kwargs:None;gestures=[]
+    gesture.shell=lambda *args:gestures.append(args);gesture.swipe("down",90)
+    x1,y1,x2,y2=map(int,gestures[0][2:6]);assert x1==x2==200 and 100<y2<y1<592 and y1-y2==90
+    native,state=scrolling_fixture(["[20,600][200,660]"])
+    native.tap("Action");assert not state["scrolls"] and len(state["taps"])==1
+    native,state=scrolling_fixture(["[20,600][200,627]"])
+    original_observe=native.observe
+    def static_observe():
+        original_observe();node=next(node for node in native.tree.iter("node") if node.get("text")=="Action");node.set("clickable","false")
+    native.observe=static_observe
+    assert native.visible_text("Action").get("clickable")=="false" and not state["taps"] and not state["scrolls"]
+    native,state=scrolling_fixture(["[20,880][200,900]"])
+    try:native.tap("Action")
+    except AssertionError:assert len(state["scrolls"])==14 and not state["taps"]
+    else:raise AssertionError("Persistent partial target accepted")
+    def switch_fixture():
+        parent=ET.fromstring('<node package="com.saldovault.app" class="android.view.View" enabled="true" clickable="true" checkable="true" checked="false" bounds="[60,274][420,879]"><node package="com.saldovault.app" text="Consent" class="android.widget.TextView" bounds="[60,304][340,397]"/><node package="com.saldovault.app" class="android.view.View" enabled="true" clickable="false" checkable="false" bounds="[355,609][420,669]"><node package="com.saldovault.app" class="android.view.View" enabled="true" clickable="false" checkable="false" bounds="[345,609][405,669]"/></node></node>')
+        native,state=scrolling_fixture(["[20,600][200,660]"]);native.observe();native.size=(480,1000)
+        native.tree=ET.fromstring('<hierarchy><node scrollable="true" bounds="[60,304][420,849]"/></hierarchy>');native.tree[0].append(parent)
+        native.parents={child:owner for owner in native.tree.iter() for child in owner};native.live_pid="1234"
+        return native,state,parent
+    native,state,parent=switch_fixture();visual=switch_child(parent,"Consent",False,False)
+    native.touch(visual,"Consent");assert len(state["taps"])==1
+    assert bounds(parent.get("bounds"))[3]-bounds(parent.get("bounds"))[1]==605
+    for refusal in ["wrong-child","ambiguous-child","off-viewport","ime-overlap","foreign-parent","state-mismatch","stale-window"]:
+        native,state,parent=switch_fixture()
+        if refusal=="wrong-child":parent[1][0].set("text","Unexpected")
+        if refusal=="ambiguous-child":parent.append(ET.fromstring(ET.tostring(parent[1])))
+        if refusal=="off-viewport":parent.set("bounds","[60,274][420,960]");parent[1].set("bounds","[355,850][420,910]")
+        if refusal=="ime-overlap":native.ime=lambda:(0,650,400,1000)
+        if refusal=="foreign-parent":parent.set("package","foreign.app")
+        if refusal=="stale-window":state["token"]="def"
+        try:
+            visual=switch_child(parent,"Consent",refusal=="state-mismatch",False)
+            native.touch(visual,"Consent")
+        except AssertionError:assert not state["taps"],"Unsafe delegated switch dispatched input"
+        else:raise AssertionError("Unsafe delegated switch accepted: "+refusal)
+    for refusal in ["wrong-owner","stale-node","stale-window","oversize","ambiguous"]:
+        native,state=scrolling_fixture(["[20,600][200,660]" if refusal!="oversize" else "[20,100][200,950]"])
+        try:
+            if refusal=="wrong-owner":state["uid"]=124;native.tap("Action")
+            elif refusal=="oversize":native.tap("Action")
+            else:
+                node=native.target("Action")
+                if refusal=="stale-node":native.observe()
+                if refusal=="stale-window":state["token"]="def"
+                if refusal=="ambiguous":
+                    parent=native.parents[node];parent.append(ET.fromstring(ET.tostring(node)));native.observe=lambda:None
+                    native.tap("Action")
+                else:native.touch(node,"Action")
+        except AssertionError:assert not state["scrolls"] and not state["taps"],"Unsafe native target dispatched input"
+        else:raise AssertionError("Unsafe native target accepted: "+refusal)
     chooser=object.__new__(Device);chooser.title="Recurring expense";chooser.options=argparse.Namespace(language="en")
     chooser.tree=ET.fromstring('<hierarchy><node checked="true" clickable="false"><node text="Account"/></node></hierarchy>')
     chooser.parents={child:parent for parent in chooser.tree.iter() for child in parent};choices=[]
@@ -711,7 +946,9 @@ def main():
     producer_hashes={}
     for source in [Path(__file__),ROOT/"app/src/androidTest/java/com/saldovault/app/RecurringJourneyPhase.kt"]:
         data=source.read_bytes();(producer/source.name).write_bytes(data);producer_hashes[source.name]=hashlib.sha256(data).hexdigest()
-    initial={"settings":before,"permissions":permissions,"installedApkSha256":pins,"run":options.run,"fontScale":options.font_scale,"producerSha256":producer_hashes}
+    initial={"settings":before,"permissions":permissions,"installedApkSha256":pins,"run":options.run,"fontScale":options.font_scale,"producerSha256":producer_hashes,
+             "switchPointerScope":"Unique native end-side child within exact named/state-bound parent; full48dp/viewport/IME checks on pointer region; whole-parent visibility not claimed",
+             "retainedGroupedSwitchDiagnostic":"os-565f-en-dark-200-01","retainedLargeCardDiagnostic":"os-565f-en-dark-200-02"}
     (d.folder/(f"resume-preflight-{resume_number:02d}.json" if options.restore_only else "preflight.json")).write_text(json.dumps(initial,indent=2)+"\n",encoding="utf8")
     prepared=False;leave_open=False;failure=None;host_restored=False
     try:

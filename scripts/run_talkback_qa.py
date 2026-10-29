@@ -260,6 +260,17 @@ def finish_instrumentation(process, errors):
         attempt(errors, "wait owned adb", lambda: process.wait(timeout=10))
 
 
+def finish_recurring_instrumentation(process, errors):
+    if process.poll() is not None:
+        return False
+    try:
+        process.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        errors.append("Recurring native phase pending after bounded wait; retain durable checkpoint and offline state for outer AM/exact-wallet recovery; no stop requested")
+        return True
+    return False
+
+
 def main():
     global SERIAL, AVD, ADB_ENV
     parser = argparse.ArgumentParser(description=__doc__)
@@ -393,6 +404,23 @@ def main():
             transport.assert_called_once_with("shell", "am", "force-stop", PACKAGE)
         process.terminate.assert_called_once()
         assert len(errors) == 1 and "cannot prove restoration" in errors[0]
+        for already_finished in (True, False):
+            native = Mock();native.poll.return_value = 0 if already_finished else None;native.wait.return_value = 0
+            errors = []
+            with patch(__name__ + ".adb") as transport:
+                assert finish_recurring_instrumentation(native, errors) is False
+                transport.assert_not_called()
+            assert not errors
+            native.terminate.assert_not_called()
+            if already_finished:
+                native.wait.assert_not_called()
+            else:
+                native.wait.assert_called_once_with(timeout=60)
+        import ast
+        import hashlib
+        source = pathlib.Path(__file__).read_text(encoding="utf-8")
+        legacy = next(node for node in ast.parse(source).body if isinstance(node, ast.FunctionDef) and node.name == "finish_instrumentation")
+        assert hashlib.sha256(ast.get_source_segment(source, legacy).encode()).hexdigest() == "ac69bbc407b4de4c74963b8b951ede9e10ee36889dce540bf334a22600537a1d"
         calls = []
         def failing_key(code, value):
             calls.append((code, value))
@@ -588,6 +616,44 @@ def main():
                                         "json": "JSONDecodeError:", "filename": "AssertionError: Invalid focus image filename"}[discovery_failure]
                     assert any(expected_failure in message for message in receipt["cleanupFailures"])
                     assert (output / "keyboard.json").exists()
+            with tempfile.TemporaryDirectory() as folder:
+                output = pathlib.Path(folder) / "pending"
+                reader_failure = RuntimeError("PRIMARY recurring request failure")
+                reader_failure.add_note("Original recurring transport detail")
+                native_started = False
+                stops = []
+                def pending_request(*arguments, **options):
+                    nonlocal native_started
+                    if arguments[-1:] == ("files/qa03-key-request.json",):
+                        native_started = True
+                        raise reader_failure
+                    if native_started and arguments[:3] == ("shell", "am", "force-stop"):
+                        stops.append(arguments)
+                    return b""
+                native_process = Mock();native_process.poll.return_value = None
+                native_process.wait.side_effect = [subprocess.TimeoutExpired("native", 60), 0]
+                key_trace = Mock();key_trace.poll.return_value = None;key_trace.wait.return_value = 0
+                with patch.object(sys, "argv", ["reader-self-test", "--phase", "recurring", "--output-dir", str(output)]), \
+                        patch(__name__ + ".adb", side_effect=pending_request), patch(__name__ + ".guard_boot_identity"), \
+                        patch(__name__ + ".verify_device"), patch(__name__ + ".key"), \
+                        patch(__name__ + ".subprocess.Popen", side_effect=[native_process, key_trace]), \
+                        patch(__name__ + ".uuid.uuid4", return_value="probe"), patch(__name__ + ".export_failure_image", return_value=False):
+                    try:
+                        main()
+                    except BaseException as error:
+                        assert error is reader_failure
+                    else:
+                        raise AssertionError("Recurring primary failure disappeared")
+                assert not stops, "Pending recurring native phase was force-stopped"
+                native_process.terminate.assert_not_called()
+                native_process.wait.assert_called_once_with(timeout=60)
+                receipt = json.loads(original_read_text(output / "controller.json", encoding="utf-8"))
+                assert receipt["primaryFailure"] == str(reader_failure) and receipt["nativePhasePending"] is True
+                assert receipt["nativePhaseStopRequested"] is False
+                assert receipt["primaryNotes"] == ["Original recurring transport detail"]
+                assert reader_failure.__notes__[0] == "Original recurring transport detail"
+                assert any("pending" in message.lower() for message in receipt["cleanupFailures"])
+                assert any("pending" in note.lower() for note in reader_failure.__notes__)
         finally:
             SERIAL, AVD, ADB_ENV = saved_transport
         reader=[]
@@ -629,6 +695,7 @@ def main():
     previous = 0
     primary = None
     cleanup_errors = []
+    recurring_pending = False
     adb("shell", "am", "force-stop", PACKAGE)
     with (args.output_dir / "instrumentation.txt").open("wb") as log, (args.output_dir / "kernel-keys.log").open("wb") as kernel:
         guard_boot_identity()
@@ -673,7 +740,10 @@ def main():
         finally:
             for code in (28, 105, 106, 56, 29):
                 attempt(cleanup_errors, f"release {code}", lambda: key(code, 0))
-            attempt(cleanup_errors,"finish instrumentation",lambda:finish_instrumentation(process,cleanup_errors))
+            if args.phase == "recurring":
+                recurring_pending = attempt(cleanup_errors, "finish recurring instrumentation", lambda: finish_recurring_instrumentation(process, cleanup_errors)) is not False
+            else:
+                attempt(cleanup_errors,"finish instrumentation",lambda:finish_instrumentation(process,cleanup_errors))
             if trace is not None:
                 attempt(cleanup_errors, "stop owned key trace", trace.terminate)
                 attempt(cleanup_errors, "wait owned key trace", lambda: trace.wait(timeout=10))
@@ -721,7 +791,9 @@ def main():
             attempt(cleanup_errors, "write controller", lambda:
                 (args.output_dir / "controller.json").write_text(json.dumps({
                     "primaryFailure": str(primary) if primary else None,
-                    "primaryNotes": getattr(primary, "__notes__", []), "cleanupFailures": cleanup_errors
+                    "primaryNotes": getattr(primary, "__notes__", []), "cleanupFailures": cleanup_errors,
+                    **({"nativePhasePending": recurring_pending, "nativePhaseStopRequested": False,
+                        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"} if args.phase == "recurring" else {})
                 }, indent=2) + "\n", encoding="utf-8"))
     if primary is not None:
         if args.phase == "recurring" and cleanup_errors:

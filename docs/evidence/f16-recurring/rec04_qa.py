@@ -23,7 +23,14 @@ METHODS = ["partialPaymentsKeepOverdueRemainderAndExactPrincipalChargesAndCash",
            "distinctOccurrenceAndPaymentPairsCannotSilentlyShareASettlementJournal",
            "legacyAliasesIncludingVoidedHistoryCannotReverseAnotherAllocation",
            "unrelatedJournalCannotBeReusedOrCorrectedAsAnInstallment",
-           "malformedLegacyAllocationCannotReverseDifferentEconomicsAndArchivedDestinationsStillCorrect"]
+           "malformedLegacyAllocationCannotReverseDifferentEconomicsAndArchivedDestinationsStillCorrect",
+           "reservedReclassificationIdentityRejectsManualAndMatchedSettlement",
+           "reservedCorrectionIdentityCannotSkipInstallmentReversal",
+           "reservedMatchedRestorationIdentityCannotSkipBankDebit",
+           "matchedCorrectionRejectsUnrelatedMissingAndSharedEvidencePointers",
+           "matchedCorrectionRejectsTamperedReclassificationEconomics",
+           "correctionRejectsAnInstallmentAlreadyReversedUnderAnotherIdentity",
+           "matchedCorrectionRejectsAdditionalBankReversalOwnership"]
 
 
 def adb(*args, timeout=60):
