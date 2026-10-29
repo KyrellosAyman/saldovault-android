@@ -1,0 +1,22 @@
+[
+  [
+    "private fun walk(goal:String,predicate:(AccessibilityNodeInfo)->Boolean):AccessibilityNodeInfo {",
+    "private fun walk(goal:String,startBackwards:Boolean=false,predicate:(AccessibilityNodeInfo)->Boolean):AccessibilityNodeInfo {"
+  ],
+  [
+    "        var backwards=false",
+    "        var backwards=startBackwards"
+  ],
+  [
+    "                val observed=JSONArray();row.put(\"observations\",observed);results.put(row)",
+    "                val observed=JSONArray();row.put(\"observations\",observed);results.put(row)\n                val routes=JSONArray();row.put(\"navigationRoutes\",routes)"
+  ],
+  [
+    "                first();action(advanced);alt(KeyEvent.KEYCODE_ENTER)",
+    "                val collapseStart=requireNotNull(focus())\n                check(collapseStart.windowId==automation.rootInActiveWindow?.windowId&&collapseStart.isVisibleToUser&&collapseStart.isEnabled&&collapseStart.isEditable&&contains(collapseStart,timeLabel))\n                val collapseRoute=JSONObject().put(\"goal\",advanced).put(\"direction\",\"backward\").put(\"startSequence\",sequence)\n                    .put(\"before\",observation(collapseStart,listOf(timeLabel,\"09:15\"))).put(\"completed\",false);routes.put(collapseRoute)\n                val collapse=walk(advanced,startBackwards=true) { it.isClickable&&named(it,advanced) }\n                check(collapse==focus()&&collapse.windowId==collapseStart.windowId&&collapse.stateDescription?.toString()==tr(\"Expanded\",\"\u0645\u0648\u0633\u0639\"))\n                collapseRoute.put(\"after\",observation(collapse,listOf(advanced,tr(\"Expanded\",\"\u0645\u0648\u0633\u0639\")))).put(\"endSequence\",sequence).put(\"completed\",true)\n                alt(KeyEvent.KEYCODE_ENTER)"
+  ],
+  [
+    "                first();val pause=tr(\"Prepare future occurrences\",\"\u062a\u062c\u0647\u064a\u0632 \u0627\u0644\u0627\u0633\u062a\u062d\u0642\u0627\u0642\u0627\u062a \u0627\u0644\u0642\u0627\u062f\u0645\u0629\")\n                walk(pause) { it.isCheckable&&named(it,pause) };observed.put(switchObservation(pause,true))",
+    "                val pause=tr(\"Prepare future occurrences\",\"\u062a\u062c\u0647\u064a\u0632 \u0627\u0644\u0627\u0633\u062a\u062d\u0642\u0627\u0642\u0627\u062a \u0627\u0644\u0642\u0627\u062f\u0645\u0629\")\n                val pauseStart=requireNotNull(focus())\n                check(pauseStart.windowId==parentWindow&&pauseStart.isVisibleToUser&&pauseStart.isEnabled&&pauseStart.isClickable&&named(pauseStart,tr(\"Edit schedule\",\"\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u062c\u062f\u0648\u0644\")))\n                val pauseRoute=JSONObject().put(\"goal\",pause).put(\"direction\",\"backward\").put(\"startSequence\",sequence)\n                    .put(\"before\",observation(pauseStart,listOf(tr(\"Edit schedule\",\"\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u062c\u062f\u0648\u0644\")))).put(\"completed\",false);routes.put(pauseRoute)\n                val pauseTarget=walk(pause,startBackwards=true) { it.isCheckable&&named(it,pause) }\n                check(pauseTarget==focus()&&pauseTarget.windowId==pauseStart.windowId)\n                val pauseObservation=switchObservation(pause,true);observed.put(pauseObservation)\n                pauseRoute.put(\"after\",pauseObservation).put(\"endSequence\",sequence).put(\"completed\",true)"
+  ]
+]

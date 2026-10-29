@@ -1,0 +1,102 @@
+{
+  "sourceOnly": true,
+  "liveDeviceCalls": 0,
+  "frozenProducer": {
+    "commit": "5e39ba749203881fe1deadc38bd0e7e16feee754",
+    "path": "docs/evidence/f16-recurring/rec03_qa.py",
+    "blob": "c2217faff1087fe616eb706d89cb5ec9c045ea0d",
+    "sha256": "8145e472a8318b890247de6f3b79e1ce7a1768cff6b97fb1f7237ffad205df89"
+  },
+  "controllerSha256": "2e68c5fc9547d734460661c5173440cf4fe409b64cf17f646b1a3abbbf3c307e",
+  "parserSha256": "d8f59c745d9c52be67913ed4a267b15f653d30a4807741edeb4de25167c1e232",
+  "cases": [
+    {
+      "case": "active",
+      "cleanupBlocked": true,
+      "cleanupMutationAttempts": 0,
+      "primaryIdentityRetained": true,
+      "partialOutputRetained": true,
+      "deviceReceiptRetained": true
+    },
+    {
+      "case": "idle",
+      "cleanupBlocked": false,
+      "cleanupMutationAttempts": 3,
+      "primaryIdentityRetained": true,
+      "partialOutputRetained": true,
+      "deviceReceiptRetained": true
+    },
+    {
+      "case": "foreign",
+      "cleanupBlocked": false,
+      "cleanupMutationAttempts": 3,
+      "primaryIdentityRetained": true,
+      "partialOutputRetained": true,
+      "deviceReceiptRetained": true
+    },
+    {
+      "case": "truncated",
+      "cleanupBlocked": true,
+      "cleanupMutationAttempts": 0,
+      "primaryIdentityRetained": true,
+      "partialOutputRetained": true,
+      "deviceReceiptRetained": true
+    },
+    {
+      "case": "uid-alias",
+      "cleanupBlocked": true,
+      "cleanupMutationAttempts": 0,
+      "primaryIdentityRetained": true,
+      "partialOutputRetained": true,
+      "deviceReceiptRetained": true
+    },
+    {
+      "case": "runner-alias",
+      "cleanupBlocked": true,
+      "cleanupMutationAttempts": 0,
+      "primaryIdentityRetained": true,
+      "partialOutputRetained": true,
+      "deviceReceiptRetained": true
+    },
+    {
+      "case": "uid-changed",
+      "cleanupBlocked": true,
+      "cleanupMutationAttempts": 0,
+      "primaryIdentityRetained": true,
+      "partialOutputRetained": true,
+      "deviceReceiptRetained": true
+    },
+    {
+      "case": "package-ambiguous",
+      "cleanupBlocked": true,
+      "cleanupMutationAttempts": 0,
+      "primaryIdentityRetained": true,
+      "partialOutputRetained": true,
+      "deviceReceiptRetained": true
+    },
+    {
+      "case": "read-failed",
+      "cleanupBlocked": true,
+      "cleanupMutationAttempts": 0,
+      "primaryIdentityRetained": true,
+      "partialOutputRetained": true,
+      "deviceReceiptRetained": true
+    },
+    {
+      "case": "restore-failed",
+      "cleanupBlocked": false,
+      "cleanupMutationAttempts": 3,
+      "primaryIdentityRetained": true,
+      "partialOutputRetained": true,
+      "deviceReceiptRetained": true
+    }
+  ],
+  "optimizedExecutionRefused": true,
+  "executionConstraint": "Run only nested under the outer offline=1/wifi=0 coordinator with exact full-wallet/raw restoration and stop-before-network guards. Native idle alone does not establish wallet restoration.",
+  "sourceDelta": [
+    "Require fresh supported full-AM target package/UID/runner idle before cleanup mutations; preserve existing offline/native preimage on uncertainty.",
+    "Retain timeout partial stdout/stderr and original exception identity with secondary cleanup failures and host receipt.",
+    "Pin imported parser source and retain the original committed producer as a Git-blob/hash reference; historical receipts unchanged."
+  ],
+  "nativeQualification": false
+}

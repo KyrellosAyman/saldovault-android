@@ -1,0 +1,352 @@
+Compiled from "DadbImpl.kt"
+public final class dadb.DadbImpl implements dadb.Dadb {
+  private final java.lang.String host;
+
+  private final int port;
+
+  private final dadb.AdbKeyPair keyPair;
+
+  private final int connectTimeout;
+
+  private final int socketTimeout;
+
+  private final boolean keepAlive;
+
+  private kotlin.Pair<dadb.AdbConnection, ? extends java.net.Socket> connection;
+
+  public dadb.DadbImpl(java.lang.String, int, dadb.AdbKeyPair, int, int, boolean) throws java.lang.IllegalArgumentException;
+    Code:
+       0: aload_1
+       1: ldc           #14                 // String host
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_0
+       7: invokespecial #23                 // Method java/lang/Object."<init>":()V
+      10: aload_0
+      11: aload_1
+      12: putfield      #26                 // Field host:Ljava/lang/String;
+      15: aload_0
+      16: iload_2
+      17: putfield      #30                 // Field port:I
+      20: aload_0
+      21: aload_3
+      22: putfield      #34                 // Field keyPair:Ldadb/AdbKeyPair;
+      25: aload_0
+      26: iload         4
+      28: putfield      #37                 // Field connectTimeout:I
+      31: aload_0
+      32: iload         5
+      34: putfield      #40                 // Field socketTimeout:I
+      37: aload_0
+      38: iload         6
+      40: putfield      #44                 // Field keepAlive:Z
+      43: nop
+      44: aload_0
+      45: getfield      #30                 // Field port:I
+      48: ifge          61
+      51: new           #10                 // class java/lang/IllegalArgumentException
+      54: dup
+      55: ldc           #46                 // String port must be >= 0
+      57: invokespecial #49                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      60: athrow
+      61: aload_0
+      62: getfield      #37                 // Field connectTimeout:I
+      65: ifge          78
+      68: new           #10                 // class java/lang/IllegalArgumentException
+      71: dup
+      72: ldc           #51                 // String connectTimeout must be >= 0
+      74: invokespecial #49                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      77: athrow
+      78: aload_0
+      79: getfield      #40                 // Field socketTimeout:I
+      82: ifge          95
+      85: new           #10                 // class java/lang/IllegalArgumentException
+      88: dup
+      89: ldc           #53                 // String socketTimeout must be >= 0
+      91: invokespecial #49                 // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      94: athrow
+      95: nop
+      96: return
+
+  public dadb.DadbImpl(java.lang.String, int, dadb.AdbKeyPair, int, int, boolean, int, kotlin.jvm.internal.DefaultConstructorMarker) throws java.lang.IllegalArgumentException;
+    Code:
+       0: iload         7
+       2: iconst_4
+       3: iand
+       4: ifeq          9
+       7: aconst_null
+       8: astore_3
+       9: iload         7
+      11: bipush        8
+      13: iand
+      14: ifeq          20
+      17: iconst_0
+      18: istore        4
+      20: iload         7
+      22: bipush        16
+      24: iand
+      25: ifeq          31
+      28: iconst_0
+      29: istore        5
+      31: iload         7
+      33: bipush        32
+      35: iand
+      36: ifeq          42
+      39: iconst_0
+      40: istore        6
+      42: aload_0
+      43: aload_1
+      44: iload_2
+      45: aload_3
+      46: iload         4
+      48: iload         5
+      50: iload         6
+      52: invokespecial #62                 // Method "<init>":(Ljava/lang/String;ILdadb/AdbKeyPair;IIZ)V
+      55: return
+
+  public dadb.AdbStream open(java.lang.String);
+    Code:
+       0: aload_1
+       1: ldc           #66                 // String destination
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_0
+       7: invokespecial #70                 // Method connection:()Ldadb/AdbConnection;
+      10: aload_1
+      11: invokevirtual #74                 // Method dadb/AdbConnection.open:(Ljava/lang/String;)Ldadb/AdbStream;
+      14: areturn
+
+  public boolean supportsFeature(java.lang.String);
+    Code:
+       0: aload_1
+       1: ldc           #78                 // String feature
+       3: invokestatic  #20                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_0
+       7: invokespecial #70                 // Method connection:()Ldadb/AdbConnection;
+      10: aload_1
+      11: invokevirtual #80                 // Method dadb/AdbConnection.supportsFeature:(Ljava/lang/String;)Z
+      14: ireturn
+
+  public void close();
+    Code:
+       0: aload_0
+       1: getfield      #84                 // Field connection:Lkotlin/Pair;
+       4: dup
+       5: ifnull        24
+       8: invokevirtual #90                 // Method kotlin/Pair.getFirst:()Ljava/lang/Object;
+      11: checkcast     #72                 // class dadb/AdbConnection
+      14: dup
+      15: ifnull        24
+      18: invokevirtual #92                 // Method dadb/AdbConnection.close:()V
+      21: goto          25
+      24: pop
+      25: return
+
+  public java.lang.String toString();
+    Code:
+       0: aload_0
+       1: getfield      #26                 // Field host:Ljava/lang/String;
+       4: aload_0
+       5: getfield      #30                 // Field port:I
+       8: invokedynamic #106,  0            // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;I)Ljava/lang/String;
+      13: areturn
+
+  public final void closeConnection();
+    Code:
+       0: aload_0
+       1: getfield      #84                 // Field connection:Lkotlin/Pair;
+       4: dup
+       5: ifnull        24
+       8: invokevirtual #110                // Method kotlin/Pair.getSecond:()Ljava/lang/Object;
+      11: checkcast     #112                // class java/net/Socket
+      14: dup
+      15: ifnull        24
+      18: invokevirtual #113                // Method java/net/Socket.close:()V
+      21: goto          25
+      24: pop
+      25: return
+
+  private final synchronized dadb.AdbConnection connection();
+    Code:
+       0: aload_0
+       1: getfield      #84                 // Field connection:Lkotlin/Pair;
+       4: astore_1
+       5: aload_1
+       6: ifnull        22
+       9: aload_1
+      10: invokevirtual #110                // Method kotlin/Pair.getSecond:()Ljava/lang/Object;
+      13: checkcast     #112                // class java/net/Socket
+      16: invokevirtual #117                // Method java/net/Socket.isClosed:()Z
+      19: ifeq          32
+      22: aload_0
+      23: invokespecial #121                // Method newConnection:()Lkotlin/Pair;
+      26: astore_1
+      27: aload_0
+      28: aload_1
+      29: putfield      #84                 // Field connection:Lkotlin/Pair;
+      32: aload_1
+      33: invokevirtual #90                 // Method kotlin/Pair.getFirst:()Ljava/lang/Object;
+      36: checkcast     #72                 // class dadb/AdbConnection
+      39: areturn
+
+  private final kotlin.Pair<dadb.AdbConnection, java.net.Socket> newConnection();
+    Code:
+       0: new           #124                // class java/net/InetSocketAddress
+       3: dup
+       4: aload_0
+       5: getfield      #26                 // Field host:Ljava/lang/String;
+       8: aload_0
+       9: getfield      #30                 // Field port:I
+      12: invokespecial #127                // Method java/net/InetSocketAddress."<init>":(Ljava/lang/String;I)V
+      15: astore_1
+      16: new           #112                // class java/net/Socket
+      19: dup
+      20: invokespecial #128                // Method java/net/Socket."<init>":()V
+      23: astore_2
+      24: aload_2
+      25: aload_0
+      26: getfield      #40                 // Field socketTimeout:I
+      29: invokevirtual #132                // Method java/net/Socket.setSoTimeout:(I)V
+      32: aload_2
+      33: aload_1
+      34: checkcast     #134                // class java/net/SocketAddress
+      37: aload_0
+      38: getfield      #37                 // Field connectTimeout:I
+      41: invokevirtual #138                // Method java/net/Socket.connect:(Ljava/net/SocketAddress;I)V
+      44: aload_0
+      45: getfield      #44                 // Field keepAlive:Z
+      48: ifeq          56
+      51: aload_2
+      52: iconst_1
+      53: invokevirtual #142                // Method java/net/Socket.setKeepAlive:(Z)V
+      56: getstatic     #146                // Field dadb/AdbConnection.Companion:Ldadb/AdbConnection$Companion;
+      59: aload_2
+      60: aload_0
+      61: getfield      #34                 // Field keyPair:Ldadb/AdbKeyPair;
+      64: invokevirtual #151                // Method dadb/AdbConnection$Companion.connect:(Ljava/net/Socket;Ldadb/AdbKeyPair;)Ldadb/AdbConnection;
+      67: astore_3
+      68: aload_3
+      69: aload_2
+      70: invokestatic  #157                // Method kotlin/TuplesKt.to:(Ljava/lang/Object;Ljava/lang/Object;)Lkotlin/Pair;
+      73: areturn
+
+  public dadb.AdbShellResponse shell(java.lang.String) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokestatic  #172                // Method dadb/Dadb$DefaultImpls.shell:(Ldadb/Dadb;Ljava/lang/String;)Ldadb/AdbShellResponse;
+       5: areturn
+
+  public dadb.AdbShellStream openShell(java.lang.String) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokestatic  #178                // Method dadb/Dadb$DefaultImpls.openShell:(Ldadb/Dadb;Ljava/lang/String;)Ldadb/AdbShellStream;
+       5: areturn
+
+  public void push(java.io.File, java.lang.String, int, long) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: iload_3
+       4: lload         4
+       6: invokestatic  #183                // Method dadb/Dadb$DefaultImpls.push:(Ldadb/Dadb;Ljava/io/File;Ljava/lang/String;IJ)V
+       9: return
+
+  public void push(okio.Source, java.lang.String, int, long) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: iload_3
+       4: lload         4
+       6: invokestatic  #193                // Method dadb/Dadb$DefaultImpls.push:(Ldadb/Dadb;Lokio/Source;Ljava/lang/String;IJ)V
+       9: return
+
+  public void pull(java.io.File, java.lang.String) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: invokestatic  #200                // Method dadb/Dadb$DefaultImpls.pull:(Ldadb/Dadb;Ljava/io/File;Ljava/lang/String;)V
+       6: return
+
+  public void pull(okio.Sink, java.lang.String) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: invokestatic  #205                // Method dadb/Dadb$DefaultImpls.pull:(Ldadb/Dadb;Lokio/Sink;Ljava/lang/String;)V
+       6: return
+
+  public dadb.AdbSyncStream openSync() throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: invokestatic  #212                // Method dadb/Dadb$DefaultImpls.openSync:(Ldadb/Dadb;)Ldadb/AdbSyncStream;
+       4: areturn
+
+  public void install(java.io.File, java.lang.String...) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: invokestatic  #217                // Method dadb/Dadb$DefaultImpls.install:(Ldadb/Dadb;Ljava/io/File;[Ljava/lang/String;)V
+       6: return
+
+  public void install(okio.Source, long, java.lang.String...) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: aload_1
+       2: lload_2
+       3: aload         4
+       5: invokestatic  #224                // Method dadb/Dadb$DefaultImpls.install:(Ldadb/Dadb;Lokio/Source;J[Ljava/lang/String;)V
+       8: return
+
+  public void installMultiple(java.util.List<? extends java.io.File>, java.lang.String...) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: aload_1
+       2: aload_2
+       3: invokestatic  #231                // Method dadb/Dadb$DefaultImpls.installMultiple:(Ldadb/Dadb;Ljava/util/List;[Ljava/lang/String;)V
+       6: return
+
+  public void uninstall(java.lang.String) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokestatic  #237                // Method dadb/Dadb$DefaultImpls.uninstall:(Ldadb/Dadb;Ljava/lang/String;)V
+       5: return
+
+  public dadb.AdbStream execCmd(java.lang.String...) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokestatic  #243                // Method dadb/Dadb$DefaultImpls.execCmd:(Ldadb/Dadb;[Ljava/lang/String;)Ldadb/AdbStream;
+       5: areturn
+
+  public dadb.AdbStream abbExec(java.lang.String...) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: aload_1
+       2: invokestatic  #246                // Method dadb/Dadb$DefaultImpls.abbExec:(Ldadb/Dadb;[Ljava/lang/String;)Ldadb/AdbStream;
+       5: areturn
+
+  public void root() throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: invokestatic  #250                // Method dadb/Dadb$DefaultImpls.root:(Ldadb/Dadb;)V
+       4: return
+
+  public void unroot() throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: invokestatic  #253                // Method dadb/Dadb$DefaultImpls.unroot:(Ldadb/Dadb;)V
+       4: return
+
+  public java.lang.AutoCloseable tcpForward(int, int) throws java.lang.InterruptedException;
+    Code:
+       0: aload_0
+       1: iload_1
+       2: iload_2
+       3: invokestatic  #260                // Method dadb/Dadb$DefaultImpls.tcpForward:(Ldadb/Dadb;II)Ljava/lang/AutoCloseable;
+       6: areturn
+}

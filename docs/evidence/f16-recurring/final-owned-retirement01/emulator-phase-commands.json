@@ -1,0 +1,276 @@
+[
+  {
+    "name": "final-uid",
+    "command": [
+      "C:/Users/User/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+      "-P",
+      "18828",
+      "-s",
+      "127.0.0.1:18821",
+      "shell",
+      "id",
+      "-u"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "final-secure-list",
+    "command": [
+      "C:/Users/User/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+      "-P",
+      "18828",
+      "-s",
+      "127.0.0.1:18821",
+      "shell",
+      "settings",
+      "list",
+      "secure"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "final-app-pid",
+    "command": [
+      "C:/Users/User/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+      "-P",
+      "18828",
+      "-s",
+      "127.0.0.1:18821",
+      "shell",
+      "pidof",
+      "com.saldovault.app"
+    ],
+    "exitCode": 1
+  },
+  {
+    "name": "final-avd",
+    "command": [
+      "C:/Users/User/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+      "-P",
+      "18828",
+      "-s",
+      "127.0.0.1:18821",
+      "shell",
+      "getprop",
+      "ro.boot.qemu.avd_name"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "final-full-activity",
+    "command": [
+      "C:/Users/User/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+      "-P",
+      "18828",
+      "-s",
+      "127.0.0.1:18821",
+      "shell",
+      "dumpsys",
+      "activity"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "console-avd-name",
+    "command": [
+      "C:/Users/User/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+      "-P",
+      "5037",
+      "-s",
+      "emulator-18820",
+      "emu",
+      "avd",
+      "name"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "global-devices-before",
+    "command": [
+      "C:/Users/User/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+      "-P",
+      "5037",
+      "devices",
+      "-l"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "fresh-owned-processes-before-shutdown",
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);ConvertTo-Json -Depth 4 -Compress -InputObject @(Get-CimInstance Win32_Process -Filter 'ProcessId = 40460 OR ProcessId = 56348 OR ProcessId = 50840 OR ProcessId = 52024 OR ProcessId = 66524 OR ProcessId = 48240 OR ProcessId = 64364 OR ProcessId = 30332 OR ProcessId = 1324 OR ProcessId = 34032'|ForEach-Object{@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;path=$_.ExecutablePath;command=$_.CommandLine;createdUtc=$_.CreationDate.ToUniversalTime().ToString('o')}})"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "owned-emulator-emu-kill",
+    "command": [
+      "C:/Users/User/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+      "-P",
+      "5037",
+      "-s",
+      "emulator-18820",
+      "emu",
+      "kill"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "natural-exit-processes-0",
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);ConvertTo-Json -Depth 4 -Compress -InputObject @(Get-CimInstance Win32_Process -Filter 'ProcessId = 40460 OR ProcessId = 56348 OR ProcessId = 50840 OR ProcessId = 52024 OR ProcessId = 66524 OR ProcessId = 48240 OR ProcessId = 64364 OR ProcessId = 30332 OR ProcessId = 1324 OR ProcessId = 34032'|ForEach-Object{@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;path=$_.ExecutablePath;command=$_.CommandLine;createdUtc=$_.CreationDate.ToUniversalTime().ToString('o')}})"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "natural-exit-processes-1",
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);ConvertTo-Json -Depth 4 -Compress -InputObject @(Get-CimInstance Win32_Process -Filter 'ProcessId = 40460 OR ProcessId = 56348 OR ProcessId = 50840 OR ProcessId = 52024 OR ProcessId = 66524 OR ProcessId = 48240 OR ProcessId = 64364 OR ProcessId = 30332 OR ProcessId = 1324 OR ProcessId = 34032'|ForEach-Object{@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;path=$_.ExecutablePath;command=$_.CommandLine;createdUtc=$_.CreationDate.ToUniversalTime().ToString('o')}})"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "natural-exit-processes-2",
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);ConvertTo-Json -Depth 4 -Compress -InputObject @(Get-CimInstance Win32_Process -Filter 'ProcessId = 40460 OR ProcessId = 56348 OR ProcessId = 50840 OR ProcessId = 52024 OR ProcessId = 66524 OR ProcessId = 48240 OR ProcessId = 64364 OR ProcessId = 30332 OR ProcessId = 1324 OR ProcessId = 34032'|ForEach-Object{@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;path=$_.ExecutablePath;command=$_.CommandLine;createdUtc=$_.CreationDate.ToUniversalTime().ToString('o')}})"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "natural-exit-processes-3",
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);ConvertTo-Json -Depth 4 -Compress -InputObject @(Get-CimInstance Win32_Process -Filter 'ProcessId = 40460 OR ProcessId = 56348 OR ProcessId = 50840 OR ProcessId = 52024 OR ProcessId = 66524 OR ProcessId = 48240 OR ProcessId = 64364 OR ProcessId = 30332 OR ProcessId = 1324 OR ProcessId = 34032'|ForEach-Object{@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;path=$_.ExecutablePath;command=$_.CommandLine;createdUtc=$_.CreationDate.ToUniversalTime().ToString('o')}})"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "natural-exit-processes-4",
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);ConvertTo-Json -Depth 4 -Compress -InputObject @(Get-CimInstance Win32_Process -Filter 'ProcessId = 40460 OR ProcessId = 56348 OR ProcessId = 50840 OR ProcessId = 52024 OR ProcessId = 66524 OR ProcessId = 48240 OR ProcessId = 64364 OR ProcessId = 30332 OR ProcessId = 1324 OR ProcessId = 34032'|ForEach-Object{@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;path=$_.ExecutablePath;command=$_.CommandLine;createdUtc=$_.CreationDate.ToUniversalTime().ToString('o')}})"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "natural-exit-processes-5",
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);ConvertTo-Json -Depth 4 -Compress -InputObject @(Get-CimInstance Win32_Process -Filter 'ProcessId = 40460 OR ProcessId = 56348 OR ProcessId = 50840 OR ProcessId = 52024 OR ProcessId = 66524 OR ProcessId = 48240 OR ProcessId = 64364 OR ProcessId = 30332 OR ProcessId = 1324 OR ProcessId = 34032'|ForEach-Object{@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;path=$_.ExecutablePath;command=$_.CommandLine;createdUtc=$_.CreationDate.ToUniversalTime().ToString('o')}})"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "natural-exit-processes-6",
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);ConvertTo-Json -Depth 4 -Compress -InputObject @(Get-CimInstance Win32_Process -Filter 'ProcessId = 40460 OR ProcessId = 56348 OR ProcessId = 50840 OR ProcessId = 52024 OR ProcessId = 66524 OR ProcessId = 48240 OR ProcessId = 64364 OR ProcessId = 30332 OR ProcessId = 1324 OR ProcessId = 34032'|ForEach-Object{@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;path=$_.ExecutablePath;command=$_.CommandLine;createdUtc=$_.CreationDate.ToUniversalTime().ToString('o')}})"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "natural-exit-processes-7",
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);ConvertTo-Json -Depth 4 -Compress -InputObject @(Get-CimInstance Win32_Process -Filter 'ProcessId = 40460 OR ProcessId = 56348 OR ProcessId = 50840 OR ProcessId = 52024 OR ProcessId = 66524 OR ProcessId = 48240 OR ProcessId = 64364 OR ProcessId = 30332 OR ProcessId = 1324 OR ProcessId = 34032'|ForEach-Object{@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;path=$_.ExecutablePath;command=$_.CommandLine;createdUtc=$_.CreationDate.ToUniversalTime().ToString('o')}})"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "natural-exit-processes-8",
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);ConvertTo-Json -Depth 4 -Compress -InputObject @(Get-CimInstance Win32_Process -Filter 'ProcessId = 40460 OR ProcessId = 56348 OR ProcessId = 50840 OR ProcessId = 52024 OR ProcessId = 66524 OR ProcessId = 48240 OR ProcessId = 64364 OR ProcessId = 30332 OR ProcessId = 1324 OR ProcessId = 34032'|ForEach-Object{@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;path=$_.ExecutablePath;command=$_.CommandLine;createdUtc=$_.CreationDate.ToUniversalTime().ToString('o')}})"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "natural-exit-processes-9",
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);ConvertTo-Json -Depth 4 -Compress -InputObject @(Get-CimInstance Win32_Process -Filter 'ProcessId = 40460 OR ProcessId = 56348 OR ProcessId = 50840 OR ProcessId = 52024 OR ProcessId = 66524 OR ProcessId = 48240 OR ProcessId = 64364 OR ProcessId = 30332 OR ProcessId = 1324 OR ProcessId = 34032'|ForEach-Object{@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;path=$_.ExecutablePath;command=$_.CommandLine;createdUtc=$_.CreationDate.ToUniversalTime().ToString('o')}})"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "natural-exit-processes-10",
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);ConvertTo-Json -Depth 4 -Compress -InputObject @(Get-CimInstance Win32_Process -Filter 'ProcessId = 40460 OR ProcessId = 56348 OR ProcessId = 50840 OR ProcessId = 52024 OR ProcessId = 66524 OR ProcessId = 48240 OR ProcessId = 64364 OR ProcessId = 30332 OR ProcessId = 1324 OR ProcessId = 34032'|ForEach-Object{@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;path=$_.ExecutablePath;command=$_.CommandLine;createdUtc=$_.CreationDate.ToUniversalTime().ToString('o')}})"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "natural-exit-processes-11",
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);ConvertTo-Json -Depth 4 -Compress -InputObject @(Get-CimInstance Win32_Process -Filter 'ProcessId = 40460 OR ProcessId = 56348 OR ProcessId = 50840 OR ProcessId = 52024 OR ProcessId = 66524 OR ProcessId = 48240 OR ProcessId = 64364 OR ProcessId = 30332 OR ProcessId = 1324 OR ProcessId = 34032'|ForEach-Object{@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;path=$_.ExecutablePath;command=$_.CommandLine;createdUtc=$_.CreationDate.ToUniversalTime().ToString('o')}})"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "natural-exit-processes-12",
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);ConvertTo-Json -Depth 4 -Compress -InputObject @(Get-CimInstance Win32_Process -Filter 'ProcessId = 40460 OR ProcessId = 56348 OR ProcessId = 50840 OR ProcessId = 52024 OR ProcessId = 66524 OR ProcessId = 48240 OR ProcessId = 64364 OR ProcessId = 30332 OR ProcessId = 1324 OR ProcessId = 34032'|ForEach-Object{@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;path=$_.ExecutablePath;command=$_.CommandLine;createdUtc=$_.CreationDate.ToUniversalTime().ToString('o')}})"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "natural-exit-processes-13",
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);ConvertTo-Json -Depth 4 -Compress -InputObject @(Get-CimInstance Win32_Process -Filter 'ProcessId = 40460 OR ProcessId = 56348 OR ProcessId = 50840 OR ProcessId = 52024 OR ProcessId = 66524 OR ProcessId = 48240 OR ProcessId = 64364 OR ProcessId = 30332 OR ProcessId = 1324 OR ProcessId = 34032'|ForEach-Object{@{pid=[int]$_.ProcessId;parent=[int]$_.ParentProcessId;path=$_.ExecutablePath;command=$_.CommandLine;createdUtc=$_.CreationDate.ToUniversalTime().ToString('o')}})"
+    ],
+    "exitCode": 0
+  }
+]

@@ -17,6 +17,16 @@ work. UX-01 remains review with its blocked closure step and15 incoming design
 owners. [Report evidence](UX_F20_REPORTS_DESIGN.md),
 [delivery evidence](UX_F27_DELIVERY.md). Independent functional/release gates remain.
 
+29 October 2026: all six F16 recurring-bills, loans and mortgages tickets are
+verified in their declared API36 debug emulator scopes. Final evidence covers
+239 JVM cases, 77 selected native regressions, an actual reboot, eight financial
+OS modes, eight actual TalkBack modes and four Maestro flows. Exact wallet and
+captured OS restoration pass; final lint has zero errors, 28 warnings and two
+hints. Historical binary scopes and failed attempts remain explicit. The register
+returns UX-01 to the incoming main selection and preserves the other feature
+objects, including the FX-02 evidence union. Physical, audible speech, signing and
+independent release gates remain open. See [F16 acceptance](F16_RECURRING.md).
+
 29 October2026: all four F17 budgets and historical rollover tickets and11 steps
 are verified in their declared API36 debug emulator scope. Current normal/200% UI,
 140% and compact layouts, encrypted persistence, eight actual TalkBack modes

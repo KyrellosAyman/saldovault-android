@@ -1,0 +1,46 @@
+--- canonical/recurring_reader_qa.py
++++ candidate/recurring_reader_qa.py
+@@ -133,6 +133,9 @@
+ class Coordinator:
+     def __init__(self, options):
+         assert re.fullmatch(r"[a-zA-Z0-9-]{1,50}", options.run)
++        font = getattr(options, "font_scale", None)
++        assert font in (None, "1.0", "2.0"), "Unsupported reader font scope"
++        self.requested_fonts = [font] if font is not None else ["1.0", "2.0"]
+         self.setup_path = options.setup_receipt.resolve(strict=True)
+         assert self.setup_path.is_file() and self.setup_path.suffix == ".json"
+         self.setup_bytes = self.setup_path.read_bytes(); self.setup = json.loads(self.setup_bytes)
+@@ -247,7 +250,7 @@
+         accessibility = d.shell("dumpsys", "accessibility").decode()
+         self.write("preflight.json", {"identity": IDENTITY, "targetUid": self.uid, "currentSettings": settings, "currentSecure": secure,
+             "trueOriginalScope": self.original, "fullPermissionLines": self.permissions, "installedApkSha256": self.installed,
+-            "intendedInstalledApkSha256": expected_installed, "intendedTestArtifact": artifact,
++            "intendedInstalledApkSha256": expected_installed, "intendedTestArtifact": artifact, "requestedFontScales": self.requested_fonts,
+             "sourceAndApkSha256": self.pins, "setupReceiptPath": str(self.setup_path), "talkBack": talkback,
+             "installedTalkBackSha256": installed_talkback, "talkBackPackageDump": package, "accessibilityDump": accessibility,
+             "hardware": hardware.decode().strip(), "rootIdentity": root.decode().strip(), "inputDevice": "/dev/input/event13", "inputName": input_name.decode().strip(),
+@@ -312,6 +315,7 @@
+     def body(self):
+         self.baseline("before-reader")
+         for font, label in (("1.0", "normal"), ("2.0", "large")):
++            if font not in self.requested_fonts: continue
+             self.idle(); self.unchanged()
+             self.device.shell("settings", "put", "system", "font_scale", font); self.device.wait_setting("system", "font_scale", font)
+             self.last_child = self.folder / label; assert not self.last_child.exists()
+@@ -380,7 +384,7 @@
+         try:
+             self.write("controller.json", {"passed": primary is None, "primaryFailure": repr(primary) if primary else None,
+                 "primaryNotes": getattr(primary, "__notes__", []), "cleanupFailures": self.cleanup_errors, "hostSettingsRestored": self.host_restored,
+-                "pendingProcess": self.pending, "pendingNativeStopRequested": False, "completedFontScales": self.completed_fonts,
++                "pendingProcess": self.pending, "pendingNativeStopRequested": False, "completedFontScales": self.completed_fonts, "requestedFontScales": self.requested_fonts,
+                 "baselineGuardFailed": self.baseline_failed, "results": self.results, "releaseAuthorized": False})
+         except BaseException as diagnostic:
+             if primary is None: primary = diagnostic
+@@ -392,6 +396,7 @@
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--self-check", action="store_true"); parser.add_argument("--execute", action="store_true")
+     parser.add_argument("--run"); parser.add_argument("--setup-receipt", type=Path)
++    parser.add_argument("--font-scale", choices=("1.0", "2.0"), help="Qualify only this font; omission retains both fonts")
+     options = parser.parse_args()
+     if options.self_check:
+         import recurring_reader_qa_selfcheck

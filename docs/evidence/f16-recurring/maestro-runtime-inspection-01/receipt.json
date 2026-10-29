@@ -1,0 +1,20 @@
+{
+  "verifiedAtUtc": "2026-10-29T11:37:38.729365+00:00",
+  "scope": "Read-only installed CLI bytecode inspection; no Maestro run, port reservation or device mutation",
+  "jarHashes": {
+    "maestro-client.jar": "f34725f892d9bb94469514e77b39091c1d3ac46b3a9e280e942edb4645a13c6f",
+    "maestro-cli-2.3.0.jar": "7eca993696167723950d2aed61e9cd10d014dfdb790b503a435a1ccf36f59bc2",
+    "dadb-1.2.10.jar": "5c46ff53c6d6c280cfc7d19fc00886df3517755dfd0c514a9f9c1cd4c641b8d7"
+  },
+  "bytecodeHashes": {
+    "maestro-drivers-AndroidDriver.txt": "c0f7e1422be0b877ad1af1813bcc03d10638e9c3db19e91abdf984341d3ccff6",
+    "maestro-cli-session-MaestroSessionManager.txt": "e5f90b43cdf373be44ae7df381228ad509e557b707132d0f4fde72f13abb8aff",
+    "dadb-forwarding-TcpForwarder.txt": "be89be0326b4cdefb05804ee8e8834422775f6034702b7aa385b479bbf0e8065"
+  },
+  "findings": [
+    "Single-device AndroidDriver defaults hostPort7001; installed public CLI help exposes no supported override.",
+    "Direct Dadb uses a Java ServerSocket(hostPort), not an adb-server forward. A private ADB server alone does not isolate it.",
+    "A future run must qualify the explicit owned device and unique read-only fixture, with no other Maestro process/listener at admission and owned Java listener PID monitored during execution. If exclusive ownership cannot be proved, leave Maestro acceptance open; never overwrite or kill another job."
+  ],
+  "status": "INSPECTION_ONLY"
+}

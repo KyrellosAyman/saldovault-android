@@ -3,14 +3,15 @@ package com.saldovault.core
 import java.time.*
 import java.time.temporal.TemporalAdjusters
 
-enum class RepeatUnit { DAYS, WEEKS, MONTHS, YEARS, MONTH_WEEKDAY }
+enum class RepeatUnit { DAYS, WEEKS, MONTHS, YEARS, MONTH_WEEKDAY, SELECTED_WEEKDAYS, MONTH_LAST_DAY }
 data class Recurrence(
     val id: String, val anchor: LocalDate, val time: LocalTime = LocalTime.of(9,0),
     val zone: ZoneId = ZoneId.of("Africa/Cairo"), val every: Int = 1,
     val unit: RepeatUnit = RepeatUnit.MONTHS, val weekday: DayOfWeek = DayOfWeek.FRIDAY,
-    val nth: Int = -1, val end: LocalDate? = null, val maxCount: Int? = null
+    val nth: Int = -1, val end: LocalDate? = null, val maxCount: Int? = null,
+    val weekdays: Set<DayOfWeek> = setOf(weekday)
 ) {
-    init { require(id.isNotBlank() && every in 1..365 && nth in listOf(-1,1,2,3,4)); require(end == null || end >= anchor); require(maxCount == null || maxCount > 0) }
+    init { require(id.isNotBlank() && every in 1..365 && nth in listOf(-1,1,2,3,4)); require(end == null || end >= anchor); require(maxCount == null || maxCount > 0); require(unit!=RepeatUnit.SELECTED_WEEKDAYS || weekdays.isNotEmpty()) }
     fun dateAt(index: Long): LocalDate {
         require(index >= 0)
         val n = Math.multiplyExact(index, every.toLong())
@@ -19,11 +20,23 @@ data class Recurrence(
             RepeatUnit.WEEKS -> anchor.plusWeeks(n)
             RepeatUnit.MONTHS -> YearMonth.from(anchor).plusMonths(n).let { it.atDay(minOf(anchor.dayOfMonth,it.lengthOfMonth())) }
             RepeatUnit.YEARS -> anchor.plusYears(n)
-            RepeatUnit.MONTH_WEEKDAY -> YearMonth.from(anchor).plusMonths(n).atDay(1).let {
-                if(nth == -1) it.with(TemporalAdjusters.lastInMonth(weekday)) else it.with(TemporalAdjusters.dayOfWeekInMonth(nth,weekday))
+            RepeatUnit.MONTH_LAST_DAY -> YearMonth.from(anchor).plusMonths(n).atEndOfMonth()
+            RepeatUnit.MONTH_WEEKDAY -> {
+                val month=YearMonth.from(anchor)
+                monthWeekday(month.plusMonths(Math.addExact(n,if(monthWeekday(month)<anchor)every.toLong() else 0L)))
+            }
+            RepeatUnit.SELECTED_WEEKDAYS -> {
+                val days=weekdays.sorted();val first=days.filter { it>=anchor.dayOfWeek }
+                val week=anchor.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+                if(index<first.size)week.plusDays(first[index.toInt()].value-1L) else {
+                    val remaining=index-first.size
+                    week.plusWeeks(Math.multiplyExact(remaining/days.size+1,every.toLong())).plusDays(days[(remaining%days.size).toInt()].value-1L)
+                }
             }
         }
     }
+    private fun monthWeekday(month:YearMonth):LocalDate = month.atDay(1).with(
+        if(nth == -1)TemporalAdjusters.lastInMonth(weekday) else TemporalAdjusters.dayOfWeekInMonth(nth,weekday))
     /** Bounded by the requested window; old daily schedules do not require replaying decades. */
     fun between(start: LocalDate, endInclusive: LocalDate, limit: Int = 500): List<Occurrence> {
         require(endInclusive >= start && limit in 1..10000)
@@ -35,7 +48,13 @@ data class Recurrence(
         while(true) {
             val d=dateAt(i)
             if(d>endInclusive || end!=null&&d>end || maxCount!=null&&i>=maxCount) break
-            if(d>=anchor) { require(out.size<limit) { "Occurrence window exceeds batch limit" }; out+=Occurrence("$id:$d:$time",d,d.atTime(time).atZone(zone).toInstant()) }
+            if(d>=anchor) {
+                require(out.size<limit) { "Occurrence window exceeds batch limit" }
+                val local=d.atTime(time);val offsets=zone.rules.getValidOffsets(local)
+                // Missing local times use the gap's first valid instant; repeated times use the earlier offset.
+                val due=if(offsets.isEmpty())requireNotNull(zone.rules.getTransition(local)).instant else local.toInstant(offsets.first())
+                out+=Occurrence("$id:$d:$time",d,due)
+            }
             i++
         }
         return out

@@ -11,7 +11,9 @@ import kotlinx.coroutines.*
 class VaultApp:Application() {
     val scope=CoroutineScope(SupervisorJob()+Dispatchers.IO)
     val database by lazy { VaultDatabase.open(this) }
-    val repository by lazy { VaultRepository(database) }
+    val repository by lazy { VaultRepository(database) {
+        runCatching { VaultJobs.recheckDue(this) }.onFailure { android.util.Log.w("SaldoVault","Funding recheck deferred") }
+    } }
     override fun onCreate() { super.onCreate()
         // Capture before activities; delayed recovery must preserve newly created exports.
         val cache=runCatching { cacheDir.listFiles()?.mapNotNull { file->runCatching { file to android.system.Os.lstat(file.path) }.getOrNull() }?.toMap().orEmpty() }.getOrDefault(emptyMap())

@@ -29,15 +29,15 @@ name: Correct recurring draft errors and cancel in both languages
 - assertNotVisible: Enter a recurring expense name.
 - hideKeyboard
 - scrollUntilVisible:
-    element: Amount · account currency
+    element: Amount · EGP
     direction: DOWN
-- tapOn: Amount · account currency
+- tapOn: Amount · EGP
 - inputText: '0'
 - tapOn: Save
 - assertVisible: Cancel
 - assertVisible: Enter an amount greater than zero.
 - takeScreenshot: ${ARTIFACT_DIR}/en-amount-error
-- tapOn: Amount · account currency
+- tapOn: Amount · EGP
 - eraseText: 1
 - inputText: '12.34'
 - assertNotVisible: Enter an amount greater than zero.
@@ -66,15 +66,15 @@ name: Correct recurring draft errors and cancel in both languages
 - assertNotVisible: اكتب اسماً للمصروف المتكرر.
 - hideKeyboard
 - scrollUntilVisible:
-    element: المبلغ · بعملة الحساب
+    element: المبلغ · EGP
     direction: DOWN
-- tapOn: المبلغ · بعملة الحساب
+- tapOn: المبلغ · EGP
 - inputText: '0'
 - tapOn: حفظ
 - assertVisible: إلغاء
 - assertVisible: اكتب مبلغاً أكبر من صفر.
 - takeScreenshot: ${ARTIFACT_DIR}/ar-amount-error
-- tapOn: المبلغ · بعملة الحساب
+- tapOn: المبلغ · EGP
 - eraseText: 1
 - inputText: '12.34'
 - assertNotVisible: اكتب مبلغاً أكبر من صفر.
