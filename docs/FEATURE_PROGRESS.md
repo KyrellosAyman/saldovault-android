@@ -1,5 +1,14 @@
 # Feature tracking
 
+29 October 2026: UX-01.1–.3 have scoped verification through Statistics
+acceptance53, native inventory54 and shared review55. UX-01.4 is blocked on17
+unverified feature-design owners and the whole-screen matrix. UX-01 stays
+selected and unfinished; all other ticket objects and historical scopes remain
+unchanged. See [the closure assessment](UX01_CLOSURE_GATES.md). Current Statistics
+passes normal/enlarged native and OS-input cases, four actual reader modes/268
+shortcuts, exact wallet/device restoration and independent runtime postflight.
+
+
 28 October2026: all seven F15 tickets are verified in their declared scopes;
 the historical FX-03A object is unchanged. The register has67 verified and88
 unfinished tickets across the same27 features,155 ticket IDs and318 steps.

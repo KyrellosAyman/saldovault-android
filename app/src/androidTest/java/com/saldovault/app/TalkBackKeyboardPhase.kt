@@ -56,6 +56,10 @@ class TalkBackKeyboardPhase {
         return null
     }
     private fun focus()=automation.rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)?.takeIf { it.refresh()&&it.isAccessibilityFocused }
+    private fun content(node:AccessibilityNodeInfo?):String {
+        if(node==null)return ""
+        return listOfNotNull(node.text?.toString(),node.contentDescription?.toString()).joinToString("\n")+"\n"+(0 until node.childCount).joinToString("\n"){content(node.getChild(it))}
+    }
     private fun namedSwitch(node:AccessibilityNodeInfo?,label:String)=node?.let { it.isCheckable&&find(it){child->child.text?.contains(label)==true}!=null }==true
     private fun alt(key:Int,control:Boolean=false) {
         val sequence=++keySequence
@@ -82,9 +86,10 @@ class TalkBackKeyboardPhase {
     @Test fun allMainPagesHaveNamedKeyboardRoutesInFourModes()=auditMainPages(false)
     @Test fun moreBackRestoresReaderFocusInFourModes()=auditMainPages(true)
     @Test fun ratesBodyAndBackUseActualReaderInFourModes()=auditMainPages(false,ratesOnly=true)
+    @Test fun statisticsBodyAndFiltersUseActualReaderInFourModes()=auditMainPages(false,statisticsOnly=true)
     @Test fun nestedDialogReaderFocusReturnsInFourModes()=auditMainPages(false,true)
     @Test fun secondaryDialogReaderFocusReturnsInFourModes()=auditMainPages(false,true,true)
-    private fun auditMainPages(focusOnly:Boolean,dialogsOnly:Boolean=false,secondaryDialogs:Boolean=false,ratesOnly:Boolean=false) {
+    private fun auditMainPages(focusOnly:Boolean,dialogsOnly:Boolean=false,secondaryDialogs:Boolean=false,ratesOnly:Boolean=false,statisticsOnly:Boolean=false) {
         check(Build.HARDWARE in listOf("ranchu", "goldfish"))
         check(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
         automation = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
@@ -148,7 +153,8 @@ class TalkBackKeyboardPhase {
                 val node=focus()
                 val window=automation.rootInActiveWindow?.window?.title?.toString()
                 // Jump-first preserves a scrolled viewport; walk back from its last navigation item.
-                if(!backwards&&window in listOf("More","المزيد")&&node?.isSelected==true&&node.isVisibleToUser&&
+                if(!backwards&&node?.isVisibleToUser==true&&((window in listOf("More","المزيد")&&node.isSelected)||
+                    (statisticsOnly&&window in listOf("Statistics","الإحصائيات")))&&
                     (named(node,"More")||named(node,"المزيد"))) {
                     backwards=true
                     searchDirections.put(JSONObject().put("target",label).put("window",window)
@@ -172,6 +178,7 @@ class TalkBackKeyboardPhase {
                     (it.text?.toString().orEmpty()+it.contentDescription?.toString().orEmpty()+it.hintText?.toString().orEmpty()).any(Char::isLetterOrDigit)
                 }!=null) { "Unnamed reader action on $page: $node" }
                 trace.put(JSONObject().put("text",node.text).put("description",node.contentDescription).put("hint",node.hintText)
+                    .put("content",content(node))
                     .put("class",node.className).put("role",androidx.core.view.accessibility.AccessibilityNodeInfoCompat.wrap(node).roleDescription)
                     .put("heading",node.isHeading).put("enabled",node.isEnabled).put("checkable",node.isCheckable)
                     .put("checked",node.isChecked).put("selected",node.isSelected).put("state",node.stateDescription)
@@ -234,7 +241,7 @@ class TalkBackKeyboardPhase {
                     "Read-only bank messages" to "رسائل البنك للقراءة فقط", "Recurring expenses" to "المصروفات المتكررة",
                     "Categories & icons" to "الفئات والأيقونات", "Budgets" to "الميزانيات", "Savings goals" to "أهداف الادخار",
                     "Currencies & rates" to "العملات وأسعار الصرف", "Backup & restore" to "النسخ والاستعادة",
-                    "Corrections & history" to "التصحيح والتاريخ", "Settings" to "الإعدادات").filter { !dialogsOnly&&(!focusOnly||it.first in listOf("Voice diary","Settings"))&&(!ratesOnly||it.first=="Currencies & rates") }) {
+                    "Corrections & history" to "التصحيح والتاريخ", "Settings" to "الإعدادات").filter { !statisticsOnly&&!dialogsOnly&&(!focusOnly||it.first in listOf("Voice diary","Settings"))&&(!ratesOnly||it.first=="Currencies & rates") }) {
                     val label = if (ar) arabic else en
                     keyboardTo(label,textOnly=true)
                     val opener=focus()?.toString()
@@ -276,16 +283,28 @@ class TalkBackKeyboardPhase {
                     java.io.File(context.filesDir,"qa03-$runId-focus.json").writeText(pages.toString(2))
                 }
                 val primaryPages=org.json.JSONArray()
-                if(!focusOnly&&!dialogsOnly&&!ratesOnly)for (pair in listOf("Records" to "السجل", "Statistics" to "الإحصائيات", "Accounts" to "الحسابات", "More" to "المزيد")) {
+                if(!focusOnly&&!dialogsOnly&&!ratesOnly)for (pair in listOf("Records" to "السجل", "Statistics" to "الإحصائيات", "Accounts" to "الحسابات", "More" to "المزيد").filter { !statisticsOnly||it.first=="Statistics" }) {
                     val label=if(ar)pair.second else pair.first
-                    click(label)
+                    if(statisticsOnly)check(find(automation.rootInActiveWindow){it.isClickable&&named(it,label)}?.performAction(AccessibilityNodeInfo.ACTION_CLICK)==true)
+                    else click(label)
                     waitFor("Selected tab state missing: $label") { find(automation.rootInActiveWindow){it.isSelected&&named(it,label)}!=null }
                     val selected=checkNotNull(find(automation.rootInActiveWindow){it.isSelected&&named(it,label)}).toString()
                     primaryPages.put(JSONObject().put("page",pair.first).put("selectedTabObserved",true)
                         .put("selectionNode",selected).put("readerTrace",readPage(pair.first,more)))
+                    if(statisticsOnly) {
+                        primaryPages.getJSONObject(primaryPages.length()-1).put("pagePreparation","native selection; reader traversal and filter activation use hardware shortcuts")
+                        java.io.File(context.filesDir,"qa03-$runId-statistics.json").writeText(primaryPages.toString(2))
+                        val filters=if(ar)"الفلاتر"else"Filters"
+                        click(filters)
+                        waitFor("Reader did not expand Statistics filters") { find(automation.rootInActiveWindow){it.stateDescription?.toString()==if(ar)"موسعة"else"Expanded"}!=null }
+                        keyboardTo(if(ar)"من · سنة-شهر-يوم"else"From · YYYY-MM-DD")
+                        click(if(ar)"إخفاء الفلاتر"else"Hide filters")
+                        waitFor("Reader did not collapse Statistics filters") { find(automation.rootInActiveWindow){it.stateDescription?.toString()==if(ar)"مطوية"else"Collapsed"}!=null }
+                        primaryPages.getJSONObject(primaryPages.length()-1).put("filterKeyboardRoundtrip",true)
+                    }
                 }
                 val dialogs=org.json.JSONArray()
-                if(!focusOnly&&!secondaryDialogs&&!ratesOnly) {
+                if(!focusOnly&&!secondaryDialogs&&!ratesOnly&&!statisticsOnly) {
                     click(if(ar)"الحسابات"else"Accounts")
                     val add=if(ar)"إضافة حساب"else"Add account"
                     click(add)
@@ -400,7 +419,7 @@ class TalkBackKeyboardPhase {
                         .put("parentReturn",methodReturn).put("cancelFocusReturned",true).put("cancelReturn",focus()?.toString()))
                 }
                 results.put(JSONObject().put("language", if (ar) "ar" else "en").put("theme", theme)
-                    .put("pages", pages).put("primaryPages",primaryPages).put("dialogs",dialogs).put("secondaryDialogs",secondary).put("keyboardRoutes", if(ratesOnly)1 else if(dialogsOnly)0 else if(focusOnly)2 else 15).put("fontScale", context.resources.configuration.fontScale))
+                    .put("pages", pages).put("primaryPages",primaryPages).put("dialogs",dialogs).put("secondaryDialogs",secondary).put("keyboardRoutes", if(ratesOnly||statisticsOnly)1 else if(dialogsOnly)0 else if(focusOnly)2 else 15).put("fontScale", context.resources.configuration.fontScale))
                 java.io.File(context.filesDir, "qa03-$runId-result.json").writeText(results.toString(2))
             }
         } finally {
@@ -586,10 +605,6 @@ class TalkBackKeyboardPhase {
         val record=state.entries.single { it.idempotencyKey=="f02-lunch" }
         val results=org.json.JSONArray();val trace=org.json.JSONArray()
         fun clean(value:String)=value.filterNot { it in '\u2066'..'\u2069' }
-        fun content(node:AccessibilityNodeInfo?):String {
-            if(node==null)return ""
-            return listOfNotNull(node.text?.toString(),node.contentDescription?.toString()).joinToString("\n")+"\n"+(0 until node.childCount).joinToString("\n"){content(node.getChild(it))}
-        }
         try {
             for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
                 val ar=language=="ar";val scenario=ActivityScenario.launch(MainActivity::class.java)

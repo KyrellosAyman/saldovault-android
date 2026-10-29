@@ -7,9 +7,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -30,12 +35,24 @@ private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTim
     var from by rememberSaveable { mutableStateOf(today.withDayOfMonth(1).toString()) };var through by rememberSaveable { mutableStateOf(today.toString()) }
     var account by rememberSaveable { mutableStateOf("") };var category by rememberSaveable { mutableStateOf("") };var count by rememberSaveable(from,through,account,category) { mutableIntStateOf(50) }
     val currency=Currency.valueOf(s.setting("currency","EGP"))
-    DateField(tr("From · YYYY-MM-DD","من · سنة-شهر-يوم"),from,{from=it});DateField(tr("Through · YYYY-MM-DD","حتى · سنة-شهر-يوم"),through,{through=it})
-    Choice(tr("Account","الحساب"),account,listOf("" to tr("All accounts","كل الحسابات"))+s.userAccounts().map { it.id to (it.name+" · "+it.currency) }){account=it}
-    if(reportKind=="spending")Choice(tr("Category","الفئة"),category,listOf("" to tr("All categories","كل الفئات"))+categoryOptions(s,true)){category=it}
     var tag by rememberSaveable { mutableStateOf("") };val tags=s.entries.flatMap { s.tags(it.id) }.distinctBy(EntryTags::key).sorted()
-    if(reportKind=="spending"&&tags.isNotEmpty())Choice(tr("Tag","الوسم"),tag,listOf("" to tr("All tags","كل الوسوم"))+tags.map { it to it }){tag=it}
+    var filtersExpanded by rememberSaveable { mutableStateOf(false) }
     val scope=runCatching { ReportScope(LocalDate.parse(Digits.normalize(from)),LocalDate.parse(Digits.normalize(through)),account.ifBlank { null },category.ifBlank { null }).also { require(java.time.temporal.ChronoUnit.DAYS.between(it.from,it.through)<=3660) } }.getOrNull()
+    val showFilters=filtersExpanded||scope==null||reportKind=="balances"
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        if(scope!=null)Text("${scope.from} · ${scope.through}",style=MaterialTheme.typography.bodySmall.copy(textDirection=TextDirection.Ltr),color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f).testTag("report-period"))
+        if(reportKind=="spending")TextButton(colors=readableTextButtonColors(),enabled=scope!=null,onClick={filtersExpanded=!filtersExpanded},modifier=Modifier.testTag("report-filters").semantics { stateDescription=if(showFilters){if(ar)"موسعة"else"Expanded"}else{if(ar)"مطوية"else"Collapsed"} }) { Text(if(showFilters)tr("Hide filters","إخفاء الفلاتر")else tr("Filters","الفلاتر")) }
+    }
+    if(reportKind=="spending") {
+        val activeFilters=listOfNotNull(s.userAccounts().firstOrNull { it.id==account }?.let { it.name+" · "+it.currency },s.categoryRows().firstOrNull { it.id==category }?.let { categoryName(it,ar) },tag.takeIf { it.isNotBlank() })
+        if(activeFilters.isNotEmpty())Text(activeFilters.joinToString(" · "),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.testTag("report-active-filters"))
+    }
+    if(showFilters) {
+        DateField(tr("From · YYYY-MM-DD","من · سنة-شهر-يوم"),from,{from=it});DateField(tr("Through · YYYY-MM-DD","حتى · سنة-شهر-يوم"),through,{through=it})
+        Choice(tr("Account","الحساب"),account,listOf("" to tr("All accounts","كل الحسابات"))+s.userAccounts().map { it.id to (it.name+" · "+it.currency) }){account=it}
+        if(reportKind=="spending")Choice(tr("Category","الفئة"),category,listOf("" to tr("All categories","كل الفئات"))+categoryOptions(s,true)){category=it}
+        if(reportKind=="spending"&&tags.isNotEmpty())Choice(tr("Tag","الوسم"),tag,listOf("" to tr("All tags","كل الوسوم"))+tags.map { it to it }){tag=it}
+    }
     if(scope==null){Notice(tr("Enter a valid date range of up to ten years.","أدخل فترة تاريخ صحيحة لا تتجاوز عشر سنوات."));return}
     if(reportKind=="balances"){BalanceHistorySection(s,scope.from,scope.through,account);return}
     val reportEntries=EntryTags.select(s.entries,s::tags,tag)
@@ -45,10 +62,13 @@ private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTim
     val expense=FinancialReports.total(accounts,reportEntries,snapshots,AccountType.EXPENSE,currency,scope,s.homeZone())
     val complete=income.complete&&expense.complete
     SurfaceCard {
-        Text(tr("Income","الدخل")+" · "+money(income.amount.minor,currency),color=MaterialTheme.colorScheme.secondary)
-        Text(tr("Expenses after refunds","المصروفات بعد الاستردادات")+" · "+money(expense.amount.minor,currency),color=MaterialTheme.colorScheme.error)
-        Text(tr("Income less expenses","الدخل ناقص المصروفات")+" · "+money(Math.subtractExact(income.amount.minor,expense.amount.minor),currency))
-        Caption(tr("Uses saved transaction rates. Transfers and opening balances do not count as income or spending.","يستخدم أسعار المعاملات المحفوظة. التحويلات والأرصدة الافتتاحية لا تُحسب دخلاً أو مصروفاً."))
+        listOf(Triple(tr("Income","الدخل"),income.amount.minor,MaterialTheme.colorScheme.secondary),Triple(tr("Expenses after refunds","المصروفات بعد الاستردادات"),expense.amount.minor,MaterialTheme.colorScheme.error),Triple(tr("Income less expenses","الدخل ناقص المصروفات"),Math.subtractExact(income.amount.minor,expense.amount.minor),MaterialTheme.colorScheme.onSurface)).forEachIndexed { i,(label,value,color)->
+            Row(Modifier.fillMaxWidth().semantics(mergeDescendants=true){},verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                Text(label,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f))
+                Text(money(value,currency),style=MaterialTheme.typography.titleLarge,color=color,textAlign=TextAlign.End,modifier=Modifier.weight(1f).testTag("report-amount-$i"))
+            }
+        }
+        Caption(tr("Transaction-date rates · transfers and opening balances excluded.","أسعار تاريخ المعاملة · التحويلات والأرصدة الافتتاحية مستبعدة."))
         if(!complete)Notice(tr("Incomplete · some historical rates are missing. Do not treat this as a complete total.","غير مكتمل · بعض الأسعار التاريخية مفقودة. لا تعتبره إجمالياً كاملاً."))
     }
     val data=s.categoryRows().filter { category.isBlank()||it.id==category }.map { c->c to FinancialReports.total(accounts,reportEntries,snapshots,AccountType.EXPENSE,currency,scope.copy(categoryId=c.id),s.homeZone()) }.filter { it.second.amount.minor!=0L }.sortedByDescending { it.second.amount.minor }
