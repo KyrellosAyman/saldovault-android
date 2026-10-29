@@ -21,4 +21,21 @@ class ReportsTest {
     @Test fun updatedWealthRateDoesNotRewriteHistoricalBudget(){val e=Ledger.payment("one","one",a,food,Money(1000,Currency.EUR),EntryKind.EXPENSE,"Meal",at,"locked");val newer=fx.copy(id="new",perUsd=fx.perUsd+(Currency.EGP to BigDecimal("55")));assertEquals(50000L,total(listOf(e),Currency.EGP,listOf(fx,newer)).amount.minor)}
     @Test fun goalReservationsDoNotInventAvailableSavings(){assertEquals(400L,FinancialReports.goalCapacity(1000,listOf(400,200)));assertEquals(0L,FinancialReports.goalCapacity(100,listOf(200)));assertEquals(0L,FinancialReports.goalCapacity(-100,emptyList()))}
     @Test(expected=IllegalArgumentException::class) fun negativeGoalAllocationRejected(){FinancialReports.goalCapacity(1000,listOf(-1))}
+    @Test fun matchingEntriesShareTheExactScopeWithoutRoundingAwaySourceRecords() {
+        val split=Ledger.splitPayment("split","split",a,listOf(food to Money(1,Currency.EUR),travel to Money(200,Currency.EUR)),at,"Split")
+        val refund=Ledger.payment("refund","refund",a,food,Money(1,Currency.EUR),EntryKind.REFUND,"Refund",at)
+        val reversed=split.reversal("reversed",at)
+        val other=Ledger.payment("other","other",b,food,Money(200,Currency.EUR),EntryKind.EXPENSE,"Other",at)
+        val entries=listOf(split,refund,reversed,other,split.copy(id="previous",occurredAt=at.minusSeconds(40*86400)),Ledger.payment("travel","travel",a,travel,Money(1000,Currency.EUR),EntryKind.EXPENSE,"Travel",at))
+        val selected=FinancialReports.matchingEntries(accounts,entries,AccountType.EXPENSE,scope)
+        assertEquals(listOf("split","refund",reversed.id),selected.map { it.id })
+        assertEquals(total(entries),total(selected))
+        assertEquals(ReportTotal(Money(0,Currency.EGP),false),total(selected,Currency.EGP))
+        assertTrue(FinancialReports.matchingEntries(accounts,entries,AccountType.EXPENSE,scope.copy(through=LocalDate.of(2026,10,1))).isEmpty())
+        val fractional=fx.copy(perUsd=fx.perUsd+(Currency.EGP to BigDecimal("0.3")))
+        val tiny=split.copy(fxSnapshotId="locked");val two=listOf(tiny,tiny.copy(id="tiny2"))
+        assertEquals(2,FinancialReports.matchingEntries(accounts,two,AccountType.EXPENSE,scope).size)
+        assertEquals(1L,FinancialReports.total(accounts,two,listOf(fractional),AccountType.EXPENSE,Currency.EGP,scope).amount.minor)
+        assertEquals(FinancialReports.total(accounts,two,listOf(fractional),AccountType.EXPENSE,Currency.EGP,scope),FinancialReports.total(accounts,FinancialReports.matchingEntries(accounts,two,AccountType.EXPENSE,scope),listOf(fractional),AccountType.EXPENSE,Currency.EGP,scope))
+    }
 }

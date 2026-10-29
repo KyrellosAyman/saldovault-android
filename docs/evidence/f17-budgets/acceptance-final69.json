@@ -1,0 +1,261 @@
+{
+  "feature": "F17",
+  "tickets": [
+    "QA-04C7-B1",
+    "BUD-01",
+    "BUD-02",
+    "UX-F17"
+  ],
+  "decision": "All four tickets and their scoped acceptance steps verified on the dedicated synthetic API36 x86_64 debug emulator. Independent release gates remain open.",
+  "recordedAt": "2026-10-29T16:08:04.390849+03:00",
+  "gitBase": "faa9cbff0361122ffb8567741d2ae64c02174af5",
+  "latestMainIntegrated": "d6e48781c0c26887925e7d283f3ba498ea6433f5",
+  "production": "candidate64-identities.json",
+  "finalNativeTest": "candidate66-identities.json",
+  "sourceLock": "source-lock66.json",
+  "nativeRuns": {
+    "ui-normal64": {
+      "log": "B:\\docs\\evidence\\f17-budgets\\ui-normal64.log",
+      "expected": 5,
+      "completed_cases": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.BudgetUiPhase#overviewGraphAndMatchingEntriesInFourModes",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.BudgetUiPhase#osCreateDatedTargetArchiveRestoreAndCancelInFourModes",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.BudgetUiPhase#missingRateAndRefundNeverPresentAPartialRemainingAsComplete",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.BudgetUiPhase#unavailableHistoryCanRetryCancelAndRecoverWithoutChangingMoney",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.BudgetUiPhase#zeroNegativeRefundsAndArchivedHistoryStayExactInFourModes",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "ui-large64": {
+      "log": "B:\\docs\\evidence\\f17-budgets\\ui-large64.log",
+      "expected": 5,
+      "completed_cases": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.BudgetUiPhase#overviewGraphAndMatchingEntriesInFourModes",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.BudgetUiPhase#osCreateDatedTargetArchiveRestoreAndCancelInFourModes",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.BudgetUiPhase#missingRateAndRefundNeverPresentAPartialRemainingAsComplete",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.BudgetUiPhase#unavailableHistoryCanRetryCancelAndRecoverWithoutChangingMoney",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.BudgetUiPhase#zeroNegativeRefundsAndArchivedHistoryStayExactInFourModes",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "ui-medium64": {
+      "log": "B:\\docs\\evidence\\f17-budgets\\ui-medium64.log",
+      "expected": 1,
+      "completed_cases": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.BudgetUiPhase#overviewGraphAndMatchingEntriesInFourModes",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "ui-compact66": {
+      "log": "B:\\docs\\evidence\\f17-budgets\\ui-compact66.log",
+      "expected": 1,
+      "completed_cases": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.BudgetUiPhase#overviewGraphAndMatchingEntriesInFourModes",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "persistence66": {
+      "log": "B:\\docs\\evidence\\f17-budgets\\persistence66.log",
+      "expected": 5,
+      "completed_cases": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.BudgetPersistenceTest#missingRateStopsCarryUntilResetAndNeverBecomesACompleteZero",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.BudgetPersistenceTest#nextPeriodTargetSurvivesEncryptedReopenAndCannotChangeScope",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.BudgetPersistenceTest#negativeAndZeroSpendingRetainExactAllowanceAndArchiveHistory",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.BudgetPersistenceTest#scopedHistoryUsesOriginalQuoteThroughRefundsAndRollover",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.BudgetPersistenceTest#allAccountCategoryAndMonthScopesReconcileExactExpensePostings",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "original69": {
+      "log": "B:\\docs\\evidence\\f17-budgets\\original69.log",
+      "expected": 1,
+      "completed_cases": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.PersonalScreensTest#budgetGraphUsesScopedHistoricalEuroSpendingAndShowsOverspend",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    }
+  },
+  "originalWalletGuards": [
+    {
+      "path": "docs/evidence/f17-budgets/originals/ui-normal64/missingRateAndRefundNeverPresentAPartialRemainingAsComplete/wallet.json",
+      "sha256": "b77d3900b8cbe503a83b2a5d894d719727fea9addfd22c182f0cf8e0b6d5818d"
+    },
+    {
+      "path": "docs/evidence/f17-budgets/originals/ui-normal64/osCreateDatedTargetArchiveRestoreAndCancelInFourModes/wallet.json",
+      "sha256": "b77d3900b8cbe503a83b2a5d894d719727fea9addfd22c182f0cf8e0b6d5818d"
+    },
+    {
+      "path": "docs/evidence/f17-budgets/originals/ui-normal64/overviewGraphAndMatchingEntriesInFourModes/wallet.json",
+      "sha256": "b77d3900b8cbe503a83b2a5d894d719727fea9addfd22c182f0cf8e0b6d5818d"
+    },
+    {
+      "path": "docs/evidence/f17-budgets/originals/ui-normal64/unavailableHistoryCanRetryCancelAndRecoverWithoutChangingMoney/wallet.json",
+      "sha256": "b77d3900b8cbe503a83b2a5d894d719727fea9addfd22c182f0cf8e0b6d5818d"
+    },
+    {
+      "path": "docs/evidence/f17-budgets/originals/ui-normal64/zeroNegativeRefundsAndArchivedHistoryStayExactInFourModes/wallet.json",
+      "sha256": "b77d3900b8cbe503a83b2a5d894d719727fea9addfd22c182f0cf8e0b6d5818d"
+    },
+    {
+      "path": "docs/evidence/f17-budgets/originals/ui-large64/missingRateAndRefundNeverPresentAPartialRemainingAsComplete/wallet.json",
+      "sha256": "b77d3900b8cbe503a83b2a5d894d719727fea9addfd22c182f0cf8e0b6d5818d"
+    },
+    {
+      "path": "docs/evidence/f17-budgets/originals/ui-large64/osCreateDatedTargetArchiveRestoreAndCancelInFourModes/wallet.json",
+      "sha256": "b77d3900b8cbe503a83b2a5d894d719727fea9addfd22c182f0cf8e0b6d5818d"
+    },
+    {
+      "path": "docs/evidence/f17-budgets/originals/ui-large64/overviewGraphAndMatchingEntriesInFourModes/wallet.json",
+      "sha256": "b77d3900b8cbe503a83b2a5d894d719727fea9addfd22c182f0cf8e0b6d5818d"
+    },
+    {
+      "path": "docs/evidence/f17-budgets/originals/ui-large64/unavailableHistoryCanRetryCancelAndRecoverWithoutChangingMoney/wallet.json",
+      "sha256": "b77d3900b8cbe503a83b2a5d894d719727fea9addfd22c182f0cf8e0b6d5818d"
+    },
+    {
+      "path": "docs/evidence/f17-budgets/originals/ui-large64/zeroNegativeRefundsAndArchivedHistoryStayExactInFourModes/wallet.json",
+      "sha256": "b77d3900b8cbe503a83b2a5d894d719727fea9addfd22c182f0cf8e0b6d5818d"
+    },
+    {
+      "path": "docs/evidence/f17-budgets/originals/ui-medium64/overviewGraphAndMatchingEntriesInFourModes/wallet.json",
+      "sha256": "b77d3900b8cbe503a83b2a5d894d719727fea9addfd22c182f0cf8e0b6d5818d"
+    },
+    {
+      "path": "docs/evidence/f17-budgets/originals/ui-compact66/overviewGraphAndMatchingEntriesInFourModes/wallet.json",
+      "sha256": "b77d3900b8cbe503a83b2a5d894d719727fea9addfd22c182f0cf8e0b6d5818d"
+    }
+  ],
+  "actualReader": "reader68-acceptance.json",
+  "readerModes": 8,
+  "hardwareShortcuts": 1038,
+  "orderedKeyAndModifierEvents": 4360,
+  "nativeGui": "maestro67-acceptance.json",
+  "visualReview": "UXF17-visual-current64.json",
+  "originalAdditiveFixture": "original69-readback.json",
+  "runtime": "runtime-final69/result.json",
+  "build": "validation64/result.json",
+  "jvmScope": "65 fresh app tests;162 unchanged passing core reports reused.",
+  "retainedAttempts": [
+    "UXF17-reader-retained-attempts.json",
+    "UXF17-retained-current-attempts.json",
+    "single-tap63-diagnosis.json"
+  ],
+  "limits": [
+    "API36/x86_64/debug/emulator/softwareGPU scope; physical phones, audible speech, ARM/16KB/minified runtime and signed release remain unverified.",
+    "Explicit public accessibility-focus return remains lint-warned and bounded to the measured saved-opener/window/reload journeys.",
+    "Retry activation is proved; completion timing of the repeated failed calculation is not independently measured.",
+    "Numeric scroll equality is in the separate no-reload UI journey; reader reload asserts focus.",
+    "Compact body requires scrolling before secondary source/empty-state visibility checks.",
+    "Original69 intentionally adds a synthetic fixture and preparation settings; every pre-existing financial row and other original document is exact."
+  ],
+  "dockerUsed": false,
+  "releaseAuthorized": false
+}

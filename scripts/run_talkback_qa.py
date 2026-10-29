@@ -19,6 +19,7 @@ PACKAGE = "com.saldovault.app"
 DEVICE = "/dev/input/event13"
 KEYS = {21: 105, 22: 106, 66: 28}
 METHODS = {
+    "budgets": "budgetsSummarySourceAndBackUseActualTalkBackKeyboardInFourModes",
     "accessibility-rates": "ratesBodyAndBackUseActualReaderInFourModes",
     "accessibility-statistics": "statisticsBodyAndFiltersUseActualReaderInFourModes",
     "fx": "fxReportingCurrencyAndBackUseActualTalkBackKeyboardInFourModes",
@@ -116,7 +117,7 @@ def request_key(request, run_id, previous):
     if type(sequence) is not int or sequence != previous + 1 or request["key"] not in KEYS:
         raise ValueError("Invalid keyboard request")
     control = request.get("control", False)
-    if type(control) is not bool or control and request["key"] != 21:
+    if type(control) is not bool or control and request["key"] not in (21, 22):
         raise ValueError("Invalid keyboard modifier")
     return KEYS[request["key"]]
 
@@ -133,19 +134,24 @@ def attempt(errors, label, operation):
 
 
 def shortcut(code, control=False):
+    if type(code) is not int or code not in KEYS.values() or type(control) is not bool or control and code not in (105, 106):
+        raise ValueError("Invalid hardware shortcut")
+    downs = ([(29, 1)] if control else []) + [(56, 1), (code, 1)]
+    releases = [(code, 0), (56, 0)] + ([(29, 0)] if control else [])
+    script = "set -eu\nsend() { sendevent " + DEVICE + " 1 \"$1\" \"$2\" && sendevent " + DEVICE + " 0 0 0; }\n"
+    script += "finish() { result=$?; trap - 0 1 2 15; released=0;\n"
+    script += "\n".join(f"send {keycode} {value} || released=$?" for keycode, value in releases)
+    script += '\nif [ "$result" -eq 0 ]; then result=$released; fi; exit "$result"; }\n'
+    script += "trap finish 0\ntrap 'exit 129' 1\ntrap 'exit 130' 2\ntrap 'exit 143' 15\n"
+    script += "\n".join(f"send {keycode} {value}" for keycode, value in downs) + "\nsleep 0.05\n"
     primary, errors = None, []
     try:
-        if control:
-            key(29, 1)
-        key(56, 1)
-        key(code, 1)
+        adb("shell", "-T", script)
     except BaseException as error:
         primary = error
-    finally:
-        attempt(errors, "release shortcut", lambda: key(code, 0))
-        attempt(errors, "release Alt", lambda: key(56, 0))
-        if control:
-            attempt(errors, "release Ctrl", lambda: key(29, 0))
+        # An uncertain transaction may be released again, but its DOWN is never replayed.
+        for keycode, value in releases:
+            attempt(errors, f"emergency release {keycode}", lambda keycode=keycode: key(keycode, 0))
     if primary is not None:
         if errors:
             primary.add_note("; ".join(errors))
@@ -173,7 +179,7 @@ def main():
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--serial")
     parser.add_argument("--adb-server-port", type=int, help="Already-started owned localhost server; never starts or stops a server")
-    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_Accessibility_API36", "SaldoVault_Categories_API36", "SaldoVault_FX_API36_20261028", "SaldoVault_UX01_Audit_API36"])
+    parser.add_argument("--avd", choices=[AVD, "SaldoVault_Credit_API36", "SaldoVault_Accounts_API36", "SaldoVault_FirstLaunch_API36", "SaldoVault_Languages_API36", "SaldoVault_Accessibility_API36", "SaldoVault_Categories_API36", "SaldoVault_FX_API36_20261028", "SaldoVault_Budgets_API36_20261029", "SaldoVault_UX01_Audit_API36"])
     parser.add_argument("--phase", choices=METHODS, default="settings")
     args = parser.parse_args()
     SERIAL = args.serial if args.serial is not None else ("emulator-18586" if args.phase == "accounts" else SERIAL)
@@ -211,6 +217,13 @@ def main():
         assert request_key({"runId": "r", "sequence": 2, "key": 66}, "r", 1) == 28
         assert request_key({"runId": "r", "sequence": 3, "key": 21}, "r", 2) == 105
         assert request_key({"runId": "r", "sequence": 3, "key": 21, "control": True}, "r", 2) == 105
+        assert request_key({"runId": "r", "sequence": 1, "key": 22, "control": True}, "r", 0) == 106
+        try:
+            request_key({"runId": "r", "sequence": 1, "key": 66, "control": True}, "r", 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Ctrl+Enter is outside the keyboard allowlist")
         for modifier in ("yes", 1, None):
             try:
                 request_key({"runId": "r", "sequence": 1, "key": 21, "control": modifier}, "r", 0)
@@ -299,32 +312,41 @@ def main():
             transport.assert_called_once_with("shell", "am", "force-stop", PACKAGE)
         process.terminate.assert_called_once()
         assert len(errors) == 1 and "cannot prove restoration" in errors[0]
-        calls = []
-        def failing_key(code, value):
-            calls.append((code, value))
-            if value:
-                raise ValueError("primary down failure")
-            if code != 56:
-                raise OSError("secondary release failure")
-        with patch(__name__ + ".key", failing_key):
-            try:
-                shortcut(106)
+        calls=[]
+        def failing_release(code,value):
+            calls.append((code,value))
+            if code!=56:raise OSError("secondary release failure")
+        with patch(__name__ + ".adb",side_effect=ValueError("primary transaction failure")),patch(__name__ + ".key",failing_release):
+            try:shortcut(106,control=True)
             except ValueError as error:
-                assert str(error) == "primary down failure"
-                assert "secondary release failure" in error.__notes__[0]
-            else:
-                raise AssertionError("Primary failure lost")
-        assert calls == [(56, 1), (106, 0), (56, 0)]
-        calls.clear()
-        with patch(__name__ + ".key", failing_key):
-            try:
-                shortcut(105, control=True)
-            except ValueError as error:
-                assert str(error) == "primary down failure"
-                assert "secondary release failure" in error.__notes__[0]
-            else:
-                raise AssertionError("Ctrl shortcut primary failure lost")
-        assert calls == [(29, 1), (105, 0), (56, 0), (29, 0)]
+                assert str(error)=="primary transaction failure" and "secondary release failure" in error.__notes__[0]
+            else:raise AssertionError("Primary failure lost")
+        assert calls==[(106,0),(56,0),(29,0)]
+        for code,control in [(-1,False),(28,True),(105,"yes")]:
+            with patch(__name__ + ".adb") as transport:
+                try:shortcut(code,control)
+                except ValueError:pass
+                else:raise AssertionError("Invalid hardware shortcut accepted")
+                transport.assert_not_called()
+        import shutil
+        shell=str(pathlib.Path("C:/Program Files/Git/bin/bash.exe")) if os.name=="nt" else shutil.which("sh")
+        assert shell and pathlib.Path(shell).is_file(), "Installed POSIX shell is required for the mock transaction self-check"
+        for code,control in [(28,False),(105,True),(106,True)]:
+            with patch(__name__ + ".adb") as transport:
+                shortcut(code,control)
+            assert transport.call_count==1 and transport.call_args.args[:2]==("shell","-T")
+            script=transport.call_args.args[2]
+            prefix='sendevent() { printf "%s\\n" "$*"; }\n'
+            native=subprocess.run([shell,"-c",prefix+script],capture_output=True,text=True,timeout=10)
+            assert native.returncode==0,native.stderr
+            actual=[tuple(map(int,line.split()[2:])) for line in native.stdout.splitlines() if line.split()[1]=="1"]
+            expected=([(29,1)] if control else [])+[(56,1),(code,1),(code,0),(56,0)]+([(29,0)] if control else [])
+            assert actual==expected,(actual,expected)
+            failure='sendevent() { printf "%s\\n" "$*"; if [ "$2" = 1 ] && [ "$3" = '+str(code)+' ]; then if [ "$4" = 1 ]; then return 7; else return 9; fi; fi; }\n'
+            native=subprocess.run([shell,"-c",failure+script],capture_output=True,text=True,timeout=10)
+            assert native.returncode==7,native.stderr
+            actual=[tuple(map(int,line.split()[2:])) for line in native.stdout.splitlines() if line.split()[1]=="1"]
+            assert actual==expected,(actual,expected)
         reader=[]
         for language in ("en","ar"):
             labels=("الدخل","المصروفات بعد الاستردادات","الدخل ناقص المصروفات") if language=="ar" else ("Income","Expenses after refunds","Income less expenses")
@@ -353,7 +375,7 @@ def main():
     package = adb("shell", "dumpsys", "package", PACKAGE)
     verify_device(hardware, uid, input_name, package)
     # Shared-host evdev latency is measured separately from each native 45s acknowledgement guard.
-    limit = 3600 if args.phase == "accessibility" else 1800 if args.phase == "accessibility-secondary-dialogs" else 480 if args.phase in ("credit", "first-launch", "languages", "categories", "accessibility-focus", "accessibility-dialogs", "accessibility-rates", "accessibility-statistics") else 300
+    limit = 720 if args.phase == "budgets" else 3600 if args.phase == "accessibility" else 1800 if args.phase == "accessibility-secondary-dialogs" else 480 if args.phase in ("credit", "first-launch", "languages", "categories", "accessibility-focus", "accessibility-dialogs", "accessibility-rates", "accessibility-statistics") else 300
     args.output_dir.mkdir(parents=True, exist_ok=False)
     (args.output_dir / "identity.json").write_text(json.dumps({"serial": SERIAL, "avd": AVD,
         "serverSocket": ADB_ENV.get("ADB_SERVER_SOCKET"), "phase": args.phase, "limitSeconds": limit, "hardware": hardware.decode().strip(),
@@ -492,6 +514,26 @@ def main():
         assert sum("KEY_LEFTCTRL" in line and "DOWN" in line for line in kernel_lines) == sum(e.get("control", False) for e in events)
         print("TalkBack Statistics body and filter keyboard checks passed in all four modes" if args.phase=="accessibility-statistics" else "TalkBack secondary-dialog focus return passed in all four modes" if args.phase=="accessibility-secondary-dialogs" else "TalkBack nested-dialog focus return passed in all four modes" if args.phase=="accessibility-dialogs" else "TalkBack More-link focus return passed in all four modes" if args.phase == "accessibility-focus"
               else "TalkBack keyboard main-page routes passed in all four modes")
+        return
+    if args.phase == "budgets":
+        assert len(result) == 4 and all(r["summaryBeforeConfiguration"] and r["sourceOpenedAndFocusReturned"]
+            and r["overviewFocusReturned"] and r["monthRadioAndFocusReturned"] and r["dailySourceAndFocusReturned"] and r["sourceRecreatedAfterReload"] and r["openerFocusReturned"] and r["lastItemShortcutToDone"]
+            and r["focusMoves"] > 0 for r in result)
+        assert all(n.get("role") and n.get("native") and (not n["clickable"] or n["enabled"]) for r in result for n in r["focusTrace"])
+        wallet = json.loads((args.output_dir / "wallet.json").read_text(encoding="utf-8"))
+        assert wallet["walletUnchanged"] and wallet["before"] == wallet["after"]
+        kernel = (args.output_dir / "kernel-keys.log").read_text(encoding="utf-8")
+        names={21:"KEY_LEFT",22:"KEY_RIGHT",66:"KEY_ENTER"}
+        actual=[tuple(line.split()[-2:]) for line in kernel.splitlines() if "EV_KEY" in line.split()]
+        expected=[]
+        for event in events:
+            name=names[event["key"]]
+            expected+=([("KEY_LEFTCTRL","DOWN")] if event.get("control",False) else [])+[("KEY_LEFTALT","DOWN"),(name,"DOWN"),(name,"UP"),("KEY_LEFTALT","UP")]+([("KEY_LEFTCTRL","UP")] if event.get("control",False) else [])
+        assert actual[:len(expected)]==expected,"Kernel shortcut/modifier order differs from acknowledged requests"
+        assert all(direction=="UP" for name,direction in actual[len(expected):])
+        (args.output_dir/"kernel-verification.json").write_text(json.dumps({"acknowledgedShortcuts":len(events),"exactOrderedKeyAndModifierEvents":len(expected),"emergencyUpOnlyTail":len(actual)-len(expected),"lastItemShortcuts":sum(e["key"]==22 and e.get("control",False) for e in events)},indent=2)+"\n",encoding="utf-8")
+        assert len(screenshots) == 4 and all((args.output_dir/name).read_bytes().startswith(b"\x89PNG\r\n\x1a\n") for name in screenshots)
+        print("TalkBack budget summary, source and focus return passed in four modes")
         return
     if args.phase == "fx":
         assert len(result) == 4 and all(r["reportingCurrencyChosenByKeyboard"] and r["backByKeyboard"] and r["financialRowsUnchanged"] and r["focusMoves"] > 0 and all(n["movedFromPrevious"] for n in r["focusTrace"]) for r in result)
