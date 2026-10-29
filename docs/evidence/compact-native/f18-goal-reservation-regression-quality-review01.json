@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "ticket": "UX-F18",
+  "at": "2026-10-29T13:34:37.431026+00:00",
+  "review": "independent source quality review of copied aggregate goal reservation regression01",
+  "verdict": "approved_source_quality_native_red_and_green_pending",
+  "scope": {
+    "independentReview": true,
+    "sourceOnly": true,
+    "candidateEdited": false,
+    "productionChanges": false,
+    "frozenSourceChanges": false,
+    "existingEvidenceChanges": false,
+    "databaseWrites": false,
+    "restoreExecuted": false,
+    "seedOrSettingsWrites": false,
+    "adbCalls": 0,
+    "builds": 0,
+    "gitCalls": 0,
+    "htmlWrites": 0,
+    "appRuntimeCalls": 0,
+    "dependenciesAdded": 0,
+    "exclusiveOwnedOutput": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-goal-reservation-regression-quality-review01.json"
+  },
+  "inputs": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18GoalsPhase04.kt",
+      "bytes": 33949,
+      "sha256": "2483e4601a61962d53ba659ad62a4548375b8b77bc9148f51eb5b51808fc6970"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\F18GoalsPhase.kt",
+      "bytes": 29890,
+      "sha256": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Editors.kt",
+      "bytes": 45229,
+      "sha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-goal-reservation-regression-preparation02.json",
+      "bytes": 7916,
+      "sha256": "663c774f4b7cf3136719c341061f070d3e2e9602cd9cbbd82b2d92ffbb263f87"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-goal-reservation-regression-spec-review01.json",
+      "bytes": 10090,
+      "sha256": "d7a72f74f23de517db3420548f169077ce3f13102b1a40f3d4d0b4356d9cf75d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-goal-reservation-range-review01.json",
+      "bytes": 17446,
+      "sha256": "8751efcfab1966af59828fa669a88f0d16dfe399851631fc841d170bb583762a"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\AGENTS.md",
+      "bytes": 1698,
+      "sha256": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultRepository.kt",
+      "bytes": 25750,
+      "sha256": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\VaultModel.kt",
+      "bytes": 3662,
+      "sha256": "80d91f4f332cc7c8b1b68711f63f8b93f441d0b0bf725d9e5be572eee7eecbd1"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Ui.kt",
+      "bytes": 58049,
+      "sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\NativeScreenshots.kt",
+      "bytes": 2215,
+      "sha256": "a5222ef559f6044aee940d079fe201c956dc187fb3312c02542380b031ee4846"
+    }
+  ],
+  "bytePreservation": {
+    "method": "aggregateGoalReservationsRequireFundingReviewInFourModes",
+    "candidateLines": [
+      302,
+      340
+    ],
+    "newMethodBytes": 4059,
+    "newMethodSha256": "9f45ffd23058b3e600fd5735c808bb63c73435bf3bd61128af9cc1434d21301c",
+    "reconstructedExistingSourceSha256": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83",
+    "removingOnlyNewMethodEqualsFrozenSourceBytes": true,
+    "existingHelpersAndThreeTestsUnchanged": true
+  },
+  "qualityChecks": [
+    {
+      "area": "Meaningful regression and reachable failure",
+      "status": "satisfied_in_source_native_observation_pending",
+      "anchors": [
+        "candidate:302-317",
+        "Editors.kt:242-250"
+      ],
+      "evidence": "Two distinct active EGP goals on the same original bank each have target=allocated=Long.MAX_VALUE and individually exact remaining0. Their exact mathematical reservation sum is18446744073709551614. The real PlansPage currently adds them with Math.addExact before its SurfaceCard: the second addition overflows. Rendering is invoked naturally, without expected-exception or catch conversion. The case fails unless rendering and its asserted user-visible result succeed. This is a copied presentation regression; supported restore reachability is separately assessed by range-review01, not executed here."
+    },
+    {
+      "area": "Original financial state and no persistence path",
+      "status": "satisfied_in_source_runtime_equality_pending",
+      "anchors": [
+        "candidate:78-85,114-155,306-316",
+        "candidate:213-226",
+        "VaultModel.kt:18-32",
+        "Editors.kt:275"
+      ],
+      "evidence": "Only wallet.copy(documents=wallet.documents+goals) changes the in-memory state. Accounts and entries are asserted equal and bank balance remains8750. Original no-goal guard prevents collision with real goals. Raw preimage includes fingerprint, all accounts, complete raw entry fields, posting identities and fields, and raw documents, deterministically ordered. Guard compares complete JSON bytes after the body and rechecks8750. No new mutation call or action activation occurs. Add/edit callbacks refuse activation; archive remains an uninvoked production callback. VaultModel construction has no init writer."
+    },
+    {
+      "area": "Mode and actual font binding",
+      "status": "satisfied_in_source_execution_pending",
+      "anchors": [
+        "candidate:64-66,107-109,139,161-164,213-226,233,303-305"
+      ],
+      "evidence": "Nested loops select all four English/Arabic and dark/light combinations and keyed real PlansPage composition uses the selected theme and layout direction. qaExpectedFontScale is required and accepts exactly1.0 or2.0. Context, Activity and TextLayoutResult density are asserted against it. This method covers one explicitly selected scale per invocation; both scales still require separate parent runs."
+    },
+    {
+      "area": "Repeated text and exact amounts",
+      "status": "satisfied_in_source_runtime_assertions_pending",
+      "anchors": [
+        "candidate:318-335",
+        "Editors.kt:254-267",
+        "Ui.kt:93-94,208-210"
+      ],
+      "evidence": "Unique goal titles must each occur once. Unmerged exact-text counts require two copies of every exact target MAX, allocated MAX, remaining0, Review funding, existing fallen-balance warning, bank caption, allocation explanation and edit/archive label. Completed and Partial must occur zero times. The money formatter uses exact BigDecimal minor-unit formatting. Repeated texts use onAllNodesWithText rather than an ambiguous single-node lookup. Both cards are produced by the same unchanged production loop."
+    },
+    {
+      "area": "Full native paint and unique node selection",
+      "status": "satisfied_in_source_runtime_paint_pending",
+      "anchors": [
+        "candidate:165-185,230-246,337-338",
+        "NativeScreenshots.kt:9-40"
+      ],
+      "evidence": "Every unmerged node exposing GetTextLayoutResult is enumerated then selected by SemanticsNode.id, so identical card labels do not make the paint selector ambiguous. Each passes requireWhole=true to the unchanged checker, which reveals scrollable content, captures stable native screenshots, checks active focused package window/safe viewport and measured geometry, asserts actual font density, reconstructs the paragraph at the measured width, and rejects glyph/line clipping, ellipsis and overflow. Expected text counts ensure this enumeration is not a substitute for missing text assertions. Runtime screenshot pixels and successful layouts were not observed here."
+    },
+    {
+      "area": "Failure preservation and cleanup honesty",
+      "status": "satisfied_in_source_delivery_and_cleanup_unqualified",
+      "anchors": [
+        "candidate:114-155,179-185,213-246,302-340",
+        "regression-preparation02:asynchronousFailureAssessment"
+      ],
+      "evidence": "The new method has no catch, runCatching, assertThrows or fallback status. Existing guarded rethrows the primary test-thread Throwable; diagnostic and cleanup failures are retained as suppressed errors, with independent cleanup attempts. Existing reveal temporarily tolerates incomplete geometry only to attempt scrolling; paint performs strict final geometry/text assertions. NativeScreenshot timeout diagnostics add suppression then rethrow. However setContent/Compose can fail asynchronously on the main thread and process termination can bypass guarded/finally entirely. Neither pre-finally failure.json nor source-only analysis proves clean closure or wallet equality. Full final native logs must be qualified for unexpected/suppressed causes, and the parent owns independent inactivity and complete raw-wallet verification after a crash."
+    },
+    {
+      "area": "Smallest complete scope",
+      "status": "satisfied_in_source",
+      "anchors": [
+        "candidate:302-340",
+        "bytePreservation"
+      ],
+      "evidence": "One dedicated regression reuses the existing guard, four-mode rendering, exact formatting, native screenshot, geometry and paint helpers. No dependency, new helper layer, production change, restore-policy change, abstraction or broad test rewrite was introduced. The added assertions directly support the aggregate overflow and both-card presentation contract."
+    }
+  ],
+  "actionableFindings": [],
+  "approvalBoundary": {
+    "sourceChangeRequired": false,
+    "candidateSuitableForNextBoundedNativeRedQualification": true,
+    "productionFixApprovedByThisReceipt": false,
+    "nativeCompilationProven": false,
+    "nativeRedObserved": false,
+    "nativeGreenObserved": false,
+    "runtimePaintProven": false,
+    "cleanFinallyExecutionProven": false,
+    "postCrashWalletPreservationProven": false,
+    "wholeTicketAccepted": false
+  },
+  "requiredParentEvidence": [
+    "Adopt only the hash-bound candidate, compile and run only the new method against unchanged production before a production correction. Preserve and qualify complete bounded native logs for ArithmeticException/Math.addExact/PlansPage and every unexpected or suppressed cause. A failure or process crash is not a pass.",
+    "Retain the exact original raw-wallet preimage. Accept native guard or clean Activity close only when actual final artifacts/logs prove them. If asynchronous failure terminates the process, preserve crash artifacts, independently prove instrumentation and target inactivity, then independently compare the full raw wallet with that preimage. This is separate crash recovery qualification, not evidence finally ran.",
+    "After qualified native red and the separately authorized minimal production correction, require the new method green in four modes at both actual font scales and preserve existing bounded-case qualification."
+  ],
+  "limitations": [
+    "Source quality review did not compile Kotlin, execute Android/Compose, run ADB, restore a backup, inspect runtime screenshots, perform TalkBack/keyboard tests or qualify release acceptance.",
+    "The regression deliberately exercises positive extreme aggregate reservations; source approval is bounded to this case and does not establish universal monetary or restore correctness.",
+    "A fatal asynchronous Compose failure can bypass all in-process finally and guard logic; closure and exact post-crash wallet equality remain unqualified until observed independently."
+  ],
+  "receiptVerification": {
+    "creation": "exclusive xb",
+    "durability": "flush and os.fsync",
+    "readback": "exact bytes and parsed JSON equality",
+    "inputStability": "Every listed input read unchanged immediately before and after exclusive receipt creation."
+  }
+}

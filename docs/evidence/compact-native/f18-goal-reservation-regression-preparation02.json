@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "ticket": "UX-F18",
+  "at": "2026-10-29T13:29:10.887687+00:00",
+  "preparation": "goal reservation overflow copied-native regression02",
+  "verdict": "external_regression_prepared_static_checks_pass_native_red_pending",
+  "scope": {
+    "externalCandidateOnly": true,
+    "productionChanges": false,
+    "frozenSourceChanges": false,
+    "existingEvidenceChanges": false,
+    "originalWalletWrites": false,
+    "realRestoreExecuted": false,
+    "adbCalls": 0,
+    "builds": 0,
+    "gitCalls": 0,
+    "dependenciesAdded": 0
+  },
+  "inputs": [
+    {
+      "role": "source",
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\F18GoalsPhase.kt",
+      "bytes": 29890,
+      "sha256": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83"
+    },
+    {
+      "role": "review",
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-goal-reservation-range-review01.json",
+      "bytes": 17446,
+      "sha256": "8751efcfab1966af59828fa669a88f0d16dfe399851631fc841d170bb583762a"
+    },
+    {
+      "role": "production",
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Editors.kt",
+      "bytes": 45229,
+      "sha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf"
+    },
+    {
+      "role": "artifact",
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18GoalsPhase04.kt",
+      "bytes": 33949,
+      "sha256": "2483e4601a61962d53ba659ad62a4548375b8b77bc9148f51eb5b51808fc6970"
+    }
+  ],
+  "change": {
+    "method": "aggregateGoalReservationsRequireFundingReviewInFourModes",
+    "addedBytes": 4059,
+    "existingMethodsPreserved": 23,
+    "existingTestMethodsPreserved": 3,
+    "newTestMethods": 1,
+    "existingByteSequencePreserved": true,
+    "copies": "Only adds two DocumentRows to wallet.copy; original accounts/entries remain equal and copied bank balance is asserted 8750 minor units.",
+    "fixture": "Two unique active same-bank EGP goals, target=allocated=Long.MAX_VALUE, exact individual remaining0.",
+    "modes": "English/Arabic times dark/light per invocation; unchanged qaExpectedFontScale requires exactly1.0 or2.0, run separately by parent.",
+    "expectedPresentation": "Exactly two each of Target MAX, Allocated MAX, Remaining0, Review funding, existing fallen-balance warning, bank caption, allocation explanation and edit/archive labels; unique titles once each; Completed/Partial absent.",
+    "paint": "Every text layout node selected by SemanticsNode.id and passed to unchanged native geometry/glyph checker with requireWhole=true.",
+    "failureContract": "No catch or expected-exception wrapper in the new method. render(copied) reaches unchanged real PlansPage. If a failure is delivered to the test body, unchanged guarded records/rethrows it, preserves primary/suppressed cleanup failures and attempts exact rawWallet verification before activity close. These cleanup outcomes require actual artifacts and are not guaranteed by source."
+  },
+  "staticSelfChecks": {
+    "allPinnedHashesMatch": true,
+    "candidateWithoutOnlyNewMethodEqualsFrozenSourceBytes": true,
+    "allExistingMembersAndCasesUnchanged": true,
+    "newMethodIsSeparateAndGuarded": true,
+    "twoExtremeActiveSameAccountGoals": true,
+    "originalFinancialSnapshotRetained": true,
+    "exactRepeatedTextCountsAvoidSingleSelector": true,
+    "uniqueTitles": true,
+    "existingLocalizedStringsExact": true,
+    "fullPaintByNodeId": true,
+    "noNewExceptionSwallowingOrMutationCalls": true,
+    "strictRawWalletAndCleanupUnchanged": true,
+    "fontGateUnchanged": true,
+    "utf8NoReplacementAndLfPreserved": true
+  },
+  "preflightRefusal": {
+    "operation": "first external candidate creation",
+    "reason": "Host preparation assumed CRLF; pinned source uses LF. Assertion stopped before any artifact write. Rechecked actual bytes and preserved original LF.",
+    "artifactExistedAfterRefusal": false
+  },
+  "requiredParentEvidence": [
+    "Adopt the external candidate after checking its hash.",
+    "Compile and execute only the new method against unchanged production source to establish native ArithmeticException red; retain complete bounded native logs and qualify all unexpected/suppressed causes.",
+    "If guarded emits its exact-wallet guard and closure evidence, inspect those artifacts. If process termination bypasses finally, preserve the crash and prove inactivity before independently verifying the complete raw wallet against its retained preimage; report that distinction explicitly.",
+    "Apply any production correction only after qualifying that red, then independently verify green at both font scales and the existing retained cases."
+  ],
+  "limitations": [
+    "Static host checks do not compile Kotlin or execute Android/Compose.",
+    "No observed native red/green, restored-backup acceptance, runtime paint, TalkBack, keyboard, process-cold or release acceptance is claimed.",
+    "A fatal asynchronous composition failure may bypass guarded/finally; source-only preparation cannot promise a clean native closure or post-crash financial guard."
+  ],
+  "receiptVerification": {
+    "creation": "exclusive xb",
+    "durability": "flush and os.fsync",
+    "readback": "exact byte equality and parsed JSON equality",
+    "inputStability": "All pinned inputs re-read unchanged immediately before exclusive receipt write.",
+    "previousReceipt": "Receipt01 bytes and all pinned inputs checked unchanged immediately before and after this successor write."
+  },
+  "supersedesScopeNoteOnly": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-goal-reservation-regression-preparation01.json",
+    "sha256": "cf32437beb2f643ec01db7267f164c26682d948c1a2e6c1b38d6272dc258c5b1",
+    "previousReceiptRetainedUnchanged": true,
+    "reason": "Explicitly qualify asynchronous Compose failure delivery and possible process crash; no candidate changes."
+  },
+  "asynchronousFailureAssessment": {
+    "assessmentKind": "Static source assessment only; no native execution or exception delivery observation.",
+    "source": "F18GoalsPhase.kt render uses ActivityScenario.onActivity { activity.setContent { PlansPage(...) } }, followed by ui.waitForIdle. PlansPage computes Math.addExact during composition.",
+    "deliveryUncertainty": "Compose rendering runs on the activity main thread. A pending composition failure may be surfaced through test synchronization, but source inspection does not guarantee that it reaches guarded on the test thread before a fatal main-thread or process crash. Existing catch/finally can therefore be bypassed by process termination.",
+    "productBehaviorPreserved": "No artificial try/catch, assertThrows, exception-to-status conversion or rendering wrapper was added.",
+    "expectedRed": "Preserve the actual bounded native result, full logs and ArithmeticException/Math.addExact/PlansPage cause chain. A process crash is a candidate expected-red observation only after independent qualification; it is never a test pass.",
+    "postCrashWalletEvidence": "After independently proving instrumentation/target inactivity and preserving the actual crash artifacts, parent must capture an independent exact full-wallet readback against the retained original preimage. Include fingerprint, accounts, raw entry fields, raw posting IDs and documents; do not infer equality from copied-only source.",
+    "closureLimit": "Do not claim clean finally execution, ActivityScenario.close completion, native guard creation, exact wallet preservation or green status without their actual artifacts. Inactivity plus independently verified raw wallet is a separate crash recovery qualification, not proof that finally ran."
+  }
+}

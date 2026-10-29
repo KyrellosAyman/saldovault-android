@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "createdUtc": "2026-10-29T12:49:27.0092051Z",
+  "reviewer": "Independent source SPEC review",
+  "verdict": "REQUEST_CHANGES_SOURCE_DISCLOSURE_ONLY",
+  "sourceSafetyAssessment": "No unsafe deletion path found in the reviewed source transaction and ownership guards. Source disclosure requirement remains open.",
+  "source": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase01.kt",
+    "sha256": "a19ee23460ff2229042afd13b34923bd8b5f64d367dd9293122e39db422b1203",
+    "bytes": 25209,
+    "lines": 215
+  },
+  "preparation": {
+    "path": "docs\\evidence\\compact-native\\f18-cold-goal-preparation01.json",
+    "sha256": "bbce8385142ee9d66cb3bb23d3cf77cbdeb958dd2c59b2e553cb0ae1c325e3e8"
+  },
+  "scope": {
+    "sourceOnly": true,
+    "adoptionAuthorized": false,
+    "executionAuthorized": false,
+    "appOrCoreWrites": false,
+    "adb": false,
+    "builds": false,
+    "git": false,
+    "htmlEdits": false,
+    "secretsOrCredentialsExported": false,
+    "ownedOutput": "docs/evidence/compact-native/f18-cold-goal-spec-review01.json"
+  },
+  "skills": [
+    "ponytail full",
+    "coding-workflow",
+    "code-review-excellence",
+    "verification-before-completion"
+  ],
+  "findings": [
+    {
+      "id": "F18-COLD-SPEC-01",
+      "priority": 2,
+      "status": "OPEN",
+      "file": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase01.kt",
+      "startLine": 26,
+      "endLine": 46,
+      "title": "Disclose the runner preference write and normal application startup in the source",
+      "evidence": "The class KDoc only mentions source preparation, separate method invocation and host process custody. startupSettled describes joined children. Neither identifies VaultTestRunner or AccessPlan. The preparation receipt already documents the limitation.",
+      "actualBehavior": "app/build.gradle.kts selects VaultTestRunner; its onStart commits access-setup completed=AccessPlan.version before tests. VaultApp.onCreate still launches seed, backup staging recovery, voice reconciliation, backup schedule reconciliation and VaultJobs.install. Joining current VaultApp children does not settle WorkManager or prove universal inactivity.",
+      "impact": "The explicit SPEC requirement that the source disclose these non-SQL writes/background effects is unmet. This is a source disclosure defect; this review found no consequent unsafe cleanup path and makes no claim every app file remains unchanged.",
+      "smallestFix": "Add a class KDoc or adjacent comment naming the existing runner setup-preference write and normal startup work, limiting the test to SQL persistence, and requiring separate host OS/setup-preference qualification. Keep behavior, class name and both method names unchanged. Issue a separately pinned successor and review its exact comment-only delta.",
+      "verification": "Source search confirms no AccessPlan, VaultTestRunner, setup-preference, WorkManager, seed or reconciliation disclosure in source01; actual runner and startup source were read. Recheck the successor text and unchanged executable source before closing."
+    }
+  ],
+  "verifiedContracts": [
+    {
+      "name": "Original raw SQL oracle",
+      "sourceLines": "31-42,80-103",
+      "assessment": "Embedded fixture exactly equals the 7165 reference bytes with SHA256 f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a. Full fingerprint is 09d83781d4e1f6adbee8f4099d2ab38f10b44848034a791e75dc1f2a7bb37a4d. Actual four-table schema matches the raw columns. Fixture has34 accounts,2 journals,4 distinct raw posting IDs,14 documents,no goals and bank balance8750 EGP minor units."
+    },
+    {
+      "name": "Stage1 preimage and exact one-goal write",
+      "sourceLines": "132-160",
+      "assessment": "Original admission and UUID absence occur inside the outer transaction. Exclusive UTF8 preimage with full original raw values and explicit amount/account/name/absence intent is file+directory synced before SavingsPlans.goal. Actual service writes one goals DocumentRow with target5000,allocated1250,EGP,bank and timestamp; no financial posting, edit/archive history or test-owned jobs/settings calls are introduced. Timestamp-bearing owned-row checkpoint is synced before outer commit. Full after-state and actual Process.myPid are handed off only after outer transaction returns."
+    },
+    {
+      "name": "Stage2 cold-read guard",
+      "sourceLines": "174-201",
+      "assessment": "Expected handoffSha256 must be64 lowercase hex and equal exact private handoff bytes. Schema,label,success/intent/original-absence flags,positive distinct actual PID,immutable full original oracle,UUID/name/strict goal shape,payload/timestamp row,full saved after-state and bank balance are checked before cleanup authorization. Native PID difference is explicitly scoped below host process proof."
+    },
+    {
+      "name": "Exact deletion custody",
+      "sourceLines": "104-129,188-206",
+      "assessment": "Only deletion call is deleteDocument(owned.id). A fresh transaction revalidates original reference, original UUID absence, every unrelated document including timestamp, all raw financial rows, and exact actual saved row equality before deletion. Final full raw original and original admission are checked before commit. A missing row is harmless only when the complete wallet equals the original. Any mismatch rolls back or refuses deletion; no unknown/partial handoff permits cleanup."
+    },
+    {
+      "name": "File and directory lifecycle",
+      "sourceLines": "58-78,134,176",
+      "assessment": "Validated1..24 lowercase/digit/hyphen evaluationLabel is confined to canonical files/qa-f18-cold. Stage1 creates a fresh root and stage1 directory. Stage2 requires that same existing root and exclusively creates stage2. Writes use createNewFile,UTF8,fd.sync,byte readback and containing-directory fsync. New directories sync themselves and parent. API availability and actual directory fsync are not established by source review."
+    },
+    {
+      "name": "Existing UI lifecycle scope",
+      "sourceLines": "External F18ActualJourneyPhase02.kt actual journey lifecycle comment and relaunch flow",
+      "assessment": "ActivityScenario.close/launch is explicitly same-process and does not supply the proposed separate SQLCipher process-cold proof. Candidate contains no ActivityScenario or UI activation."
+    }
+  ],
+  "failureCustody": [
+    {
+      "boundary": "Environment/startup/root/stage-folder admission before try",
+      "result": "May throw without native result file. No candidate wallet mutation or deletion has occurred; retain any created directories. A pre-existing stage2 directory is deliberately refused."
+    },
+    {
+      "boundary": "Before preimage durability or before service save",
+      "result": "No owned row exists; transaction unwinds. original alone never authorizes deletion. Catch attempts current raw-wallet failure checkpoint."
+    },
+    {
+      "boundary": "Service/goal validation/owned checkpoint failure before outer commit",
+      "result": "Outer transaction rolls back the service row. If exact owned object was obtained, guarded restore may accept already-absent row only with exact original wallet; no broad cleanup exists."
+    },
+    {
+      "boundary": "Outer transaction committed but caller/handoff operation throws",
+      "result": "In-memory exact owned row and durable preimage/owned-row checkpoint support guarded deletion only while current unrelated state and exact row still match. Process death cannot run catch; retain checkpoints and require separately admitted guarded recovery."
+    },
+    {
+      "boundary": "Handoff partially created or handoff readback/fsync fails",
+      "result": "Stage1 primary failure is retained and guarded restore is attempted. A partial handoff is not Stage1 success. Host must require complete runner result and handedOff=true with no failures before invoking Stage2."
+    },
+    {
+      "boundary": "Successful Stage1 handoff",
+      "result": "Exactly one owned goal deliberately remains; originalWalletRestored=false. It is incorrect to run the ordinary original-wallet reader between stages."
+    },
+    {
+      "boundary": "Stage1 result write fails after successful handoff",
+      "result": "Instrumentation fails and exact handoff/owned row remain. No automatic retry/admission from handoff alone; host retains evidence and qualifies recovery separately."
+    },
+    {
+      "boundary": "Stage2 digest/schema/flags/PID/original/after/reopened-row validation fails",
+      "result": "cleanupAllowed remains false. Owned row is retained and no deletion is authorized. Catch attempts durable full current raw-wallet snapshot."
+    },
+    {
+      "boundary": "Stage2 reopened checkpoint write fails after exact full readback",
+      "result": "cleanupAllowed and coldReadback are already true; guarded restoration remains allowed because exact handoff/ownership and fresh full current state are known. Primary checkpoint failure stays primary; nativeChecksPassed remains false even if restoration succeeds."
+    },
+    {
+      "boundary": "Stage2 owned cleanup fails",
+      "result": "Strict original/unrelated/row checks refuse or rollback deletion. Primary and cleanup failures remain separate; never claim restoration."
+    },
+    {
+      "boundary": "Cleanup commits then process or result write fails",
+      "result": "Wallet may already be original, but no completion claim follows from a missing/partial result. Exclusive stage2 directory prevents blind replay; host must preserve stopped state/evidence and use separately admitted exact-state verification/recovery."
+    }
+  ],
+  "callerContract": {
+    "callerPresent": false,
+    "discovery": "Repository source search finds no adopted F18ColdGoalPhase01 or host invocation, only preparation receipt references.",
+    "methods": [
+      "com.saldovault.app.F18ColdGoalPhase01#stage1SaveOwnedGoalAndHandoff",
+      "com.saldovault.app.F18ColdGoalPhase01#stage2ReopenExactGoalInDifferentPidAndRestoreOriginal"
+    ],
+    "requiredArgs": "Invoke each method separately with the same new evaluationLabel matching [a-z0-9-]{1,24}. Stage2 additionally receives the actual SHA256 of the independently verified successful Stage1 handoff export.",
+    "prohibitions": "Never invoke the whole class, reuse a consumed label/stage directory, delete directories to force retry, run ordinary original-wallet reader between stages, or infer cleanup permission from a missing/partial receipt.",
+    "hostCustody": "Root must bound each instrumentation run; require complete successful native result and independently prove instrumentation inactivity before any verified-owned process stop/restart. Verify Stage1 and Stage2 PID identity, different process, exact exported handoff, final original full wallet and separate OS/setup-preference qualification."
+  },
+  "inputQualification": {
+    "unchangedCurrentReceiptInputs": 6,
+    "historicalJourneyInput": {
+      "receiptPath": "app/src/androidTest/java/com/saldovault/app/F18ActualJourneyPhase02.kt",
+      "receiptSha256": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+      "preservedPath": "docs/evidence/compact-native/f18-actual-journey-producer02.kt.txt",
+      "preservedSha256": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+      "currentSha256": "b921b81b164063b71f117c9e44da79d288c86fee8bbd11949acc43dad8c1c946",
+      "assessment": "Verified preserved historical bytes. Root confirms current journey is the intentional reviewed build05 diagnostic successor. This cold review binds candidate01 only and does not repin its receipt or qualify current diagnostic build."
+    }
+  },
+  "verification": {
+    "kind": "Read-only independent source/API/schema review and PowerShell/.NET source/fixture assertions",
+    "passed": [
+      "candidate exact SHA256/bytes/lines",
+      "preparation exact SHA256",
+      "embedded/reference exact bytes and SHA256",
+      "fixture34/2/4/14 and8750 bank balance",
+      "four unique raw posting IDs",
+      "actual raw SQL columns equal Room schema",
+      "preimage before save and owned checkpoint before handoff",
+      "digest/PID/full-row/full-wallet guards precede Stage2 cleanup authorization",
+      "exactly one owned UUID deletion call site",
+      "source disclosure absence",
+      "six current receipt input hashes and preserved historical journey input"
+    ],
+    "compilationVerified": false,
+    "nativeExecutionVerified": false,
+    "directoryFsyncRuntimeVerified": false,
+    "actualCrashBranchesVerified": false,
+    "hostInactivityVerified": false,
+    "wholeColdAcceptance": false,
+    "uiAcceptance": false,
+    "releaseAcceptance": false,
+    "sourceControlsQualification": "Preparation28/16 structural controls are not Kotlin compilation or native branch/durability/process proof; this review did not rerun or promote them."
+  },
+  "remaining": [
+    "Close F18-COLD-SPEC-01 using separately pinned comment-only source successor.",
+    "Separate explicit adoption/build admission, actual pinned Kotlin compilation and source-bound artifact verification.",
+    "Separate host-qualified two-stage native process-cold run and actual directory-fsync validation.",
+    "Independent final full original wallet and OS/setup-preference checks.",
+    "UI Save/edit/archive/history acceptance and all release gates remain separate."
+  ]
+}

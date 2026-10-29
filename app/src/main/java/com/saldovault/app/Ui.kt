@@ -148,7 +148,9 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
             LaunchedEffect(message,amountsHidden){message?.let { snackbar.showSnackbar(if(amountsHidden){if(ar)"أظهر المبالغ لمراجعة تفاصيل الرسالة."else"Show amounts to review message details."}else it,actionLabel=if(ar)"إغلاق"else"Dismiss",duration=SnackbarDuration.Long);model.clearMessage() }}
             LaunchedEffect(route){model.clearMessage()}
             LaunchedEffect(dark,ar){activity.updateUiAppearance(dark,ar)}
-            val shortIme=editor==null&&(LocalConfiguration.current.screenHeightDp<480||route=="categories"&&LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE)&&WindowInsets.ime.getBottom(LocalDensity.current)>0
+            // Keep the inset read in a stable call position when an editor opens or closes.
+            val configuration=LocalConfiguration.current;val imeBottom=WindowInsets.ime.getBottom(LocalDensity.current)
+            val shortIme=editor==null&&(configuration.screenHeightDp<480||route=="categories"&&configuration.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE)&&imeBottom>0
             Scaffold(modifier=Modifier.imePadding(),containerColor=colors.background,
                 snackbarHost={SnackbarHost(snackbar)},
                 topBar={if(!shortIme)TopAppBar(expandedHeight=if(LocalDensity.current.fontScale>1.3f)72.dp else 56.dp,

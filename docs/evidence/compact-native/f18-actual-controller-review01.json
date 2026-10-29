@@ -1,0 +1,121 @@
+{
+  "atUtc": "2026-10-29T12:11:40.183473+00:00",
+  "scope": "Independent source-only actual controller01 review, actual adopted producer1152 schema comparison, pure mock/selftest controls and actual local pinfile04 validation. Only this receipt is written.",
+  "verdict": "request_changes_before_actual_journey_execution",
+  "reviewedFiles": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-actual01.py",
+      "sha256": "3abcf3799c61804d17767d13236eb9fd1cdcb4d0bee084172b393fdbf7d9dbc2",
+      "bytes": 37863
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-actual-controller01.py.txt",
+      "sha256": "3abcf3799c61804d17767d13236eb9fd1cdcb4d0bee084172b393fdbf7d9dbc2",
+      "bytes": 37863
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-actual-controller01.json",
+      "sha256": "31177169a0c5b42083f5523af9c511c441ac6a351f1b7961eae7ea9d63db3204",
+      "bytes": 2910
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\F18ActualJourneyPhase02.kt",
+      "sha256": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+      "bytes": 40684
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-followup04.py",
+      "sha256": "c91417de06d13362d625d6b8dc135900abbd445f7418752b9721f668eb40d5ac",
+      "bytes": 43603
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-integration-pins04.json",
+      "sha256": "7152754003cdb72eccfc4409b50f3a4f851f392ed0b993ffbf22c21ca2b2ae24",
+      "bytes": 51462
+    }
+  ],
+  "findings": [
+    {
+      "id": "F18-ACTUAL-SCHEMA-01",
+      "priority": "P1",
+      "title": "Do not require a finally observation that the producer never serializes",
+      "file": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-actual01.py",
+      "line": 287,
+      "producerFile": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\F18ActualJourneyPhase02.kt",
+      "producerObservationWriteLine": 283,
+      "producerFinallySettlementLine": 289,
+      "cause": "verify_records requires exactly one finally-before-any-cleanup writeSettlement row in observations.json. Adopted source writes observations.json at the end of try before entering finally, where that row is appended to the live array. The saved observations.json cannot contain it.",
+      "independentReproduction": "Captured the passing normal-goal fixture from the fresh selftest, removed only its manufactured finally row to match adopted source serialization order, and verify_records failed at line287. Source string order independently confirms observations write precedes final settlement.",
+      "effect": "A successfully restored native actual method would always fail host validation and stop the remaining matrix. The four advertised selftest positives use a shape the adopted source does not emit.",
+      "requiredChange": "Keep the frozen adopted source/build unchanged. Use saved per-mode settlement stages that the actual source emits before observations serialization, and use hashed post-finally final-result.json plus guard.json for final settlement, restoration and closure. Remove the manufactured row from positive fixtures and verify the source-compatible shape in a new frozen controller."
+    }
+  ],
+  "pinAdmission": {
+    "path": "docs/evidence/compact-native/f18-integration-pins04.json",
+    "sha256": "7152754003cdb72eccfc4409b50f3a4f851f392ed0b993ffbf22c21ca2b2ae24",
+    "actualValidatePinsAccepted": 300,
+    "population": "exact previous299 plus adopted actual producer",
+    "productionApkSha256": "b7c6221c49de9c9730e05756c787ba891935f6031692a99003ef580b047c3099",
+    "testApkSha256": "6b68725c20de516aec5db4e5c41a9b4c2f69f4c95fccb56f9e80050ffdcca3c3",
+    "installedApksReadByReviewer": false,
+    "absenceOfEarlierUnbuiltPinsWasNotAFinding": true
+  },
+  "freshSelftest": {
+    "exitCode": 0,
+    "adbInvocations": 0,
+    "correctFourModeRecordsReported": 4,
+    "recordNegativeControls": 9,
+    "sharedLateCleanupNegatives": 3,
+    "cleanupAdmissionNegatives": 3,
+    "optimizedRefusal": true,
+    "qualificationLimit": "The positive fixtures manufacture the impossible saved finally row and do not establish actual producer schema compatibility."
+  },
+  "additionalIndependentControls": {
+    "sourceCompatibleMissingFinallyRowRefusedAtLine287": true,
+    "actual300PinfileValidatedWithoutADB": true,
+    "safeRetainedPrimaryCleanupPermitsReadback": true,
+    "unsafeCleanupRefusals": 5,
+    "unsafeExamples": [
+      "missing final result",
+      "write settlement refused",
+      "restoration unverified",
+      "Activity unclosed",
+      "changed original wallet"
+    ],
+    "changedCleanupHashBlocksWalletDispatch": true,
+    "adbInvocations": 0
+  },
+  "otherSourceGuardsReviewed": {
+    "fourClosedJourneyCallsAtTwoFonts": true,
+    "sixDistinctWalletLabels": true,
+    "goalAndRevisionUuidOwnershipAndPayloadChecks": true,
+    "nativeFinalResultMustPassForAcceptance": true,
+    "fullModeRawGuardsRequired": true,
+    "goal21AndHistory8PaintRecordsPerMode": true,
+    "sourceContextActivityPaintFontsAndNativeBoundsRequired": true,
+    "primaryStopsRemainingActualCalls": true,
+    "futureWalletRequiresHashedClosedRestoredSettledCleanup": true,
+    "unsafeOrMissingPriorCleanupBlocksEveryNativeDispatch": true,
+    "inheritedFullLogGuardAnd600120Budgets": true,
+    "fontOnlyRestorationDoesNotImplyWalletRestoration": true,
+    "sameProcessActivityRelaunchNotProcessCold": true
+  },
+  "reviewerActions": {
+    "adb": 0,
+    "nativeMain": 0,
+    "build": 0,
+    "git": 0,
+    "sourceEdits": 0,
+    "controllerEdits": 0,
+    "htmlEdits": 0,
+    "onlyOutput": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-actual-controller-review01.json"
+  },
+  "notQualified": [
+    "actual goal/history runtime",
+    "settlement-refusal runtime",
+    "process-cold readback",
+    "reader or acoustic behavior",
+    "copied extreme history",
+    "release"
+  ]
+}

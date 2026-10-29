@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "ticket": "UX-F18",
+  "at": "2026-10-29T14:05:14.991226+00:00",
+  "verdict": "prepared_external_source_candidate_only_native_green_unverified",
+  "scope": {
+    "productionSourceAdopted": false,
+    "appBuilds": 0,
+    "adbCalls": 0,
+    "gitCalls": 0,
+    "htmlWrites": 0,
+    "appRuntimeCalls": 0,
+    "walletWrites": 0,
+    "osWrites": 0,
+    "nativeAcceptance": false,
+    "exclusiveEvidenceOutput": "docs/evidence/compact-native/f18-reservation-fix-preparation01.json"
+  },
+  "inputs": [
+    {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "bytes": 45229,
+      "sha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 1698,
+      "sha256": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "bytes": 58049,
+      "sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+      "bytes": 4379,
+      "sha256": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Reports.kt",
+      "bytes": 1765,
+      "sha256": "60e6181f32cfe966bb01e9f93f2e40d941f146a06702f23bb8381f19c39f52a2"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "bytes": 25750,
+      "sha256": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt",
+      "bytes": 33949,
+      "sha256": "2483e4601a61962d53ba659ad62a4548375b8b77bc9148f51eb5b51808fc6970"
+    },
+    {
+      "path": "docs/evidence/compact-native/f18-goal-reservation-range-review01.json",
+      "bytes": 17446,
+      "sha256": "8751efcfab1966af59828fa669a88f0d16dfe399851631fc841d170bb583762a"
+    },
+    {
+      "path": "docs/evidence/compact-native/f18-reservation-native01-packet.json",
+      "bytes": 1554,
+      "sha256": "6a16e3f6288f929525d47833f5f92c85a8c84378f5194198aa357f258debb723"
+    },
+    {
+      "path": "docs/evidence/compact-native/f18-reservation-root-postflight06.json",
+      "bytes": 1524,
+      "sha256": "43329088d45f776937bf688a4a53e5592970a89b50a30943d7021e79b7a58a77"
+    },
+    {
+      "path": "docs/evidence/compact-native/f18-goal-presentation-acceptance04.json",
+      "bytes": 6426,
+      "sha256": "1d1781aa4dec2b6596cd93c089f5e694185dc55adab8353f94a306fe7232c3cf"
+    }
+  ],
+  "candidate": {
+    "path": "D:/_Personal_Apps/SaldoVault/artifacts/EditorsF18Reservation01.kt",
+    "bytes": 45277,
+    "sha256": "be11eab5bdec7b57cc5ca3a28c97d02e6841f1e1aa46493b9f92c992cbe9ba21",
+    "intendedDestination": "app/src/main/java/com/saldovault/app/Editors.kt",
+    "preimage": {
+      "path": "app/src/main/java/com/saldovault/app/Editors.kt",
+      "bytes": 45229,
+      "sha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf"
+    },
+    "sourceEncoding": "UTF-8 without BOM",
+    "sourceNewlines": "CRLF preserved (318 original lines; 319 candidate lines)",
+    "onlyExactReplacements": [
+      {
+        "before": "import java.math.BigDecimal\r\n",
+        "after": "import java.math.BigDecimal\r\nimport java.math.BigInteger\r\n"
+      },
+      {
+        "before": ".fold(0L){n,g->Math.addExact(n,g.optLong(\"allocated\",0))}",
+        "after": ".sumOf { BigInteger.valueOf(it.optLong(\"allocated\",0)) }"
+      },
+      {
+        "before": "            s.balance(account)<reserved",
+        "after": "            BigInteger.valueOf(s.balance(account))<reserved"
+      }
+    ],
+    "reverseReproducesOriginalBytes": true,
+    "unifiedDiffLfPresentation": "--- app/src/main/java/com/saldovault/app/Editors.kt\n+++ D:/_Personal_Apps/SaldoVault/artifacts/EditorsF18Reservation01.kt\n@@ -27,6 +27,7 @@\n import org.json.JSONArray\n import org.json.JSONObject\n import java.math.BigDecimal\n+import java.math.BigInteger\n import java.time.*\n import java.time.format.TextStyle\n import java.util.Locale\n@@ -245,8 +246,8 @@\n         val allowance=period?.available?:j.getLong(\"target\")\n         val current=if(kind==\"goals\")j.optLong(\"allocated\")else period?.spent?:0L\n         val reviewFunding=if(kind==\"goals\"&&account!=null) {\n-            val reserved=s.docs(\"goals\").map { JSONObject(it.payload) }.filter { it.optional(\"account\")==account&&!it.optBoolean(\"archived\",false) }.fold(0L){n,g->Math.addExact(n,g.optLong(\"allocated\",0))}\n-            s.balance(account)<reserved\n+            val reserved=s.docs(\"goals\").map { JSONObject(it.payload) }.filter { it.optional(\"account\")==account&&!it.optBoolean(\"archived\",false) }.sumOf { BigInteger.valueOf(it.optLong(\"allocated\",0)) }\n+            BigInteger.valueOf(s.balance(account))<reserved\n         }else false\n         SurfaceCard {\n             Text(j.getString(\"name\"));if(j.optBoolean(\"archived\",false))Caption(tr(\"Archived · history retained\",\"مؤرشفة · التاريخ محفوظ\"))\n"
+  },
+  "scopeReach": {
+    "callers": [
+      "app/src/main/java/com/saldovault/app/Ui.kt:175",
+      "app/src/androidTest/java/com/saldovault/app/F18GoalsPhase.kt:221"
+    ],
+    "changedProductionSurface": "PlansPage import and goal-only reservation comparison, external candidate only",
+    "testsFixturesConfigExports": "No tests, fixtures, config or exports changed by this preparation. Existing native copied-state regression is parent-owned.",
+    "sharedWritePolicy": "FinancialReports.goalCapacity and both SavingsPlans callers remain byte-unchanged by this task."
+  },
+  "preserved": [
+    "Exact same-account and active-goal filter",
+    "Strict less-than funding check; equality is fully backed",
+    "Negative-balance underfunding",
+    "Goal accountless branch and archive display",
+    "Per-card target, allocated, remaining labels and amounts",
+    "Budget rendering and all card actions",
+    "Long storage, ledger, schema, restore validation and allocation/archive policy"
+  ],
+  "redEvidence": {
+    "nativePacket": "docs/evidence/compact-native/f18-reservation-native01-packet.json",
+    "independentPostflight": "docs/evidence/compact-native/f18-reservation-root-postflight06.json",
+    "classification": "observed_aggregate_reservation_long_overflow_red",
+    "nativePassed": false,
+    "terminalCause": "java.lang.ArithmeticException: long overflow",
+    "independentWalletAndOsRestored": true,
+    "greenAcceptance": false,
+    "qualification": "Existing exact native RED was inspected; not rerun or reclassified as passing."
+  },
+  "arithmeticChecks": {
+    "scope": "Standalone standard-JDK arithmetic only, not production function or Android runtime acceptance",
+    "jdkVersion": "openjdk version \"21.0.10\" 2026-01-20 LTS\nOpenJDK Runtime Environment Microsoft-13106404 (build 21.0.10+7-LTS)\nOpenJDK 64-Bit Server VM Microsoft-13106404 (build 21.0.10+7-LTS, mixed mode, sharing)",
+    "checkSource": {
+      "path": "D:/_Personal_Apps/SaldoVault/artifacts/ReservationArithmeticF18Check01.java",
+      "bytes": 2237,
+      "sha256": "cbda2a34d9c6bed9476efbfe7b543d14df4d7a8b20bb28685ee3729ab8a1f5d6"
+    },
+    "originalResult": {
+      "path": "D:/_Personal_Apps/SaldoVault/artifacts/f18-reservation-arithmetic-original01.json",
+      "bytes": 721,
+      "sha256": "1035b485f63c00c8cd2ea05dfcd9b3ce51debb64719a94171f0f141bf5c940ac",
+      "run": {
+        "scope": "Standalone standard-JDK arithmetic control; no Android/app execution",
+        "command": [
+          "C:\\Program Files\\Microsoft\\jdk-21.0.10.7-hotspot\\bin\\java.exe",
+          "D:\\_Personal_Apps\\SaldoVault\\artifacts\\ReservationArithmeticF18Check01.java",
+          "original"
+        ],
+        "exitCode": 1,
+        "stdout": "PASS shared-reservations-equal-balance reserved=8750 review=false\nPASS shared-reservations-below-balance reserved=8750 review=false\nPASS balance-below-shared-reservations reserved=8751 review=true\nFAIL two-long-max-reservations java.lang.ArithmeticException: long overflow\nPASS negative-balance-zero-reservations reserved=0 review=true\nSUMMARY mode=original cases=5 passed=4 failed=1\n",
+        "stderr": ""
+      }
+    },
+    "candidateResult": {
+      "path": "D:/_Personal_Apps/SaldoVault/artifacts/f18-reservation-arithmetic-candidate01.json",
+      "bytes": 720,
+      "sha256": "546b47b30afb726692b5acc6a054fa2c52b6b0b62331a8906d7b4b75ef060f87",
+      "run": {
+        "scope": "Standalone standard-JDK arithmetic control; no Android/app execution",
+        "command": [
+          "C:\\Program Files\\Microsoft\\jdk-21.0.10.7-hotspot\\bin\\java.exe",
+          "D:\\_Personal_Apps\\SaldoVault\\artifacts\\ReservationArithmeticF18Check01.java",
+          "candidate"
+        ],
+        "exitCode": 0,
+        "stdout": "PASS shared-reservations-equal-balance reserved=8750 review=false\nPASS shared-reservations-below-balance reserved=8750 review=false\nPASS balance-below-shared-reservations reserved=8751 review=true\nPASS two-long-max-reservations reserved=18446744073709551614 review=true\nPASS negative-balance-zero-reservations reserved=0 review=true\nSUMMARY mode=candidate cases=5 passed=5 failed=0\n",
+        "stderr": ""
+      }
+    },
+    "cases": 5,
+    "candidatePassed": 5,
+    "candidateFailed": 0,
+    "originalExpectedOverflowFailures": 1,
+    "limits": "Does not compile Kotlin/app, execute JSONObject, Room, backup restore, Compose, accessibility or native lifecycle."
+  },
+  "remainingParentGates": [
+    "Decide current b7 cold-controller qualification before adoption; this candidate does not qualify that path.",
+    "Recheck pinned original bytes before adopting candidate.",
+    "Fresh compile and exact artifact/source binding after adoption.",
+    "Run aggregateGoalReservationsRequireFundingReviewInFourModes on both normal and 200% fonts; preserve failed RED.",
+    "Regress prior 72 ordinary copied presentation cases under the new production artifact.",
+    "Independent original-wallet, OS and artifact-binding postflight after native runs."
+  ],
+  "wholeTicketAccepted": false,
+  "nativeGreenAcceptance": false
+}

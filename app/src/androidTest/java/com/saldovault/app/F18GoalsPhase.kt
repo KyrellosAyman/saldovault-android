@@ -299,4 +299,95 @@ class F18GoalsPhase {
     }
     @Test fun goalCardAmountsAndFundingStatesAreExplicitInFourModes()=guarded(true) { cases(true);accountlessCases() }
     @Test fun accountlessGoalsRequireFundingReviewInFourModes()=guarded(true) { accountlessCases() }
+    @Test fun aggregateGoalReservationsRequireFundingReviewInFourModes()=guarded(true) {
+        for(ar in listOf(false,true))for(isDark in listOf(true,false)) {
+            check(context.resources.configuration.fontScale==expectedFontScale)
+            arabic=ar;dark=isDark;caseName="reservation-overflow"
+            val bank=wallet.userAccounts().single()
+            val goals=(1..2).map { index->DocumentRow("f18-copied-reservation-overflow-$index","goals",JSONObject()
+                .put("name","F18 reservation overflow $index").put("target",Long.MAX_VALUE).put("allocated",Long.MAX_VALUE)
+                .put("currency","EGP").put("account",bank.id).put("archived",false).toString(),0L) }
+            val copied=wallet.copy(documents=wallet.documents+goals)
+            assertEquals(wallet.accounts,copied.accounts);assertEquals(wallet.entries,copied.entries);assertEquals(8750L,copied.balance(bank.id))
+            assertEquals(2,copied.docs("goals").size)
+            goals.forEach { row->val j=JSONObject(row.payload);assertEquals(Long.MAX_VALUE,j.getLong("target"));assertEquals(Long.MAX_VALUE,j.getLong("allocated"));assertEquals(0L,Math.subtractExact(j.getLong("target"),j.getLong("allocated")));assertEquals(bank.id,j.getString("account"));assertFalse(j.getBoolean("archived")) }
+            observations.put(JSONObject().put("case",identity).put("expectedFontScale",expectedFontScale).put("actualContextFontScale",context.resources.configuration.fontScale).put("actualActivityFontScale",actualActivityFontScale())
+                .put("sourcePhase","copied presentation, no persistence claim").put("copiedBankBalance",copied.balance(bank.id)).put("actualOriginalBankBalance",8750)
+                .put("copiedGoals",JSONArray(goals.map { JSONObject(it.payload) })).put("copiedEntries",JSONArray(copied.entries.map(JsonCodec::entry))))
+            render(copied)
+            for(index in 1..2)assertEquals("$identity unique goal title $index",1,ui.onAllNodesWithText("F18 reservation overflow $index",useUnmergedTree=true).fetchSemanticsNodes().size)
+            val expected=listOf(
+                label("Target: ","الهدف: ")+money(Long.MAX_VALUE,Currency.EGP),
+                label("Allocated existing savings: ","مدخرات مخصصة: ")+money(Long.MAX_VALUE,Currency.EGP),
+                label("Remaining to allocate: ","المتبقي للتخصيص: ")+money(0L,Currency.EGP),
+                label("Review funding","راجع التمويل"),
+                label("Savings have fallen below your allocations. Review funding.","انخفضت المدخرات عن المخصصات. راجع التمويل."),
+                "Compact bank",
+                label("Allocation labels existing savings; it does not create money.","التخصيص يصف مدخرات موجودة ولا يخلق أموالاً."),
+                label("Edit plan","تعديل الخطة"),label("Archive plan","أرشفة الخطة"))
+            for(text in expected) {
+                val count=ui.onAllNodesWithText(text,useUnmergedTree=true).fetchSemanticsNodes().size
+                observations.put(JSONObject().put("case",identity).put("requiredText",text).put("expectedCount",2).put("actualCount",count))
+                assertEquals("$identity requires exact text on both goals: $text",2,count)
+            }
+            for(text in listOf(label("Completed","مكتمل"),label("Partial","جزئي"))) {
+                val count=ui.onAllNodesWithText(text,useUnmergedTree=true).fetchSemanticsNodes().size
+                observations.put(JSONObject().put("case",identity).put("forbiddenText",text).put("actualCount",count));assertEquals("$identity invalid funded status: $text",0,count)
+            }
+            val texts=ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),useUnmergedTree=true).fetchSemanticsNodes()
+            for((index,node)in texts.withIndex())paint(ui.onNode(SemanticsMatcher("goal text ${node.id}"){it.id==node.id},useUnmergedTree=true),"text-$index",true)
+        }
+    }
+    @Test fun copiedExtremeNativeEgpHistoryHasWholeTextInFourModes()=guarded(true) {
+        val bank=wallet.userAccounts().single();val currency=Currency.EGP
+        assertEquals(currency.name,bank.currency)
+        val accounts=wallet.accounts.map { it.domain() }.associateBy { it.id };val equity=accounts.getValue("equity:EGP")
+        assertEquals(AccountType.EQUITY,equity.type);assertEquals(currency,equity.currency);assertFalse(equity.archived)
+        val day=java.time.LocalDate.parse("2026-10-20");val zone=wallet.homeZone();val at=day.atTime(12,0).atZone(zone).toInstant()
+        check(day.isBefore(java.time.LocalDate.now(zone)))
+        for(ar in listOf(false,true))for(isDark in listOf(true,false))for((name,minor)in listOf("positive-max" to Long.MAX_VALUE,"negative-max" to -Long.MAX_VALUE)) {
+            check(context.resources.configuration.fontScale==expectedFontScale)
+            arabic=ar;dark=isDark;caseName="history-$name"
+            val opening=JournalEntry("f18-copied-history-$name","f18-copied-history-$name",EntryKind.OPENING,at,"Hypothetical copied history only",listOf(Posting(bank.id,minor,currency),Posting(equity.id,Math.negateExact(minor),currency)))
+            opening.validate(accounts)
+            val copied=wallet.copy(entries=listOf(opening))
+            assertEquals(wallet.accounts,copied.accounts);assertEquals(wallet.documents,copied.documents);assertEquals(8750L,wallet.balance(bank.id));assertEquals(minor,copied.balance(bank.id))
+            assertTrue(copied.fxSnapshots().isEmpty())
+            val points=BalanceHistory.daily(copied.accounts.map { it.domain() },copied.entries,copied.fxSnapshots(),currency,day,day,bank.id,zone,at)
+            assertEquals(listOf(BalancePoint(day,Money(minor,currency),true,null)),points)
+            val amount=if(minor>0)"\u206692233720368547758.07 EGP\u2069"else"\u2066-92233720368547758.07 EGP\u2069"
+            assertEquals(amount,money(minor,currency))
+            val first=label("First known: ","أول رصيد معلوم: ")+amount;val last=label("Last known: ","آخر رصيد معلوم: ")+amount
+            observations.put(JSONObject().put("case",identity).put("expectedFontScale",expectedFontScale).put("actualContextFontScale",context.resources.configuration.fontScale).put("actualActivityFontScale",actualActivityFontScale())
+                .put("sourcePhase","copied history presentation; hypothetical OPENING replaces copied entries only; no persistence or full Statistics period/header claim")
+                .put("financialMutation",false).put("appearanceMutation",false).put("copiedAccountId",bank.id).put("copiedBankBalanceMinor",minor).put("actualOriginalBankBalanceMinor",8750)
+                .put("requestedFrom",day.toString()).put("requestedThrough",day.toString()).put("homeZone",zone.id).put("openingAt",at.toString()).put("domainAsOf",at.toString()).put("nativeCurrency",currency.name)
+                .put("copiedEntries",JSONArray(copied.entries.map(JsonCodec::entry))).put("expectedPoint",JSONObject().put("day",day.toString()).put("minor",minor).put("currency",currency.name).put("complete",true).put("fxId",JSONObject.NULL))
+                .put("requiredTexts",JSONArray(listOf(day.toString(),amount,first,last))).put("selection","Real section initializes native EGP from copied account; no selection activation, OS click, keyboard or reader acceptance"))
+            val renderIdentity=identity
+            checkNotNull(scenario).onActivity { activity->check(activity.resources.configuration.fontScale==expectedFontScale);activity.setContent {
+                CompositionLocalProvider(LocalArabic provides ar,LocalAmountsHidden provides false,LocalBusy provides false,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                    MaterialTheme(colorScheme=vaultColorScheme(isDark),typography=compactTypography(ar)) {
+                        Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background) {
+                            key(renderIdentity) { Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                                BalanceHistorySection(copied,day,day,bank.id)
+                            } }
+                        }
+                    }
+                }
+            } };ui.waitForIdle();check(!imeVisible())
+            ui.waitUntil(10000) { ui.onAllNodesWithText(first,useUnmergedTree=true).fetchSemanticsNodes().size==1 }
+            frame("$identity-before")
+            ui.onNodeWithContentDescription(label("History currency","عملة التاريخ")).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,"EGP"))
+            for(text in listOf(label("Daily closing balances","أرصدة الإقفال اليومية"),day.toString(),amount,first,last)) {
+                val count=ui.onAllNodesWithText(text,useUnmergedTree=true).fetchSemanticsNodes().size
+                observations.put(JSONObject().put("case",identity).put("requiredText",text).put("expectedCount",1).put("actualCount",count))
+                assertEquals("$identity requires exact text: $text",1,count)
+            }
+            ui.onNodeWithText(label("Rates missing","أسعار مفقودة"),useUnmergedTree=true).assertDoesNotExist()
+            val texts=ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),useUnmergedTree=true).fetchSemanticsNodes()
+            assertTrue("$identity requires real history text layouts",texts.isNotEmpty())
+            for((index,node)in texts.withIndex())paint(ui.onNode(SemanticsMatcher("history text ${node.id}"){it.id==node.id},useUnmergedTree=true),"text-$index",true)
+        }
+    }
 }

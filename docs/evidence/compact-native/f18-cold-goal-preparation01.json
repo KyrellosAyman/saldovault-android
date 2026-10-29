@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "createdUtc": "2026-10-29T12:35:04.720457+00:00",
+  "status": "SOURCE_PREPARATION_ONLY_NOT_ADOPTED_NOT_COMPILED_NOT_EXECUTED",
+  "source": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase01.kt",
+    "sha256": "a19ee23460ff2229042afd13b34923bd8b5f64d367dd9293122e39db422b1203",
+    "bytes": 25209,
+    "lines": 215,
+    "testMethods": [
+      "stage1SaveOwnedGoalAndHandoff",
+      "stage2ReopenExactGoalInDifferentPidAndRestoreOriginal"
+    ]
+  },
+  "sourceInputs": {
+    "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt": {
+      "sha256": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e",
+      "bytes": 4379
+    },
+    "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt": {
+      "sha256": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c",
+      "bytes": 8715
+    },
+    "app/src/main/java/com/saldovault/app/data/StateFingerprint.kt": {
+      "sha256": "0a0e105a5016e257af006099f410321e04eec2aae93126caf2302082f9eb2520",
+      "bytes": 1267
+    },
+    "app/src/main/java/com/saldovault/app/VaultApp.kt": {
+      "sha256": "bf45a3f5966ba98d13078c58ede0c03f970cfd74bc544cb9683be7a0d0acdda5",
+      "bytes": 2100
+    },
+    "app/src/androidTest/java/com/saldovault/app/VaultTestRunner.kt": {
+      "sha256": "7233952b86f7b4d0ade4e82185ba2e3d6d9b46e5f6cc2bd71e768b8d0eef442f",
+      "bytes": 413
+    },
+    "app/src/androidTest/java/com/saldovault/app/F18ActualJourneyPhase02.kt": {
+      "sha256": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+      "bytes": 40684
+    },
+    "docs/evidence/compact-native/f03-read-wallet-post10-wallet.json": {
+      "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "bytes": 7165
+    }
+  },
+  "scope": {
+    "ownedFiles": [
+      "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase01.kt",
+      "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-cold-goal-preparation01.json"
+    ],
+    "appOrCoreWrites": false,
+    "settingsApiCalls": false,
+    "testOwnedSeedOrJobsCalls": false,
+    "adb": false,
+    "builds": false,
+    "git": false,
+    "adoption": false,
+    "guiActions": false,
+    "dependenciesAdded": false
+  },
+  "apis": [
+    "(targetContext.applicationContext as VaultApp).repository",
+    "SavingsPlans(repo).goal(id,name,Money(5000,Currency.EGP),1250,bank)",
+    "repo.db.withTransaction",
+    "repo.db.openHelper.readableDatabase.query(SELECT * FROM each accounts/entries/postings ORDER BY id)",
+    "repo.dao.documents()/document(id)/deleteDocument(exact UUID)",
+    "repo.fingerprint()",
+    "Process.myPid()",
+    "FileOutputStream.fd.sync() and Os.open(O_RDONLY)/fsync(directory)"
+  ],
+  "guards": {
+    "environment": "SDK36 x86_64 ranchu debug com.saldovault.app, offline, denied SMS/audio/notification grants, no voice files",
+    "originalFixture": "Embedded exact 7165-byte f03 reference is SHA256 checked; fingerprint, all raw financial rows including posting IDs, and all DocumentRow values/timestamps must equal it. 34 accounts, 2 journals, 4 raw postings, 14 docs, bank 8750 EGP, no goals/FX/voice.",
+    "startup": "Join existing VaultApp scope children with 20s bound before outer authoritative SQL operations; no Activity or ViewModel jobs introduced. This does not join WorkManager workers or claim universal process inactivity.",
+    "stage1": "Unique evaluation directory and no overwrite. Full preimage and UUID absence/intent fd+directory synced before service save. Exact timestamp-bearing owned row checkpoint synced inside outer transaction before commit. Await returned real service transaction, then persist full after-state and actual PID in handoff. Success intentionally retains one owned goal and claims no original-wallet restoration.",
+    "stage1Failure": "When original and exact owned row are known, restore only that UUID after authentic original/unrelated/full-row proof; absent row is accepted only with exact original restoration. Any failure retains primary and cleanup errors/checkpoints. Unknown ownership never authorizes deletion. Each caught stage failure additionally attempts a durable full current raw-wallet snapshot before cleanup; snapshot failures are suppressed onto the primary error.",
+    "stage2": "Read private handoff bytes and require host-supplied exact handoffSha256. Check label/schema/service-success/intent flags, distinct actual native PID, immutable original reference, exact goal payload/id/kind/timestamp and entire saved after-state before cleanup authorization.",
+    "cleanup": "Only deleteDocument(owned.id), under transaction with exact original ID absence, exact actual saved row equality, strict six-field goal payload, all unowned rows unchanged; require full original raw wallet/fingerprint/balance after deletion. Failure refuses cleanup or rolls back its exact deletion. Cleanup truth and primary failure are separate fields.",
+    "evidence": "Every file uses UTF8, createNewFile no overwrite, fd sync, exact byte readback and containing-directory fsync; new directories also sync themselves and their parent."
+  },
+  "hostProtocol": [
+    "Invoke each method separately with same unique evaluationLabel, never the full class in one invocation. Bound each instrumentation invocation.",
+    "Require Stage1 complete runner summary and durable result handedOff=true with no primary/cleanup failure; prove instrumentation inactivity before any process action.",
+    "Export and independently validate exact handoff bytes and all recorded original/after/owned/PID fields. Supply their actual SHA256 as handoffSha256 to Stage2.",
+    "If needed, stop only the verified owned synthetic app process using current host PID/identity proof after instrumentation is inactive; then invoke Stage2 in a different actual PID. Native different PID alone is not host custody proof.",
+    "Do not run the standard original-wallet reader between stages while the owned goal is deliberately present.",
+    "Require Stage2 complete runner summary, nativeDifferentPidReadbackVerified=true, cleanupAuthorized=true, originalWalletRestored=true and nativeChecksPassed=true; independently verify host PID/inactivity, original full wallet and captured OS equality.",
+    "Retain all failed artifacts and exact-owned checkpoints. Missing, invalid or unknown handoff/ownership permits no unrelated deletion or cold-pass claim; interrupted handoffs require separately admitted guarded recovery."
+  ],
+  "existingRunnerAndStartupLimits": {
+    "runner": "Configured VaultTestRunner.onStart commits AccessPlan completed preference. Candidate makes no settings calls and does not change the runner. Root must snapshot the setup preference before handoff and require the same completed value afterward; this SQL proof does not claim every app file is byte-identical.",
+    "application": "Normal VaultApp startup calls existing seed/recovery/backup reconciliation/VaultJobs; candidate only joins current startup children. Full original baseline checks prove observed wallet compatibility, not absence of all application background activity.",
+    "os": "Permissions/OS settings snapshots and exact restoration remain independent host checks; this candidate only reads its fixed native admission conditions."
+  },
+  "verification": {
+    "kind": "Python stdlib source-only structural and mutation controls; no Kotlin compiler or Android target execution",
+    "checksPassed": [
+      "complete current structural guards and lexical delimiter balance (not compilation)",
+      "embedded exact reference bytes",
+      "reference SHA256 exact",
+      "original 34/2/4/14 fixture and fingerprint",
+      "four unique raw posting IDs",
+      "refused mutation: missing no-overwrite",
+      "refused mutation: missing fd sync",
+      "refused mutation: missing directory sync",
+      "refused mutation: missing digest",
+      "refused mutation: same PID",
+      "refused mutation: missing reopened snapshot",
+      "refused mutation: unconditional cleanup",
+      "refused mutation: missing exact owned row",
+      "refused mutation: missing unrelated state",
+      "refused mutation: missing restoration check",
+      "refused mutation: broad deletion",
+      "refused mutation: missing preimage",
+      "refused mutation: missing original fixture",
+      "refused mutation: missing cleanup baseline",
+      "refused mutation: missing failure snapshot",
+      "refused mutation: missing awaited startup before cleanup",
+      "input hash app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt",
+      "input hash app/src/main/java/com/saldovault/app/data/VaultDatabase.kt",
+      "input hash app/src/main/java/com/saldovault/app/data/StateFingerprint.kt",
+      "input hash app/src/main/java/com/saldovault/app/VaultApp.kt",
+      "input hash app/src/androidTest/java/com/saldovault/app/VaultTestRunner.kt",
+      "input hash app/src/androidTest/java/com/saldovault/app/F18ActualJourneyPhase02.kt",
+      "input hash docs/evidence/compact-native/f03-read-wallet-post10-wallet.json"
+    ],
+    "unsafeMutationsRefused": 16,
+    "runtimePass": false,
+    "compilationVerified": false,
+    "directoryFsyncRuntimeVerified": false,
+    "limitations": "Structural source controls and source-mutation refusal are not Kotlin compilation, actual runtime branch tests, filesystem durability proof or host process custody proof.",
+    "refusedPreparationAttempt": "An initial refresh command had a Python bracket syntax error and exited1 before running or writing. Corrected command rechecked exact prior receipt bytes and all controls."
+  },
+  "remaining": [
+    "Root independent source review and explicit adoption/build admission.",
+    "Kotlin compilation against actual pinned build inputs.",
+    "Actual directory-fsync and process-cold two-stage run with host identity/inactivity proof.",
+    "Independent final original wallet and OS/setup-preference checks.",
+    "Actual UI Save/edit/archive/history matrix remains a separate acceptance path."
+  ],
+  "preparationHistory": [
+    {
+      "receiptSha256": "d5be7da2b9896bc2d344f64253b5d34484d0d422be9740e6e54c6fed30c561f6",
+      "sourceSha256": "c9c3e7ff7b429ba4a1e0bd4549b029c3841c17db6a307860f99acf11ff47e0b9",
+      "sourceChecks": 33,
+      "unsafeMutationsRefused": 14,
+      "correction": "Added durable current-wallet failure checkpoints in both stage catch paths before guarded cleanup; no adoption or runtime action."
+    }
+  ],
+  "verifiedUtc": "2026-10-29T12:37:01.833601+00:00"
+}

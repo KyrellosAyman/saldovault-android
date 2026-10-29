@@ -1,0 +1,116 @@
+{
+  "ticket": "UX-F18",
+  "createdUtc": "2026-10-29T12:33:40.8671781+00:00",
+  "phase": "independent_actual_journey_successor03_readiness_diagnostic_source_spec_review",
+  "verdict": "source_spec_approved_for_bounded_successor03_scope",
+  "blockingSourceSpecFindings": [],
+  "candidate": "D:/_Personal_Apps/SaldoVault/artifacts/F18ActualJourneyPhase03.kt",
+  "candidateSha256": "943e9611fd13ef320c74959e1d92d456e5a11cb5333335ceaecd3170872aeace",
+  "scope": "Source-only specification review of successor03 readiness and unposted EN/light diagnostic. No adoption, product source mutation, build, ADB/device, Git, HTML or quality review. This approval is not proof that native accessibility-window lag caused the earlier failure or that successor03 corrects native behavior.",
+  "sourcePins": {
+    "D:/_Personal_Apps/SaldoVault/artifacts/F18ActualJourneyPhase03.kt": "943e9611fd13ef320c74959e1d92d456e5a11cb5333335ceaecd3170872aeace",
+    "D:/_Personal_Apps/SaldoVault/artifacts/F18ActualJourneyPhase02.kt": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+    "AGENTS.md": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836",
+    "docs/superpowers/plans/2026-10-29-ux-f18-goals-history.md": "9f88f3d879c3da2b8b9cf61178972b157693dce0aa5eee1251037eebc21352cb",
+    "docs/evidence/compact-native/f18-actual-journey-preparation03.json": "2d83719f562584b7ced2ed04f1a1e3d1914903e61f6b67cb7e7f729e97d9fe23",
+    "docs/evidence/compact-native/f18-actual-failure-root-postflight03.json": "ce8c4f0211f84b1ac7ccc03fbb4479b286ef7de4e9e269ab2a37bae9c682f641",
+    "docs/evidence/compact-native/f18-actual-journey-spec-review01.json": "e72cdd36353c8ee3e2064b3cbd62bbf14a881d5b1a831e6c57e2577d7bbe2d99",
+    "app/src/androidTest/java/com/saldovault/app/F18ActualJourneyPhase02.kt": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+    "app/src/androidTest/java/com/saldovault/app/NativeScreenshots.kt": "a5222ef559f6044aee940d079fe201c956dc187fb3312c02542380b031ee4846",
+    "app/src/main/java/com/saldovault/app/VaultModel.kt": "80d91f4f332cc7c8b1b68711f63f8b93f441d0b0bf725d9e5be572eee7eecbd1",
+    "app/src/main/java/com/saldovault/app/Editors.kt": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+    "app/src/main/java/com/saldovault/app/Ui.kt": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+    "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e"
+  },
+  "priorFailure": {
+    "retainedStatus": "failed",
+    "rootPostflight": "docs/evidence/compact-native/f18-actual-failure-root-postflight03.json",
+    "reviewScope": "Read and hash-bound the root custody receipt only; no independent device or pixel requalification.",
+    "observed": "Root reports EN/light before Save OS activation at old tap180 after EN/dark per-mode guard; rejected Save box was not serialized. All38 exported hashes, two original-wallet readbacks, restored OS, inactive native and all300 bindings are root evidence.",
+    "cause": "Unproven; visible Save plus preceding accessibility-window and final-pixel mismatch is a hypothesis to measure, not an established product or platform cause."
+  },
+  "criteriaReview": [
+    {
+      "criterion": "Strict safe-and-stable readiness",
+      "result": "source_conforms",
+      "lines": "177-203",
+      "evidence": "Only the wait condition changes. Each observed box must satisfy complete AND touchContained AND touchClearOfIme. A changed serialized geometry resets since; every unsafe sample resets since and returns false; therefore unchanged unsafe geometry cannot mature into ready. A safe changed box must stay identical for100ms. The same10000ms Compose wait is retained. On refusal the Throwable is rethrown before any OS command."
+    },
+    {
+      "criterion": "No relaxed activation guard",
+      "result": "source_conforms",
+      "lines": "193-203",
+      "evidence": "Exact predecessor post-wait code remains: repeat all three strict booleans, require semantic touch48dp, reacquire same active/focused package-owned native window ID, resolve enabled/visible/clickable native named ancestor containing current center, enforce native48dp and complete native-window/viewport containment, then dispatch input tap. New code introduces no alternate dispatch, false-box acceptance, native-bound substitution or size exemption."
+    },
+    {
+      "criterion": "Readiness observations cannot count as activation proof",
+      "result": "source_conforms",
+      "lines": "184-191",
+      "evidence": "Readiness records copy box JSON and use tapReadinessFor, ready/elapsedMs or readinessFailure. They do not write activation name/nativeNamedBounds/routing. Those keys remain only in the existing strictly guarded activation record. A readiness sample must not be counted as an OS activation by downstream review."
+    },
+    {
+      "criterion": "Unposted diagnostic boundary",
+      "result": "source_conforms",
+      "lines": "334-361",
+      "evidence": "Diagnostic runs only EN/light through guarded(...onlyEnglishLight=true), validates no owned goal/revisions, records F18Diag UUID intent, opens actual More/Goals/New and only prepares Name50/12.5 plus labelled IME hiding. Save is looked up/asserted enabled and passed solely to geometry. No Save/Archive/Restore tap, goalName/goalId assignment, revision mutation, repository metadata/financial write or broad deletion exists. Full raw wallet equality with beforeForm is required after settlement; standard exact appearance restoration/guard and failure custody are inherited."
+    },
+    {
+      "criterion": "Independent native accessibility and focused View observations",
+      "result": "source_conforms",
+      "lines": "341-351",
+      "evidence": "Each sample obtains existing Save geometry including actual native window, then records focused package-owned WindowInspector root screen location/size, class, focus, attachment, visibility and IME inset via main callback, requiring one root. Neither root measurement overrides nativeWindow/viewport or any activation containment predicate. Samples use diagnosticFor and explicitly say no input dispatched; they carry neither activation name nor nativeNamedBounds."
+    },
+    {
+      "criterion": "Sampling and screenshot timing truth",
+      "result": "source_conforms_with_existing_external_bound",
+      "lines": "353-360",
+      "evidence": "An initial sample precedes the first stable frame, another follows it; the sequence has at most12 iterations with a3000ms elapsedRealtime deadline and sleeps at most250ms/current remaining. A final frame and sample follow. Sampling checks the deadline before each sleep, and a synchronous geometry/main callback can finish after that deadline. The JSON explicitly distinguishes each existing10000ms screenshot acquisition and measured main-callback/frame time from the three-second sequence scheduling window. This is not a hard3000ms bound on the complete method; the root outer invocation bound remains mandatory."
+    },
+    {
+      "criterion": "Original journeys and primary/error custody preserved",
+      "result": "source_conforms",
+      "lines": "279-318,363-401",
+      "evidence": "Exact text comparison verifies both original journey bodies and complete original tail are unchanged. Prefix through geometry is exact; post-readiness helpers through cleanup are exact; catch/finally, guarded cleanup/restoration/settlement and suppressed full final-result custody are exact. Only guarded signature, EN/light continue filter and accurate observed mode count change outside tap/diagnostic. Prior failed source/runtime outcomes remain failed."
+    },
+    {
+      "criterion": "Class and future adoption boundary",
+      "result": "source_conforms",
+      "evidence": "Candidate03 intentionally still declares class F18ActualJourneyPhase02. Fresh source scan finds exactly one current app androidTest definition in app/src/androidTest/java/com/saldovault/app/F18ActualJourneyPhase02.kt, whose raw hash remains1152b92e predecessor02. Future root adoption must replace that existing file with successor03 bytes; compiling this external filename as an extra androidTest file would duplicate the class. No adoption or compiled artifact binding was changed by this review."
+    }
+  ],
+  "freshStaticVerification": {
+    "sentinel": "F18_SUCCESSOR03_EXACT_DELTA_AND_NONPOSTING_REVIEW_OK",
+    "exitCode": 0,
+    "normalizedUnifiedDiffSha256": "a0884fe10fb5f78206b980ed17bedce140cbcade0940c951b4be7490b3b23e8b",
+    "actualDiffEqualsPreparationReceipt": true,
+    "originalJourneyTailExact": true,
+    "prefixAndSharedHelpersExact": true,
+    "cleanupAndPrimaryCustodyExact": true,
+    "diagnosticNoSaveOrOwnedMutation": true,
+    "currentClassDefinitions": 1,
+    "currentSourceRemains02": true,
+    "method": "Standard-library direct source comparison, exact receipt-diff verification, negative mutation/activation scan, class-definition scan and SHA256. No readiness model was treated as Android/Looper/native proof."
+  },
+  "reviewerActions": {
+    "ownedNewReceiptOnly": true,
+    "sourceEdits": 0,
+    "builds": 0,
+    "adbOrDeviceActions": 0,
+    "gitActions": 0,
+    "htmlEdits": 0,
+    "productTestsExecuted": 0,
+    "qualityReviewPerformed": false
+  },
+  "notQualified": [
+    "Successor03 Kotlin compilation or lint",
+    "Actual non-posting native diagnostic",
+    "Exact accessibility-window/DecorView timing or cause of prior failure",
+    "Actual readiness behavior and safe refusal on Android",
+    "Successor03 goal/history native journeys or remaining matrix",
+    "Native original pixels/full-paint acceptance",
+    "Reader/hardware-key/acoustic acceptance",
+    "True process-cold readback",
+    "Root invocation timeout, source/artifact/OS admission and external recovery qualification"
+  ],
+  "remaining": "Root owns quality review, explicit replacement adoption after source hold, exact build/artifact binding and a bounded non-posting diagnostic before broader native journey qualification. Keep original02 and failed normal01 immutable, and require independent original-wallet/appearance/OS/native-inactive readback before another producer."
+}

@@ -1,0 +1,914 @@
+"""Closed future test-only BUILD09 F18 reader host; coordinator owns serial admission."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+
+from pathlib import Path
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import time
+import types
+import uuid
+import xml.etree.ElementTree as ET
+
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EVIDENCE = ROOT / 'docs/evidence/compact-native'
+ARTIFACTS = Path('D:/_Personal_Apps/SaldoVault/artifacts')
+ARCHIVE = EVIDENCE / 'f18-reader-controller03.py.txt'
+PINFILE = EVIDENCE / 'f18-integration-pins09.json'
+BUILD_RECEIPT = EVIDENCE / 'f18-reader-identity-build09.json'
+FUTURE_SOURCE = EVIDENCE / 'f18-source-pins09.json'
+BUILD_LOG = 'docs/evidence/compact-native/f18-reader-identity-build09.log'
+SOURCE = EVIDENCE / 'f18-source-pins08.json'
+SOURCE_SHA = 'e0a0eb5cf61987d3247cddb089daf1f2aa3ce690f2d2984b924e88e55393f6a1'
+BASE_PINS = EVIDENCE / 'f18-integration-pins08.json'
+BASE_PIN_SHA = 'a753be81b1aa38b7f4df0996830f30bd8aa8c4683d3df63d42f17c616109cfe0'
+BASE_BUILD = EVIDENCE / 'f18-reservation-fix-build08.json'
+BASE_BUILD_SHA = '7b5ecdd9bf9c7ddb139ee7e03b2a2873e02bbf71248b8d680b4623dc38e184b6'
+APP_APK = 'app/build/outputs/apk/debug/app-x86_64-debug.apk'
+TEST_APK = 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'
+APP_SHA = 'c41924ebff214ee808167bcb42a35e23d43d29adbb612474e5410bb0a45b3266'
+BASE_TEST_SHA = 'bf58fd47bdf706f01713c35c9a638fd0c4bfb9ba1dc91651dc675cbe3ade4dc5'
+PIN_SHA = None
+BUILD_RECEIPT_SHA = None
+PRODUCER = 'app/src/androidTest/java/com/saldovault/app/F18ReaderPhase01.kt'
+PRODUCER_SHA = '698f4db62c18db9dd9654dc571cb268f13aae9a709d6bbbc1501f948f7feffbe'
+DRIVER = ROOT / 'scripts/run_talkback_qa.py'
+REUSE = {
+    ARTIFACTS / 'compact-statistics-reader14.py': 'ab7e3257ac77444c56223307b2e5e9a9e483b3de338dbe8379952a6e58d77dab',
+    ARTIFACTS / 'compact-statistics-native13.py': '27ca2184799dc2720fc84b03b3c721e9d5b21ca115bd9c6aab1b49a4af7008b2',
+    ARTIFACTS / 'compact-f03-native03.py': '47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6',
+    DRIVER: 'a8828965b3805104aea15d64ea4f719e2cbe25f4bbb6e9a84f4e41f3a11aaca9',
+    ROOT / 'scripts/summarize_android.py': '1a244c257a078eeca58d3f54a4e27411ec9a44c6c95b862a2ffebf27a27c568b',
+    ARTIFACTS / 'qa36-installed-talkback.apk': 'ddffe1fbc2cbee916ad43dd8d9ed4c15416725ee4c3715f46dede59d2d8e5922',
+}
+APP = 'com.saldovault.app'
+METHODS = {'goals': 'actualGoalsAndEditorUseReaderInFourModes', 'history': 'actualBankHistoryUsesReaderInFourModes'}
+JOURNEYS = {'goals': 'actual-goals-editor-reader', 'history': 'actual-bank-history-reader'}
+MODES = ['en-dark', 'en-light', 'ar-dark', 'ar-light']
+EV = None
+PINS = None
+NATIVE_SAFE = True
+KEY_LIMIT = 6000
+TOTAL_SECONDS = 600
+FAILED02 = 'f18-reader02-a67de449-52af-4ed3-b27c-1846a35ca080'
+RECOVERY_FILES = {
+    'f18-reader-root-recovery02.json': 'aa6b28968cbdecc0f013a7d5772d7448999aeb790deb9366ea7e393f188cfb70',
+    'f18-reader-root-recovery02-admission.json': 'a48e76f431500bdde7d94f47b7deb064c01250554349571e713ec5fd92b3e46c',
+    'f18-reader-root-recovery02-admission-idle.txt': 'fbc75752918d3d21d265a170ebb110a78b2a750f68da4b126280da9d0a09baa6',
+    'f18-reader-root-recovery02-final-idle.txt': '9670af2f7e671b17d26bd098e511857c2990068285daed9b27c40d0b58922c29',
+    'f18-rrecover-wallet02.json': 'e04ced20093b24d7a506f625c2dd3f1ff71dbc9dca7d6a47ab25aebaf363bf34',
+    'f18-rrecover-wallet02-wallet.json': 'f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a',
+    'f18-rrecover-wallet02.log': 'ebbb30f2d83159e5b1123a9a3104b16b0fc4c67d689ea0f5d2da81eb450ae432',
+    'f18-rrecover-wallet02-idle-before.txt': '0e3b9510fc4bc98216d112d685e7d68eca580a421144c09745606931adc75440',
+    'f18-rrecover-wallet02-idle-after.txt': 'ffe73ad03c615f4bd773a7f2de9e5c6f4ac8280b829c1297ea16613176a4df65',
+    'f18-rrecover-wallet02-duration.json': '6f18965bd495e5272b757e2fae11ed89255c15bfdf3460eb2e9ed4587c72016a',
+    'f18-rrecover-wallet02-admission.json': 'a5880870beca7796b2d281f57d4521774c9ad37a68ac33d8dd075d098bfecabf',
+}
+FAILED_FILES = {
+    'environment-before.json': '1cb7992f88b65140838d9d87e3720d5cf8b2b08d58ade5382fa2207cb9b38742',
+    'environment-restored.json': 'd9160bb7fb929ce8c8d112ac8b8d11dca343c770360b28f2dba36ef104813935',
+    'f18-r-goals-n-420805-invocation.json': 'f56aa7fc8fcf023a801d6fb0d90459dbf46e5a670d6f914e092e410643105fc8',
+    'f18-r-goals-n-420805-keyboard.json': 'c471e7bde935ddf727a363a72c27d489213667c301468b67e147339504985ac9',
+    'f18-r-goals-n-420805/instrumentation.txt': '96a52c80b08026a8f2d3a47bcc7b69881f5b1217fb26b6c64b52978c03f1282c',
+    'f18-r-goals-n-420805/kernel-keys.log': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+    'f18-r-goals-n-420805/protocol-preimage-ack.bin': '686321a5c3644b34db0d17b335227f11b41b06b65142cdd7cf2136f187d24eb0',
+    'f18-r-goals-n-420805/protocol-preimage-request.bin': 'f642df0ab78347a1e103482c671ffa8abe556c0f6684e88a470fd85a5688284e',
+    'f18-rwb-a67de44952af4ed3-wallet.json': 'f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a',
+}
+
+
+def digest(raw): return hashlib.sha256(raw).hexdigest()
+
+
+def load(path, name):
+    raw = path.read_bytes();assert digest(raw) == REUSE[path], ('Frozen helper changed', path)
+    module = types.ModuleType(name);module.__file__ = str(path);sys.modules[name] = module
+    exec(compile(raw, str(path), 'exec'), module.__dict__)
+    return module
+
+
+for path, sha in REUSE.items(): assert digest(path.read_bytes()) == sha, path
+s = load(ARTIFACTS / 'compact-statistics-reader14.py', 'f18_frozen_reader14')
+c, q = s.c, s.q
+d = load(DRIVER, 'f18_frozen_hardware_driver')
+d.SERIAL, d.AVD = '127.0.0.1:18711', 'SaldoVault_CompactEntry_API36'
+d.ADB_ENV = s.environment()
+assert digest(c.IDLE_ORIGINAL.read_bytes()) == c.IDLE_SHA
+
+
+def write(path, raw):
+    with path.open('xb') as stream:
+        stream.write(raw);stream.flush();os.fsync(stream.fileno())
+
+
+def store(name, value):
+    assert Path(name).name == name
+    write(EV / name, (json.dumps(value, indent=2, ensure_ascii=False) + '\n').encode())
+
+
+def future_sources():
+    assert digest(SOURCE.read_bytes()) == SOURCE_SHA and digest(BASE_PINS.read_bytes()) == BASE_PIN_SHA and digest(BASE_BUILD.read_bytes()) == BASE_BUILD_SHA
+    rows = json.loads(SOURCE.read_bytes())['files'];sources = {row['path']: row['sha256'] for row in rows}
+    old = json.loads(BASE_PINS.read_bytes())['files'];previous = {row['path']: row['sha256'] for row in old}
+    assert len(rows) == len(sources) == 300 and len(old) == len(previous) == 302
+    assert sources[PRODUCER] == '1a5fcd990339690e2d39e69cd86189147dc9d1c8b4a78073aa0e08ca2eef0f30'
+    assert previous == {**sources, APP_APK: APP_SHA, TEST_APK: BASE_TEST_SHA}
+    base = json.loads(BASE_BUILD.read_bytes());artifacts = {row['path']: row['sha256'] for row in base['files']}
+    assert artifacts == {APP_APK: APP_SHA, TEST_APK: BASE_TEST_SHA} and base['exitCode'] == 0 and base['all300SourceInputsMatch'] is True
+    return {**sources, PRODUCER: PRODUCER_SHA}
+
+
+def build_artifacts(receipt):
+    assert receipt['exitCode'] == 0 and receipt['all300SourceInputsMatch'] is True and receipt['productionAPKUnchanged'] is True
+    assert receipt['sourcePins'] == FUTURE_SOURCE.name and receipt['tasks'] == [':app:assembleDebugAndroidTest', ':app:lintDebug']
+    assert receipt['compilerExecutionStrategy'] == 'in-process' and receipt['nativeExecuted'] is False and receipt['jvmExecuted'] is False
+    lint = receipt['lint'];assert isinstance(lint, dict) and all(key in ('Warning', 'Information', 'Error', 'Fatal') and type(value) is int and value >= 0 for key, value in lint.items())
+    assert not lint.get('Error', 0) and not lint.get('Fatal', 0)
+    assert set(receipt['log']) == {'path', 'sha256'} and receipt['log']['path'] == BUILD_LOG and re.fullmatch('[0-9a-f]{64}', receipt['log']['sha256'])
+    rows = receipt['files'];artifacts = {row['path']: row['sha256'] for row in rows}
+    assert len(rows) == len(artifacts) == 2 and set(artifacts) == {APP_APK, TEST_APK}
+    assert artifacts[APP_APK] == APP_SHA and artifacts[TEST_APK] != BASE_TEST_SHA
+    assert all(re.fullmatch('[0-9a-f]{64}', sha) for sha in artifacts.values())
+    assert all(type(row['bytes']) is int and row['bytes'] > 0 for row in rows)
+    return artifacts
+
+
+def validate_manifest(pins, sources, artifacts):
+    rows = pins['files'];files = {row['path']: row['sha256'] for row in rows}
+    assert len(sources) == 300 and len(rows) == len(files) == 302 and files == {**sources, **artifacts}, 'Foreign BUILD09 source/artifact population'
+    assert pins['sourcePins'] == FUTURE_SOURCE.name and sources[PRODUCER] == PRODUCER_SHA
+    assert set(artifacts) == {APP_APK, TEST_APK} and artifacts[APP_APK] == APP_SHA
+    assert all(re.fullmatch('[0-9a-f]{64}', sha) for sha in files.values())
+    return files
+
+
+def validate_pins(path, sha):
+    assert path.resolve() == PINFILE.resolve() and sha == PIN_SHA and isinstance(sha, str) and re.fullmatch('[0-9a-f]{64}', sha)
+    assert isinstance(BUILD_RECEIPT_SHA, str) and re.fullmatch('[0-9a-f]{64}', BUILD_RECEIPT_SHA), 'Explicit root BUILD09 receipt SHA required'
+    assert digest(BUILD_RECEIPT.read_bytes()) == BUILD_RECEIPT_SHA and digest(path.read_bytes()) == PIN_SHA
+    receipt = json.loads(BUILD_RECEIPT.read_bytes());artifacts = build_artifacts(receipt)
+    log = (ROOT / BUILD_LOG).resolve();assert log.is_relative_to(EVIDENCE.resolve()) and digest(log.read_bytes()) == receipt['log']['sha256']
+    assert b'BUILD SUCCESSFUL' in log.read_bytes() and b'BUILD FAILED' not in log.read_bytes()
+    sources = future_sources();source_rows = json.loads(FUTURE_SOURCE.read_bytes())['files']
+    assert len(source_rows) == 300 and {row['path']: row['sha256'] for row in source_rows} == sources
+    pins = json.loads(path.read_bytes());files = validate_manifest(pins, sources, artifacts)
+    for relative, sha in files.items():
+        target = (ROOT / relative).resolve();assert target.is_relative_to(ROOT.resolve()) and target.is_file()
+        assert digest(target.read_bytes()) == sha, ('Frozen BUILD09 input changed', relative)
+    for row in receipt['files']: assert (ROOT / row['path']).stat().st_size == row['bytes']
+    return pins
+
+
+def bindings(pins):
+    assert pins == PINS == validate_pins(PINFILE, PIN_SHA)
+    s.identity()
+    expected = {row['path']: row['sha256'] for row in pins['files']}
+    for package, artifact in [(APP, 'app/build/outputs/apk/debug/app-x86_64-debug.apk'), (APP + '.test', 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk')]:
+        installed = s.adb('shell', 'pm', 'path', package).decode().strip()
+        assert re.fullmatch(r'package:/data/app/[A-Za-z0-9_+/=~.\-]+/base.apk', installed)
+        assert s.adb('shell', 'sha256sum', installed[8:]).decode().split()[0] == expected[artifact]
+
+
+def clean_native_log(raw):
+    text = raw.decode('utf-8', errors='replace')
+    assert not re.search(r'Suppressed:|Caused by:|TimeoutException|timed out|INSTRUMENTATION_(?:FAILED|ABORTED)|shortMsg=|Process crash|FATAL EXCEPTION|java\.lang\.(?:AssertionError|\w*Exception)', text, re.I), 'Native primary/late failure retained in raw log'
+
+
+def summarize(log, method, code):
+    summary = log.with_suffix('.summary.json')
+    assert not summary.exists()
+    raw = log.read_bytes()
+    try:
+        subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/summarize_android.py'), str(log), '--output', str(summary)], check=True, capture_output=True, timeout=30, env=s.environment())
+        record = json.loads(summary.read_bytes())
+        assert code == 0 and record['expected'] == record['completed_cases'] == record['passed'] == 1, ('Native invocation failed', method, record)
+        assert record['failed'] == record['skipped'] == 0 and record['runner_completed'] is True and record['all_passed'] is True
+        assert record['cases'] == [{'test': APP + '.' + method, 'status_code': 0, 'passed': True}]
+        clean_native_log(raw)
+    except BaseException as error:
+        error.add_note('Complete raw instrumentation ' + str(log) + ' SHA256 ' + digest(raw) + ':\n' + raw.decode('utf-8', errors='replace'))
+        raise
+
+
+def wallet(label):
+    global NATIVE_SAFE
+    assert NATIVE_SAFE, 'ALL further native invocations fenced: reader settlement/restoration uncertain'
+    assert label in s.LABELS
+    assert not read_optional('files/qa-f02-' + label + '-wallet.json'), 'Refuse an existing wallet evidence name'
+    NATIVE_SAFE = False
+    c.bounded_run(label, [c.WALLET])
+    clean_native_log((EV / (label + '.log')).read_bytes())
+    raw = s.adb('exec-out', 'run-as', APP, 'cat', 'files/qa-f02-' + label + '-wallet.json')
+    write(EV / (label + '-wallet.json'), raw)
+    assert digest(raw) == s.REFERENCE_SHA and raw == s.REFERENCE.read_bytes(), 'Exact original raw SQL/documents/settings differ'
+    NATIVE_SAFE = True
+    return raw
+
+
+def rect(value):
+    assert isinstance(value, str) and re.fullmatch(r'-?\d+ -?\d+ -?\d+ -?\d+', value)
+    left, top, right, bottom = map(int, value.split());assert right > left and bottom > top
+    return left, top, right, bottom
+
+
+def contains(outer, inner):
+    a, b = rect(outer), rect(inner)
+    return a[0] <= b[0] < b[2] <= a[2] and a[1] <= b[1] < b[3] <= a[3]
+
+
+def nodes(node):
+    assert isinstance(node, dict)
+    yield node
+    for child in node.get('children', []): yield from nodes(child)
+
+
+def named(node, text): return any(text in (n.get('name'), n.get('description'), n.get('hint')) for n in nodes(node))
+
+
+def focus(node):
+    assert isinstance(node['native'], str) and node['native'] and isinstance(node['class'], str)
+    assert node['accessibilityFocused'] is True and node['visible'] is True
+    for key in ['enabled', 'clickable', 'checkable', 'checked', 'selected', 'editable', 'heading', 'inputFocused']: assert type(node[key]) is bool
+    rect(node['bounds'])
+    if node['clickable']: assert any(any(ch.isalnum() for ch in str(n.get(k) or '')) for n in nodes(node) for k in ['name', 'description', 'hint'])
+
+
+def native_key(node):
+    # The pinned producer checks AccessibilityNodeInfo.equals; its toString hash is supporting host evidence.
+    match = re.match(r'android\.view\.accessibility\.AccessibilityNodeInfo@([0-9a-f]+);', node['native'])
+    assert match and '; packageName: com.saldovault.app;' in node['native']
+    return node['windowId'], match[1]
+
+
+def content(pre, mode, kind):
+    arabic = mode.startswith('ar-')
+    def label(en, ar): return ar if arabic else en
+    def money(value): return '\u2066' + value + ' EGP\u2069'
+    if kind == 'goals':
+        result = {'goal-editor-fields': [label('Name', 'الاسم'), label('Savings account', 'حساب الادخار'), label('Target', 'الهدف') + ' · EGP', label('Allocated savings', 'مدخرات مخصصة') + ' · EGP']}
+        for allocation, amount, remaining in [(1250, '12.5', '37.5'), (5000, '50', '0')]:
+            result['goal-' + str(allocation)] = [pre['goalName'], label('Target: ', 'الهدف: ') + money('50'), label('Allocated existing savings: ', 'مدخرات مخصصة: ') + money(amount), label('Remaining to allocate: ', 'المتبقي للتخصيص: ') + money(remaining), label('Completed', 'مكتمل') if allocation == 5000 else label('Partial', 'جزئي'), 'Compact bank', label('Allocation labels existing savings; it does not create money.', 'التخصيص يصف مدخرات موجودة ولا يخلق أموالاً.')]
+        return result
+    return {'history-native-EGP': [label('Daily closing balances', 'أرصدة الإقفال اليومية'), label('First known: ', 'أول رصيد معلوم: ') + money('87.5'), label('Last known: ', 'آخر رصيد معلوم: ') + money('87.5'), '2026-10-28', money('87.5')], 'history-missing-EUR': [label('Some days have no complete historical conversion. Gaps are not zero balances.', 'بعض الأيام ليس لها تحويل تاريخي كامل. الفجوات لا تعني رصيداً صفراً.'), '2026-10-28', label('Rates missing', 'أسعار مفقودة')]}
+
+
+def preimage_valid(pre, run_id, kind, font):
+    assert pre['runId'] == run_id and pre['journey'] == JOURNEYS[kind] and pre['expectedFontScale'] == float(font)
+    assert pre['originalRaw'] == json.loads(s.REFERENCE.read_bytes()) and pre['originalGoalIdAbsent'] is True
+    assert pre['dontSuppressAccessibilityServices'] is True and pre['retrieveInteractiveWindows'] is True
+    docs = {row['id']: row for row in pre['originalRaw']['documents']}
+    assert len(docs) == 14 and json.loads(pre['originalRaw']['financialRows'])[2]['table'] == 'postings'
+    assert len(json.loads(pre['originalRaw']['financialRows'])[2]['rows']) == 4
+    assert {row['key'] for row in pre['appearance']} == {'language', 'theme'} and len(pre['appearance']) == 2
+    for row in pre['appearance']:
+        original = docs.get('setting:' + row['key']);assert row['row'] == original and row['absent'] is (original is None)
+    if kind == 'goals':
+        assert str(uuid.UUID(pre['goalId'])) == pre['goalId'] and pre['goalName'] == 'F18Reader-' + pre['goalId'] and pre['goalId'] not in docs
+    else: assert pre['goalId'] is None and pre['goalName'] is None
+
+
+def restoration_valid(data, run_id, kind, font):
+    preimage_valid(data['preimage.json'], run_id, kind, font)
+    guard, final = data['guard.json'], data['final-result.json']
+    assert guard['originalRawRestored'] is True and guard['checkedBeforeActivityClose'] is True and guard['after'] == data['preimage.json']['originalRaw']
+    assert final['restorationVerified'] is True and final['writeSettlementRefused'] is False and final['activityClosed'] is True
+    assert final['nextProducerAdmission'] == 'Requires independent controller readback'
+    assert not any(name.startswith('settlement-refused-') for name in data)
+
+
+def metadata_valid(data, kind):
+    pre = data['preimage.json'];appearance = [row for name, row in data.items() if '-appearance-' in name]
+    assert len(appearance) == 4
+    for mode in MODES:
+        matched = [row for name, row in data.items() if name.startswith(mode + '-appearance-')];assert len(matched) == 1
+        row = matched[0];assert row['transactionNotYetCommitted'] is True
+        actual = {item['id']: item for item in row['rows']};assert len(actual) == len(row['rows']) == 2
+        for key, value in [('language', mode[:2]), ('theme', mode.split('-')[1])]:
+            setting = actual['setting:' + key];assert setting['kind'] == 'setting' and setting['payload'] == value and type(setting['updatedAt']) is int and setting['updatedAt'] > 0
+    intents = [row for name, row in data.items() if name.startswith('goal-write-intent-')]
+    owned = [row for name, row in data.items() if name.startswith('owned-goal-')]
+    if kind == 'history': assert not intents and not owned;return
+    assert len(intents) == len(owned) == 8
+    assert sorted(row['expectedAllocatedMinor'] for row in intents) == [1250] * 4 + [5000] * 4
+    for row in intents:
+        assert row['goalId'] == pre['goalId'] and row['originalGoalIdAbsent'] is True and row['targetMinor'] == 5000 and row['currency'] == 'EGP' and row['account'] == 'fdd0ff6d-4d00-462b-a0af-48dcfd76a9eb'
+    for row in owned:
+        assert row['transactionNotYetCommitted'] is True and row['goal'] in row['exactAllowedRevisions']
+        goal = row['goal'];assert goal['id'] == pre['goalId'] and goal['kind'] == 'goals' and type(goal['updatedAt']) is int and goal['updatedAt'] > 0
+        payload = json.loads(goal['payload'])
+        assert payload == {'archived': False, 'name': pre['goalName'], 'target': 5000, 'allocated': payload['allocated'], 'currency': 'EGP', 'account': 'fdd0ff6d-4d00-462b-a0af-48dcfd76a9eb'} and type(payload['allocated']) is int and payload['allocated'] in (1250, 5000)
+
+
+def verify(data, run_id, kind, font, requests, kernel):
+    restoration_valid(data, run_id, kind, font)
+    metadata_valid(data, kind)
+    final, observed, native = data['final-result.json'], data['observations.json'], data['events.json']
+    assert final['passed'] is True and final['failureIncludingSuppressed'] is None and 'failure.json' not in data
+    assert observed['runId'] == run_id and observed['journey'] == JOURNEYS[kind] and observed['modes'] == 4 and observed['expectedFontScale'] == float(font)
+    assert type(observed['keySequence']) is int and 0 < observed['keySequence'] == len(requests) <= KEY_LIMIT
+    assert native['dropped'] == 0 and type(native['dropped']) is int and isinstance(native['events'], list)
+    assert d.rates_kernel_valid(kernel, requests, run_id), 'Ordered complete hardware/kernel trace mismatch'
+    trace = observed['trace'];assert isinstance(trace, list) and {row['mode'] for row in trace} == set(MODES)
+    focused_events = [e for e in native['events'] if e['type'] == 32768 and e.get('source')]
+    prior = None
+    for row in trace:
+        if 'focus' not in row: continue
+        assert type(row['sequence']) is int and 1 <= row['sequence'] <= len(requests)
+        focus(row['focus']);window = row['window']
+        assert window['active'] is True and window['focused'] is True and row['focus']['windowId'] == window['id']
+        assert contains(window['bounds'], row['focus']['bounds']) and row['contextFontScale'] == row['activityFontScale'] == float(font)
+        assert type(row['dialogScoped']) is bool and isinstance(row['surfaceTitle'], str) and row['surfaceTitle']
+        if '-move-' in row['stage'] or '-return-to-heading-' in row['stage']:
+            assert prior is not None and native_key(prior) != native_key(row['focus'])
+            assert any(e['sequence'] == row['sequence'] and e['windowId'] == window['id'] and native_key(e['source']) == native_key(row['focus']) for e in focused_events), 'Missing matching actual focused event'
+        prior = row['focus']
+    assert any('-move-' in r['stage'] for r in trace), 'No observed reader navigation'
+    for mode in MODES:
+        rows = [r for r in trace if r['mode'] == mode]
+        checkpoint = data[mode + '-guard-before-close.json']
+        assert all(checkpoint[k] is True for k in ['originalRawRestored', 'financialRowsUnchanged', 'checkedBeforeActivityClose']) and checkpoint['rawWallet'] == data['preimage.json']['originalRaw']
+        for stage, expected in content(data['preimage.json'], mode, kind).items():
+            matches = [r for r in rows if r['stage'] == stage and 'orderedMatch' in r]
+            assert [r['orderedMatch'] for r in matches] == list(range(len(expected))) and [r['expected'] for r in matches] == expected
+            for row in matches: focus(row['focusedSubtree']);assert named(row['focusedSubtree'], row['expected'])
+        dismissals = [r for r in rows if r['stage'].startswith('dismissal-original-opener-')]
+        assert len(dismissals) == (1 if kind == 'goals' else 5)
+        for returned in dismissals:
+            name = returned['stage'][len('dismissal-original-opener-'):];assert named(returned['focus'], name)
+            assert returned['focus']['class'] == 'android.widget.Button' and returned['focus']['enabled'] is True and returned['focus']['clickable'] is True
+            assert any('focus' in earlier and native_key(earlier['focus']) == native_key(returned['focus']) and named(earlier['focus'], name) and earlier['sequence'] < returned['sequence'] for earlier in rows), 'Mounted opener identity lost'
+        if kind == 'goals':
+            save = [r for r in rows if r['stage'] == 'goal-save-reachable-unactivated'];assert len(save) == 1 and save[0]['focus']['enabled'] is True and save[0]['focus']['clickable'] is True
+            proof = [r for r in rows if r['stage'] == 'route-return-recreated-menu-proof'];assert len(proof) == 1;proof = proof[0]
+            node, event = proof['returnedNative'], proof['actualFocusEvent'];focus(node)
+            assert proof['sameLogicalMenuButton'] is True and type(proof['sameNativeIdentity']) is bool and proof['programmaticFocus'] is False and proof['postReturnKeys'] == 0
+            assert node['class'] == 'android.widget.Button' and node['enabled'] is True and node['clickable'] is True and node['heading'] is False and node['checkable'] is False and named(node, proof['name'])
+            assert proof['afterReturnSequence'] == proof['beforeActivationSequence'] + 1 and requests[proof['afterReturnSequence'] - 1]['key'] == 66
+            assert event['type'] == 32768 and event['windowId'] == node['windowId'] and native_key(event['source']) == native_key(node)
+            assert any(e['time'] == event['time'] and e['windowId'] == event['windowId'] and native_key(e['source']) == native_key(node) for e in focused_events)
+        else:
+            checked = [r for r in rows if r['stage'] == 'history-EGP-checked'];assert len(checked) == 1 and checked[0]['focus']['checkable'] is True and checked[0]['focus']['checked'] is True
+
+
+def protocol_request(value, run_id, previous):
+    if value.get('runId') != run_id: return None
+    assert set(value) == {'runId', 'sequence', 'key', 'control'} and type(value['key']) is int and type(value['control']) is bool
+    assert type(value['sequence']) is int and 1 <= value['sequence'] <= KEY_LIMIT
+    return d.request_key(value, run_id, previous)
+
+
+def read_optional(remote): return d.adb('exec-out', 'run-as', APP, 'cat', remote, missing_ok=True)
+
+
+def input_layout(raw, device):
+    text = raw.decode().replace('\r\n', '\n')
+    assert text.startswith('INPUT MANAGER (dumpsys input)\n')
+    assert text.count('Event Hub State:\n') == text.count('Input Reader State (') == 1
+    section = text.split('Event Hub State:\n')[1].split('Input Reader State (')[0]
+    blocks = re.split(r'(?m)(?=^    -?\d+:)', section)
+    matched = [block for block in blocks if re.match(r'^    \d+: qwerty2(?: \(aka device 0 - built-in keyboard\))?\n', block)]
+    assert len(matched) == 1
+    block = matched[0];assert re.search(r'(?m)^      Path: ' + re.escape(device) + r'$', block)
+    assert re.search(r'(?m)^      Enabled: true$', block) and re.search(r'(?m)^      KeyState \(pressed\): <none>$', block)
+    paths = re.findall(r'(?m)^      KeyLayoutFile: ((?:/system|/vendor)/usr/keylayout/[A-Za-z0-9_.-]+\.kl)$', block)
+    assert len(paths) == 1
+    return paths[0]
+
+
+def talkback_apk_path(raw):
+    assert isinstance(raw, str)
+    installed = raw[:-2] if raw.endswith('\r\n') else raw[:-1] if raw.endswith('\n') else raw
+    assert installed == 'package:/product/app/talkback/talkback.apk' or re.fullmatch(r'package:/data/app/[A-Za-z0-9_+/=~.\-]+/base.apk', installed)
+    assert all(part not in ('', '.', '..') for part in installed[8:].split('/')[1:])
+    return installed[8:]
+
+
+def discover():
+    s.identity('0')
+    raw = s.adb('shell', 'getevent', '-lp');write(EV / 'input-devices.txt', raw)
+    text = raw.decode();blocks = re.split(r'(?=add device \d+: )', text)
+    devices = [re.search(r'add device \d+: (/dev/input/event[0-9]+)', block)[1] for block in blocks if re.search(r'name:\s+"qwerty2"', block)]
+    assert len(devices) == 1;device = devices[0];event = d.device_event(device)
+    assert s.adb('shell', 'cat', '/sys/class/input/' + event + '/device/name').strip() == b'qwerty2'
+    raw_input = s.adb('shell', 'dumpsys', 'input');write(EV / 'input-mapping.txt', raw_input)
+    layout_path = input_layout(raw_input, device)
+    layout = s.adb('shell', 'cat', layout_path);write(EV / 'discovered-keylayout.kl', layout)
+    for code, name in [(105, 'DPAD_LEFT'), (106, 'DPAD_RIGHT'), (28, 'ENTER'), (56, 'ALT_LEFT'), (29, 'CTRL_LEFT')]:
+        assert re.search(rb'(?m)^key\s+' + str(code).encode() + rb'\s+' + name.encode() + rb'\s*$', layout)
+    package = s.adb('shell', 'dumpsys', 'package', 'com.google.android.marvin.talkback');write(EV / 'talkback-package.txt', package)
+    assert re.search(rb'\bversionCode=60149353\b', package)
+    installed = talkback_apk_path(s.adb('shell', 'pm', 'path', 'com.google.android.marvin.talkback').decode())
+    assert s.adb('shell', 'sha256sum', installed).decode().split()[0] == REUSE[ARTIFACTS / 'qa36-installed-talkback.apk']
+    # shortcut: only the already qualified default Alt keymap is accepted; review another mapping before supporting it.
+    preferences = []
+    for index, base in enumerate(['/data/user_de/0/', '/data/user/0/']):
+        directory = base + 'com.google.android.marvin.talkback/shared_prefs'
+        raw = s.adb('shell', 'if [ -d ' + directory + ' ]; then find ' + directory + ' -maxdepth 1 -type f -name "*.xml"; fi')
+        write(EV / ('talkback-preference-paths-' + str(index) + '.txt'), raw)
+        for number, path in enumerate(raw.decode().splitlines()):
+            assert re.fullmatch(re.escape(directory) + r'/[A-Za-z0-9_.-]+\.xml', path)
+            payload = s.adb('exec-out', 'cat', path);write(EV / ('talkback-preferences-' + str(index) + '-' + str(number) + '.xml'), payload)
+            root = ET.fromstring(payload);assert root.tag == 'map'
+            for node in root:
+                name = node.attrib.get('name', '')
+                if name in ('pref_select_keymap', 'pref_default_keymap_trigger_modifier') or name.startswith('default_key_combo_model|'):
+                    preferences.append((name, node.text if node.tag == 'string' else node.attrib.get('value')))
+    values = {}
+    for name, value in preferences:
+        assert name not in values or values[name] == value;values[name] = value
+    assert values.get('pref_select_keymap') == 'default_keymap' and values.get('pref_default_keymap_trigger_modifier') == 'trigger_modifier_alt'
+    for action, expected in [('navigate_first', '17592186044437'), ('navigate_next', '22'), ('navigate_previous', '21'), ('perform_click', '66')]:
+        assert values.get('default_key_combo_model|keycombo_shortcut_' + action, expected) == expected
+    store('keyboard-discovery.json', {'device': device, 'name': 'qwerty2', 'preferences': values, 'serviceApkSha256': REUSE[ARTIFACTS / 'qa36-installed-talkback.apk']})
+    return device
+
+
+def export(folder, remote):
+    listing = s.adb('exec-out', 'run-as', APP, 'find', remote, '-type', 'f');write(folder / 'export-listing.txt', listing)
+    paths = listing.decode().splitlines();manifest = [];data = {}
+    for name in paths:
+        relative = Path(name).relative_to(remote);assert len(relative.parts) == 1 and re.fullmatch(r'[A-Za-z0-9_-]+\.json', relative.name)
+        raw = s.adb('exec-out', 'run-as', APP, 'cat', name);write(folder / relative.name, raw)
+        manifest.append({'path': relative.as_posix(), 'bytes': len(raw), 'sha256': digest(raw)});data[relative.name] = json.loads(raw)
+    write(folder / 'manifest.json', (json.dumps(manifest, indent=2) + '\n').encode())
+    return data
+
+
+def run_reader(kind, font):
+    global NATIVE_SAFE
+    assert NATIVE_SAFE and kind in METHODS and font in ('1.0', '2.0')
+    run_id = str(uuid.uuid4());label = 'f18-r-' + kind + '-' + ('n' if font == '1.0' else 'l') + '-' + run_id[:6]
+    assert len(label) <= 24
+    s.require_idle(label + '-before', '0');bindings(PINS)
+    folder = EV / label;folder.mkdir(exist_ok=False);remote = 'files/qa-f18-reader/' + label
+    for suffix in ('request', 'ack'):
+        write(folder / ('protocol-preimage-' + suffix + '.bin'), read_optional('files/qa03-key-' + suffix + '.json'))
+    store(label + '-invocation.json', {'runId': run_id, 'evaluationLabel': label, 'method': METHODS[kind], 'font': font, 'nativeBudgetSeconds': TOTAL_SECONDS, 'keyLimit': KEY_LIMIT})
+    requests, primary, errors, code, process, trace, pending = [], None, [], None, None, None, None
+    d.ADB_ENV = s.environment()
+    with (folder / 'instrumentation.txt').open('xb') as log, (folder / 'kernel-keys.log').open('xb') as kernel:
+        try:
+            s.identity('0');trace = subprocess.Popen(s.PREFIX + ['shell', 'getevent', '-lt', d.DEVICE], stdout=kernel, stderr=subprocess.STDOUT, env=s.environment())
+            s.identity('0');NATIVE_SAFE = False
+            started = time.monotonic()
+            command = s.PREFIX + ['shell', 'am', 'instrument', '-w', '-r', '-e', 'evaluationLabel', label, '-e', 'qaRunId', run_id, '-e', 'qaExpectedFontScale', font, '-e', 'class', APP + '.F18ReaderPhase01#' + METHODS[kind], APP + '.test/' + APP + '.VaultTestRunner']
+            process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, env=s.environment());bound = False
+            while process.poll() is None:
+                assert trace.poll() is None, 'Kernel collector ended early'
+                if time.monotonic() - started > TOTAL_SECONDS: raise TimeoutError('Whole native reader budget exceeded; native process left intact')
+                raw = read_optional('files/qa03-key-request.json')
+                try: request = json.loads(raw)
+                except (ValueError, UnicodeDecodeError): time.sleep(.1);continue
+                keycode = protocol_request(request, run_id, len(requests))
+                if keycode is None: time.sleep(.1);continue
+                if not bound:
+                    pre = read_optional(remote + '/preimage.json');write(folder / 'protocol-bound-preimage.bin', pre)
+                    preimage_valid(json.loads(pre), run_id, kind, font);bound = True
+                pending = request;d.shortcut(keycode, request['control'])
+                d.adb('shell', '-T', 'run-as', APP, 'tee', 'files/qa03-key-ack.json', data=json.dumps(request).encode())
+                assert json.loads(read_optional('files/qa03-key-ack.json')) == request
+                requests.append(request);pending = None
+            code = process.wait(timeout=1)
+        except BaseException as error: primary = error
+        finally:
+            # The atomic shortcut trap owns normal UPs; uncertain delivery only gets UP-only emergency cleanup.
+            if pending is not None:
+                for key in (d.KEYS[pending['key']], 56, *([29] if pending['control'] else [])):
+                    try: d.key(key, 0)
+                    except BaseException as error: errors.append({'action': 'emergency UP', 'failure': repr(error)})
+            if process is not None and process.poll() is None:
+                try: process.wait(timeout=60)
+                except BaseException as error: errors.append({'action': 'natural native rollback', 'failure': repr(error)})
+            if trace is not None:
+                try:
+                    if trace.poll() is None: trace.terminate()
+                    trace.wait(timeout=10)
+                except BaseException as error: errors.append({'action': 'owned trace collector', 'failure': repr(error)})
+    try: store(label + '-keyboard.json', {'runId': run_id, 'events': requests, 'pendingRequest': pending, 'primaryFailure': repr(primary) if primary else None, 'primaryNotes': getattr(primary, '__notes__', []), 'cleanupErrors': errors, 'nativeStopped': False})
+    except BaseException as error:
+        if primary is None: primary = error
+        else: primary.add_note('Keyboard receipt failure: ' + repr(error))
+    # Classify the original native result before a missing early-precondition folder can fail export.
+    try: summarize(folder / 'instrumentation.txt', 'F18ReaderPhase01#' + METHODS[kind], code)
+    except BaseException as error:
+        if primary is None: primary = error
+        else: primary.add_note('Native summary failure: ' + repr(error) + '\n' + '\n'.join(getattr(error, '__notes__', [])))
+    try: store(label + '-native-status.json', {'primaryFailure': repr(primary) if primary else None, 'primaryNotes': getattr(primary, '__notes__', []), 'summaryBeforeExport': True, 'nativeReturnCode': code})
+    except BaseException as error:
+        if primary is None: primary = error
+        else: primary.add_note('Native status receipt failure: ' + repr(error))
+    try:
+        s.require_idle(label + '-after', '0')
+        data = export(folder, remote)
+        restoration_valid(data, run_id, kind, font)
+        # A primary failure or uncertain hardware delivery never authorizes another native invocation.
+        assert primary is None and not errors and pending is None
+        verify(data, run_id, kind, font, requests, (folder / 'kernel-keys.log').read_text(encoding='utf-8'))
+        NATIVE_SAFE = True
+    except BaseException as error:
+        if primary is None: primary = error
+        else: primary.add_note('Independent export/validation failure: ' + repr(error))
+    if primary is not None:
+        for error in errors: primary.add_note(str(error))
+        raise primary
+
+
+def configure(output):
+    global EV
+    EV = output
+    s.EV, c.EV, q.ev = EV, EV, EV
+    suffix = uuid.UUID(output.name[len('f18-reader03-'):]).hex[:16]
+    s.META, s.LABELS = 'f18-reader-native03', ['f18-rwb-' + suffix, 'f18-rwa-' + suffix]
+    c.LABELS = s.LABELS[:];s.wallet = wallet
+    q.adb, q.identity, q.bindings, q.store = s.adb, s.identity, bindings, store
+
+
+def recovery02(folder):
+    assert folder.resolve() == (EVIDENCE / FAILED02).resolve() and folder.name == FAILED02
+    for name, sha in RECOVERY_FILES.items(): assert digest((EVIDENCE / name).read_bytes()) == sha, ('Root recovery evidence changed', name)
+    for name, sha in FAILED_FILES.items(): assert digest((folder / name).read_bytes()) == sha, ('Historical failed reader evidence changed', name)
+    assert digest((ARTIFACTS / 'compact-f18-reader02.py').read_bytes()) == '53820d7d6266f70fe35543687e5384e5af536f2023fb9cd103b83eda3319968b'
+    assert (ARTIFACTS / 'compact-f18-reader02.py').read_bytes() == (EVIDENCE / 'f18-reader-controller02.py.txt').read_bytes()
+    assert digest((ARTIFACTS / 'F18ReaderPhase02.kt').read_bytes()) == '1a5fcd990339690e2d39e69cd86189147dc9d1c8b4a78073aa0e08ca2eef0f30'
+    recovered = json.loads((EVIDENCE / 'f18-reader-root-recovery02.json').read_bytes())
+    admitted = json.loads((EVIDENCE / 'f18-reader-root-recovery02-admission.json').read_bytes())
+    for key in ['fullRawWalletExact', 'originalOSExact', 'all302LocalAndInstalledBindingsMatch', 'readOnlyWalletPassed', 'sourcePrefixBeforeFailureHasNoMetadataMutation']: assert recovered[key] is True
+    assert recovered['walletSha256'] == s.REFERENCE_SHA and recovered['hardwareInputSent'] is False and recovered['ownedGoalCreated'] is False and recovered['readerAccepted'] is False
+    for key in ['initialEnvironmentCheckFailedBeforeMetadata', 'nativeOutputDirectoryAbsent', 'originalOSExact', 'all302BindingsMatch', 'doesNotAlterReader02FailureOrFence']: assert admitted[key] is True
+    assert admitted['hardwareRequests'] == 0 and admitted['admittedOnlyReadOnlyWalletMethod'] == c.WALLET and admitted['nativeBudgetSeconds'] == 120
+    for name, recorded in [('f18-reader-root-recovery02-admission-idle.txt', admitted['nativeInactive']), ('f18-reader-root-recovery02-final-idle.txt', recovered['nativeInactive'])]:
+        state = c.activity_state((EVIDENCE / name).read_bytes());assert state['inactive'] and state == recorded
+    for name in ['f18-rrecover-wallet02-idle-before.txt', 'f18-rrecover-wallet02-idle-after.txt']: assert c.activity_state((EVIDENCE / name).read_bytes())['inactive']
+    raw = (EVIDENCE / 'f18-rrecover-wallet02-wallet.json').read_bytes()
+    assert raw == s.REFERENCE.read_bytes() == (folder / 'f18-rwb-a67de44952af4ed3-wallet.json').read_bytes() and digest(raw) == s.REFERENCE_SHA
+    record = json.loads((EVIDENCE / 'f18-rrecover-wallet02.json').read_bytes())
+    assert record['expected'] == record['completed_cases'] == record['passed'] == 1 and record['failed'] == record['skipped'] == 0 and record['runner_completed'] is True and record['all_passed'] is True
+    assert record['cases'] == [{'test': APP + '.' + c.WALLET, 'status_code': 0, 'passed': True}]
+    clean_native_log((EVIDENCE / 'f18-rrecover-wallet02.log').read_bytes())
+    duration = json.loads((EVIDENCE / 'f18-rrecover-wallet02-duration.json').read_bytes());assert duration['budgetSeconds'] == 120 and duration['returncode'] == 0
+    old = json.loads((folder / 'environment-restored.json').read_bytes());assert old['allFurtherNativeFenced'] is True and old['matchesOriginal'] is False and old['before'] == old['after'] == json.loads((folder / 'environment-before.json').read_bytes())
+    invocation = json.loads((folder / 'f18-r-goals-n-420805-invocation.json').read_bytes());assert invocation == {'runId': '42080530-7bf5-4a38-af57-4096299ca06b', 'evaluationLabel': 'f18-r-goals-n-420805', 'method': METHODS['goals'], 'font': '1.0', 'nativeBudgetSeconds': 600, 'keyLimit': 6000}
+    keyboard = json.loads((folder / 'f18-r-goals-n-420805-keyboard.json').read_bytes());assert keyboard['runId'] == invocation['runId'] and keyboard['events'] == [] and keyboard['pendingRequest'] is None and keyboard['cleanupErrors'] == []
+    native = folder / 'f18-r-goals-n-420805'
+    assert {path.name for path in native.iterdir()} == {'instrumentation.txt', 'kernel-keys.log', 'protocol-preimage-ack.bin', 'protocol-preimage-request.bin'} and all(path.is_file() for path in native.iterdir()), 'Historical producer preimage/metadata absence no longer proven'
+    log = (native / 'instrumentation.txt').read_text(encoding='utf-8')
+    assert 'environment(F18ReaderPhase01.kt:117)' in log and 'Time: 0.043' in log and 'Tests run: 1,  Failures: 1' in log
+
+
+def prior_admission():
+    for prefix in ('f18-reader01-', 'f18-reader02-', 'f18-reader03-'):
+        for folder in EVIDENCE.glob(prefix + '*'):
+            assert folder.is_dir() and str(uuid.UUID(folder.name[len(prefix):])) == folder.name[len(prefix):]
+            if prefix == 'f18-reader02-':
+                recovery02(folder)
+                continue
+            receipt = folder / 'environment-restored.json'
+            assert receipt.is_file(), ('Prior controller did not settle; ALL native invocations fenced pending independent exact recovery', folder)
+            value = json.loads(receipt.read_bytes())
+            assert value['matchesOriginal'] is True and value['allFurtherNativeFenced'] is False and not value['cleanupErrors'], ('Prior reader restoration uncertain; ALL native invocations fenced', folder)
+
+
+def main(args):
+    global PINS, PIN_SHA, BUILD_RECEIPT_SHA
+    assert Path(__file__).read_bytes() == ARCHIVE.read_bytes(), 'Controller differs from immutable archive'
+    PIN_SHA, BUILD_RECEIPT_SHA = args.pins_sha256, args.build_receipt_sha256
+    PINS = validate_pins(args.pins, args.pins_sha256)
+    assert digest(s.REFERENCE.read_bytes()) == s.REFERENCE_SHA and c.activity_state(c.IDLE_ORIGINAL.read_bytes())['inactive']
+    prior_admission()
+    output = EVIDENCE / ('f18-reader03-' + str(uuid.uuid4()));output.mkdir(exist_ok=False);configure(output)
+    store('build09-profile.json', {'pins': PINFILE.name, 'pinsSha256': PIN_SHA, 'buildReceipt': BUILD_RECEIPT.name, 'buildReceiptSha256': BUILD_RECEIPT_SHA, 'source08Sha256': SOURCE_SHA, 'readerSourceSha256': PRODUCER_SHA, 'productionApkSha256': APP_SHA, 'independentRecovery02Sha256': RECOVERY_FILES['f18-reader-root-recovery02.json']})
+    c.PINS = PINS
+    s.require_idle('admission-idle', '2000');bindings(PINS);before = q.snapshot()
+    assert before['wm'] == {'size': 'Physical size: 540x1200', 'density': 'Physical density: 210', 'user-rotation': 'free', 'fixed-to-user-rotation': 'default'}
+    assert before['system']['font_scale'] == {'exists': True, 'value': '1.0'} and before['uid'].startswith('uid=2000(shell)')
+    assert before['secure']['enabled_accessibility_services']['value'] in (None, '', 'null') and before['secure']['accessibility_enabled']['value'] in (None, '0')
+    store('environment-before.json', before);original, primary, cleanup = None, None, []
+    try:
+        original = wallet(s.LABELS[0]);s.mutate('root-idle', '2000', 'root');s.transport('0');s.require_idle('root-ready', '0')
+        d.DEVICE = discover()
+        for index, (key, value) in enumerate([('enabled_accessibility_services', s.SERVICE), ('accessibility_enabled', '1'), ('touch_exploration_enabled', '1')]):
+            s.mutate('enable-' + str(index), '0', 'shell', 'settings', 'put', 'secure', key, value)
+        for font in ('1.0', '2.0'):
+            suffix = 'normal' if font == '1.0' else 'large';s.mutate(suffix + '-font-idle', '0', 'shell', 'settings', 'put', 'system', 'font_scale', font)
+            profile = q.snapshot();expected = json.loads(json.dumps(before));expected['uid'] = profile['uid'];expected['system']['font_scale'] = {'exists': True, 'value': font}
+            for key, value in [('enabled_accessibility_services', s.SERVICE), ('accessibility_enabled', '1'), ('touch_exploration_enabled', '1')]: expected['secure'][key] = {'exists': True, 'value': value}
+            assert profile == expected;store(suffix + '-profile.json', profile)
+            for kind in METHODS: run_reader(kind, font)
+    except BaseException as error: primary = error
+    finally:
+        try: restored = s.restore(before, PINS, original, cleanup)
+        except BaseException as error:
+            cleanup.append({'action': 'restoration controller', 'failure': repr(error)});restored = {'matchesOriginal': False, 'cleanupErrors': cleanup}
+            if primary is None: primary = error
+        restored.update(primaryFailure=repr(primary) if primary else None, primaryNotes=getattr(primary, '__notes__', []), allFurtherNativeFenced=not NATIVE_SAFE, acousticOutputVerified=False)
+        try: store('environment-restored.json', restored)
+        except BaseException as error:
+            if primary is None: raise
+            primary.add_note('Restoration receipt failure: ' + repr(error))
+    if primary is not None: raise primary
+    assert not cleanup and restored['matchesOriginal'] and NATIVE_SAFE
+
+
+def model_fixture(kind, font):
+    """JSON-roundtripped producer-shaped fixture; no hardware acceptance claim."""
+    from copy import deepcopy
+    run_id = str(uuid.uuid4());original = json.loads(s.REFERENCE.read_bytes());docs = {r['id']: r for r in original['documents']}
+    identifier = str(uuid.uuid4()) if kind == 'goals' else None
+    pre = {'runId': run_id, 'journey': JOURNEYS[kind], 'expectedFontScale': float(font), 'originalRaw': original, 'goalId': identifier, 'goalName': 'F18Reader-' + identifier if identifier else None, 'originalGoalIdAbsent': True, 'dontSuppressAccessibilityServices': True, 'retrieveInteractiveWindows': True, 'appearance': [{'key': key, 'row': docs.get('setting:' + key), 'absent': 'setting:' + key not in docs} for key in ['language', 'theme']]}
+    data = {'preimage.json': pre, 'guard.json': {'originalRawRestored': True, 'checkedBeforeActivityClose': True, 'after': original}, 'final-result.json': {'passed': True, 'failureIncludingSuppressed': None, 'restorationVerified': True, 'writeSettlementRefused': False, 'activityClosed': True, 'nextProducerAdmission': 'Requires independent controller readback'}}
+    trace, requests, events, revisions = [], [], [], []
+    node_count = 0
+    def node(name):
+        nonlocal node_count
+        node_count += 1
+        return {'native': 'android.view.accessibility.AccessibilityNodeInfo@' + format(node_count, 'x') + '; packageName: com.saldovault.app;', 'name': name, 'class': 'android.widget.Button', 'heading': False, 'enabled': True, 'clickable': True, 'checkable': False, 'checked': False, 'selected': False, 'editable': False, 'visible': True, 'accessibilityFocused': True, 'inputFocused': False, 'windowId': 1, 'bounds': '1 1 80 49', 'children': []}
+    for mode in MODES:
+        def observed(stage, focused=None):
+            focused = focused or node(stage);sequence = len(requests) + 1
+            requests.append({'runId': run_id, 'sequence': sequence, 'key': 22, 'control': False})
+            row = {'mode': mode, 'stage': stage, 'sequence': sequence, 'focus': focused, 'surfaceTitle': 'Surface', 'dialogScoped': False, 'window': {'id': 1, 'bounds': '0 0 540 1200', 'active': True, 'focused': True}, 'contextFontScale': float(font), 'activityFontScale': float(font)}
+            trace.append(row);events.append({'time': sequence, 'type': 32768, 'windowId': 1, 'sequence': sequence, 'source': focused})
+            return row
+        observed('first');observed('seek-item-move-0')
+        for stage, expected in content(pre, mode, kind).items():
+            for index, name in enumerate(expected): trace.append({'mode': mode, 'stage': stage, 'orderedMatch': index, 'expected': name, 'sequence': len(requests), 'focusedSubtree': node(name)})
+        for index in range(1 if kind == 'goals' else 5):
+            name = 'Edit plan' if kind == 'goals' else ['Report', 'Account', 'History currency', 'History currency', 'History currency'][index]
+            opener = node(name);observed('seek-opener', opener);observed('dismissal-original-opener-' + name, deepcopy(opener))
+        if kind == 'goals':
+            observed('goal-save-reachable-unactivated')
+            returned = observed('route-return-recreated-logical-menu-Savings goals', node('Savings goals'));requests[-1]['key'] = 66
+            trace.append({'mode': mode, 'stage': 'route-return-recreated-menu-proof', 'name': 'Savings goals', 'priorNative': node('Savings goals'), 'returnedNative': returned['focus'], 'sameNativeIdentity': False, 'sameLogicalMenuButton': True, 'actualFocusEvent': {'type': 32768, 'time': len(requests), 'windowId': 1, 'source': returned['focus']}, 'beforeActivationSequence': len(requests) - 1, 'afterReturnSequence': len(requests), 'postReturnKeys': 0, 'programmaticFocus': False})
+        else:
+            checked = node('EGP');checked.update(checkable=True, checked=True);observed('history-EGP-checked', checked)
+        data[mode + '-guard-before-close.json'] = {'rawWallet': original, 'originalRawRestored': True, 'financialRowsUnchanged': True, 'checkedBeforeActivityClose': True}
+        data[mode + '-appearance-0.json'] = {'rows': [{'id': 'setting:language', 'kind': 'setting', 'payload': mode[:2], 'updatedAt': 1}, {'id': 'setting:theme', 'kind': 'setting', 'payload': mode.split('-')[1], 'updatedAt': 1}], 'transactionNotYetCommitted': True}
+    if kind == 'goals':
+        for index, allocation in enumerate([1250, 5000] * 4):
+            payload = {'archived': False, 'name': pre['goalName'], 'target': 5000, 'allocated': allocation, 'currency': 'EGP', 'account': 'fdd0ff6d-4d00-462b-a0af-48dcfd76a9eb'}
+            owned = {'id': identifier, 'kind': 'goals', 'payload': json.dumps(payload, separators=(',', ':')), 'updatedAt': index + 1};revisions.append(owned)
+            data['goal-write-intent-' + str(index) + '.json'] = {'goalId': identifier, 'originalGoalIdAbsent': True, 'previous': None if index % 2 == 0 else revisions[-2], 'expectedAllocatedMinor': allocation, 'targetMinor': 5000, 'currency': 'EGP', 'account': payload['account']}
+            data['owned-goal-' + str(index) + '.json'] = {'goal': owned, 'exactAllowedRevisions': revisions[:], 'transactionNotYetCommitted': True}
+    data['observations.json'] = {'journey': JOURNEYS[kind], 'runId': run_id, 'modes': 4, 'expectedFontScale': float(font), 'trace': trace, 'keySequence': len(requests)}
+    data['events.json'] = {'dropped': 0, 'events': events}
+    lines = []
+    for request in requests:
+        name = {21: 'KEY_LEFT', 22: 'KEY_RIGHT', 66: 'KEY_ENTER'}[request['key']]
+        pressed = ['KEY_LEFTALT', name]
+        for key, direction in [(k, 'DOWN') for k in pressed] + [(k, 'UP') for k in reversed(pressed)]: lines += ['[ 1.0] EV_KEY ' + key + ' ' + direction, '[ 1.0] EV_SYN SYN_REPORT 00000000']
+    return json.loads(json.dumps(data, ensure_ascii=False)), run_id, requests, '\n'.join(lines)
+
+
+def path_selftest():
+    accepted = ['package:/data/app/~~owned==/com.google.android.marvin.talkback-owned==/base.apk', 'package:/product/app/talkback/talkback.apk']
+    for raw in accepted:
+        for ending in ('', '\n', '\r\n'): assert talkback_apk_path(raw + ending) == raw[8:]
+    rejected = [
+        'package:/system/app/talkback/talkback.apk', 'package:/product/app/other/talkback.apk',
+        'package:/product/app/talkback/base.apk', 'package:/product/app/talkback/talkback.apk/extra',
+        'package:/data/app/owned/split_config.en.apk', 'package:/data/app/owned/../base.apk',
+        'package:/data/app/./base.apk', 'package:/data/app//base.apk',
+        'package:/product/app/talkback/../talkback.apk', accepted[0] + '\n' + accepted[1],
+        accepted[1] + '\n\n', accepted[1] + '\r\n\r\n', '\n' + accepted[1],
+        'package:/product/app/talkback/\ntalkback.apk', accepted[1] + '\r',
+        accepted[1] + ' ', accepted[1] + ';id', '', None,
+    ]
+    for raw in rejected:
+        try: talkback_apk_path(raw)
+        except AssertionError: pass
+        else: raise AssertionError('Unknown or malformed TalkBack APK location admitted')
+    return {'acceptedLocations': 2, 'acceptedTransportForms': 6, 'rejectedLocations': len(rejected)}
+
+
+def selftest_controls():
+    from copy import deepcopy
+    from tempfile import TemporaryDirectory
+    from unittest.mock import patch
+    global NATIVE_SAFE
+    path_selftest()
+    assert d.ADB_ENV['ADB_SERVER_SOCKET'] == 'tcp:127.0.0.1:5071' and d.SERIAL == '127.0.0.1:18711'
+    sources = future_sources();artifacts = {APP_APK: APP_SHA, TEST_APK: '1' * 64}
+    pins = {'sourcePins': FUTURE_SOURCE.name, 'files': [{'path': path, 'sha256': sha} for path, sha in {**sources, **artifacts}.items()]}
+    assert len(validate_manifest(pins, sources, artifacts)) == 302
+    try: validate_pins(PINFILE, '0' * 64)
+    except AssertionError: pass
+    else: raise AssertionError('Arbitrary manifest hash admitted')
+    run_id = str(uuid.uuid4());request = {'runId': run_id, 'sequence': 1, 'key': 21, 'control': True}
+    assert protocol_request(request, run_id, 0) == 105 and protocol_request(dict(request, runId=str(uuid.uuid4())), run_id, 0) is None
+    for field, bad in [('sequence', 2), ('sequence', True), ('sequence', KEY_LIMIT + 1), ('key', True), ('key', 3), ('control', 1), ('key', 22)]:
+        try: protocol_request(dict(request, **{field: bad}), run_id, 0)
+        except (AssertionError, ValueError): pass
+        else: raise AssertionError('Invalid request admitted: ' + field)
+    lines = []
+    for key, direction in [('KEY_LEFTCTRL', 'DOWN'), ('KEY_LEFTALT', 'DOWN'), ('KEY_LEFT', 'DOWN'), ('KEY_LEFT', 'UP'), ('KEY_LEFTALT', 'UP'), ('KEY_LEFTCTRL', 'UP')]:
+        lines += ['[ 1.0] EV_KEY ' + key + ' ' + direction, '[ 1.0] EV_SYN SYN_REPORT 00000000']
+    kernel = '\n'.join(lines);assert d.rates_kernel_valid(kernel, [request], run_id)
+    for bad in ['\n'.join(lines[2:] + lines[:2]), kernel.replace('KEY_LEFT UP', 'KEY_RIGHT UP'), '\n'.join(lines[:-2]), kernel + '\n[ 1.0] EV_KEY KEY_ENTER DOWN']:
+        assert not d.rates_kernel_valid(bad, [request], run_id)
+    script = d.shortcut_script(105, True)
+    assert b'trap release EXIT' in script
+    for key in (105, 56, 29): assert ('sendevent ' + d.DEVICE + ' 1 ' + str(key) + ' 0').encode() in script
+    primary = subprocess.CalledProcessError(1, ['owned-key-batch'], output=b'partial', stderr=b'write failed')
+    with patch.object(d, 'adb', side_effect=primary) as batch, patch.object(d, 'key', side_effect=OSError('UP secondary failure')) as release:
+        try: d.shortcut(105, True)
+        except subprocess.CalledProcessError as error:
+            assert error is primary and error.stdout == b'partial' and error.stderr == b'write failed' and 'UP secondary failure' in error.__notes__[-1]
+        else: raise AssertionError('Hardware primary failure lost')
+        assert batch.call_count == 1 and [call.args for call in release.call_args_list] == [(105, 0), (56, 0), (29, 0)]
+    clean_native_log(b'OK (1 test)\n')
+    for tail in [b'Suppressed: java.lang.IllegalStateException', b'Caused by: cleanup', b'TimeoutException', b'FATAL EXCEPTION', b'Process crash']:
+        try: clean_native_log(b'OK (1 test)\n' + tail)
+        except AssertionError: pass
+        else: raise AssertionError('Late native failure admitted')
+    # Model fixtures follow JSONObject omission of null node fields and observations-before-finally order.
+    reference = json.loads(s.REFERENCE.read_bytes());docs = {r['id']: r for r in reference['documents']}
+    pre = {'runId': run_id, 'journey': JOURNEYS['history'], 'expectedFontScale': 1.0, 'originalRaw': reference, 'goalId': None, 'goalName': None, 'originalGoalIdAbsent': True, 'dontSuppressAccessibilityServices': True, 'retrieveInteractiveWindows': True, 'appearance': [{'key': key, 'row': docs.get('setting:' + key), 'absent': 'setting:' + key not in docs} for key in ['language', 'theme']]}
+    data = {'preimage.json': pre, 'guard.json': {'originalRawRestored': True, 'checkedBeforeActivityClose': True, 'after': reference}, 'final-result.json': {'restorationVerified': True, 'writeSettlementRefused': False, 'activityClosed': True, 'nextProducerAdmission': 'Requires independent controller readback'}}
+    restoration_valid(data, run_id, 'history', '1.0')
+    for key, bad in [('restorationVerified', False), ('writeSettlementRefused', True), ('activityClosed', False)]:
+        invalid = deepcopy(data);invalid['final-result.json'][key] = bad
+        try: restoration_valid(invalid, run_id, 'history', '1.0')
+        except AssertionError: pass
+        else: raise AssertionError('Uncertain producer cleanup admitted')
+    NATIVE_SAFE = False
+    with patch.object(c, 'bounded_run') as native:
+        try: wallet('f18-rw-after01')
+        except AssertionError: pass
+        else: raise AssertionError('Wallet passed uncertain-native fence')
+        native.assert_not_called()
+    NATIVE_SAFE = True
+    with TemporaryDirectory() as temp, patch.dict(globals(), EVIDENCE=Path(temp)):
+        prior = Path(temp) / ('f18-reader01-' + str(uuid.uuid4()));prior.mkdir()
+        try: prior_admission()
+        except AssertionError: pass
+        else: raise AssertionError('Missing durable cleanup admitted a restart')
+        path = prior / 'environment-restored.json';path.write_text(json.dumps({'matchesOriginal': True, 'allFurtherNativeFenced': False, 'cleanupErrors': []}));prior_admission()
+        path.write_text(json.dumps({'matchesOriginal': False, 'allFurtherNativeFenced': True, 'cleanupErrors': []}))
+        try: prior_admission()
+        except AssertionError: pass
+        else: raise AssertionError('Uncertain durable cleanup admitted a restart')
+    saved_input = (ROOT / 'docs/evidence/dev16/qa36-input-dump-01.txt').read_bytes()
+    assert input_layout(saved_input, '/dev/input/event13') == '/vendor/usr/keylayout/qwerty2.kl'
+    for bad in [saved_input.replace(b'Path: /dev/input/event13', b'Path: /dev/input/event99'), saved_input.replace(b'qwerty2 (aka device 0 - built-in keyboard)', b'foreign'), b'INPUT MANAGER (dumpsys input)\nEvent Hub State:\n']:
+        try: input_layout(bad, '/dev/input/event13')
+        except AssertionError: pass
+        else: raise AssertionError('Unbound input mapping admitted')
+    before = {'system': {'font_scale': {'exists': True, 'value': '1.0'}}, 'secure': {key: {'exists': False, 'value': None} for key in s.SECURE}}
+    NATIVE_SAFE = False
+    with patch.object(s, 'identity', return_value='0'), patch.object(s, 'require_idle', return_value={'inactive': True}), patch.object(s, 'mutate', return_value=b'') as mutations, patch.object(s, 'transport', return_value='2000'), patch.object(s, 'wallet', wallet), patch.object(q, 'bindings'), patch.object(q, 'snapshot', return_value=before), patch.object(c, 'bounded_run') as native:
+        cleanup = [];restored = s.restore(before, {}, s.REFERENCE.read_bytes(), cleanup)
+        assert not restored['matchesOriginal'] and cleanup and len(mutations.call_args_list) == 6;native.assert_not_called()
+    with patch.object(s, 'identity', return_value='0'), patch.object(s, 'require_idle', side_effect=AssertionError('unknown')), patch.object(s, 'mutate') as mutations, patch.object(s, 'wallet', wallet), patch.object(q, 'snapshot') as snapshot, patch.object(c, 'bounded_run') as native:
+        cleanup = [];restored = s.restore(before, {}, None, cleanup)
+        assert restored['restorationStatus'] == 'unverified_active_or_unknown_native_left_intact'
+        mutations.assert_not_called();native.assert_not_called();snapshot.assert_not_called()
+    NATIVE_SAFE = True
+    for kind in METHODS:
+        for font in ('1.0', '2.0'):
+            data, identity, requests, kernel = model_fixture(kind, font);verify(data, identity, kind, font, requests, kernel)
+            assert not any(key in data['observations.json'] for key in ['restorationVerified', 'activityClosed', 'writeSettlementRefused'])
+            for mutation in range(8):
+                bad = deepcopy(data)
+                if mutation == 0: bad['observations.json']['runId'] = str(uuid.uuid4())
+                elif mutation == 1: bad['events.json']['dropped'] = 1
+                elif mutation == 2: bad['final-result.json']['restorationVerified'] = False
+                elif mutation == 3: bad['final-result.json']['activityClosed'] = False
+                elif mutation == 4: bad['final-result.json']['failureIncludingSuppressed'] = 'late cleanup'
+                elif mutation == 5: next(row for row in bad['observations.json']['trace'] if 'orderedMatch' in row)['expected'] = 'wrong content'
+                elif mutation == 6: next(row for row in bad['observations.json']['trace'] if 'focus' in row)['focus']['bounds'] = '-1 1 80 49'
+                else: next(row for row in bad['observations.json']['trace'] if row['stage'].startswith('dismissal-original-opener-'))['focus']['native'] = 'android.view.accessibility.AccessibilityNodeInfo@ffffffff; packageName: com.saldovault.app;'
+                try: verify(bad, identity, kind, font, requests, kernel)
+                except AssertionError: pass
+                else: raise AssertionError('Invalid full producer fixture admitted: ' + str(mutation))
+    with TemporaryDirectory() as temp:
+        log = Path(temp) / 'valid.log'
+        valid = '\n'.join(['INSTRUMENTATION_STATUS: numtests=1', 'INSTRUMENTATION_STATUS: class=com.saldovault.app.F18ReaderPhase01', 'INSTRUMENTATION_STATUS: test=' + METHODS['history'], 'INSTRUMENTATION_STATUS_CODE: 0', 'OK (1 test)', 'INSTRUMENTATION_CODE: -1', ''])
+        log.write_text(valid);summarize(log, 'F18ReaderPhase01#' + METHODS['history'], 0)
+        bad = Path(temp) / 'late.log';bad.write_text(valid + 'Suppressed: java.lang.IllegalStateException: late cleanup\n')
+        try: summarize(bad, 'F18ReaderPhase01#' + METHODS['history'], 0)
+        except AssertionError: pass
+        else: raise AssertionError('Actual summarizer late failure admitted')
+    print(json.dumps({'selftest': 'pass', 'adbInvocations': 0, 'requestAndOrderedKernelControls': True, 'actualSummarizerPositiveAndLateFailure': True, 'cleanupSerializationPositiveAndNegatives': True, 'fullProducerMatrixPositiveControls': 4, 'fullProducerNegativeControls': 32, 'uncertainSettlementBlocksWallet': True}))
+
+
+def selftest():
+    from contextlib import ExitStack, redirect_stdout
+    from copy import deepcopy
+    from tempfile import TemporaryDirectory
+    from unittest.mock import Mock, patch
+    import io
+    import runpy
+    sources = future_sources()
+    original_ev, original_art = EVIDENCE, ARTIFACTS
+    frozen = {name: (original_ev / name).read_bytes() for name in RECOVERY_FILES}
+    frozen.update({FAILED02 + '/' + name: (original_ev / FAILED02 / name).read_bytes() for name in FAILED_FILES})
+    frozen['f18-reader-controller02.py.txt'] = (original_ev / 'f18-reader-controller02.py.txt').read_bytes()
+    seeds = {SOURCE.name: SOURCE.read_bytes(), BASE_PINS.name: BASE_PINS.read_bytes(), BASE_BUILD.name: BASE_BUILD.read_bytes()}
+    summarizer = (ROOT / 'scripts/summarize_android.py').read_bytes()
+    input_dump = (ROOT / 'docs/evidence/dev16/qa36-input-dump-01.txt').read_bytes()
+    reference = s.REFERENCE.read_bytes();idle = c.IDLE_ORIGINAL.read_bytes()
+    with TemporaryDirectory() as temp, ExitStack() as stack:
+        root = Path(temp);out = root / 'docs/evidence/compact-native';out.mkdir(parents=True)
+        art = root / 'artifacts';art.mkdir();(root / 'scripts').mkdir();(root / 'scripts/summarize_android.py').write_bytes(summarizer)
+        observed = root / 'docs/evidence/dev16';observed.mkdir();(observed / 'qa36-input-dump-01.txt').write_bytes(input_dump)
+        for name, raw in {**frozen, **seeds, 'reference-wallet.json': reference, 'idle.txt': idle}.items():
+            target = out / name;target.parent.mkdir(parents=True, exist_ok=True);target.write_bytes(raw)
+        for name in ['compact-f18-reader02.py', 'F18ReaderPhase02.kt']: (art / name).write_bytes((original_art / name).read_bytes())
+        stack.enter_context(patch.dict(globals(), ROOT=root, EVIDENCE=out, EV=out, ARTIFACTS=art, SOURCE=out / SOURCE.name, BASE_PINS=out / BASE_PINS.name, BASE_BUILD=out / BASE_BUILD.name, PINFILE=out / PINFILE.name, FUTURE_SOURCE=out / FUTURE_SOURCE.name, BUILD_RECEIPT=out / BUILD_RECEIPT.name, ARCHIVE=out / ARCHIVE.name))
+        for module in [s, c]:
+            stack.enter_context(patch.object(module, 'ROOT', root));stack.enter_context(patch.object(module, 'EV', out))
+        stack.enter_context(patch.object(q, 'root', root));stack.enter_context(patch.object(q, 'ev', out))
+        stack.enter_context(patch.object(s, 'REFERENCE', out / 'reference-wallet.json'));stack.enter_context(patch.object(c, 'IDLE_ORIGINAL', out / 'idle.txt'))
+        stack.enter_context(patch.object(s, 'adb', side_effect=AssertionError('Selftest refuses real ADB')))
+        stack.enter_context(patch.object(d, 'adb', side_effect=AssertionError('Selftest refuses real ADB')))
+        stack.enter_context(patch.object(subprocess, 'Popen', side_effect=AssertionError('Selftest refuses real process')))
+        def in_process_summary(command, **kwargs):
+            assert command[:3] == [sys.executable, '-B', str(root / 'scripts/summarize_android.py')] and kwargs['timeout'] == 30
+            with patch.object(sys, 'argv', command[2:]), redirect_stdout(io.StringIO()): runpy.run_path(str(root / 'scripts/summarize_android.py'), run_name='__main__')
+            return Mock(returncode=0)
+        stack.enter_context(patch.object(subprocess, 'run', side_effect=in_process_summary))
+        assert ROOT == s.ROOT == c.ROOT == q.root == root and EV == EVIDENCE == s.EV == c.EV == q.ev == out
+        output = io.StringIO()
+        with redirect_stdout(output): selftest_controls()
+        result = json.loads(output.getvalue())
+        def refuses(operation):
+            try: operation()
+            except (AssertionError, ValueError, KeyError, FileNotFoundError): return
+            raise AssertionError('Invalid future profile/recovery admitted')
+        receipt = {'exitCode': 0, 'all300SourceInputsMatch': True, 'productionAPKUnchanged': True, 'sourcePins': FUTURE_SOURCE.name, 'tasks': [':app:assembleDebugAndroidTest', ':app:lintDebug'], 'compilerExecutionStrategy': 'in-process', 'nativeExecuted': False, 'jvmExecuted': False, 'lint': {'Warning': 21}, 'log': {'path': BUILD_LOG, 'sha256': '2' * 64}, 'files': [{'path': APP_APK, 'sha256': APP_SHA, 'bytes': 180549365}, {'path': TEST_APK, 'sha256': '1' * 64, 'bytes': 1}]}
+        artifacts = build_artifacts(receipt)
+        pins = {'sourcePins': FUTURE_SOURCE.name, 'files': [{'path': path, 'sha256': sha} for path, sha in {**sources, **artifacts}.items()]}
+        assert len(validate_manifest(pins, sources, artifacts)) == 302
+        profile_negatives = 0
+        for key, value in [('productionAPKUnchanged', False), ('exitCode', 1), ('all300SourceInputsMatch', False), ('sourcePins', 'f18-source-pins08.json'), ('tasks', [':app:assembleDebug', ':app:assembleDebugAndroidTest', ':app:lintDebug']), ('compilerExecutionStrategy', 'daemon'), ('nativeExecuted', True), ('jvmExecuted', True), ('lint', {'Error': 1}), ('log', {'path': '../foreign.log', 'sha256': '2' * 64})]:
+            changed = deepcopy(receipt);changed[key] = value;refuses(lambda: build_artifacts(changed));profile_negatives += 1
+        for change in ['duplicate', 'wrong-app', 'old-test', 'invalid-bytes']:
+            changed = deepcopy(receipt)
+            if change == 'duplicate': changed['files'].append(deepcopy(changed['files'][0]))
+            elif change == 'wrong-app': changed['files'][0]['sha256'] = '3' * 64
+            elif change == 'old-test': changed['files'][1]['sha256'] = BASE_TEST_SHA
+            else: changed['files'][1]['bytes'] = True
+            refuses(lambda: build_artifacts(changed));profile_negatives += 1
+        for change in ['missing', 'duplicate', 'unrelated-source', 'reader', 'extra']:
+            changed = deepcopy(pins)
+            if change == 'missing': changed['files'].pop()
+            elif change == 'duplicate': changed['files'].append(deepcopy(changed['files'][0]))
+            elif change == 'extra': changed['files'].append({'path': 'foreign', 'sha256': '3' * 64})
+            else:
+                selected = PRODUCER if change == 'reader' else next(name for name in sources if name != PRODUCER)
+                next(row for row in changed['files'] if row['path'] == selected)['sha256'] = '3' * 64
+            refuses(lambda: validate_manifest(changed, sources, artifacts));profile_negatives += 1
+        recovery02(out / FAILED02);prior_admission();recovery_negatives = 0
+        for relative in ['f18-reader-root-recovery02.json', 'f18-rrecover-wallet02-wallet.json', 'f18-rrecover-wallet02.log', 'f18-reader-root-recovery02-final-idle.txt', FAILED02 + '/environment-restored.json', FAILED02 + '/f18-r-goals-n-420805/instrumentation.txt']:
+            target = out / relative;saved = target.read_bytes();target.write_bytes(saved + b'!')
+            refuses(lambda: recovery02(out / FAILED02));target.write_bytes(saved);recovery_negatives += 1
+        extra = out / FAILED02 / 'f18-r-goals-n-420805/preimage.json';extra.write_bytes(b'{}')
+        refuses(lambda: recovery02(out / FAILED02));extra.unlink();recovery_negatives += 1
+        foreign = out / ('f18-reader02-' + str(uuid.uuid4()));foreign.mkdir()
+        refuses(prior_admission);foreign.rmdir();recovery_negatives += 1
+        third = out / ('f18-reader03-' + str(uuid.uuid4()));third.mkdir();refuses(prior_admission)
+        (third / 'environment-restored.json').write_text(json.dumps({'matchesOriginal': True, 'allFurtherNativeFenced': False, 'cleanupErrors': []}), encoding='utf-8');prior_admission()
+        (third / 'environment-restored.json').write_text(json.dumps({'matchesOriginal': False, 'allFurtherNativeFenced': True, 'cleanupErrors': []}), encoding='utf-8');refuses(prior_admission);recovery_negatives += 2
+        failed_log = frozen[FAILED02 + '/f18-r-goals-n-420805/instrumentation.txt']
+        case = out / 'primary-case';case.mkdir()
+        native = Mock(pid=1234);native.poll.return_value = 0;native.wait.return_value = 0
+        trace = Mock(pid=1233);trace.poll.return_value = None;trace.wait.return_value = 0
+        calls = []
+        def spawn(command, stdout, stderr, env):
+            calls.append(command)
+            if command[len(s.PREFIX):] == ['shell', 'getevent', '-lt', d.DEVICE]: return trace
+            assert 'am' in command and 'instrument' in command;stdout.write(failed_log);return native
+        with ExitStack() as inner:
+            inner.enter_context(patch.dict(globals(), EV=case, NATIVE_SAFE=True))
+            for module in [s, c]: inner.enter_context(patch.object(module, 'EV', case))
+            inner.enter_context(patch.object(q, 'ev', case));inner.enter_context(patch.object(s, 'identity', return_value='0'));inner.enter_context(patch.object(s, 'require_idle', return_value={'inactive': True}))
+            inner.enter_context(patch.dict(globals(), bindings=lambda pins: None, read_optional=lambda remote: b''))
+            inner.enter_context(patch.object(uuid, 'uuid4', return_value=uuid.UUID('11111111-1111-4111-8111-111111111111')))
+            device = inner.enter_context(patch.object(s, 'adb', return_value=b"find: 'files/qa-f18-reader/f18-r-goals-n-111111': No such file or directory\n"))
+            inner.enter_context(patch.object(subprocess, 'Popen', side_effect=spawn));keys = inner.enter_context(patch.object(d, 'shortcut'));release = inner.enter_context(patch.object(d, 'key'))
+            try: run_reader('goals', '1.0')
+            except AssertionError as error:
+                assert 'Native invocation failed' in str(error) and any('java.lang.IllegalStateException' in note for note in error.__notes__) and any('ValueError' in note for note in error.__notes__)
+            else: raise AssertionError('Missing export masked or admitted initial native failure')
+            assert not NATIVE_SAFE;keys.assert_not_called();release.assert_not_called();native.terminate.assert_not_called();native.kill.assert_not_called()
+            assert len(calls) == 2 and device.call_count == 1
+            status = json.loads((case / 'f18-r-goals-n-111111-native-status.json').read_bytes());assert status['summaryBeforeExport'] is True and 'Native invocation failed' in status['primaryFailure']
+            assert (case / 'f18-r-goals-n-111111/export-listing.txt').read_bytes().startswith(b'find:')
+        assert all((out / name).read_bytes() == raw for name, raw in frozen.items())
+        result.update({'allEvidenceGlobalsFencedToTempDir': True, 'actualEvidenceFileSetNotEnumerated': True, 'realProcessExecutions': 0, 'futureBuildReceiptAndManifestPositives': 1, 'futureProfileNegatives': profile_negatives, 'exactIndependentRecoveryPositive': True, 'recoveryAndRestartNegatives': recovery_negatives, 'nativePrimarySurvivesMissingExport': True, 'actual09ReceiptRequiredForSelftest': False})
+        print(json.dumps(result))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__);parser.add_argument('--self-test', action='store_true');parser.add_argument('--pins', type=Path);parser.add_argument('--pins-sha256');parser.add_argument('--build-receipt-sha256')
+    args = parser.parse_args()
+    if args.self_test:
+        assert args.pins is None and args.pins_sha256 is None and args.build_receipt_sha256 is None;selftest()
+    else:
+        assert args.pins is not None and args.pins_sha256 is not None and args.build_receipt_sha256 is not None;main(args)

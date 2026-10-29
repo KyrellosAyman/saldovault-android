@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "createdUtc": "2026-10-29T12:48:51.249866+00:00",
+  "status": "COMMENT_ONLY_SOURCE_PREPARATION_NOT_ADOPTED_NOT_COMPILED_NOT_EXECUTED",
+  "source": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase02.kt",
+    "sha256": "0696ebc121034417c7478127fb226fc46926c1ce489ec7c31d8488458910788f",
+    "bytes": 25654,
+    "className": "F18ColdGoalPhase01"
+  },
+  "immutablePredecessor": {
+    "sourcePath": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase01.kt",
+    "sourceSha256": "a19ee23460ff2229042afd13b34923bd8b5f64d367dd9293122e39db422b1203",
+    "receiptPath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-cold-goal-preparation01.json",
+    "receiptSha256": "bbce8385142ee9d66cb3bb23d3cf77cbdeb958dd2c59b2e553cb0ae1c325e3e8"
+  },
+  "change": "Only class KDoc expands existing runner/startup side-effect disclosures and separates SQL proof from host OS/setup-preference checks. No executable, API, schema or class-name change.",
+  "exactUnifiedDiff": "--- F18ColdGoalPhase01.kt\n+++ F18ColdGoalPhase02.kt\n@@ -24,5 +24,12 @@\n import java.util.UUID\n \n-/** Source preparation only. Invoke each method separately; the host must prove process-cold custody. */\n+/**\n+ * Source preparation only. Invoke each method separately; the host must prove process-cold custody.\n+ * Existing VaultTestRunner writes the setup-completed preference outside wallet SQL.\n+ * Normal VaultApp startup still seeds, recovers staging/voice state, reconciles backup and installs jobs.\n+ * This test awaits existing startup children, not WorkManager workers, and calls no seed/jobs/settings APIs.\n+ * SQL guards do not prove all app files/settings unchanged; the host separately compares OS state and\n+ * the setup-completed preference.\n+ */\n class F18ColdGoalPhase01 {\n     private val context get()=InstrumentationRegistry.getInstrumentation().targetContext\n",
+  "verification": {
+    "sourceBytesOutsideReplacedKDocIdentical": true,
+    "commentStrippedBytesIdentical": true,
+    "classNameUnchanged": true,
+    "predecessorSourceAndReceiptPreserved": true,
+    "candidateReadbackExact": true,
+    "compilationVerified": false,
+    "runtimeExecuted": false
+  },
+  "historicalJourneyTemplate": {
+    "status": "HISTORICAL_REUSABLE_PATTERN_ONLY_NOT_CURRENT_APP_SOURCE",
+    "originalSourceSha256": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+    "exactArchivePath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-actual-journey-producer02.kt.txt",
+    "archiveSha256": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+    "currentAppPath": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\F18ActualJourneyPhase02.kt",
+    "currentAppSha256": "b921b81b164063b71f117c9e44da79d288c86fee8bbd11949acc43dad8c1c946",
+    "currentStatus": "Intentional unrelated diagnostic successor; no cold-candidate dependency or freshness claim."
+  },
+  "inheritedProtocol": "All candidate01 executable guards, source controls, APIs and host/runtime qualifications remain unchanged. Receipt01 remains immutable historical preparation evidence; its 1152 journey path pin is historical and resolves to the exact archive above.",
+  "scope": {
+    "appOrCoreWrites": false,
+    "adb": false,
+    "builds": false,
+    "git": false,
+    "html": false,
+    "adoption": false
+  },
+  "remaining": [
+    "Independent review of exact comment-only successor.",
+    "Root adoption/build admission and eventual native/host process-cold qualification remain separate."
+  ]
+}

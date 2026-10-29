@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "review": "SPEC",
+  "scope": "Fresh exact-byte host04 review of BUILD10 retarget, exact recovery03 exception and output04/prior01..04 admission. No ADB, build, native, app-source, Git or HTML actions.",
+  "verdict": "PASS",
+  "findings": [],
+  "controller": {
+    "path": "D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-reader04.py",
+    "sha256": "068e0de6c9198727657744fc8325f246c3c9da2324d615b3be8b8d8452eb977b",
+    "archive": "docs/evidence/compact-native/f18-reader-controller04.py.txt",
+    "archiveBytesMatch": true,
+    "predecessorSha256": "9789cd83ad472fe2392333a445ea2f8672627009294629e412a2bd80979859a8"
+  },
+  "preparationSha256": "22e19049454e3da5341f18e908cc3ab6f74bec132fcdb8f7fec9ffc4e071359b",
+  "controlsSha256": "5fac8a5684045190ec62cc28187f87650325c6194c73216d2053bf2601b55923",
+  "sourcePins10Sha256": "2b7bc3668c1378fa05720d9b564a02cdcc53e673353e380dc84f26bb661d80bf",
+  "reader04Sha256": "3fde04bb0913df2e5f2cd503aedbf3671794c660bb7e7c6c9c775e050a2bd182",
+  "checks": {
+    "freshIsolatedSelftest": {
+      "command": ["python", "-X", "utf8", "-B", "D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-reader04.py", "--self-test"],
+      "exitCode": 0,
+      "selftest": "pass",
+      "resultMatchesPinnedControls": true,
+      "fullProducerMatrixPositiveControls": 4,
+      "fullProducerNegativeControls": 32,
+      "futureBuildReceiptAndManifestPositives": 1,
+      "futureProfileNegatives": 19,
+      "exactIndependentRecoveryPositives": 2,
+      "recoveryAndRestartNegatives": 18,
+      "nativePrimarySurvivesMissingExport": true,
+      "uncertainSettlementBlocksWallet": true,
+      "allEvidenceGlobalsFencedToTempDir": true,
+      "actualEvidenceFileSetNotEnumerated": true,
+      "adbInvocations": 0,
+      "realProcessExecutions": 0,
+      "actual10ReceiptRequiredForSelftest": false
+    },
+    "optimizedPythonRefused": {
+      "command": ["python", "-X", "utf8", "-B", "-O", "D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-reader04.py", "--self-test"],
+      "exitCode": 1,
+      "message": "QA assertions require normal Python"
+    },
+    "futureBuild10": {
+      "receipt": "f18-reader-directory-build10.json",
+      "log": "docs/evidence/compact-native/f18-reader-directory-build10.log",
+      "manifest": "f18-integration-pins10.json",
+      "sourcePins": "f18-source-pins10.json",
+      "explicitRootReceiptAndManifestHashesRequired": true,
+      "actual300Source09MapOnlyReader04DeltaVerified": true,
+      "actualReader04SourceHashVerified": true,
+      "exact302ManifestRequired": true,
+      "exactTestOnlyTasksAndInProcessCompilerRequired": true,
+      "unchangedProductionAPKRequired": "c41924ebff214ee808167bcb42a35e23d43d29adbb612474e5410bb0a45b3266",
+      "nativeAndJvmExecutionFalseRequired": true,
+      "twoArtifactRowsPositiveSizesAndChangedTestAPKRequired": true,
+      "successfulHashedBuildLogAndLintRequired": true,
+      "allLocalHashesSizesAndBothInstalledBindingsStillRequiredAtRuntime": true,
+      "runtimeAdmissionPerformed": false
+    },
+    "recovery02": {
+      "logicAndConstantsUnchangedFromHost03": true,
+      "all11RecoveryAnd9HistoricalHashesFreshlyVerified": true,
+      "rootRecoverySha256": "aa6b28968cbdecc0f013a7d5772d7448999aeb790deb9366ea7e393f188cfb70"
+    },
+    "recovery03": {
+      "exactDirectoryOnly": "f18-reader03-e080ebd0-c5eb-4003-b053-4c6701d9cd3b",
+      "rootRecoverySha256": "1c0b5a31173f8b45ad7a40c530734153f0bdfef02b200f3ce15e5c291ebbe1b4",
+      "all12RecoveryAnd12HistoricalHashesFreshlyVerified": true,
+      "originalFailedFencePreserved": true,
+      "exactPriorControllerAndProducerSourcePinned": true,
+      "exactRawWallet7165BytesFreshlyCompared": true,
+      "walletSha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+      "exactRawNativeIdlesAndOriginalOSRecoveryRequired": true,
+      "exactRunIdInvocationReaderReadyRawFailureSummaryAndNativeStatusRequired": true,
+      "zeroKeysEmptyKernelAndExactMetadataAbsentDirectoryRequired": true,
+      "producerPrefixBeforeInitialSyncFailureInspectedNoOwnedMetadataWrites": true,
+      "arbitraryOther03FencesRefused": true,
+      "actualAppJavaPathCauseEstablished": false
+    },
+    "restartAndScope": {
+      "auditsPrefixes": ["f18-reader01-", "f18-reader02-", "f18-reader03-", "f18-reader04-"],
+      "newOutputPrefix": "f18-reader04-",
+      "unknownOrUnsettledPredecessorsRefuseBeforeAnyNative": true,
+      "changedFunctionAsts": ["configure", "future_sources", "main", "prior_admission", "selftest", "validate_manifest", "validate_pins"],
+      "addedFunction": "recovery03",
+      "unchangedCriticalFunctionAsts": ["summarize", "export", "run_reader", "verify", "restoration_valid", "wallet", "recovery02", "bindings", "build_artifacts", "discover", "protocol_request", "clean_native_log", "selftest_controls"],
+      "hardwareWalletContentCleanupAndRecovery02LogicPreserved": true,
+      "native600SecondBudgetWallet120SecondBudget60SecondNaturalRollbackGracePreserved": true,
+      "allSelftestHelperEvidenceStoresInspectedFencedBeforeControls": true,
+      "subprocessCreationRefusedExceptInProcessSummarizerAndExplicitMocks": true,
+      "noFullEvidenceFileSetChecks": true
+    }
+  },
+  "runtimeAdmissionApproved": false,
+  "nativeExecuted": false,
+  "readerAccepted": false,
+  "acousticOutputVerified": false,
+  "limitations": [
+    "Root must independently complete BUILD10, admit exact receipt/manifest hashes and verify current local and installed bindings before serial native dispatch.",
+    "Pure controls and this SPEC review do not prove native reader success, acoustic output or the actual app Java path cause."
+  ]
+}

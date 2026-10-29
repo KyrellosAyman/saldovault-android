@@ -1,0 +1,71 @@
+"""Source04 trusted-base and unchanged filesystem-guard controls; no Android execution."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('Source controls require normal Python')
+sys.dont_write_bytecode = True
+
+from pathlib import Path, PurePosixPath
+import hashlib
+import importlib.util
+import json
+import re
+
+FOLDER = Path(__file__).parent
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ORIGINAL = FOLDER / 'F18ReaderPhase03.kt'
+CANDIDATE = FOLDER / 'F18ReaderPhase04.kt'
+ORIGINAL_SHA = '698f4db62c18db9dd9654dc571cb268f13aae9a709d6bbbc1501f948f7feffbe'
+CHECKER03_SHA = '95043fd61b1960105a1572a7b8cbc70e8898229f5cff36d391aafbdfabe0df55'
+PROBE = ROOT / 'docs/evidence/compact-native/f18-reader-root-path-probe03b.json'
+PROBE_SHA = '917baeb719874d5e84c0ad19402922ecbfc6bebe495c262b1e96b3b1496284e1'
+
+
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def source_controls():
+    assert sha(ORIGINAL) == ORIGINAL_SHA
+    before = ORIGINAL.read_text(encoding='utf-8');after = CANDIDATE.read_text(encoding='utf-8')
+    start = after.index('    private fun directoryDiagnostic(');end = after.index('    private fun syncDirectory(', start)
+    helper = after[start:end]
+    restored = after[:start] + after[end:]
+    new = 'val parent=File(context.filesDir.canonicalFile,"qa-f18-reader");directoryDiagnostic(parent);'
+    old = 'val parent=File(context.filesDir,"qa-f18-reader");'
+    assert restored.count(new) == 1 and restored.replace(new, old) == before, 'Delta exceeds trusted-base normalization and one pre-directory diagnostic'
+    assert 'private val context get()=instrumentation.targetContext' in after
+    assert 'check(context.packageName=="com.saldovault.app"' in after
+    assert 'check(directory.isDirectory&&directory.canonicalFile==directory.absoluteFile)' in after
+    assert 'check(parent.canonicalFile==parent.absoluteFile)' in after
+    assert 'folder=File(parent,evaluation);check(folder.mkdir());syncDirectory(parent);syncDirectory(folder)' in after
+    assert 'check(parent.mkdir());syncDirectory(checkNotNull(parent.parentFile));syncDirectory(parent)' in after
+    assert 'check(Regex("[a-z0-9-]{1,24}").matches(evaluation))' in after
+    assert all(field in helper for field in ['"filesPath"', '"filesAbsolute"', '"filesCanonical"', '"directoryPath"', '"directoryAbsolute"', '"directoryCanonical"', '"directoryExists"', '"isDirectory"'])
+    assert 'sendStatus(2,Bundle()' in helper and 'putString("stream"' in helper and not any(token in helper for token in ['File(', '.mkdir', 'repo.', '.write', 'key(', 'Os.open', 'executeShellCommand'])
+    assert after.index('directoryDiagnostic(parent)') < after.index('if(!parent.exists())') < after.index('folder=File(parent,evaluation)') < after.index('write("preimage"')
+    path = FOLDER / 'f18-reader-sourcecheck03.py';assert sha(path) == CHECKER03_SHA
+    spec = importlib.util.spec_from_file_location('f18_source04_frozen03', path);prior = importlib.util.module_from_spec(spec);spec.loader.exec_module(prior)
+    controls = prior.source_controls()
+    base = prior.load('f18_source04_base_checks', 'f18-reader-sourcecheck01.py', prior.BASE_CHECKER_SHA);base.CANDIDATE = CANDIDATE;base.check_source()
+    return {'onlyBoundedFilesystemDelta': True, 'strictFilesystemGuardsAndFsyncUnchanged': True, 'allOtherCodeByteExact': True, 'source03Controls': controls, 'componentControls': prior.component_controls(), 'readinessControls': prior.readiness_controls()}
+
+
+def filesystem_controls():
+    assert sha(PROBE) == PROBE_SHA
+    probe = json.loads(PROBE.read_bytes());results = probe['results']
+    actual = '/data/user/0/com.saldovault.app/files'
+    assert results[1]['args'][-1] == actual and results[1]['returncode'] == 0 and results[1]['stdout'] == actual + '\n'
+    assert results[2]['stdout'] == actual + '/qa-f18-reader\n' and results[3]['returncode'] == 0
+    def admitted(*, context_package='com.saldovault.app', base_origin='targetContext.filesDir', canonical_base=actual, evaluation='f18-r-goals-n-proof', parent_canonical=None, folder_canonical=None, base_is_directory=True, parent_mkdir=True, folder_mkdir=True):
+        # Provenance is fixed by the source's targetContext getter, not a new Kotlin pathname allowlist.
+        if context_package != 'com.saldovault.app' or base_origin != 'targetContext.filesDir' or not re.fullmatch('[a-z0-9-]{1,24}', evaluation): return False
+        parent = str(PurePosixPath(canonical_base) / 'qa-f18-reader');folder = str(PurePosixPath(parent) / evaluation)
+        return base_is_directory and parent_mkdir and folder_mkdir and (parent_canonical or parent) == parent and (folder_canonical or folder) == folder
+    assert admitted() and admitted(canonical_base='/data/data/com.saldovault.app/files')
+    negatives = [dict(parent_canonical='/data/user/0/com.saldovault.app/files/other'), dict(folder_canonical='/data/user/0/com.saldovault.app/files/other'), dict(context_package='foreign.app'), dict(base_origin='caller-supplied-foreign-base'), dict(base_is_directory=False), dict(parent_mkdir=False), dict(folder_mkdir=False)]
+    negatives += [dict(evaluation=value) for value in ['../x', 'a/b', '..', '/tmp', 'a\\b', '', 'a' * 25]]
+    assert all(not admitted(**case) for case in negatives)
+    return {'observedShellPathPositive': 1, 'hypotheticalAliasPositive': 1, 'negativeControls': len(negatives), 'coveredRefusals': ['child symlink canonical mismatch', 'foreign context or caller base provenance', 'traversal/absolute/invalid label', 'non-directory base', 'failed parent mkdir', 'existing or symlink evaluation folder'], 'actualAppJavaPathCauseEstablished': False, 'scope': 'Predicate/provenance models plus exact retained read-only shell probe; no Java canonical-path or native acceptance claim'}
+
+
+if __name__ == '__main__':
+    print(json.dumps({'sourceControls': source_controls(), 'filesystemControls': filesystem_controls(), 'candidateSha256': sha(CANDIDATE), 'kotlinCompiled': False, 'nativeExecuted': False}, indent=2))

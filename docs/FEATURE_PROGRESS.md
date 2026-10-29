@@ -1,5 +1,74 @@
 # Feature tracking
 
+29 October 2026, UX-F18 acceptance28: all three design steps have scoped
+debug-emulator verification. Reader05 completes both fonts and all four
+language/theme modes; independent review binds 1,958 hardware requests,
+16,560 kernel lines, 84 native originals and exact focus/role/content proofs.
+Root postflight11 verifies full original-wallet and OS restoration, all 302
+local/installed inputs and inactivity. Presentation, actual metadata/history
+and natural process-cold checks keep their separate accepted build scopes.
+Shared UX01 typography/editor integration, the earlier intermittent focus
+finding, real-user study and release gates remain open. The next selected
+work is integrating the reviewed UX-F17 budget acceptance from main.
+See [acceptance and limits](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
+29 October 2026, UX-F18 checkpoint23: reader04 reaches the real goal editor,
+then fails strict opener identity after Cancel. The same logical control receives
+focus with a different native identity. Independent keyboard/failure review and
+root recovery verify exact owned metadata cleanup, original wallet/OS, 302
+bindings and inactivity. Native Button proxies are present; the parent-only role
+observer also needs correction. Minimal existing-code candidates are under
+preparation. Step 2 stays verified; step 3 and all reader acceptance stay open.
+See [current evidence](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
+29 October 2026, UX-F18 checkpoint18: step 2 is verified in its bounded design
+scope. BUILD08 green and independent review qualify 72 ordinary and eight
+aggregate copied cases, with 968 original PNGs, 888 paint rows, six complete
+unchanged wallets and exact source/installed/OS bindings. History controls and
+extreme copied values retain their separate accepted scopes. Step 3 stays active
+for the reader correction and real reader matrix; test-only build09 is running.
+The whole ticket and independent gates remain open. See
+[current evidence](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
+29 October 2026, UX-F18 host checkpoint14: both extreme-history native methods
+pass, while host02 remains rejected pending review of four calibrated Arabic
+wrap-boundary rectangles. Reader01 stops before input at the official product
+TalkBack path guard; exact wallet/OS restoration and all 302 bindings pass root
+postflight. Reviewed successor hosts must qualify those results before acceptance.
+Reservation green and overall UX-F18 remain open. See
+[current evidence](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
+29 October 2026, UX-F18 cold checkpoint07: two native stages verify exact saved
+goal metadata after natural process exit, then restore only the owned UUID.
+Independent runtime review and root postflight bind all 302 source/artifact
+inputs, two complete original wallets, device settings and the setup entry.
+Actual GUI Save retains its separate retry02 scope. History paint and reader
+matrices remain pending; the aggregate-reservation fix is externally prepared
+and source-approved. The selected ticket stays active. See
+[current evidence](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
+29 October 2026, UX-F18 actual retry02: four native methods pass goal Save,
+edit/cancel, Activity relaunch, archive/restore and original-bank history with
+missing-rate gaps across both fonts and four appearance modes. Independent
+review and root postflight06 verify the retained inputs, six complete original
+wallet readbacks and exact device restoration. UX-F18 stays active for the
+newly identified aggregate-reservation overflow, process-cold persistence,
+copied extreme-history paint and actual reader checks. Reviewed reservation
+and cold tests are adopted for build06; their native results remain pending.
+See [the current scope](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
 29 October 2026, UX-F18: goal-card presentation checkpoint04 passes both font
 sizes across 72 copied cases, with independent pixel review and exact original
 wallet/device restoration. Eleven focused capacity/history JVM tests pass.

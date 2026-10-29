@@ -1,5 +1,70 @@
 # Release gates — final release withheld
 
+29 October 2026, UX-F18 acceptance28 records scoped design verification,
+including the completed BUILD11 reader matrix and independent final source
+reviews. The complete original SQL wallets and OS are restored; all 302 local
+and installed bindings and native inactivity pass root postflight11.
+Historical presentation, actual metadata and natural process-cold evidence
+retain their original probes and builds. This does not close shared UX01
+140%/landscape integration, the intermittent focus finding, real-user study,
+physical/ARM/minified runtime, consumer size, signing or final release.
+Incoming F17 and the combined-candidate regression remain pending.
+See [acceptance28](evidence/compact-native/f18-design-acceptance28.json).
+
+Earlier checkpoint:
+
+29 October 2026, UX-F18 checkpoint23 retains reader04's mounted-opener identity
+failure after actual goal-editor Cancel. Root recovery verifies complete original
+wallet/OS and source/artifact restoration; no reader mode or matrix is accepted.
+Actual native directory diagnostics verify the earlier test-path repair. The
+stable-composition and role-observer candidates remain unqualified. Step 2's
+goal/history acceptance retains its scope; step 3 and all independent gates stay
+open. See [evidence and limits](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
+29 October 2026, UX-F18 checkpoint18 accepts step 2 in its recorded design
+scope: goal amounts/funding state, aggregate-overflow correction, original-bank
+history controls and copied extreme-history presentation. BUILD08 green and
+independent review bind original pixels, complete wallet readbacks and exact
+device/source/artifact restoration. Reader02 remains failed; approved source03
+is compiling in test-only build09. Step 3, the full ticket, human study and final
+release remain open. See [evidence and limits](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
+29 October 2026, UX-F18 host checkpoint14 retains the history host02 geometry
+rejection and reader01 pre-input discovery failure. Both extreme-history native
+methods pass; their presentation acceptance awaits the calibrated offline
+validator review. The reader successor retains exact official Suite identity
+and input guards. Original-wallet, OS and 302-binding postflights pass; no reader,
+reservation-green or final-release acceptance follows. See
+[the current scope](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
+29 October 2026, UX-F18 cold checkpoint07 accepts repository goal persistence
+after natural process exit. Exact saved metadata reopens in a different process
+and only the owned UUID is removed; two full original-wallet readbacks, all 302
+source/artifact bindings, OS and setup entry pass independent review and root
+postflight. This leaves the signal path and independent namespace qualification
+unverified. Current history, reader and reservation-green work remain open;
+UX-F18 and final release are not accepted. See
+[the bounded scope](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
+29 October 2026, UX-F18 actual retry02 has scoped emulator acceptance for goal
+metadata Save/edit/cancel, Activity relaunch, archive/restore and original-bank
+history controls at normal/200% text in all four appearance modes. Independent
+runtime/pixel review and root postflight06 verify exact wallet, device and
+source/APK bindings. This does not establish process-cold persistence or reader
+acceptance. Aggregate restored-goal reservation overflow and copied extreme
+history remain under qualification; UX-F18 and final release remain open.
+See [the current evidence](UX01_GOALS_HISTORY_DESIGN.md).
+
+Earlier checkpoint:
+
 29 October 2026, UX-F18: goal-card presentation checkpoint04 has scoped debug
 emulator acceptance for 72 copied cases at normal/200% text, with independent
 review and exact full-wallet/device restoration. Eleven focused JVM tests pass.

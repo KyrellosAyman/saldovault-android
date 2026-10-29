@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "reviewer": "Independent frozen host SOURCE SPEC review",
+  "verdict": "PASS_SOURCE_SPEC_ONLY",
+  "source": {
+    "path": "D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-cold02.py",
+    "sha256": "d5d201c9a245880cf1bdc54652539e55dd72f686e77af51acc4e0a179f53cd24",
+    "bytes": 48333,
+    "archive": "docs/evidence/compact-native/f18-cold-controller02.py.txt",
+    "archiveBytesEqual": true
+  },
+  "preparationReceipt": {
+    "path": "docs/evidence/compact-native/f18-cold-controller02.json",
+    "sha256": "54746229267cf209f61c19775ae5c543f1f8092fba77ea62ccb3d0597e39eb61"
+  },
+  "skills": [
+    "ponytail full",
+    "code-review-excellence",
+    "coding-workflow",
+    "verification-before-completion"
+  ],
+  "scope": {
+    "sourceOnly": true,
+    "sourceWrites": false,
+    "appOrCoreWrites": false,
+    "adbInvocations": 0,
+    "builds": false,
+    "git": false,
+    "htmlEdits": false,
+    "adoption": false,
+    "ownedOutput": "docs/evidence/compact-native/f18-cold-controller-spec-review02.json"
+  },
+  "findings": [],
+  "blockingFindings": [],
+  "dependencyBindings": {
+    "frozenFollowup04": "c91417de06d13362d625d6b8dc135900abbd445f7418752b9721f668eb40d5ac",
+    "baseline02": "3aea348cccc4211062a237ba12de52ed084944e42e41bfdd86958cd7c838e020",
+    "walletHelper03": "47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6",
+    "activityHelper13": "27ca2184799dc2720fc84b03b3c721e9d5b21ca115bd9c6aab1b49a4af7008b2",
+    "externalNativeCold04": "393b4a3fef028bb0d61a4e56a67e0a4d97a08063739bf96d0fea94538cdb1a69",
+    "externalReader02": "1a5fcd990339690e2d39e69cd86189147dc9d1c8b4a78073aa0e08ca2eef0f30",
+    "externalGoals05": "73bf80f067593000b4f02786a17226622826f7e6f5121ef8ba9ef86390644528",
+    "nativeCold04SpecReview": "f1cf30c5a49077a2a373e0c21ff44fec73b29a12cc8e326af635f076f7b0b1ca",
+    "nativeCold04QualityReview": "0e040418426c259889bd83d76f2b1df394ef524d009b6faf7d4068b4069836a2",
+    "reader02SpecReview": "7b6c6ffef84b17c0c01ef0905b416a834600ab8ce718d921834e8226d74f8848",
+    "reader02QualityApprovalClaimed": false
+  },
+  "contractChecks": [
+    {
+      "requirement": "Immutable input population and future build admission",
+      "sourceLines": [81, 101, 365],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "The controller equals its archive, pins the 300-entry base manifest, and requires exactly 302 distinct future paths. Only Goals05 and the future test APK replace base inputs; Cold04 and Reader02 are the two added paths. Every other base path retains its exact hash. All future paths must resolve inside the fixed root and match their exact manifest hashes. The manifest basename and supplied SHA are checked; repeated bindings also verify installed production/test APK bytes through the frozen helper. All 298 unchanged physical inputs and all three selected external sources were freshly hashed in this review."
+    },
+    {
+      "requirement": "Exact private device and inactive instrumentation",
+      "sourceLines": [118, 286, 356],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "Inherited identity requires private ADB port 5071, serial 127.0.0.1:18711, SaldoVault_CompactEntry_API36, API36 x86_64 and ranchu. Complete supported Activity Manager dump parsing refuses unknown or active instrumentation. Fresh inactive and binding guards precede native dispatch, warmup and any scoped process signal. No device access occurred in this review."
+    },
+    {
+      "requirement": "Calibration before owned metadata",
+      "sourceLines": [234, 260, 347, 356, 365],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "The original-wallet reader runs first. One explicit MainActivity start has a 30-second bound and must report success for the exact Activity. Then the live PID and binary process snapshot must qualify before STATE becomes owned-or-unknown or stage1 is dispatched. The actual retained 1667-byte live buffer is consumed by selftest. Its SHA is 6e3e0736471073c2836bffb0e3c754bb3bd63bb5d83c60ba69ded2f80f5ab4f9; it has the exact APP followed by 81 NUL bytes. Process capture and signal use binary exec-out sh -c. CRLF, extra argv and padding above 81 NUL bytes refuse."
+    },
+    {
+      "requirement": "Two separately bounded native stages and handoff custody",
+      "sourceLines": [118, 153, 170, 198, 365],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "The closed selection contains exactly stage1SaveOwnedGoalAndHandoff and stage2ReopenExactGoalInDifferentPidAndRestoreOriginal, each with a 600-second client wait. Stage1 requires the exact original oracle, a canonical owned UUID, exact minor-unit payload, raw financial equality, and original documents plus only the owned timestamp-bearing row. It deliberately retains that goal. Stage2 receives the SHA of exported handoff bytes; remote bytes are checked immediately before dispatch, and all first-stage exported bytes must remain identical afterward. There is no original-wallet reader between stages."
+    },
+    {
+      "requirement": "Process retirement is scoped and preserves unresolved work",
+      "sourceLines": [272, 286],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "Two initial snapshots check app process uniqueness, UID, boot, HZ, exact command line and birth. Natural absence sends no signal. If still present, a same-UID shell rechecks start ticks, UID and command immediately before one numeric-PID SIGKILL. Signal acknowledgements must be exact LF binary values. Two later absence cuts are required under a 30-second polling deadline. A changed birth, changed boot/HZ, unknown process state or active instrumentation refuses. Native timeouts retain their Popen object, collect diagnostics, skip export and never kill or terminate native work. No force-stop, reset or automatic recovery is added."
+    },
+    {
+      "requirement": "Before-finish native kernel evidence qualifies the reopened process",
+      "sourceLines": [198, 317, 365],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "The stage2 bundle must contain process.json. Its exact schema binds stage1 PID, stage2 PID, UID and handoff SHA, with canonical Base64 raw boot ID/stat/status/cmdline, native HZ and integer elapsedRealtimeNanos. Cold04 emits this durable file inside the verified reopen transaction before cleanup and runner finish. The host checks the actual native PID, exact command/UID, matching old-absence boot and HZ, and kernel start ticks at or after the last absence floor. The parser receives decimal BOOTTIME seconds derived from nanos, and the returned record truthfully discloses that derivation. No post-finish still-alive assumption remains."
+    },
+    {
+      "requirement": "Final readback requires successful cleanup and process proof",
+      "sourceLines": [112, 198, 317, 365],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "STATE becomes original-restored only after exact second-stage exports, successful native result and cleanup flags, no retained failures, and the kernel birth proof. Wallet dispatch is restricted to the before/final labels with a 120-second budget, and final dispatch requires original-restored. The independent full wallet must equal both the original readback and retained reference. Final OS and setup completed-entry checks are separate; failures prevent the success packet. Unknown ownership preserves the handoff and fences the reader."
+    },
+    {
+      "requirement": "Failure evidence and claims remain scoped",
+      "sourceLines": [118, 365],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "Passing native summaries are supplemented with complete-log rejection of suppressed exceptions, causes and timeouts. Primary failures are preserved with secondary diagnostics. Final packet claims repository cold persistence only after all required host gates. GUI Save, all app files, mtimes, SQLite byte equality and universal background settlement are explicitly outside the claim."
+    }
+  ],
+  "freshVerification": {
+    "sourceSyntaxParsed": true,
+    "frozenSelftestExitCode": 0,
+    "frozenSelftest": "PASS",
+    "subprocessAuditGuard": "Only the exact Python -O -B controller --self-test command was permitted as a real child; all ADB and other subprocess launches would refuse.",
+    "actualSubprocessesInFrozenSelftest": 1,
+    "actualAdbSubprocessesInFrozenSelftest": 0,
+    "selftestControls": {
+      "closedPopulationNegatives": 5,
+      "stageFailureOrCustodyNegatives": 4,
+      "nativeKernelCheckpointNegatives": 11,
+      "missingKernelCheckpointRejected": true,
+      "actualLiveRawBufferParsed": true,
+      "binaryExecOutCallShapes": 2,
+      "crlfTransportNegatives": 3,
+      "warmupFailureNegatives": 2,
+      "lateCleanupLogNegatives": 3,
+      "optimizedPythonRefused": true,
+      "nativeTimeoutNotKilledOrTerminated": true,
+      "naturalAbsenceSkippedSignal": true,
+      "changedBirthPreventedSignal": true
+    },
+    "independentSerializedMainControls": {
+      "exitCode": 0,
+      "fixture": "JSON roundtrip of the native stage schemas; complete kernel checkpoint built from retained actual live raw boot/stat/status/cmdline bytes. Native-owned handoff fields mirror Cold04, without adding preimage-only fields to handoff.",
+      "successSequence": [
+        "original wallet",
+        "warmup",
+        "live calibration",
+        "stage1",
+        "stage2",
+        "final wallet"
+      ],
+      "successPacketOnlyAfterCompleteProof": true,
+      "refusalsWithNoFinalWalletOrSuccessPacket": [
+        "calibration failure",
+        "stage1 failure",
+        "missing process checkpoint",
+        "stage2 birth preceding old absence",
+        "native cleanup failure"
+      ],
+      "actualAdbCalls": 0,
+      "actualSubprocesses": 0
+    },
+    "unchangedBasePhysicalInputsVerified": 298,
+    "externalFutureSourceHashesVerified": 3,
+    "reviewHarnessCorrections": [
+      "The initial audit wrapper assumed POSIX subprocess audit arguments; Windows passes executable=None and a serialized command string. The corrected guard checked the exact Windows command and the full frozen selftest passed.",
+      "The initial main harness allowed configure to replace a mocked store; the empty mocked namespace refused before opening any output. The corrected harness isolated configure after explicit configuration; all six controls passed. Neither harness refusal was a controller finding."
+    ]
+  },
+  "residualLimits": [
+    "This approval covers frozen host source specification only. Future build07, its exact 302-entry manifest/test APK, installed bindings and real native cold execution remain unverified here.",
+    "Reader02 quality approval is a separate dependency and is not asserted by this review.",
+    "Boot-time namespace equality between normal Android app and private ADB observation is an explicitly disclosed assumption, not independently measured namespace identity.",
+    "Numeric-PID same-UID signalling has a residual race after its immediate identity rechecks; it is not atomic pidfd protection.",
+    "Hundredth-second host uptime and integer start ticks bound process birth at clock-tick resolution. Derived elapsedRealtimeNanos ticks are not raw native proc uptime.",
+    "No app/core source, controller, archive, receipt, build, Git state, HTML or device state was changed by this review."
+  ],
+  "acceptance": {
+    "sourceSpecApproved": true,
+    "hostQualityApprovedByThisReview": false,
+    "adoptionAuthorizedByThisReview": false,
+    "buildAccepted": false,
+    "installedBindingsAccepted": false,
+    "nativeColdAccepted": false,
+    "wholeAppAccepted": false
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "ticket": "UX-F18",
+  "at": "2026-10-29T13:28:06.012342+00:00",
+  "preparation": "goal reservation overflow copied-native regression01",
+  "verdict": "external_regression_prepared_static_checks_pass_native_red_pending",
+  "scope": {
+    "externalCandidateOnly": true,
+    "productionChanges": false,
+    "frozenSourceChanges": false,
+    "existingEvidenceChanges": false,
+    "originalWalletWrites": false,
+    "realRestoreExecuted": false,
+    "adbCalls": 0,
+    "builds": 0,
+    "gitCalls": 0,
+    "dependenciesAdded": 0
+  },
+  "inputs": [
+    {
+      "role": "source",
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\F18GoalsPhase.kt",
+      "bytes": 29890,
+      "sha256": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83"
+    },
+    {
+      "role": "review",
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-goal-reservation-range-review01.json",
+      "bytes": 17446,
+      "sha256": "8751efcfab1966af59828fa669a88f0d16dfe399851631fc841d170bb583762a"
+    },
+    {
+      "role": "production",
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Editors.kt",
+      "bytes": 45229,
+      "sha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf"
+    },
+    {
+      "role": "artifact",
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18GoalsPhase04.kt",
+      "bytes": 33949,
+      "sha256": "2483e4601a61962d53ba659ad62a4548375b8b77bc9148f51eb5b51808fc6970"
+    }
+  ],
+  "change": {
+    "method": "aggregateGoalReservationsRequireFundingReviewInFourModes",
+    "addedBytes": 4059,
+    "existingMethodsPreserved": 23,
+    "existingTestMethodsPreserved": 3,
+    "newTestMethods": 1,
+    "existingByteSequencePreserved": true,
+    "copies": "Only adds two DocumentRows to wallet.copy; original accounts/entries remain equal and copied bank balance is asserted 8750 minor units.",
+    "fixture": "Two unique active same-bank EGP goals, target=allocated=Long.MAX_VALUE, exact individual remaining0.",
+    "modes": "English/Arabic times dark/light per invocation; unchanged qaExpectedFontScale requires exactly1.0 or2.0, run separately by parent.",
+    "expectedPresentation": "Exactly two each of Target MAX, Allocated MAX, Remaining0, Review funding, existing fallen-balance warning, bank caption, allocation explanation and edit/archive labels; unique titles once each; Completed/Partial absent.",
+    "paint": "Every text layout node selected by SemanticsNode.id and passed to unchanged native geometry/glyph checker with requireWhole=true.",
+    "failureContract": "No catch or expected-exception wrapper in the new method. render(copied) reaches unchanged real PlansPage; existing guarded harness records and rethrows errors, preserves primary/suppressed cleanup failures and asserts complete rawWallet equality before activity close."
+  },
+  "staticSelfChecks": {
+    "allPinnedHashesMatch": true,
+    "candidateWithoutOnlyNewMethodEqualsFrozenSourceBytes": true,
+    "allExistingMembersAndCasesUnchanged": true,
+    "newMethodIsSeparateAndGuarded": true,
+    "twoExtremeActiveSameAccountGoals": true,
+    "originalFinancialSnapshotRetained": true,
+    "exactRepeatedTextCountsAvoidSingleSelector": true,
+    "uniqueTitles": true,
+    "existingLocalizedStringsExact": true,
+    "fullPaintByNodeId": true,
+    "noNewExceptionSwallowingOrMutationCalls": true,
+    "strictRawWalletAndCleanupUnchanged": true,
+    "fontGateUnchanged": true,
+    "utf8NoReplacementAndLfPreserved": true
+  },
+  "preflightRefusal": {
+    "operation": "first external candidate creation",
+    "reason": "Host preparation assumed CRLF; pinned source uses LF. Assertion stopped before any artifact write. Rechecked actual bytes and preserved original LF.",
+    "artifactExistedAfterRefusal": false
+  },
+  "requiredParentEvidence": [
+    "Adopt the external candidate after checking its hash.",
+    "Compile and execute only the new method against unchanged production source to establish native ArithmeticException red with strict complete native logs and exact wallet guard.",
+    "Apply any production correction only after qualifying that red, then independently verify green at both font scales and the existing retained cases."
+  ],
+  "limitations": [
+    "Static host checks do not compile Kotlin or execute Android/Compose.",
+    "No observed native red/green, restored-backup acceptance, runtime paint, TalkBack, keyboard, process-cold or release acceptance is claimed."
+  ],
+  "receiptVerification": {
+    "creation": "exclusive xb",
+    "durability": "flush and os.fsync",
+    "readback": "exact byte equality and parsed JSON equality",
+    "inputStability": "All pinned inputs re-read unchanged immediately before exclusive receipt write."
+  }
+}

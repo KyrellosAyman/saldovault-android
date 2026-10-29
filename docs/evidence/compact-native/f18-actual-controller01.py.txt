@@ -1,0 +1,498 @@
+"""Closed host protocol for actual owned goal metadata and read-only bank history."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+
+from pathlib import Path
+import hashlib
+import io
+import json
+import math
+import re
+import subprocess
+import types
+import uuid
+
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native'
+HELPER = Path('D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-followup04.py')
+HELPER_SHA = 'c91417de06d13362d625d6b8dc135900abbd445f7418752b9721f668eb40d5ac'
+ARCHIVE = EV / 'f18-actual-controller01.py.txt'
+PINFILE = EV / 'f18-integration-pins04.json'
+PREVIOUS_PINS = EV / 'f18-integration-pins03.json'
+PREVIOUS_PINS_SHA = '4cfca734daa7a94cdc261bc54e22f1e3f1de2f4f978529260a7e50081881c227'
+PRODUCER = 'app/src/androidTest/java/com/saldovault/app/F18ActualJourneyPhase02.kt'
+PRODUCER_SHA = '1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429'
+PRODUCTION_SHA = 'b7c6221c49de9c9730e05756c787ba891935f6031692a99003ef580b047c3099'
+GOAL = 'F18ActualJourneyPhase02#actualGoalMetadataSaveCancelEditActivityRelaunchArchiveRestoreInFourModes'
+HISTORY = 'F18ActualJourneyPhase02#actualOriginalBankHistoryNativeCurrencyAndMissingRatesInFourModes'
+GOALS = {'f18-goal-normal01': GOAL, 'f18-hist-normal01': HISTORY,
+         'f18-goal-large01': GOAL, 'f18-hist-large01': HISTORY}
+FONTS = {label: '2.0' if 'large' in label else '1.0' for label in GOALS}
+# The frozen restoration helper selects its final wallet at index 4.
+WALLETS = ['f18-aw-before01', 'f18-aw-goal-n01', 'f18-aw-hist-n01', 'f18-aw-goal-l01', 'f18-aw-final01', 'f18-aw-hist-l01']
+POST_WALLETS = dict(zip(GOALS, [WALLETS[1], WALLETS[2], WALLETS[3], WALLETS[5]]))
+MODES = ['en-dark', 'en-light', 'ar-dark', 'ar-light']
+REMOTE = 'files/qa-f18-actual'
+META = 'f18-actual-native01'
+PIN_SHA = None
+PINS = None
+PRODUCER_FAILED = False
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+raw = HELPER.read_bytes()
+assert digest(raw) == HELPER_SHA
+f = types.ModuleType('f18_actual_frozen_followup04')
+f.__file__ = str(HELPER)
+exec(compile(raw, str(HELPER), 'exec'), f.__dict__)
+b, q = f.b, f.q
+
+
+def configure():
+    b.ROOT, b.EV, q.root, q.ev, f.ROOT, f.EV = ROOT, EV, ROOT, EV, ROOT, EV
+    b.GOALS, b.FONTS, b.WALLETS = GOALS, FONTS, WALLETS
+    b.LABELS, b.META, b.REMOTE = [*GOALS, *WALLETS], META, REMOTE
+    f.namespaces = namespaces
+    q.store, q.bindings, q.run = f.store, bindings, run
+
+
+def namespaces():
+    return b.namespaces() | {META + '-actual-packet.json'}
+
+
+def validate_pins():
+    assert Path(__file__).read_bytes() == ARCHIVE.read_bytes(), 'Controller differs from immutable archive'
+    assert digest(PREVIOUS_PINS.read_bytes()) == PREVIOUS_PINS_SHA
+    assert digest(PINFILE.read_bytes()) == PIN_SHA, 'Immutable pinfile changed'
+    pins = json.loads(PINFILE.read_text(encoding='utf-8'))
+    files = {row['path']: row['sha256'] for row in pins['files']}
+    previous = {row['path'] for row in json.loads(PREVIOUS_PINS.read_text(encoding='utf-8'))['files']}
+    assert len(previous) == 299 and len(pins['files']) == len(files) == 300
+    assert set(files) == previous | {PRODUCER}, 'Incomplete or foreign frozen input population'
+    assert files[PRODUCER] == PRODUCER_SHA, 'Wrong actual journey producer'
+    assert files[f.EDITORS] == f.GREEN_EDITORS_SHA and files[b.PRODUCER] == f.PRODUCER_SHA
+    assert files[b.PRODUCTION_APK] == PRODUCTION_SHA, 'Production APK changed'
+    for relative, sha in files.items():
+        path = (ROOT / relative).resolve()
+        assert path.is_relative_to(ROOT.resolve()) and path.is_file()
+        assert re.fullmatch('[0-9a-f]{64}', sha) and digest(path.read_bytes()) == sha, ('Frozen input changed', relative)
+    return pins
+
+
+def bindings(pins):
+    assert validate_pins() == pins == PINS, 'Invocation pins differ from admitted immutable pins'
+    f.original_bindings(pins)
+
+
+def require_safe_cleanup(data):
+    assert not any(name.startswith('settlement-refused-') for name in data), 'Settlement refused; qualified recovery required'
+    assert {'before.json', 'guard.json', 'final-result.json'} <= data.keys(), 'Missing cleanup result; native work refused'
+    final, guard, original = data['final-result.json'], data['guard.json'], data['before.json']
+    assert final['writeSettlementRefused'] is False, 'Settlement refused; qualified recovery required'
+    assert final['restorationVerified'] is True and guard['rawRowsUnchanged'] is True and guard['after'] == original, 'Original wallet restoration unverified; native work refused'
+    assert final['activityClosed'] is True, 'Activity closure unverified; native work refused'
+    assert guard['checkedBeforeActivityClose'] is True, 'Original wallet guard timing unverified'
+    b.verify_raw(original)
+
+
+def require_prior_cleanup():
+    pattern = re.compile(r'f18-(?:goal|hist)-(?:normal|large)[0-9]+')
+    labels = {path.name for path in EV.iterdir() if path.is_dir() and pattern.fullmatch(path.name)}
+    labels |= {path.stem for path in EV.glob('*.log') if pattern.fullmatch(path.stem)}
+    for label in sorted(labels):
+        folder = EV / label
+        assert folder.is_dir(), 'Missing cleanup result; native work refused'
+        assert not list(folder.glob('settlement-refused-*.json')), 'Settlement refused; qualified recovery required'
+        assert (folder / 'manifest.json').is_file(), 'Missing cleanup manifest; native work refused'
+        manifest = json.loads((folder / 'manifest.json').read_text(encoding='utf-8'))
+        data = {}
+        for name in ['before.json', 'guard.json', 'final-result.json']:
+            selected = [row for row in manifest if (ROOT / row['path']).resolve() == (folder / name).resolve()]
+            assert len(selected) == 1 and (folder / name).is_file(), 'Missing cleanup result; native work refused'
+            raw = (folder / name).read_bytes()
+            assert digest(raw) == selected[0]['sha256'] and len(raw) == selected[0]['bytes'], 'Cleanup evidence binding changed'
+            data[name] = json.loads(raw)
+        require_safe_cleanup(data)
+
+
+def run(label, selected, remote=None, flat=False, args=()):
+    global PRODUCER_FAILED
+    assert label in [*GOALS, *WALLETS]
+    assert not (label in GOALS and PRODUCER_FAILED), 'Previous native primary failed; remaining journeys refused'
+    require_prior_cleanup()
+    try:
+        return f.bounded_run(label, selected, remote, flat, args)
+    except BaseException:
+        if label in GOALS:
+            PRODUCER_FAILED = True
+        raise
+
+
+def native_pass(record, selected):
+    assert record['expected'] == record['completed_cases'] == record['passed'] == 1, 'Incomplete native method result'
+    assert record['runner_completed'] is True and record['all_passed'] is True, 'Native method did not pass'
+    assert record['failed'] == record['skipped'] == 0, 'Native method failed or skipped'
+    assert record['cases'] == [{'test': q.package + selected, 'status_code': 0, 'passed': True}], 'Stale or foreign native method result'
+
+
+def uuid_value(value):
+    assert isinstance(value, str) and re.fullmatch(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', value), 'Unknown goal or revision ownership'
+    assert str(uuid.UUID(value)) == value, 'Unknown goal or revision ownership'
+    return value
+
+
+def rectangle(value):
+    found = re.fullmatch(r'\[(-?[0-9]+(?:\.[0-9]+)?),(-?[0-9]+(?:\.[0-9]+)?)\]\[(-?[0-9]+(?:\.[0-9]+)?),(-?[0-9]+(?:\.[0-9]+)?)\]', value)
+    assert found, 'Malformed native rectangle'
+    result = [float(item) for item in found.groups()]
+    assert all(math.isfinite(item) for item in result) and result[0] < result[2] and result[1] < result[3], 'Empty native rectangle'
+    return result
+
+
+def contains(outer, inner):
+    return outer[0] <= inner[0] and outer[1] <= inner[1] and outer[2] >= inner[2] and outer[3] >= inner[3]
+
+
+def localized(mode, english, arabic):
+    return arabic if mode.startswith('ar-') else english
+
+
+def paint_contract(selected, mode):
+    if selected == HISTORY:
+        return {'history-period': '2026-10-28 · 2026-10-28', 'history-native-egp-option': 'EGP',
+                'history-first': localized(mode, 'First known: ', 'أول رصيد معلوم: ') + '\u206687.5 EGP\u2069',
+                'history-last': localized(mode, 'Last known: ', 'آخر رصيد معلوم: ') + '\u206687.5 EGP\u2069',
+                'history-day': '2026-10-28', 'history-native-amount': '\u206687.5 EGP\u2069',
+                'history-missing-gap': localized(mode, 'Some days have no complete historical conversion. Gaps are not zero balances.', 'بعض الأيام ليس لها تحويل تاريخي كامل. الفجوات لا تعني رصيداً صفراً.'),
+                'history-rates-missing': localized(mode, 'Rates missing', 'أسعار مفقودة')}
+    expected = {}
+    for stage in ['saved', 'cancelled', 'edited', 'activity-relaunch', 'restored']:
+        partial = stage in ['saved', 'cancelled']
+        numbers = ['50', '12.5' if partial else '50', '37.5' if partial else '0']
+        prefixes = ['الهدف: ', 'مدخرات مخصصة: ', 'المتبقي للتخصيص: '] if mode.startswith('ar-') else ['Target: ', 'Allocated existing savings: ', 'Remaining to allocate: ']
+        expected.update({stage + '-money-' + str(index): prefix + '\u2066' + number + ' EGP\u2069' for index, (prefix, number) in enumerate(zip(prefixes, numbers))})
+        expected[stage + '-state'] = localized(mode, 'Partial', 'جزئي') if partial else localized(mode, 'Completed', 'مكتمل')
+    expected['archived-state'] = localized(mode, 'Archived · history retained', 'مؤرشفة · التاريخ محفوظ')
+    return expected
+
+
+def tap_contract(selected, mode):
+    if selected == HISTORY:
+        pairs = [('Statistics', 'الإحصائيات'), ('Report', 'التقرير'), ('Balance history', 'تاريخ الأرصدة'), ('Account', 'الحساب'), ('Compact bank · EGP', 'Compact bank · EGP'), ('History currency', 'عملة التاريخ'), ('Close', 'إغلاق'), ('History currency', 'عملة التاريخ'), ('EUR', 'EUR')]
+    else:
+        pairs = [('More', 'المزيد'), ('Savings goals', 'أهداف الادخار'), ('New savings goal', 'هدف ادخار جديد'), ('Save', 'حفظ'), ('Edit plan', 'تعديل الخطة'), ('Cancel', 'إلغاء'), ('Edit plan', 'تعديل الخطة'), ('Save', 'حفظ'), ('More', 'المزيد'), ('Savings goals', 'أهداف الادخار'), ('Archive plan', 'أرشفة الخطة'), ('Show archived plans', 'عرض الخطط المؤرشفة'), ('Restore plan', 'استعادة الخطة')]
+    return [localized(mode, *pair) for pair in pairs]
+
+
+def verify_owned(data, mode, bank_id, original, seen):
+    intent = data[mode + '-save-intent.json']
+    name = intent['goalName']
+    assert name.startswith('F18QA-');uuid_value(name[6:])
+    assert intent['originalNameAbsent'] is True and intent['originalGoalIdAbsent'] is True
+    assert intent['expectedTargetMinor'] == 5000 and intent['expectedAllocatedMinor'] == 1250
+    assert intent['accountId'] == bank_id and intent['currency'] == 'EGP'
+    original_ids = {row['id'] for row in original['documents']}
+    stages = ['immediately-after-save', 'after-valid-edit', 'after-archive', 'after-restore', 'cleanup-discovery']
+    expected_files = {mode + '-save-intent.json', mode + '-cleanup.json'}
+    goal_id, prior_revisions, restored_goal = None, {}, None
+    for stage in stages:
+        names = [key for key in data if re.fullmatch(re.escape(mode) + r'-owned-[0-9]+-' + stage + r'\.json', key)]
+        assert len(names) == 1, 'Missing or unknown ownership checkpoint'
+        expected_files.add(names[0]);checkpoint = data[names[0]]
+        assert checkpoint['goalName'] == name and checkpoint['originalGoalNameAbsent'] is True
+        goal = checkpoint['goal'];current = uuid_value(goal['id'])
+        if goal_id is None:
+            assert current not in seen and current not in original_ids, 'Unknown goal or revision ownership'
+            goal_id = current;seen.add(current)
+        assert current == goal_id and goal['kind'] == 'goals', 'Unknown goal or revision ownership'
+        allocation = 1250 if stage == 'immediately-after-save' else 5000
+        archived = stage == 'after-archive'
+        expected = {'name': name, 'target': 5000, 'allocated': allocation, 'currency': 'EGP', 'account': bank_id, 'archived': archived}
+        payload = json.loads(goal['payload'])
+        assert payload == expected and type(payload['target']) is int and type(payload['allocated']) is int and type(payload['archived']) is bool and type(goal['updatedAt']) is int
+        revisions = checkpoint['revisions']
+        assert len(revisions) == (0 if stage in stages[:2] else 1 if stage == 'after-archive' else 2), 'Unknown goal or revision ownership'
+        current_revisions = {}
+        for index, row in enumerate(revisions):
+            prefix = 'planRevision:' + goal_id + ':'
+            assert row['id'].startswith(prefix) and row['kind'] == 'planRevision', 'Unknown goal or revision ownership'
+            uuid_value(row['id'][len(prefix):])
+            assert row['id'] not in original_ids and row['id'] != goal_id
+            revision_payload = dict(expected, allocated=5000, archived=index == 1)
+            payload = json.loads(row['payload'])
+            assert payload == revision_payload and type(payload['target']) is int and type(payload['allocated']) is int and type(payload['archived']) is bool and type(row['updatedAt']) is int
+            assert row['id'] not in current_revisions, 'Unknown goal or revision ownership'
+            if row['id'] in prior_revisions:
+                assert prior_revisions[row['id']] == row, 'Revision checkpoint changed'
+            else:
+                assert row['id'] not in seen, 'Unknown goal or revision ownership'
+                seen.add(row['id'])
+            current_revisions[row['id']] = row
+        assert prior_revisions.keys() <= current_revisions.keys(), 'Revision ownership disappeared'
+        prior_revisions = current_revisions
+        if stage == 'after-restore': restored_goal = goal
+        if stage == 'cleanup-discovery': assert goal == restored_goal, 'Goal changed before exact cleanup'
+    cleanup = data[mode + '-cleanup.json']
+    assert cleanup == {'removedGoalId': goal_id, 'removedExactRevisionIds': list(prior_revisions), 'originalGoalAbsent': True}, 'Owned metadata cleanup differs'
+    return expected_files, goal_id, name
+
+
+def verify_records(label, font, data, pngs, record):
+    selected = GOALS[label]
+    assert font == FONTS[label], 'Wrong invocation font'
+    native_pass(record, selected)
+    require_safe_cleanup(data)
+    final = data['final-result.json']
+    assert final['passed'] is True and final['failureIncludingSuppressed'] is None, 'Native final result failed'
+    original, preimage, result = data['before.json'], data['preimage.json'], data['observations.json']
+    journey = 'actual-owned-goal-activity-relaunch' if selected == GOAL else 'actual-read-only-history'
+    assert preimage['evaluationLabel'] == label and preimage['journey'] == result['journey'] == journey, 'Stale actual journey result'
+    assert preimage['expectedFontScale'] == result['expectedFontScale'] == float(font), 'Wrong native font'
+    assert preimage['rawWallet'] == original and preimage['originalGoalsAbsent'] is True
+    assert preimage['financialMutation'] is False and preimage['readerAcceptance'] is False
+    appearance = {row['id']: row for row in original['documents']}
+    assert preimage['appearance'] == [{'key': key, 'absent': 'setting:' + key not in appearance, 'row': appearance.get('setting:' + key)} for key in ['language', 'theme']]
+    assert result['modes'] == 4
+    rows = result['observations'];assert rows
+    order = []
+    for row in rows:
+        mode = next((mode for mode in MODES if row.get('case') == mode or row.get('case', '').startswith(mode + '-')), None)
+        assert mode is not None, 'Stale or foreign mode observation'
+        if not order or order[-1] != mode: order.append(mode)
+        if 'complete' in row:
+            assert row['complete'] is True and (row['activityFocused'] is True or row['dialog'] is True), 'Incomplete native geometry'
+            assert row['touchClearOfIme'] is True and row['ime'] == [], 'Native geometry overlaps IME'
+            viewport = row['viewportEdges'];assert len(viewport) == 4 and all(math.isfinite(value) for value in viewport)
+            assert contains(viewport, rectangle(row['visual'])) and contains(rectangle(row['nativeWindow']), rectangle(row['visual'])), 'Native text outside viewport'
+        if 'nativeNamedBounds' in row:
+            assert row['touchContained'] is True, 'Unsafe native touch geometry'
+            bounds = rectangle(row['nativeNamedBounds'])
+            assert bounds[2] - bounds[0] + .5 >= 63 and bounds[3] - bounds[1] + .5 >= 63, 'Native target smaller than calibrated 48dp'
+            assert contains(row['viewportEdges'], bounds) and contains(rectangle(row['nativeWindow']), bounds), 'Unsafe native touch geometry'
+            assert row['routing'] == 'OS input tap at current semantic center inside independently named native target'
+        if 'fullTextPaint' in row:
+            assert row['fullTextPaint'] is True, 'Incomplete text paint'
+            assert all(row[key] == float(font) for key in ['actualContextFontScale', 'actualActivityFontScale', 'actualPaintFontScale']), 'Wrong native paint font'
+            assert row['lineCount'] > 0 and len(row['lines']) == row['lineCount'] and all(line['ellipsized'] is False for line in row['lines']), 'Incomplete paint line evidence'
+        if 'editablePaintFontScale' in row:
+            assert row['editablePaintFontScale'] == float(font), 'Wrong editable paint font'
+        if 'writeSettlement' in row:
+            assert row['joinedViewModelChildren'] is False and row['writeSettlement'] == 'Main queue idle callback observed model.busy false before ownership discovery, cleanup, restoration, guard or close', 'Unknown write settlement proof'
+    assert order == MODES, 'Incomplete native mode sequence'
+    assert len([row for row in rows if row.get('stage') == 'finally-before-any-cleanup' and 'writeSettlement' in row]) == 1
+    expected_json = {'before.json', 'preimage.json', 'guard.json', 'final-result.json', 'observations.json'}
+    expected_png, seen, goal_ids, goal_names = set(), set(), [], set()
+    bank_id = next(row['id'] for row in original['accounts'] if row['name'] == 'Compact bank')
+    for mode in MODES:
+        guard_name = mode + '-guard-before-close.json';expected_json.add(guard_name)
+        assert data[guard_name] == {'rawRowsUnchanged': True, 'after': original}, 'Per-mode original wallet differs'
+        paint = {row['case'][len(mode) + 1:]: row for row in rows if row.get('case', '').startswith(mode + '-') and 'fullTextPaint' in row}
+        assert len(paint) == len([row for row in rows if row.get('case', '').startswith(mode + '-') and 'fullTextPaint' in row]), 'Duplicate paint observation'
+        assert {name: row['text'] for name, row in paint.items()} == paint_contract(selected, mode), 'Incomplete or stale paint contract'
+        expected_png.update(mode + '-' + name + '.png' for name in paint)
+        taps = [row['name'] for row in rows if row.get('case') == mode and 'nativeNamedBounds' in row]
+        assert taps == tap_contract(selected, mode), 'Incomplete native tap journey'
+        if selected == GOAL:
+            owned, goal_id, name = verify_owned(data, mode, bank_id, original, seen)
+            assert name not in goal_names, 'Goal ownership name reused across modes'
+            goal_names.add(name)
+            expected_json |= owned;goal_ids.append(goal_id)
+            life = [row for row in rows if row.get('case') == mode and 'lifecycleScope' in row]
+            assert life == [{'case': mode, 'lifecycleScope': 'Activity close/relaunch in the same process. True process-cold readback requires a separate coordinated read-only producer after this mutating producer ends.'}], 'Unknown Activity relaunch scope'
+            fields = [(localized(mode, 'Name', 'الاسم'), name), (localized(mode, 'Target · EGP', 'الهدف · EGP'), '50'), (localized(mode, 'Allocated savings · EGP', 'مدخرات مخصصة · EGP'), '12.5'), (localized(mode, 'Target · EGP', 'الهدف · EGP'), '60'), (localized(mode, 'Target · EGP', 'الهدف · EGP'), '50'), (localized(mode, 'Allocated savings · EGP', 'مدخرات مخصصة · EGP'), '50')]
+        else:
+            history = [row for row in rows if row.get('case') == mode and 'historyDay' in row]
+            assert history == [{'case': mode, 'historyDay': '2026-10-28', 'nativeClosingMinor': 8750, 'nativeCurrency': 'EGP', 'missingCurrency': 'EUR', 'completeForeignPoint': False, 'financialMutation': False}], 'History currency or missing-rate contract differs'
+            expected_png |= {mode + '-history-current-before-controls.png', mode + '-history-native-controls.png'}
+            fields = [(localized(mode, 'From · YYYY-MM-DD', 'من · سنة-شهر-يوم'), '2026-10-28'), (localized(mode, 'Through · YYYY-MM-DD', 'حتى · سنة-شهر-يوم'), '2026-10-28')]
+        assert [(row['field'], row['value']) for row in rows if row.get('case') == mode and 'field' in row] == fields, 'Incomplete actual editor preparation'
+        assert [row['editableValue'] for row in rows if row.get('case') == mode and 'editableValue' in row] == [value for _, value in fields], 'Actual editable readback differs'
+    assert set(data) == expected_json, 'Unexpected or missing original evidence record'
+    assert pngs == expected_png, 'Missing or foreign native original image'
+    return {'label': label, 'selected': selected, 'fontScale': float(font), 'modes': 4, 'nativePassed': True,
+            'originalWalletRestored': True, 'nativePaintAndTapsVerified': True, 'ownedGoalIds': goal_ids,
+            'ownedDocumentIds': sorted(seen), 'activityRelaunchOnly': selected == GOAL, 'processColdVerified': False, 'readerAcceptance': False}
+
+
+def verify_exports(label, font):
+    folder = EV / label
+    manifest = json.loads((folder / 'manifest.json').read_text(encoding='utf-8'))
+    files = {path.name: path for path in folder.iterdir() if path.is_file() and path.name != 'manifest.json'}
+    assert not any(path.is_dir() for path in folder.iterdir()), 'Unexpected nested native evidence'
+    assert len(files) == len(manifest) == len({row['path'] for row in manifest})
+    assert {(ROOT / row['path']).resolve() for row in manifest} == {path.resolve() for path in files.values()}
+    data, pngs = {}, set()
+    for row in manifest:
+        path = (ROOT / row['path']).resolve();assert path.parent == folder.resolve()
+        raw = path.read_bytes();assert digest(raw) == row['sha256'] and len(raw) == row['bytes']
+        if path.suffix == '.png':
+            assert raw.startswith(b'\x89PNG\r\n\x1a\n')
+            with q.Image.open(io.BytesIO(raw)) as image:
+                assert image.format == 'PNG' and image.size == (540, 1200);image.verify()
+            pngs.add(path.name)
+        else:
+            assert path.suffix == '.json';data[path.name] = json.loads(raw)
+    record = json.loads((EV / (label + '.json')).read_text(encoding='utf-8'))
+    f.require_clean_native_log((EV / (label + '.log')).read_text(encoding='utf-8'))
+    return verify_records(label, font, data, pngs, record)
+
+
+def main(pin_sha):
+    global PIN_SHA, PINS
+    assert re.fullmatch('[0-9a-f]{64}', pin_sha)
+    PIN_SHA = pin_sha;configure()
+    assert digest(b.REFERENCE.read_bytes()) == b.REFERENCE_SHA
+    assert digest(b.IDLE_ORIGINAL.read_bytes()) == b.IDLE_SHA and b.activity_state(b.IDLE_ORIGINAL.read_bytes())['inactive']
+    PINS = validate_pins();b.PINS = PINS
+    require_prior_cleanup()
+    for name in namespaces(): assert not (EV / name).exists(), ('Refuse reused evidence namespace', name)
+    b.require_inactive(META + '-admission-idle');bindings(PINS);before = q.snapshot()
+    assert before['wm'] == {'size': 'Physical size: 540x1200', 'density': 'Physical density: 210', 'user-rotation': 'free', 'fixed-to-user-rotation': 'default'}
+    assert before['system']['font_scale'] == {'exists': True, 'value': '1.0'}
+    for key, values in [('enabled_accessibility_services', (None, '', 'null')), ('accessibility_enabled', (None, '0')), ('touch_exploration_enabled', (None, '0'))]: assert before['secure'][key]['value'] in values
+    b.require_inactive(META + '-remote-idle')
+    for label in GOALS: q.adb('shell', 'run-as', 'com.saldovault.app', 'test', '!', '-e', REMOTE + '/' + label)
+    for label in WALLETS: q.adb('shell', 'run-as', 'com.saldovault.app', 'test', '!', '-e', 'files/qa-f02-' + label + '-wallet.json')
+    q.store(META + '-environment-before.json', before)
+    reference = json.loads(b.REFERENCE.read_text(encoding='utf-8'))
+    original, primary, results, cleanup, seen = None, None, [], [], set()
+    try:
+        original = q.wallet(WALLETS[0]);assert original == reference
+        for index, label in enumerate(GOALS):
+            if index in (0, 2): b.change_font(label, FONTS[label], before, 'normal' if index == 0 else 'large')
+            run(label, [GOALS[label]], REMOTE)
+            result = verify_exports(label, FONTS[label])
+            assert not seen.intersection(result['ownedDocumentIds']), 'Owned document identity reused across actual journeys'
+            seen.update(result['ownedDocumentIds']);results.append(result)
+            assert q.wallet(POST_WALLETS[label]) == original
+    except BaseException as error:
+        primary = error
+    finally:
+        restoration = b.restore(before, original, reference, primary)
+        cleanup = restoration['cleanupErrors']
+        restoration['furtherJourneyCallsStopped'] = primary is not None
+        restoration['walletReadbackBlockedBySettlementOrCleanup'] = restoration['walletExactlyRestored'] is None
+        try: q.store(META + '-environment-restored.json', restoration)
+        except BaseException as error: cleanup.append({'action': 'restoration receipt', 'failure': repr(error)})
+    if primary is not None:
+        for error in cleanup: primary.add_note(str(error))
+        raise primary
+    assert not cleanup and len(results) == 4, cleanup
+    q.store(META + '-actual-packet.json', {'results': results, 'nativeAllPassed': True, 'restorationVerified': True,
+        'sixIndependentWalletReadbacks': True, 'sourcePinsFile': PINFILE.name, 'sourcePinsSha256': PIN_SHA,
+        'productionApkSha256': PRODUCTION_SHA, 'controllerSha256': digest(Path(__file__).read_bytes()),
+        'processColdVerified': False, 'actualReaderAcceptance': False, 'copiedHugeNegativeHistoryQualified': False})
+
+
+def selftest():
+    from contextlib import ExitStack, redirect_stdout
+    from copy import deepcopy
+    from tempfile import TemporaryDirectory
+    from unittest.mock import Mock, patch
+
+    def rejects(action, reason):
+        try: action()
+        except (AssertionError, ValueError) as error:
+            assert reason in str(error), (reason, repr(error))
+        else: raise AssertionError('Negative control admitted: ' + reason)
+
+    original = json.loads((EV / 'f18-base-normal01/before.json').read_text(encoding='utf-8'))
+    b.verify_raw(original);configure()
+    assert all(re.fullmatch('[a-z0-9-]{1,24}', label) for label in b.LABELS)
+    assert len(set(POST_WALLETS.values()) | {WALLETS[0], WALLETS[4]}) == 6
+    bank = next(row['id'] for row in original['accounts'] if row['name'] == 'Compact bank')
+    appearance = {row['id']: row for row in original['documents']}
+    def fixture(label):
+        selected, font = GOALS[label], float(FONTS[label])
+        data = {'before.json': original, 'guard.json': {'rawRowsUnchanged': True, 'after': original, 'checkedBeforeActivityClose': True},
+                'final-result.json': {'passed': True, 'failureIncludingSuppressed': None, 'activityClosed': True, 'writeSettlementRefused': False, 'restorationVerified': True},
+                'preimage.json': {'evaluationLabel': label, 'journey': 'actual-owned-goal-activity-relaunch' if selected == GOAL else 'actual-read-only-history', 'expectedFontScale': font, 'rawWallet': original, 'originalGoalsAbsent': True, 'financialMutation': False, 'readerAcceptance': False,
+                                 'appearance': [{'key': key, 'absent': 'setting:' + key not in appearance, 'row': appearance.get('setting:' + key)} for key in ['language', 'theme']]}}
+        rows, pngs = [], set()
+        box = {'complete': True, 'activityFocused': True, 'dialog': False, 'touchClearOfIme': True, 'ime': [], 'viewportEdges': [0, 0, 540, 1200], 'visual': '[10,10][100,100]', 'nativeWindow': '[0,0][540,1200]', 'touchContained': True}
+        for mode_index, mode in enumerate(MODES):
+            data[mode + '-guard-before-close.json'] = {'rawRowsUnchanged': True, 'after': original}
+            rows.extend(dict(box, case=mode, name=name, nativeNamedBounds='[10,10][100,100]', routing='OS input tap at current semantic center inside independently named native target') for name in tap_contract(selected, mode))
+            for name, text in paint_contract(selected, mode).items():
+                rows.append(dict(box, case=mode + '-' + name, text=text, fullTextPaint=True, actualContextFontScale=font, actualActivityFontScale=font, actualPaintFontScale=font, lineCount=1, lines=[{'ellipsized': False}]))
+                pngs.add(mode + '-' + name + '.png')
+            if selected == GOAL:
+                name = 'F18QA-' + str(uuid.uuid4());goal_id = str(uuid.uuid4());revision_ids = ['planRevision:' + goal_id + ':' + str(uuid.uuid4()) for _ in range(2)]
+                data[mode + '-save-intent.json'] = {'goalName': name, 'originalNameAbsent': True, 'originalGoalIdAbsent': True, 'expectedTargetMinor': 5000, 'expectedAllocatedMinor': 1250, 'accountId': bank, 'currency': 'EGP'}
+                for index, stage in enumerate(['immediately-after-save', 'after-valid-edit', 'after-archive', 'after-restore', 'cleanup-discovery']):
+                    payload = {'name': name, 'target': 5000, 'allocated': 1250 if index == 0 else 5000, 'currency': 'EGP', 'account': bank, 'archived': index == 2}
+                    revisions = [{'id': revision_id, 'kind': 'planRevision', 'payload': json.dumps(dict(payload, allocated=5000, archived=revision_index == 1)), 'updatedAt': 1} for revision_index, revision_id in enumerate(revision_ids[:0 if index < 2 else 1 if index == 2 else 2])]
+                    data[mode + '-owned-' + str(mode_index * 5 + index) + '-' + stage + '.json'] = {'goalName': name, 'originalGoalNameAbsent': True, 'goal': {'id': goal_id, 'kind': 'goals', 'payload': json.dumps(payload), 'updatedAt': 1}, 'revisions': revisions}
+                data[mode + '-cleanup.json'] = {'removedGoalId': goal_id, 'removedExactRevisionIds': revision_ids, 'originalGoalAbsent': True}
+                rows.append({'case': mode, 'lifecycleScope': 'Activity close/relaunch in the same process. True process-cold readback requires a separate coordinated read-only producer after this mutating producer ends.'})
+                fields = [(localized(mode, 'Name', 'الاسم'), name), (localized(mode, 'Target · EGP', 'الهدف · EGP'), '50'), (localized(mode, 'Allocated savings · EGP', 'مدخرات مخصصة · EGP'), '12.5'), (localized(mode, 'Target · EGP', 'الهدف · EGP'), '60'), (localized(mode, 'Target · EGP', 'الهدف · EGP'), '50'), (localized(mode, 'Allocated savings · EGP', 'مدخرات مخصصة · EGP'), '50')]
+            else:
+                rows.append({'case': mode, 'historyDay': '2026-10-28', 'nativeClosingMinor': 8750, 'nativeCurrency': 'EGP', 'missingCurrency': 'EUR', 'completeForeignPoint': False, 'financialMutation': False})
+                pngs |= {mode + '-history-current-before-controls.png', mode + '-history-native-controls.png'}
+                fields = [(localized(mode, 'From · YYYY-MM-DD', 'من · سنة-شهر-يوم'), '2026-10-28'), (localized(mode, 'Through · YYYY-MM-DD', 'حتى · سنة-شهر-يوم'), '2026-10-28')]
+            for field, value in fields:
+                rows.append({'case': mode, 'field': field, 'value': value})
+                rows.append(dict(box, case=mode, editableValue=value, editablePaintFontScale=font))
+        rows.append({'case': 'ar-light', 'stage': 'finally-before-any-cleanup', 'writeSettlement': 'Main queue idle callback observed model.busy false before ownership discovery, cleanup, restoration, guard or close', 'joinedViewModelChildren': False})
+        data['observations.json'] = {'journey': data['preimage.json']['journey'], 'expectedFontScale': font, 'modes': 4, 'observations': rows}
+        record = {'expected': 1, 'completed_cases': 1, 'passed': 1, 'failed': 0, 'skipped': 0, 'runner_completed': True, 'all_passed': True, 'cases': [{'test': q.package + selected, 'status_code': 0, 'passed': True}]}
+        return data, pngs, record
+
+    with patch.object(q, 'adb', side_effect=AssertionError('Selftest must never use ADB')) as adb:
+        for label in GOALS:
+            data, pngs, record = fixture(label)
+            assert verify_records(label, FONTS[label], data, pngs, record)['modes'] == 4
+        label = 'f18-goal-normal01';data, pngs, record = fixture(label)
+        for change, reason in [('font', 'Wrong native font'), ('stale', 'Stale actual journey result'), ('incomplete', 'Incomplete native method result'), ('refusal', 'Settlement refused'), ('nonrestored', 'Original wallet restoration unverified'), ('rows-changed', 'Original wallet restoration unverified'), ('ownership', 'Unknown goal or revision ownership'), ('paint', 'Incomplete text paint'), ('geometry', 'Unsafe native touch geometry')]:
+            bad, summary = deepcopy(data), deepcopy(record)
+            if change == 'font': bad['preimage.json']['expectedFontScale'] = 2.0
+            if change == 'stale': bad['preimage.json']['evaluationLabel'] = 'foreign'
+            if change == 'incomplete': summary['completed_cases'] = 0
+            if change == 'refusal': bad['final-result.json']['writeSettlementRefused'] = True
+            if change == 'nonrestored': bad['final-result.json']['restorationVerified'] = False
+            if change == 'rows-changed': bad['guard.json']['after'] = dict(original, unexpected=True)
+            if change == 'ownership': bad['en-dark-owned-0-immediately-after-save.json']['goal']['id'] = original['documents'][0]['id']
+            if change == 'paint': next(row for row in bad['observations.json']['observations'] if 'fullTextPaint' in row)['fullTextPaint'] = False
+            if change == 'geometry': next(row for row in bad['observations.json']['observations'] if 'nativeNamedBounds' in row)['nativeNamedBounds'] = '[500,500][600,600]'
+            rejects(lambda: verify_records(label, '1.0', bad, pngs, summary), reason)
+        for cause in ['Suppressed: java.lang.RuntimeException: ActivityScenario.close failed', 'Caused by: java.lang.IllegalStateException: cleanup failed', 'Suppressed: java.util.concurrent.TimeoutException: cleanup timed out']:
+            rejects(lambda: f.require_clean_native_log('OK (1 test)\n' + cause), 'Unexpected native failure or cleanup cause')
+        f.require_clean_native_log('OK (1 test)\nINSTRUMENTATION_CODE: -1\n')
+        for change, reason in [('missing', 'Missing cleanup result'), ('refusal', 'Settlement refused'), ('open', 'Activity closure unverified')]:
+            bad = deepcopy(data)
+            if change == 'missing': del bad['final-result.json']
+            if change == 'refusal': bad['settlement-refused-0.json'] = {'cleanupMutationsAllowed': False}
+            if change == 'open': bad['final-result.json']['activityClosed'] = False
+            rejects(lambda: require_safe_cleanup(bad), reason)
+        failed = deepcopy(data);failed['final-result.json'].update(passed=False, failureIncludingSuppressed='java.lang.AssertionError: retained primary')
+        require_safe_cleanup(failed)
+        with TemporaryDirectory() as temp, ExitStack() as patches:
+            patches.enter_context(patch(__name__ + '.EV', Path(temp)))
+            for item in (f, b, q): patches.enter_context(patch.object(item, 'EV' if item is not q else 'ev', EV))
+            (EV / 'f18-goal-normal99.log').write_text('Incomplete native run', encoding='utf-8')
+            dispatch = patches.enter_context(patch.object(f, 'bounded_run'))
+            rejects(lambda: run(WALLETS[4], [b.WALLET]), 'Missing cleanup result')
+            dispatch.assert_not_called()
+        with patch(__name__ + '.PRODUCER_FAILED', True), patch.object(f, 'bounded_run') as dispatch:
+            rejects(lambda: run('f18-hist-normal01', [HISTORY], REMOTE), 'Previous native primary failed')
+            dispatch.assert_not_called()
+        adb.assert_not_called()
+    optimized = subprocess.run([sys.executable, '-O', '-B', __file__, '--self-test'], capture_output=True, timeout=20)
+    assert optimized.returncode != 0 and b'QA assertions require normal Python' in optimized.stderr and not optimized.stdout
+    print(json.dumps({'selftest': 'pass', 'adbInvocations': 0, 'correctFourModeRecords': 4, 'recordNegativeControls': 9,
+        'sharedLateCleanupNegatives': 3, 'cleanupAdmissionNegatives': 3, 'safeRetainedPrimaryReadback': True,
+        'missingPriorCleanupBlocksWalletDispatch': True, 'primaryStopsRemainingJourneyDispatch': True,
+        'sixWalletLabels': True, 'optimizedRefusal': True, 'inheritedControllersNotReexecuted': True}))
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['--self-test']:
+        selftest()
+    else:
+        assert len(sys.argv) == 3 and sys.argv[1] == 'actual', 'Use actual PINFILE_SHA256 or --self-test'
+        main(sys.argv[2])

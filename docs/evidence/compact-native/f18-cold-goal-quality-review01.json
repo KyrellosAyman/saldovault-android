@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "ticket": "UX-F18",
+  "createdUtc": "2026-10-29T13:00:27.669006+00:00",
+  "phase": "independent_cold_goal_source_quality_review01",
+  "verdict": "PASS_SOURCE_QUALITY_ONLY",
+  "source": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase02.kt",
+    "sha256": "0696ebc121034417c7478127fb226fc46926c1ce489ec7c31d8488458910788f",
+    "bytes": 25654,
+    "lines": 222,
+    "className": "F18ColdGoalPhase01"
+  },
+  "scope": "Fresh actual-source quality review of both separate methods and their real repository, schema, oracle, runner and startup dependencies. No adoption, Kotlin compilation, Android execution, native branch or durability qualification.",
+  "skills": [
+    "ponytail full",
+    "code-review-excellence",
+    "coding-workflow",
+    "verification-before-completion"
+  ],
+  "findings": [],
+  "blockingFindings": [],
+  "sourcePins": {
+    "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase02.kt": "0696ebc121034417c7478127fb226fc46926c1ce489ec7c31d8488458910788f",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\AGENTS.md": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\integration\\SavingsPlans.kt": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultDatabase.kt": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\StateFingerprint.kt": "0a0e105a5016e257af006099f410321e04eec2aae93126caf2302082f9eb2520",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultRepository.kt": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\VaultApp.kt": "bf45a3f5966ba98d13078c58ede0c03f970cfd74bc544cb9683be7a0d0acdda5",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\VaultTestRunner.kt": "7233952b86f7b4d0ade4e82185ba2e3d6d9b46e5f6cc2bd71e768b8d0eef442f",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\schemas\\com.saldovault.app.data.VaultDatabase\\1.json": "04394ac2b40146ea78db5ff0aef8b16966ec15c44808650b8fb9c9a1f7dc2731",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f03-read-wallet-post10-wallet.json": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-actual-journey-producer02.kt.txt": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-cold-goal-preparation01.json": "bbce8385142ee9d66cb3bb23d3cf77cbdeb958dd2c59b2e553cb0ae1c325e3e8",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-cold-goal-preparation02.json": "5cd159417aec9dce79cc372109977300047f1ff0a8eccf45c988fa0d2b9b4b21",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-cold-goal-spec-review02.json": "68af57821bd60c0c09dccde2360cff2829f6ec8ec02d0a319b9956037296017d",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\superpowers\\plans\\2026-10-29-ux-f18-goals-history.md": "9f88f3d879c3da2b8b9cf61178972b157693dce0aa5eee1251037eebc21352cb",
+    "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase01.kt": "a19ee23460ff2229042afd13b34923bd8b5f64d367dd9293122e39db422b1203"
+  },
+  "reviewEvidence": [
+    {
+      "lines": "65-85,139-167",
+      "area": "Durability and transaction order",
+      "assessment": "Fresh root/stage directories use exclusive mkdir and parent/self fsync. Each evidence write uses createNewFile, UTF8 bytes, fd.sync, exact byte readback and containing-directory fsync with supported O_RDONLY. Stage1 full original/UUID-absence/intent preimage is durable before the single SavingsPlans.goal call. Exact returned goal row including updatedAt is checkpointed inside the outer transaction before commit. Handoff afterRaw and actual PID are written only after the outer transaction returns and current full state/owned equality are rechecked. Crash behavior and actual Android file/directory fsync remain unexecuted."
+    },
+    {
+      "lines": "87-109",
+      "area": "Raw SQL and reference mapping",
+      "assessment": "SELECT * ORDER BY id retains all current accounts/entries/postings columns, including posting primary IDs omitted by the domain fingerprint. Financial cells intentionally use the retained oracle string-or-JSON-null representation; this is logical SQL value equality, not SQLite storage-class or database-file byte identity. Fresh schema comparison confirms all column names/orders; exact embedded/reference bytes, SHA256, 34/2/4/14 counts, four distinct posting IDs and8750 bank minor units pass read-only assertions. Documents preserve typed Long timestamps and exact payload strings through DocumentRow/JSON mapping. No reference rebase or normalization was performed."
+    },
+    {
+      "lines": "111-136,187-208",
+      "area": "Cleanup authorization and reopened proof",
+      "assessment": "Stage2 requires exact host-supplied SHA256 of handoff bytes, label/schema/success-intent flags and a positive Stage1 PID different from actual current Process.myPid. OriginalRaw must equal immutable oracle; original UUID absence, full saved after-state, exact owned row/payload/timestamp and8750 balance must pass before cleanupAllowed. Fresh restore transaction rechecks original/unrelated financial and document state and actual complete owned equality, then deletes only owned.id and requires full original equality/admission before commit. An absent owned row is accepted only when the complete wallet is already original. No untrusted/missing/partial handoff grants deletion."
+    },
+    {
+      "lines": "139-179",
+      "area": "Stage1 exception custody",
+      "assessment": "Environment/startup/root/stage-folder failures before try have no candidate wallet writes and may leave only consumed directories. Before-save failures cannot authorize cleanup from original alone. Service/goal/owned-checkpoint failures unwind the outer transaction; known ownership allows guarded absent-row restoration only if full original state agrees. Post-commit and handoff write/readback/fsync failures retain primary failure, attempt full current-wallet evidence and strictly guarded cleanup. A complete handoff file after a failed write is still failed Stage1. Successful handoff deliberately retains one goal and originalWalletRestored=false. Result-write failure after successful handoff throws and leaves goal/handoff for separately admitted recovery; handoff alone cannot be promoted."
+    },
+    {
+      "lines": "181-220",
+      "area": "Stage2 exception and result custody",
+      "assessment": "Argument/digest/schema/PID/original/after/reopened validation failures retain cleanupAllowed=false and cannot delete. Once full current and owned checks pass, reopened-checkpoint failure keeps primary failure while permitting fresh guarded cleanup; nativeChecksPassed remains false. Cleanup failure is both separately recorded and primary or suppressed without erasing the earlier failure. Result-write failure throws, even after successful restoration. Process death bypasses catch and can leave checkpoints/owned state or an already restored wallet without a result; no success follows from missing results."
+    },
+    {
+      "lines": "71-85,141-142,176,183-193",
+      "area": "Separate invocation and directory lifecycle",
+      "assessment": "Same validated evaluationLabel selects the existing private root across invocations. Stage1 requires a fresh root; Stage2 requires that root and creates exclusive stage2, so missing arguments, refused digest or partial execution can consume a stage directory. This is a deliberate fail-closed single-use lifecycle, not a retry API. Invoke each named method separately, never the whole class or reuse/delete consumed directories to force admission. Host must require complete successful Stage1 runner/result, prove instrumentation inactivity and verified process custody, pin exact exported handoff, restart into different actual PID, and avoid the original-wallet reader while the owned goal remains."
+    },
+    {
+      "lines": "26-33,51-63,162-176,206-218",
+      "area": "Scope and misleading claims",
+      "assessment": "KDoc now accurately discloses existing VaultTestRunner setup-preference commit and normal VaultApp seed/staging/voice/backup/jobs startup. startupSettled joins only an existing child snapshot, not WorkManager or universal activity. Native different-PID fields explicitly retain hostProcessProofStillRequired; handoff says repository persistence only, no GUI Save/edit/archive claim. Candidate calls no seed/jobs/settings APIs and introduces no framework/dependency. Current b921 journey source is an intentional unrelated successor; historical1152 template is preserved and freshly hash-verified, not treated as a cold-source mismatch."
+    }
+  ],
+  "hostRequirements": [
+    "Separate explicitly admitted source adoption/build and source-to-APK binding; current class name remains F18ColdGoalPhase01.",
+    "Bound each single-method invocation and prove complete result plus native instrumentation inactivity before any owned process stop/restart.",
+    "Independently verify successful Stage1 exported handoff content/bytes and actual PID identity; pass exact lowercase handoffSha256 to Stage2.",
+    "Never use an original-wallet reader between stages or infer cold success/recovery authority from a partial/missing result.",
+    "Retain consumed directories and failure/checkpoint artifacts; separately admit interrupted-state verification or exact-owned recovery.",
+    "After Stage2 require complete successful runner/result, independent original raw-wallet verification, and separate captured OS/setup-preference equality."
+  ],
+  "qualification": {
+    "freshReadOnlyOracleAndPinAssertionsPassed": true,
+    "sourceMutationCountsUsedAsRuntimeEvidence": false,
+    "compilationVerified": false,
+    "nativeExecutionVerified": false,
+    "nativeExceptionBranchesVerified": false,
+    "directoryFsyncRuntimeVerified": false,
+    "hostInactivityAndProcessCustodyVerified": false,
+    "finalOriginalWalletRestorationVerified": false,
+    "osAndSetupPreferenceEqualityVerified": false,
+    "wholeColdAcceptance": false,
+    "uiAcceptance": false,
+    "releaseAcceptance": false
+  },
+  "reviewerActions": {
+    "onlyNewReceiptWritten": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-cold-goal-quality-review01.json",
+    "sourceEdits": 0,
+    "adbOrDeviceActions": 0,
+    "builds": 0,
+    "gitActions": 0,
+    "appOrCoreWrites": 0,
+    "htmlEdits": 0,
+    "productTestsExecuted": 0
+  },
+  "receiptWriteContract": "Exclusive binary creation; flush and fsync; exact full-byte readback and JSON parse performed by the writer. This verifies this local receipt only, not Android filesystem durability."
+}

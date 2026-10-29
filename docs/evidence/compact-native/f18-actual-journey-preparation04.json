@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-29",
+  "status": "source-candidate-only-not-adopted",
+  "candidate": "D:/_Personal_Apps/SaldoVault/artifacts/F18ActualJourneyPhase04.kt",
+  "candidateSha256": "b921b81b164063b71f117c9e44da79d288c86fee8bbd11949acc43dad8c1c946",
+  "immutablePredecessor": {
+    "candidateSha256": "943e9611fd13ef320c74959e1d92d456e5a11cb5333335ceaecd3170872aeace",
+    "receiptSha256": "2d83719f562584b7ced2ed04f1a1e3d1914903e61f6b67cb7e7f729e97d9fe23",
+    "preserved": true
+  },
+  "change": "Replace only the redundant diagnostic-pre-observation IME hide with the original tap-entry empty-IME check. First Save sample still precedes stable-frame acquisition; no new idle/hide barrier added.",
+  "exactUnifiedDiff": "--- F18ActualJourneyPhase03.kt\n+++ F18ActualJourneyPhase04.kt\n@@ -336,7 +336,7 @@\n         val beforeForm=runBlocking { rawWallet() };val unpostedName=\"F18Diag-${UUID.randomUUID()}\"\n         write(\"$mode-non-posting-intent\",JSONObject().put(\"name\",unpostedName).put(\"targetMinor\",5000).put(\"allocatedMinor\",1250).put(\"saveActivationAllowed\",false).put(\"goalMetadataMutationAllowed\",false))\n         tap(button(\"New savings goal\",\"هدف ادخار جديد\"),label(\"New savings goal\",\"هدف ادخار جديد\"))\n-        replace(\"Name\",\"الاسم\",unpostedName);replace(\"Target · EGP\",\"الهدف · EGP\",\"50\");replace(\"Allocated savings · EGP\",\"مدخرات مخصصة · EGP\",\"12.5\");hideIme(\"diagnostic-pre-observation\")\n+        replace(\"Name\",\"الاسم\",unpostedName);replace(\"Target · EGP\",\"الهدف · EGP\",\"50\");replace(\"Allocated savings · EGP\",\"مدخرات مخصصة · EGP\",\"12.5\");check(imeWindows().isEmpty())\n         val save=button(\"Save\",\"حفظ\",true);save.assertIsEnabled();val started=SystemClock.elapsedRealtime();val samples=JSONArray()\n         fun sample(stage:String) {\n             val observedAt=SystemClock.elapsedRealtime();val box=geometry(save);val roots=JSONArray()\n",
+  "checks": {
+    "exactSingleReplacementReadback": "passed",
+    "allOtherSourceBytesExact": "passed",
+    "singleRemovedAndAddedSourceLine": "passed",
+    "candidate03AndReceiptHashesUnchanged": "passed"
+  },
+  "notRun": [
+    "Kotlin compilation",
+    "build",
+    "ADB/native diagnostic"
+  ],
+  "nativeCause": "Unproven",
+  "scope": "External candidate04 and this receipt only; no app/core, Git or HTML changes."
+}

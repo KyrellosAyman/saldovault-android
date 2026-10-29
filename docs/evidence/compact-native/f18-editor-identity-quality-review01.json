@@ -1,0 +1,124 @@
+{
+  "at": "2026-10-29T16:56:19.154326+00:00",
+  "role": "Independent QUALITY source review after SPEC approval",
+  "verdict": "APPROVE_SOURCE_ONLY_NATIVE_QUALIFICATION_PENDING",
+  "scope": "External UiF18EditorIdentity01.kt only. No app source adoption, build, device access, Git mutation, HTML or reader-oracle change.",
+  "pins": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Ui.kt",
+      "sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+      "bytes": 58049
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\UiF18EditorIdentity01.kt",
+      "sha256": "a3d054ef32b4d84af949d2943ef1b2661d0c9754341458ee72c72889f4af2f4d",
+      "bytes": 58199
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-editor-identity-candidate01.kt.txt",
+      "sha256": "a3d054ef32b4d84af949d2943ef1b2661d0c9754341458ee72c72889f4af2f4d",
+      "bytes": 58199
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-editor-identity-preparation01.json",
+      "sha256": "d52dc3995538705ff16fc4ff6521a448f94fc6d43534a09fcbac8cb00d9e0b61",
+      "bytes": 9161
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-editor-identity-spec-review01.json",
+      "sha256": "de95054368e10eb3286625c1c078be956716782ae6acb0cabb29ae3aff1da5de",
+      "bytes": 4516
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-reader-failure-review04.json",
+      "sha256": "71d3d8eaf7503d9367db3823543ec7982a3c05808b5c9e4a5f8342e4691e9885",
+      "bytes": 26688
+    }
+  ],
+  "findings": [],
+  "checks": {
+    "all_six_expected_hashes_freshly_verified": true,
+    "external_candidate_and_mirror_byte_identical": true,
+    "one_exact_hunk": {
+      "original_line": 151,
+      "removed_lines": 1,
+      "added_lines": 3,
+      "byte_inverse": true,
+      "unchanged_prefix_sha256": "61431adb52b787085429547daaa2f454d10373fb0f2e49db838548a07c900f4f",
+      "unchanged_suffix_sha256": "b6ad94bf69271b817f6946a68208f43a3ebd3d6db27ce946dff640085b329032",
+      "CRLF_preserved": true
+    },
+    "existing_hunk_reuse": {
+      "revision": "839fdf2051cc4ae9490b6ba6ebb219d148be97f0",
+      "reference_file_sha256": "3b2af445718425a88b6dc3f27bc2a866a1eb9c3194935c73ced1804dfa9c75ee",
+      "exact_hunk_match_after_only_reference_line_ending_normalization": true
+    },
+    "independent_predicate_verification": {
+      "method": "Reviewed actual original/candidate expressions, independently evaluated explicit conditional branches against the candidate Boolean form over the complete preparation input product. This is pure predicate evidence, not Kotlin compiler or runtime evidence.",
+      "cases": 540,
+      "true_cases": 42,
+      "false_cases": 498,
+      "predicate_mutants_detected": 6,
+      "scope_mutants_refused": 4,
+      "boundaries": [
+        479,
+        480,
+        481
+      ],
+      "ime_values": [
+        -1,
+        0,
+        1,
+        300
+      ]
+    },
+    "callers_and_consumers_reviewed": [
+      "MainActivity.kt:141 VaultUi entry",
+      "Ui.kt:113-151 loaded state, theme, root state and read position",
+      "Ui.kt:154,159,161 shortIme top bar, bottom bar and vertical padding",
+      "Ui.kt:164-175 SaveableStateProvider and PlansPage callbacks",
+      "Ui.kt:188-201 sibling editor overlay and close callbacks",
+      "Editors.kt:236-278 PlansPage retained opener",
+      "Editors.kt:280-282 PlanEditor close coroutine cancellation"
+    ],
+    "all_other_source_bytes_preserved": "Privacy and secure-window behavior, amount redaction, audit, shared integration, ledger, persistence, editor/page structure and validation are outside the hunk and byte-identical.",
+    "additional_callers_tests_fixtures_config_exports_dependencies_required": false,
+    "latest_native_failure_saved_evidence": {
+      "events_sha256": "4b8bab115229dd202d531730f7598747c7bf0aabc2b083eda954e545ef2e6600",
+      "final_result_sha256": "7a85e3510e6b35dfb9312f714a1538621bbdd486acdb699a85d06ffd58d9005d",
+      "both_hashes_freshly_verified": true,
+      "events_dropped": 0,
+      "original_sequence": 72,
+      "returned_sequence": 92,
+      "same_window": 1418,
+      "same_bounds": "37 558 139 621",
+      "original_identity": "android.view.accessibility.AccessibilityNodeInfo@a679",
+      "returned_identity": "android.view.accessibility.AccessibilityNodeInfo@c3c7"
+    },
+    "app_source_unchanged_at_final_read": true
+  },
+  "assessment": {
+    "correctness": "For identical editor, height, route, orientation and IME values the shortIme result remains identical, including the strict height<480 and ime>0 boundaries. LocalConfiguration and IME/density values are now acquired before that predicate even when its editor/geometry guards would have short-circuited.",
+    "minimality": "Reuses the existing F17 hunk, adds two local values and one intent comment, and preserves every surrounding byte. No dependency, state holder, focus workaround, API, policy or fixture change is introduced.",
+    "call_position": "The moved reads have one unconditional source position within the loaded MaterialTheme body with respect to editor, route and geometry. This does not prove all root call positions or compiler groups are stable.",
+    "subscription_and_performance_effect": "Unconditional configuration and IME/density reads apply to every loaded route and open editor. Their read/subscription and invalidation behavior differs from the short-circuit form and may cause additional root recompositions. No new write or persistence path exists in this hunk. Runtime cost and IME/category regressions remain unmeasured.",
+    "mounted_identity": "Scaffold and the existing page provider remain present while PlanEditor is a sibling overlay. The saved F18 trace still fails strict native owner identity. A stable source read position plus prior F17 correlation is a bounded hypothesis, not proof of F18 disposal causation or repair.",
+    "comment": "The why-comment states the intended source-position guarantee without claiming native identity success.",
+    "separate_observer_work": "Role-proxy observer05 and its independent qualification are outside this candidate. No oracle relaxation is approved."
+  },
+  "pending": [
+    "Coordinator-controlled adoption and compilation of these exact candidate bytes",
+    "Fresh strict mounted-native Edit plan identity qualification after Cancel and Back",
+    "Global compact IME and landscape categories regression checks on the adopted build"
+  ],
+  "actions": {
+    "app_source_edits": 0,
+    "adb_device_native_actions": 0,
+    "builds": 0,
+    "git_mutations": 0,
+    "html_actions": 0,
+    "reader_oracle_changes": 0,
+    "quality_report_writes": 1
+  },
+  "not_checked": "No compilation, new native run, installed-device readback, Compose generated-group inspection, speech output or full mode matrix. No runtime repair claim."
+}

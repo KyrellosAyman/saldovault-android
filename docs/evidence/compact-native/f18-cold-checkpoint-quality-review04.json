@@ -1,0 +1,325 @@
+{
+  "schema": 1,
+  "createdUtc": "2026-10-29T14:20:47.502693+00:00",
+  "reviewer": "Independent source QUALITY review",
+  "verdict": "PASS_SOURCE_QUALITY_ONLY",
+  "source": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase04.kt",
+    "sha256": "393b4a3fef028bb0d61a4e56a67e0a4d97a08063739bf96d0fea94538cdb1a69",
+    "bytes": 26643,
+    "lines": 231,
+    "className": "F18ColdGoalPhase01"
+  },
+  "preparation": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-cold-goal-preparation04.json",
+    "sha256": "a02655d4eedce4fe32fd9378cb781d68ce549ca182615047521a11db8990b11e",
+    "bytes": 3418
+  },
+  "specReview": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-cold-checkpoint-spec-review04.json",
+    "sha256": "f1cf30c5a49077a2a373e0c21ff44fec73b29a12cc8e326af635f076f7b0b1ca",
+    "bytes": 12251
+  },
+  "preservedNegativeReview": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-cold-checkpoint-spec-review03.json",
+    "sha256": "6b71b8bc625901c44dfb1654eb38c371d741f1fc494cd027eda5a132e002b080",
+    "bytes": 17947
+  },
+  "acceptedPriorQuality": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-cold-goal-quality-review01.json",
+    "sha256": "d0ced39ea95b3577cac4ea9bd2e73db98c8ad25f98781bde12a77822d6739444",
+    "bytes": 11673
+  },
+  "predecessors": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase03.kt",
+      "sha256": "6a2d4c1a240664e5f7f42d8305c21efc01bef6d4bc836305a1bde8f92305361e",
+      "bytes": 26611
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase02.kt",
+      "sha256": "0696ebc121034417c7478127fb226fc46926c1ce489ec7c31d8488458910788f",
+      "bytes": 25654
+    }
+  ],
+  "scope": {
+    "sourceOnly": true,
+    "reviewed": "Exact checkpoint04 helper, call placement, durable writer, full Stage1/Stage2 ownership/refusal/cleanup/result custody and retained accepted02 dependencies.",
+    "sourceWrites": false,
+    "appOrCoreWrites": false,
+    "adb": false,
+    "builds": false,
+    "git": false,
+    "htmlEdits": false,
+    "adoption": false,
+    "ownedOutput": "docs/evidence/compact-native/f18-cold-checkpoint-quality-review04.json"
+  },
+  "skills": [
+    "ponytail full",
+    "code-review-excellence",
+    "coding-workflow",
+    "verification-before-completion"
+  ],
+  "findings": [],
+  "blockingFindings": [],
+  "exactReconstruction": {
+    "source04IsExactSingleReplacementOf03": true,
+    "forwardAndInverseFullBytesVerified": true,
+    "source04AgainstAccepted02InsertionGroupsZeroBased": [
+      [
+        "insert",
+        85,
+        85,
+        85,
+        93
+      ],
+      [
+        "insert",
+        207,
+        207,
+        215,
+        216
+      ]
+    ],
+    "insertedBytes": 989,
+    "removingOnlyBothInsertionsReconstructsAccepted02Bytes": true,
+    "lineEndingNormalization": false,
+    "helperDefinitionAndSingleCallCount": 2,
+    "originalFinancialOracleOwnershipRefusalCleanupAndWriterBytesUnchanged": true,
+    "fixtureExactlyMatchesRetainedReferenceBytes": true,
+    "fixtureSha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a"
+  },
+  "reviewEvidence": [
+    {
+      "sourceLines": "87-94",
+      "area": "Identity and byte custody",
+      "assessment": "The helper emits numeric schema/PID/UID/HZ/native elapsedRealtimeNanos and the checked handoff digest. File.readBytes flows directly into Android Base64.NO_WRAP for raw boot_id and own stat/status/cmdline, preserving NUL bytes. No shell/text conversion, trimming, parser, dependency, namespace probe or raw uptime fabrication is added. Host validation remains responsible for positive HZ, bounds, canonical encodings and semantic identity coherence."
+    },
+    {
+      "sourceLines": "91-93",
+      "area": "Clock representation and compatibility",
+      "assessment": "The sole denied /proc/uptime read and uptimeBase64 are absent. elapsedRealtimeNanos truthfully carries public native Long nanoseconds since boot including sleep, rather than uptimeMillis or a synthetic raw file. Fresh Android36 jar javap confirms elapsedRealtimeNanos(), sysconf(int), and _SC_CLK_TCK. Project compileSdk36/minSdk28 and official API17 availability fit source compatibility. Accepted pinned SPEC04 supplies BOOTTIME and app-domain source-policy analysis; this review does not turn that analysis or run-as calibration into native runtime permission proof."
+    },
+    {
+      "sourceLines": "81-85,195-216",
+      "area": "Before-finish placement and durability",
+      "assessment": "Stage2 verifies the exact handoff digest/schema/label/success intent, positive different prior PID, immutable full original wallet, original UUID absence, saved after-state and exact owned row before enabling cleanup. process.json follows reopened.json inside the guarded repository transaction, while that exact readback is protected, and precedes restoration and native test return. Existing exclusive create, UTF8 serialization, file fd.sync, complete byte readback and parent-directory fsync are reused without another writer or checkpoint lifecycle."
+    },
+    {
+      "sourceLines": "213-229,133-144",
+      "area": "Failure and cleanup custody",
+      "assessment": "An own-proc, clock, JSON, exclusive-create, write, file-fsync, readback or directory-fsync failure escapes the helper/writer into primary failure; coldReadback alone cannot set nativeChecksPassed. Since cleanupAllowed was established only after exact current/owned validation, the existing fresh transaction may restore only that exact UUID and only after original/unrelated-state checks. A restore failure becomes primary or suppressed without erasing the checkpoint failure. Result-write failure still throws. A partial checkpoint or existing reopened.json cannot authorize host success. Real failure branches and Android durability remain unexecuted."
+    },
+    {
+      "sourceLines": "147-186,189-229",
+      "area": "Preserved lifecycle and financial scope",
+      "assessment": "All Stage1 and Stage2 bytes outside the two checkpoint insertions equal accepted02, including full raw financial/posting-ID/document/timestamp oracle, balance8750, ownership preimage, exclusive single-use stage directories, service-only scope and startup disclosures. No money, schema, preference, appearance or production source change occurs. No post-instrumentation liveness assumption is introduced."
+    }
+  ],
+  "apiEvidence": {
+    "localAndroid36Jar": "C:/Users/User/AppData/Local/Android/Sdk/platforms/android-36/android.jar",
+    "freshJavap": [
+      "public static native long elapsedRealtimeNanos();",
+      "public static long sysconf(int);",
+      "public static final int _SC_CLK_TCK;"
+    ],
+    "officialDocumentation": "https://developer.android.com/reference/android/os/SystemClock#elapsedRealtimeNanos()",
+    "officialDocumentationRead": "Method API17; nanoseconds since boot including sleep.",
+    "compilationVerified": false
+  },
+  "dependencyVerification": {
+    "historicalPins": 16,
+    "matchingHistoricalPins": 15,
+    "pins": [
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase02.kt",
+        "sha256": "0696ebc121034417c7478127fb226fc46926c1ce489ec7c31d8488458910788f",
+        "bytes": 25654,
+        "matchesHistoricalQualityPin": true
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\AGENTS.md",
+        "sha256": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836",
+        "bytes": 1698,
+        "matchesHistoricalQualityPin": true
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\integration\\SavingsPlans.kt",
+        "sha256": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e",
+        "bytes": 4379,
+        "matchesHistoricalQualityPin": true
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultDatabase.kt",
+        "sha256": "62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c",
+        "bytes": 8715,
+        "matchesHistoricalQualityPin": true
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\StateFingerprint.kt",
+        "sha256": "0a0e105a5016e257af006099f410321e04eec2aae93126caf2302082f9eb2520",
+        "bytes": 1267,
+        "matchesHistoricalQualityPin": true
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultRepository.kt",
+        "sha256": "42f3278722a5995bca651223391ec51610317b43d6456b8e0e55d6aafef3a1d7",
+        "bytes": 25750,
+        "matchesHistoricalQualityPin": true
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\VaultApp.kt",
+        "sha256": "bf45a3f5966ba98d13078c58ede0c03f970cfd74bc544cb9683be7a0d0acdda5",
+        "bytes": 2100,
+        "matchesHistoricalQualityPin": true
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\VaultTestRunner.kt",
+        "sha256": "7233952b86f7b4d0ade4e82185ba2e3d6d9b46e5f6cc2bd71e768b8d0eef442f",
+        "bytes": 413,
+        "matchesHistoricalQualityPin": true
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\schemas\\com.saldovault.app.data.VaultDatabase\\1.json",
+        "sha256": "04394ac2b40146ea78db5ff0aef8b16966ec15c44808650b8fb9c9a1f7dc2731",
+        "bytes": 8270,
+        "matchesHistoricalQualityPin": true
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f03-read-wallet-post10-wallet.json",
+        "sha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+        "bytes": 7165,
+        "matchesHistoricalQualityPin": true
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-actual-journey-producer02.kt.txt",
+        "sha256": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+        "bytes": 40684,
+        "matchesHistoricalQualityPin": true
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-cold-goal-preparation01.json",
+        "sha256": "bbce8385142ee9d66cb3bb23d3cf77cbdeb958dd2c59b2e553cb0ae1c325e3e8",
+        "bytes": 10574,
+        "matchesHistoricalQualityPin": true
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-cold-goal-preparation02.json",
+        "sha256": "5cd159417aec9dce79cc372109977300047f1ff0a8eccf45c988fa0d2b9b4b21",
+        "bytes": 3716,
+        "matchesHistoricalQualityPin": true
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-cold-goal-spec-review02.json",
+        "sha256": "68af57821bd60c0c09dccde2360cff2829f6ec8ec02d0a319b9956037296017d",
+        "bytes": 6877,
+        "matchesHistoricalQualityPin": true
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\superpowers\\plans\\2026-10-29-ux-f18-goals-history.md",
+        "sha256": "1f626799d634377d246d83479392b72f879b93b7a405018175571aa5a2903076",
+        "bytes": 8795,
+        "matchesHistoricalQualityPin": false
+      },
+      {
+        "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase01.kt",
+        "sha256": "a19ee23460ff2229042afd13b34923bd8b5f64d367dd9293122e39db422b1203",
+        "bytes": 25209,
+        "matchesHistoricalQualityPin": true
+      }
+    ],
+    "qualification": "Only the project plan historical hash differs, now1f626799d634377d246d83479392b72f879b93b7a405018175571aa5a2903076. Fresh relevant plan lines still leave true process-cold pending. All actual app/core/schema/runner/oracle/accepted candidate pins match."
+  },
+  "calibrationEvidence": {
+    "allNinePinnedArtifactsFreshlyMatch": true,
+    "pins": {
+      "f18-cold-goal-spec-review02.json": {
+        "sha256": "68af57821bd60c0c09dccde2360cff2829f6ec8ec02d0a319b9956037296017d",
+        "bytes": 6877
+      },
+      "f18-cold-goal-quality-review01.json": {
+        "sha256": "d0ced39ea95b3577cac4ea9bd2e73db98c8ad25f98781bde12a77822d6739444",
+        "bytes": 11673
+      },
+      "f18-cold-root-warmup06.txt": {
+        "sha256": "dfcd9b2aae4b563f09cead1be8d4aab92ee91d8aaef122089927ae378cd59e14",
+        "bytes": 183
+      },
+      "f18-cold-root-live-process06.bin": {
+        "sha256": "6e3e0736471073c2836bffb0e3c754bb3bd63bb5d83c60ba69ded2f80f5ab4f9",
+        "bytes": 1667
+      },
+      "f18-cold-root-warmup-failure06.json": {
+        "sha256": "ba7eed272e4436dcb3af96fd515490af2e506221e8f0b11837ed1e1232bd93bd",
+        "bytes": 860
+      },
+      "f18-cold-root-absent-probe06.bin": {
+        "sha256": "9b09af69794abccd3c881318c679034093141137174f04ec5ea631135fd5a68f",
+        "bytes": 109
+      },
+      "f18-cold-root-absent-probe06.json": {
+        "sha256": "9645318feada54d93a13155664828aeee6fb1415f30b385a2fb2e793b10cf3c5",
+        "bytes": 259
+      },
+      "f18-cold-root-execout-probe06.bin": {
+        "sha256": "a9a08ae4a664156703fad648bfaf4deeee57788fd9f6593c47f82e2e5328a2f9",
+        "bytes": 98
+      },
+      "f18-cold-root-execout-probe06.json": {
+        "sha256": "b18d8a6e90a31a88e0f8fe440d8c386afbaac8f5f1e83a16e817027897edaed4",
+        "bytes": 381
+      }
+    },
+    "rawCmdlineTrailingNuls": 81,
+    "readOnlyBase64RoundtripExact": true,
+    "retainedAbsentShellProbe": {
+      "bytes": 109,
+      "crlfCount": 11
+    },
+    "retainedAbsentExecOutProbe": {
+      "bytes": 98,
+      "crlfCount": 0
+    },
+    "retainedWarmupFailureReceipt": "Reports301 bound inputs match, originalOSUnchanged, native instrumentation inactive, coldStageInvocations0 and ownedGoalCreation=false. It explicitly does not qualify postwarmup wallet preservation. These are retained observations, not a fresh device check."
+  },
+  "hostConsumerQualification": {
+    "fullHostReview": false,
+    "hostApproval": false,
+    "sourceImportedOrExecuted": false,
+    "spotRead": "Only verify_new_process schema/clock/derived-time shape inspected. Exact elapsedRealtimeNanos key is expected; host independently retains PID/UID/boot/HZ/start-tick checks.",
+    "draftChangedDuringReview": true,
+    "lastObservedHostSha256": "2b6f35d61c3e1b5b99b0a141aa97b76a82f7af1676c504434fd063bdb031d49e",
+    "frozen": false,
+    "timeNamespaceAssumption": "Normal Android app and private ADB host observation share a boot-time namespace. Disclosed, not independently namespace-qualified. No extra namespace paths required by this source review."
+  },
+  "qualifications": {
+    "compilationVerified": false,
+    "nativeExecutionVerified": false,
+    "appDomainProcReadsRuntimeVerified": false,
+    "directoryFsyncRuntimeVerified": false,
+    "actualFailureBranchesVerified": false,
+    "independentTimeNamespaceQualification": false,
+    "hostProcessColdAcceptance": false,
+    "finalWalletRestorationVerified": false,
+    "osAndSetupPreferenceEqualityVerified": false,
+    "wholeColdAcceptance": false,
+    "uiAcceptance": false,
+    "releaseAcceptance": false
+  },
+  "remaining": [
+    "Separate root adoption and test-only build07 with exact input/source/installed APK admission.",
+    "Frozen host successor review and retained calibration controls.",
+    "Actual bounded native checkpoint compatibility, cold-process proof, independent original-wallet restoration and OS/setup-preference equality."
+  ],
+  "reviewerActions": {
+    "newReceiptOnly": true,
+    "sourceEdits": 0,
+    "productTestsExecuted": 0,
+    "adbOrDeviceActions": 0,
+    "builds": 0,
+    "gitActions": 0,
+    "htmlEdits": 0,
+    "readOnlyVerifierCorrection": "Initial nested-list byte join failed with TypeError before writes; explicit flattened join then passed all exact reconstruction assertions in a standalone exit0 gate."
+  },
+  "receiptWriteContract": "Exclusive binary creation, flush, local fsync, exact full-byte readback and JSON parse. Verifies this local review receipt only."
+}

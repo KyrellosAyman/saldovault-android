@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "at": "2026-10-29T16:26:46.381522+00:00",
+  "scope": "External source04 only. Canonicalize trusted Context files base once; retain strict child guards and fsync; add one tiny pre-directory stream diagnostic. No ADB/build/appsource/Git/HTML/native action or host retarget during source preparation.",
+  "candidate": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ReaderPhase04.kt",
+    "sha256": "3fde04bb0913df2e5f2cd503aedbf3671794c660bb7e7c6c9c775e050a2bd182",
+    "bytes": 48865,
+    "archive": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-reader-producer04.kt.txt",
+    "intendedClass": "com.saldovault.app.F18ReaderPhase01",
+    "intendedAppFilename": "app/src/androidTest/java/com/saldovault/app/F18ReaderPhase01.kt"
+  },
+  "predecessor": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ReaderPhase03.kt",
+    "sha256": "698f4db62c18db9dd9654dc571cb268f13aae9a709d6bbbc1501f948f7feffbe",
+    "unchanged": true
+  },
+  "diagnosis": {
+    "nativeLog": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-reader03-e080ebd0-c5eb-4003-b053-4c6701d9cd3b\\f18-r-goals-n-89fbd0\\instrumentation.txt",
+    "nativeLogSha256": "321be8c19f1fbc79d7cf49dd30ace46122bd29815dc4748b4cee8a8cfedd6fae",
+    "observed": "Initial exact reader readiness succeeded with short .TalkBackService, networknull and font1; syncDirectory guard line102 then failed in0.57s before evaluation folder, goal, preimage or hardware.",
+    "causeLimit": "Guard combines isDirectory and canonical==absolute. No actual app-domain Java path triple was recorded. Root shell readlink probe keeps /data/user/0 path unchanged; a /data/data alias is NOT proven.",
+    "actualAppJavaPathCauseEstablished": false,
+    "pathProbe": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-reader-root-path-probe03b.json",
+    "pathProbeSha256": "917baeb719874d5e84c0ad19402922ecbfc6bebe495c262b1e96b3b1496284e1",
+    "independentRecovery": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-reader-root-recovery03.json",
+    "independentRecoverySha256": "1c0b5a31173f8b45ad7a40c530734153f0bdfef02b200f3ce15e5c291ebbe1b4",
+    "knownPattern": {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\F18ColdGoalPhase01.kt",
+      "sha256": "393b4a3fef028bb0d61a4e56a67e0a4d97a08063739bf96d0fea94538cdb1a69",
+      "pattern": "File(context.filesDir.canonicalFile,\"qa-f18-cold\") with the same strict syncDirectory guard"
+    },
+    "officialContextContract": {
+      "url": "https://developer.android.com/reference/android/content/Context#getFilesDir()",
+      "fact": "getFilesDir supplies the app files absolute path; it does not promise canonical representation and the returned storage path may change. No hardcoded Android canonical path is introduced."
+    }
+  },
+  "boundedDelta": {
+    "normalization": "Only the trusted instrumentation.targetContext filesDir base is canonicalized at parent construction. Child parent/folder paths still undergo existing canonical==absolute checks.",
+    "diagnostic": "One instrumentation stream JSON before reader directory creation, with actual Context files path/absolute/canonical and prepared parent path/absolute/canonical/exists/isDirectory. It creates no app evidence file.",
+    "exactInverseByteCheck": true,
+    "otherSourceUnchanged": true
+  },
+  "filesystemReview": [
+    {
+      "site": "syncDirectory",
+      "retained": "isDirectory && canonicalFile==absoluteFile, O_RDONLY open, fsync, finally close"
+    },
+    {
+      "site": "parent constructor",
+      "changed": "Trusted base canonicalFile only; fixed qa-f18-reader child name"
+    },
+    {
+      "site": "parent creation/existing parent",
+      "retained": "mkdir refusal; base and parent sync; strict parent canonical identity"
+    },
+    {
+      "site": "evaluation folder",
+      "retained": "[a-z0-9-]{1,24} label; exclusive mkdir; parent/folder sync; existing/symlink target refusal"
+    },
+    {
+      "site": "write",
+      "retained": "createNewFile no overwrite; FileOutputStream fd sync; byte readback; strict folder sync"
+    },
+    {
+      "site": "hardware request/ack",
+      "retained": "Original private Context files paths and exact run/sequence/key/control protocol; no canonical-equality dependency"
+    },
+    {
+      "site": "voice absence",
+      "retained": "Original noBackupFilesDir walk with no writes"
+    }
+  ],
+  "checks": {
+    "checker": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f18-reader-sourcecheck04.py",
+    "checkerSha256": "86937855a6825671781015bbf2dbef12c74a6f43174c05dc31c3d9cc28d1934a",
+    "results": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-reader-source-controls04.json",
+    "resultsSha256": "279092e3c07f191d7b67819ea10192316b7bcdb94efa7e45d37231868daa95b4",
+    "sourceControls": {
+      "onlyBoundedFilesystemDelta": true,
+      "strictFilesystemGuardsAndFsyncUnchanged": true,
+      "allOtherCodeByteExact": true,
+      "source03Controls": {
+        "onlyBoundedReadinessDelta": true,
+        "originalHardwareWalletCleanupAndRouteCodeUnchanged": true,
+        "baseSourceControls": true,
+        "cleanupProjection": {
+          "positiveControls": 2,
+          "negativeControls": 7,
+          "scope": "Model controls only; not Kotlin compilation or native execution"
+        },
+        "routeProjection": {
+          "positiveRecreatedControls": 2,
+          "negativeControls": 24,
+          "scope": "Python predicate projection only; no Android focus restoration claim"
+        }
+      },
+      "componentControls": {
+        "positiveControls": 4,
+        "negativeControls": 14,
+        "scope": "Pinned platform parser/equality projection only"
+      },
+      "readinessControls": {
+        "positiveControls": 2,
+        "negativeControls": 6,
+        "nonReaderGuardsPrecedeWait": true,
+        "scope": "Ordering/deadline projection only, no actual service readiness claim"
+      }
+    },
+    "filesystemControls": {
+      "observedShellPathPositive": 1,
+      "hypotheticalAliasPositive": 1,
+      "negativeControls": 14,
+      "coveredRefusals": [
+        "child symlink canonical mismatch",
+        "foreign context or caller base provenance",
+        "traversal/absolute/invalid label",
+        "non-directory base",
+        "failed parent mkdir",
+        "existing or symlink evaluation folder"
+      ],
+      "actualAppJavaPathCauseEstablished": false,
+      "scope": "Predicate/provenance models plus exact retained read-only shell probe; no Java canonical-path or native acceptance claim"
+    },
+    "candidateSha256": "3fde04bb0913df2e5f2cd503aedbf3671794c660bb7e7c6c9c775e050a2bd182",
+    "kotlinCompiled": false,
+    "nativeExecuted": false,
+    "optimizedExecutionRefused": true,
+    "optimizedRefusal": {
+      "exitCode": 1,
+      "message": "Source controls require normal Python"
+    }
+  },
+  "limits": [
+    "Observed shell-path fixture is not an app-domain Java canonical-path measurement.",
+    "Alternative /data/data alias positive is hypothetical and not native evidence.",
+    "Foreign base refusal control models fixed targetContext provenance, not a new Kotlin pathname allowlist.",
+    "No Kotlin compilation or native acceptance."
+  ],
+  "pending": [
+    "Fresh SPEC then QUALITY on exact source04",
+    "Root test-only BUILD10 adoption/receipt/manifest",
+    "Then separately reviewed bounded host04 recovery/pin successor"
+  ],
+  "sourceAdopted": false,
+  "kotlinCompiled": false,
+  "nativeExecuted": false,
+  "hostRetargetedDuringSourcePreparation": false,
+  "readerAccepted": false
+}

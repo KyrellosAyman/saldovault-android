@@ -1,0 +1,70 @@
+{
+  "status": "source-ready; root owns review and all native execution",
+  "controller": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-actual01.py",
+  "archive": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-actual-controller01.py.txt",
+  "sha256": "3abcf3799c61804d17767d13236eb9fd1cdcb4d0bee084172b393fdbf7d9dbc2",
+  "bytes": 37863,
+  "frozenFollowupHelperSha256": "c91417de06d13362d625d6b8dc135900abbd445f7418752b9721f668eb40d5ac",
+  "actualProducerSha256": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+  "productionApkSha256": "b7c6221c49de9c9730e05756c787ba891935f6031692a99003ef580b047c3099",
+  "editorsSha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+  "existingGoalsProducerSha256": "cbc316ceca7a5d564771ae76faba05dac3456df49a63ec468d0c5bf857943b83",
+  "pinfile": "f18-integration-pins04.json",
+  "pinPopulation": "exact previous299 paths plus F18ActualJourneyPhase02.kt =300; new test APK hash supplied only by root frozen pinfile",
+  "invocation": [
+    "python",
+    "-B",
+    "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-actual01.py",
+    "actual",
+    "ROOT_SUPPLIED_EXACT_PINFILE04_SHA256"
+  ],
+  "selectedLabels": [
+    "f18-goal-normal01",
+    "f18-hist-normal01",
+    "f18-goal-large01",
+    "f18-hist-large01"
+  ],
+  "fontScales": [
+    1.0,
+    2.0
+  ],
+  "nativeBoundsSeconds": {
+    "selected": 600,
+    "wallet": 120
+  },
+  "sixWalletReadbacks": [
+    "before",
+    "after-goal-normal",
+    "after-history-normal",
+    "after-goal-large",
+    "after-history-large",
+    "final"
+  ],
+  "restorationSemantics": {
+    "safeRetainedPrimary": "stop remaining journeys; independent final wallet allowed only after hashed exact closed settled cleanup facts",
+    "unsettledMissingOrNonrestored": "refuse every subsequent native producer including wallet; preserve preimages/checkpoints",
+    "fontOnlyCleanup": "fresh native inactivity required; wallet restoration remains unverified if independent readback is fenced",
+    "nativeKilledOnTimeout": false
+  },
+  "selftest": {
+    "selftest": "pass",
+    "adbInvocations": 0,
+    "correctFourModeRecords": 4,
+    "recordNegativeControls": 9,
+    "sharedLateCleanupNegatives": 3,
+    "cleanupAdmissionNegatives": 3,
+    "safeRetainedPrimaryReadback": true,
+    "missingPriorCleanupBlocksWalletDispatch": true,
+    "primaryStopsRemainingJourneyDispatch": true,
+    "sixWalletLabels": true,
+    "optimizedRefusal": true,
+    "inheritedControllersNotReexecuted": true
+  },
+  "notQualified": [
+    "actual native journeys not executed by this controller",
+    "same-process Activity relaunch is not process-cold readback",
+    "actual reader acceptance",
+    "copied huge and negative history"
+  ],
+  "scope": "External host controller and archive/receipt only; no ADB, builds, Git, app/core edits or HTML changes."
+}

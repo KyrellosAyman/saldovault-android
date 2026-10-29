@@ -27,6 +27,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.math.BigDecimal
+import java.math.BigInteger
 import java.time.*
 import java.time.format.TextStyle
 import java.util.Locale
@@ -245,8 +246,8 @@ import java.util.UUID
         val allowance=period?.available?:j.getLong("target")
         val current=if(kind=="goals")j.optLong("allocated")else period?.spent?:0L
         val reviewFunding=if(kind=="goals"&&account!=null) {
-            val reserved=s.docs("goals").map { JSONObject(it.payload) }.filter { it.optional("account")==account&&!it.optBoolean("archived",false) }.fold(0L){n,g->Math.addExact(n,g.optLong("allocated",0))}
-            s.balance(account)<reserved
+            val reserved=s.docs("goals").map { JSONObject(it.payload) }.filter { it.optional("account")==account&&!it.optBoolean("archived",false) }.sumOf { BigInteger.valueOf(it.optLong("allocated",0)) }
+            BigInteger.valueOf(s.balance(account))<reserved
         }else false
         SurfaceCard {
             Text(j.getString("name"));if(j.optBoolean("archived",false))Caption(tr("Archived · history retained","مؤرشفة · التاريخ محفوظ"))

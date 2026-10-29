@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "reviewer": "Independent frozen host SOURCE QUALITY review",
+  "reviewedUtc": "2026-10-29T14:31:52.526632+00:00",
+  "verdict": "PASS_SOURCE_QUALITY_ONLY",
+  "source": {
+    "path": "D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-cold02.py",
+    "sha256": "d5d201c9a245880cf1bdc54652539e55dd72f686e77af51acc4e0a179f53cd24",
+    "bytes": 48333,
+    "archive": "docs/evidence/compact-native/f18-cold-controller02.py.txt",
+    "archiveBytesEqual": true,
+    "preparationReceiptSha256": "54746229267cf209f61c19775ae5c543f1f8092fba77ea62ccb3d0597e39eb61",
+    "priorSpecReviewSha256": "b35d5ea384290bc7a75daadd37f230f3503249b301ef9b8bd37af3791a8be088"
+  },
+  "scope": {
+    "sourceOnly": true,
+    "adbInvocations": 0,
+    "builds": false,
+    "git": false,
+    "controllerOrSourceEdits": false,
+    "htmlEdits": false,
+    "ownedOutput": "docs/evidence/compact-native/f18-cold-controller-quality-review02.json"
+  },
+  "skills": [
+    "ponytail full",
+    "code-review-excellence",
+    "coding-workflow",
+    "verification-before-completion",
+    "android-emulator-qa",
+    "android-talkback-keyboard-qa: byte transport, timeout, complete-log and producer-serialization guidance"
+  ],
+  "findings": [],
+  "blockingFindings": [],
+  "reviewMethod": "Read the complete frozen controller, actual adopted Cold04 producer, selected wallet method and runner, SavingsPlans.goal, native summarizer and inherited invocation/export/binding/Activity-guard helpers. Trace real emitted JSON fields and write order through host consumers and final failure paths. Inspect each selftest control for its intended refusal and run only the permitted host selftest and optimized-refusal commands. Hash the adopted source inputs separately from any future APK manifest.",
+  "bindings": {
+    "base300Manifest": "0022da0cd1a3bd82c195ecc644d09c681b1794953231a4488bcdd1c3f97a33eb",
+    "current300SourceManifest": "91a3274dc2583a326207d80935fa0feac4c3481648452472c4ba49ecf615d35c",
+    "current300SourceEntriesChecked": 300,
+    "current300SourceMismatches": [],
+    "unchangedBaseEntriesChecked": 298,
+    "unchangedBaseMismatches": [],
+    "frozenFollowup04": "c91417de06d13362d625d6b8dc135900abbd445f7418752b9721f668eb40d5ac",
+    "baseline02": "3aea348cccc4211062a237ba12de52ed084944e42e41bfdd86958cd7c838e020",
+    "walletHelper03": "47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6",
+    "activityHelper13": "27ca2184799dc2720fc84b03b3c721e9d5b21ca115bd9c6aab1b49a4af7008b2",
+    "adoptedCold04": "393b4a3fef028bb0d61a4e56a67e0a4d97a08063739bf96d0fea94538cdb1a69",
+    "adoptedReader02": "1a5fcd990339690e2d39e69cd86189147dc9d1c8b4a78073aa0e08ca2eef0f30",
+    "adoptedGoals05": "73bf80f067593000b4f02786a17226622826f7e6f5121ef8ba9ef86390644528",
+    "editors": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+    "productionApk": "b7c6221c49de9c9730e05756c787ba891935f6031692a99003ef580b047c3099",
+    "walletOracle": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+    "idleOriginal": "554b126618d820bca48d57a3069315b8e4c76862fbcf5be42a0e6d258e7eea19",
+    "actualLiveProcessBuffer": "6e3e0736471073c2836bffb0e3c754bb3bd63bb5d83c60ba69ded2f80f5ab4f9",
+    "cold04SpecReview": "f1cf30c5a49077a2a373e0c21ff44fec73b29a12cc8e326af635f076f7b0b1ca",
+    "cold04QualityReview": "0e040418426c259889bd83d76f2b1df394ef524d009b6faf7d4068b4069836a2",
+    "reader02SpecReview": "7b6c6ffef84b17c0c01ef0905b416a834600ab8ce718d921834e8226d74f8848",
+    "reader02QualityReview": "3d8ecabe248a6f4f4e71ac46a870378bea578e9c5240e985d3c3192536537573"
+  },
+  "checks": [
+    {
+      "name": "Closed future population and repeated physical/installed bindings",
+      "hostLines": [81, 101, 365],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "Exactly 302 distinct paths are required: the pinned 300-entry base plus Cold04 and Reader02. Goals05 and the future androidTest APK are the only replaced base entries. Hash and containment checks cover every physical input; the frozen installed-bindings helper independently reads both installed APK hashes. The exact future manifest SHA must be supplied at CLI admission. This review freshly checked current source300 and unchanged base298, not a future installed302 population."
+    },
+    {
+      "name": "Private target, inactivity and calibration before owned metadata",
+      "hostLines": [118, 217, 356, 365],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "Inherited guards bind private ADB5071/127.0.0.1:18711, the exact owned API36 x86_64 ranchu AVD and debug app. Complete supported Activity Manager envelopes must prove instrumentation inactivity. After the original full-wallet oracle, one 30-second nonfinancial MainActivity launch must return the exact Activity and successful completion. Its live process must parse successfully before the ownership state changes or stage1 dispatches."
+    },
+    {
+      "name": "Binary process and signal transport",
+      "hostLines": [224, 234, 260, 272],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "Both snapshot and signal use binary exec-out sh -c. Raw bytes are written before parsing. The parser rejects CRLF rather than normalizing it, requires exactly one app PID when present, and checks stat PID/start ticks, all four UID values, status PID and exact APP followed only by1..81 NUL bytes. The retained 1667-byte actual live buffer with81 trailing NULs is a positive; extra argv and padding above81 refuse. Signal acknowledgements accept only their exact LF byte values."
+    },
+    {
+      "name": "Actual stage1 schema and durable handoff",
+      "hostLines": [153, 170, 365],
+      "producerLines": [147, 157, 163, 170, 185],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "The actual Kotlin producer emits exactly preimage.json, handoff.json, stage1/owned-row.json and stage1/result.json on success. Owned-row is written before commit; handoff follows the returned service transaction; result follows the catch/cleanup path. The host requires the canonical new UUID/name, original absence, exact5000/1250 EGP payload, timestamp-bearing owned row and full raw financial/document comparison to the pinned oracle. It accepts intentional retention only with null primary/cleanup failures, and hashes the actual exported handoff bytes. No impossible finally-only field is required in an earlier artifact."
+    },
+    {
+      "name": "Scoped old-process retirement and no timeout cancellation",
+      "hostLines": [118, 272, 286],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "Two observed cuts compare process birth, app uniqueness, boot and HZ. Natural absence skips every signal. A live target is signalled only after fresh inactivity/bindings and same-UID shell rechecks of saved start ticks, UID and exact command line. Two later absence cuts are required within the30-second polling budget. Each selected native stage has a600-second wait. On native timeout the live Popen is retained, diagnostics are attempted, export is skipped and neither kill nor terminate is called. No force-stop/reset or automatic metadata recovery occurs."
+    },
+    {
+      "name": "Actual stage2 pre-cleanup kernel checkpoint and final cleanup result",
+      "hostLines": [198, 317, 365],
+      "producerLines": [87, 189, 213, 214, 216, 222, 224, 228],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "Cold04 emits reopened.json and process.json inside its exact persisted-state read transaction, then performs guarded owned-row cleanup and writes result.json afterward. The host's required file set and field reads match these writes. The required process schema binds both PIDs and handoff SHA, actual native UID/HZ, canonical Base64 boot/stat/status/cmdline bytes and integer elapsedRealtimeNanos. It checks a different PID, exact command and UID, equal observed boot/HZ and start ticks no earlier than the old absence cut. Time is truthfully derived from public elapsedRealtimeNanos BOOTTIME, not a denied native proc-uptime read. No post-run process-liveness assumption remains."
+    },
+    {
+      "name": "Full raw state preservation and cleanup authorization",
+      "hostLines": [170, 198, 365],
+      "producerLines": [95, 105, 110, 127, 133, 213, 222],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "Both producers and host compare exact financial SQL rows with posting IDs and all14 original document payload strings/timestamps against oracle f0712a1b. The service writes only the UUID-owned goal. Native restoreOwned requires the exact original oracle, unchanged unrelated rows, and the same saved owned DocumentRow before deleting that one row; it then verifies full original raw state. Stage2 only authorizes that cleanup after exact persisted readback. Primary failures and cleanup failures remain independent and are rethrown. SQL equality is not presented as SQLite file-byte or all-files equality."
+    },
+    {
+      "name": "Whole logs and real native summaries",
+      "hostLines": [106, 118],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "run_stage invokes the repository summarizer, requires exactly the selected1/1 passed method and then reads the complete raw log through require_clean_native_log. Wallet calls resolve through wallet_run to frozen bounded_run, which also checks the complete emitted log. Suppressed, caused-by and late timeout markers refuse even after a passing summary. Raw combined stdout/stderr logs and native export errors remain preserved; a failed parser/export/log check cannot authorize stage progression."
+    },
+    {
+      "name": "Reader fences and independent postflight",
+      "hostLines": [112, 365, 400],
+      "result": "PASS_SOURCE_ONLY",
+      "evidence": "The only wallet labels are before and final. The final120-second original-wallet call requires original-restored state, reached only after stage2 native success, exact unchanged stage1 export bytes, successful cleanup result and valid process checkpoint proof. Any uncertainty leaves owned-or-unknown and skips wallet instrumentation. Finally retains the primary error and accumulates independent binding, original OS, exact setup-completed value and full-wallet errors. It never restores unrelated OS/files or claims unchanged mtimes. Packet publication requires no cleanup errors."
+    },
+    {
+      "name": "Selftest controls and optimized refusal",
+      "hostLines": [427, 433, 444, 472],
+      "result": "PASS_HOST_CONTROLS_ONLY",
+      "evidence": "Fresh python -B compact-f18-cold02.py --self-test exits0. Its refuses helper checks each intended message. Controls cover closed input population, actual raw process buffer, native kernel checkpoint fields/custody, cleanup failures, process birth changes, natural absence, exact exec-out call shapes, original-wallet fences and native timeout without termination. A separate python -O -B invocation exits1 with only QA assertions require normal Python, before helper imports or ADB. The permissive verify_stage2-only synthetic process={} fixture is followed by a complete checkpoint integration positive and separate checkpoint negatives; main always calls both validators before opening the final wallet fence."
+    }
+  ],
+  "verification": {
+    "selftestCommand": "python -B D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-cold02.py --self-test",
+    "selftestExitCode": 0,
+    "selftestReportedAdbInvocations": 0,
+    "optimizedCommand": "python -O -B D:/_Personal_Apps/SaldoVault/artifacts/compact-f18-cold02.py --self-test",
+    "optimizedExitCode": 1,
+    "optimizedOutput": "QA assertions require normal Python",
+    "actualNativeProducerSchemasRead": true,
+    "inheritedWalletAndWholeLogPathsRead": true,
+    "future302PhysicalManifestChecked": false,
+    "installedBindingsChecked": false,
+    "build07Accepted": false,
+    "nativeColdExecuted": false
+  },
+  "residualLimits": [
+    "Root must finish its build, pin the exact future302 manifest/APK hashes, verify physical and installed bindings and separately admit native execution. This receipt authorizes no native action or build acceptance.",
+    "Normal Android app and private ADB observations are assumed to share a boot-time namespace. The controller explicitly discloses that namespace equality is not independently qualified.",
+    "Same-UID numeric-PID signalling retains a race after immediate identity rechecks and is not atomic pidfd protection. Host uptime and start ticks bound birth at clock-tick resolution.",
+    "Runtime app-domain readability and serialization of actual native proc checkpoint bytes remain native qualifications. Source-only fixtures cannot prove device compatibility.",
+    "The scoped result is repository cold persistence only. It does not establish GUI Save, edit/archive, TalkBack acceptance, every background worker settled, all-files equality, release readiness or whole-app acceptance."
+  ],
+  "acceptance": {
+    "sourceQualityApproved": true,
+    "blockingSourceFindings": 0,
+    "adoptionAuthorizedByThisReview": false,
+    "nativeExecutionAuthorizedByThisReview": false,
+    "buildAccepted": false,
+    "installedBindingsAccepted": false,
+    "nativeColdAccepted": false,
+    "wholeAppAccepted": false
+  }
+}

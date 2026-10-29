@@ -1,0 +1,65 @@
+{
+  "status": "source-ready; no cold native execution; root owns spec/quality review and admission",
+  "controller": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-cold01.py",
+  "archive": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-cold-controller01.py.txt",
+  "sha256": "aa7b60f1542e0ba32e2e72294b4195a36653204a79827a33092f29423924af06",
+  "bytes": 35109,
+  "frozenFollowup04Sha256": "c91417de06d13362d625d6b8dc135900abbd445f7418752b9721f668eb40d5ac",
+  "coldProducerSha256": "0696ebc121034417c7478127fb226fc46926c1ce489ec7c31d8488458910788f",
+  "reviewedRegressionSha256": "2483e4601a61962d53ba659ad62a4548375b8b77bc9148f51eb5b51808fc6970",
+  "originalWalletSha256": "f0712a1be3a9a441a73b9c99e76eda6eb1514fb9fb3a727604aab3688411a02a",
+  "physicalPinFilesChecked": 301,
+  "checkedManifest": "f18-integration-pins06.json",
+  "checkedManifestSha256": "5a334670573e2e515443d27e93eefef3d26e93de81cf46141fe5517c7496b1b4",
+  "installedBindingsCheckedByThisAgent": false,
+  "invocation": [
+    "python",
+    "-B",
+    "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-cold01.py",
+    "cold",
+    "f18-integration-pins06.json",
+    "5a334670573e2e515443d27e93eefef3d26e93de81cf46141fe5517c7496b1b4"
+  ],
+  "closedProtocol": {
+    "evaluationLabel": "f18-cold-goal01",
+    "separateMethods": [
+      "F18ColdGoalPhase01#stage1SaveOwnedGoalAndHandoff",
+      "F18ColdGoalPhase01#stage2ReopenExactGoalInDifferentPidAndRestoreOriginal"
+    ],
+    "stage2Argument": "Exact SHA256 of exported immutable handoff.json bytes",
+    "nativeDeadlinesSeconds": {
+      "coldMethod": 600,
+      "originalWallet": 120
+    },
+    "walletReaders": "Original before stage1; final only after stage2 native/process/restoration proof. No reader while owned or uncertain.",
+    "retirement": "Complete supported inactive guard; same-UID command/startTicks/UID recheck immediately before one scoped SIGKILL only if still present; natural absence skips signal; two absent cuts before stage2; no host/native cancellation on timeout.",
+    "differentProcess": "Different native PID plus corroborated same-boot UID/cmdline/startTicks birth at or after old-PID absence.",
+    "setupScope": "Completed entry in access-setup.xml captured independently before/after with raw-byte hashes. No all-files, mtime, GUI or universally-settled-background-work claim."
+  },
+  "residualLimits": [
+    "POSIX shell signal uses immediate UID/cmdline/startTicks rechecks, not an atomic pidfd; a residual numeric-PID signal race is not claimed impossible.",
+    "Process/proc/getconf/run-as capability is checked before creating the owned goal. Actual Android tool compatibility, directory-fsync behavior and whole cold acceptance remain unexecuted.",
+    "Failures preserve consumed directories/handoff and fence further readers; this controller provides no automatic owned-row recovery or data reset."
+  ],
+  "selftest": {
+    "selftest": "pass",
+    "adbInvocations": 0,
+    "twoStageSchemaPositive": true,
+    "stageFailureOrCustodyNegatives": 4,
+    "processSchemaPositives": 2,
+    "processIdentityNegatives": 2,
+    "setupPositiveAndNegative": true,
+    "walletReaderOwnershipFences": 2,
+    "activeInstrumentationPreventsSignal": true,
+    "naturalAbsenceSkipsSignal": true,
+    "changedBirthPreventsSignal": true,
+    "scopedSignalExactlyOncePositive": true,
+    "independentSetupCapturePositive": true,
+    "lateCleanupLogNegatives": 3,
+    "nativeTimeoutPreservedWithoutKill": true,
+    "optimizedRefusal": true,
+    "pidfdClaim": false,
+    "allFilesUnchangedClaim": false
+  },
+  "scope": "External host source/archive/receipt only. No ADB, builds, Git, app/core edits or HTML changes; no native process was inspected or signalled."
+}

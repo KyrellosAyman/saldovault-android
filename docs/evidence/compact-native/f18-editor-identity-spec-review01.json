@@ -1,0 +1,79 @@
+{
+  "at": "2026-10-29T16:53:31.290044+00:00",
+  "role": "Independent SPEC source review",
+  "verdict": "APPROVE_SOURCE_ONLY_NATIVE_QUALIFICATION_PENDING",
+  "scope": "External candidate only; no adoption, build, device, Git mutation, HTML or reader-oracle changes.",
+  "pins": {
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Ui.kt": {
+      "sha256": "e5303aa6e270bed63b157012f871478ee5b3de8e29ab95d5913d80ff8be5beed",
+      "bytes": 58049
+    },
+    "D:\\_Personal_Apps\\SaldoVault\\artifacts\\UiF18EditorIdentity01.kt": {
+      "sha256": "a3d054ef32b4d84af949d2943ef1b2661d0c9754341458ee72c72889f4af2f4d",
+      "bytes": 58199
+    },
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-editor-identity-candidate01.kt.txt": {
+      "sha256": "a3d054ef32b4d84af949d2943ef1b2661d0c9754341458ee72c72889f4af2f4d",
+      "bytes": 58199
+    },
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-editor-identity-preparation01.json": {
+      "sha256": "d52dc3995538705ff16fc4ff6521a448f94fc6d43534a09fcbac8cb00d9e0b61",
+      "bytes": 9161
+    }
+  },
+  "findings": [],
+  "checks": {
+    "candidate_and_preparation_expected_hashes": true,
+    "external_mirror_byte_identical": true,
+    "exact_one_hunk_and_raw_byte_inverse": true,
+    "unchanged_prefix_suffix_sha256": [
+      "61431adb52b787085429547daaa2f454d10373fb0f2e49db838548a07c900f4f",
+      "b6ad94bf69271b817f6946a68208f43a3ebd3d6db27ce946dff640085b329032"
+    ],
+    "origin_main_hunk_exact_reuse": {
+      "revision": "839fdf2051cc4ae9490b6ba6ebb219d148be97f0",
+      "reference_sha256": "3b2af445718425a88b6dc3f27bc2a866a1eb9c3194935c73ced1804dfa9c75ee",
+      "line_endings_normalized_only_for_reference_comparison": true
+    },
+    "pure_predicate_ast_equal": true,
+    "predicate_equivalence_cases": 540,
+    "true_cases": 42,
+    "false_cases": 498,
+    "predicate_mutants_detected": 6,
+    "scope_mutants_refused": 4,
+    "app_source_rechecked_unchanged": true,
+    "callers_reviewed": [
+      "MainActivity.kt:141 VaultUi",
+      "Ui.kt:175 PlansPage goals/budgets and selectedId/editor callbacks",
+      "Editors.kt:236-278 PlansPage native Edit plan TextButton",
+      "Ui.kt:188-201 sibling PlanEditor dispatch and close callback",
+      "Editors.kt:280 PlanEditor closeEditor"
+    ],
+    "short_ime_consumers_reviewed": [
+      "Ui.kt:154 top bar visibility",
+      "Ui.kt:159 bottom bar visibility",
+      "Ui.kt:161 vertical content padding"
+    ],
+    "all_other_bytes_preserved": "Includes privacy, audit, shared integration, persistence, page state, overlay structure, focus, dependencies, tests and config."
+  },
+  "assessment": {
+    "requirement_fit": "Hoists configuration and IME/density reads unconditionally within the existing loaded VaultUi MaterialTheme before Scaffold; pure editor/height/categories/landscape/IME predicate is unchanged.",
+    "mounted_owner": "Scaffold and SaveableStateProvider remain unconditional with respect to editor. PlansPage stays in the page tree while PlanEditor is a sibling overlay. No new state holder, focus handler or identity substitute.",
+    "global_root_effect": "IME/configuration reads now occur for every loaded route and while an editor is open, even when the old short-circuit skipped them. This deliberately changes snapshot read subscriptions and can cause more root recomposition; it adds no write/effect or persistence path, and retains the same shortIme output for the same values.",
+    "mechanism_limit": "Source structure and historical F17 reuse support this bounded candidate. Exact Compose compiler/runtime mechanism and mounted Android node identity preservation are not established by predicate or byte checks.",
+    "independent_scope": "Reader role-proxy candidate05 is separate and unchanged by this production candidate."
+  },
+  "pending": [
+    "Coordinator-controlled adoption and compilation",
+    "Fresh strict F18 mounted native Edit plan identity qualification, including Cancel and Back",
+    "Global compact IME/category regression coverage on the adopted build"
+  ],
+  "actions": {
+    "app_source_edits": 0,
+    "adb_build_native_actions": 0,
+    "git_mutations": 0,
+    "html_actions": 0,
+    "reader_oracle_changes": 0
+  },
+  "skipped": "No build/native run or cached Compose internals inspection; no runtime-mechanism assertion needed for this source-only verdict."
+}

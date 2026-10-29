@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "createdUtc": "2026-10-29T14:04:25.233233+00:00",
+  "status": "SOURCE_PREPARATION_NOT_ADOPTED_NOT_COMPILED_NOT_EXECUTED",
+  "source": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase03.kt",
+    "sha256": "6a2d4c1a240664e5f7f42d8305c21efc01bef6d4bc836305a1bde8f92305361e",
+    "bytes": 26611,
+    "className": "F18ColdGoalPhase01"
+  },
+  "immutablePredecessor": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\F18ColdGoalPhase02.kt",
+    "sha256": "0696ebc121034417c7478127fb226fc46926c1ce489ec7c31d8488458910788f"
+  },
+  "change": "Add one durable stage2/process.json kernel self-process checkpoint after reopened.json and before existing cleanup. No financial guards, service calls, original methods, cleanup authorization or result semantics changed.",
+  "checkpointSchema": {
+    "schema": 1,
+    "stage1Pid": "prior native handoff PID",
+    "stage2Pid": "Process.myPid()",
+    "uid": "Process.myUid()",
+    "handoffSha256": "exact validated handoff digest",
+    "clockTicksPerSecond": "android.system.Os.sysconf(OsConstants._SC_CLK_TCK)",
+    "bootIdBase64": "raw /proc/sys/kernel/random/boot_id bytes",
+    "uptimeBase64": "raw /proc/uptime bytes",
+    "statBase64": "raw /proc/self/stat bytes",
+    "statusBase64": "raw /proc/self/status bytes",
+    "cmdlineBase64": "raw /proc/self/cmdline bytes with NUL unchanged"
+  },
+  "durability": "Existing exclusive write creates evidence once, writes and file-fsyncs bytes, reads bytes back exactly, then fsyncs parent directory.",
+  "failurePolicy": "Checkpoint failure stays primary, existing authorized strict owned-row cleanup still runs, and result/native failure is retained; missing checkpoint cannot pass host acceptance.",
+  "hostRequirement": "Validate source-bound raw kernel PID/UID/cmdline/startTicks/boot/HZ; different stage1 PID and birth no earlier than host-observed old-process absence. Do not require app live after instrumentation return.",
+  "verification": {
+    "exactBytesOutsideTwoInsertionsUnchanged": true,
+    "sourceReadbackExact": true,
+    "compilationVerified": false,
+    "runtimeExecuted": false
+  },
+  "exactUnifiedDiff": "--- F18ColdGoalPhase02.kt\n+++ F18ColdGoalPhase03.kt\n@@ -83,6 +83,14 @@\n         check(file.createNewFile()) { \"Refusing evidence overwrite: $file\" }\n         FileOutputStream(file).use { it.write(bytes);it.fd.sync() }\n         check(file.readBytes().contentEquals(bytes));syncDirectory(checkNotNull(file.parentFile))\n+    }\n+    private fun selfProcessCheckpoint(priorPid:Int,handoffSha:String):JSONObject {\n+        fun bytes(path:String)=android.util.Base64.encodeToString(File(path).readBytes(),android.util.Base64.NO_WRAP)\n+        // Retain the kernel identity before the runner can exit; the host still verifies birth after old-PID absence.\n+        return JSONObject().put(\"schema\",1).put(\"stage1Pid\",priorPid).put(\"stage2Pid\",Process.myPid()).put(\"uid\",Process.myUid())\n+            .put(\"handoffSha256\",handoffSha).put(\"clockTicksPerSecond\",android.system.Os.sysconf(android.system.OsConstants._SC_CLK_TCK))\n+            .put(\"bootIdBase64\",bytes(\"/proc/sys/kernel/random/boot_id\")).put(\"uptimeBase64\",bytes(\"/proc/uptime\"))\n+            .put(\"statBase64\",bytes(\"/proc/self/stat\")).put(\"statusBase64\",bytes(\"/proc/self/status\")).put(\"cmdlineBase64\",bytes(\"/proc/self/cmdline\"))\n     }\n     private suspend fun rawWallet():JSONObject=repo.db.withTransaction {\n         val financial=JSONArray()\n@@ -205,6 +213,7 @@\n                 cleanupAllowed=true;coldReadback=true\n                 write(File(folder,\"reopened.json\"),JSONObject().put(\"stage1Pid\",priorPid).put(\"stage2Pid\",Process.myPid()).put(\"handoffSha256\",expectedSha)\n                     .put(\"rawWallet\",current).put(\"goal\",document(saved)).put(\"nativeDifferentPidReadbackVerified\",true).put(\"hostProcessProofStillRequired\",true))\n+                write(File(folder,\"process.json\"),selfProcessCheckpoint(priorPid,expectedSha))\n             }\n         }catch(t:Throwable) {\n             primary=t\n",
+  "scope": {
+    "appOrCoreWrites": false,
+    "adb": false,
+    "builds": false,
+    "git": false,
+    "html": false,
+    "adoption": false
+  },
+  "remaining": [
+    "Independent source spec and quality reviews",
+    "Root adoption, test-only build07 and exact source/installed APK admission",
+    "Native before-finish checkpoint runtime compatibility and cold persistence qualification"
+  ]
+}

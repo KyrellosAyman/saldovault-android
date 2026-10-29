@@ -1,0 +1,32 @@
+{
+  "at": "2026-10-29T12:11:24.190907+00:00",
+  "selected": "PaymentEvidenceTest#goalAllocationsShareRealAccountCapacityAndCanBeEdited",
+  "native": {
+    "log": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-domain-native05.log",
+    "expected": 1,
+    "completed_cases": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "runner_completed": true,
+    "all_passed": true,
+    "cases": [
+      {
+        "test": "com.saldovault.app.PaymentEvidenceTest#goalAllocationsShareRealAccountCapacityAndCanBeEdited",
+        "status_code": 0,
+        "passed": true
+      }
+    ],
+    "release_authorized": false
+  },
+  "scope": "Existing native regression uses an isolated UUID SQLCipher database, not the application repository",
+  "setup": "PaymentEvidenceTest setup constructs its own VaultDatabase/Repository; CaptureService receives that repository only",
+  "cleanup": "After closes the isolated handle and deletes its UUID database; external isolated-prefix set unchanged",
+  "isolatedDatabaseFilesBefore": [],
+  "isolatedDatabaseFilesAfter": [],
+  "originalWalletExactlyUnchanged": true,
+  "fullRawWalletReadbacks": 2,
+  "osExactlyUnchanged": true,
+  "all300LocalAndInstalledBindingsMatch": true,
+  "productionFinancialWrites": 0
+}

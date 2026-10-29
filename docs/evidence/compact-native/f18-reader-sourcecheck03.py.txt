@@ -1,0 +1,101 @@
+"""External source03 bounded-delta and ComponentName predicate controls; no Android execution."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('Source controls require normal Python')
+sys.dont_write_bytecode = True
+
+from pathlib import Path
+import hashlib
+import importlib.util
+import json
+
+FOLDER = Path(__file__).parent
+ORIGINAL = FOLDER / 'F18ReaderPhase02.kt'
+CANDIDATE = FOLDER / 'F18ReaderPhase03.kt'
+ORIGINAL_SHA = '1a5fcd990339690e2d39e69cd86189147dc9d1c8b4a78073aa0e08ca2eef0f30'
+BASE_CHECKER_SHA = 'f08f235f7ad9f0b13cddb006f5841ced57acb564617dd0d8ab9f5e910c989881'
+ROUTE_CHECKER_SHA = '65a47274fc9a9d95b0611d2764d1060ffb65998b5ccc19071f0baa6c5dc7c96f'
+
+
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load(name, filename, expected):
+    path = FOLDER / filename;assert sha(path) == expected
+    spec = importlib.util.spec_from_file_location(name, path);module = importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    return module
+
+
+def source_controls():
+    assert sha(ORIGINAL) == ORIGINAL_SHA
+    before = ORIGINAL.read_text(encoding='utf-8');after = CANDIDATE.read_text(encoding='utf-8')
+    old_reader = '    private fun readerEnabled()=context.getSystemService(AccessibilityManager::class.java).getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_SPOKEN).any { it.id=="com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService" }\n'
+    start = after.index('    private val readerComponent=');end = after.index('    private fun environment(', start)
+    helper = after[start:end]
+    restored = (after[:start] + old_reader + after[end:]).replace('import android.content.ComponentName\n', '')
+    restored = restored.replace('private fun environment(requireReader:Boolean=true)', 'private fun environment()')
+    split = '        check(context.getSystemService(ConnectivityManager::class.java).activeNetwork==null) { "Active network present before reader metadata" }\n        if(requireReader)check(readerEnabled()) { "Exact official TalkBack component absent: ${readerIds()}" }'
+    combined = '        check(context.getSystemService(ConnectivityManager::class.java).activeNetwork==null&&readerEnabled())'
+    assert restored.count(split) == 1;restored = restored.replace(split, combined)
+    sequence = 'readerDiagnostic("initial-preconditions");environment(false);awaitReader();environment();runBlocking'
+    assert restored.count(sequence) == 1;restored = restored.replace(sequence, 'environment();runBlocking')
+    assert restored == before, 'Delta exceeds component matching, readiness, precondition diagnostics and their call site'
+    assert 'ComponentName("com.google.android.marvin.talkback","com.google.android.marvin.talkback.TalkBackService")' in helper
+    assert 'id?.let { ComponentName.unflattenFromString(it) }==readerComponent' in helper and 'startsWith' not in helper
+    assert 'readerIds():List<String?>' in helper and 'FEEDBACK_SPOKEN' in helper
+    assert 'waitFor("Exact official TalkBack component not ready",15000) { readerEnabled() }' in helper
+    assert 'readerDiagnostic("reader-readiness-failed")' in helper and 'let(t::addSuppressed);throw t' in helper
+    assert 'readerDiagnostic("reader-ready")' in helper
+    assert helper.count('instrumentation.sendStatus(') == 1 and 'sendStatus(2,Bundle()' in helper and 'putString("stream"' in helper
+    assert all(field in helper for field in ['"stage"', '"readerComponent"', '"spokenServiceIds"', '"activeNetwork"', '"expectedFontScale"', '"contextFontScale"'])
+    assert not any(token in helper for token in ['File(', 'folder', 'repo.', '.write', 'key(', '.performAction(', 'executeShellCommand', 'injectInputEvent', 'putString("class"', 'putString("test"', 'putString("numtests"'])
+    guarded = after[after.index('    private fun guarded('):]
+    assert guarded.index('getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)') < guarded.index(sequence) < guarded.index('original=runBlocking') < guarded.index('folder=File')
+    assert after.count('environment(false)') == 1
+    base = load('f18_source03_base_controls', 'f18-reader-sourcecheck01.py', BASE_CHECKER_SHA);base.CANDIDATE = CANDIDATE
+    original = base.check_source();cleanup = base.cleanup_projection_control(original)
+    route = load('f18_source03_route_controls', 'f18-reader-sourcecheck02.py', ROUTE_CHECKER_SHA).route_return_controls()
+    return {'onlyBoundedReadinessDelta': True, 'originalHardwareWalletCleanupAndRouteCodeUnchanged': True, 'baseSourceControls': True, 'cleanupProjection': cleanup, 'routeProjection': route}
+
+
+def component_controls():
+    """Projection of pinned Android16 ComponentName.unflattenFromString and equals, not a Kotlin execution."""
+    expected = ('com.google.android.marvin.talkback', 'com.google.android.marvin.talkback.TalkBackService')
+    short = expected[0] + '/.TalkBackService';full = expected[0] + '/' + expected[1]
+    def parsed(value):
+        if value is None: return None
+        separator = value.find('/')
+        if separator < 0 or separator + 1 >= len(value): return None
+        package, clazz = value[:separator], value[separator + 1:]
+        return package, package + clazz if clazz.startswith('.') else clazz
+    def enabled(ids): return any(parsed(value) == expected for value in ids)
+    positives = [[short], [full], [None, 'foreign/.Reader', short], [short, full]]
+    assert all(enabled(value) for value in positives)
+    negatives = [None, '', expected[0], expected[0] + '/', expected[0] + '/.TalkBackServiceFake', expected[0] + '.foreign/.TalkBackService', expected[0] + '/foreign.TalkBackService', 'foreign/' + expected[1], ' ' + short, short + '\n', short + '/Extra', expected[0] + '/.other.TalkBackService', expected[0].upper() + '/.TalkBackService']
+    assert all(not enabled([value]) for value in negatives) and not enabled([])
+    return {'positiveControls': len(positives), 'negativeControls': len(negatives) + 1, 'scope': 'Pinned platform parser/equality projection only'}
+
+
+def readiness_controls():
+    wanted = 'com.google.android.marvin.talkback/.TalkBackService'
+    def admitted(samples, *, offline=True, grants_denied=True, voice_empty=True):
+        if not (offline and grants_denied and voice_empty): return {'admitted': False, 'waitPolls': 0, 'metadataWrites': 0}
+        polls = 0
+        for elapsed, enabled in samples:
+            if elapsed >= 15000: break
+            polls += 1
+            if wanted in enabled: return {'admitted': True, 'waitPolls': polls, 'metadataWrites': 0}
+        return {'admitted': False, 'waitPolls': polls, 'metadataWrites': 0}
+    assert admitted([(0, [wanted])])['admitted']
+    assert admitted([(0, []), (50, ['foreign/.Reader']), (100, [wanted])])['admitted']
+    for bad in [[], [(0, []), (15000, [wanted])], [(0, ['foreign/.Reader'])]]: assert not admitted(bad)['admitted']
+    for key in ['offline', 'grants_denied', 'voice_empty']:
+        result = admitted([(0, [wanted])], **{key: False});assert result == {'admitted': False, 'waitPolls': 0, 'metadataWrites': 0}
+    return {'positiveControls': 2, 'negativeControls': 6, 'nonReaderGuardsPrecedeWait': True, 'scope': 'Ordering/deadline projection only, no actual service readiness claim'}
+
+
+def main():
+    print(json.dumps({'sourceControls': source_controls(), 'componentControls': component_controls(), 'readinessControls': readiness_controls(), 'candidateSha256': sha(CANDIDATE), 'kotlinCompiled': False, 'nativeExecuted': False}, indent=2))
+
+
+if __name__ == '__main__': main()

@@ -1,0 +1,262 @@
+{
+  "atUtc": "2026-10-29T15:00:23.919399+00:00",
+  "reviewType": "independent_host_source_quality",
+  "verdict": "PASS",
+  "scope": "Frozen history02 host source quality and zero-ADB isolated offline safety, after the exact independent specification pass. Actual native history has not run.",
+  "controller": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-history02.py",
+    "bytes": 34459,
+    "sha256": "b2cda424b7f106e232f1df07f9fa88a98392e9500f1af7228c9f18067bb79b45"
+  },
+  "archive": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-history-controller02.py.txt",
+    "bytes": 34459,
+    "sha256": "b2cda424b7f106e232f1df07f9fa88a98392e9500f1af7228c9f18067bb79b45"
+  },
+  "preparationReceipt": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-history-controller02.json",
+    "bytes": 8097,
+    "sha256": "87940b6ddd1037718ff09f1ba60995180cff7154e33b8382fed4b2e9a54a3d20"
+  },
+  "specificationReview": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-history-controller-spec-review02.json",
+    "bytes": 11147,
+    "sha256": "f6259a2354c6b912759c31c923c5335ff581828e4912ada28ef2bbc31113228a"
+  },
+  "integrationPins": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-integration-pins07.json",
+    "bytes": 51968,
+    "sha256": "e571fbb4e626d7f7e55b65432f77ecff2babe6901bdc166bdfbb8d6d536d17be"
+  },
+  "sourcePins": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-source-pins07.json",
+    "bytes": 51616,
+    "sha256": "91a3274dc2583a326207d80935fa0feac4c3481648452472c4ba49ecf615d35c"
+  },
+  "validatedFiles": 302,
+  "validatedSourceFiles": 300,
+  "productionApkSha256": "b7c6221c49de9c9730e05756c787ba891935f6031692a99003ef580b047c3099",
+  "testApkSha256": "bf58fd47bdf706f01713c35c9a638fd0c4bfb9ba1dc91651dc675cbe3ade4dc5",
+  "frozenHelperClosure": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-followup04.py",
+      "bytes": 43603,
+      "sha256": "c91417de06d13362d625d6b8dc135900abbd445f7418752b9721f668eb40d5ac"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-baseline02.py",
+      "bytes": 51518,
+      "sha256": "3aea348cccc4211062a237ba12de52ed084944e42e41bfdd86958cd7c838e020"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f03-native03.py",
+      "bytes": 14432,
+      "sha256": "47c2bc7500b1cf68fdb03e11a812a41f6d1d4fe4449ab6500ee1804e7b7ab8d6"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-statistics-native13.py",
+      "bytes": 19258,
+      "sha256": "27ca2184799dc2720fc84b03b3c721e9d5b21ca115bd9c6aab1b49a4af7008b2"
+    }
+  ],
+  "helperSignatures": {
+    "bounded_run": "(label, selected, remote=None, flat=False, args=())",
+    "restore": "(before, original, reference, primary)",
+    "change_font": "(label, font, before, suffix)",
+    "wallet": "(label)",
+    "export": "(remote_root, label, flat=False)",
+    "original_bindings": "(pins)",
+    "store": "(name, data)"
+  },
+  "qualityChecks": [
+    {
+      "check": "frozen_identity",
+      "result": "PASS",
+      "evidence": "Exact controller/archive/preparation/spec descriptors and all 302 frozen file hashes, including 300 sources, verified. Both APKs match build07. Actual installed APK identity remains a native-time check."
+    },
+    {
+      "check": "real_serializer_contract",
+      "result": "PASS",
+      "evidence": "Read actual F18GoalsPhase.kt rawWallet/guarded/history/paint producers and JsonCodec.entry in data/VaultDatabase.kt. Host fields, null omission, exact signed integer money, balanced copied postings, timestamp, eight ordered copied cells and localized text agree."
+    },
+    {
+      "check": "helper_call_and_store_closure",
+      "result": "PASS",
+      "evidence": "Actual reused helper signatures agree. q.run is replaced by the closed bounded runner; q.wallet resolves it. All used store globals are explicitly TemporaryDirectory-fenced in offline controls."
+    },
+    {
+      "check": "complete_log_acceptance",
+      "result": "PASS",
+      "evidence": "Full native log is checked on success and failure. Suppressed/Caused-by/timeout/clipping causes refuse acceptance; primary exception survives secondary diagnostic failures. Actual summarizer positives and late-cause negatives passed."
+    },
+    {
+      "check": "bounded_native_ownership",
+      "result": "PASS",
+      "evidence": "Exact labels/methods/remote/font arguments are closed. Inherited timeout controls verified 600-second history and 120-second wallet waits, no kill/terminate, no timeout export, and retained process ownership."
+    },
+    {
+      "check": "progression_and_restoration",
+      "result": "PASS",
+      "evidence": "Fresh inactivity, independent exact original wallet, fresh inactivity and exact current OS precede the next font. Timeout stops progression. Active/unknown restoration refuses all mutation and readback; successful restoration changes only original font and independently rechecks wallet/bindings/OS."
+    },
+    {
+      "check": "original_export_and_sql_identity",
+      "result": "PASS",
+      "evidence": "Manifest paths/counts/sizes/SHA and every original PNG signature/decode/dimensions/load are mandatory; no missing guard or corrupt original is green. SQL comparison includes exact raw posting IDs and all original document rows. Both prior real goal bundles freshly decoded/hashed: 396 files and 392 PNGs each."
+    },
+    {
+      "check": "primary_failure_and_green_gate",
+      "result": "PASS",
+      "evidence": "Six independent temporary whole-main controls exercised actual main/change_font/restore/store with native inputs mocked and all actual subprocesses forbidden. Both passes alone emit green; native failure/wallet mismatch/timeout/active state/restoration mismatch preserve the original primary and refuse green."
+    },
+    {
+      "check": "preparation_failure_preserved",
+      "result": "PASS",
+      "evidence": "All four preparation01 retained descriptors match. Receipt explicitly labels two records synthetic zero-ADB and discloses reconstructed failed source plus preserved intermediate. Runtime01 labels remain retired; current actual evidence file set stayed unchanged."
+    },
+    {
+      "check": "claim_boundaries",
+      "result": "PASS",
+      "evidence": "Controller demands two real font passes with exact paint/native geometry and original export guards. Offline synthetic fixtures are never history acceptance. Persistence/reader/pointer remain false, and full Statistics/GUI/hardware/release qualification is excluded."
+    }
+  ],
+  "freshOfflineVerification": {
+    "selftest": {
+      "selftest": "pass",
+      "adbInvocations": 0,
+      "actualRetainedNativePaintRecordsValidated": 356,
+      "serializedHistorySchemaPositiveFonts": [
+        1.0,
+        2.0
+      ],
+      "serializedExportBundlePositives": 2,
+      "exportHashDecodeGuardNegatives": 6,
+      "historySchemaNegatives": 10,
+      "changedRawPostingIdentityRefused": true,
+      "lateNativeCauseNegatives": 6,
+      "actualSummarizerCleanPositives": 2,
+      "closedInvocationRefusals": 3,
+      "nativeTimeoutPreservedWithoutKill": true,
+      "inheritedBaselineSelftests": true,
+      "optimizedRefusal": true,
+      "allHelperStoresFencedToTemporaryDirectory": true,
+      "runtimeNamespaceUnchanged": true,
+      "actualRepositoryEvidenceFileSetUnchanged": true,
+      "wrongManifestArgumentRefusals": 2,
+      "historyNativeExecution": "not_run",
+      "syntheticSchemaFixtureIsNotNativeHistoryEvidence": true
+    },
+    "selftestExitCode": 0,
+    "selftestActualChildAllowlist": [
+      "Python311 -B compact-f18-baseline02.py --self-test",
+      "Python311 -O -B compact-f18-history02.py --self-test"
+    ],
+    "inheritedBaselineOptimizedChild": "Source inspected; exact baseline optimized refusal only, native subprocesses mocked.",
+    "actualAdbInvocations": 0,
+    "wholeMainControls": [
+      {
+        "case": "both-pass",
+        "mockNativeCalls": 2,
+        "greenPacket": true,
+        "restorationStatus": "verified"
+      },
+      {
+        "case": "first-failure",
+        "mockNativeCalls": 2,
+        "greenPacket": false,
+        "originalPrimaryRetained": true,
+        "restorationStatus": "verified"
+      },
+      {
+        "case": "first-failure-wallet-mismatch",
+        "mockNativeCalls": 1,
+        "greenPacket": false,
+        "originalPrimaryRetained": true,
+        "progressionRefused": true,
+        "restorationStatus": "verified"
+      },
+      {
+        "case": "timeout-inactive",
+        "mockNativeCalls": 1,
+        "greenPacket": false,
+        "originalPrimaryRetained": true,
+        "restorationStatus": "verified"
+      },
+      {
+        "case": "timeout-active",
+        "mockNativeCalls": 1,
+        "greenPacket": false,
+        "originalPrimaryRetained": true,
+        "fontRestorationAttempted": false,
+        "restorationStatus": "unverified_active_or_unknown_native_left_intact"
+      },
+      {
+        "case": "two-failures-restoration-os-mismatch",
+        "mockNativeCalls": 2,
+        "greenPacket": false,
+        "originalPrimaryRetained": true,
+        "additionalFontFailureNoteRetained": true,
+        "exactOsCleanupFailureNoteRetained": true,
+        "restorationStatus": "failed_or_unverified"
+      }
+    ],
+    "wholeMainControlExitCode": 0,
+    "wholeMainActualSubprocesses": 0,
+    "wholeMainAllHelperStoresAssertedTemporary": true,
+    "progressionEventOrderAsserted": true,
+    "retainedOriginalBundles": [
+      {
+        "label": "f18-green-normal02",
+        "manifestBoundFiles": 396,
+        "decodedOriginalPngs": 392,
+        "allOriginalsHashedAndDecoded": true,
+        "scope": "prior real goals, not native history acceptance"
+      },
+      {
+        "label": "f18-green-large02",
+        "manifestBoundFiles": 396,
+        "decodedOriginalPngs": 392,
+        "allOriginalsHashedAndDecoded": true,
+        "scope": "prior real goals, not native history acceptance"
+      }
+    ],
+    "actualEvidenceFileSetCount": 11543,
+    "actualEvidenceFileSetUnchanged": true,
+    "reservedHistoryRuntimeNamespacesAbsent": true,
+    "reviewHarnessSetupCorrections": [
+      {
+        "kind": "prelaunch refusal",
+        "cause": "Exact subprocess allowlist used a forward-slash literal while Windows str(Path) supplied backslashes.",
+        "correction": "Build exact subprocess.list2cmdline allowlist from the imported helper Path.",
+        "productFailure": false,
+        "adbInvocations": 0,
+        "repositoryEvidenceChanges": false
+      },
+      {
+        "kind": "temporary mock expectation refusal",
+        "cause": "OS mismatch injection suffix matched both post-font and final OS probes, adding a legitimate extra primary note.",
+        "correction": "Inject only at the exact final META-os-idle event and retain assertions for both secondary notes.",
+        "productFailure": false,
+        "actualSubprocesses": 0,
+        "repositoryEvidenceChanges": false
+      }
+    ]
+  },
+  "blockingFindings": [],
+  "nonBlockingFindings": [],
+  "nativeHistory": "not_run",
+  "sourceChanges": false,
+  "controllerChanges": false,
+  "builds": 0,
+  "adbInvocations": 0,
+  "gitCalls": 0,
+  "htmlChanges": false,
+  "remaining": [
+    "Root-owned exact native runs for font 1.0 and 2.0, with fresh installed bindings, complete original exports, wallet/OS/inactivity and restoration proof."
+  ],
+  "limitations": [
+    "No GUI, whole-feature, persistence, pointer, reader, physical-device or release inference.",
+    "Offline fixtures and prior goal PNGs cannot establish native history paint acceptance.",
+    "An abrupt crash may prevent native guard/finally/export; missing guard remains failed, with no forced termination or financial replay."
+  ]
+}

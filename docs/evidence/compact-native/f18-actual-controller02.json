@@ -1,0 +1,52 @@
+{
+  "status": "source-ready; native execution awaits root review approval",
+  "controller": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-actual02.py",
+  "archive": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f18-actual-controller02.py.txt",
+  "sha256": "8ee025cd87cac92438236ab7e6af9f84ad7f58c6406ad67d67b52553b9cfaf6d",
+  "bytes": 39347,
+  "frozenFollowupHelperSha256": "c91417de06d13362d625d6b8dc135900abbd445f7418752b9721f668eb40d5ac",
+  "actualProducerSha256": "1152b92ef29e1833f11cb8fa675d4d2ac356db07d534cbf14c2e6123f68b3429",
+  "productionApkSha256": "b7c6221c49de9c9730e05756c787ba891935f6031692a99003ef580b047c3099",
+  "editorsSha256": "49f36962b83e4b6c91eba81505f0f3485854ba85133df2bcfc912654454c6ccf",
+  "pinfile": "f18-integration-pins04.json",
+  "pinfileSha256": "7152754003cdb72eccfc4409b50f3a4f851f392ed0b993ffbf22c21ca2b2ae24",
+  "physicalPinFilesChecked": 300,
+  "installedBindingsChecked": false,
+  "invocation": [
+    "python",
+    "-B",
+    "D:\\_Personal_Apps\\SaldoVault\\artifacts\\compact-f18-actual02.py",
+    "actual",
+    "7152754003cdb72eccfc4409b50f3a4f851f392ed0b993ffbf22c21ca2b2ae24"
+  ],
+  "correctedStaticFinding": {
+    "predecessorArchive": "f18-actual-controller01.py.txt",
+    "predecessorSha256": "3abcf3799c61804d17767d13236eb9fd1cdcb4d0bee084172b393fdbf7d9dbc2",
+    "finding": "01 required a finally settlement observation in observations.json, but producer1152 saves that JSON before entering finally. The01 fixture wrongly manufactured that observation. No actual01 native attempt occurred.",
+    "correction": "02 requires only the actual saved try-stage settlement sequence,13 goal stages or2 history stages per mode. Final settlement/restoration is validated through the actual post-finally final-result and exact guard records. The fixture omits the unserialized finally observation."
+  },
+  "restorationSemantics": {
+    "safeRetainedPrimary": "stop remaining journeys; independent final wallet allowed only after hashed exact closed settled cleanup facts",
+    "missingOrUnsafePostFinally": "refuse every subsequent native invocation, including wallet",
+    "fontOnlyCleanup": "fresh inactivity proof required; no wallet restoration claim when readback is fenced",
+    "nativeKilledOnTimeout": false
+  },
+  "selftest": {
+    "selftest": "pass",
+    "adbInvocations": 0,
+    "correctFourModeRecords": 4,
+    "recordNegativeControls": 12,
+    "sharedLateCleanupNegatives": 3,
+    "cleanupAdmissionNegatives": 3,
+    "safeRetainedPrimaryReadback": true,
+    "missingPriorCleanupBlocksWalletDispatch": true,
+    "primaryStopsRemainingJourneyDispatch": true,
+    "sixWalletLabels": true,
+    "optimizedRefusal": true,
+    "inheritedControllersNotReexecuted": true,
+    "positiveWithoutUnserializedFinallyObservation": true,
+    "missingUnsafePostFinallyNegatives": 2,
+    "missingSavedSettlementStageNegative": true
+  },
+  "scope": "Host-only source/receipt successor; zero ADB, no rebuild, no Git, no app/core edits and no HTML changes. Producer1152 and APK files remain unchanged."
+}
