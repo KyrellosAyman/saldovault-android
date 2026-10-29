@@ -1,0 +1,16 @@
+{
+  "scope": "Read-only source review of candidate47 date handling and the root-owned ordinary/local journey/profile/matrix controllers",
+  "productionP1P2": [],
+  "finding": {
+    "priority": "P2",
+    "file": "docs/evidence/ux-integration/controllers/local-profile-f23.py",
+    "issue": "The profile adaptation used pathlib.Path without importing it; compile-only checks did not execute the import prelude.",
+    "correction": "Import Path before use. Reproduce the original host failure, execute the corrected prelude with device calls blocked, and resume only cases not already qualified.",
+    "evidence": [
+      "docs/evidence/ux-integration/profile-import-red/result.json",
+      "docs/evidence/ux-integration/profile-import-fix.json",
+      "docs/evidence/ux-integration/local-matrix62/resume-admission.json"
+    ]
+  },
+  "limits": "Review was source-only. Native matrix results, automatic visibility and provider/keyboard/reader returns require their own actual evidence."
+}

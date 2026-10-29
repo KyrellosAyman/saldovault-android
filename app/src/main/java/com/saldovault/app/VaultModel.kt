@@ -24,6 +24,7 @@ class VaultModel(application:Application):AndroidViewModel(application) {
     private val active=AtomicInteger()
     private var backupJob:Job?=null
     private val _backupRun=MutableStateFlow(BackupRun.IDLE);val backupRun=_backupRun.asStateFlow()
+    private val _backupStopped=MutableStateFlow(false);val backupStopped=_backupStopped.asStateFlow()
     private val _pendingBackup=MutableStateFlow<PendingDriveBackup?>(null);val pendingBackup=_pendingBackup.asStateFlow()
     fun reviewBackup(pending:PendingDriveBackup?) { viewModelScope.launch(Dispatchers.Main.immediate) { _pendingBackup.value=pending } }
     fun report(message:String){viewModelScope.launch(Dispatchers.Main.immediate) { _message.value=message } }
@@ -34,9 +35,14 @@ class VaultModel(application:Application):AndroidViewModel(application) {
     }
     @androidx.annotation.MainThread fun startBackup(task:suspend ()->Unit) {
         if(backupJob?.isCompleted==false)return
+        clearMessage()
+        _backupStopped.value=false
         _backupRun.value=BackupRun.RUNNING
         val job=execute(task=task);backupJob=job
-        job.invokeOnCompletion { viewModelScope.launch(Dispatchers.Main.immediate) { if(backupJob===job)_backupRun.value=BackupRun.IDLE } }
+        job.invokeOnCompletion { cause->viewModelScope.launch(Dispatchers.Main.immediate) { if(backupJob===job) {
+            if(cause is CancellationException&&_backupRun.value==BackupRun.STOPPING)_backupStopped.value=true
+            _backupRun.value=BackupRun.IDLE
+        } } }
     }
     @androidx.annotation.MainThread fun cancelBackup() {
         val job=backupJob?:return

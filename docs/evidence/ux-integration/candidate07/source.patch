@@ -1,0 +1,45 @@
+diff --git a/app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt b/app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt
+index 16a07504..dc783691 100644
+--- a/app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt
++++ b/app/src/androidTest/java/com/saldovault/app/BackupControlsTest.kt
+@@ -267,6 +267,12 @@ class BackupControlsTest {
+                 button.performTouchInput { click() }
+                 ui.onNodeWithText(if(ar)"بدء نسخة جديدة؟"else"Start a new backup?").assertIsDisplayed()
+                 capture("${if(ar)"ar"else"en"}-$theme-confirm")
++                val warning=if(ar)"استبدل النسخة غير المكتملة على الهاتف ببياناتك الحالية دون تغيير سجلك. بعد التحقق من النسخة الجديدة تُحفظ أحدث ثلاث نسخ على Drive."else"Replace the unfinished copy on this phone with your current records. Your ledger stays unchanged. A verified new backup keeps the newest three Drive copies."
++                val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
++                ui.onNodeWithText(warning).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult){it(layouts)}
++                val layout=layouts.single()
++                java.io.File(context.filesDir,"qa09-pending/$suffix-${context.resources.configuration.fontScale}-${if(ar)"ar"else"en"}-$theme-layout.json").writeText(org.json.JSONObject().put("fullWarning",warning).put("width",layout.size.width).put("height",layout.size.height).put("paragraphHeight",layout.multiParagraph.height).put("overflow",layout.hasVisualOverflow).put("lastLineBottom",layout.getLineBottom(layout.lineCount-1)).toString(2))
++                assertFalse("Restart warning is clipped",layout.hasVisualOverflow)
+                 ui.onNodeWithText(if(ar)"إلغاء"else"Cancel").performTouchInput { click() }
+                 assertEquals(copy,model.pendingBackup.value);assertFalse(model.busy.value)
+                 scenario.onActivity { model.reviewBackup(copy.copy(damaged=true)) }
+@@ -338,6 +344,8 @@ class BackupControlsTest {
+                 gate.countDown()
+                 ui.waitUntil(10000){done.isCompleted&&!model.busy.value&&model.backupRun.value==BackupRun.IDLE}
+                 ui.onNodeWithText(label).assertDoesNotExist()
++                capture("${if(ar)"ar"else"en"}-$theme-stopped")
++                ui.onNodeWithText(if(ar)"توقف النسخ."else"Backup stopped.").assertIsDisplayed()
+             }finally {
+                 gate.countDown();scenario.onActivity { model.cancelBackup() }
+                 if(entered.isCompleted)runBlocking { withTimeout(10000){done.await()} }
+diff --git a/app/src/main/java/com/saldovault/app/VaultModel.kt b/app/src/main/java/com/saldovault/app/VaultModel.kt
+index 6b9e5986..2a7c3129 100644
+--- a/app/src/main/java/com/saldovault/app/VaultModel.kt
++++ b/app/src/main/java/com/saldovault/app/VaultModel.kt
+@@ -34,9 +34,13 @@ class VaultModel(application:Application):AndroidViewModel(application) {
+     }
+     @androidx.annotation.MainThread fun startBackup(task:suspend ()->Unit) {
+         if(backupJob?.isCompleted==false)return
++        clearMessage()
+         _backupRun.value=BackupRun.RUNNING
+         val job=execute(task=task);backupJob=job
+-        job.invokeOnCompletion { viewModelScope.launch(Dispatchers.Main.immediate) { if(backupJob===job)_backupRun.value=BackupRun.IDLE } }
++        job.invokeOnCompletion { cause->viewModelScope.launch(Dispatchers.Main.immediate) { if(backupJob===job) {
++            if(cause is CancellationException&&_backupRun.value==BackupRun.STOPPING)report("Backup stopped.","توقف النسخ.")
++            _backupRun.value=BackupRun.IDLE
++        } } }
+     }
+     @androidx.annotation.MainThread fun cancelBackup() {
+         val job=backupJob?:return

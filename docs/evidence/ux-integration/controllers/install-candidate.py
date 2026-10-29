@@ -11,13 +11,18 @@ from native_log import require_pass
 if sys.flags.optimize:raise SystemExit("Assertions required")
 build=sys.argv[1]
 assert re.fullmatch(r"candidate[0-9]{2}",build)
-folder=android.EVIDENCE/("installed-"+build);folder.mkdir(exist_ok=False)
+attempt=sys.argv[2]
+assert len(sys.argv)==3 and re.fullmatch(r"install[0-9]{2}",attempt)
+folder=android.EVIDENCE/("installed-"+build+"-"+attempt);folder.mkdir(exist_ok=False)
+(folder/"producer.py").write_bytes(__import__("pathlib").Path(__file__).read_bytes())
 result=json.loads((android.EVIDENCE/build/"result.json").read_text(encoding="utf-8"))
 assert result["exit"]==0 and result["sourcesUnchanged"]
 assert all(hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest for name,digest in result["sources"].items())
 assert not any("qa-backup-controls-preimage" in name for name in android.adb("shell","run-as","com.saldovault.app","ls","-1","no_backup").decode().splitlines())
+existing=android.adb("shell","run-as","com.saldovault.app","ls","-1","files").decode().splitlines()
+assert all("qa-f02-uxi-"+attempt+"-"+when+"-wallet.json" not in existing for when in ("before","after"))
 def wallet(when):
-    label=build+"-"+when
+    label="uxi-"+attempt+"-"+when
     raw=android.adb("shell","am","instrument","-w","-r","-e","class","com.saldovault.app.LocalizationWalletPhase#captureCurrentWalletReadOnly","-e","evaluationLabel",label,"com.saldovault.app.test/com.saldovault.app.VaultTestRunner")
     (folder/(when+"-instrumentation.txt")).write_bytes(raw)
     require_pass(raw)

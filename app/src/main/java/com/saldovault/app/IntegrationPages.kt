@@ -17,6 +17,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -60,17 +62,31 @@ import kotlinx.coroutines.withContext
     Box(Modifier.fillMaxWidth().bringIntoViewRequester(reveal).testTag(tag)) {
         OutlinedButton(colors=readableOutlinedButtonColors(),enabled=enabled,onClick={},modifier=Modifier.fillMaxWidth().focusProperties { canFocus=false }.clearAndSetSemantics { }){Text(label)}
         // Keep the house button's paint; one native action supports public reader-focus return.
-        AndroidView(modifier=Modifier.matchParentSize(),factory={context->android.widget.Button(context,null,android.R.attr.borderlessButtonStyle).apply {setPadding(0,0,0,0);stateListAnimator=null}},update={button->
-            target=button;button.contentDescription=label;button.isEnabled=enabled
-            button.onFocusChangeListener=android.view.View.OnFocusChangeListener { _,focused->if(focused)scope.launch { reveal.bringIntoView() } }
-            button.background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(ripple),null,android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE))
-            button.setOnClickListener {button.requestFocus();onClick()}
+        AndroidView(modifier=Modifier.matchParentSize(),factory={context->android.widget.FrameLayout(context).apply {
+            isFocusable=false;importantForAccessibility=android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            descendantFocusability=android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS
+            addView(android.widget.Button(context,null,android.R.attr.borderlessButtonStyle).apply {setPadding(0,0,0,0);stateListAnimator=null},android.widget.FrameLayout.LayoutParams(-1,-1))
+        }},update={container->
+            val button=container.getChildAt(0) as android.widget.Button
+            // Re-enabling a file action must not claim focus from the completed job.
+            container.descendantFocusability=android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS
+            try {
+                target=button;button.contentDescription=label;button.isEnabled=enabled
+                button.onFocusChangeListener=android.view.View.OnFocusChangeListener { _,focused->if(focused)scope.launch { reveal.bringIntoView() } }
+                button.background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(ripple),null,android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE))
+                button.setOnClickListener {button.requestFocus();onClick()}
+            }finally {container.descendantFocusability=android.view.ViewGroup.FOCUS_AFTER_DESCENDANTS}
         })
     }
 }
 @Composable fun BackupPage(s:VaultState,model:VaultModel,activity:MainActivity) {
     val focusManager=LocalFocusManager.current
     val backupRun by model.backupRun.collectAsState()
+    val backupStopped by model.backupStopped.collectAsState()
+    val runningTarget=remember { BringIntoViewRequester() }
+    LaunchedEffect(backupRun) {
+        if(backupRun==BackupRun.RUNNING){withFrameNanos { };runningTarget.bringIntoView()}
+    }
     val pending by model.pendingBackup.collectAsState()
     var password by remember { mutableStateOf("") }
     var secretError by remember { mutableStateOf<String?>(null) }
@@ -83,6 +99,8 @@ import kotlinx.coroutines.withContext
     var returnLocalRestore by remember { mutableStateOf(false) }
     var preparedArchive by rememberSaveable { mutableStateOf<Pair<Long,Long>?>(null) }
     var restart by remember { mutableStateOf<PendingDriveBackup?>(null) }
+    var returnRestartFocus by remember(pending) { mutableStateOf(false) }
+    val cancelRestart={restart=null;returnRestartFocus=true}
     val arabic by rememberUpdatedState(LocalArabic.current)
     fun valid():Boolean { secretError=recoverySecretError(password,arabic);return secretError==null }
     fun connectedDrive(expected:BackupPrivacy?=null,action:(String,BackupPrivacy)->Unit) { model.execute {
@@ -118,12 +136,15 @@ import kotlinx.coroutines.withContext
             val files=DriveFiles(activity.applicationContext,model.repo);val privacy=files.connect(token)
             files.folder(token,privacy);model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("driveConnected","true") };model.reviewBackup(files.pending(token))
         } }}){Text(if(s.setting("driveConnected","false")=="true")tr("Reconnect Google Drive","إعادة ربط Google Drive")else tr("Connect Google Drive","ربط Google Drive"))}
-        Caption(tr("Last backup: ","آخر نسخة: ")+s.setting("backupLastSuccess","").takeIf { it.isNotBlank() }.orEmpty().ifEmpty { tr("None","لا يوجد") })
+        val lastBackup=s.setting("backupLastSuccess","").takeIf { it.isNotBlank() }?.let { at->runCatching { displayDateTime(Instant.parse(at),s.homeZone(),arabic) }.getOrElse { tr("Date unavailable","التاريخ غير متاح") } }?:tr("None","لا يوجد")
+        Caption(tr("Last backup: ","آخر نسخة: ")+lastBackup)
         s.setting("backupLastError","").takeIf { it.isNotBlank() }?.let { Caption(backupStatusMessage(it,arabic)) }
     }
-    if(backupRun!=BackupRun.IDLE) {
-        Caption(if(backupRun==BackupRun.STOPPING)tr("Stopping backup…","جارٍ إيقاف النسخ…")else tr("Backing up…","جارٍ النسخ…"))
-        OutlinedButton(colors=readableOutlinedButtonColors(),enabled=backupRun==BackupRun.RUNNING,onClick=model::cancelBackup,modifier=Modifier.fillMaxWidth()){Text(tr("Cancel backup","إلغاء النسخ"))}
+    if(backupRun!=BackupRun.IDLE||backupStopped)Column(Modifier.fillMaxWidth().bringIntoViewRequester(runningTarget),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.semantics(mergeDescendants=true) { liveRegion=LiveRegionMode.Polite }) {
+            Caption(when(backupRun){BackupRun.IDLE->tr("Backup stopped.","توقف النسخ.");BackupRun.STOPPING->tr("Stopping backup…","جارٍ إيقاف النسخ…");else->tr("Backing up…","جارٍ النسخ…")})
+        }
+        if(backupRun!=BackupRun.IDLE)OutlinedButton(colors=readableOutlinedButtonColors(),enabled=backupRun==BackupRun.RUNNING,onClick=model::cancelBackup,modifier=Modifier.fillMaxWidth()){Text(tr("Cancel backup","إلغاء النسخ"))}
     }
     SectionLabel(tr("Protect your backups","حماية النسخ"))
     Box(Modifier.bringIntoViewRequester(secretTarget)) {
@@ -137,9 +158,9 @@ import kotlinx.coroutines.withContext
         if(copy.damaged)Caption(tr("This copy cannot resume. Start a new backup.","لا يمكن استكمال هذه النسخة. ابدأ نسخة جديدة."))
         else Caption(tr("Resume saves this earlier snapshot.","الاستكمال يحفظ هذه النسخة السابقة."))
         Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&!copy.damaged,onClick={if(valid())connectedDrive { token,privacy->upload(token,privacy,copy) }},modifier=Modifier.fillMaxWidth()){Text(tr("Resume backup","استكمال النسخة"))}
-        OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())restart=copy},modifier=Modifier.fillMaxWidth()){Text(tr("Start a new backup","بدء نسخة جديدة"))}
+        LocalBackupAction(tr("Start a new backup","بدء نسخة جديدة"),"backup-restart",!LocalBusy.current,returnRestartFocus,{returnRestartFocus=false}) {if(valid()){focusManager.clearFocus();restart=copy}}
     } }
-    if(restart!=null)AlertDialog(onDismissRequest={restart=null},title={Text(tr("Start a new backup?","بدء نسخة جديدة؟"),modifier=Modifier.semantics { heading() })},text={Text(tr("Replace the unfinished copy on this phone with your current records. Your ledger stays unchanged. A verified new backup keeps the newest three Drive copies.","استبدل النسخة غير المكتملة على الهاتف ببياناتك الحالية دون تغيير سجلك. بعد التحقق من النسخة الجديدة تُحفظ أحدث ثلاث نسخ على Drive."))},confirmButton={Button(onClick={val copy=requireNotNull(restart);restart=null;if(valid())connectedDrive { token,privacy->upload(token,privacy,copy,replace=true) }}){Text(tr("Start new backup","بدء نسخة جديدة الآن"))}},dismissButton={TextButton(onClick={restart=null}){Text(tr("Cancel","إلغاء"))}})
+    if(restart!=null)VaultDialog(onDismissRequest=cancelRestart,title={DialogHeading(tr("Start a new backup?","بدء نسخة جديدة؟"))},text={Text(tr("Replace the unfinished copy on this phone with your current records. Your ledger stays unchanged. A verified new backup keeps the newest three Drive copies.","استبدل النسخة غير المكتملة على الهاتف ببياناتك الحالية دون تغيير سجلك. بعد التحقق من النسخة الجديدة تُحفظ أحدث ثلاث نسخ على Drive."))},confirmButton={Button(colors=readableButtonColors(),onClick={val copy=requireNotNull(restart);restart=null;if(valid())connectedDrive { token,privacy->upload(token,privacy,copy,replace=true) }}){Text(tr("Start new backup","بدء نسخة جديدة الآن"))}},dismissButton={TextButton(colors=readableTextButtonColors(),onClick=cancelRestart){Text(tr("Cancel","إلغاء"))}})
     Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())connectedDrive { token,privacy->upload(token,privacy) }},modifier=Modifier.fillMaxWidth()){Text(tr("Back up now","نسخ الآن"))}
     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={connectedDrive { token,privacy->model.execute {
         val files=DriveFiles(activity.applicationContext,model.repo);files.folder(token,privacy)
