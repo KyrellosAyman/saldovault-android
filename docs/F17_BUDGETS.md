@@ -117,55 +117,101 @@ missing-rate gap and English dark partial-source list. Earlier before-design
 originals remain under ui-before-normal-04/ui-before-large-04. Do not count
 intermediate failed runs or all exported files as independent accepted cases.
 See evidence/f17-budgets/BUD02-acceptance.json and pinned manifests/identities.
-Actual TalkBack/keyboard and physical budget create/edit/cancel journeys belong
-to UX-F17 and remain open; these results do not establish a final release.
+Actual TalkBack/keyboard and OS budget create/edit/cancel qualification is recorded
+under UX-F17 below. These earlier results retain their exact candidate scope and
+do not establish a final release.
 
 
-## UX-F17 native journeys, in progress
+## UX-F17 acceptance in the declared emulator scope
 
-The actual before04/current24 enlarged English-dark and Arabic-light originals
-show the concrete hierarchy change: period, spending and overspend now precede
-configuration. The plots retain the house fonts, category accent, numeric range,
-zero baseline and solid/dashed distinction. Exact selected image hashes are in
-UXF17-visual-baseline.json; existing empty/error/retry observations retain their
-original candidate scope.
+Production64 preserves the existing house card layout and bundled fonts. Period,
+net spending and remaining or overspend precede configuration. Monthly and daily
+source actions retain their selected month, disclosure and scroll positions. One
+native Button overlays each existing source card, with a complete accessible
+label containing original account amounts, account names, category, date and
+note. The visual card has no competing click action. Existing transaction details
+remain the source view; the existing single-line note preview is unchanged.
 
-Actual OS input30 normal and31 at200% pass one native method each, with all four
-language/theme modes. Fresh coordinates route touches through UiAutomation;
-focused fields require a visible IME and actual keyboard input. The journey
-creates a1000EGP budget, rejects zero, changes the next month to2000EGP/unused
-rollover, retains1250EGP current spending, opens the original25EUR transaction,
-archives/restores and cancels unsaved edits. Full original wallet fingerprints
-restore exactly. The failed readiness/selection/rapid-delete attempts28–30 remain
-failed evidence;31 acknowledges each deletion before typing. No product money
-rule was changed for those input-controller corrections. See
-UXF17-os-acceptance.json and originals-os31-manifest.json.
+Native return focus uses the user-selected opener's stable tag and saved scroll,
+a successful data result and the returning dialog's window focus. It resolves the
+current attached view after layout, so a loading/error replacement cannot leave
+a stale View reference. The public accessibility-focus action is deliberately
+limited to that return. Lint still warns about forced accessibility focus; the
+current real reader matrix is required to qualify this bounded behavior. This is
+not a claim about every Android version or accessibility service.
 
-Budget history/edit/archive/restore controls now include the plan name in their
-accessible descriptions, matching the existing category action convention.
-TalkBack33's first viewport search did not qualify the budget. Reader34 reaches
-the exact1250/250EGP summary before configuration, opens25EUR and restores its
-source entry focus, but Back leaves accessibility focus on Done. Reader35's
-FocusRequester returns input focus only; its native snapshot proves TalkBack
-still focuses Done. Both complete original wallet guards restore. These are
-retained product failures, not accepted reader passes. Reader37 keeps the
-underlying overview mounted and opens matching entries in the existing house
-dialog pattern; actual accessibility focus and nonreader scroll verification
-remain pending. Compilation36 exposed an out-of-scope daily value while moving
-the source list;37 restores the explicit loading/error branch and compiles.
+The first native-button implementation passed real reader keys but consumed the
+first ordinary touch as input focus. Diagnostic63 records inputFocused,
+focusableInTouchMode and inTouchMode all true, while the matching dialog never
+opened. Android16's [View.onTouchEvent](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android16-release/core/java/android/view/View.java)
+contains the corresponding focus-taking branch, which skips click in that case.
+Production64 removes the two forced touch-mode focus flags. Exactly one pointer
+activation now passes the normal and enlarged source journeys; no second tap or
+substituted click was introduced. See single-tap63-diagnosis.json.
 
+Current normal64 and enlarged64 each pass5/5 native methods across EN/AR and both
+themes. They include exact1250EGP/250EGP, original25EUR, category and range labels,
+missing-rate gaps, zero/negative refunds, error/retry/recovery, source details,
+nondefault month and both scroll positions. Actual OS touches and keyboard input
+create1000EGP, reject zero, set next month's2000EGP/unused target, preserve the
+current period, archive/restore and cancel unsaved edits. All ten full-wallet
+guards restore exactly. Native source-card audits verify the complete five-field
+fixture label, Button role, enabled/clickable leaf and full48dp target.
 
-Validation40 completes debug lint with0errors/22warnings and reuses227 unchanged
-passing JVM results (162core/65app), preserving their21/24 execution scopes.
-Both unsigned R8 consumers build: ARM137874261bytes and x86_64139058660bytes,
-11aligned ELF libraries each and ZIP16KB checks pass. Compilation38's indentation
-lint error is corrected; its failed log is retained. These are unsigned packaging
-checks, not signing, hardware-runtime or release acceptance.
+The140% overview64 passes1/1. Compact200%66 passes1/1 across all four modes, with44
+original PNGs independently measured1000x600. The body requires scrolling at that
+height; initial frames are retained. Empty notices and secondary source actions
+are scrolled fully into view before visibility,48dp and complete native-text
+checks. Done/Back stay available. Compact64/65 retain the earlier test-preparation
+failures; neither was converted into a product pass. Persistence66 passes5/5
+against separate encrypted databases, including historical scopes and dated
+rollover through reopen.
 
-Reader41 qualifies fixture/model/native-route readiness and completes EN-dark,
-EN-light and AR-dark, including every focus return. Its480s host budget expires
-on the fourth mode's final Done traversal after541 actual hardware shortcuts;
-the native45s acknowledgement then fails and full wallet restoration completes.
-Reader42 uses the same installed APKs and720s measured whole-matrix budget. Native
-30s money/focus and45s key deadlines remain unchanged. See the retained-attempts
-receipt and controller snapshot. Whole reader acceptance is still pending.
+Read-only Maestro67 passes1/1 in56s on the explicit owned18841 endpoint, Arabic
+light at100%. It opens the original Budget67b67eae summary and25EUR transaction,
+then returns through the source list and overview. Independent native pre/post
+JSON is identical; target permission flags and recorded system settings match.
+The flow omits launchApp and permission-reset commands. Maestro66's Windows
+Unicode CLI-selector failure remains retained;67 uses the same exact label as
+ASCII Unicode escapes. A host decode failure after successful native readback
+was recovered by reading the same completed packet as bytes, without replay.
+See maestro67-acceptance.json.
+
+All eight current normal/200% overview originals were reviewed against the
+retained before04 comparison. Period, spending and overspend now precede Month,
+and matching entries is direct. Selected large source cards, plot, compact empty
+state and both Maestro originals were also inspected. Exact paths and SHA256s
+are pinned in UXF17-visual-current64.json. Numeric and native text/target audits
+retain their actual scope; a cropped initial compact body is not claimed to show
+every secondary control at once.
+
+Current normal reader68 passes all four modes in483.39s, with540 acknowledged
+hardware shortcuts and2264 exact ordered key/modifier events. It proves summary
+order, original source opening, native source/month/day/opener focus return,
+checked month radio state and source recreation after error/reload. Its full
+wallet restores exactly. Current enlarged68 passes all four modes in428.864s with498 shortcuts and2096
+ordered events. Combined: eight modes,1038 shortcuts and4360 ordered events,
+with exact original wallets and recorded system settings restored. Original69
+passes1/1 in9.339s with the unchanged30s assertion. Its independent readback
+preserves all50 original accounts,42 entries,90 postings and every original
+non-preparation document; its new synthetic fixture and five preparation-setting
+updates are explicit. Final runtime69 has an empty crash buffer, no guest ANR
+since the no-wipe restart and only requested app exits. See acceptance-final69.json.
+Earlier51/56/61 reader passes retain their original production versions.
+
+Build64 completes debug, native test, lint and both unsigned R8 consumers in3m31s.
+All65 app JVM cases execute and pass;162 unchanged core results are reused from
+prior execution. Lint has0errors/28warnings, including the two deliberate
+accessibility-focus warnings and style suggestions. Unsigned ARM137907029bytes
+and x86_64139091428bytes each have11 aligned ELF libraries and pass ZIP16KB
+checks. These are packaging checks, not signed release or hardware-runtime
+acceptance. Test65/66 changes only compact traversal preparation; production64
+and reader source are unchanged and installed hashes are pinned.
+
+Retained failures, controller snapshots and exact cleanup are indexed by
+UXF17-reader-retained-attempts.json and UXF17-retained-current-attempts.json.
+Recovery55 restarted the same owned AVD without wiping data; recovery56 proves
+its wallet matches reader51 exactly. Host SDK/transport failures and earlier
+native assertions remain distinct from current successful qualification.
+Physical phones, audible TalkBack output, ARM/16KB/minified runtime, owner signing
+and independent release gates remain open. No Docker image was used.

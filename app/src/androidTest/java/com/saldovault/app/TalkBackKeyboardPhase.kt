@@ -1083,7 +1083,7 @@ class TalkBackKeyboardPhase {
         java.io.File(context.filesDir,"qa03-$runId-preimage.json").writeText(JSONObject().put("before",original).put("ownedBudgetId",id).put("sourceEntry",JsonCodec.entry(source)).put("settings",org.json.JSONArray(saved.map {JSONObject().put("id",it.id).put("kind",it.kind).put("payload",it.payload).put("updatedAt",it.updatedAt)})).toString(2))
         val results=org.json.JSONArray();var scenario:ActivityScenario<MainActivity>?=null
         fun clean(value:CharSequence?)=value?.toString()?.filterNot {it.code in 0x2066..0x2069||it.code==0x200e||it.code==0x200f}.orEmpty()
-        fun label(node:AccessibilityNodeInfo?,name:String)=find(node){clean(it.text)==name||clean(it.contentDescription)==name}!=null
+        fun label(node:AccessibilityNodeInfo?,name:String)=find(node){clean(it.text)==name||clean(it.contentDescription).lineSequence().any {line->line==name}}!=null
         fun text(node:AccessibilityNodeInfo?):String {
             if(node==null)return ""
             return (listOf(clean(node.text),clean(node.contentDescription))+(0 until node.childCount).map {text(node.getChild(it))}).filter {it.isNotBlank()}.distinct().joinToString(" | ")
@@ -1093,9 +1093,9 @@ class TalkBackKeyboardPhase {
             alt(KeyEvent.KEYCODE_DPAD_LEFT,control=true);waitFor("Reader first focus missing"){focus()!=null}
             repeat(80) {
                 val node=checkNotNull(focus())
-                trace.put(JSONObject().put("text",clean(node.text)).put("description",clean(node.contentDescription)).put("spoken",text(node)).put("state",node.stateDescription).put("clickable",node.isClickable).put("window",node.windowId))
+                trace.put(JSONObject().put("text",clean(node.text)).put("description",clean(node.contentDescription)).put("spoken",text(node)).put("state",node.stateDescription).put("clickable",node.isClickable).put("enabled",node.isEnabled).put("role",node.className).put("native",node.toString()).put("window",node.windowId))
                 java.io.File(context.filesDir,"qa03-$runId-focus.json").writeText(trace.toString(2))
-                if(label(node,name)&&(!clickable||node.isClickable))return
+                if(label(node,name)&&(!clickable||node.isClickable&&node.isEnabled))return
                 val previous=node
                 automation.executeAndWaitForEvent({alt(KeyEvent.KEYCODE_DPAD_RIGHT)},{event->event.eventType==AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED&&event.packageName?.toString()==context.packageName&&event.source?.let {it!=previous&&it==focus()}==true},5000)
             }
@@ -1115,6 +1115,10 @@ class TalkBackKeyboardPhase {
                     var ready=false;checkNotNull(scenario).onActivity {val state=androidx.lifecycle.ViewModelProvider(it)[VaultModel::class.java].state.value;ready=state?.setting("language","en")==language&&state.setting("theme","dark")==theme&&state.docs("budgets").any {row->row.id==id}};ready
                 }
                 val ar=language=="ar";fun tr(en:String,arabic:String)=if(ar)arabic else en
+                fun sourceReady():Boolean {
+                    val root=automation.rootInActiveWindow
+                    return find(root){it.isHeading&&label(it,tr("Matching entries","المعاملات المطابقة"))}!=null&&find(root){clean(it.text)==tr("Net spending: ","صافي الإنفاق: ")+"1250 EGP"}!=null&&find(root){it.isClickable&&label(it,"-25 EUR")&&label(it,before.accounts.single {row->row.id==account}.name)}!=null
+                }
                 if(find(automation.rootInActiveWindow){it.isHeading&&clean(it.text)==tr("Budgets","الميزانيات")}==null) {
                     setupClick(tr("More","المزيد"));setupClick(tr("Budgets","الميزانيات"))
                 }
@@ -1143,14 +1147,15 @@ class TalkBackKeyboardPhase {
                 val overspend=summary.indexOfFirst {it.contains(tr("Over budget by ","تجاوز الميزانية بـ "))&&it.contains("250 EGP")}
                 check(spend>=0&&overspend>spend&&overspend<summary.lastIndex){"Reader summary must precede Month: $summary"}
                 click(tr("Matching entries","المعاملات المطابقة"))
-                waitFor("Matching source not present"){find(automation.rootInActiveWindow){text(it).contains(source.note)}!=null}
+                // The note can start below the enlarged viewport; actual reader traversal must bring its card into view.
+                waitFor("Matching source amount not present"){sourceReady()}
                 val matchingWindow=checkNotNull(automation.rootInActiveWindow).windowId
                 check(matchingWindow!=window){"Matching entries must own a separate dialog window"}
                 click(entryDisplayNote(source,ar))
                 waitFor("Source details did not open"){find(automation.rootInActiveWindow){it.isHeading&&label(it,tr("Transaction details","تفاصيل المعاملة"))}!=null}
                 check(find(automation.rootInActiveWindow){clean(it.text)=="-25 EUR"}!=null)
                 click(tr("Done","تم"))
-                waitFor("Reader source focus did not return"){automation.rootInActiveWindow?.windowId==matchingWindow&&text(focus()).contains(source.note)}
+                waitFor("Reader source focus did not return"){automation.rootInActiveWindow?.windowId==matchingWindow&&focus()?.className=="android.widget.Button"&&label(focus(),source.note)&&label(focus(),"-25 EUR")}
                 click(tr("Back","رجوع"))
                 waitFor("Reader overview focus did not return to Matching entries"){automation.rootInActiveWindow?.windowId==window&&focus()?.isClickable==true&&label(focus(),tr("Matching entries","المعاملات المطابقة"))}
                 click(tr("Month","الشهر"))
@@ -1161,14 +1166,26 @@ class TalkBackKeyboardPhase {
                 click(tr("Daily cumulative spending values","قيم الإنفاق التراكمي اليومية"))
                 val daily=java.time.LocalDate.now(before.homeZone()).toString()+" · 1250 EGP"
                 click(daily)
-                waitFor("Daily source not present"){find(automation.rootInActiveWindow){text(it).contains(source.note)}!=null}
+                waitFor("Daily source amount not present"){sourceReady()}
+                val savedBudget=runBlocking {repo.dao.document(id)!!}
+                val invalid=JSONObject(savedBudget.payload);invalid.getJSONArray("rules").getJSONObject(0).put("target",0)
+                runBlocking {repo.dao.document(savedBudget.copy(payload=invalid.toString()))}
+                val unavailable=tr("Budget history is unavailable.","تاريخ الميزانية غير متاح.")
+                waitFor("Reader did not observe unavailable history"){text(automation.rootInActiveWindow).contains(unavailable)}
+                click(tr("Retry","إعادة المحاولة"))
+                waitFor("Reader retry did not retain qualified failure"){text(automation.rootInActiveWindow).contains(unavailable)}
+                runBlocking {repo.dao.document(savedBudget)}
+                waitFor("Reader history did not recover original source amount"){sourceReady()}
+                check(runBlocking {repo.dao.document(id)}==savedBudget)
                 click(tr("Back","رجوع"))
                 waitFor("Reader daily focus did not return"){automation.rootInActiveWindow?.windowId==window&&focus()?.isClickable==true&&label(focus(),daily)}
-                click(tr("Done","تم"))
+                alt(KeyEvent.KEYCODE_DPAD_RIGHT,control=true)
+                waitFor("Reader last-item shortcut did not focus Done"){automation.rootInActiveWindow?.windowId==window&&focus()?.isClickable==true&&label(focus(),tr("Done","تم"))}
+                alt(KeyEvent.KEYCODE_ENTER)
                 waitFor("Reader focus did not return to budget opener"){label(focus(),opener)}
                 val imageName="qa03-$runId-focus-$language-$theme-budgets.png";val image=checkNotNull(automation.takeScreenshot())
                 try {java.io.File(context.filesDir,imageName).outputStream().use {check(image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it))}}finally {image.recycle()}
-                results.put(JSONObject().put("language",language).put("theme",theme).put("fontScale",context.resources.configuration.fontScale).put("summaryBeforeConfiguration",true).put("sourceOpenedAndFocusReturned",true).put("overviewFocusReturned",true).put("monthRadioAndFocusReturned",true).put("dailySourceAndFocusReturned",true).put("openerFocusReturned",true).put("focusMoves",trace.length()).put("focusTrace",trace).put("focusImage",imageName))
+                results.put(JSONObject().put("language",language).put("theme",theme).put("fontScale",context.resources.configuration.fontScale).put("summaryBeforeConfiguration",true).put("sourceOpenedAndFocusReturned",true).put("overviewFocusReturned",true).put("monthRadioAndFocusReturned",true).put("dailySourceAndFocusReturned",true).put("sourceRecreatedAfterReload",true).put("openerFocusReturned",true).put("lastItemShortcutToDone",true).put("focusMoves",trace.length()).put("focusTrace",trace).put("focusImage",imageName))
                 java.io.File(context.filesDir,"qa03-$runId-result.json").writeText(results.toString(2))
             }
         }catch(failure:Throwable){primaryFailure=failure;throw failure}finally {

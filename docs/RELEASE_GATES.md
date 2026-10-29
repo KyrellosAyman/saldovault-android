@@ -1,5 +1,16 @@
 # Release gates — final release withheld
 
+F17 budgets and historical rollover completes all four tickets in its declared
+API36 x86_64 debug emulator scope. Normal/enlarged UI,140% and compact200%,
+encrypted persistence, eight actual TalkBack modes/1038 shortcuts, read-only
+Maestro and the unchanged historical30s oracle pass. Exact original financial
+rows are independently checked; original69 adds its explicit synthetic fixture.
+Build64 passes65 fresh app JVM cases and162 unchanged core reports, lint0errors/
+28warnings, and both unsigned consumer packaging/alignment checks. No physical,
+audible speech, ARM/minified runtime, signing or final-release gate is closed.
+See [F17 acceptance](F17_BUDGETS.md) and
+[the final packet](evidence/f17-budgets/acceptance-final69.json).
+
 29 October 2026: UX-01.1 has bounded Statistics acceptance53. Normal/enlarged
 native and OS-input checks, four actual TalkBack modes/268 hardware shortcuts,
 exact wallet/device restoration and independent runtime52 pass. Production13

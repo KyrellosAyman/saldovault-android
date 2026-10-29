@@ -7,6 +7,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -22,6 +27,48 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.time.*
+import kotlin.math.roundToInt
+
+@Composable private fun BudgetSourceButton(label:String,tag:String,modifier:Modifier=Modifier,open:()->Unit) {
+    val color=MaterialTheme.colorScheme.primary.toArgb();val ripple=MaterialTheme.colorScheme.primary.copy(alpha=0.12f).toArgb()
+    val style=MaterialTheme.typography.labelLarge;val font=if(LocalArabic.current)R.font.noto_arabic_600 else R.font.manrope_600
+    val direction=if(LocalLayoutDirection.current==LayoutDirection.Rtl)android.view.View.LAYOUT_DIRECTION_RTL else android.view.View.LAYOUT_DIRECTION_LTR
+    // Native views expose the public accessibility-focus action needed when this source dialog returns.
+    AndroidView(modifier=modifier.heightIn(min=48.dp).testTag(tag),factory={context->
+        android.widget.Button(context,null,android.R.attr.borderlessButtonStyle).apply {
+            isAllCaps=false;setSingleLine(false);maxLines=Int.MAX_VALUE;includeFontPadding=false;letterSpacing=0f
+            minimumWidth=(48*resources.displayMetrics.density).roundToInt();minimumHeight=minimumWidth
+            val horizontal=(12*resources.displayMetrics.density).roundToInt();val vertical=(8*resources.displayMetrics.density).roundToInt()
+            setPadding(horizontal,vertical,horizontal,vertical);stateListAnimator=null
+        }
+    },update={button->
+        button.tag=tag;if(button.text.toString()!=label)button.text=label
+        button.setTextColor(color);button.typeface=button.resources.getFont(font)
+        button.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP,style.fontSize.value)
+        button.setLineHeight(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,style.lineHeight.value,button.resources.displayMetrics).roundToInt())
+        button.layoutDirection=direction
+        button.background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(ripple),null,android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE))
+        button.setOnClickListener {button.requestFocus();open()}
+    })
+}
+
+@Composable private fun BudgetEntryButton(s:VaultState,entry:JournalEntry,open:()->Unit) {
+    val tag="budget-entry:${entry.id}";val accounts=s.userAccounts().associateBy {it.id}
+    val category=s.categoryRows().firstOrNull {c->entry.postings.any {it.accountId.startsWith("${c.id}:")}}
+    val label=(entry.postings.filter {it.accountId in accounts}.flatMap {listOf(money(it.signedMinor,it.currency,true),accountDisplayName(s,it.accountId,LocalArabic.current))}+listOfNotNull(category?.let {categoryName(it,LocalArabic.current)},entry.occurredAt.atZone(s.homeZone()).toLocalDate().toString(),entryDisplayNote(entry,LocalArabic.current))).joinToString("\n")
+    val ripple=MaterialTheme.colorScheme.primary.copy(alpha=0.12f).toArgb()
+    Box(Modifier.fillMaxWidth().heightIn(min=48.dp).testTag(tag)) {
+        Box(Modifier.clearAndSetSemantics { }) {EntryCard(s,entry)}
+        // Keep the house card's paint; one native action owns its complete reader label and return focus.
+        AndroidView(modifier=Modifier.matchParentSize(),factory={context->
+            android.widget.Button(context,null,android.R.attr.borderlessButtonStyle).apply {stateListAnimator=null;setPadding(0,0,0,0)}
+        },update={button->
+            button.tag=tag;button.contentDescription=label
+            button.background=android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(ripple),null,android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE))
+            button.setOnClickListener {button.requestFocus();open()}
+        })
+    }
+}
 
 @Composable internal fun BudgetDetails(s:VaultState,id:String,onEntry:(String)->Unit,close:()->Unit) {
     val row=s.docs("budgets").firstOrNull { it.id==id }?:return
@@ -30,6 +77,10 @@ import java.time.*
     var selected by rememberSaveable(id){mutableStateOf(maxOf(start,now).toString())}
     val month=YearMonth.parse(selected);val months=generateSequence(start){it.plusMonths(1)}.takeWhile { it<=maxOf(start,now) }.toList()
     var matchingThrough by rememberSaveable(id,selected){mutableStateOf<String?>(null)}
+    var returnSource by rememberSaveable(id,selected){mutableStateOf<String?>(null)}
+    var returnScroll by rememberSaveable(id,selected){mutableIntStateOf(0)}
+    var returnEntry by rememberSaveable(id,selected,matchingThrough){mutableStateOf<String?>(null)}
+    var returnEntryScroll by rememberSaveable(id,selected,matchingThrough){mutableIntStateOf(0)}
     var dailyExpanded by rememberSaveable(id,selected){mutableStateOf(false)}
     var count by rememberSaveable(id,selected,matchingThrough){mutableIntStateOf(50)}
     var retry by remember { mutableIntStateOf(0) }
@@ -50,6 +101,20 @@ import java.time.*
     VaultDialog(onDismissRequest=close,scroll=overviewScroll,
         title={DialogHeading(j.getString("name"))},
         confirmButton={TextButton(onClick=close){Text(tr("Done","تم"))}},text={
+        val windowFocused=LocalWindowInfo.current.isWindowFocused;val overviewView=LocalView.current
+        LaunchedEffect(matchingThrough,windowFocused,result) {
+            val tag=returnSource
+            if(matchingThrough==null&&windowFocused&&result?.isSuccess==true&&tag!=null) {
+                // Loading can replace the source and clamp its scroll; await layout and restored placement.
+                withFrameNanos { };overviewScroll.scrollTo(returnScroll);withFrameNanos { }
+                val view=overviewView.findViewWithTag<android.view.View>(tag)
+                if(returnSource==tag&&view?.isAttachedToWindow==true&&view.isShown&&view.hasWindowFocus()) {
+                    view.requestFocus()
+                    if(view.context.getSystemService(android.view.accessibility.AccessibilityManager::class.java).isTouchExplorationEnabled)view.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,null)
+                }
+                returnSource=null
+            }
+        }
         Caption(tr("Period: ","الفترة: ")+"\u2066$selected\u2069")
         val loaded=result?.getOrNull()
         if(result==null) {
@@ -66,7 +131,7 @@ import java.time.*
                 Text(if(remaining.signum()<0)tr("Over budget by ","تجاوز الميزانية بـ ")+money(remaining.negate(),currency)else tr("Remaining: ","المتبقي: ")+money(remaining,currency),color=if(remaining.signum()<0)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
             }
             if(!period.complete||daily.any { !it.second.complete })Notice(tr("Incomplete historical conversion. Gaps and partial totals must not be treated as a complete allowance or spending history.","تحويل تاريخي غير مكتمل. لا تعتبر الفجوات والإجماليات الجزئية تاريخاً كاملاً للمتاح أو الإنفاق."))
-            TextButton(onClick={matchingThrough=minOf(today,month.atEndOfMonth()).toString()},modifier=Modifier.testTag("budget-matching")){Text(tr("Matching entries","المعاملات المطابقة"))}
+            BudgetSourceButton(tr("Matching entries","المعاملات المطابقة"),"budget-matching"){returnSource="budget-matching";returnScroll=overviewScroll.value;matchingThrough=minOf(today,month.atEndOfMonth()).toString()}
             Choice(tr("Month","الشهر"),selected,months.asReversed().map { it.toString() to it.toString() }){selected=it}
             if(daily.isEmpty())Caption(tr("This budget starts in ","تبدأ هذه الميزانية في ")+start)else {
                 val complete=daily.filter { it.second.complete };val values=complete.map { it.second.amount.minor }+if(period.complete)listOf(period.available)else emptyList()
@@ -94,9 +159,8 @@ import java.time.*
                 TextButton(onClick={dailyExpanded=!dailyExpanded},contentPadding=PaddingValues(horizontal=4.dp)) { Text(if(dailyExpanded)tr("Hide details","إخفاء التفاصيل")else tr("Daily cumulative spending values","قيم الإنفاق التراكمي اليومية")) }
                 if(dailyExpanded)Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     daily.forEach { (date,total)->
-                        TextButton(onClick={matchingThrough=date.toString()},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).testTag("budget-day:$date")) {
-                            Column { Text("\u2066$date\u2069 · "+money(total.amount.minor,currency));if(!total.complete)Text(tr("Partial total · historical rate missing","إجمالي جزئي · سعر تاريخي مفقود")) }
-                        }
+                        val label="\u2066$date\u2069 · "+money(total.amount.minor,currency)+if(!total.complete)"\n"+tr("Partial total · historical rate missing","إجمالي جزئي · سعر تاريخي مفقود")else ""
+                        BudgetSourceButton(label,"budget-day:$date",Modifier.fillMaxWidth()){returnSource="budget-day:$date";returnScroll=overviewScroll.value;matchingThrough=date.toString()}
                     }
                 }
             }
@@ -115,6 +179,19 @@ import java.time.*
         VaultDialog(onDismissRequest={matchingThrough=null},scroll=entriesScroll,
             title={DialogHeading(tr("Matching entries","المعاملات المطابقة"))},
             confirmButton={TextButton(onClick={matchingThrough=null}){Text(tr("Back","رجوع"))}},text={
+                val windowFocused=LocalWindowInfo.current.isWindowFocused;val matchingView=LocalView.current
+                LaunchedEffect(windowFocused,result) {
+                    val tag=returnEntry
+                    if(windowFocused&&result?.isSuccess==true&&tag!=null) {
+                        withFrameNanos { };entriesScroll.scrollTo(returnEntryScroll);withFrameNanos { }
+                        val view=matchingView.findViewWithTag<android.view.View>(tag)
+                        if(returnEntry==tag&&view?.isAttachedToWindow==true&&view.isShown&&view.hasWindowFocus()) {
+                            view.requestFocus()
+                            if(view.context.getSystemService(android.view.accessibility.AccessibilityManager::class.java).isTouchExplorationEnabled)view.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS,null)
+                        }
+                        returnEntry=null
+                    }
+                }
                 Caption(tr("Period: ","الفترة: ")+"\u2066$selected\u2069")
                 val daily=result?.getOrNull()?.second
                 if(result==null)Text(tr("Loading budget history…","جارٍ تحميل تاريخ الميزانية…"))
@@ -131,7 +208,7 @@ import java.time.*
                     if(!total.complete)Notice(tr("Partial total · historical rate missing","إجمالي جزئي · سعر تاريخي مفقود"))
                     val entries=remember(s.entries,s.accounts,scope,zone) { if(scope==null)emptyList()else FinancialReports.matchingEntries(accounts,s.entries,AccountType.EXPENSE,scope,zone).sortedByDescending { it.occurredAt } }
                     if(entries.isEmpty())Text(tr("No spending entries in this period.","لا توجد معاملات إنفاق في هذه الفترة."))
-                    entries.take(count).forEach { entry->EntryCard(s,entry){onEntry(entry.id)} }
+                    entries.take(count).forEach { entry->BudgetEntryButton(s,entry){returnEntry="budget-entry:${entry.id}";returnEntryScroll=entriesScroll.value;onEntry(entry.id)} }
                     if(entries.size>count)TextButton(onClick={count+=50}){Text(tr("Show more entries","عرض معاملات أخرى"))}
                 }
             })

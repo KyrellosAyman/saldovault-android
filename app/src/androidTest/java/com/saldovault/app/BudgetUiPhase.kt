@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.view
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.text.TextLayoutResult
@@ -115,6 +116,32 @@ class BudgetUiPhase {
             }
         }
     }
+    private fun nativeSourceText(tag:String,fragment:String) {
+        val host=checkNotNull(ui.onNodeWithTag(tag).fetchSemanticsNode().layoutInfo.view)
+        ins.runOnMainSync {
+            val button=checkNotNull(host.findViewWithTag<android.widget.Button>(tag))
+            val label=button.text.toString().replace(Regex("[\\u2066-\\u2069]"),"")
+            assertTrue("Native source label missing $fragment",label.contains(fragment))
+            val layout=checkNotNull(button.layout)
+            assertTrue(layout.height<=button.height-button.compoundPaddingTop-button.compoundPaddingBottom)
+            repeat(layout.lineCount){line->assertEquals(0,layout.getEllipsisCount(line));assertTrue(layout.getLineRight(line)-layout.getLineLeft(line)<=layout.width+1f)}
+            val visible=android.graphics.Rect();assertTrue(button.getGlobalVisibleRect(visible));assertEquals(button.height,visible.height());assertEquals(button.width,visible.width())
+            assertEquals(button.resources.getFont(if(ar())R.font.noto_arabic_600 else R.font.manrope_600),button.typeface)
+            File(folder,"native-source-layout.txt").appendText("$tag label=$label width=${button.width} height=${button.height} lines=${layout.lineCount}\n")
+        }
+    }
+    private fun nativeEntryLabel() {
+        val tag="budget-entry:f17-dinner";val host=checkNotNull(ui.onNodeWithTag(tag).fetchSemanticsNode().layoutInfo.view)
+        ins.runOnMainSync {
+            val button=checkNotNull(host.findViewWithTag<android.widget.Button>(tag));val node=button.createAccessibilityNodeInfo()
+            val label=node.contentDescription.toString().replace(Regex("[\\u2066-\\u2069]"),"")
+            assertEquals(listOf("-25 EUR","Budget euro · اليورو",text("Everyday family food, groceries and dining","الطعام والبقالة والمطاعم اليومية للعائلة"),LocalDate.now(ZoneId.of("Africa/Cairo")).toString(),"Family dinner · عشاء العائلة"),label.lines())
+            assertEquals("android.widget.Button",node.className);assertTrue(node.isClickable&&node.isEnabled);assertEquals(0,node.childCount)
+            val visible=android.graphics.Rect();assertTrue(button.getGlobalVisibleRect(visible));assertEquals(button.height,visible.height());assertEquals(button.width,visible.width())
+            assertTrue(button.height+1>=48*context.resources.displayMetrics.density)
+            File(folder,"native-entry-label.txt").appendText("$tag $node label=$label\n")
+        }
+    }
     private fun back() { android.os.ParcelFileDescriptor.AutoCloseInputStream(ins.uiAutomation.executeShellCommand("input keyevent 4")).use { it.readBytes() };ui.waitForIdle() }
     private fun inBudgetDialog(matching:Boolean)=hasAnyAncestor(isDialog() and hasAnyDescendant(hasText(if(matching)text("Matching entries","المعاملات المطابقة")else "Family dining · ميزانية طعام العائلة") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)))
     private fun dialogScroll(matching:Boolean=false)=ui.onNode(hasScrollAction() and inBudgetDialog(matching)).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
@@ -131,8 +158,10 @@ class BudgetUiPhase {
             val palette=vaultColorScheme(theme=="dark");val surface=palette.surfaceContainerHigh.toArgb()
             for(color in listOf(palette.onSurface,palette.onSurfaceVariant,palette.primary,palette.error))assertTrue("Budget text contrast below4.5",ChartColors.contrast(color.toArgb(),surface)>=4.5)
             assertTrue(ChartColors.contrast(ChartColors.visible(android.graphics.Color.parseColor("#66D0AE"),surface),surface)>=3.0)
+            ui.onNodeWithTag("budget-matching").performScrollTo().assertIsDisplayed()
             val touch=ui.onNodeWithTag("budget-matching").fetchSemanticsNode().touchBoundsInRoot
             assertTrue(touch.width+1>=48*context.resources.displayMetrics.density&&touch.height+1>=48*context.resources.displayMetrics.density)
+            nativeSourceText("budget-matching",text("Matching entries","المعاملات المطابقة"))
             if(beforeStage) {
                 ui.onNodeWithText(text("Cumulative spending","الإنفاق التراكمي"),substring=false).performScrollTo().assertIsDisplayed();capture("$language-$theme-graph")
                 ui.onNodeWithText(text("Done","تم"),substring=false).performClick();continue
@@ -143,10 +172,21 @@ class BudgetUiPhase {
             readable(text("Budget allowance: ","المتاح للميزانية: ")+money(100000,Currency.EGP));capture("$language-$theme-graph")
             readable(text("Zero baseline: ","خط الصفر: ")+money(0,Currency.EGP));capture("$language-$theme-baseline")
             ui.onNodeWithTag("budget-chart").performScrollTo().assertIsDisplayed();capture("$language-$theme-plot")
-            ui.onNodeWithText(text("Matching entries","المعاملات المطابقة"),substring=false).performScrollTo().performClick()
-            ui.onNodeWithText("Family dinner · عشاء العائلة").performScrollTo().assertIsDisplayed();capture("$language-$theme-entries")
+            ui.onNodeWithTag("budget-matching").performScrollTo().performClick()
+            try {waitForMatching()}catch(failure:Throwable) {
+                capture("matching-not-open")
+                val host=checkNotNull(ui.onNodeWithTag("budget-matching").fetchSemanticsNode().layoutInfo.view)
+                ins.runOnMainSync {
+                    val button=checkNotNull(host.findViewWithTag<android.widget.Button>("budget-matching"))
+                    File(folder,"matching-native-state.json").writeText(JSONObject().put("inputFocused",button.isFocused).put("focusableInTouchMode",button.isFocusableInTouchMode).put("inTouchMode",button.isInTouchMode).put("windowFocused",button.hasWindowFocus()).put("clickable",button.isClickable).put("node",button.createAccessibilityNodeInfo().toString()).toString(2))
+                }
+                File(folder,"matching-merged-tree.txt").writeText(ui.onAllNodes(isRoot()).printToString(maxDepth=35))
+                throw failure
+            }
+            ui.onNodeWithTag("budget-entry:f17-dinner").performScrollTo().assertIsDisplayed();capture("$language-$theme-entries")
+            nativeEntryLabel()
             val listScroll=dialogScroll(true);assertTrue("Source row did not exercise list scrolling",listScroll>0)
-            ui.onNodeWithText("Family dinner · عشاء العائلة").performClick()
+            ui.onNodeWithTag("budget-entry:f17-dinner").performClick()
             ui.onNodeWithText(text("Transaction details","تفاصيل المعاملة"),substring=false).assertIsDisplayed()
             ui.onNodeWithTag("detail-amount-f17-euro").assertTextEquals(money(-2500,Currency.EUR,true));capture("$language-$theme-source")
             back();try { waitForMatching() }catch(failure:Throwable){capture("back-failure");File(folder,"back-window.txt").writeBytes(android.os.ParcelFileDescriptor.AutoCloseInputStream(ins.uiAutomation.executeShellCommand("dumpsys window windows")).use { it.readBytes() });throw failure};capture("$language-$theme-returned-entries");ui.onNode(hasText(text("Matching entries","المعاملات المطابقة")) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)).assertExists()
@@ -155,20 +195,22 @@ class BudgetUiPhase {
             ui.onNodeWithText(text("Cumulative spending","الإنفاق التراكمي"),substring=false).assertExists()
             ui.onNodeWithText(text("Daily cumulative spending values","قيم الإنفاق التراكمي اليومية"),substring=false).performScrollTo().performSemanticsAction(SemanticsActions.OnClick){it()}
             ui.onNodeWithTag("budget-day:${month.atDay(1)}").performScrollTo();val dayScroll=dialogScroll()
+            nativeSourceText("budget-day:${month.atDay(1)}",month.atDay(1).toString())
             val dayTouch=ui.onNodeWithTag("budget-day:${month.atDay(1)}").fetchSemanticsNode().touchBoundsInRoot
             assertTrue(dayTouch.width+1>=48*context.resources.displayMetrics.density&&dayTouch.height+1>=48*context.resources.displayMetrics.density)
             ui.onNodeWithTag("budget-day:${month.atDay(1)}").performClick()
-            ui.onNodeWithText(text("No spending entries in this period.","لا توجد معاملات إنفاق في هذه الفترة."),substring=false).assertIsDisplayed();capture("$language-$theme-daily-empty")
+            waitForMatching();capture("$language-$theme-daily-empty-initial")
+            ui.onNodeWithText(text("No spending entries in this period.","لا توجد معاملات إنفاق في هذه الفترة."),substring=false).performScrollTo().assertIsDisplayed();capture("$language-$theme-daily-empty")
             back();waitForOverview()
             assertEquals("Daily overview lost scroll",dayScroll,dialogScroll(),1f)
             ui.onNodeWithTag("budget-day:${LocalDate.now(ZoneId.of("Africa/Cairo"))}").performScrollTo().performClick()
-            ui.onNodeWithText("Family dinner · عشاء العائلة").assertExists();capture("$language-$theme-daily-entries")
+            ui.onNodeWithTag("budget-entry:f17-dinner").assertExists();capture("$language-$theme-daily-entries")
             back()
             ui.onNodeWithText(text("Month","الشهر"),substring=false).performScrollTo().performClick()
             ui.onNodeWithText(month.minusMonths(1).toString(),substring=false).performClick()
             readable(text("Net spending: ","صافي الإنفاق: ")+money(0,Currency.EGP))
-            ui.onNodeWithText(text("Matching entries","المعاملات المطابقة"),substring=false).performScrollTo().performClick()
-            ui.onNodeWithText(text("No spending entries in this period.","لا توجد معاملات إنفاق في هذه الفترة."),substring=false).assertIsDisplayed();capture("$language-$theme-empty")
+            ui.onNodeWithTag("budget-matching").performScrollTo().performClick()
+            ui.onNodeWithText(text("No spending entries in this period.","لا توجد معاملات إنفاق في هذه الفترة."),substring=false).performScrollTo().assertIsDisplayed();capture("$language-$theme-empty")
             back();waitForOverview()
             ui.onNodeWithContentDescription(text("Month","الشهر")).assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,month.minusMonths(1).toString()))
             ui.onNodeWithText(text("Done","تم"),substring=false).performClick()
@@ -186,9 +228,10 @@ class BudgetUiPhase {
             ui.onNodeWithTag("budget-chart").performScrollTo().assertIsDisplayed();capture("$language-$theme-missing-plot")
             ui.onNodeWithText(text("Daily cumulative spending values","قيم الإنفاق التراكمي اليومية"),substring=false).performScrollTo().performSemanticsAction(SemanticsActions.OnClick){it()}
             val today=LocalDate.now(ZoneId.of("Africa/Cairo"))
-            ui.onNodeWithTag("budget-day:$today").performScrollTo().assert(hasText(text("Partial total · historical rate missing","إجمالي جزئي · سعر تاريخي مفقود")))
+            ui.onNodeWithTag("budget-day:$today").performScrollTo()
+            nativeSourceText("budget-day:$today",text("Partial total · historical rate missing","إجمالي جزئي · سعر تاريخي مفقود"))
             capture("$language-$theme-partial-day");ui.onNodeWithTag("budget-day:$today").performClick()
-            ui.onNodeWithText("Family dinner · عشاء العائلة").performScrollTo().assertIsDisplayed()
+            ui.onNodeWithTag("budget-entry:f17-dinner").performScrollTo().assertIsDisplayed()
             ui.onNode(hasText(text("Partial total · historical rate missing","إجمالي جزئي · سعر تاريخي مفقود")) and inBudgetDialog(true)).assertExists();capture("$language-$theme-missing-entries")
             back();waitForOverview()
             ui.onNodeWithText(text("Done","تم"),substring=false).performClick();runBlocking { repo.dao.document(row) }
@@ -321,8 +364,8 @@ class BudgetUiPhase {
             osTap(ui.onNodeWithTag("budget-details:${created.id}"))
             ui.waitUntil(30000){ui.onAllNodes(hasVisibleText(text("Net spending: 1250 EGP","صافي الإنفاق: 1250 EGP")) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()}
             capture("$language-$theme-saved-history")
-            osTap(ui.onNodeWithText(text("Matching entries","المعاملات المطابقة")))
-            osTap(ui.onNodeWithText("Family dinner · عشاء العائلة"))
+            osTap(ui.onNodeWithTag("budget-matching"))
+            osTap(ui.onNodeWithTag("budget-entry:f17-dinner"))
             ui.waitUntil(10000){ui.onAllNodesWithText(text("Transaction details","تفاصيل المعاملة")).fetchSemanticsNodes().isNotEmpty()}
             ui.onNodeWithTag("detail-amount-f17-euro").assertTextEquals(money(-2500,Currency.EUR,true));capture("$language-$theme-os-source")
             back();waitForMatching()
