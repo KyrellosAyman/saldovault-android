@@ -1,0 +1,58 @@
+package com.saldovault.core
+
+import java.time.Instant
+
+enum class ManualAssetKind { PROPERTY, INVESTMENT, DEPOSIT, GOLD, OTHER }
+
+data class ManualAssetHeader(
+    val id:String,val name:String,val kind:ManualAssetKind,val currency:Currency,
+    val costBasisMinor:Long?=null,val units:String?=null,val unitLabel:String?=null
+)
+
+data class ManualReceiptConsent(val entries:List<JournalEntry>,val reason:String)
+
+sealed interface ManualAssetAction {
+    data class Create(val valueMinor:Long):ManualAssetAction
+    data class Estimate(val valueMinor:Long):ManualAssetAction
+    data class Dispose(val proceedsMinor:Long,val destinationAccountId:String,val receiptConsent:ManualReceiptConsent?=null):ManualAssetAction
+    data class Void(val targetRevision:Int,val reason:String):ManualAssetAction
+}
+
+data class ManualAssetRequest(
+    val eventId:String,val journalId:String,val operationKey:String,val expectedRevision:Int,
+    val effectiveAt:Instant,val recordedAt:Instant,val action:ManualAssetAction,val evidenceId:String?=null
+)
+
+data class ManualAssetEvent(val assetId:String,val revision:Int,val request:ManualAssetRequest,val journalId:String?)
+
+data class ManualAssetDisposal(val carryingMinor:Long,val proceedsMinor:Long,val costBasisMinor:Long?,val gainMinor:Long?)
+
+data class ManualAssetState(
+    val valueMinor:Long,val disposed:Boolean,val revision:Int,val undoRevision:Int?,
+    val effectiveAt:Instant,val disposal:ManualAssetDisposal?
+)
+
+data class ManualAssetChange(val event:ManualAssetEvent,val journal:JournalEntry?,val state:ManualAssetState,val replayed:Boolean)
+
+object ManualAssets {
+    internal fun valuationEntry(header:ManualAssetHeader,currentMinor:Long,newMinor:Long,journalId:String,operationKey:String,effectiveAt:Instant,evidenceId:String?=null):JournalEntry? {
+        require(currentMinor>=0&&newMinor>=0)
+        val difference=Math.subtractExact(newMinor,currentMinor)
+        if(difference==0L)return null
+        return JournalEntry(journalId,operationKey,EntryKind.ADJUSTMENT,effectiveAt,header.name,listOf(
+            Posting("managed:wealth:${header.id}",difference,header.currency),
+            Posting("system:valuation:${header.currency}",Math.negateExact(difference),header.currency)
+        ),evidenceId=evidenceId)
+    }
+
+    // Temporary unsafe lifecycle scaffold; no command, restore or app build may rely on these placeholders.
+    fun normalize(header:ManualAssetHeader):ManualAssetHeader=header
+    fun account(header:ManualAssetHeader)=Account("managed:wealth:${header.id}",header.name,header.currency,AccountType.ASSET)
+    fun equity(currency:Currency)=Account("system:valuation:$currency","Valuation",currency,AccountType.EQUITY)
+    fun prepare(header:ManualAssetHeader,events:List<ManualAssetEvent>,request:ManualAssetRequest,accounts:List<Account>,entries:List<JournalEntry>):ManualAssetChange =
+        throw UnsupportedOperationException("Manual asset lifecycle preparation is not implemented")
+    fun replay(header:ManualAssetHeader,events:List<ManualAssetEvent>):ManualAssetState =
+        throw UnsupportedOperationException("Manual asset lifecycle replay is not implemented")
+    fun validate(headers:List<ManualAssetHeader>,events:List<ManualAssetEvent>,accounts:List<Account>,entries:List<JournalEntry>):Unit =
+        throw UnsupportedOperationException("Manual asset lifecycle validation is not implemented")
+}

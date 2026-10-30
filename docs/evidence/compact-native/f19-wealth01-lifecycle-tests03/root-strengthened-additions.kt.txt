@@ -1,0 +1,43 @@
+    @Test fun laterSeparateReceiptDoesNotInvalidateHistoricalDisposalConsent() {
+        val prior=Ledger.payment("prior-receipt","prior-receipt",bank,income,Money(125000,Currency.EUR),EntryKind.INCOME,"Reviewed other receipt",at)
+        val initial=created().let { it.copy(journals=it.journals+prior) }
+        val consent=ManualReceiptConsent(listOf(prior),"Reviewed as a separate receipt")
+        val sold=append(initial,request(2,ManualAssetAction.Dispose(125000,bank.id,consent))).first
+        val later=Ledger.payment("later-receipt","later-receipt",bank,income,Money(125000,Currency.EUR),EntryKind.INCOME,"Later separate receipt",at.plusSeconds(3))
+        val result=runCatching { validate(sold.copy(journals=sold.journals+later)) }
+        assertTrue("Later unrelated receipt must preserve the original disposal: ${result.exceptionOrNull()}",result.isSuccess)
+    }
+
+    @Test fun maximumHoldingAndOrdinaryBankBalanceRemainValidDespiteCombinedWealthOverflow() {
+        val ordinaryEquity=Account("bank-equity","Bank equity",Currency.EUR,AccountType.EQUITY)
+        val opening=JournalEntry("bank-opening","bank-opening",EntryKind.OPENING,at,"Ordinary opening",listOf(Posting(bank.id,8750,Currency.EUR),Posting(ordinaryEquity.id,-8750,Currency.EUR)))
+        val rows=accounts()+ordinaryEquity
+        val result=runCatching {
+            val initial=append(Book(journals=listOf(opening)),request(1,ManualAssetAction.Create(Long.MAX_VALUE)),rows=rows).first
+            validate(initial,rows=rows)
+        }
+        assertTrue("Valid individual balances must not be refused for combined wealth overflow: ${result.exceptionOrNull()}",result.isSuccess)
+    }
+
+    @Test fun exactDisposalRetrySurvivesLaterCashDestinationArchive() {
+        val operation=request(2,ManualAssetAction.Dispose(125000,bank.id))
+        val (sold,first)=append(created(),operation)
+        val archived=accounts().map { if(it.id==bank.id)it.copy(archived=true)else it }
+        val result=runCatching { ManualAssets.prepare(header,sold.events,operation,archived,sold.journals) }
+        assertTrue("Exact disposal retry must precede fresh active-funding checks: ${result.exceptionOrNull()}",result.isSuccess)
+        val retry=result.getOrThrow()
+        assertTrue(retry.replayed);assertEquals(first.event,retry.event);assertEquals(first.journal,retry.journal)
+    }
+    @Test fun singleHoldingPreparationKeepsOtherManagedHoldingsAndSharedEquity() {
+        val first=created()
+        val other=header.copy(id="10000000-0000-4000-8000-000000000002",name="Other holding")
+        val rows=accounts()+ManualAssets.account(other)
+        val operation=request(10,ManualAssetAction.Create(70000),expected=0)
+        val result=runCatching { ManualAssets.prepare(other,emptyList(),operation,rows,first.journals) }
+        assertTrue("Single-holding preparation must accept other owned journals: ${result.exceptionOrNull()}",result.isSuccess)
+        val change=result.getOrThrow()
+        val events=first.events+change.event;val journals=first.journals+listOfNotNull(change.journal)
+        ManualAssets.validate(listOf(header,other),events,rows,journals)
+        val estimate=ManualAssets.prepare(header,first.events,request(11,ManualAssetAction.Estimate(120000),expected=1),rows,journals)
+        assertEquals(120000L,estimate.state.valueMinor)
+    }

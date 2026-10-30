@@ -1,0 +1,35 @@
+package com.saldovault.core
+
+import org.junit.Assert.*
+import org.junit.Test
+import java.time.Instant
+
+class ManualAssetsRecognitionTest {
+    private val header=ManualAssetHeader("10000000-0000-4000-8000-000000000001","Gold holding",ManualAssetKind.GOLD,Currency.EUR,100000L,"2.5","oz")
+    private val managedId="managed:wealth:10000000-0000-4000-8000-000000000001"
+    private val equityId="system:valuation:EUR"
+    private val at=Instant.parse("2026-10-20T10:00:00Z")
+    private fun entry(current:Long,value:Long)=ManualAssets.valuationEntry(header,current,value,"30000000-0000-4000-8000-000000000001","manual-asset:40000000-0000-4000-8000-000000000001",at,"estimate-evidence")
+
+    @Test fun recognitionPostsTheWholeEnteredValueAgainstValuationEquity() {
+        val result=entry(0,100000)
+        assertNotNull("Nonzero initial recognition must create its journal",result)
+        val journal=requireNotNull(result)
+        assertEquals(EntryKind.ADJUSTMENT,journal.kind)
+        assertEquals(listOf(Posting(managedId,100000,Currency.EUR),Posting(equityId,-100000,Currency.EUR)),journal.postings)
+        assertEquals("30000000-0000-4000-8000-000000000001",journal.id)
+        assertEquals("manual-asset:40000000-0000-4000-8000-000000000001",journal.idempotencyKey)
+        assertEquals(at,journal.occurredAt);assertEquals("estimate-evidence",journal.evidenceId)
+        assertNull(journal.fxSnapshotId);assertNull(journal.reversesId)
+    }
+
+    @Test fun estimatePostsOnlyTheExactDifference() {
+        val result=entry(100000,120000)
+        assertNotNull("Changed estimate must create its difference journal",result)
+        assertEquals(listOf(Posting(managedId,20000,Currency.EUR),Posting(equityId,-20000,Currency.EUR)),requireNotNull(result).postings)
+    }
+
+    @Test fun zeroRecognitionAndUnchangedEstimateNeedNoJournal() {
+        assertNull(entry(0,0));assertNull(entry(100000,100000))
+    }
+}

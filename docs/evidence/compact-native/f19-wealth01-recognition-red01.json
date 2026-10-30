@@ -1,0 +1,57 @@
+{
+  "scope": "Observed scalar journal-construction RED against explicit uncommitted null scaffold; no domain implementation or native execution",
+  "argv": [
+    "C:\\WINDOWS\\system32\\cmd.exe",
+    "/d",
+    "/c",
+    "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\gradlew.bat",
+    ":core:test",
+    "--tests",
+    "com.saldovault.core.ManualAssetsRecognitionTest",
+    "--rerun",
+    "--console=plain",
+    "--no-daemon",
+    "-Pkotlin.compiler.execution.strategy=in-process"
+  ],
+  "pid": 3728,
+  "started": "2026-10-30T00:52:11.788288+00:00",
+  "completed": "2026-10-30T00:52:38.713961+00:00",
+  "gradleReturncode": 1,
+  "tests": 3,
+  "failures": 2,
+  "errors": 0,
+  "cases": [
+    {
+      "name": "zeroRecognitionAndUnchangedEstimateNeedNoJournal",
+      "failures": [],
+      "errors": []
+    },
+    {
+      "name": "recognitionPostsTheWholeEnteredValueAgainstValuationEquity",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: Nonzero initial recognition must create its journal",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "estimatePostsOnlyTheExactDifference",
+      "failures": [
+        {
+          "message": "java.lang.AssertionError: Changed estimate must create its difference journal",
+          "type": "java.lang.AssertionError"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "sourcePinsUnchanged": {
+    "core/src/main/kotlin/com/saldovault/core/ManualAssets.kt": "6cc1e258eeb564f22bb43d2bc4edd7d5354f1e7a648cc9a05155636b54965729",
+    "core/src/test/kotlin/com/saldovault/core/ManualAssetsRecognitionTest.kt": "0a2d6b8c056f4ea1fd52d3eaa3c2cd75ec3d97d6af8491bb18e3e3434e4ff3b2",
+    "core/src/main/kotlin/com/saldovault/core/Ledger.kt": "b7be950c7c34ea4efd3c070c7246bc29316473f5811651f798689ff818ea67c3"
+  },
+  "logSha256": "60ef6a179edb124335c0365f40e4037b060901a1e38176905c69963087617ec9",
+  "xmlSha256": "dc3e6cd0733e25cb8926a101b4c4469b4ab0de16c36eaa22fc90f55536376406"
+}

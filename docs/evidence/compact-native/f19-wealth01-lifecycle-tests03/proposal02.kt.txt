@@ -1,0 +1,13 @@
+    @Test fun singleHoldingPreparationKeepsOtherManagedHoldingsAndSharedEquity() {
+        val first=created()
+        val other=header.copy(id="10000000-0000-4000-8000-000000000002",name="Other holding")
+        val rows=accounts()+ManualAssets.account(other)
+        val operation=request(10,ManualAssetAction.Create(70000),expected=0)
+        val result=runCatching { ManualAssets.prepare(other,emptyList(),operation,rows,first.journals) }
+        assertTrue("Single-holding preparation must accept other owned journals: ${result.exceptionOrNull()}",result.isSuccess)
+        val change=result.getOrThrow()
+        val events=first.events+change.event;val journals=first.journals+listOfNotNull(change.journal)
+        ManualAssets.validate(listOf(header,other),events,rows,journals)
+        val estimate=ManualAssets.prepare(header,first.events,request(11,ManualAssetAction.Estimate(120000),expected=1),rows,journals)
+        assertEquals(120000L,estimate.state.valueMinor)
+    }

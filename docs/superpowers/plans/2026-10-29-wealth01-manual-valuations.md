@@ -28,8 +28,8 @@ Accepted in the original EN/light/font1 BUILD12 scope by [baseline acceptance06]
 
 **Files:** Create `core/src/main/kotlin/com/saldovault/core/ManualAssets.kt` and `core/src/test/kotlin/com/saldovault/core/ManualAssetsTest.kt`; modify `core/src/main/kotlin/com/saldovault/core/Ledger.kt` and its actual discovered test file. Inspect callers before editing.
 
-- [ ] Define only the typed header/event/request/derived-state values required by the design. Keep Android/JSON/Room dependencies out of core. Use the existing Account, Posting, JournalEntry, Money and exact sum/range checks.
-- [ ] Write failing assertions for valuation and disposal legs and salary separation. The numerical oracle is independent of the implementation:
+- [x] Define only the typed header/event/request/derived-state values required by the design. Keep Android/JSON/Room dependencies out of core. Use the existing Account, Posting, JournalEntry, Money and exact sum/range checks.
+- [x] Write failing assertions for valuation and disposal legs and salary separation. The numerical oracle is independent of the implementation:
 
 ```kotlin
 // Carrying100000, new estimate120000: asset+20000, EQUITY-20000.
@@ -41,9 +41,9 @@ assertEquals(25000L, knownBasisGain) // basis100000, not carrying120000
 assertNull(unknownBasisGain)
 ```
 
-- [ ] Add concrete cases for zero recognition/unchanged estimate/zero-zero disposal without a journal; positive-zero and zero-positive disposal; long-range boundaries; negative values; disposed/reopened state; same-time revisions; earlier dates; nonlatest/double/initial VOID; and archived cash reversal at the original effective timestamp.
+- [x] Add concrete cases for zero recognition/unchanged estimate/zero-zero disposal without a journal; positive-zero and zero-positive disposal; long-range boundaries; negative values; disposed/reopened state; same-time revisions; earlier dates; nonlatest/double/initial VOID; and archived cash reversal at the original effective timestamp.
 - [x] Add a single reserved-managed-ID predicate and funding predicate. Test ordinary bank/credit behavior unchanged and managed accounts rejected by payment, transfer, split, installment and generic reconciliation helpers. A dedicated disposal constructs its validated TRANSFER directly.
-- [ ] Root runs the newly failing selected JVM tests, records the actual failure, then adopts the smallest implementation after SPEC/QUALITY. Run `gradlew.bat :core:test --tests com.saldovault.core.ManualAssetsTest` and the discovered Ledger regression tests in the owned build environment; require actual executed cases and zero failures. Commit the bounded accepted change with the configured user identity.
+- [x] Root runs the newly failing selected JVM tests, records the actual failure, then adopts the smallest implementation after SPEC/QUALITY. Run `gradlew.bat :core:test --tests com.saldovault.core.ManualAssetsTest` and the discovered Ledger regression tests in the owned build environment; require actual executed cases and zero failures. Commit the bounded accepted change with the configured user identity.
 
 ## Task 3: Persist immutable events and close posting/restore bypasses
 

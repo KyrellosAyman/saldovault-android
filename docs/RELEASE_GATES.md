@@ -608,3 +608,27 @@ accepted. Valuation/event lifecycle, ownership/restore, app callers, oversized
 totals and native editors remain unfinished. No APK or emulator qualification
 follows from this source/JVM checkpoint. See
 [guard acceptance02](evidence/compact-native/f19-wealth01-guard-acceptance02.json).
+
+
+30 October 2026, WEALTH-01 scalar journal checkpoint:198 fresh core JVM
+cases pass with zero failures/errors, preserving all187 prior cases and adding
+11 exact numerical/metadata tests. Independent SPEC and QUALITY approve the
+internal recognition/revaluation builder; both genuine assertion RED runs remain
+retained. The builder posts exact value differences against valuation EQUITY,
+returns no journal for unchanged nonnegative values and rejects negative values.
+Public event lifecycle, disposal/undo, ownership/restore, real callers and native
+editors remain unfinished. No APK, device or full-ticket acceptance follows.
+See [scalar acceptance01](evidence/compact-native/f19-wealth01-recognition-acceptance01.json).
+
+
+30 October 2026, WEALTH-01 Task2 core acceptance:224 fresh core JVM cases
+pass with zero failures/errors/skips across60 unchanged source/Gradle inputs.
+All198 prior case identities remain;26 lifecycle cases now exercise normalized
+fields, retries/revisions, equity valuation, disposal/latest-active undo, receipt
+consent/history, multi-holding ownership and per-account ranges. Fresh SPEC and
+QUALITY approve the exact adopted source, with the scalar builder reused.
+No unimplemented core placeholders remain. This closes only pure-core Task2.
+Strict JSON and immutable stored-header checks, posting/transaction rollback,
+encrypted persistence/restore, real callers, range UI and native editors/emulator
+qualification remain open. There is no app, native or full-ticket acceptance.
+See [core acceptance01](evidence/compact-native/f19-wealth01-core-acceptance01.json).

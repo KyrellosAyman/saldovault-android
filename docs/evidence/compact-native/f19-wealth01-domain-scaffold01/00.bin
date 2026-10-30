@@ -1,0 +1,15 @@
+# Valuation builder adoption contract02
+
+This supplements the frozen proposal01/manifest01 after Root selected the smaller seam. It is a plan, not an implementation or test result. The original 22 lifecycle tests remain external and unchanged.
+
+Root will first complete Ledger SPEC/QUALITY/GREEN, then inspect and adopt the two scaffold files bound by manifest01 and run the three selected ManualAssetsRecognitionTest cases. Only actual retained assertNotNull failures qualify the missing recognition/revalue behavioral RED. Expected counts remain two assertion failures, one metadata-only control and zero errors until observed.
+
+After Root confirms that RED, valuationEntry must become the real internal shared recognition/revalue journal builder used directly by ManualAssets.prepare. It is not a parallel test implementation. The helper's minimal contract is:
+
+- Use caller-supplied journalId, operationKey, effectiveAt and optional evidence exactly. Generate no UUID or clock, and add no persistence.
+- Derive the managed ASSET identity as managed:wealth:<canonical lower-case header UUID> and the native-currency EQUITY identity as system:valuation:<currency>. Reuse the forthcoming canonical header/account/equity helpers when lifecycle preparation is added. Input normalization/validation must finish before durable writes.
+- Require nonnegative supported integer current and new whole-asset values. Compute difference with Math.subtractExact(newMinor,currentMinor), then the counterpart with Math.negateExact(difference). Preserve exact ArithmeticException behavior; do not clamp, wrap, multiply units or use floating point.
+- Return null exactly when difference is zero, including zero recognition. Otherwise return ADJUSTMENT with managed asset difference first and valuation EQUITY negative difference second. Both postings have the header's native currency and null category IDs. Use the holding name as the journal note. Keep fxSnapshotId and reversesId null, and preserve supplied evidenceId including null.
+- The pure helper cannot establish global document ownership, receipt consent, per-account existing balances or combined wealth range. Typed prepare/validate must use this same builder, validate its exact owned accounts/journal, and preserve existing Ledger.balance/Valuator exact range checks over the complete prospective state. Metadata-only operations still undergo final state validation. No all-zero journal is constructed and JournalEntry.validate is not relaxed.
+
+The helper's current null stub is temporary unimplemented code. It must not be committed, shipped or described as a financial implementation. Lifecycle/events, disposal/VOID, idempotency, strict restore and atomic persistence remain subsequent behavior cycles.

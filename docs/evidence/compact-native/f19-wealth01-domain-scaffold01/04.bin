@@ -1,0 +1,14 @@
+# First domain behavioral RED proposal
+
+This is a private proposal for Root inspection, with no adoption or compilation by the worker. It is deliberately smaller than the preserved full 22-test typed-domain proposal. The earlier absent-API compilation refusal remains a separate nonbehavioral observation if Root chooses to execute it.
+
+Adopt only these two candidate paths for this cycle:
+
+- ManualAssets.kt to core/src/main/kotlin/com/saldovault/core/ManualAssets.kt.
+- ManualAssetsRecognitionTest.kt to core/src/test/kotlin/com/saldovault/core/ManualAssetsRecognitionTest.kt.
+
+The scaffold defines the required typed header and kind, plus one internal pure journal-construction seam returning null. It contains no financial algorithm, persistence, generated identity/time, lifecycle fabrication, TODO or UnsupportedOperationException. Its first two tests should reach explicit assertNotNull failures, with the third metadata-only control passing. This expected outcome is not observed evidence. Root should preserve actual compiler output, JUnit identities, failure types and source hashes before any implementation is authorized.
+
+The direct scalar seam avoids fabricating ManualAssetChange/event/state results merely to obtain assertion RED. After observed RED, its implementation can become the small shared journal builder called by typed lifecycle preparation. The whole request/action/event/replay/global validator remains absent for the later incremental lifecycle cycle. These three tests do not assert that lifecycle, restore, funding ownership or database atomicity works.
+
+The retained 22-test proposal still supplies broader independent numerical and lifecycle oracles and a draft typed API. Its immutable predecessor is not rewritten. If Root approves this first seam, the later typed test revision will keep compatible header fields and call the same real pure builder through prepare; it will explicitly record any interface adjustment.
