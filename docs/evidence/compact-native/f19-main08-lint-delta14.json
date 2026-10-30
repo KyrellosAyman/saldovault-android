@@ -1,0 +1,148 @@
+{
+  "scope": "Compare actual XML issues by id/severity/message/location filenames, retaining multiplicity; shifted line numbers ignored",
+  "prior": {
+    "path": "docs/evidence/compact-native/f17-integration-validation12/lint-results-debug.xml",
+    "sha256": "458c281ddaf0fb82992e808bcedfb025a9c6cc6580e30c58ef03dedf4f069ac6",
+    "severities": {
+      "Warning": 28
+    }
+  },
+  "current": {
+    "path": "docs/evidence/compact-native/f19-main08-validation14/lint-results-debug.xml",
+    "sha256": "6dcf5e57fa30b959fc705dda1027c50c76c38a20f76be10f788be6f4e9c77988",
+    "severities": {
+      "Warning": 41,
+      "Hint": 2
+    }
+  },
+  "added": [
+    [
+      "GradleDependency",
+      "Warning",
+      "A newer version of androidx.compose:compose-bom than 2025.10.01 is available: 2026.09.00",
+      [
+        "build.gradle.kts"
+      ]
+    ],
+    [
+      "GradleDependency",
+      "Warning",
+      "A newer version of androidx.compose:compose-bom than 2025.10.01 is available: 2026.09.00",
+      [
+        "build.gradle.kts"
+      ]
+    ],
+    [
+      "GradleDependency",
+      "Warning",
+      "A newer version of androidx.activity:activity-compose than 1.11.0 is available: 1.13.0",
+      [
+        "build.gradle.kts"
+      ]
+    ],
+    [
+      "GradleDependency",
+      "Warning",
+      "A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.9.4 is available: 2.11.0",
+      [
+        "build.gradle.kts"
+      ]
+    ],
+    [
+      "GradleDependency",
+      "Warning",
+      "A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.9.4 is available: 2.11.0",
+      [
+        "build.gradle.kts"
+      ]
+    ],
+    [
+      "GradleDependency",
+      "Warning",
+      "A newer version of androidx.room:room-runtime than 2.8.3 is available: 2.8.5",
+      [
+        "build.gradle.kts"
+      ]
+    ],
+    [
+      "GradleDependency",
+      "Warning",
+      "A newer version of androidx.room:room-ktx than 2.8.3 is available: 2.8.5",
+      [
+        "build.gradle.kts"
+      ]
+    ],
+    [
+      "GradleDependency",
+      "Warning",
+      "A newer version of androidx.room:room-compiler than 2.8.3 is available: 2.8.5",
+      [
+        "build.gradle.kts"
+      ]
+    ],
+    [
+      "GradleDependency",
+      "Warning",
+      "A newer version of androidx.sqlite:sqlite than 2.6.1 is available: 2.7.1",
+      [
+        "build.gradle.kts"
+      ]
+    ],
+    [
+      "GradleDependency",
+      "Warning",
+      "A newer version of androidx.work:work-runtime-ktx than 2.10.5 is available: 2.12.0",
+      [
+        "build.gradle.kts"
+      ]
+    ],
+    [
+      "GradleDependency",
+      "Warning",
+      "A newer version of androidx.room:room-testing than 2.8.3 is available: 2.8.5",
+      [
+        "build.gradle.kts"
+      ]
+    ],
+    [
+      "NewerVersionAvailable",
+      "Warning",
+      "A newer version of net.zetetic:sqlcipher-android than 4.19.1 is available: 4.20.0",
+      [
+        "build.gradle.kts"
+      ]
+    ],
+    [
+      "NewerVersionAvailable",
+      "Warning",
+      "A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-play-services than 1.10.2 is available: 1.11.0",
+      [
+        "build.gradle.kts"
+      ]
+    ],
+    [
+      "AutoboxingStateCreation",
+      "Hint",
+      "Prefer `mutableIntStateOf` instead of `mutableStateOf`",
+      [
+        "Editors.kt"
+      ]
+    ],
+    [
+      "AutoboxingStateCreation",
+      "Hint",
+      "Prefer `mutableIntStateOf` instead of `mutableStateOf`",
+      [
+        "Editors.kt"
+      ]
+    ]
+  ],
+  "removed": [],
+  "allPriorIssueIdentitiesRetained": true,
+  "newProductSourceWarnings": 0,
+  "newProductSourceHints": 2,
+  "newDependencyAvailabilityWarnings": 13,
+  "dependencyVersionsChanged": false,
+  "decision": "Retain13 availability warnings and2 incoming Editors autoboxing hints in declared scope; no dependency upgrade or unrelated editor rewrite.",
+  "initialRejectedCheck": "A first in-memory assertion incorrectly expected13 total additions; actual XML has15:13 warnings plus2 hints. No receipt was published or source edited; corrected after direct counter readback."
+}

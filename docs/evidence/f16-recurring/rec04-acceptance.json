@@ -1,0 +1,227 @@
+{
+  "ticket": "REC-04",
+  "qualifiedAtUtc": "2026-10-28T16:45:28.032453+00:00",
+  "baseCommit": "441a24ea4ed69122bf54a80151e3f5928b152f95",
+  "branch": "feature/recurring-bills-loans-mortgages",
+  "serviceQualification": "passed",
+  "releaseAuthorized": false,
+  "uxQualification": "not_performed",
+  "build": {
+    "log": "rec04-qualified-build.log",
+    "tasks": [
+      ":app:assembleDebug",
+      ":app:assembleDebugAndroidTest"
+    ],
+    "shortBuildRoot": "R:/",
+    "successful": true
+  },
+  "device": {
+    "serial": "emulator-18820",
+    "avd": "SaldoVault_Recurring_API36",
+    "runner": "com.saldovault.app.test/com.saldovault.app.VaultTestRunner",
+    "identityVerifiedBeforeMutation": true
+  },
+  "acceptance": {
+    "summary": "rec04-qualified.json",
+    "log": "rec04-qualified.log",
+    "completed": 11,
+    "passed": 11,
+    "methods": [
+      "invalidAmountsConflictingRetriesAndFuturePaymentsRollbackExactly",
+      "malformedLegacyAllocationCannotReverseDifferentEconomicsAndArchivedDestinationsStillCorrect",
+      "ordinaryBillsPostAndReverseExactMinorUnitsInEverySupportedCurrency",
+      "unrelatedJournalCannotBeReusedOrCorrectedAsAnInstallment",
+      "partialPaymentsKeepOverdueRemainderAndExactPrincipalChargesAndCash",
+      "loanAndMortgageUseTheirOwnLiabilityAndNeverCreatePrincipalExpense",
+      "distinctOccurrenceAndPaymentPairsCannotSilentlyShareASettlementJournal",
+      "matchedPaymentCorrectionPreservesOriginalBankEvidenceAndOtherPayments",
+      "legacyAliasesIncludingVoidedHistoryCannotReverseAnotherAllocation",
+      "correctingOneAllocationPreservesPrefixNamedOtherAllocationAndHistory",
+      "balanceOverflowRollsBackSettlementAndMatchedReclassification"
+    ]
+  },
+  "regression": {
+    "summary": "rec04-regression.json",
+    "log": "rec04-regression.log",
+    "completed": 24,
+    "passed": 24,
+    "scope": [
+      "PaymentEvidenceTest",
+      "RecurringPlanningTest",
+      "PersistenceTest#mortgagePrincipalReducesDebtAndCorrectionReopensInstallment"
+    ]
+  },
+  "criteria": {
+    "REC-04.1": "Exact loan and mortgage liability principal, cash outflow, actual interest/fees; ordinary bills in EGP/USD/EUR integer minor units",
+    "REC-04.2": "Multiple partial payments, overdue remainder, due-date replay without fabricated journals or penalties, full payment and encrypted reopen",
+    "REC-04.3": "Allocation-specific idempotent correction; immutable original journals/sources; matched bank debit retained; archived liability supported; invalid amounts, over-allocation, overflow and identity/economic conflicts roll back with exact fingerprint"
+  },
+  "productionChanges": [
+    "PlanningService.settle rejects an already-owned settlement journal key for a new allocation after ordinary retry return",
+    "PlanningService.voidPayment selects exactly one INSTALLMENT journal and verifies exclusive ownership across active and voided allocation history",
+    "Correction compares exact sorted original/expected postings before reversal; original bank evidence is retained"
+  ],
+  "productionFile": "app/src/main/java/com/saldovault/app/integration/Planning.kt",
+  "callersReviewed": [
+    "Editors.kt#SettleEditor",
+    "Editors.kt#correction",
+    "PersistenceTest",
+    "PaymentEvidenceTest",
+    "LedgerStressPhase",
+    "RecurringPlanningTest",
+    "RecurringFundingTest"
+  ],
+  "unchangedDependenciesSchemaAndConfig": true,
+  "sourceAndApkSha256": {
+    "app/build/outputs/apk/debug/app-x86_64-debug.apk": "13dcdc16e5eb4b81050f686e7e80a29f56580413b21f5e68d5616ca3237e894d",
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "f34008f8d2f411d29aa1d8135586ed86faab1cfe0c25a06d7b7e03647a8b5885",
+    "app/src/main/java/com/saldovault/app/integration/Planning.kt": "32d683e688e53c4bbe0c19eedfcbf31e71eecf770abef7c0d9fbc0762c91b6be",
+    "app/src/main/java/com/saldovault/app/data/VaultRepository.kt": "1793216a93a2abfc55d37c6c5819a03c1bb4573daf2f2b774151bc6c3a3c18fe",
+    "core/src/main/kotlin/com/saldovault/core/Recurrence.kt": "df4cf4d22d69210dc85eec6878511015e8741ef9573ffab8e5b03521876d92ac",
+    "core/src/main/kotlin/com/saldovault/core/Ledger.kt": "de2ea4d701112f87f4a398800e0d4bf8dd336ab7231be64ba7612f7517cc5ae8",
+    "app/src/androidTest/java/com/saldovault/app/RecurringAllocationTest.kt": "30f0efdb5319f7537377df2c0e3a416b50e99f239bb8ba2221223b494591e723",
+    "app/src/androidTest/java/com/saldovault/app/PaymentEvidenceTest.kt": "3d83b9c83b2ae67e9d2feb9198d7bc902289056698c31b6c05efbc105758cb99",
+    "app/src/androidTest/java/com/saldovault/app/RecurringPlanningTest.kt": "707e76c4cb0222214c1dbf26b6a90a7ac242e4a824a0a454a332615e88712cdf",
+    "app/src/androidTest/java/com/saldovault/app/PersistenceTest.kt": "594ef2528e67e85173eb95874c1508835d74457046ad8a4fe935b422ef18edb3",
+    "docs/evidence/f16-recurring/rec04_qa.py": "1a5c9884bd98b5a9db56770f492c73f903d24236e2e4821766c429c54eddc960"
+  },
+  "privateCleanup": [
+    {
+      "privateDatabase": "rec04-12cf2d68-c9bd-4345-a776-74307c9290a7.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec04-9e2a2661-2e53-47a0-8506-c875c82642ff.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec04-9e7d39b6-6462-4f9b-a4ec-e938c70fe3dc.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec04-c127bb36-5558-401a-886d-371babbef3c0.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec04-ebe24269-155a-401f-849a-49432c7dd507.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec04-0e31bb3c-2c9b-42b6-a5cf-25aa04186b3b.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec04-2130777d-b664-4b73-8143-249b37bfc40b.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec04-6dd2fde2-b4c5-487e-a564-8a5b1a18dd59.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec04-e0516ee3-819d-4750-a333-6113e58a9b48.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec04-b44a5928-f682-4c79-9b98-d7cb05beeaa1.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec04-d590e501-cb64-4de3-9bc6-72f15a733833.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    }
+  ],
+  "actualWalletFingerprint": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+  "actualWalletGuardScope": "Before and after every focused native case; actual wallet is read only",
+  "retainedFailures": [
+    {
+      "summary": "rec04-red01.json",
+      "log": "rec04-red01.log",
+      "passed": 5,
+      "failed": 1,
+      "classification": "Product RED: prefix correction reverses both allocations"
+    },
+    {
+      "summary": "rec04-collision-red.json",
+      "log": "rec04-collision-red.log",
+      "passed": 7,
+      "failed": 1,
+      "classification": "Product RED: distinct occurrence/payment pairs silently share settlement key"
+    },
+    {
+      "summary": "rec04-legacy-red.json",
+      "log": "rec04-legacy-red.log",
+      "passed": 8,
+      "failed": 3,
+      "classification": "Product RED: ambiguous legacy alias, wrong journal kind and malformed economics are reversible"
+    },
+    {
+      "summary": "rec04-final.json",
+      "log": "rec04-final.log",
+      "passed": 10,
+      "failed": 1,
+      "classification": "Harness failure: historical installment revalidated against later archived flag"
+    }
+  ],
+  "controllerCheck": "rec04-controller-check.json",
+  "limitations": [
+    "Native synthetic emulator service acceptance only; full UX-F16 and physical-device behavior remain outside this qualification",
+    "Ambiguous or economically inconsistent restored allocation history is refused atomically; no historical repair or schema migration is attempted"
+  ],
+  "scope": "Development25 debug API36 x86_64 dedicated synthetic emulator. Eleven encrypted allocation cases and twenty-four existing payment-evidence/scheduling regressions pass. Exact principal/liability, expenses, cashflow, partial/overdue history and atomic correction ownership are covered; actual application wallet remains unchanged. Full payment UI, physical and release qualification remain separate."
+}

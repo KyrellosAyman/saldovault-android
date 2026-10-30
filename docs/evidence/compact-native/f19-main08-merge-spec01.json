@@ -1,0 +1,256 @@
+{
+  "createdAt": "2026-10-29T23:55:19.525575+00:00",
+  "role": "Fresh independent SPEC integration review",
+  "verdict": "changes_required",
+  "parents": {
+    "ours": "0900c75f376ade88cc3e356734b85f3149595d56",
+    "theirs": "8ae2acf18daa65457fcce5859afc91c00d23d4a5",
+    "base": "839fdf2051cc4ae9490b6ba6ebb219d148be97f0"
+  },
+  "candidate": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-run-talkback-candidate01.py",
+    "bytes": 128443,
+    "sha256": "3d78b5b51cad10b247dd276b4de6c08806a0653919fb59ba58729fd4349a9920"
+  },
+  "readerReceipt": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit01\\receipt.json",
+    "bytes": 25375,
+    "sha256": "015af3d2a65c6872d138384751e9013543a79cf8d1b73950a45ca18e1c37d67c"
+  },
+  "findings": [
+    {
+      "id": "SPEC01-1",
+      "priority": 2,
+      "blocking": true,
+      "title": "Preserve recurring primary and write pending evidence when trace polling fails",
+      "file": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-run-talkback-candidate01.py",
+      "line": 1477,
+      "trigger": "A recurring keyboard request raises the retained primary RuntimeError, native completion remains pending, then the cleanup trace.poll raises OSError.",
+      "observed": "The finally block escapes with secondary trace OSError; primary exception is replaced and keyboard.json/controller.json are absent.",
+      "impact": "Violates the required recurring primary/pending contract. The real outer recurring_reader_qa.py recover method reads keyboard.json for runId, so normal durable recovery cannot use this packet.",
+      "requestedChange": "In the recurring path only, record trace poll/termination/wait cleanup errors and continue durable keyboard/controller export while retaining the original primary. Leave legacy nonrecurring fallback scope unchanged.",
+      "evidence": "counterexamples[0] in f19-main08-merge-spec01-check-results.json"
+    },
+    {
+      "id": "SPEC01-2",
+      "priority": 2,
+      "blocking": true,
+      "title": "Record unknown recurring completion before propagating a secondary BaseException",
+      "file": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-run-talkback-candidate01.py",
+      "line": 1473,
+      "trigger": "A recurring request already failed with primary RuntimeError; native poll remains pending and native wait raises KeyboardInterrupt.",
+      "observed": "attempt catches Exception only, so the secondary KeyboardInterrupt exits finally before recurring_pending assignment and evidence export. Original primary is replaced; keyboard.json/controller.json are absent.",
+      "impact": "Violates required primary preservation and honest pending reporting for interrupted completion; owned native client remains unresolved without its report.",
+      "requestedChange": "Handle BaseException from recurring completion/cleanup narrowly, mark native pending unless definite completion is known, retain primary when one exists, and finish durable reporting without stop or network/font restoration. Preserve the original interruption when no earlier primary exists.",
+      "evidence": "counterexamples[1] in f19-main08-merge-spec01-check-results.json"
+    }
+  ],
+  "verifiedIntegration": [
+    "All 16 exact conflict snapshots and immutable reader receipt/audit files rehashed successfully.",
+    "All 25 root non-main Python helpers remain byte exact, including private ADB, identity, custody, batched shortcut release, glyph/date/statistics validations, and historical finish_instrumentation fallback.",
+    "Candidate retains 17 root phase methods and adds the incoming recurring native class/method with font admission and native exact focus/weekday/switch schema. Incoming native producer schema inspected directly; no synthetic positive field invented by this review.",
+    "Recurring poll/wait Exception and unknown-return controls in the retained audited gate preserve pending/no-stop behavior. Candidate contains no network/font restoration. The real outer caller requires fresh idle/exact wallet before recovery and restoration.",
+    "Automerged shared source reviewed against both parents. VaultApp, GoogleAuthorizationError, Planning, VaultJobs, Recurrence logically equal incoming parent. Editors retains root capture focus/goals/audit changes plus incoming recurring APIs. Ui retains root privacy/state/statistics/navigation behavior and wires selected recurring ID for create/edit. VaultRepository retains root hideAmounts validation plus incoming callback and financial recheck; optional callback preserves existing constructors.",
+    "EntryEditorSurveyPhase retains root durable preimage and statistics reset changes plus incoming EGP amount labels and advanced schedule opening. Recurrence trailing weekday set is defaulted, enum cases handled at all production exhaustive matches, notice Boolean callers remain compatible, and recurring default close/onEdit call sites inspected.",
+    "HTML has disjoint exact 10 root/7 incoming ticket changes, preserved parent current history entries, exact shared outer HTML and WEALTH-01 still active. Existing dual-validator receipt binds exact unchanged HTML bytes.",
+    "Both Markdown resolutions bind exact receipt hashes and preserve all six conflict bodies, with no remaining conflict markers."
+  ],
+  "checks": [
+    {
+      "name": "all_16_preimages_exact",
+      "passed": true
+    },
+    {
+      "name": "reader_receipt_and_all_audit_files_exact",
+      "passed": true
+    },
+    {
+      "name": "all_25_root_nonmain_functions_byte_exact",
+      "passed": true
+    },
+    {
+      "name": "disjoint_10_root_7_incoming_tickets_and_all_history_preserved",
+      "passed": true
+    },
+    {
+      "name": "all_6_doc_conflict_bodies_preserved_and_pinned",
+      "passed": true
+    }
+  ],
+  "counterexamples": [
+    {
+      "mode": "trace-poll-oserror",
+      "observed": {
+        "type": "OSError",
+        "message": "secondary trace poll unavailable",
+        "primaryPreserved": false
+      },
+      "controllerWritten": false,
+      "files": [
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log"
+      ],
+      "scope": "Real main/guards/writers; only external subprocess I/O virtualized; no guard or writer replaced"
+    },
+    {
+      "mode": "native-wait-interrupt",
+      "observed": {
+        "type": "KeyboardInterrupt",
+        "message": "secondary wait interrupted",
+        "primaryPreserved": false
+      },
+      "controllerWritten": false,
+      "files": [
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log"
+      ],
+      "scope": "Real main/guards/writers; only external subprocess I/O virtualized; no guard or writer replaced"
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Editors.kt",
+      "bytes": 58600,
+      "sha256": "b619e0a6b8e9058e9f9441e5757f63aac9c00757705c91c682dc02e89eba2241",
+      "normalizedSha256": "286bc151ebbd9c0121ed3e81634df6bc9634874d9f386babcd7b0b9af7cca5c2",
+      "oursBlobSha256": "2500abeea5f529547035d47dd34c5de69b53b9922a47363caf47953ce6334ffc",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "9342f461dfa91eacfaa5bab8bd495601830bda1e79a066de9e245b9df93d5ffc",
+      "theirsLogicalExact": false
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Ui.kt",
+      "bytes": 58293,
+      "sha256": "6f94a0007968bf59aab20c245fbb1db99972fa006213fb9f7114748afc5f2e68",
+      "normalizedSha256": "461752385ea5928b059da40db4184bed8a391ecc1cea0ac11bf764204ca35704",
+      "oursBlobSha256": "a87257ccf1f14b8db530db4afadc027f1e2740cb516daeaa3538dd8ada49e427",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "b68735811c980c9f46209e0c7aebb356d6159ac6ccba23f176958d00976ce205",
+      "theirsLogicalExact": false
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultRepository.kt",
+      "bytes": 26168,
+      "sha256": "2a4a3030b2e105f05f9631955183988ef975cf58bc8f9e565beba419b0118788",
+      "normalizedSha256": "2fa5ffef502ad6e1cd00ec001fc257f927261998b76b9609289eead8f1351778",
+      "oursBlobSha256": "fd4149f1ea1908f92a3da63298e9719e57ce8b7f8c001433770b2af211d946fd",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "0abf95391d967fce68dc15f7a559ea72f4928f8e0b40306b9c4d47422ee0eb66",
+      "theirsLogicalExact": false
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\VaultApp.kt",
+      "bytes": 2235,
+      "sha256": "c4f0c6fd83ab91f4f8c349b2f256e37a151906405af9c5fa4ecbd25e63fc3b25",
+      "normalizedSha256": "c426e195faa4ac24ec30bf93eaf22939666e9b09e2071e5f42192a8d8a4792cb",
+      "oursBlobSha256": "98947d2dc46fe4b0d22ff78d7d68da76fc8bc2f80f81054ed22b42e85c8cd738",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "c426e195faa4ac24ec30bf93eaf22939666e9b09e2071e5f42192a8d8a4792cb",
+      "theirsLogicalExact": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\GoogleAuthorizationError.kt",
+      "bytes": 17117,
+      "sha256": "cdc8b55e26aa09d4b4a26c2d3f7ef9744704ccd609af6e2dfb45d9b74907d907",
+      "normalizedSha256": "3e430c79a97b508bc6e415fd7cfea0fb125cac3723a1e459c283530e5a37515a",
+      "oursBlobSha256": "0624039b66f1c0d19901d4f76fee1173e056d584d93b7ddf19d9cb7986444473",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "3e430c79a97b508bc6e415fd7cfea0fb125cac3723a1e459c283530e5a37515a",
+      "theirsLogicalExact": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\integration\\Planning.kt",
+      "bytes": 18472,
+      "sha256": "ef1ef00d150fedc3e50b9614db703ae9ba68fc058bb3f31e7a6ec0a853ef3ec5",
+      "normalizedSha256": "d165500560dcf32af866306699c3d8c99591827c8cd422a2010d1363e51031bc",
+      "oursBlobSha256": "54b49944757c0dbd72b9418d5e0286f3ad5ca533ab70193c043568e188ba89b9",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "d165500560dcf32af866306699c3d8c99591827c8cd422a2010d1363e51031bc",
+      "theirsLogicalExact": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\integration\\VaultJobs.kt",
+      "bytes": 4465,
+      "sha256": "8508ea2144e529eec475bc003eb4ced97c023f0983d5b5062a594d2b60e66a97",
+      "normalizedSha256": "6b74fd35cdd249f67296dc798b80c54563322ec0650535d03f5e59ef6bd74a68",
+      "oursBlobSha256": "d7d545cb393944d3c094eb33bbd5ea6e46d41bd468953e86644b6cca53b9249f",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "6b74fd35cdd249f67296dc798b80c54563322ec0650535d03f5e59ef6bd74a68",
+      "theirsLogicalExact": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\core\\src\\main\\kotlin\\com\\saldovault\\core\\Recurrence.kt",
+      "bytes": 5555,
+      "sha256": "df4cf4d22d69210dc85eec6878511015e8741ef9573ffab8e5b03521876d92ac",
+      "normalizedSha256": "d320b332624876492fea869534a041282e4aa0ffca5aa7ced0e0605694bf1e23",
+      "oursBlobSha256": "f335a9a6d006368691dde8cda3adec66d5d31d8757f2c5e3d7907bf402ac33b9",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "d320b332624876492fea869534a041282e4aa0ffca5aa7ced0e0605694bf1e23",
+      "theirsLogicalExact": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\EntryEditorSurveyPhase.kt",
+      "bytes": 118676,
+      "sha256": "1a3ec0fd4990881f9bca701798e6e4e46f91e1cdb2c1100e0dda9c1c109e54a1",
+      "normalizedSha256": "b199b89d01243c7122aee6ce8371e389e51141e3983482077737e44a2c730fcb",
+      "oursBlobSha256": "98c1b37e00869d6836c3dfe6758e4e7f45ddb31b04d8d42dd850d31aef9babcb",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "b088c40b825c948ce07fd4ca5ced24181dae9f1c3e8435ba8eb72294775b5c07",
+      "theirsLogicalExact": false
+    }
+  ],
+  "reviewEvidence": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-merge-spec01-check.py",
+      "bytes": 9655,
+      "sha256": "9327fccea69e5d12fa5c73a753cd7a28c617078ffbf56bdd17d6c3ac5ace37ae"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-merge-spec01-check-results.json",
+      "bytes": 18178,
+      "sha256": "e047e7ec2492a99e5522522fef382e64bd715f1d3f6bbba1d34406d66051111d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-merge-spec01-publish.py",
+      "bytes": 9356,
+      "sha256": "6e00eb8e12c4e924335c547015f5fbd474576ee165a99d32277640769a610f5e"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-merge-preimages01\\manifest.json",
+      "bytes": 3611,
+      "sha256": "bae975c7f77f0a28b534915f76ae6dc0f1ca3882dd21c0a98c9b8b0ddc57286d"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-register-merge01.json",
+      "bytes": 2047,
+      "sha256": "188fe8fc9df7ace1e0896b449ad634d78035e5faf863f662527854b39a5bd3a7"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-register-readback01.json",
+      "bytes": 643,
+      "sha256": "74ced66316eb0f85d86e5cb38ad5e15ebe8efbaaa085ffa1ce36e60e8752c8d0"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-main08-doc-merge01.json",
+      "bytes": 742,
+      "sha256": "0fe922c391d10c28678502b7b531fb34f9fd14d9c30e7bfa7575cdb5bc6884be"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\scripts\\run_talkback_qa.py",
+      "bytes": 132743,
+      "sha256": "90049e5ddee1b3f9a6cea1358a77b6aa65a52c18f8286d5285912d838512307a"
+    }
+  ],
+  "testScope": "Fresh five reconciliation checks and two focused real-main/real-guard/real-writer TempDir counterexamples; only external subprocess I/O virtualized. Retained 16 gate groups were source/hash inspected, not rerun or newly claimed.",
+  "limitations": [
+    "No SDK, native calls, device/process control, build, install, Git mutation, source/HTML/producer edits or native acceptance. Read-only Git operations pin both parents and current shared source.",
+    "Fresh merged compilation belongs to root after correction/adoption; no compile success is established here.",
+    "Historical nonrecurring 60-second forced-stop/terminate fallback remains unchanged; this review does not certify that legacy runtime policy.",
+    "F19 financial work remains pending; no final PR/release acceptance."
+  ],
+  "publicationPolicy": "Immutable numbered artifact; corrections require a new receipt."
+}

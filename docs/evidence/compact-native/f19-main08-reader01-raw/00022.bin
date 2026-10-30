@@ -1,0 +1,20 @@
+def shortcut(code, control=False):
+    script = shortcut_script(code, control)
+    primary, errors = None, []
+    try:
+        # One checked transaction bounds host round trips; never replay uncertain delivery.
+        adb("shell", "-T", "sh", data=script)
+    except BaseException as error:
+        primary = error
+    finally:
+        if primary is not None:
+            attempt(errors, "emergency release shortcut", lambda: key(code, 0))
+            attempt(errors, "emergency release Alt", lambda: key(56, 0))
+            if control:
+                attempt(errors, "emergency release Ctrl", lambda: key(29, 0))
+    if primary is not None:
+        if errors:
+            primary.add_note("; ".join(errors))
+        raise primary
+    if errors:
+        raise RuntimeError("; ".join(errors))

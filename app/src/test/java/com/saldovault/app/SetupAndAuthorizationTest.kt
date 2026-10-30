@@ -280,6 +280,12 @@ class SetupAndAuthorizationTest {
 
     @Test fun recurringValidationGivesLocalizedCorrectionActions() {
         for((en,ar)in listOf(
+            "End date must be on or after the first date." to "يجب أن يكون تاريخ الانتهاء في أول تاريخ أو بعده.",
+            "Enter a whole occurrence count greater than zero." to "اكتب عدداً صحيحاً للاستحقاقات أكبر من صفر.",
+            "Choose at least one weekday." to "اختر يوماً واحداً على الأقل من أيام الأسبوع.",
+            "Use non-negative principal, interest and fees." to "استخدم أصلاً وفائدة ورسوماً غير سالبة.",
+            "Enter a total payment greater than zero." to "اكتب إجمالي سداد أكبر من صفر.",
+            "Principal cannot exceed the remaining installment." to "لا يمكن أن يتجاوز الأصل المتبقي من القسط.",
             "Enter a recurring expense name." to "اكتب اسماً للمصروف المتكرر.",
             "Enter an amount greater than zero." to "اكتب مبلغاً أكبر من صفر.",
             "Enter a repeat interval from 1 to 365." to "اكتب فترة تكرار من ١ إلى ٣٦٥.",

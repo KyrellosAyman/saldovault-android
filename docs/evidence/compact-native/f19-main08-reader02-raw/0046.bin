@@ -1,0 +1,65 @@
+"""Publish immutable focused SPEC02 from fresh independent evidence."""
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+
+ART = Path('D:/_Personal_Apps/SaldoVault/artifacts')
+
+def pin(path):
+    raw = path.read_bytes()
+    return dict(path=str(path),bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
+
+results_path = ART/'f19-main08-merge-spec02-check-results.json'
+results_pin = pin(results_path)
+assert results_pin['sha256'] == '8fb8e4fc61eb5a076c5b6c33b5885ebabb214c4625b0d1d1865cda9d26742c1c'
+results = json.loads(results_path.read_bytes())
+assert all(row['passed'] for row in results['checks'])
+for row in results['pins']:
+    assert pin(Path(row['path'])) == row
+prior_path = ART/'f19-main08-merge-spec01.json'
+prior = json.loads(prior_path.read_bytes())
+report = dict(
+    createdAt=datetime.now(timezone.utc).isoformat(),
+    role='Fresh independent SPEC02 review of recurring cleanup correction, then current integration pin check',
+    verdict='pass_within_reviewed_scope',
+    parents=prior['parents'],
+    candidate=pin(ART/'f19-main08-run-talkback-candidate02.py'),
+    readerReceipt=pin(ART/'f19-main08-reader-audit02/receipt.json'),
+    predecessorReview=pin(prior_path),
+    predecessorCandidate=pin(ART/'f19-main08-run-talkback-candidate01.py'),
+    findings=[],
+    closedFindings=[
+        dict(id='SPEC01-1',evidence='Fresh predecessor trace-poll OSError RED plus candidate02 GREEN; exact original RuntimeError and its original note preserved, keyboard/controller exported, nativePhasePending true, no post-dispatch native stop or network/font write.'),
+        dict(id='SPEC01-2',evidence='Fresh predecessor native-wait KeyboardInterrupt RED plus candidate02 GREEN; exact original RuntimeError preserved, interrupted completion conservatively pending, keyboard/controller exported, no stop requested.'),
+    ],
+    verifiedIntegration=[
+        'All 16 preimages, candidate02, receipt02 and every receipt02 audit file rehashed exactly. Published SPEC01 and its counterexample evidence retained.',
+        'All 25 root non-main functions, all candidate01 non-main functions, and main before its final cleanup remain byte exact. Root 17 phase bindings plus incoming recurring phase preserved. Checked key traps, private ADB and identity helpers remain exact through the 25-helper comparison.',
+        'Local cleanup_attempt delegates to unchanged attempt for nonrecurring phases; unchanged nonrecurring finish_instrumentation still owns its legacy fallback. Recurring completion never routes through it.',
+        'All nine shared app/core/test integration files have exactly the SPEC01 hashes. Prior source-integration review therefore remains applicable; no full feature re-audit or current compilation claim.',
+        'Current HTML retains disjoint 10 root and 7 incoming ticket changes and all parent current history, with WEALTH-01 active. Resolved Markdown hashes and all six conflict bodies remain preserved.',
+        'Actual outer recurring_reader_qa.py recover reads failed-reader keyboard.json and requires its runId to equal the durable preimage. Its fresh idle/unchanged fences precede recovery and restoration. Corrected controls retain this required record.',
+        'Four independent corrected actual-main controls cover prior-primary trace poll failure, prior-primary native wait interruption, no-earlier-primary trace wait interruption and no-earlier-primary trace poll failure. No-earlier-primary controls retain the exact cleanup exception and known native completion false-pending value.',
+    ],
+    checks=results['checks'],
+    predecessorRed=results['predecessorRed'],
+    correctedGreen=results['correctedGreen'],
+    sourcePins=prior['sourcePins'],
+    reviewEvidence=[results_pin,pin(ART/'f19-main08-merge-spec02-check.py'),pin(Path(__file__))],
+    currentGitReadback=dict(head='0900c75f376ade88cc3e356734b85f3149595d56',mergeHead='8ae2acf18daa65457fcce5859afc91c00d23d4a5',onlyUnmergedPath='scripts/run_talkback_qa.py',driverWorktreeConflictSha256='90049e5ddee1b3f9a6cea1358a77b6aa65a52c18f8286d5285912d838512307a'),
+    testScope=results['scope'],
+    limitations=results['limitations']+[
+        'Full POSIX shell and inherited guard-bypassing self-test blocks not executed or claimed.',
+        'Legacy nonrecurring 60-second force-stop/terminate fallback remains unchanged and is not certified by this focused review.',
+        'Driver conflict remains for root adoption, followed by current-source build and sequential quality review; F19 financial implementation and final acceptance remain pending.',
+    ],
+    publicationPolicy='Immutable numbered artifact; follow-up corrections require a new report.'
+)
+target = ART/'f19-main08-merge-spec02.json'
+with target.open('xb') as stream:
+    stream.write((json.dumps(report,indent=2)+'\n').encode())
+    stream.flush();os.fsync(stream.fileno())
+assert json.loads(target.read_bytes()) == report
+print(json.dumps(dict(report=pin(target),verdict=report['verdict'],findings=report['findings']),indent=2))

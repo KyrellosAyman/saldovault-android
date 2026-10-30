@@ -1,0 +1,3 @@
+def server_environment(port):
+    environment = adb_environment(port)
+    return environment if port is not None or "ADB_SERVER_SOCKET" in environment else None

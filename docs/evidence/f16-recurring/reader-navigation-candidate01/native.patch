@@ -1,0 +1,57 @@
+--- c92/RecurringTalkBackPhase.kt
++++ candidate/RecurringTalkBackPhase.kt
+@@ -140,10 +140,10 @@
+         alt(KeyEvent.KEYCODE_DPAD_LEFT,true)
+         waitFor("Actual reader focus unavailable after first-item shortcut") { focus()!=null }
+     }
+-    private fun walk(goal:String,predicate:(AccessibilityNodeInfo)->Boolean):AccessibilityNodeInfo {
++    private fun walk(goal:String,startBackwards:Boolean=false,predicate:(AccessibilityNodeInfo)->Boolean):AccessibilityNodeInfo {
+         val end=SystemClock.uptimeMillis()+180000
+         val seen=mutableSetOf<String>()
+-        var backwards=false
++        var backwards=startBackwards
+         repeat(90) {
+             val current=focus()
+             if(current!=null&&predicate(current))return current.also { check(it.isVisibleToUser&&it.isEnabled) }
+@@ -302,6 +302,7 @@
+                 val ar=language=="ar";fun tr(en:String,arabic:String)=if(ar)arabic else en
+                 val row=JSONObject().put("language",language).put("theme",theme).put("fontScale",context.resources.configuration.fontScale)
+                 val observed=JSONArray();row.put("observations",observed);results.put(row)
++                val routes=JSONArray();row.put("navigationRoutes",routes)
+                 runBlocking { repo.setting("language",language);repo.setting("theme",theme) }
+                 host.recreate()
+                 waitFor("Reader appearance did not settle") {
+@@ -358,7 +359,14 @@
+                 observed.put(observation(requireNotNull(focus()),listOf(advanced,tr("Expanded","موسع"))))
+                 val timeLabel=tr("Time · HH:mm · ","الوقت · ساعة:دقيقة · ")+timeZoneLabel(ZoneId.of("Asia/Tokyo"),ar)
+                 observed.put(observation(walk("original zone time field") { it.isEditable&&contains(it,timeLabel) },listOf(timeLabel,"09:15")))
+-                first();action(advanced);alt(KeyEvent.KEYCODE_ENTER)
++                val collapseStart=requireNotNull(focus())
++                check(collapseStart.windowId==automation.rootInActiveWindow?.windowId&&collapseStart.isVisibleToUser&&collapseStart.isEnabled&&collapseStart.isEditable&&contains(collapseStart,timeLabel))
++                val collapseRoute=JSONObject().put("goal",advanced).put("direction","backward").put("startSequence",sequence)
++                    .put("before",observation(collapseStart,listOf(timeLabel,"09:15"))).put("completed",false);routes.put(collapseRoute)
++                val collapse=walk(advanced,startBackwards=true) { it.isClickable&&named(it,advanced) }
++                check(collapse==focus()&&collapse.windowId==collapseStart.windowId&&collapse.stateDescription?.toString()==tr("Expanded","موسع"))
++                collapseRoute.put("after",observation(collapse,listOf(advanced,tr("Expanded","موسع")))).put("endSequence",sequence).put("completed",true)
++                alt(KeyEvent.KEYCODE_ENTER)
+                 waitFor("Advanced disclosure did not collapse") { focus()?.let { named(it,advanced)&&it.stateDescription?.toString()==tr("Collapsed","مطوي") }==true }
+                 for(day in listOf(DayOfWeek.MONDAY,DayOfWeek.WEDNESDAY)) {
+                     val dayLabel=day.getDisplayName(TextStyle.FULL,if(ar)Locale("ar")else Locale.ENGLISH)
+@@ -367,8 +375,15 @@
+                 first();click(tr("Cancel","إلغاء"));returned(parentWindow,tr("Edit schedule","تعديل الجدول"))
+                 row.put("originalZoneRead",true).put("advancedExpandedAndCollapsed",true).put("selectedWeekdayRolesRead",true).put("editCancelFocusReturned",true)
+ 
+-                first();val pause=tr("Prepare future occurrences","تجهيز الاستحقاقات القادمة")
+-                walk(pause) { it.isCheckable&&named(it,pause) };observed.put(switchObservation(pause,true))
++                val pause=tr("Prepare future occurrences","تجهيز الاستحقاقات القادمة")
++                val pauseStart=requireNotNull(focus())
++                check(pauseStart.windowId==parentWindow&&pauseStart.isVisibleToUser&&pauseStart.isEnabled&&pauseStart.isClickable&&named(pauseStart,tr("Edit schedule","تعديل الجدول")))
++                val pauseRoute=JSONObject().put("goal",pause).put("direction","backward").put("startSequence",sequence)
++                    .put("before",observation(pauseStart,listOf(tr("Edit schedule","تعديل الجدول")))).put("completed",false);routes.put(pauseRoute)
++                val pauseTarget=walk(pause,startBackwards=true) { it.isCheckable&&named(it,pause) }
++                check(pauseTarget==focus()&&pauseTarget.windowId==pauseStart.windowId)
++                val pauseObservation=switchObservation(pause,true);observed.put(pauseObservation)
++                pauseRoute.put("after",pauseObservation).put("endSequence",sequence).put("completed",true)
+                 val latest=runBlocking { requireNotNull(repo.dao.document(rule)).let { it.copy(payload=JSONObject(it.payload).put("readerLatestMarker","$runId:$language:$theme").toString()) }.also { repo.dao.document(it) } }
+                 alt(KeyEvent.KEYCODE_ENTER)
+                 waitFor("Pause did not persist latest schedule") { runBlocking { repo.dao.document(rule)?.let { JSONObject(it.payload).toString()==JSONObject(latest.payload).put("active",false).toString() }==true } }

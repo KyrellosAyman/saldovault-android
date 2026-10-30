@@ -1,0 +1,53 @@
+"""Narrow recurring cleanup correction; preserve every published predecessor byte."""
+import hashlib
+import json
+from pathlib import Path
+
+ART = Path('D:/_Personal_Apps/SaldoVault/artifacts')
+AUDIT = Path(__file__).parent
+BEFORE = ART/'f19-main08-run-talkback-candidate01.py'
+OUT = ART/'f19-main08-run-talkback-candidate02.py'
+raw = BEFORE.read_bytes()
+assert hashlib.sha256(raw).hexdigest() == '3d78b5b51cad10b247dd276b4de6c08806a0653919fb59ba58729fd4349a9920'
+receipt_path = ART/'f19-main08-reader-audit01/receipt.json'
+assert hashlib.sha256(receipt_path.read_bytes()).hexdigest() == '015af3d2a65c6872d138384751e9013543a79cf8d1b73950a45ca18e1c37d67c'
+for row in json.loads(receipt_path.read_bytes())['auditFiles']:
+    predecessor = Path(row['path']).read_bytes()
+    assert len(predecessor) == row['bytes'] and hashlib.sha256(predecessor).hexdigest() == row['sha256']
+source = raw.decode('utf-8')
+start = source.index('        finally:\n            for code in (28, 105, 106, 56, 29):')
+end = source.index('    if primary is not None:\n        if args.phase == "recurring" and cleanup_errors:',start)
+cleanup = source[start:end]
+cleanup = cleanup.replace('attempt(cleanup_errors,','cleanup_attempt(cleanup_errors,')
+cleanup = cleanup.replace('''        finally:
+            for code''','''        finally:
+            def cleanup_attempt(errors, label, operation):
+                nonlocal primary
+                if args.phase != "recurring":
+                    return attempt(errors, label, operation)
+                try:
+                    return operation()
+                except BaseException as error:
+                    errors.append(f"{label}: {type(error).__name__}: {error}; notes={getattr(error, '__notes__', [])}")
+                    if primary is None:
+                        primary = error
+            recurring_pending = args.phase == "recurring"
+            for code''')
+old = '''            if trace is not None:
+                if trace.poll() is None:
+                    cleanup_attempt(cleanup_errors, "terminate owned kernel trace", trace.terminate)
+                cleanup_attempt(cleanup_errors, "wait owned kernel trace", lambda: trace.wait(timeout=10))'''
+new = '''            if trace is not None:
+                if args.phase == "recurring":
+                    if cleanup_attempt(cleanup_errors, "poll owned kernel trace", lambda: trace.poll() is None) is True:
+                        cleanup_attempt(cleanup_errors, "terminate owned kernel trace", trace.terminate)
+                elif trace.poll() is None:
+                    cleanup_attempt(cleanup_errors, "terminate owned kernel trace", trace.terminate)
+                cleanup_attempt(cleanup_errors, "wait owned kernel trace", lambda: trace.wait(timeout=10))'''
+assert cleanup.count(old) == 1
+cleanup = cleanup.replace(old,new)
+candidate = source[:start]+cleanup+source[end:]
+compile(candidate,'scripts/run_talkback_qa.py','exec')
+with OUT.open('x',encoding='utf-8',newline='\n') as output:
+    output.write(candidate)
+print('External candidate 02 prepared; not published')

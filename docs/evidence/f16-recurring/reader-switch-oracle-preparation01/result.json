@@ -1,0 +1,54 @@
+{
+  "scope": "test-only switch oracle; no build/install/device actions",
+  "sourceSha256": {
+    "app\\src\\androidTest\\java\\com\\saldovault\\app\\RecurringTalkBackPhase.kt": "c92fb2856d90fa98553f1a4472e3191f4d5bf666a33722acb47670e3ada3365a",
+    "scripts\\run_talkback_qa.py": "4e28ba2b4fedd54010d204fcf1b1c4e30c236874d45e488dff3acf9b3a12ec1c",
+    "docs\\evidence\\f16-recurring\\recurring_switch_role_selfcheck.py": "85e22db22e0157a154e3b5e6ae8a692f04b7e5df8b8ecdd13741d0104d6d9253"
+  },
+  "checks": [
+    {
+      "name": "switch-controls",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "name": "switch-optimized",
+      "exitCode": 1,
+      "expected": 1
+    },
+    {
+      "name": "shared-default",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "name": "shared-recurring",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "name": "shared-budgets",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "name": "outer-controls",
+      "exitCode": 0,
+      "expected": 0
+    }
+  ],
+  "changedTopLevelSharedFunctions": [
+    "validate_recurring_observations",
+    "main"
+  ],
+  "other15HelpersAstIdentical": true,
+  "mainDelta": "only recurring mock proof fixtures; runtime and all F17 branches unchanged",
+  "nativeAccepted": false,
+  "mainAstIdenticalAfterRemovingOnly3RecurringMockFixtureStatements": true,
+  "source275Delta": {
+    "app/src/androidTest/java/com/saldovault/app/RecurringTalkBackPhase.kt": {
+      "before": "af285fe028ccfa349be37637eeb2ff54b8591c7dd4e4baf988e0001a154528ef",
+      "after": "c92fb2856d90fa98553f1a4472e3191f4d5bf666a33722acb47670e3ada3365a"
+    }
+  }
+}

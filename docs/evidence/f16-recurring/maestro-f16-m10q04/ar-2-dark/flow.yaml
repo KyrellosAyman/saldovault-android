@@ -1,0 +1,30 @@
+appId: com.saldovault.app
+name: Inspect recurring disclosure and cancel an invalid draft
+env:
+  FIXTURE_NAME: "F16 m-f16-m10q04-ar-2"
+  ARTIFACT_DIR: "D:/_Personal_Apps/SaldoVault/worktrees/recurring-bills-loans-mortgages/docs/evidence/f16-recurring/maestro-f16-m10q04/ar-2-dark/originals"
+  NEW: "مصروف متكرر جديد"
+  SAVE: "حفظ"
+  NAME_ERROR: "اكتب اسماً للمصروف المتكرر."
+  ADVANCED: "خيارات الجدول المتقدمة"
+  EVERY: "كل"
+  CANCEL: "إلغاء"
+---
+- assertVisible: ${FIXTURE_NAME}
+- assertVisible: ${NEW}
+- takeScreenshot: ${ARTIFACT_DIR}/bills
+- tapOn: ${NEW}
+- tapOn: ${SAVE}
+- assertVisible: ${NAME_ERROR}
+- takeScreenshot: ${ARTIFACT_DIR}/name-error
+- scrollUntilVisible:
+    element: ${ADVANCED}
+    direction: DOWN
+- tapOn: ${ADVANCED}
+- scrollUntilVisible:
+    element: ${EVERY}
+    direction: DOWN
+- assertVisible: ${EVERY}
+- takeScreenshot: ${ARTIFACT_DIR}/advanced
+- tapOn: ${CANCEL}
+- assertVisible: ${NEW}

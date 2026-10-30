@@ -1,0 +1,117 @@
+{
+  "ticket": "REC-02",
+  "revision": 2,
+  "scope": "Development25 debug API36 x86_64 dedicated synthetic emulator. Nine current native cases: seven encrypted scheduling cases including two REC01 regressions, plus prepare and verification across an actual emulator reboot. Same-day edits cannot move existing future obligations into the past; later dates update. Private database only; no application-wallet UI acceptance.",
+  "native": {
+    "rec02-sameday-green": {
+      "log": "docs\\evidence\\f16-recurring\\rec02-sameday-green.log",
+      "expected": 7,
+      "completed_cases": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#changingPatternRemovesOnlyObsoleteFutureForecastsWithoutPastBackfill",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#recurrenceCountAndWeekdaysSurviveEncryptedStorageAndReopen",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#editsKeepOverduePaidPartialAndVoidedHistoryAndRescheduleFutureSlots",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#replayTimeChangesReopenAndEncryptedRestoreKeepOccurrenceAndPostingIdentities",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#earlierSameDayTimePreservesOriginalSlotAndUpdatesLaterDates",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#pausedScheduleStopsPreparationAndResumeKeepsOriginalAnchor",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#invalidEditIsAtomicAndDoesNotUnpauseSchedule",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "rec02-sameday-reboot-prepare": {
+      "log": "docs\\evidence\\f16-recurring\\rec02-sameday-reboot-prepare.log",
+      "expected": 1,
+      "completed_cases": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringRebootPhase#prepare",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "rec02-sameday-reboot-verify": {
+      "log": "docs\\evidence\\f16-recurring\\rec02-sameday-reboot-verify.log",
+      "expected": 1,
+      "completed_cases": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringRebootPhase#verifyAfterReboot",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    }
+  },
+  "actualReboot": {
+    "serial": "emulator-18820",
+    "avd": "SaldoVault_Recurring_API36",
+    "beforeBootId": "a710882e-ae82-47ce-83da-66e52378b721",
+    "rebootRequestedAt": "2026-10-28T11:30:47.453917+00:00",
+    "afterBootId": "59956184-438a-4501-a0e3-c15a4cbadc34",
+    "bootCompleted": true
+  },
+  "sha256": {
+    "app/build/outputs/apk/debug/app-x86_64-debug.apk": "4684ec110df8e1c77c02d97045a394a04d37ad4756845c963a326ff4db5008b2",
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "11ae0d109961c01ccd1040596605a2d6ddd9c665d191b6026b1efd9be5f5dbd0",
+    "app/src/main/java/com/saldovault/app/integration/Planning.kt": "b79f8b9fe3db5f21d6485816b590894af575bfcd07e41a7811c4011223729d53",
+    "app/src/androidTest/java/com/saldovault/app/RecurringPlanningTest.kt": "707e76c4cb0222214c1dbf26b6a90a7ac242e4a824a0a454a332615e88712cdf"
+  },
+  "installedSha256": {
+    "com.saldovault.app": "4684ec110df8e1c77c02d97045a394a04d37ad4756845c963a326ff4db5008b2",
+    "com.saldovault.app.test": "11ae0d109961c01ccd1040596605a2d6ddd9c665d191b6026b1efd9be5f5dbd0"
+  },
+  "privateRebootFixtureRemoved": true,
+  "red": [
+    "rec02-red.json",
+    "rec02-sameday-red.json"
+  ],
+  "historicalAcceptance": "rec02-acceptance-01.json",
+  "remaining": "Parent UI edit wiring, broader final regression and independent release gates remain open.",
+  "verifiedAt": "2026-10-28T11:33:05.024594+00:00"
+}

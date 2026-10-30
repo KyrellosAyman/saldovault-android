@@ -1,0 +1,380 @@
+{
+  "ticket": "REC-03",
+  "scope": "Debug API36 x86_64 on the dedicated synthetic emulator. Twenty current native cases: seven actual DueWorker/notification/capture, four private encrypted funding/commit-hook, seven recurrence regressions, one real BillsPage component method rendering EN/AR in both themes at font 1, and one existing localized notification method. Component evidence validates the shared funding caption only.",
+  "verifiedAt": "2026-10-28T16:19:04.022687+00:00",
+  "native": {
+    "rec03-qualified-funding": {
+      "log": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\recurring-bills-loans-mortgages\\docs\\evidence\\f16-recurring\\rec03-qualified-funding.log",
+      "expected": 7,
+      "completed_cases": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#aSameInstantObligationsDeductByIdentityAndDoNotBorrowOtherBalances",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#bWarningRefreshesAfterBalancePartialPaymentAndReconciliation",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#cPermissionGrantDeliversOnceAndResolvedWarningsDoNotRepeat",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#dCaptureAndReconciliationAutomaticallyRefreshWarningsAfterCommit",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#eNotifiedFutureSlotRemovedByEditIsCancelledWithResolvedAudit",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#fHashCollidingOccurrenceKeysKeepIndependentWarnings",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#gLegacyHashCollisionMigratesBothWarningsSilentlyWithoutRepeatingDelivery",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "rec03-qualified-private": {
+      "log": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\recurring-bills-loans-mortgages\\docs\\evidence\\f16-recurring\\rec03-qualified-private.log",
+      "expected": 11,
+      "completed_cases": 11,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringFundingCalculationTest#overflowAndForeignAccountCurrencyFailWithoutChangingMoney",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingCalculationTest#financialInvalidationsArriveAfterCommitAndNeverForRolledBackWrites",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingCalculationTest#sharedFundingKeepsExactDueOrderAndPaidPrincipalOutOfCommitments",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingCalculationTest#sevenDayCalendarBoundaryAndOverdueRemainderAreExplicit",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#changingPatternRemovesOnlyObsoleteFutureForecastsWithoutPastBackfill",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#recurrenceCountAndWeekdaysSurviveEncryptedStorageAndReopen",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#editsKeepOverduePaidPartialAndVoidedHistoryAndRescheduleFutureSlots",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#replayTimeChangesReopenAndEncryptedRestoreKeepOccurrenceAndPostingIdentities",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#earlierSameDayTimePreservesOriginalSlotAndUpdatesLaterDates",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#pausedScheduleStopsPreparationAndResumeKeepsOriginalAnchor",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#invalidEditIsAtomicAndDoesNotUnpauseSchedule",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "rec03-qualified-ui": {
+      "log": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\recurring-bills-loans-mortgages\\docs\\evidence\\f16-recurring\\rec03-qualified-ui.log",
+      "expected": 1,
+      "completed_cases": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringFundingPresentationTest#exactSameTimeShortfallRendersInBothLanguagesAndThemes",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "rec03-qualified-locale": {
+      "log": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\recurring-bills-loans-mortgages\\docs\\evidence\\f16-recurring\\rec03-qualified-locale.log",
+      "expected": 1,
+      "completed_cases": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.LocalizationFeedbackTest#reminderChannelAndNotificationFollowCurrentAppLanguage",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    }
+  },
+  "sha256": {
+    "app/build/outputs/apk/debug/app-x86_64-debug.apk": "54a7003a89a11330ae18ee7fc84f409b287534f243fa20f13718588133feff1e",
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "4fcf3aaba6cc6ea5d91dca3d07d7891c5199acc8293c83ae442a9a358fcfaccc",
+    "app/src/main/java/com/saldovault/app/Editors.kt": "b52f6c1c17f0405ee510b056d013f5aaee365a891d0822c28272d3099b79f368",
+    "app/src/main/java/com/saldovault/app/integration/Planning.kt": "bf779ec154f011f020a203a3e7989913b45410ac34581b013f890cc9d3cd89dd",
+    "app/src/main/java/com/saldovault/app/integration/VaultJobs.kt": "0a830e97233ccc5afe3ba20036780e3aca3352435c1968bf1bd491e752bfd773",
+    "app/src/main/java/com/saldovault/app/data/VaultRepository.kt": "1793216a93a2abfc55d37c6c5819a03c1bb4573daf2f2b774151bc6c3a3c18fe",
+    "app/src/main/java/com/saldovault/app/VaultApp.kt": "c4f0c6fd83ab91f4f8c349b2f256e37a151906405af9c5fa4ecbd25e63fc3b25",
+    "app/src/androidTest/java/com/saldovault/app/RecurringFundingTest.kt": "36c44729e5f6b48c2e35fa3dc63de693dfd58c3ec480c493847aa6d2a5503eaf",
+    "app/src/androidTest/java/com/saldovault/app/LocalizationFeedbackTest.kt": "9d8b01378481cb62d338cd9670813e591eb892d855a0ff9c938ce43c77c279a3",
+    "docs/evidence/f16-recurring/rec03_qa.py": "8145e472a8318b890247de6f3b79e1ce7a1768cff6b97fb1f7237ffad205df89"
+  },
+  "installedSHA256": {
+    "com.saldovault.app": "54a7003a89a11330ae18ee7fc84f409b287534f243fa20f13718588133feff1e",
+    "com.saldovault.app.test": "4fcf3aaba6cc6ea5d91dca3d07d7891c5199acc8293c83ae442a9a358fcfaccc"
+  },
+  "wallets": {
+    "rec03-qualified-funding-aSameInstantObligationsDeductByIdentityAndDoNotBorrowOtherBalances-wallet.json": {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    },
+    "rec03-qualified-funding-bWarningRefreshesAfterBalancePartialPaymentAndReconciliation-wallet.json": {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    },
+    "rec03-qualified-funding-cPermissionGrantDeliversOnceAndResolvedWarningsDoNotRepeat-wallet.json": {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    },
+    "rec03-qualified-funding-dCaptureAndReconciliationAutomaticallyRefreshWarningsAfterCommit-wallet.json": {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    },
+    "rec03-qualified-funding-eNotifiedFutureSlotRemovedByEditIsCancelledWithResolvedAudit-wallet.json": {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    },
+    "rec03-qualified-funding-fHashCollidingOccurrenceKeysKeepIndependentWarnings-wallet.json": {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    },
+    "rec03-qualified-funding-gLegacyHashCollisionMigratesBothWarningsSilentlyWithoutRepeatingDelivery-wallet.json": {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    }
+  },
+  "device": {
+    "rec03-qualified-funding": {
+      "serial": "emulator-18820",
+      "avd": "SaldoVault_Recurring_API36",
+      "notificationGrantedBefore": false,
+      "airplaneBefore": "0",
+      "wifiBefore": "1",
+      "settingsBefore": {
+        "screen_off_timeout": "2147483647",
+        "stay_on_while_plugged_in": "1"
+      },
+      "temporaryNativeArtifactsRemoved": true,
+      "notificationGrantedAfter": false,
+      "airplaneAfter": "0",
+      "wifiAfter": "1",
+      "settingsAfter": {
+        "screen_off_timeout": "2147483647",
+        "stay_on_while_plugged_in": "1"
+      }
+    },
+    "rec03-qualified-private": {
+      "serial": "emulator-18820",
+      "avd": "SaldoVault_Recurring_API36",
+      "notificationGrantedBefore": false,
+      "airplaneBefore": "0",
+      "wifiBefore": "1",
+      "settingsBefore": {
+        "screen_off_timeout": "2147483647",
+        "stay_on_while_plugged_in": "1"
+      },
+      "temporaryNativeArtifactsRemoved": true,
+      "notificationGrantedAfter": false,
+      "airplaneAfter": "0",
+      "wifiAfter": "1",
+      "settingsAfter": {
+        "screen_off_timeout": "2147483647",
+        "stay_on_while_plugged_in": "1"
+      }
+    },
+    "rec03-qualified-ui": {
+      "serial": "emulator-18820",
+      "avd": "SaldoVault_Recurring_API36",
+      "notificationGrantedBefore": false,
+      "airplaneBefore": "0",
+      "wifiBefore": "1",
+      "settingsBefore": {
+        "screen_off_timeout": "2147483647",
+        "stay_on_while_plugged_in": "1"
+      },
+      "exported": {
+        "ar-dark.png": "a08fe0e710342ee6544d6976cd8a3223447177691caccb25ac2e3ed2e8ca032f",
+        "ar-light.png": "7d96287361ca60416cb18ae41bdb4ac777bbc86ad477653eb190e4d0fd8c6a76",
+        "en-dark.png": "574cdea119ddb1a2a5fddeeccc35b48d6e7cb2b5b62bcafccb63ca76c665a99c",
+        "en-light.png": "5c20238dfc7a611c201ab67b43002fa5f05d5964bdecc47e5228dcbc18da9d36",
+        "modes.json": "e22dbd3fcb4140d6c3805a65a6ef9d954086e18671dc3c59d2d12e283d72955c",
+        "wallet.json": "491b1e38d9319e0a158ae23c067675308524bc09750259febb7fcb5a9f1d7bac"
+      },
+      "temporaryNativeArtifactsRemoved": true,
+      "notificationGrantedAfter": false,
+      "airplaneAfter": "0",
+      "wifiAfter": "1",
+      "settingsAfter": {
+        "screen_off_timeout": "2147483647",
+        "stay_on_while_plugged_in": "1"
+      }
+    },
+    "rec03-qualified-locale": {
+      "serial": "emulator-18820",
+      "avd": "SaldoVault_Recurring_API36",
+      "notificationGrantedBefore": false,
+      "airplaneBefore": "0",
+      "wifiBefore": "1",
+      "settingsBefore": {
+        "screen_off_timeout": "2147483647",
+        "stay_on_while_plugged_in": "1"
+      },
+      "exported": {
+        "preservation.json": "4db7d4f197f149bfd0e38e1f26972c4c9e9f07e769c7e5da71977be277c32a17"
+      },
+      "temporaryNativeArtifactsRemoved": true,
+      "notificationGrantedAfter": false,
+      "airplaneAfter": "0",
+      "wifiAfter": "1",
+      "settingsAfter": {
+        "screen_off_timeout": "2147483647",
+        "stay_on_while_plugged_in": "1"
+      }
+    }
+  },
+  "temporaryQAArtifactsRemoved": true,
+  "sharedAPI": "PlanCodec.funding(state,now): List<Funding>; Funding.row, installment, shortfallMinor, warningDue. VaultJobs.recheckDue(context) enqueues unique REPLACE work.",
+  "implementation": [
+    "Sort dueAt then stable occurrence ID; deduct only prior unpaid principal from the same native account.",
+    "Refresh and resolve durable notices after financial changes; preserve denied delivery for later permission grant; deduplicate by occurrence and stage.",
+    "Actual Room2.8.3 financial-table invalidation triggers after commit, with no callback for rolled-back writes; capture and reconciliation automatically refresh current warnings.",
+    "Document-only schedule and FX saves request rechecks after completed operations. Application enqueue failure is logged without changing committed financial results.",
+    "Keep removed forecast notice audits so delivered Android warnings are cancelled and resolved.",
+    "BillsPage consumes the shared funding result, including equal-time ties.",
+    "Exact string notification tags prevent hash collisions; snapshot legacy untagged finance IDs, post silent exact replacements before narrowly cancelling legacy IDs, and preserve notified history. Foreground service identity is untouched."
+  ],
+  "red": [
+    "docs/evidence/f16-recurring/rec03-red.json",
+    "docs/evidence/f16-recurring/rec03-edit-red.json",
+    "docs/evidence/f16-recurring/rec03-ui-red02.json",
+    "docs/evidence/f16-recurring/rec03-tags-red.json"
+  ],
+  "remaining": "Full-app UX-F16 geometry, keyboard, accessibility, physical device and signed release gates remain outside this REC-03 acceptance.",
+  "componentWallet": {
+    "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+    "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+    "exactWalletUnchanged": true
+  },
+  "localizedNotificationPreservation": {
+    "fingerprintBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+    "fingerprintAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2"
+  },
+  "renderedModes": [
+    {
+      "language": "en",
+      "theme": "dark",
+      "fontScale": 1,
+      "shortfallMinor": 4000,
+      "expectedLabel": "Funding shortfall after earlier commitments: ⁦40 EGP⁩",
+      "labelPresent": true,
+      "nativeForegroundPackage": "com.saldovault.app"
+    },
+    {
+      "language": "en",
+      "theme": "light",
+      "fontScale": 1,
+      "shortfallMinor": 4000,
+      "expectedLabel": "Funding shortfall after earlier commitments: ⁦40 EGP⁩",
+      "labelPresent": true,
+      "nativeForegroundPackage": "com.saldovault.app"
+    },
+    {
+      "language": "ar",
+      "theme": "dark",
+      "fontScale": 1,
+      "shortfallMinor": 4000,
+      "expectedLabel": "العجز بعد الالتزامات السابقة: ⁦40 EGP⁩",
+      "labelPresent": true,
+      "nativeForegroundPackage": "com.saldovault.app"
+    },
+    {
+      "language": "ar",
+      "theme": "light",
+      "fontScale": 1,
+      "shortfallMinor": 4000,
+      "expectedLabel": "العجز بعد الالتزامات السابقة: ⁦40 EGP⁩",
+      "labelPresent": true,
+      "nativeForegroundPackage": "com.saldovault.app"
+    }
+  ],
+  "originalServiceReceipt": "docs/evidence/f16-recurring/rec03-service-acceptance-01.json",
+  "buildLog": "docs/evidence/f16-recurring/rec03-qualified-build.log",
+  "pinnedQuietContract": {
+    "androidxCoreVersion": "1.15.0",
+    "artifactSHA256": "432b85a1974076e14b487ece4a28c59a84f1b9efc3fc8be72cd7f05d32055e51",
+    "bytecode": "docs/evidence/f16-recurring/rec03-pinned-compat-bytecode.txt",
+    "actualFrameworkMetadata": "id=0, group=null, flags=131096, groupAlertBehavior=1, sound=null, vibrate=null, defaults=0",
+    "assertion": "null sound/vibrate, no default sound/vibration, GROUP_ALERT_SUMMARY, FLAG_ONLY_ALERT_ONCE; no reliance on group-name implementation detail"
+  },
+  "harnessDiagnostics": [
+    "rec03-ui-red.json: initializationError, not behavioral RED",
+    "rec03-ui-green02.json: inconclusive native-root retrieval",
+    "rec03-tags-current.json and rec03-tags-metadata.json: over-specific group-name assertion; actual quiet metadata retained"
+  ]
+}

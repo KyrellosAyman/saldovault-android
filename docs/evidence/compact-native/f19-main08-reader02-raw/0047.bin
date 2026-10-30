@@ -1,0 +1,395 @@
+{
+  "createdAt": "2026-10-30T00:05:28.027092+00:00",
+  "role": "Fresh independent SPEC02 review of recurring cleanup correction, then current integration pin check",
+  "verdict": "pass_within_reviewed_scope",
+  "parents": {
+    "ours": "0900c75f376ade88cc3e356734b85f3149595d56",
+    "theirs": "8ae2acf18daa65457fcce5859afc91c00d23d4a5",
+    "base": "839fdf2051cc4ae9490b6ba6ebb219d148be97f0"
+  },
+  "candidate": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-run-talkback-candidate02.py",
+    "bytes": 129465,
+    "sha256": "8af4944459b7f6f8fcd88694b71269ef884ca8074e15ff2229d90b87e310e3ad"
+  },
+  "readerReceipt": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-reader-audit02\\receipt.json",
+    "bytes": 42268,
+    "sha256": "00cc216a02f035bcbf5a6ebc43ea5fdc053571e775bfc902e27862af1037a8ec"
+  },
+  "predecessorReview": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-merge-spec01.json",
+    "bytes": 15322,
+    "sha256": "e8f2d54be81b150adddb09d908a2bd193a227f3d2e522c6b930ccd9a0bdd202b"
+  },
+  "predecessorCandidate": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-run-talkback-candidate01.py",
+    "bytes": 128443,
+    "sha256": "3d78b5b51cad10b247dd276b4de6c08806a0653919fb59ba58729fd4349a9920"
+  },
+  "findings": [],
+  "closedFindings": [
+    {
+      "id": "SPEC01-1",
+      "evidence": "Fresh predecessor trace-poll OSError RED plus candidate02 GREEN; exact original RuntimeError and its original note preserved, keyboard/controller exported, nativePhasePending true, no post-dispatch native stop or network/font write."
+    },
+    {
+      "id": "SPEC01-2",
+      "evidence": "Fresh predecessor native-wait KeyboardInterrupt RED plus candidate02 GREEN; exact original RuntimeError preserved, interrupted completion conservatively pending, keyboard/controller exported, no stop requested."
+    }
+  ],
+  "verifiedIntegration": [
+    "All 16 preimages, candidate02, receipt02 and every receipt02 audit file rehashed exactly. Published SPEC01 and its counterexample evidence retained.",
+    "All 25 root non-main functions, all candidate01 non-main functions, and main before its final cleanup remain byte exact. Root 17 phase bindings plus incoming recurring phase preserved. Checked key traps, private ADB and identity helpers remain exact through the 25-helper comparison.",
+    "Local cleanup_attempt delegates to unchanged attempt for nonrecurring phases; unchanged nonrecurring finish_instrumentation still owns its legacy fallback. Recurring completion never routes through it.",
+    "All nine shared app/core/test integration files have exactly the SPEC01 hashes. Prior source-integration review therefore remains applicable; no full feature re-audit or current compilation claim.",
+    "Current HTML retains disjoint 10 root and 7 incoming ticket changes and all parent current history, with WEALTH-01 active. Resolved Markdown hashes and all six conflict bodies remain preserved.",
+    "Actual outer recurring_reader_qa.py recover reads failed-reader keyboard.json and requires its runId to equal the durable preimage. Its fresh idle/unchanged fences precede recovery and restoration. Corrected controls retain this required record.",
+    "Four independent corrected actual-main controls cover prior-primary trace poll failure, prior-primary native wait interruption, no-earlier-primary trace wait interruption and no-earlier-primary trace poll failure. No-earlier-primary controls retain the exact cleanup exception and known native completion false-pending value."
+  ],
+  "checks": [
+    {
+      "name": "candidate02_receipt_and_all_audit_files_exact",
+      "passed": true
+    },
+    {
+      "name": "all_16_preimages_exact",
+      "passed": true
+    },
+    {
+      "name": "25_root_helpers_all_predecessor_nonmain_and_main_before_cleanup_exact",
+      "passed": true
+    },
+    {
+      "name": "17_root_phase_bindings_plus_recurring_preserved",
+      "passed": true
+    },
+    {
+      "name": "all_9_shared_integration_source_pins_unchanged",
+      "passed": true
+    },
+    {
+      "name": "current_html_ticket_history_and_6_doc_conflict_bodies_preserved",
+      "passed": true
+    },
+    {
+      "name": "outer_recovery_runid_dependency_and_idle_fences_inspected",
+      "passed": true
+    },
+    {
+      "name": "2_predecessor_red_and_4_corrected_real_main_controls",
+      "passed": true
+    }
+  ],
+  "predecessorRed": [
+    {
+      "mode": "trace-poll",
+      "priorPrimary": true,
+      "knownNativeCompletion": false,
+      "exceptionType": "OSError",
+      "expectedIdentityPreserved": false,
+      "controller": null,
+      "files": [
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log"
+      ],
+      "virtualCalls": 36,
+      "passed": true
+    },
+    {
+      "mode": "native-wait",
+      "priorPrimary": true,
+      "knownNativeCompletion": false,
+      "exceptionType": "KeyboardInterrupt",
+      "expectedIdentityPreserved": false,
+      "controller": null,
+      "files": [
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log"
+      ],
+      "virtualCalls": 36,
+      "passed": true
+    }
+  ],
+  "correctedGreen": [
+    {
+      "mode": "trace-poll",
+      "priorPrimary": true,
+      "knownNativeCompletion": false,
+      "exceptionType": "RuntimeError",
+      "expectedIdentityPreserved": true,
+      "controller": {
+        "primaryFailure": "independent original request failure",
+        "primaryNotes": [
+          "independent original note"
+        ],
+        "cleanupFailures": [
+          "Recurring native phase pending after bounded wait; retain durable checkpoint and offline state for outer AM/exact-wallet recovery; no stop requested",
+          "poll owned kernel trace: OSError: independent trace poll failure; notes=[]"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": true,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      },
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json"
+      ],
+      "virtualCalls": 58,
+      "passed": true
+    },
+    {
+      "mode": "native-wait",
+      "priorPrimary": true,
+      "knownNativeCompletion": false,
+      "exceptionType": "RuntimeError",
+      "expectedIdentityPreserved": true,
+      "controller": {
+        "primaryFailure": "independent original request failure",
+        "primaryNotes": [
+          "independent original note"
+        ],
+        "cleanupFailures": [
+          "finish recurring instrumentation: KeyboardInterrupt: independent cleanup interruption; notes=[]"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": true,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      },
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json"
+      ],
+      "virtualCalls": 58,
+      "passed": true
+    },
+    {
+      "mode": "trace-wait",
+      "priorPrimary": false,
+      "knownNativeCompletion": true,
+      "exceptionType": "KeyboardInterrupt",
+      "expectedIdentityPreserved": true,
+      "controller": {
+        "primaryFailure": "independent cleanup interruption",
+        "primaryNotes": [],
+        "cleanupFailures": [
+          "wait owned kernel trace: KeyboardInterrupt: independent cleanup interruption; notes=[]"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": false,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      },
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json"
+      ],
+      "virtualCalls": 56,
+      "passed": true
+    },
+    {
+      "mode": "trace-poll",
+      "priorPrimary": false,
+      "knownNativeCompletion": true,
+      "exceptionType": "OSError",
+      "expectedIdentityPreserved": true,
+      "controller": {
+        "primaryFailure": "independent trace poll failure",
+        "primaryNotes": [],
+        "cleanupFailures": [
+          "poll owned kernel trace: OSError: independent trace poll failure; notes=[]"
+        ],
+        "pendingRequest": null,
+        "previousAcknowledgedSequence": 0,
+        "serial": "127.0.0.1:18821",
+        "phase": "recurring",
+        "adbServerSocket": "tcp:127.0.0.1:18828",
+        "serverLifecycleOwnedByController": false,
+        "forcedStopFallback": false,
+        "restorationStatus": "awaiting_native_guard",
+        "nativePhasePending": false,
+        "nativePhaseStopRequested": false,
+        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"
+      },
+      "files": [
+        "evidence\\controller.json",
+        "evidence\\failure-image-probe.json",
+        "evidence\\font.json",
+        "evidence\\identity.json",
+        "evidence\\instrumentation.txt",
+        "evidence\\kernel-keys.log",
+        "evidence\\keyboard.json"
+      ],
+      "virtualCalls": 56,
+      "passed": true
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Editors.kt",
+      "bytes": 58600,
+      "sha256": "b619e0a6b8e9058e9f9441e5757f63aac9c00757705c91c682dc02e89eba2241",
+      "normalizedSha256": "286bc151ebbd9c0121ed3e81634df6bc9634874d9f386babcd7b0b9af7cca5c2",
+      "oursBlobSha256": "2500abeea5f529547035d47dd34c5de69b53b9922a47363caf47953ce6334ffc",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "9342f461dfa91eacfaa5bab8bd495601830bda1e79a066de9e245b9df93d5ffc",
+      "theirsLogicalExact": false
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\Ui.kt",
+      "bytes": 58293,
+      "sha256": "6f94a0007968bf59aab20c245fbb1db99972fa006213fb9f7114748afc5f2e68",
+      "normalizedSha256": "461752385ea5928b059da40db4184bed8a391ecc1cea0ac11bf764204ca35704",
+      "oursBlobSha256": "a87257ccf1f14b8db530db4afadc027f1e2740cb516daeaa3538dd8ada49e427",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "b68735811c980c9f46209e0c7aebb356d6159ac6ccba23f176958d00976ce205",
+      "theirsLogicalExact": false
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultRepository.kt",
+      "bytes": 26168,
+      "sha256": "2a4a3030b2e105f05f9631955183988ef975cf58bc8f9e565beba419b0118788",
+      "normalizedSha256": "2fa5ffef502ad6e1cd00ec001fc257f927261998b76b9609289eead8f1351778",
+      "oursBlobSha256": "fd4149f1ea1908f92a3da63298e9719e57ce8b7f8c001433770b2af211d946fd",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "0abf95391d967fce68dc15f7a559ea72f4928f8e0b40306b9c4d47422ee0eb66",
+      "theirsLogicalExact": false
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\VaultApp.kt",
+      "bytes": 2235,
+      "sha256": "c4f0c6fd83ab91f4f8c349b2f256e37a151906405af9c5fa4ecbd25e63fc3b25",
+      "normalizedSha256": "c426e195faa4ac24ec30bf93eaf22939666e9b09e2071e5f42192a8d8a4792cb",
+      "oursBlobSha256": "98947d2dc46fe4b0d22ff78d7d68da76fc8bc2f80f81054ed22b42e85c8cd738",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "c426e195faa4ac24ec30bf93eaf22939666e9b09e2071e5f42192a8d8a4792cb",
+      "theirsLogicalExact": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\GoogleAuthorizationError.kt",
+      "bytes": 17117,
+      "sha256": "cdc8b55e26aa09d4b4a26c2d3f7ef9744704ccd609af6e2dfb45d9b74907d907",
+      "normalizedSha256": "3e430c79a97b508bc6e415fd7cfea0fb125cac3723a1e459c283530e5a37515a",
+      "oursBlobSha256": "0624039b66f1c0d19901d4f76fee1173e056d584d93b7ddf19d9cb7986444473",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "3e430c79a97b508bc6e415fd7cfea0fb125cac3723a1e459c283530e5a37515a",
+      "theirsLogicalExact": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\integration\\Planning.kt",
+      "bytes": 18472,
+      "sha256": "ef1ef00d150fedc3e50b9614db703ae9ba68fc058bb3f31e7a6ec0a853ef3ec5",
+      "normalizedSha256": "d165500560dcf32af866306699c3d8c99591827c8cd422a2010d1363e51031bc",
+      "oursBlobSha256": "54b49944757c0dbd72b9418d5e0286f3ad5ca533ab70193c043568e188ba89b9",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "d165500560dcf32af866306699c3d8c99591827c8cd422a2010d1363e51031bc",
+      "theirsLogicalExact": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\integration\\VaultJobs.kt",
+      "bytes": 4465,
+      "sha256": "8508ea2144e529eec475bc003eb4ced97c023f0983d5b5062a594d2b60e66a97",
+      "normalizedSha256": "6b74fd35cdd249f67296dc798b80c54563322ec0650535d03f5e59ef6bd74a68",
+      "oursBlobSha256": "d7d545cb393944d3c094eb33bbd5ea6e46d41bd468953e86644b6cca53b9249f",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "6b74fd35cdd249f67296dc798b80c54563322ec0650535d03f5e59ef6bd74a68",
+      "theirsLogicalExact": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\core\\src\\main\\kotlin\\com\\saldovault\\core\\Recurrence.kt",
+      "bytes": 5555,
+      "sha256": "df4cf4d22d69210dc85eec6878511015e8741ef9573ffab8e5b03521876d92ac",
+      "normalizedSha256": "d320b332624876492fea869534a041282e4aa0ffca5aa7ced0e0605694bf1e23",
+      "oursBlobSha256": "f335a9a6d006368691dde8cda3adec66d5d31d8757f2c5e3d7907bf402ac33b9",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "d320b332624876492fea869534a041282e4aa0ffca5aa7ced0e0605694bf1e23",
+      "theirsLogicalExact": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\EntryEditorSurveyPhase.kt",
+      "bytes": 118676,
+      "sha256": "1a3ec0fd4990881f9bca701798e6e4e46f91e1cdb2c1100e0dda9c1c109e54a1",
+      "normalizedSha256": "b199b89d01243c7122aee6ce8371e389e51141e3983482077737e44a2c730fcb",
+      "oursBlobSha256": "98c1b37e00869d6836c3dfe6758e4e7f45ddb31b04d8d42dd850d31aef9babcb",
+      "oursLogicalExact": false,
+      "theirsBlobSha256": "b088c40b825c948ce07fd4ca5ced24181dae9f1c3e8435ba8eb72294775b5c07",
+      "theirsLogicalExact": false
+    }
+  ],
+  "reviewEvidence": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-merge-spec02-check-results.json",
+      "bytes": 28722,
+      "sha256": "8fb8e4fc61eb5a076c5b6c33b5885ebabb214c4625b0d1d1865cda9d26742c1c"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-merge-spec02-check.py",
+      "bytes": 14686,
+      "sha256": "a41c95bb2c3409530cc88d2793c224f7b1767d7266fbf277b718b581a6afd6ce"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\f19-main08-merge-spec02-publish.py",
+      "bytes": 5064,
+      "sha256": "799a13e559801570a091c746932e269cda2208230547493a6954f91712ae111c"
+    }
+  ],
+  "currentGitReadback": {
+    "head": "0900c75f376ade88cc3e356734b85f3149595d56",
+    "mergeHead": "8ae2acf18daa65457fcce5859afc91c00d23d4a5",
+    "onlyUnmergedPath": "scripts/run_talkback_qa.py",
+    "driverWorktreeConflictSha256": "90049e5ddee1b3f9a6cea1358a77b6aa65a52c18f8286d5285912d838512307a"
+  },
+  "testScope": "Actual main, guards, helpers and writers; only external subprocess I/O virtualized. Candidate has no ROOT/EV/store globals; ADB and every host write path are TempDir fenced.",
+  "limitations": [
+    "No SDK, ADB, native/Java, real child process, build/install, Git mutation or source/HTML/producer edits.",
+    "Prior broad 16-group checks are rehashed carry evidence, not a fresh execution.",
+    "No-earlier-primary controls use known native completion and cleanup poll/wait failures.",
+    "No current merged native acceptance.",
+    "Full POSIX shell and inherited guard-bypassing self-test blocks not executed or claimed.",
+    "Legacy nonrecurring 60-second force-stop/terminate fallback remains unchanged and is not certified by this focused review.",
+    "Driver conflict remains for root adoption, followed by current-source build and sequential quality review; F19 financial implementation and final acceptance remain pending."
+  ],
+  "publicationPolicy": "Immutable numbered artifact; follow-up corrections require a new report."
+}

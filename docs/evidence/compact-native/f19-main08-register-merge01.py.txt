@@ -1,0 +1,113 @@
+import sys
+if sys.flags.optimize:
+    raise SystemExit('Normal Python required')
+from pathlib import Path
+from copy import deepcopy
+from datetime import datetime, timezone
+from unittest.mock import patch
+from contextlib import redirect_stdout
+import hashlib
+import io
+import json
+import os
+import re
+import runpy
+import subprocess
+
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native'
+PRE = EV / 'f19-main08-merge-preimages01'
+HTML = ROOT / 'features_progress.html'
+sha = lambda b: hashlib.sha256(b).hexdigest()
+manifest = json.loads((PRE / 'manifest.json').read_bytes())
+assert manifest['ours'] == '0900c75f376ade88cc3e356734b85f3149595d56'
+assert manifest['theirs'] == '8ae2acf18daa65457fcce5859afc91c00d23d4a5'
+inputs = {}
+for row in manifest['files']:
+    if row['path'] == 'features_progress.html' and type(row['stage']) is int:
+        raw = (PRE / row['archive']).read_bytes()
+        assert len(raw) == row['bytes'] and sha(raw) == row['sha256']
+        inputs[row['stage']] = raw
+pattern = rb'(<script type="application/json" id="feature-data">)(.*?)(</script>)'
+parts = {k: re.search(pattern, v, re.S) for k, v in inputs.items()}
+assert all(parts.values())
+data = {k: json.loads(parts[k][2]) for k in inputs}
+base, ours, theirs = (data[k] for k in (1, 2, 3))
+assert inputs[2][:parts[2].start(2)] == inputs[3][:parts[3].start(2)]
+assert inputs[2][parts[2].end(2):] == inputs[3][parts[3].end(2):]
+
+def merge(b, o, t, path=''):
+    if o == t or t == b:
+        return deepcopy(o)
+    if o == b:
+        return deepcopy(t)
+    if path == '/updatedAt':
+        return datetime.now(timezone.utc).isoformat()
+    if path == '/working':
+        return 'Development31 WEALTH-01 recurring-bills source integration'
+    if path == '/current':
+        assert all(isinstance(x, str) for x in o + t)
+        return deepcopy(o) + [x for x in t if x not in o]
+    if isinstance(b, dict) and isinstance(o, dict) and isinstance(t, dict):
+        assert set(b) == set(o) == set(t), path
+        return {k: merge(b[k], o[k], t[k], path + '/' + k) for k in o}
+    if path.endswith('/features') or path.endswith('/tickets'):
+        bm, om, tm = ({x['id']: x for x in rows} for rows in (b, o, t))
+        assert set(bm) == set(om) == set(tm), path
+        return [merge(bm[x['id']], x, tm[x['id']], path + '/' + x['id']) for x in o]
+    raise AssertionError('Overlapping semantic change needs explicit resolution: ' + path)
+
+merged = merge(base, ours, theirs)
+merged['updatedAt'] = datetime.now(timezone.utc).isoformat()
+merged['working'] = 'Development31 WEALTH-01 recurring-bills source integration'
+merged['current'].insert(0, 'Main8ae2acf recurring-bills changes are integrated for verification. Disjoint ticket updates and all prior progress entries from both branches are preserved. WEALTH-01 remains active; the accepted BUILD12 More baseline retains its historical source/APK scope. Merged-source review and fresh build checks are pending before further wealth implementation.')
+
+def tickets(d):
+    return {x['id']: x for f in d['features'] for x in f['tickets']}
+
+bt, ot, tt, mt = (tickets(d) for d in (base, ours, theirs, merged))
+oc = {k for k in ot if ot[k] != bt[k]}
+tc = {k for k in tt if tt[k] != bt[k]}
+assert not oc & tc
+assert all(mt[k] == ot[k] for k in mt if k not in tc)
+assert all(mt[k] == tt[k] for k in mt if k not in oc)
+assert merged['currentTicket'] == ours['currentTicket'] == 'WEALTH-01'
+assert all(x in merged['current'] for x in ours['current'] + theirs['current'])
+raw = inputs[2][:parts[2].start(2)] + ('\n' + json.dumps(merged, ensure_ascii=False, indent=2) + '\n').encode() + inputs[2][parts[2].end(2):]
+assert b'<<<<<<<' not in raw and b'\r\r\n' not in raw
+namespace = runpy.run_path(str(ROOT / 'scripts/check_feature_progress.py'))
+original_read = Path.read_text
+
+def validate(content):
+    out = io.StringIO()
+    def read(path, *args, **kwargs):
+        return content.decode('utf-8') if path == HTML else original_read(path, *args, **kwargs)
+    with patch.object(Path, 'read_text', read), redirect_stdout(out):
+        namespace['check']()
+    js = (ROOT / 'scripts/check_feature_progress.mjs').read_text(encoding='utf-8')
+    needle = "readFileSync(new URL('../features_progress.html', import.meta.url), 'utf8')"
+    assert js.count(needle) == 1
+    js = js.replace(needle, json.dumps(content.decode('utf-8')))
+    run = subprocess.run(['node', '--input-type=module'], input=js.encode(), capture_output=True, check=True, cwd=ROOT, timeout=40)
+    return {'python': out.getvalue(), 'node': run.stdout.decode()}
+
+before = validate(inputs[2])
+candidate = validate(raw)
+receipt = {'state': 'validated_before_write', 'parents': {'ours': manifest['ours'], 'theirs': manifest['theirs']}, 'beforeOursSha256': sha(inputs[2]), 'beforeTheirsSha256': sha(inputs[3]), 'candidateSha256': sha(raw), 'oursChangedTickets': sorted(oc), 'incomingChangedTickets': sorted(tc), 'disjointTicketUpdates': True, 'oursUnchangedExceptIncomingTickets': len(mt) - len(tc), 'incomingUnchangedExceptOursTickets': len(mt) - len(oc), 'allHistoryEntriesRetainedVerbatim': True, 'outerHtmlFromBothParentsExact': True, 'validation': {'beforeOurs': before, 'candidate': candidate}}
+
+def exclusive(path, value):
+    with path.open('xb') as stream:
+        stream.write(value)
+        stream.flush()
+        os.fsync(stream.fileno())
+    assert path.read_bytes() == value
+
+exclusive(EV / 'f19-main08-register-merge01.json', (json.dumps(receipt, indent=2) + '\n').encode())
+temporary = HTML.with_name('features_progress.f19-main08.tmp')
+exclusive(temporary, raw)
+os.replace(temporary, HTML)
+assert HTML.read_bytes() == raw
+after = validate(HTML.read_bytes())
+exclusive(EV / 'f19-main08-register-readback01.json', (json.dumps({'htmlSha256': sha(raw), 'savedExact': True, 'validationAfter': after}, indent=2) + '\n').encode())
+exclusive(EV / 'f19-main08-register-merge01.py.txt', Path(__file__).read_bytes())
+print(json.dumps({'htmlSha256': sha(raw), 'oursChangedTickets': sorted(oc), 'incomingChangedTickets': sorted(tc), 'validators': 'both pass'}))

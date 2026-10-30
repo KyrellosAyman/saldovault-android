@@ -1,0 +1,7 @@
+{
+  "passed": false,
+  "primaryFailure": "TimeoutExpired(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', '$ErrorActionPreference=\\'Stop\\'\\n[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new($false)\\n$all=@(Get-CimInstance Win32_Process -Filter \"Name = \\'java.exe\\' OR Name = \\'javaw.exe\\'\")\\nif(@($all | Where-Object {-not $_.CommandLine}).Count){throw \\'Cannot identify an existing Java process\\'}\\n$java=@($all | Where-Object {$_.CommandLine -match \\'(?i)(maestro\\\\.cli\\\\.AppKt|[\\\\\\\\/]\\\\.maestro[\\\\\\\\/]|maestro-cli)\\'} | ForEach-Object {[pscustomobject]@{pid=[int]$_.ProcessId;commandSha256=([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($_.CommandLine)))).Replace(\\'-\\',\\'\\').ToLowerInvariant();executable=$_.ExecutablePath;created=$_.CreationDate.ToString(\\'o\\')}})\\n$listen=@(Get-NetTCPConnection -State Listen | Where-Object {$_.LocalPort -eq 7001} | ForEach-Object {[pscustomobject]@{pid=[int]$_.OwningProcess;port=[int]$_.LocalPort;address=$_.LocalAddress}})\\nConvertTo-Json -Depth 5 -Compress -InputObject ([pscustomobject]@{java=$java;listeners=$listen})\\n'], 20)",
+  "primaryNotes": [],
+  "fixtureClosed": true,
+  "pendingProcess": null
+}

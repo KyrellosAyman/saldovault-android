@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "D:\_Personal_Apps\SaldoVault\worktrees\recurring-bills-loans-mortgages\docs\evidence\f16-recurring\recurring_maestro_qa.py", line 320, in execute
+    self.mode(*mode)
+  File "D:\_Personal_Apps\SaldoVault\worktrees\recurring-bills-loans-mortgages\docs\evidence\f16-recurring\recurring_maestro_qa.py", line 288, in mode
+    raise primary
+  File "D:\_Personal_Apps\SaldoVault\worktrees\recurring-bills-loans-mortgages\docs\evidence\f16-recurring\recurring_maestro_qa.py", line 253, in mode
+    self.maestro(command, folder)
+  File "D:\_Personal_Apps\SaldoVault\worktrees\recurring-bills-loans-mortgages\docs\evidence\f16-recurring\recurring_maestro_qa.py", line 215, in maestro
+    raise primary
+  File "D:\_Personal_Apps\SaldoVault\worktrees\recurring-bills-loans-mortgages\docs\evidence\f16-recurring\recurring_maestro_qa.py", line 195, in maestro
+    seen = exclusive(self.host(), process.pid) or seen
+                     ^^^^^^^^^^^
+  File "D:\_Personal_Apps\SaldoVault\worktrees\recurring-bills-loans-mortgages\docs\evidence\f16-recurring\recurring_maestro_qa.py", line 113, in host
+    result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", PORT_QUERY], capture_output=True, timeout=20)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\subprocess.py", line 548, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\subprocess.py", line 1205, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python311\Lib\subprocess.py", line 1581, in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+subprocess.TimeoutExpired: Command '['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', '$ErrorActionPreference=\'Stop\'\n[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new($false)\n$all=@(Get-CimInstance Win32_Process -Filter "Name = \'java.exe\' OR Name = \'javaw.exe\'")\nif(@($all | Where-Object {-not $_.CommandLine}).Count){throw \'Cannot identify an existing Java process\'}\n$java=@($all | Where-Object {$_.CommandLine -match \'(?i)(maestro\\.cli\\.AppKt|[\\\\/]\\.maestro[\\\\/]|maestro-cli)\'} | ForEach-Object {[pscustomobject]@{pid=[int]$_.ProcessId;commandSha256=([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($_.CommandLine)))).Replace(\'-\',\'\').ToLowerInvariant();executable=$_.ExecutablePath;created=$_.CreationDate.ToString(\'o\')}})\n$listen=@(Get-NetTCPConnection -State Listen | Where-Object {$_.LocalPort -eq 7001} | ForEach-Object {[pscustomobject]@{pid=[int]$_.OwningProcess;port=[int]$_.LocalPort;address=$_.LocalAddress}})\nConvertTo-Json -Depth 5 -Compress -InputObject ([pscustomobject]@{java=$java;listeners=$listen})\n']' timed out after 20 seconds

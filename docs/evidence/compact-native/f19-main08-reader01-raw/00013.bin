@@ -1,0 +1,6 @@
+def phase_binding(phase, avd, serial, owned_server):
+    compact = phase in COMPACT_PHASES or phase == "accessibility-statistics" and avd == "SaldoVault_CompactEntry_API36"
+    if compact != (avd == "SaldoVault_CompactEntry_API36"):
+        raise ValueError("CompactEntry is reserved for compact reader phases")
+    if compact and serial != "emulator-18710" and not (owned_server and loopback_endpoint(serial)):
+        raise ValueError("Compact reader phases require emulator-18710 or an owned loopback endpoint")

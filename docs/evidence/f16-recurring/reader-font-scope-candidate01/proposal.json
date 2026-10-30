@@ -1,0 +1,67 @@
+{
+  "scope": "Isolated optional reader font selector proposal; no canonicalouteredit/device/build/install/nativeexecution",
+  "utc": "2026-10-29T19:33:31.961181+00:00",
+  "candidateSha256": {
+    "recurring_reader_qa.py": "45daa125e7dfad4daa3ab4fdb7c6fedbc080875f969481fb2b5246bd83222a85",
+    "recurring_reader_qa_selfcheck.py": "0caa13beb74577306778a3db9d636418c93922ae2b993eb10bbbd3ea17308755"
+  },
+  "canonicalPreimagesSha256": {
+    "recurring_reader_qa.py": "62ed1e5ff13e67829345e9b30460e793b36b64c03f46a87a13ecb8a2e3a98125",
+    "recurring_reader_qa_selfcheck.py": "2db5f2904b415442a35b23b36f6fed0cebc24d65e55514ef613f8435219cd943"
+  },
+  "cli": "--font-scale {1.0,2.0}; omission retains originalnormal+largesequence",
+  "requestedScopeReceiptFields": [
+    "preflight.json:requestedFontScales",
+    "controller.json:requestedFontScales"
+  ],
+  "sourceChanges": [
+    "Coordinator.__init__",
+    "Coordinator.preflight",
+    "Coordinator.body",
+    "Coordinator.execute",
+    "main"
+  ],
+  "unchangedProtectedMethods": [
+    "restore_scope",
+    "recover",
+    "admit_reader",
+    "idle",
+    "unchanged",
+    "native",
+    "baseline"
+  ],
+  "hostControls": {
+    "tests": 21,
+    "freshChecks": [
+      {
+        "command": [
+          "C:\\Program Files\\Python311\\python.exe",
+          "-B",
+          "R:\\docs\\evidence\\f16-recurring\\reader-font-scope-candidate01\\recurring_reader_qa.py",
+          "--self-check"
+        ],
+        "exitCode": 0,
+        "PYTHONPATH": "R:\\docs\\evidence\\f16-recurring"
+      },
+      {
+        "command": [
+          "C:\\Program Files\\Python311\\python.exe",
+          "-B",
+          "-O",
+          "R:\\docs\\evidence\\f16-recurring\\reader-font-scope-candidate01\\recurring_reader_qa.py",
+          "--self-check"
+        ],
+        "exitCode": 1,
+        "PYTHONPATH": "R:\\docs\\evidence\\f16-recurring"
+      }
+    ],
+    "actualBodyControls": "ActualCoordinatorconstructor/body usedwithfencedDevice/nativeprocess/admission mocks: omittedselection bothfonts;1.0normalonly;2.0largeonly; unsupportedselector refusesbeforedevice/setupread andCLIparse; requestedandcompletedscopesrecordedseparately.",
+    "candidateModuleBindingAsserted": true,
+    "deviceCommandsExecuted": false,
+    "nativeMocksExportedAsAcceptanceEvidence": false
+  },
+  "normalScopePreserved": "Acceptednormalfour c92/4b/2c unchanged. Candidate2.0runmustbeexplicitlyreportedwitheeecnative/newtesthash andfourlargemodesonly; notimplicitnormalreplay.",
+  "existingFailedLarge": "m10r02largefailure remainsretainedRED; no retrospectiveacceptance.",
+  "canonicalNativeParentAdoption": "Parenthasadoptedeeec nativeproposal; thispacketdoesnoteditnativeorbindnewtestartifactreceipt.",
+  "independentReviewPending": true
+}

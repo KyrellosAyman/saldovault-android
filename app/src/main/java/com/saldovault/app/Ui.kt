@@ -173,7 +173,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                         "categories"->CategoriesPage(state,model){selectedId=it;editor="category"}
                         "audit"->AuditPage(state,model)
                         "review"->ReviewPage(state,model)
-                        "bills"->BillsPage(state,model,{editor="recurring"},{selectedId=it;editor="settle"})
+                        "bills"->BillsPage(state,model,{selectedId=null;editor="recurring"},{selectedId=it;editor="settle"},{selectedId=it;editor="recurring"})
                         "budgets","goals"->PlansPage(state,model,route,{selectedId=null;editor=route},{selectedId=it;editor=route},{selectedId=it;editor="detail"})
                         "rules"->RulesPage(state,model,activity)
                         "backup"->BackupPage(state,model,activity)
@@ -198,7 +198,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                 "transfer"->TransferEditor(state,model){editor=null}
                 "capture"->CaptureEditor(model,onSaved={editor=null;route="review"}){editor=null}
                 "category"->CategoryEditor(state,model,selectedId){editor=null}
-                "recurring"->RecurringEditor(state,model){editor=null}
+                "recurring"->RecurringEditor(state,model,selectedId){editor=null}
                 "settle"->selectedId?.let { SettleEditor(state,model,it){editor=null} }
                 "budgets","goals"->PlanEditor(state,model,editor!!,selectedId){editor=null}
             }

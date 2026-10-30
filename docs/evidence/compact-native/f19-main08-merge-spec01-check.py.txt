@@ -1,0 +1,162 @@
+"""Read-only merge reconciliation plus fenced lifecycle counterexample."""
+import ast
+from datetime import datetime, timezone
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+from unittest.mock import patch
+
+if sys.flags.optimize:
+    raise SystemExit("Normal Python required")
+ROOT = Path("D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation")
+ART = Path("D:/_Personal_Apps/SaldoVault/artifacts")
+EV = ROOT / "docs/evidence/compact-native"
+PRE = EV / "f19-main08-merge-preimages01"
+CANDIDATE = ART / "f19-main08-run-talkback-candidate01.py"
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+checks = []
+pins = []
+
+def read(path):
+    raw = path.read_bytes()
+    pins.append({"path": str(path), "bytes": len(raw), "sha256": sha(raw)})
+    return raw
+
+manifest_raw = read(PRE / "manifest.json")
+assert sha(manifest_raw) == "bae975c7f77f0a28b534915f76ae6dc0f1ca3882dd21c0a98c9b8b0ddc57286d"
+manifest = json.loads(manifest_raw)
+snapshots = {}
+for row in manifest["files"]:
+    raw = read(PRE / row["archive"])
+    assert len(raw) == row["bytes"] and sha(raw) == row["sha256"]
+    snapshots[row["path"], row["stage"]] = raw
+checks.append({"name": "all_16_preimages_exact", "passed": True})
+candidate_raw = read(CANDIDATE)
+assert sha(candidate_raw) == "3d78b5b51cad10b247dd276b4de6c08806a0653919fb59ba58729fd4349a9920"
+receipt_raw = read(ART / "f19-main08-reader-audit01/receipt.json")
+assert sha(receipt_raw) == "015af3d2a65c6872d138384751e9013543a79cf8d1b73950a45ca18e1c37d67c"
+receipt = json.loads(receipt_raw)
+for row in receipt["auditFiles"]:
+    raw = read(Path(row["path"]))
+    assert len(raw) == row["bytes"] and sha(raw) == row["sha256"]
+checks.append({"name": "reader_receipt_and_all_audit_files_exact", "passed": True})
+source = candidate_raw.decode()
+tree = ast.parse(source)
+ours_source = snapshots["scripts/run_talkback_qa.py", 2].decode()
+ours_funcs = {n.name: ast.get_source_segment(ours_source, n) for n in ast.parse(ours_source).body if isinstance(n, ast.FunctionDef)}
+candidate_funcs = {n.name: ast.get_source_segment(source, n) for n in tree.body if isinstance(n, ast.FunctionDef)}
+assert len(ours_funcs) == 26
+assert all(candidate_funcs[name] == text for name, text in ours_funcs.items() if name != "main")
+checks.append({"name": "all_25_root_nonmain_functions_byte_exact", "passed": True})
+
+pattern = rb'(<script type="application/json" id="feature-data">)(.*?)(</script>)'
+htmls = [snapshots["features_progress.html", k] for k in (1, 2, 3)] + [read(ROOT / "features_progress.html")]
+matches = [re.search(pattern, raw, re.S) for raw in htmls]
+data = [json.loads(m[2]) for m in matches]
+ticket_maps = [{t["id"]: t for f in d["features"] for t in f["tickets"]} for d in data]
+b, o, t, m = ticket_maps
+oc = {k for k in o if o[k] != b[k]}
+tc = {k for k in t if t[k] != b[k]}
+assert len(oc) == 10 and len(tc) == 7 and not oc & tc
+assert all(m[k] == o[k] for k in m if k not in tc)
+assert all(m[k] == t[k] for k in m if k not in oc)
+assert all(x in data[-1]["current"] for x in data[1]["current"] + data[2]["current"])
+assert data[-1]["currentTicket"] == "WEALTH-01"
+assert all(htmls[-1][:matches[-1].start(2)] == htmls[i][:matches[i].start(2)] and htmls[-1][matches[-1].end(2):] == htmls[i][matches[i].end(2):] for i in (1, 2))
+html_receipt = json.loads(read(EV / "f19-main08-register-merge01.json"))
+assert sha(htmls[-1]) == html_receipt["candidateSha256"]
+checks.append({"name": "disjoint_10_root_7_incoming_tickets_and_all_history_preserved", "passed": True})
+doc_receipt = json.loads(read(EV / "f19-main08-doc-merge01.json"))
+for row in doc_receipt["files"]:
+    resolved = read(ROOT / row["path"])
+    assert sha(resolved) == row["candidateSha256"] and len(resolved) == row["candidateBytes"]
+    conflict = snapshots[row["path"], "working-conflict"].decode().replace("\r\n", "\n")
+    blocks = re.findall(r"^<<<<<<<[^\n]*\n(.*?)^=======\n(.*?)^>>>>>>>[^\n]*\n", conflict, re.M | re.S)
+    assert len(blocks) * 2 == row["conflictBodiesPreserved"]
+    text = resolved.decode().replace("\r\n", "\n")
+    assert all(body in text for block in blocks for body in block)
+    assert not re.search(r"^(<<<<<<<|=======|>>>>>>>)", text, re.M)
+checks.append({"name": "all_6_doc_conflict_bodies_preserved_and_pinned", "passed": True})
+
+def denied(*args, **kwargs):
+    raise AssertionError("No external process permitted")
+
+with patch.object(subprocess, "run", denied), patch.object(subprocess, "Popen", denied), patch.object(os, "system", denied):
+    spec = importlib.util.spec_from_file_location("merge_spec_candidate", CANDIDATE)
+    driver = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = driver
+    spec.loader.exec_module(driver)
+
+counterexamples = []
+for mode in ("trace-poll-oserror", "native-wait-interrupt"):
+    with tempfile.TemporaryDirectory(prefix="f19-spec-lifecycle-") as temporary:
+        fence = Path(temporary).resolve()
+        output = fence / "evidence"
+        commands = []
+        state = {"failed": False, "started": False}
+        primary = RuntimeError("PRIMARY retained transport failure")
+        class Client:
+            def __init__(self, kind): self.kind = kind
+            def poll(self):
+                if self.kind == "trace" and state["failed"] and mode == "trace-poll-oserror":
+                    raise OSError("secondary trace poll unavailable")
+                return None
+            def wait(self, timeout):
+                if self.kind == "native":
+                    if mode == "native-wait-interrupt": raise KeyboardInterrupt("secondary wait interrupted")
+                    raise subprocess.TimeoutExpired("virtual-native", timeout)
+                return 0
+            def terminate(self):
+                assert self.kind == "trace"
+        def virtual_run(command, **options):
+            assert command[:3] == [str(driver.ADB), "-s", "127.0.0.1:18821"]
+            assert options["env"]["ADB_SERVER_SOCKET"] == "tcp:127.0.0.1:18828"
+            args = tuple(command[3:]); commands.append(args)
+            if args == ("shell", "getprop", "ro.boot.qemu.avd_name"): response = b"SaldoVault_Recurring_API36\n"
+            elif args == ("shell", "getprop", "ro.hardware"): response = b"ranchu\n"
+            elif args == ("shell", "id"): response = b"uid=0(root) gid=0(root)\n"
+            elif args == ("shell", "cat", "/sys/class/input/event13/device/name"): response = b"qwerty2\n"
+            elif args == ("shell", "dumpsys", "package", driver.PACKAGE): response = b"flags=[ DEBUGGABLE ]\n"
+            elif args == ("shell", "settings", "get", "system", "font_scale"): response = b"2.0\n"
+            elif args == ("shell", "am", "force-stop", driver.PACKAGE):
+                assert not state["started"]; response = b""
+            elif args[:2] == ("shell", "sendevent"):
+                assert args[-1] == "0"; response = b""
+            elif args == ("exec-out", "run-as", driver.PACKAGE, "cat", "files/qa03-key-request.json"):
+                state["failed"] = True
+                raise primary
+            else: raise AssertionError(repr(args))
+            return subprocess.CompletedProcess(command, 0, response, b"")
+        def virtual_popen(command, **options):
+            assert Path(options["stdout"].name).resolve().is_relative_to(fence)
+            if command[3:6] == ["shell", "getevent", "-lt"]: return Client("trace")
+            assert ".RecurringTalkBackPhase#" in command[command.index("class")+1]
+            state["started"] = True
+            return Client("native")
+        saved = driver.SERIAL, driver.AVD, driver.DEVICE, driver.ADB_ENV
+        try:
+            with patch.object(subprocess, "run", virtual_run), patch.object(subprocess, "Popen", virtual_popen), patch.object(os, "system", denied), patch.object(sys, "argv", ["reader", "--phase", "recurring", "--serial", "127.0.0.1:18821", "--avd", "SaldoVault_Recurring_API36", "--adb-server-port", "18828", "--output-dir", str(output)]):
+                try: driver.main()
+                except BaseException as error:
+                    observed = {"type": type(error).__name__, "message": str(error), "primaryPreserved": error is primary}
+                else: raise AssertionError("Expected failure missing")
+        finally:
+            driver.SERIAL, driver.AVD, driver.DEVICE, driver.ADB_ENV = saved
+        assert observed["primaryPreserved"] is False
+        assert not (output / "controller.json").exists()
+        assert all(not (c[:3] == ("shell", "settings", "put")) for c in commands)
+        counterexamples.append({"mode": mode, "observed": observed, "controllerWritten": False, "files": sorted(str(p.relative_to(fence)) for p in fence.rglob("*") if p.is_file()), "scope": "Real main/guards/writers; only external subprocess I/O virtualized; no guard or writer replaced"})
+
+result = {"createdAt": datetime.now(timezone.utc).isoformat(), "checks": checks, "counterexamples": counterexamples, "pins": pins, "limitations": ["No SDK, native runtime, build, install, external child process, source/Git mutation or live acceptance", "Counterexamples use the prior audit's virtual admission responses only to exercise host cleanup, not to establish new device wire acceptance"]}
+target = ART / "f19-main08-merge-spec01-check-results.json"
+with target.open("xb") as stream:
+    stream.write((json.dumps(result, indent=2) + "\n").encode())
+    stream.flush(); os.fsync(stream.fileno())
+assert json.loads(target.read_bytes()) == result
+print(json.dumps({"checks": checks, "counterexamples": counterexamples, "result": str(target), "sha256": sha(target.read_bytes())}, indent=2))

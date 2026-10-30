@@ -1,0 +1,103 @@
+        finally:
+            for code in (28, 105, 106, 56, 29):
+                attempt(cleanup_errors, f"release {code}", lambda: key(code, 0))
+            if args.phase == "recurring":
+                recurring_pending = attempt(cleanup_errors, "finish recurring instrumentation", lambda: finish_recurring_instrumentation(process, cleanup_errors)) is not False
+            else:
+                completion = finish_instrumentation(process, cleanup_errors)
+            if trace is not None:
+                if trace.poll() is None:
+                    attempt(cleanup_errors, "terminate owned kernel trace", trace.terminate)
+                attempt(cleanup_errors, "wait owned kernel trace", lambda: trace.wait(timeout=10))
+            attempt(cleanup_errors, "write keyboard", lambda:
+                (args.output_dir / "keyboard.json").write_text(json.dumps({"runId": run_id,
+                    "device": DEVICE, "events": events}, indent=2) + "\n", encoding="utf-8"))
+            preimage = None
+            for suffix in ("result", "focus", "failure", "focus-timeout", "preimage", "guard", "events", "wallet", "search-directions", "statistics"):
+                raw = attempt(cleanup_errors, f"read {suffix}", lambda: adb("exec-out", "run-as", PACKAGE,
+                    "cat", f"files/qa03-{run_id}-{suffix}.json", missing_ok=True))
+                if not raw:
+                    continue
+                try:
+                    result = json.loads(raw)
+                except (ValueError, UnicodeDecodeError):
+                    continue
+                attempt(cleanup_errors, f"write {suffix}", lambda:
+                    (args.output_dir / (suffix + ".json")).write_text(json.dumps(result, indent=2,
+                        ensure_ascii=False) + "\n", encoding="utf-8"))
+                if suffix == "preimage":
+                    preimage = result
+                if suffix == "guard" and (args.phase in COMPACT_PHASES or compact_statistics) and not completion["forcedStopFallback"]:
+                    completion["restorationStatus"] = "verified_native_guard" if restoration_verified(result,preimage,run_id) else "unverified_native_guard"
+            if args.phase in COMPACT_PHASES:
+                originals = args.output_dir / "originals"
+                attempt(cleanup_errors, "create originals folder", lambda: originals.mkdir(exist_ok=False))
+                for name in compact_original_names(args.phase) + ["failure"]:
+                    raw = attempt(cleanup_errors, f"read original {name}", lambda: adb("exec-out", "run-as", PACKAGE,
+                        "cat", f"files/qa-compact-talkback/{run_id}/{name}.png", missing_ok=True))
+                    if raw:
+                        try:
+                            validate_png(raw)
+                        except ValueError as error:
+                            cleanup_errors.append(f"original {name}: {error}")
+                            attempt(cleanup_errors,f"retain invalid original {name}",lambda: (originals / f"{name}.invalid.bin").write_bytes(raw))
+                        else:
+                            attempt(cleanup_errors, f"write original {name}", lambda: (originals / f"{name}.png").write_bytes(raw))
+            if args.phase == "compact-privacy":
+                trees = args.output_dir / "trees"
+                attempt(cleanup_errors, "create native privacy tree folder", lambda: trees.mkdir(exist_ok=False))
+                for name in [f"{language}-{theme}-{stage}" for language in ("en","ar") for theme in ("dark","light") for stage in ("home","add-gate","voice")]:
+                    raw = attempt(cleanup_errors, f"read native tree {name}", lambda: adb("exec-out", "run-as", PACKAGE,
+                        "cat", f"files/qa-compact-talkback/{run_id}/{name}-tree.json", missing_ok=True))
+                    if raw:
+                        attempt(cleanup_errors, f"retain native tree {name}", lambda: (trees / f"{name}.json").write_bytes(raw))
+            if args.phase == "compact-rates":
+                trees = args.output_dir / "trees"
+                attempt(cleanup_errors, "create native rates tree folder", lambda: trees.mkdir(exist_ok=False))
+                for name in compact_original_names(args.phase):
+                    raw = attempt(cleanup_errors, f"read rates tree {name}", lambda: adb("exec-out", "run-as", PACKAGE,
+                        "cat", f"files/qa-compact-talkback/{run_id}/{name}-tree.json", missing_ok=True))
+                    if raw:
+                        attempt(cleanup_errors, f"retain rates tree {name}", lambda: (trees / f"{name}.json").write_bytes(raw))
+            def discover_focus_images():
+                found = set()
+                for artifact in ("result.json", "focus.json"):
+                    path = args.output_dir / artifact
+                    if not path.exists():
+                        continue
+                    rows = json.loads(path.read_text(encoding="utf-8"))
+                    assert isinstance(rows, list), f"Invalid screenshot discovery list: {artifact}"
+                    for item in rows:
+                        assert isinstance(item, dict), f"Invalid screenshot discovery row: {artifact}"
+                        pages = item.get("pages", [item])
+                        assert isinstance(pages, list), f"Invalid screenshot discovery pages: {artifact}"
+                        for page in pages:
+                            assert isinstance(page, dict), f"Invalid screenshot discovery page: {artifact}"
+                            if "focusImage" in page:
+                                name = page["focusImage"]
+                                assert isinstance(name, str) and pathlib.PurePath(name).name == name and name.startswith(f"qa03-{run_id}-focus-") and name.endswith(".png"), "Invalid focus image filename"
+                                found.add(name)
+                return found
+            screenshots=attempt(cleanup_errors, "discover focus images", discover_focus_images) or set()
+            for name in sorted(screenshots):
+                raw=attempt(cleanup_errors,"read focus image",lambda:adb("exec-out","run-as",PACKAGE,"cat",f"files/{name}"))
+                if raw is not None:
+                    try:
+                        validate_png(raw)
+                    except ValueError as error:
+                        cleanup_errors.append(f"focus image {name}: {error}")
+                        attempt(cleanup_errors, "retain invalid focus image", lambda: (args.output_dir / f"{name}.invalid.bin").write_bytes(raw))
+                    else:
+                        attempt(cleanup_errors,"write focus image",lambda:(args.output_dir/name).write_bytes(raw))
+            if args.phase == "recurring":
+                attempt(cleanup_errors, "export failure image", lambda: export_failure_image(run_id, args.output_dir))
+            attempt(cleanup_errors, "write controller", lambda:
+                (args.output_dir / "controller.json").write_text(json.dumps({
+                    "primaryFailure": str(primary) if primary else None,
+                    "primaryNotes": getattr(primary, "__notes__", []), "cleanupFailures": cleanup_errors,
+                    "pendingRequest":pending_request,"previousAcknowledgedSequence":previous,"serial":SERIAL,"phase":args.phase,
+                    "adbServerSocket":(ADB_ENV or os.environ).get("ADB_SERVER_SOCKET","default"),"serverLifecycleOwnedByController":False,
+                    **completion,
+                    **({"nativePhasePending": recurring_pending, "nativePhaseStopRequested": False,
+                        "completionPolicy": "Outer supported-AM and exact-wallet recovery required before any stop or network restoration"} if args.phase == "recurring" else {})
+                }, indent=2) + "\n", encoding="utf-8"))

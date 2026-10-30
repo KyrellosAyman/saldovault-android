@@ -1,0 +1,745 @@
+{
+  "ticket": "REC-05",
+  "scope": "Bounded debug x86_64/API36 native qualification on SaldoVault_Recurring_API36. Twelve new private SQLCipher preparation/evidence cases, existing allocation/payment/scheduling/funding/actual DueWorker regressions, and two native component methods rendering EN/AR in both themes at font1.0. 67 selected executions / 60 distinct methods, all complete/pass/zero skip. Reopen means the private encrypted database; restore means repository JSON export/restore, not the encrypted backup envelope. This is service and minimal create-toggle/caption qualification, not UX-F16 or release acceptance.",
+  "qualifiedAtUtc": "2026-10-28T17:12:39.635647+00:00",
+  "baseCommit": "16e9af638e29c25c821f374a3c90481d7ba73b8c",
+  "branch": "feature/recurring-bills-loans-mortgages",
+  "serviceQualification": "passed",
+  "releaseAuthorized": false,
+  "fullUxQualification": "not_performed",
+  "build": {
+    "root": "R:/",
+    "sameWorktreeSubst": true,
+    "tasks": [
+      ":app:assembleDebug",
+      ":app:assembleDebugAndroidTest"
+    ],
+    "finalLog": "rec05-ui01-build.log",
+    "successful": true,
+    "precedingLogs": [
+      "rec05-red-build.log",
+      "rec05-green01-build.log",
+      "rec05-green02-build.log"
+    ]
+  },
+  "device": {
+    "serial": "emulator-18820",
+    "avd": "SaldoVault_Recurring_API36",
+    "runner": "com.saldovault.app.test/com.saldovault.app.VaultTestRunner",
+    "identityVerifiedBeforeMutation": true,
+    "installedApkSha256": {
+      "com.saldovault.app": "116548cddced308569b55c52a479cb83a0317183e7e0ad1368ed655251bd71e0",
+      "com.saldovault.app.test": "60305e629974859c28b603dc07497ceb7c30b260c8088e18969cdd9b7103137b"
+    }
+  },
+  "native": {
+    "rec05-qualified03": {
+      "log": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\recurring-bills-loans-mortgages\\docs\\evidence\\f16-recurring\\rec05-qualified03.log",
+      "expected": 12,
+      "completed_cases": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringPreparationTest#pauseAndOptOutPreventLaterPreparationAndResumeRemainsIdempotent",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPreparationTest#explicitOptOutEditKeepsPreparedHistoryAndStopsFutureUnpaidRows",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPreparationTest#encryptedReopenRestoreAndReplayKeepPreparedIdentityAndAudit",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPreparationTest#mismatchAndUncertainEvidenceStaysInReviewAndRetriesRefuseAtomically",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPreparationTest#partialPaidAndVoidedAllocationsNeverAcquirePreparationAfterTheFact",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPreparationTest#missingLegacyConsentOnEitherRuleOrOccurrenceNeverPrepares",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPreparationTest#enablingAfterEditPreservesHistoricalConsentAndOnlyUpdatesFutureUnpaidRows",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPreparationTest#earlierUnpaidCommitmentsAndOtherAccountsCannotFundPreparation",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPreparationTest#manualSettlementThenBankEvidenceLinksOneEffectiveEventWithActualCharges",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPreparationTest#dueBoundaryPreparesOneUnconfirmedOccurrenceWithoutFinancialWrites",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPreparationTest#futureIncomeAndFutureExpenseAreExcludedFromCurrentNativeFunding",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPreparationTest#defaultIsOffAndLegacyTrueDoesNotAcquireConsent",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "rec05-optin-ui01": {
+      "log": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\recurring-bills-loans-mortgages\\docs\\evidence\\f16-recurring\\rec05-optin-ui01.log",
+      "expected": 1,
+      "completed_cases": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringOptInPresentationTest#defaultOffCanBeEnabledDisabledAndCancelledInBothLanguagesAndThemes",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "rec04-rec05-alloc-02": {
+      "log": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\recurring-bills-loans-mortgages\\docs\\evidence\\f16-recurring\\rec04-rec05-alloc-02.log",
+      "expected": 11,
+      "completed_cases": 11,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringAllocationTest#invalidAmountsConflictingRetriesAndFuturePaymentsRollbackExactly",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringAllocationTest#malformedLegacyAllocationCannotReverseDifferentEconomicsAndArchivedDestinationsStillCorrect",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringAllocationTest#ordinaryBillsPostAndReverseExactMinorUnitsInEverySupportedCurrency",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringAllocationTest#unrelatedJournalCannotBeReusedOrCorrectedAsAnInstallment",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringAllocationTest#partialPaymentsKeepOverdueRemainderAndExactPrincipalChargesAndCash",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringAllocationTest#loanAndMortgageUseTheirOwnLiabilityAndNeverCreatePrincipalExpense",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringAllocationTest#distinctOccurrenceAndPaymentPairsCannotSilentlyShareASettlementJournal",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringAllocationTest#matchedPaymentCorrectionPreservesOriginalBankEvidenceAndOtherPayments",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringAllocationTest#legacyAliasesIncludingVoidedHistoryCannotReverseAnotherAllocation",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringAllocationTest#correctingOneAllocationPreservesPrefixNamedOtherAllocationAndHistory",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringAllocationTest#balanceOverflowRollsBackSettlementAndMatchedReclassification",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "rec04-rec05-reg-02": {
+      "log": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\recurring-bills-loans-mortgages\\docs\\evidence\\f16-recurring\\rec04-rec05-reg-02.log",
+      "expected": 24,
+      "completed_cases": 24,
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.PaymentEvidenceTest#scheduledRepaymentCreditEvidenceLinksWithoutSecondIncome",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.PaymentEvidenceTest#conflictingReceiptDetailsCannotSilentlyChangeExistingMoney",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.PaymentEvidenceTest#voiceAlwaysRequiresReviewEvenWhenWordsMatchApprovedBankTemplate",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.PaymentEvidenceTest#goalAllocationsShareRealAccountCapacityAndCanBeEdited",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.PaymentEvidenceTest#diaryRelativeDateUsesCairoAndFutureDateStaysInReview",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.PaymentEvidenceTest#bankMessageAfterSettlementLinksWholePaymentIncludingCharges",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.PaymentEvidenceTest#monthlyBudgetRetainsAccountAndCategoryScopesWhenEdited",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.PaymentEvidenceTest#conflictingAndReversedRepaymentEvidenceStaysInReview",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.PaymentEvidenceTest#recurringSettlementKeepsLinkedSourcesAndRejectsReusingTheBankPayment",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.PaymentEvidenceTest#approvedSmsAfterManualEntryStillRequiresDuplicateDecision",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.PaymentEvidenceTest#bankPaymentCanBeAllocatedToMortgageWithoutSecondDebitAndUndone",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.PaymentEvidenceTest#voiceCanLinkBankEvidenceWithoutPostingAgain",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.PaymentEvidenceTest#manualCrossCurrencyRepaymentLinksBothBankMessagesWithoutNewCashflow",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.PaymentEvidenceTest#pendingAndFinalReceiptsResolveOnlyAfterExplicitReviewInEitherOrder",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.PaymentEvidenceTest#lateIdenticalReceiptRequiresReviewInsteadOfPostingAgain",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.PaymentEvidenceTest#invalidLinkRollsBackAndPreservesReviewEvidence",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#changingPatternRemovesOnlyObsoleteFutureForecastsWithoutPastBackfill",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#recurrenceCountAndWeekdaysSurviveEncryptedStorageAndReopen",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#editsKeepOverduePaidPartialAndVoidedHistoryAndRescheduleFutureSlots",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#replayTimeChangesReopenAndEncryptedRestoreKeepOccurrenceAndPostingIdentities",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#earlierSameDayTimePreservesOriginalSlotAndUpdatesLaterDates",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#pausedScheduleStopsPreparationAndResumeKeepsOriginalAnchor",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#invalidEditIsAtomicAndDoesNotUnpauseSchedule",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.PersistenceTest#mortgagePrincipalReducesDebtAndCorrectionReopensInstallment",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "rec05-private-02": {
+      "log": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\recurring-bills-loans-mortgages\\docs\\evidence\\f16-recurring\\rec05-private-02.log",
+      "expected": 11,
+      "completed_cases": 11,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringFundingCalculationTest#overflowAndForeignAccountCurrencyFailWithoutChangingMoney",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingCalculationTest#financialInvalidationsArriveAfterCommitAndNeverForRolledBackWrites",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingCalculationTest#sharedFundingKeepsExactDueOrderAndPaidPrincipalOutOfCommitments",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingCalculationTest#sevenDayCalendarBoundaryAndOverdueRemainderAreExplicit",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#changingPatternRemovesOnlyObsoleteFutureForecastsWithoutPastBackfill",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#recurrenceCountAndWeekdaysSurviveEncryptedStorageAndReopen",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#editsKeepOverduePaidPartialAndVoidedHistoryAndRescheduleFutureSlots",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#replayTimeChangesReopenAndEncryptedRestoreKeepOccurrenceAndPostingIdentities",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#earlierSameDayTimePreservesOriginalSlotAndUpdatesLaterDates",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#pausedScheduleStopsPreparationAndResumeKeepsOriginalAnchor",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringPlanningTest#invalidEditIsAtomicAndDoesNotUnpauseSchedule",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "rec05-worker-02": {
+      "log": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\recurring-bills-loans-mortgages\\docs\\evidence\\f16-recurring\\rec05-worker-02.log",
+      "expected": 7,
+      "completed_cases": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#aSameInstantObligationsDeductByIdentityAndDoNotBorrowOtherBalances",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#bWarningRefreshesAfterBalancePartialPaymentAndReconciliation",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#cPermissionGrantDeliversOnceAndResolvedWarningsDoNotRepeat",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#dCaptureAndReconciliationAutomaticallyRefreshWarningsAfterCommit",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#eNotifiedFutureSlotRemovedByEditIsCancelledWithResolvedAudit",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#fHashCollidingOccurrenceKeysKeepIndependentWarnings",
+          "status_code": 0,
+          "passed": true
+        },
+        {
+          "test": "com.saldovault.app.RecurringFundingTest#gLegacyHashCollisionMigratesBothWarningsSilentlyWithoutRepeatingDelivery",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    },
+    "rec05-funding-ui03": {
+      "log": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\recurring-bills-loans-mortgages\\docs\\evidence\\f16-recurring\\rec05-funding-ui03.log",
+      "expected": 1,
+      "completed_cases": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runner_completed": true,
+      "all_passed": true,
+      "cases": [
+        {
+          "test": "com.saldovault.app.RecurringFundingPresentationTest#exactSameTimeShortfallRendersInBothLanguagesAndThemes",
+          "status_code": 0,
+          "passed": true
+        }
+      ],
+      "release_authorized": false
+    }
+  },
+  "selectedExecutions": 67,
+  "distinctMethods": 60,
+  "criteria": {
+    "REC-05.1": "create defaults auto=false; explicit SettingToggle passes selected Boolean. New rules persist autoConsent and snapshot it per occurrence. Missing consent on either side never enables a legacy auto=true rule. Active current rule + original opted-in occurrence + no allocations + dueAt<=now + fully funded selected native account after earlier unpaid commitments permits one preparedAt write. Prepared records have no ledger debit or allocation. Pause/opt-out, historical overdue/partial/paid/voided state and prepared audit are preserved. Future-only opt-in edits do not retrofit historical consent.",
+    "REC-05.2": "A manual mortgage settlement including actual principal1000/interest200/fees50 is followed by approved matching bank evidence. Review links it to the existing installment journal, preserving one effective financial event, balances, original source and allocation on confirmation/ingestion retries. Existing bank-first allocation/correction cases remain green.",
+    "REC-05.3": "Unapproved amount/account/currency/pending/future receipts remain in Review. Repeated mismatched selected-entry confirmations refuse atomically with exact private fingerprint and original sources intact; source replay is idempotent. Existing trusted-template/pending/final/duplicate evidence regressions pass. CaptureService is unchanged and no bank API is invoked."
+  },
+  "temporalFundingContract": "PlanCodec.funding caches journals with occurredAt<=now once and calculates only each selected native account balance. Future income and future expense are excluded before their persisted event time and included at the tested boundary; all original ledger entries remain unchanged. Other account/currency balances never fund this occurrence.",
+  "minimalUi": {
+    "label": "rec05-optin-ui01",
+    "journey": "Real RecurringEditor: defaultoff -> on -> off -> Cancel in four language/theme combinations, with empty dedicated actual wallet guard and exact unchanged fingerprint. No Save action. No privacy preference or secure flag was overridden.",
+    "sharedCaption": "rec05-funding-ui03 validates exact4000minor same-account shortfall and displays expected/no-confirmed-payment caption. Prepared-caption rendering remains full UX scope.",
+    "originalsInspected": [
+      "rec05-optin-ui01/ar-dark-opt-in.png",
+      "rec05-optin-ui01/ar-light-opt-in.png",
+      "rec05-optin-ui01/en-dark-opt-in.png",
+      "rec05-optin-ui01/en-light-opt-in.png",
+      "rec05-funding-ui03/ar-dark.png",
+      "rec05-funding-ui03/ar-light.png",
+      "rec05-funding-ui03/en-dark.png",
+      "rec05-funding-ui03/en-light.png"
+    ],
+    "originalSha256": {
+      "rec05-optin-ui01/ar-dark-opt-in.png": "4a125107c27a8cc56c5416556bda1e9608d27f9e9fb4ca2fdc66888222b6c384",
+      "rec05-optin-ui01/ar-light-opt-in.png": "428586355feb9cab325bd87041d9e144158f1875f817a2174b5dc8bd07411525",
+      "rec05-optin-ui01/en-dark-opt-in.png": "fc3e9afd086199636fec529ff9b09b03ffcde8ebd7f33812327a3ccc05507b5f",
+      "rec05-optin-ui01/en-light-opt-in.png": "386dcb22dc9d0c8a5845615ffe99b0a152c7dd3cbe8fa7681cacc25d4cf52716",
+      "rec05-funding-ui03/ar-dark.png": "07bb6a26111a6ed89054c875fb146ba948bd70f4c53f032219b00af76775d6b6",
+      "rec05-funding-ui03/ar-light.png": "4708e013ea65b87a8b645f48b05e5924eb7fef6587ef0738a68b1587f7ff3370",
+      "rec05-funding-ui03/en-dark.png": "a0eb3a976f855695d74f78038c1f963ff517cb24fe177dafa1d4d75149f8f50f",
+      "rec05-funding-ui03/en-light.png": "5315825382be6de0d27f96613f2a2dd1b032ab1e9585f18151484f0c0d897eec"
+    },
+    "inspection": "All eight original images inspected. Toggle explanation and caption readable at normal font. English dark opt-in frame retains touch ripple speckling; no complete layout/accessibility acceptance is claimed."
+  },
+  "productionChanges": [
+    "PlanningService.create default is false and records explicit opt-in with autoConsent.",
+    "Occurrence payload captures original consent; already prepared rows are protected from future edits.",
+    "PlanningService.sync marks only eligible funded due occurrence documents preparedAt; no second store or financial write.",
+    "PlanCodec.funding excludes future journals once for consistent warnings and preparation.",
+    "RecurringEditor reuses SettingToggle; BillsPage distinguishes expected/unconfirmed obligations."
+  ],
+  "callersReviewed": [
+    "RecurringEditor.create",
+    "BillsPage.sync and PlanCodec.funding",
+    "DueWorker.sync/checkFunding",
+    "SettleEditor and correction callbacks",
+    "PaymentEvidenceTest",
+    "RecurringPlanningTest",
+    "RecurringFundingTest",
+    "RecurringAllocationTest",
+    "PersistenceTest"
+  ],
+  "unchangedDependenciesSchemaAndConfig": true,
+  "sourceAndApkSha256": {
+    "app/src/main/java/com/saldovault/app/integration/Planning.kt": "905d0f2f20ca88fa4756671a7676549a1376c37d0d8f8b3c3d7074d26ccb99f0",
+    "app/src/main/java/com/saldovault/app/Editors.kt": "ce76ee84ee051791c7f1745d02043375c26be3e00d49d5e0d269e3b5e1587b99",
+    "app/src/androidTest/java/com/saldovault/app/RecurringPreparationTest.kt": "7dbbb9f052a6d79684c8b6fba870b706b592d9217200c7a5538488590269f62d",
+    "app/src/androidTest/java/com/saldovault/app/RecurringOptInPresentationTest.kt": "d54a4a5fa84240cfe2c8491d48c30b7f17e393f2abce061cc14305309489c57c",
+    "app/src/main/java/com/saldovault/app/integration/CaptureService.kt": "137bc0b45348c7e1bc8c718ba394ce4123c700883443cd9a7c9e915335957462",
+    "app/src/main/java/com/saldovault/app/data/VaultRepository.kt": "1793216a93a2abfc55d37c6c5819a03c1bb4573daf2f2b774151bc6c3a3c18fe",
+    "app/src/main/java/com/saldovault/app/integration/VaultJobs.kt": "0a830e97233ccc5afe3ba20036780e3aca3352435c1968bf1bd491e752bfd773",
+    "app/src/androidTest/java/com/saldovault/app/PaymentEvidenceTest.kt": "3d83b9c83b2ae67e9d2feb9198d7bc902289056698c31b6c05efbc105758cb99",
+    "app/src/androidTest/java/com/saldovault/app/RecurringFundingTest.kt": "36c44729e5f6b48c2e35fa3dc63de693dfd58c3ec480c493847aa6d2a5503eaf",
+    "app/src/androidTest/java/com/saldovault/app/RecurringPlanningTest.kt": "707e76c4cb0222214c1dbf26b6a90a7ac242e4a824a0a454a332615e88712cdf",
+    "app/src/androidTest/java/com/saldovault/app/RecurringAllocationTest.kt": "30f0efdb5319f7537377df2c0e3a416b50e99f239bb8ba2221223b494591e723",
+    "docs/evidence/f16-recurring/rec05_qa.py": "99b5b2de3b06b202043c1e13b68a5b46d16278cf4285de1d057a839783d0c51f",
+    "docs/evidence/f16-recurring/rec05_regression.py": "619bee55b251da26242807ca584f260f7820cfa730a5b03e45341e498918f2a6",
+    "docs/evidence/f16-recurring/rec05_ui.py": "0455b3ee91f7ae3a3f67d6cec6f9226c2429a546cee493791fa6854e54571d71",
+    "app/build/outputs/apk/debug/app-x86_64-debug.apk": "116548cddced308569b55c52a479cb83a0317183e7e0ad1368ed655251bd71e0",
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "60305e629974859c28b603dc07497ceb7c30b260c8088e18969cdd9b7103137b"
+  },
+  "sourceSnapshots": [
+    "rec05-qualified-source/Planning.kt",
+    "rec05-qualified-source/Editors.kt",
+    "rec05-qualified-source/RecurringPreparationTest.kt",
+    "rec05-qualified-source/RecurringOptInPresentationTest.kt"
+  ],
+  "privatePreparationCleanup": [
+    {
+      "privateDatabase": "rec05-24f010d8-588f-4f76-b84e-69cb82f96a84.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec05-fdac257b-ad01-4f09-b987-c58ca49c254d.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec05-e357b95c-a1a4-4dde-bd4c-ce25f06ebd8e.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec05-cdd70905-2b25-43e1-b7a9-93c4882aa60f.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec05-4b762e90-656c-42a6-803d-7e16b3967ecc.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec05-172b0c2c-2592-45ef-894d-a2109b898f35.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec05-02aa3f72-1516-4578-82b2-f39ac632d6f9.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec05-7beab72c-d05d-46b1-b8cc-d29656ff77ab.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec05-628549a1-7973-4201-bb3b-7d7ba1a716fb.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec05-a1284820-0502-4333-afff-52d2140d3144.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec05-4703825f-1b43-45ca-8f63-53c38803ceaa.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    },
+    {
+      "privateDatabase": "rec05-19482988-a65a-49e4-8253-f70e75d73906.db",
+      "privateDatabaseRemoved": true,
+      "memoryKeyCleared": true,
+      "keyNeverPersisted": true,
+      "actualWalletBefore": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletAfter": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "actualWalletUnchanged": true
+    }
+  ],
+  "allocationCleanupEvidence": "rec04-rec05-alloc-02-device.json",
+  "actualWorkerWalletRestoration": [
+    {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    },
+    {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    },
+    {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    },
+    {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    },
+    {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    },
+    {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    },
+    {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletRestored": true
+    }
+  ],
+  "componentWalletPreservation": {
+    "rec05-optin-ui01": {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletUnchanged": true
+    },
+    "rec05-funding-ui03": {
+      "before": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "after": "6ec307854a40d4320d594e6fb772d2dd2690054ea7f0ac548f4492400cd027d2",
+      "exactWalletUnchanged": true
+    }
+  },
+  "hostPostflight": {
+    "financialRegression": "rec05-regression-02-postflight.json",
+    "minimalUi": "rec05-optin-ui01-device.json",
+    "sharedCaption": "rec05-funding-ui03-device.json",
+    "finalPreparation": "rec05-qualified03-device.json",
+    "originalSettingsAndAllPermissionFlagsRestored": true
+  },
+  "retainedFailures": [
+    {
+      "evidence": "rec05-red01.json",
+      "nativeCompleted": 10,
+      "passed": 3,
+      "failed": 7,
+      "reason": "Baseline defaults auto on, has no prepared state/consent snapshot and counts future income in current funding; all private cleanup and wallet guards pass."
+    },
+    {
+      "evidence": "rec05-green01.json",
+      "nativeCompleted": 12,
+      "passed": 10,
+      "failed": 2,
+      "reason": "Oracle compared full database fingerprints across first later-time cursor catchup. Corrected oracle retains exact noncursor docs/accounts/ledger over the advance, then compares full fingerprints for repeated same-horizon runs. Production source unchanged. Original test snapshot: rec05-green01-RecurringPreparationTest.kt."
+    },
+    {
+      "evidence": "rec05-regression-postflight.json",
+      "reason": "Nested private controller captured transient Wi-Fi3 and restored settled0; its native11/11 pass is separately parsed in rec05-funding-private.json. Outer original airplane0/Wi-Fi1/all permissions were restored."
+    },
+    {
+      "evidence": "rec05-regression-02-postflight.json",
+      "reason": "All four financial selections pass. The next UI preflight dumpsys package read returned exit1 before any native UI run; cause unverified. Immediate independent read and fresh rec05-funding-ui03 pass. Earlier orchestrator then attempted absent summary; final controller checks child exit before parsing summary."
+    }
+  ],
+  "historicalProducerQualification": "rec05-red01-device.json and rec05-green01-device.json field settingsAndPermissionsMutated=false described final equality only; both temporarily enabled offline host scope and restored original state. Current receipts explicitly distinguish temporary mutation from restoration.",
+  "controllerVerification": "rec05-controller-final-selfchecks.json (AST and optimized refusal). The final macro failure-reporting guard is syntax/refusal checked; no full rerun of the macro is claimed after that reporting-only edit. All final named selections executed independently on identical current APKs.",
+  "notQualified": [
+    "Full UX-F16, actual Save/reopen/edit/opt-out journey, presets/advanced editor, large text, TalkBack and keyboard",
+    "Prepared expected-caption visual flow",
+    "Actual reboot of prepared state and encrypted backup envelope roundtrip",
+    "ARM, minified/owner-signed build, physical device and final release",
+    "Bank payment initiation or live bank APIs"
+  ],
+  "laneHandoff": {
+    "build": "free",
+    "device": "free",
+    "noRunningOwnedInstrumentation": true
+  }
+}

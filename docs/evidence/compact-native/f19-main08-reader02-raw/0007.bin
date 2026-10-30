@@ -1,0 +1,5 @@
+def attempt(errors, label, operation):
+    try:
+        return operation()
+    except Exception as error:
+        errors.append(f"{label}: {type(error).__name__}: {error}; notes={getattr(error,'__notes__',[])}")

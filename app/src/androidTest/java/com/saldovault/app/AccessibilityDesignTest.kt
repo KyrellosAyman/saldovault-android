@@ -620,7 +620,7 @@ class AccessibilityDesignTest {
                                             "capture"->CaptureEditor(model,{},cancel)
                                             "category"->CategoryEditor(inMemory,model,null,cancel)
                                             "reconcile"->ReconcileEditor(inMemory,model,cancel)
-                                            "recurring"->RecurringEditor(inMemory,model,cancel)
+                                            "recurring"->RecurringEditor(inMemory,model,close=cancel)
                                             "budgets","goals"->PlanEditor(inMemory,model,kind,null,cancel)
                                             "settle"->SettleEditor(inMemory,model,"a11y-memory-payment",cancel)
                                             "transcript"->DiaryTranscriptEditor(inMemory,model,"a11y-memory-voice",cancel)

@@ -1,0 +1,186 @@
+"""Seal candidate provenance and offline results, never changing repository source."""
+import ast
+import difflib
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native/f19-main08-merge-preimages01'
+AUDIT = Path(__file__).parent
+ART = AUDIT.parent
+CANDIDATE = ART / 'f19-main08-run-talkback-candidate02.py'
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+def write_new(path, data):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with path.open('xb') as output:
+        output.write(data)
+
+manifest_bytes = (EV/'manifest.json').read_bytes()
+assert sha(manifest_bytes) == 'bae975c7f77f0a28b534915f76ae6dc0f1ca3882dd21c0a98c9b8b0ddc57286d'
+manifest = json.loads(manifest_bytes)
+stages = {}
+for row in manifest['files']:
+    raw = (EV/row['archive']).read_bytes()
+    assert len(raw) == row['bytes'] and sha(raw) == row['sha256']
+    if row['path'] == 'scripts/run_talkback_qa.py':
+        stages[str(row['stage'])] = dict(row,path=str(EV/row['archive']))
+candidate_bytes = CANDIDATE.read_bytes()
+candidate = candidate_bytes.decode('utf-8')
+trees, texts = {}, {}
+for name in ('base','ours','theirs'):
+    texts[name] = (EV/f'03-{name}.bin').read_bytes().decode('utf-8')
+    trees[name] = ast.parse(texts[name])
+trees['candidate'] = ast.parse(candidate)
+texts['candidate'] = candidate
+
+def functions(name):
+    return {node.name:ast.get_source_segment(texts[name],node) for node in trees[name].body if isinstance(node,ast.FunctionDef)}
+
+funcs = {name:functions(name) for name in texts}
+assert set(funcs['ours']) <= set(funcs['candidate'])
+root_preserved = []
+incoming_preserved = []
+for name,raw in funcs['ours'].items():
+    if name != 'main':
+        assert raw == funcs['candidate'][name]
+        destination = AUDIT/'helper-preimages'/'ours'/f'{name}.py.txt'
+        write_new(destination,raw.encode('utf-8'))
+        root_preserved.append(dict(name=name,sha256=sha(raw.encode()),preimage=str(destination)))
+for name in ('export_failure_image','validate_focused_observation','validate_recurring_observations','finish_recurring_instrumentation'):
+    raw = funcs['theirs'][name]
+    destination = AUDIT/'helper-preimages'/'theirs'/f'{name}.py.txt'
+    write_new(destination,raw.encode('utf-8'))
+    incoming_preserved.append(dict(name=name,preimage=str(destination),preimageSha256=sha(raw.encode()),candidateSha256=sha(funcs['candidate'][name].encode()),exact=raw==funcs['candidate'][name]))
+
+def calls(tree):
+    results = []
+    for owner in tree.body:
+        if not isinstance(owner,ast.FunctionDef): continue
+        for node in ast.walk(owner):
+            if isinstance(node,ast.Call):
+                target = ast.unparse(node.func)
+                if target in funcs['candidate'] or target in ('verify_boot_identity',):
+                    results.append(dict(caller=owner.name,target=target,line=node.lineno))
+    return results
+
+inventory = dict(functions={name:[dict(name=n,sha256=sha(raw.encode())) for n,raw in values.items()] for name,values in funcs.items()},
+                 sharedCallers={name:calls(tree) for name,tree in trees.items()})
+write_new(AUDIT/'function-caller-inventory.json',(json.dumps(inventory,indent=2)+'\n').encode())
+for predecessor in ('ours','theirs','base'):
+    diff=''.join(difflib.unified_diff(texts[predecessor].splitlines(keepends=True),candidate.splitlines(keepends=True),fromfile=predecessor+'/scripts/run_talkback_qa.py',tofile='candidate/scripts/run_talkback_qa.py'))
+    write_new(AUDIT/f'{predecessor}-to-candidate.diff',diff.encode())
+
+native = []
+for relative in ('app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt','app/src/androidTest/java/com/saldovault/app/RecurringTalkBackPhase.kt'):
+    path=ROOT/relative; raw=path.read_bytes()
+    native.append(dict(path=str(path),bytes=len(raw),sha256=sha(raw)))
+methods_node = next(n for n in trees['candidate'].body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='METHODS' for t in n.targets))
+methods=ast.literal_eval(methods_node.value)
+root_methods=ast.literal_eval(next(n for n in trees['ours'].body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='METHODS' for t in n.targets)).value)
+assert methods == dict(recurring='recurringPaymentsScheduleAndHistoryUseActualTalkBackKeyboardInFourModes',**root_methods)
+for phase,method in methods.items():
+    owner=ROOT/('app/src/androidTest/java/com/saldovault/app/RecurringTalkBackPhase.kt' if phase=='recurring' else 'app/src/androidTest/java/com/saldovault/app/TalkBackKeyboardPhase.kt')
+    assert f'fun {method}(' in owner.read_text(encoding='utf-8'),(phase,method)
+
+external_callers=[]
+for path in ART.glob('*.py'):
+    if path.name.startswith('f19-main08-'):continue
+    raw=path.read_bytes()
+    if b'run_talkback_qa.py' in raw:
+        text=raw.decode('utf-8')
+        external_callers.append(dict(path=str(path),sha256=sha(raw),lines=[dict(line=i,text=line) for i,line in enumerate(text.splitlines(),1) if 'run_talkback_qa.py' in line]))
+write_new(AUDIT/'external-callers.json',(json.dumps(external_callers,indent=2)+'\n').encode())
+
+regressions = json.loads((AUDIT/'regression-results.json').read_bytes())
+assert regressions['candidateSha256'] == sha(candidate_bytes)
+assert len(regressions['predecessorRed']) == 2 and len(regressions['correctedGreen']) == 8
+assert all(row['passed'] for row in regressions['correctedGreen'])
+predecessor_path = ART/'f19-main08-run-talkback-candidate01.py'
+predecessor_receipt = ART/'f19-main08-reader-audit01/receipt.json'
+assert sha(predecessor_path.read_bytes()) == '3d78b5b51cad10b247dd276b4de6c08806a0653919fb59ba58729fd4349a9920'
+assert sha(predecessor_receipt.read_bytes()) == '015af3d2a65c6872d138384751e9013543a79cf8d1b73950a45ca18e1c37d67c'
+for row in json.loads(predecessor_receipt.read_bytes())['auditFiles']:
+    predecessor_bytes = Path(row['path']).read_bytes()
+    assert len(predecessor_bytes) == row['bytes'] and sha(predecessor_bytes) == row['sha256']
+predecessor_source = predecessor_path.read_text(encoding='utf-8')
+block_start = predecessor_source.index('        finally:\n            for code in (28, 105, 106, 56, 29):')
+block_end = predecessor_source.index('    if primary is not None:\n        if args.phase == "recurring" and cleanup_errors:',block_start)
+write_new(AUDIT/'helper-preimages'/'candidate01'/'main-cleanup.py.txt',predecessor_source[block_start:block_end].encode())
+write_new(AUDIT/'candidate01-to-candidate02.diff',''.join(difflib.unified_diff(predecessor_source.splitlines(keepends=True),candidate.splitlines(keepends=True),fromfile=str(predecessor_path),tofile=str(CANDIDATE))).encode())
+review_pins=[]
+for filename, expected in [('f19-main08-merge-spec01.json','e8f2d54be81b150adddb09d908a2bd193a227f3d2e522c6b930ccd9a0bdd202b'),('f19-main08-merge-spec01-check-results.json','e047e7ec2492a99e5522522fef382e64bd715f1d3f6bbba1d34406d66051111d')]:
+    path=ART/filename
+    assert sha(path.read_bytes()) == expected
+    review_pins.append(dict(path=str(path),sha256=expected))
+outer_path = ROOT/'docs/evidence/f16-recurring/recurring_reader_qa.py'
+outer_bytes=outer_path.read_bytes()
+outer_caller=dict(path=str(outer_path),sha256=sha(outer_bytes),recoveryContract='recover reads keyboard.json runId; admit_reader rejects pending/stop/primary/cleanup failures; outer fresh idle/exact wallet owns recovery and restoration')
+results = json.loads((AUDIT/'offline-results.json').read_bytes())
+assert results['candidateSha256'] == sha(candidate_bytes)
+assert len(results['checks']) == 16 and all(row['passed'] for row in results['checks'])
+assert len(results['orchestrations']) == 7
+assert sha((ROOT/'scripts/run_talkback_qa.py').read_bytes()) == stages['working-conflict']['sha256']
+
+# Reproduce all transformations in memory, without writes to the candidate.
+producer=AUDIT/'prepare_candidate.py'
+prefix=producer.read_text(encoding='utf-8').split("with OUT.open('x'")[0]
+namespace={'__file__':str(producer)}
+exec(compile(prefix,str(producer),'exec'),namespace)
+assert namespace['candidate'].encode('utf-8') == candidate_bytes
+
+report = '''External reader merge candidate 02. No repository source or Git state was changed.
+
+The candidate keeps all 17 root phases and adds only the incoming recurring phase.
+Every root non-main function is byte-exact. The root date/Decimal/ZoneInfo parser,
+private ADB environment and serial/AVD guards, checked one-transaction shortcut,
+release traps, raw PNG validator, exact wallet and source-return checks remain.
+Incoming focused subtree/switch/weekday validators and failure PNG exporter are
+byte-exact. The incoming recurring completion helper additionally refuses unknown
+poll/wait statuses. Its dispatch uses RecurringTalkBackPhase, records actual font,
+uses its no-stop completion policy, and preserves original primary failure notes.
+Incoming discovery shape/filename checks apply to shared focus export. Root PNG
+validation now checks those exported focus images and retains malformed bytes as
+invalid evidence. Shared cleanup retains compact originals/tree export and incoming
+failure image export. Self-test counts/hash pins, native launch order, and mocked
+font responses reflect the combined driver. Duplicate struct import is removed.
+
+Fresh offline evidence includes the selected built-in pure/mock checks; actual
+retained root Statistics/privacy/rates normal+enlarged and recurring normal+enlarged
+schemas; eight refusals derived from actual recurring observations; and seven
+TempDir-fenced full recurring orchestration cases using real guards and writers
+with virtual subprocess I/O only. The success case consumes the retained request
+sequence and kernel log without native execution. Pending/unknown/error cases
+preserve the exact primary exception, report pending custody, and never stop or
+terminate the recurring native client or restore network state. Malformed discovery
+and malformed focus PNG cases remain failures with their raw evidence retained.
+
+Limits: this is source reconciliation and offline qualification only. Existing
+non-recurring finish_instrumentation retains its historical stop/terminate fallback;
+it is not a general pending-native safety owner. A future F19 financial reader phase
+must deliberately use the no-stop path. Target ActivityManager inactivity, recovery,
+network and outer-controller custody remain the outer owner's responsibilities.
+No SDK/ADB/Java/device/build/install/Git command or real child process was launched.
+The full built-in self-test was not run: its POSIX-shell block and guard-replacing
+legacy orchestration were excluded explicitly. Optimized refusal was tested using
+optimized compiled code with an in-process optimize flag, not a new -O interpreter.
+No historical binary/runtime acceptance transfers to this candidate or merged APK.
+Candidate 02 corrects SPEC01-1 and SPEC01-2 only within recurring cleanup. A local cleanup boundary catches BaseException, retains the first primary, records pending unless native completion is definite, and continues keyboard/controller export. Trace poll failures cannot trigger trace termination, and trace wait still runs independently. All legacy helpers and behavior remain unchanged. Both SPEC counterexamples reproduce against immutable candidate 01; eight focused candidate 02 real-main regressions pass, with/without prior primary and pending/known-complete/unknown boundaries. The prior sixteen offline groups, including all seven orchestrations and retained root/recurring matrices, pass against candidate 02. Root must obtain fresh SPEC02 then QUALITY review before adoption and compilation.
+'''
+write_new(AUDIT/'README.txt',report.encode())
+files=[]
+for path in sorted(AUDIT.rglob('*')):
+    if path.is_file():
+        raw=path.read_bytes();files.append(dict(path=str(path),bytes=len(raw),sha256=sha(raw)))
+receipt=dict(candidate=dict(path=str(CANDIDATE),bytes=len(candidate_bytes),sha256=sha(candidate_bytes)),
+             manifest=dict(path=str(EV/'manifest.json'),sha256=sha(manifest_bytes)),stageSources=stages,
+             rootHelpersByteExact=root_preserved,incomingHelpers=incoming_preserved,phaseMethods=methods,nativeProducers=native,
+             predecessorCandidate=dict(path=str(predecessor_path),sha256=sha(predecessor_path.read_bytes())),predecessorReceipt=dict(path=str(predecessor_receipt),sha256=sha(predecessor_receipt.read_bytes())),reviewPins=review_pins,outerCaller=outer_caller,regressions=regressions,
+             checks=results['checks'],auditFiles=files,worktreeConflictUnchanged=True,
+             limitations=results['limitations'],publicationPolicy='Immutable after this receipt path and hash are published; corrections require a new numbered candidate and receipt.')
+receipt_path=AUDIT/'receipt.json'
+write_new(receipt_path,(json.dumps(receipt,indent=2)+'\n').encode())
+print(json.dumps(dict(candidate=receipt['candidate'],receipt=dict(path=str(receipt_path),sha256=sha(receipt_path.read_bytes())),checks=len(results['checks']),rootHelpers=len(root_preserved)),indent=2))

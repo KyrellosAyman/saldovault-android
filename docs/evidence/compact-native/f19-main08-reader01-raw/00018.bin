@@ -1,0 +1,22 @@
+def rates_trace_valid(trace, native, requests):
+    if (not isinstance(trace, list) or not trace or not isinstance(native, dict) or
+            native.get("dropped") != 0 or type(native.get("dropped")) is not int or not isinstance(native.get("events"), list)):
+        return False
+    focus_sequences = {e.get("sequence") for e in native["events"] if isinstance(e, dict) and e.get("type") == 32768 and e.get("source")}
+    for entry in trace:
+        if not isinstance(entry, dict) or type(entry.get("sequence")) is not int or not 1 <= entry["sequence"] <= len(requests):
+            return False
+        w = entry.get("window")
+        if (not isinstance(w, dict) or not all(w.get(k) is True for k in ("complete", "imeClear", "nativeFocused", "nativeActive")) or
+                w.get("package") != PACKAGE or type(w.get("dialogScoped")) is not bool or w.get("flagSecure") is not False or
+                w.get("sequence") != entry["sequence"] or w.get("stage") != entry.get("stage") or not isinstance(entry.get("stage"), str) or
+                not isinstance(entry.get("focus"), dict) or entry["focus"].get("visible") is not True):
+            return False
+        if w.get("dialogScoped") is True:
+            if w.get("nativeDialogContentMatches") is not True:
+                return False
+        elif w.get("activityFocused") is not True:
+            return False
+        if entry.get("kind") == "advance" and entry["sequence"] not in focus_sequences:
+            return False
+    return any(entry.get("kind") == "advance" for entry in trace)

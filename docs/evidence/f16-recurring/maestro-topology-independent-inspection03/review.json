@@ -1,0 +1,82 @@
+{
+  "scope": "Independent host-only installed bytecode/runtime-log topology inspection; no Java main/device/foreignprocess/socket/listener mutation",
+  "utc": "2026-10-29T18:01:35.795984+00:00",
+  "jarSha256": {
+    "maestro-client.jar": "f34725f892d9bb94469514e77b39091c1d3ac46b3a9e280e942edb4645a13c6f",
+    "maestro-cli-2.3.0.jar": "7eca993696167723950d2aed61e9cd10d014dfdb790b503a435a1ccf36f59bc2",
+    "dadb-1.2.10.jar": "5c46ff53c6d6c280cfc7d19fc00886df3517755dfd0c514a9f9c1cd4c641b8d7"
+  },
+  "bytecode": [
+    {
+      "class": "dadb.Dadb$DefaultImpls",
+      "file": "dadb-Dadb_DefaultImpls.txt",
+      "exitCode": 0,
+      "sha256": "95e5466bf17d8ca17d7a0b80028433026e5044ed4007476c28e85f4c0e9435a5"
+    },
+    {
+      "class": "dadb.DadbImpl",
+      "file": "dadb-DadbImpl.txt",
+      "exitCode": 0,
+      "sha256": "b44e207e94577648c912a9ce03f6070d10e9d9e0b1faaf696d85be2271372577"
+    },
+    {
+      "class": "dadb.adbserver.AdbServerDadb",
+      "file": "dadb-adbserver-AdbServerDadb.txt",
+      "exitCode": 0,
+      "sha256": "bd3f3ee89254bc28d6a62bd7db21d50f4ccdd1925c19d0b7fba4e5c2c559bdc3"
+    },
+    {
+      "class": "dadb.forwarding.TcpForwarder$start$2",
+      "file": "dadb-forwarding-TcpForwarder_start_2.txt",
+      "exitCode": 0,
+      "sha256": "b237f73d52f21e3c034f11745644acd8e3a6ef5916118d9aa29c8630759e5706"
+    },
+    {
+      "class": "dadb.forwarding.TcpForwarder$start$3",
+      "file": "dadb-forwarding-TcpForwarder_start_3.txt",
+      "exitCode": 0,
+      "sha256": "c07bd668bdaa5285ccaac69d289278049178142fe4e7ca82029fe71a7f453884"
+    },
+    {
+      "class": "maestro.cli.command.TestCommand",
+      "file": "maestro-cli-command-TestCommand.txt",
+      "exitCode": 0,
+      "sha256": "6ffb1436099ab3e386ce13bc15a39f32182ff756b66dd0f233748532139d78f3"
+    },
+    {
+      "class": "maestro.cli.command.TestCommand$handleSessions$1",
+      "file": "maestro-cli-command-TestCommand_handleSessions_1.txt",
+      "exitCode": 0,
+      "sha256": "85ba34c78fe03d98fb18030bd00d70cf8ce68d6d9790337e57396197ff9108bd"
+    },
+    {
+      "class": "maestro.cli.command.TestCommand$handleSessions$1$results$1$1",
+      "file": "maestro-cli-command-TestCommand_handleSessions_1_results_1_1.txt",
+      "exitCode": 0,
+      "sha256": "b450c036e21daa401b080cab784e6845e9446f9ab7a34a988457e4363b0a7f62"
+    }
+  ],
+  "findings": [
+    "Default TestCommand handleSessions selects shardSplit or shardAll when supplied, otherwise1; actualcommand has no shardflag.",
+    "runShardSuite passes selectedport into SessionManager.newSession; actualruntime log records selected device emulator18820 and port7001.",
+    "Both DadbImpl and AdbServerDadb tcpForward delegate Dadb.DefaultImpls, which creates and starts the sameJava TcpForwarder.",
+    "TcpForwarder constructs ServerSocket(hostPort), enters STARTED only after bind succeeds, then loopsaccept untilclose.",
+    "Bind SocketException/IOException moves toSTOPPED; startup waits forSTARTED and throwsafter5000ms rather than continuing throughfailedbind.",
+    "The retained evidence does not support changing the run to ephemeralport or assuming ADBserver ownsforwardlistener."
+  ],
+  "runtimeLog": {
+    "path": "maestro-f16-m10q02/en-1-dark/debug/.maestro/tests/2026-10-29_204831/maestro.log",
+    "sha256": "1ba014da7d618ce45dc398442d34d1c6eebecc0b034cdbfc21ee02e9e1ae9e17",
+    "selectedPortLine": 14,
+    "selectedPort": 7001
+  },
+  "observerCalibration": "maestro-observer-positive-calibration-independent02/result.json",
+  "observerCalibrationSha256": "54967e298dccbd5bc984b790338db57af36eff57ef685208be96b0c3783cdf15",
+  "unresolved": "Native.NET LISTEN and State2filteredWindows queries did not establish the freshHEAD200HTTP18826server listener, so an empty table cannot be used as absence/ownership proof on thishost.",
+  "candidateAlternative": "Only after explicit hostsocketpositive/closednegative calibration: standardexclusiveIPv4/IPv6freebindpreflight plus exactownedJavaPID/runtime/source/command, failclosedbindingchain, selecteddevice/portlog and actualuniquefixture/UI/artifacts. Do not claim PIDtable ownership was observed.",
+  "limitations": [
+    "No new socketbind/listener or Maestro run performed.",
+    "No alternative ownership candidate adopted or tested here.",
+    "No reader/Maestro/nativeUX acceptance claimed."
+  ]
+}

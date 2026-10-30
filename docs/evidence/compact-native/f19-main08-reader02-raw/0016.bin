@@ -1,0 +1,4 @@
+def qa_serial(serial):
+    return (re.fullmatch(r"emulator-[0-9]+", serial) is not None
+            or re.fullmatch(r"127\.0\.0\.1:[0-9]+", serial) is not None
+            and 1024 <= int(serial.rsplit(":", 1)[1]) <= 65535)

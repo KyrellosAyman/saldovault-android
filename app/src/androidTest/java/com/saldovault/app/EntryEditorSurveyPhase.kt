@@ -1119,7 +1119,7 @@ class EntryEditorSurveyPhase {
         for(ar in listOf(false,true))for(theme in listOf(true,false)) {
             openInMode(ar,theme)
             val name=if(ar)"الاسم"else"Name"
-            val amount=if(ar)"المبلغ · بعملة الحساب"else"Amount · account currency"
+            val amount=if(ar)"المبلغ · EGP"else"Amount · EGP"
             val every=if(ar)"كل"else"Every"
             val date=if(ar)"أول تاريخ · سنة-شهر-يوم"else"First date · YYYY-MM-DD"
             val time=if(ar)"الوقت · ساعة:دقيقة · "else"Time · HH:mm · "
@@ -1127,6 +1127,7 @@ class EntryEditorSurveyPhase {
             val today=java.time.LocalDate.now(runBlocking { repo.snapshot() }.homeZone()).toString()
             ui.onNodeWithText(name).performScrollTo().performTextReplacement("Recurring QA")
             ui.onNodeWithText(amount).performScrollTo().performTextReplacement("12.34")
+            ui.onNodeWithText(if(ar)"خيارات الجدول المتقدمة"else"Advanced schedule").performScrollTo().performClick()
             val cases=listOf(
                 listOf(name,"","Recurring QA",if(ar)"اكتب اسماً للمصروف المتكرر."else"Enter a recurring expense name."),
                 listOf(amount,"0","12.34",if(ar)"اكتب مبلغاً أكبر من صفر."else"Enter an amount greater than zero."),

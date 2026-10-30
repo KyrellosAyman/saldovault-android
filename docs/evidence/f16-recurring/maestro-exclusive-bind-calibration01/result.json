@@ -1,0 +1,95 @@
+{
+  "scope": "Owned OS-assigned ephemeral v4/v6 listener positive and after-close negative calibration; known occupied HTTP18826 bind refusal; no7001 listener/device/Java/foreignprocess mutation",
+  "passed": true,
+  "primaryFailure": null,
+  "records": [
+    {
+      "family": "ipv4",
+      "port": 8802,
+      "ownedPid": 4680,
+      "open": {
+        "rows": [
+          {
+            "pid": 4680,
+            "localAddress": "127.0.0.1",
+            "localPort": 8802,
+            "remoteAddress": "0.0.0.0",
+            "remotePort": 0,
+            "state": 0
+          }
+        ],
+        "owner": {
+          "pid": 4680,
+          "executable": "C:\\Program Files\\Python311\\python.exe",
+          "created": "2026-10-29T21:02:46.5939850+03:00",
+          "commandSha256": "5f575b9b7642ec28f637d8f9cd637c632d5c12c2c67d78ac7adf857b0179ac7c"
+        }
+      },
+      "occupiedRefusal": {
+        "errno": 10048,
+        "winerror": 10048,
+        "message": "[WinError 10048] Only one usage of each socket address (protocol/network address/port) is normally permitted"
+      },
+      "closed": {
+        "rows": [],
+        "owner": {
+          "pid": 4680,
+          "executable": "C:\\Program Files\\Python311\\python.exe",
+          "created": "2026-10-29T21:02:46.5939850+03:00",
+          "commandSha256": "5f575b9b7642ec28f637d8f9cd637c632d5c12c2c67d78ac7adf857b0179ac7c"
+        }
+      },
+      "afterCloseExclusiveBindPassed": true
+    },
+    {
+      "family": "ipv6",
+      "port": 2843,
+      "ownedPid": 4680,
+      "open": {
+        "rows": [
+          {
+            "pid": 4680,
+            "localAddress": "::1",
+            "localPort": 2843,
+            "remoteAddress": "::",
+            "remotePort": 0,
+            "state": 0
+          }
+        ],
+        "owner": {
+          "pid": 4680,
+          "executable": "C:\\Program Files\\Python311\\python.exe",
+          "created": "2026-10-29T21:02:46.5939850+03:00",
+          "commandSha256": "5f575b9b7642ec28f637d8f9cd637c632d5c12c2c67d78ac7adf857b0179ac7c"
+        }
+      },
+      "occupiedRefusal": {
+        "errno": 10048,
+        "winerror": 10048,
+        "message": "[WinError 10048] Only one usage of each socket address (protocol/network address/port) is normally permitted"
+      },
+      "closed": {
+        "rows": [],
+        "owner": {
+          "pid": 4680,
+          "executable": "C:\\Program Files\\Python311\\python.exe",
+          "created": "2026-10-29T21:02:46.5939850+03:00",
+          "commandSha256": "5f575b9b7642ec28f637d8f9cd637c632d5c12c2c67d78ac7adf857b0179ac7c"
+        }
+      },
+      "afterCloseExclusiveBindPassed": true
+    },
+    {
+      "knownExistingHttp18826": {
+        "status": 200,
+        "server": "SimpleHTTP/0.6 Python/3.11.0",
+        "utc": "2026-10-29T18:02:57.831414+00:00",
+        "occupiedExclusiveBindRefusal": {
+          "errno": 10048,
+          "winerror": 10048,
+          "message": "[WinError 10048] Only one usage of each socket address (protocol/network address/port) is normally permitted"
+        }
+      }
+    }
+  ]
+}

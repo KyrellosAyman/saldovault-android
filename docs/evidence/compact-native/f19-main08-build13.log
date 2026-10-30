@@ -1,0 +1,139 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.13/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:compileKotlin
+> Task :core:compileJava NO-SOURCE
+> Task :core:processResources NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :core:compileTestKotlin
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:processTestResources NO-SOURCE
+> Task :core:testClasses UP-TO-DATE
+> Task :core:test
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:prepareArabicSpeech
+> Task :app:prepareBundledSpeech
+> Task :app:prepareMoonshineRuntime
+> Task :app:preBuild
+> Task :app:preDebugBuild
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:kaptGenerateStubsDebugKotlin
+> Task :app:kaptDebugKotlin
+> Task :app:compileDebugKotlin
+w: file:///D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/java/com/saldovault/app/Editors.kt:261:46 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/java/com/saldovault/app/integration/Networking.kt:41:64 Condition is always 'true'.
+w: file:///D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/java/com/saldovault/app/integration/Planning.kt:42:139 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Any?'.
+w: file:///D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/java/com/saldovault/app/integration/Planning.kt:42:161 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Any?'.
+
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:kaptGenerateStubsDebugUnitTestKotlin
+
+> Task :app:kaptDebugUnitTestKotlin
+warning: The following options were not recognized by any processor: '[room.schemaLocation, kapt.kotlin.generated]'
+
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:preDebugUnitTestBuild
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:testDebugUnitTest
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:mergeDebugShaders UP-TO-DATE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:compressDebugAssets UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics UP-TO-DATE
+> Task :app:mergeDebugJavaResource
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :app:mergeLibDexDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:configureCMakeDebug[arm64-v8a]
+> Task :app:buildCMakeDebug[arm64-v8a][moonshine-jni,vaultwhisper] FAILED
+
+[Incubating] Problems report is available at: file:///D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:buildCMakeDebug[arm64-v8a][moonshine-jni,vaultwhisper]'.
+> com.android.ide.common.process.ProcessException: ninja: Entering directory `D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a'
+  [0/2] Re-checking globbed directories...
+  [1/24] Performing build step for 'vulkan-shaders-gen'
+  ninja: no work to do.
+  [2/24] Linking CXX shared library D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\build\intermediates\cxx\Debug\3k5x2845\obj\arm64-v8a\libmoonshine-jni.so
+  [3/24] Performing install step for 'vulkan-shaders-gen'
+  -- Up-to-date: D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/Debug/./vulkan-shaders-gen.exe
+  [4/24] Completed 'vulkan-shaders-gen'
+  [5/24] Generate vulkan shaders for mul_mmq_cm1.comp
+  FAILED: whisper-build/ggml/src/ggml-vulkan/mul_mmq_cm1.comp.cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mmq_cm1.comp.cpp 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan && D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a\Debug\vulkan-shaders-gen.exe --glslc C:/Users/User/AppData/Local/Android/Sdk/ndk/27.0.12077973/shader-tools/windows-x86_64/glslc --source D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/mul_mmq_cm1.comp --output-dir D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders.spv --target-hpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/ggml-vulkan-shaders.hpp --target-cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mmq_cm1.comp.cpp && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E cmake_transform_depfile Ninja gccdepfile D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/third_party/whisper.cpp/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mmq_cm1.comp.cpp.d D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/CMakeFiles/d/511a35e04fe37e148294efd43c3e72c93494b8476ff6f0f140ca9833abe21554.d"
+  [6/24] Generate vulkan shaders for flash_attn_cm2.comp
+  FAILED: whisper-build/ggml/src/ggml-vulkan/flash_attn_cm2.comp.cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_cm2.comp.cpp 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan && D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a\Debug\vulkan-shaders-gen.exe --glslc C:/Users/User/AppData/Local/Android/Sdk/ndk/27.0.12077973/shader-tools/windows-x86_64/glslc --source D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/flash_attn_cm2.comp --output-dir D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders.spv --target-hpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/ggml-vulkan-shaders.hpp --target-cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_cm2.comp.cpp && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E cmake_transform_depfile Ninja gccdepfile D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/third_party/whisper.cpp/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_cm2.comp.cpp.d D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/CMakeFiles/d/71bbb1efd2b551aff2cf51d4b798fa924f9fce1c5099a9f2da846e6a9f8227dc.d"
+  [7/24] Generate vulkan shaders for flash_attn_decode_phase_1.comp
+  FAILED: whisper-build/ggml/src/ggml-vulkan/flash_attn_decode_phase_1.comp.cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_decode_phase_1.comp.cpp 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan && D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a\Debug\vulkan-shaders-gen.exe --glslc C:/Users/User/AppData/Local/Android/Sdk/ndk/27.0.12077973/shader-tools/windows-x86_64/glslc --source D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/flash_attn_decode_phase_1.comp --output-dir D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders.spv --target-hpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/ggml-vulkan-shaders.hpp --target-cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_decode_phase_1.comp.cpp && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E cmake_transform_depfile Ninja gccdepfile D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/third_party/whisper.cpp/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_decode_phase_1.comp.cpp.d D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/CMakeFiles/d/953869e1591b2bd6100628ee79d7935f97efb6bdc77ad8cecb453432148abd24.d"
+  [8/24] Generate vulkan shaders for flash_attn_decode_phase_2.comp
+  FAILED: whisper-build/ggml/src/ggml-vulkan/flash_attn_decode_phase_2.comp.cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_decode_phase_2.comp.cpp 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan && D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a\Debug\vulkan-shaders-gen.exe --glslc C:/Users/User/AppData/Local/Android/Sdk/ndk/27.0.12077973/shader-tools/windows-x86_64/glslc --source D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/flash_attn_decode_phase_2.comp --output-dir D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders.spv --target-hpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/ggml-vulkan-shaders.hpp --target-cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_decode_phase_2.comp.cpp && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E cmake_transform_depfile Ninja gccdepfile D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/third_party/whisper.cpp/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_decode_phase_2.comp.cpp.d D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/CMakeFiles/d/3f431ea2b89e2e84c0bb9f447ba66457e1f62d5552e20707bdc0bf02e56725a0.d"
+  [9/24] Generate vulkan shaders for flash_attn_cm1.comp
+  FAILED: whisper-build/ggml/src/ggml-vulkan/flash_attn_cm1.comp.cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_cm1.comp.cpp 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan && D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a\Debug\vulkan-shaders-gen.exe --glslc C:/Users/User/AppData/Local/Android/Sdk/ndk/27.0.12077973/shader-tools/windows-x86_64/glslc --source D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/flash_attn_cm1.comp --output-dir D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders.spv --target-hpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/ggml-vulkan-shaders.hpp --target-cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_cm1.comp.cpp && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E cmake_transform_depfile Ninja gccdepfile D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/third_party/whisper.cpp/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/flash_attn_cm1.comp.cpp.d D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/CMakeFiles/d/9ad992a87db17a4abc1c6fac24502514569099ae215e0fff24daab59e79fb2a8.d"
+  [10/24] Generate vulkan shaders for mul_mm_cm2.comp
+  FAILED: whisper-build/ggml/src/ggml-vulkan/mul_mm_cm2.comp.cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mm_cm2.comp.cpp 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan && D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a\Debug\vulkan-shaders-gen.exe --glslc C:/Users/User/AppData/Local/Android/Sdk/ndk/27.0.12077973/shader-tools/windows-x86_64/glslc --source D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/mul_mm_cm2.comp --output-dir D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders.spv --target-hpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/ggml-vulkan-shaders.hpp --target-cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mm_cm2.comp.cpp && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E cmake_transform_depfile Ninja gccdepfile D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/third_party/whisper.cpp/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mm_cm2.comp.cpp.d D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/CMakeFiles/d/2204becbc1b8a67f21e0f36397331c315aff9f6b137997c35f9491949c8c5d85.d"
+  [11/24] Generate vulkan shaders for mul_mmq.comp
+  FAILED: whisper-build/ggml/src/ggml-vulkan/mul_mmq.comp.cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mmq.comp.cpp 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan && D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a\Debug\vulkan-shaders-gen.exe --glslc C:/Users/User/AppData/Local/Android/Sdk/ndk/27.0.12077973/shader-tools/windows-x86_64/glslc --source D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/mul_mmq.comp --output-dir D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders.spv --target-hpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/ggml-vulkan-shaders.hpp --target-cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mmq.comp.cpp && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E cmake_transform_depfile Ninja gccdepfile D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/third_party/whisper.cpp/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mmq.comp.cpp.d D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/CMakeFiles/d/f3a152a26776df641a91ace1e8a3ae0570fab7823c8ddf2fb47091bde7e85944.d"
+  [12/24] Generate vulkan shaders for mul_mat_vecq.comp
+  FAILED: whisper-build/ggml/src/ggml-vulkan/mul_mat_vecq.comp.cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mat_vecq.comp.cpp 
+  cmd.exe /C "cd /D D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a\whisper-build\ggml\src\ggml-vulkan && D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app\.cxx\Debug\3k5x2845\arm64-v8a\Debug\vulkan-shaders-gen.exe --glslc C:/Users/User/AppData/Local/Android/Sdk/ndk/27.0.12077973/shader-tools/windows-x86_64/glslc --source D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/third_party/whisper.cpp/ggml/src/ggml-vulkan/vulkan-shaders/mul_mat_vecq.comp --output-dir D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/vulkan-shaders.spv --target-hpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/ggml-vulkan-shaders.hpp --target-cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mat_vecq.comp.cpp && C:\Users\User\AppData\Local\Android\Sdk\cmake\3.22.1\bin\cmake.exe -E cmake_transform_depfile Ninja gccdepfile D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/cpp D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/third_party/whisper.cpp/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/whisper-build/ggml/src/ggml-vulkan/mul_mat_vecq.comp.cpp.d D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/.cxx/Debug/3k5x2845/arm64-v8a/CMakeFiles/d/2d1516fa0977423bf75620cbea6cc12bae77de90507c4f3a34695ebb531c6318.d"
+  ninja: build stopped: subcommand failed.
+  
+  C++ build system [build] failed while executing:
+      @echo off
+      "C:\\Users\\User\\AppData\\Local\\Android\\Sdk\\cmake\\3.22.1\\bin\\ninja.exe" ^
+        -C ^
+        "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\.cxx\\Debug\\3k5x2845\\arm64-v8a" ^
+        moonshine-jni ^
+        vaultwhisper
+    from D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation\app
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.13/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 2m 15s
+50 actionable tasks: 23 executed, 27 up-to-date

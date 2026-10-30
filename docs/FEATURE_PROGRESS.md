@@ -84,6 +84,15 @@ restoration. See [checkpoint15](evidence/compact-native/f03-statistics-integrati
 The real-user study remains an external gate.
 
 Parallel budget checkpoint from incoming main:
+29 October 2026: all six F16 recurring-bills, loans and mortgages tickets are
+verified in their declared API36 debug emulator scopes. Final evidence covers
+239 JVM cases, 77 selected native regressions, an actual reboot, eight financial
+OS modes, eight actual TalkBack modes and four Maestro flows. Exact wallet and
+captured OS restoration pass; final lint has zero errors, 28 warnings and two
+hints. Historical binary scopes and failed attempts remain explicit. The register
+returns UX-01 to the incoming main selection and preserves the other feature
+objects, including the FX-02 evidence union. Physical, audible speech, signing and
+independent release gates remain open. See [F16 acceptance](F16_RECURRING.md).
 
 29 October2026: all four F17 budgets and historical rollover tickets and11 steps
 are verified in their declared API36 debug emulator scope. Current normal/200% UI,
@@ -273,3 +282,21 @@ UX-F17 root integration17 closes the additional merge step on BUILD12: reviewed 
 
 
 WEALTH-01 Task1 has bounded BUILD12 native More baseline acceptance on 30 October 2026: two strict read-only wallet cases, one OS-routed Records-to-More tap and three original frames pass independent review. Thirteen labels are observed; Settings remains below the initial viewport. All 305 local/installed bindings, original raw wallet rows and timestamps, captured OS, positive main DB/file set and seven naturally completed owned clients verify. The failed05 launcher-header attempt and all rejected producer controls remain retained. This accepts the baseline only; manual valuation domain/restore/editors/range handling, WEALTH-02, PLAN-01, UX-F19 changed-surface verification and final release remain unfinished. See [baseline acceptance06](evidence/compact-native/f19-baseline-acceptance06.json).
+
+
+Main8ae2acf integration, 30 October 2026: both parallel historical progress records are retained. F16 acceptance keeps its original binary scope; the root BUILD12 More baseline keeps its separate scope. Shared runner reconciliation and fresh merged-source build verification remain pending. See [merge record](evidence/compact-native/f19-main08-doc-merge01.json).
+
+
+30 October 2026, recurring-bills source integration: BUILD14 assembles both debug
+ABIs and the native-test APK with zero lint errors,41 warnings and2 hints. The
+13 additional warnings are dependency availability notices; the2 incoming editor
+autoboxing hints remain recorded. All315 pinned files match. Fresh BUILD13 JVM
+results cover178 core and73 app cases, with the app suite rerun successfully
+in same-source BUILD14. SPEC02 and QUALITY02 approve the recurring reader
+cleanup correction;17872 incoming raw-evidence Git objects remain exact.
+This is source/build integration evidence, with no new emulator run or wealth
+implementation acceptance. WEALTH-01 remains selected for core TDD; prior
+BUILD12 More baseline and other native acceptances retain their own scopes.
+See [build validation14](evidence/compact-native/f19-main08-build-validation14.json),
+[lint delta14](evidence/compact-native/f19-main08-lint-delta14.json) and the
+[reader adoption02](evidence/compact-native/f19-main08-reader-adoption02/adoption.json).

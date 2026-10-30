@@ -87,6 +87,28 @@ CSV/PDF, the real-user study and independent release gates remain open. See
 
 
 Parallel budget checkpoint from incoming main:
+29 October2026 F16 completion: all six tickets are verified in their declared
+API36 debug emulator scopes. Merged10 source `aa4a9c9b` implements the reviewed
+restored-payment identity and reversal-ownership guards.239 fresh JVM cases and77
+selected Android executions/70 distinct methods pass, including all18 allocation
+cases and an actual reboot.17 supporting cold guards preserve the exact wallet
+and raw Room state. Original OS/permission flags restore; both unsigned consumer
+APKs remain below150MB with16KB alignment and nine pinned models. Lint has0errors,
+28warnings and2hints. All eight financial OS modes now pass on those app/test
+binaries: English/Arabic, both themes, normal/200% text, 72 native phases,
+actual payment/correction, cold readback and exact wallet/OS recovery. Independent
+review rehashes 5,141 originals, and 112 PNGs have direct visual review. The failed
+initial Arabic-light attempt is retained separately; the reviewed host arrival
+guard passes the fresh complete journey. Both landscape/IME and both same-fixture
+before/current comparisons pass with exact wallet/OS recovery. Four read-only
+Maestro modes are independently qualified, including 16 native fixture/restore
+cases and 12 reviewed originals. Eight actual TalkBack modes pass with 1,284
+hardware shortcuts and 64 Switch role/state proofs, retaining the normal and
+enlarged test-binary scopes separately. Final AndroidTest lint analysis passes
+with zero errors, 28 warnings and two hints. The bounded runtime audit finds no
+target-app crash or ANR, with historical system failures retained. This closes no independent
+physical, signed-release or speech gate. See [current evidence](F16_RECURRING.md)
+and [final acceptance](evidence/f16-recurring/ux-f16-final-acceptance01.json).
 
 F17 budgets and historical rollover completes all four tickets in its declared
 API36 x86_64 debug emulator scope. Normal/enlarged UI,140% and compact200%,
@@ -136,6 +158,60 @@ retained separately. No new release acceptance follows. See
 [Rates design scope](UX_F15_RATES_DESIGN.md).
 
 UX-04 acceptance13 completes the period/filter/privacy ticket on merged debug product11/test13, within API36 x86_64 emulator scope.165core/61app JVM and lint0errors15warnings pass.73 selected native methods qualify exact views, retained filters/reversals, safe long-text viewport, masking/Recents, localized-note search, actual font1 TalkBack and direct due notifications. Original failures and intrinsic-only test11 frames remain retained. Complete raw wallet and accessibility/font/UID/notification-permission restoration pass. The selected ticket returns to UX-01 shared audit; real-user study,200% reader, actual service/scheduler, phone, signed/minified/ARM and final delivery gates remain separate. See [UX-04 acceptance](evidence/compact-native/ux04-acceptance13.json).
+F16 UI implementation, 29 October 2026: candidate07 implements the bills,
+schedule-edit and actual-payment refinements. Source review and 70 fresh app
+JVM tests pass. Thirteen normal-text component methods have scoped passing
+results across retained test versions on the same app APK; this does not qualify
+the final whole class or enlarged matrix. Exact empty-wallet guards pass.
+Parallel F15/F03 integration, full viewport and actual OS/reader journeys remain
+pending. See [presentation scope](evidence/f16-recurring/ux-f16-presentation-acceptance.json).
+
+F16 prerequisite FX-02, 28 October 2026: 164 fresh core tests and two current
+API36/x86_64/debug native cases pass. Actual transfers and fees remain separate
+from reference quotes through mortgage allocation, reversal, correction and
+encrypted database reopen. No production change; private cleanup and exact
+wallet preservation pass. Whole FX UI/live-provider, UX-F16 and independent
+release gates remain open. See [acceptance](evidence/f16-recurring/fx02-acceptance.json).
+
+F16 REC-05, 28 October 2026: explicit default-off consent and funded due
+preparation are implemented without ledger/payment initiation. Current native
+qualification passes 67 executions across 60 distinct methods, including
+preparation, accounting, matching, funding, actual worker and four-mode minimal
+UI checks. Exact wallet, private cleanup and restored host settings pass. Failed
+product tests and harness diagnostics remain retained. Actual save/edit/opt-out,
+full UX/accessibility, FX-02 integration and independent release gates remain
+open. See [acceptance](evidence/f16-recurring/rec05-acceptance.json).
+
+F16 REC-04, 28 October 2026: eleven focused encrypted native cases and twenty-four
+existing regressions pass on development25/API36/x86_64/debug. Principal,
+interest/fees, partial and overdue history, all three native currencies, immutable
+bank evidence and allocation-specific correction are verified. New identity and
+economic ownership guards refuse ambiguous history atomically. Exact actual
+wallet and private cleanup guards pass. REC-05, full payment UX and independent
+release gates remain open. See [acceptance](evidence/f16-recurring/rec04-acceptance.json).
+
+F16 REC-03, 28 October 2026: twenty current development25 debug native cases
+pass on the dedicated API36 x86_64 emulator. Same-account due ordering, committed
+balance/payment rechecks, denied/granted delivery, collision-safe notification
+identities and legacy migration are implemented and tested. Seven actual-wallet
+fixtures restore exactly; four normal-text EN/AR theme renders cover only the
+shared funding caption. REC-04–05, complete UX and independent release gates
+remain open. See [acceptance](evidence/f16-recurring/rec03-acceptance.json).
+
+F16 REC-02,28 October2026: current encrypted scheduling7/7 and actual reboot
+prepare/verify1/1 each pass on their pinned development25 debug APKs. Future-only
+edits preserve audited history and original slot IDs; a same-day backward-time
+regression is fixed after a retained failure. Implemented/tested service scope
+is separate from pending UI edit controls, REC-03–05, UX-F16 and final release.
+See [current receipt](evidence/f16-recurring/rec02-acceptance-02.json).
+
+28 October 2026, F16: REC-01 is implemented and verified only for development25
+debug recurrence scope:164 fresh core tests and2 API36 x86_64 encrypted-storage
+cases pass. Selected weekdays/count persist; month-end/nth anchors, DST gap and
+overlap, and pause/resume are covered. REC-02–05 and UX-F16 remain open. Long-path
+build failure and native/core red results are retained. This does not qualify a
+signed release, physical device, or unrelated feature. See
+[scope and evidence](F16_RECURRING.md).
 
 F15 completes all seven multi-currency/automatic-FX tickets in their recorded
 scopes. Final debug25/API36 x86_64 acceptance passes 226 JVM, 74 selected native,
@@ -502,3 +578,21 @@ UX-F17 root integration17 closes the additional merge step on BUILD12: reviewed 
 
 
 WEALTH-01 Task1 has bounded BUILD12 native More baseline acceptance on 30 October 2026: two strict read-only wallet cases, one OS-routed Records-to-More tap and three original frames pass independent review. Thirteen labels are observed; Settings remains below the initial viewport. All 305 local/installed bindings, original raw wallet rows and timestamps, captured OS, positive main DB/file set and seven naturally completed owned clients verify. The failed05 launcher-header attempt and all rejected producer controls remain retained. This accepts the baseline only; manual valuation domain/restore/editors/range handling, WEALTH-02, PLAN-01, UX-F19 changed-surface verification and final release remain unfinished. See [baseline acceptance06](evidence/compact-native/f19-baseline-acceptance06.json).
+
+
+Main8ae2acf integration, 30 October 2026: both parallel historical progress records are retained. F16 acceptance keeps its original binary scope; the root BUILD12 More baseline keeps its separate scope. Shared runner reconciliation and fresh merged-source build verification remain pending. See [merge record](evidence/compact-native/f19-main08-doc-merge01.json).
+
+
+30 October 2026, recurring-bills source integration: BUILD14 assembles both debug
+ABIs and the native-test APK with zero lint errors,41 warnings and2 hints. The
+13 additional warnings are dependency availability notices; the2 incoming editor
+autoboxing hints remain recorded. All315 pinned files match. Fresh BUILD13 JVM
+results cover178 core and73 app cases, with the app suite rerun successfully
+in same-source BUILD14. SPEC02 and QUALITY02 approve the recurring reader
+cleanup correction;17872 incoming raw-evidence Git objects remain exact.
+This is source/build integration evidence, with no new emulator run or wealth
+implementation acceptance. WEALTH-01 remains selected for core TDD; prior
+BUILD12 More baseline and other native acceptances retain their own scopes.
+See [build validation14](evidence/compact-native/f19-main08-build-validation14.json),
+[lint delta14](evidence/compact-native/f19-main08-lint-delta14.json) and the
+[reader adoption02](evidence/compact-native/f19-main08-reader-adoption02/adoption.json).

@@ -1,0 +1,1435 @@
+Compiled from "Dadb.kt"
+public final class dadb.Dadb$DefaultImpls {
+  public static dadb.AdbShellResponse shell(dadb.Dadb, java.lang.String) throws java.io.IOException;
+    Code:
+       0: aload_1
+       1: ldc           #13                 // String command
+       3: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_0
+       7: aload_1
+       8: invokeinterface #25,  2           // InterfaceMethod dadb/Dadb.openShell:(Ljava/lang/String;)Ldadb/AdbShellStream;
+      13: checkcast     #27                 // class java/lang/AutoCloseable
+      16: astore_2
+      17: aconst_null
+      18: astore_3
+      19: nop
+      20: aload_2
+      21: checkcast     #29                 // class dadb/AdbShellStream
+      24: astore        4
+      26: iconst_0
+      27: istore        5
+      29: aload         4
+      31: invokevirtual #33                 // Method dadb/AdbShellStream.readAll:()Ldadb/AdbShellResponse;
+      34: astore        6
+      36: aload_2
+      37: aload_3
+      38: invokestatic  #39                 // Method kotlin/jdk7/AutoCloseableKt.closeFinally:(Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+      41: aload         6
+      43: areturn
+      44: astore        4
+      46: aload         4
+      48: astore_3
+      49: aload         4
+      51: athrow
+      52: astore        4
+      54: aload_2
+      55: aload_3
+      56: invokestatic  #39                 // Method kotlin/jdk7/AutoCloseableKt.closeFinally:(Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+      59: aload         4
+      61: athrow
+    Exception table:
+       from    to  target type
+          19    36    44   Class java/lang/Throwable
+          19    36    52   any
+          44    52    52   any
+          52    54    52   any
+
+  public static dadb.AdbShellStream openShell(dadb.Dadb, java.lang.String) throws java.io.IOException;
+    Code:
+       0: aload_1
+       1: ldc           #13                 // String command
+       3: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_0
+       7: aload_1
+       8: invokedynamic #61,  0             // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      13: invokeinterface #65,  2           // InterfaceMethod dadb/Dadb.open:(Ljava/lang/String;)Ldadb/AdbStream;
+      18: astore_2
+      19: new           #29                 // class dadb/AdbShellStream
+      22: dup
+      23: aload_2
+      24: invokespecial #69                 // Method dadb/AdbShellStream."<init>":(Ldadb/AdbStream;)V
+      27: areturn
+
+  public static dadb.AdbShellStream openShell$default(dadb.Dadb, java.lang.String, int, java.lang.Object) throws java.io.IOException;
+    Code:
+       0: aload_3
+       1: ifnull        14
+       4: new           #74                 // class java/lang/UnsupportedOperationException
+       7: dup
+       8: ldc           #76                 // String Super calls with default arguments not supported in this target, function: openShell
+      10: invokespecial #79                 // Method java/lang/UnsupportedOperationException."<init>":(Ljava/lang/String;)V
+      13: athrow
+      14: iload_2
+      15: iconst_1
+      16: iand
+      17: ifeq          23
+      20: ldc           #81                 // String
+      22: astore_1
+      23: aload_0
+      24: aload_1
+      25: invokeinterface #25,  2           // InterfaceMethod dadb/Dadb.openShell:(Ljava/lang/String;)Ldadb/AdbShellStream;
+      30: areturn
+
+  public static void push(dadb.Dadb, java.io.File, java.lang.String, int, long) throws java.io.IOException;
+    Code:
+       0: aload_1
+       1: ldc           #85                 // String src
+       3: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_2
+       7: ldc           #87                 // String remotePath
+       9: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_0
+      13: aload_1
+      14: invokestatic  #93                 // Method okio/Okio.source:(Ljava/io/File;)Lokio/Source;
+      17: aload_2
+      18: iload_3
+      19: lload         4
+      21: invokeinterface #96,  6           // InterfaceMethod dadb/Dadb.push:(Lokio/Source;Ljava/lang/String;IJ)V
+      26: return
+
+  public static void push$default(dadb.Dadb, java.io.File, java.lang.String, int, long, int, java.lang.Object) throws java.io.IOException;
+    Code:
+       0: aload         7
+       2: ifnull        15
+       5: new           #74                 // class java/lang/UnsupportedOperationException
+       8: dup
+       9: ldc           #104                // String Super calls with default arguments not supported in this target, function: push
+      11: invokespecial #79                 // Method java/lang/UnsupportedOperationException."<init>":(Ljava/lang/String;)V
+      14: athrow
+      15: iload         6
+      17: iconst_4
+      18: iand
+      19: ifeq          30
+      22: getstatic     #108                // Field dadb/Dadb.Companion:Ldadb/Dadb$Companion;
+      25: aload_1
+      26: invokestatic  #114                // Method dadb/Dadb$Companion.access$readMode:(Ldadb/Dadb$Companion;Ljava/io/File;)I
+      29: istore_3
+      30: iload         6
+      32: bipush        8
+      34: iand
+      35: ifeq          44
+      38: aload_1
+      39: invokevirtual #120                // Method java/io/File.lastModified:()J
+      42: lstore        4
+      44: aload_0
+      45: aload_1
+      46: aload_2
+      47: iload_3
+      48: lload         4
+      50: invokeinterface #123,  6          // InterfaceMethod dadb/Dadb.push:(Ljava/io/File;Ljava/lang/String;IJ)V
+      55: return
+
+  public static void push(dadb.Dadb, okio.Source, java.lang.String, int, long) throws java.io.IOException;
+    Code:
+       0: aload_1
+       1: ldc           #125                // String source
+       3: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_2
+       7: ldc           #87                 // String remotePath
+       9: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_0
+      13: invokeinterface #129,  1          // InterfaceMethod dadb/Dadb.openSync:()Ldadb/AdbSyncStream;
+      18: checkcast     #27                 // class java/lang/AutoCloseable
+      21: astore        6
+      23: aconst_null
+      24: astore        7
+      26: nop
+      27: aload         6
+      29: checkcast     #131                // class dadb/AdbSyncStream
+      32: astore        8
+      34: iconst_0
+      35: istore        9
+      37: aload         8
+      39: aload_1
+      40: aload_2
+      41: iload_3
+      42: lload         4
+      44: invokevirtual #134                // Method dadb/AdbSyncStream.send:(Lokio/Source;Ljava/lang/String;IJ)V
+      47: nop
+      48: getstatic     #140                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+      51: astore        8
+      53: aload         6
+      55: aload         7
+      57: invokestatic  #39                 // Method kotlin/jdk7/AutoCloseableKt.closeFinally:(Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+      60: goto          84
+      63: astore        8
+      65: aload         8
+      67: astore        7
+      69: aload         8
+      71: athrow
+      72: astore        8
+      74: aload         6
+      76: aload         7
+      78: invokestatic  #39                 // Method kotlin/jdk7/AutoCloseableKt.closeFinally:(Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+      81: aload         8
+      83: athrow
+      84: return
+    Exception table:
+       from    to  target type
+          26    53    63   Class java/lang/Throwable
+          26    53    72   any
+          63    72    72   any
+          72    74    72   any
+
+  public static void pull(dadb.Dadb, java.io.File, java.lang.String) throws java.io.IOException;
+    Code:
+       0: aload_1
+       1: ldc           #149                // String dst
+       3: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_2
+       7: ldc           #87                 // String remotePath
+       9: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_0
+      13: aload_1
+      14: iconst_0
+      15: invokestatic  #153                // Method okio/Okio.sink:(Ljava/io/File;Z)Lokio/Sink;
+      18: aload_2
+      19: invokeinterface #156,  3          // InterfaceMethod dadb/Dadb.pull:(Lokio/Sink;Ljava/lang/String;)V
+      24: return
+
+  public static void pull(dadb.Dadb, okio.Sink, java.lang.String) throws java.io.IOException;
+    Code:
+       0: aload_1
+       1: ldc           #158                // String sink
+       3: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_2
+       7: ldc           #87                 // String remotePath
+       9: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_0
+      13: invokeinterface #129,  1          // InterfaceMethod dadb/Dadb.openSync:()Ldadb/AdbSyncStream;
+      18: checkcast     #27                 // class java/lang/AutoCloseable
+      21: astore_3
+      22: aconst_null
+      23: astore        4
+      25: nop
+      26: aload_3
+      27: checkcast     #131                // class dadb/AdbSyncStream
+      30: astore        5
+      32: iconst_0
+      33: istore        6
+      35: aload         5
+      37: aload_1
+      38: aload_2
+      39: invokevirtual #161                // Method dadb/AdbSyncStream.recv:(Lokio/Sink;Ljava/lang/String;)V
+      42: nop
+      43: getstatic     #140                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+      46: astore        5
+      48: aload_3
+      49: aload         4
+      51: invokestatic  #39                 // Method kotlin/jdk7/AutoCloseableKt.closeFinally:(Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+      54: goto          77
+      57: astore        5
+      59: aload         5
+      61: astore        4
+      63: aload         5
+      65: athrow
+      66: astore        5
+      68: aload_3
+      69: aload         4
+      71: invokestatic  #39                 // Method kotlin/jdk7/AutoCloseableKt.closeFinally:(Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+      74: aload         5
+      76: athrow
+      77: return
+    Exception table:
+       from    to  target type
+          25    48    57   Class java/lang/Throwable
+          25    48    66   any
+          57    66    66   any
+          66    68    66   any
+
+  public static dadb.AdbSyncStream openSync(dadb.Dadb) throws java.io.IOException;
+    Code:
+       0: aload_0
+       1: ldc           #168                // String sync:
+       3: invokeinterface #65,  2           // InterfaceMethod dadb/Dadb.open:(Ljava/lang/String;)Ldadb/AdbStream;
+       8: astore_1
+       9: new           #131                // class dadb/AdbSyncStream
+      12: dup
+      13: aload_1
+      14: invokespecial #169                // Method dadb/AdbSyncStream."<init>":(Ldadb/AdbStream;)V
+      17: areturn
+
+  public static void install(dadb.Dadb, java.io.File, java.lang.String...) throws java.io.IOException;
+    Code:
+       0: aload_1
+       1: ldc           #173                // String file
+       3: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_2
+       7: ldc           #175                // String options
+       9: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      12: aload_0
+      13: ldc           #177                // String cmd
+      15: invokeinterface #181,  2          // InterfaceMethod dadb/Dadb.supportsFeature:(Ljava/lang/String;)Z
+      20: ifeq          49
+      23: aload_0
+      24: aload_1
+      25: invokestatic  #93                 // Method okio/Okio.source:(Ljava/io/File;)Lokio/Source;
+      28: aload_1
+      29: invokevirtual #184                // Method java/io/File.length:()J
+      32: aload_2
+      33: aload_2
+      34: arraylength
+      35: invokestatic  #190                // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      38: checkcast     #192                // class "[Ljava/lang/String;"
+      41: invokeinterface #195,  5          // InterfaceMethod dadb/Dadb.install:(Lokio/Source;J[Ljava/lang/String;)V
+      46: goto          63
+      49: aload_0
+      50: aload_1
+      51: aload_2
+      52: aload_2
+      53: arraylength
+      54: invokestatic  #190                // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+      57: checkcast     #192                // class "[Ljava/lang/String;"
+      60: invokestatic  #198                // Method pmInstall:(Ldadb/Dadb;Ljava/io/File;[Ljava/lang/String;)V
+      63: return
+
+  public static void install(dadb.Dadb, okio.Source, long, java.lang.String...) throws java.io.IOException;
+    Code:
+       0: aload_1
+       1: ldc           #125                // String source
+       3: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload         4
+       8: ldc           #175                // String options
+      10: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      13: aload_0
+      14: ldc           #177                // String cmd
+      16: invokeinterface #181,  2          // InterfaceMethod dadb/Dadb.supportsFeature:(Ljava/lang/String;)Z
+      21: ifeq          221
+      24: aload_0
+      25: new           #201                // class kotlin/jvm/internal/SpreadBuilder
+      28: dup
+      29: iconst_5
+      30: invokespecial #204                // Method kotlin/jvm/internal/SpreadBuilder."<init>":(I)V
+      33: astore        5
+      35: aload         5
+      37: ldc           #206                // String package
+      39: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+      42: aload         5
+      44: ldc           #211                // String install
+      46: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+      49: aload         5
+      51: ldc           #213                // String -S
+      53: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+      56: aload         5
+      58: lload_2
+      59: invokestatic  #217                // Method java/lang/String.valueOf:(J)Ljava/lang/String;
+      62: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+      65: aload         5
+      67: aload         4
+      69: invokevirtual #220                // Method kotlin/jvm/internal/SpreadBuilder.addSpread:(Ljava/lang/Object;)V
+      72: aload         5
+      74: aload         5
+      76: invokevirtual #224                // Method kotlin/jvm/internal/SpreadBuilder.size:()I
+      79: anewarray     #48                 // class java/lang/String
+      82: invokevirtual #228                // Method kotlin/jvm/internal/SpreadBuilder.toArray:([Ljava/lang/Object;)[Ljava/lang/Object;
+      85: checkcast     #192                // class "[Ljava/lang/String;"
+      88: invokeinterface #232,  2          // InterfaceMethod dadb/Dadb.execCmd:([Ljava/lang/String;)Ldadb/AdbStream;
+      93: checkcast     #27                 // class java/lang/AutoCloseable
+      96: astore        5
+      98: aconst_null
+      99: astore        6
+     101: nop
+     102: aload         5
+     104: checkcast     #234                // class dadb/AdbStream
+     107: astore        7
+     109: iconst_0
+     110: istore        8
+     112: aload         7
+     114: invokeinterface #238,  1          // InterfaceMethod dadb/AdbStream.getSink:()Lokio/BufferedSink;
+     119: aload_1
+     120: invokeinterface #244,  2          // InterfaceMethod okio/BufferedSink.writeAll:(Lokio/Source;)J
+     125: pop2
+     126: aload         7
+     128: invokeinterface #238,  1          // InterfaceMethod dadb/AdbStream.getSink:()Lokio/BufferedSink;
+     133: invokeinterface #248,  1          // InterfaceMethod okio/BufferedSink.flush:()V
+     138: aload         7
+     140: invokeinterface #252,  1          // InterfaceMethod dadb/AdbStream.getSource:()Lokio/BufferedSource;
+     145: getstatic     #258                // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+     148: invokeinterface #264,  2          // InterfaceMethod okio/BufferedSource.readString:(Ljava/nio/charset/Charset;)Ljava/lang/String;
+     153: astore        9
+     155: aload         9
+     157: ldc_w         #266                // String Success
+     160: iconst_0
+     161: iconst_2
+     162: aconst_null
+     163: invokestatic  #272                // Method kotlin/text/StringsKt.startsWith$default:(Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z
+     166: ifne          184
+     169: new           #8                  // class java/io/IOException
+     172: dup
+     173: aload         9
+     175: invokedynamic #275,  0            // InvokeDynamic #1:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     180: invokespecial #276                // Method java/io/IOException."<init>":(Ljava/lang/String;)V
+     183: athrow
+     184: nop
+     185: getstatic     #140                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+     188: astore        7
+     190: aload         5
+     192: aload         6
+     194: invokestatic  #39                 // Method kotlin/jdk7/AutoCloseableKt.closeFinally:(Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+     197: goto          315
+     200: astore        7
+     202: aload         7
+     204: astore        6
+     206: aload         7
+     208: athrow
+     209: astore        7
+     211: aload         5
+     213: aload         6
+     215: invokestatic  #39                 // Method kotlin/jdk7/AutoCloseableKt.closeFinally:(Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+     218: aload         7
+     220: athrow
+     221: iconst_0
+     222: anewarray     #278                // class java/nio/file/attribute/FileAttribute
+     225: astore        8
+     227: aconst_null
+     228: astore        6
+     230: aload         6
+     232: aconst_null
+     233: aload         8
+     235: aload         8
+     237: arraylength
+     238: invokestatic  #190                // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+     241: checkcast     #280                // class "[Ljava/nio/file/attribute/FileAttribute;"
+     244: invokestatic  #286                // Method java/nio/file/Files.createTempFile:(Ljava/lang/String;Ljava/lang/String;[Ljava/nio/file/attribute/FileAttribute;)Ljava/nio/file/Path;
+     247: dup
+     248: ldc_w         #288                // String createTempFile(...)
+     251: invokestatic  #291                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+     254: astore        5
+     256: aload         5
+     258: iconst_0
+     259: anewarray     #293                // class java/nio/file/OpenOption
+     262: invokestatic  #296                // Method okio/Okio.sink:(Ljava/nio/file/Path;[Ljava/nio/file/OpenOption;)Lokio/Sink;
+     265: invokestatic  #300                // Method okio/Okio.buffer:(Lokio/Sink;)Lokio/BufferedSink;
+     268: astore        6
+     270: aload         6
+     272: aload_1
+     273: invokeinterface #244,  2          // InterfaceMethod okio/BufferedSink.writeAll:(Lokio/Source;)J
+     278: pop2
+     279: aload         6
+     281: invokeinterface #248,  1          // InterfaceMethod okio/BufferedSink.flush:()V
+     286: aload_0
+     287: aload         5
+     289: invokeinterface #306,  1          // InterfaceMethod java/nio/file/Path.toFile:()Ljava/io/File;
+     294: dup
+     295: ldc_w         #308                // String toFile(...)
+     298: invokestatic  #291                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+     301: aload         4
+     303: aload         4
+     305: arraylength
+     306: invokestatic  #190                // Method java/util/Arrays.copyOf:([Ljava/lang/Object;I)[Ljava/lang/Object;
+     309: checkcast     #192                // class "[Ljava/lang/String;"
+     312: invokestatic  #198                // Method pmInstall:(Ldadb/Dadb;Ljava/io/File;[Ljava/lang/String;)V
+     315: return
+    Exception table:
+       from    to  target type
+         101   190   200   Class java/lang/Throwable
+         101   190   209   any
+         200   209   209   any
+         209   211   209   any
+
+  private static void pmInstall(dadb.Dadb, java.io.File, java.lang.String...);
+    Code:
+       0: aload_1
+       1: invokevirtual #318                // Method java/io/File.getName:()Ljava/lang/String;
+       4: astore_3
+       5: aload_3
+       6: invokedynamic #321,  0            // InvokeDynamic #2:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      11: astore        4
+      13: aload_0
+      14: aload_1
+      15: aload         4
+      17: iconst_0
+      18: lconst_0
+      19: bipush        12
+      21: aconst_null
+      22: invokestatic  #323                // Method push$default:(Ldadb/Dadb;Ljava/io/File;Ljava/lang/String;IJILjava/lang/Object;)V
+      25: aload_0
+      26: aload_2
+      27: ldc_w         #325                // String
+      30: checkcast     #327                // class java/lang/CharSequence
+      33: aconst_null
+      34: aconst_null
+      35: iconst_0
+      36: aconst_null
+      37: aconst_null
+      38: bipush        62
+      40: aconst_null
+      41: invokestatic  #333                // Method kotlin/collections/ArraysKt.joinToString$default:([Ljava/lang/Object;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;ILjava/lang/CharSequence;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/String;
+      44: aload         4
+      46: invokedynamic #338,  0            // InvokeDynamic #3:makeConcatWithConstants:(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+      51: invokeinterface #341,  2          // InterfaceMethod dadb/Dadb.shell:(Ljava/lang/String;)Ldadb/AdbShellResponse;
+      56: pop
+      57: return
+
+  public static void installMultiple(dadb.Dadb, java.util.List<? extends java.io.File>, java.lang.String...) throws java.io.IOException;
+    Code:
+       0: aload_1
+       1: ldc_w         #347                // String apks
+       4: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       7: aload_2
+       8: ldc           #175                // String options
+      10: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+      13: aload_0
+      14: ldc           #177                // String cmd
+      16: invokeinterface #181,  2          // InterfaceMethod dadb/Dadb.supportsFeature:(Ljava/lang/String;)Z
+      21: ifeq          966
+      24: aload_1
+      25: checkcast     #349                // class java/lang/Iterable
+      28: astore        5
+      30: iconst_0
+      31: istore        6
+      33: aload         5
+      35: astore        7
+      37: new           #351                // class java/util/ArrayList
+      40: dup
+      41: aload         5
+      43: bipush        10
+      45: invokestatic  #357                // Method kotlin/collections/CollectionsKt.collectionSizeOrDefault:(Ljava/lang/Iterable;I)I
+      48: invokespecial #358                // Method java/util/ArrayList."<init>":(I)V
+      51: checkcast     #360                // class java/util/Collection
+      54: astore        8
+      56: iconst_0
+      57: istore        9
+      59: aload         7
+      61: invokeinterface #364,  1          // InterfaceMethod java/lang/Iterable.iterator:()Ljava/util/Iterator;
+      66: astore        10
+      68: aload         10
+      70: invokeinterface #370,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+      75: ifeq          121
+      78: aload         10
+      80: invokeinterface #374,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+      85: astore        11
+      87: aload         8
+      89: aload         11
+      91: checkcast     #116                // class java/io/File
+      94: astore        12
+      96: astore        24
+      98: iconst_0
+      99: istore        13
+     101: aload         12
+     103: invokevirtual #184                // Method java/io/File.length:()J
+     106: invokestatic  #379                // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+     109: aload         24
+     111: swap
+     112: invokeinterface #382,  2          // InterfaceMethod java/util/Collection.add:(Ljava/lang/Object;)Z
+     117: pop
+     118: goto          68
+     121: aload         8
+     123: checkcast     #384                // class java/util/List
+     126: nop
+     127: checkcast     #349                // class java/lang/Iterable
+     130: astore        5
+     132: nop
+     133: iconst_0
+     134: istore        6
+     136: aload         5
+     138: invokeinterface #364,  1          // InterfaceMethod java/lang/Iterable.iterator:()Ljava/util/Iterator;
+     143: astore        7
+     145: aload         7
+     147: invokeinterface #370,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+     152: ifne          166
+     155: new           #74                 // class java/lang/UnsupportedOperationException
+     158: dup
+     159: ldc_w         #386                // String Empty collection can\'t be reduced.
+     162: invokespecial #79                 // Method java/lang/UnsupportedOperationException."<init>":(Ljava/lang/String;)V
+     165: athrow
+     166: aload         7
+     168: invokeinterface #374,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     173: astore        8
+     175: aload         7
+     177: invokeinterface #370,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+     182: ifeq          226
+     185: aload         8
+     187: aload         7
+     189: invokeinterface #374,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     194: checkcast     #388                // class java/lang/Number
+     197: invokevirtual #391                // Method java/lang/Number.longValue:()J
+     200: lstore        9
+     202: checkcast     #388                // class java/lang/Number
+     205: invokevirtual #391                // Method java/lang/Number.longValue:()J
+     208: lstore        11
+     210: iconst_0
+     211: istore        13
+     213: lload         11
+     215: lload         9
+     217: ladd
+     218: invokestatic  #379                // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+     221: astore        8
+     223: goto          175
+     226: aload         8
+     228: checkcast     #388                // class java/lang/Number
+     231: invokevirtual #391                // Method java/lang/Number.longValue:()J
+     234: lstore_3
+     235: aload_0
+     236: new           #201                // class kotlin/jvm/internal/SpreadBuilder
+     239: dup
+     240: iconst_5
+     241: invokespecial #204                // Method kotlin/jvm/internal/SpreadBuilder."<init>":(I)V
+     244: astore        5
+     246: aload         5
+     248: ldc           #206                // String package
+     250: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+     253: aload         5
+     255: ldc_w         #393                // String install-create
+     258: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+     261: aload         5
+     263: ldc           #213                // String -S
+     265: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+     268: aload         5
+     270: lload_3
+     271: invokestatic  #217                // Method java/lang/String.valueOf:(J)Ljava/lang/String;
+     274: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+     277: aload         5
+     279: aload_2
+     280: invokevirtual #220                // Method kotlin/jvm/internal/SpreadBuilder.addSpread:(Ljava/lang/Object;)V
+     283: aload         5
+     285: aload         5
+     287: invokevirtual #224                // Method kotlin/jvm/internal/SpreadBuilder.size:()I
+     290: anewarray     #48                 // class java/lang/String
+     293: invokevirtual #228                // Method kotlin/jvm/internal/SpreadBuilder.toArray:([Ljava/lang/Object;)[Ljava/lang/Object;
+     296: checkcast     #192                // class "[Ljava/lang/String;"
+     299: invokeinterface #232,  2          // InterfaceMethod dadb/Dadb.execCmd:([Ljava/lang/String;)Ldadb/AdbStream;
+     304: checkcast     #27                 // class java/lang/AutoCloseable
+     307: astore        5
+     309: aconst_null
+     310: astore        6
+     312: nop
+     313: aload         5
+     315: checkcast     #234                // class dadb/AdbStream
+     318: astore        7
+     320: iconst_0
+     321: istore        8
+     323: aload         7
+     325: invokeinterface #252,  1          // InterfaceMethod dadb/AdbStream.getSource:()Lokio/BufferedSource;
+     330: getstatic     #258                // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+     333: invokeinterface #264,  2          // InterfaceMethod okio/BufferedSource.readString:(Ljava/nio/charset/Charset;)Ljava/lang/String;
+     338: astore        9
+     340: aload         9
+     342: ldc_w         #266                // String Success
+     345: iconst_0
+     346: iconst_2
+     347: aconst_null
+     348: invokestatic  #272                // Method kotlin/text/StringsKt.startsWith$default:(Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z
+     351: ifne          369
+     354: new           #8                  // class java/io/IOException
+     357: dup
+     358: aload         9
+     360: invokedynamic #396,  0            // InvokeDynamic #4:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+     365: invokespecial #276                // Method java/io/IOException."<init>":(Ljava/lang/String;)V
+     368: athrow
+     369: new           #398                // class kotlin/text/Regex
+     372: dup
+     373: ldc_w         #400                // String \\[(\\w+)]
+     376: invokespecial #401                // Method kotlin/text/Regex."<init>":(Ljava/lang/String;)V
+     379: astore        10
+     381: aload         10
+     383: aload         9
+     385: checkcast     #327                // class java/lang/CharSequence
+     388: iconst_0
+     389: iconst_2
+     390: aconst_null
+     391: invokestatic  #405                // Method kotlin/text/Regex.find$default:(Lkotlin/text/Regex;Ljava/lang/CharSequence;IILjava/lang/Object;)Lkotlin/text/MatchResult;
+     394: dup
+     395: ifnull        424
+     398: invokeinterface #411,  1          // InterfaceMethod kotlin/text/MatchResult.getGroups:()Lkotlin/text/MatchGroupCollection;
+     403: dup
+     404: ifnull        424
+     407: iconst_1
+     408: invokeinterface #417,  2          // InterfaceMethod kotlin/text/MatchGroupCollection.get:(I)Lkotlin/text/MatchGroup;
+     413: dup
+     414: ifnull        424
+     417: invokevirtual #422                // Method kotlin/text/MatchGroup.getValue:()Ljava/lang/String;
+     420: dup
+     421: ifnonnull     436
+     424: pop
+     425: new           #8                  // class java/io/IOException
+     428: dup
+     429: ldc_w         #424                // String failed to create session
+     432: invokespecial #276                // Method java/io/IOException."<init>":(Ljava/lang/String;)V
+     435: athrow
+     436: astore        11
+     438: aconst_null
+     439: astore        12
+     441: aload_1
+     442: checkcast     #349                // class java/lang/Iterable
+     445: astore        13
+     447: iconst_0
+     448: istore        14
+     450: aload         13
+     452: invokeinterface #364,  1          // InterfaceMethod java/lang/Iterable.iterator:()Ljava/util/Iterator;
+     457: astore        15
+     459: aload         15
+     461: invokeinterface #370,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+     466: ifeq          731
+     469: aload         15
+     471: invokeinterface #374,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+     476: astore        16
+     478: aload         16
+     480: checkcast     #116                // class java/io/File
+     483: astore        17
+     485: iconst_0
+     486: istore        18
+     488: aload_0
+     489: new           #201                // class kotlin/jvm/internal/SpreadBuilder
+     492: dup
+     493: bipush        8
+     495: invokespecial #204                // Method kotlin/jvm/internal/SpreadBuilder."<init>":(I)V
+     498: astore        19
+     500: aload         19
+     502: ldc           #206                // String package
+     504: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+     507: aload         19
+     509: ldc_w         #426                // String install-write
+     512: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+     515: aload         19
+     517: ldc           #213                // String -S
+     519: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+     522: aload         19
+     524: aload         17
+     526: invokevirtual #184                // Method java/io/File.length:()J
+     529: invokestatic  #217                // Method java/lang/String.valueOf:(J)Ljava/lang/String;
+     532: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+     535: aload         19
+     537: aload         11
+     539: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+     542: aload         19
+     544: aload         17
+     546: invokevirtual #318                // Method java/io/File.getName:()Ljava/lang/String;
+     549: dup
+     550: ldc_w         #428                // String getName(...)
+     553: invokestatic  #291                // Method kotlin/jvm/internal/Intrinsics.checkNotNullExpressionValue:(Ljava/lang/Object;Ljava/lang/String;)V
+     556: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+     559: aload         19
+     561: ldc_w         #430                // String -
+     564: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+     567: aload         19
+     569: aload_2
+     570: invokevirtual #220                // Method kotlin/jvm/internal/SpreadBuilder.addSpread:(Ljava/lang/Object;)V
+     573: aload         19
+     575: aload         19
+     577: invokevirtual #224                // Method kotlin/jvm/internal/SpreadBuilder.size:()I
+     580: anewarray     #48                 // class java/lang/String
+     583: invokevirtual #228                // Method kotlin/jvm/internal/SpreadBuilder.toArray:([Ljava/lang/Object;)[Ljava/lang/Object;
+     586: checkcast     #192                // class "[Ljava/lang/String;"
+     589: invokeinterface #232,  2          // InterfaceMethod dadb/Dadb.execCmd:([Ljava/lang/String;)Ldadb/AdbStream;
+     594: checkcast     #27                 // class java/lang/AutoCloseable
+     597: astore        19
+     599: aconst_null
+     600: astore        20
+     602: nop
+     603: aload         19
+     605: checkcast     #234                // class dadb/AdbStream
+     608: astore        21
+     610: iconst_0
+     611: istore        22
+     613: aload         21
+     615: invokeinterface #238,  1          // InterfaceMethod dadb/AdbStream.getSink:()Lokio/BufferedSink;
+     620: aload         17
+     622: invokestatic  #93                 // Method okio/Okio.source:(Ljava/io/File;)Lokio/Source;
+     625: invokeinterface #244,  2          // InterfaceMethod okio/BufferedSink.writeAll:(Lokio/Source;)J
+     630: pop2
+     631: aload         21
+     633: invokeinterface #238,  1          // InterfaceMethod dadb/AdbStream.getSink:()Lokio/BufferedSink;
+     638: invokeinterface #248,  1          // InterfaceMethod okio/BufferedSink.flush:()V
+     643: aload         21
+     645: invokeinterface #252,  1          // InterfaceMethod dadb/AdbStream.getSource:()Lokio/BufferedSource;
+     650: getstatic     #258                // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+     653: invokeinterface #264,  2          // InterfaceMethod okio/BufferedSource.readString:(Ljava/nio/charset/Charset;)Ljava/lang/String;
+     658: astore        23
+     660: aload         23
+     662: ldc_w         #266                // String Success
+     665: iconst_0
+     666: iconst_2
+     667: aconst_null
+     668: invokestatic  #272                // Method kotlin/text/StringsKt.startsWith$default:(Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z
+     671: ifne          689
+     674: aload         23
+     676: astore        12
+     678: nop
+     679: aload         19
+     681: aload         20
+     683: invokestatic  #39                 // Method kotlin/jdk7/AutoCloseableKt.closeFinally:(Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+     686: goto          727
+     689: nop
+     690: getstatic     #140                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+     693: astore        21
+     695: aload         19
+     697: aload         20
+     699: invokestatic  #39                 // Method kotlin/jdk7/AutoCloseableKt.closeFinally:(Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+     702: goto          726
+     705: astore        21
+     707: aload         21
+     709: astore        20
+     711: aload         21
+     713: athrow
+     714: astore        21
+     716: aload         19
+     718: aload         20
+     720: invokestatic  #39                 // Method kotlin/jdk7/AutoCloseableKt.closeFinally:(Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+     723: aload         21
+     725: athrow
+     726: nop
+     727: nop
+     728: goto          459
+     731: nop
+     732: aload         12
+     734: ifnonnull     743
+     737: ldc_w         #432                // String install-commit
+     740: goto          746
+     743: ldc_w         #434                // String install-abandon
+     746: astore        13
+     748: aload_0
+     749: new           #201                // class kotlin/jvm/internal/SpreadBuilder
+     752: dup
+     753: iconst_4
+     754: invokespecial #204                // Method kotlin/jvm/internal/SpreadBuilder."<init>":(I)V
+     757: astore        14
+     759: aload         14
+     761: ldc           #206                // String package
+     763: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+     766: aload         14
+     768: aload         13
+     770: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+     773: aload         14
+     775: aload         11
+     777: invokevirtual #210                // Method kotlin/jvm/internal/SpreadBuilder.add:(Ljava/lang/Object;)V
+     780: aload         14
+     782: aload_2
+     783: invokevirtual #220                // Method kotlin/jvm/internal/SpreadBuilder.addSpread:(Ljava/lang/Object;)V
+     786: aload         14
+     788: aload         14
+     790: invokevirtual #224                // Method kotlin/jvm/internal/SpreadBuilder.size:()I
+     793: anewarray     #48                 // class java/lang/String
+     796: invokevirtual #228                // Method kotlin/jvm/internal/SpreadBuilder.toArray:([Ljava/lang/Object;)[Ljava/lang/Object;
+     799: checkcast     #192                // class "[Ljava/lang/String;"
+     802: invokeinterface #232,  2          // InterfaceMethod dadb/Dadb.execCmd:([Ljava/lang/String;)Ldadb/AdbStream;
+     807: checkcast     #27                 // class java/lang/AutoCloseable
+     810: astore        14
+     812: aconst_null
+     813: astore        15
+     815: nop
+     816: aload         14
+     818: checkcast     #234                // class dadb/AdbStream
+     821: astore        16
+     823: iconst_0
+     824: istore        17
+     826: aload         16
+     828: invokeinterface #252,  1          // InterfaceMethod dadb/AdbStream.getSource:()Lokio/BufferedSource;
+     833: getstatic     #258                // Field kotlin/text/Charsets.UTF_8:Ljava/nio/charset/Charset;
+     836: invokeinterface #264,  2          // InterfaceMethod okio/BufferedSource.readString:(Ljava/nio/charset/Charset;)Ljava/lang/String;
+     841: astore        18
+     843: aload         18
+     845: ldc_w         #266                // String Success
+     848: iconst_0
+     849: iconst_2
+     850: aconst_null
+     851: invokestatic  #272                // Method kotlin/text/StringsKt.startsWith$default:(Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z
+     854: ifne          872
+     857: new           #8                  // class java/io/IOException
+     860: dup
+     861: aload         16
+     863: invokedynamic #439,  0            // InvokeDynamic #5:makeConcatWithConstants:(Ldadb/AdbStream;)Ljava/lang/String;
+     868: invokespecial #276                // Method java/io/IOException."<init>":(Ljava/lang/String;)V
+     871: athrow
+     872: nop
+     873: getstatic     #140                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+     876: astore        16
+     878: aload         14
+     880: aload         15
+     882: invokestatic  #39                 // Method kotlin/jdk7/AutoCloseableKt.closeFinally:(Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+     885: goto          909
+     888: astore        16
+     890: aload         16
+     892: astore        15
+     894: aload         16
+     896: athrow
+     897: astore        16
+     899: aload         14
+     901: aload         15
+     903: invokestatic  #39                 // Method kotlin/jdk7/AutoCloseableKt.closeFinally:(Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+     906: aload         16
+     908: athrow
+     909: aload         12
+     911: ifnull        929
+     914: new           #8                  // class java/io/IOException
+     917: dup
+     918: aload         12
+     920: invokedynamic #442,  0            // InvokeDynamic #1:makeConcatWithConstants:(Ljava/lang/Object;)Ljava/lang/String;
+     925: invokespecial #276                // Method java/io/IOException."<init>":(Ljava/lang/String;)V
+     928: athrow
+     929: nop
+     930: getstatic     #140                // Field kotlin/Unit.INSTANCE:Lkotlin/Unit;
+     933: astore        7
+     935: aload         5
+     937: aload         6
+     939: invokestatic  #39                 // Method kotlin/jdk7/AutoCloseableKt.closeFinally:(Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+     942: goto          1795
+     945: astore        7
+     947: aload         7
+     949: astore        6
+     951: aload         7
+     953: athrow
+     954: astore        7
+     956: aload         5
+     958: aload         6
+     960: invokestatic  #39                 // Method kotlin/jdk7/AutoCloseableKt.closeFinally:(Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+     963: aload         7
+     965: athrow
+     966: aload_1
+     967: checkcast     #349                // class java/lang/Iterable
+     970: astore        5
+     972: iconst_0
+     973: istore        6
+     975: aload         5
+     977: astore        7
+     979: new           #351                // class java/util/ArrayList
+     982: dup
+     983: aload         5
+     985: bipush        10
+     987: invokestatic  #357                // Method kotlin/collections/CollectionsKt.collectionSizeOrDefault:(Ljava/lang/Iterable;I)I
+     990: invokespecial #358                // Method java/util/ArrayList."<init>":(I)V
+     993: checkcast     #360                // class java/util/Collection
+     996: astore        8
+     998: iconst_0
+     999: istore        9
+    1001: aload         7
+    1003: invokeinterface #364,  1          // InterfaceMethod java/lang/Iterable.iterator:()Ljava/util/Iterator;
+    1008: astore        10
+    1010: aload         10
+    1012: invokeinterface #370,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+    1017: ifeq          1063
+    1020: aload         10
+    1022: invokeinterface #374,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+    1027: astore        11
+    1029: aload         8
+    1031: aload         11
+    1033: checkcast     #116                // class java/io/File
+    1036: astore        12
+    1038: astore        24
+    1040: iconst_0
+    1041: istore        13
+    1043: aload         12
+    1045: invokevirtual #184                // Method java/io/File.length:()J
+    1048: invokestatic  #379                // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+    1051: aload         24
+    1053: swap
+    1054: invokeinterface #382,  2          // InterfaceMethod java/util/Collection.add:(Ljava/lang/Object;)Z
+    1059: pop
+    1060: goto          1010
+    1063: aload         8
+    1065: checkcast     #384                // class java/util/List
+    1068: nop
+    1069: checkcast     #349                // class java/lang/Iterable
+    1072: astore        5
+    1074: nop
+    1075: iconst_0
+    1076: istore        6
+    1078: aload         5
+    1080: invokeinterface #364,  1          // InterfaceMethod java/lang/Iterable.iterator:()Ljava/util/Iterator;
+    1085: astore        7
+    1087: aload         7
+    1089: invokeinterface #370,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+    1094: ifne          1108
+    1097: new           #74                 // class java/lang/UnsupportedOperationException
+    1100: dup
+    1101: ldc_w         #386                // String Empty collection can\'t be reduced.
+    1104: invokespecial #79                 // Method java/lang/UnsupportedOperationException."<init>":(Ljava/lang/String;)V
+    1107: athrow
+    1108: aload         7
+    1110: invokeinterface #374,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+    1115: astore        8
+    1117: aload         7
+    1119: invokeinterface #370,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+    1124: ifeq          1168
+    1127: aload         8
+    1129: aload         7
+    1131: invokeinterface #374,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+    1136: checkcast     #388                // class java/lang/Number
+    1139: invokevirtual #391                // Method java/lang/Number.longValue:()J
+    1142: lstore        9
+    1144: checkcast     #388                // class java/lang/Number
+    1147: invokevirtual #391                // Method java/lang/Number.longValue:()J
+    1150: lstore        11
+    1152: iconst_0
+    1153: istore        13
+    1155: lload         11
+    1157: lload         9
+    1159: ladd
+    1160: invokestatic  #379                // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+    1163: astore        8
+    1165: goto          1117
+    1168: aload         8
+    1170: checkcast     #388                // class java/lang/Number
+    1173: invokevirtual #391                // Method java/lang/Number.longValue:()J
+    1176: lstore_3
+    1177: aload_0
+    1178: lload_3
+    1179: aload_2
+    1180: ldc_w         #325                // String
+    1183: checkcast     #327                // class java/lang/CharSequence
+    1186: aconst_null
+    1187: aconst_null
+    1188: iconst_0
+    1189: aconst_null
+    1190: aconst_null
+    1191: bipush        62
+    1193: aconst_null
+    1194: invokestatic  #333                // Method kotlin/collections/ArraysKt.joinToString$default:([Ljava/lang/Object;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;ILjava/lang/CharSequence;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/String;
+    1197: invokedynamic #447,  0            // InvokeDynamic #6:makeConcatWithConstants:(JLjava/lang/String;)Ljava/lang/String;
+    1202: invokeinterface #341,  2          // InterfaceMethod dadb/Dadb.shell:(Ljava/lang/String;)Ldadb/AdbShellResponse;
+    1207: astore        5
+    1209: aload         5
+    1211: invokevirtual #452                // Method dadb/AdbShellResponse.getAllOutput:()Ljava/lang/String;
+    1214: ldc_w         #266                // String Success
+    1217: iconst_0
+    1218: iconst_2
+    1219: aconst_null
+    1220: invokestatic  #272                // Method kotlin/text/StringsKt.startsWith$default:(Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z
+    1223: ifne          1241
+    1226: new           #8                  // class java/io/IOException
+    1229: dup
+    1230: aload         5
+    1232: invokedynamic #457,  0            // InvokeDynamic #7:makeConcatWithConstants:(Ldadb/AdbShellResponse;)Ljava/lang/String;
+    1237: invokespecial #276                // Method java/io/IOException."<init>":(Ljava/lang/String;)V
+    1240: athrow
+    1241: new           #398                // class kotlin/text/Regex
+    1244: dup
+    1245: ldc_w         #400                // String \\[(\\w+)]
+    1248: invokespecial #401                // Method kotlin/text/Regex."<init>":(Ljava/lang/String;)V
+    1251: astore        6
+    1253: aload         6
+    1255: aload         5
+    1257: invokevirtual #452                // Method dadb/AdbShellResponse.getAllOutput:()Ljava/lang/String;
+    1260: checkcast     #327                // class java/lang/CharSequence
+    1263: iconst_0
+    1264: iconst_2
+    1265: aconst_null
+    1266: invokestatic  #405                // Method kotlin/text/Regex.find$default:(Lkotlin/text/Regex;Ljava/lang/CharSequence;IILjava/lang/Object;)Lkotlin/text/MatchResult;
+    1269: dup
+    1270: ifnull        1299
+    1273: invokeinterface #411,  1          // InterfaceMethod kotlin/text/MatchResult.getGroups:()Lkotlin/text/MatchGroupCollection;
+    1278: dup
+    1279: ifnull        1299
+    1282: iconst_1
+    1283: invokeinterface #417,  2          // InterfaceMethod kotlin/text/MatchGroupCollection.get:(I)Lkotlin/text/MatchGroup;
+    1288: dup
+    1289: ifnull        1299
+    1292: invokevirtual #422                // Method kotlin/text/MatchGroup.getValue:()Ljava/lang/String;
+    1295: dup
+    1296: ifnonnull     1311
+    1299: pop
+    1300: new           #8                  // class java/io/IOException
+    1303: dup
+    1304: ldc_w         #424                // String failed to create session
+    1307: invokespecial #276                // Method java/io/IOException."<init>":(Ljava/lang/String;)V
+    1310: athrow
+    1311: astore        7
+    1313: aconst_null
+    1314: astore        8
+    1316: aload_1
+    1317: checkcast     #349                // class java/lang/Iterable
+    1320: astore        10
+    1322: iconst_0
+    1323: istore        11
+    1325: aload         10
+    1327: astore        12
+    1329: new           #351                // class java/util/ArrayList
+    1332: dup
+    1333: aload         10
+    1335: bipush        10
+    1337: invokestatic  #357                // Method kotlin/collections/CollectionsKt.collectionSizeOrDefault:(Ljava/lang/Iterable;I)I
+    1340: invokespecial #358                // Method java/util/ArrayList."<init>":(I)V
+    1343: checkcast     #360                // class java/util/Collection
+    1346: astore        13
+    1348: iconst_0
+    1349: istore        14
+    1351: aload         12
+    1353: invokeinterface #364,  1          // InterfaceMethod java/lang/Iterable.iterator:()Ljava/util/Iterator;
+    1358: astore        15
+    1360: aload         15
+    1362: invokeinterface #370,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+    1367: ifeq          1410
+    1370: aload         15
+    1372: invokeinterface #374,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+    1377: astore        16
+    1379: aload         13
+    1381: aload         16
+    1383: checkcast     #116                // class java/io/File
+    1386: astore        17
+    1388: astore        24
+    1390: iconst_0
+    1391: istore        18
+    1393: aload         17
+    1395: invokevirtual #318                // Method java/io/File.getName:()Ljava/lang/String;
+    1398: aload         24
+    1400: swap
+    1401: invokeinterface #382,  2          // InterfaceMethod java/util/Collection.add:(Ljava/lang/Object;)Z
+    1406: pop
+    1407: goto          1360
+    1410: aload         13
+    1412: checkcast     #384                // class java/util/List
+    1415: nop
+    1416: astore        9
+    1418: aload         9
+    1420: checkcast     #349                // class java/lang/Iterable
+    1423: astore        11
+    1425: iconst_0
+    1426: istore        12
+    1428: aload         11
+    1430: astore        13
+    1432: new           #351                // class java/util/ArrayList
+    1435: dup
+    1436: aload         11
+    1438: bipush        10
+    1440: invokestatic  #357                // Method kotlin/collections/CollectionsKt.collectionSizeOrDefault:(Ljava/lang/Iterable;I)I
+    1443: invokespecial #358                // Method java/util/ArrayList."<init>":(I)V
+    1446: checkcast     #360                // class java/util/Collection
+    1449: astore        14
+    1451: iconst_0
+    1452: istore        15
+    1454: aload         13
+    1456: invokeinterface #364,  1          // InterfaceMethod java/lang/Iterable.iterator:()Ljava/util/Iterator;
+    1461: astore        16
+    1463: aload         16
+    1465: invokeinterface #370,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+    1470: ifeq          1515
+    1473: aload         16
+    1475: invokeinterface #374,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+    1480: astore        17
+    1482: aload         14
+    1484: aload         17
+    1486: checkcast     #48                 // class java/lang/String
+    1489: astore        18
+    1491: astore        24
+    1493: iconst_0
+    1494: istore        19
+    1496: aload         18
+    1498: invokedynamic #321,  0            // InvokeDynamic #2:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+    1503: aload         24
+    1505: swap
+    1506: invokeinterface #382,  2          // InterfaceMethod java/util/Collection.add:(Ljava/lang/Object;)Z
+    1511: pop
+    1512: goto          1463
+    1515: aload         14
+    1517: checkcast     #384                // class java/util/List
+    1520: nop
+    1521: astore        10
+    1523: aload_1
+    1524: checkcast     #349                // class java/lang/Iterable
+    1527: aload         10
+    1529: checkcast     #349                // class java/lang/Iterable
+    1532: invokestatic  #461                // Method kotlin/collections/CollectionsKt.zip:(Ljava/lang/Iterable;Ljava/lang/Iterable;)Ljava/util/List;
+    1535: checkcast     #349                // class java/lang/Iterable
+    1538: astore        11
+    1540: iconst_0
+    1541: istore        12
+    1543: iconst_0
+    1544: istore        13
+    1546: aload         11
+    1548: invokeinterface #364,  1          // InterfaceMethod java/lang/Iterable.iterator:()Ljava/util/Iterator;
+    1553: astore        14
+    1555: aload         14
+    1557: invokeinterface #370,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+    1562: ifeq          1708
+    1565: aload         14
+    1567: invokeinterface #374,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+    1572: astore        15
+    1574: iload         13
+    1576: iinc          13, 1
+    1579: istore        16
+    1581: iload         16
+    1583: ifge          1589
+    1586: invokestatic  #464                // Method kotlin/collections/CollectionsKt.throwIndexOverflow:()V
+    1589: iload         16
+    1591: aload         15
+    1593: checkcast     #466                // class kotlin/Pair
+    1596: astore        17
+    1598: istore        18
+    1600: iconst_0
+    1601: istore        19
+    1603: aload         17
+    1605: invokevirtual #469                // Method kotlin/Pair.getFirst:()Ljava/lang/Object;
+    1608: checkcast     #116                // class java/io/File
+    1611: astore        20
+    1613: aload         17
+    1615: invokevirtual #472                // Method kotlin/Pair.getSecond:()Ljava/lang/Object;
+    1618: checkcast     #48                 // class java/lang/String
+    1621: astore        21
+    1623: nop
+    1624: aload_0
+    1625: aload         20
+    1627: aload         21
+    1629: iconst_0
+    1630: lconst_0
+    1631: bipush        12
+    1633: aconst_null
+    1634: invokestatic  #323                // Method push$default:(Ldadb/Dadb;Ljava/io/File;Ljava/lang/String;IJILjava/lang/Object;)V
+    1637: goto          1652
+    1640: astore        22
+    1642: aload         22
+    1644: invokevirtual #475                // Method java/io/IOException.getMessage:()Ljava/lang/String;
+    1647: astore        8
+    1649: goto          1704
+    1652: aload_0
+    1653: aload         20
+    1655: invokevirtual #184                // Method java/io/File.length:()J
+    1658: aload         7
+    1660: iload         18
+    1662: aload         21
+    1664: invokedynamic #480,  0            // InvokeDynamic #8:makeConcatWithConstants:(JLjava/lang/String;ILjava/lang/String;)Ljava/lang/String;
+    1669: invokeinterface #341,  2          // InterfaceMethod dadb/Dadb.shell:(Ljava/lang/String;)Ldadb/AdbShellResponse;
+    1674: astore        22
+    1676: aload         22
+    1678: invokevirtual #452                // Method dadb/AdbShellResponse.getAllOutput:()Ljava/lang/String;
+    1681: ldc_w         #266                // String Success
+    1684: iconst_0
+    1685: iconst_2
+    1686: aconst_null
+    1687: invokestatic  #272                // Method kotlin/text/StringsKt.startsWith$default:(Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z
+    1690: ifne          1703
+    1693: aload         22
+    1695: invokevirtual #452                // Method dadb/AdbShellResponse.getAllOutput:()Ljava/lang/String;
+    1698: astore        8
+    1700: goto          1704
+    1703: nop
+    1704: nop
+    1705: goto          1555
+    1708: nop
+    1709: aload         8
+    1711: ifnonnull     1724
+    1714: aload         7
+    1716: invokedynamic #483,  0            // InvokeDynamic #9:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+    1721: goto          1731
+    1724: aload         7
+    1726: invokedynamic #486,  0            // InvokeDynamic #10:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+    1731: astore        11
+    1733: aload_0
+    1734: aload         11
+    1736: invokeinterface #341,  2          // InterfaceMethod dadb/Dadb.shell:(Ljava/lang/String;)Ldadb/AdbShellResponse;
+    1741: astore        12
+    1743: aload         12
+    1745: invokevirtual #452                // Method dadb/AdbShellResponse.getAllOutput:()Ljava/lang/String;
+    1748: ldc_w         #266                // String Success
+    1751: iconst_0
+    1752: iconst_2
+    1753: aconst_null
+    1754: invokestatic  #272                // Method kotlin/text/StringsKt.startsWith$default:(Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z
+    1757: ifne          1775
+    1760: new           #8                  // class java/io/IOException
+    1763: dup
+    1764: aload         12
+    1766: invokedynamic #487,  0            // InvokeDynamic #5:makeConcatWithConstants:(Ldadb/AdbShellResponse;)Ljava/lang/String;
+    1771: invokespecial #276                // Method java/io/IOException."<init>":(Ljava/lang/String;)V
+    1774: athrow
+    1775: aload         8
+    1777: ifnull        1795
+    1780: new           #8                  // class java/io/IOException
+    1783: dup
+    1784: aload         8
+    1786: invokedynamic #442,  0            // InvokeDynamic #1:makeConcatWithConstants:(Ljava/lang/Object;)Ljava/lang/String;
+    1791: invokespecial #276                // Method java/io/IOException."<init>":(Ljava/lang/String;)V
+    1794: athrow
+    1795: return
+    Exception table:
+       from    to  target type
+         602   679   705   Class java/lang/Throwable
+         689   695   705   Class java/lang/Throwable
+         602   679   714   any
+         689   695   714   any
+         705   714   714   any
+         714   716   714   any
+         815   878   888   Class java/lang/Throwable
+         815   878   897   any
+         888   897   897   any
+         897   899   897   any
+         312   935   945   Class java/lang/Throwable
+         312   935   954   any
+         945   954   954   any
+         954   956   954   any
+        1623  1637  1640   Class java/io/IOException
+
+  public static void uninstall(dadb.Dadb, java.lang.String) throws java.io.IOException;
+    Code:
+       0: aload_1
+       1: ldc_w         #547                // String packageName
+       4: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       7: aload_0
+       8: aload_1
+       9: invokedynamic #550,  0            // InvokeDynamic #11:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      14: invokeinterface #341,  2          // InterfaceMethod dadb/Dadb.shell:(Ljava/lang/String;)Ldadb/AdbShellResponse;
+      19: astore_2
+      20: aload_2
+      21: invokevirtual #553                // Method dadb/AdbShellResponse.getExitCode:()I
+      24: ifeq          44
+      27: new           #8                  // class java/io/IOException
+      30: dup
+      31: aload_2
+      32: invokevirtual #452                // Method dadb/AdbShellResponse.getAllOutput:()Ljava/lang/String;
+      35: invokedynamic #556,  0            // InvokeDynamic #12:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      40: invokespecial #276                // Method java/io/IOException."<init>":(Ljava/lang/String;)V
+      43: athrow
+      44: return
+
+  public static dadb.AdbStream execCmd(dadb.Dadb, java.lang.String...) throws java.io.IOException;
+    Code:
+       0: aload_1
+       1: ldc           #13                 // String command
+       3: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_0
+       7: ldc           #177                // String cmd
+       9: invokeinterface #181,  2          // InterfaceMethod dadb/Dadb.supportsFeature:(Ljava/lang/String;)Z
+      14: ifne          28
+      17: new           #74                 // class java/lang/UnsupportedOperationException
+      20: dup
+      21: ldc_w         #559                // String cmd is not supported on this version of Android
+      24: invokespecial #79                 // Method java/lang/UnsupportedOperationException."<init>":(Ljava/lang/String;)V
+      27: athrow
+      28: ldc_w         #561                // String exec:cmd
+      31: invokestatic  #565                // Method kotlin/collections/CollectionsKt.listOf:(Ljava/lang/Object;)Ljava/util/List;
+      34: checkcast     #360                // class java/util/Collection
+      37: aload_1
+      38: invokestatic  #569                // Method kotlin/collections/CollectionsKt.plus:(Ljava/util/Collection;[Ljava/lang/Object;)Ljava/util/List;
+      41: checkcast     #349                // class java/lang/Iterable
+      44: ldc_w         #325                // String
+      47: checkcast     #327                // class java/lang/CharSequence
+      50: aconst_null
+      51: aconst_null
+      52: iconst_0
+      53: aconst_null
+      54: aconst_null
+      55: bipush        62
+      57: aconst_null
+      58: invokestatic  #572                // Method kotlin/collections/CollectionsKt.joinToString$default:(Ljava/lang/Iterable;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;ILjava/lang/CharSequence;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/String;
+      61: astore_2
+      62: aload_0
+      63: aload_2
+      64: invokeinterface #65,  2           // InterfaceMethod dadb/Dadb.open:(Ljava/lang/String;)Ldadb/AdbStream;
+      69: areturn
+
+  public static dadb.AdbStream abbExec(dadb.Dadb, java.lang.String...) throws java.io.IOException;
+    Code:
+       0: aload_1
+       1: ldc           #13                 // String command
+       3: invokestatic  #19                 // Method kotlin/jvm/internal/Intrinsics.checkNotNullParameter:(Ljava/lang/Object;Ljava/lang/String;)V
+       6: aload_0
+       7: ldc_w         #576                // String abb_exec
+      10: invokeinterface #181,  2          // InterfaceMethod dadb/Dadb.supportsFeature:(Ljava/lang/String;)Z
+      15: ifne          29
+      18: new           #74                 // class java/lang/UnsupportedOperationException
+      21: dup
+      22: ldc_w         #578                // String abb_exec is not supported on this version of Android
+      25: invokespecial #79                 // Method java/lang/UnsupportedOperationException."<init>":(Ljava/lang/String;)V
+      28: athrow
+      29: aload_1
+      30: ldc_w         #580                // String \u0000
+      33: checkcast     #327                // class java/lang/CharSequence
+      36: aconst_null
+      37: aconst_null
+      38: iconst_0
+      39: aconst_null
+      40: aconst_null
+      41: bipush        62
+      43: aconst_null
+      44: invokestatic  #333                // Method kotlin/collections/ArraysKt.joinToString$default:([Ljava/lang/Object;Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;ILjava/lang/CharSequence;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/String;
+      47: invokedynamic #583,  0            // InvokeDynamic #13:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      52: astore_2
+      53: aload_0
+      54: aload_2
+      55: invokeinterface #65,  2           // InterfaceMethod dadb/Dadb.open:(Ljava/lang/String;)Ldadb/AdbStream;
+      60: areturn
+
+  public static void root(dadb.Dadb) throws java.io.IOException;
+    Code:
+       0: getstatic     #108                // Field dadb/Dadb.Companion:Ldadb/Dadb$Companion;
+       3: aload_0
+       4: ldc_w         #587                // String root:
+       7: invokestatic  #591                // Method dadb/Dadb$Companion.access$restartAdb:(Ldadb/Dadb$Companion;Ldadb/Dadb;Ljava/lang/String;)Ljava/lang/String;
+      10: astore_1
+      11: aload_1
+      12: ldc_w         #593                // String restarting
+      15: iconst_0
+      16: iconst_2
+      17: aconst_null
+      18: invokestatic  #272                // Method kotlin/text/StringsKt.startsWith$default:(Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z
+      21: ifne          57
+      24: aload_1
+      25: checkcast     #327                // class java/lang/CharSequence
+      28: ldc_w         #595                // String already
+      31: checkcast     #327                // class java/lang/CharSequence
+      34: iconst_0
+      35: iconst_2
+      36: aconst_null
+      37: invokestatic  #599                // Method kotlin/text/StringsKt.contains$default:(Ljava/lang/CharSequence;Ljava/lang/CharSequence;ZILjava/lang/Object;)Z
+      40: ifne          57
+      43: new           #8                  // class java/io/IOException
+      46: dup
+      47: aload_1
+      48: invokedynamic #602,  0            // InvokeDynamic #14:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      53: invokespecial #276                // Method java/io/IOException."<init>":(Ljava/lang/String;)V
+      56: athrow
+      57: getstatic     #108                // Field dadb/Dadb.Companion:Ldadb/Dadb$Companion;
+      60: aload_0
+      61: iconst_1
+      62: invokestatic  #606                // Method dadb/Dadb$Companion.access$waitRootOrClose:(Ldadb/Dadb$Companion;Ldadb/Dadb;Z)V
+      65: return
+
+  public static void unroot(dadb.Dadb) throws java.io.IOException;
+    Code:
+       0: getstatic     #108                // Field dadb/Dadb.Companion:Ldadb/Dadb$Companion;
+       3: aload_0
+       4: ldc_w         #609                // String unroot:
+       7: invokestatic  #591                // Method dadb/Dadb$Companion.access$restartAdb:(Ldadb/Dadb$Companion;Ldadb/Dadb;Ljava/lang/String;)Ljava/lang/String;
+      10: astore_1
+      11: aload_1
+      12: ldc_w         #593                // String restarting
+      15: iconst_0
+      16: iconst_2
+      17: aconst_null
+      18: invokestatic  #272                // Method kotlin/text/StringsKt.startsWith$default:(Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z
+      21: ifne          57
+      24: aload_1
+      25: checkcast     #327                // class java/lang/CharSequence
+      28: ldc_w         #611                // String not running as root
+      31: checkcast     #327                // class java/lang/CharSequence
+      34: iconst_0
+      35: iconst_2
+      36: aconst_null
+      37: invokestatic  #599                // Method kotlin/text/StringsKt.contains$default:(Ljava/lang/CharSequence;Ljava/lang/CharSequence;ZILjava/lang/Object;)Z
+      40: ifne          57
+      43: new           #8                  // class java/io/IOException
+      46: dup
+      47: aload_1
+      48: invokedynamic #602,  0            // InvokeDynamic #14:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+      53: invokespecial #276                // Method java/io/IOException."<init>":(Ljava/lang/String;)V
+      56: athrow
+      57: getstatic     #108                // Field dadb/Dadb.Companion:Ldadb/Dadb$Companion;
+      60: aload_0
+      61: iconst_0
+      62: invokestatic  #606                // Method dadb/Dadb$Companion.access$waitRootOrClose:(Ldadb/Dadb$Companion;Ldadb/Dadb;Z)V
+      65: return
+
+  public static java.lang.AutoCloseable tcpForward(dadb.Dadb, int, int) throws java.lang.InterruptedException;
+    Code:
+       0: new           #617                // class dadb/forwarding/TcpForwarder
+       3: dup
+       4: aload_0
+       5: iload_1
+       6: iload_2
+       7: invokespecial #620                // Method dadb/forwarding/TcpForwarder."<init>":(Ldadb/Dadb;II)V
+      10: astore_3
+      11: aload_3
+      12: invokevirtual #623                // Method dadb/forwarding/TcpForwarder.start:()V
+      15: aload_3
+      16: checkcast     #27                 // class java/lang/AutoCloseable
+      19: areturn
+}
