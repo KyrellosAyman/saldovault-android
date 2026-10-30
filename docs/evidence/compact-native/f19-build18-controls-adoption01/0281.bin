@@ -1,0 +1,54 @@
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode=True
+from pathlib import Path
+from contextlib import ExitStack
+from unittest.mock import patch
+import ast
+import hashlib
+import importlib.util
+import json
+import subprocess
+
+HOME=Path(__file__).parent
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+
+def main():
+    checks=[];files=[]
+    for kind,number in [('install','03'),('json','04')]:
+        candidate=HOME/(kind+'-controller18-candidate'+number+'.py')
+        sealed=HOME/(kind+'-controller18-sealed01.py')
+        before=ast.parse(candidate.read_text());after=ast.parse(sealed.read_text())
+        def normalized(tree):
+            return ast.dump(ast.Module(body=[node for node in tree.body if not (isinstance(node,ast.Assign) and any(isinstance(target,ast.Name) and target.id in ('PROFILE','PROFILE_SHA') for target in node.targets))],type_ignores=[]),include_attributes=False)
+        assert normalized(before)==normalized(after),'Sealing changed operational code'
+        with ExitStack() as guard:
+            def deny(*a,**k):raise AssertionError('SDK/native subprocess forbidden during actual closure validation')
+            for name in ('Popen','run','call','check_call','check_output','getoutput','getstatusoutput'):guard.enter_context(patch.object(subprocess,name,side_effect=deny))
+            spec=importlib.util.spec_from_file_location('sealed18_'+kind,sealed)
+            m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+            profile=m.profile18_data()
+            assert m.PROFILE==HOME/'profile18-sealed01.json'
+            assert m.PROFILE_SHA==sha(m.PROFILE.read_bytes())
+            assert profile['pairs']['old'][0]==profile['pairs']['new'][0]
+            assert profile['pairs']['new'][1]['sha256']=='a12a751114ec51befa557058a15eb035c2bbcca8a19e01921c69863c880f3647'
+            if kind=='json':assert len(m.profile18()['files'])==330
+        result=subprocess.run([sys.executable,'-O','-B',str(sealed)],capture_output=True)
+        assert result.returncode and result.stdout==b'' and result.stderr.strip()==b'QA assertions require normal Python'
+        checks.append(dict(kind=kind,actualProfileValid=True,onlyProfileConstantsChanged=True,optimizedRefusedBeforeImports=True))
+        files.append(dict(path=str(sealed),bytes=sealed.stat().st_size,sha256=sha(sealed.read_bytes())))
+    for name in ('profile18-sealed01.json','actual-closure18-01.json','preparation-qualification18-01.json',
+            'selfcheck18-7e114235-0e9a-4856-8d9c-0f7c20732e77.json','static-verification18-01.json',
+            'selfcheck18-extra02-1b297013-b1b1-47ea-8b11-dcb86e90055b.json',
+            'selfcheck18-parser04-94cbdfd6-e17f-42f6-9572-5424afa7f8a2.json'):
+        path=HOME/name;files.append(dict(path=str(path),bytes=path.stat().st_size,sha256=sha(path.read_bytes())))
+    report=dict(status='ACTUAL_BUILD18_SEALED_CLOSURE_VALIDATED_PENDING_INDEPENDENT_SPEC_QUALITY_AND_NATIVE',
+        checks=checks,files=files,rootWrites=0,sdkCalls=0,nativeExecuted=False,sourceFiles=328,pairedBindings=330,
+        app73AndCore224ReusedNotFresh=True,productionReinstallAllowed=False,
+        retainedSideEffects='Existing runner same-value onboarding commit and wallet exports retained/disclosed; isolated wealth-json UUID DB deletion remains actual native proof obligation',
+        skipped='No native install, Android/Room/SQLCipher execution, physical device or release qualification')
+    destination=HOME/'sealed-qualification18-02.json'
+    with destination.open('x',encoding='utf8',newline='\n') as stream:json.dump(report,stream,indent=2);stream.write('\n')
+    print(json.dumps(dict(status='pass',report=str(destination),sha256=sha(destination.read_bytes()))))
+
+if __name__=='__main__':main()

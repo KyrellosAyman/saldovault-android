@@ -1,0 +1,91 @@
+import sys
+if sys.flags.optimize:
+    raise SystemExit('Normal Python required')
+from datetime import datetime, timezone
+from pathlib import Path
+import hashlib
+import json
+import os
+import re
+import subprocess
+
+root = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ev = root / 'docs/evidence/compact-native'
+candidate = Path('D:/_Personal_Apps/SaldoVault/artifacts/wealth01-restore-types-tdd05')
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+now = lambda: datetime.now(timezone.utc).isoformat()
+
+def save(path, value):
+    with path.open('x', encoding='utf-8', newline='\n') as stream:
+        json.dump(value, stream, indent=2)
+        stream.write('\n')
+
+adoption_path = ev / 'f19-wealth01-strict-tests-adoption18.json'
+adoption = json.loads(adoption_path.read_bytes())
+assert adoption['specAccepted'] is True and adoption['qualityAccepted'] is True
+freeze_path = candidate / 'freeze05.json'
+assert sha(freeze_path.read_bytes()) == adoption['freezeSha256']
+freeze = json.loads(freeze_path.read_bytes())
+test_names = {'JsonCodecStrictTypesTest.kt': 12, 'RestoreJsonStrictTypesTest.kt': 11,
+              'JsonCodecReferencesAndFxTest.kt': 10}
+test_paths = {'app/src/androidTest/java/com/saldovault/app/' + name for name in test_names}
+seen = set()
+for row in freeze['files']:
+    if row['file'] in test_names:
+        assert row['file'] not in seen
+        seen.add(row['file'])
+        raw = (candidate / row['file']).read_bytes()
+        assert sha(raw) == row['sha256'] and len(raw) == row['bytes']
+        assert (root / 'app/src/androidTest/java/com/saldovault/app' / row['file']).read_bytes() == raw
+        assert len(re.findall(rb'@Test\s+fun\s+\w+\(', raw)) == test_names[row['file']]
+assert seen == set(test_names)
+assert sum(test_names.values()) == 33
+prior_path = ev / 'f19-wealth01-json-source-pins17.json'
+assert sha(prior_path.read_bytes()) == '37ead32e0d0e6c140c934a6caca61f288f5c5a728084ee1d56a4e80f421ea98c'
+prior = json.loads(prior_path.read_bytes())
+assert len(prior['files']) == 326
+old = {row['path']: row for row in prior['files']}
+files = []
+changed = []
+for path in sorted(set(old) | test_paths):
+    raw = (root / path).read_bytes()
+    row = {'path': path, 'bytes': len(raw), 'sha256': sha(raw)}
+    files.append(row)
+    if path not in old or row['sha256'] != old[path]['sha256']:
+        changed.append(path)
+assert len(files) == 328 and set(changed) == test_paths
+source_path = ev / 'f19-wealth01-strict-source-pins18.json'
+save(source_path, {'atUtc': now(), 'scope': 'Test-only strict restore, FX/reference and corrected integer oracles; production unchanged',
+    'head': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root).decode().strip(),
+    'baseSourcePins': prior_path.name, 'baseSourcePinsSha256': sha(prior_path.read_bytes()),
+    'adoptionSha256': sha(adoption_path.read_bytes()), 'sourceDeltaFrom17': changed, 'files': files})
+
+environment = os.environ.copy()
+toolchains = ['D:/_Personal_Apps/SaldoVault/toolchains/winlibs14/mingw64/bin',
+    'D:/_Personal_Apps/SaldoVault/toolchains/jdk-17.0.20.1+1/bin',
+    'C:/Users/User/AppData/Local/Android/Sdk/cmake/3.22.1/bin']
+assert all(Path(path).is_dir() for path in toolchains)
+environment['JAVA_HOME'] = str(Path(toolchains[1]).parent)
+environment['PATH'] = os.pathsep.join([*toolchains, environment['PATH']])
+argv = [environment['COMSPEC'], '/d', '/c', str(root / 'gradlew.bat'),
+    ':app:assembleDebugAndroidTest', ':app:lintDebug', '--console=plain', '--no-daemon',
+    '-Pkotlin.compiler.execution.strategy=in-process']
+started = now()
+log_path = ev / 'f19-wealth01-strict-build18.log'
+with log_path.open('xb') as log:
+    process = subprocess.Popen(argv, cwd=root, env=environment, stdout=log, stderr=subprocess.STDOUT)
+    save(ev / 'f19-wealth01-strict-build18-dispatch.json', {'started': started, 'pid': process.pid,
+        'argv': argv, 'sourcePins': source_path.name, 'sourcePinsSha256': sha(source_path.read_bytes()),
+        'javaHome': environment['JAVA_HOME'], 'prependedPath': toolchains, 'registeredBeforeFirstWait': True})
+    print(json.dumps({'started': 'BUILD18', 'pid': process.pid, 'sourceFiles': len(files)}), flush=True)
+    code = process.wait()
+drift = [row['path'] for row in files if sha((root / row['path']).read_bytes()) != row['sha256']]
+record = {'scope': 'Test-only Android compilation and lint; existing production and JVM evidence reused; no native execution',
+    'argv': argv, 'pid': process.pid, 'started': started, 'completed': now(), 'returncode': code,
+    'sourceFiles': len(files), 'sourcePins': source_path.name, 'sourcePinsSha256': sha(source_path.read_bytes()),
+    'sourceChanged': drift, 'sourceDeltaFrom17': changed,
+    'log': {'bytes': log_path.stat().st_size, 'sha256': sha(log_path.read_bytes())}, 'nativeExecuted': False}
+save(ev / 'f19-wealth01-strict-build18.json', record)
+print(json.dumps(record), flush=True)
+print(log_path.read_text(encoding='utf-8', errors='replace')[-4500:], flush=True)
+assert code == 0 and not drift, 'Failed build or changed inputs; retain original evidence'

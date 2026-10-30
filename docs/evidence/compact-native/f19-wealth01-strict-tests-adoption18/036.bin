@@ -1,0 +1,333 @@
+{
+  "review": "wealth01-restore-types-tests-spec02",
+  "createdUtc": "2026-10-30T04:47:33.5954803Z",
+  "status": "APPROVED_TEST_SPEC_BY_SOURCE_INSPECTION_ONLY",
+  "supersedesForCurrentCandidate": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tests-spec01\\spec01.json",
+    "sha256": "01c762b86ea41a95507fa1d8b638dd1f7dee3d313c2451e78d6333e18847d5fa",
+    "preservedUnchanged": true
+  },
+  "reviewedFreeze": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd05\\freeze05.json",
+    "sha256": "b6cae361fbed288ecad06c6eabc29dd22f959ac63d23a1d9e7b35c42d1f3d6c5"
+  },
+  "candidateFiles": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd05\\JsonCodecStrictTypesTest.kt",
+      "bytes": 3922,
+      "sha256": "141c460e0ead147a501a4065f6438ca7d194202c1eee7f5bfd82e9241482514a",
+      "methodCount": 12,
+      "methodNames": [
+        "fractionalMoneyIsRejected",
+        "wholeFloatingMoneyIsRejected",
+        "numericStringMoneyIsRejected",
+        "booleanMoneyIsRejected",
+        "fractionalTimeIsRejected",
+        "wholeFloatingTimeIsRejected",
+        "numericStringTimeIsRejected",
+        "booleanTimeIsRejected",
+        "oversizedMoneyOnTheWireIsRejected",
+        "oversizedTimeOnTheWireIsRejected",
+        "integerMoneyAndTimeBoundariesRoundTripExactly",
+        "actualIntAndLongJsonValuesRemainSupported"
+      ]
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd05\\RestoreJsonStrictTypesTest.kt",
+      "bytes": 7711,
+      "sha256": "badb5b6fa8dcd237e6270b777c7d8cbd63f7ad7e4f0181cf64e7d2bc57cfcdfd",
+      "methodCount": 11,
+      "methodNames": [
+        "fractionalMoneyCannotBecomeAnIntegerBeforeValidation",
+        "numericStringMoneyCannotBecomeAnIntegerBeforeValidation",
+        "oversizedMoneyCannotSaturateToLongLimitsBeforeValidation",
+        "fractionalJournalTimeIsRejectedBeforeClears",
+        "numericStringJournalTimeIsRejectedBeforeClears",
+        "stringArchivedFlagIsRejectedBeforeClears",
+        "numericAccountNameIsRejectedBeforeClears",
+        "numericDocumentPayloadIsRejectedBeforeClears",
+        "stringDocumentTimestampIsRejectedBeforeClears",
+        "stringSchemaVersionIsRejectedBeforeClears",
+        "writerProducedSchemaOneBackupRemainsSupported"
+      ]
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd05\\JsonCodecReferencesAndFxTest.kt",
+      "bytes": 9122,
+      "sha256": "d4ccdfd82d6c7f70b506024bc273809cfdb22fca3161e007462c3be3bb93a1b6",
+      "methodCount": 10,
+      "methodNames": [
+        "writerProducedFxRetainsFractionalDecimalQuotesExactly",
+        "fractionalFxTimesAreRejected",
+        "numericStringFxTimesAreRejected",
+        "oversizedFxTimesOnTheWireAreRejected",
+        "absentOrNullNextFxTimeRemainsSupported",
+        "optionalJournalReferencesSupportNullOmissionAndStrings",
+        "numericJournalReferencesAreRejected",
+        "booleanJournalReferencesAreRejected",
+        "requiredJournalAndPostingStringsRequireActualStrings",
+        "fxIdentityProviderAndQuotesRequireActualStrings"
+      ]
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd05\\report05.md",
+      "bytes": 4417,
+      "sha256": "9ffe385c1ca93ff6f000699e7a265486ef2298e88f96146aa971a4564da80df2"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd05\\coverage05.diff",
+      "bytes": 3561,
+      "sha256": "6ceb1a02f0eb2e29c34187061ad1ac15a5f2dd427303be5019a8392ff322b607"
+    }
+  ],
+  "actualTotalMethods": 33,
+  "findings": [],
+  "resolvedPredecessorFinding": {
+    "id": "SPEC01-F1",
+    "resolution": "All three oversized wire JSONObject constructions are now outside assertThrows. The existing12 rejectsTime fixture is also constructed outside the expected-refusal block.",
+    "allExpectedRefusalBodies": [
+      {
+        "file": "JsonCodecStrictTypesTest.kt",
+        "body": "JsonCodec.readEntry(raw)"
+      },
+      {
+        "file": "JsonCodecStrictTypesTest.kt",
+        "body": "JsonCodec.readEntry(raw)"
+      },
+      {
+        "file": "JsonCodecStrictTypesTest.kt",
+        "body": "JsonCodec.readEntry(malformed)"
+      },
+      {
+        "file": "JsonCodecStrictTypesTest.kt",
+        "body": "JsonCodec.readEntry(malformed)"
+      },
+      {
+        "file": "JsonCodecReferencesAndFxTest.kt",
+        "body": "JsonCodec.readFx(j)"
+      },
+      {
+        "file": "JsonCodecReferencesAndFxTest.kt",
+        "body": "JsonCodec.readFx(j)"
+      },
+      {
+        "file": "JsonCodecReferencesAndFxTest.kt",
+        "body": "JsonCodec.readFx(malformed)"
+      },
+      {
+        "file": "JsonCodecReferencesAndFxTest.kt",
+        "body": "JsonCodec.readEntry(j)"
+      },
+      {
+        "file": "JsonCodecReferencesAndFxTest.kt",
+        "body": "JsonCodec.readEntry(j)"
+      },
+      {
+        "file": "JsonCodecReferencesAndFxTest.kt",
+        "body": "JsonCodec.readEntry(raw)"
+      },
+      {
+        "file": "JsonCodecReferencesAndFxTest.kt",
+        "body": "JsonCodec.readFx(raw)"
+      },
+      {
+        "file": "JsonCodecReferencesAndFxTest.kt",
+        "body": "JsonCodec.readFx(raw)"
+      }
+    ]
+  },
+  "scopedApproval": {
+    "testSources": "All three v05 test candidates meet the reconciled specification by source inspection.",
+    "sequence": "Parent may proceed to independent QUALITY review of these exact hashes, then separately decide adoption/build/native execution.",
+    "productionImplementation": "NOT_REVIEWED_OR_AUTHORIZED",
+    "qualityReview": "NOT_PERFORMED",
+    "nativeQualification": "NOT_PERFORMED"
+  },
+  "coverage": {
+    "integerRegression12": [
+      "Fractional, whole-floating, string and Boolean money/time inputs must refuse.",
+      "Both oversized money/time wire bounds are parsed before the refusal assertion.",
+      "Actual Int/Long and integer wire boundaries remain supported.",
+      "The decoder does not validate account ownership or complete journal history; one-posting boundary fixture remains a codec-only control."
+    ],
+    "restore11": [
+      "Fresh UUID-only wealth-json-UUID.db, known synthetic32-byte key, actual Room/SQLCipher pattern matched to BudgetPersistenceTest.",
+      "Existing seed/createAccount/saveFx APIs create synthetic ledger, exact decimal FX snapshot and timestamped unknown-kind sentinel. No main-wallet singleton/global preferences/settings/worker/file authority is used by candidate methods.",
+      "Mutation helper proves changed target/readback and unchanged object-level neighbors. Overflow markers are unique and absent after exact substitution.",
+      "Every rejected restore requires unchanged VaultState, sorted complete raw AccountRow/EntryRow/PostingRow/DocumentRow values, posting IDs, all timestamps and fingerprint.",
+      "The complete production restore validation chain and later clear/reinsert/device-epoch behavior were inspected. The state oracle detects an accepted malformed restore through changed raw state/device epoch.",
+      "Writer-produced schema1 roundtrip preserves raw portable rows and exact decimal FX strings/values, excluding only the intentionally new device epoch.",
+      "Teardown closes the initialized owned DB in try/finally, calls deleteDatabase for only its UUID name and asserts absence of db/-wal/-shm/-journal. Real cleanup remains unexecuted."
+    ],
+    "fxAndReferencesPrior8": [
+      "Read-only class has no Context, setup, teardown or database fixture.",
+      "Full FxSnapshot constructor invariants were inspected: valid complete positive precise quotes, USD1, chronology and next-update ordering.",
+      "Fractional/string times preserve ordinary valid chronology. Oversized effective uses near-Long.MAX neighbors and null next; every effective/fetched/next target has a valid Long.MAX counterpart and roundtrip outside assertions.",
+      "Writer decimal EUR0.925/EGP50.125 strings remain exact. Optional next remains omitted/null compatible.",
+      "Optional entry fx/evidence/reverses support omitted/null/exact strings and reject number/Boolean types. These are codec compatibility fixtures, not validated restored reference histories."
+    ],
+    "twoAppendedGroups": [
+      "Required entry id/key/note and posting account plus optional category number/Boolean refusals. Kind/currency number/Boolean cases are existing enum rejection controls, not newly claimed typing RED.",
+      "Posting category omitted/null/string positives and a valid baseline journal through decoder/core validation precede refusal loops.",
+      "FX id/provider number/Boolean refusals; each USD/EUR/EGP raw quote receives the same valid decimal as a native number plus a Boolean refusal control.",
+      "Each currency has its valid BigDecimal counterpart constructed and roundtripped outside assertions, so quote completeness/positivity/USD/precision/scale constraints cannot mask numeric quote coercion. Boolean decimal failures are existing controls.",
+      "Every new negative prepares and validates its baseline, proves the exact target/type changed and neighboring fields stayed equal before calling only the decoder inside assertThrows."
+    ],
+    "limits": [
+      "Tests intentionally group related field loops. Predicted baseline failures stop at the first failing field; later fields/types/currencies receive no execution credit until an actual complete GREEN run.",
+      "Required-field missing/null/array/object population, unrelated document payload schemas and every restore metadata field are not exhaustively tested here.",
+      "The two appended groups cover the selected existing required string boundaries. They do not qualify future production branches or a complete strict-JSON schema.",
+      "Standard VaultTestRunner same-value onboarding commit and VaultApp startup/global side effects remain outside candidate method isolation; Parent financial wallet/OS guards are still required."
+    ],
+    "unchangedComposition": "Corrected existing12 and Restore11 are byte-identical to v04. Prior codec8 fixture/helper/method prefix is unchanged; exactly two grouped methods are appended, yielding12+11+10=33."
+  },
+  "frozenSourceChecks": [
+    {
+      "source": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultDatabase.kt",
+      "preimage": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd05\\preimages\\root-01-VaultDatabase.kt",
+      "sha256": "f1018e03236ea4b300cedea1dc9938ab33321b9522294e8677b83cc00b3abb77",
+      "bothMatchFrozenHash": true
+    },
+    {
+      "source": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultRepository.kt",
+      "preimage": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd05\\preimages\\root-02-VaultRepository.kt",
+      "sha256": "2a4a3030b2e105f05f9631955183988ef975cf58bc8f9e565beba419b0118788",
+      "bothMatchFrozenHash": true
+    },
+    {
+      "source": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\JsonCodecStrictTypesTest.kt",
+      "preimage": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd05\\preimages\\root-03-JsonCodecStrictTypesTest.kt",
+      "sha256": "c8b5f2c647b79496e3712f74d1ac5b826eab6026dbf6288becf42b22752a3af9",
+      "bothMatchFrozenHash": true
+    },
+    {
+      "source": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\core\\src\\main\\kotlin\\com\\saldovault\\core\\Money.kt",
+      "preimage": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd05\\preimages\\root-04-Money.kt",
+      "sha256": "0354638a865125b44bdf06aec35617fa510e5c41f5f7c2599e8d1a8b1fdddce0",
+      "bothMatchFrozenHash": true
+    },
+    {
+      "source": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\StateFingerprint.kt",
+      "preimage": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd05\\preimages\\root-05-StateFingerprint.kt",
+      "sha256": "0a0e105a5016e257af006099f410321e04eec2aae93126caf2302082f9eb2520",
+      "bothMatchFrozenHash": true
+    },
+    {
+      "source": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\BudgetPersistenceTest.kt",
+      "preimage": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd05\\preimages\\root-06-BudgetPersistenceTest.kt",
+      "sha256": "dd5f6fe3b429f3d529fd811419e0964d220acf6822109790829ac3ad32106823",
+      "bothMatchFrozenHash": true
+    }
+  ],
+  "predecessorCandidateChecks": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-persistence-tdd01\\JsonCodecStrictTypesTest.kt",
+      "sha256": "c8b5f2c647b79496e3712f74d1ac5b826eab6026dbf6288becf42b22752a3af9",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-persistence-tdd01\\RestoreJsonStrictTypesTest.kt",
+      "sha256": "819396dd2c1748ff9214f9647012af77a1c06946e5a5e64351a901099992b878",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-persistence-tdd01\\task3-api-test-proposal01.md",
+      "sha256": "91900063ddbb985bdbc7e76c0e8df30e460e52d5531e8eb5365f980a4d182f42",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-persistence-tdd01\\strict-json-candidate01.json",
+      "sha256": "0e139bb52da98aaa66e24ac8a6e7f4cbecf75c3fa3d9246522f4cf6385f0af8e",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-persistence-tdd02\\ManualAssetsPersistenceTest.kt",
+      "sha256": "463cff79a7d1c806d63633c1de9848b38145a60b2156e5df51a3dba76d1c3f23",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-persistence-tdd02\\JsonCodecReferencesAndFxTest.kt",
+      "sha256": "b60ebe9ab352ba02aebdee920554ac997edf1d0fb0209df8bee08785f9abe070",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-persistence-tdd02\\task3-payload-inventory02.md",
+      "sha256": "c128e2d94b12343786361632ab8cf994c3eecbb6ccdf06aea73d79aa6f794ecf",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd03\\RestoreJsonStrictTypesTest.kt",
+      "sha256": "badb5b6fa8dcd237e6270b777c7d8cbd63f7ad7e4f0181cf64e7d2bc57cfcdfd",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd03\\JsonCodecReferencesAndFxTest.kt",
+      "sha256": "8d404cecbadb2cd0c5a533b1272e2e3a7afa67df253fc030fad2d26f9a5447e4",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd03\\report03.md",
+      "sha256": "952e4e64c18f5e050881c9b91dda998727c3bbd3e4a0eea7c1333c1ef0a3ac9d",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd04\\JsonCodecStrictTypesTest.kt",
+      "sha256": "141c460e0ead147a501a4065f6438ca7d194202c1eee7f5bfd82e9241482514a",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd04\\RestoreJsonStrictTypesTest.kt",
+      "sha256": "badb5b6fa8dcd237e6270b777c7d8cbd63f7ad7e4f0181cf64e7d2bc57cfcdfd",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd04\\JsonCodecReferencesAndFxTest.kt",
+      "sha256": "95dc4c5cd684d179e02c16024a529f941664f6324fdc07140b707bc315a6ff42",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd04\\report04.md",
+      "sha256": "506cc57bdb32b07bf5f276eea54fa61523281b893773c297fb00b4201370483b",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd04\\strict12-correction04.diff",
+      "sha256": "ef15b9e7d487b87caa8889c78ef6127e5debb80a8d6ec00f6cb63502220362d3",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd04\\fx8-correction04.diff",
+      "sha256": "d8c5eaabed614d42b8a7471fea534065b420a06c4d71697792c6fd7d2641ecb4",
+      "matchesPublishedManifest": true
+    }
+  ],
+  "predictedNotObserved": {
+    "passes": 21,
+    "reachedAssertionFailures": 12,
+    "actualExecutionEvidence": false,
+    "classification": "Source-based prediction only; no genuine new RED or GREEN is claimed."
+  },
+  "inspectionBasis": [
+    "All candidate source bodies read. Same-byte restore11 body was read in v03; corrected12 and prior8 bodies were read in v04; new v05 append was read in full and exact identities/prefixes independently checked.",
+    "All six live production/test sources match v05 raw preimages and their frozen hashes. Entire core FxSnapshot/Money, Ledger journal invariants, VaultDatabase DAO/entities/codec, restoreJson body, seed/createAccount/saveFx/export APIs, StateFingerprint, and BudgetPersistenceTest setup/helpers/teardown were inspected.",
+    "All12 lexical assertThrows sites independently enumerated; each body contains only readEntry/readFx applied to a prepared JSONObject variable.",
+    "All16 v01/v02/v03/v04 candidate/report/diff files checked against their respective published manifests; spec01 retained exact."
+  ],
+  "executionClaims": {
+    "rootSourceWrites": 0,
+    "productionChanges": 0,
+    "compilerBuildSdkGitInvocations": 0,
+    "nativeInvocations": 0,
+    "testsExecuted": 0,
+    "genuineRedObserved": false,
+    "runtimeCleanupVerified": false
+  },
+  "constraints": [
+    "No Root checkout/progress writes, adoption, SDK, compiler, build, Git or production implementation were performed.",
+    "No JVM stub/mock JSON execution or unrelated test suites were used.",
+    "The current f101 decoder and c8b5 historical12 Root source remain frozen; historical native receipts retain their original identities and oversized-origin caveat.",
+    "This artifact does not replace independent QUALITY review or actual Android/Room/SQLCipher results, complete raw instrumentation-log review, owned cleanup and Parent wallet/OS custody verification.",
+    "ManualAssetsPersistenceTest absent-API proposal, atomic manual-event ownership, callers, editor/UI and ticket/release completion remain out of scope.",
+    "Production strict-field implementation must follow genuine next-phase RED and exact failure review; this source-only test approval cannot grant new production behavior coverage."
+  ]
+}

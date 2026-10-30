@@ -1,0 +1,222 @@
+"""Targeted BUILD18 controls. Real orchestration/filesystem, virtual process I/O only."""
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from contextlib import ExitStack
+import ast
+import builtins
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import subprocess
+import types
+import uuid
+
+HOME=Path(__file__).parent
+ART=HOME.parent
+OLD=ART/'wealth01-build17-qualification01'
+ROOT=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+FIX=ART/'f19-baseline-controller06/fixtures'
+RESULTS=[]
+FORBIDDEN=[]
+digest=lambda raw:hashlib.sha256(raw).hexdigest()
+
+def write(path,data):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    path.write_bytes(data if isinstance(data,bytes) else (json.dumps(data,indent=2)+'\n').encode())
+
+def load(kind):
+    path=HOME/('install-controller18-candidate03.py' if kind=='installer' else 'json-controller18-candidate03.py')
+    spec=importlib.util.spec_from_file_location(kind+uuid.uuid4().hex,path)
+    m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+
+def protocol(m,selected,reverse=False):
+    test_class=m.PACKAGE+'.'+selected
+    methods=sorted(m.METHODS[selected],reverse=reverse)
+    parts=[];failed=[]
+    for index,method in enumerate(methods):
+        fields=('INSTRUMENTATION_STATUS: class='+test_class+'\nINSTRUMENTATION_STATUS: current='+str(index+1)+
+            '\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: numtests='+str(len(methods))+'\n')
+        tail='INSTRUMENTATION_STATUS: test='+method+'\nINSTRUMENTATION_STATUS_CODE: '
+        parts.append(fields+'INSTRUMENTATION_STATUS: stream='+('\n'+test_class+':\n' if index==0 else '\n')+tail+'1\n')
+        if method in m.EXPECTED_FAILURES[selected]:
+            if selected=='RestoreJsonStrictTypesTest':
+                message='Rejected restore changed rows or timestamps expected:<synthetic-before> but was:<synthetic-after>'
+                frames=['    at '+test_class+'.rejects('+selected+'.kt:87)',
+                    '    at '+test_class+'$'+method+'$1.invokeSuspend('+selected+'.kt:150)']
+            else:
+                line,label=m.ASSERTIONS[method]
+                message=label+': expected java.lang.Exception to be thrown, but nothing was thrown'
+                frames=['    at '+test_class+'.'+method+'('+selected+'.kt:'+str(line)+')']
+            stack='java.lang.AssertionError: '+message+'\n'+'\n'.join(frames)
+            parts.append(fields+'INSTRUMENTATION_STATUS: stack='+stack+'\nINSTRUMENTATION_STATUS: stream=\nError in '+method+'('+test_class+'):\n'+stack+'\n'+tail+'-2\n')
+            failed.append((method,stack))
+        else:parts.append(fields+'INSTRUMENTATION_STATUS: stream=.\n'+tail+'0\n')
+    result='INSTRUMENTATION_RESULT: stream=\n\nTime: 0.123\n'
+    if failed:
+        result+='There were '+str(len(failed))+' failures:\n'
+        result+=''.join(str(i+1)+') '+method+'('+test_class+')\n'+stack+'\n' for i,(method,stack) in enumerate(failed))
+        result+='\nFAILURES!!!\nTests run: '+str(len(methods))+',  Failures: '+str(len(failed))+'\n\n\nINSTRUMENTATION_CODE: -1\n'
+    else:result+='\nOK ('+str(len(methods))+' tests)\n\n\nINSTRUMENTATION_CODE: -1\n'
+    return (''.join(parts)+result).encode()
+
+def fixture(m,allowed,kind):
+    root=allowed/'root';art=allowed/'art'
+    def mapped(path):
+        if path.is_relative_to(ROOT):return root/path.relative_to(ROOT)
+        if path.is_relative_to(ART):return art/path.relative_to(ART)
+        if path.is_relative_to(allowed):return path
+        return allowed/'external'/digest(str(path).encode())[:16]/path.name
+    controller=Path(m.__file__).read_bytes()
+    baseline=json.loads((OLD/'profile17-04.json').read_bytes())
+    for module in (m,m.c,*m.c.MODULES):
+        for key,value in list(vars(module).items()):
+            string_file=key=='__file__' and isinstance(value,str)
+            if string_file:value=Path(value)
+            if isinstance(value,Path):setattr(module,key,str(mapped(value)) if string_file else mapped(value))
+        if hasattr(module,'TIMED_OUT'):module.TIMED_OUT.clear()
+    for module in (m,m.c,*m.c.MODULES):
+        assert all(not isinstance(value,Path) or value.is_relative_to(allowed) for value in vars(module).values())
+        if hasattr(module,'__file__'):assert Path(module.__file__).is_relative_to(allowed)
+    for row in baseline['metadata']:write(root/row['path'],(ROOT/row['path']).read_bytes())
+    def get(name):return json.loads((m.c.BASE_EV/name).read_bytes())
+    def put(name,value):write(m.c.BASE_EV/name,value)
+    prior=get('f19-wealth01-json-source-pins17.json')
+    for row in prior['files']:write(root/row['path'],(ROOT/row['path']).read_bytes())
+    for row in baseline['preimages']:
+        raw=(OLD/'preimages'/row['archive']).read_bytes()
+        write(m.HOME/'preimages'/row['archive'],raw)
+        row['source']=str(mapped(Path(row['source'])));write(Path(row['source']),raw)
+    for row in baseline['walletProducers']:write(m.HOME/'preimages'/row['archive'],(ROOT/row['path']).read_bytes())
+    write(root/baseline['reference']['path'],(ROOT/baseline['reference']['path']).read_bytes())
+    write(Path(m.__file__),controller)
+    def apk(name,raw):
+        path=art/name;write(path,raw)
+        return dict(path=str(path),bytes=len(raw),sha256=digest(raw))
+    prod=apk('prod17.apk',b'virtual-production17-unchanged')
+    old_test=apk('test17.apk',b'virtual-test17')
+    new_test=apk('test18.apk',b'virtual-test18')
+    arm=apk('arm17.apk',b'virtual-arm17-unchanged')
+    previous=get('f19-wealth01-json-build-validation17.json')
+    for row in previous['apks']:
+        own=prod if row['source']==m.c.APP_APK else old_test if row['source']==m.c.TEST_APK else arm
+        row.update(preserved=own['path'],bytes=own['bytes'],sha256=own['sha256'])
+    put('f19-wealth01-json-build-validation17.json',previous)
+    baseline['pairs']['new']=[prod,old_test]
+    for row in baseline['metadata']:
+        raw=(root/row['path']).read_bytes();row.update(bytes=len(raw),sha256=digest(raw))
+    write(m.HOME/'preimages/profile17-04.json',baseline)
+    m.BASELINE_PROFILE_SHA=digest((m.HOME/'preimages/profile17-04.json').read_bytes())
+    p={**baseline,'version':'wealth01-build18-v1','metadata':list(baseline['metadata']),
+        'pairs':{'old':[prod,old_test],'new':[prod,new_test]}}
+    source={**prior,'baseSourcePinsSha256':'37ead32e0d0e6c140c934a6caca61f288f5c5a728084ee1d56a4e80f421ea98c'}
+    files={row['path']:dict(row) for row in prior['files']};delta=[]
+    for filename in ('JsonCodecStrictTypesTest.kt','RestoreJsonStrictTypesTest.kt','JsonCodecReferencesAndFxTest.kt'):
+        path='app/src/androidTest/java/com/saldovault/app/'+filename
+        raw=(ART/'wealth01-restore-types-tdd05'/filename).read_bytes();write(root/path,raw)
+        files[path]=dict(path=path,bytes=len(raw),sha256=digest(raw));delta.append(path)
+    source['files']=[files[key] for key in sorted(files)];source['sourceDeltaFrom17']=sorted(delta)
+    adoption=dict(specAccepted=True,qualityAccepted=True,freezeSha256='b6cae361fbed288ecad06c6eabc29dd22f959ac63d23a1d9e7b35c42d1f3d6c5',files=[files[key] for key in sorted(delta)])
+    put('f19-wealth01-strict-tests-adoption18.json',adoption)
+    source['adoptionSha256']=digest((m.c.BASE_EV/'f19-wealth01-strict-tests-adoption18.json').read_bytes())
+    put('f19-wealth01-strict-source-pins18.json',source)
+    build=dict(returncode=0,sourceFiles=328,sourceChanged=[],nativeExecuted=False,sourcePins='f19-wealth01-strict-source-pins18.json',
+        sourcePinsSha256=digest((m.c.BASE_EV/'f19-wealth01-strict-source-pins18.json').read_bytes()),sourceDeltaFrom17=sorted(delta),
+        argv=['virtual']*4+[':app:assembleDebugAndroidTest',':app:lintDebug','--console=plain','--no-daemon','-Pkotlin.compiler.execution.strategy=in-process'])
+    log=b'VIRTUAL ONLY BUILD SUCCESSFUL';write(m.c.BASE_EV/'f19-wealth01-strict-build18.log',log)
+    build['log']=dict(bytes=len(log),sha256=digest(log));put('f19-wealth01-strict-build18.json',build)
+    apks=[dict(row) for row in previous['apks']]
+    for row in apks:
+        if row['source']==m.c.TEST_APK:row.update(preserved=new_test['path'],bytes=new_test['bytes'],sha256=new_test['sha256'])
+        write(root/row['source'],Path(row['preserved']).read_bytes())
+    validation={**build,'allSourceInputsMatch':True,'lintSeverities':{},'lintReports':[],'apks':apks,
+        'jvmPriorReused':{'app':dict(tests=73,acceptedBuild='BUILD17',freshExecutedIn18=False,allInputsUnchanged=True),
+            'core':dict(tests=224,acceptedBuild='BUILD15',freshExecutedIn18=False,allInputsUnchanged=True)}}
+    put('f19-wealth01-strict-build-validation18.json',validation)
+    put('f19-wealth01-strict-apk-preservation18.json',dict(files=apks))
+    for name in ('f19-wealth01-strict-tests-adoption18.json','f19-wealth01-strict-source-pins18.json','f19-wealth01-strict-build18.json',
+            'f19-wealth01-strict-build18.log','f19-wealth01-strict-build-validation18.json','f19-wealth01-strict-apk-preservation18.json'):
+        raw=(m.c.BASE_EV/name).read_bytes();p['metadata'].append(dict(path='docs/evidence/compact-native/'+name,bytes=len(raw),sha256=digest(raw)))
+    def repin():write(m.PROFILE,p);m.PROFILE_SHA=digest(m.PROFILE.read_bytes())
+    repin();assert m.profile18_data()==p
+    return root,art,p,repin
+
+# Keep the accepted process/dispatch scenario, changing only BUILD18 virtual values and outcomes.
+old_tree=ast.parse((OLD/'selfcheck17-06.py').read_text())
+scenario_node=next(node for node in old_tree.body if isinstance(node,ast.FunctionDef) and node.name=='scenario')
+scenario_source=ast.get_source_segment((OLD/'selfcheck17-06.py').read_text(),scenario_node)
+scenario_source=scenario_source.replace('build17-actual-main-','build18-actual-main-')
+scenario_source=scenario_source.replace("json_green=(HOME/'fixtures/adapted-synthetic-green12.log').read_bytes()", "json_green=None")
+scenario_source=scenario_source.replace("green=(HOME/'fixtures/native-wallet-green1.log').read_bytes()", "green=(OLD/'fixtures/native-wallet-green1.log').read_bytes()")
+scenario_source=scenario_source.replace("else:raw=json_green", "else:raw=protocol(m,selected.rsplit('.',1)[1])")
+scenario_source=scenario_source.replace("['pairs']['new'][0]", "['pairs']['new'][1]").replace('current[0]=','current[1]=').replace('installs.append(0)','installs.append(1)')
+scenario_source=scenario_source.replace('installs==[0]','installs==[1]').replace('([0] if initial', '([1] if initial')
+scenario_source=scenario_source.replace("('install-app','installed-app')", "('install-test','installed-test')")
+scenario_source=scenario_source.replace('assert len(native_calls)==3', "assert len(native_calls)==(3 if kind=='installer' else 5)")
+start=scenario_source.index("                assert not installs and packet['json12']")
+end=scenario_source.index("            assert {path.name for path in created}",start)
+scenario_source=scenario_source[:start]+'''                assert not installs and sum(row['completed'] for row in packet['native33'].values())==33
+                assert sum(len(row['failed']) for row in packet['native33'].values())==12
+                final=json.loads((c.EV/'environment-restored.json').read_bytes());assert final['verified'] is True
+                unused=set()
+                for label in list(c.JOBS)[1:-1]:
+                    unused |= {label+'-read'+suffix for suffix in ('-idle.txt','-idle.json','-package.txt','-uid.txt','-admission.json')}
+                    unused.add(label+'-wallet.json')
+''' + scenario_source[end:]
+scenario_source=scenario_source.replace('productionInstalls=len(installs),testInstalls=0','productionInstalls=0,testInstalls=len(installs)')
+scenario_source=scenario_source.replace('        root,art,p,repin=fixture(m,allowed,kind)', '''        original_io=io.open;original_builtin=builtins.open;original_os=os.open
+        def guarded_open(original,path,mode='r',*args,**kwargs):
+            if not isinstance(path,int) and any(flag in mode for flag in 'wax+'):
+                assert Path(path).resolve().is_relative_to(allowed),('Unfenced any-mode write',str(path),mode)
+            return original(path,mode,*args,**kwargs)
+        def guarded_os(path,flags,*args,**kwargs):
+            if flags & (os.O_WRONLY|os.O_RDWR|os.O_CREAT|os.O_TRUNC|os.O_APPEND):
+                assert Path(path).resolve().is_relative_to(allowed),('Unfenced os.open',str(path),flags)
+            return original_os(path,flags,*args,**kwargs)
+        guards.enter_context(patch.object(io,'open',lambda *a,**k:guarded_open(original_io,*a,**k)))
+        guards.enter_context(patch.object(builtins,'open',lambda *a,**k:guarded_open(original_builtin,*a,**k)))
+        guards.enter_context(patch.object(os,'open',guarded_os))
+        root,art,p,repin=fixture(m,allowed,kind)''')
+exec(compile(scenario_source,str(HOME/'inherited-scenario18'),'exec'))
+
+def main():
+    def deny(*args,**kwargs):FORBIDDEN.append(repr(args));raise AssertionError('Real process forbidden')
+    with ExitStack() as stack:
+        for name in ('Popen','run','call','check_call','check_output','getoutput','getstatusoutput'):stack.enter_context(patch.object(subprocess,name,side_effect=deny))
+        for name in ('system','popen','startfile','kill'):
+            if hasattr(os,name):stack.enter_context(patch.object(os,name,side_effect=deny))
+        for kind in ('installer','json'):
+            scenario(kind)
+            scenario(kind,newline='CRLF',initial='new')
+            for state in ('pending','unknown'):scenario(kind,'wait',operation='native',state=state)
+        m=load('json')
+        parser_checks=0
+        for selected in m.METHODS:
+            for reverse in (False,True):
+                raw=protocol(m,selected,reverse);result=m.strict_red(raw,selected)
+                assert result['completed']==len(m.METHODS[selected]);parser_checks+=1
+            raw=protocol(m,selected)
+            variants=[raw+b'late failure\n',raw.replace(b'INSTRUMENTATION_STATUS_CODE: 1',b'INSTRUMENTATION_STATUS_CODE: -1',1),
+                raw.replace(b'numtests=',b'unknown=',1),raw.replace(b'INSTRUMENTATION_CODE: -1',b'INSTRUMENTATION_CODE: 0')]
+            if m.EXPECTED_FAILURES[selected]:
+                variants += [raw.replace(b'java.lang.AssertionError:',b'java.lang.IllegalStateException:'),
+                    raw.replace(b'.kt:87)',b'.kt:39)') if selected=='RestoreJsonStrictTypesTest' else raw.replace(b'but nothing was thrown',b'SQL setup failure'),
+                    raw.replace(b'\n    at ',b'\nSuppressed: fixture failure\n    at ',1)]
+            for bad in variants:
+                try:m.strict_red(bad,selected)
+                except (AssertionError,ValueError,KeyError):parser_checks+=1
+                else:raise AssertionError('Malformed parser input accepted')
+    assert not FORBIDDEN
+    report=dict(status='pass',realSDKCalls=0,rootWrites=0,realNativeExecuted=False,checks=RESULTS,parserChecks=parser_checks,
+        carry='Accepted BUILD17 custody functions checked by AST equality; historical full matrices retained, not rerun',
+        syntheticFixture='Only virtual external process results. No actual org.json/Room/SQLCipher or native result claim')
+    destination=HOME/('selfcheck18-'+str(uuid.uuid4())+'.json')
+    with destination.open('xb') as stream:stream.write((json.dumps(report,indent=2)+'\n').encode())
+    print(json.dumps(dict(status='pass',scenarios=len(RESULTS),report=str(destination),sha256=digest(destination.read_bytes()))))
+
+if __name__=='__main__':main()

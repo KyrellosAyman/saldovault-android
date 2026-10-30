@@ -1,0 +1,172 @@
+"""Independent sealed BUILD19 quality checks; controller imports/SDK calls forbidden."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('Quality checks require assertions')
+sys.dont_write_bytecode = True
+import ast
+from copy import deepcopy
+from pathlib import Path
+import hashlib
+import json
+import re
+import subprocess
+import types
+
+OUT = Path(__file__).parent
+ART = OUT.parent
+HOME = ART / 'wealth01-build19-controls01'
+OLD = ART / 'wealth01-build18-controls01'
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native'
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+inputs = []
+checks = []
+
+def pin(path, digest=None, size=None):
+    raw = path.read_bytes()
+    assert not path.is_symlink() and path.is_file()
+    if digest is not None: assert sha(raw) == digest, str(path)
+    if size is not None: assert len(raw) == size, str(path)
+    inputs.append(dict(path=str(path), bytes=len(raw), sha256=sha(raw)))
+    return raw
+
+def checked_file(relative):
+    path = ROOT / relative
+    assert path.resolve().is_relative_to(ROOT.resolve()) and path.is_file() and not path.is_symlink()
+    return path
+
+def file_map(data, count):
+    rows = data['files']
+    result = {r['path']:r['sha256'] for r in rows}
+    assert len(rows) == len(result) == count
+    assert all(isinstance(k,str) and k and not Path(k).is_absolute() and '..' not in Path(k).parts and '\\' not in k and re.fullmatch('[0-9a-f]{64}',v) for k,v in result.items())
+    return result
+
+class EvidenceReads:
+    def __init__(self, overrides, relative=''):
+        self.overrides, self.relative = overrides, relative
+    def __truediv__(self, name):
+        return EvidenceReads(self.overrides, self.relative + name)
+    def read_bytes(self):
+        return self.overrides.get(self.relative, (EV / self.relative).read_bytes())
+
+def extract(path, constants, functions, c=None):
+    tree = ast.parse(path.read_bytes())
+    nodes = [n for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id in constants for t in n.targets)]
+    nodes += [n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in functions]
+    scope = dict(Path=Path, re=re, json=json, c=c, __file__=str(path))
+    exec(compile(ast.Module(nodes,type_ignores=[]),str(path),'exec'),scope)
+    return scope, tree
+
+def expect_refusal(name, action, reason=None):
+    try: action()
+    except (AssertionError,KeyError,ValueError) as error:
+        if reason is not None: assert str(error) == reason, (name,repr(error))
+        checks.append(dict(check=name,result='refused',reason=str(error)))
+    else: raise AssertionError('Accepted negative: '+name)
+
+def normalized(node):
+    text = ast.unparse(node).replace('profile18_data','profile19_data').replace('profile18()','profile19()')
+    for old,new in [('BUILD18','BUILD19'),('wealth01-install18-','wealth01-install19-'),('wealth01-strict18-','wealth01-strict19-'),('profile18.json','profile19.json')]: text=text.replace(old,new)
+    return ast.dump(ast.parse(text),include_attributes=False)
+
+def main():
+    expected = {
+        'install-controller19-sealed01.py':('d8c8f5bd18b8839f8d37705f4bc09861e67e23555b28de47f5e735536938254b',19487),
+        'json-controller19-sealed01.py':('dd17d2d8b8f8cc1318006134fddd32973b9e88840287c7c841db53f420020eab',25581),
+        'profile19-sealed01.json':('1f8f6fad1cd15c24711c42bba2a9fae4bdb46975b12a8b71a48f7e4cb6bd4fff',17387),
+        'sealed-qualification19-02.json':('4fe4a806ea7402997386b377f4e93657089afdba0a29ccac0bc1069ab8cb3774',None)}
+    for name,(digest,size) in expected.items(): pin(HOME/name,digest,size)
+    pin(ART/'wealth01-build19-controls-spec01/spec-approval19-01.json','593732a595b225e46b5328344959cf9104635e3765b0ca301c4a0f2a07079122')
+    pin(ART/'wealth01-build19-controls-spec01/frozen-review19-01.json','6fd2ba63ed72c57326c81932956bcee76a536d92f14081f5a158c1787b0dcd1e')
+    carry_path = ART/'wealth01-build18-controls-quality01/quality-approval18-02.json'
+    carry = json.loads(pin(carry_path))
+    assert carry['findings'] == [] and carry['status'].startswith('APPROVE_SEALED_BUILD18')
+    for row in carry['inputs']:
+        if '/wealth01-build18-controls01/' in row['path'].replace('\\','/') or '/wealth01-build18-controls-spec01/' in row['path'].replace('\\','/'):
+            pin(Path(row['path']),row['sha256'],row['bytes'])
+    pin(ART/'compact-f19-client-library05.py','aecdc043692126272c9736702eaa8d51ea4aeb76dec712a8c726536a866b39c7',28366)
+    virtual=json.loads(pin(HOME/'selfcheck19-02-6995beec-c0cb-4eac-9cb0-5c2bf341494e.json','57ee1dc198674af9e2c08bf96177950e83ed6d97413a40c0dca08d75d367195e'))
+    assert len(virtual['virtualMainScenarios'])==2 and all(x['caught']=='None' and not x['realSDK'] for x in virtual['virtualMainScenarios'])
+    assert [x['exclusiveOutputs'] for x in virtual['virtualMainScenarios']]==[115,117]
+    profiles=[]; scopes={}; ast_equal=[]
+    constants={'HOME','PROFILE','PROFILE_SHA','BASELINE_PROFILE_SHA','WALLET_SOURCE','RUNNER_SOURCE','PACKAGE','METHODS','EXPECTED_FAILURES','ASSERTIONS'}
+    for kind in ('install','json'):
+        path=HOME/(kind+'-controller19-sealed01.py')
+        c=types.SimpleNamespace(digest=sha,checked_file=checked_file,file_map=file_map,BASE_EV=EV,APP_APK='app/build/outputs/apk/debug/app-x86_64-debug.apk',TEST_APK='app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk')
+        scope,tree=extract(path,constants,{'checked','profile19_data','profile19','strict_red'},c)
+        profile=scope['profile19_data'](); profiles.append(profile); scopes[kind]=scope
+        if kind=='json': assert len(scope['profile19']()['files'])==330
+        checks.append(dict(check=kind+':actual-sealed-profile',result='pass',sourceFiles=328,metadata=len(profile['metadata'])))
+        prior=ast.parse(pin(OLD/(kind+'-controller18-sealed01.py')))
+        before={n.name:n for n in prior.body if isinstance(n,ast.FunctionDef)}
+        current={n.name:n for n in tree.body if isinstance(n,ast.FunctionDef)}
+        for name in before.keys() & current.keys() - {'strict_red'}:
+            assert normalized(before[name])==normalized(current[name]),(kind,name)
+            ast_equal.append(kind+':'+name)
+        prefix=ast.Module(tree.body[:3],type_ignores=[])
+        assert isinstance(prefix.body[1],ast.Import) and isinstance(prefix.body[2],ast.If)
+        completed=subprocess.run([sys.executable,'-O','-B',str(path)],capture_output=True,timeout=15)
+        assert completed.returncode != 0 and completed.stdout==b'' and completed.stderr.strip()==b'QA assertions require normal Python'
+        checks.append(dict(check=kind+':optimized-before-import-refusal',result='pass'))
+        # Exercise the real new profile branches, varying only in-memory receipt reads.
+        source=json.loads((EV/'f19-wealth01-strict-source-pins19.json').read_bytes())
+        for label,mutate in [
+            ('wrong-source-parent',lambda x:x.update(baseSourcePinsSha256='0'*64)),
+            ('extra-FX-source-delta',lambda x:x['sourceDeltaFrom18'].append('app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt'))]:
+            changed=deepcopy(source);mutate(changed)
+            c.BASE_EV=EvidenceReads({'f19-wealth01-strict-source-pins19.json':json.dumps(changed).encode()})
+            expect_refusal(kind+':'+label,scope['profile19_data'])
+        c.BASE_EV=EV
+    assert profiles[0]==profiles[1] and len(ast_equal)==23
+    for row in profiles[0]['metadata']: pin(ROOT/row['path'],row['sha256'],row['bytes'])
+    for name in ('old','new'):
+        for row in profiles[0]['pairs'][name]: pin(Path(row['path']),row['sha256'],row['bytes'])
+    scope=scopes['json']; strict=scope['strict_red']; selected='RestoreJsonStrictTypesTest'
+    bounded=pin(HOME/'fixtures/adapted-synthetic-restore11-bounded.log','5eeedc3608be2d4f133e0d85beb3811bbbe3bd4aa96b5f875e8664a5b633895e',27027)
+    original=pin(HOME/'fixtures/actual18-restore-truncated.log','b970f36945249c4005a6c1c068b97e770a8a8fe5160f552c06eff2d1b2579d7a',212555)
+    integer=pin(HOME/'fixtures/actual18-integer12-green.log','99bd8450d511c56fa2b7712d46f99dde5a860611b5205de68d0568961f6a6a45',7825)
+    assert strict(integer,'JsonCodecStrictTypesTest')['completed']==12
+    checks.append(dict(check='retained-native18-integer12',result='pass'))
+    for label,data in [('LF',bounded),('CRLF',bounded.replace(b'\n',b'\r\n'))]:
+        result=strict(data,selected);assert result['completed']==11 and len(result['passed'])==6 and len(result['failed'])==5 and not result['releaseAuthorized']
+        checks.append(dict(check='synthetic-bounded-Restore:'+label,result='pass',nativeEvidence=False))
+    marker=b'INSTRUMENTATION_RESULT: stream='
+    hybrid=bounded.split(marker)[0]+marker+original.split(marker)[1]
+    expect_refusal('bounded-status-truncated-original-summary',lambda:strict(hybrid,selected),'Incomplete or extra final runner protocol')
+    prior_scope,_=extract(OLD/'json-controller18-sealed01.py',{'PACKAGE','METHODS','EXPECTED_FAILURES','ASSERTIONS'},{'strict_red'})
+    expect_refusal('original18-terminal-truncation',lambda:prior_scope['strict_red'](original,selected),'Incomplete or extra final runner protocol')
+    expect_refusal('sealed19-original18-refused',lambda:strict(original,selected))
+    mutations={
+        'truncated-terminal':bounded[:-80],
+        'late-tail':bounded+b'late cleanup failed\n',
+        'wrong-bounded-message':bounded.replace(b'Rejected restore changed rows or timestamps',b'Rejected restore changed raw rows or posting identities'),
+        'wrong-source-line':bounded.replace(b'.kt:87)',b'.kt:88)'),
+        'wrong-failure-type':bounded.replace(b'java.lang.AssertionError:',b'java.lang.IllegalStateException:'),
+        'suppressed':bounded+b'Suppressed: java.lang.AssertionError\n',
+        'wrong-total':bounded.replace(b'Tests run: 11,  Failures: 5',b'Tests run: 11,  Failures: 4'),
+        'wrong-terminal-code':bounded.replace(b'INSTRUMENTATION_CODE: -1',b'INSTRUMENTATION_CODE: 0'),
+        'missing-result-marker':bounded.split(marker)[0]}
+    for name,data in mutations.items(): expect_refusal(name,lambda data=data:strict(data,selected))
+    prior_text=(ART/'wealth01-restore-types-tdd05/RestoreJsonStrictTypesTest.kt').read_bytes()
+    current=pin(ROOT/'app/src/androidTest/java/com/saldovault/app/RestoreJsonStrictTypesTest.kt','e8c997ee69c46025fd0d08e74761b41113f360fec4181bfdfb5614fdb51fac5f')
+    assert prior_text.replace(b'assertEquals("Rejected restore changed rows or timestamps",before,repo.snapshot())',b'assertTrue("Rejected restore changed rows or timestamps",before==repo.snapshot())').replace(b'assertEquals("Rejected restore changed raw rows or posting identities",rawBefore,rawRows())',b'assertTrue("Rejected restore changed raw rows or posting identities",rawBefore==rawRows())')==current
+    checks.append(dict(check='two-bounded-message-edits-only-full-equality-retained',result='pass'))
+    # Readback pins again before publishing, detecting concurrent candidate drift.
+    for row in inputs: assert len(Path(row['path']).read_bytes())==row['bytes'] and sha(Path(row['path']).read_bytes())==row['sha256']
+    report=dict(status='APPROVE_SEALED_BUILD19_INSTALLER_AND_NATIVE33_CONTROLLER_FOR_ROOT_DISPATCH',findings=[],inputs=inputs,
+        freshChecks=checks,normalizedOperationalAstEqual=sorted(ast_equal),
+        scope='Sealed local source/profile and changed parser/admission contract; no target actions',
+        carry=dict(quality18=str(carry_path),quality18Sha256=sha(carry_path.read_bytes()),coverage=carry['carryEvidence'],completeVirtualMain19=virtual['virtualMainScenarios'],virtual19Rerun=False),
+        sourceFiles=328,pairedBindings=330,realSDKCalls=0,nativeExecuted=False,rootWrites=0,
+        limitations=['Native19 predicted21pass12assertfail remains unobserved; synthetic Restore fixture is not native evidence.',
+        'No SDK/emulator/build/Git/application-chat actions; no fresh Android org.json/Room/SQLCipher or owned UUID cleanup execution.',
+        'Full-main virtual orchestration and unchanged guard matrices reused with fresh source AST equality, not repeated.',
+        'Existing runner same-value onboarding commit and namespaced wallet exports retained; no all-app-file byte equality claim.',
+        'app73 BUILD17/core224 BUILD15 JVM evidence reused with unchanged inputs; no physical-device or release qualification.'])
+    report['checkScript']=dict(path=str(Path(__file__)),sha256=sha(Path(__file__).read_bytes()))
+    destination=OUT/'quality-approval19-01.json'
+    with destination.open('xb') as stream:stream.write((json.dumps(report,indent=2)+'\n').encode())
+    print(json.dumps(dict(report=str(destination),sha256=sha(destination.read_bytes()),bytes=destination.stat().st_size,checks=len(checks),operationalEqualities=len(ast_equal),findings=[])))
+
+if __name__=='__main__':main()

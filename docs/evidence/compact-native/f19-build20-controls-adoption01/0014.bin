@@ -1,0 +1,87 @@
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode=True
+from pathlib import Path
+from contextlib import ExitStack
+from unittest.mock import patch
+import ast
+import hashlib
+import importlib.util
+import json
+import subprocess
+import xml.etree.ElementTree as ET
+
+HOME=Path(__file__).parent
+ART=HOME.parent
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+spec=importlib.util.spec_from_file_location('b20_virtual_base',HOME/'selfcheck20-01.py')
+s=importlib.util.module_from_spec(spec);spec.loader.exec_module(s)
+
+def functions(path):return {node.name:node for node in ast.parse(path.read_text()).body if isinstance(node,ast.FunctionDef)}
+
+def main():
+    checks=[]
+    for kind in ('install','json'):
+        old=functions(ART/'wealth01-build19-controls01'/(kind+'-controller19-sealed01.py'))
+        new=functions(HOME/(kind+'-controller20-candidate01.py'))
+        names=['safe_adb','clean_wallet_native','wallet','databases']+(['invoke','uid_matches','installed','pair'] if kind=='install' else ['application_uid'])
+        for name in names:
+            assert ast.dump(old[name],include_attributes=False)==ast.dump(new[name],include_attributes=False),(kind,name)
+            checks.append(kind+':'+name+':exact-AST')
+        normalized=ast.unparse(old['admit']).replace('profile19_data','profile20_data').replace('profile19()','profile20()')
+        assert ast.dump(ast.parse(normalized),include_attributes=False)==ast.dump(ast.parse(ast.unparse(new['admit'])),include_attributes=False)
+        checks.append(kind+':admission-only-profile-name-changed')
+        if kind=='json':
+            normalized=ast.unparse(old['dispatch']).replace('strict_red','strict_green')
+            assert ast.dump(ast.parse(normalized),include_attributes=False)==ast.dump(ast.parse(ast.unparse(new['dispatch'])),include_attributes=False)
+            checks.append('json:dispatch-only-parser-name-changed')
+    before=functions(ART/'wealth01-build17-qualification01/install-controller17-04.py')['install']
+    after=functions(HOME/'install-controller20-candidate01.py')['install']
+    assert ast.dump(before,include_attributes=False)==ast.dump(after,include_attributes=False)
+    checks.append('production-only-install-exact-accepted17-AST')
+    left=functions(HOME/'install-controller20-candidate01.py')['profile20_data']
+    right=functions(HOME/'json-controller20-candidate01.py')['profile20_data']
+    assert ast.dump(left,include_attributes=False)==ast.dump(right,include_attributes=False)
+    checks.append('shared-profile-AST-equal')
+    for kind in ('install','json'):
+        result=subprocess.run([sys.executable,'-O','-B',str(HOME/(kind+'-controller20-candidate01.py'))],capture_output=True)
+        assert result.returncode and result.stdout==b'' and result.stderr.strip()==b'QA assertions require normal Python'
+        checks.append(kind+':optimized-early-refusal')
+    fixture=s.t.fixture
+    with ExitStack() as processes:
+        def deny(*a,**k):raise AssertionError('Real subprocess forbidden')
+        for name in ('Popen','run','call','check_call','check_output','getoutput','getstatusoutput'):processes.enter_context(patch.object(subprocess,name,side_effect=deny))
+        m=s.load('json')
+        try:s.preflight(m,Path('D:/'+('x'*210)))
+        except AssertionError as error:assert 'Composed fixture path too long before setup' in str(error)
+        else:raise AssertionError('Long fixture path admitted')
+        checks.append('long-path-refused-before-fixture-mkdir')
+        for case in ('stale-app73','failed-app-XML','missing-app-case','extra-source-delta','changed-test-APK','unchanged-production-APK'):
+            def altered(m,allowed,kind):
+                root,art,p,repin=fixture(m,allowed,kind)
+                if case=='changed-test-APK':p['pairs']['new'][1]={**p['pairs']['new'][1],'sha256':'0'*64}
+                elif case=='unchanged-production-APK':p['pairs']['new'][0]={**p['pairs']['new'][0],'sha256':p['pairs']['old'][0]['sha256']}
+                else:
+                    name='f19-wealth01-strict-source-pins20.json' if case=='extra-source-delta' else 'f19-wealth01-strict-build-validation20.json'
+                    path=m.c.BASE_EV/name;data=json.loads(path.read_bytes())
+                    if case=='extra-source-delta':data['sourceDeltaFrom19'].append('app/src/androidTest/java/com/saldovault/app/RestoreJsonStrictTypesTest.kt')
+                    elif case=='stale-app73':data['jvmReports'][0]['modifiedAfterBuildStarted']=False
+                    elif case=='missing-app-case':data['jvmReports'][0]['cases'].pop()
+                    else:
+                        row=data['jvmReports'][0];xml_path=root/row['path'];suite=ET.fromstring(xml_path.read_bytes())
+                        suite.set('failures','1');ET.SubElement(suite.find('testcase'),'failure').text='Injected fresh app failure'
+                        xml_path.write_bytes(ET.tostring(suite));row['sha256']=sha(xml_path.read_bytes());row['failures']=1
+                    s.t.write(path,data)
+                    for row in p['metadata']:
+                        if row['path'].endswith('/'+name):row.update(bytes=path.stat().st_size,sha256=sha(path.read_bytes()))
+                repin();return root,art,p,repin
+            s.t.fixture=altered;s.t.scenario('json',case=case)
+            assert s.t.RESULTS[-1]['sdkClients']==0 and s.t.RESULTS[-1]['nativeInvocations']==0
+            checks.append(case+':refused-before-dispatch')
+    report=dict(status='pass',rootWrites=0,sdkCalls=0,nativeExecuted=False,checks=checks,mainRefusalScenarios=s.t.RESULTS,
+        carry='Accepted19 pending/unknown/primary-exception custody matrices retained; exact unchanged AST verified, not replayed')
+    path=HOME/'contract-verification20-02.json'
+    with path.open('x',encoding='utf8',newline='\n') as stream:json.dump(report,stream,indent=2);stream.write('\n')
+    print(json.dumps(dict(status='pass',checks=len(checks),path=str(path),sha256=sha(path.read_bytes()))))
+
+if __name__=='__main__':main()

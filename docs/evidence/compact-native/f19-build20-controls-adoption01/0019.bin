@@ -1,0 +1,33 @@
+def strict_green(raw, selected):
+    text = raw.decode('utf-8').replace('\r\n', '\n')
+    assert not re.search(r'INSTRUMENTATION_(?:FAILED|ABORTED)|shortMsg=|Process crash|FATAL EXCEPTION|Suppressed:|Caused by:|junit\.framework\.AssertionFailedError', text)
+    methods = METHODS[selected]
+    test_class = PACKAGE + '.' + selected
+    assert text.count('INSTRUMENTATION_RESULT: stream=') == 1
+    status, result = text.split('INSTRUMENTATION_RESULT: stream=')
+    fields = {};records = [];key = None
+    for line in status.splitlines():
+        if line.startswith('INSTRUMENTATION_STATUS: '):
+            key, sep, value = line[24:].partition('=')
+            assert sep and key in ('class', 'current', 'id', 'numtests', 'stream', 'test') and key not in fields
+            fields[key] = value
+        elif line.startswith('INSTRUMENTATION_STATUS_CODE: '):
+            code = int(line.split(': ', 1)[1])
+            assert fields.keys() == {'class', 'current', 'id', 'numtests', 'test', 'stream'}
+            assert fields['class'] == test_class and fields['id'] == 'AndroidJUnitRunner' and fields['numtests'] == str(len(methods))
+            assert fields['test'] in methods and code in (1, 0)
+            records.append((code, fields));fields = {};key = None
+        elif fields and key == 'stream': fields[key] += '\n' + line
+        else: assert not line.strip(), 'Stray protocol text'
+    assert not fields and len(records) == len(methods) * 2
+    seen = []
+    for index in range(len(methods)):
+        start, end = records[index * 2:index * 2 + 2]
+        method = start[1]['test'];seen.append(method)
+        assert start[0] == 1 and end[0] == 0
+        assert start[1]['stream'].strip() == (test_class + ':' if index == 0 else '')
+        assert start[1]['current'] == end[1]['current'] == str(index + 1)
+        assert end[1]['test'] == method and end[1]['stream'] == '.'
+    assert len(set(seen)) == len(methods) and set(seen) == methods
+    assert re.fullmatch(r'\n\nTime: \d+(?:\.\d+)?\n\nOK \(' + str(len(methods)) + r' tests\)\n\n\nINSTRUMENTATION_CODE: -1\n', result), 'Incomplete, failed or extra GREEN terminal protocol'
+    return {'completed': len(methods), 'failed': [], 'passed': sorted(methods), 'allPassed': True, 'releaseAuthorized': False}

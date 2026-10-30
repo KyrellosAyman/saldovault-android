@@ -1,0 +1,230 @@
+"""Independent sealed BUILD20 QUALITY: read-only actual closure and pure controls."""
+import sys
+sys.dont_write_bytecode = True
+from pathlib import Path
+import ast
+import datetime
+import hashlib
+import importlib.util
+import json
+import os
+import re
+import xml.etree.ElementTree as ET
+
+OUT = Path(__file__).resolve().parent
+ART = OUT.parent
+HOME = ART / 'wealth01-build20-controls01'
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native'
+CHECKS = []
+PARSER = []
+TRANSITION = []
+DENIED = []
+WRITES = []
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+
+def audit(event, args):
+    if event in ('subprocess.Popen', 'os.system', 'os.posix_spawn', 'os.spawn'):
+        DENIED.append(event)
+        raise AssertionError('External process forbidden')
+    targets = []
+    if event == 'open':
+        path, mode, flags = args
+        if (isinstance(mode, str) and any(c in mode for c in 'wax+')) or (flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND)):
+            targets = [path]
+    elif event in ('os.mkdir', 'os.remove', 'os.rmdir', 'os.chmod', 'os.utime'):
+        targets = [args[0]]
+    elif event in ('os.rename', 'os.replace', 'os.link', 'os.symlink'):
+        targets = list(args[:2])
+    for target in targets:
+        assert isinstance(target, (str, bytes, os.PathLike)), 'Unexpected write descriptor'
+        path = Path(os.fsdecode(target)).resolve()
+        assert path.is_relative_to(OUT), ('Write outside own report', event, str(path))
+        assert len(str(path)) <= 240
+        WRITES.append({'event': event, 'path': str(path)})
+
+sys.addaudithook(audit)
+
+def pin(path, expected=None):
+    raw = path.read_bytes()
+    digest = sha(raw)
+    if expected is not None: assert digest == expected, (str(path), digest)
+    return {'path': str(path), 'bytes': len(raw), 'sha256': digest}
+
+def funcs(path):
+    return {n.name: n for n in ast.parse(path.read_text(encoding='utf8')).body if isinstance(n, ast.FunctionDef)}
+
+def dump(node): return ast.dump(node, include_attributes=False)
+
+def load(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+def expect_refusal(callback):
+    try: callback()
+    except (AssertionError, ValueError, KeyError, UnicodeDecodeError): return
+    raise AssertionError('Invalid input admitted')
+
+def protocol(selected, methods, reverse=False, crlf=False):
+    cls = 'com.saldovault.app.' + selected
+    lines = []
+    for index, method in enumerate(sorted(methods, reverse=reverse), 1):
+        for code in (1, 0):
+            stream = ('\n' + cls + ':\n') if code == 1 and index == 1 else ('\n' if code == 1 else '.\n')
+            fields = {'class': cls, 'current': str(index), 'id': 'AndroidJUnitRunner', 'numtests': str(len(methods)), 'stream': stream}
+            lines.extend('INSTRUMENTATION_STATUS: ' + key + '=' + value + ('' if key == 'stream' else '\n') for key, value in fields.items())
+            lines.append('INSTRUMENTATION_STATUS: test=' + method + '\nINSTRUMENTATION_STATUS_CODE: ' + str(code) + '\n')
+    lines.append('INSTRUMENTATION_RESULT: stream=\n\nTime: 1.234\n\nOK (' + str(len(methods)) + ' tests)\n\n\nINSTRUMENTATION_CODE: -1\n')
+    text = ''.join(lines)
+    return text.replace('\n', '\r\n').encode() if crlf else text.encode()
+
+def main():
+    expected = {
+        'profile20-sealed01.json': 'e78aa59b922f6c5a128929361fa53fe763aed021f71c60ad31551b476031237d',
+        'install-controller20-sealed01.py': 'c5e254ae21ec30499006d869b115e23aa06ee452622813cddc51bfa51f3a6ef4',
+        'json-controller20-sealed01.py': 'e028effd6d1cee55db5990d9f7e579a46a0711993483fab0991cd45cff48bd30',
+        'sealed-qualification20-02.json': 'bd103f360c83105eb110a3a24912aa8f355e1f72a549b146dcc547fd2ca85644',
+    }
+    pins = [pin(HOME / name, value) for name, value in expected.items()]
+    spec_path = ART / 'wealth01-build20-controls-spec01/review01.json'
+    pins.append(pin(spec_path, 'f540aa2cfff7e040440e910afb1af2c27de8d416bbd12fa093d0abf28c997b93'))
+    spec_report = json.loads(spec_path.read_bytes())
+    assert not spec_report['findings'] and spec_report['SDKCalls'] == spec_report['rootWrites'] == 0
+    CHECKS.append('Exact sealed hashes and prior accepted SPEC independently pinned')
+    qualification = json.loads((HOME / 'sealed-qualification20-02.json').read_bytes())
+    for row in qualification['files']: assert pin(Path(row['path'])) == row
+    CHECKS.append('All 14 sealed qualification dependencies rehashed')
+    modules = {}
+    trees = {}
+    for kind in ('install', 'json'):
+        path = HOME / (kind + '-controller20-sealed01.py')
+        candidate = (HOME / (kind + '-controller20-candidate01.py')).read_text()
+        assert candidate.replace("PROFILE = HOME / 'profile20.json'", "PROFILE = HOME / 'profile20-sealed01.json'").replace('PROFILE_SHA = None', "PROFILE_SHA = '" + expected['profile20-sealed01.json'] + "'") == path.read_text()
+        tree = ast.parse(path.read_text())
+        assert isinstance(tree.body[2], ast.If) and ast.unparse(tree.body[2].test) == 'sys.flags.optimize'
+        assert isinstance(tree.body[2].body[0], ast.Raise)
+        m = load(path, 'quality20_' + kind)
+        assert m.profile20_data() == json.loads(m.PROFILE.read_bytes())
+        assert m.c.ROOT == ROOT and m.c.BASE_EV == EV
+        modules[kind] = m
+        trees[kind] = funcs(path)
+        CHECKS.append(kind + ': actual complete sealed profile validation under no-process/write fence; sealing constants only; optimized pre-import refusal')
+    assert dump(trees['install']['profile20_data']) == dump(trees['json']['profile20_data'])
+    CHECKS.append('Shared admission closure validator exact AST parity')
+    for kind, names in {'install': ['safe_adb', 'invoke', 'uid_matches', 'installed', 'pair', 'clean_wallet_native', 'wallet', 'databases'], 'json': ['safe_adb', 'application_uid', 'clean_wallet_native', 'wallet', 'databases']}.items():
+        old = funcs(ART / 'wealth01-build19-controls01' / (kind + '-controller19-sealed01.py'))
+        for name in names:
+            assert dump(old[name]) == dump(trees[kind][name]), (kind, name)
+            CHECKS.append(kind + ': retained19 exact custody AST: ' + name)
+        normalized = ast.unparse(old['admit']).replace('profile19_data', 'profile20_data').replace('profile19()', 'profile20()')
+        assert dump(ast.parse(normalized).body[0]) == dump(trees[kind]['admit'])
+        CHECKS.append(kind + ': admission changed only profile function name')
+        if kind == 'json':
+            normalized = ast.unparse(old['dispatch']).replace('strict_red', 'strict_green')
+            assert dump(ast.parse(normalized).body[0]) == dump(trees[kind]['dispatch'])
+            CHECKS.append('GREEN dispatch changed only parser function name')
+    assert dump(funcs(ART / 'wealth01-build17-qualification01/install-controller17-04.py')['install']) == dump(trees['install']['install'])
+    CHECKS.append('Production-only installer exact accepted17 AST')
+    m = modules['install']
+    m.PROFILE_DATA = m.profile20_data()
+    original_admit, original_invoke = m.admit, m.invoke
+    for case, index, kind, pair_kind, output, valid in [
+        ('production-LF', 0, 'app', 'old', b'Performing Streamed Install\nSuccess\n', True),
+        ('production-CRLF', 0, 'app', 'old', b'Success\r\n', True),
+        ('test-reinstall', 1, 'test', 'old', b'Success\n', False),
+        ('wrong-kind', 0, 'test', 'old', b'Success\n', False),
+        ('already-new', 0, 'app', 'new', b'Success\n', False),
+        ('mixed-pair', 0, 'app', 'mixed', b'Success\n', False),
+        ('foreign-pair', 0, 'app', 'foreign', b'Success\n', False),
+        ('truncated-success', 0, 'app', 'old', b'Success', False),
+        ('late-failure', 0, 'app', 'old', b'Success\nFailure\n', False),
+    ]:
+        m.EXPECTED = m.pair(pair_kind) if pair_kind in ('old', 'new') else ([m.pair('new')[0], ('0' * 64, 1)] if pair_kind == 'mixed' else [('f' * 64, 1)] * 2)
+        before = list(m.EXPECTED)
+        calls = []
+        m.admit = lambda name: calls.append(('admit', name))
+        def invoke(name, command, budget):
+            assert name == 'install-app' and budget == 180
+            assert command == m.c.q.prefix + ['install', '-r', m.PROFILE_DATA['pairs']['new'][0]['path']]
+            calls.append(('invoke', name))
+            return output
+        m.invoke = invoke
+        if valid:
+            m.install(index, kind)
+            assert m.EXPECTED == m.pair('new') and calls[-1] == ('admit', 'installed-app')
+        else:
+            expect_refusal(lambda: m.install(index, kind))
+            assert m.EXPECTED == before
+            if case not in ('truncated-success', 'late-failure'): assert all(row[0] != 'invoke' for row in calls)
+        TRANSITION.append({'case': case, 'accepted': valid, 'externalIO': False})
+    m.admit, m.invoke = original_admit, original_invoke
+    CHECKS.append('Nine direct actual install transition controls, no external IO')
+    m = modules['json']
+    assert len(m.profile20()['files']) == 330 and sum(map(len, m.METHODS.values())) == 33
+    CHECKS.append('Actual GREEN 328 source plus 2 APK bindings; exact 33 source method identities')
+    for selected, methods in m.METHODS.items():
+        raw = protocol(selected, methods)
+        for name, good in [('independent-synthetic-LF', raw), ('independent-synthetic-reversed-CRLF', protocol(selected, methods, True, True))]:
+            result = m.strict_green(good, selected)
+            assert result == {'completed': len(methods), 'failed': [], 'passed': sorted(methods), 'allPassed': True, 'releaseAuthorized': False}
+            PARSER.append({'class': selected, 'case': name, 'accepted': True})
+        names = sorted(methods)
+        bads = {
+            'missing-summary': raw[:raw.index(b'INSTRUMENTATION_RESULT: stream=')],
+            'late-stack': raw + b'java.lang.AssertionError: late\n',
+            'suppressed': raw + b'Suppressed: cleanup\n',
+            'terminal-wrong-code': raw.replace(b'INSTRUMENTATION_CODE: -1', b'INSTRUMENTATION_CODE: 0'),
+            'failure-status': raw.replace(b'INSTRUMENTATION_STATUS_CODE: 0', b'INSTRUMENTATION_STATUS_CODE: -2', 1),
+            'wrong-summary-count': raw.replace(('OK (' + str(len(methods)) + ' tests)').encode(), b'OK (33 tests)'),
+            'wrong-class': raw.replace(('class=com.saldovault.app.' + selected).encode(), b'class=foreign.Class', 1),
+            'duplicate-method': raw.replace(('test=' + names[0] + '\n').encode(), ('test=' + names[1] + '\n').encode()),
+            'duplicate-field': raw.replace(b'INSTRUMENTATION_STATUS: id=AndroidJUnitRunner\n', b'INSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner\n', 1),
+            'unknown-stack-field': raw.replace(b'INSTRUMENTATION_STATUS: stream=.', b'INSTRUMENTATION_STATUS: stack=java.lang.AssertionError\nINSTRUMENTATION_STATUS: stream=.', 1),
+            'wrong-current': raw.replace(b'current=1\n', b'current=2\n', 1),
+            'wrong-numtests': raw.replace(('numtests=' + str(len(methods))).encode(), b'numtests=33', 1),
+            'missing-final-record': raw.replace(b'INSTRUMENTATION_STATUS_CODE: 0\n', b'', 1),
+            'invalid-utf8': raw + b'\xff',
+        }
+        if selected != 'JsonCodecStrictTypesTest': bads['actual19-genuine-RED'] = (HOME / 'fixtures' / ('actual19-' + selected + '.log')).read_bytes()
+        for name, bad in bads.items():
+            expect_refusal(lambda: m.strict_green(bad, selected))
+            PARSER.append({'class': selected, 'case': name, 'refused': True})
+    CHECKS.append('50 independent actual sealed GREEN parser controls including real19 genuine RED refusals')
+    build = json.loads((EV / 'f19-wealth01-strict-build20.json').read_bytes())
+    validation = json.loads((EV / 'f19-wealth01-strict-build-validation20.json').read_bytes())
+    pins.append(pin(EV / 'f19-wealth01-strict-source-pins20.json', '1f364d8bfde6dece232a65659cd8be6688da6812dade5b2b47b3db34839bfcf0'))
+    pins.append(pin(EV / 'f19-wealth01-strict-build-validation20.json', 'b63a7e29e82b81fc230e87dd0b4af064a88d07584d9a1788e81b1379cf8a010c'))
+    start = datetime.datetime.fromisoformat(build['started']).timestamp()
+    cases = []
+    for row in validation['jvmReports']:
+        path = ROOT / row['path']
+        assert path.stat().st_mtime > start
+        suite = ET.fromstring(path.read_bytes())
+        assert all(int(suite.attrib[key]) == 0 for key in ('failures', 'errors', 'skipped'))
+        cases.extend(node.attrib['classname'] + '#' + node.attrib['name'] for node in suite.findall('testcase'))
+    assert len(cases) == len(set(cases)) == 73
+    assert validation['corePrior224Reused']['freshExecutedIn20'] is False
+    CHECKS.append('Actual 73 fresh app XML cases after build start; reused core224 correctly not fresh')
+    for row in pins: assert pin(Path(row['path'])) == row
+    assert len(PARSER) == 50 and len(TRANSITION) == 9 and not DENIED and not WRITES
+    report = {
+        'status': 'QUALITY_ACCEPTED_EXACT_SEALED_BUILD20_CONTROLLERS_FOR_ROOT_DISPATCH_ONLY',
+        'findings': [], 'pins': pins, 'checks': CHECKS, 'parserControls': PARSER, 'transitionControls': TRANSITION,
+        'SDKCalls': 0, 'rootWrites': 0, 'externalProcesses': 0, 'nativeExecuted': False,
+        'reportWritesOnly': True, 'sourceBindings': 328, 'pairedBindings': 330,
+        'productionOnlyInstallIndex': 0, 'testReinstallAllowed': False,
+        'freshScope': 'Actual sealed profile admission, actual install function with pure IO substitutes, independent sealed parser controls, AST custody/dispatch/admission parity, actual fresh app73 XML evidence',
+        'reusedEvidence': ['Accepted19 pending/unknown/primary-secondary custody matrices by 13 unchanged AST functions', 'BUILD20 two virtual actual-main successes, 27 contract controls and 47 parser controls rehashed and inspected; not rerun or credited as native'],
+        'limits': ['Native20 GREEN33 and all grouped loops remain pending actual Root dispatch', 'No caller/editor/persistence/ticket/release or physical-device claim', 'Only production17/test19 to production20/test19; no test reinstall, mixed/foreign pair, rollback, reset, uninstall or kill', 'Exact historical OS, owned AVD/UID10236/debug, full raw/parsed7165B wallet and positive mainDB/exactset/UUID cleanup remain runtime obligations', 'Existing same-value onboarding preference commit and wallet exports disclosed; no all-app-file or DB-byte equality claim', 'Original truncated18 failure and bounded corrected fixture remain preserved; no parser relaxation'],
+        'reviewerSource': pin(Path(__file__)),
+    }
+    target = OUT / 'review01.json'
+    assert len(str(target)) <= 240 and not target.exists()
+    with target.open('x', encoding='utf8', newline='\n') as stream:
+        json.dump(report, stream, indent=2)
+        stream.write('\n')
+    print(json.dumps({'status': report['status'], 'checks': len(CHECKS), 'parserControls': len(PARSER), 'transitionControls': len(TRANSITION), 'report': pin(target)}))
+
+if __name__ == '__main__': main()

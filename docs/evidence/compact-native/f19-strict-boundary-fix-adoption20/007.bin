@@ -1,0 +1,33 @@
+{
+  "decision": "ACCEPT_FROZEN_TWO_FILE_STRICT_JSON_BOUNDARY_FIX_SPEC_ONLY",
+  "findings": [],
+  "candidateFolder": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-strict-boundary-fix01",
+  "freezeSha256": "564f1fdee38eed73d29c1dea2e6504143e2aedf673ba46322537418e6d3882a9",
+  "candidateSha256": {
+    "VaultDatabase.kt": "91da3ba3d931b1a8127979dd2a9dd47d1ecf7a5c8bceaa46e5eaa1c87d388d8f",
+    "VaultRepository.kt": "1cd2f871385968d25e5fd6443c3586345bd24f518df956fd2fc4cd41edae7a18"
+  },
+  "scope": "Independent source-level requirement, compatibility, exception and visibility review; exact raw preimages, candidate scope, callers, core invariants and actual existing test sources inspected.",
+  "evidence": ["report01.md", "verification01.json", "audit01.py"],
+  "frozenFilesVerified": 8,
+  "rootBuild19PinnedInputsVerified": 328,
+  "strictTestMethodIdentitiesUnchanged": 33,
+  "rootProductionRemainsExactPreimages": true,
+  "rootWritten": false,
+  "compilerOrBuildExecuted": false,
+  "sdkOrEmulatorExecuted": false,
+  "gitExecuted": false,
+  "appChatOperationsExecuted": false,
+  "candidateRuntimeExecuted": false,
+  "candidateGreenClaimed": false,
+  "financialTestsReplayed": false,
+  "newSyntheticBehaviorFramework": false,
+  "persistenceEditorTicketOrReleaseAccepted": false,
+  "baselineOnly": {"completed": 33, "passed": 21, "failed": 12},
+  "adoptionPrerequisite": "Fresh QUALITY review; Root alone owns subsequent adoption/build/native qualification.",
+  "limitations": [
+    "Source review and byte assertions do not establish Kotlin compilation or candidate native GREEN.",
+    "Grouped malformed-field branches require complete fresh native execution; baseline later branches are not credited.",
+    "Existing fxSnapshots catch-and-omit behavior is unchanged; stricter reads may expose preexisting malformed stored FX rows through direct callers."
+  ]
+}

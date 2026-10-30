@@ -1,0 +1,70 @@
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode=True
+from pathlib import Path
+from contextlib import ExitStack
+from unittest.mock import patch
+import ast
+import hashlib
+import importlib.util
+import json
+import subprocess
+import uuid
+
+HOME=Path(__file__).parent
+spec=importlib.util.spec_from_file_location('build18_base04',HOME/'selfcheck18.py')
+s=importlib.util.module_from_spec(spec);spec.loader.exec_module(s)
+
+def load(kind):
+    path=HOME/('install-controller18-candidate03.py' if kind=='installer' else 'json-controller18-candidate04.py')
+    spec=importlib.util.spec_from_file_location(kind+uuid.uuid4().hex,path)
+    m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+
+def main():
+    before=ast.parse((HOME/'json-controller18-candidate03.py').read_text())
+    after=ast.parse((HOME/'json-controller18-candidate04.py').read_text())
+    def functions(tree):return {node.name:ast.dump(node,include_attributes=False) for node in tree.body if isinstance(node,ast.FunctionDef)}
+    before,after=functions(before),functions(after)
+    assert {key for key in before if before[key]!=after[key]}=={'strict_red'}
+    s.load=load
+    def deny(*a,**k):raise AssertionError('Real subprocess forbidden')
+    checks=[]
+    with ExitStack() as processes:
+        for name in ('Popen','run','call','check_call','check_output','getoutput','getstatusoutput'):processes.enter_context(patch.object(subprocess,name,side_effect=deny))
+        s.scenario('json')
+        m=load('json')
+        for selected in m.METHODS:
+            for reverse in (False,True):
+                raw=s.protocol(m,selected,reverse)
+                assert m.strict_red(raw,selected)['completed']==len(m.METHODS[selected]);checks.append(selected+':order')
+            raw=s.protocol(m,selected)
+            bads=[raw+b'late failure\n',raw.replace(b'INSTRUMENTATION_STATUS_CODE: 1',b'INSTRUMENTATION_STATUS_CODE: 0',1),
+                raw.replace(b'INSTRUMENTATION_STATUS: current=1\n',b'INSTRUMENTATION_STATUS: current=2\n',1),
+                raw.replace(b'INSTRUMENTATION_CODE: -1',b'INSTRUMENTATION_CODE: 0'),
+                raw.replace(b'INSTRUMENTATION_STATUS: numtests=',b'INSTRUMENTATION_STATUS: unknown=',1)]
+            if m.EXPECTED_FAILURES[selected]:
+                bads += [raw.replace(b'java.lang.AssertionError:',b'java.lang.IllegalStateException:'),
+                    raw.replace(b'\n    at ',b'\nSuppressed: cleanup failure\n    at ',1),
+                    raw.replace(b'\n    at ',b'\nCaused by: SQL failure\n    at ',1)]
+            if selected=='RestoreJsonStrictTypesTest':
+                import re
+                without_outer=re.sub(rb'\n    at com\.saldovault\.app\.RestoreJsonStrictTypesTest\$[^\n]+',b'',raw)
+                assert m.strict_red(without_outer,selected)['completed']==11;checks.append('restore:resumed-coroutine-stack')
+                bads.append(raw.replace(b'RestoreJsonStrictTypesTest.kt:87)',b'RestoreJsonStrictTypesTest.kt:39)'))
+                first=sorted(m.EXPECTED_FAILURES[selected])[0]
+                other=next(name for name in m.METHODS[selected] if name!=first)
+                bads.append(raw.replace(('$'+first+'$1.invokeSuspend').encode(),('$'+other+'$1.invokeSuspend').encode()))
+            elif selected=='JsonCodecReferencesAndFxTest':bads.append(raw.replace(b'but nothing was thrown',b'fixture failed before decoder'))
+            for bad in bads:
+                try:m.strict_red(bad,selected)
+                except (AssertionError,ValueError,KeyError):checks.append(selected+':malformed-refused')
+                else:raise AssertionError('Malformed protocol accepted')
+    result=subprocess.run([sys.executable,'-O','-B',str(HOME/'json-controller18-candidate04.py')],capture_output=True)
+    assert result.returncode and result.stdout==b'' and result.stderr.strip()==b'QA assertions require normal Python'
+    report=dict(status='pass',realSDKCalls=0,rootWrites=0,changedFunctionsOnly=['strict_red'],checks=checks,mainScenarios=s.RESULTS,
+        controllerSha256=hashlib.sha256((HOME/'json-controller18-candidate04.py').read_bytes()).hexdigest(),optimizedRefused=True)
+    destination=HOME/('selfcheck18-parser04-'+str(uuid.uuid4())+'.json')
+    with destination.open('x',encoding='utf8',newline='\n') as stream:json.dump(report,stream,indent=2);stream.write('\n')
+    print(json.dumps(dict(status='pass',checks=len(checks),report=str(destination),sha256=hashlib.sha256(destination.read_bytes()).hexdigest())))
+
+if __name__=='__main__':main()

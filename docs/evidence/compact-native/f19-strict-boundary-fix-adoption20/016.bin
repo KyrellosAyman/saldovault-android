@@ -1,0 +1,381 @@
+{
+  "atUtc": "2026-10-30T05:59:17.865934+00:00",
+  "status": "STATIC_SCOPE_CHECKS_PASSED_SOURCE_ONLY_UNCOMPILED",
+  "checks": {
+    "exactPreimagesAndUnchangedRootSources": true,
+    "candidateCrlfOnlyUtf8": true,
+    "readInstrumentByteIdentical": true,
+    "entryEncoderByteIdentical": true,
+    "fxEncoderByteIdentical": true,
+    "globalOptionalAndObjectsByteIdentical": true,
+    "strictLongBodyByteIdenticalOnlyVisibilityInternal": true,
+    "exportJsonEncoderByteIdentical": true,
+    "repositoryOnlyThreeApprovedPreclearLinesChanged": true,
+    "remainingRestoreValidationsAndClearWriteTailByteIdentical": true,
+    "transactionAndExpectedFingerprintBoundaryByteIdentical": true,
+    "databaseOnlyTwoReadersTwoTinyStringHelpersAndLongVisibilityChanged": true,
+    "fxDecimalStringBigDecimalAndNullableNextPreserved": true,
+    "allThreeStrictTestRawHashesUnchanged33Methods": true,
+    "pinnedBuild19NativeRedReadback33Completed21Pass12Failures": true,
+    "completeDirectCallerInventoryRetained": true,
+    "all328Build19PinnedRootInputsStillExact": true
+  },
+  "strictTests": [
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecStrictTypesTest.kt",
+      "sha256": "141c460e0ead147a501a4065f6438ca7d194202c1eee7f5bfd82e9241482514a",
+      "methods": [
+        "fractionalMoneyIsRejected",
+        "wholeFloatingMoneyIsRejected",
+        "numericStringMoneyIsRejected",
+        "booleanMoneyIsRejected",
+        "fractionalTimeIsRejected",
+        "wholeFloatingTimeIsRejected",
+        "numericStringTimeIsRejected",
+        "booleanTimeIsRejected",
+        "oversizedMoneyOnTheWireIsRejected",
+        "oversizedTimeOnTheWireIsRejected",
+        "integerMoneyAndTimeBoundariesRoundTripExactly",
+        "actualIntAndLongJsonValuesRemainSupported"
+      ],
+      "count": 12
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/RestoreJsonStrictTypesTest.kt",
+      "sha256": "e8c997ee69c46025fd0d08e74761b41113f360fec4181bfdfb5614fdb51fac5f",
+      "methods": [
+        "fractionalMoneyCannotBecomeAnIntegerBeforeValidation",
+        "numericStringMoneyCannotBecomeAnIntegerBeforeValidation",
+        "oversizedMoneyCannotSaturateToLongLimitsBeforeValidation",
+        "fractionalJournalTimeIsRejectedBeforeClears",
+        "numericStringJournalTimeIsRejectedBeforeClears",
+        "stringArchivedFlagIsRejectedBeforeClears",
+        "numericAccountNameIsRejectedBeforeClears",
+        "numericDocumentPayloadIsRejectedBeforeClears",
+        "stringDocumentTimestampIsRejectedBeforeClears",
+        "stringSchemaVersionIsRejectedBeforeClears",
+        "writerProducedSchemaOneBackupRemainsSupported"
+      ],
+      "count": 11
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "sha256": "d4ccdfd82d6c7f70b506024bc273809cfdb22fca3161e007462c3be3bb93a1b6",
+      "methods": [
+        "writerProducedFxRetainsFractionalDecimalQuotesExactly",
+        "fractionalFxTimesAreRejected",
+        "numericStringFxTimesAreRejected",
+        "oversizedFxTimesOnTheWireAreRejected",
+        "absentOrNullNextFxTimeRemainsSupported",
+        "optionalJournalReferencesSupportNullOmissionAndStrings",
+        "numericJournalReferencesAreRejected",
+        "booleanJournalReferencesAreRejected",
+        "requiredJournalAndPostingStringsRequireActualStrings",
+        "fxIdentityProviderAndQuotesRequireActualStrings"
+      ],
+      "count": 10
+    }
+  ],
+  "testMethodTotal": 33,
+  "baseline": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-strict19-baseline-root-readback01.json",
+    "sha256": "f3b1df53031c4b4c25bcefdfd499c1a7b77d25523e19426bdcb9c86ef64fea85",
+    "nativeTotals": {
+      "completed": 33,
+      "passed": 21,
+      "failed": 12
+    }
+  },
+  "callers": [
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 38,
+      "source": "fun fxSnapshots()=docs(\"fx\").mapNotNull { runCatching { JsonCodec.readFx(JSONObject(it.payload)) }.getOrNull() }"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 193,
+      "source": "val previous=dao.document(f.id)?.let { JsonCodec.readFx(JSONObject(it.payload)) }"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 210,
+      "source": "val entries=j.getJSONArray(\"entries\").objects().map(JsonCodec::readEntry)"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 220,
+      "source": "require(restored.docs(\"fx\").all { it.id==JsonCodec.readFx(JSONObject(it.payload)).id })"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "line": 233,
+      "source": "\"fx\"->JsonCodec.readFx(JSONObject(row.payload))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/AccountMaestroPhase.kt",
+      "line": 29,
+      "source": "val s=repo.snapshot();assertEquals(\"ar\",s.setting(\"language\",\"en\"));assertEquals(\"light\",s.setting(\"theme\",\"dark\"));val originals=before.getJSONArray(\"entries\").objects().map(JsonCodec::readEntry);assertEquals(19,s.entries.size);assertEquals(originals.sortedBy { it.id },s.entries.sortedBy { it.id })"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/AccountMaestroPhase.kt",
+      "line": 40,
+      "source": "val docs=before.getJSONArray(\"allDocuments\").objects();val originals=before.getJSONArray(\"entries\").objects().map(JsonCodec::readEntry);val payment=originals.single { it.id==before.getString(\"payment\") };val statementId=before.getString(\"statement\")"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/AccountMaestroPhase.kt",
+      "line": 83,
+      "source": "val docs=before.getJSONArray(\"allDocuments\").objects();val originalEntries=before.getJSONArray(\"entries\").objects().map(JsonCodec::readEntry)"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/AccountMaestroPhase.kt",
+      "line": 211,
+      "source": "val quotes=initialDocs.filter { it.getString(\"kind\")==\"fx\" }.map { JsonCodec.readFx(JSONObject(it.getString(\"payload\"))) }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/AccountMaestroPhase.kt",
+      "line": 217,
+      "source": "val previous=initialEntries.map(JsonCodec::readEntry)"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/AccountMaestroPhase.kt",
+      "line": 276,
+      "source": "val previous=initialEntries.map(JsonCodec::readEntry)"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/AccountMaestroPhase.kt",
+      "line": 323,
+      "source": "val previousEntries=initialEntries.map(JsonCodec::readEntry)"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/CardRepaymentMaestroPhase.kt",
+      "line": 54,
+      "source": "val s=repo.snapshot();val originals=base.getJSONArray(\"entries\").objects().map(JsonCodec::readEntry);val added=s.entries.filter { e->originals.none { it.id==e.id } };assertEquals(1,added.size);val payment=added.single();assertEquals(EntryKind.EXPENSE,payment.kind);assertEquals(finalReceipt,payment.note);assertEquals(14044L,s.balance(base.getString(\"cash\")));assertEquals(pending,repo.dao.document(pending.id));assertEquals(22,s.entries.size)"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/CardRepaymentMaestroPhase.kt",
+      "line": 62,
+      "source": "val originals=base.getJSONArray(\"entries\").objects().map(JsonCodec::readEntry);val payment=s.entries.single { it.id==checkpoint.getString(\"payment\") };assertEquals(JsonCodec.readEntry(checkpoint.getJSONObject(\"entry\")),payment);assertEquals(originals.sortedBy { it.id },s.entries.filter { it.id!=payment.id }.sortedBy { it.id });assertEquals(base.getJSONArray(\"accounts\").toString(),snapshot().getJSONArray(\"accounts\").toString())"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/CardRepaymentMaestroPhase.kt",
+      "line": 84,
+      "source": "val s=repo.snapshot();assertEquals(21,s.entries.size);assertEquals(base.getJSONArray(\"entries\").objects().map(JsonCodec::readEntry).sortedBy { it.id },s.entries.sortedBy { it.id });assertEquals(base.getJSONArray(\"accounts\").toString(),snapshot().getJSONArray(\"accounts\").toString())"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/CardRepaymentMaestroPhase.kt",
+      "line": 149,
+      "source": "val originals=before.getJSONArray(\"entries\").objects().map(JsonCodec::readEntry);val added=s.entries.filter { e->originals.none { it.id==e.id } };assertEquals(1,added.size);val payment=added.single()"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/CardRepaymentMaestroPhase.kt",
+      "line": 168,
+      "source": "val s=repo.snapshot();assertEquals(base.getJSONArray(\"entries\").objects().map(JsonCodec::readEntry).sortedBy { it.id },s.entries.sortedBy { it.id });assertEquals(21,s.entries.size)"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/FullTypedCaptureJourneyPhase.kt",
+      "line": 163,
+      "source": "val expense=JsonCodec.readEntry(prior.getJSONObject(\"postedExpense\"));val reversal=before.entries.single { it.id==prior.getString(\"reversalId\") }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/FullTypedCaptureJourneyPhase.kt",
+      "line": 167,
+      "source": "val base=prior.getJSONObject(\"before\").getJSONArray(\"entries\").objects().map(JsonCodec::readEntry)+expense+reversal;val baseIds=base.map { it.id }.toSet()"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 37,
+      "source": "assertEquals(expected,JsonCodec.readFx(JSONObject(j.toString())))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 43,
+      "source": "assertEquals(expected,JsonCodec.readFx(JSONObject(j.toString())))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 45,
+      "source": "assertThrows(field,Exception::class.java) { JsonCodec.readFx(j) }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 52,
+      "source": "assertEquals(expected,JsonCodec.readFx(JSONObject(j.toString())))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 54,
+      "source": "assertThrows(field,Exception::class.java) { JsonCodec.readFx(j) }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 64,
+      "source": "assertEquals(validNeighbor,JsonCodec.readFx(JSONObject(JsonCodec.fx(validNeighbor).toString())))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 66,
+      "source": "assertEquals(fixture,JsonCodec.readFx(JSONObject(j.toString())))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 73,
+      "source": "assertThrows(field,Exception::class.java) { JsonCodec.readFx(malformed) }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 81,
+      "source": "assertEquals(expected,JsonCodec.readFx(omitted))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 84,
+      "source": "assertEquals(expected,JsonCodec.readFx(omitted))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 91,
+      "source": "val absent=JsonCodec.readEntry(j)"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 94,
+      "source": "assertEquals(absent,JsonCodec.readEntry(j))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 97,
+      "source": "val present=JsonCodec.readEntry(j)"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 106,
+      "source": "assertThrows(field,Exception::class.java) { JsonCodec.readEntry(j) }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 114,
+      "source": "assertThrows(field,Exception::class.java) { JsonCodec.readEntry(j) }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 122,
+      "source": "val omitted=JsonCodec.readEntry(JSONObject(baseline.toString()))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 126,
+      "source": "assertEquals(omitted,JsonCodec.readEntry(JSONObject(baseline.toString())))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 128,
+      "source": "val named=JsonCodec.readEntry(JSONObject(baseline.toString()))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 136,
+      "source": "assertEquals(named,JsonCodec.readEntry(JSONObject(raw.toString())))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 139,
+      "source": "assertThrows(field,Exception::class.java) { JsonCodec.readEntry(raw) }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 147,
+      "source": "assertEquals(expected,JsonCodec.readFx(JSONObject(baseline.toString())))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 156,
+      "source": "assertEquals(expected,JsonCodec.readFx(JSONObject(raw.toString())))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 158,
+      "source": "assertThrows(field,Exception::class.java) { JsonCodec.readFx(raw) }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 163,
+      "source": "assertEquals(validNeighbor,JsonCodec.readFx(JSONObject(JsonCodec.fx(validNeighbor).toString())))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 167,
+      "source": "assertEquals(expected,JsonCodec.readFx(JSONObject(raw.toString())))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecReferencesAndFxTest.kt",
+      "line": 169,
+      "source": "assertThrows(currency.name,Exception::class.java) { JsonCodec.readFx(raw) }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecStrictTypesTest.kt",
+      "line": 27,
+      "source": "assertThrows(\"Money must be an integer JSON number: $value\",Exception::class.java) { JsonCodec.readEntry(raw) }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecStrictTypesTest.kt",
+      "line": 33,
+      "source": "JsonCodec.readEntry(raw)"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecStrictTypesTest.kt",
+      "line": 53,
+      "source": "assertThrows(Exception::class.java) { JsonCodec.readEntry(malformed) }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecStrictTypesTest.kt",
+      "line": 62,
+      "source": "assertThrows(Exception::class.java) { JsonCodec.readEntry(malformed) }"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecStrictTypesTest.kt",
+      "line": 68,
+      "source": "val expected=JsonCodec.readEntry(entry()).copy("
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecStrictTypesTest.kt",
+      "line": 72,
+      "source": "assertEquals(expected,JsonCodec.readEntry(JSONObject(JsonCodec.entry(expected).toString())))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/JsonCodecStrictTypesTest.kt",
+      "line": 80,
+      "source": "val decoded=JsonCodec.readEntry(raw)"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/LedgerUndoMaestroPhase.kt",
+      "line": 49,
+      "source": "for(account in s.accounts)assertEquals(Ledger.balance(account.id,initialEntries.map(JsonCodec::readEntry)),s.balance(account.id))"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/RecurringJourneyPhase.kt",
+      "line": 187,
+      "source": "val original=JsonCodec.readEntry(saved.getJSONObject(\"payment\"));check(s.entries.single { it.id==original.id }==original)"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/ReviewedCaptureJourneyPhase.kt",
+      "line": 69,
+      "source": "val original=before.getJSONArray(\"entries\").objects().map(JsonCodec::readEntry)"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/ReviewedCaptureJourneyPhase.kt",
+      "line": 109,
+      "source": "assertEquals(JsonCodec.readEntry(fixture.getJSONObject(\"postedExpense\")),expense)"
+    }
+  ],
+  "limitations": [
+    "Static checks are not Kotlin compilation or Android runtime evidence.",
+    "No candidate GREEN claimed; grouped strict methods require complete native loop execution.",
+    "Fresh SPEC then QUALITY and BUILD19 runtime acceptance precede Root adoption; Root owns all build/native dispatch."
+  ],
+  "sourcePins": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\docs\\evidence\\compact-native\\f19-wealth01-strict-source-pins19.json",
+    "sha256": "90c482b2c272817a1fef3b8453690ccc68a7de832852a355f546c8f300048a7a",
+    "count": 328
+  }
+}

@@ -84,11 +84,13 @@ object JsonCodec {
     }
     fun entry(e:JournalEntry)=JSONObject().put("id",e.id).put("key",e.idempotencyKey).put("kind",e.kind.name).put("at",e.occurredAt.toEpochMilli()).put("note",e.note).put("fx",e.fxSnapshotId).put("evidence",e.evidenceId).put("reverses",e.reversesId)
         .put("postings",JSONArray(e.postings.map { JSONObject().put("account",it.accountId).put("minor",it.signedMinor).put("currency",it.currency.name).put("category",it.categoryId) }))
-    fun readEntry(j:JSONObject)=JournalEntry(j.getString("id"),j.getString("key"),EntryKind.valueOf(j.getString("kind")),Instant.ofEpochMilli(j.strictLong("at")),j.getString("note"),j.getJSONArray("postings").objects().map { Posting(it.getString("account"),it.strictLong("minor"),Currency.valueOf(it.getString("currency")),it.optional("category")) },j.optional("fx"),j.optional("evidence"),j.optional("reverses"))
+    fun readEntry(j:JSONObject)=JournalEntry(j.strictString("id"),j.strictString("key"),EntryKind.valueOf(j.strictString("kind")),Instant.ofEpochMilli(j.strictLong("at")),j.strictString("note"),j.getJSONArray("postings").objects().map { Posting(it.strictString("account"),it.strictLong("minor"),Currency.valueOf(it.strictString("currency")),it.strictOptionalString("category")) },j.strictOptionalString("fx"),j.strictOptionalString("evidence"),j.strictOptionalString("reverses"))
     fun fx(f:FxSnapshot)=JSONObject().put("id",f.id).put("provider",f.provider).put("effective",f.effectiveAt.toEpochMilli()).put("fetched",f.fetchedAt.toEpochMilli()).put("next",f.nextUpdateAt?.toEpochMilli()).put("quotes",JSONObject(f.perUsd.mapKeys { it.key.name }.mapValues { it.value.toPlainString() }))
-    fun readFx(j:JSONObject)=FxSnapshot(j.getString("id"),j.getString("provider"),Instant.ofEpochMilli(j.getLong("effective")),Instant.ofEpochMilli(j.getLong("fetched")),if(j.has("next")&&!j.isNull("next"))Instant.ofEpochMilli(j.getLong("next"))else null,Currency.entries.associateWith { j.getJSONObject("quotes").getString(it.name).toBigDecimal() })
+    fun readFx(j:JSONObject)=FxSnapshot(j.strictString("id"),j.strictString("provider"),Instant.ofEpochMilli(j.strictLong("effective")),Instant.ofEpochMilli(j.strictLong("fetched")),if(j.has("next")&&!j.isNull("next"))Instant.ofEpochMilli(j.strictLong("next"))else null,Currency.entries.associateWith { j.getJSONObject("quotes").strictString(it.name).toBigDecimal() })
 }
-private fun JSONObject.strictLong(key:String):Long=when(val value=get(key)) {
+internal fun JSONObject.strictString(key:String):String=get(key) as String
+internal fun JSONObject.strictOptionalString(key:String):String?=if(has(key)&&!isNull(key))strictString(key) else null
+internal fun JSONObject.strictLong(key:String):Long=when(val value=get(key)) {
     is Int->value.toLong()
     is Long->value
     else->throw IllegalArgumentException("Expected an integer JSON number for $key")

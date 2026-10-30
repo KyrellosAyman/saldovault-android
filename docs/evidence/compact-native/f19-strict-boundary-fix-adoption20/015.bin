@@ -1,0 +1,20 @@
+# Strict JSON boundary candidate 01
+
+Status: private source-only candidate, uncompiled and unexecuted. No candidate GREEN, adoption, full WEALTH-01 persistence acceptance or ticket closure is claimed.
+
+The candidate contains only complete copies of `VaultDatabase.kt` and `VaultRepository.kt`. Both exact raw production preimages were saved and read back before candidate edits. Production remains unchanged. The bounded unified diff has 8 added and 6 removed lines, with candidate CRLF preserved.
+
+The existing Int/Long-only `strictLong` body is unchanged and becomes internal for restore use. Two tiny internal readers require actual strings and preserve omission/JSON null for optional strings. Only journal fields, posting fields, FX identities/quotes/times and restore's schema/package/account/document field reads use the stricter boundary. Archived uses a direct actual Boolean cast. Quotes remain decimal strings parsed with BigDecimal; no rounding, clamping or integer quote conversion was added.
+
+Static verification passed 17 checks. All 328 BUILD19-pinned Root inputs remain exact. The three strict tests retain their exact raw hashes and all 33 method identities. The journal integer reader body, entry/FX/export encoders, global optional reader, instrument decoder, expected-fingerprint/transaction boundary, remaining restore validation and clear/write tail are byte-identical. Full direct caller inventory is retained in `static-checks01.json` (5 production and 51 test call sites). No dependency, schema, resource, config, encoder, core or test changes were made.
+
+The pinned native RED authority is Root's `f19-strict19-baseline-root-readback01.json`, SHA256 `f3b1df53031c4b4c25bcefdfd499c1a7b77d25523e19426bdcb9c86ef64fea85`: 33 completed methods, 21 pass and 12 genuine assertion failures, with complete summaries. This is baseline evidence, not execution of this candidate. Grouped failing methods stopped at their first malformed field; all later loop branches still require native GREEN execution.
+
+Candidate raw SHA256 values:
+
+- VaultDatabase.kt: `91da3ba3d931b1a8127979dd2a9dd47d1ecf7a5c8bceaa46e5eaa1c87d388d8f` (9218 bytes).
+- VaultRepository.kt: `1cd2f871385968d25e5fd6443c3586345bd24f518df956fd2fc4cd41edae7a18` (26204 bytes).
+
+Root must obtain fresh SPEC then QUALITY review and independent BUILD19 baseline runtime acceptance before adoption. Root alone owns adoption, compilation, build and native dispatch. No SDK, emulator, compiler/build, Git or app-chat operations were performed in this lane.
+
+Skipped: unrelated nested-document tightening, global optional changes and instrument changes, as scoped. Risk: compilation and runtime behavior of this candidate remain unverified; stricter reads intentionally refuse previously coerced malformed JSON and can expose preexisting malformed FX documents through the existing callers.

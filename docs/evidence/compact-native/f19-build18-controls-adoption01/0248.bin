@@ -1,0 +1,70 @@
+{
+  "native33": {
+    "JsonCodecStrictTypesTest": {
+      "completed": 12,
+      "failed": [],
+      "passed": [
+        "actualIntAndLongJsonValuesRemainSupported",
+        "booleanMoneyIsRejected",
+        "booleanTimeIsRejected",
+        "fractionalMoneyIsRejected",
+        "fractionalTimeIsRejected",
+        "integerMoneyAndTimeBoundariesRoundTripExactly",
+        "numericStringMoneyIsRejected",
+        "numericStringTimeIsRejected",
+        "oversizedMoneyOnTheWireIsRejected",
+        "oversizedTimeOnTheWireIsRejected",
+        "wholeFloatingMoneyIsRejected",
+        "wholeFloatingTimeIsRejected"
+      ],
+      "expectedBaselineObserved": true,
+      "releaseAuthorized": false
+    },
+    "RestoreJsonStrictTypesTest": {
+      "completed": 11,
+      "failed": [
+        "numericAccountNameIsRejectedBeforeClears",
+        "numericDocumentPayloadIsRejectedBeforeClears",
+        "stringArchivedFlagIsRejectedBeforeClears",
+        "stringDocumentTimestampIsRejectedBeforeClears",
+        "stringSchemaVersionIsRejectedBeforeClears"
+      ],
+      "passed": [
+        "fractionalJournalTimeIsRejectedBeforeClears",
+        "fractionalMoneyCannotBecomeAnIntegerBeforeValidation",
+        "numericStringJournalTimeIsRejectedBeforeClears",
+        "numericStringMoneyCannotBecomeAnIntegerBeforeValidation",
+        "oversizedMoneyCannotSaturateToLongLimitsBeforeValidation",
+        "writerProducedSchemaOneBackupRemainsSupported"
+      ],
+      "expectedBaselineObserved": true,
+      "releaseAuthorized": false
+    },
+    "JsonCodecReferencesAndFxTest": {
+      "completed": 10,
+      "failed": [
+        "booleanJournalReferencesAreRejected",
+        "fractionalFxTimesAreRejected",
+        "fxIdentityProviderAndQuotesRequireActualStrings",
+        "numericJournalReferencesAreRejected",
+        "numericStringFxTimesAreRejected",
+        "oversizedFxTimesOnTheWireAreRejected",
+        "requiredJournalAndPostingStringsRequireActualStrings"
+      ],
+      "passed": [
+        "absentOrNullNextFxTimeRemainsSupported",
+        "optionalJournalReferencesSupportNullOmissionAndStrings",
+        "writerProducedFxRetainsFractionalDecimalQuotesExactly"
+      ],
+      "expectedBaselineObserved": true,
+      "releaseAuthorized": false
+    }
+  },
+  "sourceBindings": 328,
+  "pairedBindings": 330,
+  "fullRawAndParsedWalletUnchanged": true,
+  "databaseFileSetUnchanged": true,
+  "osUnchanged": true,
+  "runnerQualification": "Existing runner same-value onboarding preference commit; wallet capture retains original financial export files",
+  "nativeScope": "Existing-API native33 predicted baseline only; no release or physical-device qualification"
+}

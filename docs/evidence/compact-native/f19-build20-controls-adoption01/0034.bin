@@ -1,0 +1,69 @@
+"""GREEN protocol fixtures adapted from accepted native19 records, never native20 evidence."""
+import sys
+sys.dont_write_bytecode=True
+from pathlib import Path
+import hashlib
+import importlib.util
+import json
+
+HOME=Path(__file__).parent
+ART=HOME.parent
+OLD=ART/'wealth01-build19-controls01'
+EV=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/docs/evidence/compact-native')
+RUN=EV/'wealth01-strict19-24923f93-005f-4564-8d33-ba352f7ef0c4'
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+
+def save(path,raw):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with path.open('xb') as stream:stream.write(raw if isinstance(raw,bytes) else raw.encode())
+
+acceptance=EV/'f19-wealth01-strict-baseline-acceptance19.json'
+assert sha(acceptance.read_bytes())=='8f223e85568a72b2b4b65d2529ea7c9bbd3531c6d782f7321a562ca6b2dbdc63'
+readback=EV/'f19-strict19-baseline-root-readback01.json'
+assert sha(readback.read_bytes())=='f3b1df53031c4b4c25bcefdfd499c1a7b77d25523e19426bdcb9c86ef64fea85'
+receipt=json.loads(readback.read_bytes())
+save(HOME/'preimages/f19-wealth01-strict-baseline-acceptance19.json',acceptance.read_bytes())
+save(HOME/'preimages/f19-strict19-baseline-root-readback01.json',readback.read_bytes())
+spec=importlib.util.spec_from_file_location('actual19_expected_red',OLD/'json-controller19-sealed01.py')
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+namespace=dict(PACKAGE=m.PACKAGE,METHODS=m.METHODS,re=__import__('re'))
+exec(compile((HOME/'green-parser20.txt').read_text(),str(HOME/'green-parser20.txt'),'exec'),namespace)
+rows=[]
+for row in receipt['nativeLogs']:
+    selected=row['className'].rsplit('.',1)[1]
+    if selected not in m.METHODS:continue
+    raw=(RUN/row['path']).read_bytes();assert len(raw)==row['bytes'] and sha(raw)==row['sha256']
+    assert m.strict_red(raw,selected)['completed']==len(m.METHODS[selected])
+    save(HOME/'fixtures'/('actual19-'+selected+'.log'),raw)
+    status=raw.decode('utf8').replace('\r\n','\n').split('INSTRUMENTATION_RESULT: stream=')[0]
+    fields={};records=[];key=None
+    for line in status.splitlines():
+        if line.startswith('INSTRUMENTATION_STATUS: '):
+            key,sep,value=line[24:].partition('=');assert sep and key not in fields
+            fields[key]=value
+        elif line.startswith('INSTRUMENTATION_STATUS_CODE: '):
+            records.append((int(line.split(': ',1)[1]),fields));fields={};key=None
+        elif fields and key in ('stream','stack'):fields[key]+='\n'+line
+        else:assert not line.strip()
+    assert not fields and len(records)==len(m.METHODS[selected])*2
+    adapted=[]
+    for code,fields in records:
+        fields=dict(fields)
+        if code==-2:
+            fields.pop('stack');fields['stream']='.';code=0
+        for key,value in fields.items():adapted.append('INSTRUMENTATION_STATUS: '+key+'='+value+'\n')
+        adapted.append('INSTRUMENTATION_STATUS_CODE: '+str(code)+'\n')
+    adapted.append('INSTRUMENTATION_RESULT: stream=\n\nTime: 0.123\n\nOK ('+str(len(m.METHODS[selected]))+' tests)\n\n\nINSTRUMENTATION_CODE: -1\n')
+    positive=''.join(adapted).encode()
+    assert namespace['strict_green'](positive,selected)['completed']==len(m.METHODS[selected])
+    save(HOME/'fixtures'/('adapted-synthetic-green-'+selected+'.log'),positive)
+    if m.EXPECTED_FAILURES[selected]:
+        try:namespace['strict_green'](raw,selected)
+        except AssertionError:pass
+        else:raise AssertionError('Actual19 expected RED credited as GREEN')
+    rows.append(dict(selected=selected,originSha256=sha(raw),syntheticGreenSha256=sha(positive),methods=len(m.METHODS[selected])))
+report=dict(status='ADAPTED_SYNTHETIC_GREEN_PROTOCOL_NOT_NATIVE20',rootWrites=0,sdkCalls=0,nativeExecuted=False,
+    native19AcceptanceSha256=sha(acceptance.read_bytes()),classFixtures=rows,
+    adaptation='Keep real19 method order/start records; replace expected assertion ends with plain success, remove stacks, compose complete GREEN summary. No actual grouped branch credit.')
+save(HOME/'fixtures-provenance20-01.json',json.dumps(report,indent=2)+'\n')
+print(json.dumps(report,indent=2))

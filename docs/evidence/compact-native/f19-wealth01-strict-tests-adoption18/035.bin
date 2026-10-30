@@ -1,0 +1,157 @@
+{
+  "review": "wealth01-restore-types-tests-spec01",
+  "createdUtc": "2026-10-30T04:32:36.8622706Z",
+  "status": "REQUEST_CHANGES_TEST_SPEC_ONLY",
+  "reviewedFreeze": {
+    "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd03\\freeze03.json",
+    "sha256": "e9cb94b78169b92c7e9580485d39153ad104ee4e2de30562bded4c265e655610"
+  },
+  "candidateFiles": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd03\\RestoreJsonStrictTypesTest.kt",
+      "bytes": 7711,
+      "sha256": "badb5b6fa8dcd237e6270b777c7d8cbd63f7ad7e4f0181cf64e7d2bc57cfcdfd"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd03\\JsonCodecReferencesAndFxTest.kt",
+      "bytes": 5781,
+      "sha256": "8d404cecbadb2cd0c5a533b1272e2e3a7afa67df253fc030fad2d26f9a5447e4"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd03\\report03.md",
+      "bytes": 7473,
+      "sha256": "952e4e64c18f5e050881c9b91dda998727c3bbd3e4a0eea7c1333c1ef0a3ac9d"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SPEC01-F1",
+      "severity": "required-before-combined-approval",
+      "file": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd03\\JsonCodecReferencesAndFxTest.kt",
+      "line": 72,
+      "method": "oversizedFxTimesOnTheWireAreRejected",
+      "problem": "JSONObject(wire) is constructed inside assertThrows(Exception), allowing JSON-parser failure to satisfy the decoder-refusal oracle. This also contradicts report03.md claiming that only the target read is inside the expected-refusal assertion.",
+      "requirement": "Construct the malformed JSONObject outside assertThrows so only JsonCodec.readFx is evaluated within the expected-refusal block.",
+      "requestedCorrection": "Preserve v03. Publish a successor immutable candidate and manifest with val malformed=JSONObject(wire) before assertThrows, then assertThrows { JsonCodec.readFx(malformed) }. Retain all existing valid Long.MAX counterparts, chronology-safe fixtures, mutation checks, wire marker checks, and 19 method identities.",
+      "workerNotified": "/root/wealth01_persistence_tdd"
+    }
+  ],
+  "scopedDecision": {
+    "RestoreJsonStrictTypesTest": "SPEC_COMPLIANT_BY_SOURCE_INSPECTION_ONLY",
+    "JsonCodecReferencesAndFxTest": "REQUEST_CHANGES_SPEC01-F1",
+    "combined19MethodCandidate": "NOT_APPROVED_PENDING_VERSIONED_CORRECTION",
+    "qualityReview": "NOT_PERFORMED",
+    "adoption": "NOT_AUTHORIZED_BY_THIS_REVIEW",
+    "nativeExecution": "NOT_PERFORMED"
+  },
+  "verifiedSourceProperties": [
+    "Restore suite has 11 methods; read-only FX/reference suite has 8 methods.",
+    "Only existing JSONObject, JsonCodec, Room, SQLCipher and VaultRepository APIs are used. No mock, dependency, scaffold or new production API is proposed.",
+    "Restore fixture owns exactly wealth-json-UUID.db with a known synthetic 32-byte SQLCipher key and uses seed, createAccount, saveFx and one sentinel DocumentRow. No candidate method accesses VaultApp.repository or global preferences/settings/workers/files.",
+    "Entire restoreJson body was read, including all validation before clearPostings/clearEntries/clearAccounts/clearDocuments and the new device restore epoch.",
+    "Rejected restore compares complete VaultState, sorted raw AccountRow/EntryRow/PostingRow/DocumentRow values including posting IDs and timestamps, and fingerprint. The raw comparison covers identities omitted by domain fingerprinting.",
+    "Mutation helper checks changed target values/types, exact readback and unchanged neighboring fields. Oversized wire markers are unique, replaced once and absent afterward.",
+    "Existing journal money/time strict-number cases are passing regression candidates after f101, not new RED claims. Oversized posting pair would balance if incorrectly coerced to Long.MAX.",
+    "Writer schema-one roundtrip preserves raw portable rows and exact decimal FX quote values/string representation, excluding only the newly generated device restore epoch.",
+    "FX constructor invariants were read in full. Fractional/string times preserve chronology; oversized effective uses Long.MAX-1/Long.MAX/null neighbors; effective, fetched and next each have a valid Long.MAX counterpart outside assertThrows.",
+    "Optional fx/evidence/reverses controls exercise omitted/null/exact strings; numeric and Boolean negatives reach existing readEntry without unrelated referential validation.",
+    "Cleanup closes the initialized owned Room database in try/finally, invokes deleteDatabase only for its UUID name, then asserts absence of the database, WAL, SHM and journal paths. Actual Android cleanup remains unexecuted.",
+    "BudgetPersistenceTest complete fixture pattern, VaultTestRunner same-value onboarding commit, VaultApp startup effects and full StateFingerprint implementation were inspected. Parent runtime guards remain necessary for global startup effects."
+  ],
+  "frozenSourceChecks": [
+    {
+      "source": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultDatabase.kt",
+      "preimage": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd03\\preimages\\01-VaultDatabase.kt",
+      "sha256": "f1018e03236ea4b300cedea1dc9938ab33321b9522294e8677b83cc00b3abb77",
+      "bothMatchFrozenHash": true
+    },
+    {
+      "source": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\VaultRepository.kt",
+      "preimage": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd03\\preimages\\02-VaultRepository.kt",
+      "sha256": "2a4a3030b2e105f05f9631955183988ef975cf58bc8f9e565beba419b0118788",
+      "bothMatchFrozenHash": true
+    },
+    {
+      "source": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\JsonCodecStrictTypesTest.kt",
+      "preimage": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd03\\preimages\\03-JsonCodecStrictTypesTest.kt",
+      "sha256": "c8b5f2c647b79496e3712f74d1ac5b826eab6026dbf6288becf42b22752a3af9",
+      "bothMatchFrozenHash": true
+    },
+    {
+      "source": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\core\\src\\main\\kotlin\\com\\saldovault\\core\\Money.kt",
+      "preimage": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd03\\preimages\\04-Money.kt",
+      "sha256": "0354638a865125b44bdf06aec35617fa510e5c41f5f7c2599e8d1a8b1fdddce0",
+      "bothMatchFrozenHash": true
+    },
+    {
+      "source": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\main\\java\\com\\saldovault\\app\\data\\StateFingerprint.kt",
+      "preimage": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd03\\preimages\\05-StateFingerprint.kt",
+      "sha256": "0a0e105a5016e257af006099f410321e04eec2aae93126caf2302082f9eb2520",
+      "bothMatchFrozenHash": true
+    },
+    {
+      "source": "D:\\_Personal_Apps\\SaldoVault\\worktrees\\compact-native-navigation\\app\\src\\androidTest\\java\\com\\saldovault\\app\\BudgetPersistenceTest.kt",
+      "preimage": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-restore-types-tdd03\\preimages\\06-BudgetPersistenceTest.kt",
+      "sha256": "dd5f6fe3b429f3d529fd811419e0964d220acf6822109790829ac3ad32106823",
+      "bothMatchFrozenHash": true
+    }
+  ],
+  "predecessorCandidateChecks": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-persistence-tdd01\\JsonCodecStrictTypesTest.kt",
+      "sha256": "c8b5f2c647b79496e3712f74d1ac5b826eab6026dbf6288becf42b22752a3af9",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-persistence-tdd01\\RestoreJsonStrictTypesTest.kt",
+      "sha256": "819396dd2c1748ff9214f9647012af77a1c06946e5a5e64351a901099992b878",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-persistence-tdd01\\task3-api-test-proposal01.md",
+      "sha256": "91900063ddbb985bdbc7e76c0e8df30e460e52d5531e8eb5365f980a4d182f42",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-persistence-tdd01\\strict-json-candidate01.json",
+      "sha256": "0e139bb52da98aaa66e24ac8a6e7f4cbecf75c3fa3d9246522f4cf6385f0af8e",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-persistence-tdd02\\ManualAssetsPersistenceTest.kt",
+      "sha256": "463cff79a7d1c806d63633c1de9848b38145a60b2156e5df51a3dba76d1c3f23",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-persistence-tdd02\\JsonCodecReferencesAndFxTest.kt",
+      "sha256": "b60ebe9ab352ba02aebdee920554ac997edf1d0fb0209df8bee08785f9abe070",
+      "matchesPublishedManifest": true
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-persistence-tdd02\\task3-payload-inventory02.md",
+      "sha256": "c128e2d94b12343786361632ab8cf994c3eecbb6ccdf06aea73d79aa6f794ecf",
+      "matchesPublishedManifest": true
+    }
+  ],
+  "predictedNotObserved": {
+    "restoreMethods": 11,
+    "readonlyMethods": 8,
+    "passes": 9,
+    "assertionFailures": 10,
+    "warning": "Prediction only. RED loops stop at the first assertion failure; later fields require an actual complete GREEN run before coverage credit."
+  },
+  "constraints": [
+    "No Root source, progress, SDK, build, compiler, emulator, Git or production implementation changes were made by this reviewer.",
+    "No fake JVM JSON execution or broad unrelated test execution was performed.",
+    "This is a specification review of test sources only. Compilation, native behavior, complete raw instrumentation logs, UUID cleanup and wallet/OS custody require Parent qualification after SPEC then QUALITY.",
+    "The absent-API ManualAssetsPersistenceTest from v02 is outside this review. Atomic manual-event ownership/callers/editors remain later work.",
+    "The current f101 decoder source and previous 12-method journal test remain frozen. No broader field-typing implementation is approved without genuine reviewed next-phase RED."
+  ],
+  "executionClaims": {
+    "native": false,
+    "compiler": false,
+    "testsRun": false,
+    "genuineRedObserved": false,
+    "productionCorrectnessClaimed": false
+  }
+}

@@ -1,0 +1,150 @@
+"""Read-only independent BUILD20 SPEC checks; no SDK, build, Git or Root writes."""
+import sys
+sys.dont_write_bytecode = True
+from pathlib import Path
+import ast
+import datetime
+import hashlib
+import importlib.util
+import inspect
+import json
+import os
+import re
+import subprocess
+import xml.etree.ElementTree as ET
+
+OUT = Path(__file__).resolve().parent
+HOME = OUT.parent / 'wealth01-build20-controls01'
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native'
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+CHECKS = []
+DENIED = []
+
+def audit(event, args):
+    if event in ('subprocess.Popen', 'os.system', 'os.posix_spawn', 'os.spawn'):
+        DENIED.append(event)
+        raise AssertionError('External process forbidden')
+    target = None
+    if event == 'open':
+        path, mode, flags = args
+        writing = (isinstance(mode, str) and any(c in mode for c in 'wax+')) or (flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND))
+        if writing: target = path
+    elif event in ('os.mkdir', 'os.remove', 'os.rmdir', 'os.rename', 'os.replace'):
+        target = args[0]
+    if target is not None:
+        assert isinstance(target, (str, bytes, os.PathLike)), 'Unexpected write FD'
+        path = Path(os.fsdecode(target)).resolve()
+        assert path.is_relative_to(OUT), ('Write outside reviewer artifacts', event, str(path))
+
+sys.addaudithook(audit)
+
+def pin(path, expected=None):
+    raw = path.read_bytes()
+    digest = sha(raw)
+    if expected: assert digest == expected, (path.name, digest)
+    return dict(path=str(path), bytes=len(raw), sha256=digest)
+
+def check(name): CHECKS.append(name)
+
+def functions(path):
+    return {n.name:n for n in ast.parse(path.read_text(encoding='utf8')).body if isinstance(n, ast.FunctionDef)}
+
+def same(a,b): return ast.dump(a, include_attributes=False) == ast.dump(b, include_attributes=False)
+
+def load(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+def main():
+    expected = {
+        'profile20-sealed01.json':'e78aa59b922f6c5a128929361fa53fe763aed021f71c60ad31551b476031237d',
+        'install-controller20-candidate01.py':'e2b73839463c7fb3b9a107ea8c758147677caa3c95d58567fe60dc5eaa575ed8',
+        'json-controller20-candidate01.py':'8cc2bd47aa9c0de74db9937821ac5015401a0483648c014ec11c14d43a2d9f98',
+        'install-controller20-sealed01.py':'c5e254ae21ec30499006d869b115e23aa06ee452622813cddc51bfa51f3a6ef4',
+        'json-controller20-sealed01.py':'e028effd6d1cee55db5990d9f7e579a46a0711993483fab0991cd45cff48bd30',
+        'selfcheck20-01-137ae993-465d-448f-a8c0-7324668e1331.json':'0673ea5dd03b76a44163f06e41de03dcc32b349443523506c53a7815b4fc8453',
+        'contract-verification20-02.json':'8b9420ba8868d8c1039198efc9bd84dcc6b2482a24dec6965b89d234dafc653a',
+        'green-parser-verification20-01.json':'3fcec22d6902dd47ca569e3fe7ac9b587bf2131630beb367800678b311e697ea',
+    }
+    pins = [pin(HOME/name,digest) for name,digest in expected.items()]
+    modules = {}
+    for kind in ('install','json'):
+        candidate = (HOME/(kind+'-controller20-candidate01.py')).read_text()
+        sealed = (HOME/(kind+'-controller20-sealed01.py')).read_text()
+        normalized = candidate.replace('PROFILE_SHA = None', "PROFILE_SHA = '"+expected['profile20-sealed01.json']+"'").replace("PROFILE = HOME / 'profile20.json'", "PROFILE = HOME / 'profile20-sealed01.json'")
+        assert normalized == sealed
+        check(kind+':candidate-to-sealed-only-profile-path-and-digest')
+        m = load(HOME/(kind+'-controller20-sealed01.py'), 'spec20_'+kind)
+        profile = m.profile20_data()
+        assert pin(m.PROFILE)['sha256'] == m.PROFILE_SHA
+        modules[kind]=m
+        check(kind+':actual-sealed-profile-complete-validation-no-SDK')
+    m=modules['json']
+    assert len(m.profile20()['files']) == 330
+    check('actual-328-source-and-330-paired-bindings')
+    assert same(functions(HOME/'install-controller20-sealed01.py')['profile20_data'],functions(HOME/'json-controller20-sealed01.py')['profile20_data'])
+    check('installer-and-green-share-identical-profile-validator')
+    old=HOME.parent/'wealth01-build19-controls01'
+    for kind,names in {
+        'install':['safe_adb','invoke','uid_matches','installed','pair','clean_wallet_native','wallet','databases'],
+        'json':['safe_adb','application_uid','clean_wallet_native','wallet','databases']}.items():
+        before=functions(old/(kind+'-controller19-sealed01.py'))
+        after=functions(HOME/(kind+'-controller20-sealed01.py'))
+        for name in names:
+            assert same(before[name],after[name]),(kind,name)
+            check(kind+':retained19-custody-AST:'+name)
+    assert same(functions(HOME.parent/'wealth01-build17-qualification01/install-controller17-04.py')['install'],functions(HOME/'install-controller20-sealed01.py')['install'])
+    check('production-only-index0-installer-exact-accepted17-AST')
+    binding_source=inspect.getsource(m.c.ORIGINAL_BINDINGS)
+    assert 'sha256sum' in binding_source and 'pm' in binding_source and 'path' in binding_source
+    check('green-original-bindings-reaches-source-and-installed-APK-hashes')
+    validation=json.loads((EV/'f19-wealth01-strict-build-validation20.json').read_bytes())
+    build=json.loads((EV/'f19-wealth01-strict-build20.json').read_bytes())
+    start=datetime.datetime.fromisoformat(build['started']).timestamp()
+    total=0
+    for row in validation['jvmReports']:
+        path=ROOT/row['path']
+        assert path.stat().st_mtime>start
+        suite=ET.fromstring(path.read_bytes())
+        assert all(int(suite.attrib[key]) == 0 for key in ('failures','errors','skipped'))
+        total+=len(suite.findall('testcase'))
+    assert total==73
+    check('actual-app73-XML-mtimes-after-build-start-and-clean-cases')
+    parser_results=[]
+    for selected, methods in m.METHODS.items():
+        raw=(HOME/'fixtures'/('adapted-synthetic-green-'+selected+'.log')).read_bytes()
+        result=m.strict_green(raw,selected)
+        assert result['allPassed'] and result['completed']==len(methods)
+        parser_results.append(dict(selected=selected,case='labelled-synthetic-green',accepted=True))
+        variants={
+            'late-stack':raw+b'java.lang.AssertionError: late\n',
+            'truncated-summary':raw[:raw.index(b'INSTRUMENTATION_RESULT: stream=')],
+            'wrong-terminal-code':raw.replace(b'INSTRUMENTATION_CODE: -1',b'INSTRUMENTATION_CODE: 0'),
+            'failed-status':raw.replace(b'INSTRUMENTATION_STATUS_CODE: 0',b'INSTRUMENTATION_STATUS_CODE: -2',1),
+            'duplicate-status-field':raw.replace(b'INSTRUMENTATION_STATUS: id=AndroidJUnitRunner',b'INSTRUMENTATION_STATUS: id=AndroidJUnitRunner\nINSTRUMENTATION_STATUS: id=AndroidJUnitRunner',1),
+        }
+        if selected!='JsonCodecStrictTypesTest':variants['actual19-genuine-RED']=(HOME/'fixtures'/('actual19-'+selected+'.log')).read_bytes()
+        for case,bad in variants.items():
+            try:m.strict_green(bad,selected)
+            except (AssertionError,ValueError):parser_results.append(dict(selected=selected,case=case,refused=True))
+            else:raise AssertionError(('invalid protocol admitted',selected,case))
+    check('independent-sealed-parser-20-targeted-in-memory-controls')
+    assert len(parser_results)==20
+    for row in pins: assert pin(Path(row['path']))==row
+    assert DENIED == []
+    report=dict(status='SPEC_ACCEPTED_EXACT_SEALED_BUILD20_CONTROLLERS_FOR_ROOT_DISPATCH_ONLY',
+        findings=[],pins=pins,checks=CHECKS,parserControls=parser_results,
+        actualBuild=dict(pid=build['pid'],started=build['started'],completed=build['completed'],returncode=build['returncode'],freshAppTests=total,core224ReusedNotFresh=True),
+        profileSha256=expected['profile20-sealed01.json'],scope='Production-only17/test19 -> production20/test19; strict GREEN33 protocol and custody controls, no native execution',
+        SDKCalls=0,rootWrites=0,reportWritesOnly=True,nativeExecuted=False,
+        limits=['Native GREEN33 remains pending actual Root dispatch','No feature, caller/editor, persistence, ticket or release acceptance','Existing same-value onboarding commit and wallet export retained; no all-app-file or database-byte preservation claim','Retained19 pending/unknown custody matrices reviewed by exact unchanged AST, not rerun'])
+    report['reviewerSource']=pin(Path(__file__))
+    target=OUT/'review01.json'
+    assert len(str(target)) <= 240
+    with target.open('x',encoding='utf8',newline='\n') as stream:json.dump(report,stream,indent=2);stream.write('\n')
+    print(json.dumps(dict(status=report['status'],checks=len(CHECKS),parserControls=len(parser_results),report=pin(target))))
+
+if __name__=='__main__':main()

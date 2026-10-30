@@ -1,0 +1,59 @@
+"""Retain BUILD18 truncation; adapt its actual status pairs for bounded v06 messages."""
+from pathlib import Path
+import hashlib
+import json
+import re
+
+HOME=Path(__file__).parent
+ROOT=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV=ROOT/'docs/evidence/compact-native'
+RUN=EV/'wealth01-strict18-df9d3d01-4dfc-45e6-aa84-73dcfea24e15'
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+
+def save(path,raw):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with path.open('xb') as stream:stream.write(raw if isinstance(raw,bytes) else raw.encode())
+
+readback=EV/'f19-strict18-partial-root-readback01.json'
+assert sha(readback.read_bytes())=='91986609d8317598d6f2a2241e4723488d350efca37d9f6d4a24fd4e4444574c'
+receipt=json.loads(readback.read_bytes())
+row=next(row for row in receipt['logs'] if row['path'].endswith('-r.log'))
+raw=(RUN/row['path']).read_bytes()
+assert len(raw)==212555 and sha(raw)==row['sha256']=='b970f36945249c4005a6c1c068b97e770a8a8fe5160f552c06eff2d1b2579d7a'
+save(HOME/'fixtures/actual18-restore-truncated.log',raw)
+save(HOME/'preimages/f19-strict18-partial-root-readback01.json',readback.read_bytes())
+text=raw.decode('utf8').replace('\r\n','\n')
+status,result=text.split('INSTRUMENTATION_RESULT: stream=')
+assert len(re.findall(r'(?m)^INSTRUMENTATION_STATUS_CODE: 1$',status))==11
+assert len(re.findall(r'(?m)^INSTRUMENTATION_STATUS_CODE: 0$',status))==6
+assert len(re.findall(r'(?m)^INSTRUMENTATION_STATUS_CODE: -2$',status))==5
+assert 'FAILURES!!!' not in result and '$rejects$1.invo\n\nINSTRUMENTATION_CODE: -1\n' in result
+bounded,count=re.subn(r'(?m)(^INSTRUMENTATION_STATUS: stack=|^)(java\.lang\.AssertionError: Rejected restore changed rows or timestamps) expected:<[^\n]*',r'\1\2',status)
+assert count==10
+fields={};records=[];key=None
+for line in bounded.splitlines():
+    if line.startswith('INSTRUMENTATION_STATUS: '):
+        key,sep,value=line[24:].partition('=');assert sep and key not in fields
+        fields[key]=value
+    elif line.startswith('INSTRUMENTATION_STATUS_CODE: '):
+        code=int(line.split(': ',1)[1]);records.append((code,fields));fields={};key=None
+    elif fields and key in ('stream','stack'):fields[key]+='\n'+line
+    else:assert not line.strip()
+assert not fields and len(records)==22
+failed=[(fields['test'],fields['stack'].strip()) for code,fields in records if code==-2]
+assert len(failed)==5
+test_class='com.saldovault.app.RestoreJsonStrictTypesTest'
+summary='\n\nTime: 0.123\nThere were 5 failures:\n'
+summary+=''.join(str(index+1)+') '+method+'('+test_class+')\n'+stack+'\n' for index,(method,stack) in enumerate(failed))
+summary+='\nFAILURES!!!\nTests run: 11,  Failures: 5\n\n\nINSTRUMENTATION_CODE: -1\n'
+adapted=(bounded+'INSTRUMENTATION_RESULT: stream='+summary).encode()
+save(HOME/'fixtures/adapted-synthetic-restore11-bounded.log',adapted)
+integer_row=next(row for row in receipt['logs'] if row['path'].endswith('-i.log'))
+integer=(RUN/integer_row['path']).read_bytes();assert sha(integer)==integer_row['sha256']
+save(HOME/'fixtures/actual18-integer12-green.log',integer)
+report=dict(status='ADAPTED_SYNTHETIC_NOT_NATIVE',rootWrites=0,sdkCalls=0,
+    originRootReadbackSha256=sha(readback.read_bytes()),actualTruncatedRawSha256=sha(raw),actualStatusPairs=11,
+    changedMessages=count,wholeStatePredicatesUnchangedRequired=True,syntheticSummary=True,
+    files=[dict(path=str(path),bytes=path.stat().st_size,sha256=sha(path.read_bytes())) for path in sorted((HOME/'fixtures').iterdir())])
+save(HOME/'fixtures-provenance19-01.json',json.dumps(report,indent=2)+'\n')
+print(json.dumps(report,indent=2))

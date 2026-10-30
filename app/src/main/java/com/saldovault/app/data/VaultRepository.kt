@@ -205,15 +205,15 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
         .put("documents",JSONArray(s.documents.filter { it.kind!="voicechunk"&&it.kind!="device"&& !it.id.startsWith("device:") }.map { row->val payload=if(row.kind=="voice")JSONObject(row.payload).put("status","restored").put("audioIncluded",false).toString()else row.payload;JSONObject().put("id",row.id).put("kind",row.kind).put("payload",payload).put("updatedAt",row.updatedAt) })).toString().toByteArray() }
     suspend fun restoreJson(bytes:ByteArray,expectedFingerprint:String?=null)=db.withTransaction {
         if(expectedFingerprint!=null)require(fingerprint()==expectedFingerprint) { "Your records changed while the backup was being checked. Nothing was replaced. Retry restore." }
-        val j=JSONObject(String(bytes,Charsets.UTF_8));require(j.getInt("schema")==1&&j.getString("package")=="com.saldovault.app")
-        val accounts=j.getJSONArray("accounts").objects().map { AccountRow(it.getString("id"),it.getString("name"),Currency.valueOf(it.getString("currency")).name,AccountType.valueOf(it.getString("type")).name,it.getBoolean("archived")) }
+        val j=JSONObject(String(bytes,Charsets.UTF_8));require(j.strictLong("schema")==1L&&j.strictString("package")=="com.saldovault.app")
+        val accounts=j.getJSONArray("accounts").objects().map { AccountRow(it.strictString("id"),it.strictString("name"),Currency.valueOf(it.strictString("currency")).name,AccountType.valueOf(it.strictString("type")).name,it.get("archived") as Boolean) }
         val entries=j.getJSONArray("entries").objects().map(JsonCodec::readEntry)
         require(accounts.map { it.id }.distinct().size==accounts.size&&entries.map { it.idempotencyKey }.distinct().size==entries.size&&entries.map { it.id }.distinct().size==entries.size)
         val map=accounts.map { it.domain() }.associateBy { it.id };entries.forEach { it.validate(map.mapValues { (_,a)->a.copy(archived=false) }) }
         val balances=mutableMapOf<String,BigInteger>()
         entries.forEach { e->e.postings.forEach { p->balances[p.accountId]=(balances[p.accountId]?:BigInteger.ZERO)+BigInteger.valueOf(p.signedMinor) } }
         require(balances.values.all { it.bitLength()<=63 }) { "Balance exceeds supported integer range" }
-        val docs=j.getJSONArray("documents").objects().map { DocumentRow(it.getString("id"),it.getString("kind"),it.getString("payload"),it.getLong("updatedAt")) }
+        val docs=j.getJSONArray("documents").objects().map { DocumentRow(it.strictString("id"),it.strictString("kind"),it.strictString("payload"),it.strictLong("updatedAt")) }
         require(docs.map { it.id }.distinct().size==docs.size&&docs.none { it.kind=="device"||it.id.startsWith("device:") })
         val restored=VaultState(accounts,entries,docs)
         val fxIds=restored.fxSnapshots().map { it.id }.toSet()

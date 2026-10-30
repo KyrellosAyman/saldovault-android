@@ -1,0 +1,80 @@
+"""Seal readback and provenance without rerunning controllers or changing predecessors."""
+import ast
+import hashlib
+import json
+from pathlib import Path
+import types
+import uuid
+
+HOME = Path(__file__).parent
+SOURCE = HOME.parent / 'wealth01-build18-controls01'
+OLD = HOME.parent / 'wealth01-build17-qualification01'
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+def row(path): return dict(path=str(path), bytes=path.stat().st_size, sha256=sha(path.read_bytes()))
+def save(path, value):
+    assert path.parent.resolve() == HOME.resolve()
+    with path.open('xb') as stream: stream.write((json.dumps(value, indent=2) + '\n').encode())
+
+report = json.loads((HOME / 'quality-approval18-01.json').read_bytes())
+checks = []
+for kind, old_name in [('install', 'install-controller17-04.py'), ('json', 'json-controller17-05.py')]:
+    def functions(path): return {node.name: node for node in ast.parse(path.read_bytes()).body if isinstance(node, ast.FunctionDef)}
+    before = functions(OLD / old_name); after = functions(SOURCE / (kind + '-controller18-sealed01.py'))
+    names = ['safe_adb', 'clean_wallet_native', 'wallet', 'databases']
+    names += ['invoke', 'uid_matches', 'installed', 'pair'] if kind == 'install' else ['application_uid']
+    for name in names:
+        assert ast.dump(before[name], include_attributes=False) == ast.dump(after[name], include_attributes=False)
+        checks.append(dict(kind=kind, function=name, inheritedAstExact=True))
+assert len(checks) == 13
+trees = []
+for directory in sorted(path for path in HOME.iterdir() if path.is_dir()):
+    all_files = sorted(path for path in directory.rglob('*') if path.is_file())
+    manifest = [dict(path=str(path.relative_to(directory)), bytes=path.stat().st_size, sha256=sha(path.read_bytes())) for path in all_files]
+    path = HOME / (directory.name + '-manifest01.json')
+    save(path, dict(root=str(directory), files=manifest, maxActualPath=max(map(lambda p: len(str(p)), all_files))))
+    evidence = list(directory.rglob('packet.json'))
+    qualified = directory.name.startswith('r')
+    if qualified:
+        assert len(evidence) == 1
+        ev = evidence[0].parent
+        actual = sorted(p for p in ev.iterdir() if p.is_file())
+        readback = json.loads((ev / 'output-readback.json').read_bytes())
+        assert {p.name for p in actual} == {r['path'] for r in readback} | {'output-readback.json'}
+        for r in readback:
+            raw = (ev / r['path']).read_bytes()
+            assert len(raw) == r['bytes'] and sha(raw) == r['sha256']
+        assert max(len(str(p)) for p in directory.rglob('*')) <= 240
+        pkt = json.loads(evidence[0].read_bytes())
+        if 'native33' in pkt:
+            assert sum(r['completed'] for r in pkt['native33'].values()) == 33
+            assert sum(len(r['passed']) for r in pkt['native33'].values()) == 21
+            assert sum(len(r['failed']) for r in pkt['native33'].values()) == 12
+        else:
+            assert pkt['installedPair'][0] == ['c2b81a4ab36da31e8e1cc56a9d8b6bf05a895b0c9631f4de2f97bb94f9d10c1e', 30]
+        trees.append(dict(root=str(directory), qualified=True, files=len(all_files), exclusiveOutputs=len(actual), maxActualPath=max(len(str(p)) for p in all_files), manifest=row(path), packet=row(evidence[0])))
+    else:
+        assert not evidence
+        # Reconstruct every declared output pathname to identify the retained setup failure.
+        ev = next(directory.rglob('environment-final.json')).parent
+        source = SOURCE / 'install-controller18-sealed01.py'
+        config = functions(source)['configure']
+        c = types.SimpleNamespace(BASE_EV=ev.parent, WALLET='LocalizationWalletPhase#captureCurrentWalletReadOnly', MODULES=(), q=types.SimpleNamespace())
+        scope = dict(c=c, uuid=uuid, safe_adb=lambda *a: None)
+        exec(compile(ast.Module([config], type_ignores=[]), str(source), 'exec'), scope)
+        run_id = ev.name.removeprefix('wealth01-install18-')
+        scope['configure'](run_id)
+        predicted_max = max(len(str(c.EV / name)) for name in c.RESERVED)
+        assert predicted_max > 259
+        trees.append(dict(root=str(directory), qualified=False, reason='Private harness destination exceeded Windows path limit; no native I/O', files=len(all_files), maxActualPath=max(len(str(p)) for p in all_files), predictedMaxExclusivePath=predicted_max, manifest=row(path)))
+assert len([tree for tree in trees if tree['qualified']]) == 2
+report['predecessor'] = row(HOME / 'quality-approval18-01.json')
+report['reviewScripts'] = [row(HOME / name) for name in ('quality-review01.py', 'quality-review02.py', 'finalize-review01.py')]
+report['freshInheritedAstChecks'] = checks
+report['retainedRuns'] = trees
+report['failedAttempt'] = row(next(HOME.glob('failed-run-*.json')))
+report['pathVerificationTiming'] = 'Short retry completed before coordinator follow-up requested<=240 preflight; actual retained retry trees independently read back at217/216 max. No new fixture run after that follow-up.'
+report['findings'] = []
+for r in report['inputs']:
+    assert sha(Path(r['path']).read_bytes()) == r['sha256']
+save(HOME / 'quality-approval18-02.json', report)
+print(json.dumps(dict(status=report['status'], report=str(HOME / 'quality-approval18-02.json'), sha256=sha((HOME / 'quality-approval18-02.json').read_bytes()), exclusiveOutputs=sum(t.get('exclusiveOutputs', 0) for t in trees), inheritedFunctions=len(checks))))

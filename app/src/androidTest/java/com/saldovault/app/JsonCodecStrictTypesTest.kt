@@ -28,8 +28,9 @@ class JsonCodecStrictTypesTest {
     }
 
     private fun rejectsTime(value:Any) {
+        val raw=entry().put("at",value)
         assertThrows("Time must be an integer JSON number: $value",Exception::class.java) {
-            JsonCodec.readEntry(entry().put("at",value))
+            JsonCodec.readEntry(raw)
         }
     }
 
@@ -48,7 +49,8 @@ class JsonCodecStrictTypesTest {
             val wire=entry().also { it.getJSONArray("postings").getJSONObject(0).put("minor","OVERSIZED") }
                 .toString().replace("\"OVERSIZED\"",value)
             assertEquals(1,Regex(Regex.escape(value)).findAll(wire).count())
-            assertThrows(Exception::class.java) { JsonCodec.readEntry(JSONObject(wire)) }
+            val malformed=JSONObject(wire)
+            assertThrows(Exception::class.java) { JsonCodec.readEntry(malformed) }
         }
     }
 
@@ -56,7 +58,8 @@ class JsonCodecStrictTypesTest {
         for(value in listOf("9223372036854775808","-9223372036854775809")) {
             val wire=entry().put("at","OVERSIZED").toString().replace("\"OVERSIZED\"",value)
             assertEquals(1,Regex(Regex.escape(value)).findAll(wire).count())
-            assertThrows(Exception::class.java) { JsonCodec.readEntry(JSONObject(wire)) }
+            val malformed=JSONObject(wire)
+            assertThrows(Exception::class.java) { JsonCodec.readEntry(malformed) }
         }
     }
 

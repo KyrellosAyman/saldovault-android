@@ -1,0 +1,200 @@
+{
+  "review": "wealth01-strict33-tests-quality01",
+  "status": "ACCEPTED_QUALITY_BY_SOURCE_INSPECTION_ONLY",
+  "scope": "Fresh independent quality review of the exact frozen existing-API strict33 Android test bundle v05 after SPEC02. No production implementation review approval or runtime qualification is granted.",
+  "findings": [],
+  "necessaryChanges": [],
+  "decision": "The exact three candidate test files are acceptable for the parent's separately controlled adoption, compilation and native qualification. No correctness, fixture-validity, false-positive or maintainability issue requiring a change was found in this scope.",
+  "reviewedFreeze": {
+    "path": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-restore-types-tdd05/freeze05.json",
+    "sha256": "b6cae361fbed288ecad06c6eabc29dd22f959ac63d23a1d9e7b35c42d1f3d6c5"
+  },
+  "specificationReview": {
+    "path": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-restore-types-tests-spec02/spec02.json",
+    "bytes": 19472,
+    "sha256": "bb8d27dfa7d13e154de112fcff2b882f3c9d3fa8a18ded2911811b87aafc59fb",
+    "status": "APPROVED_TEST_SPEC_BY_SOURCE_INSPECTION_ONLY"
+  },
+  "candidateFiles": [
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-restore-types-tdd05/JsonCodecStrictTypesTest.kt",
+      "bytes": 3922,
+      "sha256": "141c460e0ead147a501a4065f6438ca7d194202c1eee7f5bfd82e9241482514a",
+      "methodCount": 12,
+      "decoderOnlyAssertThrowsSites": 4
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-restore-types-tdd05/RestoreJsonStrictTypesTest.kt",
+      "bytes": 7711,
+      "sha256": "badb5b6fa8dcd237e6270b777c7d8cbd63f7ad7e4f0181cf64e7d2bc57cfcdfd",
+      "methodCount": 11,
+      "decoderOnlyAssertThrowsSites": 0
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-restore-types-tdd05/JsonCodecReferencesAndFxTest.kt",
+      "bytes": 9122,
+      "sha256": "d4ccdfd82d6c7f70b506024bc273809cfdb22fca3161e007462c3be3bb93a1b6",
+      "methodCount": 10,
+      "decoderOnlyAssertThrowsSites": 8
+    }
+  ],
+  "reviewedCandidateDocumentation": [
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-restore-types-tdd05/report05.md",
+      "bytes": 4417,
+      "sha256": "9ffe385c1ca93ff6f000699e7a265486ef2298e88f96146aa971a4564da80df2"
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-restore-types-tdd05/coverage05.diff",
+      "bytes": 3561,
+      "sha256": "6ceb1a02f0eb2e29c34187061ad1ac15a5f2dd427303be5019a8392ff322b607"
+    }
+  ],
+  "sourceAndPreimagePairs": [
+    {
+      "source": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt",
+      "preimage": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-restore-types-tdd05/preimages/root-01-VaultDatabase.kt",
+      "bytes": 8937,
+      "sha256": "f1018e03236ea4b300cedea1dc9938ab33321b9522294e8677b83cc00b3abb77",
+      "inspection": "Entire preimage: entities, DAO, database factory, codec writers/readers, strictLong and optional helper. Actual source and preimage independently hash-matched."
+    },
+    {
+      "source": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/java/com/saldovault/app/data/VaultRepository.kt",
+      "preimage": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-restore-types-tdd05/preimages/root-02-VaultRepository.kt",
+      "bytes": 26168,
+      "sha256": "2a4a3030b2e105f05f9631955183988ef975cf58bc8f9e565beba419b0118788",
+      "inspection": "Repository state, constructor, seed, createAccount, posting persistence, saveFx, exportJson and complete restoreJson validation/clear/reinsert chain. Actual source and preimage independently hash-matched."
+    },
+    {
+      "source": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/androidTest/java/com/saldovault/app/JsonCodecStrictTypesTest.kt",
+      "preimage": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-restore-types-tdd05/preimages/root-03-JsonCodecStrictTypesTest.kt",
+      "bytes": 3830,
+      "sha256": "c8b5f2c647b79496e3712f74d1ac5b826eab6026dbf6288becf42b22752a3af9",
+      "inspection": "Hash custody only for the historical Root test preimage; current candidate12 was read in full. No historical runtime result was requalified."
+    },
+    {
+      "source": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/core/src/main/kotlin/com/saldovault/core/Money.kt",
+      "preimage": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-restore-types-tdd05/preimages/root-04-Money.kt",
+      "bytes": 4393,
+      "sha256": "0354638a865125b44bdf06aec35617fa510e5c41f5f7c2599e8d1a8b1fdddce0",
+      "inspection": "Entire preimage, including all FxSnapshot invariants. Actual source and preimage independently hash-matched."
+    },
+    {
+      "source": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/java/com/saldovault/app/data/StateFingerprint.kt",
+      "preimage": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-restore-types-tdd05/preimages/root-05-StateFingerprint.kt",
+      "bytes": 1267,
+      "sha256": "0a0e105a5016e257af006099f410321e04eec2aae93126caf2302082f9eb2520",
+      "inspection": "Entire preimage. Actual source and preimage independently hash-matched."
+    },
+    {
+      "source": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/androidTest/java/com/saldovault/app/BudgetPersistenceTest.kt",
+      "preimage": "D:/_Personal_Apps/SaldoVault/artifacts/wealth01-restore-types-tdd05/preimages/root-06-BudgetPersistenceTest.kt",
+      "bytes": 8459,
+      "sha256": "dd5f6fe3b429f3d529fd811419e0964d220acf6822109790829ac3ad32106823",
+      "inspection": "Entire preimage, with fixture/API/setup/teardown pattern as the relevant compatibility reference. Actual source and preimage independently hash-matched."
+    }
+  ],
+  "additionalReviewedInputs": [
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/AGENTS.md",
+      "bytes": 1698,
+      "sha256": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836",
+      "inspection": "Entire repository contract."
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+      "bytes": 7261,
+      "sha256": "b7be950c7c34ea4efd3c070c7246bc29316473f5811651f798689ff818ea67c3",
+      "inspection": "First65 lines: Account/Posting/JournalEntry declarations, validate and adjacent ledger helpers. Whole-file hash identifies the inspected representation."
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/androidTest/java/com/saldovault/app/VaultTestRunner.kt",
+      "bytes": 413,
+      "sha256": "7233952b86f7b4d0ade4e82185ba2e3d6d9b46e5f6cc2bd71e768b8d0eef442f",
+      "inspection": "Entire runner; onboarding preference commit is a global side effect outside candidate method isolation."
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/java/com/saldovault/app/VaultApp.kt",
+      "bytes": 2235,
+      "sha256": "c4f0c6fd83ab91f4f8c349b2f256e37a151906405af9c5fa4ecbd25e63fc3b25",
+      "inspection": "Entire application startup; global repository seed, recovery and job setup are outside candidate fixture isolation."
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/build.gradle.kts",
+      "bytes": 9048,
+      "sha256": "afe478f63689bb658d539457f67eee8de8eecde3399e17c085c341767593079c",
+      "inspection": "Relevant Android, instrumentation runner, JVM target and existing dependencies. No build task was invoked."
+    },
+    {
+      "path": "D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation/app/src/main/AndroidManifest.xml",
+      "bytes": 2274,
+      "sha256": "1dc6798c9423bc0a27fbf15e3695453ca436137969b72e7aece43697706b0e54",
+      "inspection": "Entire manifest, including VaultApp startup binding."
+    }
+  ],
+  "qualityAssessment": {
+    "integer12": [
+      "Each expected refusal invokes only readEntry on a prepared object. Both oversized wire constructors are outside assertThrows; rejectsTime prepares its entry outside the assertion.",
+      "Real Int and Long inputs plus serialized integer boundaries have exact value controls. The single-posting boundary object is a codec-only fixture: readEntry does not call journal validation, so this is not represented as a valid restored ledger.",
+      "The current f101 strictLong implementation already rejects these money/time types. This review grants no fresh runtime credit to the earlier c8b5 test version."
+    ],
+    "restore11": [
+      "Each instance owns a wealth-json-UUID.db and a synthetic32-byte SQLCipher key, follows the existing Room fixture pattern, constructs VaultRepository with no financial-change callback, and uses existing seed/createAccount/saveFx/DAO APIs.",
+      "Seed supplies valid managed accounts/categories. The opening1 entry is balanced against equity and has no missing FX reference. The fixed August2026 FX quote is in the past at this review date, complete, positive, precise, has USD1, and obeys effective/fetched/next chronology.",
+      "The unknown-kind strictFixture sentinel is deliberately valid under the current restore switch, so numeric payload coercion reaches the intended boundary rather than an unrelated document parser.",
+      "Money mutations preserve ordinary balances after legacy coercion. The oversized restore value is positive beyondLong.MAX paired with negativeLong.MAX, intentionally balancing after legacy saturation so journal imbalance cannot mask acceptance.",
+      "Mutation helpers check target inequality, exact readback and unchanged object neighbors. Marker counts and disappearance bind overflow substitutions to the intended producer.",
+      "Every rejection requires an Exception and unchanged VaultState, sorted complete AccountRow/EntryRow/PostingRow/DocumentRow values, posting IDs, timestamps and fingerprint. The raw-row oracle covers posting identities absent from the domain fingerprint.",
+      "The real restore path validates all rows before clearing, and accepted restore always writes a new device epoch. Even a coercion that preserves the target value, such as schema1 or archivedfalse encoded as text, cannot silently pass the rejection oracle through a successful restore.",
+      "Writer schema1 roundtrip compares all raw portable rows and exact decimal FX values/strings. Only the newly generated device epoch is excluded from positive document equality.",
+      "Cleanup attempts owned database deletion in finally after close and checks db/-wal/-shm/-journal absence. It never targets the global saldovault.db name. Runtime cleanup success is unverified."
+    ],
+    "fxAndReferences10": [
+      "The class has no Context, database or lifecycle fixture. The baseline quotes and chronology satisfy every current FxSnapshot constructor invariant.",
+      "Fractional and numeric-string FX times preserve legitimate chronology under legacy coercion. For oversized effective, fetched is placed atLong.MAX and next is null; every time target has a validLong.MAX neighbor constructed and roundtripped before the refusal assertion.",
+      "Omitted/null optional next and journal references have positive controls. Numeric/Boolean references are decoder-only tests and do not claim complete restored reference histories.",
+      "Required journal/posting string mutations use a validated balanced baseline with real accounts. Category omitted/null/string positives precede the refusal loops. Enum cases are current rejection controls and carry no new coercion RED claim.",
+      "FX id/provider mutations and numeric USD/EUR/EGP quotes have valid baselines. Each quote's BigDecimal counterpart is constructed and roundtripped before asserting refusal, including USD scale-compatible1.0. Boolean quotes are current decimal-parser rejection controls.",
+      "All eight lexical assertThrows bodies contain only readEntry/readFx on a prepared object. Setup, parsing, baseline assertions, math and mutations remain outside."
+    ],
+    "apiAndMaintainability": [
+      "No candidate introduces dependencies, schema changes, production APIs, global preferences or a main-wallet singleton. Imports, constructor arguments and suspend call contexts are consistent with the inspected declarations and existing test pattern.",
+      "The local fixture and mutation helpers are small and specific. No abstraction, split or comment-only version churn is necessary for this review scope.",
+      "Grouped methods are an accepted coverage shape here. A baseline failure stops the current group; later fields/types/currencies must receive no execution credit until a complete actual GREEN run."
+    ]
+  },
+  "staticPredictionNotExecution": {
+    "source": "f1018e03236ea4b300cedea1dc9938ab33321b9522294e8677b83cc00b3abb77",
+    "methods": 33,
+    "predictedPasses": 21,
+    "predictedReachedAssertionFailures": 12,
+    "breakdown": {
+      "JsonCodecStrictTypesTest": { "predictedPasses": 12, "predictedAssertionFailures": 0 },
+      "RestoreJsonStrictTypesTest": { "predictedPasses": 6, "predictedAssertionFailures": 5 },
+      "JsonCodecReferencesAndFxTest": { "predictedPasses": 3, "predictedAssertionFailures": 7 }
+    },
+    "limitation": "These are source-based predictions. No method, loop iteration, RED, GREEN, compilation or real JSON parsing was executed by this review."
+  },
+  "limitations": [
+    "No SDK, emulator, compiler, build, Git, native instrumentation or app-chat operation was invoked. No JVM stub, mock JSON or alternate runtime was used.",
+    "Static API plausibility is not compilation. Android org.json, Room/SQLCipher behavior, exact per-field outcomes and sidecar deletion need fresh actual execution.",
+    "The rejection oracle establishes final state preservation and an Exception; it does not independently instrument the time of individual DAO clear calls or prove absence of rolled-back intermediate writes.",
+    "VaultTestRunner commits onboarding preferences and VaultApp starts global database/recovery/job work. Candidate fixture isolation does not remove those startup effects; the parent's wallet/OS and cleanup guards remain required for any native run.",
+    "Historical c8b5 native12 evidence retains its original oversized-parser-oracle caveat. Corrected v05 candidate12 must be separately rerun; this report cannot repair historical execution evidence.",
+    "The population is intentionally selected: missing/null/array/object requirements, unrelated document schemas and every restore metadata field are not exhaustively covered.",
+    "No full FX/restore typing implementation, manual-asset persistence, ownership/caller/editor/UI acceptance, ticket completion or release acceptance is granted."
+  ],
+  "executionClaims": {
+    "testsExecuted": 0,
+    "compilerBuildSdkGitInvocations": 0,
+    "nativeInvocations": 0,
+    "appChatInvocations": 0,
+    "rootSourceWrites": 0,
+    "productionChanges": 0,
+    "frozenInputWrites": 0,
+    "runtimeCleanupVerified": false,
+    "newGenuineRedObserved": false,
+    "newGenuineGreenObserved": false
+  },
+  "verificationReceipt": "verification01.json is a separate readback receipt that hashes this immutable assessment and rechecks every listed input, method count and expected-refusal body."
+}

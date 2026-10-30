@@ -1,0 +1,55 @@
+def strict_red(raw, selected):
+    text = raw.decode('utf-8').replace('\r\n', '\n')
+    assert not re.search(r'INSTRUMENTATION_(?:FAILED|ABORTED)|shortMsg=|Process crash|FATAL EXCEPTION|Suppressed:|Caused by:|junit\.framework\.AssertionFailedError', text)
+    methods, expected_failures = METHODS[selected], EXPECTED_FAILURES[selected]
+    test_class = PACKAGE + '.' + selected
+    assert text.count('INSTRUMENTATION_RESULT: stream=') == 1
+    status, result = text.split('INSTRUMENTATION_RESULT: stream=')
+    fields = {};records = [];key = None
+    for line in status.splitlines():
+        if line.startswith('INSTRUMENTATION_STATUS: '):
+            key, sep, value = line[24:].partition('=')
+            assert sep and key in ('class', 'current', 'id', 'numtests', 'stream', 'test', 'stack') and key not in fields
+            fields[key] = value
+        elif line.startswith('INSTRUMENTATION_STATUS_CODE: '):
+            code = int(line.split(': ', 1)[1])
+            assert fields.keys() >= {'class', 'current', 'id', 'numtests', 'test', 'stream'}
+            assert fields['class'] == test_class and fields['id'] == 'AndroidJUnitRunner' and fields['numtests'] == str(len(methods))
+            assert fields['test'] in methods and code in (1, 0, -2)
+            records.append((code, fields));fields = {};key = None
+        elif fields and key in ('stream', 'stack'): fields[key] += '\n' + line
+        else: assert not line.strip(), 'Stray protocol text'
+    assert not fields and len(records) == len(methods) * 2
+    seen = [];failed = []
+    for index in range(len(methods)):
+        start, end = records[index * 2:index * 2 + 2]
+        method = start[1]['test'];seen.append(method)
+        assert start[0] == 1 and start[1].get('stack') is None
+        assert start[1]['stream'].strip() == (test_class + ':' if index == 0 else '')
+        assert start[1]['current'] == end[1]['current'] == str(index + 1)
+        assert end[1]['test'] == method and end[0] == (-2 if method in expected_failures else 0)
+        if method in expected_failures:
+            stack = end[1]['stack'].strip()
+            assert re.fullmatch(r'java\.lang\.AssertionError: [^\n]+(?:\n\s+at [^\n]+)+', stack), 'Not a plain reached assertion'
+            message, _, _ = stack.partition('\n')
+            if selected == 'RestoreJsonStrictTypesTest':
+                assert message.startswith('java.lang.AssertionError: Rejected restore changed rows or timestamps expected:<') and ' but was:<' in message
+                assert re.search(r'(?m)^\s+at ' + re.escape(test_class) + r'\.rejects\(RestoreJsonStrictTypesTest\.kt:87\)$', stack)
+                assert re.search(r'(?m)^\s+at ' + re.escape(test_class + '$' + method + '$1') + r'\.invokeSuspend\(RestoreJsonStrictTypesTest\.kt:\d+\)$', stack)
+            else:
+                assertion_line, assertion_label = ASSERTIONS[method]
+                assert message == 'java.lang.AssertionError: ' + assertion_label + ': expected java.lang.Exception to be thrown, but nothing was thrown'
+                assert re.search(r'(?m)^\s+at ' + re.escape(test_class + '.' + method + '(' + selected + '.kt:' + str(assertion_line) + ')') + '$', stack)
+            assert end[1]['stream'].strip() == 'Error in ' + method + '(' + test_class + '):\n' + stack
+            failed.append((method, stack))
+        else: assert 'stack' not in end[1] and end[1]['stream'] == '.'
+    assert len(set(seen)) == len(methods) and set(seen) == methods
+    if failed:
+        summary = re.fullmatch(r'\n\nTime: \d+(?:\.\d+)?\nThere were ' + str(len(failed)) + r' failures:\n([\s\S]*)\nFAILURES!!!\nTests run: ' + str(len(methods)) + r',  Failures: ' + str(len(failed)) + r'\n\n\nINSTRUMENTATION_CODE: -1\n?', result)
+        assert summary, 'Incomplete or extra final runner protocol'
+        body = ''.join(str(i + 1) + ') ' + method + '(' + test_class + ')\n' + stack + '\n' for i, (method, stack) in enumerate(failed))
+        assert summary[1] == body
+    else:
+        assert re.fullmatch(r'\n\nTime: \d+(?:\.\d+)?\n\nOK \(' + str(len(methods)) + r' tests\)\n\n\nINSTRUMENTATION_CODE: -1\n', result)
+    return {'completed': len(methods), 'failed': sorted(expected_failures), 'passed': sorted(methods - expected_failures),
+        'expectedBaselineObserved': True, 'releaseAuthorized': False}

@@ -1,0 +1,63 @@
+--- a/JsonCodecReferencesAndFxTest.kt
++++ b/JsonCodecReferencesAndFxTest.kt
+@@ -114,4 +114,60 @@
+             assertThrows(field,Exception::class.java) { JsonCodec.readEntry(j) }
+         }
+     }
++
++    @Test fun requiredJournalAndPostingStringsRequireActualStrings() {
++        val baseline=entry()
++        val posting=baseline.getJSONArray("postings").getJSONObject(0)
++        assertFalse(posting.has("category"))
++        val omitted=JsonCodec.readEntry(JSONObject(baseline.toString()))
++        assertNull(omitted.postings.first().categoryId)
++        posting.put("category",JSONObject.NULL)
++        assertTrue(posting.has("category")&&posting.isNull("category"))
++        assertEquals(omitted,JsonCodec.readEntry(JSONObject(baseline.toString())))
++        change(posting,"category","synthetic-category")
++        val named=JsonCodec.readEntry(JSONObject(baseline.toString()))
++        assertEquals("synthetic-category",named.postings.first().categoryId)
++        named.validate(mapOf("asset" to Account("asset","Synthetic asset",Currency.EGP,AccountType.ASSET),
++            "equity" to Account("equity","Synthetic equity",Currency.EGP,AccountType.EQUITY)))
++        // Enum-name cases are existing refusal controls after the coercible strings.
++        for(field in listOf("id","key","note","posting.account","posting.category","kind","posting.currency")) {
++            for(value in listOf<Any>(123,true)) {
++                val raw=JSONObject(baseline.toString())
++                assertEquals(named,JsonCodec.readEntry(JSONObject(raw.toString())))
++                val target=if(field.startsWith("posting."))raw.getJSONArray("postings").getJSONObject(0)else raw
++                change(target,field.substringAfter("posting."),value)
++                assertThrows(field,Exception::class.java) { JsonCodec.readEntry(raw) }
++            }
++        }
++    }
++
++    @Test fun fxIdentityProviderAndQuotesRequireActualStrings() {
++        val expected=fx()
++        val baseline=JsonCodec.fx(expected)
++        assertEquals(expected,JsonCodec.readFx(JSONObject(baseline.toString())))
++        for(currency in Currency.entries) {
++            val value=baseline.getJSONObject("quotes").get(currency.name)
++            assertTrue(value is String)
++            assertEquals(expected.perUsd.getValue(currency).toPlainString(),value)
++        }
++        for(field in listOf("id","provider")) {
++            for(value in listOf<Any>(123,true)) {
++                val raw=JSONObject(baseline.toString())
++                assertEquals(expected,JsonCodec.readFx(JSONObject(raw.toString())))
++                change(raw,field,value)
++                assertThrows(field,Exception::class.java) { JsonCodec.readFx(raw) }
++            }
++        }
++        for((currency,number) in listOf(Currency.USD to 1.0,Currency.EUR to 0.925,Currency.EGP to 50.125)) {
++            val validNeighbor=expected.copy(perUsd=expected.perUsd+(currency to BigDecimal.valueOf(number)))
++            assertEquals(validNeighbor,JsonCodec.readFx(JSONObject(JsonCodec.fx(validNeighbor).toString())))
++            // Boolean quotes already fail decimal parsing; numeric quotes expose coercion.
++            for(value in listOf<Any>(number,true)) {
++                val raw=JSONObject(baseline.toString())
++                assertEquals(expected,JsonCodec.readFx(JSONObject(raw.toString())))
++                change(raw.getJSONObject("quotes"),currency.name,value)
++                assertThrows(currency.name,Exception::class.java) { JsonCodec.readFx(raw) }
++            }
++        }
++    }
+ }

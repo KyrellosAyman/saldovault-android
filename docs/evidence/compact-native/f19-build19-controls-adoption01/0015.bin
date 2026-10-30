@@ -1,0 +1,65 @@
+"""Narrow BUILD19 source/parser review; AST extraction performs no controller imports."""
+import ast
+import hashlib
+import json
+from pathlib import Path
+import re
+
+HOME = Path(__file__).parent
+ART = HOME.parent
+PRIOR = ART / 'wealth01-build18-controls01/json-controller18-sealed01.py'
+SOURCE = ART / 'wealth01-build19-controls01/json-controller19-candidate01.py'
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+
+def extract(path):
+    tree = ast.parse(path.read_bytes())
+    names = {'PACKAGE', 'METHODS', 'EXPECTED_FAILURES', 'ASSERTIONS'}
+    nodes = [n for n in tree.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id in names for t in n.targets)]
+    nodes += [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'strict_red']
+    scope = {'re': re}; exec(compile(ast.Module(nodes, type_ignores=[]), str(path), 'exec'), scope)
+    return scope, ast.get_source_segment(path.read_text(), nodes[-1])
+
+scope, new = extract(SOURCE); previous, old = extract(PRIOR)
+expected_old = "assert message.startswith('java.lang.AssertionError: Rejected restore changed rows or timestamps expected:<') and ' but was:<' in message"
+expected_new = "assert message == 'java.lang.AssertionError: Rejected restore changed rows or timestamps'"
+assert old.count(expected_old) == new.count(expected_new) == 1
+assert ast.dump(ast.parse(old.replace(expected_old, expected_new)), include_attributes=False) == ast.dump(ast.parse(new), include_attributes=False)
+for key in ('PACKAGE', 'METHODS', 'EXPECTED_FAILURES', 'ASSERTIONS'): assert scope[key] == previous[key]
+before = (ART / 'wealth01-restore-types-tdd05/RestoreJsonStrictTypesTest.kt').read_bytes()
+after = (ART / 'wealth01-restore-types-tdd06/RestoreJsonStrictTypesTest.kt').read_bytes()
+assert before.replace(b'assertEquals("Rejected restore changed rows or timestamps",before,repo.snapshot())', b'assertTrue("Rejected restore changed rows or timestamps",before==repo.snapshot())').replace(b'assertEquals("Rejected restore changed raw rows or posting identities",rawBefore,rawRows())', b'assertTrue("Rejected restore changed raw rows or posting identities",rawBefore==rawRows())') == after
+assert sha(after) == 'e8c997ee69c46025fd0d08e74761b41113f360fec4181bfdfb5614fdb51fac5f'
+fix = SOURCE.parent / 'fixtures'
+actual = (fix / 'actual18-restore-truncated.log').read_bytes()
+bounded = (fix / 'adapted-synthetic-restore11-bounded.log').read_bytes()
+integer = (fix / 'actual18-integer12-green.log').read_bytes()
+assert sha(actual) == 'b970f36945249c4005a6c1c068b97e770a8a8fe5160f552c06eff2d1b2579d7a'
+assert sha(bounded) == '5eeedc3608be2d4f133e0d85beb3811bbbe3bd4aa96b5f875e8664a5b633895e'
+assert sha(integer) == '99bd8450d511c56fa2b7712d46f99dde5a860611b5205de68d0568961f6a6a45'
+result = scope['strict_red'](integer, 'JsonCodecStrictTypesTest')
+assert result['completed'] == 12 and not result['failed']
+checks = ['retained-actual-integer12-green']
+selected = 'RestoreJsonStrictTypesTest'
+for name, raw in [('bounded-LF', bounded), ('bounded-CRLF', bounded.decode().replace('\r\n', '\n').replace('\n', '\r\n').encode())]:
+    result = scope['strict_red'](raw, selected)
+    assert result['completed'] == 11 and len(result['failed']) == 5 and len(result['passed']) == 6
+    checks.append(name + ':ADAPTED_SYNTHETIC_NOT_NATIVE')
+marker = b'INSTRUMENTATION_RESULT: stream='
+cases = {'original-native18-truncated': actual,
+    'bounded-status-original-truncated-summary': bounded.split(marker)[0] + marker + actual.split(marker)[1],
+    'missing-final-summary': bounded.split(marker)[0], 'late-cleanup': bounded + b'Suppressed: cleanup failure\n',
+    'wrong-assertion-message': bounded.replace(b'Rejected restore changed rows or timestamps', b'Rejected restore changed raw rows or posting identities'),
+    'wrong-source-assertion': bounded.replace(b'.kt:87)', b'.kt:88)'),
+    'wrong-failure-type': bounded.replace(b'java.lang.AssertionError:', b'java.lang.IllegalStateException:'),
+    'truncated-bounded-summary': bounded[:-80]}
+for name, raw in cases.items():
+    try: scope['strict_red'](raw, selected)
+    except (AssertionError, ValueError, KeyError): checks.append(name + ':refused')
+    else: raise AssertionError(name)
+report = dict(status='pass', findings=[], controllerSha256=sha(SOURCE.read_bytes()), priorControllerSha256=sha(PRIOR.read_bytes()),
+    exactParserChange='Only Restore fixed assertion message; complete terminal protocol and all other predicates preserved',
+    exactTestChange='Only two assertEquals lines become assertTrue with identical full-object equality', checks=checks,
+    realSDKCalls=0, nativeExecuted=False, scope='Candidate delta only; final approval waits actual BUILD19 receipts and sealed profile')
+destination = HOME / 'parser-delta19-01.json'
+with destination.open('xb') as stream: stream.write((json.dumps(report, indent=2) + '\n').encode())
+print(json.dumps(dict(report=str(destination), sha256=sha(destination.read_bytes()), checks=len(checks))))

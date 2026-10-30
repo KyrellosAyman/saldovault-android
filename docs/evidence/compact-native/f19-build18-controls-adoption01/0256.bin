@@ -1,0 +1,92 @@
+{
+  "methods": {
+    "JsonCodecStrictTypesTest": [
+      "actualIntAndLongJsonValuesRemainSupported",
+      "booleanMoneyIsRejected",
+      "booleanTimeIsRejected",
+      "fractionalMoneyIsRejected",
+      "fractionalTimeIsRejected",
+      "integerMoneyAndTimeBoundariesRoundTripExactly",
+      "numericStringMoneyIsRejected",
+      "numericStringTimeIsRejected",
+      "oversizedMoneyOnTheWireIsRejected",
+      "oversizedTimeOnTheWireIsRejected",
+      "wholeFloatingMoneyIsRejected",
+      "wholeFloatingTimeIsRejected"
+    ],
+    "RestoreJsonStrictTypesTest": [
+      "fractionalJournalTimeIsRejectedBeforeClears",
+      "fractionalMoneyCannotBecomeAnIntegerBeforeValidation",
+      "numericAccountNameIsRejectedBeforeClears",
+      "numericDocumentPayloadIsRejectedBeforeClears",
+      "numericStringJournalTimeIsRejectedBeforeClears",
+      "numericStringMoneyCannotBecomeAnIntegerBeforeValidation",
+      "oversizedMoneyCannotSaturateToLongLimitsBeforeValidation",
+      "stringArchivedFlagIsRejectedBeforeClears",
+      "stringDocumentTimestampIsRejectedBeforeClears",
+      "stringSchemaVersionIsRejectedBeforeClears",
+      "writerProducedSchemaOneBackupRemainsSupported"
+    ],
+    "JsonCodecReferencesAndFxTest": [
+      "absentOrNullNextFxTimeRemainsSupported",
+      "booleanJournalReferencesAreRejected",
+      "fractionalFxTimesAreRejected",
+      "fxIdentityProviderAndQuotesRequireActualStrings",
+      "numericJournalReferencesAreRejected",
+      "numericStringFxTimesAreRejected",
+      "optionalJournalReferencesSupportNullOmissionAndStrings",
+      "oversizedFxTimesOnTheWireAreRejected",
+      "requiredJournalAndPostingStringsRequireActualStrings",
+      "writerProducedFxRetainsFractionalDecimalQuotesExactly"
+    ]
+  },
+  "failures": {
+    "JsonCodecStrictTypesTest": [],
+    "RestoreJsonStrictTypesTest": [
+      "numericAccountNameIsRejectedBeforeClears",
+      "numericDocumentPayloadIsRejectedBeforeClears",
+      "stringArchivedFlagIsRejectedBeforeClears",
+      "stringDocumentTimestampIsRejectedBeforeClears",
+      "stringSchemaVersionIsRejectedBeforeClears"
+    ],
+    "JsonCodecReferencesAndFxTest": [
+      "booleanJournalReferencesAreRejected",
+      "fractionalFxTimesAreRejected",
+      "fxIdentityProviderAndQuotesRequireActualStrings",
+      "numericJournalReferencesAreRejected",
+      "numericStringFxTimesAreRejected",
+      "oversizedFxTimesOnTheWireAreRejected",
+      "requiredJournalAndPostingStringsRequireActualStrings"
+    ]
+  },
+  "assertionSites": {
+    "fractionalFxTimesAreRejected": [
+      45,
+      "effective"
+    ],
+    "numericStringFxTimesAreRejected": [
+      54,
+      "effective"
+    ],
+    "oversizedFxTimesOnTheWireAreRejected": [
+      73,
+      "effective"
+    ],
+    "numericJournalReferencesAreRejected": [
+      106,
+      "fx"
+    ],
+    "booleanJournalReferencesAreRejected": [
+      114,
+      "fx"
+    ],
+    "requiredJournalAndPostingStringsRequireActualStrings": [
+      139,
+      "id"
+    ],
+    "fxIdentityProviderAndQuotesRequireActualStrings": [
+      158,
+      "id"
+    ]
+  }
+}

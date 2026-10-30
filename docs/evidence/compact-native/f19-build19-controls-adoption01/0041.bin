@@ -1,0 +1,73 @@
+"""Seal only actual Root BUILD19 receipts. No SDK/native/build/Git calls."""
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode=True
+from pathlib import Path
+import ast
+import hashlib
+import importlib.util
+import json
+
+HOME=Path(__file__).parent
+ROOT=Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV=ROOT/'docs/evidence/compact-native'
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+
+def save(path,raw):
+    with path.open('xb') as stream:stream.write(raw if isinstance(raw,bytes) else raw.encode())
+
+def main():
+    baseline_raw=(HOME/'preimages/profile18-sealed01.json').read_bytes()
+    assert sha(baseline_raw)=='d202d854c7326235e9e32c0688c36f20638c03fad1bebc84923c35b870cc5e08'
+    baseline=json.loads(baseline_raw)
+    names=['f19-wealth01-strict-source-pins19.json','f19-wealth01-strict-build19.json',
+        'f19-wealth01-strict-build19.log','f19-wealth01-strict-build-validation19.json',
+        'f19-wealth01-strict-apk-preservation19.json','f19-wealth01-strict-tests-adoption19.json']
+    witnesses={'f19-install18-root-readback01.json':'28543bb824cd4868556c94e461ad26ca010a80ffeed96730c9fa92b3f97d9553', 'f19-strict18-partial-root-readback01.json':'91986609d8317598d6f2a2241e4723488d350efca37d9f6d4a24fd4e4444574c'}
+    for name,digest in witnesses.items():
+        assert sha((EV/name).read_bytes())==digest
+        names.append(name)
+    for name in names:assert (EV/name).is_file() and not (EV/name).is_symlink(),('Actual Root receipt missing',name)
+    validation=json.loads((EV/'f19-wealth01-strict-build-validation19.json').read_bytes())
+    rows=validation['apks']
+    new=[]
+    for relative in ('app/build/outputs/apk/debug/app-x86_64-debug.apk','app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'):
+        row=next(row for row in rows if row['source']==relative)
+        new.append(dict(path=row['preserved'],bytes=row['bytes'],sha256=row['sha256']))
+    p={**baseline,'version':'wealth01-build19-v1','metadata':list(baseline['metadata']),
+        'pairs':dict(old=baseline['pairs']['new'],new=new)}
+    for name in names:
+        raw=(EV/name).read_bytes()
+        p['metadata'].append(dict(path='docs/evidence/compact-native/'+name,bytes=len(raw),sha256=sha(raw)))
+    for row in validation['lintReports']:
+        path=ROOT/row['path'];raw=path.read_bytes()
+        assert sha(raw)==row['sha256']
+        p['metadata'].append(dict(path=row['path'],bytes=len(raw),sha256=sha(raw)))
+    raw=(json.dumps(p,indent=2)+'\n').encode()
+    inspection=HOME/'profile19-inspection01.json';save(inspection,raw)
+    # The actual profile checker must pass before a dispatchable controller is created.
+    for kind in ('install','json'):
+        candidate=HOME/(kind+'-controller19-candidate01.py')
+        spec=importlib.util.spec_from_file_location('actual18_'+kind,candidate)
+        m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+        m.PROFILE=inspection;m.PROFILE_SHA=sha(raw)
+        assert m.profile19_data()==p
+        if kind=='json':assert len(m.profile19()['files'])==330
+    profile=HOME/'profile19-sealed01.json';save(profile,raw)
+    controllers=[]
+    for kind in ('install','json'):
+        candidate=HOME/(kind+'-controller19-candidate01.py')
+        text=candidate.read_text()
+        assert text.count('PROFILE_SHA = None')==1
+        text=text.replace('PROFILE_SHA = None', 'PROFILE_SHA = '+repr(sha(raw)))
+        text=text.replace("PROFILE = HOME / 'profile19.json'", "PROFILE = HOME / 'profile19-sealed01.json'")
+        ast.parse(text)
+        destination=HOME/(kind+'-controller19-sealed01.py');save(destination,text)
+        controllers.append(dict(path=str(destination),bytes=destination.stat().st_size,sha256=sha(destination.read_bytes())))
+    report=dict(status='SEALED_ACTUAL_ROOT_BUILD19_PROFILE_VALIDATED_NO_NATIVE_DISPATCH',profile=dict(path=str(profile),bytes=len(raw),sha256=sha(raw)),
+        controllers=controllers,sourceFiles=328,pairedBindings=330,pairs=p['pairs'],productionReinstallAllowed=False,
+        app73AndCore224FreshExecutedIn19=False,rootWrites=0,sdkCalls=0,nativeExecuted=False)
+    destination=HOME/'actual-closure19-01.json';save(destination,json.dumps(report,indent=2)+'\n')
+    print(json.dumps(report,indent=2))
+
+if __name__=='__main__':main()

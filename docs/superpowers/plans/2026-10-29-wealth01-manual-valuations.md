@@ -105,3 +105,68 @@ retains the exact source/APK/native scope and the original wallet/OS guards.
 The Task3 checkboxes above remain open for strict FX/reference and restore
 fields, the owning immutable event service, rollback and portable restore.
 This checkpoint does not establish manual-asset persistence or editor acceptance.
+
+
+30 October 2026, journal checkpoint follow-up: commit736476fc7 retains the
+actual12-case RED/GREEN evidence. Source inspection found two oversized-wire
+tests construct JSONObject inside the expected-exception block. Their results
+do not independently establish decoder-origin refusal for each bound. Move
+parsing outside that block and rerun corrected12 alongside new restore11 and
+FX/reference8 tests before crediting that stronger oracle. All broader WEALTH-01
+work and existing ticket statuses remain open. See [oracle follow-up45](../../evidence/compact-native/f19-json-integer-oracle-followup45.json).
+
+
+30 October 2026, next strict boundary scope: frozen v05 has33 methods
+(corrected journal12, isolated restore11, FX/reference10). SPEC02 approves
+source specification only, with no findings. Independent QUALITY, compilation,
+actual native baseline and complete GREEN loop coverage remain pending.
+Production remains the committed BUILD17 decoder; no ticket status changes.
+
+
+30 October 2026, strict33 source adoption18: SPEC02 and independent QUALITY
+accept the three test-only files by inspection.39 reviewed inputs are archived.
+BUILD18 test compilation/lint is active with328 pinned inputs; production is
+unchanged BUILD17. App73/core224 JVM evidence is reused, not freshly executed.
+Guarded test-only install and actual native33 baseline remain pending.
+
+
+30 October 2026, BUILD18 passed in3m22s: strict33 tests compile, test lint
+analysis completed, and all328 inputs remain exact. Production APKs equal
+BUILD17 byte-for-byte; only the preserved test APK changed. Lint reports stay
+0errors44warnings2hints; app73/core224 JVM results remain reused. Controller
+acceptance, guarded test-only installation and actual native33 remain pending.
+
+
+30 October 2026, BUILD18 native baseline is PARTIAL: corrected integer12
+pass; Restore11 has6pass5assertion-failure status pairs, but whole-state equality
+diagnostics truncate the65534-character final stream. Strict summary parsing
+refuses acceptance; FX10 was never dispatched. Final2 original full wallets,
+OS,3 known main DB files and616 naturally completed clients are unchanged.
+Preserve this attempt. Keep identical full-state predicates with bounded failure
+messages, review/compile BUILD19 and qualify new UUID-owned fixtures. No native33
+acceptance, production trust-boundary fix or ticket closure is claimed.
+
+
+30 October 2026: independent runtime review accepts the complete BUILD19 RED
+baseline (33 methods: 21 pass, 12 genuine assertions). All terminal summaries,
+original wallet/OS/UID/database-set guards and natural SDK closure pass. The
+prior truncated BUILD18 attempt is retained. The reviewed two-file reader fix
+is adopted; BUILD20 passes 73 fresh app JVM cases with exact prior identities,
+both debug builds and current lint analysis (reports: 0 errors, 44 warnings,
+2 hints). Core 224 remains reused with all 60 inputs unchanged; the test APK
+is exactly BUILD19. Production-only installation and native 33 GREEN remain
+pending. Only supporting evidence links change for WEALTH-01; all ticket and
+step statuses, the original note and all other ticket objects remain intact.
+
+
+30 October 2026, strict reader acceptance20: all33 unchanged Android cases
+pass on BUILD20 after complete RED19 (21pass/12 genuine assertions).
+Independent runtime review and Root rehash745 bindings; only two main
+reader files differ. Production-only install and native execution preserve
+full original wallet/OS/UID and known DB set, with natural client closure.
+App73 JVM cases are fresh; core224 is reused with all60 inputs unchanged.
+Lint analysis ran; report bytes remain0errors44warnings2hints. This accepts
+strict journal/reference/FX/raw restore decoding only. Atomic manual-event
+ownership, caller guards, range presentation and native editors remain
+unfinished. All ticket and execution-step statuses remain unchanged.
+See [acceptance20](../../evidence/compact-native/f19-wealth01-strict-acceptance20.json).

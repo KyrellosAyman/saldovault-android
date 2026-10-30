@@ -1,0 +1,151 @@
+"""Read-only byte/scope audit. Writes only a fresh verification receipt beside itself."""
+from pathlib import Path
+import datetime
+import difflib
+import hashlib
+import json
+import re
+import sys
+
+if sys.flags.optimize:
+    raise RuntimeError("Assertions must remain enabled")
+
+ROOT = Path("D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation")
+ART = Path("D:/_Personal_Apps/SaldoVault/artifacts")
+SOURCE = ART / "wealth01-strict-boundary-fix01"
+OUT = Path(__file__).resolve().parent
+assert OUT == ART / "wealth01-strict-boundary-fix-spec01"
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+def load(path):
+    return json.loads(path.read_bytes())
+
+inputs = []
+def pin(path, expected=None, size=None):
+    raw = path.read_bytes()
+    sha = digest(raw)
+    assert expected is None or sha == expected, str(path)
+    assert size is None or len(raw) == size, str(path)
+    inputs.append({"path": str(path), "bytes": len(raw), "sha256": sha})
+    return raw
+
+freeze = SOURCE / "freeze01.json"
+pin(freeze, "564f1fdee38eed73d29c1dea2e6504143e2aedf673ba46322537418e6d3882a9")
+frozen = load(freeze)
+assert len(frozen["files"]) == 7
+for row in frozen["files"]:
+    pin(SOURCE / row["path"], row["sha256"], row["bytes"])
+actual = {str(p.relative_to(SOURCE)).replace("\\", "/") for p in SOURCE.rglob("*") if p.is_file()}
+assert actual == {"freeze01.json"} | {row["path"] for row in frozen["files"]}
+
+diff = []
+changes = []
+for name in ("VaultDatabase.kt", "VaultRepository.kt"):
+    rel = "app/src/main/java/com/saldovault/app/data/" + name
+    old = (SOURCE / "preimages" / rel).read_bytes()
+    new = (SOURCE / "candidate" / rel).read_bytes()
+    assert pin(ROOT / rel) == old
+    assert old.decode("utf-8").encode("utf-8") == old
+    assert new.decode("utf-8").encode("utf-8") == new
+    assert b"\n" not in new.replace(b"\r\n", b"")
+    old_lines = old.splitlines(keepends=True)
+    new_lines = new.splitlines(keepends=True)
+    changed = []
+    expected = old
+    if name == "VaultDatabase.kt":
+        for marker in (b"    fun readEntry(", b"    fun readFx("):
+            line = next(line for line in old_lines if line.startswith(marker))
+            replacement = line.replace(b".getString(", b".strictString(")
+            replacement = replacement.replace(b".optional(", b".strictOptionalString(")
+            replacement = replacement.replace(b".getLong(", b".strictLong(")
+            assert expected.count(line) == 1
+            expected = expected.replace(line, replacement)
+            changed.append(line.decode("utf-8").strip().split("=")[0])
+        marker = b"private fun JSONObject.strictLong(key:String):Long=when(val value=get(key)) {"
+        replacement = (
+            b"internal fun JSONObject.strictString(key:String):String=get(key) as String\r\n"
+            b"internal fun JSONObject.strictOptionalString(key:String):String?=if(has(key)&&!isNull(key))strictString(key) else null\r\n"
+            b"internal fun JSONObject.strictLong(key:String):Long=when(val value=get(key)) {"
+        )
+        assert expected.count(marker) == 1
+        expected = expected.replace(marker, replacement)
+    else:
+        for marker in (b"        val j=JSONObject(String(bytes,Charsets.UTF_8));require(", b"        val accounts=j.getJSONArray(\"accounts\")", b"        val docs=j.getJSONArray(\"documents\")"):
+            line = next(line for line in old_lines if line.startswith(marker))
+            replacement = line.replace(b".getString(", b".strictString(").replace(b".getLong(", b".strictLong(")
+            replacement = replacement.replace(b'j.getInt("schema")==1', b'j.strictLong("schema")==1L')
+            replacement = replacement.replace(b'it.getBoolean("archived")', b'it.get("archived") as Boolean')
+            assert expected.count(line) == 1
+            expected = expected.replace(line, replacement)
+            changed.append(line.decode("utf-8").strip().split("=")[0])
+    assert new == expected, "Unexpected change: " + name
+    changes.append({"path": rel, "approvedChangedLines": changed, "otherwiseByteIdentical": True})
+    diff.extend(difflib.unified_diff(old.decode("utf-8").replace("\r\n", "\n").splitlines(True), new.decode("utf-8").replace("\r\n", "\n").splitlines(True), fromfile="a/"+rel, tofile="b/"+rel))
+assert "".join(diff) == (SOURCE / "diff01.patch").read_text(encoding="utf-8")
+added = sum(line.startswith("+") and not line.startswith("+++") for line in diff)
+removed = sum(line.startswith("-") and not line.startswith("---") for line in diff)
+assert (added, removed) == (8, 6)
+
+pins_path = ROOT / "docs/evidence/compact-native/f19-wealth01-strict-source-pins19.json"
+pin(pins_path, "90c482b2c272817a1fef3b8453690ccc68a7de832852a355f546c8f300048a7a")
+rows = load(pins_path)["files"]
+assert len(rows) == 328
+for row in rows:
+    pin(ROOT / row["path"], row["sha256"], row["bytes"])
+
+tests = []
+for name, expected, count in (
+    ("JsonCodecStrictTypesTest", "141c460e0ead147a501a4065f6438ca7d194202c1eee7f5bfd82e9241482514a", 12),
+    ("RestoreJsonStrictTypesTest", "e8c997ee69c46025fd0d08e74761b41113f360fec4181bfdfb5614fdb51fac5f", 11),
+    ("JsonCodecReferencesAndFxTest", "d4ccdfd82d6c7f70b506024bc273809cfdb22fca3161e007462c3be3bb93a1b6", 10),
+):
+    path = ROOT / ("app/src/androidTest/java/com/saldovault/app/" + name + ".kt")
+    raw = pin(path, expected)
+    methods = re.findall(r"@Test\s+fun\s+(\w+)\s*\(", raw.decode("utf-8"))
+    assert len(methods) == count and len(set(methods)) == count
+    tests.append({"class": name, "methods": methods})
+
+baseline_path = ROOT / "docs/evidence/compact-native/f19-strict19-baseline-root-readback01.json"
+pin(baseline_path, "f3b1df53031c4b4c25bcefdfd499c1a7b77d25523e19426bdcb9c86ef64fea85")
+baseline = load(baseline_path)
+runtime_path = ART / "wealth01-strict19-runtime-review01/runtime-review01.json"
+pin(runtime_path, "906b651944da9c99de4d1c6e5cf706ef7e8387f0c9090fcfe5ee41e7b4adb363")
+runtime = load(runtime_path)
+assert runtime["decision"] == "ACCEPT_COMPLETE_BUILD19_NATIVE33_BASELINE_AND_TEST_ONLY_INSTALL_CUSTODY"
+assert runtime["findings"] == []
+runtime_seal = runtime_path.parent / "seal01.json"
+pin(runtime_seal, "c5fd62f9db6730ba051eafa62e3cc92db376a419da3f3d830f1423526502d664")
+for row in load(runtime_seal)["files"]:
+    pin(runtime_path.parent / row["path"], row["sha256"], row["bytes"])
+
+for rel in (
+    "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+    "core/src/main/kotlin/com/saldovault/core/Money.kt",
+    "app/src/main/java/com/saldovault/app/integration/PortableBackup.kt",
+    "app/src/main/java/com/saldovault/app/integration/DriveBackup.kt",
+    "AGENTS.md",
+):
+    pin(ROOT / rel)
+
+result = {
+    "atUtc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    "status": "SOURCE_BYTE_AND_SCOPE_VERIFICATION_PASSED_NO_COMPILATION_OR_RUNTIME",
+    "frozenFilesVerified": 8,
+    "rootBuild19InputsVerified": len(rows),
+    "rootProductionStillExactPreimages": True,
+    "diff": {"added": added, "removed": removed, "normalizedPatchExact": True},
+    "changes": changes,
+    "tests": tests,
+    "baselineTotals": baseline["nativeTotals"],
+    "baselineOnly": True,
+    "candidateCompiled": False,
+    "candidateExecuted": False,
+    "inputs": inputs,
+    "initialProbeCorrection": "An ephemeral read_text probe used Windows default cp1252 and stopped on UTF-8 source before writes. Repeated explicitly as UTF-8 and verified the exact normalized diff. All retained audit decoding is explicit UTF-8.",
+}
+with (OUT / "verification01.json").open("x", encoding="utf-8", newline="\n") as file:
+    json.dump(result, file, indent=2)
+    file.write("\n")
+print(json.dumps({key: result[key] for key in ("status", "frozenFilesVerified", "rootBuild19InputsVerified", "diff", "baselineTotals")}))

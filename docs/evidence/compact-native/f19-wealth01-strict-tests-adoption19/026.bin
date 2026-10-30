@@ -1,0 +1,135 @@
+from pathlib import Path
+import hashlib
+import json
+import re
+import struct
+import sys
+import zipfile
+
+ROOT = Path(__file__).resolve().parent
+CHECKOUT = Path(r"D:\_Personal_Apps\SaldoVault\worktrees\compact-native-navigation")
+JUNIT = Path(r"C:\Users\User\.gradle\caches\modules-2\files-2.1\junit\junit\4.13.2\8ac9e16d933b6fb43bc7f576336b8f4d7eb5ba12\junit-4.13.2.jar")
+if sys.flags.optimize:
+    raise RuntimeError("Run this static contract check without Python optimization")
+
+
+def junit_methods():
+    with zipfile.ZipFile(JUNIT) as archive:
+        data = archive.read("org/junit/Assert.class")
+    offset = 0
+
+    def take(count):
+        nonlocal offset
+        assert offset + count <= len(data)
+        result = data[offset:offset + count]
+        offset += count
+        return result
+
+    def u2():
+        return struct.unpack(">H", take(2))[0]
+
+    def u4():
+        return struct.unpack(">I", take(4))[0]
+
+    assert take(4) == b"\xca\xfe\xba\xbe"
+    take(4)
+    pool = [None] * u2()
+    index = 1
+    while index < len(pool):
+        tag = take(1)[0]
+        if tag == 1:
+            pool[index] = take(u2()).decode("utf-8")
+        elif tag in (7, 8, 16, 19, 20):
+            pool[index] = (tag, u2())
+        elif tag in (9, 10, 11, 12, 18):
+            pool[index] = (tag, u2(), u2())
+        elif tag in (3, 4):
+            take(4)
+        elif tag in (5, 6):
+            take(8)
+            index += 1
+        elif tag == 15:
+            take(3)
+        else:
+            raise AssertionError(f"Unsupported retained class constant tag {tag}")
+        index += 1
+    take(6)
+    take(2 * u2())
+    methods = {}
+    for section in ("fields", "methods"):
+        for _ in range(u2()):
+            take(2)
+            name, descriptor = pool[u2()], pool[u2()]
+            for _ in range(u2()):
+                attribute = pool[u2()]
+                body = take(u4())
+                if section == "methods" and attribute == "Code":
+                    length = struct.unpack(">I", body[4:8])[0]
+                    methods[(name, descriptor)] = body[8:8 + length]
+
+    def reference(index):
+        tag, owner, signature = pool[index]
+        assert tag == 10
+        _, name, descriptor = pool[signature]
+        return pool[pool[owner][1]], pool[name], pool[descriptor]
+
+    return methods, reference
+
+
+def main():
+    original = (ROOT / "preimages/RestoreJsonStrictTypesTest.kt").read_bytes()
+    candidate = (ROOT / "RestoreJsonStrictTypesTest.kt").read_bytes()
+    expressions = [("Rejected restore changed rows or timestamps", "before", "repo.snapshot()"),
+                   ("Rejected restore changed raw rows or posting identities", "rawBefore", "rawRows()")]
+    expected = original
+    for message, before, after in expressions:
+        old = f'assertEquals("{message}",{before},{after})'.encode()
+        new = f'assertTrue("{message}",{before}=={after})'.encode()
+        assert expected.count(old) == 1
+        expected = expected.replace(old, new, 1)
+    assert candidate == expected
+    assert candidate.count(b"\n") == original.count(b"\n")
+    assert b"private suspend fun rawRows()=Triple(" in original
+    assert b"val before=repo.snapshot()" in original and b"val rawBefore=rawRows()" in original
+    repository = (CHECKOUT / "app/src/main/java/com/saldovault/app/data/VaultRepository.kt").read_bytes()
+    assert b"suspend fun snapshot()=VaultState(" in repository
+    assert b'assertEquals("Rejected restore changed the complete isolated wallet",fingerprint,repo.fingerprint())' in candidate
+    assert re.findall(rb"@Test fun (\w+)\(", candidate) == re.findall(rb"@Test fun (\w+)\(", original)
+
+    # Inspect the actual cached dependency bytes; no JVM, Kotlin or Android code is executed.
+    methods, reference = junit_methods()
+    objects = "(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V"
+    equal = methods[("assertEquals", objects)]
+    assert equal[:3] == b"\x2b\x2c\xb8"
+    assert reference(int.from_bytes(equal[3:5], "big")) == ("org/junit/Assert", "equalsRegardingNull", "(Ljava/lang/Object;Ljava/lang/Object;)Z")
+    regarding = methods[("equalsRegardingNull", "(Ljava/lang/Object;Ljava/lang/Object;)Z")]
+    assert regarding[-6:-3] == b"\x2a\x2b\xb8" and regarding[-1:] == b"\xac"
+    assert reference(int.from_bytes(regarding[-3:-1], "big")) == ("org/junit/Assert", "isEquals", "(Ljava/lang/Object;Ljava/lang/Object;)Z")
+    is_equal = methods[("isEquals", "(Ljava/lang/Object;Ljava/lang/Object;)Z")]
+    assert len(is_equal) == 6 and is_equal[:3] == b"\x2a\x2b\xb6" and is_equal[-1:] == b"\xac"
+    assert reference(int.from_bytes(is_equal[3:5], "big")) == ("java/lang/Object", "equals", "(Ljava/lang/Object;)Z")
+    truth = methods[("assertTrue", "(Ljava/lang/String;Z)V")]
+    assert len(truth) == 9 and truth[:6] == b"\x1b\x9a\x00\x07\x2a\xb8" and truth[-1:] == b"\xb1"
+    assert reference(int.from_bytes(truth[6:8], "big")) == ("org/junit/Assert", "fail", "(Ljava/lang/String;)V")
+    fail = methods[("fail", "(Ljava/lang/String;)V")]
+    assert len(fail) == 21 and fail[:4] == b"\x2a\xc7\x00\x0b" and fail[11:12] == b"\xbf" and fail[-1:] == b"\xbf"
+    assert fail[8:9] == b"\xb7" and fail[16:18] == b"\x2a\xb7"
+    assert reference(int.from_bytes(fail[9:11], "big")) == ("java/lang/AssertionError", "<init>", "()V")
+    assert reference(int.from_bytes(fail[18:20], "big")) == ("java/lang/AssertionError", "<init>", "(Ljava/lang/Object;)V")
+    result = {
+        "status": "PASS_STATIC_SOURCE_AND_DEPENDENCY_BYTECODE_CONTRACT_ONLY",
+        "exactlyTwoAssertionLinesChanged": True,
+        "sameNonNullCompleteObjectsUseObjectEquals": True,
+        "sameSnapshotAndRawRowsCalls": True,
+        "fingerprintAndMethodIdentitiesUnchanged": True,
+        "failureMessageCharacters": [len(message) for message, _, _ in expressions],
+        "stateObjectsAreNotArgumentsToFailureFormatter": True,
+        "dependency": str(JUNIT),
+        "dependencySha256": hashlib.sha256(JUNIT.read_bytes()).hexdigest(),
+        "jvmKotlinCompilerNativeExecution": False,
+    }
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

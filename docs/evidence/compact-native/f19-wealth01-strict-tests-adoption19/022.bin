@@ -1,0 +1,24 @@
+# WEALTH-01 bounded restore assertion diagnostics 06
+
+Status: PRIVATE, UNCOMPILED, UNEXECUTED AND TEST-ONLY. The only Kotlin delta from adopted v05 is two assertEquals calls changed to assertTrue with the identical complete-object equality predicate and literal message. No Root/production/SDK/build/Git mutation or runner/parser change occurred.
+
+The retained BUILD18 attempt is partial, not a33-method accepted baseline. Root observed corrected integer12 complete GREEN and Restore11 status pairs6 passes/5 AssertionError failures. Its final restore summary ended mid-stack frame after65534 result characters; strict summary validation refused it and FX10 was not dispatched. All natural completion, wallet/OS/known-database custody conclusions belong to Root's retained readback; this worker checked that record and the212555-byte restore log hashes without redispatching anything. The readback SHA256 is `91986609d8317598d6f2a2241e4723488d350efca37d9f6d4a24fd4e4444574c`; the actual restore log SHA256 is `b970f36945249c4005a6c1c068b97e770a8a8fe5160f552c06eff2d1b2579d7a`. Exact source/log references are retained in failure-reference06.json. Original receipts, log, source artifacts and predecessor reports remain unchanged.
+
+The two old assertions rendered entire VaultState/raw-row objects on failure. Their replacements are:
+
+```kotlin
+assertTrue("Rejected restore changed rows or timestamps",before==repo.snapshot())
+assertTrue("Rejected restore changed raw rows or posting identities",rawBefore==rawRows())
+```
+
+Both compare exactly the same complete non-null objects/lists, including posting IDs and document timestamps. Nothing is reduced to fingerprints, hashes or selected fields. The snapshot/rawRows calls, fingerprint assertEquals, captured exception, fixtures, cleanup, line count and all11 method identities remain unchanged. Corrected integer12 and FX/reference10 are byte-identical to v05, preserving33 total methods. No lifecycle comment or formatting changes are included.
+
+selfcheck06.py verifies the exact two-line delta and unchanged call operands, non-null VaultState/Triple construction, fingerprint assertion and method identities. It inspects the actual installed JUnit4.13.2 Assert.class bytes without executing Java/Kotlin/Android: object assertEquals delegates through equalsRegardingNull/isEquals to Object.equals; for these non-null data objects this is the same equality used by Kotlin `==`. The actual assertTrue(String,boolean) bytecode passes only the literal message to fail(String), and fail constructs AssertionError from that message. Complete state objects are no longer formatter arguments. The fixed messages are43 and55 characters; framework stack traces may add output, but these assertions cannot append the wallet object's representation. No simulated JSON or substitute domain predicate is used.
+
+The host-only static contract self-check passes and Python optimized execution refuses before assertions. Its raw outputs/result and the dependency hash are retained. This is source/dependency-bytecode evidence, not a JUnit, compiler or native runtime result. A fresh Root BUILD19 native baseline must still prove that all summaries are complete and that all current custody/cleanup guards hold; the summary parser must stay strict.
+
+The unobserved future baseline prediction remains21 passes/12 reached assertion failures over33 methods on current f101 production. The BUILD18 observations above do not establish that full prediction: FX10 was unexecuted and the Restore11 summary was rejected. The next run must use its own fresh UUID-owned fixture databases, with no original financial replay.
+
+Raw v05 candidate/report/manifest copies and actual current Root preimages are retained under preimages. Static checks/hash readback verify exact predecessor bytes, only the two requested Kotlin lines changed, integer12/FX10 unchanged, all33 method identities preserved and Root source bytes unchanged before/after.
+
+Skipped: Kotlin compilation, JUnit/native execution and production field-typing fixes. Risk: full33 baseline summaries and native cleanup/custody remain unverified until Root's fresh run.

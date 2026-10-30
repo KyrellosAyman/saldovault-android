@@ -1,0 +1,166 @@
+"""Independent bounded sealed BUILD18 quality review; never dispatch native I/O."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+import ast
+import builtins
+from contextlib import ExitStack
+import hashlib
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import traceback
+import types
+from unittest.mock import patch
+import uuid
+
+HOME = Path(__file__).parent.resolve()
+ART = HOME.parent
+SOURCE = ART / 'wealth01-build18-controls01'
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+BASE_EV = ROOT / 'docs/evidence/compact-native'
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+PINS = {
+    SOURCE / 'install-controller18-sealed01.py': '53b79b96f69e7e0d88ab4cdf4d1186d0894ffe1061abc682b780b284824ee24a',
+    SOURCE / 'json-controller18-sealed01.py': 'c06cbe4dffa2ac8e6f89c1d0244a0e597c7e23f4874a3c35b49b6cac98d08b95',
+    SOURCE / 'profile18-sealed01.json': 'd202d854c7326235e9e32c0688c36f20638c03fad1bebc84923c35b870cc5e08',
+    SOURCE / 'sealed-qualification18-02.json': '480ebddcaa12bbac236876ea232ec5c23bc486defeb55ba44c53a557257635b8',
+    ART / 'wealth01-build18-controls-spec01/spec-approval18-01.json': '8a3585b27dfec9b03f064f8b22bdf4ece6be940b6819edf9e13c2069491636c1',
+    ART / 'wealth01-build18-controls-spec01/frozen-review01.json': '5b234780da1eb66e4fac08e5f7afced427c57152819581ff91d44f6cd3c2c643',
+    ART / 'wealth01-build18-controls-spec01/parser-review01.json': '8e7a1e299694a832f660c97244e8719ba0dc4c77ea13cb4cdb09265d4897c2e0',
+}
+INPUTS = {}
+FORBIDDEN = []
+
+def pin(path, expected=None):
+    raw = path.read_bytes()
+    actual = sha(raw)
+    assert expected is None or actual == expected, str(path)
+    INPUTS[str(path)] = dict(path=str(path), bytes=len(raw), sha256=actual)
+    return raw
+
+def write(path, value):
+    with path.open('xb') as stream:
+        stream.write((json.dumps(value, indent=2) + '\n').encode())
+
+def denied(*args, **kwargs):
+    FORBIDDEN.append(repr(args))
+    raise AssertionError('Real process/native I/O forbidden')
+
+def contained(path):
+    assert Path(path).resolve().is_relative_to(HOME), ('Outside private quality tree', str(path))
+
+def real_profile(kind):
+    path = SOURCE / (kind + '-controller18-sealed01.py')
+    tree = ast.parse(pin(path, PINS[path]))
+    library = ART / 'compact-f19-client-library05.py'
+    lib_raw = pin(library, 'aecdc043692126272c9736702eaa8d51ea4aeb76dec712a8c726536a866b39c7')
+    lib_scope = dict(Path=Path, ROOT=ROOT, re=re)
+    nodes = [node for node in ast.parse(lib_raw).body if isinstance(node, ast.FunctionDef) and node.name in ('checked_file', 'file_map')]
+    assert len(nodes) == 2
+    exec(compile(ast.Module(nodes, type_ignores=[]), str(library), 'exec'), lib_scope)
+    c = types.SimpleNamespace(digest=sha, checked_file=lib_scope['checked_file'], file_map=lib_scope['file_map'], BASE_EV=BASE_EV,
+        APP_APK='app/build/outputs/apk/debug/app-x86_64-debug.apk', TEST_APK='app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk')
+    constants = {'HOME', 'PROFILE', 'PROFILE_SHA', 'BASELINE_PROFILE_SHA', 'WALLET_SOURCE', 'RUNNER_SOURCE', 'PACKAGE', 'METHODS'}
+    nodes = [node for node in tree.body if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id in constants for t in node.targets)]
+    nodes += [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in ('checked', 'profile18_data', 'profile18')]
+    scope = dict(Path=Path, json=json, re=re, c=c, __file__=str(path))
+    exec(compile(ast.Module(nodes, type_ignores=[]), str(path), 'exec'), scope)
+    profile = scope['profile18_data']()
+    if kind == 'json':
+        assert len(scope['profile18']()['files']) == 330
+    assert profile['pairs']['old'][0] == profile['pairs']['new'][0]
+    assert profile['pairs']['new'][1]['sha256'] == 'a12a751114ec51befa557058a15eb035c2bbcca8a19e01921c69863c880f3647'
+    for group in ('metadata',):
+        for row in profile[group]: pin(ROOT / row['path'], row['sha256'])
+    for row in json.loads((BASE_EV / 'f19-wealth01-strict-source-pins18.json').read_bytes())['files']:
+        pin(ROOT / row['path'], row['sha256'])
+    for rows in profile['pairs'].values():
+        for row in rows: pin(Path(row['path']), row['sha256'])
+    return dict(kind=kind, actualProfileAdmitted=True, sourceBindings=328, pairedBindings=330 if kind == 'json' else None,
+        productionUnchanged=True, metadataCount=len(profile['metadata']))
+
+def main():
+    for path, expected in PINS.items(): pin(path, expected)
+    sealed = json.loads((SOURCE / 'sealed-qualification18-02.json').read_bytes())
+    for row in sealed['files']: pin(Path(row['path']), row['sha256'])
+    approval = json.loads((ART / 'wealth01-build18-controls-spec01/spec-approval18-01.json').read_bytes())
+    assert approval['findings'] == [] and approval['status'] == 'APPROVE_SEALED_BUILD18_INSTALLER_AND_NATIVE33_CONTROLLER_FOR_ROOT_DISPATCH'
+    profiles = [real_profile(kind) for kind in ('install', 'json')]
+    optimized = []
+    for kind in ('install', 'json'):
+        path = SOURCE / (kind + '-controller18-sealed01.py')
+        node = next(n for n in ast.parse(path.read_bytes()).body if isinstance(n, ast.If))
+        try: exec(compile(ast.Module([node], type_ignores=[]), str(path), 'exec'), {'sys': types.SimpleNamespace(flags=types.SimpleNamespace(optimize=1))})
+        except SystemExit as error: assert str(error) == 'QA assertions require normal Python'
+        else: raise AssertionError('Optimized guard accepted')
+        optimized.append(kind)
+
+    # Reuse the admitted harness; only two final-sealed successful paths need fresh orchestration.
+    harness = SOURCE / 'selfcheck18.py'
+    pin(harness, '3cc9cb318a634afafc311fdc18c5cbe265692e6fbfc2a1f3f8c0e0ef249c3198')
+    spec = importlib.util.spec_from_file_location('quality18_harness', harness)
+    s = importlib.util.module_from_spec(spec); spec.loader.exec_module(s)
+    inherited = ART / 'wealth01-build17-qualification01/selfcheck17-06.py'
+    pin(inherited)
+    generated = s.scenario.__code__
+    assert 'inherited-scenario18' in generated.co_filename
+    def load(kind):
+        path = SOURCE / ('install-controller18-sealed01.py' if kind == 'installer' else 'json-controller18-sealed01.py')
+        spec = importlib.util.spec_from_file_location('quality18_' + uuid.uuid4().hex, path)
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        return module
+    s.load = load
+    class RetainedTree:
+        def __init__(self, prefix): self.path = HOME / ('r' + uuid.uuid4().hex[:5])
+        def __enter__(self): self.path.mkdir(); return str(self.path)
+        def __exit__(self, *args): return False
+    s.TemporaryDirectory = RetainedTree
+    s.scenario('installer', newline='LF', initial='old')
+    s.scenario('json', newline='CRLF', initial='new')
+    assert len(s.RESULTS) == 2
+    assert s.RESULTS[0]['productionInstalls'] == 0 and s.RESULTS[0]['testInstalls'] == 1
+    assert all(row['realSDK'] is False for row in s.RESULTS)
+    report = dict(status='APPROVE_SEALED_BUILD18_INSTALLER_AND_NATIVE33_CONTROLLER_FOR_ROOT_DISPATCH', findings=[],
+        actualProfiles=profiles, optimizedGuards=optimized, mainScenarios=s.RESULTS,
+        freshScope='Two final-sealed real-main orchestrations with real profile admission and real exclusive writers; only external process I/O virtualized. Actual closure evaluated separately by pure AST extraction using actual files/APKs.',
+        writeContainment='All Path globals and string __file__ remapped before fixture setup. Path.open/mkdir, builtin.open, io.open, os.open write modes guarded before import/setup. Every synthetic tree retained.',
+        carryEvidence='13 operational function AST equalities; prior 13 virtual main scenarios,13 admission/write controls,31 final parser checks and66 independent SPEC parser controls rehashed and inspected, not rerun.',
+        reusedJvm='app73/core224 existing evidence with unchanged source inputs; not fresh execution',
+        realSDKCalls=0, realNativeExecuted=False, rootWrites=0,
+        retainedSideEffects='Actual native runner commits same-value onboarding preference; namespaced wallet exports remain; UUID wealth-json database/sidecar cleanup remains actual native obligation.',
+        limitations=['No SDK, emulator, build, Git or application-chat actions.', 'Predicted21pass12assertfail remains unobserved until actual native33.', 'No actual Android org.json/Room/SQLCipher execution, physical device or release acceptance.', 'No all-app-file byte equality claim; exact raw/parsed wallet, full historical OS and positive database-set guards only.'],
+        inputs=list(INPUTS.values()))
+    for row in report['inputs']:
+        assert sha(Path(row['path']).read_bytes()) == row['sha256'], ('Input drift during review', row['path'])
+    assert not FORBIDDEN
+    write(HOME / 'quality-approval18-01.json', report)
+    print(json.dumps(dict(status=report['status'], report=str(HOME / 'quality-approval18-01.json'), sha256=sha((HOME / 'quality-approval18-01.json').read_bytes()), scenarios=2, inputCount=len(INPUTS))))
+
+if __name__ == '__main__':
+    original_io, original_builtin, original_os, original_mkdir = io.open, builtins.open, os.open, Path.mkdir
+    def guarded(original, path, mode='r', *args, **kwargs):
+        if not isinstance(path, int) and any(flag in mode for flag in 'wax+'): contained(path)
+        return original(path, mode, *args, **kwargs)
+    def guarded_os(path, flags, *args, **kwargs):
+        if flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND): contained(path)
+        return original_os(path, flags, *args, **kwargs)
+    def guarded_mkdir(path, *args, **kwargs):
+        contained(path); return original_mkdir(path, *args, **kwargs)
+    with ExitStack() as guard:
+        guard.enter_context(patch.object(io, 'open', lambda *a, **k: guarded(original_io, *a, **k)))
+        guard.enter_context(patch.object(builtins, 'open', lambda *a, **k: guarded(original_builtin, *a, **k)))
+        guard.enter_context(patch.object(os, 'open', guarded_os))
+        guard.enter_context(patch.object(Path, 'mkdir', guarded_mkdir))
+        for name in ('Popen', 'run', 'call', 'check_call', 'check_output', 'getoutput', 'getstatusoutput'): guard.enter_context(patch.object(subprocess, name, side_effect=denied))
+        for name in ('system', 'popen', 'startfile', 'kill'):
+            if hasattr(os, name): guard.enter_context(patch.object(os, name, side_effect=denied))
+        try: main()
+        except BaseException:
+            write(HOME / ('failed-run-' + str(uuid.uuid4()) + '.json'), dict(traceback=traceback.format_exc(), inputs=list(INPUTS.values()), forbidden=FORBIDDEN))
+            raise
