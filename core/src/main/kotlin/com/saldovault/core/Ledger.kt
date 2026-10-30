@@ -32,8 +32,10 @@ data class JournalEntry(
 }
 
 object Ledger {
+    fun isManagedAccountId(id:String)=id.startsWith("managed:")
+    fun isFundingAccount(account:Account)=account.type in userTypes&&!account.archived&&!isManagedAccountId(account.id)
     fun installment(id:String,key:String,from:Account,principalAccount:Account,chargesAccount:Account,principal:Long,charges:Long,at:Instant,note:String,fx:String?,evidence:String?=null):JournalEntry {
-        require(from.type in userTypes&&principal>=0&&charges>=0&&Math.addExact(principal,charges)>0)
+        require(isFundingAccount(from)&&principal>=0&&charges>=0&&Math.addExact(principal,charges)>0)
         require(principalAccount.id!=from.id&&principalAccount.type in setOf(AccountType.EXPENSE,AccountType.LIABILITY)&&chargesAccount.type==AccountType.EXPENSE)
         require(listOf(principalAccount,chargesAccount).all { it.currency==from.currency&&!it.archived })
         val p=mutableListOf(Posting(from.id,Math.negateExact(Math.addExact(principal,charges)),from.currency))
@@ -42,13 +44,13 @@ object Ledger {
         return JournalEntry(id,key,EntryKind.INSTALLMENT,at,note,p,fx,evidence)
     }
     fun splitPayment(id:String,key:String,account:Account,parts:List<Pair<Account,Money>>,at:Instant,note:String, snapshotId:String?=null):JournalEntry {
-        require(account.type in userTypes && parts.isNotEmpty())
+        require(isFundingAccount(account) && parts.isNotEmpty())
         require(parts.all { (category,amount)->category.type==AccountType.EXPENSE&&!category.archived&&category.currency==account.currency&&amount.currency==account.currency&&amount.minor>0 })
         val total=parts.fold(0L){n,p->Math.addExact(n,p.second.minor)}
         return JournalEntry(id,key,EntryKind.EXPENSE,at,note,listOf(Posting(account.id,Math.negateExact(total),account.currency))+parts.map { (c,m)->Posting(c.id,m.minor,m.currency,c.id) },snapshotId)
     }
     fun reconcile(id:String,key:String,account:Account,equity:Account,recorded:Long,actual:Money,at:Instant,note:String):JournalEntry? {
-        require(account.type in userTypes && equity.type==AccountType.EQUITY && actual.currency==account.currency && equity.currency==account.currency)
+        require(isFundingAccount(account) && equity.type==AccountType.EQUITY && actual.currency==account.currency && equity.currency==account.currency)
         val difference=Math.subtractExact(actual.minor,recorded)
         if(difference==0L)return null
         return JournalEntry(id,key,EntryKind.ADJUSTMENT,at,note,listOf(Posting(account.id,difference,account.currency),Posting(equity.id,Math.negateExact(difference),account.currency)))
@@ -56,7 +58,7 @@ object Ledger {
     fun payment(id: String, key: String, account: Account, categoryAccount: Account, amount: Money,
                 kind: EntryKind, note: String, at: Instant, snapshotId: String? = null, evidenceId: String? = null): JournalEntry {
         require(amount.minor > 0 && amount.currency == account.currency && amount.currency == categoryAccount.currency)
-        require(account.type in setOf(AccountType.ASSET, AccountType.LIABILITY))
+        require(isFundingAccount(account))
         require(kind in setOf(EntryKind.EXPENSE, EntryKind.INCOME, EntryKind.REFUND, EntryKind.OPENING))
         require(when(kind) { EntryKind.EXPENSE, EntryKind.REFUND -> categoryAccount.type == AccountType.EXPENSE
             EntryKind.INCOME -> categoryAccount.type == AccountType.INCOME
@@ -69,7 +71,7 @@ object Ledger {
     }
     fun transfer(id: String, key: String, from: Account, to: Account, debit: Money, credit: Money,
                  at: Instant, note: String, fee: Money? = null, feeAccount: Account? = null, snapshotId:String?=null): JournalEntry {
-        require(from.id != to.id && from.type in userTypes && to.type in userTypes)
+        require(from.id != to.id && isFundingAccount(from) && isFundingAccount(to))
         require(debit.currency == from.currency && credit.currency == to.currency && debit.minor > 0 && credit.minor > 0)
         val p = mutableListOf(Posting(from.id, -debit.minor, debit.currency), Posting(to.id, credit.minor, credit.currency))
         if(debit.currency == credit.currency) require(debit.minor == credit.minor)

@@ -1,0 +1,298 @@
+core/src\test\kotlin\com\saldovault\core\CaptureSafetyTest.kt-44-    @Test fun bankTemplatePreservesAmountPolarity(){assertNotEquals(SmsTemplate.shape("Paid -250 EGP"),SmsTemplate.shape("Paid +250 EGP"));assertNotEquals(SmsTemplate.shape("Paid −250 EGP"),SmsTemplate.shape("Paid 250 EGP"))}
+core/src\test\kotlin\com\saldovault\core\CaptureSafetyTest.kt-45-    private val at=Instant.parse("2026-10-20T12:00:00Z")
+core/src\test\kotlin\com\saldovault\core\CaptureSafetyTest.kt:46:    private fun entry(id:String="one",time:Instant=at)=Ledger.payment(id,id,bank,food,Money(25000,Currency.EGP),EntryKind.EXPENSE,"Coffee",time)
+core/src\test\kotlin\com\saldovault\core\CaptureSafetyTest.kt-47-    @Test fun matchingIsOnlyASuggestionAndKeepsRepeatedPurchases(){val a=entry();val b=entry("two",at.plusSeconds(60));assertEquals(listOf("one","two"),RecordMatcher.possible(listOf(a,b),"bank",Money(25000,Currency.EGP),EntryKind.EXPENSE,at).map { it.id })}
+core/src\test\kotlin\com\saldovault\core\CaptureSafetyTest.kt-48-    @Test fun matchingRespectsAccountCurrencyDirectionAmountAndTime(){val e=entry();assertTrue(RecordMatcher.possible(listOf(e),"card",Money(25000,Currency.EGP),EntryKind.EXPENSE,at).isEmpty());assertTrue(RecordMatcher.possible(listOf(e),"bank",Money(25000,Currency.EUR),EntryKind.EXPENSE,at).isEmpty());assertTrue(RecordMatcher.possible(listOf(e),"bank",Money(25000,Currency.EGP),EntryKind.REFUND,at).isEmpty());assertTrue(RecordMatcher.possible(listOf(e),"bank",Money(25001,Currency.EGP),EntryKind.EXPENSE,at).isEmpty());assertTrue(RecordMatcher.possible(listOf(e),"bank",Money(25000,Currency.EGP),EntryKind.EXPENSE,at.plusSeconds(86401)).isEmpty())}
+--
+core/src\test\kotlin\com\saldovault\core\CaptureSafetyTest.kt-50-    @Test fun bankMessagesCanLinkTheDebtCreditOfScheduledRepayment() {
+core/src\test\kotlin\com\saldovault\core\CaptureSafetyTest.kt-51-        val charges=Account("interest:EGP","Charges",Currency.EGP,AccountType.EXPENSE)
+core/src\test\kotlin\com\saldovault\core\CaptureSafetyTest.kt:52:        val payment=Ledger.installment("scheduled","scheduled",bank,card,charges,10000,2500,at,"Card installment",null)
+core/src\test\kotlin\com\saldovault\core\CaptureSafetyTest.kt-53-        assertEquals(listOf(payment),RecordMatcher.possible(listOf(payment),bank.id,Money(12500,Currency.EGP),EntryKind.EXPENSE,at))
+core/src\test\kotlin\com\saldovault\core\CaptureSafetyTest.kt-54-        assertEquals(listOf(payment),RecordMatcher.possible(listOf(payment),card.id,Money(10000,Currency.EGP),EntryKind.INCOME,at))
+--
+core/src\test\kotlin\com\saldovault\core\CaptureSafetyTest.kt-57-        assertTrue(RecordMatcher.possible(listOf(payment,payment.reversal("void",at)),card.id,Money(10000,Currency.EGP),EntryKind.INCOME,at).isEmpty())
+core/src\test\kotlin\com\saldovault\core\CaptureSafetyTest.kt-58-    }
+core/src\test\kotlin\com\saldovault\core\CaptureSafetyTest.kt:59:    @Test fun bankMessagesCanLinkBothSidesOfAlreadyRecordedCardRepayment(){val transfer=Ledger.transfer("repayment","repayment",bank,card,Money(25000,Currency.EGP),Money(25000,Currency.EGP),at,"Card repayment");assertEquals(1,RecordMatcher.possible(listOf(transfer),"bank",Money(25000,Currency.EGP),EntryKind.EXPENSE,at).size);assertEquals(1,RecordMatcher.possible(listOf(transfer),"card",Money(25000,Currency.EGP),EntryKind.INCOME,at).size);assertTrue(RecordMatcher.possible(listOf(transfer),"card",Money(25000,Currency.EGP),EntryKind.REFUND,at).isEmpty())}
+core/src\test\kotlin\com\saldovault\core\CaptureSafetyTest.kt-60-}
+--
+core/src\test\kotlin\com\saldovault\core\JournalOperationsTest.kt-11-    private val equity=Account("equity","Equity",Currency.EUR,AccountType.EQUITY)
+core/src\test\kotlin\com\saldovault\core\JournalOperationsTest.kt-12-    private val at=Instant.parse("2026-10-20T10:00:00Z")
+core/src\test\kotlin\com\saldovault\core\JournalOperationsTest.kt:13:    @Test fun splitBalancesAndDebitsAccountOnlyOnce(){val e=Ledger.splitPayment("e","k",bank,listOf(food to Money(1234,Currency.EUR),travel to Money(2000,Currency.EUR)),at,"Shared purchase");e.validate(listOf(bank,food,travel).associateBy { it.id });assertEquals(-3234L,Ledger.balance(bank.id,listOf(e)));assertEquals(1234L,Ledger.balance(food.id,listOf(e)))}
+core/src\test\kotlin\com\saldovault\core\JournalOperationsTest.kt:14:    @Test(expected=IllegalArgumentException::class) fun splitRejectsMixedCurrencies(){Ledger.splitPayment("e","k",bank,listOf(food to Money(100,Currency.USD)),at,"")}
+core/src\test\kotlin\com\saldovault\core\JournalOperationsTest.kt:15:    @Test(expected=IllegalArgumentException::class) fun splitRejectsZeroLine(){Ledger.splitPayment("e","k",bank,listOf(food to Money(0,Currency.EUR)),at,"")}
+core/src\test\kotlin\com\saldovault\core\JournalOperationsTest.kt:16:    @Test(expected=ArithmeticException::class) fun splitRejectsOverflow(){Ledger.splitPayment("e","k",bank,listOf(food to Money(Long.MAX_VALUE,Currency.EUR),travel to Money(1,Currency.EUR)),at,"")}
+core/src\test\kotlin\com\saldovault\core\JournalOperationsTest.kt:17:    @Test fun reconciliationHasNoIncomeOrExpense(){val e=Ledger.reconcile("r","r",bank,equity,10000,Money(9000,Currency.EUR),at,"Bank statement")!!;e.validate(listOf(bank,equity).associateBy { it.id });assertEquals(EntryKind.ADJUSTMENT,e.kind);assertEquals(-1000L,Ledger.balance(bank.id,listOf(e)));assertTrue(e.postings.none { it.accountId in listOf(food.id,travel.id) })}
+core/src\test\kotlin\com\saldovault\core\JournalOperationsTest.kt:18:    @Test fun equalStatementNeedsNoJournal(){assertNull(Ledger.reconcile("r","r",bank,equity,500,Money(500,Currency.EUR),at,""))}
+core/src\test\kotlin\com\saldovault\core\JournalOperationsTest.kt-19-    @Test fun balanceUsesTheExactTotalRegardlessOfJournalOrder(){
+core/src\test\kotlin\com\saldovault\core\JournalOperationsTest.kt-20-        fun journals(amounts:List<Long>)=amounts.mapIndexed { n,amount->JournalEntry("b$n","b$n",EntryKind.ADJUSTMENT,at,"",listOf(Posting(bank.id,amount,Currency.EUR),Posting(equity.id,Math.negateExact(amount),Currency.EUR))) }
+--
+core/src\test\kotlin\com\saldovault\core\JournalOperationsTest.kt-29-        JournalEntry("boundary","boundary",EntryKind.ADJUSTMENT,at,"",accounts.values.zip(amounts).map { (a,n)->Posting(a.id,n,Currency.EUR) }).validate(accounts)
+core/src\test\kotlin\com\saldovault\core\JournalOperationsTest.kt-30-    }
+core/src\test\kotlin\com\saldovault\core\JournalOperationsTest.kt:31:    @Test fun csvKeepsNativeMoneyAndQuotesAndPreventsFormulaInjection(){val e=Ledger.splitPayment("e","k",bank,listOf(food to Money(1234,Currency.EUR)),at,"=HYPERLINK(\"bad\")\nline, two");val csv=LedgerCsv.export(listOf(e),listOf(bank,food).associateBy { it.id });assertTrue(csv.contains("EUR,-12.34"));assertTrue(csv.contains("\"'=HYPERLINK(\"\"bad\"\")\nline, two\""));assertEquals(2,csv.split("2026-10-20T10:00:00Z").size-1)}
+core/src\test\kotlin\com\saldovault\core\JournalOperationsTest.kt-32-}
+--
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-22-        val q=fx("50").copy(effectiveAt=start,fetchedAt=at,nextUpdateAt=start.plusSeconds(86400))
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-23-        val bank=Account("eur","Euro",Currency.EUR,AccountType.ASSET);val equity=Account("equity","Opening",Currency.EUR,AccountType.EQUITY)
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt:24:        val entry=Ledger.payment("opening","opening",bank,equity,Money(10000,Currency.EUR),EntryKind.OPENING,"Opening",at.minusSeconds(1))
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-25-        val later=entry.copy(id="future",idempotencyKey="future",occurredAt=at.plusSeconds(6*3600))
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-26-        val point=BalanceHistory.daily(listOf(bank,equity),listOf(entry,later),listOf(q),Currency.EGP,day,day,zone=ZoneId.of("America/New_York"),asOf=at).single()
+--
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-31-        val q=fx("50").copy(effectiveAt=start,fetchedAt=start,nextUpdateAt=start.plusSeconds(86400))
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-32-        val bank=Account("eur","Euro",Currency.EUR,AccountType.ASSET);val equity=Account("equity","Opening",Currency.EUR,AccountType.EQUITY)
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt:33:        val entry=Ledger.payment("opening","opening",bank,equity,Money(10000,Currency.EUR),EntryKind.OPENING,"Opening",start.plusSeconds(3600))
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-34-        val points=BalanceHistory.daily(listOf(bank,equity),listOf(entry),listOf(q),Currency.EGP,day,day.plusDays(1),zone=ZoneOffset.UTC)
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-35-        assertTrue(points.first().complete);assertEquals(500000L,points.first().total.minor)
+--
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-82-        val q=FxSnapshot("saved","fixture",now,now,null,mapOf(Currency.USD to BigDecimal.ONE,Currency.EUR to BigDecimal("1.99999999999999999999"),Currency.EGP to BigDecimal.ONE))
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-83-        val bank=Account("eur","Euro",Currency.EUR,AccountType.ASSET);val income=Account("salary","Salary",Currency.EUR,AccountType.INCOME)
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt:84:        val entry=Ledger.payment("salary","salary",bank,income,Money(1,Currency.EUR),EntryKind.INCOME,"Salary",now,q.id)
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-85-        val newer=q.copy(id="newer",effectiveAt=now.plusSeconds(1),fetchedAt=now.plusSeconds(1),perUsd=q.perUsd+(Currency.EUR to BigDecimal("3")))
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-86-        assertEquals(1L,FinancialReports.total(listOf(bank,income),listOf(entry),listOf(q,newer),AccountType.INCOME,Currency.USD).amount.minor)
+--
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-101-    @Test fun creditPurchaseAndRepaymentAreNotDoubleExpense() {
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-102-        val bank=Account("bank","Bank",Currency.EGP,AccountType.ASSET);val card=Account("card","Card",Currency.EGP,AccountType.LIABILITY);val food=Account("food","Food",Currency.EGP,AccountType.EXPENSE)
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt:103:        val e=Ledger.payment("buy","buy",card,food,Money(25000,Currency.EGP),EntryKind.EXPENSE,"Dinner",now)
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt:104:        val repay=Ledger.transfer("repay","repay",bank,card,Money(25000,Currency.EGP),Money(25000,Currency.EGP),now,"Repayment")
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-105-        val accounts=listOf(bank,card,food).associateBy { it.id };e.validate(accounts);repay.validate(accounts)
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-106-        assertEquals(0L,Ledger.balance("card",listOf(e,repay)));assertEquals(25000L,Ledger.balance("food",listOf(e,repay)))
+--
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-109-        val a=Account("eur","Euro",Currency.EUR,AccountType.ASSET);val b=Account("egp","Pound",Currency.EGP,AccountType.ASSET);val fee=Account("fees","Fees",Currency.EUR,AccountType.EXPENSE)
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-110-        val systems=Currency.entries.map { Account(Ledger.clearingId(it),"Clearing",it,AccountType.CLEARING) }
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt:111:        val e=Ledger.transfer("fx","fx",a,b,Money(10000,Currency.EUR),Money(550000,Currency.EGP),now,"Exchange",Money(200,Currency.EUR),fee)
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-112-        e.validate((systems+listOf(a,b,fee)).associateBy { it.id });assertEquals(-10200L,Ledger.balance(a.id,listOf(e)));assertEquals(200L,Ledger.balance(fee.id,listOf(e)))
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-113-    }
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-114-    @Test(expected=IllegalArgumentException::class) fun unbalancedEntryRejected() { val a=Account("a","A",Currency.EGP,AccountType.ASSET);JournalEntry("x","x",EntryKind.ADJUSTMENT,now,"",listOf(Posting("a",1,Currency.EGP),Posting("a",1,Currency.EGP))).validate(mapOf(a.id to a)) }
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt:115:    @Test fun refundsAndReversalsUndoBalances() { val a=Account("a","A",Currency.EGP,AccountType.ASSET);val f=Account("f","F",Currency.EGP,AccountType.EXPENSE);val e=Ledger.payment("e","e",a,f,Money(250,Currency.EGP),EntryKind.EXPENSE,"",now);assertEquals(0L,Ledger.balance(a.id,listOf(e,e.reversal("undo",now)))) }
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-116-    @Test fun monthEndReturnsToOriginalAnchor() { val r=Recurrence("m",LocalDate.parse("2027-01-31"));assertEquals(listOf("2027-01-31","2027-02-28","2027-03-31"),(0L..2L).map { r.dateAt(it).toString() }) }
+core/src\test\kotlin\com\saldovault\core\FinanceTest.kt-117-    @Test fun leapYearReturnsToFebruary29() { val r=Recurrence("y",LocalDate.parse("2024-02-29"),unit=RepeatUnit.YEARS);assertEquals("2025-02-28",r.dateAt(1).toString());assertEquals("2028-02-29",r.dateAt(4).toString()) }
+--
+core/src\test\kotlin\com\saldovault\core\TransferAmountsTest.kt-9-        val amounts=TransferAmounts.fromTotal(Money(25000,Currency.EGP),Money(500,Currency.EGP),Currency.EGP,null)
+core/src\test\kotlin\com\saldovault\core\TransferAmountsTest.kt-10-        val from=Account("bank","Bank",Currency.EGP,AccountType.ASSET);val to=Account("card","Card",Currency.EGP,AccountType.LIABILITY);val fee=Account("fee","Fees",Currency.EGP,AccountType.EXPENSE)
+core/src\test\kotlin\com\saldovault\core\TransferAmountsTest.kt:11:        val e=Ledger.transfer("id","key",from,to,amounts.principal,amounts.received,Instant.now(),"Transfer",amounts.fee,fee)
+core/src\test\kotlin\com\saldovault\core\TransferAmountsTest.kt-12-        e.validate(listOf(from,to,fee).associateBy { it.id });assertEquals(-25000L,e.postings.filter { it.accountId=="bank" }.sumOf { it.signedMinor });assertEquals(24500L,e.postings.single { it.accountId=="card" }.signedMinor)
+core/src\test\kotlin\com\saldovault\core\TransferAmountsTest.kt-13-    }
+--
+core/src\test\kotlin\com\saldovault\core\TransferAmountsTest.kt-22-        val old=FxSnapshot("old","Synthetic",Instant.EPOCH,Instant.EPOCH,null,mapOf(Currency.USD to java.math.BigDecimal.ONE,Currency.EUR to java.math.BigDecimal.ONE,Currency.EGP to java.math.BigDecimal("50")))
+core/src\test\kotlin\com\saldovault\core\TransferAmountsTest.kt-23-        val later=old.copy(id="later",effectiveAt=Instant.EPOCH.plusSeconds(86400),fetchedAt=Instant.EPOCH.plusSeconds(86400),perUsd=old.perUsd+(Currency.EGP to java.math.BigDecimal("55")))
+core/src\test\kotlin\com\saldovault\core\TransferAmountsTest.kt:24:        val entry=Ledger.transfer("fee-transfer","key",from,to,Money(10000,Currency.EUR),Money(500000,Currency.EGP),Instant.EPOCH,"Transfer",Money(100,Currency.EUR),fee,old.id)
+core/src\test\kotlin\com\saldovault\core\TransferAmountsTest.kt-25-        val accounts=listOf(from,to,fee)+clearing;entry.validate(accounts.associateBy { it.id })
+core/src\test\kotlin\com\saldovault\core\TransferAmountsTest.kt-26-        val result=FinancialReports.total(accounts,listOf(entry),listOf(old,later),AccountType.EXPENSE,Currency.EGP);assertTrue(result.complete);assertEquals(5000L,result.amount.minor)
+--
+core/src\test\kotlin\com\saldovault\core\ReportsTest.kt-16-    private val fx=FxSnapshot("locked","fixture",at,at,null,mapOf(Currency.USD to BigDecimal.ONE,Currency.EUR to BigDecimal.ONE,Currency.EGP to BigDecimal("50")))
+core/src\test\kotlin\com\saldovault\core\ReportsTest.kt-17-    private fun total(entries:List<JournalEntry>,cur:Currency=Currency.EUR,quotes:List<FxSnapshot> = emptyList())=FinancialReports.total(accounts,entries,quotes,AccountType.EXPENSE,cur,scope)
+core/src\test\kotlin\com\saldovault\core\ReportsTest.kt:18:    @Test fun budgetScopesSplitPurchaseByAccountCategoryAndMonth(){val split=Ledger.splitPayment("one","one",a,listOf(food to Money(1000,Currency.EUR),travel to Money(2000,Currency.EUR)),at,"Split");val other=Ledger.payment("two","two",b,food,Money(9000,Currency.EUR),EntryKind.EXPENSE,"Other account",at);assertEquals(1000L,total(listOf(split,other,split.copy(id="old",occurredAt=at.minusSeconds(40*86400)))).amount.minor)}
+core/src\test\kotlin\com\saldovault\core\ReportsTest.kt:19:    @Test fun refundsAndReversalsReduceTheSameBudget(){val e=Ledger.payment("one","one",a,food,Money(1000,Currency.EUR),EntryKind.EXPENSE,"Meal",at);val refund=Ledger.payment("refund","refund",a,food,Money(250,Currency.EUR),EntryKind.REFUND,"Refund",at);assertEquals(750L,total(listOf(e,refund)).amount.minor);assertEquals(0L,total(listOf(e,e.reversal("reverse",at))).amount.minor)}
+core/src\test\kotlin\com\saldovault\core\ReportsTest.kt:20:    @Test fun missingHistoricalFxRemainsIncomplete(){val e=Ledger.payment("one","one",a,food,Money(1000,Currency.EUR),EntryKind.EXPENSE,"Meal",at);assertFalse(total(listOf(e),Currency.EGP).complete);assertEquals(50000L,total(listOf(e.copy(fxSnapshotId="locked")),Currency.EGP,listOf(fx)).amount.minor)}
+core/src\test\kotlin\com\saldovault\core\ReportsTest.kt:21:    @Test fun updatedWealthRateDoesNotRewriteHistoricalBudget(){val e=Ledger.payment("one","one",a,food,Money(1000,Currency.EUR),EntryKind.EXPENSE,"Meal",at,"locked");val newer=fx.copy(id="new",perUsd=fx.perUsd+(Currency.EGP to BigDecimal("55")));assertEquals(50000L,total(listOf(e),Currency.EGP,listOf(fx,newer)).amount.minor)}
+core/src\test\kotlin\com\saldovault\core\ReportsTest.kt-22-    @Test fun goalReservationsDoNotInventAvailableSavings(){assertEquals(400L,FinancialReports.goalCapacity(1000,listOf(400,200)));assertEquals(0L,FinancialReports.goalCapacity(100,listOf(200)));assertEquals(0L,FinancialReports.goalCapacity(-100,emptyList()))}
+core/src\test\kotlin\com\saldovault\core\ReportsTest.kt-23-    @Test(expected=IllegalArgumentException::class) fun negativeGoalAllocationRejected(){FinancialReports.goalCapacity(1000,listOf(-1))}
+core/src\test\kotlin\com\saldovault\core\ReportsTest.kt-24-    @Test fun matchingEntriesShareTheExactScopeWithoutRoundingAwaySourceRecords() {
+core/src\test\kotlin\com\saldovault\core\ReportsTest.kt:25:        val split=Ledger.splitPayment("split","split",a,listOf(food to Money(1,Currency.EUR),travel to Money(200,Currency.EUR)),at,"Split")
+core/src\test\kotlin\com\saldovault\core\ReportsTest.kt:26:        val refund=Ledger.payment("refund","refund",a,food,Money(1,Currency.EUR),EntryKind.REFUND,"Refund",at)
+core/src\test\kotlin\com\saldovault\core\ReportsTest.kt-27-        val reversed=split.reversal("reversed",at)
+core/src\test\kotlin\com\saldovault\core\ReportsTest.kt:28:        val other=Ledger.payment("other","other",b,food,Money(200,Currency.EUR),EntryKind.EXPENSE,"Other",at)
+core/src\test\kotlin\com\saldovault\core\ReportsTest.kt:29:        val entries=listOf(split,refund,reversed,other,split.copy(id="previous",occurredAt=at.minusSeconds(40*86400)),Ledger.payment("travel","travel",a,travel,Money(1000,Currency.EUR),EntryKind.EXPENSE,"Travel",at))
+core/src\test\kotlin\com\saldovault\core\ReportsTest.kt-30-        val selected=FinancialReports.matchingEntries(accounts,entries,AccountType.EXPENSE,scope)
+core/src\test\kotlin\com\saldovault\core\ReportsTest.kt-31-        assertEquals(listOf("split","refund",reversed.id),selected.map { it.id })
+--
+app/src\main\java\com\saldovault\app\data\VaultRepository.kt-150-        val categories=parts.map { (id,n)->s.accounts.first { it.id=="$id:${account.currency}" }.domain() to Money(n,account.currency) }
+app/src\main\java\com\saldovault\app\data\VaultRepository.kt-151-        val fx=s.fxAt(at)
+app/src\main\java\com\saldovault\app\data\VaultRepository.kt:152:        postInside(Ledger.splitPayment(UUID.randomUUID().toString(),key,account,categories,at,note,fx?.id))
+app/src\main\java\com\saldovault\app\data\VaultRepository.kt-153-    }
+app/src\main\java\com\saldovault\app\data\VaultRepository.kt-154-    suspend fun reconcile(accountId:String,actual:Long,reason:String)=ledgerTransaction {
+app/src\main\java\com\saldovault\app\data\VaultRepository.kt-155-        require(reason.isNotBlank()){"A statement reference or reason is required"}
+app/src\main\java\com\saldovault\app\data\VaultRepository.kt-156-        val s=snapshot();val a=s.accounts.first { it.id==accountId }.domain();val equity=s.accounts.first { it.id=="equity:${a.currency}" }.domain()
+app/src\main\java\com\saldovault\app\data\VaultRepository.kt:157:        Ledger.reconcile(UUID.randomUUID().toString(),UUID.randomUUID().toString(),a,equity,s.balance(accountId),Money(actual,a.currency),Instant.now(),reason)?.let { postInside(it) }
+app/src\main\java\com\saldovault\app\data\VaultRepository.kt-158-    }
+app/src\main\java\com\saldovault\app\data\VaultRepository.kt-159-    suspend fun reverse(entryId:String,reason:String)=ledgerTransaction {
+--
+app/src\main\java\com\saldovault\app\data\VaultRepository.kt-179-        val category=state.accounts.first { it.id==id }.domain()
+app/src\main\java\com\saldovault\app\data\VaultRepository.kt-180-        val quote=state.fxAt(at)
+app/src\main\java\com\saldovault\app\data\VaultRepository.kt:181:        postInside(Ledger.payment(UUID.randomUUID().toString(),key,a,category,Money(amount,a.currency),kind,note,at,quote?.id,evidence))
+app/src\main\java\com\saldovault\app\data\VaultRepository.kt-182-        if(tags.isNotEmpty())setEntryTags(requireNotNull(dao.entryByKey(key)).id,tags)
+app/src\main\java\com\saldovault\app\data\VaultRepository.kt-183-    }
+--
+core/src\test\kotlin\com\saldovault\core\RecordsSelectionTest.kt-13-    private val income=Account("income:EGP","Income",Currency.EGP,AccountType.INCOME)
+core/src\test\kotlin\com\saldovault\core\RecordsSelectionTest.kt-14-    private fun at(day:Int)=month.atDay(day).atTime(12,0).atZone(zone).toInstant()
+core/src\test\kotlin\com\saldovault\core\RecordsSelectionTest.kt:15:    private fun pay(id:String,account:Account,minor:Long,day:Int,kind:EntryKind,note:String)=Ledger.payment(id,id,account,if(kind==EntryKind.INCOME)income else food,Money(minor,Currency.EGP),kind,note,at(day))
+core/src\test\kotlin\com\saldovault\core\RecordsSelectionTest.kt-16-    private val old=pay("old",a,1000,2,EntryKind.EXPENSE,"Original token")
+core/src\test\kotlin\com\saldovault\core\RecordsSelectionTest.kt-17-    private val entries=listOf(old,old.reversal("reverse",at(2)).copy(id="reverse",note="Unrelated correction reason"),pay("work",a,2500,10,EntryKind.EXPENSE,"Work lunch"),pay("holiday",b,4000,20,EntryKind.EXPENSE,"Holiday"),pay("refund",b,500,20,EntryKind.REFUND,"Refund"),pay("salary",a,7000,10,EntryKind.INCOME,"Salary"),pay("outside",b,900,1,EntryKind.EXPENSE,"Outside").copy(occurredAt=at(1).minusSeconds(86400)))
+--
+core/src\test\kotlin\com\saldovault\core\TagReportTest.kt-8-    @Test fun taggedCorrectionCancelsOriginalEvenWhenReplacementUsesDifferentTags() {
+core/src\test\kotlin\com\saldovault\core\TagReportTest.kt-9-        val a=Account("bank","Bank",Currency.EGP,AccountType.ASSET);val c=Account("food:EGP","Food",Currency.EGP,AccountType.EXPENSE)
+core/src\test\kotlin\com\saldovault\core\TagReportTest.kt:10:        val original=Ledger.payment("old","old",a,c,Money(1000,Currency.EGP),EntryKind.EXPENSE,"Old",Instant.EPOCH)
+core/src\test\kotlin\com\saldovault\core\TagReportTest.kt-11-        val reversed=original.reversal("reverse",Instant.EPOCH)
+core/src\test\kotlin\com\saldovault\core\TagReportTest.kt:12:        val corrected=Ledger.payment("new","new",a,c,Money(3000,Currency.EGP),EntryKind.EXPENSE,"New",Instant.EPOCH)
+core/src\test\kotlin\com\saldovault\core\TagReportTest.kt-13-        val entries=listOf(original,reversed,corrected);val tags=mapOf("old" to listOf("Holiday"),"new" to listOf("Work"))
+core/src\test\kotlin\com\saldovault\core\TagReportTest.kt-14-        fun total(tag:String)=FinancialReports.total(listOf(a,c),EntryTags.select(entries,{tags[it].orEmpty()},tag),emptyList(),AccountType.EXPENSE,Currency.EGP).amount.minor
+--
+app/src\androidTest\java\com\saldovault\app\BudgetUiPhase.kt-58-        repo.saveFx(FxSnapshot("fx:f17-rate","Synthetic reference",at,at,null,mapOf(Currency.USD to BigDecimal.ONE,Currency.EUR to BigDecimal.ONE,Currency.EGP to BigDecimal("50"))))
+app/src\androidTest\java\com\saldovault\app\BudgetUiPhase.kt-59-        val s=repo.snapshot()
+app/src\androidTest\java\com\saldovault\app\BudgetUiPhase.kt:60:        repo.post(Ledger.payment("f17-dinner","f17-dinner",s.accounts.single { it.id=="f17-euro" }.domain(),s.accounts.single { it.id=="f17-food:EUR" }.domain(),Money(2500,Currency.EUR),EntryKind.EXPENSE,"Family dinner · عشاء العائلة",at,"fx:f17-rate"))
+app/src\androidTest\java\com\saldovault\app\BudgetUiPhase.kt-61-        SavingsPlans(repo).budget("f17-budget","Family dining · ميزانية طعام العائلة",Money(100000,Currency.EGP),"f17-euro","f17-food")
+app/src\androidTest\java\com\saldovault\app\BudgetUiPhase.kt-62-        val row=repo.dao.document("f17-budget")!!;val j=JSONObject(row.payload)
+--
+app/src\androidTest\java\com\saldovault\app\BudgetUiPhase.kt-151-        runBlocking {
+app/src\androidTest\java\com\saldovault\app\BudgetUiPhase.kt-152-            val s=repo.snapshot()
+app/src\androidTest\java\com\saldovault\app\BudgetUiPhase.kt:153:            repeat(8) { n->repo.post(Ledger.payment("f17-scroll-$n","f17-scroll-$n",s.accounts.single { it.id=="f17-euro" }.domain(),s.accounts.single { it.id=="f17-food:EUR" }.domain(),Money(1,Currency.EUR),if(n%2==0)EntryKind.EXPENSE else EntryKind.REFUND,"Scroll fixture $n",Instant.now(),"fx:f17-rate")) }
+app/src\androidTest\java\com\saldovault\app\BudgetUiPhase.kt-154-        }
+app/src\androidTest\java\com\saldovault\app\BudgetUiPhase.kt-155-        val beforeStage=InstrumentationRegistry.getArguments().getString("qaStage")=="before"
+--
+app/src\androidTest\java\com\saldovault\app\BudgetUiPhase.kt-243-            runBlocking {
+app/src\androidTest\java\com\saldovault\app\BudgetUiPhase.kt-244-                val s=repo.snapshot()
+app/src\androidTest\java\com\saldovault\app\BudgetUiPhase.kt:245:                repo.post(Ledger.payment(key,key,s.accounts.single { it.id=="f17-euro" }.domain(),s.accounts.single { it.id=="f17-food:EUR" }.domain(),Money(refund,Currency.EUR),EntryKind.REFUND,"Synthetic dining refund",Instant.now(),"fx:f17-rate"))
+app/src\androidTest\java\com\saldovault\app\BudgetUiPhase.kt-246-            }
+app/src\androidTest\java\com\saldovault\app\BudgetUiPhase.kt-247-            for(language in listOf("en","ar"))for(theme in listOf("dark","light")) {
+--
+app/src\main\java\com\saldovault\app\data\PersonalLedger.kt-28-    val sameDay=old.occurredAt.atZone(s.homeZone()).toLocalDate()==at.atZone(s.homeZone()).toLocalDate()
+app/src\main\java\com\saldovault\app\data\PersonalLedger.kt-29-    val quote=if(oldAccount.currency==a.currency.name&&sameDay)old.fxSnapshotId else s.fxAt(at)?.id
+app/src\main\java\com\saldovault\app\data\PersonalLedger.kt:30:    post(Ledger.payment(java.util.UUID.randomUUID().toString(),"correction:$key",a,counterpart,Money(amount,a.currency),kind,note,at,quote,old.evidenceId))
+app/src\main\java\com\saldovault\app\data\PersonalLedger.kt-31-    setEntryTags(requireNotNull(dao.entryByKey("correction:$key")).id,tags)
+app/src\main\java\com\saldovault\app\data\PersonalLedger.kt-32-    val replacement=requireNotNull(dao.entryByKey("correction:$key"))
+--
+app/src\main\java\com\saldovault\app\data\PersonalLedger.kt-47-    val sameDay=old.occurredAt.atZone(s.homeZone()).toLocalDate()==at.atZone(s.homeZone()).toLocalDate()
+app/src\main\java\com\saldovault\app\data\PersonalLedger.kt-48-    val quote=if(oldAccount.currency==a.currency.name&&sameDay)old.fxSnapshotId else s.fxAt(at)?.id
+app/src\main\java\com\saldovault\app\data\PersonalLedger.kt:49:    val replacement=Ledger.splitPayment(java.util.UUID.randomUUID().toString(),"correction:$key",a,categories,at,note,quote).copy(evidenceId=old.evidenceId)
+app/src\main\java\com\saldovault\app\data\PersonalLedger.kt-50-    reverse(original,reason);post(replacement);setEntryTags(replacement.id,tags)
+app/src\main\java\com\saldovault\app\data\PersonalLedger.kt-51-    dao.document(DocumentRow("correction:$key","correction",JSONObject().put("original",original).put("corrected",replacement.id).put("reason",reason).put("at",System.currentTimeMillis()).toString()))
+--
+app/src\androidTest\java\com\saldovault\app\CreditMaestroPhase.kt-29-        repo.createAccount("Credit QA card",Currency.EGP,AccountType.LIABILITY,-17345,null,null,"credit-maestro-card")
+app/src\androidTest\java\com\saldovault\app\CreditMaestroPhase.kt-30-        val s=repo.snapshot()
+app/src\androidTest\java\com\saldovault\app\CreditMaestroPhase.kt:31:        repo.post(Ledger.transfer("credit-maestro-payment","credit-maestro-payment",s.accounts.single { it.id=="credit-maestro-bank" }.domain(),s.accounts.single { it.id=="credit-maestro-card" }.domain(),Money(5000,Currency.EGP),Money(5000,Currency.EGP),Instant.now(),"Credit QA repayment"))
+app/src\androidTest\java\com\saldovault\app\CreditMaestroPhase.kt-32-        val day=LocalDate.now();CardStatements(repo).save("credit-maestro-statement","credit-maestro-card",day.minusDays(5),day.plusDays(10),1999,null)
+app/src\androidTest\java\com\saldovault\app\CreditMaestroPhase.kt-33-        repo.setting("language","en");repo.setting("theme","dark");repo.setting("privacyScreen","false")
+--
+app/src\main\java\com\saldovault\app\Editors.kt-91-    val transferKey=rememberSaveable { UUID.randomUUID().toString() }
+app/src\main\java\com\saldovault\app\Editors.kt-92-    val a=s.accounts.firstOrNull { it.id==source };val b=s.accounts.firstOrNull { it.id==destination }
+app/src\main\java\com\saldovault\app\Editors.kt:93:    Editor(tr("Transfer / card repayment","تحويل / سداد بطاقة"),close,{model.execute(onSuccess=close) { require(a!=null&&b!=null);val from=a.domain();val to=b.domain();val total=Money.parse(debit,from.currency);val fee=Money.parse(fees,from.currency);val amounts=TransferAmounts.fromTotal(total,fee,to.currency,if(from.currency==to.currency)null else Money.parse(credit,to.currency));val out=amounts.principal;val into=amounts.received;val feeAccount=s.accounts.first { it.id=="interest:${a.currency}" }.domain();val at=Instant.now();val quote=s.fxAt(at);model.repo.post(Ledger.transfer(UUID.randomUUID().toString(),transferKey,from,to,out,into,at,"Transfer · ${a.name} → ${b.name}",fee,feeAccount,quote?.id)) }}) {
+app/src\main\java\com\saldovault\app\Editors.kt-94-        Choice(tr("From","من"),source,accountOptions(s)){source=it};Choice(tr("To","إلى"),destination,accountOptions(s)){destination=it};Field(tr("Total debited","إجمالي الخصم")+" · "+a?.currency,debit,{debit=it},numeric=true);if(a?.currency!=b?.currency)Field(tr("Received","المبلغ المستلم")+" · "+b?.currency,credit,{credit=it},numeric=true);Field(tr("Fee","الرسوم")+" · "+a?.currency,fees,{fees=it},numeric=true);Caption(tr("Fee is included in the total.","الرسوم ضمن إجمالي الخصم."))
+app/src\main\java\com\saldovault\app\Editors.kt-95-    }
+--
+app/src\androidTest\java\com\saldovault\app\CreditAllocationJourneyTest.kt-75-                repo.setting("language",language);repo.setting("theme",theme)
+app/src\androidTest\java\com\saldovault\app\CreditAllocationJourneyTest.kt-76-                val s=repo.snapshot()
+app/src\androidTest\java\com\saldovault\app\CreditAllocationJourneyTest.kt:77:                repo.post(Ledger.transfer(payment,payment,s.accounts.single { it.id==bank }.domain(),s.accounts.single { it.id==card }.domain(),Money(5000,Currency.EGP),Money(5000,Currency.EGP),Instant.now(),note))
+app/src\androidTest\java\com\saldovault\app\CreditAllocationJourneyTest.kt-78-            }
+app/src\androidTest\java\com\saldovault\app\CreditAllocationJourneyTest.kt-79-            ui.waitUntil(30000){var ready=false;scenario.onActivity { val s=ViewModelProvider(it)[VaultModel::class.java].state.value;ready=s?.setting("language","en")==language&&s.setting("theme","dark")==theme&&s.entries.any { it.id==payment } };ready}
+--
+app/src\androidTest\java\com\saldovault\app\BudgetPersistenceTest.kt-36-    private suspend fun post(key:String,minor:Long,offset:Long=0,account:String="euro",category:String="food",kind:EntryKind=EntryKind.EXPENSE,quote:String?="fx:budget") {
+app/src\androidTest\java\com\saldovault\app\BudgetPersistenceTest.kt-37-        val s=repo.snapshot();val at=month.plusMonths(offset).atDay(15).atTime(12,0).atZone(zone).toInstant()
+app/src\androidTest\java\com\saldovault\app\BudgetPersistenceTest.kt:38:        repo.post(Ledger.payment(key,key,s.accounts.single { it.id==account }.domain(),s.accounts.single { it.id=="$category:EUR" }.domain(),Money(minor,Currency.EUR),kind,key,at,quote))
+app/src\androidTest\java\com\saldovault\app\BudgetPersistenceTest.kt-39-    }
+app/src\androidTest\java\com\saldovault\app\BudgetPersistenceTest.kt-40-    private suspend fun plan(id:String="budget",rollover:BudgetRollover=BudgetRollover.UNUSED,target:Long=100000):DocumentRow {
+--
+app/src\main\java\com\saldovault\app\integration\Planning.kt-137-        val chargesAccount=s.accounts.first { it.id=="interest:${from.currency}" }.domain()
+app/src\main\java\com\saldovault\app\integration\Planning.kt-138-        val fx=original?.fxSnapshotId?:s.fxAt(paidAt)?.id
+app/src\main\java\com\saldovault\app\integration\Planning.kt:139:        repo.post(Ledger.installment(UUID.randomUUID().toString(),settlementKey,from,principalAccount,chargesAccount,principal,Math.addExact(interest,fees),paidAt,name,fx,original?.evidenceId))
+app/src\main\java\com\saldovault\app\integration\Planning.kt-140-        j.getJSONArray("allocations").put(JSONObject().put("id",paymentId).put("principal",principal).put("interest",interest).put("fees",fees).put("paidAt",paidAt.toEpochMilli()).put("matchedEntry",original?.id))
+app/src\main\java\com\saldovault\app\integration\Planning.kt-141-        repo.dao.document(row.copy(payload=j.toString(),updatedAt=System.currentTimeMillis()))
+--
+app/src\main\java\com\saldovault\app\integration\Planning.kt-153-        val accounts=s.accounts.associate { it.id to it.domain().copy(archived=false) }
+app/src\main\java\com\saldovault\app\integration\Planning.kt-154-        val from=accounts.getValue(j.getString("account"));require(j.getString("currency")==from.currency.name)
+app/src\main\java\com\saldovault\app\integration\Planning.kt:155:        val expected=Ledger.installment(original.id,key,from,
+app/src\main\java\com\saldovault\app\integration\Planning.kt-156-            accounts.getValue(j.optional("loanAccount")?:"${j.getString("category")}:${from.currency}"),
+app/src\main\java\com\saldovault\app\integration\Planning.kt-157-            accounts.getValue("interest:${from.currency}"),allocation.getLong("principal"),
+--
+app/src\androidTest\java\com\saldovault\app\FxRatesUiPhase.kt-53-            repo.dao.account(AccountRow("fx-ui-eur","Euro salary · راتب", "EUR","ASSET"))
+app/src\androidTest\java\com\saldovault\app\FxRatesUiPhase.kt-54-            val s=repo.snapshot()
+app/src\androidTest\java\com\saldovault\app\FxRatesUiPhase.kt:55:            repo.post(Ledger.payment("fx-ui-opening","fx-ui-opening",s.accounts.single { it.id=="fx-ui-eur" }.domain(),s.accounts.single { it.id=="equity:EUR" }.domain(),Money(100000,Currency.EUR),EntryKind.OPENING,"Synthetic opening",Instant.now()))
+app/src\androidTest\java\com\saldovault\app\FxRatesUiPhase.kt-56-        }
+app/src\androidTest\java\com\saldovault\app\FxRatesUiPhase.kt-57-        fixtureCreated=true
+--
+app/src\androidTest\java\com\saldovault\app\FxValuationTest.kt-60-        val fees=s.accounts.single { it.id=="interest:EUR" }.domain()
+app/src\androidTest\java\com\saldovault\app\FxValuationTest.kt-61-        val amounts=TransferAmounts.fromTotal(Money(10200,Currency.EUR),Money(200,Currency.EUR),Currency.EGP,Money(547891,Currency.EGP))
+app/src\androidTest\java\com\saldovault\app\FxValuationTest.kt:62:        val transfer=Ledger.transfer("settlement","settlement",from,to,amounts.principal,amounts.received,at,"Actual settlement",Money(200,Currency.EUR),fees,"reference")
+app/src\androidTest\java\com\saldovault\app\FxValuationTest.kt-63-        repo.post(transfer)
+app/src\androidTest\java\com\saldovault\app\FxValuationTest.kt-64-        val first=repo.snapshot();assertEquals(9800L,first.balance("eur"));assertEquals(547891L,first.balance("egp"))
+--
+app/src\androidTest\java\com\saldovault\app\FxValuationTest.kt-66-        assertNotEquals(quote("reference","50").convert(amounts.principal,Currency.EGP).minor,first.balance("egp"))
+app/src\androidTest\java\com\saldovault\app\FxValuationTest.kt-67-        repo.reverse(transfer.id,"Correct actual credited amount")
+app/src\androidTest\java\com\saldovault\app\FxValuationTest.kt:68:        repo.post(transfer.copy(id="corrected",idempotencyKey="corrected",postings=Ledger.transfer("x","x",from,to,amounts.principal,Money(548000,Currency.EGP),at,"Corrected",Money(200,Currency.EUR),fees,"reference").postings))
+app/src\androidTest\java\com\saldovault\app\FxValuationTest.kt-69-        val corrected=repo.snapshot();assertEquals(9800L,corrected.balance("eur"));assertEquals(548000L,corrected.balance("egp"))
+app/src\androidTest\java\com\saldovault\app\FxValuationTest.kt-70-        assertEquals(200L,corrected.balance(fees.id));assertEquals(0L,income(corrected,Currency.EUR).amount.minor)
+--
+app/src\androidTest\java\com\saldovault\app\LedgerStressPhase.kt-89-    @Test fun importedAggregateOverflowCannotReplaceTheWallet()=runBlocking {
+app/src\androidTest\java\com\saldovault\app\LedgerStressPhase.kt-90-        val archive=JSONObject(String(repo.exportJson(),Charsets.UTF_8));val before=repo.fingerprint()
+app/src\androidTest\java\com\saldovault\app\LedgerStressPhase.kt:91:        val entry=Ledger.payment("overflow-import","overflow-import",Account("bank","Stress cash",Currency.EGP,AccountType.ASSET),Account("income:EGP","Income",Currency.EGP,AccountType.INCOME),Money(Long.MAX_VALUE,Currency.EGP),EntryKind.INCOME,"Imported overflow",at)
+app/src\androidTest\java\com\saldovault\app\LedgerStressPhase.kt-92-        entry.validate(repo.dao.accounts().associate { it.id to it.domain() });archive.getJSONArray("entries").put(JsonCodec.entry(entry))
+app/src\androidTest\java\com\saldovault\app\LedgerStressPhase.kt-93-        assertTrue(runCatching { repo.restoreJson(archive.toString().toByteArray(),before) }.isFailure)
+--
+app/src\androidTest\java\com\saldovault\app\LedgerViewsPhase.kt-127-        val equity=Account("equity:EGP","Equity",Currency.EGP,AccountType.EQUITY);val food=Account("food:EGP","Food",Currency.EGP,AccountType.EXPENSE);val income=Account("income:EGP","Income",Currency.EGP,AccountType.INCOME)
+app/src\androidTest\java\com\saldovault\app\LedgerViewsPhase.kt-128-        fun at(day:Int)=month.atDay(day).atTime(12,0).atZone(zone).toInstant()
+app/src\androidTest\java\com\saldovault\app\LedgerViewsPhase.kt:129:        fun payment(id:String,account:Account,minor:Long,day:Int,kind:EntryKind,note:String)=Ledger.payment(id,id,account,if(kind==EntryKind.INCOME)income else food,Money(minor,Currency.EGP),kind,note,at(day))
+app/src\androidTest\java\com\saldovault\app\LedgerViewsPhase.kt-130-        val old=payment("old",a,2350,1,EntryKind.EXPENSE,"original-only")
+app/src\androidTest\java\com\saldovault\app\LedgerViewsPhase.kt-131-        val entries=if(large)listOf(payment("large-a",a,123456789012345L,10,EntryKind.EXPENSE,"Mixed-language presentation only"),payment("large-b",b,23456789012345L,10,EntryKind.EXPENSE,"Large signed amount presentation only"))else listOf(JournalEntry("opening-a","opening-a",EntryKind.OPENING,at(1),"Opening A",listOf(Posting(a.id,10000,Currency.EGP),Posting(equity.id,-10000,Currency.EGP))),
+--
+app/src\androidTest\java\com\saldovault\app\LocalizationWalletPhase.kt-98-        repo.reverse(lunch.id,"Wrong date تاريخ")
+app/src\androidTest\java\com\saldovault\app\LocalizationWalletPhase.kt-99-        val s=repo.snapshot();val from=s.accounts.single { it.id=="f02-egp" }.domain();val to=s.accounts.single { it.id=="f02-eur" }.domain()
+app/src\androidTest\java\com\saldovault\app\LocalizationWalletPhase.kt:100:        repo.post(Ledger.transfer("f02-transfer","f02-transfer",from,to,Money(1000,Currency.EGP),Money(20,Currency.EUR),at,"Transfer · ${from.name} → ${to.name}"))
+app/src\androidTest\java\com\saldovault\app\LocalizationWalletPhase.kt-101-        repo.postPayment("f02-usd","food",2345,EntryKind.INCOME,"Salary راتب",at,"f02-income")
+app/src\androidTest\java\com\saldovault\app\LocalizationWalletPhase.kt-102-        CardStatements(repo).configure("f02-card",CardCycle(25,15,100000))
+--
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-172-    }
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-173-    private suspend fun repay(key:String) {
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt:174:        val s=repo.snapshot();repo.post(Ledger.transfer(UUID.randomUUID().toString(),key,s.accounts.first { it.id=="bank" }.domain(),s.accounts.first { it.id=="card" }.domain(),Money(10000,Currency.EGP),Money(10000,Currency.EGP),Instant.now(),"Repayment"))
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-175-    }
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-176-    @Test fun correctionIsAtomicIdempotentRetainsOriginalEvidenceAndTags()=runBlocking {
+--
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-216-        val euro=repo.snapshot().accounts.single { it.id=="euro" }.domain()
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-217-        val food=repo.snapshot().accounts.single { it.id=="food:EUR" }.domain();val transport=repo.snapshot().accounts.single { it.id=="transport:EUR" }.domain()
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt:218:        repo.post(Ledger.splitPayment("original-split","original-split",euro,listOf(food to Money(333,Currency.EUR),transport to Money(222,Currency.EUR)),at,"Original split",quote.id).copy(evidenceId="receipt-source"))
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-219-        repo.setEntryTags("original-split",listOf("Receipt","إيصال"))
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-220-        val before=repo.snapshot();val meal=before.entries.single { it.idempotencyKey=="original-meal" };val split=before.entries.single { it.id=="original-split" }
+--
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-278-    @Test fun paymentCorrectionCannotUseAnUnrelatedArchivedCategory()=runBlocking {
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-279-        val at=Instant.now();val s=repo.snapshot()
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt:280:        val template=Ledger.payment("archived-meal","archived-meal",s.accounts.single { it.id=="bank" }.domain(),s.accounts.single { it.id=="food:EGP" }.domain(),Money(500,Currency.EGP),EntryKind.EXPENSE,"Meal",at)
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-281-        repo.post(template.copy(postings=template.postings.map { it.copy(categoryId=null) }))
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-282-        repo.post(template.copy(id="misleading-meal",idempotencyKey="misleading-meal",postings=template.postings.map { it.copy(categoryId=it.categoryId?.let { "health:EGP" }) }))
+--
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-290-    @Test fun splitCorrectionCannotAddAnUnrelatedArchivedCategory()=runBlocking {
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-291-        val at=Instant.now();val s=repo.snapshot()
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt:292:        val template=Ledger.splitPayment("archived-split","archived-split",s.accounts.single { it.id=="bank" }.domain(),listOf(s.accounts.single { it.id=="food:EGP" }.domain() to Money(333,Currency.EGP),s.accounts.single { it.id=="transport:EGP" }.domain() to Money(222,Currency.EGP)),at,"Split")
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-293-        repo.post(template.copy(postings=template.postings.map { it.copy(categoryId=null) }))
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-294-        repo.post(template.copy(id="misleading-split",idempotencyKey="misleading-split",postings=template.postings.map { it.copy(categoryId=it.categoryId?.let { "health:EGP" }) }))
+--
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-350-            val bank="allocation-bank:$currency";val card="allocation-card:$currency"
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-351-            repo.createAccount(bank,currency,AccountType.ASSET,100000,PaymentMethod.DEBIT,null,bank);repo.createAccount(card,currency,AccountType.LIABILITY,-30000,PaymentMethod.CREDIT,null,card)
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt:352:            val s=repo.snapshot();repo.post(Ledger.transfer("payment:$currency","payment:$currency",s.accounts.single { it.id==bank }.domain(),s.accounts.single { it.id==card }.domain(),Money(10000,currency),Money(10000,currency),Instant.now(),"Synthetic repayment"))
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-353-            for(i in 1..3)service.save("partial:$currency:$i",card,day,day.plusDays(i.toLong()),7000,null)
+app/src\androidTest\java\com\saldovault\app\PersonalFinanceIntegrationTest.kt-354-            val money=repo.snapshot().entries.sortedBy { it.id }
+--
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt-337-            for((target,principal,fee) in listOf(Triple("cash-$cur",205L,7L),Triple("card-$cur",500L,3L))) {
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt-338-                val key="transfer:$target"
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt:339:                val entry=Ledger.transfer(UUID.randomUUID().toString(),key,account("bank-$cur"),account(target),Money(principal,cur),Money(principal,cur),at,"Transfer",Money(fee,cur),account("interest:$cur"),quote.id)
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt-340-                repo.post(entry);val saved=repo.snapshot().entries.single { it.idempotencyKey==key }
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt-341-                val expected=listOf(Posting("bank-$cur",-principal,cur),Posting(target,principal,cur),Posting("bank-$cur",-fee,cur),Posting("interest:$cur",fee,cur,"interest:$cur"))
+--
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt-344-        }
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt-345-        var s=repo.snapshot();fun account(id:String)=s.accounts.single { it.id==id }.domain()
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt:346:        val cross=Ledger.transfer(UUID.randomUUID().toString(),"cross-repayment",account("bank-EGP"),account("card-USD"),Money(2750,Currency.EGP),Money(50,Currency.USD),at,"Actual bank settlement",Money(20,Currency.EGP),account("interest:EGP"),quote.id)
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt-347-        repo.post(cross);s=repo.snapshot()
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt-348-        assertEquals(listOf(Posting("bank-EGP",-2750,Currency.EGP),Posting("card-USD",50,Currency.USD),Posting(Ledger.clearingId(Currency.EGP),2750,Currency.EGP),Posting(Ledger.clearingId(Currency.USD),-50,Currency.USD),Posting("bank-EGP",-20,Currency.EGP),Posting("interest:EGP",20,Currency.EGP,"interest:EGP")).sortedWith(compareBy<Posting> { it.accountId }.thenBy { it.signedMinor }),s.entries.single { it.idempotencyKey=="cross-repayment" }.postings.sortedWith(compareBy<Posting> { it.accountId }.thenBy { it.signedMinor }))
+--
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt-362-        assertEquals(930L,FinancialReports.total(s.accounts.map { it.domain() },s.entries,s.fxSnapshots(),AccountType.EXPENSE,Currency.EGP).amount.minor)
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt-363-        suspend fun reject(block:suspend()->Unit) { val before=repo.fingerprint();assertTrue(runCatching { block() }.isFailure);assertEquals(before,repo.fingerprint()) }
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt:364:        reject { repo.post(Ledger.transfer("self","self",account("bank-EGP"),account("bank-EGP"),Money(100,Currency.EGP),Money(100,Currency.EGP),at,"Invalid")) }
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt:365:        reject { repo.post(Ledger.transfer("mismatch","mismatch",account("bank-EGP"),account("cash-EGP"),Money(100,Currency.EGP),Money(99,Currency.EGP),at,"Invalid")) }
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt:366:        reject { repo.post(Ledger.transfer("negative","negative",account("bank-EGP"),account("cash-EGP"),Money(-1,Currency.EGP),Money(-1,Currency.EGP),at,"Invalid")) }
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt:367:        reject { repo.post(Ledger.transfer("fee","fee",account("bank-EGP"),account("cash-EGP"),Money(100,Currency.EGP),Money(100,Currency.EGP),at,"Invalid",Money(1,Currency.EUR),account("interest:EGP"))) }
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt-368-        reject { repo.post(cross.copy(id="unknown",idempotencyKey="unknown",postings=cross.postings.map { if(it.accountId=="bank-EGP")it.copy(accountId="missing")else it })) }
+app/src\androidTest\java\com\saldovault\app\PersistenceTest.kt-369-    }
+--
+app/src\androidTest\java\com\saldovault\app\PaymentEvidenceTest.kt-154-    @Test fun manualCrossCurrencyRepaymentLinksBothBankMessagesWithoutNewCashflow()=runBlocking {
+app/src\androidTest\java\com\saldovault\app\PaymentEvidenceTest.kt-155-        repo.createAccount("Dollar credit",Currency.USD,AccountType.LIABILITY,-10000,PaymentMethod.CREDIT,"3917","dollar")
+app/src\androidTest\java\com\saldovault\app\PaymentEvidenceTest.kt:156:        val s=repo.snapshot();repo.post(Ledger.transfer("card03-transfer","card03-transfer",s.accounts.first { it.id=="bank" }.domain(),s.accounts.first { it.id=="dollar" }.domain(),Money(12500,Currency.EGP),Money(250,Currency.USD),at,"Card repayment",Money(500,Currency.EGP),s.accounts.first { it.id=="interest:EGP" }.domain()))
+app/src\androidTest\java\com\saldovault\app\PaymentEvidenceTest.kt-157-        val before=repo.snapshot();val payment=before.entries.single { it.id=="card03-transfer" }
+app/src\androidTest\java\com\saldovault\app\PaymentEvidenceTest.kt-158-        for((message,account,amount) in listOf(Triple("Paid EGP 130 debit card ending 4821 at Merchant","bank",Money(13000,Currency.EGP)),Triple("Received USD 2.50 credit card ending 3917","dollar",Money(250,Currency.USD)))) {
+--
+app/src\androidTest\java\com\saldovault\app\PaymentEvidenceTest.kt-165-    }
+app/src\androidTest\java\com\saldovault\app\PaymentEvidenceTest.kt-166-    @Test fun conflictingAndReversedRepaymentEvidenceStaysInReview()=runBlocking {
+app/src\androidTest\java\com\saldovault\app\PaymentEvidenceTest.kt:167:        val s=repo.snapshot();repo.post(Ledger.transfer("card03-conflict","card03-conflict",s.accounts.first { it.id=="bank" }.domain(),s.accounts.first { it.id=="loan" }.domain(),Money(12500,Currency.EGP),Money(12500,Currency.EGP),at,"Card repayment"))
+app/src\androidTest\java\com\saldovault\app\PaymentEvidenceTest.kt-168-        capture.ingest(text,"card03-conflict",occurredAt=at);val draft=repo.snapshot().docs("candidate").single()
+app/src\androidTest\java\com\saldovault\app\PaymentEvidenceTest.kt-169-        suspend fun reject(account:String="bank",amount:Money=Money(12500,Currency.EGP),kind:EntryKind=EntryKind.EXPENSE,time:Instant=at) {
+--
+app/src\androidTest\java\com\saldovault\app\RecurringFxPrerequisiteTest.kt-76-        val amounts=TransferAmounts.fromTotal(Money(total,Currency.EGP),Money(fee,Currency.EGP),Currency.USD,Money(received,Currency.USD))
+app/src\androidTest\java\com\saldovault\app\RecurringFxPrerequisiteTest.kt-77-        assertEquals(total-fee,amounts.principal.minor);assertEquals(received,amounts.received.minor)
+app/src\androidTest\java\com\saldovault\app\RecurringFxPrerequisiteTest.kt:78:        val entry=Ledger.transfer(id,id,account("bank"),account("usd"),amounts.principal,amounts.received,at,
+app/src\androidTest\java\com\saldovault\app\RecurringFxPrerequisiteTest.kt-79-            "Synthetic actual bank debit and credit",amounts.fee,account("interest:EGP"),quote)
+app/src\androidTest\java\com\saldovault\app\RecurringFxPrerequisiteTest.kt-80-        repo.post(entry)

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "task": "WEALTH-01 Task2 Ledger funding implementation candidate01",
+  "destination": "core/src/main/kotlin/com/saldovault/core/Ledger.kt",
+  "sourcePreimageSha256": "de2ea4d701112f87f4a398800e0d4bf8dd336ab7231be64ba7612f7517cc5ae8",
+  "candidateSha256": "b7be950c7c34ea4efd3c070c7246bc29316473f5811651f798689ff818ea67c3",
+  "candidateBytes": 7261,
+  "normalizedExpectedDiffVerified": true,
+  "allowedChanges": [
+    "Add broad managed: namespace predicate",
+    "Add active ordinary ASSET/LIABILITY funding predicate",
+    "Use predicate in installment, splitPayment, reconcile, payment and both transfer sides"
+  ],
+  "unchanged": [
+    "JournalEntry.validate/reversal",
+    "Ledger.balance exact BigInteger range behavior",
+    "Ledger.userTypes",
+    "Posting construction and existing helper validations"
+  ],
+  "redEvidence": {
+    "path": "docs/evidence/compact-native/f19-wealth01-ledger-red01.json",
+    "sha256": "9aca6619aaa08a28ef5aeb352b67ca649afc1aa6c62fba188cbc73d9fbfefc01",
+    "tests": 18,
+    "failures": 7,
+    "errors": 0,
+    "actualLogSha256": "e0827dc1928c82aecf344025c357039c32975155a9351503a23a7c5110a99ed3",
+    "actualXmlSha256": "a7d8103b6b107245732369850dc694bfdee5b45c3702688d90523d248177877e"
+  },
+  "verification": "Readback and exact scoped-diff checks only; no worker compile/build/native execution. Root owns independent SPEC, QUALITY, adoption and GREEN.",
+  "remainingAppBoundaryWork": "Raw generic JournalEntry posting, reserved account creation/mutation and funding references require Tasks3/4; helper guards alone do not establish whole-state ownership."
+}

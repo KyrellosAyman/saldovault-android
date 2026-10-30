@@ -300,3 +300,15 @@ BUILD12 More baseline and other native acceptances retain their own scopes.
 See [build validation14](evidence/compact-native/f19-main08-build-validation14.json),
 [lint delta14](evidence/compact-native/f19-main08-lint-delta14.json) and the
 [reader adoption02](evidence/compact-native/f19-main08-reader-adoption02/adoption.json).
+
+
+30 October 2026, WEALTH-01 core funding checkpoint:187 fresh core JVM cases
+pass with zero failures/errors, retaining all178 prior cases and adding nine
+guard/control cases. Independent SPEC and QUALITY approve the two shared
+predicates and five Ledger helper guards; the prior seven assertion failures
+are retained. Reporting enumeration, exact posting arithmetic and archived
+ordinary reversals stay covered. Only the funding-helper portion of Task2 is
+accepted. Valuation/event lifecycle, ownership/restore, app callers, oversized
+totals and native editors remain unfinished. No APK or emulator qualification
+follows from this source/JVM checkpoint. See
+[guard acceptance02](evidence/compact-native/f19-wealth01-guard-acceptance02.json).

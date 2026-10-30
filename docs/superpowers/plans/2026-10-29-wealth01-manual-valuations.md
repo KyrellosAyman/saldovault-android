@@ -42,7 +42,7 @@ assertNull(unknownBasisGain)
 ```
 
 - [ ] Add concrete cases for zero recognition/unchanged estimate/zero-zero disposal without a journal; positive-zero and zero-positive disposal; long-range boundaries; negative values; disposed/reopened state; same-time revisions; earlier dates; nonlatest/double/initial VOID; and archived cash reversal at the original effective timestamp.
-- [ ] Add a single reserved-managed-ID predicate and funding predicate. Test ordinary bank/credit behavior unchanged and managed accounts rejected by payment, transfer, split, installment and generic reconciliation helpers. A dedicated disposal constructs its validated TRANSFER directly.
+- [x] Add a single reserved-managed-ID predicate and funding predicate. Test ordinary bank/credit behavior unchanged and managed accounts rejected by payment, transfer, split, installment and generic reconciliation helpers. A dedicated disposal constructs its validated TRANSFER directly.
 - [ ] Root runs the newly failing selected JVM tests, records the actual failure, then adopts the smallest implementation after SPEC/QUALITY. Run `gradlew.bat :core:test --tests com.saldovault.core.ManualAssetsTest` and the discovered Ledger regression tests in the owned build environment; require actual executed cases and zero failures. Commit the bounded accepted change with the configured user identity.
 
 ## Task 3: Persist immutable events and close posting/restore bypasses
