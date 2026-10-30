@@ -102,9 +102,17 @@ private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTim
         CashflowBar(tr("Income","الدخل"),inc,currency,minimum,maximum,MaterialTheme.colorScheme.secondary)
         CashflowBar(tr("Net spending","صافي الإنفاق"),spent,currency,minimum,maximum,MaterialTheme.colorScheme.error)
     } }
+    val reportScopeLabels=listOf(
+        tr("Account: ","الحساب: ")+(if(account.isBlank())tr("All accounts","كل الحسابات")else s.userAccounts().firstOrNull { it.id==account }?.name?:account),
+        tr("Category: ","الفئة: ")+(if(category.isBlank())tr("All categories","كل الفئات")else s.categoryRows().firstOrNull { it.id==category }?.let { categoryName(it,ar) }?:category),
+        tr("Tag: ","الوسم: ")+(tag.ifBlank { if(ar)"كل الوسوم"else"All tags" }),
+        tr("Records: ","السجلات: ")+selected.size
+    )
+    reportScopeLabels.forEach { Caption(it) }
     val title=if(ar)"تقرير SaldoVault"else"SaldoVault report"
     Button(onClick={
         val lines=mutableListOf(title,"\u2066${scope.from}\u2069 — \u2066${scope.through}\u2069",if(ar)"العملة: $currency"else"Currency: $currency",if(complete)""else if(ar)"تحذير: التقرير غير مكتمل"else"Warning: incomplete historical conversion")
+        lines+=reportScopeLabels
         lines+=if(ar)"الدخل: ${money(income.amount.minor,currency)}"else"Income: ${money(income.amount.minor,currency)}"
         lines+=if(ar)"المصروفات: ${money(expense.amount.minor,currency)}"else"Expenses: ${money(expense.amount.minor,currency)}"
         lines+=data.map { (c,total)->categoryName(c,ar)+": "+money(total.amount.minor,currency) }

@@ -84,6 +84,25 @@ restoration. See [checkpoint15](evidence/compact-native/f03-statistics-integrati
 The real-user study remains an external gate.
 
 Parallel budget checkpoint from incoming main:
+30 October UX-01 continuation: UX-F25 has bounded schedule acceptance22 and UX-F26 has [visual artifact acceptance03](evidence/ux-f26/acceptance03.json). The [contact sheet](visual_coverage.html) lists27 feature inventories,155 cards/79 exact originals and explicit missing coverage. Main8ae2acf recurrence/FX records are preserved exactly; combined production97 passes239 fresh JVM cases and four enlarged reader modes. Final integrated compact200/local-validation/backup-stop checks and exact wallet/APK/OS/current-boot runtime pass. [Final delivery acceptance](evidence/ux-integration/delivery-acceptance01.json) preserves exact original wallet/APKs/runtime, current source snapshots and scoped test binaries. The owned emulator/AVD/private ADB and9072 unused generated files are retired; current APKs, proof and the active preview/log remain useful and retained. [Design PR #9](https://github.com/KyrellosAyman/saldovault-android/pull/9) contains these verified updates. Nine registered design owners and the whole-screen matrix remain open; the active peer owns the shared design passes and has an unmerged F18 acceptance. Google and independent release gates remain separate.
+
+UX-F25 has [bounded schedule acceptance22](evidence/ux-f25/acceptance22.json):227 fresh JVM cases, zero lint errors/31warnings,12 design profile modes,8 actual TalkBack modes/473 shortcuts and36s actual typing/touch. Final wallet/APK/OS/current-boot checks pass; the earlier renderer ANR remains retained separately. [Schedule design](UX_F25_BACKUP_SCHEDULE_DESIGN.md). UX-F26 follows; UX-01 and independent gates remain unfinished.
+
+29 October interrupted-backup checkpoint: UX-F23 has [bounded candidate95/native96 acceptance](evidence/ux-f23/acceptance96.json), alongside F17 and the F20/F21/F27 design checkpoints. Fourteen of26 other feature-design owners now have scoped verification;12 remain: UX-F16, UX-F18, UX-F19, UX-F13, UX-F09, UX-F11, UX-F12, UX-F10, UX-F24, UX-F25, UX-F22, UX-F26. UX-01 closure remains blocked on those owner acceptances and the whole-screen matrix. Next inspect the unowned backup schedule surface for UX-F25, preserving active recurrence/navigation work. Independent functional, physical, acoustic, live Google and final-release gates stay open.
+
+29 October local backup checkpoint: UX-F21 has bounded candidate68 acceptance, alongside UX-F20 and UX-F27. Its12 ordinary-input/profile cases,8 actual TalkBack modes/454 exact shortcuts,6 native contracts, saved-state restoration and exact wallet/runtime recovery pass.226 fresh JVM tests pass; lint has no errors and24warnings. [Backup scope](UX_F21_BACKUP_DESIGN.md) and [sealed evidence](evidence/ux-f21/acceptance89.json) retain failed controls and historical build limits. UX-01 remains unfinished with its blocked closure step; remaining design dependencies require a fresh ownership check. Independent functional, physical, acoustic, signing and live Google gates remain open.
+
+29 October continuation: UX-F27 delivery and UX-F20 report/CSV design have bounded
+acceptance. UX-F20 adds ten scoped CSV appearance cases, two actual saved PDFs,
+eight Statistics modes, eight TalkBack modes with488 hardware shortcuts, and
+staged financial imports with exact original-row and cold-wallet checks.
+Candidate14 has226 fresh JVM tests; native-tests39 reuses unchanged production
+with fresh test APK/lint, zero errors and21 warnings. The register selects UX-F21
+local backup design next, avoiding the active navigation, recurrence and budget
+work. UX-01 remains review with its blocked closure step and15 incoming design
+owners. [Report evidence](UX_F20_REPORTS_DESIGN.md),
+[delivery evidence](UX_F27_DELIVERY.md). Independent functional/release gates remain.
+
 29 October 2026: all six F16 recurring-bills, loans and mortgages tickets are
 verified in their declared API36 debug emulator scopes. Final evidence covers
 239 JVM cases, 77 selected native regressions, an actual reboot, eight financial
@@ -336,3 +355,24 @@ Strict JSON and immutable stored-header checks, posting/transaction rollback,
 encrypted persistence/restore, real callers, range UI and native editors/emulator
 qualification remain open. There is no app, native or full-ticket acceptance.
 See [core acceptance01](evidence/compact-native/f19-wealth01-core-acceptance01.json).
+
+
+30 October 2026, root F27/main integration: incoming PR9 reports/local-backup/
+interrupted-job/schedule/visual-index/delivery acceptances retain their owner
+build scopes. Root F18 and original-wallet integrations retain their own scopes.
+WEALTH-01 pure-core Task2 passes224 cases; persistence, native editors and the
+whole-screen matrix remain unfinished authorized work. The real-user EN/AR
+study remains an external gate. Current merged app build/native qualification
+is pending; historical owner dependency lists do not supersede this selection.
+
+
+30 October 2026, Root F27/main build checkpoint: BUILD15 app/test assembly,
+297 fresh JVM cases (224core,73app) and lint0errors44warnings2hints pass with325
+unchanged pinned inputs. Source SPEC/QUALITY pass;7132 incoming changed raw
+evidence paths retain exact staged Git objects. Added lint notices are two KTX
+suggestions and the guarded native accessibility-focus return, retained in its
+reviewed owner scope. This verifies the combined build, without new emulator/
+reader or full-ticket acceptance. WEALTH-01 Task3 next targets actual Android
+JSON type coercion, strict persistence/restore and atomic posting ownership.
+See [build validation15](evidence/compact-native/f19-main09-build-validation15.json)
+and [lint scope](evidence/compact-native/f19-main09-lint-review15.json).

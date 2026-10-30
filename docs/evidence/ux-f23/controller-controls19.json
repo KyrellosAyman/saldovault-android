@@ -1,0 +1,29 @@
+{
+  "scope": "Offline controller controls; zero native mutations and no UI acceptance",
+  "results": [
+    {
+      "name": "baseline-controls",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "output": "Five literal contracts and late-failure refusal controls pass; no device calls"
+    },
+    {
+      "name": "reader-key-controls",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "output": "Exact kernel order accepted; missing, reordered and extra key controls refused"
+    },
+    {
+      "name": "service-binding-controls",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "output": "Actual prior bound/unbound shapes and four refusal controls pass; no device calls"
+    },
+    {
+      "name": "optimized-refusal",
+      "expectedExit": 1,
+      "actualExit": 1,
+      "output": "Assertions required"
+    }
+  ]
+}

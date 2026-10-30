@@ -1,0 +1,56 @@
+appId: com.saldovault.app
+name: Arabic schedule drafts stay local
+---
+- tapOn: المزيد
+- scrollUntilVisible:
+    element: النسخ والاستعادة
+    direction: DOWN
+- tapOn: النسخ والاستعادة
+- scrollUntilVisible:
+    element: النسخ التلقائي والخيارات
+    direction: DOWN
+- tapOn: النسخ التلقائي والخيارات
+- scrollUntilVisible:
+    element: فاصل مخصص
+    direction: DOWN
+- tapOn: فاصل مخصص
+- scrollUntilVisible:
+    element: كل عدد من الفترات
+    direction: DOWN
+- assertVisible: كل عدد من الفترات
+- tapOn: كل عدد من الفترات
+- eraseText: 1
+- inputText: "2"
+- takeScreenshot: ${ARTIFACT_DIR}/keyboard
+- hideKeyboard
+- takeScreenshot: ${ARTIFACT_DIR}/custom
+- scrollUntilVisible:
+    element: فاصل مخصص
+    direction: UP
+- tapOn: فاصل مخصص
+- assertNotVisible: كل عدد من الفترات
+- scrollUntilVisible:
+    element: تكرار النسخ
+    direction: UP
+- tapOn: تكرار النسخ
+- assertVisible: يومي
+- assertVisible: أسبوعي
+- assertVisible: شهري
+- tapOn: أسبوعي
+- scrollUntilVisible:
+    element: اليوم
+    direction: DOWN
+- assertVisible: اليوم
+- takeScreenshot: ${ARTIFACT_DIR}/weekly
+- scrollUntilVisible:
+    element: تكرار النسخ
+    direction: UP
+- tapOn: تكرار النسخ
+- tapOn: شهري
+- scrollUntilVisible:
+    element: اليوم من الشهر
+    direction: DOWN
+- assertVisible: اليوم من الشهر
+- takeScreenshot: ${ARTIFACT_DIR}/monthly
+- tapOn: السجل
+- assertVisible: SaldoVault

@@ -1,0 +1,36 @@
+{
+  "ticket": "UX-F23",
+  "criterion": "Clear running/stopping/stopped status and next safe action with shared native accessibility acceptance.",
+  "qaAddedInvariantWithdrawn": "Automatic stopped-caption viewport containment before any TalkBack navigation; not an original ticket requirement.",
+  "nativeCounterexample": {
+    "trace": "docs/evidence/ux-f23/reader-events-large06/trace.json",
+    "sha256": "cf8355d3c4a03c69bede713cd96b62075b18ffad31359e9c967a2c3e3abedbd6",
+    "scrollBeforeFocus": [
+      385,
+      382
+    ],
+    "automaticFocus": "Back up now",
+    "scrollAfterFocus": [
+      416,
+      429
+    ],
+    "captionFullHeight": 58,
+    "visibleHeight": 11
+  },
+  "requiredReplacementEvidence": [
+    "Actual native polite-live-region property and corresponding stopped-content update before further reader keys",
+    "Retain original pre-reader screenshot/layout as an observation, explicitly partial if clipped",
+    "Real TalkBack focus on exact stopped text with stable full/unclipped geometry and post-PNG equality",
+    "Existing immediate full ordinary-input visibility, exact wallet/device recovery and all failed originals retained"
+  ],
+  "notClaimed": [
+    "Automatic visual scrolling under TalkBack",
+    "Acoustic speech delivery",
+    "Physical device or live Google acceptance"
+  ],
+  "references": [
+    "https://developer.android.com/develop/ui/compose/accessibility/semantics",
+    "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html"
+  ],
+  "implementation": "Candidate95 persistent status Text region with standard LiveRegionMode.Polite; ineffective completed-state reveal removed. Native acceptance pending."
+}

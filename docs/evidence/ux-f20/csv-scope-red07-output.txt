@@ -1,0 +1,16 @@
+Review CSV import [92,307][328,344] clickable=false
+3 valid rows · 0 errors [92,365][250,393] clickable=false
+2026-10-28 · Expense
+⁦25 EGP⁩ · Scope lunch الغداء [92,406][289,462] clickable=false
+2026-10-28 · Income
+⁦100 EGP⁩ · Scope income دخل [92,473][303,529] clickable=false
+2026-10-28 · Refund
+⁦5 EGP⁩ · Scope refund استرداد [92,540][300,596] clickable=false
+Reopening the same file skips previously imported rows. Similar existing payments block the whole import unless you explicitly confirm they are separate payments. [92,609][448,721] clickable=false
+I reviewed the rows; similar records are separate payments [124,738][448,794] clickable=false
+Cancel [129,847][186,875] clickable=false
+Import reviewed rows [245,847][416,875] clickable=false
+Traceback (most recent call last):
+  File "D:\_Personal_Apps\SaldoVault\worktrees\ux-f27-delivery\docs\evidence\ux-f20\controllers\csv-scope-check.py", line 15, in <module>
+    assert any("Account: Daily bank · البنك" in text for text in texts), "CSV preview omits the destination account"
+AssertionError: CSV preview omits the destination account

@@ -1,0 +1,14 @@
+{
+  "status": "observed-defect",
+  "actual": "After one real Tab, Restore native Button has .F...... in Activity view dump and498x146 geometry but no visible input-focused node in XML. Export is no longer focused.",
+  "rootCause": "Native focus advances to the offscreen AndroidView child without revealing its Compose scroll container.",
+  "correction": "Reuse the existing Box BringIntoViewRequester when the native action receives ordinary input focus. Keep platform focus order and default touch-mode flags.",
+  "unneeded": "No nextFocus IDs or custom key dispatcher are justified by the observed handoff.",
+  "sha256": {
+    "docs/evidence/ux-f21/c66-tab-diag/active-top.txt": "69269e551840d24c735fce09bd3aa2dc54aa9783f844f4db1f49df097f7b78e8",
+    "docs/evidence/ux-f21/c66-tab-diag-before-one-tab/native.xml": "a05ce61cf79343d45be788e5b3ede46152da05a01c9389aed78edef6382a4572",
+    "docs/evidence/ux-f21/c66-tab-diag-after-one-tab/native.xml": "2e64152cc9ada0af49c581895c39a0bf790439fc93ce62fe40494d020e85a4d4",
+    "docs/evidence/ux-f21/c66-tab-diag/result.json": "84a6ef00556cd44b7c497c645c2727ff9fa055efd8c6fe9792cc272c4cfab9c3",
+    "docs/evidence/ux-f21/controllers/journey-tab-diagnostic.py": "d08da80f638a899662d94b97b763988154900628755197effaa16b74c0410595"
+  }
+}

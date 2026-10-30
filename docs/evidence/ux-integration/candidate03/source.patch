@@ -1,0 +1,92 @@
+diff --git a/app/src/main/java/com/saldovault/app/IntegrationPages.kt b/app/src/main/java/com/saldovault/app/IntegrationPages.kt
+index 36d02ee5..5b38297f 100644
+--- a/app/src/main/java/com/saldovault/app/IntegrationPages.kt
++++ b/app/src/main/java/com/saldovault/app/IntegrationPages.kt
+@@ -2,6 +2,12 @@ package com.saldovault.app
+ 
+ import android.content.Intent
+ import androidx.room.withTransaction
++import androidx.lifecycle.Lifecycle
++import androidx.lifecycle.LifecycleEventObserver
++import androidx.work.WorkInfo
++import androidx.work.WorkManager
++import com.saldovault.core.BackupCadence
++import com.saldovault.core.Digits
+ import android.content.pm.PackageManager
+ import androidx.compose.foundation.layout.*
+ import androidx.compose.foundation.relocation.BringIntoViewRequester
+@@ -188,28 +194,61 @@ import kotlinx.coroutines.withContext
+         withContext(Dispatchers.Main){copies=emptyList();model.reviewBackup(null)}
+     } }}){Text(tr("Restore","استعادة"))}},dismissButton={TextButton(onClick={selected=null}){Text(tr("Cancel","إلغاء"))}})
+     HelpDetails(tr("Automatic backup & options","النسخ التلقائي والخيارات")) {
++        val scheduled=s.setting("backupEnabled","false")=="true"
++        val scheduleZone=if(scheduled)ZoneId.of(s.setting("backupZone","Africa/Cairo"))else s.homeZone()
++        val notificationManager=remember(activity) { activity.getSystemService(android.app.NotificationManager::class.java) }
++        var notificationsEnabled by remember(activity) { mutableStateOf(notificationManager.areNotificationsEnabled()) }
++        DisposableEffect(activity) {
++            val observer=LifecycleEventObserver { _,event->if(event==Lifecycle.Event.ON_RESUME)notificationsEnabled=notificationManager.areNotificationsEnabled() }
++            activity.lifecycle.addObserver(observer)
++            onDispose { activity.lifecycle.removeObserver(observer) }
++        }
++        if(scheduled) {
++            val jobs by remember(activity) { WorkManager.getInstance(activity).getWorkInfosForUniqueWorkFlow("drive-backup") }.collectAsState(initial=null)
++            val generation=s.setting("backupGeneration","")
++            val current=jobs.orEmpty().filter { generation.isNotBlank()&&!it.state.isFinished&&it.tags.any { tag->tag=="drive-start:$generation"||tag.startsWith("drive-following:$generation:") } }
++            val next=current.filter { it.state==WorkInfo.State.ENQUEUED&&it.nextScheduleTimeMillis>0&&it.nextScheduleTimeMillis!=Long.MAX_VALUE }.minOfOrNull { it.nextScheduleTimeMillis }
++            val status=when {
++                jobs==null->tr("Checking the next backup…","جارٍ التحقق من النسخ التالي…")
++                current.any { it.state==WorkInfo.State.RUNNING }->tr("Scheduled backup is running.","النسخ المجدول قيد التشغيل.")
++                next!=null->tr("Next eligible run: ","أقرب تشغيل متاح: ")+displayDateTime(Instant.ofEpochMilli(next),scheduleZone,arabic)+" · "+timeZoneLabel(scheduleZone,arabic)
++                current.any { it.state==WorkInfo.State.BLOCKED }->tr("Waiting for an earlier backup to finish.","في انتظار انتهاء نسخة سابقة.")
++                current.isNotEmpty()->tr("Waiting for Android to schedule the next backup.","في انتظار أندرويد لجدولة النسخ التالي.")
++                else->tr("No backup is queued. Review the schedule and enable it again.","لا توجد نسخة مجدولة في الانتظار. راجع الجدول وفعّله من جديد.")
++            }
++            Box(Modifier.semantics(mergeDescendants=true) { liveRegion=LiveRegionMode.Polite }) { Caption(status) }
++            Caption(tr("This is the saved schedule. Enable again to apply edited choices.","هذا هو الجدول المحفوظ. فعّله مجدداً لتطبيق الخيارات المعدّلة."))
++        }
++        if(!notificationsEnabled)Caption(tr("Notifications are off. Backup status stays on this page.","التنبيهات متوقفة. تظل حالة النسخ ظاهرة في هذه الصفحة."))
+         SettingToggle(tr("Include original audio","تضمين الصوت الأصلي"),checked=s.setting("backupAudio","false")=="true"){model.setting("backupAudio",it.toString())}
+         RetentionControls(s,model)
+         var frequency by remember(s.setting("backupUnit","daily")) { mutableStateOf(s.setting("backupUnit","daily")) }
+         var time by remember { mutableStateOf(s.setting("backupTime","02:00")) }
+         var every by remember { mutableStateOf(s.setting("backupEvery","1")) }
++        var custom by remember(s.setting("backupEvery","1")) { mutableStateOf(s.setting("backupEvery","1")!="1") }
+         var day by remember { mutableStateOf(s.setting("backupDay","1")) }
+         var weekday by remember { mutableStateOf(s.setting("backupWeekday","1")) }
+         var wifi by remember { mutableStateOf(s.setting("backupWifi","true")=="true") }
+-        Choice(tr("Backup frequency","تكرار النسخ"),frequency,listOf("daily" to tr("Daily","يومي"),"weekly" to tr("Weekly","أسبوعي"),"monthly" to tr("Monthly","شهري"))){frequency=it}
+-        val scheduled=s.setting("backupEnabled","false")=="true"
+-        val scheduleZone=if(scheduled)ZoneId.of(s.setting("backupZone","Africa/Cairo"))else s.homeZone()
+-        Field(tr("Time · HH:mm · ","الوقت · ساعة:دقيقة · ")+timeZoneLabel(scheduleZone,arabic),time,{time=it})
+-        Field(tr("Every N periods","كل عدد من الفترات"),every,{every=it},numeric=true)
+-        if(frequency=="monthly")Field(tr("Day of month","اليوم من الشهر"),day,{day=it},numeric=true)
+-        if(frequency=="weekly")Choice(tr("Weekday","اليوم"),weekday,(1..7).map { it.toString() to DayOfWeek.of(it).getDisplayName(java.time.format.TextStyle.FULL,java.util.Locale.forLanguageTag(if(arabic)"ar"else"en")) }){weekday=it}
++        var scheduleError by remember { mutableStateOf(false) }
++        Choice(tr("Backup frequency","تكرار النسخ"),frequency,listOf("daily" to tr("Daily","يومي"),"weekly" to tr("Weekly","أسبوعي"),"monthly" to tr("Monthly","شهري"))){frequency=it;scheduleError=false}
++        DateField(tr("Time · HH:mm · ","الوقت · ساعة:دقيقة · ")+timeZoneLabel(scheduleZone,arabic),time,{time=it;scheduleError=false})
++        SettingToggle(tr("Custom interval","فاصل مخصص"),checked=custom){custom=it;if(!it)every="1";scheduleError=false}
++        if(custom)Field(tr("Every N periods","كل عدد من الفترات"),every,{every=it;scheduleError=false},numeric=true)
++        if(frequency=="monthly")Field(tr("Day of month","اليوم من الشهر"),day,{day=it;scheduleError=false},numeric=true)
++        if(frequency=="weekly")Choice(tr("Weekday","اليوم"),weekday,(1..7).map { it.toString() to DayOfWeek.of(it).getDisplayName(java.time.format.TextStyle.FULL,java.util.Locale.forLanguageTag(if(arabic)"ar"else"en")) }){weekday=it;scheduleError=false}
+         SettingToggle(tr("Wi-Fi only","واي فاي فقط"),checked=wifi){wifi=it}
+-        Button(onClick={if(valid())connectedDrive { token,privacy->model.execute {
+-            DriveFiles(activity.applicationContext,model.repo).folder(token,privacy)
+-            val n=every.toIntOrNull()?:throw IllegalArgumentException(if(arabic)"اكتب عدداً صحيحاً للفترات."else"Enter a whole number of periods.")
+-            try { BackupSchedule.enable(activity.applicationContext,model.repo,time=time,unit=frequency,every=n,weekday=weekday.toInt(),day=day.toInt(),wifi=wifi,password=password.toCharArray(),privacy=privacy) }
+-            catch(e:IllegalArgumentException){if(e is DriveAccountChanged||e is BackupPrivacyChanged)throw e;throw IllegalArgumentException(if(arabic)"تحقق من وقت النسخ والتكرار واليوم."else"Check the backup time, interval and day.",e)}
+-        } }}){Text(tr("Enable scheduled backup","تفعيل النسخ المجدول"))}
++        if(scheduleError)Text(tr("Check the backup time, interval and day.","تحقق من وقت النسخ والتكرار واليوم."),color=MaterialTheme.colorScheme.error,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite })
++        Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid()) {
++            val normalizedTime=Digits.normalize(time);val normalizedEvery=Digits.normalize(every);val normalizedDay=Digits.normalize(day)
++            val validSchedule=try { BackupCadence.initial(Instant.now(),scheduleZone,LocalTime.parse(normalizedTime),frequency,normalizedEvery.toInt(),DayOfWeek.of(weekday.toInt()),normalizedDay.toInt());true }
++                catch(_:IllegalArgumentException){false}catch(_:DateTimeException){false}
++            scheduleError=!validSchedule
++            if(validSchedule)connectedDrive { token,privacy->model.execute {
++                DriveFiles(activity.applicationContext,model.repo).folder(token,privacy)
++                try { BackupSchedule.enable(activity.applicationContext,model.repo,time=normalizedTime,unit=frequency,every=normalizedEvery.toInt(),weekday=weekday.toInt(),day=normalizedDay.toInt(),wifi=wifi,password=password.toCharArray(),privacy=privacy) }
++                catch(e:IllegalArgumentException){if(e is DriveAccountChanged||e is BackupPrivacyChanged)throw e;throw IllegalArgumentException(if(arabic)"تحقق من وقت النسخ والتكرار واليوم."else"Check the backup time, interval and day.",e)}
++            } }
++        }}){Text(tr("Enable scheduled backup","تفعيل النسخ المجدول"))}
+         TextButton(colors=readableTextButtonColors(),enabled=scheduled&&!LocalBusy.current,onClick={model.execute(failureMessage={_,currentArabic->if(currentArabic)"تعذر إيقاف النسخ المجدول. حاول مجدداً."else"Could not disable scheduled backup. Try again."}) { BackupSchedule.disable(activity.applicationContext,model.repo) }}){Text(if(scheduled)tr("Disable scheduled backup","إيقاف النسخ المجدول")else tr("Scheduled backup is off","النسخ المجدول متوقف"))}
+         Caption(tr("Android may delay background work. Failed uploads preserve existing copies.","قد يؤخر أندرويد النسخ بالخلفية. لا تحذف المحاولات الفاشلة النسخ المحفوظة."))
+         s.setting("backupRetentionError","").takeIf { it.isNotBlank() }?.let { Caption(backupStatusMessage(it,arabic,retention=true)) }

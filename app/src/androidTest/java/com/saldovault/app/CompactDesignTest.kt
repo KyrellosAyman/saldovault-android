@@ -201,7 +201,7 @@ class CompactDesignTest {
         ui.onNodeWithText("Back up now").performScrollTo().performClick()
         ui.onNodeWithText("Enter a recovery secret of at least 12 characters.").performScrollTo().assertIsDisplayed()
         ui.onAllNodes(isDialog()).assertCountEquals(0)
-        ui.onNodeWithText("Restore local copy · replaces records").performScrollTo().performClick()
+        ui.onNodeWithTag("backup-local-restore").performScrollTo().performTouchInput { click() }
         ui.onAllNodes(isDialog()).assertCountEquals(0)
         ui.onNodeWithText("Recovery secret · 12+ characters").performScrollTo().performTextInput("Synthetic recovery 2026")
         ui.onNodeWithText("Recovery secret · 12+ characters").performImeAction()

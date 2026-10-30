@@ -1,0 +1,99 @@
+{
+  "producerSha256": "555590007f9f864cfe50a84acf86b1c8e21545e39394b4502683993b08d3eb14",
+  "externalIoMocked": true,
+  "realExclusiveWritersAndOrchestration": true,
+  "cases": [
+    {
+      "case": "positive",
+      "status": "verified",
+      "error": null,
+      "actualFiles": [
+        "a-instrumentation.txt",
+        "a-wallet.json",
+        "acceptance.json",
+        "activity-start.txt",
+        "admission.json",
+        "after-activity.txt",
+        "b-instrumentation.txt",
+        "b-wallet.json",
+        "before-activity.txt",
+        "console.log",
+        "custom.png",
+        "flow.yaml",
+        "monthly.png",
+        "permissions-after.txt",
+        "permissions-before.txt",
+        "ports-before.txt",
+        "producer.py",
+        "result.xml",
+        "weekly.png"
+      ],
+      "nativeWalletWrites": 2
+    },
+    {
+      "case": "foreign-port",
+      "status": "failed",
+      "error": "AssertionError('Foreign driver or unavailable owned ADB endpoint')",
+      "actualFiles": [
+        "acceptance.json",
+        "flow.yaml",
+        "ports-before.txt",
+        "producer.py"
+      ],
+      "nativeWalletWrites": 0
+    },
+    {
+      "case": "incomplete-idle",
+      "status": "failed",
+      "error": "AssertionError('Incomplete verbose ActivityManager trailer: no kill permitted')",
+      "actualFiles": [
+        "acceptance.json",
+        "before-activity.txt",
+        "flow.yaml",
+        "ports-before.txt",
+        "producer.py"
+      ],
+      "nativeWalletWrites": 0
+    },
+    {
+      "case": "permission-drift",
+      "status": "failed",
+      "error": "AssertionError()",
+      "actualFiles": [
+        "a-instrumentation.txt",
+        "a-wallet.json",
+        "acceptance.json",
+        "activity-start.txt",
+        "admission.json",
+        "after-activity.txt",
+        "b-instrumentation.txt",
+        "b-wallet.json",
+        "before-activity.txt",
+        "console.log",
+        "custom.png",
+        "flow.yaml",
+        "monthly.png",
+        "permissions-after.txt",
+        "permissions-before.txt",
+        "ports-before.txt",
+        "producer.py",
+        "result.xml",
+        "weekly.png"
+      ],
+      "nativeWalletWrites": 2
+    },
+    {
+      "case": "native-name-collision",
+      "status": "failed",
+      "error": "AssertionError('Native evidence label already owned')",
+      "actualFiles": [
+        "acceptance.json",
+        "before-activity.txt",
+        "flow.yaml",
+        "ports-before.txt",
+        "producer.py"
+      ],
+      "nativeWalletWrites": 0
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "producerSha256": "a4d500cc837cac5eae98ce0b0ecb6c74fbf85c4c29352a847268c6678881aa27",
+  "externalIoMocked": true,
+  "realExclusiveWritersAndOrchestration": true,
+  "cases": [
+    {
+      "case": "positive",
+      "status": "verified",
+      "error": null,
+      "actualFiles": [
+        "a-instrumentation.txt",
+        "a-wallet.json",
+        "acceptance.json",
+        "activity-start.txt",
+        "admission.json",
+        "after-activity.txt",
+        "b-instrumentation.txt",
+        "b-wallet.json",
+        "before-activity.txt",
+        "console.log",
+        "custom.png",
+        "flow.yaml",
+        "keyboard.png",
+        "monthly.png",
+        "permissions-after.txt",
+        "permissions-before.txt",
+        "ports-before.txt",
+        "ports-owned-probe.json",
+        "ports-owned-probe.txt",
+        "producer.py",
+        "result.xml",
+        "weekly.png"
+      ],
+      "nativeWalletWrites": 2
+    },
+    {
+      "case": "foreign-port",
+      "status": "failed",
+      "error": "AssertionError('Foreign driver endpoint is occupied')",
+      "actualFiles": [
+        "acceptance.json",
+        "flow.yaml",
+        "ports-before.txt",
+        "producer.py"
+      ],
+      "nativeWalletWrites": 0
+    },
+    {
+      "case": "incomplete-idle",
+      "status": "failed",
+      "error": "AssertionError('Incomplete verbose ActivityManager trailer: no kill permitted')",
+      "actualFiles": [
+        "acceptance.json",
+        "before-activity.txt",
+        "flow.yaml",
+        "ports-before.txt",
+        "ports-owned-probe.json",
+        "ports-owned-probe.txt",
+        "producer.py"
+      ],
+      "nativeWalletWrites": 0
+    },
+    {
+      "case": "permission-drift",
+      "status": "failed",
+      "error": "AssertionError()",
+      "actualFiles": [
+        "a-instrumentation.txt",
+        "a-wallet.json",
+        "acceptance.json",
+        "activity-start.txt",
+        "admission.json",
+        "after-activity.txt",
+        "b-instrumentation.txt",
+        "b-wallet.json",
+        "before-activity.txt",
+        "console.log",
+        "custom.png",
+        "flow.yaml",
+        "keyboard.png",
+        "monthly.png",
+        "permissions-after.txt",
+        "permissions-before.txt",
+        "ports-before.txt",
+        "ports-owned-probe.json",
+        "ports-owned-probe.txt",
+        "producer.py",
+        "result.xml",
+        "weekly.png"
+      ],
+      "nativeWalletWrites": 2
+    },
+    {
+      "case": "native-name-collision",
+      "status": "failed",
+      "error": "AssertionError('Native evidence label already owned')",
+      "actualFiles": [
+        "acceptance.json",
+        "before-activity.txt",
+        "flow.yaml",
+        "ports-before.txt",
+        "ports-owned-probe.json",
+        "ports-owned-probe.txt",
+        "producer.py"
+      ],
+      "nativeWalletWrites": 0
+    },
+    {
+      "case": "free-bind-refusal",
+      "status": "failed",
+      "error": "OSError(10048, 'Address already in use')",
+      "actualFiles": [
+        "acceptance.json",
+        "flow.yaml",
+        "ports-before.txt",
+        "ports-owned-probe.json",
+        "ports-owned-probe.txt",
+        "producer.py"
+      ],
+      "nativeWalletWrites": 0
+    },
+    {
+      "case": "owned-listener-unreachable",
+      "status": "failed",
+      "error": "ConnectionRefusedError(10061, 'Connection refused')",
+      "actualFiles": [
+        "acceptance.json",
+        "flow.yaml",
+        "ports-before.txt",
+        "ports-owned-probe.txt",
+        "producer.py"
+      ],
+      "nativeWalletWrites": 0
+    },
+    {
+      "case": "owned-listener-not-exclusive",
+      "status": "failed",
+      "error": "AssertionError('Exclusive bind failed to reject the known owned listener')",
+      "actualFiles": [
+        "acceptance.json",
+        "flow.yaml",
+        "ports-before.txt",
+        "ports-owned-probe.txt",
+        "producer.py"
+      ],
+      "nativeWalletWrites": 0
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "scope": "Readback of3 added lint warnings vsBUILD14; no dependency upgrade/suppression or currentnative claim",
+  "counts": {
+    "Warning": 44,
+    "Hint": 2,
+    "Error": 0
+  },
+  "added": [
+    {
+      "id": "UseKtx",
+      "count": 2,
+      "decision": "Keep incoming native button bridge; cosmetic Int.toDrawable suggestions do not require dependency or refactor."
+    },
+    {
+      "id": "AccessibilityFocus",
+      "count": 1,
+      "location": "IntegrationPages.kt:63",
+      "guards": [
+        "explicit returnFocus request",
+        "windowFocused and enabled",
+        "attached, shown, own window focus",
+        "touch exploration enabled"
+      ],
+      "consumption": "onReturned resets the pending return request",
+      "decision": "Retain narrow user-flow focus return from the reviewed incoming implementation; source reviews approve, owner reader proof remains its own build scope. Current combined runtime/reader qualification is pending."
+    }
+  ],
+  "reviews": [
+    {
+      "path": "f19-main09-merge-spec01.json",
+      "bytes": 14834,
+      "sha256": "5d3b6ac9d8ff09a4ff9a5774faaa0fb6bebdffe1b7dd7127747710601332cf22"
+    },
+    {
+      "path": "f19-main09-merge-quality01.json",
+      "bytes": 14083,
+      "sha256": "949364055a8bc7e39934dbe89e2b0af43054af9b337855e1c4dade964a8dce4f"
+    }
+  ],
+  "sourceSha256": "5c29505bbf59517af1be5b4e3dc1e0a4350bfd327106b3630dcd5d2157b8c965"
+}

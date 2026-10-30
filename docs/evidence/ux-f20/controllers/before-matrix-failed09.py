@@ -1,0 +1,132 @@
+"""Capture the unchanged CSV journeys in eight real native appearance modes, without committing."""
+import contextlib
+import hashlib
+import json
+import re
+import subprocess
+import time
+import traceback
+
+from owned import android, ROOT, tap_native, tree, scroll_app
+
+folder = android.EVIDENCE / "matrix-before09"
+folder.mkdir(exist_ok=False)
+runner = "com.saldovault.app.test/com.saldovault.app.VaultTestRunner"
+results = []
+font_before = android.adb("shell", "settings", "get", "system", "font_scale").decode().strip()
+words = {
+    "More": "المزيد", "Backup & restore": "النسخ والاستعادة", "Import & export": "الاستيراد والتصدير",
+    "Import transaction CSV · preview first": "استيراد CSV للمعاملات · معاينة أولاً",
+    "Review CSV import": "مراجعة استيراد CSV", "Import reviewed rows": "استيراد الصفوف المراجعة", "Cancel": "إلغاء",
+}
+
+
+def texts():
+    return [node.get("text", "") for node in tree().iter("node")]
+
+
+def wait_text(text):
+    deadline = time.monotonic() + 60
+    while text not in texts():
+        assert time.monotonic() < deadline, "Native text missing: " + text
+
+
+def instrument(method, label, extra=()):
+    command = ["shell", "am", "instrument", "-w", "-r", "-e", "class", "com.saldovault.app.ReportsDesignPhase#" + method, "-e", "evaluationLabel", label, *extra, runner]
+    try:
+        output = android.adb(*command)
+    except subprocess.CalledProcessError as error:
+        (folder / (label + "-" + method + "-failed.txt")).write_bytes(error.output)
+        raise
+    (folder / (label + "-" + method + ".txt")).write_bytes(output)
+    assert re.search(rb"OK \(1 test\)", output) and b"FAILURES!!!" not in output, output.decode()
+
+
+def reach_app(text):
+    for attempt in range(7):
+        current = tree()
+        parents = {child: parent for parent in current.iter() for child in parent}
+        matches = [node for node in current.iter("node") if text in [node.get("text"), node.get("content-desc")]]
+        if len(matches) == 1:
+            node = matches[0]
+            while node.get("clickable") != "true":
+                node = parents[node]
+            _, y1, _, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
+            if y2 - y1 >= 63:
+                tap_native(owner="com.saldovault.app", text=text)
+                return
+        assert attempt < 6, "Native control remains unreachable: " + text
+        scroll_app("down")
+
+
+def pick_csv(filename):
+    wait_text("Show roots")
+    current = texts()
+    if filename not in current:
+        tap_native(owner="com.google.android.documentsui", text="Show roots")
+        wait_text("Downloads")
+        tap_native(owner="com.google.android.documentsui", text="Downloads")
+    current = texts()
+    if "List view" in current:
+        tap_native(owner="com.google.android.documentsui", text="List view")
+    wait_text(filename)
+    tap_native(owner="com.google.android.documentsui", text=filename)
+
+
+with (folder / "controller.txt").open("w", encoding="utf-8") as log:
+    try:
+        for scale in [1.0, 2.0]:
+            android.adb("shell", "settings", "put", "system", "font_scale", scale)
+            for language in ["en", "ar"]:
+                for theme in ["dark", "light"]:
+                    label = "b09-" + language + "-" + theme + "-" + str(int(scale * 100))
+                    prepared = False
+                    case = {"label": label, "language": language, "theme": theme, "scale": scale, "status": "running"}
+                    results.append(case)
+                    try:
+                        with contextlib.redirect_stdout(log):
+                            instrument("prepareAppearanceForExternalJourney", label, ["-e", "language", language, "-e", "theme", theme])
+                            prepared = True
+                            raw = android.adb("exec-out", "run-as", "com.saldovault.app", "cat", "files/qa-f20/" + label + "/appearance.json")
+                            (folder / (label + "-appearance.json")).write_bytes(raw)
+                            assert abs(json.loads(raw)["fontScale"] - scale) < 0.001
+                            tr = lambda text: words[text] if language == "ar" else text
+                            android.adb("shell", "am", "start", "-n", "com.saldovault.app/.MainActivity")
+                            wait_text(tr("More"))
+                            reach_app(tr("More")); reach_app(tr("Backup & restore")); reach_app(tr("Import & export"))
+                            reach_app(tr("Import transaction CSV · preview first"))
+                            pick_csv("UX-F20-valid.csv"); wait_text(tr("Review CSV import"))
+                            android.capture(label + "-valid")
+                            assert any(text.startswith("3 ") and ("valid rows" in text if language == "en" else "صفوف صالحة" in text) for text in texts())
+                            tap_native(owner="com.saldovault.app", text=tr("Cancel"))
+                            android.capture(label + "-controls")
+                            reach_app(tr("Import transaction CSV · preview first"))
+                            pick_csv("UX-F20-invalid.csv"); wait_text(tr("Review CSV import"))
+                            android.capture(label + "-invalid")
+                            assert any(text.startswith("0 ") and ("2 errors" in text if language == "en" else "2 أخطاء" in text) for text in texts())
+                            current = tree(); parents = {child: parent for parent in current.iter() for child in parent}
+                            node = next(node for node in current.iter("node") if node.get("text") == tr("Import reviewed rows"))
+                            while node.get("clickable") != "true":
+                                node = parents[node]
+                            assert node.get("enabled") == "false"
+                            tap_native(owner="com.saldovault.app", text=tr("Cancel"))
+                            case["status"] = "observed"
+                    except BaseException:
+                        case["status"] = "failed"
+                        (folder / (label + "-failure.txt")).write_text(traceback.format_exc(), encoding="utf-8")
+                        raise
+                    finally:
+                        if prepared:
+                            instrument("restoreAfterExternalJourney", label)
+                            case["exactFullWalletRestoredByDurableGuard"] = True
+                        (folder / "results.json").write_text(json.dumps(results, indent=2) + "\n")
+                        log.flush()
+                    print(label, "valid/invalid native previews observed; full wallet restored", flush=True)
+    finally:
+        if font_before == "null":
+            android.adb("shell", "settings", "delete", "system", "font_scale")
+        else:
+            android.adb("shell", "settings", "put", "system", "font_scale", font_before)
+        (folder / "font-restoration.json").write_text(json.dumps({"before": font_before, "after": android.adb("shell", "settings", "get", "system", "font_scale").decode().strip()}, indent=2) + "\n")
+assert len(results) == 8 and all(case["status"] == "observed" and case["exactFullWalletRestoredByDurableGuard"] for case in results)
+print("Eight native baseline modes captured; no CSV commit", flush=True)

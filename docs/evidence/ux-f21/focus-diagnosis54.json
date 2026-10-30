@@ -1,0 +1,24 @@
+{
+  "status": "observed-failure",
+  "nativeSeconds": 64.833,
+  "observed": "After actual TalkBack activation of Export and save-picker Back, accessibility focus returns to the input-focused recovery field, with IME open and export offscreen.",
+  "setupAssessment": "Programmatic field preparation is labelled. Existing production Field Done also hides the keyboard without clearing input focus, so the stale editing state is reachable through ordinary user input.",
+  "hypothesis": "Accessibility activation does not transfer Compose input focus; the still-focused editable can regain reader focus on Activity return. Exact platform causal timing remains an inference.",
+  "smallestCandidate": "Clear existing input focus after successful validation, before the local export operation and replacement dialog. Keep reader setup and strict return-focus assertions unchanged.",
+  "candidate": "candidate55/result.json",
+  "candidateAcceptance": "pending",
+  "readOnlyReview": "No actionable issue reported in this scoped candidate; native regression proof still required.",
+  "sources": [
+    "https://developer.android.com/develop/ui/compose/touch-input/focus/move-focus",
+    "https://github.com/google/talkback/blob/master/talkback/src/main/java/com/google/android/accessibility/talkback/actor/FocusActorForScreenStateChange.java"
+  ],
+  "sha256": {
+    "docs/evidence/ux-f21/reader-normal53/failure.json": "1a2c8e2c8d8edd3d5d70aedf77a7f34aaee5c24546b299c10a82fadc17d4376d",
+    "docs/evidence/ux-f21/reader-normal53/failure.png": "66a7c13e82ee6c944662b2c00cd0b69b1996cd7fb38215fc0ec552edbf7bcf7b",
+    "docs/evidence/ux-f21/reader-normal53/instrumentation.txt": "1c1baa1fbeb68dc938e9e93493698b869f9bef3dfd07b6c50a4f0042c3ab4b9f",
+    "docs/evidence/ux-f21/reader-normal53/guard.json": "249fa81e3475a5d7d104bd41aa542bae80bfc1d908446f1a56fec40356b9d7fc",
+    "docs/evidence/ux-f21/reader-preflight43/restored-after53.json": "7af35117c494f1d13aba811e91cfec6203e63f75e744404578f8aea617b2a5bd",
+    "docs/evidence/ux-f21/controllers/IntegrationPages-candidate26.kt": "c785ca51705a72bd0949a4ef7aa3edc5421a18b377a84ffaddc2fa20c84f15b9",
+    "docs/evidence/ux-f21/controllers/BackupReaderPhase-native52.kt": "3af2be1ea2a00de2c54531358b8cfc66e6e849717fd96529dc7651fb62c7fddd"
+  }
+}
