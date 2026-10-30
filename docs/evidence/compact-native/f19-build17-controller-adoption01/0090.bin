@@ -1,0 +1,17 @@
+"""Capture exact offline-check exit and output without invoking SDK tools."""
+import sys
+sys.dont_write_bytecode=True
+from pathlib import Path
+import hashlib
+import json
+import subprocess
+HOME=Path(__file__).parent
+with (HOME/'checker-run06.stdout.log').open('xb') as stdout,(HOME/'checker-run06.stderr.log').open('xb') as stderr:
+    process=subprocess.Popen([sys.executable,'-B',str(HOME/'selfcheck17-05.py')],stdout=stdout,stderr=stderr)
+    code=process.wait()
+row=dict(returncode=code,pid=process.pid,controllerChecker='selfcheck17-05.py',SDKInvoked=False)
+for key in ('stdout','stderr'):
+    path=HOME/('checker-run06.'+key+'.log');raw=path.read_bytes();row[key]=dict(path=str(path),bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
+with (HOME/'checker-run06.exit.json').open('xb') as stream:stream.write((json.dumps(row,indent=2)+'\n').encode())
+print(json.dumps(row))
+raise SystemExit(code)

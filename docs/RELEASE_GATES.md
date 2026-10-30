@@ -673,3 +673,75 @@ reader or full-ticket acceptance. WEALTH-01 Task3 next targets actual Android
 JSON type coercion, strict persistence/restore and atomic posting ownership.
 See [build validation15](evidence/compact-native/f19-main09-build-validation15.json)
 and [lint scope](evidence/compact-native/f19-main09-lint-review15.json).
+
+
+30 October 2026, WEALTH-01 JSON test build checkpoint: BUILD16 assembles12
+read-only native JSON-type cases and passes lint0errors44warnings2hints. All326
+pinned inputs match; both production APKs remain byte-identical to BUILD15.
+The test APK is preserved with its own checksum. No JSON emulator run or
+production persistence change has occurred at this checkpoint. Native RED,
+strict restore/atomic ownership, callers, oversized totals and editors remain
+unfinished; all ticket objects and prior scoped acceptances remain unchanged.
+See [build validation16](evidence/compact-native/f19-wealth01-json-build-validation16.json).
+
+
+30 October 2026, Root guarded BUILD15/16 installation: independent SPEC and
+QUALITY approve the exact installer. Three native read-only wallet captures
+preserve all7165 original bytes and parsed rows/timestamps. Root rehashes126
+outputs; all326 source bindings, actual installed APK hashes/bytes,21 original-OS
+admissions and the positive main database file set verify. All793 owned SDK
+clients complete naturally. This is installation acceptance only; the12 JSON
+cases remain unexecuted pending corrected historical-OS admission review.
+The independent drift finding and earlier offline checker refusals remain
+retained. No financial replay, OS/font write or ticket closure follows.
+See [Root readback02](evidence/compact-native/f19-install16-root-readback02.json).
+
+
+30 October 2026, observed native JSON RED on BUILD16: all12 cases complete,
+with8 assertion failures and4 valid-value/Boolean controls passing. The failures
+reproduce fractional, floating, numeric-string and oversized money/time coercion.
+Two whole original7165-byte wallets, all326 source/328 paired bindings, the
+positive main DB files and full original OS remain unchanged. All525 owned SDK
+clients complete naturally; no extra failure protocol is present. Independent
+runtime review and the minimal integer-reader fix remain pending. Oversized
+negative wire bounds require GREEN. The existing onboarding preference commit
+and wallet exports are within harness scope; no all-app-files equality is claimed.
+No production fix, persistence acceptance or ticket closure follows.
+See [native RED readback](evidence/compact-native/f19-wealth01-json-red16-root-readback01.json).
+
+
+30 October 2026, journal integer-reader adoption: independent runtime review
+accepts the bounded native JSON12 RED. Source SPEC and QUALITY approve only
+readEntry at/minor replacements and a private Int/Long-only helper; all other325
+source inputs remain unchanged. Root adopts exact candidate f1018e03 and starts
+BUILD17 app JVM tests, both ABI/native-test assembly and lint against326 frozen
+inputs. Build results and native GREEN remain pending; strict FX/restore types,
+atomic manual-event persistence and all subsequent feature work remain open.
+See [RED acceptance16](evidence/compact-native/f19-wealth01-json-red-acceptance16.json)
+and [adoption](evidence/compact-native/f19-wealth01-integer-fix-adoption01/adoption.json).
+
+
+30 October 2026, BUILD17 integer-reader build checkpoint:73 fresh app JVM
+cases pass with zero failures/errors/skips and exactly the prior73 identities.
+Both debug ABIs, the native-test APK and lint0errors44warnings2hints pass. All326
+inputs match, with only the reviewed decoder delta from BUILD16. The224 core
+results remain reused BUILD15 evidence with all60 inputs unchanged. All three
+APKs are preserved; test bytes equal BUILD16, while production hashes change.
+Guarded production-only installation and native JSON12 GREEN remain pending.
+This does not close strict FX/restore, ownership, caller, range or editor work.
+See [build validation17](evidence/compact-native/f19-wealth01-json-build-validation17.json).
+
+
+30 October 2026, bounded journal integer-reader acceptance17: all12 actual
+Android cases pass after the retained eight-failure/four-control RED. Both
+oversized wire bounds and full valid Int/Long limits are covered by unchanged
+tests. Fresh source SPEC/QUALITY and independent runtime review verify the
+minimal decoder change,326 source/328 paired inputs, original financial wallet,
+OS and positive main database set, and naturally completed SDK clients. Fresh
+app73 JVM tests and lint0errors44warnings2hints pass; core224 remains reused
+BUILD15 evidence with all60 inputs unchanged. Only WEALTH-01's supporting
+note/evidence changes; all155 ticket and319 step statuses stay unchanged.
+Strict FX/reference/restore field types, atomic owner persistence and subsequent
+caller/range/editor work remain open. No full restore, ticket or release claim.
+See [integer acceptance17](evidence/compact-native/f19-wealth01-json-integer-acceptance17.json)
+and [runtime review17](evidence/compact-native/f19-wealth01-json-runtime-review17.json).

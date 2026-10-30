@@ -1,0 +1,71 @@
+import sys
+if sys.flags.optimize:
+    raise SystemExit('Normal Python required')
+sys.dont_write_bytecode = True
+import hashlib
+import json
+import os
+import re
+import types
+import uuid
+from pathlib import Path
+
+root = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+ev = root / 'docs/evidence/compact-native'
+artifact = Path('D:/_Personal_Apps/SaldoVault/artifacts')
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+helper = artifact / 'compact-statistics-native13.py'
+raw = helper.read_bytes()
+assert sha(raw) == '27ca2184799dc2720fc84b03b3c721e9d5b21ca115bd9c6aab1b49a4af7008b2'
+module = types.ModuleType('install16_readonly_observer01')
+module.__file__ = str(helper)
+exec(compile(raw, str(helper), 'exec'), module.__dict__)
+q = module.q
+out = ev / ('f19-install16-observe01-' + str(uuid.uuid4()))
+out.mkdir(exist_ok=False)
+
+def save(name, value):
+    data = value if isinstance(value, bytes) else (json.dumps(value, indent=2) + '\n').encode()
+    with (out / name).open('xb') as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+    assert (out / name).read_bytes() == data
+
+save('observer.py.txt', Path(__file__).read_bytes())
+save('activity-helper.py.txt', raw)
+save('sdk-helper.py.txt', module.HELPER.read_bytes())
+original_adb = q.adb
+calls = []
+
+def observed_adb(*args):
+    assert args[0] in {'shell', 'exec-out'}
+    assert args[1] in {'getprop', 'id', 'dumpsys', 'run-as', 'pm', 'sha256sum', 'settings', 'wm'}
+    result = original_adb(*args)
+    index = len(calls)
+    save(f'{index:03}.bin', result)
+    calls.append({'argv': list(args), 'path': f'{index:03}.bin', 'bytes': len(result), 'sha256': sha(result)})
+    return result
+
+q.adb = observed_adb
+q.identity()
+activity = q.adb('shell', 'dumpsys', 'activity')
+idle = module.activity_state(activity)
+assert idle['inactive']
+uid = q.adb('shell', 'run-as', 'com.saldovault.app', 'id', '-u').strip()
+package = q.adb('shell', 'dumpsys', 'package', 'com.saldovault.app')
+assert uid == b'10236' and re.findall(rb'(?m)^\s*appId=(\d+)\r?$', package) == [uid]
+installed = {}
+for name in ['com.saldovault.app', 'com.saldovault.app.test']:
+    path = q.adb('shell', 'pm', 'path', name).decode().strip()
+    assert re.fullmatch(r'package:/data/app/[A-Za-z0-9_+/=~.\-]+/base.apk', path)
+    digest = q.adb('shell', 'sha256sum', path[8:]).decode().split()[0]
+    assert re.fullmatch('[0-9a-f]{64}', digest)
+    installed[name] = digest
+files = q.adb('exec-out', 'run-as', 'com.saldovault.app', 'find', 'databases', '-maxdepth', '1', '-type', 'f')
+assert 'databases/saldovault.db' in files.decode().splitlines()
+environment = q.snapshot()
+save('environment.json', environment)
+save('observation.json', {'scope': 'Read-only current UID/APK/native-idle/positive-mainDB and OS observation; no native test, install or mutation',
+                         'installed': installed, 'appUid': int(uid), 'native': idle, 'calls': calls})
+print(json.dumps({'evidence': str(out), 'installed': installed, 'appUid': int(uid), 'nativeInactive': True, 'positiveMainDatabase': True}))

@@ -89,3 +89,19 @@ assertNull(unknownBasisGain)
 ## Execution decisions
 
 Proceed in this chat with fresh-context subagents and serial Root adoption/device control under the user's existing authorization. The approved PDF, expanded21-pass instruction and continuation authorize this dependency work; no repeated permission question is needed for routine implementation decisions. Keep physical/acoustic/live-service/study and final-release scopes explicit.
+
+
+## Journal integer-reader checkpoint, 30 October 2026
+
+Task3's journal number boundary has bounded acceptance: unchanged Android
+JSON12 cases pass after genuine eight-failure/four-control RED, including both
+oversized wire bounds and valid full Int/Long limits. The implementation only
+replaces readEntry's two coercing reads with a private Int/Long-only helper.
+Source SPEC/QUALITY and independent runtime review pass on BUILD17. App73
+JVM tests are fresh; core224 results are reused with all60 inputs unchanged.
+
+[Acceptance17](../../evidence/compact-native/f19-wealth01-json-integer-acceptance17.json)
+retains the exact source/APK/native scope and the original wallet/OS guards.
+The Task3 checkboxes above remain open for strict FX/reference and restore
+fields, the owning immutable event service, rollback and portable restore.
+This checkpoint does not establish manual-asset persistence or editor acceptance.

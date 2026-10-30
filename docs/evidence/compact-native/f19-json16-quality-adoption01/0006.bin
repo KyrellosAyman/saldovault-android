@@ -1,0 +1,108 @@
+"""Private quality controls; every target process is virtual and writes are audited."""
+import sys
+sys.dont_write_bytecode = True
+from pathlib import Path
+from unittest.mock import patch
+import hashlib
+import importlib.util
+import json
+import os
+import runpy
+import subprocess
+import tempfile
+
+OUT = Path(__file__).parent.resolve()
+SOURCE = OUT.parent / 'wealth01-json-controller01'
+PINS = {'controller03.py': 'd55595f2e6e5a9132ef9e63ab50ff474cd84cf30b27770c398679de3b0b5d0dd',
+        'profile16-02.json': '2096a71c1f17752029badb400b0756bc168b2205bae78d4e271ecbc18a6907eb',
+        'selfcheck04.py': '90fe3b597a892979efa6d8fc1f54311f6583fd299047227385523b9a48f2d22a'}
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+temporary_base = Path(tempfile.gettempdir()).resolve()
+roots, events, escapes = [], [], []
+def audit(event, args):
+    if event == 'tempfile.mkdtemp':
+        path = Path(args[0]).resolve()
+        assert path.parent == temporary_base and path.name.startswith('json12-control-')
+        roots.append(path)
+    if event == 'subprocess.Popen' or event.startswith(('socket.', 'os.exec', 'os.spawn')) or event in ('os.system', 'os.startfile', 'os.kill'):
+        raise AssertionError('Real external I/O forbidden: ' + event)
+    path = None
+    if event == 'open' and not isinstance(args[0], int) and args[2] & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND):
+        path = Path(args[0]).resolve()
+    elif event in ('os.mkdir', 'os.remove', 'os.rmdir'):
+        path = Path(args[0]).resolve()
+    elif event in ('os.rename', 'os.link', 'os.symlink'):
+        raise AssertionError('Unexpected mutation: ' + event)
+    if path is not None:
+        row = {'event': event, 'path': str(path)}
+        events.append(row)
+        if not path.is_relative_to(OUT) and not any(path.is_relative_to(root) for root in roots):
+            escapes.append(row)
+            raise AssertionError('Outside private fence: ' + str(path))
+sys.addaudithook(audit)
+def put(name, value):
+    with (OUT / name).open('xb') as output:
+        output.write((json.dumps(value, indent=2) + '\n').encode())
+for name, expected in PINS.items():
+    assert sha(SOURCE / name) == expected
+    with (OUT / name).open('xb') as output:
+        output.write((SOURCE / name).read_bytes())
+report = json.loads((SOURCE / 'report04.json').read_bytes())
+assert sha(SOURCE / 'report04.json') == 'ced20ecf89a24cfc28a5eb3a5564642b5e514e48d5994d5b3261df1301c2dcd3'
+for row in report['files']:
+    path = Path(row['path'])
+    assert path.stat().st_size == row['bytes'] and sha(path) == row['sha256']
+def deny(*args, **kwargs): raise AssertionError('Real external I/O forbidden')
+parser_controls = []
+with patch.object(subprocess, 'Popen', deny), patch.object(subprocess, 'run', deny), patch.object(subprocess, 'check_output', deny), patch.object(os, 'system', deny):
+    spec = importlib.util.spec_from_file_location('quality_json03', OUT / 'controller03.py')
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    assert len(m.profile16()['files']) == 328
+    test = m.c.ROOT / m.TEST_SOURCE
+    assert sha(test) == m.TEST_SHA
+    definitions = runpy.run_path(str(OUT / 'selfcheck04.py'), run_name='__quality_definitions__')
+    scenario = definitions['scenario']
+    for newline in ('LF', 'CRLF'):
+        scenario(newline=newline)
+    for error in (OSError, KeyboardInterrupt, SystemExit):
+        for state in (None, 'unknown', 0):
+            scenario('read-wait', phase=522, error_type=error, state=state)
+    results = scenario.__globals__['RESULTS']
+    assert len(results) == 11 and all(row['exclusiveWrites'] == 87 for row in results[:2])
+    assert all(row['sdkCalls'] == 521 and row['nativeDispatches'] == 3 and row['caught'].startswith(row['error']) for row in results[2:])
+    raw = definitions['protocol'](m)
+    mutations = {
+        'wrong runner': raw.replace(b'id=AndroidJUnitRunner', b'id=ForeignRunner', 1),
+        'wrong class': raw.replace(m.TEST_CLASS.encode(), b'com.saldovault.app.ForeignTest', 1),
+        'wrong method': raw.replace(b'test=actualIntAndLongJsonValuesRemainSupported', b'test=foreign', 1),
+        'wrong current': raw.replace(b'current=1\n', b'current=2\n', 1),
+        'wrong count': raw.replace(b'numtests=12', b'numtests=13', 1),
+        'missing method frame': raw.replace((m.TEST_CLASS + '.fractionalMoneyIsRejected(JsonCodecStrictTypesTest.kt:42)').encode(), b'Foreign.run(Foreign.kt:42)'),
+        'extra status key': raw.replace(b'INSTRUMENTATION_STATUS_CODE: 1', b'INSTRUMENTATION_STATUS: extra=bad\nINSTRUMENTATION_STATUS_CODE: 1', 1),
+        'late cause': raw + b'Caused by: java.lang.RuntimeException\n',
+        'late suppressed': raw + b'Suppressed: java.lang.AssertionError\n',
+        'late crash': raw + b'Process crash\n',
+        'duplicate completion': raw + b'INSTRUMENTATION_CODE: -1\n',
+        'truncated completion': raw[:-30],
+    }
+    for newline in ('LF', 'CRLF'):
+        positive = raw if newline == 'LF' else raw.replace(b'\n', b'\r\n')
+        assert m.strict_red(positive)['expectedRedObserved'] is True
+        for name, altered in mutations.items():
+            assert altered != raw
+            if newline == 'CRLF': altered = altered.replace(b'\n', b'\r\n')
+            try: m.strict_red(altered)
+            except (AssertionError, KeyError, ValueError): pass
+            else: raise AssertionError('Malformed native protocol accepted: ' + name)
+            parser_controls.append({'case': name, 'newline': newline, 'refused': True})
+assert not escapes and len(roots) == 11
+for name, expected in PINS.items(): assert sha(SOURCE / name) == expected
+put('controls01.json', {'status': 'pass', 'candidatePins': PINS, 'profileBindings': 328,
+    'reportFilesRehashed': len(report['files']), 'orchestrations': results,
+    'parserRefusals': parser_controls, 'temporaryRoots': len(roots), 'writeEscapes': escapes,
+    'auditedMutationEventsBeforeReceipt': len(events), 'auditInstalledBeforeSetup': True,
+    'realExternalIO': False, 'realSDKCalls': 0, 'realNativeExecuted': False,
+    'lateReadScope': 'Failure at actual final SDK read522, after all three virtual instrumentation dispatches; first exception object preserved by actual selfcheck asserts; zero subsequent SDK calls and no passing packet.'})
+put('all-write-events01.json', events)
+print(json.dumps({'status': 'pass', 'orchestrations': len(results), 'parserRefusals': len(parser_controls), 'writeEscapes': len(escapes), 'realSDKCalls': 0}))

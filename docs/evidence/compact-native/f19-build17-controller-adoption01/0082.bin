@@ -1,0 +1,88 @@
+"""Unbound BUILD17 profile contract draft. No profile or receipt values are invented."""
+
+
+def profile17():
+    """Bind actual BUILD17, its exact one-file source delta, and the real old16/new17 pair."""
+    assert PROFILE_SHA is not None, 'BUILD17 profile remains unsealed'
+    raw = PROFILE.read_bytes();assert c.digest(raw) == PROFILE_SHA
+    p = json.loads(raw)
+    assert p['version'] == 'wealth01-build17-v1'
+    for row in p['metadata']: checked(c.checked_file(row['path']), row)
+    for row in p['preimages']:
+        checked(HOME / 'preimages' / row['archive'], row)
+        checked(Path(row['source']), row)
+    def load(name): return json.loads((c.BASE_EV / name).read_bytes())
+    source = load('f19-wealth01-json-source-pins17.json')
+    prior = load('f19-wealth01-json-source-pins16.json')
+    sources, before = c.file_map(source, 326), c.file_map(prior, 326)
+    vault = 'app/src/main/java/com/saldovault/app/data/VaultDatabase.kt'
+    assert before[vault] == '62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c'
+    assert sources == {**before, vault: 'f1018e03236ea4b300cedea1dc9938ab33321b9522294e8677b83cc00b3abb77'}
+    for row in source['files']: checked(c.checked_file(row['path']), row)
+    build = load('f19-wealth01-json-build17.json')
+    validation = load('f19-wealth01-json-build-validation17.json')
+    assert build['returncode'] == 0 and build['sourceFiles'] == validation['sourceFiles'] == 326
+    assert build['sourceChanged'] == []
+    assert validation['allSourceInputsMatch'] is True and validation['nativeExecuted'] is False
+    assert validation['sourcePins'] == 'f19-wealth01-json-source-pins17.json'
+    assert build['sourcePinsSha256'] == validation['sourcePinsSha256'] == c.digest((c.BASE_EV / 'f19-wealth01-json-source-pins17.json').read_bytes())
+    assert build['argv'][4:] == [':app:testDebugUnitTest', '--rerun', ':app:assembleDebug', ':app:assembleDebugAndroidTest', ':app:lintDebug', '--console=plain', '--no-daemon', '-Pkotlin.compiler.execution.strategy=in-process']
+    checked(c.BASE_EV / 'f19-wealth01-json-build17.log', build['log'])
+    assert b'BUILD SUCCESSFUL' in (c.BASE_EV / 'f19-wealth01-json-build17.log').read_bytes()
+    assert all(type(value) is int and value >= 0 for value in validation['lintSeverities'].values())
+    assert not validation['lintSeverities'].get('Error', 0) and not validation['lintSeverities'].get('Fatal', 0)
+    # Actual JVM report field names/count association must be bound after Root's receipt exists.
+    raise RuntimeError('NEEDS_CONTEXT: bind actual BUILD17 JVM report receipt schema before enabling this contract')
+    for row in validation['lintReports']: checked(c.checked_file(row['path']), row)
+    apks = {row['source']: row for row in validation['apks']}
+    assert len(validation['apks']) == len(apks) == 3
+    assert set(apks) == {c.APP_APK, c.TEST_APK, 'app/build/outputs/apk/debug/app-arm64-v8a-debug.apk'}
+    for row in apks.values():
+        preserved = checked(Path(row['preserved']), row)
+        assert c.checked_file(row['source']).read_bytes() == preserved
+    old_prod = load('f19-main09-build-validation15.json')
+    old_test = load('f19-wealth01-json-build-validation16.json')
+    old_prod_apk = next(row for row in old_prod['apks'] if row['source'] == c.APP_APK)
+    for row, expected in zip((old_prod_apk, old_test['testApk']), p['pairs']['old']):
+        assert (row['sha256'], row['bytes']) == (expected['sha256'], expected['bytes'])
+        checked(Path(expected['path']), expected)
+    assert [(row['sha256'], row['bytes']) for row in p['pairs']['old']] == [
+        ('cf7fa8aa074a2a6c71640641dff1942644e3a5c52ac983615955085577a2386c', 180758229),
+        ('aaa47f041a1d703655e7653d44d0c84482e790b85fbd83738ca34013f98a1aaf', 14847563)]
+    for index, relative in enumerate((c.APP_APK, c.TEST_APK)):
+        row, expected = apks[relative], p['pairs']['new'][index]
+        assert (row['sha256'], row['bytes'], Path(row['preserved'])) == (expected['sha256'], expected['bytes'], Path(expected['path']))
+        checked(Path(expected['path']), expected)
+    old_source = load('f17-integration-source-pins12.json');old_sources = c.file_map(old_source, 303)
+    old_build = load('f17-integration-build12.json');old_pins = load('f17-integration-pins12.json')
+    assert old_build['exitCode'] == 0 and old_build['all303SourceInputsMatch'] is True
+    assert old_build['sourcePinsSha256'] == old_pins['sourcePinsSha256'] == c.digest((c.BASE_EV / 'f17-integration-source-pins12.json').read_bytes())
+    old_artifacts = c.file_map(old_build, 2)
+    assert c.file_map(old_pins, 305) == {**old_sources, **old_artifacts}
+    old_log = old_build['log'];assert c.digest(c.checked_file(old_log['path']).read_bytes()) == old_log['sha256']
+    historical = load('f17-integration-install12.json')
+    assert historical['twoFullRawWalletReadbacksByteExact'] is True and historical['financialReplay'] is False
+    assert historical['pinsSha256'] == c.digest((c.BASE_EV / 'f17-integration-pins12.json').read_bytes())
+    assert historical['buildReceiptSha256'] == c.digest((c.BASE_EV / 'f17-integration-build12.json').read_bytes())
+    preserved12 = load('f19-main08-build12-apk-preservation01.json')['files']
+    for relative in (c.APP_APK, c.TEST_APK):
+        row = next(row for row in preserved12 if row['source'] == relative)
+        assert row['sha256'] == old_artifacts[relative]
+        checked(Path(row['preserved']), row)
+    assert {row['path'] for row in p['walletProducers']} == {WALLET_SOURCE, RUNNER_SOURCE}
+    for row in p['walletProducers']:
+        recovered = checked(HOME / 'preimages' / row['archive'], row)
+        assert c.checked_file(row['path']).read_bytes() == recovered
+        assert old_sources[row['path']] == before[row['path']] == sources[row['path']] == row['sha256']
+    wallet_text = c.checked_file(WALLET_SOURCE).read_text(encoding='utf-8')
+    assert '@Before' not in wallet_text and '@After' not in wallet_text
+    selected = wallet_text.split('@Test fun captureCurrentWalletReadOnly()', 1)[1].split('\n    @Test ', 1)[0]
+    assert 'repo.fingerprint()' in selected and 'financialRows()' in selected and 'file.writeText(json.toString(2))' in selected
+    assert not re.search(r'repo\.(?:seed|setting|post|create|reverse)|deleteDatabase|withTransaction', selected)
+    runner = c.checked_file(RUNNER_SOURCE).read_text(encoding='utf-8')
+    assert 'override fun onStart()' in runner and 'getSharedPreferences(AccessPlan.preferences,0).edit().putInt("completed",AccessPlan.version).commit()' in runner
+    test_source = 'app/src/androidTest/java/com/saldovault/app/JsonCodecStrictTypesTest.kt'
+    assert before[test_source] == sources[test_source] == 'c8b5f2c647b79496e3712f74d1ac5b826eab6026dbf6288becf42b22752a3af9'
+    reference = checked(c.checked_file(p['reference']['path']), p['reference'])
+    assert len(reference) == 7165 and json.loads(reference)
+    return p

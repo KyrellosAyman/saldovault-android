@@ -1,0 +1,166 @@
+{
+  "version": "wealth01-build17-spec01",
+  "installerDecision": "APPROVE_FOR_ROOT_GUARDED_DISPATCH_AFTER_QUALITY",
+  "jsonDecision": "REJECT_PENDING_VERSIONED_GENERIC_UUID_DATABASE_GUARD",
+  "reviewScope": "Exact private candidates only. No adoption, SDK, ADB, build, Git or Root source edits.",
+  "inputs": [
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\install-controller17-04.py",
+      "sha256": "f56ff25d718c943694eb6eed024d63a31ba022b723054d0ee0462fc63effa45f"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\json-controller17-04.py",
+      "sha256": "79eb838660ea99203e6d7668e94aec12c622944425dcfaf6fa693a144072b177"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\install-profile17-04.json",
+      "sha256": "13998e1c1f9160839dfca30418e39e4a9f53cc5fa2ec4b05bcfa70948bc47e87"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\profile17-04.json",
+      "sha256": "13998e1c1f9160839dfca30418e39e4a9f53cc5fa2ec4b05bcfa70948bc47e87"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\final-readback06.json",
+      "sha256": "3fc2e4bae3655e28839e49c9d168aad5eac14896a4c4fca77fa71e531dda5850"
+    },
+    {
+      "path": "D:\\_Personal_Apps\\SaldoVault\\artifacts\\wealth01-build17-qualification01\\selfcheck17-05-e3c024f7-52f1-447e-aa09-a3ce72aebdef.json",
+      "sha256": "1c22e2d85f976fbcd064834168f87e0b478f28f27a57ff83901b53f2415bf2e2"
+    }
+  ],
+  "actualMetadataValidation": {
+    "installer": true,
+    "json": true,
+    "sourceCount": 326,
+    "pairedBindings": 328
+  },
+  "freshIndependentMainControls": [
+    {
+      "kind": "installer",
+      "case": "pass",
+      "initial": "old",
+      "newline": "LF",
+      "operation": null,
+      "state": null,
+      "errorType": "OSError",
+      "caught": "None",
+      "primaryNotes": [],
+      "exclusiveOutputs": 115,
+      "nativeInvocations": 3,
+      "productionInstalls": 1,
+      "testInstalls": 0,
+      "sdkClients": 718,
+      "hostEvidencePrefix": "wealth01-install17",
+      "realSDK": false
+    },
+    {
+      "kind": "installer",
+      "case": "pass",
+      "initial": "new",
+      "newline": "CRLF",
+      "operation": null,
+      "state": null,
+      "errorType": "OSError",
+      "caught": "None",
+      "primaryNotes": [],
+      "exclusiveOutputs": 104,
+      "nativeInvocations": 3,
+      "productionInstalls": 0,
+      "testInstalls": 0,
+      "sdkClients": 643,
+      "hostEvidencePrefix": "wealth01-install17",
+      "realSDK": false
+    },
+    {
+      "kind": "installer",
+      "case": "uuid-db",
+      "initial": "old",
+      "newline": "LF",
+      "operation": null,
+      "state": null,
+      "errorType": "OSError",
+      "caught": "AssertionError('UUID test DB remains')",
+      "primaryNotes": [
+        "Final read-only verification failed: AssertionError()"
+      ],
+      "exclusiveOutputs": 43,
+      "nativeInvocations": 1,
+      "productionInstalls": 0,
+      "testInstalls": 0,
+      "sdkClients": 266,
+      "hostEvidencePrefix": "wealth01-install17",
+      "realSDK": false
+    },
+    {
+      "kind": "installer",
+      "case": "wait",
+      "initial": "old",
+      "newline": "LF",
+      "operation": "read",
+      "state": "pending",
+      "errorType": "KeyboardInterrupt",
+      "caught": "KeyboardInterrupt('exact owned first wait exception')",
+      "primaryNotes": [
+        "Final read-only verification failed: AssertionError('Owned host client pending or completion unknown; leave client/native intact')"
+      ],
+      "exclusiveOutputs": 3,
+      "nativeInvocations": 0,
+      "productionInstalls": 0,
+      "testInstalls": 0,
+      "sdkClients": 1,
+      "hostEvidencePrefix": "wealth01-install17",
+      "realSDK": false
+    },
+    {
+      "kind": "installer",
+      "case": "wait",
+      "initial": "old",
+      "newline": "LF",
+      "operation": "install",
+      "state": "completed",
+      "errorType": "OSError",
+      "caught": "OSError('exact owned first wait exception')",
+      "primaryNotes": [
+        "Natural completion grace failed: OSError('secondary grace wait failure')",
+        "Final read-only verification failed: AssertionError('Actual installed APK pair differs from owned transition')"
+      ],
+      "exclusiveOutputs": 54,
+      "nativeInvocations": 1,
+      "productionInstalls": 1,
+      "testInstalls": 0,
+      "sdkClients": 327,
+      "hostEvidencePrefix": "wealth01-install17",
+      "realSDK": false
+    }
+  ],
+  "workerMainControlsInspected": 61,
+  "finding": {
+    "id": "SPEC17-01",
+    "severity": "P1",
+    "producer": "json-controller17-04.py",
+    "function": "databases",
+    "requirement": "Refuse every generic UUID-bearing database filename as well as named budget/json/strict/wealth test prefixes.",
+    "observed": "Fenced real JSON main accepts databases/test-01234567-1234-1234-1234-0123456789ab.db and emits its success packet; the harness then fails its expected-refusal assertion.",
+    "workerCoverageGap": "uuid-db negative is invoked only for installer.",
+    "requiredCorrection": "Publish a new immutable JSON candidate with the existing installer UUID refusal, and qualify its actual-main UUID negative. Keep published -04 bytes unchanged."
+  },
+  "verifiedInstallerContract": [
+    "Only production15->17 is installed; test16 and test17 exact bytes match and both installed package hashes are guarded.",
+    "326 exact local inputs, BUILD17 app73 fresh successful JVM cases and BUILD15 core224 reused with 60 unchanged pinned inputs.",
+    "Exact historical 1960-byte OS environment comparison occurs at every admission before any fresh baseline assignment.",
+    "Exact private ADB5071/127.0.0.1:18711, AVD SaldoVault_CompactEntry_API36/API36/x86_64/ranchu, debug appId/run-as UID10236.",
+    "Every read/native/install client is registered before first wait; pending/unknown custody fences later SDK including cleanup and preserves primary BaseException.",
+    "Full 7165 raw and parsed wallet, positive main DB witness and unchanged exact DB file set, UUID/prefix refusal, final source/installed/OS/client refresh after last wallet.",
+    "Real exclusive writers and reserved names complete under full-UUID host namespaces in TempDir with Path and string __file__ fencing before fixture population.",
+    "No uninstall/reset/financial replay/font/OS write/automatic rollback; existing same-value AccessPlan preference commit and wallet exports are disclosed."
+  ],
+  "nativeExecuted": false,
+  "SDKCalls": 0,
+  "RootSourceEdits": 0,
+  "scopeLimits": [
+    "Installer approval is independent of rejected JSON candidate and requires separate quality acceptance before Root dispatch.",
+    "Synthetic GREEN12 fixture and offline controls do not prove Android org.json behavior.",
+    "Fresh native BUILD17 JSON12 GREEN, persistent restore/callers/UI whole-feature, physical hardware and release remain unqualified."
+  ]
+}

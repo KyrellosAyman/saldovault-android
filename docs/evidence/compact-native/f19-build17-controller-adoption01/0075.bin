@@ -1,0 +1,10 @@
+"""Read back JSON05 and retained installer04/profile04 without replaying unchanged matrices."""
+import sys
+sys.dont_write_bytecode=True
+from pathlib import Path
+HOME=Path(__file__).parent
+text=(HOME/'final-readback06.py').read_text().replace('json-controller17-04.py','json-controller17-05.py').replace('final-readback06.json','final-readback07.json')
+old="{'profile17','profile17_data','checked','strict_green'}"
+assert text.count(old)==1
+text=text.replace(old,"{'profile17','profile17_data','checked','strict_green','databases'}")
+with (HOME/'final-readback07.py').open('xb') as stream:stream.write(text.encode())

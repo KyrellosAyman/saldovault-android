@@ -1,0 +1,70 @@
+"""Private follow-up: preserve actual17 manifest and add existing stale-DB prefix guard."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+from pathlib import Path
+import ast
+import hashlib
+import json
+
+HOME = Path(__file__).parent
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native'
+
+
+def digest(raw): return hashlib.sha256(raw).hexdigest()
+
+
+def put(relative, raw):
+    path = HOME / relative
+    assert path.resolve().is_relative_to(HOME.resolve())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('xb') as stream: stream.write(raw)
+    assert path.read_bytes() == raw
+    return dict(path=str(path), bytes=len(raw), sha256=digest(raw))
+
+
+source_name = 'f19-wealth01-json-source-pins17.json'
+raw = (EV / source_name).read_bytes()
+assert digest(raw) == '37ead32e0d0e6c140c934a6caca61f288f5c5a728084ee1d56a4e80f421ea98c'
+before = json.loads((EV / 'f19-wealth01-json-source-pins16.json').read_bytes())
+source = json.loads(raw)
+old = {row['path']: row['sha256'] for row in before['files']}
+current = {row['path']: row['sha256'] for row in source['files']}
+vault = 'app/src/main/java/com/saldovault/app/data/VaultDatabase.kt'
+assert len(old) == len(current) == len(source['files']) == 326
+assert old[vault] == '62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c'
+assert current == {**old, vault: 'f1018e03236ea4b300cedea1dc9938ab33321b9522294e8677b83cc00b3abb77'}
+for row in source['files']:
+    contents = (ROOT / row['path']).read_bytes()
+    assert len(contents) == row['bytes'] and digest(contents) == row['sha256'], row['path']
+manifest = put('preimages/actual-build17-source-manifest.json', raw)
+manifest['source'] = str(EV / source_name)
+adoption = (EV / 'f19-wealth01-integer-fix-adoption01/adoption.json').read_bytes()
+assert digest(adoption) == '30067135c72c3fb4b607a3952b8b3eb68d105309b29993689642eca6c6ded70d'
+put('preimages/actual-build17-adoption.json', adoption)
+
+text = (HOME / 'install-controller17-draft01.py').read_text()
+old_clause = "    c.store(name + '.json', sorted(files));return sorted(files)"
+new_guard = "    assert not any(Path(path).name.startswith(('budget-', 'json-', 'strict-', 'wealth-')) for path in files), 'Unexpected test DB prefix'\n"
+assert text.count(old_clause) == 1
+text = text.replace(old_clause, new_guard + old_clause)
+put('install-controller17-draft02.py', text.encode())
+tree = ast.parse(text)
+database = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'databases')
+guard = next(n for n in database.body if isinstance(n, ast.Assert) and isinstance(n.msg, ast.Constant) and n.msg.value == 'Unexpected test DB prefix')
+code = compile(ast.fix_missing_locations(ast.Module(body=[guard], type_ignores=[])), '<actual installer17 prefix guard>', 'exec')
+exec(code, {'Path': Path, 'files': ['databases/saldovault.db', 'databases/saldovault.db-wal', 'databases/saldovault.db-shm']})
+refusals = []
+for prefix in ('budget-', 'json-', 'strict-', 'wealth-'):
+    try: exec(code, {'Path': Path, 'files': ['databases/saldovault.db', 'databases/' + prefix + 'stale.db']})
+    except AssertionError: refusals.append(prefix)
+    else: raise AssertionError('Stale prefix admitted')
+assert len(refusals) == 4
+put('source-delta-prefix-check02.json', (json.dumps(dict(status='pass', sourceManifest=manifest,
+    exactCurrentSourceFiles=326, exactOneFileDelta=[vault], sourceInputsReadOnly=True,
+    prefixGuardPositive=True, prefixGuardRefusals=refusals,
+    actualMainPrefixNegativePending=True, realSDKCalls=0, buildReceiptPending=True,
+    profileSealed=False), indent=2)+'\n').encode())
+print(json.dumps(dict(status='pass', exactSourceFiles=326, oneFileDelta=[vault], prefixRefusals=4, profileSealed=False)))

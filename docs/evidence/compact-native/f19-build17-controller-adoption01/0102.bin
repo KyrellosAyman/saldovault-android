@@ -1,0 +1,70 @@
+"""Independent exact single-guard correction review, following immutable SPEC01."""
+import sys
+if sys.flags.optimize: raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+from pathlib import Path
+import ast
+import hashlib
+import importlib.util
+import json
+import subprocess
+from unittest.mock import patch
+HOME = Path(__file__).parent
+Q = HOME.parent / 'wealth01-build17-qualification01'
+def digest(raw): return hashlib.sha256(raw).hexdigest()
+def load(path):
+    spec = importlib.util.spec_from_file_location('spec02_' + path.stem.replace('-', '_'), path)
+    module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module); return module
+old = Q / 'json-controller17-04.py'
+new = Q / 'json-controller17-05.py'
+assert digest(old.read_bytes()) == '79eb838660ea99203e6d7668e94aec12c622944425dcfaf6fa693a144072b177'
+assert digest(new.read_bytes()) == '61b305e10cd05827cf881e5d8f5d992f85b61bb6c63fb642d64794fd21ec8ad2'
+old_tree, new_tree = ast.parse(old.read_bytes()), ast.parse(new.read_bytes())
+before = next(node for node in old_tree.body if isinstance(node, ast.FunctionDef) and node.name == 'databases')
+after = next(node for node in new_tree.body if isinstance(node, ast.FunctionDef) and node.name == 'databases')
+added = [node for node in after.body if ast.dump(node, include_attributes=False) not in {ast.dump(prior, include_attributes=False) for prior in before.body}]
+assert len(added) == 1 and isinstance(added[0], ast.Assert)
+installer = ast.parse((Q / 'install-controller17-04.py').read_bytes())
+installer_db = next(node for node in installer.body if isinstance(node, ast.FunctionDef) and node.name == 'databases')
+assert ast.dump(added[0], include_attributes=False) in {ast.dump(node, include_attributes=False) for node in installer_db.body}
+after.body.remove(added[0])
+assert ast.dump(old_tree, include_attributes=False) == ast.dump(new_tree, include_attributes=False)
+def deny(*args, **kwargs): raise AssertionError('Real external process forbidden')
+with patch.object(subprocess, 'Popen', side_effect=deny):
+    module = load(new)
+    assert len(module.profile17()['files']) == 328
+    checker = load(Q / 'selfcheck17-06.py')
+    checker.scenario('json', 'uuid-db')
+    checker.scenario('json', newline='CRLF')
+    raw = (Q / 'fixtures/adapted-synthetic-green12.log').read_bytes()
+    assert module.strict_green(raw)['completed'] == 12
+    rejected = 0
+    for wire in (raw + b'\nCaused by: java.lang.RuntimeException\n', raw + b'\nSuppressed: java.lang.AssertionError\n', raw + b'\nINSTRUMENTATION_CODE: -1\n', raw.replace(b'current=1\n', b'current=2\n', 1), (Q / 'fixtures/native-red12.log').read_bytes()):
+        try: module.strict_green(wire)
+        except AssertionError: rejected += 1
+        else: raise AssertionError('Malformed/RED native protocol accepted')
+    assert rejected == 5 and not checker.FORBIDDEN
+worker_path = Q / 'selfcheck17-06-b51422c7-8305-48cd-aa17-229826f3593f.json'
+worker = json.loads(worker_path.read_bytes())
+assert worker['status'] == 'pass' and len(worker['checks']) == 4
+assert worker['realSDKCalls'] == worker['rootWrites'] == 0 and worker['realNativeExecuted'] is False
+assert [(row['case'], row['newline']) for row in worker['checks']] == [('pass','LF'),('pass','CRLF'),('uuid-db','LF'),('wealth-db','LF')]
+assert digest(new.read_bytes()) == '61b305e10cd05827cf881e5d8f5d992f85b61bb6c63fb642d64794fd21ec8ad2'
+assert digest((Q / 'profile17-04.json').read_bytes()) == '13998e1c1f9160839dfca30418e39e4a9f53cc5fa2ec4b05bcfa70948bc47e87'
+report = {
+    'version': 'wealth01-build17-spec02', 'decision': 'APPROVE_EXACT_INSTALLER04_JSON05_COHORT_FOR_ROOT_GUARDED_DISPATCH_AFTER_QUALITY',
+    'predecessor': {'path': str(HOME/'spec01.json'), 'sha256': digest((HOME/'spec01.json').read_bytes()), 'preserved': True},
+    'installer': {'path': str(Q/'install-controller17-04.py'), 'sha256': digest((Q/'install-controller17-04.py').read_bytes()), 'decision': 'SPEC01_APPROVAL_UNCHANGED'},
+    'json': {'path': str(new), 'sha256': digest(new.read_bytes()), 'profile': str(Q/'profile17-04.json'), 'profileSha256': digest((Q/'profile17-04.json').read_bytes())},
+    'resolvedFinding': 'SPEC17-01', 'correction': 'Only exact existing installer UUID-bearing database-name assertion was added. Whole module AST equals rejected04 after removing that assertion.',
+    'freshIndependentControls': checker.RESULTS, 'strictGreenControls': {'synthetic12Accepted': True, 'malformedAndREDRefused': rejected},
+    'actualMetadataValidation': True, 'sourceCount': 326, 'pairedBindings': 328,
+    'workerFocusedReceipt': {'path': str(worker_path), 'sha256': digest(worker_path.read_bytes()), 'scenarios': 4},
+    'carriedEvidence': 'SPEC01 actual profile and installer controls; unchanged04 full61 controls and21 parser controls remain pinned in predecessor. No claim that all61 reran for05.',
+    'nativeExecuted': False, 'SDKCalls': 0, 'RootSourceEdits': 0,
+    'dispatchNamespaces': {'installer': 'wealth01-install17-<fresh-full-uuid>', 'json': 'wealth01-json17-<fresh-full-uuid>'},
+    'scopeLimits': ['Separate quality acceptance is required before Root guarded dispatch.', 'Synthetic GREEN12 is parser/orchestration evidence only. Fresh native Android JSON12 GREEN and wallet/DB/OS custody must still pass.', 'Persistent restore/callers/UI whole-feature, hardware and release remain pending.']
+}
+destination = HOME / 'spec02.json'
+with destination.open('xb') as stream: stream.write((json.dumps(report, indent=2)+'\n').encode())
+print(json.dumps({'path': str(destination), 'sha256': digest(destination.read_bytes()), 'decision': report['decision']}))

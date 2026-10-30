@@ -1,0 +1,41 @@
+"""Reviewer-owned, offline-only identity and actual-main control verification."""
+import sys
+sys.dont_write_bytecode = True
+from pathlib import Path
+from unittest.mock import patch
+import hashlib
+import importlib.util
+import json
+import os
+import runpy
+import subprocess
+
+HOME = Path(__file__).parent
+CANDIDATE = HOME.parent / 'wealth01-install16-controller01'
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+def deny(*args, **kwargs): raise AssertionError('Reviewer forbids real external I/O')
+
+seal = json.loads((CANDIDATE / 'candidate-seal01.json').read_bytes())
+assert sha(CANDIDATE / 'candidate-seal01.json') == '83b50a52155b6121b536a3a0ca2691d4818fd75bed02a20f6058eef08bc414cb'
+for row in seal['files']:
+    path = Path(row['path'])
+    assert path.stat().st_size == row['bytes'] and sha(path) == row['sha256']
+for row in seal['dependencyClosure']:
+    for path in (Path(row['source']), CANDIDATE / 'preimages' / row['archive']):
+        assert path.stat().st_size == row['bytes'] and sha(path) == row['sha256']
+with patch.object(subprocess, 'Popen', deny), patch.object(subprocess, 'run', deny), patch.object(subprocess, 'check_output', deny), patch.object(os, 'system', deny):
+    spec = importlib.util.spec_from_file_location('spec_install16', CANDIDATE / 'controller.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    p = module.profile16()
+    assert p['pairs']['old'][0]['sha256'] == '6617977b92d45309decc8c0aa2839bcb9091f1f15964a53f9fe2d5d42e7e98ee'
+    assert p['pairs']['old'][1]['sha256'] == '90d2d8498319a9dfc01f4bd45f9ed66533c28484d0af396948c9848faea3cf6b'
+    assert p['pairs']['new'][0]['sha256'] == 'cf7fa8aa074a2a6c71640641dff1942644e3a5c52ac983615955085577a2386c'
+    assert p['pairs']['new'][1]['sha256'] == 'aaa47f041a1d703655e7653d44d0c84482e790b85fbd83738ca34013f98a1aaf'
+    for name in ('controller.py', 'selfcheck.py', 'install-profile16.json'):
+        target = HOME / name
+        with target.open('xb') as output: output.write((CANDIDATE / name).read_bytes())
+    runpy.run_path(str(HOME / 'selfcheck.py'), run_name='__review_selfcheck__')
+for row in seal['files']:
+    assert sha(Path(row['path'])) == row['sha256']
+print(json.dumps({'reviewerVerification': 'passed', 'exactSeal': True, 'sourceFiles': 326, 'oldSources': 303, 'oldPairedBindings': 305, 'externalSDKExecuted': False}))

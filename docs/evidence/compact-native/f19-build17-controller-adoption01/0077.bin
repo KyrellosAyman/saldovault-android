@@ -1,0 +1,150 @@
+"""Preserve and prepare private BUILD17 candidates; never use SDK, Git or build tools."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+
+from pathlib import Path
+import ast
+import hashlib
+import json
+import re
+
+HOME = Path(__file__).parent
+ART = HOME.parent
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+EV = ROOT / 'docs/evidence/compact-native'
+
+
+def sha(raw): return hashlib.sha256(raw).hexdigest()
+
+
+def put(name, raw):
+    path = HOME / name
+    assert path.resolve().is_relative_to(HOME.resolve())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('xb') as stream: stream.write(raw)
+    assert path.read_bytes() == raw
+    return dict(path=str(path), bytes=len(raw), sha256=sha(raw))
+
+
+def function(text, name, replacement):
+    tree = ast.parse(text)
+    node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name)
+    lines = text.splitlines(keepends=True)
+    return ''.join(lines[:node.lineno-1]) + replacement.rstrip() + '\n' + ''.join(lines[node.end_lineno:])
+
+
+PINNED = {
+    'wealth01-install16-controller01/controller.py': '4fd3836468a7fca930f8276c957270378bb1c0412fddb0f0a33dcb6aef0b324d',
+    'wealth01-install16-controller01/selfcheck.py': '1b3897d4895e14855ae483481f44646277a08a43d62786d0759db5d8ace3c1c6',
+    'wealth01-install16-controller01/install-profile16.json': '156523645e04a06a636069a85715ddf58c75a54bf614532cd819581500a47153',
+    'wealth01-json-controller01/controller03.py': 'd55595f2e6e5a9132ef9e63ab50ff474cd84cf30b27770c398679de3b0b5d0dd',
+    'wealth01-json-controller01/profile16-02.json': '2096a71c1f17752029badb400b0756bc168b2205bae78d4e271ecbc18a6907eb',
+    'wealth01-json-controller01/selfcheck04.py': '90fe3b597a892979efa6d8fc1f54311f6583fd299047227385523b9a48f2d22a',
+    'compact-f19-client-library05.py': 'aecdc043692126272c9736702eaa8d51ea4aeb76dec712a8c726536a866b39c7',
+    'wealth01-native16-spec01/installer-spec01.json': 'd5c70e96ade1933b3264e6a53f7d415e42fbe67c3933f726ab7d964b37a7d16b',
+    'wealth01-install16-quality01/installer-quality01.json': 'dfdc1081eaf074a6e3a72ad6a317255ceacc5f368fc2358192ce1116bfb222d9',
+    'wealth01-native16-spec01/json-spec03.json': '1ffb650c34c8d394800ab68c8396ed488d92d67307fb8aa976753595ec813474',
+    'wealth01-json16-quality01/quality01.json': 'e52e11e02cc247909db95c7f129625dbb589b86038391187c6b733490712e502',
+    'wealth01-json16-runtime01/runtime-review01.json': '36bf90e740f67367188cea89b85febf768e51c0c7a05fd60b95f22204bab75e6',
+    'wealth01-json-integer-fix01/VaultDatabase.kt': 'f1018e03236ea4b300cedea1dc9938ab33321b9522294e8677b83cc00b3abb77',
+}
+
+preimages = []
+for relative, expected in PINNED.items():
+    source = ART / relative
+    raw = source.read_bytes()
+    assert sha(raw) == expected, relative
+    row = put('preimages/' + relative, raw)
+    row['source'] = str(source)
+    preimages.append(row)
+
+library = ast.parse((ART / 'compact-f19-client-library05.py').read_bytes())
+frozen = ast.literal_eval(next(n.value for n in library.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'FROZEN' for t in n.targets)))
+for relative, expected in frozen.items():
+    raw = (ART / relative).read_bytes()
+    assert sha(raw) == expected
+    row = put('preimages/' + relative, raw);row['source'] = str(ART / relative);preimages.append(row)
+
+old_profile = json.loads((ART / 'wealth01-install16-controller01/install-profile16.json').read_bytes())
+for group in ('preimages', 'walletProducers'):
+    for row in old_profile[group]:
+        name = 'preimages/installer16-archive/' + row['archive']
+        source = ART / 'wealth01-install16-controller01/preimages' / row['archive']
+        raw = source.read_bytes();assert len(raw) == row['bytes'] and sha(raw) == row['sha256']
+        item = put(name, raw);item['source'] = str(source);preimages.append(item)
+
+red_path = EV / 'wealth01-json03-9162d8a1-1bec-46d7-8355-d01495aa0a7b/j9162d8a11bec46d78355-j.log'
+red = red_path.read_bytes();assert sha(red) == '5426bbc5407204cfbfc054bda5ce9e3738c1d9e4fdce5abc438aa8b1011c2585'
+put('fixtures/native-red12.log', red)
+text = red.decode().replace('\r\n', '\n')
+starts = re.findall(r'INSTRUMENTATION_STATUS: test=(\w+)\nINSTRUMENTATION_STATUS_CODE: 1\n', text)
+assert len(starts) == len(set(starts)) == 12
+wallet_path = red_path.with_name('j9162d8a11bec46d78355-b.log')
+wallet = wallet_path.read_bytes();assert sha(wallet) == '8ee1c945951c47ec3d3813fab344c0964c921464dc307b5deac153bdebcff49e'
+put('fixtures/native-wallet-green1.log', wallet)
+
+pending = '''def profile17():
+    """Fail closed until actual BUILD17 receipts and exact profile receive SPEC then QUALITY."""
+    raise RuntimeError('NEEDS_CONTEXT: actual BUILD17 source/build/validation/preserved APK receipts and sealed profile absent')
+'''
+
+install = (ART / 'wealth01-install16-controller01/controller.py').read_bytes().decode()
+install = function(install, 'profile16', pending)
+install = install.replace('Private exact BUILD12 -> production15/test16 APK transition', 'Private exact production15/test16 -> BUILD17 APK transition')
+install = install.replace("ART = HOME.parent", "ART = Path('D:/_Personal_Apps/SaldoVault/artifacts')")
+install = install.replace('install-profile16.json', 'install-profile17.json').replace('profile16()', 'profile17()')
+install = install.replace("PROFILE_SHA = '156523645e04a06a636069a85715ddf58c75a54bf614532cd819581500a47153'", 'PROFILE_SHA = None  # Pending actual BUILD17 profile; never an admission bypass.')
+install = install.replace('f19-wealth01-json-source-pins16.json', 'f19-wealth01-json-source-pins17.json')
+install = install.replace('wealth01-install16-', 'wealth01-install17-').replace('Exact production15/test16 installed pair only', 'Exact BUILD17 installed pair only')
+put('install-controller17-draft01.py', install.encode())
+
+controller = (ART / 'wealth01-json-controller01/controller03.py').read_bytes().decode()
+controller = function(controller, 'profile16', pending)
+controller = controller.replace('Private BUILD16 JSON12 controller', 'Private BUILD17 JSON12 GREEN controller')
+controller = controller.replace('profile16-02.json', 'profile17.json').replace('profile16()', 'profile17()')
+controller = controller.replace("PROFILE_SHA = '2096a71c1f17752029badb400b0756bc168b2205bae78d4e271ecbc18a6907eb'", 'PROFILE_SHA = None  # Pending actual BUILD17 profile; never an admission bypass.')
+controller = controller.replace('wealth01-json03-', 'wealth01-json17-')
+green = '''def strict_green(raw):
+    text = raw.decode('utf-8').replace('\\r\\n', '\\n')
+    methods = FAILURES | PASSES
+    expected = []
+    for index, method in enumerate(JSON12_ORDER):
+        assert method in methods
+        fields = ('INSTRUMENTATION_STATUS: class=' + TEST_CLASS + '\\n'
+            'INSTRUMENTATION_STATUS: current=' + str(index + 1) + '\\n'
+            'INSTRUMENTATION_STATUS: id=AndroidJUnitRunner\\n'
+            'INSTRUMENTATION_STATUS: numtests=12\\nINSTRUMENTATION_STATUS: stream=')
+        start_stream = '\\n' + TEST_CLASS + ':\\n' if index == 0 else '\\n'
+        tail = 'INSTRUMENTATION_STATUS: test=' + method + '\\nINSTRUMENTATION_STATUS_CODE: '
+        expected.append(fields + start_stream + tail + '1\\n' + fields + '.\\n' + tail + '0\\n')
+    assert len(JSON12_ORDER) == len(set(JSON12_ORDER)) == len(methods) == 12
+    prefix = ''.join(expected) + 'INSTRUMENTATION_RESULT: stream=\\n\\nTime: '
+    pattern = re.escape(prefix) + r'\\d+(?:\\.\\d+)?' + re.escape('\\n\\nOK (12 tests)\\n\\n\\nINSTRUMENTATION_CODE: -1\\n')
+    assert re.fullmatch(pattern, text), 'Incomplete, failed or extra JSON12 GREEN protocol'
+    return {'completed': 12, 'failed': [], 'passed': sorted(methods), 'allPassed': True, 'releaseAuthorized': False}
+'''
+controller = function(controller, 'strict_red', green)
+controller = controller.replace('strict_red(raw)', 'strict_green(raw)')
+controller = controller.replace('RUN_UUID = None', 'JSON12_ORDER = ' + repr(tuple(starts)) + '\nRUN_UUID = None')
+put('json-controller17-draft01.py', controller.encode())
+
+proposal = dict(status='NEEDS_CONTEXT', profileSealed=False, nativeReady=False,
+    requiredRootInputs=['actual BUILD17 source manifest, build receipt and complete successful log',
+        'actual BUILD17 validation receipt, lint severities and successful host test evidence',
+        'actual BUILD17 preservation receipt and x86_64/arm64/test APK paths, hashes and sizes',
+        'actual BUILD16-pair preservation and installation/readback binding for old transition pair'],
+    sourceContract=dict(count=326, exactlyChanged='app/src/main/java/com/saldovault/app/data/VaultDatabase.kt',
+        approvedPostimage='f1018e03236ea4b300cedea1dc9938ab33321b9522294e8677b83cc00b3abb77',
+        originalPreimage='62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c',
+        unchangedTest='c8b5f2c647b79496e3712f74d1ac5b826eab6026dbf6288becf42b22752a3af9'),
+    oldPair=old_profile['pairs']['new'], newPair=None, json12Order=starts,
+    runtimeFunctionsUnchanged='all operational custody/admission/writer/cleanup functions except version labels and profile17 dependency; JSON parser replaced with strict all-GREEN12',
+    pendingQualification=['complete explicit actual BUILD17 source/APK contract in both controllers',
+        'real-main positives and new profile/source/APK failure branches with only external Popen virtual',
+        'independent SPEC then QUALITY bound to final controller/profile/checker versions'],
+    realSDKCalls=0, buildOrGitCommands=0)
+put('pending-build17-inputs01.json', (json.dumps(proposal, indent=2)+'\n').encode())
+put('preimage-manifest01.json', (json.dumps(preimages, indent=2)+'\n').encode())
+print(json.dumps(dict(status='prepared-unsealed', snapshots=len(preimages), nativeReady=False)))

@@ -1,0 +1,321 @@
+"""Fenced actual-main installer controls. Only external subprocess I/O is virtual."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('QA assertions require normal Python')
+sys.dont_write_bytecode = True
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from collections import Counter
+import hashlib
+import importlib.util
+import json
+import os
+import subprocess
+import types
+import uuid
+
+HOME = Path(__file__).parent
+REAL_ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+REAL_ART = HOME.parent
+REPORT = []
+FORBIDDEN = []
+
+def deny(*args, **kwargs):
+    FORBIDDEN.append(repr(args));raise AssertionError('Real external I/O forbidden')
+
+def load():
+    spec = importlib.util.spec_from_file_location('install16_' + uuid.uuid4().hex, HOME / 'controller.py')
+    module = importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+
+def put(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes((json.dumps(value, indent=2) + '\n').encode())
+
+def fixture(m, temp):
+    c = m.c;root = temp / 'root';art = temp / 'art';home = art / 'controller'
+    ev = root / 'docs/evidence/compact-native';ev.mkdir(parents=True)
+    p = json.loads(m.PROFILE.read_bytes())
+    for row in p['metadata']:
+        target = root / row['path'];target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((REAL_ROOT / row['path']).read_bytes())
+    for row in p['preimages']:
+        raw = Path(row['source']).read_bytes();dest = art / Path(row['source']).name
+        dest.parent.mkdir(parents=True, exist_ok=True);dest.write_bytes(raw)
+        archive = home / 'preimages' / row['archive'];archive.parent.mkdir(parents=True, exist_ok=True);archive.write_bytes(raw)
+        row['source'] = str(dest)
+    for row in p['walletProducers']:
+        raw = (REAL_ROOT / row['path']).read_bytes()
+        dest = home / 'preimages' / row['archive'];dest.parent.mkdir(parents=True, exist_ok=True);dest.write_bytes(raw)
+    def get(name): return json.loads((ev / name).read_bytes())
+    source, old15, old12 = get(m.SOURCE_NAME), get('f19-main09-source-pins15.json'), get('f17-integration-source-pins12.json')
+    producer_paths = {m.WALLET_SOURCE, m.RUNNER_SOURCE}
+    for row in source['files']:
+        relative = row['path']
+        raw = (REAL_ROOT / relative).read_bytes() if relative in producer_paths else ('fixture:' + relative).encode()
+        dest = root / relative;dest.parent.mkdir(parents=True, exist_ok=True);dest.write_bytes(raw)
+        row.update(bytes=len(raw), sha256=c.digest(raw))
+    current = {row['path']: row for row in source['files']}
+    old15['files'] = [current[row['path']] for row in old15['files']]
+    old12['files'] = [current[row['path']] for row in old12['files']]
+    put(ev / m.SOURCE_NAME, source);put(ev / 'f19-main09-source-pins15.json', old15);put(ev / 'f17-integration-source-pins12.json', old12)
+    for kind in ('old', 'new'):
+        for index, row in enumerate(p['pairs'][kind]):
+            raw = (kind + '-apk-' + str(index)).encode();path = art / (kind + str(index) + '.apk');path.write_bytes(raw)
+            row.update(path=str(path), bytes=len(raw), sha256=c.digest(raw))
+            if kind == 'new':
+                dest = root / (c.APP_APK if index == 0 else c.TEST_APK);dest.parent.mkdir(parents=True, exist_ok=True);dest.write_bytes(raw)
+    build, prod_build = get('f19-wealth01-json-build16.json'), get('f19-main09-build15.json')
+    validation, prod = get('f19-wealth01-json-build-validation16.json'), get('f19-main09-build-validation15.json')
+    build['sourcePinsSha256'] = validation['sourceManifestSha256'] = c.digest((ev / m.SOURCE_NAME).read_bytes())
+    prod_build['sourcePinsSha256'] = prod['sourcePinsSha256'] = c.digest((ev / 'f19-main09-source-pins15.json').read_bytes())
+    validation['testApk'] = p['pairs']['new'][1]
+    for row in prod['apks']:
+        if row['source'] == c.APP_APK: row.update(preserved=p['pairs']['new'][0]['path'], bytes=p['pairs']['new'][0]['bytes'], sha256=p['pairs']['new'][0]['sha256'])
+    for name, value in [('f19-wealth01-json-build16.json', build), ('f19-main09-build15.json', prod_build),
+                        ('f19-wealth01-json-build-validation16.json', validation), ('f19-main09-build-validation15.json', prod)]: put(ev / name, value)
+    old_build, old_pins = get('f17-integration-build12.json'), get('f17-integration-pins12.json')
+    old_build['sourcePinsSha256'] = old_pins['sourcePinsSha256'] = c.digest((ev / 'f17-integration-source-pins12.json').read_bytes())
+    for index, row in enumerate(old_build['files']): row.update(bytes=p['pairs']['old'][index]['bytes'], sha256=p['pairs']['old'][index]['sha256'])
+    old_pins['files'] = [*old12['files'], *old_build['files']]
+    put(ev / 'f17-integration-build12.json', old_build);put(ev / 'f17-integration-pins12.json', old_pins)
+    historical = get('f17-integration-install12.json')
+    historical['pinsSha256'] = c.digest((ev / 'f17-integration-pins12.json').read_bytes())
+    historical['buildReceiptSha256'] = c.digest((ev / 'f17-integration-build12.json').read_bytes())
+    put(ev / 'f17-integration-install12.json', historical)
+    preserved = get('f19-main08-build12-apk-preservation01.json')
+    for index, row in enumerate(preserved['files']): row.update(preserved=p['pairs']['old'][index]['path'], bytes=p['pairs']['old'][index]['bytes'], sha256=p['pairs']['old'][index]['sha256'])
+    put(ev / 'f19-main08-build12-apk-preservation01.json', preserved)
+    for row in p['metadata']:
+        raw = (root / row['path']).read_bytes();row.update(bytes=len(raw), sha256=c.digest(raw))
+    dest = root / p['reference']['path'];dest.parent.mkdir(parents=True, exist_ok=True);dest.write_bytes((REAL_ROOT / p['reference']['path']).read_bytes())
+    for module in (m, c, *c.MODULES):
+        for key, value in list(vars(module).items()):
+            if isinstance(value, Path):
+                if value.is_relative_to(REAL_ROOT): setattr(module, key, root / value.relative_to(REAL_ROOT))
+                elif value.is_relative_to(REAL_ART): setattr(module, key, art / value.relative_to(REAL_ART))
+        if hasattr(module, 'TIMED_OUT'): module.TIMED_OUT.clear()
+    m.HOME = home;m.ART = art;m.PROFILE = home / 'install-profile16.json'
+    put(m.PROFILE, p);m.PROFILE_SHA = c.digest(m.PROFILE.read_bytes())
+    # Source-file and dependency evidence reads are real, fenced local files.
+    m.__file__ = str(home / 'controller.py')
+    target = Path(m.__file__);target.parent.mkdir(parents=True, exist_ok=True);target.write_bytes((HOME / 'controller.py').read_bytes())
+    assert m.profile16() == p
+    return p
+
+
+IDLE = (b'ACTIVITY MANAGER SETTINGS (dumpsys activity settings) activity_manager_constants:\n'
+    b'ACTIVITY MANAGER RUNNING PROCESSES (dumpsys activity processes)\n'
+    b'  OOM levels:\n  Process OOM control (fixture)\n  UID states:\n'
+    b'  Raw LRU list (dumpsys activity lru):\n  Process LRU list (sorted by oom_adj,fixture)\n'
+    b'  mGlobalConfiguration: fixture\n  mForceBackgroundCheck=false\n'
+    b'ACTIVITY MANAGER USERS (dumpsys activity users)\n'
+    b'ACTIVITY MANAGER COMPONENT-ALIAS (dumpsys activity component-alias)\n  Enabled: false\n  Aliases:\n\n')
+NATIVE_LOG = (REAL_ROOT / 'docs/evidence/compact-native/f17-install12-a8d436bb-9c95-477b-a6dc-c3347cbc2319/f17i12-a-a8d436bb.log').read_bytes()
+
+
+def ownership(m):
+    rows = []
+    def emit(path, owner): rows.append((path, owner))
+    def admit(name):
+        for suffix in ('-idle.txt', '-idle.json', '-package.txt', '-uid.txt', '-admission.json'): emit(name + suffix, 'admit:' + name)
+    def wallet(label):
+        for suffix in ('-absent', '-before', '-after', '-read'): admit(label + suffix)
+        for suffix in ('.log', '.json', '-wallet.json'): emit(label + suffix, 'wallet:' + label)
+    for name in ('controller.py.txt', 'install-profile16.json', 'environment-before.json', 'environment-final.json', 'packet.json', 'output-readback.json'): emit(name, 'main:' + name)
+    for name in ('initial', 'remote', 'db-before', 'db-after', 'final-refresh'): admit(name)
+    for name in ('db-before', 'db-after'):
+        for suffix in ('.txt', '.json'): emit(name + suffix, 'database:' + name)
+    for label in m.LABELS: wallet(label)
+    for kind in ('app', 'test'):
+        admit('install-' + kind);admit('installed-' + kind);emit('install-' + kind + '.log', 'install:' + kind)
+    counts = Counter(path for path, _ in rows)
+    assert all(count == 1 for count in counts.values())
+    assert set(counts) == m.c.RESERVED
+    native = ['files/qa-f02-' + label + '-wallet.json' for label in m.LABELS]
+    assert len(set(native)) == len(native) and all(len(label) <= 24 for label in m.LABELS)
+    return rows, native
+
+
+def scenario(case='old', error_type=None, client_state=None, operation='native'):
+    m = load();c = m.c
+    with TemporaryDirectory(prefix='saldo-install16-') as tmp:
+        p = fixture(m, Path(tmp));args = types.SimpleNamespace(run_uuid=str(uuid.uuid4()));m.configure(args.run_uuid)
+        planned, native = ownership(m)
+        current = [(row['sha256'], row['bytes']) for row in p['pairs']['new' if case == 'new' else 'old']]
+        if case == 'mixed': current[0] = (p['pairs']['new'][0]['sha256'], p['pairs']['new'][0]['bytes'])
+        if case == 'wrong-apk': current[0] = ('0' * 64, current[0][1])
+        original_environment = json.loads((c.BASE_EV / m.ENV_NAME).read_bytes())
+        reference = (c.ROOT / p['reference']['path']).read_bytes()
+        calls = [];processes = [];remote = {};writes = [];installed = [];native_calls = [];fired = False
+        primary_error = error_type('injected exact initial wait failure') if error_type else None
+        actual_raw_store = c.raw_store
+        def recording_store(name, raw): writes.append(name);return actual_raw_store(name, raw)
+        def package():
+            uid = '10237' if case == 'wrong-uid' else '10236'
+            text = '  Package [com.saldovault.app] (abc):\n    appId=' + uid + '\n    flags=[ DEBUGGABLE ]\n    User 0: installed=true hidden=false\n'
+            for key, value in original_environment['permissions'].items():
+                text += '      android.permission.' + key + ': granted=false, flags=' + value['flags'] + '\n'
+            return text.encode()
+        def read(argv):
+            command = argv[len(c.q.prefix):]
+            if command[:2] == ['shell', 'getprop']:
+                return {'ro.boot.qemu.avd_name': b'SaldoVault_CompactEntry_API36\n', 'ro.hardware': b'ranchu\n', 'ro.build.version.sdk': b'36\n', 'ro.product.cpu.abi': b'x86_64\n'}[command[2]]
+            if command == ['shell', 'id']: return original_environment['uid'].encode() + b'\n'
+            if command == ['shell', 'dumpsys', 'package', m.PACKAGE]: return package()
+            if command == ['shell', 'dumpsys', 'activity']:
+                if case == 'truncated': return IDLE[:-20]
+                if case == 'active' or (case == 'active-after' and native_calls): return IDLE.replace(b'  UID states:\n', b'  UID states:\n  ActiveInstrumentation{abc}\n')
+                return IDLE
+            if command[:3] == ['shell', 'pm', 'path']:
+                return ('package:/data/app/fixture.' + ('test' if command[3].endswith('.test') else 'prod') + '/base.apk\n').encode()
+            if command[:2] == ['shell', 'sha256sum']:
+                index = 1 if 'fixture.test/' in command[2] else 0
+                return (current[index][0] + '  ' + command[2] + '\n').encode()
+            if command[:3] == ['shell', 'wc', '-c']:
+                index = 1 if 'fixture.test/' in command[3] else 0
+                return (str(current[index][1]) + ' ' + command[3] + '\n').encode()
+            if command == ['shell', 'run-as', m.PACKAGE, 'id', '-u']: return b'10236\n'
+            if command[:3] == ['shell', 'settings', 'list']:
+                namespace = command[3];data = original_environment['offline']['global'] if namespace == 'global' else original_environment[namespace]
+                result = {key: row['value'] for key, row in data.items() if row['exists']}
+                if case == 'wrong-os' and namespace == 'system': result['font_scale'] = '2.0'
+                return ''.join(key + '=' + value + '\n' for key, value in result.items()).encode()
+            if command == ['shell', 'dumpsys', 'connectivity']: return b'  Active default network: none\n'
+            if command[:2] == ['shell', 'wm']: return original_environment['wm'][command[2]].encode() + b'\n'
+            if command[:7] == ['shell', 'run-as', m.PACKAGE, 'test', '!', '-e', command[-1]]:
+                assert command[-1] not in remote and case != 'remote-collision';return b''
+            if command == ['exec-out', 'run-as', m.PACKAGE, 'find', 'databases', '-maxdepth', '1', '-type', 'f']:
+                if case == 'missing-db': return b'databases/saldovault.db-wal\n'
+                if case == 'uuid-db': return b'databases/saldovault.db\ndatabases/test-01234567-1234-1234-1234-0123456789ab.db\n'
+                return b'databases/saldovault.db\ndatabases/saldovault.db-wal\ndatabases/saldovault.db-shm\n'
+            if command[:4] == ['exec-out', 'run-as', m.PACKAGE, 'cat']:
+                raw = remote[command[4]]
+                return raw + b'\n' if case == 'raw-wallet' else raw
+            raise AssertionError('Unmocked SDK command: ' + repr(command))
+        class Process:
+            def __init__(self, argv, stdout, stderr):
+                nonlocal fired
+                assert argv[:len(c.q.prefix)] == c.q.prefix
+                assert not any(word in argv for word in ('kill', 'kill-server', 'uninstall', 'force-stop', 'clear', 'reset', 'put', 'delete'))
+                self.argv = argv;self.stdout = stdout;self.pid = 20000 + len(processes);self.returncode = None;self.waits = 0
+                self.action = 'install' if argv[len(c.q.prefix)] == 'install' else 'native' if 'instrument' in argv else 'read'
+                self.inject = primary_error is not None and not fired and self.action == operation
+                if self.inject: fired = True
+                calls.append(argv);processes.append(self)
+            def communicate(self, timeout):
+                assert self.action == 'read' and self in c.TIMED_OUT
+                if self.inject:
+                    if client_state == 'completed': self.returncode = 0
+                    raise primary_error
+                if case == 'remote-collision' and 'test' in self.argv and '-e' in self.argv:
+                    self.returncode = 1;return b'', b''
+                result = read(self.argv);self.returncode = 0;return result, b''
+            def poll(self):
+                if self.inject:
+                    if client_state == 'unknown': raise OSError('poll remains unknown')
+                    if client_state == 'pending': return None
+                return self.returncode
+            def wait(self, timeout):
+                self.waits += 1;assert self in c.TIMED_OUT, 'Register before FIRST wait'
+                if self.inject:
+                    if self.waits == 1:
+                        if client_state == 'completed':
+                            self.returncode = 0
+                            if self.action == 'install':
+                                current[0] = (p['pairs']['new'][0]['sha256'], p['pairs']['new'][0]['bytes'])
+                                installed.append(0);self.stdout.write(b'Performing Streamed Install\nSuccess\n')
+                            elif self.action == 'native':
+                                label = self.argv[self.argv.index('evaluationLabel') + 1]
+                                native_calls.append(label);remote['files/qa-f02-' + label + '-wallet.json'] = reference
+                                self.stdout.write(NATIVE_LOG)
+                        raise primary_error
+                    raise OSError('secondary grace wait failure')
+                if self.action == 'native':
+                    label = self.argv[self.argv.index('evaluationLabel') + 1]
+                    assert label not in native_calls;native_calls.append(label)
+                    remote['files/qa-f02-' + label + '-wallet.json'] = reference
+                    log = NATIVE_LOG
+                    if case == 'late-native': log += b'Caused by: java.lang.IllegalStateException\n'
+                    self.stdout.write(log)
+                elif self.action == 'install':
+                    index = len(installed);assert index < 2 and self.argv[-2] == '-r'
+                    assert self.argv[-1] == p['pairs']['new'][index]['path']
+                    current[index] = (p['pairs']['new'][index]['sha256'], p['pairs']['new'][index]['bytes']);installed.append(index)
+                    if case == 'partial-install' and index == 0:
+                        self.stdout.write(b'Failure [INSTALL_FAILED_INTERNAL_ERROR]\n');self.returncode = 1;return 1
+                    self.stdout.write(b'Performing Streamed Install\r\nSuccess\r\n')
+                else: raise AssertionError('read client must communicate')
+                self.returncode = 0;return 0
+        if case == 'wrong-source': (c.ROOT / next(row['path'] for row in p['metadata'] if row['path'].endswith(m.SOURCE_NAME))).write_bytes(b'changed manifest')
+        if case == 'namespace-collision': c.EV.mkdir()
+        failure = None
+        with patch.object(c, 'raw_store', recording_store), patch.object(subprocess, 'Popen', Process), patch.object(c.time, 'sleep', lambda _: None):
+            try: m.main(args)
+            except BaseException as error: failure = error
+        positive = case in ('old', 'new') and error_type is None
+        if positive:
+            assert failure is None, repr(failure)
+            packet = json.loads((c.EV / 'packet.json').read_bytes());assert packet['fullRawAndParsedWalletUnchanged'] is True
+            assert installed == ([0, 1] if case == 'old' else [])
+            assert native_calls == m.LABELS and set(remote) == set(native)
+            actual = {path.name for path in c.EV.iterdir()}
+            expected = set(path for path, owner in planned if case == 'old' or not owner.startswith(('install:', 'admit:install-', 'admit:installed-')))
+            assert actual == expected, (actual ^ expected)
+            assert len(writes) == len(set(writes)), 'Exclusive writers collided'
+            snapshot_calls = [i for i, argv in enumerate(calls) if argv[-2:] == ['id', '-u']]
+            last_wallet_call = max(i for i, argv in enumerate(calls) if len(argv) > 9 and argv[-1] == native[-1] and 'cat' in argv)
+            assert max(snapshot_calls) > last_wallet_call, 'Final identity refresh must follow last wallet'
+            assert all(type(proc.poll()) is int for proc in processes)
+        else:
+            assert failure is not None, case
+            if error_type:
+                assert failure is primary_error, 'Exact primary BaseException object must survive'
+                if operation != 'read': assert any('secondary grace wait failure' in note for note in primary_error.__notes__)
+                source_process = next(proc for proc in processes if proc.inject)
+                if client_state in ('pending', 'unknown'):
+                    assert processes[-1] is source_process, 'SDK dispatched after pending/unknown client'
+                    final = json.loads((c.EV / 'environment-final.json').read_bytes())
+                    assert final['ownedHostClients'] is None
+                elif case == 'active-after': assert len(native_calls) <= 1
+                if client_state == 'completed' and operation == 'install':
+                    assert installed == [0] and len(native_calls) == 1, 'Interrupted completed install must fence owned mixed pair'
+            if case in ('wrong-source', 'namespace-collision'): assert not calls
+            if case in ('mixed', 'wrong-apk', 'wrong-uid', 'wrong-os', 'active', 'truncated', 'remote-collision', 'missing-db', 'uuid-db'): assert not installed
+            if case in ('raw-wallet', 'late-native'): assert not installed
+            if case == 'partial-install': assert installed == [0] and len(native_calls) == 1
+        assert all(path.is_relative_to(Path(tmp)) for path in (c.ROOT, c.BASE_EV, c.EV, m.PROFILE, Path(m.__file__)))
+        for module in (m, c, *c.MODULES):
+            for key in ('ROOT', 'root', 'EV', 'ev'):
+                value = getattr(module, key, None)
+                if isinstance(value, Path): assert value.is_relative_to(Path(tmp)), (module.__name__, key, value)
+        REPORT.append({'case': case, 'exception': error_type.__name__ if error_type else None, 'clientState': client_state,
+            'operation': operation, 'failure': repr(failure) if failure else None, 'sdkClients': len(processes),
+            'installs': installed, 'nativeInvocations': len(native_calls), 'ownedOutputCount': len(writes), 'namespaceOwners': len(planned)})
+
+
+with patch.object(subprocess, 'Popen', deny), patch.object(subprocess, 'run', deny), patch.object(subprocess, 'check_output', deny), patch.object(os, 'system', deny):
+    m = load();assert m.c.a.activity_state(IDLE)['inactive']
+    actual_idle = (REAL_ROOT / 'docs/evidence/compact-native/f03-statistics-controller-idle-activity13.txt').read_bytes()
+    assert m.c.a.activity_state(actual_idle)['inactive']
+    assert m.clean_wallet_native(NATIVE_LOG)['all_passed']
+    for mutant in (NATIVE_LOG + b'extra text\n', NATIVE_LOG.replace(b'id=AndroidJUnitRunner', b'id=OtherRunner'),
+                   NATIVE_LOG.replace(b'current=1', b'current=2'), NATIVE_LOG.replace(b'numtests=1', b'numtests=2'),
+                   NATIVE_LOG.replace(b'INSTRUMENTATION_CODE: -1', b'INSTRUMENTATION_CODE: 0'), NATIVE_LOG[:-20]):
+        try: m.clean_wallet_native(mutant)
+        except AssertionError: pass
+        else: raise AssertionError('Malformed wallet protocol admitted')
+    for case in ('old', 'new', 'wrong-source', 'wrong-uid', 'wrong-apk', 'mixed', 'raw-wallet', 'missing-db', 'uuid-db',
+                 'wrong-os', 'namespace-collision', 'remote-collision', 'active', 'truncated', 'late-native', 'partial-install'):
+        scenario(case)
+    for operation in ('native', 'install'):
+        for error_type in (OSError, KeyboardInterrupt, SystemExit):
+            for state in ('pending', 'unknown', 'completed'): scenario('old', error_type, state, operation)
+    scenario('active-after', OSError, 'completed')
+    for state in ('pending', 'unknown', 'completed'): scenario('old', OSError, state, 'read')
+assert not FORBIDDEN
+destination = HOME / ('selfcheck-' + str(uuid.uuid4()) + '.json')
+put(destination, {'status': 'passed', 'checks': REPORT, 'realExternalIO': False,
+                 'controllerSha256': hashlib.sha256((HOME / 'controller.py').read_bytes()).hexdigest(),
+                 'profileSha256': hashlib.sha256((HOME / 'install-profile16.json').read_bytes()).hexdigest()})
+print(json.dumps({'status': 'passed', 'cases': len(REPORT), 'report': str(destination)}))

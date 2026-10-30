@@ -1,0 +1,17 @@
+# WEALTH-01 JSON integer decoder candidate 01
+
+Scope: PRIVATE production candidate only. No Root source writes, tests, dependencies, schema, SDK, build or Git changes. This is the first integer-decoder substage, not the whole Task 3 implementation.
+
+Root's retained actual native run `wealth01-json03-9162d8a1-1bec-46d7-8355-d01495aa0a7b` completed12 cases:8 reached assertion failures for accepted fractional/whole-floating/numeric-string/positive-oversized money/time, and4 passing Boolean/type/range controls. The native log SHA256 is `5426bbc5407204cfbfc054bda5ce9e3738c1d9e4fdce5abc438aa8b1011c2585`, packet `8cdeff427ab43ce0f7807078ad20e13b74f59d80bdae5be0472df113498ad4c6`. This worker freshly verified those two retained hashes and read Root's `f19-wealth01-json-red16-root-readback01.json`; it did not repeat native dispatch or independently requalify every custody assertion. RED oversized loops stopped at the first positive bound; negative oversized behavior remains for GREEN.
+
+All actual readEntry callers were searched first. The sole production caller remains VaultRepository.restoreJson at210. Native evidence/fixture readers and JsonCodecStrictTypesTest also use the same API. No JVM production caller was found. The existing writer emits integer Long timestamp/minor fields. The current unchanged12-case test hash is `c8b5f2c647b79496e3712f74d1ac5b826eab6026dbf6288becf42b22752a3af9`.
+
+`VaultDatabase.kt` changes only the two readEntry reads (`at` and posting `minor`) to a private JSONObject.strictLong extension. The helper accepts actual Int with exact widening to Long, returns Long unchanged, and throws IllegalArgumentException for every other present type. Missing keys retain JSONObject.get's normal refusal. There is no generic Number cast, floating conversion, clamping or string/scientific parsing. The complete signed Long range remains representable without arithmetic. The private extension follows the adjacent house extension style and is shared by the two reads without introducing a public API/configuration framework.
+
+The raw preimage SHA256 is `62ee50ab805638213a372cc66d538301b588801bf54aa6f0bac48cda6e384d3c`; full candidate SHA256 is `f1018e03236ea4b300cedea1dc9938ab33321b9522294e8677b83cc00b3abb77`. Original CRLF bytes are preserved. A host-only exact-delta check removed the five-line helper and reverted the two calls, recovering every preimage byte exactly; the unified diff is retained separately. Root source and the12-case test remained unchanged at the final hash check.
+
+Deliberately untouched: readFx, raw restore envelope/account/document reads, string/Boolean/optional reference decoding, manual-asset ownership and funding/caller/UI logic. Their separately proposed existing-API tests must establish their own scope/RED before later changes. No broader decoder framework or dependency is introduced.
+
+Verification is limited to retained-RED hash/readback, caller inventory, exact source/preimage/delta checks and private artifact hashes. The candidate has not been compiled or run. Root must obtain fresh SPEC/QUALITY, adopt the exact candidate, build the current APK closure, and run the unchanged12 native cases GREEN under its existing custody guards before claiming the fix passes. No GREEN or Task 3 completion is claimed here.
+
+Skipped: compiler/build/native execution and all later decoder/ownership changes. Risk: compilation/runtime compatibility and negative oversized cases remain unverified until Root's current native GREEN run.

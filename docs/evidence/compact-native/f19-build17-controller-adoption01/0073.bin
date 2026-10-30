@@ -1,0 +1,14 @@
+"""Retain checker04; correct only its already-new output-name expectation."""
+import sys
+sys.dont_write_bytecode=True
+from pathlib import Path
+HOME=Path(__file__).parent
+text=(HOME/'selfcheck17-04.py').read_text()
+before="name.startswith(('install-','installed-'))"
+assert text.count(before)==1
+text=text.replace(before,"name.startswith(('install-app','installed-app'))")
+text=text.replace("assert {path.name for path in created}==c.RESERVED-unused", "assert {path.name for path in created}==c.RESERVED-unused, ({path.name for path in created} ^ (c.RESERVED-unused))")
+text=text.replace("'selfcheck17-04-'", "'selfcheck17-05-'")
+with (HOME/'selfcheck17-05.py').open('xb') as stream:stream.write(text.encode())
+runner=(HOME/'run-local-check05.py').read_text().replace('checker-run05','checker-run06').replace('selfcheck17-04.py','selfcheck17-05.py')
+with (HOME/'run-local-check06.py').open('xb') as stream:stream.write(runner.encode())

@@ -1,0 +1,136 @@
+"""Independent installer17 quality review, with no native or external process I/O."""
+import sys
+if sys.flags.optimize:
+    raise SystemExit('Quality assertions require normal Python')
+sys.dont_write_bytecode = True
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from contextlib import ExitStack
+from unittest.mock import patch
+import ast
+import difflib
+import hashlib
+import importlib.util
+import json
+import os
+import subprocess
+
+OUT = Path(__file__).parent.resolve()
+ART = OUT.parent
+Q = ART / 'wealth01-build17-qualification01'
+ROOT = Path('D:/_Personal_Apps/SaldoVault/worktrees/compact-native-navigation')
+SPEC = ART / 'wealth01-build17-spec01/spec01.json'
+BOUND = {
+    Q / 'install-controller17-04.py': 'f56ff25d718c943694eb6eed024d63a31ba022b723054d0ee0462fc63effa45f',
+    Q / 'install-profile17-04.json': '13998e1c1f9160839dfca30418e39e4a9f53cc5fa2ec4b05bcfa70948bc47e87',
+    SPEC: 'ab2c3925120edfa3a06ee1fb3fa3647c7f967c74339ab6f3b2d22f22caf31337',
+    Q / 'final-readback06.json': '3fc2e4bae3655e28839e49c9d168aad5eac14896a4c4fca77fa71e531dda5850',
+    Q / 'selfcheck17-05-e3c024f7-52f1-447e-aa09-a3ce72aebdef.json': '1c22e2d85f976fbcd064834168f87e0b478f28f27a57ff83901b53f2415bf2e2',
+    ART / 'compact-f19-client-library05.py': 'aecdc043692126272c9736702eaa8d51ea4aeb76dec712a8c726536a866b39c7',
+    Q / 'preimages/wealth01-install16-controller01/controller.py': '4fd3836468a7fca930f8276c957270378bb1c0412fddb0f0a33dcb6aef0b324d',
+}
+AUDIT = {'writes': 0, 'mutations': 0, 'denied': [], 'externalAttempts': 0}
+def digest(raw): return hashlib.sha256(raw).hexdigest()
+def contained(value):
+    if isinstance(value, int): return
+    path = Path(os.fsdecode(value)).resolve()
+    if not path.is_relative_to(OUT):
+        AUDIT['denied'].append(str(path))
+        raise AssertionError(('Write outside reviewer namespace', str(path)))
+def audit(event, args):
+    if event == 'open':
+        path, mode, flags = args
+        if (mode and any(flag in mode for flag in 'wax+')) or flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND):
+            contained(path); AUDIT['writes'] += 1
+    elif event in ('os.mkdir', 'os.remove', 'os.rmdir', 'os.chmod', 'os.utime'):
+        contained(args[0]); AUDIT['mutations'] += 1
+    elif event in ('os.rename', 'os.link', 'os.symlink'):
+        contained(args[0]); contained(args[1]); AUDIT['mutations'] += 1
+    elif event in ('subprocess.Popen', 'os.system', 'os.startfile', 'os.kill', 'socket.connect'):
+        AUDIT['externalAttempts'] += 1
+        raise AssertionError(('External process/native/network operation forbidden', event))
+sys.addaudithook(audit)
+
+def write(path, raw):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('xb') as stream: stream.write(raw)
+def load(path):
+    spec = importlib.util.spec_from_file_location('quality17_' + path.stem.replace('-', '_'), path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+def verify_bound():
+    for path, expected in BOUND.items(): assert digest(path.read_bytes()) == expected, str(path)
+verify_bound()
+assert json.loads(SPEC.read_bytes())['installerDecision'] == 'APPROVE_FOR_ROOT_GUARDED_DISPATCH_AFTER_QUALITY'
+worker = json.loads((Q / 'selfcheck17-05-e3c024f7-52f1-447e-aa09-a3ce72aebdef.json').read_bytes())
+assert worker['status'] == 'pass' and len(worker['checks']) == 61
+assert worker['realSDKCalls'] == worker['rootWrites'] == 0 and worker['realNativeExecuted'] is False
+
+copies = OUT / 'reviewer-copies'
+for relative in ('install-controller17-04.py', 'install-profile17-04.json', 'selfcheck17-05.py'):
+    write(copies / relative, (Q / relative).read_bytes())
+for directory in ('preimages', 'fixtures'):
+    for path in (Q / directory).rglob('*'):
+        if path.is_file(): write(copies / path.relative_to(Q), path.read_bytes())
+
+old = (copies / 'preimages/wealth01-install16-controller01/controller.py').read_text(encoding='utf-8')
+new = (copies / 'install-controller17-04.py').read_text(encoding='utf-8')
+write(OUT / 'installer16-to17.diff', ''.join(difflib.unified_diff(old.splitlines(True), new.splitlines(True), 'frozen-installer16', 'installer17-04')).encode())
+before, after = ast.parse(old), ast.parse(new)
+def functions(tree): return {node.name: ast.dump(node, include_attributes=False) for node in tree.body if isinstance(node, ast.FunctionDef)}
+a, b = functions(before), functions(after)
+changed = sorted(name for name in set(a) | set(b) if a.get(name) != b.get(name))
+assert changed == ['admit', 'configure', 'databases', 'install', 'main', 'profile16', 'profile17']
+unchanged = sorted(name for name in set(a) & set(b) if a[name] == b[name])
+def deny(*args, **kwargs):
+    AUDIT['externalAttempts'] += 1
+    raise AssertionError('Real external process forbidden')
+with ExitStack() as guards:
+    for name in ('Popen', 'run', 'call', 'check_call', 'check_output', 'getoutput', 'getstatusoutput'):
+        guards.enter_context(patch.object(subprocess, name, side_effect=deny))
+    for name in ('system', 'popen', 'startfile', 'kill'):
+        if hasattr(os, name): guards.enter_context(patch.object(os, name, side_effect=deny))
+    module = load(copies / 'install-controller17-04.py')
+    actual = module.profile17()
+    assert len(actual['metadata']) == 40
+    checker = load(copies / 'selfcheck17-05.py')
+    checker.HOME = copies; checker.ART = ART; checker.ROOT = ROOT
+    checker.EV = ROOT / 'docs/evidence/compact-native'
+    checker.FIX = ART / 'f19-baseline-controller06/fixtures'
+    checker.TemporaryDirectory = lambda **kwargs: TemporaryDirectory(dir=OUT, **kwargs)
+    checker.scenario('installer', newline='CRLF')
+    checker.scenario('installer', 'wealth-db')
+    checker.scenario('installer', 'profile-test-changed')
+    checker.scenario('installer', 'wait', operation='install', state='unknown', error_type=SystemExit)
+    checker.scenario('installer', 'wait', operation='native', state='pending', error_type=KeyboardInterrupt)
+    checker.scenario('installer', 'partial-install')
+    assert not checker.FORBIDDEN
+verify_bound()
+assert not AUDIT['denied'] and AUDIT['externalAttempts'] == 0
+assert digest((copies / 'install-controller17-04.py').read_bytes()) == BOUND[Q / 'install-controller17-04.py']
+report = {
+    'version': 'wealth01-install17-quality01',
+    'decision': 'APPROVE_EXACT_INSTALLER04_FOR_ROOT_GUARDED_DISPATCH',
+    'scope': 'Frozen installer17-04 only, after installer SPEC01 acceptance. No JSON quality or runtime verdict.',
+    'inputs': [{'path': str(path), 'sha256': value} for path, value in BOUND.items()],
+    'reviewer': {'scriptSha256': digest(Path(__file__).read_bytes()), 'checkerCopySha256': digest((copies / 'selfcheck17-05.py').read_bytes()), 'candidateCopyExact': True},
+    'actualProfileValidation': {'metadataPins': len(actual['metadata']), 'sourceFiles': 326, 'freshAppTests': 73, 'coreTestsReusedFromBUILD15': 224, 'coreUnchangedInputs': 60,
+        'oldPair': actual['pairs']['old'], 'newPair': actual['pairs']['new']},
+    'freshActualMainControls': checker.RESULTS,
+    'custody': {'sameFrozenLibrary': True, 'allWritesGuardedBeforeCopyImportAndFixture': True, 'PathAndStringFileGlobalsFencedByChecker': True, 'realSDKCalls': 0, 'nativeExecuted': False, 'RootEdits': 0, 'audit': AUDIT},
+    'minimalDiff': {'changedFunctionsRawAST': changed, 'unchangedFunctionsRawAST': unchanged, 'diffPath': str(OUT / 'installer16-to17.diff'), 'diffSha256': digest((OUT / 'installer16-to17.diff').read_bytes()),
+        'assessment': 'Explicit BUILD17 receipt/source/APK profile replaces BUILD16 contract; dispatch changes only the production APK, while both package bindings remain mandatory. Namespace and wealth-prefix refusal are scoped changes. Existing custody/admission/wallet implementation is retained.'},
+    'findings': [],
+    'carriedEvidence': 'Worker61 and independent SPEC01 actual-main controls are hash-bound and inspected, not represented as fresh full-matrix execution. Obsolete38/60 matrices were not rerun.',
+    'limitations': [
+        'Approval covers this installer byte identity and profile only, with exact guarded Root dispatch still required.',
+        'No SDK, ADB, build, Git, installation, APK adoption or Root source modification occurred in this review.',
+        'No JSON controller acceptance, Android JSON12 GREEN, full feature/UI, hardware or release claim.',
+        'Wallet instrumentation keeps existing same-value AccessPlan preference commit and wallet file exports; no all-app-file or database-byte equality claim.',
+        'Pending or unknown clients retain partial installed state and refuse further SDK/native cleanup. No kill or automatic rollback.'
+    ]
+}
+destination = OUT / 'quality01.json'
+write(destination, (json.dumps(report, indent=2) + '\n').encode())
+print(json.dumps({'path': str(destination), 'sha256': digest(destination.read_bytes()), 'decision': report['decision'], 'freshControls': len(checker.RESULTS), 'audit': AUDIT}))
