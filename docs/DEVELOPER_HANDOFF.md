@@ -4,7 +4,7 @@ Use GitHub's private saldovault-android repository. Its main branch is the integ
 
 ## Build and test
 
-Clone with your own GitHub account and check out the branch you plan to work on. Use JDK 17, Android SDK platform 36, NDK 27.0.12077973, CMake 3.22.1, and the checked-in Gradle wrapper. Keep machine-local SDK paths in Android Studio's generated local.properties or configure ANDROID_HOME. See the Windows host compiler requirements in [README.md](../README.md).
+Clone with your own GitHub account and check out the branch you plan to work on. Use JDK 17, Android SDK platform 36, NDK 27.0.12077973, CMake 3.22.1, and the checked-in Gradle wrapper. Keep machine-local SDK paths in Android Studio's generated local.properties or configure ANDROID_HOME. See the Windows host compiler requirements in [README.md](../README.md). On Windows, clone into a short physical path such as `C:\src\saldovault`. Long paths can break CMake's nested Vulkan shader compiler check.
 
 From the repository root on Windows, run:
 
