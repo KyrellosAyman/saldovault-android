@@ -27,7 +27,10 @@ name: Arabic light large-wallet search and exact balances
 - takeScreenshot: ${ARTIFACT_DIR}/ar-large-balance
 - tapOn: الإحصائيات
 - scrollUntilVisible:
-    element: 'المصروفات بعد الاستردادات · [\u2066-\u2069]*901\.23 EGP[\u2066-\u2069]*'
+    element:
+      text: '^[\u2066-\u2069]*901\.23 EGP[\u2066-\u2069]*$'
+      below: 'الدخل'
+      above: 'الدخل ناقص المصروفات'
     direction: DOWN
     timeout: 90000
 - takeScreenshot: ${ARTIFACT_DIR}/ar-large-report

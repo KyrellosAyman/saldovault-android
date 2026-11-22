@@ -1,0 +1,188 @@
+appId: com.saldovault.app
+name: Statistics filters, totals and native balance history in both languages
+---
+- launchApp:
+    clearState: false
+    permissions:
+      all: deny
+- tapOn: Settings
+- tapOn: Language
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- tapOn: Statistics
+- assertVisible: Filters
+- assertVisible:
+    text: '^[\u2066-\u2069]*35 EGP[\u2066-\u2069]*$'
+    below: 'Income'
+    above: 'Income less expenses'
+- takeScreenshot: ${ARTIFACT_DIR}/en-overview
+- tapOn: Filters
+- scrollUntilVisible:
+    element: Category
+    direction: DOWN
+- tapOn: Category
+- scrollUntilVisible:
+    element: Transport
+    direction: DOWN
+- tapOn: Transport
+- scrollUntilVisible:
+    element: Hide filters
+    direction: UP
+- tapOn: Hide filters
+- assertVisible:
+    text: '^[\u2066-\u2069]*0 EGP[\u2066-\u2069]*$'
+    below: 'Income'
+    above: 'Income less expenses'
+- assertVisible: No expenses in this scope.
+- takeScreenshot: ${ARTIFACT_DIR}/en-empty
+- scrollUntilVisible:
+    element: Filters
+    direction: UP
+- tapOn: Filters
+- scrollUntilVisible:
+    element: Category
+    direction: DOWN
+- tapOn: Category
+- tapOn: All categories
+- scrollUntilVisible:
+    element: Hide filters
+    direction: UP
+- tapOn: Hide filters
+- assertVisible:
+    text: '^[\u2066-\u2069]*35 EGP[\u2066-\u2069]*$'
+    below: 'Income'
+    above: 'Income less expenses'
+- tapOn: Report
+- tapOn: Balance history
+- scrollUntilVisible:
+    element: Account
+    direction: DOWN
+- tapOn: Account
+- tapOn: 'Euro savings · اليورو · EUR'
+- scrollUntilVisible:
+    element: History currency
+    direction: DOWN
+- assertVisible: EUR
+- scrollUntilVisible:
+    element: 'Last known: .*100 EUR.*'
+    direction: DOWN
+- assertVisible: 'Last known: .*100 EUR.*'
+- takeScreenshot: ${ARTIFACT_DIR}/en-history
+- scrollUntilVisible:
+    element: Report
+    direction: UP
+- tapOn: Report
+- tapOn: Income & spending
+- scrollUntilVisible:
+    element: Filters
+    direction: UP
+- tapOn: Filters
+- scrollUntilVisible:
+    element: Account
+    direction: DOWN
+- tapOn: Account
+- tapOn: All accounts
+- scrollUntilVisible:
+    element: Hide filters
+    direction: UP
+- tapOn: Hide filters
+- assertVisible:
+    text: '^[\u2066-\u2069]*35 EGP[\u2066-\u2069]*$'
+    below: 'Income'
+    above: 'Income less expenses'
+- tapOn: Settings
+- tapOn: Language
+- tapOn: العربية
+- tapOn: المظهر
+- tapOn: أبيض لؤلؤي
+- back
+- tapOn: الإحصائيات
+- assertVisible: الفلاتر
+- assertVisible:
+    text: '^[\u2066-\u2069]*35 EGP[\u2066-\u2069]*$'
+    below: 'الدخل'
+    above: 'الدخل ناقص المصروفات'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-overview
+- tapOn: الفلاتر
+- scrollUntilVisible:
+    element: الفئة
+    direction: DOWN
+- tapOn: الفئة
+- scrollUntilVisible:
+    element: المواصلات
+    direction: DOWN
+- tapOn: المواصلات
+- scrollUntilVisible:
+    element: إخفاء الفلاتر
+    direction: UP
+- tapOn: إخفاء الفلاتر
+- assertVisible:
+    text: '^[\u2066-\u2069]*0 EGP[\u2066-\u2069]*$'
+    below: 'الدخل'
+    above: 'الدخل ناقص المصروفات'
+- assertVisible: لا توجد مصروفات في هذا النطاق.
+- takeScreenshot: ${ARTIFACT_DIR}/ar-empty
+- scrollUntilVisible:
+    element: الفلاتر
+    direction: UP
+- tapOn: الفلاتر
+- scrollUntilVisible:
+    element: الفئة
+    direction: DOWN
+- tapOn: الفئة
+- tapOn: كل الفئات
+- scrollUntilVisible:
+    element: إخفاء الفلاتر
+    direction: UP
+- tapOn: إخفاء الفلاتر
+- assertVisible:
+    text: '^[\u2066-\u2069]*35 EGP[\u2066-\u2069]*$'
+    below: 'الدخل'
+    above: 'الدخل ناقص المصروفات'
+- tapOn: التقرير
+- tapOn: تاريخ الأرصدة
+- scrollUntilVisible:
+    element: الحساب
+    direction: DOWN
+- tapOn: الحساب
+- tapOn: 'Euro savings · اليورو · EUR'
+- scrollUntilVisible:
+    element: عملة التاريخ
+    direction: DOWN
+- assertVisible: EUR
+- scrollUntilVisible:
+    element: 'آخر رصيد معلوم: .*100 EUR.*'
+    direction: DOWN
+- assertVisible: 'آخر رصيد معلوم: .*100 EUR.*'
+- takeScreenshot: ${ARTIFACT_DIR}/ar-history
+- scrollUntilVisible:
+    element: التقرير
+    direction: UP
+- tapOn: التقرير
+- tapOn: الدخل والإنفاق
+- scrollUntilVisible:
+    element: الفلاتر
+    direction: UP
+- tapOn: الفلاتر
+- scrollUntilVisible:
+    element: الحساب
+    direction: DOWN
+- tapOn: الحساب
+- tapOn: كل الحسابات
+- scrollUntilVisible:
+    element: إخفاء الفلاتر
+    direction: UP
+- tapOn: إخفاء الفلاتر
+- assertVisible:
+    text: '^[\u2066-\u2069]*35 EGP[\u2066-\u2069]*$'
+    below: 'الدخل'
+    above: 'الدخل ناقص المصروفات'
+- tapOn: الإعدادات
+- tapOn: اللغة
+- tapOn: English
+- tapOn: Appearance
+- tapOn: Black Gold
+- back
+- tapOn: Records

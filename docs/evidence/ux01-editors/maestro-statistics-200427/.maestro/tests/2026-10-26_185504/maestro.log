@@ -1,0 +1,41 @@
+18:55:04.352 [ INFO] maestro.cli.report.TestDebugReporter.logSystemInfo: Debug output path: D:\_Personal_Apps\SaldoVault\SaldoVault-Git\docs\evidence\ux01-editors\maestro-statistics-200427\.maestro\tests\2026-10-26_185504
+18:55:04.356 [ INFO] MAESTRO.logSystemInfo: ---- System Info ----
+18:55:04.357 [ INFO] MAESTRO.logSystemInfo: Maestro Version: 2.3.0
+18:55:04.358 [ INFO] MAESTRO.logSystemInfo: CI: Undefined
+18:55:04.358 [ INFO] MAESTRO.logSystemInfo: OS Name: Windows 11
+18:55:04.358 [ INFO] MAESTRO.logSystemInfo: OS Version: 10.0
+18:55:04.358 [ INFO] MAESTRO.logSystemInfo: Architecture: amd64
+18:55:04.360 [ INFO] MAESTRO.logSystemInfo: Java Version: 17
+18:55:04.363 [ INFO] MAESTRO.logSystemInfo: Xcode Version: null
+18:55:04.369 [ INFO] MAESTRO.logSystemInfo: Flutter Version: Undefined
+18:55:04.376 [ INFO] MAESTRO.logSystemInfo: Flutter Channel: Undefined
+18:55:04.376 [ INFO] MAESTRO.logSystemInfo: ---------------------
+18:55:04.963 [ INFO] maestro.cli.command.TestCommand.runShardSuite: [shard 1] Selected device emulator-18576 using port 7001 with execution plan ExecutionPlan(flowsToRun=[D:\_Personal_Apps\SaldoVault\SaldoVault-Git\.maestro\ux01-statistics-design.yaml], sequence=FlowSequence(flows=[], continueOnFailure=true), workspaceConfig=WorkspaceConfig(flows=null, includeTags=null, excludeTags=null, executionOrder=null, baselineBranch=null, notifications=null, disableRetries=false, platform=PlatformConfiguration(android=AndroidConfiguration(disableAnimations=false), ios=IOSConfiguration(disableAnimations=false, snapshotKeyHonorModalViews=null)), testOutputDir=null))
+18:55:05.119 [DEBUG] io.micrometer.common.util.internal.logging.InternalLoggerFactory.newDefaultFactory: Using SLF4J as the default logging framework
+18:55:07.809 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow:  Running flow Statistics filters, totals and native balance history in both languages
+18:55:07.826 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Getting device info
+18:55:08.562 [ INFO] maestro.Maestro.cachedDeviceInfo_delegate$lambda$0: Got device info: DeviceInfo(platform=ANDROID, widthPixels=540, heightPixels=1200, widthGrid=540, heightGrid=1200)
+18:55:08.620 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Define variables RUNNING
+18:55:08.623 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Define variables COMPLETED
+18:55:08.623 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Apply configuration RUNNING
+18:55:08.624 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Apply configuration COMPLETED
+18:55:08.624 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Launch app "com.saldovault.app" RUNNING
+18:55:11.051 [ INFO] maestro.Maestro.launchApp: Launching app com.saldovault.app
+18:55:11.051 [ INFO] maestro.Maestro.launchApp: Stopping com.saldovault.app app during launch
+18:55:11.199 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$7: Launch app "com.saldovault.app" COMPLETED
+18:55:11.200 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$5: Tap on "Settings" RUNNING
+18:55:28.442 [ERROR] maestro.orchestra.Orchestra.executeCommands: [Command execution] CommandFailed: Element not found: Text matching regex: Settings
+18:55:28.443 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow$lambda$17$lambda$9: Tap on "Settings" FAILED
+18:55:28.445 [ INFO] maestro.Maestro.takeScreenshot: Taking screenshot
+18:55:28.445 [TRACE] maestro.utils.ScreenshotUtils.takeScreenshot: Taking screenshot to output sink
+18:55:30.266 [ INFO] maestro.cli.report.TestDebugReporter.deleteOldFiles: Performing purge of logs older than 14 days from D:\_Personal_Apps\SaldoVault\SaldoVault-Git\docs\evidence\ux01-editors\maestro-statistics-200427\.maestro\tests
+18:55:30.303 [ERROR] maestro.cli.session.MaestroSessionManager.newSession$lambda$0: Failed to record heartbeat
+java.lang.InterruptedException: sleep interrupted
+	at java.base/java.lang.Thread.sleep(Native Method)
+	at maestro.cli.session.MaestroSessionManager.newSession$lambda$0(MaestroSessionManager.kt:95)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:305)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
