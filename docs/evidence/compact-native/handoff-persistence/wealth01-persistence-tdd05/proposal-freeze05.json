@@ -1,0 +1,365 @@
+{
+  "status": "SOURCE_ONLY_UNCOMPILED_UNEXECUTED",
+  "candidate": "wealth01-persistence-tdd05",
+  "methodCount": 18,
+  "methods": [
+    "g01ExactLifecycleAndKnownUnknownBasis",
+    "g02ExactRetryBeforeStaleRevisionDoesNotWrite",
+    "g03ImmutableHeaderComparedEvenOnExactMetadataRetry",
+    "g04ChangedRequestAndStaleNewRequestRefuseExactly",
+    "g05MetadataOnlyEventsAndFinalValidation",
+    "g06ExistingJournalAndOperationCollisionsLeaveNoDocuments",
+    "g07PublicPostingAndReservedAccountBypassesRefuse",
+    "g08RealSqliteFailureProvesDocumentsPrecedeJournalAndRollback",
+    "g09PerAccountOverflowRollsBackWithoutAggregateWealthAdmission",
+    "g10MultipleHoldingsValidateAsOneGlobalState",
+    "g11ArchivedCashRejectsNewSaleButAllowsExactRetryAndVoid",
+    "g12PriorReceiptRequiresExactCurrentCandidatesAndReason",
+    "g13HistoricalConsentRetainsFactsAfterOriginalReceiptReversal",
+    "g14OnlyExistingSourceEvidenceCanBeReferenced",
+    "g15MalformedOwnedRestoreRefusesBeforeDestructiveClears",
+    "g16RestoreRejectsEveryActualManagedFundingReferenceButAllowsBudgetScope",
+    "g17SqlcipherReopenAndEncryptedPortableRestorePreserveDomain",
+    "g18LaterSmsAndCsvReceiptEnterReviewWithoutNewIncome"
+  ],
+  "changedMethodBodies": [
+    "g15MalformedOwnedRestoreRefusesBeforeDestructiveClears"
+  ],
+  "unchangedMethodBodies": 17,
+  "literalSubstitutions": 4,
+  "inverseDiffRecoversTdd04Exactly": true,
+  "spec04ReportSha256": "e1d439bf89754d0c5e78fe158d57627edbc80e7219e0e3108f86569a7c0a1633",
+  "spec04SealSha256": "6eb721918feeb56fc0e283ae3dceb70de66cbb926aca173d663c0c5a677ff4d6",
+  "retainedFileCounts": {
+    "tdd04": 53,
+    "spec04": 3
+  },
+  "sourcePreimages": {
+    "AGENTS.md": {
+      "bytes": 1698,
+      "sha256": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836"
+    },
+    "app/src/androidTest/java/com/saldovault/app/PaymentEvidenceTest.kt": {
+      "bytes": 21324,
+      "sha256": "3d83b9c83b2ae67e9d2feb9198d7bc902289056698c31b6c05efbc105758cb99"
+    },
+    "app/src/androidTest/java/com/saldovault/app/RestoreJsonStrictTypesTest.kt": {
+      "bytes": 7709,
+      "sha256": "e8c997ee69c46025fd0d08e74761b41113f360fec4181bfdfb5614fdb51fac5f"
+    },
+    "app/src/main/java/com/saldovault/app/data/StateFingerprint.kt": {
+      "bytes": 1267,
+      "sha256": "0a0e105a5016e257af006099f410321e04eec2aae93126caf2302082f9eb2520"
+    },
+    "app/src/main/java/com/saldovault/app/data/VaultDatabase.kt": {
+      "bytes": 9218,
+      "sha256": "91da3ba3d931b1a8127979dd2a9dd47d1ecf7a5c8bceaa46e5eaa1c87d388d8f"
+    },
+    "app/src/main/java/com/saldovault/app/data/VaultRepository.kt": {
+      "bytes": 26204,
+      "sha256": "1cd2f871385968d25e5fd6443c3586345bd24f518df956fd2fc4cd41edae7a18"
+    },
+    "app/src/main/java/com/saldovault/app/integration/CaptureService.kt": {
+      "bytes": 12786,
+      "sha256": "137bc0b45348c7e1bc8c718ba394ce4123c700883443cd9a7c9e915335957462"
+    },
+    "app/src/main/java/com/saldovault/app/integration/CsvImport.kt": {
+      "bytes": 1455,
+      "sha256": "26c58832bfb92a3840e63164212432ef22cb2776824da65c87ae31529c5f78c9"
+    },
+    "app/src/main/java/com/saldovault/app/integration/Planning.kt": {
+      "bytes": 18472,
+      "sha256": "ef1ef00d150fedc3e50b9614db703ae9ba68fc058bb3f31e7a6ec0a853ef3ec5"
+    },
+    "app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt": {
+      "bytes": 4379,
+      "sha256": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e"
+    },
+    "core/src/main/kotlin/com/saldovault/core/BackupCrypto.kt": {
+      "bytes": 1976,
+      "sha256": "67526bd323bfe2c0ce5674f51721ff5c0facd83e4e103a52cd94b9ec4c3c766b"
+    },
+    "core/src/main/kotlin/com/saldovault/core/Capture.kt": {
+      "bytes": 12334,
+      "sha256": "500f2ac9a9743791fc755eccd9516720a45d821f21199e18f341d7274b923f5b"
+    },
+    "core/src/main/kotlin/com/saldovault/core/Ledger.kt": {
+      "bytes": 7261,
+      "sha256": "b7be950c7c34ea4efd3c070c7246bc29316473f5811651f798689ff818ea67c3"
+    },
+    "core/src/main/kotlin/com/saldovault/core/ManualAssets.kt": {
+      "bytes": 16707,
+      "sha256": "b33647a259c580c278786b2b4d254916aa7ee0ef5cac970d843c00815b34eba3"
+    },
+    "core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt": {
+      "bytes": 4595,
+      "sha256": "959f6fab0f7742e2ae0501507090387b7194f81358db522d565e440dd29818c5"
+    },
+    "docs/superpowers/plans/2026-10-29-wealth01-manual-valuations.md": {
+      "bytes": 19910,
+      "sha256": "c1f6a471fac361404e0b98879cf5ea1978f824eefb23e8b0c263c5d7a6541d4b"
+    },
+    "docs/superpowers/specs/2026-10-29-wealth01-manual-valuations-design.md": {
+      "bytes": 12029,
+      "sha256": "05ad154a01dc0c6e452a5e2402e22bac15abe1565bb20e300a8090d9df59f0c8"
+    }
+  },
+  "checks": [
+    "only four unitLabel additions; every other test-source byte preserved",
+    "null omission base preserved",
+    "all18 method IDs unchanged; only g15 body changes",
+    "all prior04 and sealedSPEC04 proof bytes retained exactly",
+    "all17 current source bindings and BUILD20 reader pins exact"
+  ],
+  "notRun": [
+    "Kotlin compilation",
+    "Gradle",
+    "SDK",
+    "instrumentation",
+    "Git",
+    "SPEC05 review",
+    "QUALITY review"
+  ],
+  "members": {
+    "changes05.md": {
+      "bytes": 1499,
+      "sha256": "0202f7408945c3171ed4e92f9edaab43902a7fcab3697d28d5170a1b7e65e79e"
+    },
+    "ManualAssetsPersistenceTest.kt": {
+      "bytes": 41037,
+      "sha256": "7c5707421955afb1b080024ff5b12a533d69471282fe85380c083483492e547e"
+    },
+    "preimages/spec04/evidence01.json": {
+      "bytes": 17985,
+      "sha256": "989d3cf54d8709929fad80914af86e3b70ca3cbb1e5eb350d099626506f72b7a"
+    },
+    "preimages/spec04/report01.md": {
+      "bytes": 5750,
+      "sha256": "e1d439bf89754d0c5e78fe158d57627edbc80e7219e0e3108f86569a7c0a1633"
+    },
+    "preimages/spec04/seal01.json": {
+      "bytes": 394,
+      "sha256": "6eb721918feeb56fc0e283ae3dceb70de66cbb926aca173d663c0c5a677ff4d6"
+    },
+    "preimages/tdd04/changes04.md": {
+      "bytes": 2253,
+      "sha256": "c7d1719d3f210a0896ea74a55b5bc9bce2ed54e9d29eae985e1c671f357e0158"
+    },
+    "preimages/tdd04/ManualAssetsPersistenceTest.kt": {
+      "bytes": 40937,
+      "sha256": "77ee63e3c79cdb30185a60c44c7566a609c0f6c0e933c6987ce45caad66e83ad"
+    },
+    "preimages/tdd04/preimages/source/AGENTS.md": {
+      "bytes": 1698,
+      "sha256": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836"
+    },
+    "preimages/tdd04/preimages/source/app/src/androidTest/java/com/saldovault/app/PaymentEvidenceTest.kt": {
+      "bytes": 21324,
+      "sha256": "3d83b9c83b2ae67e9d2feb9198d7bc902289056698c31b6c05efbc105758cb99"
+    },
+    "preimages/tdd04/preimages/source/app/src/androidTest/java/com/saldovault/app/RestoreJsonStrictTypesTest.kt": {
+      "bytes": 7709,
+      "sha256": "e8c997ee69c46025fd0d08e74761b41113f360fec4181bfdfb5614fdb51fac5f"
+    },
+    "preimages/tdd04/preimages/source/app/src/main/java/com/saldovault/app/data/StateFingerprint.kt": {
+      "bytes": 1267,
+      "sha256": "0a0e105a5016e257af006099f410321e04eec2aae93126caf2302082f9eb2520"
+    },
+    "preimages/tdd04/preimages/source/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt": {
+      "bytes": 9218,
+      "sha256": "91da3ba3d931b1a8127979dd2a9dd47d1ecf7a5c8bceaa46e5eaa1c87d388d8f"
+    },
+    "preimages/tdd04/preimages/source/app/src/main/java/com/saldovault/app/data/VaultRepository.kt": {
+      "bytes": 26204,
+      "sha256": "1cd2f871385968d25e5fd6443c3586345bd24f518df956fd2fc4cd41edae7a18"
+    },
+    "preimages/tdd04/preimages/source/app/src/main/java/com/saldovault/app/integration/CaptureService.kt": {
+      "bytes": 12786,
+      "sha256": "137bc0b45348c7e1bc8c718ba394ce4123c700883443cd9a7c9e915335957462"
+    },
+    "preimages/tdd04/preimages/source/app/src/main/java/com/saldovault/app/integration/CsvImport.kt": {
+      "bytes": 1455,
+      "sha256": "26c58832bfb92a3840e63164212432ef22cb2776824da65c87ae31529c5f78c9"
+    },
+    "preimages/tdd04/preimages/source/app/src/main/java/com/saldovault/app/integration/Planning.kt": {
+      "bytes": 18472,
+      "sha256": "ef1ef00d150fedc3e50b9614db703ae9ba68fc058bb3f31e7a6ec0a853ef3ec5"
+    },
+    "preimages/tdd04/preimages/source/app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt": {
+      "bytes": 4379,
+      "sha256": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e"
+    },
+    "preimages/tdd04/preimages/source/core/src/main/kotlin/com/saldovault/core/BackupCrypto.kt": {
+      "bytes": 1976,
+      "sha256": "67526bd323bfe2c0ce5674f51721ff5c0facd83e4e103a52cd94b9ec4c3c766b"
+    },
+    "preimages/tdd04/preimages/source/core/src/main/kotlin/com/saldovault/core/Capture.kt": {
+      "bytes": 12334,
+      "sha256": "500f2ac9a9743791fc755eccd9516720a45d821f21199e18f341d7274b923f5b"
+    },
+    "preimages/tdd04/preimages/source/core/src/main/kotlin/com/saldovault/core/Ledger.kt": {
+      "bytes": 7261,
+      "sha256": "b7be950c7c34ea4efd3c070c7246bc29316473f5811651f798689ff818ea67c3"
+    },
+    "preimages/tdd04/preimages/source/core/src/main/kotlin/com/saldovault/core/ManualAssets.kt": {
+      "bytes": 16707,
+      "sha256": "b33647a259c580c278786b2b4d254916aa7ee0ef5cac970d843c00815b34eba3"
+    },
+    "preimages/tdd04/preimages/source/core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt": {
+      "bytes": 4595,
+      "sha256": "959f6fab0f7742e2ae0501507090387b7194f81358db522d565e440dd29818c5"
+    },
+    "preimages/tdd04/preimages/source/docs/superpowers/plans/2026-10-29-wealth01-manual-valuations.md": {
+      "bytes": 19910,
+      "sha256": "c1f6a471fac361404e0b98879cf5ea1978f824eefb23e8b0c263c5d7a6541d4b"
+    },
+    "preimages/tdd04/preimages/source/docs/superpowers/specs/2026-10-29-wealth01-manual-valuations-design.md": {
+      "bytes": 12029,
+      "sha256": "05ad154a01dc0c6e452a5e2402e22bac15abe1565bb20e300a8090d9df59f0c8"
+    },
+    "preimages/tdd04/preimages/spec03/evidence01.json": {
+      "bytes": 11716,
+      "sha256": "3006c3ae71b2fd1bd38e7a4ce2408882c2595c5b26382d7e82177a94f715e9d4"
+    },
+    "preimages/tdd04/preimages/spec03/readback01.json": {
+      "bytes": 423,
+      "sha256": "27c514125bcba58971277e1163264de834687cf112fdf2dcb4f740569ae1e723"
+    },
+    "preimages/tdd04/preimages/spec03/report01.md": {
+      "bytes": 13754,
+      "sha256": "d55beeeb9cc84d1f71dba34d90a0346dea670223a2de7e3526f9fdb624032240"
+    },
+    "preimages/tdd04/preimages/spec03/seal01.json": {
+      "bytes": 534,
+      "sha256": "b9b3a4c925482de8fbdc841beab337b3637fc32432877f2c5be64618f69ff27f"
+    },
+    "preimages/tdd04/preimages/tdd03/ManualAssetsPersistenceTest.kt": {
+      "bytes": 34815,
+      "sha256": "e366ae012c5c038e020117bce413a7f985c6c52891f116f779d76384e67c5d3e"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/draft02/ManualAssetsPersistenceTest.kt": {
+      "bytes": 27483,
+      "sha256": "463cff79a7d1c806d63633c1de9848b38145a60b2156e5df51a3dba76d1c3f23"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/draft02/proposal-freeze02.json": {
+      "bytes": 5959,
+      "sha256": "086befd1f3a3820ec86764af05da20bafca4bc6b34a855763507ef74d0c1fd33"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/draft02/task3-payload-inventory02.md": {
+      "bytes": 17598,
+      "sha256": "c128e2d94b12343786361632ab8cf994c3eecbb6ccdf06aea73d79aa6f794ecf"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/AGENTS.md": {
+      "bytes": 1698,
+      "sha256": "0305e84442919cae223ff604788ce1d4e8f6d3393b8c3117193d74f8d3f8e836"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/app/src/androidTest/java/com/saldovault/app/PaymentEvidenceTest.kt": {
+      "bytes": 21324,
+      "sha256": "3d83b9c83b2ae67e9d2feb9198d7bc902289056698c31b6c05efbc105758cb99"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/app/src/androidTest/java/com/saldovault/app/RestoreJsonStrictTypesTest.kt": {
+      "bytes": 7709,
+      "sha256": "e8c997ee69c46025fd0d08e74761b41113f360fec4181bfdfb5614fdb51fac5f"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/app/src/main/java/com/saldovault/app/data/StateFingerprint.kt": {
+      "bytes": 1267,
+      "sha256": "0a0e105a5016e257af006099f410321e04eec2aae93126caf2302082f9eb2520"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/app/src/main/java/com/saldovault/app/data/VaultDatabase.kt": {
+      "bytes": 9218,
+      "sha256": "91da3ba3d931b1a8127979dd2a9dd47d1ecf7a5c8bceaa46e5eaa1c87d388d8f"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/app/src/main/java/com/saldovault/app/data/VaultRepository.kt": {
+      "bytes": 26204,
+      "sha256": "1cd2f871385968d25e5fd6443c3586345bd24f518df956fd2fc4cd41edae7a18"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/app/src/main/java/com/saldovault/app/integration/CaptureService.kt": {
+      "bytes": 12786,
+      "sha256": "137bc0b45348c7e1bc8c718ba394ce4123c700883443cd9a7c9e915335957462"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/app/src/main/java/com/saldovault/app/integration/CsvImport.kt": {
+      "bytes": 1455,
+      "sha256": "26c58832bfb92a3840e63164212432ef22cb2776824da65c87ae31529c5f78c9"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/app/src/main/java/com/saldovault/app/integration/Planning.kt": {
+      "bytes": 18472,
+      "sha256": "ef1ef00d150fedc3e50b9614db703ae9ba68fc058bb3f31e7a6ec0a853ef3ec5"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/app/src/main/java/com/saldovault/app/integration/SavingsPlans.kt": {
+      "bytes": 4379,
+      "sha256": "a4f2421ea0f6f92d225b91ac22999b68de320174669a3b044e6d4d985ce8c41e"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/core/src/main/kotlin/com/saldovault/core/BackupCrypto.kt": {
+      "bytes": 1976,
+      "sha256": "67526bd323bfe2c0ce5674f51721ff5c0facd83e4e103a52cd94b9ec4c3c766b"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/core/src/main/kotlin/com/saldovault/core/Capture.kt": {
+      "bytes": 12334,
+      "sha256": "500f2ac9a9743791fc755eccd9516720a45d821f21199e18f341d7274b923f5b"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/core/src/main/kotlin/com/saldovault/core/Ledger.kt": {
+      "bytes": 7261,
+      "sha256": "b7be950c7c34ea4efd3c070c7246bc29316473f5811651f798689ff818ea67c3"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/core/src/main/kotlin/com/saldovault/core/ManualAssets.kt": {
+      "bytes": 16707,
+      "sha256": "b33647a259c580c278786b2b4d254916aa7ee0ef5cac970d843c00815b34eba3"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/core/src/main/kotlin/com/saldovault/core/TransactionCsv.kt": {
+      "bytes": 4595,
+      "sha256": "959f6fab0f7742e2ae0501507090387b7194f81358db522d565e440dd29818c5"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/docs/superpowers/plans/2026-10-29-wealth01-manual-valuations.md": {
+      "bytes": 19910,
+      "sha256": "c1f6a471fac361404e0b98879cf5ea1978f824eefb23e8b0c263c5d7a6541d4b"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/source/docs/superpowers/specs/2026-10-29-wealth01-manual-valuations-design.md": {
+      "bytes": 12029,
+      "sha256": "05ad154a01dc0c6e452a5e2402e22bac15abe1565bb20e300a8090d9df59f0c8"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/task3-api-test-proposal01.md": {
+      "bytes": 14120,
+      "sha256": "91900063ddbb985bdbc7e76c0e8df30e460e52d5531e8eb5365f980a4d182f42"
+    },
+    "preimages/tdd04/preimages/tdd03/preimages/verify-candidate03-attempt01.py": {
+      "bytes": 5550,
+      "sha256": "c069e9255ee1c5b1744c7dc7ea1cd9c29622a155d9188c7832cb81765e6eb077"
+    },
+    "preimages/tdd04/preimages/tdd03/proposal-freeze03.json": {
+      "bytes": 9911,
+      "sha256": "3d5a5139e4395f056750fb56fce8ed47d28c12be7b9c561012168e283644d55e"
+    },
+    "preimages/tdd04/preimages/tdd03/task3-contract03.md": {
+      "bytes": 17986,
+      "sha256": "c614cb0f8f6f841d0e4279cd4dedd5c52bb0c004f1e9896d4f45e623c0f04394"
+    },
+    "preimages/tdd04/preimages/tdd03/verify-candidate03.py": {
+      "bytes": 5551,
+      "sha256": "56421090270471f86684ccc391fbbfac7d84eabed12c0e22a9dc3f0b145cd8b1"
+    },
+    "preimages/tdd04/proposal-freeze04.json": {
+      "bytes": 15478,
+      "sha256": "d5c3f66798be722f25672fe32ef690e7af3af3f3a8ce5b416815e4cd238a988e"
+    },
+    "preimages/tdd04/task3-contract04.md": {
+      "bytes": 3422,
+      "sha256": "8ba03ea0cae818130d27a3e9b475ae16957b1359be88df375f86bfd6fedc8a04"
+    },
+    "preimages/tdd04/test-diff04.patch": {
+      "bytes": 12041,
+      "sha256": "eab9603af40402f5e1e6a5918cc96f34fbb3023a1243f4eb6af7f31851932fca"
+    },
+    "preimages/tdd04/verify-candidate04.py": {
+      "bytes": 7512,
+      "sha256": "4fb3ec4a07bd32223a115afe83e51bf4ce8b9b51438d6f2a8fe6d63685394f87"
+    },
+    "test-diff05.patch": {
+      "bytes": 1424,
+      "sha256": "87ea248fa1fc338bc51bd16e1e73102c9d615cc97dfcf13f74576a28c96c7400"
+    },
+    "verify-candidate05.py": {
+      "bytes": 5399,
+      "sha256": "f4c4bd09b741b6f1aa0928a9a7092c9a0fef1868ecf8afc40bc5701260d3e31b"
+    }
+  }
+}

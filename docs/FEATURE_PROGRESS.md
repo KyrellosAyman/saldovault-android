@@ -527,3 +527,17 @@ strict journal/reference/FX/raw restore decoding only. Atomic manual-event
 ownership, caller guards, range presentation and native editors remain
 unfinished. All ticket and execution-step statuses remain unchanged.
 See [acceptance20](evidence/compact-native/f19-wealth01-strict-acceptance20.json).
+
+
+30 October 2026, persistence draft03: strict reader GREEN33 is committed as
+d9d313af0. Root retained26 exact source-only members and verified17 current
+preimages. The18 isolated tests and exact owning API/payload contract are in
+SPEC review; QUALITY, compilation and native persistence remain pending.
+No production owner or ticket status changes. See [retained draft03](evidence/compact-native/f19-wealth01-persistence-tdd03-source01/archive.json).
+
+
+30 October 2026, persistence SPEC03 requests revision: add wrap-to-valid Long
+range vectors, explicit-null/omitted/nested unknown-field cases, and narrow
+portable equality to exclude only the exact new restoreEpoch row. Candidate03
+and the review are retained; a new candidate is being prepared. No source
+adoption, compilation, native persistence or status promotion. See [SPEC03](evidence/compact-native/f19-wealth01-persistence-tdd03-spec01/archive.json).
