@@ -15,7 +15,12 @@ import org.junit.runner.RunWith
  *
  * seedCiFixtures runs while the OLD build (dev11, commit ebbb3fd7) is installed
  * and writes real domain rows through the app's own Room/SQLCipher stack
- * (VaultDatabase.open) into the REAL encrypted wallet.
+ * into the REAL encrypted wallet. The test BORROWS the Application's lazy
+ * database singleton (VaultApp.database, identical in dev11 and the new build)
+ * instead of opening a second instance: two independent Room/SQLCipher pools
+ * initializing the same fresh encrypted file raced at first open (run #6
+ * logcat: concurrent keying ops, then database is locked (code 5) at open,
+ * fatal in the app's startup coroutine).
  * verifyCiFixturesAfterUpdate runs after the in-place update to the NEW build
  * and asserts every seeded field survived exactly. The verify phase performs
  * no writes, so a wiped or reseeded wallet fails closed.
@@ -54,8 +59,8 @@ class CiUpdateFixtureTest {
         const val CATEGORY_BALANCE_EGP=125050L
     }
 
-    @Before fun openDb() { db=VaultDatabase.open(context) }
-    @After fun closeDb() { db?.close(); db=null }
+    @Before fun openDb() { db=(context.applicationContext as VaultApp).database }
+    @After fun closeDb() { db=null } // borrowed application-owned DB: never close it
 
     @Test fun seedCiFixtures()=runBlocking {
         val dao=db!!.dao()
