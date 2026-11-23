@@ -97,23 +97,17 @@ internal fun displayDateTime(at:Instant,zone:ZoneId,arabic:Boolean):String =
 internal fun VaultState.userAccounts()=accounts.filter { it.type in listOf("ASSET","LIABILITY") }
 internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
 
-internal fun vaultColorScheme(dark:Boolean):ColorScheme {
-    val scheme=if(dark)darkColorScheme(primaryContainer=Color(0xFF302817),onPrimaryContainer=Color(0xFFD9B76A),secondary=Color(0xFF66D0AE),onSecondary=Color(0xFF071F18),secondaryContainer=Color(0xFF302817),onSecondaryContainer=Color(0xFFD9B76A),tertiary=Color(0xFF8DB7F2),onTertiary=Color(0xFF101C33),tertiaryContainer=Color(0xFF1C2B43),onTertiaryContainer=Color(0xFFD2E3FF),primary=Color(0xFFD9B76A),onPrimary=Color(0xFF241B0C),background=Color(0xFF0B0C0F),onBackground=Color(0xFFF4F3EF),surface=Color(0xFF15171D),onSurface=Color(0xFFF4F3EF),surfaceVariant=Color(0xFF302817),onSurfaceVariant=Color(0xFFA7ADBB),outline=Color(0xFFA7ADBB),error=Color(0xFFF08E82))
-    else lightColorScheme(primaryContainer=Color(0xFFF4EBD7),onPrimaryContainer=Color(0xFF4B350B),secondary=Color(0xFF206F57),onSecondary=Color.White,secondaryContainer=Color(0xFFF4EBD7),onSecondaryContainer=Color(0xFF4B350B),tertiary=Color(0xFF315D96),onTertiary=Color.White,tertiaryContainer=Color(0xFFE1EBFA),onTertiaryContainer=Color(0xFF16345B),primary=Color(0xFF7C5B1A),onPrimary=Color.White,background=Color(0xFFF4F6FA),onBackground=Color(0xFF191C24),surface=Color.White,onSurface=Color(0xFF191C24),surfaceVariant=Color(0xFFF4EBD7),onSurfaceVariant=Color(0xFF5B6475),outline=Color(0xFF5B6475),error=Color(0xFFA33E34))
-    return scheme.copy(surfaceTint=scheme.primary,outlineVariant=if(dark)Color(0xFF707887)else Color(0xFF929BAA),inverseSurface=if(dark)Color(0xFFF4F3EF)else Color(0xFF191C24),inverseOnSurface=if(dark)Color(0xFF191C24)else Color(0xFFF4F3EF),inversePrimary=if(dark)Color(0xFF7C5B1A)else Color(0xFFD9B76A),surfaceDim=if(dark)Color(0xFF0B0C0F)else Color(0xFFDDE2EA),surfaceBright=if(dark)Color(0xFF30343D)else Color.White,surfaceContainerLowest=if(dark)Color(0xFF090A0D)else Color.White,surfaceContainerLow=if(dark)Color(0xFF111319)else Color(0xFFF7F8FB),surfaceContainer=if(dark)Color(0xFF191C23)else Color(0xFFF0F2F7),surfaceContainerHigh=if(dark)Color(0xFF232730)else Color(0xFFE9EDF4),surfaceContainerHighest=if(dark)Color(0xFF30343D)else Color(0xFFE1E5EC),errorContainer=if(dark)Color(0xFF4A211D)else Color(0xFFFBE5E1),onErrorContainer=if(dark)Color(0xFFFFDAD4)else Color(0xFF6B211B))
-}
-
 // Disabled actions retain readable labels without changing their enabled state.
 @Composable internal fun readableButtonColors()=ButtonDefaults.buttonColors(disabledContainerColor=MaterialTheme.colorScheme.surfaceContainerHighest,disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant)
 @Composable internal fun readableOutlinedButtonColors()=ButtonDefaults.outlinedButtonColors(disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant)
 @Composable internal fun readableTextButtonColors()=ButtonDefaults.textButtonColors(disabledContentColor=MaterialTheme.colorScheme.onSurfaceVariant)
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable fun VaultUi(activity:MainActivity,model:VaultModel=viewModel()) {
+@Composable fun VaultUi(activity:MainActivity,model:VaultModel=viewModel(),initialDark:Boolean=isSystemInDarkTheme()) {
     val loadedState by model.state.collectAsStateWithLifecycle()
     if(loadedState==null) {
         SideEffect { activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) }
-        MaterialTheme(colorScheme=vaultColorScheme(true)) {
+        MaterialTheme(colorScheme=vaultColorScheme(initialDark)) {
             Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background) {
                 Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) { CircularProgressIndicator(Modifier.size(32.dp).testTag("vault-loading")) }
             }
@@ -121,14 +115,14 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
         return
     }
     val state=requireNotNull(loadedState);val message by model.message.collectAsStateWithLifecycle();val busy by model.busy.collectAsStateWithLifecycle()
-    val ar=state.setting("language","en")=="ar";val appearance=state.setting("theme","dark");val dark=appearance=="dark"||appearance=="system"&&isSystemInDarkTheme()
+    val ar=state.setting("language","en")=="ar";val dark=AppearanceMode.fromStored(state.setting("theme","system")).isDark(isSystemInDarkTheme())
     LaunchedEffect(state.setting("privacyScreen","true")){if(state.setting("privacyScreen","true")=="true")activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)else activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)}
-    LaunchedEffect(dark){activity.enableEdgeToEdge(statusBarStyle=if(dark)SystemBarStyle.dark(0xFF0B0C0F.toInt())else SystemBarStyle.light(0xFFF4F6FA.toInt(),0xFF0B0C0F.toInt()),navigationBarStyle=if(dark)SystemBarStyle.dark(0xFF0B0C0F.toInt())else SystemBarStyle.light(0xFFF4F6FA.toInt(),0xFF0B0C0F.toInt()))}
+    LaunchedEffect(dark){activity.enableEdgeToEdge(statusBarStyle=if(dark)SystemBarStyle.dark(0xFF111916.toInt())else SystemBarStyle.light(0xFFF5F7F5.toInt(),0xFF111916.toInt()),navigationBarStyle=if(dark)SystemBarStyle.dark(0xFF111916.toInt())else SystemBarStyle.light(0xFFF5F7F5.toInt(),0xFF111916.toInt()))}
     val colors=vaultColorScheme(dark)
     var route by rememberSaveable { mutableStateOf("home") };var editor by rememberSaveable { mutableStateOf<String?>(null) };var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var parentRoute by rememberSaveable { mutableStateOf("more") }
     var moreReturn by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(route){if(route in listOf("home","stats","accounts","more"))parentRoute=route}
+    LaunchedEffect(route){if(route=="transactions")parentRoute="home" else if(route in listOf("home","stats","accounts","more"))parentRoute=route}
     androidx.activity.compose.BackHandler(enabled=route!="home") { route=if(route in listOf("stats","accounts","more"))"home"else parentRoute }
     val pageScroll=rememberScrollState()
     val moreScroll=rememberScrollState()
@@ -136,7 +130,7 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
     CompositionLocalProvider(LocalBusy provides busy,LocalArabic provides ar,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) {
         val typography=compactTypography(ar)
         MaterialTheme(colorScheme=colors,typography=typography) {
-            val pageTitle=if(route=="home")"SaldoVault"else when(route){"stats"->tr("Statistics","الإحصائيات");"accounts"->tr("Accounts","الحسابات");"more"->tr("More","المزيد");"bills"->tr("Recurring expenses","المصروفات المتكررة");"categories"->tr("Categories","الفئات");"review"->tr("Review inbox","مراجعة المعاملات");"voice"->tr("Voice diary","اليومية الصوتية");"backup"->tr("Backup & restore","النسخ والاستعادة");"settings"->tr("Settings","الإعدادات");"rates"->tr("Currencies & rates","العملات وأسعار الصرف");"rules"->tr("Message rules","قواعد الرسائل");"audit"->tr("Corrections & history","التصحيح والتاريخ");"budgets"->tr("Budgets","الميزانيات");else->tr("Savings goals","أهداف الادخار")}
+            val pageTitle=if(route=="home")"SaldoVault"else when(route){"transactions"->tr("Transactions","المعاملات");"stats"->tr("Statistics","الإحصائيات");"accounts"->tr("Accounts","الحسابات");"more"->tr("More","المزيد");"bills"->tr("Recurring expenses","المصروفات المتكررة");"categories"->tr("Categories","الفئات");"review"->tr("Review inbox","مراجعة المعاملات");"voice"->tr("Voice diary","اليومية الصوتية");"backup"->tr("Backup & restore","النسخ والاستعادة");"settings"->tr("Settings","الإعدادات");"rates"->tr("Currencies & rates","العملات وأسعار الصرف");"rules"->tr("Message rules","قواعد الرسائل");"audit"->tr("Corrections & history","التصحيح والتاريخ");"budgets"->tr("Budgets","الميزانيات");else->tr("Savings goals","أهداف الادخار")}
             SideEffect { activity.title=pageTitle }
             val snackbar=remember { SnackbarHostState() }
             LaunchedEffect(message){message?.let { snackbar.showSnackbar(it,actionLabel=if(ar)"إغلاق"else"Dismiss",duration=SnackbarDuration.Long);model.clearMessage() }}
@@ -159,7 +153,8 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                     if(state.userAccounts().isEmpty()&&route in listOf("home","accounts")){Title(tr("Your money, in balance.","أموالك، في توازن."));Text(tr("Create your first account. Your records stay on this device.","أنشئ حسابك الأول. بياناتك تبقى على هذا الجهاز."));Button(onClick={editor="account"}){Text(tr("Create account","إنشاء حساب"))}}
                     when(route) {
                         "more"->MorePage(moreReturn) { moreReturn=it;route=it }
-                        "home"->TransactionPage(state,{editor="entry"},{editor="capture"},{route="voice"},{route="review"}){selectedId=it;editor="detail"}
+                        "home"->HomeDashboard(state,onVoice={route="voice"},onAdd={editor="entry"},onReview={route="review"},onRecords={route="transactions"},onAccounts={route="accounts"},onAccount={selectedId=it;editor="accountDetail"},onEntry={selectedId=it;editor="detail"})
+                        "transactions"->TransactionPage(state,{editor="entry"},{editor="capture"},{route="voice"},{route="review"}){selectedId=it;editor="detail"}
                         "stats"->ReportsPage(state,activity){selectedId=it;editor="detail"}
                         "accounts"->{AccountsPage(state,{editor="account"},{route="rates"},{editor="transfer"}){selectedId=it;editor="accountDetail"};FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){TextButton(onClick={editor="reconcile"}){Text(tr("Reconcile a statement","مطابقة كشف حساب"))};TextButton(onClick={editor="split"}){Text(tr("Split purchase","تقسيم مصروف"))}}}
                         "rates"->RatesPage(state,model)
@@ -173,11 +168,11 @@ internal fun vaultColorScheme(dark:Boolean):ColorScheme {
                         "backup"->BackupPage(state,model,activity)
                         "voice"->VoicePage(state,model,activity)
                     }
-                    if(route in listOf("home","stats","accounts","rates","budgets","goals")&&state.fxSnapshots().any { it.provider=="ExchangeRate-API" }) {
+                    if(route in listOf("home","transactions","stats","accounts","rates","budgets","goals")&&state.fxSnapshots().any { it.provider=="ExchangeRate-API" }) {
                         val uri=androidx.compose.ui.platform.LocalUriHandler.current
                         TextButton(onClick={uri.openUri("https://www.exchangerate-api.com")}){Text("Rates By Exchange Rate API",fontSize=12.sp)}
                     }
-                    if(route!="categories")Spacer(Modifier.height(if(route=="home")72.dp else 8.dp))
+                    if(route!="categories")Spacer(Modifier.height(8.dp))
                 }
             }
             FirstRunSetup(activity,state.setting("language","en")){model.setting("language",it)}
@@ -499,7 +494,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
 @Composable internal fun SettingsPage(s:VaultState,model:VaultModel,activity:MainActivity) {
     SectionLabel(tr("Preferences","التفضيلات"))
     Choice(tr("Language","اللغة"),s.setting("language","en"),listOf("en" to "English","ar" to "العربية")){model.setting("language",it)}
-    Choice(tr("Appearance","المظهر"),s.setting("theme","dark"),listOf("dark" to tr("Black Gold","أسود وذهبي"),"light" to tr("Porcelain","أبيض لؤلؤي"),"system" to tr("Follow system","حسب النظام"))){model.setting("theme",it)}
+    Choice(tr("Appearance","المظهر"),s.setting("theme","system"),listOf("system" to tr("Follow phone","حسب الهاتف"),"light" to tr("Light","فاتح"),"dark" to tr("Dark","داكن"))){model.setting("theme",it)}
     Choice(tr("Main currency","العملة الرئيسية"),s.setting("currency","EGP"),Currency.entries.map { it.name to it.name }){model.setting("currency",it)}
     TimeZoneChoice(s.homeZone()){model.setting("homeTimezone",it)}
     SectionLabel(tr("Privacy","الخصوصية"))

@@ -1,0 +1,138 @@
+package com.saldovault.app
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.saldovault.app.data.VaultState
+import com.saldovault.core.Currency
+import org.json.JSONObject
+import java.time.Instant
+import java.time.YearMonth
+
+/** Presentation only. Uses the existing valuation/report/ledger paths and never writes records. */
+@Composable
+internal fun HomeDashboard(
+    state: VaultState,
+    onVoice: () -> Unit,
+    onAdd: () -> Unit,
+    onReview: () -> Unit,
+    onRecords: () -> Unit,
+    onAccounts: () -> Unit,
+    onAccount: (String) -> Unit,
+    onEntry: (String) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val main = Currency.valueOf(state.setting("currency", "EGP"))
+    val valuation = state.currentValuation(main)
+    val month = YearMonth.now(state.homeZone())
+    val monthEntries = state.entries.filter { YearMonth.from(it.occurredAt.atZone(state.homeZone())) == month }
+    val spending = report(state, monthEntries, "EXPENSE", main)
+    val income = report(state, monthEntries, "INCOME", main)
+    val accounts = state.userAccounts().filter { !it.archived }
+    val pending = state.docs("candidate").size
+    val activeVoice = state.docs("voice").any { row ->
+        runCatching { JSONObject(row.payload).optString("status") in setOf("recording", "processing") }.getOrDefault(false)
+    }
+
+    Column(Modifier.fillMaxWidth().testTag("home-dashboard"), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(tr("Your money, clearly", "فلوسك، أوضح"), style = MaterialTheme.typography.headlineLarge,
+                modifier = Modifier.semantics { heading() })
+            Text(tr("Your accounts. Your records. On this device.", "حساباتك ومعاملاتك على جهازك."),
+                style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+        }
+
+        Surface(shape = RoundedCornerShape(24.dp), color = colors.primaryContainer,
+            modifier = Modifier.fillMaxWidth().testTag("home-balance-card")) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(if (valuation.complete) tr("Tracked net worth", "صافي حساباتك المسجلة") else tr("Partial account total", "إجمالي حسابات جزئي"),
+                    style = MaterialTheme.typography.bodyLarge, color = colors.onPrimaryContainer)
+                Text(money(valuation.total.minor, main), fontSize = 32.sp, lineHeight = 42.sp,
+                    fontWeight = FontWeight.SemiBold, color = colors.onPrimaryContainer,
+                    modifier = Modifier.fillMaxWidth().testTag("home-total"))
+                if (!valuation.complete) Text(
+                    tr("Missing exchange rates: ", "أسعار صرف غير متاحة: ") + "\u2066" + valuation.missingCurrencies.joinToString(" · ") + "\u2069",
+                    style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer,
+                    modifier = Modifier.testTag("home-partial-total"))
+                state.latestFx()?.let { rates ->
+                    Text(tr("Rate date: ", "تاريخ السعر: ") + displayDateTime(rates.effectiveAt, state.homeZone(), LocalArabic.current),
+                        style = MaterialTheme.typography.bodySmall, color = colors.onPrimaryContainer)
+                    if (rates.staleAt(Instant.now())) Text(tr("Exchange rates are out of date", "أسعار الصرف قديمة"),
+                        style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer)
+                }
+                if (accounts.isNotEmpty()) {
+                    HorizontalDivider(color = colors.onPrimaryContainer.copy(alpha = .15f))
+                    // A vertical list keeps long names, native currencies and large text readable.
+                    accounts.take(2).forEach { account ->
+                        Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { onAccount(account.id) }
+                            .padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(account.name, style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer)
+                            Text(money(state.balance(account.id), Currency.valueOf(account.currency)),
+                                style = MaterialTheme.typography.titleLarge, color = colors.onPrimaryContainer)
+                            if (account.type == "LIABILITY") Text(tr("Liability", "التزام"),
+                                style = MaterialTheme.typography.bodySmall, color = colors.onPrimaryContainer)
+                        }
+                    }
+                    TextButton(onClick = onAccounts, colors = ButtonDefaults.textButtonColors(contentColor = colors.onPrimaryContainer),
+                        modifier = Modifier.heightIn(min = 48.dp)) { Text(tr("All accounts", "كل الحسابات")) }
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onVoice, enabled = !LocalBusy.current, shape = RoundedCornerShape(18.dp),
+                contentPadding = PaddingValues(18.dp), colors = readableButtonColors(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp).testTag("home-voice")) {
+                Icon(painterResource(R.drawable.ic_voice_entry), contentDescription = null, modifier = Modifier.size(28.dp))
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(if (activeVoice) tr("Open active voice diary", "فتح اليومية الصوتية الجارية") else tr("Add with your voice", "سجّل بصوتك"),
+                        style = MaterialTheme.typography.titleLarge)
+                    Text(tr("Arabic + English. Review before saving.", "عربي وEnglish. راجع قبل الحفظ."),
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Caption(tr("On-device speech · experimental", "تفريغ على الجهاز · تجريبي"))
+            OutlinedButton(onClick = onAdd, enabled = !LocalBusy.current, colors = readableOutlinedButtonColors(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("home-manual-entry")) {
+                Text(tr("Add manually", "إضافة معاملة يدويًا"))
+            }
+        }
+
+        HomeCashFlowChart(income, spending, main)
+
+        if (pending > 0) SurfaceCard {
+            Text(tr("Ready for your review", "جاهز للمراجعة"), style = MaterialTheme.typography.titleMedium)
+            Text(tr("Check drafts before they reach your records.", "راجع المسودات قبل إضافتها لسجلك."))
+            TextButton(onClick = onReview, modifier = Modifier.heightIn(min = 48.dp).testTag("home-review")) {
+                Text(tr("Review drafts", "مراجعة المسودات") + " · " + pending)
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(tr("Recent activity", "آخر المعاملات"), style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() })
+            val recent = state.entries.sortedByDescending { it.occurredAt }.take(5)
+            if (recent.isEmpty()) Caption(tr("Saved entries will appear here.", "المعاملات المحفوظة هتظهر هنا."))
+            recent.forEach { entry -> EntryCard(state, entry) { onEntry(entry.id) } }
+            OutlinedButton(onClick = onRecords, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("home-all-records")) {
+                Text(tr("All transactions", "كل المعاملات"))
+            }
+            TextButton(onClick = onReview, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(tr("Review inbox", "مراجعة المعاملات") + " · " + pending)
+            }
+        }
+    }
+}

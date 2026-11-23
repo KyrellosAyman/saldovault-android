@@ -1,0 +1,101 @@
+{
+  "base_commit": "b330a4190d41b358cde9c01ac68358a1c359e4ab",
+  "branch": "feat/voice-first-dashboard",
+  "apply_order": "Single cumulative patch atop exact base. Supersedes UI, financial-entry and amount-interpretation incremental patches. Do not apply those as well. Existing baseline bundled assets/native source remain required.",
+  "files": [
+    {
+      "path": "app/src/main/java/com/saldovault/app/DesignSystem.kt",
+      "sha256": "67f019cf146ac7e7711506bb5652f2ce96a112bb7220ef6d2395a8a8865f47e3"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/MainActivity.kt",
+      "sha256": "75f5e5093758bfdd759be1783f8290887bf4074c1664927166f84b92787cb052"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/Ui.kt",
+      "sha256": "58d0a8e9e936edff08569587a9cd97469a7dba50c1e895ae938ba1a3dced4a40"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/Capture.kt",
+      "sha256": "76ddd56bd717446d0580f905e070e0064d415013a653634bb0b0b0889631e4c2"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/NumberWords.kt",
+      "sha256": "8f01237b2562349aa35706df91ce2729db744126ff17bde9db98cc4f40d938c9"
+    },
+    {
+      "path": "app/src/androidTest/java/com/saldovault/app/HomeDashboardVisualPhase.kt",
+      "sha256": "d91502a9f88e078a6409c957c4d933d9e55e86cca6b1aba57678e08aaaffd722"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/AppColors.kt",
+      "sha256": "ed8b46ccf34e2f69a7f06cb51dffa1809d6d510760e594d961817e62b4ab6ca7"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/HomeCashFlowChart.kt",
+      "sha256": "e2d669f0972b2e74f7a2bc861de6176b4b3ad9b1940bd46c4f76a97f33a04dc9"
+    },
+    {
+      "path": "app/src/main/java/com/saldovault/app/HomeDashboard.kt",
+      "sha256": "bdef54f4a6ccc0a03459d5676c9ab2802206200669ce9c9427514c6af3bfc8f3"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_voice_entry.xml",
+      "sha256": "78e2844e8bd278f2cb03c88912471d246317fdfbad796f6e9982e96b61181784"
+    },
+    {
+      "path": "core/src/main/kotlin/com/saldovault/core/AppearanceMode.kt",
+      "sha256": "2d3db995e90df6b64a9b81526e9993a3eb5ccf1c8d292af88e1c5fab7b6d85d3"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/AppearanceModeTest.kt",
+      "sha256": "82074bb865abab55f3a791aaca91823d129cf1eed371e55da0060ea07f1eeeb1"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/CompoundCurrencyFinancialParsingTest.kt",
+      "sha256": "5ac34256d7ae6875f1d1279ce0306e6fae842041a5aeeb7227749aee4126593d"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/MixedSentenceFinancialParsingTest.kt",
+      "sha256": "5b083d7e04129d30d1f0c934672bbbe7156901e3f5b553e9645f3f0aef3de16b"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/NumberPhraseAmbiguityTest.kt",
+      "sha256": "6fd277712d4e01fe0a91eea4b0692ad4f8ad634f20eb50f044fafc3cc40d37a3"
+    },
+    {
+      "path": "core/src/test/kotlin/com/saldovault/core/PastPurchaseFinancialParsingTest.kt",
+      "sha256": "6958cd15558f16bbb243a5664eb314ea3d17d55e5e54925557d725f149533679"
+    }
+  ],
+  "excluded_untracked": [
+    {
+      "path": ".github/workflows/android-apk.yml",
+      "reason": "Separate preexisting CI/signing workflow, not used or qualified in this local source checkpoint; no CI launch or signer setup authorized."
+    }
+  ],
+  "patch_sha256": "35f7c163bcfbfeed5c0844d892362f0eaa46667134034ef178f127766eb7ba23",
+  "tests_from_retained_xml": {
+    "core": {
+      "tests": 214,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "app": {
+      "tests": 71,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "validation_scope": "Retained successful core/app JVM tests and app Kotlin compile, no unchanged tests/build rerun for packaging. Visual dashboard work has no new Android runtime acceptance.",
+  "remaining": [
+    "Android API30 emulator RAM blocker; separate API28 installation failed for space and rolled back",
+    "No current native/ARM runtime, microphone/JNI/lifecycle/thermal acceptance",
+    "Original owner signer custody unresolved; never reset or replace signing identity",
+    "No independent held-out natural financial speech references or transaction labels found; host public diagnostic output is not accuracy acceptance",
+    "No new APK delivery, install, release, publication or family distribution"
+  ],
+  "safety": "No database/schema/key/model payload/ledger posting-policy change; no secrets, user recordings, APKs or local Gradle memory settings in this source patch."
+}

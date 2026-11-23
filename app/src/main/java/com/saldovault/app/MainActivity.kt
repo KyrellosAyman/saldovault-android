@@ -131,6 +131,7 @@ class MainActivity:FragmentActivity() {
     }
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
+        darkAppearance=(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES
         when(val saved=savedInstanceState?.getString("interruptedAction")) {
             EXPORT_INTERRUPTED,IMPORT_INTERRUPTED,FILE_IMPORT_INTERRUPTED->error=saved
             else->if(savedInstanceState?.getBoolean("exportInterrupted")==true)error=EXPORT_INTERRUPTED
@@ -142,7 +143,7 @@ class MainActivity:FragmentActivity() {
         setContent { MaterialTheme(colorScheme=vaultColorScheme(darkAppearance),typography=compactTypography(arabicAppearance)) {
             if(opening)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){CircularProgressIndicator();Spacer(Modifier.height(24.dp));Text(trDeviceMessage(arabicAppearance,"Opening your ledger","جارٍ فتح السجل"))}}
             else if(locked)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){Text("SaldoVault",style=MaterialTheme.typography.headlineLarge,modifier=Modifier.semantics { heading() });Text(trDeviceMessage(arabicAppearance,"Your private ledger","سجلك المالي الخاص"));Spacer(Modifier.height(24.dp));Button(onClick=::unlock){Text(trDeviceMessage(arabicAppearance,"Unlock","فتح"))};lockError?.let { Text(it) }}}
-            else VaultUi(this)
+            else VaultUi(this,initialDark=darkAppearance)
             error?.let { message->AlertDialog(onDismissRequest={error=null},title={Text("SaldoVault",modifier=Modifier.semantics { heading() })},text={Text(when(message) {
                 EXPORT_INTERRUPTED->trDeviceMessage(arabicAppearance,"Export interrupted. Export again.","توقّف التصدير. صدّر الملف من جديد.")
                 IMPORT_INTERRUPTED->trDeviceMessage(arabicAppearance,"Import interrupted. Choose the backup again.","توقّف الاستيراد. اختر النسخة من جديد.")
@@ -161,7 +162,7 @@ class MainActivity:FragmentActivity() {
         lifecycleScope.launch {
             val s=withContext(Dispatchers.IO){(application as VaultApp).repository.metadata(listOf("setting"))}
             arabicAppearance=s.setting("language","en")=="ar"
-            darkAppearance=s.setting("theme","dark").let { it=="dark"||it=="system"&&(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES }
+            darkAppearance=com.saldovault.core.AppearanceMode.fromStored(s.setting("theme","system")).isDark((resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES)
             // A delayed settings read must not undo a preference just changed in the UI.
             if(lockPreference.applySnapshot(revision,s.setting("appLock","false")=="true"))locked=lockPreference.enabled
             if(s.setting("privacyScreen","true")=="true")window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)

@@ -1,0 +1,243 @@
+# v6 (design B) - DRAFT for independent review, not yet committed.
+# Real Android PackageManager in-place update test: dev11 (pinned commit) -> new build
+# (scratch branch: base b330a419 + checkpoint + this test). The scratch branch also
+# carries ONE test-only build-config line: testInstrumentationRunner is set to the
+# stock androidx.test.runner.AndroidJUnitRunner (deterministic runner declaration;
+# affects only the test APK manifest, never the app). The built manifest is asserted.
+# All three APKs are signed with ONE run-scoped ephemeral keystore (ci-key job,
+# passed as an artifact), so cert parity across separate runner hosts is real.
+# The ephemeral key is a throwaway CI fixture (validity 1 day, retention 1 day),
+# never the owner's release key.
+name: update-compat-test
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci-scratch/update-test-base]   # bounded: scratch branch only
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-compat-test-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  OLD_COMMIT: ebbb3fd71650e69b123ee457cf752a9281e8d586   # tag v0.1.0-dev.11 target, pinned
+  NDK_VERSION: 27.0.12077973
+  KS_PASS: ci-ephemeral   # throwaway run-scoped keystore password, not a real secret
+
+jobs:
+  ci-key:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Generate run-scoped ephemeral signing key
+        run: |
+          keytool -genkeypair -v -keystore ci-ephemeral.keystore -alias ci \
+            -keyalg RSA -keysize 2048 -validity 1 \
+            -storepass "$KS_PASS" -keypass "$KS_PASS" \
+            -dname "CN=CI Ephemeral, OU=UpdateTest, O=SaldoVault CI"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci-keystore
+          path: ci-ephemeral.keystore
+          retention-days: 1
+          if-no-files-found: error
+
+  build-old:
+    runs-on: ubuntu-latest
+    needs: ci-key
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ebbb3fd71650e69b123ee457cf752a9281e8d586   # exact commit, not the mutable tag
+      - name: Assert the pinned old commit
+        run: |
+          test "$(git rev-parse HEAD)" = "ebbb3fd71650e69b123ee457cf752a9281e8d586"
+          git rev-parse HEAD > "$RUNNER_TEMP/old-commit.txt"
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: android-actions/setup-android@v3
+      - name: Accept SDK licenses (SIGPIPE-safe)
+        run: |
+          set +e
+          yes | sdkmanager --licenses >/dev/null 2>&1
+          st=("${PIPESTATUS[@]}")
+          set -e
+          if [ "${st[1]}" != "0" ]; then echo "sdkmanager --licenses failed (exit ${st[1]})"; exit 1; fi
+      - name: Native build prerequisites
+        run: sdkmanager "ndk;${NDK_VERSION}" "cmake;3.22.1"
+      - uses: actions/download-artifact@v4
+        with: {name: ci-keystore, path: .ci}
+      - name: Locate the built APK via AGP output metadata, sign with the shared ephemeral key
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon
+          # Discover, don't guess: exactly one APK candidate under outputs/apk (no splits in dev11).
+          CAND=""
+          while IFS= read -r META; do
+            DIR=$(dirname "$META")
+            BUILT=$(jq -r '.elements[0].outputFile' "$META")
+            test -n "$BUILT" && test "$BUILT" != "null" || { echo "FAIL: empty outputFile in $META"; exit 1; }
+            test -f "$DIR/$BUILT" || { echo "FAIL: $DIR/$BUILT missing"; exit 1; }
+            [ -z "$CAND" ] || { echo "FAIL: more than one APK candidate under outputs/apk"; exit 1; }
+            CAND="$DIR/$BUILT"
+          done < <(find app/build/outputs/apk -name output-metadata.json -type f | sort)
+          [ -n "$CAND" ] || { echo "FAIL: no APK candidate under outputs/apk"; exit 1; }
+          echo "old APK candidate: $CAND"
+          APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$APKSIGNER" sign --ks .ci/ci-ephemeral.keystore --ks-pass env:KS_PASS --key-pass env:KS_PASS \
+            --out old.apk "$CAND"
+          "$APKSIGNER" verify --print-certs old.apk
+      - name: Stage old artifact (flat layout)
+        run: |
+          mkdir -p "$RUNNER_TEMP/stage-old"
+          cp old.apk "$RUNNER_TEMP/stage-old/old.apk"
+          cp "$RUNNER_TEMP/old-commit.txt" "$RUNNER_TEMP/stage-old/old-commit.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: old-apk
+          path: ${{ runner.temp }}/stage-old/
+          if-no-files-found: error
+
+  build-new:
+    runs-on: ubuntu-latest
+    needs: ci-key
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4   # scratch branch tip: base b330a419 + checkpoint + this test
+      - name: Assert clean tree BEFORE writing any evidence files
+        run: |
+          git rev-parse HEAD
+          test -z "$(git status --porcelain)" || { echo "FAIL: checkout is not clean"; git status; exit 1; }
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: android-actions/setup-android@v3
+      - name: Accept SDK licenses (SIGPIPE-safe)
+        run: |
+          set +e
+          yes | sdkmanager --licenses >/dev/null 2>&1
+          st=("${PIPESTATUS[@]}")
+          set -e
+          if [ "${st[1]}" != "0" ]; then echo "sdkmanager --licenses failed (exit ${st[1]})"; exit 1; fi
+      - name: Native build prerequisites
+        run: sdkmanager "ndk;${NDK_VERSION}" "cmake;3.22.1"
+      - uses: actions/download-artifact@v4
+        with: {name: ci-keystore, path: .ci}
+      - name: Build new debug APK + androidTest APK, locate via AGP metadata, sign both
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
+          select_apk() { # $1=root, $2=required ABI or empty, $3=optional exclude glob -> exactly one matching existing APK
+            local root="$1" abi="$2" excl="${3:-}" meta dir built cand=""
+            local metas
+            if [ -n "$excl" ]; then
+              metas=$(find "$root" -name output-metadata.json -type f -not -path "$excl" | sort)
+            else
+              metas=$(find "$root" -name output-metadata.json -type f | sort)
+            fi
+            [ -n "$metas" ] || { echo "FAIL: no AGP output metadata under $root"; exit 1; }
+            while IFS= read -r meta; do
+              dir=$(dirname "$meta")
+              # Extract the outputFile of the ELEMENT matching the ABI predicate (never elements[0] blindly);
+              # with no ABI requested, require a single-element metadata. Empty result = no match in this file.
+              if [ -n "$abi" ]; then
+                built=$(jq -r --arg a "$abi" '[.elements[] | select(any(.filters[]?; .filterType=="ABI" and .value==$a)) | .outputFile] | if length==1 then .[0] else "" end' "$meta")
+              else
+                built=$(jq -r '[.elements[] | .outputFile] | if length==1 then .[0] else "" end' "$meta")
+              fi
+              [ -n "$built" ] || continue
+              [ -f "$dir/$built" ] || { echo "FAIL: $dir/$built missing"; exit 1; }
+              [ -z "$cand" ] || { echo "FAIL: more than one APK candidate under $root"; exit 1; }
+              cand="$dir/$built"
+            done <<< "$metas"
+            [ -n "$cand" ] || { echo "FAIL: no APK candidate under $root (ABI '$abi')"; exit 1; }
+            printf '%s' "$cand"
+          }
+          APP_APK=$(select_apk app/build/outputs/apk "x86_64" "*/androidTest/*")
+          TEST_APK=$(select_apk app/build/outputs/apk/androidTest "")
+          echo "new APK: $APP_APK"; echo "test APK: $TEST_APK"
+          APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          "$APKSIGNER" sign --ks .ci/ci-ephemeral.keystore --ks-pass env:KS_PASS --key-pass env:KS_PASS --out new.apk "$APP_APK"
+          "$APKSIGNER" sign --ks .ci/ci-ephemeral.keystore --ks-pass env:KS_PASS --key-pass env:KS_PASS --out test.apk "$TEST_APK"
+          "$APKSIGNER" verify --print-certs new.apk
+          "$APKSIGNER" verify --print-certs test.apk
+      - name: Assert the test APK declares the STOCK instrumentation runner
+        run: |
+          AAPT2="$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+          "$AAPT2" dump xmltree test.apk --file AndroidManifest.xml > "$RUNNER_TEMP/test-manifest.txt"
+          grep -B1 -A4 'instrumentation' "$RUNNER_TEMP/test-manifest.txt" || true
+          grep -q 'androidx.test.runner.AndroidJUnitRunner' "$RUNNER_TEMP/test-manifest.txt" \
+            || { echo "FAIL: stock runner not declared in test APK manifest"; exit 1; }
+          if grep -q 'VaultTestRunner' "$RUNNER_TEMP/test-manifest.txt"; then
+            echo "FAIL: VaultTestRunner still declared in test APK manifest"; exit 1
+          fi
+      - name: Write new-side content manifest (outside the checkout)
+        run: |
+          { echo "commit: $(git rev-parse HEAD)"
+            echo "data-layer and build manifest:"
+            find app/src/main/java/com/saldovault/app/data app/schemas -type f | sort | xargs sha256sum
+            sha256sum app/build.gradle.kts
+          } > "$RUNNER_TEMP/new-content-manifest.txt"
+      - name: Stage new artifact (flat layout)
+        run: |
+          mkdir -p "$RUNNER_TEMP/stage-new"
+          cp new.apk "$RUNNER_TEMP/stage-new/new.apk"
+          cp "$RUNNER_TEMP/new-content-manifest.txt" "$RUNNER_TEMP/stage-new/new-content-manifest.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: new-apk
+          path: ${{ runner.temp }}/stage-new/
+          if-no-files-found: error
+      - name: Stage test artifact (flat layout)
+        run: |
+          mkdir -p "$RUNNER_TEMP/stage-test"
+          cp test.apk "$RUNNER_TEMP/stage-test/test.apk"
+          cp "$RUNNER_TEMP/test-manifest.txt" "$RUNNER_TEMP/stage-test/test-manifest.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-apk
+          path: ${{ runner.temp }}/stage-test/
+          if-no-files-found: error
+
+  update-test:
+    runs-on: ubuntu-latest
+    needs: [build-old, build-new]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4   # for ci/update-test/run-update-test.sh
+      - uses: actions/download-artifact@v4
+        with: {name: old-apk, path: artifacts/old}
+      - uses: actions/download-artifact@v4
+        with: {name: new-apk, path: artifacts/new}
+      - uses: actions/download-artifact@v4
+        with: {name: test-apk, path: artifacts/test}
+      - uses: android-actions/setup-android@v3
+      - name: Enable KVM (2-vCPU GitHub runners support hardware acceleration)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+      - name: Run in-place update test on emulator (API 33, x86_64)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            export APKSIGNER_BIN="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+            OLD_APK=artifacts/old/old.apk \
+            NEW_APK=artifacts/new/new.apk \
+            TEST_APK=artifacts/test/test.apk \
+            OUT_DIR="$GITHUB_WORKSPACE/update-test-out" \
+            bash ci/update-test/run-update-test.sh
+      - name: Upload evidence (PM metadata, certs, manifests, instrumentation output, logcat, device screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: update-test-evidence
+          path: update-test-out/
