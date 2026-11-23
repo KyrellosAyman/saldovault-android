@@ -301,3 +301,41 @@ jobs:
         with:
           name: update-test-evidence
           path: update-test-out/
+
+  # Independent of the CI-signed build chain above: installs the EXACT
+  # owner-signed release APK the user downloaded (v0.1.0-dev.25 asset
+  # 782738457, sha256-pinned) on a matching arm64 emulator and captures
+  # Android's real install result. Read-only against the release; fresh
+  # install only (matches the post-uninstall phone scenario).
+  owner-apk-install-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Fetch exact owner-signed v25 release asset (digest-pinned)
+        run: |
+          mkdir -p owner-apk
+          curl -fSL --retry 2 \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H 'Accept: application/octet-stream' \
+            -o owner-apk/owner-v25.apk \
+            "https://api.github.com/repos/${{ github.repository }}/releases/assets/782738457"
+          echo "1a51f252b38fffba1e562c2869e014e91daea8de5db9dfa5905a02bacb948dfa  owner-apk/owner-v25.apk" | sha256sum -c -
+      - uses: actions/checkout@v4   # for ci/update-test/run-owner-install.sh
+      - name: Install exact owner APK on arm64 emulator (API 36, arm64-v8a)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: default
+          arch: arm64-v8a
+          force-avd-creation: true
+          disk-size: 2048M
+          emulator-options: -no-window -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash ci/update-test/run-owner-install.sh
+      - name: Upload owner-install evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: owner-install-evidence
+          path: owner-install-out/
+          if-no-files-found: ignore
