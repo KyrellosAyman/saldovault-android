@@ -254,6 +254,35 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
+      - name: Host disk preflight + reclaim build-only SDK space (mandatory free-space gate; persists diagnostics)
+        run: |
+          mkdir -p update-test-out
+          AVD_ROOT="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
+          mkdir -p "$AVD_ROOT"
+          {
+            echo "== df -h before cleanup =="
+            df -h / "$HOME" "$GITHUB_WORKSPACE" "$AVD_ROOT" 2>/dev/null || df -h
+            case "$ANDROID_HOME" in
+              ""|"/"|"$HOME") echo "FAIL: unexpected ANDROID_HOME='$ANDROID_HOME'"; exit 1 ;;
+            esac
+            [ -d "$ANDROID_HOME/platform-tools" ] || { echo "FAIL: '$ANDROID_HOME' does not look like an SDK root (no platform-tools)"; exit 1; }
+            if [ -d "$ANDROID_HOME/ndk" ]; then
+              echo "== removing runner-preinstalled NDK at $ANDROID_HOME/ndk (build-only; not needed in this job; runner is ephemeral) =="
+              rm -rf "$ANDROID_HOME/ndk"
+            else
+              echo "== no preinstalled NDK under $ANDROID_HOME/ndk (nothing to reclaim) =="
+            fi
+            echo "== df -h after cleanup =="
+            df -h / "$HOME" "$AVD_ROOT" 2>/dev/null || df -h
+            echo "== largest trees under ANDROID_HOME =="
+            du -xh "$ANDROID_HOME" 2>/dev/null | sort -rh | sed -n '1,12p'
+          } | tee update-test-out/preflight-disk.txt
+          AVAIL_MB=$(df -m --output=avail "$AVD_ROOT" | tail -1 | tr -d ' ')
+          echo "available for AVD under $AVD_ROOT: ${AVAIL_MB} MB" | tee -a update-test-out/preflight-disk.txt
+          if [ "$AVAIL_MB" -lt 3072 ]; then
+            echo "FAIL: insufficient host space for 2048M AVD data partition + runtime margin (need >= 3072 MB, have ${AVAIL_MB} MB)" | tee -a update-test-out/preflight-disk.txt
+            exit 1
+          fi
       - name: Run in-place update test on emulator (API 33, x86_64)
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -261,15 +290,11 @@ jobs:
           target: google_apis
           arch: x86_64
           force-avd-creation: true
+          disk-size: 2048M
+          pre-emulator-launch-script: bash ci/update-test/pre-launch-diagnostics.sh
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
-          script: |
-            export APKSIGNER_BIN="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
-            OLD_APK=artifacts/old/old.apk \
-            NEW_APK=artifacts/new/new.apk \
-            TEST_APK=artifacts/test/test.apk \
-            OUT_DIR="$GITHUB_WORKSPACE/update-test-out" \
-            bash ci/update-test/run-update-test.sh
+          script: bash ci/update-test/run-in-emulator.sh
       - name: Upload evidence (PM metadata, certs, manifests, instrumentation output, logcat, device screenshots)
         if: always()
         uses: actions/upload-artifact@v4
