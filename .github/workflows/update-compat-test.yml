@@ -75,7 +75,8 @@ jobs:
           set -e
           if [ "${st[1]}" != "0" ]; then echo "sdkmanager --licenses failed (exit ${st[1]})"; exit 1; fi
       - name: Install SDK build prerequisites (platform, build-tools, NDK, cmake)
-        run: "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "ndk;${NDK_VERSION}" "cmake;3.22.1"
+        run: |
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "ndk;${NDK_VERSION}" "cmake;3.22.1"
       - uses: actions/download-artifact@v4
         with: {name: ci-keystore, path: .ci}
       - name: Locate the built APK via AGP output metadata, sign with the shared ephemeral key
@@ -138,7 +139,8 @@ jobs:
           set -e
           if [ "${st[1]}" != "0" ]; then echo "sdkmanager --licenses failed (exit ${st[1]})"; exit 1; fi
       - name: Install SDK build prerequisites (platform, build-tools, NDK, cmake)
-        run: "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "ndk;${NDK_VERSION}" "cmake;3.22.1"
+        run: |
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "ndk;${NDK_VERSION}" "cmake;3.22.1"
       - uses: actions/download-artifact@v4
         with: {name: ci-keystore, path: .ci}
       - name: Build new debug APK + androidTest APK, locate via AGP metadata, sign both
