@@ -98,15 +98,23 @@ run_test() { # $1=method $2=tag ; fail closed on runner errors and crashes
   tag="$2"
   local out
   out="$OUT_DIR/instrument-$tag.txt"
+  local rc
   adb logcat -c
   set +e
   adb shell am instrument -w -e class "${PKG}.CiUpdateFixtureTest#${method}" "$RUNNER" >"$out" 2>&1
+  rc=$?
   set -e
+  echo "am instrument exit=$rc for $method (persisted: instrument-$tag.txt)" | tee -a "$OUT_DIR/instrument-status.txt" >&2
   adb logcat -d >"$OUT_DIR/logcat-$tag.txt"
   cat "$out"
-  grep -q "OK (1 test)" "$out" || { echo "FAIL: instrumentation did not report OK for $method"; exit 1; }
-  grep -q "INSTRUMENTATION_STATUS_CODE: 0" "$out" || { echo "FAIL: missing success status for $method"; exit 1; }
-  if grep -qE "FAILURES|INSTRUMENTATION_FAILED|FATAL EXCEPTION" "$out" "$OUT_DIR/logcat-$tag.txt"; then
+  # AndroidJUnitRunner in this configuration emits no INSTRUMENTATION_STATUS_CODE
+  # lines (run #7 evidence): an exact standalone "OK (1 test)" line is the
+  # definitive pass marker, printed only after the method and all its assertions
+  # complete. A zero adb exit is required but never sufficient on its own, and
+  # crash/failure signals are rejected here and in the captured logcat.
+  [ "$rc" -eq 0 ] || { echo "FAIL: am instrument errored for $method (exit $rc)"; exit 1; }
+  grep -Fxq 'OK (1 test)' "$out" || { echo "FAIL: instrumentation did not report OK for $method"; exit 1; }
+  if grep -qE "FAILURES|INSTRUMENTATION_FAILED|FATAL EXCEPTION|Process crashed|INSTRUMENTATION_RESULT: shortMsg" "$out" "$OUT_DIR/logcat-$tag.txt"; then
     echo "FAIL: failures or crash during $method"; exit 1
   fi
 }
