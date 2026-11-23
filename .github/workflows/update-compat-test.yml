@@ -58,16 +58,24 @@ jobs:
           git rev-parse HEAD > "$RUNNER_TEMP/old-commit.txt"
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
-      - uses: android-actions/setup-android@v3
+      - name: Resolve runner-preinstalled SDK tools
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager || true)"
+          [ -n "$SDKMANAGER" ] || { echo "FAIL: sdkmanager not found on runner"; exit 1; }
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          "$SDKMANAGER" --version
       - name: Accept SDK licenses (SIGPIPE-safe)
         run: |
           set +e
-          yes | sdkmanager --licenses >/dev/null 2>&1
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1
           st=("${PIPESTATUS[@]}")
           set -e
           if [ "${st[1]}" != "0" ]; then echo "sdkmanager --licenses failed (exit ${st[1]})"; exit 1; fi
-      - name: Native build prerequisites
-        run: sdkmanager "ndk;${NDK_VERSION}" "cmake;3.22.1"
+      - name: Install SDK build prerequisites (platform, build-tools, NDK, cmake)
+        run: "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "ndk;${NDK_VERSION}" "cmake;3.22.1"
       - uses: actions/download-artifact@v4
         with: {name: ci-keystore, path: .ci}
       - name: Locate the built APK via AGP output metadata, sign with the shared ephemeral key
@@ -113,16 +121,24 @@ jobs:
           test -z "$(git status --porcelain)" || { echo "FAIL: checkout is not clean"; git status; exit 1; }
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
-      - uses: android-actions/setup-android@v3
+      - name: Resolve runner-preinstalled SDK tools
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager || true)"
+          [ -n "$SDKMANAGER" ] || { echo "FAIL: sdkmanager not found on runner"; exit 1; }
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          "$SDKMANAGER" --version
       - name: Accept SDK licenses (SIGPIPE-safe)
         run: |
           set +e
-          yes | sdkmanager --licenses >/dev/null 2>&1
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1
           st=("${PIPESTATUS[@]}")
           set -e
           if [ "${st[1]}" != "0" ]; then echo "sdkmanager --licenses failed (exit ${st[1]})"; exit 1; fi
-      - name: Native build prerequisites
-        run: sdkmanager "ndk;${NDK_VERSION}" "cmake;3.22.1"
+      - name: Install SDK build prerequisites (platform, build-tools, NDK, cmake)
+        run: "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" "ndk;${NDK_VERSION}" "cmake;3.22.1"
       - uses: actions/download-artifact@v4
         with: {name: ci-keystore, path: .ci}
       - name: Build new debug APK + androidTest APK, locate via AGP metadata, sign both
@@ -213,7 +229,6 @@ jobs:
         with: {name: new-apk, path: artifacts/new}
       - uses: actions/download-artifact@v4
         with: {name: test-apk, path: artifacts/test}
-      - uses: android-actions/setup-android@v3
       - name: Enable KVM (2-vCPU GitHub runners support hardware acceleration)
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
