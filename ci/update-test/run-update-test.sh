@@ -21,16 +21,66 @@ ABI=$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
 SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
 echo "ABI=$ABI SDK=$SDK" | tee "$OUT_DIR/device.txt"
 
-cert_digest() { # $1=apk -> fails on any verifier error, prints the signer cert SHA-256
-  local out
-  if ! out=$("$APKSIGNER" verify --print-certs "$1" 2>&1); then
-    echo "FAIL: apksigner verify errored on $1"; echo "$out"; exit 1
+cert_digest() { # $1=apk -> fail-closed and LOUD: verifier output persisted per APK,
+  # every failure reported on stderr (command substitution cannot swallow evidence)
+  local out rc base digest lines bad n
+  base=$(basename "$1")
+  set +e
+  out=$("$APKSIGNER" verify --print-certs "$1" 2>&1)
+  rc=$?
+  set -e
+  printf '%s\n' "$out" > "$OUT_DIR/apksigner-$base.txt"
+  echo "apksigner verify exit=$rc for $base (persisted: apksigner-$base.txt)" | tee -a "$OUT_DIR/apksigner-status.txt" >&2
+  if [ "$rc" -ne 0 ]; then
+    echo "FAIL: apksigner verify errored on $1 (exit $rc); full verifier output:" >&2
+    printf '%s\n' "$out" >&2
+    return 1
   fi
-  if echo "$out" | grep -q "DOES NOT VERIFY"; then
-    echo "FAIL: signature does not verify on $1"; echo "$out"; exit 1
+  if printf '%s\n' "$out" | grep -q "DOES NOT VERIFY"; then
+    echo "FAIL: signature does not verify on $1; full verifier output:" >&2
+    printf '%s\n' "$out" >&2
+    return 1
   fi
-  echo "$out" | grep 'Signer #1 certificate SHA-256 digest:' | head -1 | awk '{print $NF}'
+  # Signer digest extraction, strict (single-key CI test):
+  # - apksigner <37 prints 'Signer #N certificate SHA-256 digest: <hex>';
+  #   >=37 prints '<scheme> Signer[ #N]: certificate SHA-256 digest: <hex>'.
+  # - Source-stamp cert lines are excluded; only actual signer lines bind.
+  # - Every candidate line must end in exactly 64 lowercase hex chars.
+  # - Digests are normalized/deduped across schemes; this test is known
+  #   single-key, so anything but exactly one unique signer fails LOUDLY.
+  set +e
+  lines=$(printf '%s\n' "$out" | grep -E '(^|[[:space:]])Signer( #[0-9]+)?:?[[:space:]]+certificate SHA-256 digest:' | grep -vi 'stamp')
+  set -e
+  if [ -z "$lines" ]; then
+    echo "FAIL: no signer SHA-256 digest line in verifier output for $1; full verifier output:" >&2
+    printf '%s\n' "$out" >&2
+    return 1
+  fi
+  set +e
+  bad=$(printf '%s\n' "$lines" | grep -Ev ':[[:space:]]*[0-9a-f]{64}[[:space:]]*$')
+  set -e
+  if [ -n "$bad" ]; then
+    echo "FAIL: malformed signer SHA-256 digest line in verifier output for $1:" >&2
+    printf '%s\n' "$bad" >&2
+    return 1
+  fi
+  digest=$(printf '%s\n' "$lines" | awk '{print $NF}' | sort -u)
+  n=$(printf '%s\n' "$digest" | wc -l)
+  if [ "$n" -ne 1 ]; then
+    echo "FAIL: expected exactly one unique signer cert for $1 (single-key test), found $n:" >&2
+    printf '%s\n' "$digest" >&2
+    return 1
+  fi
+  printf '%s\n' "$digest"
 }
+
+{ echo "== tool environment (grounds any apksigner/java failure) =="
+  echo "APKSIGNER=$APKSIGNER"
+  "$APKSIGNER" --version 2>&1 || true
+  java -version 2>&1 || echo "java NOT found on PATH"
+  echo "JAVA_HOME=${JAVA_HOME:-<unset>}"
+  echo "PATH=$PATH"
+} | tee "$OUT_DIR/env.txt"
 
 echo "== signer parity (all three APKs must share the run-scoped ephemeral CI cert) =="
 OLD_CERT=$(cert_digest "$OLD_APK")
