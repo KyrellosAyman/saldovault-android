@@ -54,9 +54,10 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_
     if(!p)return 0;
     whisper_context *ctx=nullptr;
     try {
-        auto params=whisper_context_default_params();params.use_gpu=true;params.flash_attn=true;
+        // CPU backend chosen explicitly at context creation. On a Test Lab Adreno driver (0762.39) the
+        // Vulkan path logged a shader-link failure, then a later detect call never returned; cause unproven.
+        auto params=whisper_context_default_params();params.use_gpu=false;params.flash_attn=true;
         ctx=whisper_init_from_file_with_params(p,params);
-        if(!ctx){params.use_gpu=false;ctx=whisper_init_from_file_with_params(p,params);}
     }catch(...){ctx=nullptr;}
     env->ReleaseStringUTFChars(path,p);
     return own_context(ctx);
@@ -68,7 +69,8 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_
     const char *path=env->GetStringUTFChars(name,nullptr);if(!path)return 0;
     configure_logging();whisper_context *ctx=nullptr;
     try {
-        auto params=whisper_context_default_params();params.use_gpu=true;params.flash_attn=true;
+        // CPU backend chosen explicitly (see open); a failed load is retried once on the same CPU params.
+        auto params=whisper_context_default_params();params.use_gpu=false;params.flash_attn=true;
         for(int attempt=0;attempt<2&&!ctx;attempt++) {
             std::unique_ptr<AAsset,decltype(&AAsset_close)> asset(AAssetManager_open(manager,path,AASSET_MODE_RANDOM),AAsset_close);
             if(!asset)break;
@@ -78,9 +80,8 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_
                 return n>0?static_cast<size_t>(n):0;
             };
             loader.eof=[](void *data){return AAsset_getRemainingLength64(static_cast<AAsset*>(data))==0;};
-            loader.close=[](void *){}; // The owning asset closes after each load, including CPU fallback.
+            loader.close=[](void *){}; // The owning asset closes after each load attempt.
             ctx=whisper_init_with_params(&loader,params);
-            params.use_gpu=false;
         }
     }catch(...){ctx=nullptr;}
     env->ReleaseStringUTFChars(name,path);return own_context(ctx);

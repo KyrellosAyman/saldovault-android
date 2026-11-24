@@ -31,8 +31,14 @@ import java.util.concurrent.atomic.AtomicReference
  *    fixture, strict "ar"/"en" expectations, no fail-fast, BEFORE/AFTER markers per call.
  *  - t03 timed DiaryRecognizer construction with BEFORE/AFTER markers (separates whisper
  *    open + Moonshine load from any later inference stage).
- *  - t04 ONE end-to-end window: the first window of fleurs-ar-1606 through the delivered
- *    DiaryRecognizer (exercises detect + the Moonshine Arabic branch exactly once).
+ *  - t04 ONE Arabic end-to-end window through the delivered DiaryRecognizer (detect +
+ *    the Moonshine Arabic branch exactly once).
+ *  - t05 ONE English end-to-end window (jfk-en first window; detect + whisper transcribe).
+ *  - t06 recognizer cleanup (close) under its own watchdog; a hang halts as incomplete.
+ *
+ * v6 runs against a CPU-backend CANDIDATE app binary (explicit use_gpu=false at native
+ * context creation), not the previously delivered binary. A pass is a bounded diagnostic of
+ * that candidate, not full matched-reference quality acceptance.
  *
  * WINDOW PROVENANCE (labeled): windows are bounded SYNTHETIC <=9s blind slices
  * (144000 samples, the DiaryAudio byte cap), sliced at sample boundaries, NOT formed by
@@ -56,8 +62,8 @@ import java.util.concurrent.atomic.AtomicReference
  * THREADS: Runtime.availableProcessors().coerceAtMost(4), matching
  * DiaryService's minOf(4, cores), computed live.
  *
- * Worst-case native time: 4x90s routing + 150s constructor + 180s end-to-end = 12.5m,
- * inside the 20m instrumentation cap.
+ * Worst-case native time: 4x90s routing + 150s constructor + 2x180s end-to-end + 60s
+ * cleanup = 15.5m, plus fixture loading and startup, inside the 20m instrumentation cap.
  *
  * SCOPE LABEL (pre-declared): read-speech core-pipeline smoke ONLY. Still open:
  * conversational code-switching, financial-field/amount accuracy, microphone/UI capture,
@@ -78,6 +84,7 @@ class VoicePipelineAcceptanceTest {
         const val ROUTING_TIMEOUT_S=90L
         const val CONSTRUCT_TIMEOUT_S=150L
         const val TRANSCRIBE_TIMEOUT_S=180L
+        const val CLEANUP_TIMEOUT_S=60L
 
         val AR_FIXTURES=listOf(
             Triple("fleurs-ar-1606.wav","840a3d0bba8b8734b526935015ce62c7771538e039c65c0b24a803dd22d58d8b","قام البرتغاليون بتدميرها وإعادة بنائها تحت اسم كازا برانكا فقط ليهجروها بعد زلزال 1755"),
@@ -323,5 +330,59 @@ class VoicePipelineAcceptanceTest {
         Log.i(TAG,"AR $asset DIAGNOSTIC single-window metrics hypNorm=${m.hypNorm}")
         Log.i(TAG,"AR $asset DIAGNOSTIC single-window wer=${m.wer} cer=${m.cer} coverage=${m.coverage} (partial window vs full reference; pre-declared full-clip thresholds NOT asserted)")
         assertTrue("$asset end-to-end produced empty output",text.isNotBlank())
+    }
+
+    // ---------- t05: ONE English end-to-end window through the delivered path ----------
+    @Test fun t05_englishOneWindowEndToEnd() {
+        val recognizer=sharedRecognizer.get()
+            ?:throw AssertionError("t03 constructor stage did not complete; t05 unobserved")
+        val window=productionWindows(loadWav("jfk-en.wav",EN_FIXTURE_SHA)).first()
+        val executor=Executors.newSingleThreadExecutor()
+        Log.i(TAG,"BEFORE t05 transcribe jfk-en.wav windowSamples=${window.size} threads=${productionThreads()}")
+        val future=executor.submit(Callable {
+            val begun=System.nanoTime()
+            val bytes=recognizer.transcribe(window,productionThreads())
+            val txMs=(System.nanoTime()-begun)/1e6
+            val text=bytes?.let{String(it)}?:""
+            Log.i(TAG,"AFTER t05 transcribe jfk-en.wav transcribeMs=$txMs textLen=${text.length}")
+            text
+        })
+        val text=try { future.get(TRANSCRIBE_TIMEOUT_S,TimeUnit.SECONDS) }
+        catch(e:TimeoutException) {
+            recognizer.cancel()
+            executor.shutdownNow()
+            nativeTimeout("t05 transcribe")
+        }
+        catch(e:Exception) {
+            executor.shutdownNow()
+            throw AssertionError("t05 transcribe stage failed: ${e.cause?.javaClass?.simpleName}: ${e.cause?.message}",e)
+        }
+        executor.shutdownNow()
+        Log.i(TAG,"EN jfk-en.wav DIAGNOSTIC single-window raw=$text (partial window; no WER asserted)")
+        assertTrue("jfk-en.wav end-to-end produced empty output",text.isNotBlank())
+    }
+
+    // ---------- t06: cleanup under its own watchdog ----------
+    @Test fun t06_recognizerCleanupBounded() {
+        val recognizer=sharedRecognizer.get()
+            ?:throw AssertionError("t03 constructor stage did not complete; t06 unobserved")
+        val executor=Executors.newSingleThreadExecutor()
+        Log.i(TAG,"BEFORE t06 close DiaryRecognizer")
+        val future=executor.submit(Callable {
+            val begun=System.nanoTime()
+            recognizer.close()
+            Log.i(TAG,"AFTER t06 close DiaryRecognizer closeMs=${(System.nanoTime()-begun)/1e6}")
+            true
+        })
+        try { future.get(CLEANUP_TIMEOUT_S,TimeUnit.SECONDS) }
+        catch(e:TimeoutException) {
+            executor.shutdownNow()
+            nativeTimeout("t06 cleanup close")
+        }
+        catch(e:Exception) {
+            executor.shutdownNow()
+            throw AssertionError("t06 cleanup stage failed: ${e.cause?.javaClass?.simpleName}: ${e.cause?.message}",e)
+        }
+        executor.shutdownNow()
     }
 }
