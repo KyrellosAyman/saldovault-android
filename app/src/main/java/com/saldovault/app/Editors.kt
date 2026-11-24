@@ -112,16 +112,27 @@ import java.util.UUID
         var account by rememberSaveable { mutableStateOf(j.optional("account")?:"") }
         var category by rememberSaveable { mutableStateOf(j.optional("category")?.takeIf { it!="income" }?:"food") }
         var kind by rememberSaveable { mutableStateOf(j.optional("kind")?:"") }
-        var amount by rememberSaveable { mutableStateOf(if(j.isNull("minor"))""else BigDecimal.valueOf(j.getLong("minor"),2).toPlainString()) }
+        var amount by rememberSaveable { mutableStateOf(if(j.isNull("minor"))(j.optional("rawAmount")?:"")else BigDecimal.valueOf(j.getLong("minor"),2).toPlainString()) }
+        var toAccount by rememberSaveable { mutableStateOf("") }
+        var receivedText by rememberSaveable { mutableStateOf("") }
         var date by rememberSaveable { mutableStateOf(Instant.ofEpochMilli(j.optLong("occurredAt",System.currentTimeMillis())).atZone(s.homeZone()).toLocalDate().toString()) }
         val at=runCatching { LocalDate.parse(Digits.normalize(date)).atTime(12,0).atZone(s.homeZone()).toInstant().let { minOf(it,Instant.now()) } }.getOrNull()
         val value=runCatching { Money.parse(amount,Currency.valueOf(s.accounts.first { it.id==account }.currency)) }.getOrNull()?.takeIf { it.minor>0 }
         val type=runCatching { EntryKind.valueOf(kind) }.getOrNull()
         val matches=if(value!=null&&type in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&at!=null)RecordMatcher.possible(s.entries,account,value,type!!,at)else emptyList()
+        val toRow=s.accounts.firstOrNull { it.id==toAccount };val fromRow=s.accounts.firstOrNull { it.id==account }
+        val crossCurrency=toRow!=null&&fromRow!=null&&toRow.currency!=fromRow.currency
+        val receivedMoney=if(crossCurrency)runCatching { Money.parse(Digits.normalize(receivedText),Currency.valueOf(toRow!!.currency)) }.getOrNull()?.takeIf { it.minor>0 }else null
+        val transferDuplicates=if(type==EntryKind.TRANSFER&&value!=null&&at!=null&&fromRow!=null&&toRow!=null&&fromRow.id!=toRow.id)CaptureTransfer.possibleDuplicates(s.entries,fromRow.domain(),toRow.domain(),value,at)else emptyList()
+        val transferReady=fromRow!=null&&toRow!=null&&fromRow.id!=toRow.id&&(!crossCurrency||receivedMoney!=null)
         var existing by rememberSaveable(account,amount,kind,date) { mutableStateOf("") }
-        var separate by rememberSaveable(account,amount,kind,date) { mutableStateOf(false) }
+        var separate by rememberSaveable(account,amount,kind,date,toAccount) { mutableStateOf(false) }
         var details by rememberSaveable { mutableStateOf(false) }
         SurfaceCard {
+            val siblings=s.docs("candidate").filter { runCatching { JSONObject(it.payload).optString("evidence") }.getOrNull()==j.optString("evidence") }.sortedBy { it.id }
+            Text(tr("Not posted yet","لم يُسجل بعد")+if(siblings.size>1)" · "+tr("Entry ${siblings.indexOfFirst { it.id==row.id }+1} of ${siblings.size}","المعاملة ${siblings.indexOfFirst { it.id==row.id }+1} من ${siblings.size}")else "",fontWeight=androidx.compose.ui.text.font.FontWeight.Bold)
+            if(siblings.size>1)Caption(tr("Each entry is confirmed or ignored on its own. Nothing here is saved together.","كل معاملة تُؤكد أو تُتجاهل على حدة. لا يُحفظ شيء منها معاً."))
+            if(j.isNull("minor")&&j.optional("rawAmount")!=null)Caption(tr("Amount heard: ","المبلغ المسموع: ")+j.optional("rawAmount")+tr(" · currency was not stated. Pre-filled, not confirmed. Choose the account and check the amount."," · لم تُذكر العملة. معبأ مسبقاً وغير مؤكد. اختر الحساب وراجع المبلغ."))
             Text(tr("Original source","المصدر الأصلي"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
             if(source!=null) {
                 Caption(source.optional("sender")?.let { tr("SMS · ","رسالة نصية · ")+it }?:when {
@@ -143,11 +154,17 @@ import java.util.UUID
             if(j.getJSONArray("issues").length()>0)Caption(tr("Check the amount, date, intent, account and category carefully.","راجع المبلغ والتاريخ ونوع المعاملة والحساب والفئة بعناية."))
             if(matches.isNotEmpty())TextButton(onClick={details=!details}){Text(if(details)tr("Fewer details","تفاصيل أقل")else tr("Review details","مراجعة التفاصيل"))}
             if(matches.isEmpty()||details) {
-                Choice(tr("Type","نوع المعاملة"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","مبلغ مسترد"))){kind=it;saveError=null}
-                Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it;saveError=null}
-                Field(tr("Actual amount · account currency","المبلغ الفعلي · بعملة الحساب"),amount,{amount=it;saveError=null},numeric=true)
+                Choice(tr("Type","نوع المعاملة"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","مبلغ مسترد"),"TRANSFER" to tr("Transfer between my accounts","تحويل بين حساباتي"))){kind=it;saveError=null}
+                if(kind=="TRANSFER")Caption(tr("Direction is never guessed. Choose which account the money left and which it went to.","لا يُخمَّن الاتجاه. اختر الحساب الذي خرج منه المال والحساب الذي دخل إليه."))
+                Choice(if(kind=="TRANSFER")tr("From account","من حساب")else tr("Account","الحساب"),account,accountOptions(s)){account=it;saveError=null}
+                if(kind=="TRANSFER")Choice(tr("To account","الحساب المستلِم"),toAccount,accountOptions(s).filter { it.first!=account||it.first.isBlank() }){toAccount=it;saveError=null}
+                if(kind=="TRANSFER"&&account.isNotBlank()&&account==toAccount)Caption(tr("Choose two different accounts.","اختر حسابين مختلفين."))
+                Field(if(kind=="TRANSFER")tr("Amount sent · from-account currency","المبلغ المحوّل · بعملة حساب المصدر")else tr("Actual amount · account currency","المبلغ الفعلي · بعملة الحساب"),amount,{amount=it;saveError=null},numeric=true)
                 DateField(tr("Payment date · YYYY-MM-DD","تاريخ المعاملة · سنة-شهر-يوم"),date,{date=it;saveError=null})
-                if(kind!="INCOME")Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it;saveError=null}
+                if(kind=="TRANSFER"&&crossCurrency)Field(tr("Amount received · destination currency","المبلغ المستلم · بعملة الحساب الوجهة"),receivedText,{receivedText=it;saveError=null},numeric=true)
+                if(kind=="TRANSFER"&&transferDuplicates.isNotEmpty())Caption(tr("A similar transfer already exists (same accounts and amount within 24 hours). This is a suggestion, not proof. Tick the box below only if this is a separate transfer.","يوجد تحويل مشابه (نفس الحسابين والمبلغ خلال ٢٤ ساعة). هذا اقتراح وليس دليلاً. حدد المربع أدناه فقط إذا كان تحويلاً مستقلاً."))
+                if(kind=="TRANSFER"&&transferDuplicates.isNotEmpty())Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=separate,role=Role.Checkbox,onValueChange={separate=it}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Checkbox(checked=separate,onCheckedChange=null);Text(tr("This was a separate transfer","هذا تحويل آخر مستقل"),modifier=Modifier.weight(1f)) }
+                if(kind!="INCOME"&&kind!="TRANSFER")Choice(tr("Category","الفئة"),category,categoryOptions(s)){category=it;saveError=null}
             }
             if(matches.isNotEmpty()) {
                 Text(tr("Possible match","مطابقة محتملة"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
@@ -165,10 +182,14 @@ import java.util.UUID
             if(source?.optional("sender")!=null)Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=approve,role=Role.Checkbox,onValueChange={approve=it}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){Checkbox(checked=approve,onCheckedChange=null);Text(tr("Automatically recognize this exact bank template next time","التعرف التلقائي على نفس صيغة رسالة البنك لاحقاً"),modifier=Modifier.weight(1f))}
             Column(Modifier.bringIntoViewRequester(decision),verticalArrangement=Arrangement.spacedBy(6.dp)) {
               FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&source!=null&&!j.optBoolean("provisional",false)&&value!=null&&type!=null&&at!=null&&(matches.isEmpty()||existing.isNotBlank()||separate),onClick={saveError=null;model.execute(reportFailure={!editorScope.isActive},onFailure={saveError=operationFailureMessage(it.message,arabic)}) {
+                Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&source!=null&&!j.optBoolean("provisional",false)&&value!=null&&type!=null&&at!=null&&(type!=EntryKind.TRANSFER||(transferReady&&(transferDuplicates.isEmpty()||separate)))&&(type==EntryKind.TRANSFER||matches.isEmpty()||existing.isNotBlank()||separate),onClick={saveError=null;model.execute(reportFailure={!editorScope.isActive},onFailure={saveError=operationFailureMessage(it.message,arabic)}) {
                     require(LocalDate.parse(Digits.normalize(date))<=LocalDate.now(s.homeZone()))
-                    CaptureService(model.repo).confirm(row.id,account,category,requireNotNull(value),requireNotNull(type),requireNotNull(at),existing.ifBlank { null },separate,approve)
-                }}){Text(if(existing.isNotBlank())tr("Link without adding money","ربط دون تكرار المبلغ")else tr("Confirm actual entry","تأكيد المعاملة الفعلية"))}
+                    if(type==EntryKind.TRANSFER) {
+                        // false = candidate gone or already posted (maybe by an earlier attempt): never claim "not posted".
+                        val posted=CaptureService(model.repo).confirmTransfer(row.id,account,toAccount,requireNotNull(value),receivedMoney,requireNotNull(at),separate)
+                        if(!posted)saveError=if(arabic)"تمت معالجة هذه المعاملة بالفعل. تعرض القائمة الحالة الحالية."else "This entry was already handled. The list now shows the current state."
+                    }else CaptureService(model.repo).confirm(row.id,account,category,requireNotNull(value),requireNotNull(type),requireNotNull(at),existing.ifBlank { null },separate,approve)
+                }}){Text(if(type==EntryKind.TRANSFER)tr("Confirm transfer","تأكيد التحويل")else if(existing.isNotBlank())tr("Link without adding money","ربط دون تكرار المبلغ")else tr("Confirm actual entry","تأكيد المعاملة الفعلية"))}
                 TextButton(colors=readableTextButtonColors(),enabled=!LocalBusy.current,onClick={model.execute { model.repo.dao.deleteDocument(row.id) }}){Text(tr("Ignore","تجاهل"))}
               }
               saveError?.let { Text(it,color=MaterialTheme.colorScheme.error) }

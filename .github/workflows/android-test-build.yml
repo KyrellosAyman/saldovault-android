@@ -1,6 +1,7 @@
 # Replacement for .github/workflows/android-test-build.yml on
 # ci-scratch/android-test-build ONLY (scratch diagnostic branch).
 # Does not touch android-apk.yml, main, or production flows.
+# Also runs :core:test (JVM). Android/androidTest sources are COMPILED ONLY here: no emulator, no instrumented execution.
 # Builds the voiceProof (unminified release-identical sibling) androidTest pair
 # and captures every input the offline whole-runtime closure gate needs, so no
 # device run happens before the gate passes on the actual artifacts. Gate roots are re-derived offline
@@ -33,6 +34,11 @@ jobs:
           for c in voiceProofRuntimeClasspath voiceProofCompileClasspath voiceProofAndroidTestRuntimeClasspath voiceProofAndroidTestCompileClasspath; do
             ./gradlew :app:dependencies --configuration "$c" --console=plain > "gate-evidence/deps-$c.txt" || echo "CONFIGURATION MISSING: $c" | tee -a gate-evidence/deps-missing.txt
           done
+
+      - name: Core JVM unit tests (executed, not just compiled)
+        run: |
+          ./gradlew :core:test --console=plain --stacktrace 2>&1 | tee gate-evidence/core-test.log
+          test "${PIPESTATUS[0]}" -eq 0
 
       - name: Build voiceProof app and voiceProof-targeted test APK
         run: |
