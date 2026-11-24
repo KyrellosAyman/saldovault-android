@@ -1,0 +1,38 @@
+# One-off bounded capability probe: does the GitHub-hosted native arm64 runner
+# (ubuntu-24.04-arm) expose a USABLE /dev/kvm for hardware-accelerated arm64
+# Android emulation? No emulator boot in this probe. Trigger: this branch only.
+name: arm-kvm-probe
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci-scratch/arm-kvm-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - name: KVM capability probe
+        run: |
+          set -x
+          uname -a
+          nproc
+          free -h
+          ls -l /dev/kvm || true
+          if [ -w /dev/kvm ]; then echo KVM_WRITABLE; else echo KVM_NOT_WRITABLE; fi
+          grep -m1 '^Features' /proc/cpuinfo || true
+          lsmod 2>/dev/null | grep -i kvm || echo no-kvm-module-listed
+          python3 - <<'PY'
+          import fcntl, os
+          try:
+              fd = os.open('/dev/kvm', os.O_RDWR)
+          except OSError as e:
+              print('KVM_OPEN_FAIL', repr(e))
+          else:
+              try:
+                  print('KVM_API_VERSION', fcntl.ioctl(fd, 0xAE00, 0))
+                  print('KVM_CREATE_VM_FD', fcntl.ioctl(fd, 0xAE01, 0))
+              except OSError as e:
+                  print('KVM_IOCTL_FAIL', repr(e))
+          PY
