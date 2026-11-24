@@ -21,15 +21,39 @@ import java.util.concurrent.TimeoutException
 /**
  * Shared LAB-ONLY helpers for DualEngineOracleTest and MultiEntryProductionPathTest. Nothing here is referenced by production code.
  * Caps owned by the harness: every native call runs on its own single-thread executor with a hard timeout; a timeout halts the
- * process (a hung native call cannot be cancelled safely), exactly like CodeSwitchAcceptanceTest. Each test class also keeps a
- * wall-clock budget and stops starting new work when it is spent.
+ * process (a hung native call cannot be cancelled safely), exactly like CodeSwitchAcceptanceTest. One GLOBAL deadline pair (below)
+ * is shared by both classes.
  */
 object DualHarness {
     const val TAG = "DualDiag"
+    /** Per-call caps. Every call is further bounded by the global hard deadline below. */
     const val CALL_TIMEOUT_S = 120L
     const val CONSTRUCT_TIMEOUT_S = 150L
     const val CLEANUP_TIMEOUT_S = 60L
-    const val CLASS_BUDGET_S = 540L
+    /**
+     * GLOBAL deadlines shared by every class in this process (both lab classes run in ONE instrumentation process, sequentially),
+     * measured from the first use of this object. They fit inside the planned 20 min (1200 s) outer matrix cap:
+     *  - WORK_DEADLINE_S (840 s): no new fixture, case or window STARTS after this; construct is refused after it.
+     *  - A work call started just before it can run its full cap (120 s), so work ends by 960 s at the latest.
+     *  - Two cleanups (60 s each) then end by 1080 s. HARD_DEADLINE_S (1140 s) bounds EVERY call, including construct and cleanup,
+     *    leaving 60 s of slack for result upload. A call that would pass the hard deadline is cut to the time left, and a timeout halts the process.
+     * No unlimited-overrun assumption: the sum of in-flight cap, setup and cleanup is bounded by these constants, not by test length.
+     */
+    const val WORK_DEADLINE_S = 840L
+    const val HARD_DEADLINE_S = 1140L
+    private val t0 = System.nanoTime()
+    fun elapsedS() = (System.nanoTime() - t0) / 1e9
+    fun canStartWork() = elapsedS() < WORK_DEADLINE_S
+
+    /**
+     * Moonshine's native handle registry is shared by every Transcriber in the process (DiaryRecognizer says so too), so only ONE
+     * recognizer or DiagnosticEngines instance may exist at a time. The two lab classes must run SEQUENTIALLY (the default for one
+     * instrumentation run) and each must close in its c99 before the other constructs. claim() makes a violation a clear failure
+     * instead of a native-registry race.
+     */
+    private val owner = java.util.concurrent.atomic.AtomicReference<String?>(null)
+    fun claim(who: String) { check(owner.compareAndSet(null, who)) { "native engines already owned by ${owner.get()}; classes must run sequentially and close in c99" } }
+    fun release(who: String) { owner.compareAndSet(who, null) }
 
     fun sha256(b: ByteArray) = MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
     fun threads() = Runtime.getRuntime().availableProcessors().coerceAtMost(4)
@@ -39,15 +63,28 @@ object DualHarness {
         Runtime.getRuntime().halt(2); throw IllegalStateException("unreachable")
     }
 
+    /** Seconds a call may run: its own cap, cut to the time left before the hard deadline. Refuses when none is left. */
+    private fun allowed(stage: String, capS: Long): Long {
+        val left = (HARD_DEADLINE_S - elapsedS()).toLong()
+        check(left >= 1) { "$stage: global hard deadline reached (elapsed ${elapsedS()} s)" }
+        return minOf(capS, left)
+    }
+
     /** Runs [block] on its own thread with a hard timeout. [onTimeout] may cancel native work before the process halts. */
     fun <T> timed(stage: String, seconds: Long = CALL_TIMEOUT_S, onTimeout: () -> Unit = {}, block: () -> T): T {
+        val limit = allowed(stage, seconds)
         val ex = Executors.newSingleThreadExecutor()
         val f = ex.submit(Callable { block() })
-        try { return f.get(seconds, TimeUnit.SECONDS) }
+        try { return f.get(limit, TimeUnit.SECONDS) }
         catch (e: TimeoutException) { onTimeout(); ex.shutdownNow(); halt(stage) }
         catch (e: Exception) { ex.shutdownNow(); throw AssertionError("$stage failed: ${e.cause ?: e}", e) }
         finally { ex.shutdownNow() }
     }
+
+    /** Like [timed] but a non-timeout failure is RETURNED as text so the caller can log it and carry on. A timeout still halts. */
+    fun <T> attempt(stage: String, seconds: Long = CALL_TIMEOUT_S, onTimeout: () -> Unit = {}, block: () -> T): Pair<T?, String?> =
+        try { Pair(timed(stage, seconds, onTimeout, block), null) } catch (e: AssertionError) { Pair(null, e.message ?: "$stage failed") }
+        catch (e: IllegalStateException) { Pair(null, e.message ?: "$stage refused") }
 
     /** 16 kHz mono PCM16 of an existing fixture, integrity-checked against CodeSwitchAcceptanceTest.FIXTURES. */
     fun fixtureShorts(id: String): ShortArray {

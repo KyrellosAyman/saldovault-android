@@ -34,15 +34,23 @@ import java.util.concurrent.atomic.AtomicReference
  * appears as ONE parser candidate with the exact kind, amount and currency, in order, with no extra amount. Missing context is
  * never filled in: the parser has two currencies configured and no instruments, so a currency can only come from words heard.
  * Recognition failures are expected to fail (2); the log lines WINDOW / ENTRY_* are the evidence either way.
+ *
+ * FAILURE HANDLING. A window that returns no transcript (null / failed route / engine failure / thrown error) is LOGGED as
+ * WINDOW_FAILURE with its route, the other windows still run, and every candidate and entry line is still logged. Window-count or
+ * cut-size mismatches and VAD fallback are RECORDED as case failures and never stop recognition. Only an invalid setup aborts
+ * (fixture or pinned-PCM sha mismatch, VAD cannot open, deadline already spent). All recorded failures are asserted ONCE, after all logs.
+ *
+ * NATIVE REGISTRY: Moonshine's native handle registry is process-wide, so this class and DualEngineOracleTest must run
+ * SEQUENTIALLY (one instrumentation run does that) and each must close in c99. DualHarness.claim/release turns a violation into a
+ * clear failure. Time: shared global deadlines in DualHarness (work 840 s, hard 1140 s, inside a 20 min outer cap).
  */
 @RunWith(AndroidJUnit4::class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class MultiEntryProductionPathTest {
     companion object {
+        const val WHO = "MultiEntryProductionPathTest"
         val recognizer = AtomicReference<DiaryRecognizer?>()
-        val started = System.nanoTime()
     }
-    private fun spent() = (System.nanoTime() - started) / 1e9
 
     @Test fun c00_evaluatorControls() {
         val bad = MultiEntrySpec.controls()
@@ -51,8 +59,11 @@ class MultiEntryProductionPathTest {
     }
 
     @Test fun c01_construct() {
+        assertTrue("global work budget already spent before construct (elapsed ${DualHarness.elapsedS()} s)", DualHarness.canStartWork())
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
-        recognizer.set(DualHarness.timed("multi-construct", DualHarness.CONSTRUCT_TIMEOUT_S) { DiaryRecognizer(ctx) })
+        DualHarness.claim(WHO)
+        try { recognizer.set(DualHarness.timed("multi-construct", DualHarness.CONSTRUCT_TIMEOUT_S) { DiaryRecognizer(ctx) }) }
+        catch (t: Throwable) { DualHarness.release(WHO); throw t }
     }
 
     @Test fun c02_ME1() = runCase(0)
@@ -61,13 +72,14 @@ class MultiEntryProductionPathTest {
 
     @Test fun c99_cleanup() {
         val r = recognizer.get() ?: throw AssertionError("c01 did not complete")
-        DualHarness.timed("multi-cleanup", DualHarness.CLEANUP_TIMEOUT_S) { r.close(); true }
+        try { DualHarness.timed("multi-cleanup", DualHarness.CLEANUP_TIMEOUT_S) { r.close(); true } } finally { DualHarness.release(WHO) }
     }
 
     private fun runCase(index: Int) {
         val case = MultiEntrySpec.CASES[index]
         val r = recognizer.get() ?: throw AssertionError("c01 construct did not complete; ${case.id} unobserved")
-        assertTrue("time budget spent before ${case.id}", spent() <= DualHarness.CLASS_BUDGET_S)
+        assertTrue("global work budget spent before ${case.id} (elapsed ${DualHarness.elapsedS()} s)", DualHarness.canStartWork())
+        val failures = ArrayList<String>()
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         val pcm = MultiEntrySpec.concat(case, case.pieces.map { it.fixture }.distinct().associateWith { DualHarness.fixtureShorts(it) })
         assertEquals("pinned concatenated PCM sha256 for ${case.id}", case.pcmSha256, DualHarness.pcmSha(pcm))
@@ -99,20 +111,24 @@ class MultiEntryProductionPathTest {
         var transcript = ""
         val th = DualHarness.threads()
         for ((i, s) in slices.withIndex()) {
-            assertTrue("time budget spent inside ${case.id} window $i", spent() <= DualHarness.CLASS_BUDGET_S)
+            if (!DualHarness.canStartWork()) { failures += "window $i not run: global work budget spent"; Log.i(DualHarness.TAG, "WINDOW_FAILURE ${case.id} idx=$i reason=budget"); continue }
             val window = DualHarness.toFloats(s.samples)
-            val out = DualHarness.timed("${case.id} window $i", onTimeout = { r.cancel() }) {
+            val out = DualHarness.attempt("${case.id} window $i", onTimeout = { r.cancel() }) {
                 val bytes = r.transcribe(window, th)
                 Pair(bytes?.let { String(it, Charsets.UTF_8).trim() }, r.lastRoute)
             }
-            val route = out.second
+            val route = out.first?.second
+            val text = out.first?.first
             Log.i(DualHarness.TAG, "WINDOW ${case.id} idx=$i startSample=${s.startSample} newSamples=${s.newSamples} overlapSamples=${s.overlapSamples} " +
-                "branch=${route?.branch} ar=${route?.arProb} en=${route?.enProb} margin=${route?.margin} ambiguous=${route?.ambiguous} reason=${route?.reason} text=${out.first}")
-            assertNotNull("${case.id} window $i produced no transcript (route=${route?.reason})", out.first)
-            transcript = TranscriptJoiner.append(transcript, out.first!!)
+                "branch=${route?.branch} ar=${route?.arProb} en=${route?.enProb} margin=${route?.margin} ambiguous=${route?.ambiguous} reason=${route?.reason} text=$text")
+            if (text == null) {
+                val why = out.second ?: "no transcript (route=${route?.branch}/${route?.reason})"
+                failures += "window $i: $why"
+                Log.i(DualHarness.TAG, "WINDOW_FAILURE ${case.id} idx=$i reason=$why")
+            } else transcript = TranscriptJoiner.append(transcript, text)
         }
         Log.i(DualHarness.TAG, "TRANSCRIPT ${case.id} text=$transcript")
-        val candidates = MultiEntrySpec.parse(transcript)
+        val candidates = try { MultiEntrySpec.parse(transcript) } catch (x: Exception) { failures += "parser threw ${x.javaClass.simpleName}"; emptyList() }
         candidates.forEachIndexed { i, c -> Log.i(DualHarness.TAG, "CANDIDATE ${case.id} #$i kind=${c.kind} amount=${c.amount?.minor} currency=${c.amount?.currency} raw=${c.rawAmount} issues=${c.issues.sorted()}") }
         val res = MultiEntrySpec.evaluate(case.entries, candidates)
         res.matched.forEach { Log.i(DualHarness.TAG, "ENTRY_MATCH ${case.id} $it") }
@@ -120,12 +136,12 @@ class MultiEntryProductionPathTest {
         res.extra.forEach { Log.i(DualHarness.TAG, "ENTRY_EXTRA ${case.id} $it") }
         res.withoutAmount.forEach { Log.i(DualHarness.TAG, "ENTRY_NO_AMOUNT ${case.id} $it") }
 
-        val failures = ArrayList<String>()
+        // Recorded, never abort: mechanics mismatches and entry misses.
         if (usedFallback) failures += "VAD fell back to fixed windows"
         if (slices.size != case.expectedWindows) failures += "windows=${slices.size}, designed for ${case.expectedWindows}"
         case.expectedFirstWindowNewSamples?.let { if (slices.firstOrNull()?.newSamples != it) failures += "first window newSamples=${slices.firstOrNull()?.newSamples}, designed for $it" }
         if (!res.pass) failures += "entries missing=${res.missing} extra=${res.extra}"
-        Log.i(DualHarness.TAG, "CASE_RESULT ${case.id} windows=${slices.size} entriesMatched=${res.matched.size}/${case.entries.size} extra=${res.extra.size} failures=$failures")
+        Log.i(DualHarness.TAG, "CASE_RESULT ${case.id} windows=${slices.size} entriesMatched=${res.matched.size}/${case.entries.size} extra=${res.extra.size} failures=$failures elapsedS=${DualHarness.elapsedS()}")
         assertTrue("${case.id}: $failures", failures.isEmpty())
     }
 }
