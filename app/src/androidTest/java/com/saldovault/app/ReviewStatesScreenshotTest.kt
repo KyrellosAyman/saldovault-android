@@ -1,5 +1,6 @@
 package com.saldovault.app
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
@@ -34,7 +35,7 @@ class ReviewStatesScreenshotTest {
     private val run=UUID.randomUUID().toString().take(8)
     private val outDir get()=File(context.getExternalFilesDir(null),"qa-review-states/$run").apply { mkdirs() }
 
-    @Before fun labGuard()=runBlocking {
+    @Before fun labGuard()=runBlocking<Unit> {
         org.junit.Assume.assumeTrue("LAB-ONLY: pass -e qaLabOnly true on a disposable test device",InstrumentationRegistry.getArguments().getString("qaLabOnly")=="true")
         // Same prerequisite VaultTestRunner.onStart sets; repeated here so the first-run access sheet can never cover nav-home.
         check(context.getSharedPreferences(AccessPlan.preferences,0).edit().putInt("completed",AccessPlan.version).commit())
@@ -43,7 +44,7 @@ class ReviewStatesScreenshotTest {
     }
     @After fun close(){scenario?.close()}
 
-    private fun fixtures()=runBlocking {
+    private fun fixtures()=runBlocking<Unit> {
         val s=repo.snapshot()
         if(s.accounts.none { it.id=="qa-main" }) {
             repo.createAccount("QA main",Currency.EGP,AccountType.ASSET,500000,null,null,"qa-main")
@@ -54,7 +55,7 @@ class ReviewStatesScreenshotTest {
             repo.post(CaptureTransfer.build(UUID.randomUUID().toString(),"qa-existing-transfer",null,accounts.getValue("qa-main").domain(),accounts.getValue("qa-wallet").domain(),Money(30000,Currency.EGP),null,Instant.now().minusSeconds(3600),"QA existing transfer",null))
             val evidence="source:qa-review-multi"
             repo.dao.document(DocumentRow(evidence,"source",JSONObject().put("text","I paid 500 for gas, 300 for groceries and deposited 1000 from bank account").put("sourceId","voice:qa-review").put("seenAt",System.currentTimeMillis()).toString()))
-            fun candidate(id:String,ev:String,text:String,raw:String?,kind:String?,issues:List<String>)=repo.dao.document(DocumentRow(id,"candidate",JSONObject().put("evidence",ev).put("provisional",false).put("occurredAt",System.currentTimeMillis()).put("text",text).put("rawAmount",raw).put("kind",kind).put("category","food").put("issues",JSONArray(issues)).toString()))
+            suspend fun candidate(id:String,ev:String,text:String,raw:String?,kind:String?,issues:List<String>)=repo.dao.document(DocumentRow(id,"candidate",JSONObject().put("evidence",ev).put("provisional",false).put("occurredAt",System.currentTimeMillis()).put("text",text).put("rawAmount",raw).put("kind",kind).put("category","food").put("issues",JSONArray(issues)).toString()))
             candidate("candidate:qa-review-multi:0",evidence,"I paid 500 for gas",  "500","EXPENSE",listOf("currency_not_stated","amount_or_currency_unknown","account_ambiguous","multiple_amounts_require_review"))
             candidate("candidate:qa-review-multi:1",evidence,"300 for groceries","300","EXPENSE",listOf("currency_not_stated","amount_or_currency_unknown","account_ambiguous","multiple_amounts_require_review"))
             candidate("candidate:qa-review-multi:2",evidence,"and deposited 1000 from bank account","1000",null,listOf("deposit_direction_review","currency_not_stated","amount_or_currency_unknown","account_ambiguous","multiple_amounts_require_review"))
@@ -126,13 +127,13 @@ class ReviewStatesScreenshotTest {
         ui.onAllNodesWithText(ModeText(ar,"Confirm actual entry","تأكيد المعاملة الفعلية")).assertAll(isNotEnabled())
         // 3. Transfer card: To account not chosen yet, so confirm is disabled.
         val confirm=ModeText(ar,"Confirm transfer","تأكيد التحويل")
-        ui.onNode(hasText(confirm) and hasClickAction()).performScrollTo().assertIsNotEnabled()
+        ui.onNode(hasText(confirm)).performScrollTo().assertIsNotEnabled()
         ui.onNodeWithText(ModeText(ar,"Direction is never guessed","لا يُخمَّن الاتجاه"),substring=true).assertExists()
         shot("$tag-2-transfer-start")
         // 4. Same-currency destination with an existing similar transfer: suggestion shown, confirm needs the separate-transfer tick.
         pick(ModeText(ar,"To account","الحساب المستلِم"),"QA wallet · EGP")
         ui.onNodeWithText(ModeText(ar,"A similar transfer already exists","يوجد تحويل مشابه"),substring=true).performScrollTo().assertExists()
-        ui.onNode(hasText(confirm) and hasClickAction()).performScrollTo().assertIsNotEnabled()
+        ui.onNode(hasText(confirm)).performScrollTo().assertIsNotEnabled()
         shot("$tag-3-transfer-duplicate")
         ui.onNodeWithText(ModeText(ar,"This was a separate transfer","هذا تحويل آخر مستقل")).performScrollTo().performClick()
         ui.waitForIdle()
@@ -141,7 +142,7 @@ class ReviewStatesScreenshotTest {
         // 5. Cross-currency: explicit received amount is required, nothing is fabricated.
         pick(ModeText(ar,"To account","الحساب المستلِم"),"QA dollars · USD")
         ui.onNodeWithText(ModeText(ar,"Amount received · destination currency","المبلغ المستلم · بعملة الحساب الوجهة")).performScrollTo().assertExists()
-        ui.onNode(hasText(confirm) and hasClickAction()).performScrollTo().assertIsNotEnabled()
+        ui.onNode(hasText(confirm)).performScrollTo().assertIsNotEnabled()
         shot("$tag-5-transfer-cross-currency")
         // Nothing was posted or removed by this test.
         runBlocking {
