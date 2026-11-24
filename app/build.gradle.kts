@@ -17,7 +17,7 @@ plugins {
 android {
     namespace = "com.saldovault.app"
     compileSdk = 36
-    testBuildType = "release"
+    testBuildType = "voiceProof"
     defaultConfig {
         applicationId = "com.saldovault.app"
         minSdk = 28
@@ -35,7 +35,18 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     buildTypes {
-        release { isMinifyEnabled=true;proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"),"proguard-rules.pro","voice-diagnostic-rules.pro");testProguardFiles("proguard-test-rules.pro") }
+        release { isMinifyEnabled=true;proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"),"proguard-rules.pro","voice-diagnostic-rules.pro") }
+        // CI-only voice-proof sibling: identical to release except no minification.
+        // Same sources, same native libs (cmake targets/flags above), same assets,
+        // same ABI splits; nothing renamed, so the androidTest APK and the app APK
+        // share one unrenamed Kotlin/AndroidX universe from a single resolution.
+        // Never shipped; the shipping binary remains `release`.
+        create("voiceProof") {
+            initWith(getByName("release"))
+            isMinifyEnabled = false
+            isShrinkResources = false
+            matchingFallbacks += "release"
+        }
     }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     androidResources { noCompress += "bin" }

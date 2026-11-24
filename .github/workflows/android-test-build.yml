@@ -1,9 +1,9 @@
 # Replacement for .github/workflows/android-test-build.yml on
 # ci-scratch/android-test-build ONLY (scratch diagnostic branch).
 # Does not touch android-apk.yml, main, or production flows.
-# Builds the release-targeted androidTest pair and captures every input the
-# offline whole-runtime closure gate needs, so no device run happens before
-# the gate passes on the actual artifacts. Gate roots are re-derived offline
+# Builds the voiceProof (unminified release-identical sibling) androidTest pair
+# and captures every input the offline whole-runtime closure gate needs, so no
+# device run happens before the gate passes on the actual artifacts. Gate roots are re-derived offline
 # from THIS build's captured manifests and mappings, never from old runs.
 name: android-test-build
 on:
@@ -26,17 +26,17 @@ jobs:
           mkdir -p gate-evidence
           java -version 2> gate-evidence/java-version.txt
           ./gradlew :app:tasks --all --console=plain > gate-evidence/tasks-all.txt
-          ./gradlew :app:assembleRelease :app:assembleReleaseAndroidTest --dry-run --console=plain > gate-evidence/dryrun.txt
-          for t in ':app:assembleRelease SKIPPED' ':app:assembleReleaseAndroidTest SKIPPED'; do
+          ./gradlew :app:assembleVoiceProof :app:assembleVoiceProofAndroidTest --dry-run --console=plain > gate-evidence/dryrun.txt
+          for t in ':app:assembleVoiceProof SKIPPED' ':app:assembleVoiceProofAndroidTest SKIPPED'; do
             grep -qF "$t" gate-evidence/dryrun.txt || { echo "FAILFAST: expected task [$t] absent from dry-run task graph" | tee -a gate-evidence/failfast.txt; exit 1; }
           done
-          for c in releaseRuntimeClasspath releaseCompileClasspath releaseAndroidTestRuntimeClasspath releaseAndroidTestCompileClasspath; do
+          for c in voiceProofRuntimeClasspath voiceProofCompileClasspath voiceProofAndroidTestRuntimeClasspath voiceProofAndroidTestCompileClasspath; do
             ./gradlew :app:dependencies --configuration "$c" --console=plain > "gate-evidence/deps-$c.txt" || echo "CONFIGURATION MISSING: $c" | tee -a gate-evidence/deps-missing.txt
           done
 
-      - name: Build release app and release-targeted test APK
+      - name: Build voiceProof app and voiceProof-targeted test APK
         run: |
-          ./gradlew :app:assembleRelease :app:assembleReleaseAndroidTest --console=plain --stacktrace 2>&1 | tee gate-evidence/build.log
+          ./gradlew :app:assembleVoiceProof :app:assembleVoiceProofAndroidTest --console=plain --stacktrace 2>&1 | tee gate-evidence/build.log
           test "${PIPESTATUS[0]}" -eq 0
 
       - name: Capture manifests, APK listings, digests and platform jar
@@ -65,19 +65,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: app-release-unsigned
-          path: app/build/outputs/apk/release/*.apk
+          name: app-voiceproof-unsigned
+          path: app/build/outputs/apk/voiceProof/*.apk
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: test-release-androidTest
-          path: app/build/outputs/apk/androidTest/release/*.apk
+          name: test-voiceproof-androidTest
+          path: app/build/outputs/apk/androidTest/voiceProof/*.apk
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: release-mappings
+          # voiceProof is unminified: no R8 mapping output exists by design.
+          name: voiceproof-mappings
           path: app/build/outputs/mapping/
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
