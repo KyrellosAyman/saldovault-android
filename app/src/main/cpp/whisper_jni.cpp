@@ -1,5 +1,6 @@
 #include <jni.h>
 #include <string>
+#include <vector>
 #include <mutex>
 #include <atomic>
 #include <memory>
@@ -114,12 +115,20 @@ extern "C" JNIEXPORT void JNICALL Java_com_saldovault_app_speech_WhisperNative_c
 extern "C" JNIEXPORT void JNICALL Java_com_saldovault_app_speech_WhisperNative_cancel(JNIEnv *,jobject,jlong handle) {
     auto owner=engine(handle);if(owner)owner->cancelled.store(true);
 }
-extern "C" JNIEXPORT jbyteArray JNICALL Java_com_saldovault_app_speech_WhisperNative_transcribe(JNIEnv *env,jobject,jlong handle,jfloatArray samples,jint threads) {
+extern "C" JNIEXPORT jbyteArray JNICALL Java_com_saldovault_app_speech_WhisperNative_transcribeIn(JNIEnv *env,jobject,jlong handle,jfloatArray samples,jint threads,jstring language) {
     auto owner=engine(handle);if(!owner||!samples||owner->cancelled.load())return nullptr;
+    // null language keeps the previous automatic detection; a code must be a language Whisper knows.
+    std::string chosen="auto";
+    if(language) {
+        const char *c=env->GetStringUTFChars(language,nullptr);if(!c)return nullptr;
+        std::string v(c);env->ReleaseStringUTFChars(language,c);
+        if(v.size()<2||v.size()>3||whisper_lang_id(v.c_str())<0)return nullptr;
+        chosen=v;
+    }
     std::lock_guard<std::mutex> lock(owner->inference);if(owner->cancelled.load())return nullptr;
     auto *ctx=owner->ctx;
     auto params=whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
-    params.language="auto";params.translate=false;params.no_context=true;
+    params.language=chosen.c_str();params.translate=false;params.no_context=true;
     params.print_realtime=false;params.print_progress=false;params.print_timestamps=false;
     params.abort_callback=[](void *data){return static_cast<SpeechEngine*>(data)->cancelled.load();};
     params.abort_callback_user_data=owner.get();
@@ -133,6 +142,37 @@ extern "C" JNIEXPORT jbyteArray JNICALL Java_com_saldovault_app_speech_WhisperNa
     if(status!=0||owner->cancelled.load())return nullptr;
     std::string text;for(int i=0;i<whisper_full_n_segments(ctx);i++)text+=whisper_full_get_segment_text(ctx,i);
     auto output=env->NewByteArray(static_cast<jsize>(text.size()));if(!output)return nullptr;env->SetByteArrayRegion(output,0,static_cast<jsize>(text.size()),reinterpret_cast<const jbyte*>(text.data()));return output;
+}
+
+// Probability Whisper assigns each requested language for this window, in the order requested.
+// Null on cancel, bad input or failure. Does not choose a language; the caller applies its routing policy.
+extern "C" JNIEXPORT jfloatArray JNICALL Java_com_saldovault_app_speech_WhisperNative_detectLanguageAmong(JNIEnv *env,jobject,jlong handle,jfloatArray samples,jint threads,jobjectArray allowed) {
+    auto owner=engine(handle);if(!owner||!samples||!allowed||owner->cancelled.load())return nullptr;
+    const jsize count=env->GetArrayLength(allowed);if(count<1||count>8)return nullptr;
+    std::vector<int> ids;
+    for(jsize i=0;i<count;i++) {
+        auto item=static_cast<jstring>(env->GetObjectArrayElement(allowed,i));if(!item)return nullptr;
+        const char *c=env->GetStringUTFChars(item,nullptr);
+        if(!c){env->DeleteLocalRef(item);return nullptr;}
+        std::string v(c);env->ReleaseStringUTFChars(item,c);env->DeleteLocalRef(item);
+        const int id=(v.size()>=2&&v.size()<=3)?whisper_lang_id(v.c_str()):-1;if(id<0)return nullptr;
+        ids.push_back(id);
+    }
+    std::lock_guard<std::mutex> lock(owner->inference);if(owner->cancelled.load())return nullptr;
+    const auto length=env->GetArrayLength(samples);if(length<=0||length>16000*120)return nullptr;
+    jfloat *data=env->GetFloatArrayElements(samples,nullptr);if(!data)return nullptr;
+    for(jsize i=0;i<length;i++)if(!std::isfinite(data[i])){env->ReleaseFloatArrayElements(samples,data,JNI_ABORT);return nullptr;}
+    std::vector<float> probs(static_cast<size_t>(whisper_lang_max_id()+1),0.0f);
+    int status=-1;
+    try {
+        status=whisper_pcm_to_mel(owner->ctx,data,length,threads<1?1:(threads>8?8:threads));
+        if(status==0&&!owner->cancelled.load())status=whisper_lang_auto_detect(owner->ctx,0,threads<1?1:(threads>8?8:threads),probs.data())<0?-1:0;
+    }catch(...){status=-1;}
+    env->ReleaseFloatArrayElements(samples,data,JNI_ABORT);
+    if(status!=0||owner->cancelled.load())return nullptr;
+    std::vector<float> out;for(int id:ids)out.push_back(probs[static_cast<size_t>(id)]);
+    auto result=env->NewFloatArray(static_cast<jsize>(out.size()));if(!result)return nullptr;
+    env->SetFloatArrayRegion(result,0,static_cast<jsize>(out.size()),out.data());return result;
 }
 
 extern "C" JNIEXPORT jstring JNICALL Java_com_saldovault_app_speech_WhisperNative_detectLanguage(JNIEnv *env,jobject,jlong handle,jfloatArray samples,jint threads) {

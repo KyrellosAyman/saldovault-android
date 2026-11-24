@@ -64,6 +64,8 @@ class CodeSwitchAcceptanceTest {
         Fx("ctrl-en-pure.wav","20dddb6d0cb0d1111a1272abe9094703cc3f257e42e18dd881888563a96cb3d7","ctrl-en-pure","CONTROL pure American English amount","Achird")
         )
         val sharedRecognizer=AtomicReference<DiaryRecognizer?>()
+        val outputs=java.util.concurrent.ConcurrentHashMap<String,String>()
+        val routes=java.util.concurrent.ConcurrentHashMap<String,String>()
     }
     private fun sha256(b:ByteArray)=MessageDigest.getInstance("SHA-256").digest(b).joinToString(""){"%02x".format(it)}
     private fun threads()=Runtime.getRuntime().availableProcessors().coerceAtMost(4)
@@ -130,6 +132,20 @@ class CodeSwitchAcceptanceTest {
     @Test fun c20_ctrl_ar_pure() = runFixture(18)
     @Test fun c21_ctrl_en_pure() = runFixture(19)
 
+    /**
+     * Corpus-specific check, separate from the scorer: flags letters outside Arabic and Latin scripts in the fixture
+     * outputs (for example Greek or Cyrillic) and Persian-only Arabic-script letters, none of which these fixtures should
+     * produce. It is NOT a general proof that Arabic output is valid. Runs after c02..c21 and before c99.
+     */
+    @Test fun c98_scriptSanityAndRouteLog() {
+        assertEquals("every fixture produced an output record (c02..c21 must have run)",FIXTURES.map{it.id}.toSet(),outputs.keys.toSet())
+        assertEquals("every fixture logged a route",FIXTURES.map{it.id}.toSet(),routes.keys.toSet())
+        val persianOnly=setOf('\u06CC','\u06AF','\u067E','\u0686','\u0698') // ی گ پ چ ژ
+        val bad=outputs.filter{(_,t)->t.any{ch->ch.isLetter()&&!(ch in 'a'..'z'||ch in 'A'..'Z'||(ch in '\u0600'..'\u06FF'&&ch !in persianOnly))}}
+        Log.i(TAG,"SCRIPT-SANITY unexpectedScripts=${bad.keys.sorted()}")
+        assertTrue("unexpected script letters in: ${bad.keys.sorted()}",bad.isEmpty())
+    }
+
     @Test fun c99_cleanup() {
         val r=sharedRecognizer.get()?:throw AssertionError("c01 did not complete")
         val ex=Executors.newSingleThreadExecutor()
@@ -151,6 +167,9 @@ class CodeSwitchAcceptanceTest {
             val bytes=r.transcribe(window,threads())
             val ms=(System.nanoTime()-b)/1e6
             val text=bytes?.let{String(it,Charsets.UTF_8)}?:""
+            val route=r.lastRoute
+            Log.i(TAG,"ROUTE ${fx.id} branch=${route?.branch} ar=${route?.arProb} en=${route?.enProb} margin=${route?.margin} ambiguous=${route?.ambiguous} reason=${route?.reason}")
+            routes[fx.id]="${route?.branch}"
             Log.i(TAG,"AFTER ${fx.id} transcribeMs=$ms textLen=${text.length}")
             text
         })
@@ -158,6 +177,7 @@ class CodeSwitchAcceptanceTest {
             catch(e:Exception){ex.shutdownNow();throw AssertionError("${fx.id} transcribe failed: ${e.cause}",e)}
         ex.shutdownNow()
         Log.i(TAG,"RAW ${fx.id} variety=${fx.variety} text=$text")
+        outputs[fx.id]=text
         val s=CodeSwitchScorer.score(expect,text)
         val latinGone=expect.english.isNotEmpty()&&s.missingEnglish.isNotEmpty()&&text.none{it in 'a'..'z'||it in 'A'..'Z'}
         Log.i(TAG,"SCORE ${fx.id} pass=${s.pass} missingEnglish=${s.missingEnglish} missingArabic=${s.missingArabic} amountOk=${s.amountOk} amountExpected=${expect.amountValue} noLatinInOutput=$latinGone")

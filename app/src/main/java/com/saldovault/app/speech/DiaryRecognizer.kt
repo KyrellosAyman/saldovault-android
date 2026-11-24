@@ -1,6 +1,8 @@
 package com.saldovault.app.speech
 
 import android.content.Context
+import android.util.Log
+import com.saldovault.core.LanguageRouter
 import ai.moonshine.voice.JNI
 import ai.moonshine.voice.Transcriber
 import ai.moonshine.voice.TranscriberOption
@@ -40,16 +42,23 @@ class DiaryRecognizer(context:Context):AutoCloseable {
         finally { models.values.forEach { it.fill(0) } }
     }catch(e:Throwable){WhisperNative.close(handle);throw e}
 
+    /** Route of the most recent window: probabilities and branch only, never audio or text. For logs and tests. */
+    @Volatile var lastRoute:LanguageRouter.Route?=null
+        private set
+
     @Synchronized fun transcribe(samples:FloatArray,threads:Int):ByteArray? {
         if(closed||cancelled.get())return null
-        val language=WhisperNative.detectLanguage(handle,samples,threads)?:return null
-        if(cancelled.get())return null
-        val result=if(language=="ar") synchronized(arabicRuntime) {
+        val probabilities=WhisperNative.detectLanguageAmong(handle,samples,threads,LanguageRouter.ALLOWED.toTypedArray())?:return null
+        if(probabilities.size!=LanguageRouter.ALLOWED.size)return null
+        val route=LanguageRouter.decide(probabilities[0],probabilities[1]);lastRoute=route
+        Log.i("DiaryRoute","branch=${route.branch} ar=${route.arProb} en=${route.enProb} margin=${route.margin} ambiguous=${route.ambiguous} reason=${route.reason}")
+        if(route.branch==LanguageRouter.Branch.FAILURE||cancelled.get())return null
+        val result=if(route.branch==LanguageRouter.Branch.ARABIC) synchronized(arabicRuntime) {
             if(cancelled.get())return null
             val transcript=arabic.transcribeWithoutStreaming(samples,16000)?:return null
             if(transcript.lines.isEmpty()||transcript.lines.any { !it.isComplete })return null
             transcript.text().toByteArray(Charsets.UTF_8)
-        }else WhisperNative.transcribe(handle,samples,threads)?:return null
+        }else WhisperNative.transcribeIn(handle,samples,threads,"en")?:return null
         if(cancelled.get()){result.fill(0);return null}
         return result
     }
