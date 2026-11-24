@@ -24,6 +24,9 @@ object LanguageRouter {
     const val LOW_MASS = 0.10f
     const val TIE_EPSILON = 1e-6f
 
+    /** A failed or abandoned window: a code only, never audio or text. Codes used by callers: closed, cancelled, detect-null, wrong-size. */
+    fun failure(code: String) = Route(Branch.FAILURE, 0f, 0f, 0f, true, code)
+
     private fun valid(p: Float) = p.isFinite() && p >= 0f && p <= 1.0001f
 
     fun decide(arProb: Float, enProb: Float): Route {

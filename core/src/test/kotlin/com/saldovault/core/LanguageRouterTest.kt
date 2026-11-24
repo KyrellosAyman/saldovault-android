@@ -61,4 +61,10 @@ class LanguageRouterTest {
             assertEquals(expected, LanguageRouter.decide(ar, en).branch)
         }
     }
+
+    @Test fun failureRouteCarriesOnlyACodeAndIsAFailure() {
+        val r = LanguageRouter.failure("detect-null")
+        assertEquals(Branch.FAILURE, r.branch); assertEquals("detect-null", r.reason); assertTrue(r.ambiguous)
+        assertEquals(0f, r.arProb, 0f); assertEquals(0f, r.enProb, 0f)
+    }
 }

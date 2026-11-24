@@ -132,6 +132,30 @@ class CodeSwitchAcceptanceTest {
     @Test fun c20_ctrl_ar_pure() = runFixture(18)
     @Test fun c21_ctrl_en_pure() = runFixture(19)
 
+    /** After valid fixtures, a failed detection must not leave or reuse the previous route. NaN samples make detection return null. */
+    @Test fun c97_failedDetectionNeverReusesPriorRoute() {
+        val r=sharedRecognizer.get()?:throw AssertionError("c01 did not complete")
+        val valid=loadWav(FIXTURES.first{it.id=="gb-en-3"})
+        val ex=Executors.newSingleThreadExecutor()
+        val f=ex.submit(Callable {
+            r.transcribe(valid,threads())
+            val first=r.lastRoute
+            val bad=FloatArray(16000){Float.NaN}
+            val out=r.transcribe(bad,threads())
+            Triple(first,out,r.lastRoute)
+        })
+        val (first,out,after)=try{f.get(TRANSCRIBE_TIMEOUT_S,TimeUnit.SECONDS)}catch(e:TimeoutException){r.cancel();ex.shutdownNow();halt("c97")}
+            catch(e:Exception){ex.shutdownNow();throw AssertionError("c97 failed: ${e.cause}",e)}
+        ex.shutdownNow()
+        assertNotNull("valid window produced a route",first)
+        assertTrue("valid window routed (not FAILURE): $first",first!!.branch!=com.saldovault.core.LanguageRouter.Branch.FAILURE)
+        assertNull("invalid audio returns no transcript",out)
+        assertNotNull("failed call records a failure route",after)
+        assertEquals(com.saldovault.core.LanguageRouter.Branch.FAILURE,after!!.branch)
+        assertEquals("detect-null",after.reason)
+        assertNotSame("prior route must not be reused",first,after)
+    }
+
     /**
      * Corpus-specific check, separate from the scorer: flags letters outside Arabic and Latin scripts in the fixture
      * outputs (for example Greek or Cyrillic) and Persian-only Arabic-script letters, none of which these fixtures should
@@ -140,6 +164,9 @@ class CodeSwitchAcceptanceTest {
     @Test fun c98_scriptSanityAndRouteLog() {
         assertEquals("every fixture produced an output record (c02..c21 must have run)",FIXTURES.map{it.id}.toSet(),outputs.keys.toSet())
         assertEquals("every fixture logged a route",FIXTURES.map{it.id}.toSet(),routes.keys.toSet())
+        // Every fixture is expected to be recognized, so a missing/null route or a FAILURE route is a defect, not a route.
+        val unrouted=routes.filterValues{it!="ARABIC"&&it!="ENGLISH"}
+        assertTrue("fixtures without a usable route: $unrouted",unrouted.isEmpty())
         val persianOnly=setOf('\u06CC','\u06AF','\u067E','\u0686','\u0698') // ی گ پ چ ژ
         val bad=outputs.filter{(_,t)->t.any{ch->ch.isLetter()&&!(ch in 'a'..'z'||ch in 'A'..'Z'||(ch in '\u0600'..'\u06FF'&&ch !in persianOnly))}}
         Log.i(TAG,"SCRIPT-SANITY unexpectedScripts=${bad.keys.sorted()}")
@@ -169,7 +196,7 @@ class CodeSwitchAcceptanceTest {
             val text=bytes?.let{String(it,Charsets.UTF_8)}?:""
             val route=r.lastRoute
             Log.i(TAG,"ROUTE ${fx.id} branch=${route?.branch} ar=${route?.arProb} en=${route?.enProb} margin=${route?.margin} ambiguous=${route?.ambiguous} reason=${route?.reason}")
-            routes[fx.id]="${route?.branch}"
+            routes[fx.id]=route?.branch?.name?:"MISSING"
             Log.i(TAG,"AFTER ${fx.id} transcribeMs=$ms textLen=${text.length}")
             text
         })

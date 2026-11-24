@@ -42,24 +42,36 @@ class DiaryRecognizer(context:Context):AutoCloseable {
         finally { models.values.forEach { it.fill(0) } }
     }catch(e:Throwable){WhisperNative.close(handle);throw e}
 
-    /** Route of the most recent window: probabilities and branch only, never audio or text. For logs and tests. */
+    /**
+     * Route of the most recent transcribe call: probabilities and branch, or a failure code. Never audio or text.
+     * Cleared at the start of every call and set on every exit path, so a failed call can never show a prior route.
+     */
     @Volatile var lastRoute:LanguageRouter.Route?=null
         private set
 
+    private fun failed(code:String):ByteArray? {
+        lastRoute=LanguageRouter.failure(code)
+        Log.i("DiaryRoute","branch=FAILURE reason=$code")
+        return null
+    }
+
     @Synchronized fun transcribe(samples:FloatArray,threads:Int):ByteArray? {
-        if(closed||cancelled.get())return null
-        val probabilities=WhisperNative.detectLanguageAmong(handle,samples,threads,LanguageRouter.ALLOWED.toTypedArray())?:return null
-        if(probabilities.size!=LanguageRouter.ALLOWED.size)return null
+        lastRoute=null
+        if(closed)return failed("closed")
+        if(cancelled.get())return failed("cancelled")
+        val probabilities=WhisperNative.detectLanguageAmong(handle,samples,threads,LanguageRouter.ALLOWED.toTypedArray())?:return failed("detect-null")
+        if(probabilities.size!=LanguageRouter.ALLOWED.size)return failed("wrong-size")
         val route=LanguageRouter.decide(probabilities[0],probabilities[1]);lastRoute=route
         Log.i("DiaryRoute","branch=${route.branch} ar=${route.arProb} en=${route.enProb} margin=${route.margin} ambiguous=${route.ambiguous} reason=${route.reason}")
-        if(route.branch==LanguageRouter.Branch.FAILURE||cancelled.get())return null
+        if(route.branch==LanguageRouter.Branch.FAILURE)return null
+        if(cancelled.get())return failed("cancelled")
         val result=if(route.branch==LanguageRouter.Branch.ARABIC) synchronized(arabicRuntime) {
-            if(cancelled.get())return null
-            val transcript=arabic.transcribeWithoutStreaming(samples,16000)?:return null
-            if(transcript.lines.isEmpty()||transcript.lines.any { !it.isComplete })return null
+            if(cancelled.get())return failed("cancelled")
+            val transcript=arabic.transcribeWithoutStreaming(samples,16000)?:return failed("arabic-engine-null")
+            if(transcript.lines.isEmpty()||transcript.lines.any { !it.isComplete })return failed("arabic-incomplete")
             transcript.text().toByteArray(Charsets.UTF_8)
-        }else WhisperNative.transcribeIn(handle,samples,threads,"en")?:return null
-        if(cancelled.get()){result.fill(0);return null}
+        }else WhisperNative.transcribeIn(handle,samples,threads,"en")?:return failed("english-engine-null")
+        if(cancelled.get()){result.fill(0);return failed("cancelled")}
         return result
     }
     fun cancel(){cancelled.set(true);WhisperNative.cancel(handle)}
