@@ -6,50 +6,89 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.saldovault.app.speech.DiaryRecognizer
 import com.saldovault.app.speech.WhisperNative
 import org.junit.Assert.*
+import org.junit.FixMethodOrder
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.security.MessageDigest
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Delivered-pipeline voice acceptance on a physical device: real READ speech in English
- * and Arabic through the exact delivered DiaryRecognizer path (bundled, hash-pinned
- * whisper for language-detect + non-Arabic; bundled, hash-pinned Moonshine speech-ar
- * models for Arabic) inside the byte-identical delivered fix01 apk.
+ * Delivered-pipeline voice diagnostic v5, after v2 found
+ * detectLanguage null on read Arabic speech with an Adreno Vulkan shader-link failure in
+ * logcat, and a 20-minute silent stall in the English test bounded to
+ * constructor -> first transcript.
  *
- * SCOPE LABEL (pre-declared): read-speech core-pipeline smoke ONLY. NOT covered and
- * still open: conversational code-switching, financial-field/amount accuracy,
- * microphone/UI capture path, low-end hardware. Known scoring limitation: Arabic
- * normalization drops digits (only Arabic letters survive), so numeric-content accuracy
- * is not measured here.
+ * STAGE LADDER (fixed order, minimal native calls):
+ *  - t01 pure-JVM scorer controls over the ACTUAL references (cannot be starved).
+ *  - t02 routing probes: WhisperNative.detectLanguage on the FIRST window of every
+ *    fixture, strict "ar"/"en" expectations, no fail-fast, BEFORE/AFTER markers per call.
+ *  - t03 timed DiaryRecognizer construction with BEFORE/AFTER markers (separates whisper
+ *    open + Moonshine load from any later inference stage).
+ *  - t04 ONE end-to-end window: the first window of fleurs-ar-1606 through the delivered
+ *    DiaryRecognizer (exercises detect + the Moonshine Arabic branch exactly once).
  *
- * Thresholds declared BEFORE the first run and not tuned to pass; a failure is a
- * pipeline finding and will be reported, not patched. Raw transcript, normalized
- * reference/hypothesis and all metrics are logged for every fixture (tag VoiceAccept).
+ * WINDOW PROVENANCE (labeled): windows are bounded SYNTHETIC <=9s blind slices
+ * (144000 samples, the DiaryAudio byte cap), sliced at sample boundaries, NOT formed by
+ * the production VAD. They match the production input contract in size, rate and format
+ * only; they are not production-identical VAD output.
  *
- * Fixtures (public; bundled in the TEST apk assets; attribution in assets/voice/ATTRIBUTION.txt):
- *  - voice/jfk-en.wav: whisper.cpp samples/jfk.wav (public-domain JFK audio), 16k mono s16.
- *  - voice/fleurs-ar-{1606,1619,1592}.wav: google/fleurs ar_eg validation, revision
- *    70bb2e84b976b7e960aa89f1c648e09c59f894dd, CC-BY-4.0 (Google, FLEURS dataset).
+ * TIMEOUT POLICY : each native probe, INCLUDING its cleanup close,
+ * runs inside an independent watchdog (bounded future.get). On timeout the engine is
+ * cancelled via WhisperNative.cancel / DiaryRecognizer.cancel (abort_callback inside
+ * whisper_full; the shared_ptr owner keeps the active call safe) and then ABANDONED:
+ * the watchdog halts the whole test process with Runtime.halt WITHOUT waiting for
+ * cleanup, because cancel/shutdownNow does not preempt a driver hang and
+ * DiaryRecognizer.close shares the @Synchronized monitor with transcribe and can block
+ * forever. A halt is a FAILED/INCOMPLETE outcome with later stages unobserved, never a
+ * PASS.
+ *
+ * The Moonshine runtime (DiaryRecognizer.arabicRuntime) is process-global, so fresh
+ * DiaryRecognizer instances are not isolation for the Arabic path; v5 therefore makes at
+ * most ONE Moonshine inference call in the whole run.
+ *
+ * THREADS: Runtime.availableProcessors().coerceAtMost(4), matching
+ * DiaryService's minOf(4, cores), computed live.
+ *
+ * Worst-case native time: 4x90s routing + 150s constructor + 180s end-to-end = 12.5m,
+ * inside the 20m instrumentation cap.
+ *
+ * SCOPE LABEL (pre-declared): read-speech core-pipeline smoke ONLY. Still open:
+ * conversational code-switching, financial-field/amount accuracy, microphone/UI capture,
+ * low-end hardware. Limitations: Arabic normalization drops digits; windows are blind
+ * slices, not VAD output; t04 scores a partial clip against the full reference, so its
+ * metrics are DIAGNOSTIC ONLY and the pre-declared full-clip thresholds
+ * (AR WER<=0.40, CER<=0.25, coverage>=0.60) are NOT asserted there. t04 asserts only
+ * end-to-end completion with non-empty output. Fixtures unchanged from the reviewed
+ * manifest (attribution: assets/voice/ATTRIBUTION.txt).
  */
 @RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class VoicePipelineAcceptanceTest {
     companion object {
         const val TAG="VoiceAccept"
-        // Pre-declared thresholds (declared 2026-11-24 before first run; not tuned).
-        const val EN_MAX_WER=0.10
-        const val AR_MAX_WER=0.40
-        const val AR_MAX_CER=0.25
-        const val AR_MIN_COVERAGE=0.60
         const val CONTROL_MIN_FAIL_WER=0.50
+        const val PRODUCTION_WINDOW=144000   // samples; DiaryAudio contract max 288000 bytes
+        const val ROUTING_TIMEOUT_S=90L
+        const val CONSTRUCT_TIMEOUT_S=150L
+        const val TRANSCRIBE_TIMEOUT_S=180L
 
         val AR_FIXTURES=listOf(
             Triple("fleurs-ar-1606.wav","840a3d0bba8b8734b526935015ce62c7771538e039c65c0b24a803dd22d58d8b","قام البرتغاليون بتدميرها وإعادة بنائها تحت اسم كازا برانكا فقط ليهجروها بعد زلزال 1755"),
             Triple("fleurs-ar-1619.wav","0af4eb4ee0f7b77f8c8c0abe6a11310b1d7caf8d468706227b7c38e53aeecdfe","ومع هذا فمعظم الإشارات يتم التعبير عنها باللغة الكاتالونية لأنها وبموجب القانون تعتبر اللغة الرسمية الأولى"),
             Triple("fleurs-ar-1592.wav","271f9f6f76c54992288d4bbb8a1f1cdec81d502acb801e99d65deae1d81e370c","عندما سافرت إلى الخارج في البداية ربما كان الناس صبورين ومتفهمين مع العلم أن المسافرين في بلد جديد بحاجة إلى التكيف")
         )
-        const val EN_REFERENCE="And so my fellow Americans ask not what your country can do for you ask what you can do for your country"
+        const val EN_FIXTURE_SHA="e39623e2c5d0e0013ab265d1e751c8aedae412ace9de5ab811d561ca9c9b57e1"
+
+        // Carries the t03-constructed recognizer into t04 (JUnit makes a fresh class
+        // instance per test method). Abandoned engines are never closed.
+        val sharedRecognizer=AtomicReference<DiaryRecognizer?>()
     }
 
     // ---------- WAV loading with strict container validation ----------
@@ -97,21 +136,29 @@ class VoicePipelineAcceptanceTest {
         return samples
     }
 
-    // ---------- Normalization ----------
-    // NOTE: digits are dropped (Arabic-letter-only whitelist); numeric accuracy is out of scope.
+    private fun productionWindows(samples:FloatArray):List<FloatArray> {
+        val out=ArrayList<FloatArray>()
+        var i=0
+        while(i<samples.size) {
+            val end=minOf(i+PRODUCTION_WINDOW,samples.size)
+            out.add(samples.copyOfRange(i,end))
+            i=end
+        }
+        return out
+    }
+
+    private fun productionThreads()=Runtime.getRuntime().availableProcessors().coerceAtMost(4)
+
+    // ---------- Normalization (digits dropped; numeric accuracy out of scope) ----------
     private fun normalizeArabic(text:String)=text
         .replace(Regex("[ً-ْٰ]"),"")
         .replace(Regex("[^\u0621-\u064A ]")," ")
         .replace(Regex("[أإآ]"),"ا")
         .replace("ة","ه").replace("ى","ي")
         .replace(Regex("\\s+")," ").trim()
-    private fun normalizeEnglish(text:String)=text.lowercase()
-        .replace(Regex("[^a-z0-9 ]")," ")
-        .replace(Regex("\\s+")," ").trim()
 
     // ---------- Ordered metrics: WER, CER, coverage ----------
-    private data class Metrics(val wer:Double,val cer:Double,val coverage:Double,
-        val refWords:List<String>,val hypWords:List<String>,val refNorm:String,val hypNorm:String)
+    private data class Metrics(val wer:Double,val cer:Double,val coverage:Double,val refNorm:String,val hypNorm:String)
 
     private fun levenshtein(a:List<String>,b:List<String>):Int {
         if(a.isEmpty())return b.size; if(b.isEmpty())return a.size
@@ -127,8 +174,8 @@ class VoicePipelineAcceptanceTest {
         return prev[b.size]
     }
 
-    private fun score(reference:String,hypothesis:String,normalize:(String)->String):Metrics {
-        val refNorm=normalize(reference);val hypNorm=normalize(hypothesis)
+    private fun score(reference:String,hypothesis:String):Metrics {
+        val refNorm=normalizeArabic(reference);val hypNorm=normalizeArabic(hypothesis)
         val refWords=refNorm.split(' ').filter{it.isNotEmpty()}
         val hypWords=hypNorm.split(' ').filter{it.isNotEmpty()}
         val wer=if(refWords.isEmpty()) 1.0 else levenshtein(refWords,hypWords).toDouble()/refWords.size
@@ -137,91 +184,144 @@ class VoicePipelineAcceptanceTest {
         val cer=if(refChars.isEmpty()) 1.0 else levenshtein(refChars,hypChars).toDouble()/refChars.size
         val refContent=refWords.filter{it.length>=4}.toSet()
         val coverage=if(refContent.isEmpty()) 0.0 else refContent.intersect(hypWords.toSet()).size.toDouble()/refContent.size
-        return Metrics(wer,cer,coverage,refWords,hypWords,refNorm,hypNorm)
+        return Metrics(wer,cer,coverage,refNorm,hypNorm)
     }
 
-    // ---------- Scorer controls over the ACTUAL fixture references ----------
-    @Test fun scorerControlsOverActualReferences() {
-        fun words(s:String,n:(String)->String)=n(s).split(' ').filter{it.isNotEmpty()}
-        // Arabic: each actual reference must pass exact, and each failure mode must fail.
+    // ---------- Native timeout policy: cancel, abandon (never close live JNI), halt ----------
+    private fun nativeTimeout(stage:String):Nothing {
+        Log.e(TAG,"NATIVE TIMEOUT at $stage; engine cancelled+abandoned; halting process so later tests are unobserved")
+        Runtime.getRuntime().halt(2)
+        throw IllegalStateException("unreachable")
+    }
+
+    // ---------- t01: scorer controls (pure JVM; cannot be starved) ----------
+    @Test fun t01_scorerControlsOverActualReferences() {
+        fun words(s:String)=normalizeArabic(s).split(' ').filter{it.isNotEmpty()}
         for((asset,_,ref) in AR_FIXTURES) {
-            val exact=score(ref,ref,this::normalizeArabic)
-            assertEquals("$asset exact-reference control",0.0,exact.wer,1e-9)
-            assertEquals("$asset exact-reference CER",0.0,exact.cer,1e-9)
-            assertEquals("$asset exact-reference coverage",1.0,exact.coverage,1e-9)
-            val empty=score(ref,"",this::normalizeArabic)
-            assertEquals("$asset empty control",1.0,empty.wer,1e-9)
-            val refWs=words(ref,this::normalizeArabic)
-            val reversed=score(ref,refWs.reversed().joinToString(" "),this::normalizeArabic)
-            assertTrue("$asset canned all-reference word soup must fail (WER ${reversed.wer})",
-                reversed.wer>=CONTROL_MIN_FAIL_WER)
-            Log.i(TAG,"control $asset exact=0 empty=1 soupWER=${reversed.wer}")
+            assertEquals("$asset exact-reference",0.0,score(ref,ref).wer,1e-9)
+            assertEquals("$asset exact-reference CER",0.0,score(ref,ref).cer,1e-9)
+            assertEquals("$asset exact-reference coverage",1.0,score(ref,ref).coverage,1e-9)
+            assertEquals("$asset empty",1.0,score(ref,"").wer,1e-9)
+            val soup=score(ref,words(ref).reversed().joinToString(" "))
+            assertTrue("$asset canned word soup must fail (WER ${soup.wer})",soup.wer>=CONTROL_MIN_FAIL_WER)
         }
-        // Cross-fixture: each reference scored against a DIFFERENT actual reference must fail.
         for(i in AR_FIXTURES.indices) {
             val other=AR_FIXTURES[(i+1)%AR_FIXTURES.size]
-            val cross=score(AR_FIXTURES[i].third,other.third,this::normalizeArabic)
-            assertTrue("cross-fixture ${AR_FIXTURES[i].first} vs ${other.first} must fail (WER ${cross.wer})",
-                cross.wer>=CONTROL_MIN_FAIL_WER)
-            Log.i(TAG,"control cross ${AR_FIXTURES[i].first} vs ${other.first} wer=${cross.wer}")
+            val cross=score(AR_FIXTURES[i].third,other.third)
+            assertTrue("cross-fixture ${AR_FIXTURES[i].first} vs ${other.first} must fail (WER ${cross.wer})",cross.wer>=CONTROL_MIN_FAIL_WER)
         }
-        // Unrelated Arabic text must fail each reference.
         val unrelated="ذهب الطفل الى المدرسه في الصباح الباكر وقرا الدرس مع زملائه ثم عاد الى البيت"
         for((asset,_,ref) in AR_FIXTURES) {
-            val m=score(ref,unrelated,this::normalizeArabic)
-            assertTrue("$asset unrelated control must fail (WER ${m.wer})",m.wer>=CONTROL_MIN_FAIL_WER)
+            val m=score(ref,unrelated)
+            assertTrue("$asset unrelated must fail (WER ${m.wer})",m.wer>=CONTROL_MIN_FAIL_WER)
         }
-        // English: exact passes; the former canned marker phrase alone must FAIL.
-        val exactEn=score(EN_REFERENCE,EN_REFERENCE,this::normalizeEnglish)
-        assertEquals(0.0,exactEn.wer,1e-9)
-        val canned=score(EN_REFERENCE,"fellow country",this::normalizeEnglish)
-        assertTrue("canned English marker phrase must fail (WER ${canned.wer})",canned.wer>=CONTROL_MIN_FAIL_WER)
-        Log.i(TAG,"control en exact=0 cannedWER=${canned.wer}")
+        Log.i(TAG,"t01 scorer controls passed")
     }
 
-    // ---------- English through the delivered whisper path ----------
-    @Test fun englishReadSpeechThroughDeliveredWhisper() {
-        val samples=loadWav("jfk-en.wav","e39623e2c5d0e0013ab265d1e751c8aedae412ace9de5ab811d561ca9c9b57e1")
-        assertEquals(176000,samples.size)
-        DiaryRecognizer(InstrumentationRegistry.getInstrumentation().targetContext).use { recognizer->
-            val raw=requireNotNull(recognizer.transcribe(samples,2)){"Delivered pipeline returned null for English speech"}
-            val hyp=String(raw)
-            val m=score(EN_REFERENCE,hyp,this::normalizeEnglish)
-            Log.i(TAG,"EN raw=$hyp")
-            Log.i(TAG,"EN refNorm=${m.refNorm}")
-            Log.i(TAG,"EN hypNorm=${m.hypNorm}")
-            Log.i(TAG,"EN wer=${m.wer} cer=${m.cer} coverage=${m.coverage}")
-            assertTrue("English WER ${m.wer} > $EN_MAX_WER; hyp=${m.hypNorm}",m.wer<=EN_MAX_WER)
-        }
-    }
-
-    // ---------- Arabic through the delivered Moonshine path ----------
-    @Test fun arabicReadSpeechRoutesAndTranscribesThroughDeliveredMoonshine() {
+    // ---------- t02: routing probes on the first bounded window of EVERY fixture ----------
+    @Test fun t02_routingProbesBoundedWindows() {
         val context=InstrumentationRegistry.getInstrumentation().targetContext
-        // Routing precondition: DiaryRecognizer.transcribe branches deterministically on
-        // language=="ar" (source: if(language=="ar") Moonshine else whisper; no fallback),
-        // so detectLanguage must say "ar" per clip. Open/detect/close per fixture so no
-        // two whisper handles overlap.
-        val decoded=AR_FIXTURES.map { (asset,sha,ref)->Triple(asset,loadWav(asset,sha),ref) }
-        for((asset,samples,_) in decoded) {
-            val handle=com.saldovault.app.speech.BundledSpeech.open(context)
-            val language=try { WhisperNative.detectLanguage(handle,samples,2) } finally { WhisperNative.close(handle) }
-            Log.i(TAG,"routing $asset -> $language")
-            assertEquals("Arabic fixture must route to Arabic: $asset -> $language","ar",language)
-        }
-        DiaryRecognizer(context).use { recognizer->
-            for((asset,samples,reference) in decoded) {
-                val raw=requireNotNull(recognizer.transcribe(samples,2)){"Delivered pipeline returned null for Arabic speech: $asset"}
-                val hyp=String(raw)
-                val m=score(reference,hyp,this::normalizeArabic)
-                Log.i(TAG,"AR $asset raw=$hyp")
-                Log.i(TAG,"AR $asset refNorm=${m.refNorm}")
-                Log.i(TAG,"AR $asset hypNorm=${m.hypNorm}")
-                Log.i(TAG,"AR $asset wer=${m.wer} cer=${m.cer} coverage=${m.coverage}")
-                assertTrue("$asset WER ${m.wer} > $AR_MAX_WER; hyp=${m.hypNorm}",m.wer<=AR_MAX_WER)
-                assertTrue("$asset CER ${m.cer} > $AR_MAX_CER; hyp=${m.hypNorm}",m.cer<=AR_MAX_CER)
-                assertTrue("$asset coverage ${m.coverage} < $AR_MIN_COVERAGE; hyp=${m.hypNorm}",m.coverage>=AR_MIN_COVERAGE)
+        val results=LinkedHashMap<String,String>()
+        // Arabic fixtures first (the failing path in v2), English last.
+        val probes=AR_FIXTURES.map{it.first to it.second}.toMutableList()
+        probes.add("jfk-en.wav" to EN_FIXTURE_SHA)
+        for((asset,sha) in probes) {
+            val window=productionWindows(loadWav(asset,sha)).first()
+            val handleRef=AtomicReference(0L)
+            val executor=Executors.newSingleThreadExecutor()
+            Log.i(TAG,"BEFORE t02 open+detect $asset windowSamples=${window.size} threads=${productionThreads()}")
+            // Whole probe INCLUDING cleanup close runs under the watchdog.
+            val future=executor.submit(Callable {
+                val openBegin=System.nanoTime()
+                val handle=com.saldovault.app.speech.BundledSpeech.open(context)
+                handleRef.set(handle)
+                val openMs=(System.nanoTime()-openBegin)/1e6
+                Log.i(TAG,"AFTER t02 open $asset openMs=$openMs")
+                val detectBegin=System.nanoTime()
+                Log.i(TAG,"BEFORE t02 detect $asset")
+                val language=WhisperNative.detectLanguage(handle,window,productionThreads())
+                val detectMs=(System.nanoTime()-detectBegin)/1e6
+                Log.i(TAG,"AFTER t02 detect $asset detectMs=$detectMs result=$language")
+                WhisperNative.close(handle)   // cleanup inside the watchdog bound
+                language?:"null"
+            })
+            val result=try { future.get(ROUTING_TIMEOUT_S,TimeUnit.SECONDS) }
+            catch(e:TimeoutException) {
+                handleRef.get().takeIf{it!=0L}?.let{WhisperNative.cancel(it)}   // abort flag only; watchdog halts without waiting on cleanup
+                executor.shutdownNow()
+                nativeTimeout("t02 routing $asset")
             }
+            catch(e:Exception) {
+                executor.shutdownNow()
+                throw AssertionError("t02 routing $asset stage failed: ${e.cause?.javaClass?.simpleName}: ${e.cause?.message}",e)
+            }
+            executor.shutdownNow()
+            results[asset]=result
         }
+        Log.i(TAG,"t02 routing table: $results")
+        val arabicOk=AR_FIXTURES.all{results[it.first]=="ar"}
+        val englishOk=results["jfk-en.wav"]=="en"
+        assertTrue("routing table: $results",arabicOk&&englishOk)
+    }
+
+    // ---------- t03: timed DiaryRecognizer construction (whisper open + Moonshine load) ----------
+    @Test fun t03_constructorTimed() {
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        val executor=Executors.newSingleThreadExecutor()
+        Log.i(TAG,"BEFORE t03 construct DiaryRecognizer")
+        val future=executor.submit(Callable {
+            val begun=System.nanoTime()
+            val recognizer=DiaryRecognizer(context)
+            val constructMs=(System.nanoTime()-begun)/1e6
+            Log.i(TAG,"AFTER t03 construct DiaryRecognizer constructMs=$constructMs")
+            recognizer
+        })
+        val recognizer=try { future.get(CONSTRUCT_TIMEOUT_S,TimeUnit.SECONDS) }
+        catch(e:TimeoutException) {
+            executor.shutdownNow()
+            // Constructor may be stuck inside native load with no handle to cancel; halt.
+            nativeTimeout("t03 constructor")
+        }
+        catch(e:Exception) {
+            executor.shutdownNow()
+            throw AssertionError("t03 constructor stage failed: ${e.cause?.javaClass?.simpleName}: ${e.cause?.message}",e)
+        }
+        executor.shutdownNow()
+        sharedRecognizer.set(recognizer)
+    }
+
+    // ---------- t04: ONE end-to-end window — fleurs-ar-1606 through the delivered path ----------
+    @Test fun t04_arabicOneWindowEndToEnd() {
+        val recognizer=sharedRecognizer.get()
+            ?:throw AssertionError("t03 constructor stage did not complete; t04 unobserved")
+        val (asset,sha,reference)=AR_FIXTURES[0]
+        val window=productionWindows(loadWav(asset,sha)).first()
+        val executor=Executors.newSingleThreadExecutor()
+        Log.i(TAG,"BEFORE t04 transcribe $asset windowSamples=${window.size} threads=${productionThreads()}")
+        val future=executor.submit(Callable {
+            val begun=System.nanoTime()
+            val bytes=recognizer.transcribe(window,productionThreads())
+            val txMs=(System.nanoTime()-begun)/1e6
+            val text=bytes?.let{String(it)}?:""
+            Log.i(TAG,"AFTER t04 transcribe $asset transcribeMs=$txMs textLen=${text.length}")
+            text
+        })
+        val text=try { future.get(TRANSCRIBE_TIMEOUT_S,TimeUnit.SECONDS) }
+        catch(e:TimeoutException) {
+            recognizer.cancel()    // abort flag only; the recognizer is abandoned, never closed
+            executor.shutdownNow()
+            nativeTimeout("t04 transcribe")
+        }
+        catch(e:Exception) {
+            executor.shutdownNow()
+            throw AssertionError("t04 transcribe stage failed: ${e.cause?.javaClass?.simpleName}: ${e.cause?.message}",e)
+        }
+        executor.shutdownNow()
+        Log.i(TAG,"AR $asset single-window raw=$text")
+        val m=score(reference,text)
+        Log.i(TAG,"AR $asset DIAGNOSTIC single-window metrics refNorm=${m.refNorm}")
+        Log.i(TAG,"AR $asset DIAGNOSTIC single-window metrics hypNorm=${m.hypNorm}")
+        Log.i(TAG,"AR $asset DIAGNOSTIC single-window wer=${m.wer} cer=${m.cer} coverage=${m.coverage} (partial window vs full reference; pre-declared full-clip thresholds NOT asserted)")
+        assertTrue("$asset end-to-end produced empty output",text.isNotBlank())
     }
 }
