@@ -2,8 +2,13 @@ package com.saldovault.core
 
 data class AudioSlice(val samples:ShortArray,val overlapSamples:Int,val startSample:Long,val newSamples:Int)
 
-/** Pause-aware cuts retain every input sample; VAD never deletes quiet speech or original audio. */
-class SpeechWindows {
+/**
+ * Pause-aware cuts retain every input sample; VAD never deletes quiet speech or original audio.
+ * [minPauseCutSamples] and [quietFramesToCut] default to the shipped values (64000 samples = 4 s buffered, 15 quiet 512-frames = 480 ms).
+ * Production code constructs SpeechWindows() and is unchanged; the parameters exist for the lab segmentation diagnostic only.
+ */
+class SpeechWindows(private val minPauseCutSamples:Int=64000,private val quietFramesToCut:Int=15) {
+    init{require(minPauseCutSamples in 512..128000&&quietFramesToCut>=1)}
     private val buffer=ShortArray(128000)
     private var used=0
     private var total=0L
@@ -15,7 +20,7 @@ class SpeechWindows {
         check(!finished);require(frame.size==512)
         frame.copyInto(buffer,used);used+=frame.size;total+=frame.size
         if(speech){speechSeen=true;quietFrames=0}else quietFrames++
-        return if(used==buffer.size||used>=64000&&speechSeen&&quietFrames>=15)emit()else null
+        return if(used==buffer.size||used>=minPauseCutSamples&&speechSeen&&quietFrames>=quietFramesToCut)emit()else null
     }
     fun finish(tail:ShortArray=ShortArray(0)):AudioSlice? {
         if(finished)return null
