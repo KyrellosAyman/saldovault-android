@@ -1,3 +1,10 @@
+# Replacement for .github/workflows/android-test-build.yml on
+# ci-scratch/android-test-build ONLY (scratch diagnostic branch).
+# Does not touch android-apk.yml, main, or production flows.
+# Builds the release-targeted androidTest pair and captures every input the
+# offline whole-runtime closure gate needs, so no device run happens before
+# the gate passes on the actual artifacts. Gate roots are re-derived offline
+# from THIS build's captured manifests and mappings, never from old runs.
 name: android-test-build
 on:
   push:
@@ -13,16 +20,69 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :app:assembleDebugAndroidTest :app:assembleRelease --no-daemon
+
+      - name: Record actual task graph and dependency evidence
+        run: |
+          mkdir -p gate-evidence
+          java -version 2> gate-evidence/java-version.txt
+          ./gradlew :app:tasks --all --console=plain > gate-evidence/tasks-all.txt
+          ./gradlew :app:assembleRelease :app:assembleReleaseAndroidTest --dry-run --console=plain > gate-evidence/dryrun.txt
+          for t in ':app:assembleRelease SKIPPED' ':app:assembleReleaseAndroidTest SKIPPED'; do
+            grep -qF "$t" gate-evidence/dryrun.txt || { echo "FAILFAST: expected task [$t] absent from dry-run task graph" | tee -a gate-evidence/failfast.txt; exit 1; }
+          done
+          for c in releaseRuntimeClasspath releaseCompileClasspath releaseAndroidTestRuntimeClasspath releaseAndroidTestCompileClasspath; do
+            ./gradlew :app:dependencies --configuration "$c" --console=plain > "gate-evidence/deps-$c.txt" || echo "CONFIGURATION MISSING: $c" | tee -a gate-evidence/deps-missing.txt
+          done
+
+      - name: Build release app and release-targeted test APK
+        run: |
+          ./gradlew :app:assembleRelease :app:assembleReleaseAndroidTest --console=plain --stacktrace 2>&1 | tee gate-evidence/build.log
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Capture manifests, APK listings, digests and platform jar
+        if: always()
+        run: |
+          mkdir -p gate-evidence/manifests
+          if [ -d app/build/outputs ]; then
+            find app/build/outputs -type f | sort > gate-evidence/outputs.txt
+            find app/build/outputs \( -name '*.apk' -o -name 'mapping.txt' -o -name 'configuration.txt' -o -name 'seeds.txt' -o -name 'usage.txt' \) -exec sha256sum {} \; > gate-evidence/sha256.txt || true
+            AAPT=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt 2>/dev/null | sort -V | tail -1)
+            echo "aapt=$AAPT" > gate-evidence/aapt-used.txt
+            for apk in $(find app/build/outputs -name '*.apk' | sort); do
+              tag=$(echo "$apk" | tr '/ ' '__')
+              "$AAPT" dump badging "$apk" > "gate-evidence/manifests/badging-$tag.txt" || true
+              "$AAPT" dump xmltree "$apk" AndroidManifest.xml > "gate-evidence/manifests/xmltree-$tag.txt" || true
+            done
+          else
+            echo "app/build/outputs ABSENT (build failed before outputs)" | tee gate-evidence/outputs-missing.txt
+          fi
+          if [ -f "$ANDROID_HOME/platforms/android-36/android.jar" ]; then
+            cp "$ANDROID_HOME/platforms/android-36/android.jar" gate-evidence/android-36.jar
+          else
+            ls "$ANDROID_HOME/platforms/" > gate-evidence/platforms-available.txt 2>&1 || true
+          fi
+
       - uses: actions/upload-artifact@v4
-        with:
-          name: app-debug-androidTest
-          path: app/build/outputs/apk/androidTest/debug/*.apk
-      - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: app-release-unsigned
           path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: release-mapping
-          path: app/build/outputs/mapping/release/
+          name: test-release-androidTest
+          path: app/build/outputs/apk/androidTest/release/*.apk
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-mappings
+          path: app/build/outputs/mapping/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-evidence
+          path: gate-evidence/
+          if-no-files-found: warn

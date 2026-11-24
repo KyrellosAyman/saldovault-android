@@ -17,6 +17,7 @@ plugins {
 android {
     namespace = "com.saldovault.app"
     compileSdk = 36
+    testBuildType = "release"
     defaultConfig {
         applicationId = "com.saldovault.app"
         minSdk = 28
