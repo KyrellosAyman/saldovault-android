@@ -22,3 +22,7 @@ jobs:
         with:
           name: app-release-unsigned
           path: app/build/outputs/apk/release/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-mapping
+          path: app/build/outputs/mapping/release/

@@ -20,7 +20,7 @@ import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Delivered-pipeline voice diagnostic v5, after v2 found
+ * Delivered-pipeline voice diagnostic v6, after v2 found
  * detectLanguage null on read Arabic speech with an Adreno Vulkan shader-link failure in
  * logcat, and a 20-minute silent stall in the English test bounded to
  * constructor -> first transcript.
@@ -56,7 +56,7 @@ import java.util.concurrent.atomic.AtomicReference
  * PASS.
  *
  * The Moonshine runtime (DiaryRecognizer.arabicRuntime) is process-global, so fresh
- * DiaryRecognizer instances are not isolation for the Arabic path; v5 therefore makes at
+ * DiaryRecognizer instances are not isolation for the Arabic path; v6 therefore makes at
  * most ONE Moonshine inference call in the whole run.
  *
  * THREADS: Runtime.availableProcessors().coerceAtMost(4), matching
