@@ -123,7 +123,7 @@ class SegmentationFloorDiagnosticTest {
         val rt = r.route
         val mass = if (rt != null) rt.arProb + rt.enProb else Float.NaN
         if (rt != null) { windowsRec.merge(setting, 1, Int::plus); if (mass < 0.10f) lowMass.merge(setting, 1, Int::plus) }
-        Log.i(DualHarness.TAG, "SEG_REC $clip $setting idx=$idx start=${s.startSample} new=${s.newSamples} ov=${s.overlapSamples} branch=${rt?.branch} ar=${rt?.arProb} en=${rt?.enProb} mass=$mass margin=${rt?.margin} ambiguous=${rt?.ambiguous} reason=${rt?.reason} failure=${r.failure} text=${r.text}")
+        Log.i(DualHarness.TAG, "SEG_REC $clip $setting idx=$idx start=${s.startSample} new=${s.newSamples} ov=${s.overlapSamples} branch=${rt?.branch} ar=${rt?.arProb} en=${rt?.enProb} mass=$mass margin=${rt?.margin} ambiguous=${rt?.ambiguous} reason=${rt?.reason} failure=${r.failure} text=${DualHarness.esc(r.text)}")
     }
 
     @Test fun c02_singleEntryFragmentation() {
@@ -146,7 +146,7 @@ class SegmentationFloorDiagnosticTest {
                 for ((k, w) in ws.withIndex()) { val r = rec(fx.id, w); logWindowRec(fx.id, name, k, w, r); if (r.text != null) transcript = TranscriptJoiner.append(transcript, r.text) }
                 try {
                     val sc = CodeSwitchScorer.score(expect, transcript)
-                    Log.i(DualHarness.TAG, "SEG_FIX_RESULT ${fx.id} $name windows=${ws.size} STRICT_DIAG_pass=${sc.pass} amountOk=${sc.amountOk} missingEnglish=${sc.missingEnglish} missingArabic=${sc.missingArabic} text=$transcript")
+                    Log.i(DualHarness.TAG, "SEG_FIX_RESULT ${fx.id} $name windows=${ws.size} STRICT_DIAG_pass=${sc.pass} amountOk=${sc.amountOk} missingEnglish=${sc.missingEnglish} missingArabic=${sc.missingArabic} text=${DualHarness.esc(transcript)}")
                     Log.i(DualHarness.TAG, "SEG_FIX_PARSE ${fx.id} $name candidates=${MultiEntrySpec.parse(transcript).map { "${it.kind}/${it.amount?.minor}/${it.amount?.currency}/raw=${it.rawAmount}/issues=${it.issues.sorted()}" }}")
                 } catch (x: Exception) { failures += "${fx.id} $name scoring/parse threw ${x.javaClass.simpleName}" }
             }
@@ -169,7 +169,7 @@ class SegmentationFloorDiagnosticTest {
                 for ((k, w) in ws.withIndex()) { val r = rec(case.id, w); logWindowRec(case.id, s.name, k, w, r); if (r.text != null) transcript = TranscriptJoiner.append(transcript, r.text) }
                 val cands = try { MultiEntrySpec.parse(transcript) } catch (x: Exception) { failures += "${case.id} ${s.name} parser threw ${x.javaClass.simpleName}"; emptyList() }
                 val res = MultiEntrySpec.evaluate(case.entries, cands)
-                Log.i(DualHarness.TAG, "SEG_CASE ${case.id} ${s.name} windows=${ws.size}[${describe(ws)}] entriesMatched=${res.matched.size}/${case.entries.size} missing=${res.missing} extra=${res.extra} transcript=$transcript")
+                Log.i(DualHarness.TAG, "SEG_CASE ${case.id} ${s.name} windows=${ws.size}[${describe(ws)}] entriesMatched=${res.matched.size}/${case.entries.size} missing=${res.missing} extra=${res.extra} transcript=${DualHarness.esc(transcript)}")
                 res.matched.forEach { Log.i(DualHarness.TAG, "SEG_MATCH ${case.id} ${s.name} $it") }
             }
         }

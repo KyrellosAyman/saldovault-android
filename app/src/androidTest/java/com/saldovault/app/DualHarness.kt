@@ -26,6 +26,12 @@ import java.util.concurrent.TimeoutException
  */
 object DualHarness {
     const val TAG = "DualDiag"
+    /**
+     * DISPLAY ONLY: logcat splits a message at every line break into separate entries, so multi-line recognition text lost its later lines
+     * in joined logs (run15). Escape CR, LF and backslash in logged text so one record stays one line and the full text stays readable.
+     * Never used for parser, matcher or assertion inputs.
+     */
+    fun esc(s: String?): String? = s?.replace("\\", "\\\\")?.replace("\r", "\\r")?.replace("\n", "\\n")
     /** Per-call caps. Every call is further bounded by the global hard deadline below. */
     const val CALL_TIMEOUT_S = 120L
     const val CONSTRUCT_TIMEOUT_S = 150L

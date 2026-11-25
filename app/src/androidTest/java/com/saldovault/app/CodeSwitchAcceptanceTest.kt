@@ -203,7 +203,7 @@ class CodeSwitchAcceptanceTest {
         val text=try{f.get(TRANSCRIBE_TIMEOUT_S,TimeUnit.SECONDS)}catch(e:TimeoutException){r.cancel();ex.shutdownNow();halt(fx.id)}
             catch(e:Exception){ex.shutdownNow();throw AssertionError("${fx.id} transcribe failed: ${e.cause}",e)}
         ex.shutdownNow()
-        Log.i(TAG,"RAW ${fx.id} variety=${fx.variety} text=$text")
+        Log.i(TAG,"RAW ${fx.id} variety=${fx.variety} text=${DualHarness.esc(text)}")
         outputs[fx.id]=text
         val s=CodeSwitchScorer.score(expect,text)
         val latinGone=expect.english.isNotEmpty()&&s.missingEnglish.isNotEmpty()&&text.none{it in 'a'..'z'||it in 'A'..'Z'}

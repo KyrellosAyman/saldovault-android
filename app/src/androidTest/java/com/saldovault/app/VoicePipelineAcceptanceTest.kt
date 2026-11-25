@@ -324,7 +324,7 @@ class VoicePipelineAcceptanceTest {
             throw AssertionError("t04 transcribe stage failed: ${e.cause?.javaClass?.simpleName}: ${e.cause?.message}",e)
         }
         executor.shutdownNow()
-        Log.i(TAG,"AR $asset single-window raw=$text")
+        Log.i(TAG,"AR $asset single-window raw=${DualHarness.esc(text)}")
         val m=score(reference,text)
         Log.i(TAG,"AR $asset DIAGNOSTIC single-window metrics refNorm=${m.refNorm}")
         Log.i(TAG,"AR $asset DIAGNOSTIC single-window metrics hypNorm=${m.hypNorm}")
@@ -358,7 +358,7 @@ class VoicePipelineAcceptanceTest {
             throw AssertionError("t05 transcribe stage failed: ${e.cause?.javaClass?.simpleName}: ${e.cause?.message}",e)
         }
         executor.shutdownNow()
-        Log.i(TAG,"EN jfk-en.wav DIAGNOSTIC single-window raw=$text (partial window; no WER asserted)")
+        Log.i(TAG,"EN jfk-en.wav DIAGNOSTIC single-window raw=${DualHarness.esc(text)} (partial window; no WER asserted)")
         assertTrue("jfk-en.wav end-to-end produced empty output",text.isNotBlank())
     }
 

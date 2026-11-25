@@ -59,8 +59,8 @@ class DualEngineOracleTest {
             val en = DualHarness.attempt("english ${fx.id}", onTimeout = { e.cancel() }) { e.englishRaw(samples, th) }
             val r = route.first
             Log.i(DualHarness.TAG, "ORACLE_ROUTE ${fx.id} branch=${r?.branch} ar=${r?.arProb} en=${r?.enProb} margin=${r?.margin} ambiguous=${r?.ambiguous} reason=${r?.reason ?: route.second}")
-            Log.i(DualHarness.TAG, "ORACLE_ARABIC ${fx.id} ms=${ar.first?.ms} failure=${ar.first?.failure ?: ar.second} text=${ar.first?.text}")
-            Log.i(DualHarness.TAG, "ORACLE_ENGLISH ${fx.id} ms=${en.first?.ms} failure=${en.first?.failure ?: en.second} text=${en.first?.text}")
+            Log.i(DualHarness.TAG, "ORACLE_ARABIC ${fx.id} ms=${ar.first?.ms} failure=${ar.first?.failure ?: ar.second} text=${DualHarness.esc(ar.first?.text)}")
+            Log.i(DualHarness.TAG, "ORACLE_ENGLISH ${fx.id} ms=${en.first?.ms} failure=${en.first?.failure ?: en.second} text=${DualHarness.esc(en.first?.text)}")
             route.second?.let { failures += "${fx.id} route: $it" }
             (ar.first?.failure ?: ar.second)?.let { failures += "${fx.id} arabic engine: $it" }
             (en.first?.failure ?: en.second)?.let { failures += "${fx.id} english engine: $it" }

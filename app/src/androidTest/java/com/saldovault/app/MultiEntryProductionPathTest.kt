@@ -127,7 +127,7 @@ class MultiEntryProductionPathTest {
                 Log.i(DualHarness.TAG, "WINDOW_FAILURE ${case.id} idx=$i reason=$why")
             } else transcript = TranscriptJoiner.append(transcript, text)
         }
-        Log.i(DualHarness.TAG, "TRANSCRIPT ${case.id} text=$transcript")
+        Log.i(DualHarness.TAG, "TRANSCRIPT ${case.id} text=${DualHarness.esc(transcript)}")
         val candidates = try { MultiEntrySpec.parse(transcript) } catch (x: Exception) { failures += "parser threw ${x.javaClass.simpleName}"; emptyList() }
         candidates.forEachIndexed { i, c -> Log.i(DualHarness.TAG, "CANDIDATE ${case.id} #$i kind=${c.kind} amount=${c.amount?.minor} currency=${c.amount?.currency} raw=${c.rawAmount} issues=${c.issues.sorted()}") }
         val res = MultiEntrySpec.evaluate(case.entries, candidates)
