@@ -37,13 +37,15 @@ import java.util.concurrent.atomic.AtomicReference
  * CONSTRUCTION_DEVIATION (device vs host differences are data, not infrastructure failure). S5 is VOID unless the first window under BOTH settings is
  * new=128000 with overlap 0 and the second window starts at 112000; a void S5 is added to failures.
  * c03 RECOGNITION: every window of every clip under both settings (cache for identical windows), per-window route and text, strict entry evaluation,
- * then STAGE2_GATE lines for the predeclared clauses. Quality is never asserted. Only infrastructure failures and a void S5 fail the run.
+ * then STAGE2_GATE lines. A failed quantitative gate (A0..A6) is recorded as QUALITY_GATE_FAIL and fails the harness in c99 together with
+ * infrastructure failures and a void S5, so a green run means every predeclared gate passed. Entry comparison (A1) is by multiplicity of matched labels.
  *
  * PREDECLARED GATES (B vs PROD; nothing is retuned after the run, no retry):
  *  A1 no clip where PROD matches an entry B loses (S2 and S3 included).  A2 extras(B)=0 and extras(B)<=extras(PROD) per clip.
  *  A3 S5 hard cut observed with conserved slices (window k+1 starts 16000 before window k ends).  A4 S4: no candidate with an amount, no crash.
  *  A5 low-mass windows (ar+en<0.10) under B <= PROD + 1 over the whole set.  A6 S5 validity as above.
- * Reported not gating: S1 cut/no-cut per gap with device quiet-run frames, S2 split cases, S3 degradation.
+ * A4 also counts recognition FAILURES (exception, timeout, budget) on S4 windows; a null transcript with no failure is permitted there.
+ * Reported not gating: S1 cut/no-cut per gap with device quiet-run frames, S2 split cases, S3 degradation. S2 hesitation survival is gated through A1/A2 (an entry B loses that PROD keeps).
  * NOT covered: hesitation under noise, real voice or microphone, non-stationary noise, other thresholds (21 or others), per-entry recognition quality.
  */
 @RunWith(AndroidJUnit4::class)
@@ -53,13 +55,17 @@ class Stage2WindowDiagnosticTest {
     data class Rec(val text: String?, val route: com.saldovault.core.LanguageRouter.Route?, val failure: String?)
     /** One clip prepared for both settings. */
     class Prep(val id: String, val pcm: ShortArray, val flags: BooleanArray, val entries: List<MultiEntrySpec.Entry>, val host: Stage2Spec.Clip?)
-    data class Out(val matched: Set<String>, val extra: List<String>, val missing: List<String>, val candidatesWithAmount: Int, val windows: Int)
+    data class Out(val matched: Map<String, Int>, val extra: List<String>, val missing: List<String>, val candidatesWithAmount: Int, val windows: Int)
 
     companion object {
         const val WHO = "Stage2WindowDiagnosticTest"
         val SETTINGS = listOf(Setting("PROD", 64000, 15), Setting("B_2s_22f", 32000, 22))
         val recognizer = AtomicReference<DiaryRecognizer?>()
         val failures = ArrayList<String>()
+        /** QUALITY_GATE_FAIL entries: quantitative gate failures. They fail the harness (c99) under their own prefix, separate from infrastructure failures. */
+        val quality = ArrayList<String>()
+        /** A4: real recognition failures (exception, timeout, budget) on S4 edge windows. A null transcript with no failure is permitted; a failure is not. */
+        val s4Failures = ArrayList<String>()
         val deviations = ArrayList<String>()
         val cache = HashMap<String, Rec>()
         val prepared = LinkedHashMap<String, Prep>()
@@ -199,7 +205,7 @@ class Stage2WindowDiagnosticTest {
         val key = "$clipId:${s.startSample}:${s.newSamples}:${s.overlapSamples}"
         cache[key]?.let { return it }
         val r = recognizer.get() ?: throw AssertionError("c01 did not complete")
-        if (!DualHarness.canStartWork()) { failures += "$key not run: budget"; return Rec(null, null, "budget") }
+        if (!DualHarness.canStartWork()) { failures += "$key not run: budget"; if (exemptNull) s4Failures += "$key: not run: budget"; return Rec(null, null, "budget") }
         val th = DualHarness.threads(); val window = DualHarness.toFloats(s.samples)
         val out = DualHarness.attempt("stage2 $key", onTimeout = { r.cancel() }) {
             val bytes = r.transcribe(window, th)
@@ -207,6 +213,7 @@ class Stage2WindowDiagnosticTest {
         }
         val res = out.first ?: Rec(null, null, out.second ?: "attempt failed")
         if (res.text == null && !exemptNull) failures += "$key: ${res.failure ?: "no transcript (route=${res.route?.branch}/${res.route?.reason})"}"
+        if (exemptNull && res.failure != null) s4Failures += "$key: ${res.failure}"
         cache[key] = res
         return res
     }
@@ -230,7 +237,7 @@ class Stage2WindowDiagnosticTest {
                 val cands = try { MultiEntrySpec.parse(transcript) } catch (x: Exception) { failures += "${p.id} ${s.name} parser threw ${x.javaClass.simpleName}"; emptyList() }
                 val res = MultiEntrySpec.evaluate(p.entries, cands)
                 val withAmount = cands.count { it.amount != null }
-                results["${p.id}|${s.name}"] = Out(res.matched.map { it.substringBefore(" -> ") }.toSet(), res.extra, res.missing, withAmount, ws.size)
+                results["${p.id}|${s.name}"] = Out(res.matched.map { it.substringBefore(" -> ") }.groupingBy { it }.eachCount(), res.extra, res.missing, withAmount, ws.size)
                 Log.i(DualHarness.TAG, "STAGE2_CASE ${p.id} ${s.name} windows=${ws.size}[${describe(ws)}] entriesMatched=${res.matched.size}/${p.entries.size} missing=${res.missing} extra=${res.extra} candidatesWithAmount=$withAmount transcript=${DualHarness.esc(transcript)}")
                 res.matched.forEach { Log.i(DualHarness.TAG, "STAGE2_MATCH ${p.id} ${s.name} $it") }
             }
@@ -239,31 +246,47 @@ class Stage2WindowDiagnosticTest {
         Log.i(DualHarness.TAG, "STAGE2_SUMMARY lowMassWindows(ar+en<0.10)=$lowMass recognizedWindows=$windowsRec deviations=${deviations.size} s5Void=$s5Void failures=$failures elapsedS=${DualHarness.elapsedS()}")
     }
 
-    /** Logs the predeclared clauses. Quality is reported, never asserted. */
+    /** Multiset difference: labels (with multiplicity) that PROD matched more often than B. Repeated entries cannot hide a loss. */
+    private fun lostEntries(prodM: Map<String, Int>, bM: Map<String, Int>): Map<String, Int> =
+        prodM.mapNotNull { (k, n) -> val d = n - (bM[k] ?: 0); if (d > 0) k to d else null }.toMap()
+
+    /** Logs the predeclared clauses AND records every failed quantitative clause in [quality] so c99 fails the harness (QUALITY_GATE_FAIL prefix). */
     private fun gates() {
         val prod = SETTINGS[0].name; val b = SETTINGS[1].name
-        val lost = ArrayList<String>(); val extraBad = ArrayList<String>()
+        val lost = ArrayList<String>(); val extraBad = ArrayList<String>(); val unmeasured = ArrayList<String>()
         for (p in prepared.values) {
-            val a = results["${p.id}|$prod"] ?: continue; val c = results["${p.id}|$b"] ?: continue
-            if (!c.matched.containsAll(a.matched)) lost += "${p.id}: PROD matched ${a.matched - c.matched} that B lost"
+            val a = results["${p.id}|$prod"]; val c = results["${p.id}|$b"]
+            if (a == null || c == null) { unmeasured += p.id; continue }
+            val l = lostEntries(a.matched, c.matched)
+            if (l.isNotEmpty()) lost += "${p.id}: PROD matched more than B for $l"
             if (c.extra.isNotEmpty() || c.extra.size > a.extra.size) extraBad += "${p.id}: extras B=${c.extra.size} PROD=${a.extra.size}"
         }
-        Log.i(DualHarness.TAG, "STAGE2_GATE A1 ${if (lost.isEmpty()) "PASS" else "FAIL"} $lost")
-        Log.i(DualHarness.TAG, "STAGE2_GATE A2 ${if (extraBad.isEmpty()) "PASS" else "FAIL"} $extraBad")
+        fun gate(name: String, bad: List<String>, note: String = "") {
+            Log.i(DualHarness.TAG, "STAGE2_GATE $name ${if (bad.isEmpty()) "PASS" else "FAIL"} $note $bad")
+            if (bad.isNotEmpty()) quality += "QUALITY_GATE_FAIL $name: $bad"
+        }
+        gate("A0_measured", unmeasured, "every clip measured under both settings")
+        gate("A1", lost, "no entry (with multiplicity) that PROD matched is lost by B")
+        gate("A2", extraBad, "B extras = 0 and <= PROD per clip")
         val s5 = prepared["s5_6clips0gap"]
-        val a3 = s5 != null && SETTINGS.all { s -> val sl = cut(s5.pcm, s5.flags, s).first; sl.size >= 2 && sl[0].newSamples == 128000 && sl[1].startSample == sl[0].startSample + sl[0].newSamples + sl[0].overlapSamples - 16000L && sl.sumOf { it.newSamples } == s5.pcm.size }
-        Log.i(DualHarness.TAG, "STAGE2_GATE A3 ${if (a3) "PASS" else "FAIL"} (hard cut at 128000, next window starts 16000 before the previous end, new samples sum to input)")
-        val a4 = prepared.values.filter { it.id.startsWith("s4_") }.flatMap { p -> SETTINGS.mapNotNull { s -> results["${p.id}|${s.name}"]?.let { if (it.candidatesWithAmount > 0) "${p.id} ${s.name}: ${it.candidatesWithAmount} candidates with amount" else null } } }
-        Log.i(DualHarness.TAG, "STAGE2_GATE A4 ${if (a4.isEmpty()) "PASS" else "FAIL"} $a4")
+        val a3bad = ArrayList<String>()
+        if (s5 == null) a3bad += "S5 clip missing" else for (s in SETTINGS) {
+            val sl = cut(s5.pcm, s5.flags, s).first
+            if (!(sl.size >= 2 && sl[0].newSamples == 128000 && sl[1].startSample == sl[0].startSample + sl[0].newSamples + sl[0].overlapSamples - 16000L && sl.sumOf { it.newSamples } == s5.pcm.size)) a3bad += "${s.name}: ${describe(sl)}"
+        }
+        gate("A3", a3bad, "hard cut at 128000, next window starts 16000 before the previous end, new samples sum to input")
+        val a4 = ArrayList<String>(s4Failures)
+        for (p in prepared.values.filter { it.id.startsWith("s4_") }) for (s in SETTINGS) results["${p.id}|${s.name}"]?.let { if (it.candidatesWithAmount > 0) a4 += "${p.id} ${s.name}: ${it.candidatesWithAmount} candidates with amount" }
+        gate("A4", a4, "S4: no candidate with an amount and no recognition failure (null transcript without failure is permitted)")
         val lmP = lowMass[prod] ?: 0; val lmB = lowMass[b] ?: 0
-        Log.i(DualHarness.TAG, "STAGE2_GATE A5 ${if (lmB <= lmP + 1) "PASS" else "FAIL"} lowMass PROD=$lmP B=$lmB")
-        Log.i(DualHarness.TAG, "STAGE2_GATE A6 ${if (!s5Void) "PASS" else "VOID"} S5 validity")
-        Log.i(DualHarness.TAG, "STAGE2_NOTE gates are logged for review; STRICT_DIAG labels apply; synthetic only; hesitation under noise not tested")
+        gate("A5", if (lmB <= lmP + 1) emptyList() else listOf("lowMass PROD=$lmP B=$lmB"), "low-mass windows under B <= PROD + 1")
+        gate("A6", if (!s5Void) emptyList() else listOf("S5 void"), "S5 validity")
+        Log.i(DualHarness.TAG, "STAGE2_NOTE any failed gate fails the harness in c99 with QUALITY_GATE_FAIL; synthetic only; STRICT_DIAG labels apply; hesitation under noise not tested")
     }
 
     @Test fun c99_cleanup() {
         val r = recognizer.get() ?: throw AssertionError("c01 did not complete")
         try { DualHarness.timed("stage2-cleanup", DualHarness.CLEANUP_TIMEOUT_S) { r.close(); true } } finally { DualHarness.release(WHO) }
-        assertTrue("infrastructure failures or void S5 (recognition quality is NOT asserted): $failures", failures.isEmpty())
+        assertTrue("INFRASTRUCTURE failures (incl. void S5): $failures | " + (if (quality.isEmpty()) "no quality gate failed" else quality.joinToString(" ; ")), failures.isEmpty() && quality.isEmpty())
     }
 }
