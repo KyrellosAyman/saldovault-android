@@ -326,8 +326,8 @@ class VoicePipelineAcceptanceTest {
         executor.shutdownNow()
         Log.i(TAG,"AR $asset single-window raw=${DualHarness.esc(text)}")
         val m=score(reference,text)
-        Log.i(TAG,"AR $asset DIAGNOSTIC single-window metrics refNorm=${m.refNorm}")
-        Log.i(TAG,"AR $asset DIAGNOSTIC single-window metrics hypNorm=${m.hypNorm}")
+        Log.i(TAG,"AR $asset DIAGNOSTIC single-window metrics refNorm=${DualHarness.esc(m.refNorm)}")
+        Log.i(TAG,"AR $asset DIAGNOSTIC single-window metrics hypNorm=${DualHarness.esc(m.hypNorm)}")
         Log.i(TAG,"AR $asset DIAGNOSTIC single-window wer=${m.wer} cer=${m.cer} coverage=${m.coverage} (partial window vs full reference; pre-declared full-clip thresholds NOT asserted)")
         assertTrue("$asset end-to-end produced empty output",text.isNotBlank())
     }

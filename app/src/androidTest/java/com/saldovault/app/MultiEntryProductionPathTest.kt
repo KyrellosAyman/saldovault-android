@@ -120,7 +120,7 @@ class MultiEntryProductionPathTest {
             val route = out.first?.second
             val text = out.first?.first
             Log.i(DualHarness.TAG, "WINDOW ${case.id} idx=$i startSample=${s.startSample} newSamples=${s.newSamples} overlapSamples=${s.overlapSamples} " +
-                "branch=${route?.branch} ar=${route?.arProb} en=${route?.enProb} margin=${route?.margin} ambiguous=${route?.ambiguous} reason=${route?.reason} text=$text")
+                "branch=${route?.branch} ar=${route?.arProb} en=${route?.enProb} margin=${route?.margin} ambiguous=${route?.ambiguous} reason=${route?.reason} text=${DualHarness.esc(text)}")
             if (text == null) {
                 val why = out.second ?: "no transcript (route=${route?.branch}/${route?.reason})"
                 failures += "window $i: $why"
