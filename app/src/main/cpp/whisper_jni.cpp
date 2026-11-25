@@ -93,7 +93,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_com_saldovault_app_speech_WhisperNative_
     configure_logging();
     const char *p=env->GetStringUTFChars(path,nullptr);if(!p)return 0;
     whisper_vad_context *ctx=nullptr;
-    try { auto params=whisper_vad_default_context_params();params.use_gpu=false;params.n_threads=1;ctx=whisper_vad_init_from_file_with_params(p,params); }catch(...){ctx=nullptr;}
+    try { auto params=whisper_vad_default_context_params();params.use_gpu=false;params.n_threads=1;ctx=whisper_vad_init_from_file_with_params(p,params);if(ctx)whisper_vad_reset_state(ctx); }catch(...){ctx=nullptr;} // init leaves the LSTM h/c state buffer uninitialised (posix_memalign, no clear); reset gives a deterministic clean state
     env->ReleaseStringUTFChars(path,p);return reinterpret_cast<jlong>(ctx);
 }
 extern "C" JNIEXPORT jfloat JNICALL Java_com_saldovault_app_speech_WhisperNative_speechProbability(JNIEnv *env,jobject,jlong handle,jfloatArray frame) {
