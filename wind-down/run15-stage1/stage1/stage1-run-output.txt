@@ -1,0 +1,54 @@
+== commit: 0b4149c6
+== 1. compile core main (production source, unchanged)
+== 2. compile ALL core tests
+== 3. FULL core JVM suite
+JUnit version 4.13.2
+.....................................................................................................................................................................................................................................
+Time: 4.113
+
+OK (229 tests)
+
+== 4. NEW tests only (names)
+JUnit version 4.13.2
+................
+Time: 0.497
+
+OK (16 tests)
+
+   test methods:
+   - candidateBPauseAtFrame40
+   - candidateBPauseAtFrame63
+   - candidateBPauseAtFrame90
+   - shippedControlOnTheSamePausesCutsOnlyWhenFloorAndQuietBothHold
+   - me1ShapeTwoEntriesAtZeroPointSevenSecondsGap
+   - belowFloorEntryStillWaitsForTheFloor
+   - quietRunCrossingTheFloor
+   - allQuietInputNeverPauseCutsButKeepsEverySample
+   - emptyInputAndFinishOnlyAreSafe
+   - continuousSpeechOver128000HardCutsAt128000ForBothRules
+   - speechWithShortHesitationsNeverCutsBeforeTheHardBound
+   - me3EnglishTailWithRepeatedMorningWordYieldsExactlyFortyAndFiftyUsd
+   - joinerDropsTwoWordOverlapButKeepsASingleRepeatedWordAndParserStillGetsNoExtraCandidate
+   - me3FullObservedTranscriptsGiveExactlyFourCandidates
+   - me1WithUnrelatedArabicPrefixLineStillYieldsFiveThousandUsdAndEgp
+   - lostArabicEntryIsNotInventedFromTheEnglishOne
+== 5. strict matcher self-tests (MultiEntrySpec.controls, file compiled as-is)
+MultiEntrySpec.controls failures=0 []
+== 6. MUTATION: candidate B quiet rule 22 -> 21 (new window tests must FAIL)
+1) candidateBPauseAtFrame63(com.saldovault.core.SpeechWindowsCandidateBTest)
+java.lang.AssertionError: S=63 p=21 must not cut expected:<1> but was:<2>
+2) candidateBPauseAtFrame90(com.saldovault.core.SpeechWindowsCandidateBTest)
+java.lang.AssertionError: S=90 p=21 must not cut expected:<1> but was:<2>
+3) me1ShapeTwoEntriesAtZeroPointSevenSecondsGap(com.saldovault.core.SpeechWindowsCandidateBTest)
+java.lang.AssertionError: B: 24 quiet frames after 86 speech: floor met, 22nd quiet frame is frame 108 = 55296 expected:<[55296, 34816]> but was:<[54784, 35328]>
+4) quietRunCrossingTheFloor(com.saldovault.core.SpeechWindowsCandidateBTest)
+java.lang.AssertionError: speech 50 then quiet: floor frame 63 has quiet 13 < 22, so cut at frame 72 = 36864 expected:<[36864, 4096]> but was:<[36352, 4608]>
+Tests run: 11,  Failures: 4
+== 7. MUTATION: shipped floor 64000 -> 32000 in SpeechWindows default (new control tests must FAIL)
+1
+1) shippedControlOnTheSamePausesCutsOnlyWhenFloorAndQuietBothHold(com.saldovault.core.SpeechWindowsCandidateBTest)
+2) me1ShapeTwoEntriesAtZeroPointSevenSecondsGap(com.saldovault.core.SpeechWindowsCandidateBTest)
+3) quietRunCrossingTheFloor(com.saldovault.core.SpeechWindowsCandidateBTest)
+4) diagnosticFloorSplitsShortTwoEntryRecordingThatShippedRuleKeepsInOneWindow(com.saldovault.core.SpeechWindowsTest)
+5) defaultParametersAreExactlyTheShippedRule(com.saldovault.core.SpeechWindowsTest)
+Tests run: 20,  Failures: 5

@@ -1,0 +1,97 @@
+== E1 whole-tree delta b53296c7..43417348 (name-status)
+     16 A app/src/androidTest/assets/voice/stage2/*.wav
+      1 M app/src/androidTest/java/com/saldovault/app/VoicePipelineAcceptanceTest.kt
+      1 M app/src/androidTest/java/com/saldovault/app/SegmentationFloorDiagnosticTest.kt
+      1 M app/src/androidTest/java/com/saldovault/app/MultiEntryProductionPathTest.kt
+      1 M app/src/androidTest/java/com/saldovault/app/DualHarness.kt
+      1 M app/src/androidTest/java/com/saldovault/app/DualEngineOracleTest.kt
+      1 M app/src/androidTest/java/com/saldovault/app/CodeSwitchAcceptanceTest.kt
+      1 A core/src/test/kotlin/com/saldovault/core/SpeechWindowsCandidateBTest.kt
+      1 A core/src/test/kotlin/com/saldovault/core/MultiWindowTranscriptRegressionTest.kt
+      1 A app/src/androidTest/java/com/saldovault/app/Stage2WindowDiagnosticTest.kt
+      1 A app/src/androidTest/java/com/saldovault/app/Stage2Spec.kt
+paths outside androidTest/core-test/docs:
+NONE
+third_party/gradle/.github/main delta:
+(empty above = none)
+
+== E2 sha256 of every native lib, arm64 APK
+-- a15
+41e9a793c43a0f4fddb19e33f346bace464f30f888ba7b9eaf96294ea115bfb6  lib/arm64-v8a/libandroidx.graphics.path.so
+44ff344a35fb0422ff9a7ea8ca90af870dfcf4a4206c4eb30ed0f89013c47b0d  lib/arm64-v8a/libggml-base.so
+85e6cb167663dff4582f09da5f0dcf2f35d1125084d73d3455f90c12e00f636c  lib/arm64-v8a/libggml-cpu.so
+88cb66be9a265d79c44529aaeb2795a18082ff295632c9507a7e571b5b2ac74b  lib/arm64-v8a/libggml-vulkan.so
+179ad3de596202b0cf4f2e853d225f84764373b7971fa2c742e29bd5d32efdae  lib/arm64-v8a/libggml.so
+e6530c4aa743a8d81196d3e2337b378d4d0d4ddec37398301020e060e7715b22  lib/arm64-v8a/libmoonshine-jni.so
+922eddb6a0316f94091f40c5304db152e1b33ac4ad36db97823157dd402e19e0  lib/arm64-v8a/libmoonshine.so
+86e85022fc539963177e478c8e9a8a8219bc3b0d7515bf5297a62986dbc45e7a  lib/arm64-v8a/libonnxruntime.so
+32d4c1bb89a90b59a3d6be950bbc36c133f8762f627b333a3512205c8037a48b  lib/arm64-v8a/libsqlcipher.so
+24ceb84631aae4f3f443efcc3652f14d2805f02d6e4ab4e018381cf5e6b2aaef  lib/arm64-v8a/libvaultwhisper.so
+d61f8ce42e63f83a26feb7d3e87dc85285b1ae6d2c961844e9d2dec1539221ed  lib/arm64-v8a/libwhisper.so
+-- a16
+41e9a793c43a0f4fddb19e33f346bace464f30f888ba7b9eaf96294ea115bfb6  lib/arm64-v8a/libandroidx.graphics.path.so
+0c1009fceda59f27e2255b9d14788e5ee39cb4fca3150bb3c0ff69637698c0ad  lib/arm64-v8a/libggml-base.so
+85e6cb167663dff4582f09da5f0dcf2f35d1125084d73d3455f90c12e00f636c  lib/arm64-v8a/libggml-cpu.so
+88cb66be9a265d79c44529aaeb2795a18082ff295632c9507a7e571b5b2ac74b  lib/arm64-v8a/libggml-vulkan.so
+179ad3de596202b0cf4f2e853d225f84764373b7971fa2c742e29bd5d32efdae  lib/arm64-v8a/libggml.so
+e6530c4aa743a8d81196d3e2337b378d4d0d4ddec37398301020e060e7715b22  lib/arm64-v8a/libmoonshine-jni.so
+922eddb6a0316f94091f40c5304db152e1b33ac4ad36db97823157dd402e19e0  lib/arm64-v8a/libmoonshine.so
+86e85022fc539963177e478c8e9a8a8219bc3b0d7515bf5297a62986dbc45e7a  lib/arm64-v8a/libonnxruntime.so
+32d4c1bb89a90b59a3d6be950bbc36c133f8762f627b333a3512205c8037a48b  lib/arm64-v8a/libsqlcipher.so
+24ceb84631aae4f3f443efcc3652f14d2805f02d6e4ab4e018381cf5e6b2aaef  lib/arm64-v8a/libvaultwhisper.so
+d61f8ce42e63f83a26feb7d3e87dc85285b1ae6d2c961844e9d2dec1539221ed  lib/arm64-v8a/libwhisper.so
+
+== E2b libs differing:
+differing lib count: 1
+
+== E4 dynamic interface
+-- a15 NEEDED/SONAME
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so]
+ 0x000000000000000e (SONAME)             Library soname: [libggml-base.so]
+dynsym(addr,size,type,bind,vis,ndx,name) sha: 3d206b1d0e10a787c11687c59efe956a0fe4f3fc75d947cd22cc7ad44f96951a  -
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x0f8100 0x0f8100 R E 0x4000
+  LOAD           0x0f8100 0x00000000000fc100 0x00000000000fc100 0x0069b0 0x006f00 RW  0x4000
+  LOAD           0x0feab0 0x0000000000106ab0 0x0000000000106ab0 0x000248 0x001490 RW  0x4000
+  DYNAMIC        0x0fd3c0 0x00000000001013c0 0x00000000001013c0 0x0001b0 0x0001b0 RW  0x8
+-- a16 NEEDED/SONAME
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so]
+ 0x000000000000000e (SONAME)             Library soname: [libggml-base.so]
+dynsym(addr,size,type,bind,vis,ndx,name) sha: 3d206b1d0e10a787c11687c59efe956a0fe4f3fc75d947cd22cc7ad44f96951a  -
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x0f8100 0x0f8100 R E 0x4000
+  LOAD           0x0f8100 0x00000000000fc100 0x00000000000fc100 0x0069b0 0x006f00 RW  0x4000
+  LOAD           0x0feab0 0x0000000000106ab0 0x0000000000106ab0 0x000248 0x001490 RW  0x4000
+  DYNAMIC        0x0fd3c0 0x00000000001013c0 0x00000000001013c0 0x0001b0 0x0001b0 RW  0x8
+
+== E5 toolchain/env comparison (gate-evidence run15 vs run16)
+java-version.txt IDENTICAL
+aapt-used.txt IDENTICAL
+tasks-all.txt DIFFERS (4 lines)
+outputs.txt IDENTICAL
+deps-voiceProofCompileClasspath.txt DIFFERS (2 lines)
+deps-voiceProofRuntimeClasspath.txt DIFFERS (4 lines)
+-- build.log lines mentioning NDK/CMake/ggml flags/clang (run15 vs run16 normalized diff, ignoring timestamps/times/paths-hash)
+  11 /tmp/b_..txt
+  11 /tmp/b_run15.txt
+  22 total
+diff: /tmp/b_run16.txt: No such file or directory
+(empty diff above = same)
+-- tasks-all/deps diffs: only gradle result-file names and elapsed times differ (dependency trees identical)
+-- build.log native/cmake/ndk/clang/ggml lines (11 unique lines each) : IDENTICAL after normalizing times
+"Install CMake 3.22.1 v.3.22.1" complete.
+"Install CMake 3.22.1 v.3.22.1" finished.
+"Install CMake 3.22.1 v.3.22.1" ready.
+> Task :app:buildCMakeRelWithDebInfo[arm64-v8a][moonshine-jni,vaultwhisper]
+> Task :app:buildCMakeRelWithDebInfo[x86_64][moonshine-jni,vaultwhisper]
+> Task :app:configureCMakeRelWithDebInfo[arm64-v8a]
+> Task :app:configureCMakeRelWithDebInfo[x86_64]
+Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
+Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
+License for package CMake 3.22.1 accepted.
+Preparing "Install CMake 3.22.1 v.3.22.1".
+-- Toolchain in .comment (same in both): Android clang 18.0.1 r522817, LLD 18.0.1
+44ff344a35fb0422ff9a7ea8ca90af870dfcf4a4206c4eb30ed0f89013c47b0d  libggml-base.run15-b53296c7.so
+0c1009fceda59f27e2255b9d14788e5ee39cb4fca3150bb3c0ff69637698c0ad  libggml-base.run16-43417348.so

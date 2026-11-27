@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name='' hostname='localhost' tests='4' failures='1' skipped='0' errors='0' time='140.76' timestamp='2026-11-24T18:19:09'>
+    <properties />
+    <testcase name='c01_construct' classname='com.saldovault.app.Stage2WindowDiagnosticTest' time='2.015' />
+    <testcase name='c02_constructionCheck' classname='com.saldovault.app.Stage2WindowDiagnosticTest' time='2.01' />
+    <testcase name='c03_recognition' classname='com.saldovault.app.Stage2WindowDiagnosticTest' time='136.73' />
+    <testcase name='c99_cleanup' classname='com.saldovault.app.Stage2WindowDiagnosticTest' time='0.005'>
+      <failure>java.lang.AssertionError: INFRASTRUCTURE failures (incl. void S5): [] | QUALITY_GATE_FAIL A1: [s2_me1_late_h800: PROD matched more than B for {I spent fifty dollars today=1}] ; QUALITY_GATE_FAIL A2: [s4_short: extras B=1 PROD=1] ; QUALITY_GATE_FAIL A4: [s4_short PROD: 1 candidates with amount, s4_short B_2s_22f: 1 candidates with amount]
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.saldovault.app.Stage2WindowDiagnosticTest.c99_cleanup(Stage2WindowDiagnosticTest.kt:290)
+
+      </failure>
+    </testcase>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,23 @@
+== SECTION ACCOUNTING (27 sections in old, 27 in new)
+identical (22): .note.android.ident .dynsym .gnu.version .gnu.version_r .gnu.hash .dynstr .rela.plt .gcc_except_table .eh_frame_hdr .eh_frame .plt .data.rel.ro .fini_array .init_array .dynamic .got .got.plt .relro_padding .data .bss .comment .shstrtab
+differing (4): .note.gnu.build-id .rela.dyn .rodata .text
+
+== .text: 152460 words, 3332 differ
+    2997  ADD -> identical .rodata string at moved address
+     331  ADR -> identical .rodata string at moved address
+       3  ADRP (page of resolved target; validated via consumer)
+       1  ADD -> .rodata content DIFFERS
+  unclassified/unexplained entries: 1
+    ('0x61a78', 'ADD', '0x2f1e0', '0x35929', b'b53296c7', b'43417348')
+
+== .rodata: strings 1662 vs 1662; only-old=[b'b53296c7'] only-new=[b'43417348']; order of remaining strings equal: True
+   negative-offset (jump-table-like) words changed, by delta: {-9: 78}
+   differing .rodata bytes: 25397 ; regions: [('0x2be0', '0x9330'), ('0xa078', '0xa084'), ('0x167b8', '0x167cc'), ('0x169bc', '0x16b38')]
+   table words with delta -9 inside non-string regions: 78
+
+== .rela.dyn: 2260 entries, 238 differ; 238 point to identical string, 0 other
+  other: []
+
+== .rodata reconstruction: remove old commit string at 11232, insert new at 37673
+   residual differing bytes after reconstruction: 78
+   residual 4-byte words: 78 ; every residual word is an int32 offset that is exactly -9 lower in new: True

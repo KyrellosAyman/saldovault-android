@@ -1,0 +1,12 @@
+late_h800
+  separate join: 'I spent 50... dollars today.' -> [EXPENSE/null/null/raw=50]
+  merged:        'I spent $50 today.' -> [EXPENSE/5000/USD]
+  lost(multiset)=[EXPENSE/null/null/raw=50] added(multiset)=[EXPENSE/5000/USD]
+early_h800
+  separate join: 'I spent 50 $50 today.' -> [EXPENSE/5000/USD, EXPENSE/null/null/raw=50]
+  merged:        'I spent $50 today.' -> [EXPENSE/5000/USD]
+  lost(multiset)=[EXPENSE/null/null/raw=50] added(multiset)=[]
+me2_late_h700
+  separate join: 'I spent $40 on gases, shallow this- Tell this morning.' -> [EXPENSE/4000/USD]
+  merged:        'I spent $40 on gas as shell this morning.' -> [EXPENSE/4000/USD]
+  lost(multiset)=[] added(multiset)=[]

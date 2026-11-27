@@ -1,0 +1,24 @@
+
+## 9. Merged-span language probes and router decisions (host, research only)
+
+Same pinned model (ggml-base-q5_1, sha256 422f1ae4...8898), use_gpu=false, flash_attn=true, 1 thread. Calls match detectLanguageAmong: whisper_pcm_to_mel then whisper_lang_auto_detect, probs for ar and en. Decision uses the LanguageRouter.decide rules from LanguageRouter.kt (margin = |ar-en|/(ar+en), ambiguous if margin<0.10 or ar+en<0.10), replicated by hand in Python, not the compiled Kotlin class. x86 host, fixture audio, not arm64 or microphone proof.
+
+| span | ar | en | branch | ambiguous | reason | margin |
+|---|---|---|---|---|---|---|
+| late_h800 merged 0..72192 | 1.7214e-05 | 0.998491 | ENGLISH | False | clear | 1.0000 |
+| early_h800 merged 0..66048 | 3.24901e-05 | 0.998165 | ENGLISH | False | clear | 0.9999 |
+| me2_late_h700 merged 0..109760 | 0.0153569 | 0.79457 | ENGLISH | False | clear | 0.9621 |
+| late_h800 B w0 (host cross-check) | 0.00498181 | 0.892886 | ENGLISH | False | clear | 0.9889 |
+
+Cross-check: device REC for late_h800 B w0 was ar=0.0048592994, en=0.88914055, ENGLISH. Host gives ar=0.0049818, en=0.8928858, ENGLISH. Same decision, small numeric drift expected across x86 and arm64. The other separate windows were not re-probed (each probe takes about 43 s on this host); the earlier host text equality for all 5 separate windows stands.
+
+Reading: all three merged spans route ENGLISH, clear (not ambiguous). Merging does not change the route in these fixtures, so the merged text above was produced on the same branch production would choose. me2_late_h700 has the lowest English margin but is still clear. Mixed-language next windows were not tested.
+
+### Completion-only gain safeguard (research, NOT implemented, no protection exists in the app)
+Proposal: accept a merged re-join only if its RESOLVED candidates (amount and currency both present) are a superset multiset, keyed by kind/minor/currency, of the separate-window resolved candidates, and the only gain is a completion of a candidate that was unresolved. Caveat: matching a heard unresolved amount (for example raw=50) does not by itself prove the currency attachment is correct. "$50" completing "50" is right here, but a merge could attach a currency from the next window to a number that belonged to a different phrase, or turn a spoken amount into a wrong-currency entry. Added candidates are a risk, not safe by monotonicity. The guard would reduce but not remove false-entry risk. Needs real-voice testing before any adoption.
+
+### Remaining concrete validation need
+1. Real microphone, real voices (Arabic, English, mixed) on the arm64 device build: trigger precision of the continuation re-join on real hesitations, and false merges across real inter-entry gaps.
+2. A mixed-language next window (Arabic following an English fragment), which routes to a different engine than the fragment.
+3. Device latency of the extra merged-span transcription.
+Release blocker remains real-microphone validation. This replay line is stopped. No production edits, no remote work, no adoption.
