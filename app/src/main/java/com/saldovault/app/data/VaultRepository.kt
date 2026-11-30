@@ -81,9 +81,10 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
         return dao.entryRows().map { EntryWithPostings(it,postings[it.id].orEmpty()).domain() }
     }
 
-    internal suspend fun exactBalance(account:String):BigInteger {
+    internal suspend fun exactBalance(account:String,through:Instant?=null):BigInteger {
         val radix=BigInteger.valueOf(1_000_000_000)
-        return dao.balanceChunks(account).fold(BigInteger.ZERO) { total, chunk ->
+        val chunks=if(through==null)dao.balanceChunks(account) else dao.datedBalanceChunks(account,through.toEpochMilli())
+        return chunks.fold(BigInteger.ZERO) { total, chunk ->
             total + BigInteger.valueOf(chunk.whole) * radix + BigInteger.valueOf(chunk.remainder)
         }
     }

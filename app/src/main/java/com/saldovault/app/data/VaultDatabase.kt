@@ -41,6 +41,13 @@ interface VaultDao {
     // Each integer sum stays in range even when a posting occupies a full signed Long.
     @Query("SELECT SUM(signedMinor / 1000000000) AS whole, SUM(signedMinor % 1000000000) AS remainder FROM postings WHERE accountId=:account GROUP BY rowid / 4096")
     suspend fun balanceChunks(account:String):List<BalanceChunk>
+    @Query("""
+        SELECT SUM(p.signedMinor / 1000000000) AS whole, SUM(p.signedMinor % 1000000000) AS remainder
+        FROM postings p JOIN entries e ON e.id=p.entryId
+        WHERE p.accountId=:account AND e.occurredAt<=:through
+        GROUP BY p.rowid / 4096
+    """)
+    suspend fun datedBalanceChunks(account:String,through:Long):List<BalanceChunk>
     @Query("SELECT * FROM documents") suspend fun documents():List<DocumentRow>
     @Query("SELECT * FROM documents WHERE kind=:kind AND id LIKE :prefix") suspend fun documentsByPrefix(kind:String,prefix:String):List<DocumentRow>
     @Query("SELECT * FROM documents WHERE kind IN (:kinds)") suspend fun documentsOfKinds(kinds:List<String>):List<DocumentRow>
