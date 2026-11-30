@@ -72,5 +72,5 @@ jobs:
             adb install qa/debug/*x86_64*.apk
             adb install -t qa/instrumentation/*androidTest*.apk
             timeout 650s adb shell am instrument -w -r -e class com.saldovault.app.LargeWalletUiTest com.saldovault.app.test/com.saldovault.app.VaultTestRunner | tee wallet-ui.log
-            grep -F 'SCALE_UI_VERIFIED' wallet-ui.log
+            grep -F 'SCALE_UI_VERIFIED' wallet-ui.log || (adb logcat -b crash -d; adb logcat -d -t 180; exit 1)
             grep -F 'OK (1 test)' wallet-ui.log

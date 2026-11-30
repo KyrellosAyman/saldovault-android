@@ -36,7 +36,11 @@ class LargeWalletUiTest {
     }
     private fun measure(name:String,action:()->Unit) {
         val started=SystemClock.elapsedRealtime()
-        action()
+        try { action() } catch(failure:Throwable) {
+            val tree=runCatching { ui.onAllNodes(isRoot(),useUnmergedTree=true).printToString(maxDepth=6) }
+            instrumentation.sendStatus(2,Bundle().apply { putString("stream","SCALE_UI_FAILURE $name ${tree.getOrNull().orEmpty().take(8000)}\n") })
+            throw failure
+        }
         val duration=SystemClock.elapsedRealtime()-started
         metrics.put(name,duration)
         instrumentation.sendStatus(2,Bundle().apply { putString("stream","SCALE_UI $name=$duration ms\n") })
@@ -54,7 +58,7 @@ class LargeWalletUiTest {
     @Test fun opensSearchesReportsAndPostsExactlyOnce() {
         check(Build.HARDWARE in listOf("ranchu","goldfish") && Build.SUPPORTED_ABIS.contains("x86_64"))
         check(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
-        check(context.packageManager.getPackageInfo(context.packageName,0).longVersionCode == 27L)
+        check(context.packageManager.getPackageInfo(context.packageName,0).longVersionCode == 28L)
         val zone=ZoneId.of("Africa/Cairo")
         val today=LocalDate.now(zone)
         val oldDigest=runBlocking {
