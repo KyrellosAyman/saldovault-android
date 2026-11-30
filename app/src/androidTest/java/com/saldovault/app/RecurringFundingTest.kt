@@ -120,6 +120,19 @@ class RecurringFundingTest {
         assertEquals(10000L,repo.snapshot().balance("funding-bank"))
     }
 
+    @Test fun futurePostingsDoNotFundAWarningBeforeTheirTimestamp()=runBlocking {
+        val row=bill("funding-as-of",20000)
+        val now=Instant.now()
+        val future=now.plusSeconds(3600)
+        repo.postPayment("funding-bank","income",15000,EntryKind.INCOME,"Synthetic future deposit",future,"future-funding-test")
+        val planning=PlanningService(repo)
+        planning.checkFunding(context,now)
+        assertEquals(10000L,notice(row)!!.getLong("shortfallMinor"))
+        planning.checkFunding(context,future)
+        assertTrue(notice(row)!!.getBoolean("resolved"))
+        assertEquals(25000L,repo.snapshot().balance("funding-bank"))
+    }
+
     @Test fun bWarningRefreshesAfterBalancePartialPaymentAndReconciliation()=runBlocking {
         assertEquals(PackageManager.PERMISSION_DENIED,context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS))
         val row=bill("funding-refresh",20000)
