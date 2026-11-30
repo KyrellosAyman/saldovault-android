@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-release-checks-${{ github.ref }}
+  group: android-release-checks-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -87,8 +87,11 @@ jobs:
   emulator:
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
       - uses: actions/download-artifact@v4
         with:
           name: android-test-artifacts
@@ -106,16 +109,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: |
-            app="$(find qa -name '*x86_64*.apk')"
-            test="$(find qa -name '*androidTest*.apk')"
-            test -f "$app" && test -f "$test"
-            adb install "$app"
-            adb install -t "$test"
-            adb shell am instrument -w -r -e class com.saldovault.app.DatabaseKeyRecoveryTest com.saldovault.app.test/com.saldovault.app.VaultTestRunner | tee key-recovery-test.log
-            grep -Eq '^OK [(]7 tests[)]' key-recovery-test.log
-            adb shell am instrument -w -r -e class com.saldovault.app.HomeDashboardVisualPhase com.saldovault.app.test/com.saldovault.app.VaultTestRunner | tee dashboard-test.log
-            grep -Eq '^OK [(]1 test[)]' dashboard-test.log
+          script: scripts/run_android_emulator_checks.sh
       - name: Save dashboard test output
         if: always()
         uses: actions/upload-artifact@v4
