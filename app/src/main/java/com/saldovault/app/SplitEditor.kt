@@ -60,7 +60,7 @@ import java.util.UUID
     }
     if(templateAction=="apply")ApplySplitTemplate(templates,{ template,amounts->
         val active=s.categoryRows().filter { it.archivedAt==null }.map { it.id }.toSet()
-        if(amounts.any { it.first !in active })saveError=tr("This template contains an archived category.","يحتوي النموذج على فئة مؤرشفة.")
+        if(amounts.any { it.first !in active })saveError=trDeviceMessage(arabic,"This template contains an archived category.","يحتوي النموذج على فئة مؤرشفة.")
         else {
             encoded=JSONArray(amounts.map { (category,amount)->
                 JSONObject().put("id",UUID.randomUUID().toString()).put("category",category)

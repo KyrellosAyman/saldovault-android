@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-release-checks-${{ github.ref }}-${{ github.sha }}
+  group: android-release-checks-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
