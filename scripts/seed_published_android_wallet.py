@@ -54,12 +54,33 @@ def tap(node):
 
 
 def click(text):
-    tap(wait_for(text, lambda tree: label(tree, text)))
+    def action(tree):
+        node = label(tree, text)
+        if node is None:
+            return None
+        parents = {child: parent for parent in tree.iter() for child in parent}
+        target = node
+        while target is not None and target.get("package") == PACKAGE:
+            if target.get("clickable") == "true" and len(bounds(target)) == 4:
+                return target
+            target = parents.get(target)
+        return node
+    tap(wait_for(text, action))
 
 
 def first_run_action(tree):
-    skip = label(tree, "Not now")
-    return skip if skip is not None else label(tree, "Create account")
+    for text in ("Close sheet", "Not now", "Create account"):
+        node = label(tree, text)
+        if node is not None:
+            return node
+    return None
+
+
+def defer_setup(choice):
+    for value in (choice.get("text"), choice.get("content-desc")):
+        if value in ("Close sheet", "Not now"):
+            click(value)
+            return
 
 
 def recorded_expense(tree):
@@ -119,11 +140,7 @@ def main(version=24):
         print(f"Retrying the first-run window: {failure}", flush=True)
         launch_wallet()
         choice = wait_for("first-run choice after reactivation", first_run_action)
-    if "Not now" in (choice.get("text"), choice.get("content-desc")):
-        tap(choice)
-        if version == 26:
-            # The experimental 16 KB image can restore launcher focus after this first-run dialog.
-            launch_wallet()
+    defer_setup(choice)
     click("Create account")
     edit(0, "QA")
     edit(1, "1234.56")

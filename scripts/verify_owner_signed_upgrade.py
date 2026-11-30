@@ -5,7 +5,7 @@ import re
 import subprocess
 import time
 
-from seed_published_android_wallet import PACKAGE, bounds, click, first_run_action, label, launch_wallet, main as seed_wallet, shell, tap, wait_for, window
+from seed_published_android_wallet import PACKAGE, bounds, click, defer_setup, first_run_action, label, launch_wallet, main as seed_wallet, shell, tap, wait_for, window
 
 
 def package_identity(version):
@@ -176,10 +176,7 @@ def verify_local_recovery():
     shell("svc", "wifi", "disable")
     shell("svc", "data", "disable")
     launch_wallet()
-    choice = wait_for("first-run setup", first_run_action)
-    if "Not now" in (choice.get("text"), choice.get("content-desc")):
-        tap(choice)
-        launch_wallet()
+    defer_setup(wait_for("first-run setup", first_run_action))
     start_as_root()
     key = wallet_key_digest()
     fixture_name = "saldo-qa-recovery.svbackup"
@@ -192,7 +189,14 @@ def verify_local_recovery():
         shell("input", "keyevent", "KEYCODE_BACK")
     click_scrolling("Restore local copy · replaces records")
     click("Choose backup")
-    picker_click("Show roots")
+    try:
+        picker_click("Show roots")
+    except RuntimeError as failure:
+        if label(window(), "Choose backup") is None:
+            raise
+        print(f"Reactivating the confirmation button: {failure}", flush=True)
+        click("Choose backup")
+        picker_click("Show roots")
     picker_click("Downloads")
     picker_click(fixture_name)
     wait_for("return to the app from the document picker", backup_page)
