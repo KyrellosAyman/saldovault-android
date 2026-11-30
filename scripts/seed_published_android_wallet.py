@@ -69,7 +69,7 @@ def click(text):
 
 
 def first_run_action(tree):
-    for text in ("Close sheet", "Not now", "Create account"):
+    for text in ("Not now", "Make entry effortless", "Create account"):
         node = label(tree, text)
         if node is not None:
             return node
@@ -78,8 +78,9 @@ def first_run_action(tree):
 
 def defer_setup(choice):
     for value in (choice.get("text"), choice.get("content-desc")):
-        if value in ("Close sheet", "Not now"):
-            click(value)
+        if value in ("Not now", "Make entry effortless"):
+            # The sheet's accessibility dismiss action covers the window. Back dismisses the sheet itself.
+            shell("input", "keyevent", "KEYCODE_BACK")
             return
 
 
