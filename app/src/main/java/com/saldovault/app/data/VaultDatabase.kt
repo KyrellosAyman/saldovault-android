@@ -32,16 +32,20 @@ interface VaultDao {
     @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC") suspend fun entries():List<EntryWithPostings>
     @Query("SELECT e.id FROM entries e WHERE e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL)") suspend fun activeEntryIds():List<String>
     @Transaction @Query("SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN :from AND :until AND (e.kind=:kind OR (:kind IN ('EXPENSE','INCOME') AND e.kind IN ('TRANSFER','INSTALLMENT'))) AND e.id IN (SELECT entryId FROM postings WHERE accountId=:account) AND e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL) ORDER BY e.occurredAt DESC") suspend fun activePayments(account:String,kind:String,from:Long,until:Long):List<EntryWithPostings>
+    @Transaction @Query("SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN :from AND :until AND e.kind IN ('EXPENSE','INCOME','REFUND','TRANSFER','INSTALLMENT') AND e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL)") suspend fun activeImportCandidates(from:Long,until:Long):List<EntryWithPostings>
     @Query("SELECT signedMinor FROM postings WHERE accountId=:account") suspend fun accountAmounts(account:String):List<Long>
     @Query("SELECT * FROM documents") suspend fun documents():List<DocumentRow>
     @Query("SELECT * FROM documents WHERE kind=:kind AND id LIKE :prefix") suspend fun documentsByPrefix(kind:String,prefix:String):List<DocumentRow>
     @Query("SELECT * FROM documents WHERE kind IN (:kinds)") suspend fun documentsOfKinds(kinds:List<String>):List<DocumentRow>
     @Query("SELECT * FROM documents WHERE id=:id") suspend fun document(id:String):DocumentRow?
     @Insert(onConflict=OnConflictStrategy.ABORT) suspend fun account(row:AccountRow)
+    @Insert(onConflict=OnConflictStrategy.ABORT) suspend fun insertAccounts(rows:List<AccountRow>)
     @Update suspend fun updateAccount(row:AccountRow)
     @Insert(onConflict=OnConflictStrategy.ABORT) suspend fun entry(row:EntryRow)
+    @Insert(onConflict=OnConflictStrategy.ABORT) suspend fun insertEntries(rows:List<EntryRow>)
     @Insert(onConflict=OnConflictStrategy.ABORT) suspend fun postings(rows:List<PostingRow>)
     @Upsert suspend fun upsertDocument(row:DocumentRow)
+    @Insert(onConflict=OnConflictStrategy.ABORT) suspend fun insertDocuments(rows:List<DocumentRow>)
     @Transaction suspend fun document(row:DocumentRow) {
         val previous=document(row.id)
         require(previous==null||previous.kind==row.kind) { "Document identity conflicts with existing data" }
@@ -52,6 +56,7 @@ interface VaultDao {
     @Query("SELECT * FROM entries WHERE id=:id") suspend fun entryById(id:String):EntryRow?
     @Query("SELECT EXISTS(SELECT 1 FROM entries WHERE evidenceId=:evidence)") suspend fun hasPostedEvidence(evidence:String):Boolean
     @Query("SELECT COUNT(*) FROM entries WHERE idempotencyKey=:key") suspend fun countKey(key:String):Int
+    @Query("SELECT idempotencyKey FROM entries WHERE idempotencyKey IN (:keys)") suspend fun existingKeys(keys:List<String>):List<String>
     @Query("DELETE FROM documents WHERE id=:id") suspend fun deleteDocument(id:String)
     @Query("DELETE FROM postings") suspend fun clearPostings()
     @Query("DELETE FROM entries") suspend fun clearEntries()

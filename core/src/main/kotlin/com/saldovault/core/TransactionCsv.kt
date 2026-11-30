@@ -15,6 +15,12 @@ object TransactionCsv {
         require(text.length<=8*1024*1024) { "CSV exceeds 8 MB" }
         val rows=read(text.removePrefix("\uFEFF"));require(rows.isNotEmpty()&&rows[0].map { it.trim().lowercase() }==columns) { "Use columns: "+columns.joinToString(", ") }
         val result=mutableListOf<ImportTransaction>();val issues=mutableListOf<ImportIssue>()
+        val eligible=accounts.filter(Ledger::isFundingAccount)
+        val accountsById=eligible.indices.groupBy { eligible[it].id }
+        val accountsByName=eligible.indices.groupBy { CategoryResolver.normalize(eligible[it].name) }
+        val categoriesById=categories.indices.groupBy { categories[it].id }
+        val categoriesByName=categories.indices.flatMap { i->listOf(categories[i].english,categories[i].arabic)
+            .map(CategoryResolver::normalize).distinct().map { it to i } }.groupBy({ it.first },{ it.second })
         val file=FinancialParser.fingerprint(text.removePrefix("\uFEFF").replace("\r\n","\n"))
         rows.drop(1).forEachIndexed { i,values->
             if(values.all { it.isBlank() })return@forEachIndexed
@@ -24,12 +30,15 @@ object TransactionCsv {
                 val date=LocalDate.parse(Digits.normalize(values[0].trim()));require(date<=today) { "Future date needs a recurring plan" }
                 val kind=EntryKind.valueOf(values[1].trim().uppercase());require(kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)) { "Type must be EXPENSE, INCOME or REFUND" }
                 val currency=Currency.valueOf(values[3].trim().uppercase());val rawAmount=Digits.normalize(values[2].trim());val normalizedAmount=if(rawAmount.matches(Regex("[+]?\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?")))rawAmount.replace(",","")else rawAmount;val amount=Money.parse(normalizedAmount,currency);require(amount.minor>0) { "Amount must be positive" }
-                val name=CategoryResolver.normalize(values[4]);val account=accounts.filter { it.type in Ledger.userTypes&&!it.archived&&(it.id==values[4].trim()||CategoryResolver.normalize(it.name)==name) }.singleOrNull()
+                val account=(accountsById[values[4].trim()].orEmpty()+accountsByName[CategoryResolver.normalize(values[4])].orEmpty())
+                    .distinct().singleOrNull()?.let(eligible::get)
                 require(account!=null&&account.currency==currency) { "Account must match one active account in this currency" }
-                val category=if(kind==EntryKind.INCOME)null else categories.filter { it.id==values[5].trim()||CategoryResolver.normalize(values[5]) in listOf(CategoryResolver.normalize(it.english),CategoryResolver.normalize(it.arabic)) }.singleOrNull()?.id
+                val category=if(kind==EntryKind.INCOME)null else (categoriesById[values[5].trim()].orEmpty()+categoriesByName[CategoryResolver.normalize(values[5])].orEmpty())
+                    .distinct().singleOrNull()?.let(categories::get)
                 require(kind==EntryKind.INCOME||category!=null) { "Category must match one existing category" }
+                require(kind!=EntryKind.EXPENSE||category?.archivedAt==null) { "Choose an active category" }
                 require(values[6].length<=2000) { "Note exceeds 2,000 characters" }
-                result+=ImportTransaction(row,date,kind,amount,account.id,category,values[6],"csv:$file:$row")
+                result+=ImportTransaction(row,date,kind,amount,account.id,category?.id,values[6],"csv:$file:$row")
             }catch(e:Exception) { issues+=ImportIssue(row,e.message?:"Invalid transaction") }
         }
         return ImportPreview(result,issues)

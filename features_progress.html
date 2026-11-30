@@ -6454,7 +6454,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "BKP-04",
           "title": "Verify concurrent writers and interrupted restore",
-          "status": "queued",
+          "status": "review",
+          "note": "Added transaction-bound cancellation and storage-failure regression cases, real process termination on each side of commit, and an independently keyed app reinstall. Current emulator results are tracked in the release workflow.",
           "accept": [
             "Writes during validation cannot be lost; staging/commit interruption leaves either the prior valid wallet or the fully restored one.",
             "No destructive migration, stale ingestion checkpoint or duplicate scheduled payment after restore."

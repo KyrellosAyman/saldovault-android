@@ -14,6 +14,8 @@ internal fun csvImportFeedback(raw:String?,arabic:Boolean):String {
         "Amount must be positive"->"يجب أن يكون المبلغ أكبر من الصفر."
         "Account must match one active account in this currency"->"يجب أن يطابق الحساب حساباً نشطاً واحداً بهذه العملة."
         "Category must match one existing category"->"يجب أن تطابق الفئة فئة موجودة واحدة."
+        "Choose an active category"->"اختر فئة نشطة."
+        "The import preview changed. Reopen the file and review it again."->"تغيّرت معاينة الاستيراد. افتح الملف وراجعه مجدداً."
         "Note exceeds 2,000 characters"->"الملاحظة تتجاوز ٢٠٠٠ حرف."
         "CSV exceeds 10,000 rows"->"ملف CSV يتجاوز ١٠٠٠٠ صف."
         "Unexpected quote in CSV"->"علامة اقتباس في غير موضعها في ملف CSV."

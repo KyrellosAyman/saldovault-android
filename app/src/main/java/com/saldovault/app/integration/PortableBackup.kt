@@ -82,6 +82,8 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
                 if(includeAudio)require(s.docs("voice").none { JSONObject(it.payload).optString("status") in setOf("recording","processing") }) { "Stop recording and processing before backing up original audio" }
                 repo.exportJson() to if(includeAudio)s.docs("voicechunk")else emptyList()
             }
+            val execution=currentCoroutineContext()
+            try {
             require(chunks.size<=20000)
             require(json.size<=128*1024*1024) { "Ledger metadata exceeds the supported backup size" }
             file.outputStream().buffered().use { raw->FramedBackup.encrypt(raw,password).use { encrypted->ZipOutputStream(encrypted).use { zip->
@@ -90,6 +92,7 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
                 val manifest=JSONArray()
                 val positions=mutableMapOf<String,Long>()
                 chunks.sortedWith(compareBy<DocumentRow> { JSONObject(it.payload).getString("session") }.thenBy { JSONObject(it.payload).getInt("sequence") }).forEach { row->
+                    execution.ensureActive()
                     val j=JSONObject(row.payload);val session=j.getString("session");val seq=j.getInt("sequence");require(seq in 0..19999)
                     val bytes=DiaryAudio.read(context,row)
                     try {
@@ -105,12 +108,15 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
                 require(manifestBytes.size<=16*1024*1024) { "Audio manifest exceeds the supported backup size" }
                 try { put("manifest.json",manifestBytes) }finally{manifestBytes.fill(0)}
             } } }
+            }finally { json.fill(0) }
             currentCoroutineContext().ensureActive();file
         } } }catch(e:Exception){owned?.delete();throw e}finally{password.fill('\u0000')}
     }
     suspend fun restore(file:File,password:CharArray,expectedFingerprint:String?=null,privacy:BackupPrivacy?=null) {
         try { withContext(Dispatchers.IO) { DiaryAudio.lock.withLock {
         val staged=mutableListOf<File>();val root=File(context.noBackupFilesDir,"restore-${UUID.randomUUID()}")
+        val execution=currentCoroutineContext()
+        var data:ByteArray?=null
         var committed=false
         try {
             check(root.mkdirs())
@@ -121,11 +127,12 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
             if(!FramedBackup.isFormat(prefix)) {
                 require(file.length()<=128*1024*1024+52);DriveBackup(repo).restore(file.readBytes(),password,expected,privacy);return@withLock
             }
-            var data:ByteArray?=null;var manifest:JSONObject?=null;var total=0L
+            var manifest:JSONObject?=null;var total=0L
             val audio=mutableMapOf<String,Pair<File,String>>();val sizes=mutableMapOf<String,Int>();val seen=mutableSetOf<String>();val secrets=DeviceSecrets(context)
             file.inputStream().buffered().use { raw->FramedBackup.decrypt(raw,password).use { plain->
                 val zip=ZipInputStream(plain)
                 while(true) {
+                    execution.ensureActive()
                     val entry=zip.nextEntry
                     if(entry==null) { break }
                     require(seen.add(entry.name)&&!entry.isDirectory&&seen.size<=20002) { "Invalid or duplicate backup entry" }
@@ -133,27 +140,31 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
                     val limit=when(entry.name){"data.json"->128*1024*1024;"manifest.json"->16*1024*1024;else->{require(match!=null);288000}}
                     val bytes=ByteArrayOutputStream().use { out->
                         val buffer=ByteArray(8192)
-                        while(true) {
+                        try { while(true) {
+                            execution.ensureActive()
                             val n=zip.read(buffer)
                             if(n<0) { break }
                             require(out.size()+n<=limit)
                             total+=n
                             require(total<=FramedBackup.MAX_BYTES)
                             out.write(buffer,0,n)
-                        }
+                        } }finally { buffer.fill(0) }
                         out.toByteArray()
                     }
                     when(entry.name) {
                         "data.json"->data=bytes
-                        "manifest.json"->{manifest=JSONObject(String(bytes,Charsets.UTF_8));bytes.fill(0)}
-                        else->{require(bytes.size>=2&&bytes.size%2==0);val output=File(root,UUID.randomUUID().toString()+".aes");output.writeBytes(secrets.seal(bytes));audio[entry.name]=output to sha(bytes);sizes[entry.name]=bytes.size;bytes.fill(0)}
+                        "manifest.json"->try { manifest=JSONObject(String(bytes,Charsets.UTF_8)) }finally { bytes.fill(0) }
+                        else->try {
+                            require(bytes.size>=2&&bytes.size%2==0)
+                            val output=File(root,UUID.randomUUID().toString()+".aes")
+                            output.writeBytes(secrets.seal(bytes));audio[entry.name]=output to sha(bytes);sizes[entry.name]=bytes.size
+                        }finally { bytes.fill(0) }
                     }
                     zip.closeEntry()
                 }
                 // ZIP may finish before the encrypted terminal frame; authenticate the complete stream.
                 val drain=ByteArray(8192)
-                while(plain.read(drain)>=0) { /* Authenticate remaining frames. */ }
-                drain.fill(0)
+                try { while(plain.read(drain)>=0) { execution.ensureActive() } }finally { drain.fill(0) }
                 zip.close()
             } }
             val m=requireNotNull(manifest);require(m.getInt("format")==2)
@@ -163,6 +174,7 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
             val payload=requireNotNull(data);val j=JSONObject(String(payload,Charsets.UTF_8));val voices=j.getJSONArray("documents").objects().filter { it.getString("kind")=="voice" }.map { it.getString("id") }.toSet()
             val restoredPositions=mutableMapOf<String,Long>()
             val chunks=items.sortedWith(compareBy<JSONObject> { it.getString("session") }.thenBy { it.getInt("sequence") }).map { item->
+                execution.ensureActive()
                 val session=item.getString("session");val seq=item.getInt("sequence");val name="audio/$session/$seq.pcm";require(name==item.getString("name")&&session in voices&&seq in 0..19999)
                 val overlap=if(seq==0)0 else 16000;val fresh=item.getInt("size")/2-overlap
                 val start=restoredPositions.getOrDefault(session,0L)-overlap
@@ -175,21 +187,28 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
                 DocumentRow("chunk:$session:$seq","voicechunk",JSONObject().put("session",session).put("sequence",seq).put("path",target.absolutePath).put("status",item.getString("status")).put("transcript",item.optString("transcript")).put("startSample",start).put("newSamples",fresh).put("overlapSamples",overlap).toString())
             }
             beforeCommit()
-            currentCoroutineContext().ensureActive()
-            // Commit and audio ownership must complete together before cancellation can resume cleanup.
+            execution.ensureActive()
+            // Cancellation before SQLite commits rolls back writes. Once it commits, retain the files it owns.
             withContext(NonCancellable) { repo.db.withTransaction {
+                execution.ensureActive()
                 if(privacy!=null)repo.guardBackupPrivacy(privacy)
-                repo.restoreJson(payload,expected)
-                chunks.forEach { repo.dao.document(it) }
-                repo.metadata(listOf("voice")).docs("voice").forEach { row->val voice=JSONObject(row.payload);val own=chunks.filter { JSONObject(it.payload).getString("session")==row.id };val pending=own.any { JSONObject(it.payload).getString("status")!="done" };repo.dao.document(row.copy(payload=voice.put("audioIncluded",own.isNotEmpty()).put("status",if(pending)"interrupted"else"restored").toString())) }
+                repo.restoreJson(payload,expected,checkActive=execution::ensureActive)
+                chunks.forEach { execution.ensureActive();repo.dao.document(it) }
+                val chunksBySession=chunks.groupBy { JSONObject(it.payload).getString("session") }
+                repo.metadata(listOf("voice")).docs("voice").forEach { row->
+                    execution.ensureActive()
+                    val voice=JSONObject(row.payload);val own=chunksBySession[row.id].orEmpty()
+                    val pending=own.any { JSONObject(it.payload).getString("status")!="done" }
+                    repo.dao.document(row.copy(payload=voice.put("audioIncluded",own.isNotEmpty()).put("status",if(pending)"interrupted"else"restored").toString()))
+                }
                 repo.setting("backupEnabled","false");repo.setting("driveConnected","false");repo.setting("appLock","false");repo.setting("backupLastError",restoreCompleteMessage(repo.metadata(listOf("setting")).setting("language","en")=="ar"))
+                execution.ensureActive()
             };committed=true }
-            payload.fill(0)
         }catch(e:Exception) {
             if(e !is kotlinx.coroutines.CancellationException&&backupAuthenticationFailed(e))throw BackupUnlockFailure(e)
             throw e
         }finally {
-            password.fill('\u0000');root.deleteRecursively();if(!committed)staged.forEach { it.deleteRecursively() }
+            data?.fill(0);password.fill('\u0000');root.deleteRecursively();if(!committed)staged.forEach { it.deleteRecursively() }
         }
         } } }finally { password.fill('\u0000') }
     }

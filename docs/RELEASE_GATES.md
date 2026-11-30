@@ -2,6 +2,12 @@
 
 30 November 2026. [Development 26 integration](DEV26_INTEGRATION.md) records source reconciliation, tested core behavior, APK controls and the pending native and external gates. Historical acceptance continues to apply to its recorded builds.
 
+### Wallet recovery and import hardening
+
+- Framed restore observes cancellation during decoding and transaction writes. Ledger replacement and ownership of restored original audio complete together. A cancellation before commit rolls back replacement. Restore validates archive references with indexed lookups and writes rows in batches within the original transaction.
+- CSV import checks the reviewed account/category mapping again in the write transaction. It batches validated postings and indexes possible existing payments while retaining the 24-hour confirmation window and exact file retry keys. The bilingual dialog presents posting status and announces validation errors.
+- The pinned host run passes 311 core tests. The Android workflow exercises portable backup, failures after real SQL deletion, process termination on both sides of commit, independently keyed reinstall and cold restore, 10,000-row CSV import, and the existing 100,000-entry stress suite. Native acceptance is recorded against its workflow and candidate. Physical ARM64/16 KB, actual installer permission behavior, live Google authorization and consented speech remain independent release gates.
+
 29 October 2026, UX-F18 acceptance28 records scoped design verification,
 including the completed BUILD11 reader matrix and independent final source
 reviews. The complete original SQL wallets and OS are restored; all 302 local
