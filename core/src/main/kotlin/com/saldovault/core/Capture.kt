@@ -59,10 +59,42 @@ data class CaptureCandidate(
         trustedSource && verifiedParser && !duplicate && issues.isEmpty() && amount!=null && amount.minor>0 && kind!=null && accountId!=null && categoryId!=null
 }
 object FinancialParser {
-    private data class AmountToken(val value:String,val code:Currency?,val start:Int,val end:Int,val uncertain:Boolean=false)
-    private val amountPattern=Regex("(?i)(?:(EGP|EUR|USD|pounds?|euros?|dollars?|جنيهات|جنيه|يورو|دولار|€|\\$)\\s*)?(\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d+(?:\\.\\d{1,2})?)(?:\\s*(EGP|EUR|USD|pounds?|euros?|dollars?|جنيهات|جنيه|يورو|دولار|€|\\$))?")
+    // A past purchase can be an expense draft, but denials, plans and counterfactuals
+    // must stay reviewable. Arabic speech often joins a verb directly to digits.
+    private val purchaseReviewPattern=Regex("\\b(?:not|never|didn t|didnt|haven t|havent|hasn t|hasnt|hadn t|hadnt)(?: [\\p{L}]+){0,3} (?:pay|paid|spend|spent|buy|bought|purchase|purchased)\\b|\\b(?:will|would|may|might|could|should)(?: have)? (?:pay|paid|spend|spent|buy|bought|purchase|purchased)\\b|\\b(?:going to|plan to|planning to|want to|need to) (?:buy|purchase)\\b|(?:^| )(?:ما اشتريتش|ماشتريتش|مشتريتش|ما اشتريت|مااشتريت|ما صرفتش|ماصرفتش|مصرفتش|ما دفعتش|مادفعتش|مدفعتش|هشتري|هاشتري|حشتري|حاشتري|هصرف|هاصرف|حاصرف|حصرف|هدفع|هادفع|حدفع|حادفع)(?= |\\p{N}|$)|(?:^| )مش(?: [\\p{L}]+){0,4} (?:اشتريت|صرفت|دفعت)(?= |\\p{N}|$)")
+    private enum class AmountUnit { NONE, MAJOR, MINOR }
+    private data class AmountToken(val value:String,val code:Currency?,val start:Int,val end:Int,val uncertain:Boolean=false,val unit:AmountUnit=AmountUnit.NONE)
+    private val amountPattern=Regex("(?i)(?:(?<![\\p{L}\\p{N}])(EGP|EUR|USD|pounds?|euros?|dollars?|piastres?|cents?|جنيهات|جنيه|قروش|قرش|يورو|دولار|€|\\$)(?!\\p{L})\\s*)?(\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d+(?:\\.\\d{1,2})?)(?:\\s*(EGP|EUR|USD|pounds?|euros?|dollars?|piastres?|cents?|جنيهات|جنيه|قروش|قرش|يورو|دولار|€|\\$)(?!\\p{L}))?")
     fun fingerprint(text: String): String = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
-    private fun currency(code: String): Currency? = when(code.lowercase(Locale.ROOT)) { "egp","pound","pounds","جنيه","جنيهات" -> Currency.EGP;"eur","euro","euros","يورو","€" -> Currency.EUR;"usd","dollar","dollars","دولار","$" -> Currency.USD;else->null }
+    private fun currency(code: String): Currency? = when(code.lowercase(Locale.ROOT)) { "egp","pound","pounds","جنيه","جنيهات","قرش","قروش","piastre","piastres" -> Currency.EGP;"eur","euro","euros","يورو","€" -> Currency.EUR;"usd","dollar","dollars","دولار","$" -> Currency.USD;else->null }
+    private fun amountUnit(unit:String):AmountUnit = when(unit.lowercase(Locale.ROOT)) {
+        "قرش","قروش","piastre","piastres","cent","cents" -> AmountUnit.MINOR
+        else -> if(currency(unit)!=null)AmountUnit.MAJOR else AmountUnit.NONE
+    }
+    private fun amountValue(value:String,unit:AmountUnit)=if(unit==AmountUnit.MINOR)value.toBigDecimal().movePointLeft(2).toPlainString()else value
+    /** Combine only explicit whole major units + sub-unit fraction, with a connector.
+     * Other pairs remain separate candidates requiring review, never guessed sums. */
+    private fun compoundAmounts(text:String,tokens:List<AmountToken>):List<AmountToken> {
+        val result=mutableListOf<AmountToken>();var index=0
+        while(index<tokens.size) {
+            val major=tokens[index];val minor=tokens.getOrNull(index+1)
+            if(minor!=null&&major.end<=minor.start&&major.unit==AmountUnit.MAJOR&&minor.unit==AmountUnit.MINOR&&
+                major.code!=null&&(minor.code==null||minor.code==major.code)&&!major.uncertain&&!minor.uncertain) {
+                val gap=text.substring(major.end,minor.start)
+                val first=CategoryResolver.normalize(text.substring(minor.start,minor.end)).substringBefore(' ')
+                val connected=Regex("(?i)\\s*(?:and|و)\\s*").matches(gap)||
+                    gap.isBlank()&&first.startsWith("و")&&first !in setOf("واحد","واحدة")
+                val whole=major.value.toBigDecimal();val fraction=minor.value.toBigDecimal()
+                if(connected&&whole.stripTrailingZeros().scale()<=0&&fraction.signum()>=0&&
+                    fraction<java.math.BigDecimal.ONE&&fraction.stripTrailingZeros().scale()<=2) {
+                    result+=major.copy(value=(whole+fraction).toPlainString(),end=minor.end)
+                    index+=2;continue
+                }
+            }
+            result+=major;index++
+        }
+        return result
+    }
     fun parse(text: String,accounts: List<Account>,instruments: List<Instrument>,categories: List<Category>,learned: Map<String,String> = emptyMap()): List<CaptureCandidate> {
         val validInstruments=instruments.filter { i->accounts.any(i::supports) }
         val normalized=Digits.normalize(text)
@@ -71,12 +103,20 @@ object FinancialParser {
         return parts.flatMap { part ->
             val start=normalized.indexOf(part,offset).coerceAtLeast(offset);offset=start+part.length
             val n=CategoryResolver.normalize(part)
-            val notSettled=Regex("(?i)\\b(?:declined|rejected|failed|pending|preauthori[sz](?:ation|ed)|authori[sz]ation|unsuccessful|cancelled|canceled)\\b|مرفوض|رفض|فشل|قيد الانتظار|معلق|حجز مؤقت|الغاء|إلغاء").containsMatchIn(n)
-            val refund=Regex("(?i)\\b(?:refund(?:ed)?|cashback|reimbursement|reimbursed)\\b|استرداد|مسترد|مرتجع|كاش باك").containsMatchIn(n)
-            val negated=Regex("(?i)\\b(?:not paid|didn t pay|do not log|tomorrow|will pay|maybe)\\b|ما دفعتش|لم ادفع|بكره|بكرة|سوف|مش مسجل").containsMatchIn(n)
-            val income=Regex("(?i)\\b(?:received|credited|salary|income)\\b|استلمت|تم ايداع|تم إيداع|راتب|مرتب").containsMatchIn(n)
-            val outgoing=Regex("(?i)\\b(?:paid|spent|purchase|withdrawal|debited)\\b|دفعت|شراء|خصم|سداد").containsMatchIn(n)
-            val ownTransfer=Regex("(?i)own account|between my accounts|transfer|withdrawal|تحويل|سحب").containsMatchIn(n)
+            // Account names such as "Salary bank" are not income evidence when explicitly
+            // named after from/with/using/من. Mask only that bounded context, not free text.
+            val accountNames=(accounts.map { it.name }+validInstruments.flatMap { it.aliases })
+                .map(CategoryResolver::normalize).filter { it.length in 2..80 }.distinct().sortedByDescending { it.length }
+            val intentText=accountNames.fold(n) { value,name ->
+                Regex("(?:^| )((?:from|with|using|من) )${Regex.escape(name)}(?= |$)")
+                    .replace(value) { match -> " "+match.groupValues[1] }
+            }
+            val notSettled=Regex("(?i)\\b(?:declined|rejected|failed|pending|preauthori[sz](?:ation|ed)|authori[sz]ation|unsuccessful|cancelled|canceled)\\b|مرفوض|رفض|فشل|قيد الانتظار|معلق|حجز مؤقت|الغاء|إلغاء").containsMatchIn(intentText)
+            val refund=Regex("(?i)\\b(?:refund(?:ed)?|cashback|reimbursement|reimbursed)\\b|استرداد|مسترد|مرتجع|كاش باك").containsMatchIn(intentText)
+            val negated=Regex("(?i)\\b(?:not paid|not spent|did(?: not|n t|nt) (?:pay|spend)|have not (?:paid|spent)|haven t (?:paid|spent)|do not log|don t (?:log|add)|tomorrow|will (?:pay|spend))\\b|(?:^| )(?:ما دفعتش|لم ادفع|لن ادفع|ما دفعت|ما صرفتش|ما صرفت|مدفعتش|مصرفتش|مش دفعت|لسه مدفعتش|هدفع|هصرف|بكره|بكرة|سوف|مش مسجل)(?: |$)").containsMatchIn(intentText)||purchaseReviewPattern.containsMatchIn(intentText)
+            val income=Regex("(?i)\\b(?:received|credited|salary|income)\\b|استلمت|تم ايداع|تم إيداع|راتب|مرتب").containsMatchIn(intentText)
+            val outgoing=Regex("(?i)\\b(?:paid|spent|bought|purchased|purchase|withdrawal|debited)\\b|دفعت|شراء|خصم|سداد|(?:^| )(?:و)?(?:اشتريت|صرفت)(?= |\\p{N}|$)").containsMatchIn(intentText)
+            val ownTransfer=Regex("(?i)own account|between my accounts|transfer|withdrawal|تحويل|سحب").containsMatchIn(intentText)
             val methods=buildSet { if(Regex("(?i)\\bcash\\b|كاش|نقدي").containsMatchIn(n))add(PaymentMethod.CASH)
                 if(Regex("(?i)\\bdebit(?: card)?\\b|خصم مباشر").containsMatchIn(n))add(PaymentMethod.DEBIT)
                 if(Regex("(?i)\\bcredit card\\b|بطاقة ائتمان|بالائتمان").containsMatchIn(n))add(PaymentMethod.CREDIT) }
@@ -94,15 +134,25 @@ object FinancialParser {
                 val before=part.substring(maxOf(0,start-25),start).lowercase(Locale.ROOT)
                 return dates.any { start in it }||suffix!=null&&value==suffix||Regex("(?i)(balance|available|رصيد|المتاح|ending|ref(?:erence)?|transaction id|auth code|مرجع|رقم العملية)\\s*[:=#]?\\s*$").containsMatchIn(before)
             }
-            val digits=amountPattern.findAll(part).filter { !excluded(it.range.first,it.groupValues[2].replace(",","")) }.map { m->AmountToken(m.groupValues[2].replace(",",""),currency(m.groupValues[1].ifBlank { m.groupValues[3] }),m.range.first,m.range.last+1) }.toList()
+            val digits=amountPattern.findAll(part).filter { !excluded(it.range.first,it.groupValues[2].replace(",","")) }.map { m->
+                val prefix=m.groupValues[1];val suffixUnit=m.groupValues[3];val explicit=prefix.ifBlank { suffixUnit }
+                val unit=amountUnit(explicit)
+                val conflict=prefix.isNotBlank()&&suffixUnit.isNotBlank()&&
+                    (amountUnit(prefix)!=amountUnit(suffixUnit)||currency(prefix)!=currency(suffixUnit))
+                AmountToken(amountValue(m.groupValues[2].replace(",",""),unit),currency(explicit),m.range.first,m.range.last+1,conflict,unit)
+            }.toList()
             val spoken=NumberWords.find(part).filter { !excluded(it.start,it.value.toPlainString()) }.map { number->
                 val after=part.substring(number.end);val before=part.substring(0,number.start)
-                val unit=Regex("(?i)^\\s*(EGP|EUR|USD|pounds?|euros?|dollars?|جنيهات|جنيه|يورو|دولار|€|قرش|قروش|cents?)").find(after)?.groupValues?.get(1)
-                val prefix=Regex("(?i)(EGP|EUR|USD|€)\\s*$").find(before)?.groupValues?.get(1)
-                val cents=unit in listOf("قرش","قروش","cent","cents")
-                AmountToken((if(cents)number.value.movePointLeft(2)else number.value).toPlainString(),if(unit in listOf("قرش","قروش"))Currency.EGP else currency(unit?:prefix?:""),number.start,number.end,number.ambiguous)
+                val suffixMatch=Regex("(?i)^\\s*(EGP|EUR|USD|pounds?|euros?|dollars?|piastres?|cents?|جنيهات|جنيه|قروش|قرش|يورو|دولار|€)(?!\\p{L})").find(after)
+                val prefixMatch=Regex("(?i)(?<![\\p{L}\\p{N}])(EGP|EUR|USD|€)\\s*$").find(before)
+                val suffixUnit=suffixMatch?.groupValues?.get(1).orEmpty();val prefix=prefixMatch?.groupValues?.get(1).orEmpty()
+                val explicit=suffixUnit.ifBlank { prefix };val unit=amountUnit(explicit)
+                val conflict=prefix.isNotBlank()&&suffixUnit.isNotBlank()&&
+                    (amountUnit(prefix)!=amountUnit(suffixUnit)||currency(prefix)!=currency(suffixUnit))
+                AmountToken(amountValue(number.value.toPlainString(),unit),currency(explicit),prefixMatch?.range?.first?:number.start,
+                    number.end+(suffixMatch?.value?.length?:0),number.ambiguous||conflict,unit)
             }
-            val all=(digits+spoken).sortedBy { it.start }
+            val all=compoundAmounts(part,(digits+spoken).sortedBy { it.start })
             all.map { m ->
                 val code=m.code
                 val candidateAccounts=possible.filter { code==null||it.currency==code }
