@@ -26,15 +26,20 @@ def bounds(node):
 
 def wait_for(description, selector):
     deadline = time.monotonic() + 45
+    visible = []
     while time.monotonic() < deadline:
         try:
-            item = selector(window())
+            tree = window()
+            item = selector(tree)
             if item is not None:
                 return item
+            visible = [node.get("text") or node.get("content-desc") for node in tree.iter("node")
+                       if node.get("package") == PACKAGE]
         except (subprocess.SubprocessError, ET.ParseError):
             pass
         time.sleep(0.25)
-    raise RuntimeError(f"Published v24 fixture could not find {description}")
+    raise RuntimeError(f"Published v24 fixture could not find {description}. Visible labels: "
+                       + ", ".join(text for text in visible if text))
 
 
 def label(tree, text):
@@ -50,6 +55,11 @@ def tap(node):
 
 def click(text):
     tap(wait_for(text, lambda tree: label(tree, text)))
+
+
+def first_run_action(tree):
+    skip = label(tree, "Not now")
+    return skip if skip is not None else label(tree, "Create account")
 
 
 def edit(index, value):
@@ -78,8 +88,8 @@ def main():
     if not re.search(r"\bversionCode=24\b", package):
         raise RuntimeError("Install the pinned published v24 APK on this emulator first")
     shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity", timeout=30)
-    choice = wait_for("first-run choice", lambda tree: label(tree, "Not now") or label(tree, "Create account"))
-    if choice.get("text") == "Not now":
+    choice = wait_for("first-run choice", first_run_action)
+    if "Not now" in (choice.get("text"), choice.get("content-desc")):
         tap(choice)
     click("Create account")
     edit(0, "QA published upgrade account")
