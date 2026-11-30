@@ -8060,7 +8060,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/led04-stress/scale-memory-en-07.txt",
             "docs/evidence/led04-stress/scale-memory-ar-07.txt",
             "docs/evidence/led04-stress/scale-gfx-en-07.txt",
-            "docs/evidence/led04-stress/scale-gfx-ar-07.txt"
+            "docs/evidence/led04-stress/scale-gfx-ar-07.txt",
+            "docs/DEV26_INTEGRATION.md"
           ],
           "steps": [
             {
@@ -8357,9 +8358,11 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             },
             {
               "id": "REL-NEXT.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Run same-owner-signer preserved update, minified smoke and independent recovery on authorized synthetic emulators; retain any failures.",
-              "evidence": []
+              "evidence": [
+                "docs/DEV26_INTEGRATION.md"
+              ]
             },
             {
               "id": "REL-NEXT.3",
@@ -8371,7 +8374,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "evidence": [
             "docs/DEV26_INTEGRATION.md"
           ],
-          "note": "Development 26 source faa258b7 produces two owner-signed, size- and alignment-checked APKs. The exact x86_64 APK passes the Android 15 same-signer upgrade and cold-wallet readback. Remaining runtime and recovery checks are tracked separately from package verification."
+          "note": "Both Development 26 owner-test APKs were downloaded and checksum-confirmed for 7b27384a. Its exact-source run passes 312 core JVM, 73 app JVM and 117 native feature checks plus a separate upgrade and minified smoke. The exact x86_64 APK verifies encrypted startup and cold key read on Android 9 and a 16 KB Android 16 emulator, v24-to-v26 in-place upgrade, and independent encrypted recovery on Android 15. The APKs were delivered directly in the private owner session. A private GitHub TEST prerelease remains queued."
         },
         {
           "id": "UX-F27",
