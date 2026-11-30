@@ -55,6 +55,8 @@ jobs:
       - name: Build debug, instrumentation and minified release
         run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease --console=plain --stacktrace
       - name: Check both unsigned consumer APKs
+        id: packaging_checks
+        continue-on-error: true
         run: |
           mkdir -p apk-checks
           version="$(awk '/^[[:space:]]*versionCode = /{print $3}' app/build.gradle.kts)"
@@ -117,8 +119,9 @@ jobs:
           avd-name: saldo-upgrade-qa
           disable-animations: true
           script: scripts/run_android_upgrade_checks.sh
-      - name: Require both emulator suites to pass
+      - name: Require packaging and emulator checks to pass
         if: always()
         run: |
+          test "${{ steps.packaging_checks.outcome }}" = success
           test "${{ steps.native_checks.outcome }}" = success
           test "${{ steps.update_checks.outcome }}" = success
