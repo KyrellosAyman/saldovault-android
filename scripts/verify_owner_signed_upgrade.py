@@ -6,7 +6,7 @@ import subprocess
 import sys
 import time
 
-from seed_published_android_wallet import PACKAGE, bounds, click, defer_setup, first_run_action, label, launch_wallet, shell, tap, wait_for, window
+from seed_published_android_wallet import PACKAGE, bounds, click, first_run_action, label, launch_wallet, shell, tap, wait_for, window
 from seed_published_android_wallet import main as seed_signed_wallet
 
 
@@ -174,9 +174,15 @@ def picker_click(text):
 
 
 def dismiss_first_run_sheet():
+    def current_action(tree):
+        for text in ("Not now", "Close sheet", "More"):
+            item = label(tree, text)
+            if item is not None:
+                return item
+        return None
+
     for _ in range(4):
-        action = wait_for("first-run sheet or normal navigation", lambda tree:
-                          label(tree, "Not now") or label(tree, "Close sheet") or label(tree, "More"))
+        action = wait_for("first-run sheet or normal navigation", current_action)
         text = action.get("text") or action.get("content-desc")
         if text == "More":
             return
