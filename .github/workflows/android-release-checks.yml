@@ -90,7 +90,15 @@ jobs:
         run: |
           ./gradlew --stop
           rm -rf -- app/.cxx app/build/intermediates "${ANDROID_HOME:?}/ndk/27.0.12077973"
+          # These preinstalled toolchains have no consumers in the Android job.
+          sudo rm -rf -- /usr/share/dotnet /usr/share/swift /opt/ghc
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$sdkmanager" ]]; then sdkmanager="$(command -v sdkmanager)"; fi
+          "$sdkmanager" --install 'system-images;android-35;google_apis;x86_64'
           df -h "$HOME" "$ANDROID_HOME"
+          # Emulator 37.3 requires 7,372.80 MiB at startup even with a smaller AVD.
+          available_kib="$(df -Pk "$HOME" | awk 'NR == 2 { print $4 }')"
+          test "$available_kib" -ge 7550000
       - name: Download the pinned v24 emulator baseline
         env:
           GH_TOKEN: ${{ github.token }}
