@@ -38,7 +38,7 @@ class SavingsPlans(private val repo:VaultRepository) {
         require(name.isNotBlank()&&name.length<=80) { "Use a name from 1 to 80 characters." }
         require(target.minor>0) { "Enter an amount greater than zero." }
         require(allocated in 0..target.minor) { "Allocate between zero and the target amount." }
-        val s=repo.snapshot();require(s.accounts.any { it.id==account&&it.type=="ASSET"&&!it.archived&&it.currency==target.currency.name })
+        val s=repo.snapshot();require(s.accounts.any { it.id==account&&it.type=="ASSET"&&Ledger.isFundingAccount(it.domain())&&it.currency==target.currency.name })
         val other=s.docs("goals").filter { it.id!=id }.map { JSONObject(it.payload) }.filter { it.optional("account")==account&&!it.optBoolean("archived",false) }.map { it.optLong("allocated",0) }
         require(allocated<=FinancialReports.goalCapacity(s.balance(account),other)){"This account does not have enough unallocated savings"}
         repo.dao.document(DocumentRow(id,"goals",JSONObject().put("archived",repo.dao.document(id)?.let { JSONObject(it.payload).optBoolean("archived",false) }?:false).put("name",name.trim()).put("target",target.minor).put("allocated",allocated).put("currency",target.currency.name).put("account",account).toString()))

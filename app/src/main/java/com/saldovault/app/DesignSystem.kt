@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.sp
     SectionLabel(tr("Plan & organize","التخطيط والتنظيم"))
     listOf(Triple("bills",tr("Recurring expenses","المصروفات المتكررة"),R.drawable.lc_receipt),Triple("categories",tr("Categories & icons","الفئات والأيقونات"),R.drawable.lc_shopping_cart),Triple("budgets",tr("Budgets","الميزانيات"),R.drawable.lc_wallet),Triple("goals",tr("Savings goals","أهداف الادخار"),R.drawable.lc_piggy_bank)).forEach { (route,label,icon)->MenuRow(label,icon=icon,modifier=restore(route)){open(route)} }
     SectionLabel(tr("Manage","الإدارة"))
+    MenuRow(tr("Holdings","الأصول"),icon=R.drawable.lc_wallet,modifier=restore("wealth")){open("wealth")}
     MenuRow(tr("Currencies & rates","العملات وأسعار الصرف"),icon=R.drawable.lc_coins,modifier=restore("rates")){open("rates")}
     MenuRow(tr("Backup & restore","النسخ والاستعادة"),icon=R.drawable.lc_shield_check,modifier=restore("backup")){open("backup")}
     MenuRow(tr("Corrections & history","التصحيح والتاريخ"),icon=R.drawable.lc_receipt,modifier=restore("audit")){open("audit")}
