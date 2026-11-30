@@ -78,7 +78,8 @@ run_suite ReimbursementPersistenceTest reimbursement-test.log 2 || failed=1
 run_suite HomeDashboardVisualPhase dashboard-test.log 1 || failed=1
 adb shell pm clear com.saldovault.app
 run_suite ReimbursementPageTest reimbursement-ui-test.log 1 || failed=1
-run_suite PortableFeaturesTest portable-backup-test.log 38 540 || failed=1
+run_suite PortableFeaturesTest portable-backup-test.log 39 540 || failed=1
+run_suite 'BackupControlsTest#generatedKeyRequiresFullConfirmationInEnglishAndArabic' recovery-key-ui-test.log 1 180 || failed=1
 run_suite RestoreJsonStrictTypesTest restore-types-test.log 11 || failed=1
 run_restore_boundary before || failed=1
 run_restore_boundary after || failed=1

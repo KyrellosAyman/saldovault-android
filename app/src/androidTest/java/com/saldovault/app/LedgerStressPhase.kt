@@ -103,6 +103,11 @@ class LedgerStressPhase {
         val before=repo.fingerprint();assertTrue(runCatching { repo.postPayment("boundary-loan","transport",1,EntryKind.EXPENSE,"Beyond minimum",at,"beyond-minimum") }.isFailure);assertEquals(before,repo.fingerprint())
         repo.reverse(requireNotNull(repo.dao.entryByKey("minimum")).id,"Undo boundary penny")
         val s=repo.snapshot();assertEquals(-Long.MAX_VALUE,s.balance("boundary-loan"));assertEquals(Long.MAX_VALUE,s.balance("bank"))
+        assertEquals(s.entries,repo.dao.entries().map { it.domain() })
+        for(account in s.accounts) {
+            val exact=repo.dao.accountAmounts(account.id).sumOf { java.math.BigInteger.valueOf(it) }
+            assertEquals(exact,repo.exactBalance(account.id))
+        }
         val bytes=repo.exportJson();repo.restoreJson(bytes,repo.fingerprint());assertEquals(s.entries.sortedBy { it.id },repo.snapshot().entries.sortedBy { it.id })
     }
     @Test fun correctionAtMaximumChecksTheCombinedFinalBalance()=runBlocking {
@@ -203,12 +208,18 @@ class LedgerStressPhase {
             val search=s.entries.filter { it.note.contains("إبرة") };assertEquals(2000,search.size);assertEquals(0L,expense(search))
             elapsed
         }
+        val legacyAt=SystemClock.elapsedRealtimeNanos()
+        val legacy=repo.dao.entries().map { it.domain() }
+        val legacySnapshotMs=(SystemClock.elapsedRealtimeNanos()-legacyAt)/1000000.0
+        assertEquals(legacy,repo.snapshot().entries)
+        val rawBalance=repo.dao.accountAmounts("bank").sumOf { java.math.BigInteger.valueOf(it) }
+        assertEquals(rawBalance,repo.exactBalance("bank"))
         metric(JSONObject().put("case","large-snapshot-complete").put("milliseconds",snapshotMs))
         val commits=JSONArray()
         repeat(5) { n->val started=SystemClock.elapsedRealtimeNanos();repo.postPayment("bank","food",9,EntryKind.EXPENSE,"Large-wallet commit",at,"large-commit:$n");commits.put((SystemClock.elapsedRealtimeNanos()-started)/1000000.0) }
         val after=repo.snapshot();assertEquals(110006,after.entries.size);assertEquals(9955L,after.balance("bank"))
         assertEquals(90045L,FinancialReports.total(after.accounts.map { it.domain() },after.entries,emptyList(),AccountType.EXPENSE,Currency.EGP).amount.minor)
-        metric(JSONObject().put("case","large-wallet").put("entriesBefore",110001).put("entriesAfter",110006).put("activeLookupMs",lookups).put("activePaymentsMs",matchMs).put("snapshotMs",snapshotMs).put("commitMs",commits).put("cashMinor",9955).put("expenseMinor",90045).put("usedHeapBytes",Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory()))
+        metric(JSONObject().put("case","large-wallet").put("entriesBefore",110001).put("entriesAfter",110006).put("activeLookupMs",lookups).put("activePaymentsMs",matchMs).put("snapshotMs",snapshotMs).put("legacyEntryReadMs",legacySnapshotMs).put("commitMs",commits).put("cashMinor",9955).put("expenseMinor",90045).put("usedHeapBytes",Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory()))
     }
 }
 

@@ -75,6 +75,42 @@ class PortableFeaturesTest {
         repo.dao.document(DocumentRow("chunk:$id:0","voicechunk",JSONObject().put("session",id).put("sequence",0).put("path",file.absolutePath).put("status","done").put("transcript","دفعت 25 euro for coffee").toString()))
         return id to bytes
     }
+    @Test fun generatedRecoveryKeyRestoresAcrossDifferentDatabaseKeys()=runBlocking {
+        val key=BackupRecoveryKey.generate()
+        val (session,pcm)=audio()
+        val archive=PortableBackup(context,repo).create(key.toCharArray(),true).also { files+=it }
+        val prefix=ByteArray(8)
+        java.io.DataInputStream(archive.inputStream()).use { it.readFully(prefix) }
+        assertEquals("SVBK0003",String(prefix,Charsets.US_ASCII))
+        val secondName="generated-key-${UUID.randomUUID()}.db"
+        val second=Room.databaseBuilder(context,VaultDatabase::class.java,secondName)
+            .openHelperFactory(SupportOpenHelperFactory(ByteArray(32){79})).build()
+        try {
+            val destination=VaultRepository(second)
+            destination.seed()
+            destination.createAccount("Local cash",Currency.EGP,AccountType.ASSET,12500,null,null,"local")
+            val before=destination.fingerprint()
+            val backup=PortableBackup(context,destination)
+            for(wrong in listOf(password,BackupRecoveryKey.generate())) {
+                val secret=wrong.toCharArray()
+                assertTrue(runCatching { backup.restore(archive,secret,expectedFingerprint=before) }.exceptionOrNull() is BackupUnlockFailure)
+                assertTrue(secret.all { it=='\u0000' })
+                assertEquals(before,destination.fingerprint())
+            }
+            val damaged=File.createTempFile("portable-",".svbackup",context.cacheDir).also { files+=it }
+            val truncated=archive.readBytes().let { it.copyOf(it.size-1) }
+            damaged.writeBytes(truncated)
+            assertTrue(runCatching { backup.restore(damaged,key.toCharArray(),expectedFingerprint=before) }.isFailure)
+            assertEquals(before,destination.fingerprint())
+            val secret=key.toCharArray()
+            backup.restore(archive,secret,expectedFingerprint=before)
+            assertTrue(secret.all { it=='\u0000' })
+            assertEquals(100000L,destination.snapshot().balance("euro"))
+            assertEquals(repo.snapshot().entries,destination.snapshot().entries)
+            val chunk=requireNotNull(destination.dao.document("chunk:$session:0"))
+            assertArrayEquals(pcm,DiaryAudio.read(context,chunk))
+        } finally { second.close(); context.deleteDatabase(secondName) }
+    }
     @Test fun supportedPersonalImageFormatsCropStripMetadataAndRecoverWithFreshKey()=runBlocking {
         val marker="F14 private image metadata"
         val images=mutableListOf<DocumentRow>()

@@ -41,7 +41,8 @@ class PortableBackup(private val context:Context,private val repo:VaultRepositor
                 execution.ensureActive()
                 if(names.matches(file.name)&&file.absoluteFile.parentFile?.canonicalFile==cacheRoot&&before.st_size in 52L..FramedBackup.MAX_BYTES+4*1024*1024&&unchanged(file,before)) {
                     val prefix=runCatching { ByteArray(8).also { bytes->file.inputStream().use { DataInputStream(it).readFully(bytes) } } }.getOrNull()?:return@forEach
-                    val minimum=when { FramedBackup.isFormat(prefix)->57L;prefix.contentEquals("SVBK0001".toByteArray(Charsets.US_ASCII))->52L;else->Long.MAX_VALUE }
+                    val minimum=FramedBackup.minimumEnvelopeBytes(prefix)
+                        ?: if(prefix.contentEquals("SVBK0001".toByteArray(Charsets.US_ASCII)))52L else Long.MAX_VALUE
                     // A recognized temporary envelope is not an authenticated or user-owned backup.
                     if(before.st_size>=minimum&&unchanged(file,before)) { execution.ensureActive();check(file.delete()) { "Backup staging cleanup could not finish" } }
                 }

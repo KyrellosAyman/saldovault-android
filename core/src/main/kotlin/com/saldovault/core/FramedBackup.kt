@@ -9,18 +9,101 @@ import javax.crypto.spec.*
 
 /** Bounded-memory authenticated stream. Index, size and terminal frame prevent reorder/truncation. */
 object FramedBackup {
-    private val magic="SVBK0002".toByteArray(Charsets.US_ASCII)
+    private val legacyMagic = "SVBK0002".toByteArray(Charsets.US_ASCII)
+    private val recoveryMagic = "SVBK0003".toByteArray(Charsets.US_ASCII)
+    private val random = SecureRandom()
+    private const val LEGACY_HEADER = 32
+    private const val RECOVERY_PREFIX = 60
+    private const val WRAPPED_KEY = 48
     private const val BLOCK=65536
     const val MAX_BYTES=4L*1024*1024*1024
+    class InvalidRecoveryKey : IllegalArgumentException("Enter the recovery key used to create this backup")
+
+    private class Header(val bytes: ByteArray, val nonce: ByteArray, val key: ByteArray)
+
     private fun key(password:CharArray,salt:ByteArray):ByteArray {
         require(password.size>=12) { "Use at least 12 characters for the recovery secret" }
         val spec=PBEKeySpec(password,salt,210000,256)
         return try { SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded }finally{spec.clearPassword()}
     }
-    fun isFormat(bytes:ByteArray)=bytes.size>=8&&bytes.copyOfRange(0,8).contentEquals(magic)
+    private fun version(bytes: ByteArray): Int = when {
+        bytes.size < 8 -> 0
+        legacyMagic.indices.all { bytes[it] == legacyMagic[it] } -> 2
+        recoveryMagic.indices.all { bytes[it] == recoveryMagic[it] } -> 3
+        else -> 0
+    }
+    fun isFormat(bytes: ByteArray) = version(bytes) != 0
+
+    /** Header plus the shortest authenticated terminal frame, for staging-file identification. */
+    fun minimumEnvelopeBytes(bytes: ByteArray): Long? = when (version(bytes)) {
+        2 -> LEGACY_HEADER + 25L
+        3 -> RECOVERY_PREFIX + WRAPPED_KEY + 25L
+        else -> null
+    }
+
+    private fun randomBytes(size: Int) = ByteArray(size).also(random::nextBytes)
+
+    private fun wrapCipher(mode: Int, recoveryKey: ByteArray, prefix: ByteArray): Cipher {
+        val wrappingKey = BackupRecoveryKey.wrappingKey(recoveryKey, prefix.copyOfRange(8, 40))
+        return try {
+            Cipher.getInstance("AES/GCM/NoPadding").apply {
+                init(mode, SecretKeySpec(wrappingKey, "AES"), GCMParameterSpec(128, prefix.copyOfRange(40, 52)))
+                updateAAD(prefix)
+            }
+        } finally {
+            wrappingKey.fill(0)
+        }
+    }
+
+    private fun newHeader(password: CharArray): Header {
+        val nonce = randomBytes(8)
+        val recoveryKey = BackupRecoveryKey.decode(password)
+        if (recoveryKey == null) {
+            val salt = randomBytes(16)
+            return Header(legacyMagic + salt + nonce, nonce, key(password, salt))
+        }
+
+        val dataKey = randomBytes(32)
+        try {
+            val prefix = recoveryMagic + randomBytes(32) + randomBytes(12) + nonce
+            val wrapped = wrapCipher(Cipher.ENCRYPT_MODE, recoveryKey, prefix).doFinal(dataKey)
+            return Header(prefix + wrapped, nonce, dataKey)
+        } catch (failure: Exception) {
+            dataKey.fill(0)
+            throw failure
+        } finally {
+            recoveryKey.fill(0)
+        }
+    }
+
+    private fun readHeader(source: DataInputStream, password: CharArray): Header {
+        val magic = ByteArray(8).also(source::readFully)
+        return when (version(magic)) {
+            2 -> {
+                val header = magic + ByteArray(LEGACY_HEADER - magic.size).also(source::readFully)
+                Header(header, header.copyOfRange(24, 32), key(password, header.copyOfRange(8, 24)))
+            }
+            3 -> {
+                val prefix = magic + ByteArray(RECOVERY_PREFIX - magic.size).also(source::readFully)
+                val wrapped = ByteArray(WRAPPED_KEY).also(source::readFully)
+                val recoveryKey = BackupRecoveryKey.decode(password) ?: throw InvalidRecoveryKey()
+                try {
+                    val dataKey = wrapCipher(Cipher.DECRYPT_MODE, recoveryKey, prefix).doFinal(wrapped)
+                    Header(prefix + wrapped, prefix.copyOfRange(52, 60), dataKey)
+                } finally {
+                    recoveryKey.fill(0)
+                }
+            }
+            else -> throw IllegalArgumentException("Invalid streaming backup")
+        }
+    }
+
     fun encrypt(output:OutputStream,password:CharArray):OutputStream {
-        val salt=ByteArray(16).also(SecureRandom()::nextBytes);val nonce=ByteArray(8).also(SecureRandom()::nextBytes)
-        val header=magic+salt+nonce;val derived=key(password,salt);output.write(header)
+        val material = newHeader(password)
+        val header = material.bytes
+        val nonce = material.nonce
+        val derived = material.key
+        try { output.write(header) } catch (failure: Exception) { derived.fill(0); throw failure }
         return object:OutputStream() {
             val buffer=ByteArray(BLOCK);var size=0;var index=0;var total=0L;var closed=false
             private fun frame(final:Boolean) {
@@ -39,8 +122,11 @@ object FramedBackup {
         }
     }
     fun decrypt(input:InputStream,password:CharArray):InputStream {
-        val source=DataInputStream(input);val header=ByteArray(32);source.readFully(header);require(isFormat(header)) { "Invalid streaming backup" }
-        val derived=key(password,header.copyOfRange(8,24));val nonce=header.copyOfRange(24,32)
+        val source = DataInputStream(input)
+        val material = readHeader(source, password)
+        val header = material.bytes
+        val nonce = material.nonce
+        val derived = material.key
         return object:InputStream() {
             var buffer=ByteArray(0);var at=0;var index=0;var total=0L;var ended=false;var closed=false
             private fun frame():Boolean {
