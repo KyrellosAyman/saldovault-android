@@ -34,18 +34,35 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Install pinned Android build tools
         run: |
-          sdkmanager --install 'platforms;android-36' 'build-tools;36.0.0' 'cmake;3.22.1'
-          for attempt in 1 2 3; do
-            if sdkmanager --install 'ndk;27.0.12077973'; then exit 0; fi
-            sleep "$((attempt * 5))"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$sdkmanager" ]]; then sdkmanager="$(command -v sdkmanager)"; fi
+          set +o pipefail
+          yes | "$sdkmanager" --licenses > /dev/null
+          set -o pipefail
+          for package in 'platforms;android-36' 'build-tools;36.0.0' 'cmake;3.22.1' 'ndk;27.0.12077973'; do
+            installed=false
+            for attempt in 1 2 3; do
+              if "$sdkmanager" --install "$package"; then installed=true; break; fi
+              sleep "$((attempt * 5))"
+            done
+            if [[ "$installed" != true ]]; then exit 1; fi
           done
-          exit 1
+          echo "$ANDROID_HOME/cmake/3.22.1/bin" >> "$GITHUB_PATH"
       - name: Test Kotlin code and lint
         run: |
           node scripts/check_feature_progress.mjs
           ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug --console=plain --stacktrace
       - name: Build debug, instrumentation and minified release
         run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease --console=plain --stacktrace
+      - name: Check both unsigned consumer APKs
+        run: |
+          mkdir -p apk-checks
+          version="$(awk '/^[[:space:]]*versionCode = /{print $3}' app/build.gradle.kts)"
+          for abi in arm64-v8a x86_64; do
+            apks=(app/build/outputs/apk/release/*"$abi"*.apk)
+            [[ "${#apks[@]}" == 1 && -f "${apks[0]}" ]]
+            python3 scripts/check_apk.py "${apks[0]}" --build-tools "$ANDROID_HOME/build-tools/36.0.0"               --consumer-abi "$abi" --version-code "$version" --unsigned --output "apk-checks/$abi.json"
+          done
       - name: Save verification reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -56,6 +73,7 @@ jobs:
             app/build/test-results/
             app/build/reports/lint-results-debug.*
             app/build/outputs/mapping/release/
+            apk-checks/
           if-no-files-found: warn
       - name: Save internal build inputs for emulator QA
         uses: actions/upload-artifact@v4
@@ -89,8 +107,13 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
-            adb install qa/debug/*x86_64*.apk
-            adb install -t qa/androidTest/debug/*.apk
+            app="$(find qa -name '*x86_64*.apk')"
+            test="$(find qa -name '*androidTest*.apk')"
+            test -f "$app" && test -f "$test"
+            adb install "$app"
+            adb install -t "$test"
+            adb shell am instrument -w -r -e class com.saldovault.app.DatabaseKeyRecoveryTest com.saldovault.app.test/com.saldovault.app.VaultTestRunner | tee key-recovery-test.log
+            grep -Eq '^OK [(]7 tests[)]' key-recovery-test.log
             adb shell am instrument -w -r -e class com.saldovault.app.HomeDashboardVisualPhase com.saldovault.app.test/com.saldovault.app.VaultTestRunner | tee dashboard-test.log
             grep -Eq '^OK [(]1 test[)]' dashboard-test.log
       - name: Save dashboard test output
@@ -98,5 +121,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dashboard-emulator-result
-          path: dashboard-test.log
+          path: "*-test.log"
           if-no-files-found: warn

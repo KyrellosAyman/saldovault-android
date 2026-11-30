@@ -40,6 +40,8 @@ class HomeDashboardVisualPhase {
             repo.setting("appLock","false");repo.setting("privacyScreen","false")
             repo.setting("currency","EGP");repo.setting("language","en");repo.setting("theme","light")
         }
+        check(context.getSharedPreferences(AccessPlan.preferences,android.content.Context.MODE_PRIVATE)
+            .edit().putInt("completed",AccessPlan.version).commit())
         val entriesBefore=runBlocking { repo.snapshot().entries }
         val scenario=ActivityScenario.launch(MainActivity::class.java)
         try {
@@ -57,6 +59,14 @@ class HomeDashboardVisualPhase {
                 ui.onNodeWithTag("home-income-bar").assertExists()
                 assertEquals("2250000",runBlocking { repo.snapshot().currentValuation(Currency.EGP).total.minor.toString() })
             }
+            ui.onNodeWithTag("home-manual-entry").performScrollTo().performClick()
+            // Unlocking the dialog is not part of the fixture; cancel without saving a record.
+            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            runBlocking { repo.setting("hideAmounts","true") }
+            ui.waitUntil(30_000) { ui.onAllNodesWithText("مخفي · EGP",useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty() }
+            ui.onNodeWithTag("home-total").assertTextEquals("مخفي · EGP")
+            ui.onNodeWithTag("home-income-bar").assertDoesNotExist()
+            ui.onNodeWithTag("home-expense-bar").assertDoesNotExist()
             // Preference writes change the full snapshot. Financial records must stay fixed.
             val snapshot=runBlocking { repo.snapshot() }
             assertEquals(250000L,snapshot.balance("qa-home-cash"))
