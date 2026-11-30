@@ -76,6 +76,41 @@ class DatabaseKeyRecoveryTest {
             }finally { expected.fill(0) }
         }
     }
+    @Test fun lostDeviceAliasNeverCreatesAReplacementOverAnExistingWallet()=runBlocking {
+        isolated { _,base,database->
+            val context=InstrumentationRegistry.getInstrumentation().targetContext
+            val scoped=object:ContextWrapper(context) {
+                override fun getNoBackupFilesDir():File=base.parentFile!!
+                override fun getDatabasePath(name:String):File=File(base.parentFile,name)
+            }
+            val alias="saldovault.test.${UUID.randomUUID()}"
+            val store=java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+            val secrets=DeviceSecrets(scoped,alias)
+            try {
+                secrets.databaseKey().fill(0)
+                val keyCiphertext=base.readBytes()
+                val wallet=byteArrayOf(3,1,4,1,5)
+                database.writeBytes(wallet)
+                store.deleteEntry(alias)
+                assertThrows(IllegalArgumentException::class.java) { secrets.databaseKey().fill(0) }
+                assertThrows(IllegalArgumentException::class.java) { secrets.seal(byteArrayOf(42)) }
+                store.load(null)
+                assertFalse(store.containsAlias(alias))
+                assertArrayEquals(keyCiphertext,base.readBytes())
+                assertArrayEquals(wallet,database.readBytes())
+            } finally { store.deleteEntry(alias) }
+        }
+    }
+
+    @Test fun orphanedDatabaseJournalPreventsNewKeyCreation()=runBlocking {
+        isolated { secrets,base,database->
+            val journal=File(database.path+"-wal").apply { writeBytes(byteArrayOf(3,2,1)) }
+            assertThrows(IllegalArgumentException::class.java) { secrets.databaseKey().fill(0) }
+            assertFalse(base.exists())
+            assertArrayEquals(byteArrayOf(3,2,1),journal.readBytes())
+        }
+    }
+
     @Test fun missingAndCorruptKeysNeverGenerateReplacementOverWallet()=runBlocking {
         isolated { secrets,base,database->
             val marker=byteArrayOf(3,1,4,1,5);database.writeBytes(marker)

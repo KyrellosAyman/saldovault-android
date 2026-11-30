@@ -52,8 +52,8 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
     internal fun recheckFunding() { onFinancialChange?.invoke() }
     val dao=db.dao()
     val state=combine(dao.observeAccounts(),dao.observeEntries(),dao.observeDocuments()) { a,e,d -> VaultState(a,e.map { it.domain() },d) }
-    suspend fun snapshot()=VaultState(dao.accounts(),dao.entries().map { it.domain() },dao.documents())
-    suspend fun metadata(kinds:List<String>)=VaultState(dao.accounts(),emptyList(),dao.documentsOfKinds(kinds))
+    suspend fun snapshot()=db.withTransaction { VaultState(dao.accounts(),dao.entries().map { it.domain() },dao.documents()) }
+    suspend fun metadata(kinds:List<String>)=db.withTransaction { VaultState(dao.accounts(),emptyList(),dao.documentsOfKinds(kinds)) }
     suspend fun setting(id:String,value:String) {
         if(id in setOf("homeTimezone","backupZone"))java.time.ZoneId.of(value)
         require(id!="hideAmounts"||value in listOf("true","false"))
