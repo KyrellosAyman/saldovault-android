@@ -58,7 +58,7 @@ class LargeWalletUiTest {
     @Test fun opensSearchesReportsAndPostsExactlyOnce() {
         check(Build.HARDWARE in listOf("ranchu","goldfish") && Build.SUPPORTED_ABIS.contains("x86_64"))
         check(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
-        check(context.packageManager.getPackageInfo(context.packageName,0).longVersionCode == 28L)
+        check(context.packageManager.getPackageInfo(context.packageName,0).longVersionCode == 29L)
         val zone=ZoneId.of("Africa/Cairo")
         val today=LocalDate.now(zone)
         val oldDigest=runBlocking {
