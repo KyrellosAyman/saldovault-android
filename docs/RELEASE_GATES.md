@@ -1,5 +1,7 @@
 # Release gates — final release withheld
 
+30 November 2026. [Development 26 integration](DEV26_INTEGRATION.md) records source reconciliation, tested core behavior, APK controls and the pending native and external gates. Historical acceptance continues to apply to its recorded builds.
+
 29 October 2026, UX-F18 acceptance28 records scoped design verification,
 including the completed BUILD11 reader matrix and independent final source
 reviews. The complete original SQL wallets and OS are restored; all 302 local

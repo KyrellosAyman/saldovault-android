@@ -106,7 +106,8 @@ class CaptureService(private val repo:VaultRepository) {
         require(row.kind=="candidate")
         if(repo.dao.countKey(candidateId)>0){repo.dao.deleteDocument(candidateId);return@ledgerTransaction false}
         val j=JSONObject(row.payload);require(!j.optBoolean("provisional",false))
-        require(repo.dao.document(j.getString("evidence"))?.kind=="source") { "Original source is unavailable." }
+        val evidence=j.optional("evidence")
+        require(evidence==null||repo.dao.document(evidence)?.kind=="source") { "Original source is unavailable." }
         require(at<=Instant.now().plusSeconds(60))
         val accounts=repo.dao.accounts().associateBy { it.id }
         val from=requireNotNull(accounts[fromAccount]) { "Choose the account the money left." }.domain()
@@ -114,7 +115,7 @@ class CaptureService(private val repo:VaultRepository) {
         val entries=repo.snapshot().entries
         require(separateTransfer||CaptureTransfer.possibleDuplicates(entries,from,to,debit,at).isEmpty()) { "A similar transfer already exists. Open it, or confirm this was a separate transfer." }
         val fx=repo.metadata(listOf("fx")).fxAt(at)
-        val entry=CaptureTransfer.build(UUID.randomUUID().toString(),candidateId,j.optional("evidence"),from,to,debit,received,at,j.optString("text"),fx?.id)
+        val entry=CaptureTransfer.build(UUID.randomUUID().toString(),candidateId,evidence,from,to,debit,received,at,j.optString("text"),fx?.id)
         repo.post(entry)
         repo.dao.deleteDocument(candidateId)
         true

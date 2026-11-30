@@ -50,7 +50,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-10-30T07:33:26.585589+00:00",
+  "updatedAt": "2026-11-30T16:32:12+02:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "Development56 WEALTH-01 persistence test oracle corrections",
   "currentTicket": "WEALTH-01",
@@ -243,7 +243,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
     "docs/FEATURE_REVIEW_20261026.md",
     "docs/evidence/ux-f07-credit/acceptance-final-58.json",
     "docs/F17_BUDGETS.md",
-    "docs/evidence/f17-budgets/acceptance-final69.json"
+    "docs/evidence/f17-budgets/acceptance-final69.json",
+    "docs/DEV26_INTEGRATION.md"
   ],
   "features": [
     {
@@ -4959,7 +4960,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Track dated property/investment/deposit/gold estimates in a native currency, with optional units.",
             "Revaluation changes wealth through valuation/equity rather than salary; disposal separates proceeds, cost and gain."
           ],
-          "note": "PDF A9 requires this backlog item; end-to-end native implementation has not been established. 30 October2026: pure-core Task2 and the journal integer-reader boundary have scoped acceptance. Native JSON12 GREEN follows genuine8/4 RED and preserves the original wallet/OS. Strict FX/reference/restore fields, immutable event ownership, callers, overflow presentation and native editors remain unfinished; this ticket and all three existing execution-step statuses remain unchanged.",
+          "note": "PDF A9 requires this backlog item; end-to-end native implementation has not been established. 30 October2026: pure-core Task2 and the journal integer-reader boundary have scoped acceptance. Native JSON12 GREEN follows genuine8/4 RED and preserves the original wallet/OS. Strict FX/reference/restore fields, immutable event ownership, callers, overflow presentation and native editors remain unfinished; this ticket and all three existing execution-step statuses remain unchanged. 30 November integration adds encrypted persistence, bilingual holdings controls, owned journals and schema-2 backup validation. Native acceptance is still open.",
           "steps": [
             {
               "id": "WEALTH-01.1",
@@ -5111,7 +5112,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/compact-native/f19-green20-root-readback01.json",
             "docs/evidence/compact-native/f19-install20-root-readback01.json",
             "docs/evidence/compact-native/f19-wealth01-persistence-tdd03-source01/archive.json",
-            "docs/evidence/compact-native/f19-wealth01-persistence-tdd03-spec01/archive.json"
+            "docs/evidence/compact-native/f19-wealth01-persistence-tdd03-spec01/archive.json",
+            "docs/DEV26_INTEGRATION.md"
           ]
         },
         {
@@ -5337,6 +5339,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "check": "Use Android print/save, cancel and provider failure; retain the wallet and retryable state",
               "evidence": []
             }
+          ],
+          "note": " Development 26 applies selected paper and margins and adds native rendered PDF regressions. Android print-provider acceptance remains open.",
+          "evidence": [
+            "docs/DEV26_INTEGRATION.md"
           ]
         },
         {
@@ -5441,9 +5447,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Score amount, currency, income/expense/transfer/refund, account/method, merchant/category and date separately.",
             "Test negated, hypothetical, planned, owed and already-recorded events, bilingual digits and decimal/spoken amounts."
           ],
-          "note": " ACC-02 core red01 retains an unresolved attached Arabic alias phrase: ببطاقة المشتريات. The explicit phrase control uses من بطاقة المشتريات; include the original natural phrasing in extraction/uncertainty measurement, without treating it as a passed alias case.",
+          "note": " ACC-02 core red01 retains an unresolved attached Arabic alias phrase: ببطاقة المشتريات. The explicit phrase control uses من بطاقة المشتريات; include the original natural phrasing in extraction/uncertainty measurement, without treating it as a passed alias case. Development 26 adds mixed-date diary, compound-amount and Arabic tomorrow/lunch regression coverage. Held-out acoustic field scoring remains open.",
           "evidence": [
-            "docs/evidence/acc02-instruments/core-red-01.xml"
+            "docs/evidence/acc02-instruments/core-red-01.xml",
+            "docs/DEV26_INTEGRATION.md"
           ],
           "steps": [
             {
@@ -7250,7 +7257,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Never generate a replacement database key over an existing encrypted wallet; recover through the supported secret path.",
             "Verify actual writer durability and key markers, not only a pooled read or successful compile."
           ],
-          "note": "SEC-02A accepts bounded helper rollback on source-green-01:5/5 in1.932s, explicit107/107 in145.198s, unchanged native Maestro1/1 in79s and six current images reviewed. Original2/4 and extended2/5 retain owning corruption/wrong-length failures. Reader authenticates/validates32-byte backup before promotion, wipes preflight/invalid plaintext and refuses incomplete recovery; same local validator protects base. Isolated key/database paths retain application ledger and existing missing-key-over-wallet refusal. Build28 app JVM/142 unchanged core reports reused, lint0errors24warnings/debug/test/R8; unsigned releases137.73/138.91MB, native/assets unchanged. Parent remains a finding: actual Keystore loss/invalidation, process/power-loss durability and historical wallet-loss cause remain unverified. No owner key/schema/signer change or new delivery. SEC-02B adds bounded real isolatedSQLCipher reopening:8/8 in6.829s,3new+5existing helper cases. Production open path is isolated and actualhandle checked before writing; close before filefaults/hash; exact fingerprint/two records/87500minorEGP/keyciphertext survive normal/missing/damagedbase recovery without reseeding. Invalidbackup/missingkey refuse without changing closedDB/keyfiles; original wallet reopens after owned fault removal. App ledger unchanged and successfulUUIDroots cleaned; failed roots retained. Testbuild47s,all3productionAPKs byte-identicalB2; installedhashes match and independent review no scopedP1/P2. Parent remainsfinding for actualKeystoreloss/invalidation/process/powerloss/historicalcause; no final release.",
+          "note": "SEC-02A accepts bounded helper rollback on source-green-01:5/5 in1.932s, explicit107/107 in145.198s, unchanged native Maestro1/1 in79s and six current images reviewed. Original2/4 and extended2/5 retain owning corruption/wrong-length failures. Reader authenticates/validates32-byte backup before promotion, wipes preflight/invalid plaintext and refuses incomplete recovery; same local validator protects base. Isolated key/database paths retain application ledger and existing missing-key-over-wallet refusal. Build28 app JVM/142 unchanged core reports reused, lint0errors24warnings/debug/test/R8; unsigned releases137.73/138.91MB, native/assets unchanged. Parent remains a finding: actual Keystore loss/invalidation, process/power-loss durability and historical wallet-loss cause remain unverified. No owner key/schema/signer change or new delivery. SEC-02B adds bounded real isolatedSQLCipher reopening:8/8 in6.829s,3new+5existing helper cases. Production open path is isolated and actualhandle checked before writing; close before filefaults/hash; exact fingerprint/two records/87500minorEGP/keyciphertext survive normal/missing/damagedbase recovery without reseeding. Invalidbackup/missingkey refuse without changing closedDB/keyfiles; original wallet reopens after owned fault removal. App ledger unchanged and successfulUUIDroots cleaned; failed roots retained. Testbuild47s,all3productionAPKs byte-identicalB2; installedhashes match and independent review no scopedP1/P2. Parent remainsfinding for actualKeystoreloss/invalidation/process/powerloss/historicalcause; no final release. Development 26 prevents missing Keystore alias regeneration over existing wallets and adds an isolated alias-loss test. Physical recovery verification remains open.",
           "evidence": [
             "app/src/main/java/com/saldovault/app/data/DeviceSecrets.kt",
             "docs/JOB01_SECRET.md",
@@ -7283,7 +7290,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/sec02-reopen/native-01.json",
             "docs/evidence/sec02-reopen/postflight-01.json",
             "docs/evidence/sec02-reopen/review-01.json",
-            "docs/evidence/sec02-reopen/acceptance-01.json"
+            "docs/evidence/sec02-reopen/acceptance-01.json",
+            "docs/DEV26_INTEGRATION.md"
           ],
           "steps": [
             {
@@ -8346,8 +8354,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "evidence": []
             }
           ],
-          "evidence": [],
-          "note": "Development25 is currently unpublished. Historical REL-24 is not reused. This is a test-delivery gate, not permission to bypass REL-FINAL."
+          "evidence": [
+            "docs/DEV26_INTEGRATION.md"
+          ],
+          "note": "Development25 is currently unpublished. Historical REL-24 is not reused. This is a test-delivery gate, not permission to bypass REL-FINAL. Development 26 has a strict consumer package gate and pinned CI test path. Source exists on the integration branch. No new signed release is approved."
         },
         {
           "id": "UX-F27",

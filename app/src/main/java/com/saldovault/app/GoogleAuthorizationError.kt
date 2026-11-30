@@ -20,6 +20,7 @@ private val operationFailureTranslations=listOf(
     "Cannot divide by zero." to "لا يمكن القسمة على صفر.",
     "The result must be greater than zero." to "يجب أن تكون النتيجة أكبر من صفر.",
     "Choose today's date or an earlier date." to "اختر تاريخ اليوم أو تاريخاً سابقاً.",
+    "Original source is unavailable." to "المصدر الأصلي غير متاح.",
     "Choose a receiving account." to "اختر حساب الاستلام.",
     "The possible receipts changed. Reopen this sale and review it again." to "تغيرت المتحصلات المحتملة. أعد فتح البيع وراجعها مجدداً.",
     "Review the exact current possible receipts before recording separate proceeds" to "راجع المتحصلات المحتملة قبل تسجيل متحصلات مستقلة.",

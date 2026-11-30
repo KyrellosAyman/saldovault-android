@@ -1,7 +1,6 @@
-Current private update: [Development 24 experimental TEST](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24). Both owner-signed APKs and both metadata files were actually downloaded and their hashes match. The signed x86 update, Arabic interrupted import and local recovery are qualified in [DEV24_VALIDATION.md](docs/DEV24_VALIDATION.md); ARM is BUILD-ONLY. Bundled speech remains experimental, and final release is withheld.
-Development 24 retains interrupted-import guidance across recreation and uses the selected English or Arabic language. The working development25 cleanup candidate is separate from this published TEST. The [dashboard](features_progress.html) tracks current work, scoped verified tickets and unfinished feature gates.
-
 # SaldoVault Android
+
+The available private test artifacts are the owner-signed [v25-fix01 ARM64 test](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.25-fix01) and the [v24 emulator test](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24). Development 26 work and acceptance are tracked in [the integration record](docs/DEV26_INTEGRATION.md).
 
 Native implementation of the approved Black Gold / Porcelain money manager.
 Feature scope and acceptance tickets: [progress dashboard](features_progress.html), with [maintenance notes](docs/FEATURE_PROGRESS.md).

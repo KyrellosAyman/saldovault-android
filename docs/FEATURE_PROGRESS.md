@@ -1,5 +1,7 @@
 # Feature tracking
 
+30 November 2026. [Development 26 integration](DEV26_INTEGRATION.md) records source reconciliation, tested core behavior, APK controls and the pending native and external gates. Historical acceptance continues to apply to its recorded builds.
+
 29 October 2026, UX-F18 acceptance28: all three design steps have scoped
 debug-emulator verification. Reader05 completes both fonts and all four
 language/theme modes; independent review binds 1,958 hardware requests,
