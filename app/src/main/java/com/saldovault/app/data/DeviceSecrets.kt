@@ -66,9 +66,24 @@ class DeviceSecrets internal constructor(private val context:Context,private val
             return@synchronized readKey(sealed)
         }
         require(!databaseExists()) { "Database key is missing. Restore an encrypted backup; never replace the key over an existing database." }
-        val raw=ByteArray(32).also(SecureRandom()::nextBytes);val out=file.startWrite()
-        try { out.write(seal(raw));file.finishWrite(out) } catch(e:Exception) { raw.fill(0);file.failWrite(out);throw e }
-        raw
+        val raw=ByteArray(32).also(SecureRandom()::nextBytes)
+        try {
+            // Older AtomicFile implementations open the base path in startWrite().
+            // Establish the wrapping key while the empty installation still has no base file.
+            val sealed=seal(raw)
+            val out=file.startWrite()
+            try {
+                out.write(sealed)
+                file.finishWrite(out)
+            } catch(failure:Exception) {
+                file.failWrite(out)
+                throw failure
+            }
+            raw
+        } catch(failure:Exception) {
+            raw.fill(0)
+            throw failure
+        }
     }
     fun rememberRecoverySecret(password:CharArray)=synchronized(keyLock) {
         val file=AtomicFile(File(context.noBackupFilesDir,"backup-secret.v1"));val out=file.startWrite()

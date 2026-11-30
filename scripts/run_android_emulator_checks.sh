@@ -69,7 +69,7 @@ run_fresh_install_recovery() (
   run_suite "$prefix#verifyRecoveryAfterProcessRestart" clean-recovery-cold.log 1 180 -e sourceKeyHash "$source_key"
 )
 failed=0
-run_suite DatabaseKeyRecoveryTest key-recovery-test.log 7 || failed=1
+run_suite DatabaseKeyRecoveryTest key-recovery-test.log 8 || failed=1
 run_suite ManualAssetsPersistenceTest holdings-test.log 18 || failed=1
 run_suite ConfirmTransferTest transfer-test.log 9 || failed=1
 run_suite ReportPdfTest pdf-test.log 2 || failed=1
