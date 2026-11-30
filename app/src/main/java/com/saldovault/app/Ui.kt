@@ -176,7 +176,7 @@ internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
                         "home"->HomeDashboard(state,onVoice={route="voice"},onAdd={editor="entry"},onReview={route="review"},onRecords={route="transactions"},onAccounts={route="accounts"},onAccount=openAccount,onEntry={selectedId=it;editor="detail"})
                         "transactions"->TransactionPage(state,{editor="entry"},{editor="capture"},{route="voice"},{route="review"}){selectedId=it;editor="detail"}
                         "stats"->ReportsPage(state,activity){selectedId=it;editor="detail"}
-                        "accounts"->{AccountsPage(state,{editor="account"},{route="rates"},{editor="transfer"},openAccount);FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){TextButton(onClick={editor="reconcile"}){Text(tr("Reconcile a statement","مطابقة كشف حساب"))};TextButton(onClick={editor="split"}){Text(tr("Split purchase","تقسيم مصروف"))}}}
+                        "accounts"->{AccountsPage(state,{editor="account"},{route="rates"},{editor="transfer"},openAccount);val paymentAccountAvailable=accountOptions(state).isNotEmpty();FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){TextButton(enabled=paymentAccountAvailable,onClick={editor="reconcile"}){Text(tr("Reconcile a statement","مطابقة كشف حساب"))};TextButton(enabled=paymentAccountAvailable,onClick={editor="split"}){Text(tr("Split purchase","تقسيم مصروف"))}}}
                         "wealth"->ManualHoldings(state,model)
                         "reimbursements"->ReimbursementPage(state,model){selectedId=it;editor="detail"}
                         "rates"->RatesPage(state,model)
@@ -340,6 +340,7 @@ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { Ledger.isFun
 
 @Composable internal fun AccountsPage(s:VaultState,onAdd:()->Unit,onRates:()->Unit,onTransfer:()->Unit,onAccount:(String)->Unit = {}) {
     val main=Currency.valueOf(s.setting("currency","EGP"));val valuation=s.currentValuation(main)
+    val canTransfer=accountOptions(s).size>=2
     SurfaceCard {
         Caption(if(valuation.complete)tr("Net worth","صافي الثروة")else tr("Partial total","إجمالي جزئي"))
         Text(displayMoney(valuation.total.minor,main),style=MaterialTheme.typography.headlineMedium,modifier=Modifier.fillMaxWidth().testTag("accounts-total"))
@@ -353,7 +354,7 @@ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { Ledger.isFun
     s.userAccounts().forEach { a ->SurfaceCard(Modifier.heightIn(min=48.dp).clickable(role=Role.Button){onAccount(a.id)}) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                Text(a.name,style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold)
+                Text(if(Reimbursements.ownsAccount(a.id))tr("Reimbursements","المبالغ المستحقة")else a.name,style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold)
                 Text(displayMoney(s.balance(a.id),Currency.valueOf(a.currency)),style=MaterialTheme.typography.titleLarge)
                 if(a.currency!=main.name)s.latestFx()?.let { Caption("≈ "+displayMoney(it.convert(Money(s.balance(a.id),Currency.valueOf(a.currency)),main).minor,main)) }
                 if(a.type=="LIABILITY")Caption(tr("Liability · reduces total","التزام · يُخصم من الإجمالي"))
@@ -363,8 +364,8 @@ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { Ledger.isFun
     } }
     FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         Button(onClick=onAdd){Text(tr("Add account","إضافة حساب"))}
-        OutlinedButton(onClick=onTransfer,enabled=s.userAccounts().size>=2,colors=readableOutlinedButtonColors()){Text(tr("Transfer between accounts","تحويل بين الحسابات"))}
-        if(s.userAccounts().size<2)Caption(tr("Transfers need at least two accounts.","يتطلب التحويل حسابين على الأقل."))
+        OutlinedButton(onClick=onTransfer,enabled=canTransfer,colors=readableOutlinedButtonColors()){Text(tr("Transfer between accounts","تحويل بين الحسابات"))}
+        if(!canTransfer)Caption(tr("Transfers need at least two accounts.","يتطلب التحويل حسابين على الأقل."))
     }
 }
 

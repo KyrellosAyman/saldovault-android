@@ -48,6 +48,8 @@ class ReimbursementPageTest {
             val arabic = "المتبقي للتحصيل · ${money(28_000, Currency.EGP)}"
             ui.waitUntil(30_000) { ui.onAllNodesWithText(arabic).fetchSemanticsNodes().isNotEmpty() }
             ui.onNodeWithText(arabic).performScrollTo().assertIsDisplayed()
+            ui.onNodeWithTag("nav-accounts").performClick()
+            ui.onNodeWithText("تحويل بين الحسابات").performScrollTo().assertIsNotEnabled()
         }
     }
 }
