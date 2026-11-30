@@ -33,9 +33,10 @@ interface VaultDao {
     @Query("SELECT EXISTS(SELECT 1 FROM documents WHERE kind='voicechunk' AND id LIKE :prefix)") fun observeAudioExists(prefix:String):Flow<Boolean>
     @Query("SELECT * FROM accounts") suspend fun accounts():List<AccountRow>
     @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC, rowid DESC") suspend fun entries():List<EntryWithPostings>
-    @Transaction @Query("SELECT * FROM entries WHERE rowid>:last ORDER BY occurredAt DESC, rowid DESC")
+    @Transaction @Query("SELECT * FROM entries WHERE rowid>:last ORDER BY rowid DESC")
     suspend fun entriesAfter(last:Long):List<EntryWithPostings>
-    @Query("SELECT COUNT(*) AS entries, MAX(rowid) AS last FROM entries") suspend fun journalPosition():JournalPosition
+    @Query("SELECT (SELECT COUNT(*) FROM entries) AS entries, (SELECT MAX(rowid) FROM entries) AS last")
+    suspend fun journalPosition():JournalPosition
     @Query("SELECT rowid AS position,* FROM entries WHERE rowid>=:from ORDER BY rowid LIMIT 2048")
     suspend fun entryPage(from:Long):List<IndexedEntry>
     @Query("SELECT rowid AS position,* FROM postings WHERE rowid>=:from ORDER BY rowid LIMIT 2048")
