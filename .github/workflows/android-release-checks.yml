@@ -1,8 +1,8 @@
-name: SaldoVault mocked phone and Drive checks
+name: SaldoVault holdings editor checks
 
 on:
   push:
-    branches: ['qa/dev29-mock']
+    branches: ['qa/dev29-holdings']
     paths:
       - '*gradle*'
       - 'app/**'
@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: saldovault-dev29-mock-checks
+  group: saldovault-dev29-holdings-checks
   cancel-in-progress: true
 
 jobs:
@@ -56,15 +56,27 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run offline native checks and fake Google Drive
+      - name: Verify dated USD holding, estimate and Arabic sale
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           arch: x86_64
           target: google_apis
           profile: pixel_6
-          avd-name: saldo-mock-qa
+          avd-name: saldo-holdings-qa
           disk-size: 2048M
           emulator-boot-timeout: 240
           disable-animations: true
-          script: bash scripts/run_android_mock_checks.sh
+          script: |
+            bash -eu -o pipefail -c '
+              package=com.saldovault.app
+              test "$(adb shell getprop ro.kernel.qemu | tr -d "\r")" = 1
+              adb install --no-incremental qa/debug/*x86_64*.apk
+              adb install --no-incremental -t qa/instrumentation/*.apk
+              adb shell cmd connectivity airplane-mode enable
+              adb shell svc wifi disable
+              adb shell svc data disable
+              adb shell am instrument -w -r -e class "$package.ManualHoldingsPageTest" "$package.test/$package.VaultTestRunner" | tee holdings-ui.log
+              grep -Fqx "OK (1 test)" holdings-ui.log
+            '
+
