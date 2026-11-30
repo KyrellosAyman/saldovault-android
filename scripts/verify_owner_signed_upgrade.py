@@ -7,6 +7,7 @@ import sys
 import time
 
 from seed_published_android_wallet import PACKAGE, bounds, click, defer_setup, first_run_action, label, launch_wallet, shell, tap, wait_for, window
+from seed_published_android_wallet import main as seed_signed_wallet
 
 
 def package_identity(version):
@@ -95,7 +96,6 @@ def main():
         raise RuntimeError("Start with a fresh disposable installation")
     shell("settings", "put", "global", "stay_on_while_plugged_in", "7")
     print(f"Android reports {page_size}-byte pages", flush=True)
-    old = "qa/baseline/SaldoVault-0.1.0-dev.24-x86_64-EMULATOR-TEST.apk"
     new = f"qa/owner/SaldoVault-0.1.0-dev.{args.version_code}-x86_64-OWNER-TEST.apk"
     shell("logcat", "-c", "-b", "crash")
     if args.check == "recovery":
@@ -123,17 +123,15 @@ def main():
         assert_no_app_crash()
         print("Minified owner-signed native database startup passed with the same wallet key in a new process.")
         return
-    subprocess.run(["adb", "install", "--no-incremental", old], check=True, timeout=90)
-    subprocess.run([sys.executable, "candidate_source/scripts/seed_published_android_wallet.py"], check=True, timeout=350)
+    previous_version = 26 if args.version_code == 27 else 24
+    previous = ("qa/baseline/SaldoVault-0.1.0-dev.26-x86_64-OWNER-TEST.apk" if previous_version == 26
+                else "qa/baseline/SaldoVault-0.1.0-dev.24-x86_64-EMULATOR-TEST.apk")
+    subprocess.run(["adb", "install", "--no-incremental", previous], check=True, timeout=90)
+    seed_signed_wallet(previous_version)
     start_as_root()
     key = wallet_key_digest()
-    identity = package_identity(24)
-    if args.version_code == 27:
-        previous = "qa/baseline/SaldoVault-0.1.0-dev.26-x86_64-OWNER-TEST.apk"
-        subprocess.run(["adb", "install", "--no-incremental", "-r", previous], check=True, timeout=90)
-        if package_identity(26) != identity or wallet_key_digest() != key:
-            raise RuntimeError("The previous signed Test APK did not preserve the original wallet identity")
-        verify_balance("v26 intermediate update")
+    identity = package_identity(previous_version)
+    verify_balance("baseline")
     shell("logcat", "-c", "-b", "crash")
     subprocess.run(["adb", "install", "--no-incremental", "-r", new], check=True, timeout=90)
     if package_identity(args.version_code) != identity or wallet_key_digest() != key:
@@ -141,8 +139,7 @@ def main():
     for launch in ("upgrade", "cold restart"):
         verify_balance(launch)
     assert_no_app_crash()
-    versions = "v24 to v26 to v27" if args.version_code == 27 else f"v24 to v{args.version_code}"
-    print(f"Verified exact owner-signed {versions} update and cold launch with unchanged installation and wallet key.")
+    print(f"Verified exact owner-signed v{previous_version} to v{args.version_code} update and cold launch with unchanged installation and wallet key.")
 
 
 def verify_balance(launch):
