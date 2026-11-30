@@ -51,10 +51,12 @@ import java.util.UUID
     val closeEditor={editorScope.cancel();close()}
     val originalAccount=original?.postings?.firstOrNull { p->s.userAccounts().any { it.id==p.accountId } }
     val originalCategory=original?.let { entry->s.categoryRows().firstOrNull { c->entry.postings.any { it.accountId=="${c.id}:${it.currency}" } }?.id }
-    var account by rememberSaveable { mutableStateOf(originalAccount?.accountId?:s.userAccounts().firstOrNull()?.id?:"") }
+    var account by rememberSaveable { mutableStateOf(originalAccount?.accountId?:accountOptions(s).firstOrNull()?.first?:"") }
     var category by rememberSaveable { mutableStateOf(originalCategory?:"food") }
     var kind by rememberSaveable { mutableStateOf(original?.kind?.name?:"EXPENSE") }
     var amount by rememberSaveable { mutableStateOf(originalAccount?.signedMinor?.let { BigDecimal.valueOf(kotlin.math.abs(it),2).toPlainString() }?:"") }
+    var showCalculator by rememberSaveable { mutableStateOf(false) }
+    val entryCurrency=s.accounts.firstOrNull { it.id==account }?.currency?.let(Currency::valueOf)
     var note by rememberSaveable { mutableStateOf(original?.note?:"") }
     var tags by rememberSaveable { mutableStateOf(original?.let { s.tags(it.id).joinToString(", ") }?:"") }
     var reason by rememberSaveable { mutableStateOf("") }
@@ -74,6 +76,7 @@ import java.util.UUID
         else model.repo.correctPayment(original.id,account,category,value.minor,EntryKind.valueOf(kind),text,at,reason,entryKey,parsedTags)
     }},error=saveError,scrollTitle=androidx.compose.ui.platform.LocalConfiguration.current.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
         Field(tr("Amount","المبلغ")+" · "+(s.accounts.firstOrNull { it.id==account }?.currency?:""),amount,{amount=it;saveError=null},numeric=true)
+        TextButton(onClick={showCalculator=true},enabled=entryCurrency!=null){Text(tr("Calculator","الآلة الحاسبة"))}
         Choice(tr("Account","الحساب"),account,accountOptions(s)){account=it;saveError=null}
         Choice(tr("Type","النوع"),kind,listOf("EXPENSE" to tr("Expense","مصروف"),"INCOME" to tr("Income","دخل"),"REFUND" to tr("Refund","استرداد"))){kind=it;saveError=null}
         if(kind!="INCOME")Choice(tr("Category","الفئة"),category,categoryOptions(s,original!=null||kind=="REFUND")){category=it;saveError=null}
@@ -85,9 +88,10 @@ import java.util.UUID
             Field(tr("Tags · optional · comma separated","وسوم · اختياري · مفصولة بفاصلة"),tags,{tags=it;saveError=null})
         }
     }
+    if(showCalculator&&entryCurrency!=null)EntryCalculator(amount,entryCurrency,{amount=it;showCalculator=false;saveError=null}){showCalculator=false}
 }
 @Composable fun TransferEditor(s:VaultState,model:VaultModel,close:()->Unit) {
-    var source by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var destination by rememberSaveable { mutableStateOf(s.userAccounts().getOrNull(1)?.id?:"") };var debit by rememberSaveable { mutableStateOf("") };var credit by rememberSaveable { mutableStateOf("") };var fees by rememberSaveable { mutableStateOf("0") }
+    var source by rememberSaveable { mutableStateOf(accountOptions(s).firstOrNull()?.first?:"") };var destination by rememberSaveable { mutableStateOf(accountOptions(s).getOrNull(1)?.first?:"") };var debit by rememberSaveable { mutableStateOf("") };var credit by rememberSaveable { mutableStateOf("") };var fees by rememberSaveable { mutableStateOf("0") }
     val transferKey=rememberSaveable { UUID.randomUUID().toString() }
     val a=s.accounts.firstOrNull { it.id==source };val b=s.accounts.firstOrNull { it.id==destination }
     Editor(tr("Transfer / card repayment","تحويل / سداد بطاقة"),close,{model.execute(onSuccess=close) { require(a!=null&&b!=null);val from=a.domain();val to=b.domain();val total=Money.parse(debit,from.currency);val fee=Money.parse(fees,from.currency);val amounts=TransferAmounts.fromTotal(total,fee,to.currency,if(from.currency==to.currency)null else Money.parse(credit,to.currency));val out=amounts.principal;val into=amounts.received;val feeAccount=s.accounts.first { it.id=="interest:${a.currency}" }.domain();val at=Instant.now();val quote=s.fxAt(at);model.repo.post(Ledger.transfer(UUID.randomUUID().toString(),transferKey,from,to,out,into,at,"Transfer · ${a.name} → ${b.name}",fee,feeAccount,quote?.id)) }}) {
