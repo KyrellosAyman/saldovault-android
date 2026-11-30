@@ -524,6 +524,8 @@ class AccessibilityDesignTest {
                         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_TAB)
                         ui.waitForIdle()
                     }
+                    // Focus is reported before its automatic scroll has finished. Do not scroll it for the user.
+                    ui.waitUntil(5000) { ui.onNode(focused).isDisplayed() }
                     ui.onNode(focused).assertIsDisplayed()
                     val nodes=(start..start+6).map { ui.onNodeWithTag("records-day-$it").fetchSemanticsNode() }
                     val visible=nodes.filter { it.boundsInRoot.width+1>=it.size.width&&it.boundsInRoot.height+1>=it.size.height }
