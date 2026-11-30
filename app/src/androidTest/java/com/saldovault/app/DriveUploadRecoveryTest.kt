@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.saldovault.app.data.*
 import com.saldovault.app.integration.*
+import com.saldovault.core.BackupRecoveryKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.CoroutineScope
@@ -386,8 +387,8 @@ class DriveUploadRecoveryTest {
             }finally { store.load(account)?.let(store::clear);repo.dao.deleteDocument(id);repo.setting("backupAudio",prior.setting("backupAudio","false"));repo.setting("backupEnabled",prior.setting("backupEnabled","false"));repo.setting("backupGeneration",prior.setting("backupGeneration",""));repo.setting("backupLastSuccess",prior.setting("backupLastSuccess",""));check(root.deleteRecursively()) }
         }
     }
-    private suspend fun interrupt(server:Server) {
-        try { DriveFiles(context,repo,server,server.json).upload("synthetic-token","Synthetic recovery 2026".toCharArray());fail("Expected interruption") }catch(expected:CancellationException){}
+    private suspend fun interrupt(server:Server,secret:String="Synthetic recovery 2026") {
+        try { DriveFiles(context,repo,server,server.json).upload("synthetic-token",secret.toCharArray());fail("Expected interruption") }catch(expected:CancellationException){}
         assertEquals(1024*1024L,server.bytes.length());assertFalse(server.verified)
     }
     private suspend fun entriesHash():String {
@@ -403,10 +404,14 @@ class DriveUploadRecoveryTest {
         repo.seed();val root=phaseRoot();check(!root.exists()&&root.mkdir()) { "Preserve and inspect the previous restart fixture" }
         val prior=repo.metadata(listOf("setting"));val id="qa09-source-"+UUID.randomUUID();val server=Server(root)
         val state=JSONObject().put("source",id).put("audio",prior.setting("backupAudio","false")).put("lastSuccess",prior.setting("backupLastSuccess","")).put("pid",android.os.Process.myPid()).put("entries",entriesHash())
-        File(root,"fixture.json").writeText(state.toString(),Charsets.UTF_8)
-        source(id);repo.setting("backupAudio","false");interrupt(server)
+        val syntheticKey=BackupRecoveryKey.generate()
+        File(root,"fixture.json").writeText(state.put("testOnlyKey",syntheticKey).toString(),Charsets.UTF_8)
+        source(id);repo.setting("backupAudio","false");interrupt(server,syntheticKey)
         val store=DriveUploadCheckpoint(context);val row=requireNotNull(store.load(DriveUploadCheckpoint.account(server.permissionId)))
         assertEquals(1,server.starts);assertEquals(row.sha256,DriveUploadCheckpoint.hash(store.payload(row)))
+        val prefix=ByteArray(8)
+        java.io.DataInputStream(store.payload(row).inputStream()).use { it.readFully(prefix) }
+        assertEquals("SVBK0003",String(prefix,Charsets.US_ASCII))
         state.put("sha256",row.sha256).put("snapshotAt",row.snapshotAt);File(root,"fixture.json").writeText(state.toString(),Charsets.UTF_8)
     }
     @Test fun resumeInterruptedUploadInANewProcess()=runBlocking {
@@ -414,7 +419,13 @@ class DriveUploadRecoveryTest {
         assertNotEquals("The restart acceptance must use a different native process",oldPid,pid)
         val server=Server(root).apply { interrupt=false }
         assertEquals(1,server.starts);assertEquals(1024*1024L,server.bytes.length())
-        assertEquals("qa09_uploaded",DriveFiles(context,repo,server,server.json).upload("synthetic-token","Synthetic recovery 2026".toCharArray(),resumePending=true))
+        val drive=DriveFiles(context,repo,server,server.json)
+        try {
+            drive.upload("synthetic-token","Synthetic wrong passphrase".toCharArray(),resumePending=true)
+            fail("The old passphrase unlocked a generated-key backup")
+        } catch(expected:BackupUnlockFailure) { }
+        assertEquals(1024*1024L,server.bytes.length())
+        assertEquals("qa09_uploaded",drive.upload("synthetic-token",state.getString("testOnlyKey").toCharArray(),resumePending=true))
         assertEquals(1,server.starts);assertTrue(server.verified);assertEquals(state.getString("sha256"),DriveUploadCheckpoint.hash(server.bytes));assertEquals(state.getString("entries"),entriesHash())
         assertEquals(state.getString("snapshotAt"),repo.metadata(listOf("setting")).setting("backupLastSuccess",""))
         assertNull(DriveUploadCheckpoint(context).load(DriveUploadCheckpoint.account(server.permissionId)))

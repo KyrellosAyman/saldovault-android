@@ -49,4 +49,19 @@ adb shell run-as "$pkg" mkdir -p files
 adb shell -T "run-as $pkg sh -c 'cat > files/jfk-vendored.wav'" < "$wav"
 run_suite speech-inference 1 "$pkg.BundledSpeechPhase#apkAssetTranscribesOfflineWithoutInstalledRecognitionFile" -e publicAudioFixture vendored || failed=1
 run_suite speech-permission 1 "$pkg.SpeechServicePermissionTest" || failed=1
+adb shell pm clear "$pkg"
+adb shell settings put system font_scale 1.4
+accessibility="$pkg.AccessibilityDesignTest"
+accessibility_methods=()
+for method in pageAndSectionTitlesExposeHeadingSemantics primaryPagesHaveNamedActionsAndToggleStates navigationAndPeriodWordsStayWhole calendarDatesHaveSeparate48dpTouchAreas; do
+  accessibility_methods+=("$accessibility#$method")
+done
+filter=$(IFS=,; echo "${accessibility_methods[*]}")
+run_suite accessibility-large-text 4 "$filter" || failed=1
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1
+adb shell dumpsys window displays | grep -m1 -E 'rotation=ROTATION_90|mRotation=1' || true
+run_suite accessibility-landscape 1 "$accessibility#navigationAndPeriodWordsStayWhole" || failed=1
+adb shell settings put system user_rotation 0
+adb shell settings put system font_scale 1.0
 exit "$failed"
