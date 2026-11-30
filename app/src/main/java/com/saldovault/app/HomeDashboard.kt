@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -24,6 +25,8 @@ import java.time.Instant
 import java.time.YearMonth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+private data class MonthlyCashFlow(val income:Pair<Long,Boolean>,val expense:Pair<Long,Boolean>)
 
 /** Presentation only. Uses the existing valuation/report/ledger paths and never writes records. */
 @Composable
@@ -108,13 +111,19 @@ internal fun HomeDashboard(
         if (!hideAmounts) {
             val zone = state.homeZone()
             val month = YearMonth.now(zone)
-            val flow by produceState<Pair<Pair<Long,Boolean>,Pair<Long,Boolean>>?>(null,state,month,main) {
-                value=withContext(Dispatchers.Default) {
-                    val entries=state.entries.filter { YearMonth.from(it.occurredAt.atZone(zone))==month }
-                    report(state,entries,"INCOME",main) to report(state,entries,"EXPENSE",main)
+            val request=remember(state,month,main) { Any() }
+            val flow by produceState<Pair<Any,Result<MonthlyCashFlow>>?>(null,request) {
+                value=request to withContext(Dispatchers.Default) {
+                    runCatching {
+                        val entries=state.entries.filter { YearMonth.from(it.occurredAt.atZone(zone))==month }
+                        MonthlyCashFlow(report(state,entries,"INCOME",main),report(state,entries,"EXPENSE",main))
+                    }
                 }
             }
-            flow?.let { (income,expense)->HomeCashFlowChart(income,expense,main) }
+            val calculated=flow?.takeIf { it.first===request }?.second
+            val totals=calculated?.getOrNull()
+            if(totals!=null)HomeCashFlowChart(totals.income,totals.expense,main)
+            else if(calculated?.isFailure==true)Notice(tr("This month's cash flow could not be calculated.","تعذّر حساب التدفق النقدي لهذا الشهر."))
         }
 
         if (pending > 0) SurfaceCard {
