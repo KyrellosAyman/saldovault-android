@@ -3,6 +3,7 @@ package com.saldovault.core
 import org.junit.Assert.*
 import org.junit.Test
 import java.math.BigDecimal
+import java.math.BigInteger
 import java.time.*
 
 class FinanceTest {
@@ -12,6 +13,14 @@ class FinanceTest {
     @Test(expected=IllegalArgumentException::class) fun tooManyDecimalsRejected() { Money.parse("0.001",Currency.EGP) }
     @Test(expected=IllegalArgumentException::class) fun neverSumCurrencies() { Money(1,Currency.EUR)+Money(1,Currency.EGP) }
     @Test(expected=ArithmeticException::class) fun moneyOverflowRejected() { Money(Long.MAX_VALUE,Currency.EGP)+Money(1,Currency.EGP) }
+    @Test fun exactSignedConversionAcceptsBothLimitsAndRejectsLoss() {
+        val minimum=BigInteger.valueOf(Long.MIN_VALUE)
+        val maximum=BigInteger.valueOf(Long.MAX_VALUE)
+        assertEquals(Long.MIN_VALUE,minimum.checkedLongValue())
+        assertEquals(Long.MAX_VALUE,maximum.checkedLongValue())
+        assertThrows(ArithmeticException::class.java) { (minimum-BigInteger.ONE).checkedLongValue() }
+        assertThrows(ArithmeticException::class.java) { (maximum+BigInteger.ONE).checkedLongValue() }
+    }
     @Test fun euroStaysEuroAndRevalues() { val eur=Money(100000,Currency.EUR);assertEquals(5000000L,fx("50").convert(eur,Currency.EGP).minor);assertEquals(5500000L,fx("55").convert(eur,Currency.EGP).minor);assertEquals(100000L,eur.minor) }
     @Test fun oldSnapshotStillReportsOriginalSalary() { val recorded=fx("50");fx("55");assertEquals(5000000L,recorded.convert(Money(100000,Currency.EUR),Currency.EGP).minor) }
     @Test fun liabilitiesReduceNetWorth() { assertEquals(140000L,Valuator.total(listOf(Money(100000,Currency.EGP),Money(1000,Currency.EUR),Money(-10000,Currency.EGP)),Currency.EGP,fx("50")).total.minor) }

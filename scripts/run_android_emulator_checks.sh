@@ -69,7 +69,7 @@ run_fresh_install_recovery() (
   run_suite "$prefix#verifyRecoveryAfterProcessRestart" clean-recovery-cold.log 1 180 -e sourceKeyHash "$source_key"
 )
 failed=0
-run_suite DatabaseKeyRecoveryTest key-recovery-test.log 7 || failed=1
+run_suite DatabaseKeyRecoveryTest key-recovery-test.log 8 || failed=1
 run_suite ManualAssetsPersistenceTest holdings-test.log 18 || failed=1
 run_suite ConfirmTransferTest transfer-test.log 9 || failed=1
 run_suite ReportPdfTest pdf-test.log 2 || failed=1
@@ -78,7 +78,7 @@ run_suite ReimbursementPersistenceTest reimbursement-test.log 2 || failed=1
 run_suite HomeDashboardVisualPhase dashboard-test.log 1 || failed=1
 adb shell pm clear com.saldovault.app
 run_suite ReimbursementPageTest reimbursement-ui-test.log 1 || failed=1
-run_suite PortableFeaturesTest portable-backup-test.log 37 540 || failed=1
+run_suite PortableFeaturesTest portable-backup-test.log 38 540 || failed=1
 run_suite RestoreJsonStrictTypesTest restore-types-test.log 11 || failed=1
 run_restore_boundary before || failed=1
 run_restore_boundary after || failed=1

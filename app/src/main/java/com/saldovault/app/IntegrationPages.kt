@@ -100,7 +100,7 @@ import kotlinx.coroutines.withContext
     LaunchedEffect(secretError) { if(secretError!=null){withFrameNanos { };secretTarget.bringIntoView()} }
     var copies by remember { mutableStateOf<List<ReviewedDriveCopy>>(emptyList()) }
     var selected by remember { mutableStateOf<Pair<ReviewedDriveCopy,String>?>(null) }
-    var localConfirmation by remember { mutableStateOf(false) }
+    var localConfirmation by remember { mutableStateOf<String?>(null) }
     var returnLocalExport by remember { mutableStateOf(false) }
     var returnLocalRestore by remember { mutableStateOf(false) }
     var preparedArchive by rememberSaveable { mutableStateOf<Pair<Long,Long>?>(null) }
@@ -186,9 +186,28 @@ import kotlinx.coroutines.withContext
         preparedArchive=file.lastModified() to file.length()
         activity.exportArchive(file,s.homeZone()){returnLocalExport=true}
     }}}
-    LocalBackupAction(tr("Restore local copy · replaces records","استعادة نسخة محلية · تستبدل البيانات"),"backup-local-restore",!LocalBusy.current,returnLocalRestore,{returnLocalRestore=false}) {if(valid()){focusManager.clearFocus();localConfirmation=true}}
-    val cancelLocalRestore={localConfirmation=false;returnLocalRestore=true}
-    if(localConfirmation)VaultDialog(onDismissRequest=cancelLocalRestore,title={DialogHeading(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a backup first. Choosing a file starts restore; it must decrypt and validate before replacing your records.","احفظ نسخة أولاً. اختيار الملف يبدأ الاستعادة؛ يجب فك تشفيره والتحقق منه قبل استبدال بياناتك."))},confirmButton={Button(colors=readableButtonColors(),onClick={localConfirmation=false;if(valid())activity.importArchive(onReturn={returnLocalRestore=true}) { file->model.execute { try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Choose backup","اختيار النسخة"))}},dismissButton={TextButton(colors=readableTextButtonColors(),onClick=cancelLocalRestore){Text(tr("Cancel","إلغاء"))}})
+    LocalBackupAction(tr("Restore local copy · replaces records","استعادة نسخة محلية · تستبدل البيانات"),"backup-local-restore",!LocalBusy.current,returnLocalRestore,{returnLocalRestore=false}) {
+        if(valid()) {
+            focusManager.clearFocus()
+            model.execute {
+                val fingerprint=model.repo.fingerprint()
+                withContext(Dispatchers.Main) { localConfirmation=fingerprint }
+            }
+        }
+    }
+    val cancelLocalRestore={localConfirmation=null;returnLocalRestore=true}
+    localConfirmation?.let { fingerprint->
+        VaultDialog(onDismissRequest=cancelLocalRestore,title={DialogHeading(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a backup first. Choosing a file starts restore; it must decrypt and validate before replacing your records.","احفظ نسخة أولاً. اختيار الملف يبدأ الاستعادة؛ يجب فك تشفيره والتحقق منه قبل استبدال بياناتك."))},confirmButton={Button(colors=readableButtonColors(),onClick={
+            localConfirmation=null
+            if(valid()) {
+                val recoverySecret=password
+                activity.importArchive(onReturn={returnLocalRestore=true}) { file->model.execute {
+                    try { PortableBackup(activity,model.repo).restore(file,recoverySecret.toCharArray(),expectedFingerprint=fingerprint) }
+                    finally { file.delete() }
+                } }
+            }
+        }){Text(tr("Choose backup","اختيار النسخة"))}},dismissButton={TextButton(colors=readableTextButtonColors(),onClick=cancelLocalRestore){Text(tr("Cancel","إلغاء"))}})
+    }
     if(selected!=null)AlertDialog(onDismissRequest={selected=null},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"),modifier=Modifier.semantics { heading() })},text={Text(tr("Save a local backup before restoring.","احفظ نسخة محلية قبل الاستعادة."))},confirmButton={Button(onClick={val (copy,fingerprint)=requireNotNull(selected);selected=null;if(valid())connectedDrive(expected=copy.privacy) { token,_->model.execute {
         DriveFiles(activity,model.repo).restore(token,copy,password.toCharArray(),expectedFingerprint=fingerprint)
         withContext(Dispatchers.Main){copies=emptyList();model.reviewBackup(null)}

@@ -62,6 +62,23 @@ class DatabaseKeyRecoveryTest {
     @Test fun corruptBackupRefusalPreservesBothKeyFiles()=runBlocking { rejectedBackup(false) }
     @Test fun authenticatedWrongLengthBackupCannotReplaceKey()=runBlocking { rejectedBackup(true) }
 
+    @Test fun freshInstallationCreatesAndReopensAnAuthenticatedDatabaseKey():Unit=runBlocking {
+        isolated { secrets,base,database->
+            assertFalse(base.exists())
+            assertFalse(database.exists())
+            val newKey=secrets.databaseKey()
+            try {
+                assertEquals(32,newKey.size)
+                val committed=base.readBytes()
+                assertEquals(60,committed.size)
+                val reopened=secrets.databaseKey()
+                try { assertArrayEquals(newKey,reopened) }finally { reopened.fill(0) }
+                assertArrayEquals(committed,base.readBytes())
+                assertFalse(File(base.path+".bak").exists())
+            }finally { newKey.fill(0) }
+        }
+    }
+
     @Test fun authenticatedWrongLengthBaseRefusesWithoutMutation()=runBlocking {
         isolated { secrets,base,_->
             val wrongLength=ByteArray(31){7}
