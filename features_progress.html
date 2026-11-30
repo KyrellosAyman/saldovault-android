@@ -6433,9 +6433,11 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "BKP-03.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Create an independently keyed fresh install and supply only encrypted archive plus recovery secret",
-              "evidence": []
+              "evidence": [
+                "docs/DEV26_INTEGRATION.md"
+              ]
             },
             {
               "id": "BKP-03.2",
@@ -6455,7 +6457,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "id": "BKP-04",
           "title": "Verify concurrent writers and interrupted restore",
           "status": "review",
-          "note": "Added transaction-bound cancellation and storage-failure regression cases, real process termination on each side of commit, and an independently keyed app reinstall. Current emulator results are tracked in the release workflow.",
+          "note": "The expanded Android run at 5fbc8afe verifies concurrent-write refusal, cancellation and storage failure after SQL replacement starts, and real process stops on both sides of commit. The release record also tracks the follow-up for writes while the local restore picker is open.",
           "accept": [
             "Writes during validation cannot be lost; staging/commit interruption leaves either the prior valid wallet or the fully restored one.",
             "No destructive migration, stale ingestion checkpoint or duplicate scheduled payment after restore."
@@ -6463,15 +6465,19 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "BKP-04.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Write a new entry during restore validation; ensure commit cannot silently discard it",
-              "evidence": []
+              "evidence": [
+                "docs/DEV26_INTEGRATION.md"
+              ]
             },
             {
               "id": "BKP-04.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Interrupt before staging commit and during atomic replacement on an isolated target",
-              "evidence": []
+              "evidence": [
+                "docs/DEV26_INTEGRATION.md"
+              ]
             },
             {
               "id": "BKP-04.3",
@@ -8330,7 +8336,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "REL-NEXT",
           "title": "Qualify and deliver the next owner-signed TEST update",
-          "status": "queued",
+          "status": "review",
           "accept": [
             "Use an unused monotonic build identity and the pinned owner certificate; verify package, schema, hashes, native/ZIP alignment and each consumer APK below 150000000 bytes.",
             "Back up the synthetic owner-signed test wallet, update with install -r, verify preserved data and independent encrypted recovery on the exact candidate; never clear or uninstall to hide failure.",
@@ -8339,9 +8345,11 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "REL-NEXT.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Freeze the selected coherent source commit and run required build/static/package checks; record exact per-ABI identities.",
-              "evidence": []
+              "evidence": [
+                "docs/DEV26_INTEGRATION.md"
+              ]
             },
             {
               "id": "REL-NEXT.2",
@@ -8359,7 +8367,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "evidence": [
             "docs/DEV26_INTEGRATION.md"
           ],
-          "note": "Development25 is currently unpublished. Historical REL-24 is not reused. This is a test-delivery gate, not permission to bypass REL-FINAL. Development 26 has a strict consumer package gate and pinned CI test path. Source exists on the integration branch. No new signed release is approved."
+          "note": "Development 26 source faa258b7 produces two owner-signed, size- and alignment-checked APKs. The exact x86_64 APK passes the Android 15 same-signer upgrade and cold-wallet readback. Remaining runtime and recovery checks are tracked separately from package verification."
         },
         {
           "id": "UX-F27",
