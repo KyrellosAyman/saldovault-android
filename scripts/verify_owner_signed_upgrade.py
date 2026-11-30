@@ -100,7 +100,8 @@ def main():
     shell("logcat", "-c", "-b", "crash")
     if args.check == "recovery":
         subprocess.run(["adb", "install", "--no-incremental", new], check=True, timeout=90)
-        verify_local_recovery()
+        package_identity(args.version_code)
+        verify_local_recovery(args.version_code)
         return
     if args.check in ("startup", "native-startup"):
         subprocess.run(["adb", "install", "--no-incremental", new], check=True, timeout=90)
@@ -127,6 +128,12 @@ def main():
     start_as_root()
     key = wallet_key_digest()
     identity = package_identity(24)
+    if args.version_code == 27:
+        previous = "qa/baseline/SaldoVault-0.1.0-dev.26-x86_64-OWNER-TEST.apk"
+        subprocess.run(["adb", "install", "--no-incremental", "-r", previous], check=True, timeout=90)
+        if package_identity(26) != identity or wallet_key_digest() != key:
+            raise RuntimeError("The previous signed Test APK did not preserve the original wallet identity")
+        verify_balance("v26 intermediate update")
     shell("logcat", "-c", "-b", "crash")
     subprocess.run(["adb", "install", "--no-incremental", "-r", new], check=True, timeout=90)
     if package_identity(args.version_code) != identity or wallet_key_digest() != key:
@@ -134,7 +141,8 @@ def main():
     for launch in ("upgrade", "cold restart"):
         verify_balance(launch)
     assert_no_app_crash()
-    print(f"Verified exact owner-signed v24 to v{args.version_code} update and cold launch with unchanged installation and wallet key.")
+    versions = "v24 to v26 to v27" if args.version_code == 27 else f"v24 to v{args.version_code}"
+    print(f"Verified exact owner-signed {versions} update and cold launch with unchanged installation and wallet key.")
 
 
 def verify_balance(launch):
@@ -168,7 +176,7 @@ def picker_click(text):
     tap(wait_for(text, document_label))
 
 
-def verify_local_recovery():
+def verify_local_recovery(version_code):
     import hashlib
     from pathlib import Path
 
@@ -212,7 +220,7 @@ def verify_local_recovery():
     if len(original) != 1 or shell("stat", "-c", "%s", original[0]) != "64028":
         raise RuntimeError("The restored original audio was not retained as a sealed local file")
     assert_no_app_crash()
-    print("The exact signed v26 APK restored EUR 975 through Android's document picker and kept its independent key and sealed original audio.")
+    print(f"The exact signed v{version_code} APK restored EUR 975 through Android's document picker and kept its independent key and sealed original audio.")
 
 
 def backup_page(tree):
