@@ -6490,7 +6490,11 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "BKP-05",
           "title": "Review recovery-secret setup and KDF parameters",
-          "status": "queued",
+          "status": "review",
+          "note": "The portable-format KDF and host timings are recorded. The generated high-entropy recovery-key or versioned memory-hard passphrase path and physical-phone calibration remain open.",
+          "evidence": [
+            "docs/DEV26_INTEGRATION.md"
+          ],
           "accept": [
             "Calibrate and review the implemented PBKDF2 framing against the specification's memory-hard-KDF recommendation; document the justified choice or a versioned compatible change.",
             "Verify save/confirm guidance, lost-secret behavior, large archives and backward format support without resetting the signer or wallet key."
