@@ -139,7 +139,7 @@ private enum class HoldingAction { CREATE, ESTIMATE, DISPOSE, UNDO }
             val effective=if(operation==HoldingAction.UNDO)requireNotNull(current).effectiveAt else {
                 val chosen=LocalDate.parse(Digits.normalize(date))
                 val at=CaptureDates.at(chosen,now,zone)
-                require(at<=now) { "Choose today's date or an earlier date." }
+                require(at<=now) { "Choose today or an earlier date." }
                 val prior=current?.effectiveAt
                 if(prior!=null&&chosen==prior.atZone(zone).toLocalDate())maxOf(prior,at)else at
             }

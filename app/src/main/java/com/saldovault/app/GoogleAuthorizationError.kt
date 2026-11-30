@@ -19,7 +19,6 @@ private val operationFailureTranslations=listOf(
     "Enter a valid number." to "أدخل رقماً صالحاً.",
     "Cannot divide by zero." to "لا يمكن القسمة على صفر.",
     "The result must be greater than zero." to "يجب أن تكون النتيجة أكبر من صفر.",
-    "Choose today's date or an earlier date." to "اختر تاريخ اليوم أو تاريخاً سابقاً.",
     "Enter a template name." to "اكتب اسم النموذج.",
     "Percentages must total 100%." to "يجب أن يكون مجموع النسب ١٠٠٪.",
     "The total must equal the fixed template amount." to "يجب أن يطابق الإجمالي المبلغ الثابت في النموذج.",
