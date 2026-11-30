@@ -62,6 +62,14 @@ def first_run_action(tree):
     return skip if skip is not None else label(tree, "Create account")
 
 
+def recorded_expense(tree):
+    note = label(tree, "X")
+    amount = label(tree, "\u2066-123.45 EGP\u2069")
+    if note is not None and amount is not None and note.get("class") != "android.widget.EditText":
+        return note
+    return None
+
+
 def edit(index, value):
     def field(tree):
         fields = sorted((node for node in tree.iter("node") if node.get("package") == PACKAGE
@@ -92,15 +100,15 @@ def main():
     if "Not now" in (choice.get("text"), choice.get("content-desc")):
         tap(choice)
     click("Create account")
-    edit(0, "SaldoUpgradeWallet")
+    edit(0, "QA")
     edit(1, "1234.56")
     click("Save")
-    wait_for("created account", lambda tree: label(tree, "SaldoUpgradeWallet"))
+    wait_for("created account", lambda tree: label(tree, "QA"))
     click("Add entry")
     edit(0, "123.45")
-    edit(1, "SaldoUpgradeExpense")
+    edit(1, "X")
     click("Save")
-    wait_for("recorded expense", lambda tree: label(tree, "SaldoUpgradeExpense"))
+    wait_for("recorded expense", recorded_expense)
     print("Created the v24 account and expense through the published app.")
 
 

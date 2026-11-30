@@ -20,12 +20,12 @@ class PublishedUpgradeReadbackTest {
         require(priorHash.matches(Regex("[0-9a-f]{64}")))
         assertTrue(context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode > 24)
         val wallet = (context.applicationContext as VaultApp).repository.snapshot()
-        val account = wallet.accounts.single { it.name == "SaldoUpgradeWallet" }
+        val account = wallet.accounts.single { it.name == "QA" }
         assertEquals("EGP", account.currency)
         assertEquals(111111L, wallet.balance(account.id))
         assertEquals(1, wallet.entries.count { it.kind == EntryKind.OPENING &&
             it.postings.any { posting -> posting.accountId == account.id && posting.signedMinor == 123456L } })
-        assertEquals(1, wallet.entries.count { it.kind == EntryKind.EXPENSE && it.note == "SaldoUpgradeExpense" &&
+        assertEquals(1, wallet.entries.count { it.kind == EntryKind.EXPENSE && it.note == "X" &&
             it.postings.any { posting -> posting.accountId == account.id && posting.signedMinor == -12345L } })
         val keyFile = File(context.noBackupFilesDir, "database-key.v1")
         val hash = MessageDigest.getInstance("SHA-256").digest(keyFile.readBytes()).joinToString("") { "%02x".format(it) }
