@@ -38,4 +38,36 @@ class ReportsTest {
         assertEquals(1L,FinancialReports.total(accounts,two,listOf(fractional),AccountType.EXPENSE,Currency.EGP,scope).amount.minor)
         assertEquals(FinancialReports.total(accounts,two,listOf(fractional),AccountType.EXPENSE,Currency.EGP,scope),FinancialReports.total(accounts,FinancialReports.matchingEntries(accounts,two,AccountType.EXPENSE,scope),listOf(fractional),AccountType.EXPENSE,Currency.EGP,scope))
     }
+
+    @Test fun summaryPreservesExactScopedCategoryAndMonthlyTotals() {
+        val salary=Account("income:EUR","Income",Currency.EUR,AccountType.INCOME)
+        val fullAccounts=accounts+salary
+        val previous=at.minusSeconds(30*86_400)
+        val split=Ledger.splitPayment("split","split",a,listOf(food to Money(1,Currency.EUR),travel to Money(4,Currency.EUR)),at,"Split","locked")
+        val entries=listOf(
+            split,split.copy(id="split2",idempotencyKey="split2"),
+            Ledger.payment("refund","refund",a,food,Money(1,Currency.EUR),EntryKind.REFUND,"Refund",at,"locked"),
+            Ledger.payment("income","income",a,salary,Money(50,Currency.EUR),EntryKind.INCOME,"Salary",previous,"locked"),
+            Ledger.payment("missing","missing",b,travel,Money(9,Currency.EUR),EntryKind.EXPENSE,"Missing rate",previous),
+            Ledger.transfer("move","move",a,b,Money(40,Currency.EUR),Money(40,Currency.EUR),at,"Transfer")
+        )
+        val latest=fx.copy(id="new",perUsd=fx.perUsd+(Currency.EGP to BigDecimal("999")))
+        val quotes=listOf(fx.copy(perUsd=fx.perUsd+(Currency.EGP to BigDecimal("0.3"))),latest)
+        val zone=ZoneId.of("Africa/Cairo")
+        for(account in listOf(null,a.id,b.id))for(category in listOf(null,"food","travel")) {
+            val filter=ReportScope(LocalDate.of(2026,9,1),LocalDate.of(2026,10,31),account,category)
+            val target=Currency.EGP
+            val summary=FinancialReports.spendingSummary(fullAccounts,entries,quotes,target,filter,zone)
+            fun expected(type:AccountType,scope:ReportScope)=FinancialReports.total(fullAccounts,entries,quotes,type,target,scope,zone)
+            assertEquals(expected(AccountType.INCOME,filter),summary.totals.income)
+            assertEquals(expected(AccountType.EXPENSE,filter),summary.totals.expense)
+            for((categoryId,value) in summary.byCategory)
+                assertEquals(expected(AccountType.EXPENSE,filter.copy(categoryId=categoryId)),value)
+            for((month,totals) in summary.byMonth) {
+                val monthly=filter.copy(from=month.atDay(1),through=month.atEndOfMonth())
+                assertEquals(expected(AccountType.INCOME,monthly),totals.income)
+                assertEquals(expected(AccountType.EXPENSE,monthly),totals.expense)
+            }
+        }
+    }
 }

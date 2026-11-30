@@ -33,13 +33,14 @@ internal suspend fun <T> VaultRepository.ledgerTransaction(block:suspend ()->T):
 }
 
 data class VaultState(val accounts:List<AccountRow> = emptyList(),val entries:List<JournalEntry> = emptyList(),val documents:List<DocumentRow> = emptyList()) {
+    private val documentsById by lazy(LazyThreadSafetyMode.PUBLICATION) { documents.associateBy { it.id } }
     fun docs(kind:String)=documents.filter { it.kind==kind }
-    fun setting(id:String,default:String)=documents.firstOrNull { it.id=="setting:$id" }?.payload?:default
+    fun setting(id:String,default:String)=documentsById["setting:$id"]?.payload?:default
     fun homeZone():java.time.ZoneId=java.time.ZoneId.of(setting("homeTimezone","Africa/Cairo"))
     fun fxSnapshots()=docs("fx").mapNotNull { runCatching { JsonCodec.readFx(JSONObject(it.payload)) }.getOrNull() }
     fun latestFx()=fxSnapshots().maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
     fun fxAt(at:Instant)=fxSnapshots().filter { it.effectiveAt<=at&&!it.refreshDueAt(at) }.maxWithOrNull(compareBy<FxSnapshot> { it.effectiveAt }.thenBy { it.fetchedAt })
-    fun tags(id:String):List<String> = documents.firstOrNull { it.id=="entrymeta:$id" }?.let { row->val a=JSONObject(row.payload).getJSONArray("tags");(0 until a.length()).map(a::getString) }?:emptyList()
+    fun tags(id:String):List<String> = documentsById["entrymeta:$id"]?.let { row->val a=JSONObject(row.payload).getJSONArray("tags");(0 until a.length()).map(a::getString) }?:emptyList()
     fun balance(id:String)=Ledger.balance(id,entries)
     fun currentValuation(target:Currency)=Valuator.total(accounts.filter { it.type in listOf("ASSET","LIABILITY") }.map { Money(balance(it.id),Currency.valueOf(it.currency)) },target,latestFx())
     fun categoryRows():List<Category> = docs("category").map { val j=JSONObject(it.payload);Category(it.id,j.getString("en"),j.getString("ar"),j.getString("icon"),j.getString("accent"),(0 until j.getJSONArray("aliases").length()).map { n->j.getJSONArray("aliases").getString(n) },j.optional("parent"),j.optString("notes"),if(j.has("archivedAt")&&!j.isNull("archivedAt"))j.getLong("archivedAt")else null,j.optInt("revision",1)) }

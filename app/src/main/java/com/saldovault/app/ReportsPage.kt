@@ -20,6 +20,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.saldovault.app.data.*
 import com.saldovault.core.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.math.BigInteger
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.*
@@ -35,7 +38,10 @@ private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTim
     var from by rememberSaveable { mutableStateOf(today.withDayOfMonth(1).toString()) };var through by rememberSaveable { mutableStateOf(today.toString()) }
     var account by rememberSaveable { mutableStateOf("") };var category by rememberSaveable { mutableStateOf("") };var count by rememberSaveable(from,through,account,category) { mutableIntStateOf(50) }
     val currency=Currency.valueOf(s.setting("currency","EGP"))
-    var tag by rememberSaveable { mutableStateOf("") };val tags=s.entries.flatMap { s.tags(it.id) }.distinctBy(EntryTags::key).sorted()
+    var tag by rememberSaveable { mutableStateOf("") }
+    val tags by produceState(emptyList<String>(),s.entries,s.documents) {
+        value=withContext(Dispatchers.Default) { s.entries.flatMap { s.tags(it.id) }.distinctBy(EntryTags::key).sorted() }
+    }
     var filtersExpanded by rememberSaveable { mutableStateOf(false) }
     val scope=runCatching { ReportScope(LocalDate.parse(Digits.normalize(from)),LocalDate.parse(Digits.normalize(through)),account.ifBlank { null },category.ifBlank { null }).also { require(java.time.temporal.ChronoUnit.DAYS.between(it.from,it.through)<=3660) } }.getOrNull()
     val showFilters=filtersExpanded||scope==null||reportKind=="balances"
@@ -55,14 +61,38 @@ private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTim
     }
     if(scope==null){Notice(tr("Enter a valid date range of up to ten years.","أدخل فترة تاريخ صحيحة لا تتجاوز عشر سنوات."));return}
     if(reportKind=="balances"){BalanceHistorySection(s,scope.from,scope.through,account);return}
-    val reportEntries=EntryTags.select(s.entries,s::tags,tag)
-    val accounts=s.accounts.map { it.domain() };val snapshots=s.fxSnapshots()
-    val selected=reportEntries.filter { e->val day=e.occurredAt.atZone(s.homeZone()).toLocalDate();day in scope.from..scope.through&&(scope.accountId==null||e.postings.any { it.accountId==scope.accountId })&&(scope.categoryId==null||e.postings.any { it.categoryId==scope.categoryId||it.accountId=="${scope.categoryId}:${it.currency}" }) }
-    val income=FinancialReports.total(accounts,reportEntries,snapshots,AccountType.INCOME,currency,scope,s.homeZone())
-    val expense=FinancialReports.total(accounts,reportEntries,snapshots,AccountType.EXPENSE,currency,scope,s.homeZone())
+    val zone=s.homeZone()
+    val input=remember(s.entries,s.documents,s.accounts,scope,tag,currency) { Any() }
+    val loadingResult by produceState<Pair<Any,Result<SpendingReport>>?>(null,input) {
+        value=input to withContext(Dispatchers.Default) {
+            runCatching {
+                val reportEntries=EntryTags.select(s.entries,s::tags,tag)
+                val selected=reportEntries.filter { entry->
+                    entry.occurredAt.atZone(zone).toLocalDate() in scope.from..scope.through&&
+                        (scope.accountId==null||entry.postings.any { it.accountId==scope.accountId })&&
+                        (scope.categoryId==null||entry.postings.any { it.categoryId==scope.categoryId||it.accountId=="${scope.categoryId}:${it.currency}" })
+                }
+                val summary=FinancialReports.spendingSummary(s.accounts.map { it.domain() },reportEntries,s.fxSnapshots(),currency,scope,zone)
+                SpendingReport(selected,summary)
+            }
+        }
+    }
+    val result=loadingResult?.takeIf { it.first===input }?.second
+    if(result==null) {
+        Caption(tr("Calculating report…","جارٍ حساب التقرير…"))
+        return
+    }
+    val report=result.getOrElse {
+        Notice(tr("This range could not be calculated. Choose a shorter date range.","تعذر حساب هذه الفترة. اختر فترة أقصر."))
+        return
+    }
+    val selected=report.entries
+    val summary=report.summary
+    val income=summary.totals.income
+    val expense=summary.totals.expense
     val complete=income.complete&&expense.complete
     SurfaceCard {
-        listOf(Triple(tr("Income","الدخل"),income.amount.minor,MaterialTheme.colorScheme.secondary),Triple(tr("Expenses after refunds","المصروفات بعد الاستردادات"),expense.amount.minor,MaterialTheme.colorScheme.error),Triple(tr("Income less expenses","الدخل ناقص المصروفات"),Math.subtractExact(income.amount.minor,expense.amount.minor),MaterialTheme.colorScheme.onSurface)).forEachIndexed { i,(label,value,color)->
+        listOf(Triple(tr("Income","الدخل"),BigInteger.valueOf(income.amount.minor),MaterialTheme.colorScheme.secondary),Triple(tr("Expenses after refunds","المصروفات بعد الاستردادات"),BigInteger.valueOf(expense.amount.minor),MaterialTheme.colorScheme.error),Triple(tr("Income less expenses","الدخل ناقص المصروفات"),BigInteger.valueOf(income.amount.minor)-BigInteger.valueOf(expense.amount.minor),MaterialTheme.colorScheme.onSurface)).forEachIndexed { i,(label,value,color)->
             Row(Modifier.fillMaxWidth().semantics(mergeDescendants=true){},verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                 Text(label,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f))
                 Text(money(value,currency),style=MaterialTheme.typography.titleLarge,color=color,textAlign=TextAlign.End,modifier=Modifier.weight(1f).testTag("report-amount-$i"))
@@ -71,28 +101,30 @@ private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTim
         Caption(tr("Transaction-date rates · transfers and opening balances excluded.","أسعار تاريخ المعاملة · التحويلات والأرصدة الافتتاحية مستبعدة."))
         if(!complete)Notice(tr("Incomplete · some historical rates are missing. Do not treat this as a complete total.","غير مكتمل · بعض الأسعار التاريخية مفقودة. لا تعتبره إجمالياً كاملاً."))
     }
-    val data=s.categoryRows().filter { category.isBlank()||it.id==category }.map { c->c to FinancialReports.total(accounts,reportEntries,snapshots,AccountType.EXPENSE,currency,scope.copy(categoryId=c.id),s.homeZone()) }.filter { it.second.amount.minor!=0L }.sortedByDescending { it.second.amount.minor }
-    val sum=data.filter { it.second.amount.minor>0 }.sumOf { it.second.amount.minor }
+    val data=s.categoryRows().mapNotNull { category->summary.byCategory[category.id]?.let { category to it } }
+        .filter { it.second.amount.minor!=0L||!it.second.complete }.sortedByDescending { it.second.amount.minor }
+    val sum=data.sumOf { (_,total)->BigInteger.valueOf(total.amount.minor.coerceAtLeast(0)) }
     Title(tr("Spending by category","المصروفات حسب الفئة"))
     val chartSurface=MaterialTheme.colorScheme.background.toArgb()
-    if(sum>0)Canvas(Modifier.fillMaxWidth().height(180.dp).testTag("category-chart-reports")) {
+    if(sum.signum()>0)Canvas(Modifier.fillMaxWidth().height(180.dp).testTag("category-chart-reports")) {
         val stroke=minOf(32f,size.width,size.height)
         var start=-90f;val diameter=minOf(size.width,size.height)-stroke;val offset=androidx.compose.ui.geometry.Offset((size.width-diameter)/2,(size.height-diameter)/2)
-        data.filter { it.second.amount.minor>0 }.forEach { (c,total)->val sweep=(total.amount.minor.toDouble()/sum*360).toFloat();drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));start+=sweep }
+        data.filter { it.second.amount.minor>0 }.forEach { (c,total)->val sweep=(total.amount.minor.toDouble()/sum.toDouble()*360).toFloat();drawArc(Color(ChartColors.visible(android.graphics.Color.parseColor(c.accent),chartSurface)),start,sweep,false,topLeft=offset,size=androidx.compose.ui.geometry.Size(diameter,diameter),style=androidx.compose.ui.graphics.drawscope.Stroke(stroke));start+=sweep }
     }
     if(data.isEmpty())Caption(tr("No expenses in this scope.","لا توجد مصروفات في هذا النطاق."))
     data.forEach { (c,total)->SurfaceCard {
         Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=category==c.id,role=Role.Checkbox,onValueChange={category=if(it)c.id else ""}),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
             CategoryIcon(c,s);Column(Modifier.weight(1f)){Text(categoryName(c,ar));Text(money(total.amount.minor,currency))};Checkbox(checked=category==c.id,onCheckedChange=null)
         }
-        if(total.amount.minor>0&&sum>0)Caption("${BigDecimal.valueOf(total.amount.minor).multiply(BigDecimal(100)).divide(BigDecimal.valueOf(sum),1,RoundingMode.HALF_EVEN)}%")
+        if(total.amount.minor>0&&sum.signum()>0)Caption("${BigDecimal.valueOf(total.amount.minor).multiply(BigDecimal(100)).divide(BigDecimal(sum),1,RoundingMode.HALF_EVEN)}%")
         if(!total.complete)Caption(tr("Historical rate missing","سعر تاريخي مفقود"))
     } }
     Title(tr("Monthly income & spending","الدخل والإنفاق الشهري"))
     val months=generateSequence(YearMonth.from(scope.from)){it.plusMonths(1)}.takeWhile { it<=YearMonth.from(scope.through) }.toList()
+    val zero=ReportTotal(Money(0,currency),true)
     val trend=months.map { month->
-        val range=scope.copy(from=maxOf(scope.from,month.atDay(1)),through=minOf(scope.through,month.atEndOfMonth()))
-        Triple(month,FinancialReports.total(accounts,reportEntries,snapshots,AccountType.INCOME,currency,range,s.homeZone()),FinancialReports.total(accounts,reportEntries,snapshots,AccountType.EXPENSE,currency,range,s.homeZone()))
+        val totals=summary.byMonth[month]
+        Triple(month,totals?.income?:zero,totals?.expense?:zero)
     }
     val values=trend.flatMap { listOf(it.second.amount.minor.toDouble(),it.third.amount.minor.toDouble()) }
     val minimum=minOf(0.0,values.minOrNull()?:0.0);val maximum=maxOf(0.0,values.maxOrNull()?:0.0)
@@ -137,3 +169,5 @@ private fun reportMonthName(month:YearMonth,arabic:Boolean)=month.format(DateTim
         drawRect(color,androidx.compose.ui.geometry.Offset(minOf(zero,point),2f),androidx.compose.ui.geometry.Size(kotlin.math.abs(point-zero),size.height-4f))
     }
 }
+
+private data class SpendingReport(val entries:List<JournalEntry>,val summary:SpendingSummary)
