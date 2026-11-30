@@ -1,8 +1,8 @@
-name: SaldoVault mocked phone and Drive checks
+name: SaldoVault large wallet native UI test
 
 on:
   push:
-    branches: ['qa/dev26-mock']
+    branches: ['qa/dev27-scale']
     paths:
       - '*gradle*'
       - 'app/**'
@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: saldovault-mock-checks
+  group: saldovault-large-wallet
   cancel-in-progress: true
 
 jobs:
@@ -56,7 +56,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run offline native checks and fake Google Drive
+      - name: Run the 110,001-entry native UI journey
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -67,4 +67,10 @@ jobs:
           disk-size: 2048M
           emulator-boot-timeout: 240
           disable-animations: true
-          script: bash scripts/run_android_mock_checks.sh
+          script: |
+            test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+            adb install qa/debug/*x86_64*.apk
+            adb install -t qa/instrumentation/*androidTest*.apk
+            timeout 650s adb shell am instrument -w -r -e class com.saldovault.app.LargeWalletUiTest com.saldovault.app.test/com.saldovault.app.VaultTestRunner | tee wallet-ui.log
+            grep -F 'SCALE_UI_VERIFIED' wallet-ui.log
+            grep -F 'OK (1 test)' wallet-ui.log
