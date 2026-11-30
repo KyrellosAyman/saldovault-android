@@ -106,9 +106,13 @@ def main(version=24):
     wait_for("created account", lambda tree: label(tree, "QA"))
     click("Add entry")
     edit(0, "123.45")
-    edit(1, "X")
+    if version == 24:
+        edit(1, "X")
     click("Save")
-    wait_for("recorded expense", recorded_expense)
+    if version == 24:
+        wait_for("recorded expense", recorded_expense)
+    else:
+        wait_for("transaction editor dismissal", lambda tree: label(tree, "Accounts") if label(tree,"Add transaction") is None else None)
     print(f"Created the account and expense through the version-code {version} app.")
 
 

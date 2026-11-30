@@ -50,14 +50,26 @@ def recovered_account(tree):
     return None
 
 
+def android_page_size():
+    try:
+        return shell("getconf", "PAGE_SIZE")
+    except subprocess.CalledProcessError as failure:
+        if failure.returncode != 127:
+            raise
+    sizes = set(re.findall(r"^KernelPageSize:\s+(\d+) kB$", shell("cat", "/proc/self/smaps"), re.M))
+    if len(sizes) != 1:
+        raise RuntimeError(f"No single kernel page size was reported: {sorted(sizes)}")
+    return str(int(sizes.pop()) * 1024)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("page_size", choices=("4096", "16384"))
     parser.add_argument("check", choices=("fresh", "upgrade"))
     args = parser.parse_args()
-    page_size = shell("getconf", "PAGE_SIZE")
     if shell("getprop", "ro.kernel.qemu") != "1" or shell("getprop", "ro.product.cpu.abi") != "x86_64":
         raise RuntimeError("A disposable x86_64 Android emulator is required")
+    page_size = android_page_size()
     if page_size != args.page_size:
         raise RuntimeError(f"Expected {args.page_size}-byte Android pages, got {page_size}")
     if "package:" in shell("pm", "list", "packages", PACKAGE):

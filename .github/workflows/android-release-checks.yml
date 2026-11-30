@@ -89,14 +89,17 @@ jobs:
         include:
           - api: 35
             target: google_apis_ps16k
+            profile: pixel_6
             page_size: 16384
             check: fresh
           - api: 35
             target: google_apis
+            profile: pixel_6
             page_size: 4096
             check: upgrade
           - api: 28
             target: google_apis
+            profile: pixel_2
             page_size: 4096
             check: upgrade
     steps:
@@ -136,7 +139,7 @@ jobs:
           api-level: ${{ matrix.api }}
           arch: x86_64
           target: ${{ matrix.target }}
-          profile: pixel_6
+          profile: ${{ matrix.profile }}
           avd-name: saldo-owner-16kb
           disk-size: 2048M
           emulator-boot-timeout: 240
