@@ -301,6 +301,7 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
         } }
         require(schema==2L||docs.none(ManualAssets::ownsDocument)) { "This backup requires the holdings format." }
         ManualAssets.validate(restored)
+        restored.docs("splitTemplate").forEach { SplitTemplates.validate(restored,SplitTemplates.read(it)) }
         com.saldovault.app.integration.CardStatements.validate(restored)
         restored.docs("budgets").forEach { com.saldovault.app.integration.BudgetPlans.validate(it) }
         dao.clearPostings();dao.clearEntries();dao.clearAccounts();dao.clearDocuments()

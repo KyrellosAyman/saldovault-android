@@ -221,6 +221,19 @@ import java.util.UUID
 @Composable fun BillsPage(s:VaultState,model:VaultModel,onAdd:()->Unit,onSettle:(String)->Unit,onEdit:(String)->Unit={}) {
     LaunchedEffect(Unit){model.execute { PlanningService(model.repo).sync(Instant.now()) }}
     val now=Instant.now();val arabic=LocalArabic.current
+    val zone=s.homeZone()
+    val today=now.atZone(zone).toLocalDate()
+    val suggestions by produceState(emptyList<RecurringSuggestion>(),s.entries,s.accounts,s.documents,today) {
+        value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val schedules=s.docs("recurring").map { row->
+                val plan=JSONObject(row.payload)
+                Triple(CategoryResolver.normalize(plan.getString("name")),plan.getString("account"),plan.getString("category"))
+            }.toSet()
+            RecurringSuggestions.find(s.accounts.map { it.domain() },s.categoryRows(),s.entries,zone,today)
+                .filter { Triple(CategoryResolver.normalize(it.merchant),it.accountId,it.categoryId) !in schedules }
+        }
+    }
+    var proposedBy by rememberSaveable { mutableStateOf<String?>(null) }
     val funding=runCatching { PlanCodec.funding(s,now).associateBy { it.row.id } }
     val rows=s.docs("occurrence").sortedWith(compareBy<DocumentRow> { JSONObject(it.payload).getLong("dueAt") }.thenBy { it.id })
     val unpaid=rows.filter { PlanCodec.installment(it.id,JSONObject(it.payload)).remaining()>0 }
@@ -228,6 +241,19 @@ import java.util.UUID
     Button(enabled=s.userAccounts().any { !it.archived },onClick=onAdd){Text(tr("New recurring expense","مصروف متكرر جديد"))}
     if(s.userAccounts().none { !it.archived })Notice(tr("Add an account from Accounts before creating a recurring expense.","أضف حساباً من الحسابات قبل إنشاء مصروف متكرر."))
     if(funding.isFailure)Text(operationFailureMessage(funding.exceptionOrNull()?.message,arabic),color=MaterialTheme.colorScheme.error)
+    if(suggestions.isNotEmpty()) {
+        SectionLabel(tr("Suggested schedules","جداول مقترحة"))
+        suggestions.take(5).forEach { suggestion->SurfaceCard {
+            Text(suggestion.merchant,style=MaterialTheme.typography.titleMedium)
+            Caption(money(suggestion.amount.minor,suggestion.amount.currency)+" · "+suggestion.next)
+            if(suggestion.amountChanged)Caption(tr("The latest amount changed.","تغيّر المبلغ الأخير."))
+            Caption(suggestion.evidence.joinToString(" · ") { it.occurredAt.atZone(zone).toLocalDate().toString() })
+            TextButton(onClick={proposedBy=suggestion.evidence.last().id}) { Text(tr("Review schedule","مراجعة الجدول")) }
+        } }
+    }
+    suggestions.firstOrNull { it.evidence.last().id==proposedBy }?.let { proposal->
+        RecurringEditor(s,model,suggestion=proposal){proposedBy=null}
+    }
     SectionLabel(tr("Unpaid obligations","التزامات غير مسددة"))
     if(unpaid.isEmpty())Notice(if(s.docs("recurring").isEmpty())tr("No recurring expenses yet. Create a schedule to see upcoming obligations.","لا توجد مصروفات متكررة بعد. أنشئ جدولاً لعرض الالتزامات القادمة.")else tr("No unpaid obligations. Your schedules and actual payment history are below.","لا توجد التزامات غير مسددة. الجداول وتاريخ السداد الفعلي بالأسفل."))
     unpaid.take(unpaidLimit).forEach { row ->val j=JSONObject(row.payload);val o=PlanCodec.installment(row.id,j);val account=j.getString("account");val currency=Currency.valueOf(j.getString("currency"));val short=funding.getOrNull()?.get(row.id)?.shortfallMinor
@@ -289,7 +315,7 @@ internal fun recurringPreview(r:Recurrence,today:LocalDate):List<Occurrence> {
     val end=when(r.unit){RepeatUnit.DAYS->start.plusDays(count);RepeatUnit.WEEKS,RepeatUnit.SELECTED_WEEKDAYS->start.plusWeeks(count);RepeatUnit.YEARS->start.plusYears(count);else->start.plusMonths(count)}
     return r.between(start,end).take(3)
 }
-@Composable fun RecurringEditor(s:VaultState,model:VaultModel,id:String?=null,close:()->Unit) {
+@Composable fun RecurringEditor(s:VaultState,model:VaultModel,id:String?=null,suggestion:RecurringSuggestion?=null,close:()->Unit) {
     val editorScope=rememberCoroutineScope()
     val closeEditor={editorScope.cancel();close()}
     val original=remember(id){s.docs("recurring").firstOrNull { it.id==id }?.let { JSONObject(it.payload) }}
@@ -297,8 +323,11 @@ internal fun recurringPreview(r:Recurrence,today:LocalDate):List<Occurrence> {
     val zone=saved?.zone?:s.homeZone()
     var saveError by rememberSaveable { mutableStateOf<String?>(null) };val arabic by rememberUpdatedState(LocalArabic.current)
     val weekdayLocale=if(LocalArabic.current)Locale("ar")else Locale.ENGLISH
-    var name by rememberSaveable { mutableStateOf(original?.getString("name")?:"") };var account by rememberSaveable { mutableStateOf(original?.getString("account")?:s.userAccounts().firstOrNull { !it.archived }?.id?:"") };var category by rememberSaveable { mutableStateOf(original?.getString("category")?:"housing") };var amount by rememberSaveable { mutableStateOf(original?.getLong("minor")?.let { BigDecimal.valueOf(it,2).toPlainString() }?:"") }
-    var every by rememberSaveable { mutableStateOf(saved?.every?.toString()?:"1") };var unit by rememberSaveable { mutableStateOf(saved?.unit?.name?:"MONTHS") };var date by rememberSaveable { mutableStateOf(saved?.anchor?.toString()?:LocalDate.now(zone).toString()) };var time by rememberSaveable { mutableStateOf(saved?.time?.toString()?:"09:00") };var lead by rememberSaveable { mutableStateOf(original?.getInt("lead")?.toString()?:"7") };var nth by rememberSaveable { mutableStateOf(saved?.nth?.toString()?:"-1") };var weekday by rememberSaveable { mutableStateOf(saved?.weekday?.value?.toString()?:"5") };var loan by rememberSaveable { mutableStateOf(original?.optional("loanAccount")?:"") }
+    var name by rememberSaveable { mutableStateOf(original?.getString("name")?:suggestion?.merchant.orEmpty()) }
+    var account by rememberSaveable { mutableStateOf(original?.getString("account")?:suggestion?.accountId?:accountOptions(s).firstOrNull()?.first.orEmpty()) }
+    var category by rememberSaveable { mutableStateOf(original?.getString("category")?:suggestion?.categoryId?:"housing") }
+    var amount by rememberSaveable { mutableStateOf(original?.getLong("minor")?.let { BigDecimal.valueOf(it,2).toPlainString() }?:suggestion?.amount?.decimal()?.toPlainString().orEmpty()) }
+    var every by rememberSaveable { mutableStateOf(saved?.every?.toString()?:"1") };var unit by rememberSaveable { mutableStateOf(saved?.unit?.name?:suggestion?.unit?.name?:"MONTHS") };var date by rememberSaveable { mutableStateOf(saved?.anchor?.toString()?:suggestion?.next?.toString()?:LocalDate.now(zone).toString()) };var time by rememberSaveable { mutableStateOf(saved?.time?.toString()?:"09:00") };var lead by rememberSaveable { mutableStateOf(original?.getInt("lead")?.toString()?:"7") };var nth by rememberSaveable { mutableStateOf(saved?.nth?.toString()?:"-1") };var weekday by rememberSaveable { mutableStateOf(saved?.weekday?.value?.toString()?:"5") };var loan by rememberSaveable { mutableStateOf(original?.optional("loanAccount")?:"") }
     var end by rememberSaveable { mutableStateOf(saved?.end?.toString()?:"") };var maxCount by rememberSaveable { mutableStateOf(saved?.maxCount?.toString()?:"") };var weekdays by rememberSaveable { mutableStateOf(saved?.weekdays?.map { it.value }?.sorted()?:listOf(5)) }
     var advanced by rememberSaveable { mutableStateOf(false) }
     val ruleKey=rememberSaveable { id?:UUID.randomUUID().toString() }
