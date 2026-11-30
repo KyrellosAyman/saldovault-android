@@ -10,7 +10,7 @@ on:
       operation:
         description: Stage build inputs or test the exact owner-signed x86_64 update
         type: choice
-        options: [stage, owner-runtime]
+        options: [stage, owner-runtime, owner-recovery]
         default: stage
       apk_sha256:
         description: Expected SHA-256 of the owner-signed x86_64 build
@@ -78,7 +78,7 @@ jobs:
             --title "Unsigned internal APKs ${SOURCE:0:12}" \
             --notes "Private build files checked against $SOURCE for local signing and owner testing. These files cannot be installed before signing."
   owner-runtime:
-    if: inputs.operation == 'owner-runtime' && github.ref == 'refs/heads/qa/dev26-owner-test' && github.repository == 'KyrellosAyman/saldovault-android' && github.event.repository.private
+    if: inputs.operation != 'stage' && github.ref == 'refs/heads/qa/dev26-owner-test' && github.repository == 'KyrellosAyman/saldovault-android' && github.event.repository.private
     permissions:
       contents: write # Download the candidate from the private draft.
     runs-on: ubuntu-latest
@@ -86,22 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - api: 36
-            target: google_apis_ps16k
-            profile: pixel_6
-            page_size: 16384
-            check: fresh
-          - api: 35
-            target: google_apis
-            profile: pixel_6
-            page_size: 4096
-            check: upgrade
-          - api: 28
-            target: google_apis
-            profile: pixel_2
-            page_size: 4096
-            check: startup
+        include: ${{ fromJSON(inputs.operation == 'owner-recovery' && '[{"api":35,"target":"google_apis","profile":"pixel_6","page_size":4096,"check":"recovery"}]' || '[{"api":36,"target":"google_apis_ps16k","profile":"pixel_6","page_size":16384,"check":"fresh"},{"api":35,"target":"google_apis","profile":"pixel_6","page_size":4096,"check":"upgrade"},{"api":28,"target":"google_apis","profile":"pixel_2","page_size":4096,"check":"startup"}]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -109,6 +94,7 @@ jobs:
           sparse-checkout: |
             app/src/main/assets/speech-ar
             scripts
+            docs/evidence/fixtures
       - name: Verify the exact owner-signed inputs
         env:
           GH_TOKEN: ${{ github.token }}

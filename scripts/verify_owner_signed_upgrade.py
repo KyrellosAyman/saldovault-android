@@ -5,7 +5,7 @@ import re
 import subprocess
 import time
 
-from seed_published_android_wallet import PACKAGE, click, first_run_action, label, launch_wallet, main as seed_wallet, shell, wait_for
+from seed_published_android_wallet import PACKAGE, bounds, click, first_run_action, label, launch_wallet, main as seed_wallet, shell, tap, wait_for, window
 
 
 def package_identity(version):
@@ -39,13 +39,14 @@ def start_as_root():
     raise RuntimeError("This test requires the isolated emulator's userdebug adb")
 
 
-def recovered_account(tree):
-    visible_account = label(tree, "QA") is not None
+def recovered_account(tree, account="QA", amount=r"1,?111\.11 EGP"):
+    visible_account = label(tree, account) is not None
     for node in tree.iter("node"):
         if node.get("package") != PACKAGE:
             continue
         text = " ".join(filter(None, (node.get("text"), node.get("content-desc"))))
-        if re.search(r"(?<!\d)1,?111\.11 EGP", text) and (visible_account or "QA" in text):
+        normalized = text.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
+        if re.search(r"(?<!\d)" + amount, normalized) and (visible_account or account in text):
             return node
     return None
 
@@ -65,7 +66,7 @@ def android_page_size():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("page_size", choices=("4096", "16384"))
-    parser.add_argument("check", choices=("startup", "fresh", "upgrade"))
+    parser.add_argument("check", choices=("startup", "fresh", "upgrade", "recovery"))
     args = parser.parse_args()
     if shell("getprop", "ro.kernel.qemu") != "1" or shell("getprop", "ro.product.cpu.abi") != "x86_64":
         raise RuntimeError("A disposable x86_64 Android emulator is required")
@@ -78,6 +79,10 @@ def main():
     old = "qa/baseline/SaldoVault-0.1.0-dev.24-x86_64-EMULATOR-TEST.apk"
     new = "qa/owner/SaldoVault-0.1.0-dev.26-x86_64-OWNER-TEST.apk"
     shell("logcat", "-c", "-b", "crash")
+    if args.check == "recovery":
+        subprocess.run(["adb", "install", "--no-incremental", new], check=True, timeout=90)
+        verify_local_recovery()
+        return
     if args.check == "startup":
         subprocess.run(["adb", "install", "--no-incremental", new], check=True, timeout=90)
         launch_wallet()
@@ -128,6 +133,65 @@ def verify_balance(launch):
 def assert_no_app_crash():
     if f"Process: {PACKAGE}," in shell("logcat", "-b", "crash", "-d"):
         raise RuntimeError("SaldoVault crashed during the signed runtime test")
+
+
+def click_scrolling(text):
+    width, height = map(int, re.findall(r"(\d+)x(\d+)", shell("wm", "size"))[-1])
+    for _ in range(8):
+        node = label(window(), text)
+        if node is not None and 0 < bounds(node)[3] - bounds(node)[1]:
+            tap(node)
+            return
+        shell("input", "swipe", str(width // 2), str(height * 73 // 100), str(width // 2), str(height * 31 // 100), "300")
+    raise RuntimeError(f"Cannot find {text} in the wallet")
+
+
+def picker_click(text):
+    def document_label(tree):
+        return next((node for node in tree.iter("node") if "documentsui" in node.get("package", "")
+                     and text in (node.get("text"), node.get("content-desc")) and len(bounds(node)) == 4), None)
+    tap(wait_for(text, document_label))
+
+
+def verify_local_recovery():
+    import hashlib
+    from pathlib import Path
+
+    fixture = Path("docs/evidence/fixtures/dev9-second-device.svbackup")
+    assert hashlib.sha256(fixture.read_bytes()).hexdigest() == "6bad4d7b49bff0aa4aec68132912aef7bff6c278b573b109d66b0454f3e38933"
+    launch_wallet()
+    choice = wait_for("first-run setup", first_run_action)
+    if "Not now" in (choice.get("text"), choice.get("content-desc")):
+        tap(choice)
+        launch_wallet()
+    start_as_root()
+    key = wallet_key_digest()
+    fixture_name = "saldo-qa-recovery.svbackup"
+    subprocess.run(["adb", "push", str(fixture), f"/sdcard/Download/{fixture_name}"], check=True, timeout=30)
+    click("More")
+    click_scrolling("Backup & restore")
+    click_scrolling("Recovery secret · 12+ characters")
+    shell("input", "text", "Synthetic%srecovery%s2026")
+    if "mInputShown=true" in shell("dumpsys", "input_method"):
+        shell("input", "keyevent", "KEYCODE_BACK")
+    click_scrolling("Restore local copy · replaces records")
+    click("Choose backup")
+    picker_click("Show roots")
+    picker_click("Downloads")
+    picker_click(fixture_name)
+    wait_for("completed local restore", lambda tree: next((node for node in tree.iter("node")
+        if node.get("package") == PACKAGE and (node.get("text") or "").startswith(("Restore complete.", "تمت الاستعادة."))), None))
+    shell("am", "force-stop", PACKAGE)
+    launch_wallet()
+    tap(wait_for("Accounts tab", lambda tree: next((node for text in ("Accounts", "الحسابات") if (node := label(tree, text)) is not None), None)))
+    wait_for("independently recovered account and EUR 975", lambda tree: recovered_account(tree, "Recovery Euro", r"975(?:\.0+)? EUR"))
+    if wallet_key_digest() != key:
+        raise RuntimeError("The recovery replaced the fresh installation's wrapped wallet key")
+    original = shell("find", f"/data/user/0/{PACKAGE}/no_backup/voice", "-name", "*.pcm.aes").splitlines()
+    if len(original) != 1 or shell("stat", "-c", "%s", original[0]) != "64028":
+        raise RuntimeError("The restored original audio was not retained as a sealed local file")
+    assert_no_app_crash()
+    print("The exact signed v26 APK restored EUR 975 through Android's document picker and kept its independent key and sealed original audio.")
 
 
 if __name__ == "__main__":
