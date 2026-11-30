@@ -202,7 +202,7 @@ class BackupJobsReaderPhase {
                 val input=nodes(root()).single { it.isEditable&&it.isPassword }
                 check(input.isFocused||input.performAction(AccessibilityNodeInfo.ACTION_FOCUS))
                 waitFor("Secret setup did not acquire input focus") { nodes(root()).singleOrNull { it.isEditable&&it.isPassword }?.isFocused==true }
-                val arguments=android.os.Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,"Synthetic recovery 1234") }
+                val arguments=android.os.Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,com.saldovault.core.BackupRecoveryKey.generate()) }
                 check(nodes(root()).single { it.isEditable&&it.isPassword }.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,arguments))
                 scenario.onActivity { androidx.core.view.WindowCompat.getInsetsController(it.window,it.window.decorView).hide(androidx.core.view.WindowInsetsCompat.Type.ime()) }
                 waitFor("Secret setup IME did not fully close") {

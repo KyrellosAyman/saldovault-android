@@ -62,6 +62,8 @@ class FramedBackupTest {
 
     @Test fun keyConfirmationChecksAllDigitsAndLegacyFormatStillReads() {
         val key=BackupRecoveryKey.generate()
+        assertTrue(BackupRecoveryKey.isValid(key))
+        assertFalse(BackupRecoveryKey.isValid("a previous passphrase"))
         assertTrue(BackupRecoveryKey.matches(key,key.lowercase()))
         assertFalse(BackupRecoveryKey.matches(key,key.dropLast(1)))
         assertFalse(BackupRecoveryKey.matches(key,key+"0"))

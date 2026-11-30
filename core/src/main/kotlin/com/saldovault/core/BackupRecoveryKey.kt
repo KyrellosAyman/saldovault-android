@@ -27,6 +27,17 @@ object BackupRecoveryKey {
         }
     }
 
+    fun isValid(text: String): Boolean {
+        val formatted = text.toCharArray()
+        return try {
+            val bytes = decode(formatted) ?: return false
+            bytes.fill(0)
+            true
+        } finally {
+            formatted.fill('\u0000')
+        }
+    }
+
     fun matches(generated: String, entered: String): Boolean {
         val expected = generated.toCharArray()
         val actual = entered.toCharArray()

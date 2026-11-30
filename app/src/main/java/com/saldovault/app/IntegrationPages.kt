@@ -115,7 +115,13 @@ import kotlinx.coroutines.withContext
     var returnRestartFocus by remember(pending) { mutableStateOf(false) }
     val cancelRestart={restart=null;returnRestartFocus=true}
     val arabic by rememberUpdatedState(LocalArabic.current)
-    fun valid():Boolean { secretError=recoverySecretError(password,arabic);return secretError==null }
+    fun valid(newBackup:Boolean=false):Boolean {
+        secretError=recoverySecretError(password,arabic) ?: if(newBackup&&!BackupRecoveryKey.isValid(password)) {
+            if(arabic)"أنشئ مفتاح استعادة أو أدخل مفتاحاً محفوظاً لإنشاء نسخة جديدة." else
+                "Generate a recovery key or enter a saved key to create a new backup."
+        } else null
+        return secretError==null
+    }
     fun connectedDrive(expected:BackupPrivacy?=null,action:(String,BackupPrivacy)->Unit) { model.execute {
         val privacy=expected?:model.repo.backupPrivacy();privacy.requireDriveConnection();model.repo.guardBackupPrivacy(privacy)
         withContext(Dispatchers.Main) { activity.drive { token->model.execute {
@@ -184,10 +190,10 @@ import kotlinx.coroutines.withContext
         if(copy.damaged)Caption(tr("This copy cannot resume. Start a new backup.","لا يمكن استكمال هذه النسخة. ابدأ نسخة جديدة."))
         else Caption(tr("Resume saves this earlier snapshot.","الاستكمال يحفظ هذه النسخة السابقة."))
         Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&!copy.damaged,onClick={if(valid())connectedDrive { token,privacy->upload(token,privacy,copy) }},modifier=Modifier.fillMaxWidth()){Text(tr("Resume backup","استكمال النسخة"))}
-        LocalBackupAction(tr("Start a new backup","بدء نسخة جديدة"),"backup-restart",!LocalBusy.current,returnRestartFocus,{returnRestartFocus=false}) {if(valid()){focusManager.clearFocus();restart=copy}}
+    LocalBackupAction(tr("Start a new backup","بدء نسخة جديدة"),"backup-restart",!LocalBusy.current,returnRestartFocus,{returnRestartFocus=false}) {if(valid(newBackup=true)){focusManager.clearFocus();restart=copy}}
     } }
-    if(restart!=null)VaultDialog(onDismissRequest=cancelRestart,title={DialogHeading(tr("Start a new backup?","بدء نسخة جديدة؟"))},text={Text(tr("Replace the unfinished copy on this phone with your current records. Your ledger stays unchanged. A verified new backup keeps the newest three Drive copies.","استبدل النسخة غير المكتملة على الهاتف ببياناتك الحالية دون تغيير سجلك. بعد التحقق من النسخة الجديدة تُحفظ أحدث ثلاث نسخ على Drive."))},confirmButton={Button(colors=readableButtonColors(),onClick={val copy=requireNotNull(restart);restart=null;if(valid())connectedDrive { token,privacy->upload(token,privacy,copy,replace=true) }}){Text(tr("Start new backup","بدء نسخة جديدة الآن"))}},dismissButton={TextButton(colors=readableTextButtonColors(),onClick=cancelRestart){Text(tr("Cancel","إلغاء"))}})
-    Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())connectedDrive { token,privacy->upload(token,privacy) }},modifier=Modifier.fillMaxWidth()){Text(tr("Back up now","نسخ الآن"))}
+    if(restart!=null)VaultDialog(onDismissRequest=cancelRestart,title={DialogHeading(tr("Start a new backup?","بدء نسخة جديدة؟"))},text={Text(tr("Replace the unfinished copy on this phone with your current records. Your ledger stays unchanged. A verified new backup keeps the newest three Drive copies.","استبدل النسخة غير المكتملة على الهاتف ببياناتك الحالية دون تغيير سجلك. بعد التحقق من النسخة الجديدة تُحفظ أحدث ثلاث نسخ على Drive."))},confirmButton={Button(colors=readableButtonColors(),onClick={val copy=requireNotNull(restart);restart=null;if(valid(newBackup=true))connectedDrive { token,privacy->upload(token,privacy,copy,replace=true) }}){Text(tr("Start new backup","بدء نسخة جديدة الآن"))}},dismissButton={TextButton(colors=readableTextButtonColors(),onClick=cancelRestart){Text(tr("Cancel","إلغاء"))}})
+    Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid(newBackup=true))connectedDrive { token,privacy->upload(token,privacy) }},modifier=Modifier.fillMaxWidth()){Text(tr("Back up now","نسخ الآن"))}
     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={connectedDrive { token,privacy->model.execute {
         val files=DriveFiles(activity.applicationContext,model.repo);files.folder(token,privacy)
         model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("driveConnected","true") }
@@ -201,7 +207,7 @@ import kotlinx.coroutines.withContext
     SectionLabel(tr("On this phone","على هذا الهاتف"))
     Caption(tr("Records, icons, transcripts and settings. ","المعاملات والأيقونات والنصوص والإعدادات. ")+if(s.setting("backupAudio","false")=="true")tr("Original audio will be included in the next backup.","سيتضمن النسخ التالي الصوت الأصلي.")else tr("The next backup will not include original audio.","لن يتضمن النسخ التالي الصوت الأصلي."))
     preparedArchive?.let { (at,bytes)->Caption(tr("Last prepared: ","آخر تجهيز: ")+displayDateTime(Instant.ofEpochMilli(at),s.homeZone(),arabic)+" · "+java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag(if(arabic)"ar"else"en")).format(bytes)+tr(" bytes"," بايت")) }
-    LocalBackupAction(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"),"backup-local-export",!LocalBusy.current,returnLocalExport,{returnLocalExport=false}) {if(valid()){focusManager.clearFocus();model.execute {
+    LocalBackupAction(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"),"backup-local-export",!LocalBusy.current,returnLocalExport,{returnLocalExport=false}) {if(valid(newBackup=true)){focusManager.clearFocus();model.execute {
         val file=PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting("backupAudio","false")=="true")
         preparedArchive=file.lastModified() to file.length()
         activity.exportArchive(file,s.homeZone()){returnLocalExport=true}
@@ -281,7 +287,7 @@ import kotlinx.coroutines.withContext
         LaunchedEffect(scheduleError) { if(scheduleError)scheduleFeedback.bringIntoView() }
         Column(Modifier.bringIntoViewRequester(scheduleFeedback),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         if(scheduleError)Text(tr("Check the backup time, interval and day.","تحقق من وقت النسخ والتكرار واليوم."),color=MaterialTheme.colorScheme.error,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite })
-        Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid()) {
+        Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid(newBackup=true)) {
             val normalizedTime=Digits.normalize(time);val normalizedEvery=Digits.normalize(every);val normalizedDay=Digits.normalize(day)
             val selectedUnit=frequency;val selectedWeekday=weekday;val selectedWifi=wifi;val selectedSecret=password
             val validSchedule=try { BackupCadence.initial(Instant.now(),scheduleZone,LocalTime.parse(normalizedTime),selectedUnit,normalizedEvery.toInt(),DayOfWeek.of(selectedWeekday.toInt()),normalizedDay.toInt());true }
