@@ -63,10 +63,26 @@ def android_page_size():
     return str(int(sizes.pop()) * 1024)
 
 
+def encrypted_wallet():
+    path = f"/data/user/0/{PACKAGE}/databases/saldovault.db"
+    for _ in range(25):
+        try:
+            size = int(shell("stat", "-c", "%s", path))
+            if size > 0:
+                magic = subprocess.check_output(["adb", "exec-out", "head", "-c", "16", path], timeout=12)
+                if len(magic) != 16 or magic == b"SQLite format 3\0":
+                    raise RuntimeError("Expected an encrypted native wallet header")
+                return shell("pidof", PACKAGE), wallet_key_digest()
+        except subprocess.CalledProcessError:
+            pass
+        time.sleep(1)
+    raise RuntimeError("The app did not initialize its encrypted database")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("page_size", choices=("4096", "16384"))
-    parser.add_argument("check", choices=("startup", "fresh", "upgrade", "recovery"))
+    parser.add_argument("check", choices=("startup", "native-startup", "upgrade", "recovery"))
     args = parser.parse_args()
     if shell("getprop", "ro.kernel.qemu") != "1" or shell("getprop", "ro.product.cpu.abi") != "x86_64":
         raise RuntimeError("A disposable x86_64 Android emulator is required")
@@ -83,29 +99,25 @@ def main():
         subprocess.run(["adb", "install", "--no-incremental", new], check=True, timeout=90)
         verify_local_recovery()
         return
-    if args.check == "startup":
+    if args.check in ("startup", "native-startup"):
         subprocess.run(["adb", "install", "--no-incremental", new], check=True, timeout=90)
-        launch_wallet()
-        wait_for("initial SaldoVault setup", first_run_action)
         start_as_root()
-        identity, key = package_identity(26), wallet_key_digest()
+        launch_wallet()
+        if args.check == "startup":
+            wait_for("initial SaldoVault setup", first_run_action)
+        identity = package_identity(26)
+        pid, key = encrypted_wallet()
         shell("am", "force-stop", PACKAGE)
         launch_wallet()
-        wait_for("SaldoVault setup after cold restart", first_run_action)
-        if package_identity(26) != identity or wallet_key_digest() != key:
+        if args.check == "startup":
+            wait_for("SaldoVault setup after cold restart", first_run_action)
+        new_pid, restored_key = encrypted_wallet()
+        if package_identity(26) != identity or restored_key != key or new_pid == pid:
             raise RuntimeError("Fresh wallet identity changed on cold restart")
+        if "Wallet initialization unavailable" in shell("logcat", "-d", "-s", "SaldoVault:W"):
+            raise RuntimeError("The application's wallet initialization logged a failure")
         assert_no_app_crash()
-        print("Minified owner-signed startup smoke passed with the same wallet key after cold restart.")
-        return
-    if args.check == "fresh":
-        subprocess.run(["adb", "install", "--no-incremental", new], check=True, timeout=90)
-        seed_wallet(version=26)
-        start_as_root()
-        package_identity(26)
-        wallet_key_digest()
-        verify_balance("cold restart")
-        assert_no_app_crash()
-        print("Verified a fresh owner-signed v26 wallet and cold launch at the required page size.")
+        print("Minified owner-signed native database startup passed with the same wallet key in a new process.")
         return
     subprocess.run(["adb", "install", "--no-incremental", old], check=True, timeout=90)
     seed_wallet()

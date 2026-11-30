@@ -86,7 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(inputs.operation == 'owner-recovery' && '[{"api":35,"target":"google_apis","profile":"pixel_6","page_size":4096,"check":"recovery"}]' || '[{"api":36,"target":"google_apis_ps16k","profile":"pixel_6","page_size":16384,"check":"fresh"},{"api":35,"target":"google_apis","profile":"pixel_6","page_size":4096,"check":"upgrade"},{"api":28,"target":"google_apis","profile":"pixel_2","page_size":4096,"check":"startup"}]') }}
+        include: ${{ fromJSON(inputs.operation == 'owner-recovery' && '[{"api":35,"target":"google_apis","profile":"pixel_6","page_size":4096,"check":"recovery"}]' || '[{"api":36,"target":"google_apis_ps16k","profile":"pixel_6","page_size":16384,"check":"native-startup"},{"api":35,"target":"google_apis","profile":"pixel_6","page_size":4096,"check":"upgrade"},{"api":28,"target":"google_apis","profile":"pixel_2","page_size":4096,"check":"startup"}]') }}
     steps:
       - uses: actions/checkout@v4
         with:
