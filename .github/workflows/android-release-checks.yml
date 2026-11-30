@@ -120,7 +120,7 @@ jobs:
           printf '%s  %s\n' '6fee2627d221d4c1f542b2893fd90dad6bad51c4c5e32bde09772d3d162f33b7' "$old" "$APK_SHA256" "$new" | sha256sum -c
           python3 scripts/check_apk.py "$old" --build-tools "$ANDROID_HOME/build-tools/36.0.0" --consumer-abi x86_64 --version-code 24
           python3 scripts/check_apk.py "$new" --build-tools "$ANDROID_HOME/build-tools/36.0.0" --consumer-abi x86_64 --version-code "$VERSION_CODE"
-          if [[ "$VERSION_CODE" == 27 && "$CHECK" == upgrade ]]; then
+          if [[ "$CHECK" == upgrade ]] && (( 10#$VERSION_CODE >= 27 )); then
             previous=SaldoVault-0.1.0-dev.26-x86_64-OWNER-TEST.apk
             gh release download qa-unsigned-7b27384aa1a0 --repo "$GITHUB_REPOSITORY" --dir qa/baseline --pattern "$previous"
             printf '%s  %s\n' '39517b9844189abb9b82c389119937f29fb2c19b10a15b32464da42d8804fd31' "qa/baseline/$previous" | sha256sum -c

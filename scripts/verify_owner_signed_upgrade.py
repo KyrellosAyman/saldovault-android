@@ -123,7 +123,7 @@ def main():
         assert_no_app_crash()
         print("Minified owner-signed native database startup passed with the same wallet key in a new process.")
         return
-    previous_version = 26 if args.version_code == 27 else 24
+    previous_version = 26 if args.version_code >= 27 else 24
     previous = ("qa/baseline/SaldoVault-0.1.0-dev.26-x86_64-OWNER-TEST.apk" if previous_version == 26
                 else "qa/baseline/SaldoVault-0.1.0-dev.24-x86_64-EMULATOR-TEST.apk")
     subprocess.run(["adb", "install", "--no-incremental", previous], check=True, timeout=90)
