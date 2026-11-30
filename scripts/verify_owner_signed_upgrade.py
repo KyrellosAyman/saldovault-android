@@ -1,5 +1,6 @@
-"""Verify a first-party signed upgrade on a disposable 16 KB Android emulator."""
+"""Verify first-party signed builds on disposable x86_64 Android emulators."""
 
+import argparse
 import re
 import subprocess
 import time
@@ -50,16 +51,31 @@ def recovered_account(tree):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("page_size", choices=("4096", "16384"))
+    parser.add_argument("check", choices=("fresh", "upgrade"))
+    args = parser.parse_args()
     page_size = shell("getconf", "PAGE_SIZE")
     if shell("getprop", "ro.kernel.qemu") != "1" or shell("getprop", "ro.product.cpu.abi") != "x86_64":
         raise RuntimeError("A disposable x86_64 Android emulator is required")
-    if page_size != "16384":
-        raise RuntimeError(f"Expected 16384-byte Android pages, got {page_size}")
+    if page_size != args.page_size:
+        raise RuntimeError(f"Expected {args.page_size}-byte Android pages, got {page_size}")
     if "package:" in shell("pm", "list", "packages", PACKAGE):
         raise RuntimeError("Start with a fresh disposable installation")
     print(f"Android reports {page_size}-byte pages", flush=True)
     old = "qa/baseline/SaldoVault-0.1.0-dev.24-x86_64-EMULATOR-TEST.apk"
     new = "qa/owner/SaldoVault-0.1.0-dev.26-x86_64-OWNER-TEST.apk"
+    shell("logcat", "-c", "-b", "crash")
+    if args.check == "fresh":
+        subprocess.run(["adb", "install", "--no-incremental", new], check=True, timeout=90)
+        seed_wallet(version=26)
+        start_as_root()
+        package_identity(26)
+        wallet_key_digest()
+        verify_balance("cold restart")
+        assert_no_app_crash()
+        print("Verified a fresh owner-signed v26 wallet and cold launch at the required page size.")
+        return
     subprocess.run(["adb", "install", "--no-incremental", old], check=True, timeout=90)
     seed_wallet()
     start_as_root()
@@ -70,15 +86,32 @@ def main():
     if package_identity(26) != identity or wallet_key_digest() != key:
         raise RuntimeError("The update replaced the Android installation or its encrypted wallet key")
     for launch in ("upgrade", "cold restart"):
-        shell("am", "force-stop", PACKAGE)
-        shell("am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity", timeout=35)
-        click("Accounts")
-        wait_for("synthetic account QA with EGP 1,111.11", recovered_account)
-        print(f"Verified the original EGP 1,111.11 balance after {launch}", flush=True)
-    if f"Process: {PACKAGE}," in shell("logcat", "-b", "crash", "-d"):
-        raise RuntimeError("SaldoVault crashed during the signed upgrade test")
+        verify_balance(launch)
+    assert_no_app_crash()
     print("Verified exact owner-signed v24 to v26 update and cold launch with unchanged installation and wallet key.")
 
 
+def verify_balance(launch):
+    shell("am", "force-stop", PACKAGE)
+    print(shell("am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity", timeout=35), flush=True)
+    click("Accounts")
+    wait_for("synthetic account QA with EGP 1,111.11", recovered_account)
+    print(f"Verified the original EGP 1,111.11 balance after {launch}", flush=True)
+
+
+def assert_no_app_crash():
+    if f"Process: {PACKAGE}," in shell("logcat", "-b", "crash", "-d"):
+        raise RuntimeError("SaldoVault crashed during the signed runtime test")
+
+
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        for command in (("logcat", "-b", "crash", "-d", "-t", "100"), ("dumpsys", "activity", "activities")):
+            try:
+                diagnostic = shell(*command)
+                print("\n".join(diagnostic.splitlines()[-100:]), flush=True)
+            except (subprocess.SubprocessError, OSError):
+                pass
+        raise

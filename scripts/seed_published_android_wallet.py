@@ -89,13 +89,13 @@ def edit(index, value):
         shell("input", "keyevent", "KEYCODE_BACK")
 
 
-def main():
+def main(version=24):
     if shell("getprop", "ro.kernel.qemu") != "1" or shell("getprop", "ro.product.cpu.abi") != "x86_64":
         raise RuntimeError("A disposable x86_64 Android emulator is required")
     package = shell("dumpsys", "package", PACKAGE)
-    if not re.search(r"\bversionCode=24\b", package):
-        raise RuntimeError("Install the pinned published v24 APK on this emulator first")
-    shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity", timeout=30)
+    if not re.search(rf"\bversionCode={version}\b", package):
+        raise RuntimeError(f"Install the pinned version-code {version} APK on this emulator first")
+    print(shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity", timeout=30), flush=True)
     choice = wait_for("first-run choice", first_run_action)
     if "Not now" in (choice.get("text"), choice.get("content-desc")):
         tap(choice)
@@ -109,7 +109,7 @@ def main():
     edit(1, "X")
     click("Save")
     wait_for("recorded expense", recorded_expense)
-    print("Created the v24 account and expense through the published app.")
+    print(f"Created the account and expense through the version-code {version} app.")
 
 
 if __name__ == "__main__":
