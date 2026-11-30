@@ -7,13 +7,23 @@ on:
         description: Full release-candidate commit SHA
         required: true
         type: string
+      operation:
+        description: Stage build inputs or test the exact owner-signed x86_64 update
+        type: choice
+        options: [stage, owner-16kb]
+        default: stage
+      apk_sha256:
+        description: Expected SHA-256 of the owner-signed x86_64 build
+        type: string
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   stage:
-    if: github.ref == 'refs/heads/qa/dev26-owner-test' && github.repository == 'KyrellosAyman/saldovault-android' && github.event.repository.private
+    if: inputs.operation == 'stage' && github.ref == 'refs/heads/qa/dev26-owner-test' && github.repository == 'KyrellosAyman/saldovault-android' && github.event.repository.private
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -67,3 +77,52 @@ jobs:
           gh release create "$tag" staged/* --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --draft --prerelease \
             --title "Unsigned internal APKs ${SOURCE:0:12}" \
             --notes "Private build files checked against $SOURCE for local signing and owner testing. These files cannot be installed before signing."
+  owner-16kb:
+    if: inputs.operation == 'owner-16kb' && github.ref == 'refs/heads/qa/dev26-owner-test' && github.repository == 'KyrellosAyman/saldovault-android' && github.event.repository.private
+    permissions:
+      contents: write # Download the candidate from the private draft.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            app/src/main/assets/speech-ar
+            scripts
+      - name: Verify the exact owner-signed inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ inputs.source }}
+          APK_SHA256: ${{ inputs.apk_sha256 }}
+        run: |
+          [[ "$SOURCE" =~ ^[a-f0-9]{40}$ && "$APK_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$sdkmanager" ]]; then sdkmanager="$(command -v sdkmanager)"; fi
+          "$sdkmanager" --install 'build-tools;36.0.0'
+          mkdir -p qa/baseline qa/owner
+          gh release download v0.1.0-dev.24 --repo "$GITHUB_REPOSITORY" --dir qa/baseline --pattern '*x86_64*'
+          gh release download "qa-unsigned-${SOURCE:0:12}" --repo "$GITHUB_REPOSITORY" --dir qa/owner \
+            --pattern 'SaldoVault-0.1.0-dev.26-x86_64-OWNER-TEST.apk'
+          old=qa/baseline/SaldoVault-0.1.0-dev.24-x86_64-EMULATOR-TEST.apk
+          new=qa/owner/SaldoVault-0.1.0-dev.26-x86_64-OWNER-TEST.apk
+          printf '%s  %s\n' '6fee2627d221d4c1f542b2893fd90dad6bad51c4c5e32bde09772d3d162f33b7' "$old" "$APK_SHA256" "$new" | sha256sum -c
+          python3 scripts/check_apk.py "$old" --build-tools "$ANDROID_HOME/build-tools/36.0.0" --consumer-abi x86_64 --version-code 24
+          python3 scripts/check_apk.py "$new" --build-tools "$ANDROID_HOME/build-tools/36.0.0" --consumer-abi x86_64 --version-code 26
+      - name: Enable emulator access to KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Boot Android with 16 KB pages and upgrade without re-signing either package
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis_ps16k
+          profile: pixel_6
+          avd-name: saldo-owner-16kb
+          disk-size: 2048M
+          emulator-boot-timeout: 240
+          disable-animations: true
+          script: python3 scripts/verify_owner_signed_upgrade.py
