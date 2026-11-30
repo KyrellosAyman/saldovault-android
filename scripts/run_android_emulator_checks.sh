@@ -48,7 +48,16 @@ run_fresh_install_recovery() (
   local package=com.saldovault.app prefix=SecondDeviceRecoveryPhase
   local transfer source_key
   transfer=$(mktemp -d) || return 1
-  trap 'rm -rf -- "$transfer"' EXIT
+  finish_fixture() {
+    adb shell cmd connectivity airplane-mode disable || true
+    adb shell svc wifi enable || true
+    adb shell svc data enable || true
+    rm -rf -- "$transfer"
+  }
+  trap finish_fixture EXIT
+  adb shell cmd connectivity airplane-mode enable || return 1
+  adb shell svc wifi disable || return 1
+  adb shell svc data disable || return 1
   run_suite "$prefix#exportSyntheticArchiveForCleanReleaseInstallation" clean-recovery-export.log 1 || return 1
   for file in second-device.svbackup source-key-check.aes; do
     adb exec-out run-as "$package" cat "files/qa-second-device/$file" >"$transfer/$file" || return 1

@@ -49,10 +49,14 @@ class BackupControlsTest {
             ui.waitUntil(10000) { model.state.value?.setting("language","en")==language }
             fun label(en:String,ar:String)=if(arabic)ar else en
             val secret=ui.onNodeWithText(label("Recovery secret · 12+ characters","سر الاستعادة · ١٢ حرفاً أو أكثر"))
-            secret.performScrollTo().performTextReplacement("Synthetic older passphrase")
-            ui.onNodeWithTag("backup-local-export").performScrollTo().performClick()
-            ui.onNodeWithText(label("Generate a recovery key or enter a saved key to create a new backup.",
-                "أنشئ مفتاح استعادة أو أدخل مفتاحاً محفوظاً لإنشاء نسخة جديدة.")).assertExists()
+            secret.performScrollTo().performTouchInput { click() }.performTextReplacement("Synthetic older passphrase")
+            secret.performImeAction()
+            waitForKeyboard(false)
+            ui.onNodeWithTag("backup-local-export").performScrollTo().assertIsDisplayed().performTouchInput { click() }
+            val newKeyGuidance=label("Generate a recovery key or enter a saved key to create a new backup.",
+                "أنشئ مفتاح استعادة أو أدخل مفتاحاً محفوظاً لإنشاء نسخة جديدة.")
+            ui.waitUntil(10000) { ui.onAllNodesWithText(newKeyGuidance).fetchSemanticsNodes().isNotEmpty() }
+            ui.onNodeWithText(newKeyGuidance).assertExists()
             ui.onNodeWithText(label("Generate recovery key","إنشاء مفتاح استعادة")).performScrollTo().performClick()
             val generated=ui.onNodeWithTag("generated-recovery-key").assertIsDisplayed().fetchSemanticsNode()
                 .config[androidx.compose.ui.semantics.SemanticsProperties.Text].single().text

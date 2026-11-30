@@ -9,6 +9,8 @@ import com.saldovault.app.integration.BackupUnlockFailure
 import com.saldovault.app.speech.DiaryAudio
 import com.saldovault.core.*
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.withTimeout
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import org.json.JSONObject
 import org.junit.Test
@@ -57,6 +59,7 @@ class SecondDeviceRecoveryPhase {
 
     @Test fun recoverOnFreshInstallWithIndependentKey():Unit=runBlocking {
         val repo=app.repository
+        withTimeout(20_000) { app.scope.coroutineContext[Job]!!.children.toList().forEach { it.join() } }
         repo.seed()
         assertNotEquals("The destination must have a new wallet key",sourceKey(),keyDigest())
         val sealedBySource=File(fixture,"source-key-check.aes").readBytes()
