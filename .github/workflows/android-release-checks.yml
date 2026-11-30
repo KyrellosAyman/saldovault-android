@@ -17,7 +17,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 58
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,103 +61,64 @@ jobs:
           for abi in arm64-v8a x86_64; do
             apks=(app/build/outputs/apk/release/*"$abi"*.apk)
             [[ "${#apks[@]}" == 1 && -f "${apks[0]}" ]]
-            python3 scripts/check_apk.py "${apks[0]}" --build-tools "$ANDROID_HOME/build-tools/36.0.0"               --consumer-abi "$abi" --version-code "$version" --unsigned --output "apk-checks/$abi.json"
+            python3 scripts/check_apk.py "${apks[0]}" --build-tools "$ANDROID_HOME/build-tools/36.0.0" \
+              --consumer-abi "$abi" --version-code "$version" --unsigned --output "apk-checks/$abi.json"
           done
-      - name: Save verification reports
+      - name: Print unit-test and lint results
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-verification-reports
-          path: |
-            core/build/test-results/
-            app/build/test-results/
-            app/build/reports/lint-results-debug.*
-            app/build/outputs/mapping/release/
-            apk-checks/
-          if-no-files-found: warn
-      - name: Save internal build inputs for emulator QA
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-test-artifacts
-          path: |
-            app/build/outputs/apk/debug/*x86_64*.apk
-            app/build/outputs/apk/androidTest/debug/*.apk
-            app/build/outputs/apk/release/*x86_64*.apk
-          if-no-files-found: error
+        run: |
+          python3 - <<'PY_REPORT'
+          from pathlib import Path
+          from xml.etree import ElementTree
 
-  emulator:
-    needs: verify
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: scripts
-      - uses: actions/download-artifact@v4
-        with:
-          name: android-test-artifacts
-          path: qa
+          for module in ("core", "app"):
+              suites = [ElementTree.parse(path).getroot() for path in Path(module, "build", "test-results").rglob("TEST-*.xml")]
+              print(module, {key: sum(int(suite.get(key, 0)) for suite in suites) for key in ("tests", "failures", "errors", "skipped")})
+          lint = Path("app/build/reports/lint-results-debug.txt")
+          if lint.exists():
+              print(lint.read_text().splitlines()[-1])
+          PY_REPORT
+      - name: Stage Android test inputs on this runner
+        run: |
+          mkdir -p qa/debug qa/release qa/instrumentation
+          cp app/build/outputs/apk/debug/*x86_64*.apk qa/debug/
+          cp app/build/outputs/apk/release/*x86_64*.apk qa/release/
+          cp app/build/outputs/apk/androidTest/debug/*.apk qa/instrumentation/
       - name: Enable emulator access to KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run synthetic dashboard and privacy smoke tests
+      - name: Run synthetic dashboard, privacy, holdings and capture checks
+        id: native_checks
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           arch: x86_64
           target: google_apis
           profile: pixel_6
+          avd-name: saldo-feature-qa
           disable-animations: true
           script: scripts/run_android_emulator_checks.sh
-      - name: Save emulator test output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dashboard-emulator-result
-          path: "*-test.log"
-          if-no-files-found: warn
-
-
-  upgrade:
-    needs: verify
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: scripts
-      - uses: actions/download-artifact@v4
-        with:
-          name: android-test-artifacts
-          path: qa
       - name: Download the pinned v24 emulator baseline
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download v0.1.0-dev.24 --repo "$GITHUB_REPOSITORY" --dir qa/baseline --pattern '*x86_64*'
-      - name: Enable emulator access to KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
       - name: Preserve a synthetic wallet across the v24 upgrade
+        id: update_checks
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           arch: x86_64
           target: google_apis
           profile: pixel_6
+          avd-name: saldo-upgrade-qa
           disable-animations: true
           script: scripts/run_android_upgrade_checks.sh
-      - name: Save update evidence
+      - name: Require both emulator suites to pass
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-upgrade-evidence
-          path: |
-            upgrade-test.log
-            minified-startup-test.log
-            minified-startup.xml
-            minified-crashes.log
-          if-no-files-found: warn
+        run: |
+          test "${{ steps.native_checks.outcome }}" = success
+          test "${{ steps.update_checks.outcome }}" = success

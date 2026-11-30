@@ -28,8 +28,8 @@ unset SALDO_CI_KEY_PASSWORD
 pkg=com.saldovault.app
 runner="$pkg.test/$pkg.VaultTestRunner"
 run_method() {
-  adb shell am instrument -w -r -e class "$pkg.UpgradeAndSpeechTest#$1" "$runner" | tee -a upgrade-test.log
-  tail -30 upgrade-test.log | grep -Eq '^OK [(]1 test[)]'
+  adb shell am instrument -w -r -e class "$pkg.UpgradeAndSpeechTest#$1" "$runner" | tee "$work/$1.log"
+  grep -Eq '^OK [(]1 test[)]' "$work/$1.log"
 }
 app_identity() {
   adb shell dumpsys package "$pkg" | awk '/firstInstallTime=|userId=/{print $1}'
