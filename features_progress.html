@@ -5119,7 +5119,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "WEALTH-02",
           "title": "Audit and complete linked reimbursements",
-          "status": "queued",
+          "status": "review",
+          "note": "Development 26 follow-up implements explicit allocation, same-currency repayment and undo using the original source records. Core accounting tests pass. Android persistence, wallet restore and bilingual interface acceptance remain open.",
           "accept": [
             "Link a payment to a receivable and later repayment, distinguishing gross cash paid from personal consumption.",
             "No phantom income, duplicate repayment or ambiguous automatic allocation; retain evidence and reversals."
@@ -5127,21 +5128,21 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "WEALTH-02.1",
-              "status": "queued",
+              "status": "review",
               "check": "Link an outlay to an explicit receivable and display gross payment versus personal consumption",
-              "evidence": []
+              "evidence": ["docs/DEV26_INTEGRATION.md"]
             },
             {
               "id": "WEALTH-02.2",
-              "status": "queued",
+              "status": "review",
               "check": "Apply partial/full repayment with exact balances and no phantom income",
-              "evidence": []
+              "evidence": ["docs/DEV26_INTEGRATION.md"]
             },
             {
               "id": "WEALTH-02.3",
-              "status": "queued",
+              "status": "review",
               "check": "Reject ambiguous allocation; reverse/relink while preserving evidence and recovery",
-              "evidence": []
+              "evidence": ["docs/DEV26_INTEGRATION.md"]
             }
           ]
         },

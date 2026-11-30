@@ -19,5 +19,8 @@ run_suite ManualAssetsPersistenceTest holdings-test.log 18 || failed=1
 run_suite ConfirmTransferTest transfer-test.log 9 || failed=1
 run_suite ReportPdfTest pdf-test.log 2 || failed=1
 run_suite SplitTemplatePersistenceTest split-template-test.log 2 || failed=1
+run_suite ReimbursementPersistenceTest reimbursement-test.log 2 || failed=1
 run_suite HomeDashboardVisualPhase dashboard-test.log 1 || failed=1
+adb shell pm clear com.saldovault.app
+run_suite ReimbursementPageTest reimbursement-ui-test.log 1 || failed=1
 exit "$failed"

@@ -3,12 +3,16 @@ package com.saldovault.app
 import com.saldovault.app.data.VaultState
 import com.saldovault.core.EntryKind
 import com.saldovault.core.JournalEntry
+import com.saldovault.core.Reimbursements
 
 /** Translate only typed, app-generated labels; the original note remains immutable. */
 internal fun entryDisplayNote(entry:JournalEntry,arabic:Boolean):String {
     val note=entry.note
     return when {
         entry.kind==EntryKind.OPENING&&note=="Opening balance"->trDeviceMessage(arabic,"Opening balance","الرصيد الافتتاحي")
+        Reimbursements.ownsJournal(entry.idempotencyKey)&&entry.kind==EntryKind.ADJUSTMENT->
+            if(note==Reimbursements.outlayNote)trDeviceMessage(arabic,note,"الحصة المستحقة من المصروف")
+            else trDeviceMessage(arabic,note,"تخصيص مبلغ محصّل")
         entry.kind==EntryKind.TRANSFER&&note.startsWith("Transfer · ")->
             if(arabic)"تحويل · \u2068${note.removePrefix("Transfer · ")}\u2069"else note
         entry.kind==EntryKind.REVERSAL&&entry.reversesId!=null&&entry.idempotencyKey.startsWith("reverse:")&&note.startsWith("Reversed: ")->
@@ -38,6 +42,7 @@ internal fun entryDisplayNote(entry:JournalEntry,arabic:Boolean):String {
 
 internal fun accountDisplayName(state:VaultState,id:String,arabic:Boolean):String {
     val row=state.accounts.firstOrNull { it.id==id }?:return trDeviceMessage(arabic,"Account unavailable","الحساب غير متاح")
+    if(Reimbursements.ownsAccount(id))return trDeviceMessage(arabic,"Reimbursements","المبالغ المستحقة")
     if(row.type=="EXPENSE")state.categoryRows().firstOrNull { "${it.id}:${row.currency}"==id }?.let { return categoryName(it,arabic) }
     return when(id) {
         "equity:${row.currency}"->trDeviceMessage(arabic,"Opening equity","الأرصدة الافتتاحية")

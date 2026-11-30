@@ -1,6 +1,6 @@
 # Development 26 integration
 
-30 November 2026. Private development branch `release/integration-2026-11-30`. Package `com.saldovault.app`. Version code 26 is reserved for this development candidate. The existing owner signer and database schema 1 are preserved. Portable wallets with managed holdings export payload schema 2 so older app versions refuse them. Legacy portable payload schema 1 remains readable.
+30 November 2026. Private development branch `release/integration-2026-11-30`. Package `com.saldovault.app`. Version code 26 is reserved for this development candidate. The existing owner signer and database schema 1 are preserved. Portable wallets with managed holdings export payload schema 2. The linked reimbursement branch exports payload schema 3 when reimbursement links exist. Older app versions refuse unknown formats. Legacy portable payload schema 1 remains readable.
 
 ## Integrated source
 
@@ -19,11 +19,12 @@
 - A missing Keystore alias does not create a replacement over an encrypted wallet. Database sidecars protect against key regeneration. An unavailable wallet offers retry and independent recovery guidance.
 - The entry editor includes a bilingual amount calculator. The report screen groups exact totals in one pass and renders PDF pages using the selected Android paper and margins.
 - Reusable split templates support fixed amounts and percentages with deterministic minor-unit rounding. Creating or editing templates only changes draft inputs. Suggestions use three comparable paid records from the local ledger and open a schedule for confirmation. Both features have core tests and await native usability verification.
+- Linked reimbursements separate gross payment, personal spending and outstanding receivables. An explicitly selected incoming record settles the matching currency without counting cash or income twice. Undo reverses the allocation and preserves source records and evidence. Restore validates the links and their balanced journal rows before writing a replacement wallet.
 - The release workflow builds debug and minified candidates, checks each ABI, runs targeted Android tests, and runs a synthetic v24 in-place upgrade with a disposable shared test signer. It uses the runner’s local files so artifact quota does not block native testing.
 
 ## Verified scopes
 
-- **Core.** All 306 tests passed on the integrated source with Kotlin 2.2.20, JDK 17 and JVM target 17. The suite covers the recovered amount grammar, Arabic dates, transfers, calculator rounding grouped report reconciliation, exact split-template allocations and local recurring suggestions.
+- **Core.** All 309 tests passed on the reimbursements follow-up with Kotlin 2.2.20, JDK 17 and JVM target 17. The suite covers the recovered amount grammar, Arabic dates, transfers, calculator rounding, grouped report reconciliation, exact split-template allocations, local recurring suggestions and reimbursement accounting.
 - **Host report benchmark.** Seven measurements on a synthetic 100,000-entry EGP/EUR/USD ledger reproduced all 38 totals and their completeness flags exactly. The median was about 165 ms for the grouped pass and 577 ms for repeated scans. Phone-side persistence, rendering and latency remain a separate gate.
 - **Packaging controls.** The downloaded v24 x86_64 artifact (138,975,195 bytes) passes the stricter static gate, including owner signature, models and 16 KB ELF/ZIP alignment. The official v25-fix01 ARM64 download matches its published SHA-256 and fails the limit of under 150,000,000 bytes at 160,717,053 bytes. A synthetic APK carrying `android:testOnly=true` fails the gate.
 - **Platform API compilation.** The Android report and keystore sources compile against Android SDK 35 APIs with the pinned Kotlin/JDK. Native test outcomes and current build identity are recorded separately in [Android release checks](https://github.com/KyrellosAyman/saldovault-android/actions/workflows/android-release-checks.yml).
@@ -31,5 +32,5 @@
 ## Open release gates
 
 - Finish the current pinned Android build and emulator tests. Retest on exact minified, owner-signed files with normal install, update, and independent restore, including physical ARM64 and confirmed 16 KB runtime. Existing labels remain scoped.
-- Complete linked reimbursements and qualify reusable plans together with the remaining finance, interface, accessibility and scale acceptance in the [feature register](../features_progress.html).
+- Qualify linked reimbursements and reusable plans together with the remaining finance, interface, accessibility and scale acceptance in the [feature register](../features_progress.html).
 - Verify the intended SMS installer on a real phone. Qualify offline voice on held-out real Egyptian Arabic, English and mixed recordings and all long-session durations. Run the live Google authorization, account-switch, backup, retention and recovery scenarios under the distribution identity.

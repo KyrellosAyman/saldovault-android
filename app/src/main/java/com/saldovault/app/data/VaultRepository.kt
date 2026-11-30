@@ -107,7 +107,7 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
     }
     suspend fun createAccount(name:String,currency:Currency,type:AccountType,opening:Long,method:PaymentMethod?,suffix:String?,id:String=UUID.randomUUID().toString())=ledgerTransaction {
         require(name.isNotBlank()&&name.length<=80) { "Use an account name from 1 to 80 characters." }
-        require(id.isNotBlank()&&type in Ledger.userTypes&&!ManualAssets.ownsAccount(id))
+        require(id.isNotBlank()&&type in Ledger.userTypes&&!Ledger.isManagedAccountId(id)&&!ManualAssets.ownsAccount(id))
         val cleanSuffix=suffix?.let(Digits::normalize)?.trim()?.ifBlank { null }
         require(cleanSuffix==null||Regex("\\d{4}").matches(cleanSuffix)) { "Use only the last four card digits." }
         val row=AccountRow(id,name.trim(),currency.name,type.name)
@@ -140,9 +140,17 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
     }
     private suspend fun postInside(entry:JournalEntry,managed:Boolean=false) {
         if(!managed)require(!entry.idempotencyKey.startsWith("manual-asset:")&&
-            entry.postings.none { ManualAssets.ownsAccount(it.accountId) }&&
+            entry.postings.none { Ledger.isManagedAccountId(it.accountId)||ManualAssets.ownsAccount(it.accountId) }&&
             entry.reversesId?.let { dao.entryById(it)?.idempotencyKey?.startsWith("manual-asset:") }!=true) {
             "Use the holding's original correction workflow."
+        }
+        if(!managed) {
+            require(!Reimbursements.ownsJournal(entry.idempotencyKey))
+            if(entry.reversesId!=null&&dao.documentsOfKinds(listOf("reimbursement")).isNotEmpty()) {
+                require(ReimbursementLinks.active(snapshot()).none { it.source==entry.reversesId }) {
+                    "Undo the reimbursement link before correcting this record."
+                }
+            }
         }
         if(dao.countKey(entry.idempotencyKey)>0)return
         entry.validate(dao.accounts().map { it.domain() }.associateBy { it.id })
@@ -151,6 +159,11 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
         dao.postings(entry.postings.mapIndexed { index,p -> PostingRow("${entry.id}:$index",entry.id,p.accountId,p.signedMinor,p.currency.name,p.categoryId) })
     }
     suspend fun post(entry:JournalEntry)=ledgerTransaction { postInside(entry) }
+
+    internal suspend fun postManagedReimbursement(entry:JournalEntry) {
+        require(Reimbursements.ownsJournal(entry.idempotencyKey)&&entry.postings.any { Reimbursements.ownsAccount(it.accountId) })
+        postInside(entry,managed=true)
+    }
 
     suspend fun applyManualAsset(header:ManualAssetHeader,request:ManualAssetRequest):ManualAssetChange=ledgerTransaction {
         val normalized=AssetLedger.normalize(header)
@@ -201,11 +214,11 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
     }
     suspend fun renameAccount(id:String,name:String)=db.withTransaction {
         require(name.isNotBlank()&&name.length<=80) { "Use an account name from 1 to 80 characters." }
-        val a=dao.accounts().first { it.id==id };require(a.type in listOf("ASSET","LIABILITY")&&!ManualAssets.ownsAccount(a.id))
+        val a=dao.accounts().first { it.id==id };require(a.type in listOf("ASSET","LIABILITY")&&!Ledger.isManagedAccountId(id))
         dao.updateAccount(a.copy(name=name.trim()))
     }
     suspend fun archiveAccount(id:String,archived:Boolean)=db.withTransaction {
-        val a=dao.accounts().first { it.id==id };require(a.type in listOf("ASSET","LIABILITY")&&!ManualAssets.ownsAccount(a.id))
+        val a=dao.accounts().first { it.id==id };require(a.type in listOf("ASSET","LIABILITY")&&!Ledger.isManagedAccountId(id))
         require(!archived||snapshot().docs("recurring").none { JSONObject(it.payload).getString("account")==id&&JSONObject(it.payload).optBoolean("active",true) }){"Pause recurring expenses before archiving their account"}
         dao.updateAccount(a.copy(archived=archived))
     }
@@ -235,7 +248,11 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
     suspend fun restoreEpoch():String=db.withTransaction {
         dao.document("device:restoreEpoch")?.payload?:UUID.randomUUID().toString().also { dao.document(DocumentRow("device:restoreEpoch","device",it)) }
     }
-    suspend fun exportJson():ByteArray=db.withTransaction { val s=snapshot();JSONObject().put("schema",if(s.documents.any(ManualAssets::ownsDocument))2 else 1).put("package","com.saldovault.app").put("created",System.currentTimeMillis()).put("audioIncluded",false)
+    suspend fun exportJson():ByteArray=db.withTransaction { val s=snapshot();JSONObject().put("schema",when {
+        s.documents.any(ReimbursementLinks::owns)->3
+        s.documents.any(ManualAssets::ownsDocument)->2
+        else->1
+    }).put("package","com.saldovault.app").put("created",System.currentTimeMillis()).put("audioIncluded",false)
         .put("accounts",JSONArray(s.accounts.map { JSONObject().put("id",it.id).put("name",it.name).put("currency",it.currency).put("type",it.type).put("archived",it.archived) }))
         .put("entries",JSONArray(s.entries.map(JsonCodec::entry)))
         .put("documents",JSONArray(s.documents.filter { it.kind!="voicechunk"&&it.kind!="device"&& !it.id.startsWith("device:") }.map { row->val payload=if(row.kind=="voice")JSONObject(row.payload).put("status","restored").put("audioIncluded",false).toString()else row.payload;JSONObject().put("id",row.id).put("kind",row.kind).put("payload",payload).put("updatedAt",row.updatedAt) })).toString().toByteArray() }
@@ -243,7 +260,7 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
         if(expectedFingerprint!=null)require(fingerprint()==expectedFingerprint) { "Your records changed while the backup was being checked. Nothing was replaced. Retry restore." }
         val j=JSONObject(String(bytes,Charsets.UTF_8))
         val schema=j.strictLong("schema")
-        require(schema in 1L..2L&&j.strictString("package")=="com.saldovault.app")
+        require(schema in 1L..3L&&j.strictString("package")=="com.saldovault.app")
         val accounts=j.getJSONArray("accounts").objects().map { AccountRow(it.strictString("id"),it.strictString("name"),Currency.valueOf(it.strictString("currency")).name,AccountType.valueOf(it.strictString("type")).name,it.get("archived") as Boolean) }
         val entries=j.getJSONArray("entries").objects().map(JsonCodec::readEntry)
         require(accounts.map { it.id }.distinct().size==accounts.size&&entries.map { it.idempotencyKey }.distinct().size==entries.size&&entries.map { it.id }.distinct().size==entries.size)
@@ -299,8 +316,11 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
             "correction"->{val p=JSONObject(row.payload);require(entries.any { it.id==p.getString("original") }&&entries.any { it.id==p.getString("corrected") })}
             "voicechunk"->error("Device-specific audio paths are not a portable backup")
         } }
-        require(schema==2L||docs.none(ManualAssets::ownsDocument)) { "This backup requires the holdings format." }
+        require(schema>=2L||docs.none(ManualAssets::ownsDocument)) { "This backup requires the holdings format." }
+        require(schema>=3L||docs.none(ReimbursementLinks::owns)) { "This backup requires the reimbursements format." }
         ManualAssets.validate(restored)
+        ManualAssets.validateFunding(restored)
+        ReimbursementLinks.validate(restored)
         restored.docs("splitTemplate").forEach { SplitTemplates.validate(restored,SplitTemplates.read(it)) }
         com.saldovault.app.integration.CardStatements.validate(restored)
         restored.docs("budgets").forEach { com.saldovault.app.integration.BudgetPlans.validate(it) }
