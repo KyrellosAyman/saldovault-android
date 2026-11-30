@@ -87,9 +87,9 @@ class VaultRepository(val db:VaultDatabase,private val onFinancialChange:(()->Un
         // Journal rows are append-only. Restore replaces the rows and epoch in the same transaction.
         if(previous!=null&&epoch==previous.epoch) {
             if(position==previous.position&&"postings" !in invalidated)return previous
-            val last=previous.position.last
-            val growth=position.entries-previous.position.entries
-            if(last!=null&&growth in 1..4096&&position.last?.let { it>last }==true) {
+            val last=previous.position.lastRowId
+            val growth=position.entryCount-previous.position.entryCount
+            if(last!=null&&growth in 1..4096&&position.lastRowId?.let { it>last }==true) {
                 val additions=dao.entriesAfter(last)
                 if(additions.size.toLong()==growth) {
                     // New rows precede older rows with the same timestamp, as in the full query.
