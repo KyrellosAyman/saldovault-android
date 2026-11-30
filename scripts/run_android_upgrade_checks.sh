@@ -28,20 +28,20 @@ unset SALDO_CI_KEY_PASSWORD
 pkg=com.saldovault.app
 runner="$pkg.test/$pkg.VaultTestRunner"
 run_method() {
-  adb shell am instrument -w -r -e class "$pkg.UpgradeAndSpeechTest#$1" "$runner" | tee "$work/$1.log"
-  grep -Eq '^OK [(]1 test[)]' "$work/$1.log"
+  timeout 165s adb shell am instrument -w -r -e class "$pkg.$1#$2" "$runner" | tee "$work/$2.log"
+  grep -Eq '^OK [(]1 test[)]' "$work/$2.log"
 }
 app_identity() {
   adb shell dumpsys package "$pkg" | awk '/firstInstallTime=|userId=/{print $1}'
 }
 adb install "$work/old.apk"
 adb install -t "$work/test.apk"
-run_method seedUpgradeMarker
+run_method PublishedUpgradeFixtureTest seedPublishedWalletThroughItsUi
 old_identity=$(app_identity)
 [[ -n "$old_identity" ]]
 adb install -r "$work/new.apk"
 [[ "$old_identity" == "$(app_identity)" ]]
-run_method verifyUpgradeMarker
+run_method PublishedUpgradeReadbackTest readPublishedWalletAfterUpdate
 # This same-code release install is a separate smoke probe for minified startup.
 adb install -r "$work/minified.apk"
 [[ "$old_identity" == "$(app_identity)" ]]

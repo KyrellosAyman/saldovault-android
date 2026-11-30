@@ -10,7 +10,7 @@ adb install -t "${test[0]}"
 runner=com.saldovault.app.test/com.saldovault.app.VaultTestRunner
 run_suite() {
   local suite="$1" output="$2" tests="$3"
-  adb shell am instrument -w -r -e class "com.saldovault.app.$suite" "$runner" | tee "$output" || return 1
+  timeout 180s adb shell am instrument -w -r -e class "com.saldovault.app.$suite" "$runner" | tee "$output" || return 1
   grep -Eq "^OK [(]$tests test(s)?[)]" "$output"
 }
 failed=0

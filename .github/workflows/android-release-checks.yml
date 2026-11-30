@@ -17,7 +17,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 58
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:
@@ -86,12 +86,21 @@ jobs:
           cp app/build/outputs/apk/debug/*x86_64*.apk qa/debug/
           cp app/build/outputs/apk/release/*x86_64*.apk qa/release/
           cp app/build/outputs/apk/androidTest/debug/*.apk qa/instrumentation/
+      - name: Free runner space for the disposable Android image
+        run: |
+          ./gradlew --stop
+          rm -rf -- app/.cxx app/build/intermediates "${ANDROID_HOME:?}/ndk/27.0.12077973"
+          df -h "$HOME" "$ANDROID_HOME"
+      - name: Download the pinned v24 emulator baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v0.1.0-dev.24 --repo "$GITHUB_REPOSITORY" --dir qa/baseline --pattern '*x86_64*'
       - name: Enable emulator access to KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run synthetic dashboard, privacy, holdings and capture checks
+      - name: Run synthetic feature checks and the in-place v24 upgrade
         id: native_checks
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
@@ -100,28 +109,13 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_6
-          avd-name: saldo-feature-qa
+          avd-name: saldo-release-qa
+          disk-size: 2048M
+          emulator-boot-timeout: 240
           disable-animations: true
-          script: scripts/run_android_emulator_checks.sh
-      - name: Download the pinned v24 emulator baseline
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release download v0.1.0-dev.24 --repo "$GITHUB_REPOSITORY" --dir qa/baseline --pattern '*x86_64*'
-      - name: Preserve a synthetic wallet across the v24 upgrade
-        id: update_checks
-        continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          avd-name: saldo-upgrade-qa
-          disable-animations: true
-          script: scripts/run_android_upgrade_checks.sh
+          script: scripts/run_android_ci_checks.sh
       - name: Require packaging and emulator checks to pass
         if: always()
         run: |
           test "${{ steps.packaging_checks.outcome }}" = success
           test "${{ steps.native_checks.outcome }}" = success
-          test "${{ steps.update_checks.outcome }}" = success
