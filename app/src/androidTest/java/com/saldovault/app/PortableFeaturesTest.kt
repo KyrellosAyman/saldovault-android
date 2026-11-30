@@ -200,6 +200,19 @@ class PortableFeaturesTest {
         interruptedReplacement(cancel=false)
     }
 
+    @Test fun localRestoreRetainsPaymentsWrittenWhileTheFilePickerIsOpen():Unit=runBlocking {
+        val archive=PortableBackup(context,repo).create(password.toCharArray(),false).also { files+=it }
+        val reviewedFingerprint=repo.fingerprint()
+        repo.postPayment("euro","food",650,EntryKind.EXPENSE,"A newer receipt",java.time.Instant.now(),"picker-open-payment")
+        val newerFingerprint=repo.fingerprint()
+        val secret=password.toCharArray()
+        val error=runCatching { PortableBackup(context,repo).restore(archive,secret,expectedFingerprint=reviewedFingerprint) }.exceptionOrNull()
+        assertTrue(error is IllegalArgumentException&&error.message.orEmpty().startsWith("Your records changed"))
+        assertEquals(newerFingerprint,repo.fingerprint())
+        assertEquals(99350L,repo.snapshot().balance("euro"))
+        assertTrue(secret.all { it=='\u0000' })
+    }
+
     private suspend fun interruptedReplacement(cancel:Boolean)=coroutineScope {
         val (_,audioBytes)=audio()
         val archive=PortableBackup(context,repo).create(password.toCharArray(),true).also { files+=it }
