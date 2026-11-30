@@ -123,8 +123,20 @@ import java.util.UUID
         var amount by rememberSaveable { mutableStateOf(if(j.isNull("minor"))(j.optional("rawAmount")?:"")else BigDecimal.valueOf(j.getLong("minor"),2).toPlainString()) }
         var toAccount by rememberSaveable { mutableStateOf("") }
         var receivedText by rememberSaveable { mutableStateOf("") }
-        var date by rememberSaveable { mutableStateOf(Instant.ofEpochMilli(j.optLong("occurredAt",System.currentTimeMillis())).atZone(s.homeZone()).toLocalDate().toString()) }
-        val at=runCatching { LocalDate.parse(Digits.normalize(date)).atTime(12,0).atZone(s.homeZone()).toInstant().let { minOf(it,Instant.now()) } }.getOrNull()
+        val zone=s.homeZone()
+        val sourceAt=Instant.ofEpochMilli(j.optLong("occurredAt",System.currentTimeMillis()))
+        val originalDate=sourceAt.atZone(zone).toLocalDate()
+        val issues=j.getJSONArray("issues")
+        val needsDate=(0 until issues.length()).any { issues.getString(it) in setOf(
+            "future_payment_date","multiple_payment_dates_require_review","invalid_payment_date","relative_payment_date_requires_review"
+        ) }
+        var date by rememberSaveable { mutableStateOf(if(needsDate)""else originalDate.toString()) }
+        val at=runCatching {
+            val now=Instant.now()
+            val day=LocalDate.parse(Digits.normalize(date))
+            require(day<=now.atZone(zone).toLocalDate())
+            if(day==originalDate&&!needsDate)minOf(sourceAt,now)else CaptureDates.at(day,now,zone)
+        }.getOrNull()
         val value=runCatching { Money.parse(amount,Currency.valueOf(s.accounts.first { it.id==account }.currency)) }.getOrNull()?.takeIf { it.minor>0 }
         val type=runCatching { EntryKind.valueOf(kind) }.getOrNull()
         val matches=if(value!=null&&type in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&at!=null)RecordMatcher.possible(s.entries,account,value,type!!,at)else emptyList()
@@ -169,6 +181,7 @@ import java.util.UUID
                 if(kind=="TRANSFER"&&account.isNotBlank()&&account==toAccount)Caption(tr("Choose two different accounts.","اختر حسابين مختلفين."))
                 Field(if(kind=="TRANSFER")tr("Amount sent · from-account currency","المبلغ المحوّل · بعملة حساب المصدر")else tr("Actual amount · account currency","المبلغ الفعلي · بعملة الحساب"),amount,{amount=it;saveError=null},numeric=true)
                 DateField(tr("Payment date · YYYY-MM-DD","تاريخ المعاملة · سنة-شهر-يوم"),date,{date=it;saveError=null})
+                if(needsDate&&at==null)Caption(tr("Choose the actual payment date before confirming.","اختر تاريخ المعاملة الفعلي قبل التأكيد."))
                 if(kind=="TRANSFER"&&crossCurrency)Field(tr("Amount received · destination currency","المبلغ المستلم · بعملة الحساب الوجهة"),receivedText,{receivedText=it;saveError=null},numeric=true)
                 if(kind=="TRANSFER"&&transferDuplicates.isNotEmpty())Caption(tr("A similar transfer already exists (same accounts and amount within 24 hours). This is a suggestion, not proof. Tick the box below only if this is a separate transfer.","يوجد تحويل مشابه (نفس الحسابين والمبلغ خلال ٢٤ ساعة). هذا اقتراح وليس دليلاً. حدد المربع أدناه فقط إذا كان تحويلاً مستقلاً."))
                 if(kind=="TRANSFER"&&transferDuplicates.isNotEmpty())Row(Modifier.fillMaxWidth().heightIn(min=48.dp).toggleable(value=separate,role=Role.Checkbox,onValueChange={separate=it}),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) { Checkbox(checked=separate,onCheckedChange=null);Text(tr("This was a separate transfer","هذا تحويل آخر مستقل"),modifier=Modifier.weight(1f)) }

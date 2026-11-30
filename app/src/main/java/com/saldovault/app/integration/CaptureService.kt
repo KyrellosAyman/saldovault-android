@@ -40,20 +40,24 @@ class CaptureService(private val repo:VaultRepository) {
         val indexed=if(sender!=null)repo.dao.document(indexId)?.let { JSONObject(it.payload) }else null
         // Identical receipts can arrive late; keep them reviewable beyond the matching window.
         val possibleDuplicate=indexed!=null
-        val dateHint=CaptureDates.resolve(text,occurredAt,s.homeZone())
-        val eventAt=if(dateHint.issues.isEmpty()&&dateHint.date!=null)CaptureDates.at(dateHint.date!!,occurredAt,s.homeZone())else occurredAt
+        val zone=s.homeZone()
         val candidates=FinancialParser.parse(text,s.accounts.map { it.domain() },instruments,s.categoryRows(),learned,splitClauses=sender==null).map { parsed->
+            val dateHint=CaptureDates.resolve(if(sender==null)parsed.text else text,occurredAt,zone)
+            val whenPaid=dateHint.date?.takeIf { dateHint.issues.isEmpty() }?.let { CaptureDates.at(it,occurredAt,zone) }
+            val eventAt=whenPaid?:occurredAt
             val c=parsed.copy(issues=parsed.issues+dateHint.issues)
             val account=c.accountId;val amount=c.amount;val kind=c.kind
             val ledgerMatch=account!=null&&amount!=null&&kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&repo.possiblePayments(account,amount,kind!!,eventAt).isNotEmpty()
-            if(possibleDuplicate||ledgerMatch)c.copy(issues=c.issues+"possible_duplicate")else c
+            val candidate=if(possibleDuplicate||ledgerMatch)c.copy(issues=c.issues+"possible_duplicate")else c
+            candidate to eventAt
         }
         run {
             if(repo.dao.document(evidenceId)!=null&&!replaceDraft)return@ledgerTransaction 0
             if(replaceDraft)repo.dao.documentsByPrefix("candidate","candidate:$evidenceId:%").forEach { repo.dao.deleteDocument(it.id) }
             repo.dao.document(DocumentRow(evidenceId,"source",JSONObject().put("text",text).put("sender",sender).put("sourceId",sourceId).put("seenAt",occurredAt.toEpochMilli()).toString()))
             if(sender!=null)repo.dao.document(DocumentRow(indexId,"sourceIndex",JSONObject().put("seenAt",occurredAt.toEpochMilli()).put("evidence",evidenceId).toString()))
-            for((index,c) in candidates.withIndex()) {
+            for((index,dated) in candidates.withIndex()) {
+                val (c,eventAt)=dated
                 val key="candidate:$evidenceId:$index"
                 val automatic=if(sender!=null&&!provisional)s.docs("smsTemplate").mapNotNull(::template).mapNotNull { it.trusted(c,sender) }.filter { it.kind==EntryKind.INCOME||s.categoryRows().any { category->category.id==it.categoryId&&category.archivedAt==null } }.distinctBy { listOf(it.accountId,it.categoryId,it.kind) }.singleOrNull()else null
                 if(automatic!=null) {

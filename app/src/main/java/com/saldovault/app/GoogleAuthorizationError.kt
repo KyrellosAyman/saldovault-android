@@ -16,6 +16,15 @@ internal fun recoverySecretError(secret:String,arabic:Boolean):String? = if(secr
 
 /** Only exact app-owned messages may reach the UI; unknown exceptions can contain financial input. */
 private val operationFailureTranslations=listOf(
+    "Enter a valid number." to "أدخل رقماً صالحاً.",
+    "Cannot divide by zero." to "لا يمكن القسمة على صفر.",
+    "The result must be greater than zero." to "يجب أن تكون النتيجة أكبر من صفر.",
+    "Choose today's date or an earlier date." to "اختر تاريخ اليوم أو تاريخاً سابقاً.",
+    "Choose a receiving account." to "اختر حساب الاستلام.",
+    "The possible receipts changed. Reopen this sale and review it again." to "تغيرت المتحصلات المحتملة. أعد فتح البيع وراجعها مجدداً.",
+    "Review the exact current possible receipts before recording separate proceeds" to "راجع المتحصلات المحتملة قبل تسجيل متحصلات مستقلة.",
+    "The holding changed; review it again" to "تغير الأصل. راجعه مجدداً.",
+    "Use the holding's original correction workflow." to "صحح القيد من صفحة الأصول.",
     "Statement date cannot be in the future." to "لا يمكن أن يكون تاريخ الكشف في المستقبل.",
     "Due date must be after the statement date." to "يجب أن يكون تاريخ الاستحقاق بعد تاريخ الكشف.",
     "Use a non-negative statement balance and a minimum no greater than that balance." to "أدخل رصيد كشف غير سالب وحداً أدنى لا يتجاوز هذا الرصيد.",
