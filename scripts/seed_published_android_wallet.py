@@ -84,9 +84,24 @@ def edit(index, value):
         shell("input", "keyevent", "KEYCODE_MOVE_END")
         shell("input", "keyevent", *(["KEYCODE_DEL"] * len(existing)))
     shell("input", "text", value.replace(" ", "%s"))
+
+    def typed(tree):
+        node = field(tree)
+        return node if node is not None and node.get("text") in (value, value + value) else None
+
+    entered = wait_for(f"typed fixture value in field {index}", typed).get("text")
+    if entered == value + value:
+        # The Android 9 input bridge can replay text. Verify and correct the fixture before Save.
+        shell("input", "keyevent", "KEYCODE_MOVE_END")
+        shell("input", "keyevent", *(["KEYCODE_DEL"] * len(value)))
+        wait_for(f"exact fixture value in field {index}", lambda tree: node if (node := field(tree)) is not None and node.get("text") == value else None)
     # The fixture uses the normal software keyboard, so Back returns to the form's Save control.
     if "mInputShown=true" in shell("dumpsys", "input_method"):
         shell("input", "keyevent", "KEYCODE_BACK")
+
+
+def launch_wallet():
+    print(shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity", timeout=30), flush=True)
 
 
 def main(version=24):
@@ -95,10 +110,13 @@ def main(version=24):
     package = shell("dumpsys", "package", PACKAGE)
     if not re.search(rf"\bversionCode={version}\b", package):
         raise RuntimeError(f"Install the pinned version-code {version} APK on this emulator first")
-    print(shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity", timeout=30), flush=True)
+    launch_wallet()
     choice = wait_for("first-run choice", first_run_action)
     if "Not now" in (choice.get("text"), choice.get("content-desc")):
         tap(choice)
+        if version == 26:
+            # The experimental 16 KB image can restore launcher focus after this first-run dialog.
+            launch_wallet()
     click("Create account")
     edit(0, "QA")
     edit(1, "1234.56")
