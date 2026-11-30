@@ -84,6 +84,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("page_size", choices=("4096", "16384"))
     parser.add_argument("check", choices=("startup", "native-startup", "upgrade", "recovery"))
+    parser.add_argument("--version-code", type=int, default=26)
     args = parser.parse_args()
     if shell("getprop", "ro.kernel.qemu") != "1" or shell("getprop", "ro.product.cpu.abi") != "x86_64":
         raise RuntimeError("A disposable x86_64 Android emulator is required")
@@ -95,7 +96,7 @@ def main():
     shell("settings", "put", "global", "stay_on_while_plugged_in", "7")
     print(f"Android reports {page_size}-byte pages", flush=True)
     old = "qa/baseline/SaldoVault-0.1.0-dev.24-x86_64-EMULATOR-TEST.apk"
-    new = "qa/owner/SaldoVault-0.1.0-dev.26-x86_64-OWNER-TEST.apk"
+    new = f"qa/owner/SaldoVault-0.1.0-dev.{args.version_code}-x86_64-OWNER-TEST.apk"
     shell("logcat", "-c", "-b", "crash")
     if args.check == "recovery":
         subprocess.run(["adb", "install", "--no-incremental", new], check=True, timeout=90)
@@ -107,14 +108,14 @@ def main():
         launch_wallet()
         if args.check == "startup":
             wait_for("initial SaldoVault setup", first_run_action)
-        identity = package_identity(26)
+        identity = package_identity(args.version_code)
         pid, key = encrypted_wallet()
         shell("am", "force-stop", PACKAGE)
         launch_wallet()
         if args.check == "startup":
             wait_for("SaldoVault setup after cold restart", first_run_action)
         new_pid, restored_key = encrypted_wallet()
-        if package_identity(26) != identity or restored_key != key or new_pid == pid:
+        if package_identity(args.version_code) != identity or restored_key != key or new_pid == pid:
             raise RuntimeError("Fresh wallet identity changed on cold restart")
         if "Wallet initialization unavailable" in shell("logcat", "-d", "-s", "SaldoVault:W"):
             raise RuntimeError("The application's wallet initialization logged a failure")
@@ -128,12 +129,12 @@ def main():
     identity = package_identity(24)
     shell("logcat", "-c", "-b", "crash")
     subprocess.run(["adb", "install", "--no-incremental", "-r", new], check=True, timeout=90)
-    if package_identity(26) != identity or wallet_key_digest() != key:
+    if package_identity(args.version_code) != identity or wallet_key_digest() != key:
         raise RuntimeError("The update replaced the Android installation or its encrypted wallet key")
     for launch in ("upgrade", "cold restart"):
         verify_balance(launch)
     assert_no_app_crash()
-    print("Verified exact owner-signed v24 to v26 update and cold launch with unchanged installation and wallet key.")
+    print(f"Verified exact owner-signed v24 to v{args.version_code} update and cold launch with unchanged installation and wallet key.")
 
 
 def verify_balance(launch):
