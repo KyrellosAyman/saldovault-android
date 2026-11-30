@@ -186,7 +186,7 @@ class MainActivity:FragmentActivity() {
                 return@launch
             }
             openFailed=false
-            VaultJobs.refreshNow(this)
+            VaultJobs.refreshNow(this@MainActivity)
             arabicAppearance=s.setting("language","en")=="ar"
             darkAppearance=com.saldovault.core.AppearanceMode.fromStored(s.setting("theme","system")).isDark((resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES)
             // A delayed settings read must not undo a preference just changed in the UI.

@@ -85,7 +85,7 @@ internal object ManualAssets {
         }
         val r=ManualAssetRequest(request.strictString("eventId"),request.strictString("journalId"),request.strictString("operationKey"),
             Math.toIntExact(request.strictLong("expectedRevision")),Instant.ofEpochMilli(request.strictLong("effectiveAt")),
-            Instant.ofEpochMilli(request.strictLong("recordedAt")),request.strictOptionalString("evidenceId"),action)
+            Instant.ofEpochMilli(request.strictLong("recordedAt")),action,request.strictOptionalString("evidenceId"))
         require(j.strictLong("version")==1L&&row.kind==EVENT&&row.id=="$EVENT:${r.eventId}"&&row.updatedAt==r.recordedAt.toEpochMilli())
         return ManualAssetEvent(j.strictString("asset"),Math.toIntExact(j.strictLong("revision")),r,j.strictOptionalString("journal"))
     }
