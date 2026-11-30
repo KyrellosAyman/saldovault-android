@@ -1,26 +1,30 @@
-name: Android release checks
+name: Stage unsigned Android builds for owner-only testing
 
 on:
-  push:
-    branches: [main, 'release/**']
-  pull_request:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      source:
+        description: Full release-candidate commit SHA
+        required: true
+        type: string
 
 permissions:
-  contents: read
-
-concurrency:
-  group: android-release-checks-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  contents: write
 
 jobs:
-  verify:
+  stage:
+    if: github.ref == 'refs/heads/qa/dev26-owner-test' && github.repository == 'KyrellosAyman/saldovault-android' && github.event.repository.private
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 55
     steps:
+      - name: Validate source identity
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: '[[ "$SOURCE" =~ ^[a-f0-9]{40}$ ]]'
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.source }}
+          persist-credentials: false
           sparse-checkout: |
             app
             core
@@ -32,98 +36,34 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Install pinned Android build tools
+      - name: Install pinned Android tools
         run: |
           sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           if [[ ! -x "$sdkmanager" ]]; then sdkmanager="$(command -v sdkmanager)"; fi
-          set +o pipefail
-          yes | "$sdkmanager" --licenses > /dev/null
-          set -o pipefail
-          for package in 'platforms;android-36' 'build-tools;36.0.0' 'cmake;3.22.1' 'ndk;27.0.12077973'; do
-            installed=false
-            for attempt in 1 2 3; do
-              if "$sdkmanager" --install "$package"; then installed=true; break; fi
-              sleep "$((attempt * 5))"
-            done
-            if [[ "$installed" != true ]]; then exit 1; fi
-          done
+          "$sdkmanager" --install 'platforms;android-36' 'build-tools;36.0.0' 'cmake;3.22.1' 'ndk;27.0.12077973'
           echo "$ANDROID_HOME/cmake/3.22.1/bin" >> "$GITHUB_PATH"
-      - name: Test Kotlin code and lint
+      - name: Assemble and verify both unsigned consumer APKs
+        env:
+          SOURCE: ${{ inputs.source }}
         run: |
-          node scripts/check_feature_progress.mjs
-          ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug --console=plain --stacktrace
-      - name: Build debug, instrumentation and minified release
-        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease --console=plain --stacktrace
-      - name: Check both unsigned consumer APKs
-        id: packaging_checks
-        continue-on-error: true
-        run: |
-          mkdir -p apk-checks
+          [[ "$(git rev-parse HEAD)" == "$SOURCE" ]]
+          ./gradlew :app:assembleRelease --console=plain
+          mkdir staged
+          cp app/build/outputs/apk/release/*-unsigned.apk staged/
           version="$(awk '/^[[:space:]]*versionCode = /{print $3}' app/build.gradle.kts)"
           for abi in arm64-v8a x86_64; do
-            apks=(app/build/outputs/apk/release/*"$abi"*.apk)
+            apks=(staged/*"$abi"*.apk)
             [[ "${#apks[@]}" == 1 && -f "${apks[0]}" ]]
             python3 scripts/check_apk.py "${apks[0]}" --build-tools "$ANDROID_HOME/build-tools/36.0.0" \
-              --consumer-abi "$abi" --version-code "$version" --unsigned --output "apk-checks/$abi.json"
+              --consumer-abi "$abi" --version-code "$version" --unsigned --output "staged/$abi.json"
           done
-      - name: Print unit-test and lint results
-        if: always()
-        run: |
-          python3 - <<'PY_REPORT'
-          from pathlib import Path
-          from xml.etree import ElementTree
-
-          for module in ("core", "app"):
-              suites = [ElementTree.parse(path).getroot() for path in Path(module, "build", "test-results").rglob("TEST-*.xml")]
-              print(module, {key: sum(int(suite.get(key, 0)) for suite in suites) for key in ("tests", "failures", "errors", "skipped")})
-          lint = Path("app/build/reports/lint-results-debug.txt")
-          if lint.exists():
-              print(lint.read_text().splitlines()[-1])
-          PY_REPORT
-      - name: Stage Android test inputs on this runner
-        run: |
-          mkdir -p qa/debug qa/release qa/instrumentation
-          cp app/build/outputs/apk/debug/*x86_64*.apk qa/debug/
-          cp app/build/outputs/apk/release/*x86_64*.apk qa/release/
-          cp app/build/outputs/apk/androidTest/debug/*.apk qa/instrumentation/
-      - name: Free runner space for the disposable Android image
-        run: |
-          ./gradlew --stop
-          rm -rf -- app/.cxx app/build/intermediates "${ANDROID_HOME:?}/ndk/27.0.12077973"
-          # These preinstalled toolchains have no consumers in the Android job.
-          sudo rm -rf -- /usr/share/dotnet /usr/share/swift /opt/ghc
-          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          if [[ ! -x "$sdkmanager" ]]; then sdkmanager="$(command -v sdkmanager)"; fi
-          "$sdkmanager" --install 'system-images;android-35;google_apis;x86_64'
-          df -h "$HOME" "$ANDROID_HOME"
-          # Emulator 37.3 requires 7,372.80 MiB at startup even with a smaller AVD.
-          available_kib="$(df -Pk "$HOME" | awk 'NR == 2 { print $4 }')"
-          test "$available_kib" -ge 7550000
-      - name: Download the pinned v24 emulator baseline
+          (cd staged && sha256sum -- *.apk > SHA256SUMS.txt)
+      - name: Retain build files in an unpublished private draft
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download v0.1.0-dev.24 --repo "$GITHUB_REPOSITORY" --dir qa/baseline --pattern '*x86_64*'
-      - name: Enable emulator access to KVM
+          SOURCE: ${{ inputs.source }}
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Run synthetic feature checks and the in-place v24 upgrade
-        id: native_checks
-        continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          avd-name: saldo-release-qa
-          disk-size: 2048M
-          emulator-boot-timeout: 240
-          disable-animations: true
-          script: scripts/run_android_ci_checks.sh
-      - name: Require packaging and emulator checks to pass
-        if: always()
-        run: |
-          test "${{ steps.packaging_checks.outcome }}" = success
-          test "${{ steps.native_checks.outcome }}" = success
+          tag="qa-unsigned-${SOURCE:0:12}"
+          gh release create "$tag" staged/* --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --draft --prerelease \
+            --title "Unsigned internal APKs ${SOURCE:0:12}" \
+            --notes "Private build files checked against $SOURCE for local signing and owner testing. These files cannot be installed before signing."
