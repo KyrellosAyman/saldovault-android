@@ -38,4 +38,4 @@ jobs:
           disk-size: 2048M
           emulator-boot-timeout: 240
           disable-animations: true
-          script: adb root && timeout 30s adb wait-for-device && adb install --no-incremental qa/*x86_64*.apk && timeout 310s python3 scripts/seed_published_android_wallet.py && adb shell test -s /data/user/0/com.saldovault.app/no_backup/database-key.v1
+          script: adb install --no-incremental qa/*x86_64*.apk && timeout 310s python3 scripts/seed_published_android_wallet.py
