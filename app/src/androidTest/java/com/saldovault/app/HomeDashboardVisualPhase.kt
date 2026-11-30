@@ -54,6 +54,7 @@ class HomeDashboardVisualPhase {
                 ui.onNodeWithTag("nav-home").performClick()
                 ui.onNodeWithTag("home-total").performScrollTo().assertTextEquals(money(2250000,Currency.EGP))
                 capture(folder,"$language-$theme-home")
+                ui.waitUntil(30_000) { ui.onAllNodesWithTag("home-expense-bar").fetchSemanticsNodes().isNotEmpty() }
                 ui.onNodeWithTag("home-expense-bar").performScrollTo().assertIsDisplayed()
                 capture(folder,"$language-$theme-chart")
                 ui.onNodeWithTag("home-income-bar").assertExists()

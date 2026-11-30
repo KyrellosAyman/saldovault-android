@@ -6,6 +6,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -20,6 +22,8 @@ import com.saldovault.core.Currency
 import org.json.JSONObject
 import java.time.Instant
 import java.time.YearMonth
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Presentation only. Uses the existing valuation/report/ledger paths and never writes records. */
 @Composable
@@ -104,8 +108,13 @@ internal fun HomeDashboard(
         if (!hideAmounts) {
             val zone = state.homeZone()
             val month = YearMonth.now(zone)
-            val monthEntries = state.entries.filter { YearMonth.from(it.occurredAt.atZone(zone)) == month }
-            HomeCashFlowChart(report(state, monthEntries, "INCOME", main), report(state, monthEntries, "EXPENSE", main), main)
+            val flow by produceState<Pair<Pair<Long,Boolean>,Pair<Long,Boolean>>?>(null,state,month,main) {
+                value=withContext(Dispatchers.Default) {
+                    val entries=state.entries.filter { YearMonth.from(it.occurredAt.atZone(zone))==month }
+                    report(state,entries,"INCOME",main) to report(state,entries,"EXPENSE",main)
+                }
+            }
+            flow?.let { (income,expense)->HomeCashFlowChart(income,expense,main) }
         }
 
         if (pending > 0) SurfaceCard {
