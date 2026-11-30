@@ -48,6 +48,11 @@ class BackupControlsTest {
             runBlocking { repo.setting("language",language) }
             ui.waitUntil(10000) { model.state.value?.setting("language","en")==language }
             fun label(en:String,ar:String)=if(arabic)ar else en
+            val secret=ui.onNodeWithText(label("Recovery secret · 12+ characters","سر الاستعادة · ١٢ حرفاً أو أكثر"))
+            secret.performScrollTo().performTextReplacement("Synthetic older passphrase")
+            ui.onNodeWithTag("backup-local-export").performScrollTo().performClick()
+            ui.onNodeWithText(label("Generate a recovery key or enter a saved key to create a new backup.",
+                "أنشئ مفتاح استعادة أو أدخل مفتاحاً محفوظاً لإنشاء نسخة جديدة.")).assertExists()
             ui.onNodeWithText(label("Generate recovery key","إنشاء مفتاح استعادة")).performScrollTo().performClick()
             val generated=ui.onNodeWithTag("generated-recovery-key").assertIsDisplayed().fetchSemanticsNode()
                 .config[androidx.compose.ui.semantics.SemanticsProperties.Text].single().text
@@ -284,7 +289,7 @@ class BackupControlsTest {
                 try { ui.waitUntil(5000){ui.onAllNodesWithText(error).fetchSemanticsNodes().size==1} }
                 catch(e:Throwable){capture("${if(ar)"ar"else"en"}-$theme-validation-failure");throw AssertionError("Missing inline error: "+ui.onRoot().printToString(),e)}
                 ui.onNodeWithText(error).performScrollTo().assertIsDisplayed();assertEquals(BackupRun.IDLE,model.backupRun.value)
-                ui.onNodeWithText(secret).performScrollTo().performTextInput("Synthetic recovery 2026");ui.onNodeWithText(secret).performImeAction()
+                ui.onNodeWithText(secret).performScrollTo().performTextInput(com.saldovault.core.BackupRecoveryKey.generate());ui.onNodeWithText(secret).performImeAction()
                 waitForKeyboard(false)
                 ui.onNodeWithText(error).assertDoesNotExist()
                 val button=ui.onNodeWithTag("backup-restart").performScrollTo().assertIsDisplayed()
@@ -503,7 +508,7 @@ class BackupControlsTest {
                 runBlocking { repo.setting("language",if(ar)"ar"else"en");repo.setting("theme",theme) }
                 ui.waitUntil(30000){model.state.value?.setting("language","en")== (if(ar)"ar"else"en")&&model.state.value?.setting("theme","dark")==theme};ui.waitForIdle()
                 val secret=if(ar)"سر الاستعادة · ١٢ حرفاً أو أكثر"else"Recovery secret · 12+ characters"
-                ui.onNodeWithText(secret).performScrollTo().performTextReplacement("Synthetic recovery 2026");ui.onNodeWithText(secret).performImeAction();waitForKeyboard(false)
+                ui.onNodeWithText(secret).performScrollTo().performTextReplacement(com.saldovault.core.BackupRecoveryKey.generate());ui.onNodeWithText(secret).performImeAction();waitForKeyboard(false)
                 val message=if(ar)"اربط Google Drive أولاً لاستخدام النسخ السحابية."else"Connect Google Drive before using cloud backups."
                 fun checkGuidance(label:String,capture:Boolean=false,dialog:Boolean=false) {
                     val action=ui.onNodeWithText(label)
