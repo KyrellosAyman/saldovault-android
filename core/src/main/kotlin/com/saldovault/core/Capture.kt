@@ -102,11 +102,12 @@ object FinancialParser {
         val normalized=Digits.normalize(text)
         val parts=Regex("(?i)(?<=;)|(?<=؛)|(?<=\\n)|(?=\\b(?:I paid|I spent|I received)\\b)|(?=(?:ودفعت|واستلمت))").split(normalized).filter { it.isNotBlank() }.flatMap {
             val clauses=if(splitClauses)clauseSplit(it)else listOf(Triple(it,false,false))
-            clauses.map { clause->clause to (clauses.size>1) }
+            val joinedByConjunction=clauses.size>1&&clauseWord.containsMatchIn(it)
+            clauses.map { clause->clause to joinedByConjunction }
         }
         var offset=0
         var carryOutgoing=false
-        val raw=parts.flatMap { (clause,multipleClauses) ->
+        val raw=parts.flatMap { (clause,joinedByConjunction) ->
             val (part,attachmentReview,soft)=clause
             val start=normalized.indexOf(part,offset).coerceAtLeast(offset);offset=start+part.length
             val n=CategoryResolver.normalize(part)
@@ -163,7 +164,7 @@ object FinancialParser {
                     if(notSettled)add("not_a_confirmed_payment")
                     if(cardCredit)add("card_credit_requires_refund_or_transfer")
                     if(m.uncertain)add("number_phrase_needs_review")
-                    if(all.size!=1||multipleClauses)add("multiple_amounts_require_review")
+                    if(all.size!=1||joinedByConjunction)add("multiple_amounts_require_review")
                     if(ownTransfer)add("transfer_requires_source_and_destination")
                     if(deposit)add("deposit_direction_review")
                     if(attachmentReview)add("clause_attachment_review")

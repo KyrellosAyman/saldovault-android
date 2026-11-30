@@ -152,7 +152,7 @@ class MainActivity:FragmentActivity() {
                     Text(trDeviceMessage(arabicAppearance,
                         "Keep this installation and any encrypted backup. To recover, restore a verified backup on a separate device with its recovery secret.",
                         "احتفظ بالتطبيق الحالي وأي نسخة مشفرة. للاستعادة، افتح نسخة متحققة على جهاز آخر باستخدام عبارة الاستعادة."))
-                    Button(onClick=::openWallet) { Text(trDeviceMessage(arabicAppearance,"Try again","حاول مجددًا")) }
+                    Button(onClick={openWallet(retry=true)}) { Text(trDeviceMessage(arabicAppearance,"Try again","حاول مجددًا")) }
                 }
             }
             else if(locked)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){Text("SaldoVault",style=MaterialTheme.typography.headlineLarge,modifier=Modifier.semantics { heading() });Text(trDeviceMessage(arabicAppearance,"Your private ledger","سجلك المالي الخاص"));Spacer(Modifier.height(24.dp));Button(onClick=::unlock){Text(trDeviceMessage(arabicAppearance,"Unlock","فتح"))};lockError?.let { Text(it) }}}
@@ -172,8 +172,8 @@ class MainActivity:FragmentActivity() {
         super.onStart()
         openWallet()
     }
-    private fun openWallet() {
-        opening=true
+    private fun openWallet(retry:Boolean=false) {
+        if(retry)opening=true
         val revision=lockPreference.revision
         lifecycleScope.launch {
             val s=try {
