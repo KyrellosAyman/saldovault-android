@@ -100,7 +100,7 @@ def main():
     edit(0, "123.45")
     edit(1, "SaldoUpgradeExpense")
     click("Save")
-    wait_for("closed transaction editor", lambda tree: label(tree, "Add entry"))
+    wait_for("recorded expense", lambda tree: label(tree, "SaldoUpgradeExpense"))
     print("Created the v24 account and expense through the published app.")
 
 

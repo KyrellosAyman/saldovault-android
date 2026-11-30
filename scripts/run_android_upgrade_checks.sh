@@ -37,12 +37,16 @@ runner="$pkg.test/$pkg.VaultTestRunner"
 app_identity() {
   adb shell dumpsys package "$pkg" | awk '/firstInstallTime=|userId=/{print $1}'
 }
-adb root
-timeout 30s adb wait-for-device
-[[ $(adb shell id -u | tr -d '\r') == 0 ]]
 adb logcat -b crash -c
 adb install --no-incremental "$work/old.apk"
 timeout 310s python3 scripts/seed_published_android_wallet.py
+for attempt in 1 2 3; do
+  adb root || true
+  timeout 15s adb wait-for-device || true
+  if [[ $(adb shell id -u | tr -d '\r' || true) == 0 ]]; then break; fi
+  sleep 2
+done
+[[ $(adb shell id -u | tr -d '\r') == 0 ]]
 key_digest=$(adb shell sha256sum "/data/user/0/$pkg/no_backup/database-key.v1" | awk '{print $1}')
 [[ $key_digest =~ ^[0-9a-f]{64}$ ]]
 old_identity=$(app_identity)
