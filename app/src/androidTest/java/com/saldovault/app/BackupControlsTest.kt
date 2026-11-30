@@ -71,6 +71,9 @@ class BackupControlsTest {
             keyInput.performTextReplacement(generated)
             confirm.performClick()
             confirm.assertDoesNotExist()
+            val dismiss=label("Dismiss","إغلاق")
+            ui.waitUntil(10000) { ui.onAllNodesWithText(dismiss).fetchSemanticsNodes().isNotEmpty() }
+            ui.onNodeWithText(dismiss).performClick()
         }
         assertEquals(before,runBlocking { repo.snapshot().entries })
     }
