@@ -17,5 +17,6 @@ failed=0
 run_suite DatabaseKeyRecoveryTest key-recovery-test.log 7 || failed=1
 run_suite ManualAssetsPersistenceTest holdings-test.log 18 || failed=1
 run_suite ConfirmTransferTest transfer-test.log 8 || failed=1
+run_suite ReportPdfTest pdf-test.log 2 || failed=1
 run_suite HomeDashboardVisualPhase dashboard-test.log 1 || failed=1
 exit "$failed"
