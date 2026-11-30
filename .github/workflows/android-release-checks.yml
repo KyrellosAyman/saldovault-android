@@ -82,6 +82,7 @@ jobs:
           path: |
             app/build/outputs/apk/debug/*x86_64*.apk
             app/build/outputs/apk/androidTest/debug/*.apk
+            app/build/outputs/apk/release/*x86_64*.apk
           if-no-files-found: error
 
   emulator:
@@ -110,10 +111,53 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: scripts/run_android_emulator_checks.sh
-      - name: Save dashboard test output
+      - name: Save emulator test output
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: dashboard-emulator-result
           path: "*-test.log"
+          if-no-files-found: warn
+
+
+  upgrade:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-test-artifacts
+          path: qa
+      - name: Download the pinned v24 emulator baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v0.1.0-dev.24 --repo "$GITHUB_REPOSITORY" --dir qa/baseline --pattern '*x86_64*'
+      - name: Enable emulator access to KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Preserve a synthetic wallet across the v24 upgrade
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: scripts/run_android_upgrade_checks.sh
+      - name: Save update evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-upgrade-evidence
+          path: |
+            upgrade-test.log
+            minified-startup-test.log
+            minified-startup.xml
+            minified-crashes.log
           if-no-files-found: warn

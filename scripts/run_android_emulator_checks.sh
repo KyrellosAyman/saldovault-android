@@ -2,7 +2,7 @@
 # Runs only on a disposable test emulator.
 set -euo pipefail
 shopt -s globstar nullglob
-app=(qa/**/*x86_64*.apk)
+app=(qa/**/*x86_64*debug*.apk)
 test=(qa/**/*androidTest*.apk)
 [[ ${#app[@]} == 1 && ${#test[@]} == 1 ]]
 adb install "${app[0]}"
