@@ -101,6 +101,8 @@ def edit(index, value):
 
 
 def launch_wallet():
+    shell("input", "keyevent", "KEYCODE_WAKEUP")
+    shell("input", "keyevent", "KEYCODE_MENU")
     print(shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity", timeout=30), flush=True)
 
 
@@ -111,7 +113,12 @@ def main(version=24):
     if not re.search(rf"\bversionCode={version}\b", package):
         raise RuntimeError(f"Install the pinned version-code {version} APK on this emulator first")
     launch_wallet()
-    choice = wait_for("first-run choice", first_run_action)
+    try:
+        choice = wait_for("first-run choice", first_run_action)
+    except RuntimeError as failure:
+        print(f"Retrying the first-run window: {failure}", flush=True)
+        launch_wallet()
+        choice = wait_for("first-run choice after reactivation", first_run_action)
     if "Not now" in (choice.get("text"), choice.get("content-desc")):
         tap(choice)
         if version == 26:

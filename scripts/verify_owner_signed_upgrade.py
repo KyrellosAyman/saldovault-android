@@ -91,6 +91,7 @@ def main():
         raise RuntimeError(f"Expected {args.page_size}-byte Android pages, got {page_size}")
     if "package:" in shell("pm", "list", "packages", PACKAGE):
         raise RuntimeError("Start with a fresh disposable installation")
+    shell("settings", "put", "global", "stay_on_while_plugged_in", "7")
     print(f"Android reports {page_size}-byte pages", flush=True)
     old = "qa/baseline/SaldoVault-0.1.0-dev.24-x86_64-EMULATOR-TEST.apk"
     new = "qa/owner/SaldoVault-0.1.0-dev.26-x86_64-OWNER-TEST.apk"
@@ -171,6 +172,9 @@ def verify_local_recovery():
 
     fixture = Path("docs/evidence/fixtures/dev9-second-device.svbackup")
     assert hashlib.sha256(fixture.read_bytes()).hexdigest() == "6bad4d7b49bff0aa4aec68132912aef7bff6c278b573b109d66b0454f3e38933"
+    shell("cmd", "connectivity", "airplane-mode", "enable")
+    shell("svc", "wifi", "disable")
+    shell("svc", "data", "disable")
     launch_wallet()
     choice = wait_for("first-run setup", first_run_action)
     if "Not now" in (choice.get("text"), choice.get("content-desc")):
@@ -191,12 +195,11 @@ def verify_local_recovery():
     picker_click("Show roots")
     picker_click("Downloads")
     picker_click(fixture_name)
-    wait_for("completed local restore", lambda tree: next((node for node in tree.iter("node")
-        if node.get("package") == PACKAGE and (node.get("text") or "").startswith(("Restore complete.", "تمت الاستعادة."))), None))
+    wait_for("return to the app from the document picker", backup_page)
+    show_recovered_euro_account()
     shell("am", "force-stop", PACKAGE)
     launch_wallet()
-    tap(wait_for("Accounts tab", lambda tree: next((node for text in ("Accounts", "الحسابات") if (node := label(tree, text)) is not None), None)))
-    wait_for("independently recovered account and EUR 975", lambda tree: recovered_account(tree, "Recovery Euro", r"975(?:\.0+)? EUR"))
+    show_recovered_euro_account()
     if wallet_key_digest() != key:
         raise RuntimeError("The recovery replaced the fresh installation's wrapped wallet key")
     original = shell("find", f"/data/user/0/{PACKAGE}/no_backup/voice", "-name", "*.pcm.aes").splitlines()
@@ -204,6 +207,15 @@ def verify_local_recovery():
         raise RuntimeError("The restored original audio was not retained as a sealed local file")
     assert_no_app_crash()
     print("The exact signed v26 APK restored EUR 975 through Android's document picker and kept its independent key and sealed original audio.")
+
+
+def backup_page(tree):
+    return next((node for text in ("Backup & restore", "النسخ والاستعادة") if (node := label(tree, text)) is not None), None)
+
+
+def show_recovered_euro_account():
+    tap(wait_for("Accounts tab", lambda tree: next((node for text in ("Accounts", "الحسابات") if (node := label(tree, text)) is not None), None)))
+    wait_for("independently recovered account and EUR 975", lambda tree: recovered_account(tree, "Recovery Euro", r"975(?:\.0+)? EUR"))
 
 
 if __name__ == "__main__":
