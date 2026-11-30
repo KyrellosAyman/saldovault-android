@@ -31,7 +31,9 @@ class LargeWalletUiTest {
     private val repo get()=(context.applicationContext as VaultApp).repository
     private val metrics=JSONObject()
 
-    private fun appeared(tag:String) = ui.waitUntil(90_000) { ui.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+    private fun appeared(tag:String) = ui.waitUntil(90_000) {
+        ui.onAllNodesWithTag(tag,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()
+    }
     private fun measure(name:String,action:()->Unit) {
         val started=SystemClock.elapsedRealtime()
         action()
@@ -92,14 +94,17 @@ class LargeWalletUiTest {
                 from.performTextReplacement(today.minusDays(2).toString())
                 from.performImeAction()
                 ui.waitUntil(90_000) {
-                    ui.onAllNodes(hasTestTag("report-amount-1") and hasText(money(90000L,Currency.EGP))).fetchSemanticsNodes().isNotEmpty()
+                    ui.onAllNodes(hasTestTag("report-amount-1") and hasText(money(90000L,Currency.EGP)),
+                        useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty()
                 }
             }
             ui.onNodeWithTag("nav-home").performClick()
             ui.onNodeWithTag("home-manual-entry").performScrollTo().performClick()
             ui.onNodeWithText("Amount · EGP").performScrollTo().performTextInput("1.23")
             ui.onNodeWithText("More details").performScrollTo().performClick()
-            ui.onNodeWithText("Merchant or note").performScrollTo().performTextInput("Visible scale purchase")
+            val note=ui.onNodeWithText("Merchant or note").performScrollTo()
+            note.performTextInput("Visible scale purchase")
+            note.performImeAction()
             measure("saveToVisibleBalance") {
                 ui.onNodeWithText("Save").performClick()
                 ui.waitUntil(90_000) {
