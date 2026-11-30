@@ -85,6 +85,8 @@ import java.math.RoundingMode
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 internal val LocalBusy=staticCompositionLocalOf { false }
 internal val LocalArabic=staticCompositionLocalOf { false }
@@ -285,12 +287,12 @@ private val dateVisualTransformation=VisualTransformation { text->TransformedTex
 }
 
 @OptIn(ExperimentalMaterial3Api::class,ExperimentalLayoutApi::class)
-@Composable internal fun VaultDialog(onDismissRequest:()->Unit,title:@Composable ()->Unit,text:@Composable ()->Unit,confirmButton:@Composable ()->Unit,dismissButton:@Composable ()->Unit={},scrollTitle:Boolean=false,scroll:ScrollState=rememberScrollState()) {
+@Composable internal fun VaultDialog(onDismissRequest:()->Unit,title:@Composable ()->Unit,text:@Composable ()->Unit,confirmButton:@Composable ()->Unit,dismissButton:@Composable ()->Unit={},scrollTitle:Boolean=false,scroll:ScrollState=rememberScrollState(),securePolicy:androidx.compose.ui.window.SecureFlagPolicy=androidx.compose.ui.window.SecureFlagPolicy.Inherit) {
     val heading:@Composable ()->Unit={ProvideTextStyle(MaterialTheme.typography.headlineSmall) { CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface){title()} }}
     val configuration=LocalConfiguration.current
     val dialogWidth=configuration.screenWidthDp.dp-48.dp
     val wideShort=configuration.screenHeightDp<480&&configuration.screenWidthDp>=600
-    BasicAlertDialog(properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false),modifier=Modifier.safeDrawingPadding().widthIn(min=if(wideShort)dialogWidth else 0.dp,max=dialogWidth).semantics { paneTitle="" },onDismissRequest=onDismissRequest) {
+    BasicAlertDialog(properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false,securePolicy=securePolicy),modifier=Modifier.safeDrawingPadding().widthIn(min=if(wideShort)dialogWidth else 0.dp,max=dialogWidth).semantics { paneTitle="" },onDismissRequest=onDismissRequest) {
         BoxWithConstraints {
             // Dialog-local inset constraints depend on its centered size; do not feed them back into its layout mode.
             val compact=configuration.screenHeightDp<480||WindowInsets.isImeVisible
@@ -373,6 +375,11 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     val result=FinancialReports.total(s.accounts.map { it.domain() },entries,s.fxSnapshots(),AccountType.valueOf(type),target,zone=s.homeZone())
     return result.amount.minor to result.complete
 }
+
+private data class RecordsResult(
+    val entries:List<JournalEntry>,val income:Long,val expense:Long,val net:Long,val complete:Boolean
+)
+
 @Composable internal fun TransactionPage(s:VaultState,onAdd:()->Unit,onCapture:()->Unit,onVoice:()->Unit,onReview:()->Unit,onEntry:(String)->Unit = {}) {
     var monthText by rememberSaveable { mutableStateOf(YearMonth.now(s.homeZone()).toString()) }
     val month=YearMonth.parse(monthText)
@@ -383,9 +390,22 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     LaunchedEffect(month){day=minOf(day,month.lengthOfMonth())}
     val selectedDay=minOf(day,month.lengthOfMonth());val zone=s.homeZone();val ar=LocalArabic.current
     val main=Currency.valueOf(s.setting("currency","EGP"));val scope=runCatching { RecordsSelection.scope(month,from,through,account) }.getOrNull()
-    val shown=scope?.let { RecordsSelection.select(s.entries,s::tags,month,zone,it,tag,search,if(period=="calendar")selectedDay else null,displayNote={entry->entryDisplayNote(entry,ar)}) }
-        .orEmpty().sortedWith(compareByDescending<JournalEntry> { it.occurredAt }.thenBy { it.id })
-    val income=report(s,shown,"INCOME",main);val expense=report(s,shown,"EXPENSE",main)
+    val dateFilter=selectedDay.takeIf { period=="calendar" }
+    val request=remember(s,month,scope,tag,search,dateFilter,ar) { Any() }
+    val calculated by produceState<Pair<Any,Result<RecordsResult>>?>(null,request) {
+        if(scope!=null)value=request to withContext(Dispatchers.Default) {
+            runCatching {
+                val entries=RecordsSelection.select(s.entries,s::tags,month,zone,scope,tag,search,dateFilter,
+                    displayNote={entry->entryDisplayNote(entry,ar)})
+                    .sortedWith(compareByDescending<JournalEntry> { it.occurredAt }.thenBy { it.id })
+                val income=report(s,entries,"INCOME",main)
+                val expense=report(s,entries,"EXPENSE",main)
+                RecordsResult(entries,income.first,expense.first,Math.subtractExact(income.first,expense.first),income.second&&expense.second)
+            }
+        }
+    }
+    val result=calculated?.takeIf { it.first===request }?.second
+    val records=result?.getOrNull()
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         IconButton(onClick={monthText=month.minusMonths(1).toString()}) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft,tr("Previous month","الشهر السابق")) }
         Text(month.format(DateTimeFormatter.ofPattern("LLLL yyyy",java.util.Locale.forLanguageTag(if(LocalArabic.current)"ar"else"en"))),style=MaterialTheme.typography.titleLarge,textAlign=TextAlign.Center,modifier=Modifier.weight(1f).testTag("records-month").semantics { heading() })
@@ -409,11 +429,11 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     }
     FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onClick=onCapture){Text(tr("Quick entry","إدخال سريع"))};OutlinedButton(onClick=onVoice){Text(tr("Speak","تحدث"))}}
     OutlinedButton(onClick=onReview,modifier=Modifier.fillMaxWidth()){Text(tr("Review inbox","مراجعة المعاملات")+" · "+s.docs("candidate").size)}
-    if(scope!=null)SurfaceCard {
+    if(records!=null)SurfaceCard {
         Caption(tr("Selected-period flow · transaction-date rates","التدفق للفترة المحددة · أسعار تاريخ المعاملة"))
         val expanded=LocalDensity.current.fontScale>1.3f
         FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp),maxItemsInEachRow=if(expanded)1 else 3) {
-            listOf(Triple(tr("Income","الدخل"),income.first,MaterialTheme.colorScheme.secondary),Triple(tr("Expenses","المصروفات"),expense.first,MaterialTheme.colorScheme.error),Triple(tr("Net change","صافي التغير"),Math.subtractExact(income.first,expense.first),MaterialTheme.colorScheme.onSurface)).forEachIndexed { i,(label,value,color)->
+            listOf(Triple(tr("Income","الدخل"),records.income,MaterialTheme.colorScheme.secondary),Triple(tr("Expenses","المصروفات"),records.expense,MaterialTheme.colorScheme.error),Triple(tr("Net change","صافي التغير"),records.net,MaterialTheme.colorScheme.onSurface)).forEachIndexed { i,(label,value,color)->
                 if(expanded)Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                     Text(label,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f))
                     Text(displayMoney(value,main),style=MaterialTheme.typography.titleLarge,color=color,textAlign=TextAlign.End,modifier=Modifier.weight(1f).testTag("records-amount-$i"))
@@ -424,7 +444,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
             }
         }
     }
-    if(!income.second||!expense.second)Notice(tr("Some historical conversions are unresolved. Native transactions are preserved.","بعض التحويلات التاريخية غير متاحة. المعاملات الأصلية محفوظة."))
+    if(records?.complete==false)Notice(tr("Some historical conversions are unresolved. Native transactions are preserved.","بعض التحويلات التاريخية غير متاحة. المعاملات الأصلية محفوظة."))
     if(!LocalAmountsHidden.current) {
       Field(tr("Search entries","البحث في المعاملات"),search,{search=it})
       TextButton(onClick={filtersExpanded=!filtersExpanded},modifier=Modifier.testTag("records-filters")){Text(if(filtersExpanded)tr("Hide filters","إخفاء الفلاتر")else tr("Filters","الفلاتر"))}
@@ -435,7 +455,9 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
         }
         Caption(tr("Blank dates use the selected month's bounds.","التواريخ الفارغة تستخدم بداية الشهر المحدد ونهايته."))
         Choice(tr("Account","الحساب"),account,listOf("" to tr("All accounts","كل الحسابات"))+s.userAccounts().map { it.id to (it.name+" · "+it.currency) }){account=it}
-        val tags=s.entries.flatMap { s.tags(it.id) }.distinctBy(EntryTags::key).sorted()
+        val tags by produceState(emptyList<String>(),s.entries,s.documents) {
+            value=withContext(Dispatchers.Default) { s.entries.flatMap { s.tags(it.id) }.distinctBy(EntryTags::key).sorted() }
+        }
         Choice(tr("Tag","الوسم"),tag,listOf("" to tr("All tags","كل الوسوم"))+tags.map { it to it }){tag=it}
       }
     }
@@ -478,6 +500,12 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
         }
         }
     }
+    if(records==null) {
+        if(result==null)Caption(tr("Loading entries…","جارٍ تحميل المعاملات…"))
+        else Notice(tr("This range could not be calculated. Choose a shorter date range.","تعذر حساب هذه الفترة. اختر فترة أقصر."))
+        return
+    }
+    val shown=records.entries
     if(shown.isEmpty())Caption(tr("No entries for this period.","لا توجد معاملات لهذه الفترة."))
     else {
         if(period=="monthly")StatisticsPage(s,shown)

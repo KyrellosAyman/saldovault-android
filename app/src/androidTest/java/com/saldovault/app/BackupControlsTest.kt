@@ -39,6 +39,32 @@ class BackupControlsTest {
         ui.onNodeWithTag("nav-more").performClick()
         ui.onNodeWithText("Backup & restore").performScrollTo().performClick()
     }
+
+    @Test fun generatedKeyRequiresFullConfirmationInEnglishAndArabic() {
+        val before=runBlocking { repo.snapshot().entries }
+        openBackup()
+        for(arabic in listOf(false,true)) {
+            val language=if(arabic)"ar" else "en"
+            runBlocking { repo.setting("language",language) }
+            ui.waitUntil(10000) { model.state.value?.setting("language","en")==language }
+            fun label(en:String,ar:String)=if(arabic)ar else en
+            ui.onNodeWithText(label("Generate recovery key","إنشاء مفتاح استعادة")).performScrollTo().performClick()
+            val generated=ui.onNodeWithTag("generated-recovery-key").assertIsDisplayed().fetchSemanticsNode()
+                .config[androidx.compose.ui.semantics.SemanticsProperties.Text].single().text
+            assertTrue(generated.startsWith("SVK1-"))
+            ui.onNodeWithText(label("I saved my key","حفظت المفتاح")).performClick()
+            ui.onNodeWithTag("generated-recovery-key").assertDoesNotExist()
+            val keyInput=ui.onNodeWithText(label("Saved recovery key","مفتاح الاستعادة المحفوظ"))
+            keyInput.performScrollTo().performTextInput(generated.dropLast(1))
+            val confirm=ui.onNodeWithText(label("Use this key","استخدم هذا المفتاح"))
+            confirm.performClick()
+            ui.onNodeWithText(label("The keys do not match. Check the saved key.","المفتاحان غير متطابقين. تحقق من المفتاح المحفوظ.")).assertExists()
+            keyInput.performTextReplacement(generated)
+            confirm.performClick()
+            confirm.assertDoesNotExist()
+        }
+        assertEquals(before,runBlocking { repo.snapshot().entries })
+    }
     private fun waitForKeyboard(visible:Boolean) {
         var previous=-1;var unchangedAt=android.os.SystemClock.uptimeMillis()
         try { ui.waitUntil(15000) {

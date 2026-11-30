@@ -17,6 +17,7 @@ data class AccountRow(@PrimaryKey val id:String,val name:String,val currency:Str
 data class EntryRow(@PrimaryKey val id:String,val idempotencyKey:String,val kind:String,val occurredAt:Long,val note:String,val fxId:String?,val evidenceId:String?,val reversesId:String?=null)
 @Entity(tableName="postings",foreignKeys=[ForeignKey(entity=EntryRow::class,parentColumns=["id"],childColumns=["entryId"],onDelete=ForeignKey.CASCADE),ForeignKey(entity=AccountRow::class,parentColumns=["id"],childColumns=["accountId"],onDelete=ForeignKey.NO_ACTION)],indices=[Index("entryId"),Index("accountId")])
 data class PostingRow(@PrimaryKey val id:String,val entryId:String,val accountId:String,val signedMinor:Long,val currency:String,val categoryId:String?)
+data class BalanceChunk(val whole:Long,val remainder:Long)
 @Entity(tableName="documents",indices=[Index("kind")])
 data class DocumentRow(@PrimaryKey val id:String,val kind:String,val payload:String,val updatedAt:Long=System.currentTimeMillis())
 data class EntryWithPostings(@Embedded val entry:EntryRow,@Relation(parentColumn="id",entityColumn="entryId") val postings:List<PostingRow>) {
@@ -25,15 +26,21 @@ data class EntryWithPostings(@Embedded val entry:EntryRow,@Relation(parentColumn
 @Dao
 interface VaultDao {
     @Query("SELECT * FROM accounts ORDER BY name") fun observeAccounts():Flow<List<AccountRow>>
-    @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC") fun observeEntries():Flow<List<EntryWithPostings>>
     @Query("SELECT * FROM documents WHERE kind NOT IN ('categoryasset','source','voicechunk','transcriptRevision','categoryRevision','statementRevision','budgetRevision','planRevision','captureLearning')") fun observeDocuments():Flow<List<DocumentRow>>
     @Query("SELECT EXISTS(SELECT 1 FROM documents WHERE kind='voicechunk' AND id LIKE :prefix)") fun observeAudioExists(prefix:String):Flow<Boolean>
     @Query("SELECT * FROM accounts") suspend fun accounts():List<AccountRow>
     @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC") suspend fun entries():List<EntryWithPostings>
+    @Query("SELECT * FROM entries ORDER BY occurredAt DESC") suspend fun entryRows():List<EntryRow>
+    @Query("SELECT * FROM postings ORDER BY rowid") suspend fun postingRows():List<PostingRow>
     @Query("SELECT e.id FROM entries e WHERE e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL)") suspend fun activeEntryIds():List<String>
+    @Query("SELECT id FROM entries WHERE id IN (:ids) AND id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL)") suspend fun activeEntryIdsAmong(ids:List<String>):List<String>
     @Transaction @Query("SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN :from AND :until AND (e.kind=:kind OR (:kind IN ('EXPENSE','INCOME') AND e.kind IN ('TRANSFER','INSTALLMENT'))) AND e.id IN (SELECT entryId FROM postings WHERE accountId=:account) AND e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL) ORDER BY e.occurredAt DESC") suspend fun activePayments(account:String,kind:String,from:Long,until:Long):List<EntryWithPostings>
     @Transaction @Query("SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN :from AND :until AND e.kind IN ('EXPENSE','INCOME','REFUND','TRANSFER','INSTALLMENT') AND e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL)") suspend fun activeImportCandidates(from:Long,until:Long):List<EntryWithPostings>
     @Query("SELECT signedMinor FROM postings WHERE accountId=:account") suspend fun accountAmounts(account:String):List<Long>
+    // Each rowid bucket has fewer than 8192 rows, even for negative rowids.
+    // Each integer sum stays in range even when a posting occupies a full signed Long.
+    @Query("SELECT SUM(signedMinor / 1000000000) AS whole, SUM(signedMinor % 1000000000) AS remainder FROM postings WHERE accountId=:account GROUP BY rowid / 4096")
+    suspend fun balanceChunks(account:String):List<BalanceChunk>
     @Query("SELECT * FROM documents") suspend fun documents():List<DocumentRow>
     @Query("SELECT * FROM documents WHERE kind=:kind AND id LIKE :prefix") suspend fun documentsByPrefix(kind:String,prefix:String):List<DocumentRow>
     @Query("SELECT * FROM documents WHERE kind IN (:kinds)") suspend fun documentsOfKinds(kinds:List<String>):List<DocumentRow>

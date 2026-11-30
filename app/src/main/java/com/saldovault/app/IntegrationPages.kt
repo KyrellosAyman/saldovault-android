@@ -1,12 +1,16 @@
 package com.saldovault.app
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
+import android.os.PersistableBundle
 import androidx.room.withTransaction
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.saldovault.core.BackupCadence
+import com.saldovault.core.BackupRecoveryKey
 import com.saldovault.core.Digits
 import android.content.pm.PackageManager
 import androidx.compose.foundation.layout.*
@@ -28,6 +32,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.window.SecureFlagPolicy
 import com.saldovault.app.data.*
 import com.saldovault.app.integration.*
 import com.saldovault.app.speech.DiaryService
@@ -95,6 +101,7 @@ import kotlinx.coroutines.withContext
     }
     val pending by model.pendingBackup.collectAsState()
     var password by remember { mutableStateOf("") }
+    var generatedKey by remember { mutableStateOf<String?>(null) }
     var secretError by remember { mutableStateOf<String?>(null) }
     val secretTarget=remember { BringIntoViewRequester() }
     LaunchedEffect(secretError) { if(secretError!=null){withFrameNanos { };secretTarget.bringIntoView()} }
@@ -157,6 +164,19 @@ import kotlinx.coroutines.withContext
         Field(tr("Recovery secret · 12+ characters","سر الاستعادة · ١٢ حرفاً أو أكثر"),password,{password=it;if(secretError!=null)secretError=recoverySecretError(it,arabic)},password=true,error=secretError)
     }
     Caption(tr("Keep this secret. You need it to restore on another phone.","احتفظ بالسر لاستعادة النسخة على هاتف آخر."))
+    OutlinedButton(
+        colors=readableOutlinedButtonColors(),
+        enabled=!LocalBusy.current,
+        onClick={ focusManager.clearFocus(); generatedKey=BackupRecoveryKey.generate() }
+    ) { Text(tr("Generate recovery key","إنشاء مفتاح استعادة")) }
+    generatedKey?.let { generated ->
+        RecoveryKeyDialog(generated, activity, onDismiss={ generatedKey=null }) {
+            password=generated
+            secretError=null
+            generatedKey=null
+            model.report("Recovery key selected for this backup. To update scheduled backup, enable the schedule again.","تم اختيار مفتاح الاستعادة لهذه النسخة. لتحديث النسخ المجدول، فعّله مجدداً.")
+        }
+    }
     pending?.let { copy->SurfaceCard {
         Text(tr("Unfinished backup","نسخة غير مكتملة"),style=MaterialTheme.typography.titleMedium,modifier=Modifier.semantics { heading() })
         copy.snapshotAt?.let { Caption(displayDateTime(Instant.parse(it),s.homeZone(),arabic)) }
@@ -282,6 +302,45 @@ import kotlinx.coroutines.withContext
         OutlinedButton(onClick={model.execute { val snapshot=model.repo.snapshot();activity.exportFile(com.saldovault.core.LedgerCsv.export(snapshot.entries,snapshot.accounts.map { it.domain() }.associateBy { it.id }).toByteArray(),"SaldoVault-ledger.csv") }}){Text(tr("Export ledger CSV","تصدير السجل بصيغة CSV"))}
         ImportControls(s,model,activity)
     }
+}
+
+@Composable
+private fun RecoveryKeyDialog(key: String, activity: MainActivity, onDismiss: () -> Unit, onConfirmed: () -> Unit) {
+    var verify by remember { mutableStateOf(false) }
+    var entered by remember { mutableStateOf("") }
+    var invalid by remember { mutableStateOf(false) }
+    VaultDialog(
+        onDismissRequest=onDismiss,
+        securePolicy=SecureFlagPolicy.SecureOn,
+        title={ DialogHeading(if(verify) tr("Verify your recovery key","تحقق من مفتاح الاستعادة") else tr("Save your recovery key","احفظ مفتاح الاستعادة")) },
+        text={
+            if(verify) {
+                Text(tr("Enter the key you saved. You can paste it from a password manager.","أدخل المفتاح الذي حفظته. يمكنك لصقه من مدير كلمات المرور."))
+                Field(tr("Saved recovery key","مفتاح الاستعادة المحفوظ"),entered,{ entered=it; invalid=false },password=true,
+                    error=if(invalid) tr("The keys do not match. Check the saved key.","المفتاحان غير متطابقين. تحقق من المفتاح المحفوظ.") else null,leftToRight=true)
+            } else {
+                Text(tr("Save this key outside SaldoVault. You'll need it on a new phone. Keep the secret for any older backups too.","احفظ هذا المفتاح خارج SaldoVault. ستحتاجه على هاتف جديد. احتفظ أيضاً بسر النسخ الأقدم."))
+                Text(key,style=MaterialTheme.typography.bodyLarge.copy(textDirection=TextDirection.Ltr),modifier=Modifier.testTag("generated-recovery-key"))
+                OutlinedButton(colors=readableOutlinedButtonColors(),onClick={
+                    val clip=ClipData.newPlainText("SaldoVault recovery key",key)
+                    clip.description.extras=PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE",true) }
+                    activity.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
+                }) { Text(tr("Copy key","نسخ المفتاح")) }
+            }
+        },
+        confirmButton={
+            Button(colors=readableButtonColors(),onClick={
+                if(!verify) verify=true
+                else if(BackupRecoveryKey.matches(key,entered)) onConfirmed()
+                else invalid=true
+            }) { Text(if(verify) tr("Use this key","استخدم هذا المفتاح") else tr("I saved my key","حفظت المفتاح")) }
+        },
+        dismissButton={
+            TextButton(colors=readableTextButtonColors(),onClick={ if(verify) { verify=false; entered=""; invalid=false } else onDismiss() }) {
+                Text(if(verify) tr("Show key again","عرض المفتاح مجدداً") else tr("Cancel","إلغاء"))
+            }
+        }
+    )
 }
 @Composable fun VoicePage(s:VaultState,model:VaultModel,activity:MainActivity) {
     val ar=LocalArabic.current
