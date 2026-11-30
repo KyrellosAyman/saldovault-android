@@ -84,7 +84,7 @@ run_suite 'BackupControlsTest#generatedKeyRequiresFullConfirmationInEnglishAndAr
 run_suite RestoreJsonStrictTypesTest restore-types-test.log 11 || failed=1
 run_restore_boundary before || failed=1
 run_restore_boundary after || failed=1
-run_suite LedgerStressPhase wallet-scale-test.log 14 600 || failed=1
+run_suite LedgerStressPhase wallet-scale-test.log 15 600 || failed=1
 run_suite 'AccessibilityDesignTest#pageAndSectionTitlesExposeHeadingSemantics' bilingual-heading-test.log 1 420 || failed=1
 run_suite SpeechBoundaryTest offline-vad-test.log 1 || failed=1
 run_fresh_install_recovery || failed=1
