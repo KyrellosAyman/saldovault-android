@@ -10,6 +10,7 @@ import com.saldovault.app.data.*
 import com.saldovault.app.integration.*
 import com.saldovault.core.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.collect
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import org.json.JSONArray
 import org.json.JSONObject
@@ -41,6 +42,33 @@ class LedgerStressPhase {
     @After fun cleanup() { db.close();context.deleteDatabase(name) }
     private fun metric(value:JSONObject) {
         InstrumentationRegistry.getInstrumentation().sendStatus(2,Bundle().apply { putString("stream","LED04_METRIC $value\n") })
+    }
+    @Test fun observedJournalReadsNewRowsAndInvalidatesOnSameSizeRecovery()=runBlocking {
+        val states=kotlinx.coroutines.channels.Channel<VaultState>(kotlinx.coroutines.channels.Channel.CONFLATED)
+        val observer=launch { repo.state.collect { states.send(it) } }
+        suspend fun awaitEntries(predicate:(List<JournalEntry>)->Boolean):List<JournalEntry> = withTimeout(20_000) {
+            var observed=emptyList<JournalEntry>()
+            while(!predicate(observed))observed=states.receive().entries
+            observed
+        }
+        try {
+            awaitEntries { it.size==1 }
+            repo.postPayment("bank","food",20,EntryKind.EXPENSE,"First synthetic",at,"observed-first")
+            awaitEntries { it.size==2 }
+            repo.postPayment("bank","food",25,EntryKind.EXPENSE,"Latest synthetic",at,"observed-next")
+            val new=awaitEntries { it.size==3 }
+            assertEquals(repo.snapshot().entries,new)
+            assertTrue(new.indexOfFirst { it.idempotencyKey=="observed-next" } < new.indexOfFirst { it.idempotencyKey=="observed-first" })
+
+            val archive=JSONObject(String(repo.exportJson(),Charsets.UTF_8))
+            archive.getJSONArray("entries").objects().single { it.getString("key")=="observed-next" }
+                .put("note","Restored with the same count")
+            repo.restoreJson(archive.toString().toByteArray(),repo.fingerprint())
+            val restored=awaitEntries { rows->rows.any { it.note=="Restored with the same count" } }
+            assertEquals(3,restored.size)
+            assertEquals(repo.snapshot().entries,restored)
+            assertEquals(99955L,repo.snapshot().balance("bank"))
+        } finally { observer.cancelAndJoin();states.close() }
     }
     @Test fun concurrentManualCaptureAndWorkerRetriesKeepExactMoney()=runBlocking {
         val capture=CaptureService(repo);capture.ingest("Paid EGP 5 for amber","stress-capture",occurredAt=at)

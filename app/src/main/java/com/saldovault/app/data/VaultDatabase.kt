@@ -18,6 +18,9 @@ data class EntryRow(@PrimaryKey val id:String,val idempotencyKey:String,val kind
 @Entity(tableName="postings",foreignKeys=[ForeignKey(entity=EntryRow::class,parentColumns=["id"],childColumns=["entryId"],onDelete=ForeignKey.CASCADE),ForeignKey(entity=AccountRow::class,parentColumns=["id"],childColumns=["accountId"],onDelete=ForeignKey.NO_ACTION)],indices=[Index("entryId"),Index("accountId")])
 data class PostingRow(@PrimaryKey val id:String,val entryId:String,val accountId:String,val signedMinor:Long,val currency:String,val categoryId:String?)
 data class BalanceChunk(val whole:Long,val remainder:Long)
+data class IndexedEntry(val position:Long,@Embedded val entry:EntryRow)
+data class IndexedPosting(val position:Long,@Embedded val posting:PostingRow)
+data class JournalPosition(val entries:Long,val last:Long?)
 @Entity(tableName="documents",indices=[Index("kind")])
 data class DocumentRow(@PrimaryKey val id:String,val kind:String,val payload:String,val updatedAt:Long=System.currentTimeMillis())
 data class EntryWithPostings(@Embedded val entry:EntryRow,@Relation(parentColumn="id",entityColumn="entryId") val postings:List<PostingRow>) {
@@ -29,9 +32,14 @@ interface VaultDao {
     @Query("SELECT * FROM documents WHERE kind NOT IN ('categoryasset','source','voicechunk','transcriptRevision','categoryRevision','statementRevision','budgetRevision','planRevision','captureLearning')") fun observeDocuments():Flow<List<DocumentRow>>
     @Query("SELECT EXISTS(SELECT 1 FROM documents WHERE kind='voicechunk' AND id LIKE :prefix)") fun observeAudioExists(prefix:String):Flow<Boolean>
     @Query("SELECT * FROM accounts") suspend fun accounts():List<AccountRow>
-    @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC") suspend fun entries():List<EntryWithPostings>
-    @Query("SELECT * FROM entries ORDER BY occurredAt DESC") suspend fun entryRows():List<EntryRow>
-    @Query("SELECT * FROM postings ORDER BY rowid") suspend fun postingRows():List<PostingRow>
+    @Transaction @Query("SELECT * FROM entries ORDER BY occurredAt DESC, rowid DESC") suspend fun entries():List<EntryWithPostings>
+    @Transaction @Query("SELECT * FROM entries WHERE rowid>:last ORDER BY occurredAt DESC, rowid DESC")
+    suspend fun entriesAfter(last:Long):List<EntryWithPostings>
+    @Query("SELECT COUNT(*) AS entries, MAX(rowid) AS last FROM entries") suspend fun journalPosition():JournalPosition
+    @Query("SELECT rowid AS position,* FROM entries WHERE rowid>=:from ORDER BY rowid LIMIT 2048")
+    suspend fun entryPage(from:Long):List<IndexedEntry>
+    @Query("SELECT rowid AS position,* FROM postings WHERE rowid>=:from ORDER BY rowid LIMIT 2048")
+    suspend fun postingPage(from:Long):List<IndexedPosting>
     @Query("SELECT e.id FROM entries e WHERE e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL)") suspend fun activeEntryIds():List<String>
     @Query("SELECT id FROM entries WHERE id IN (:ids) AND id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL)") suspend fun activeEntryIdsAmong(ids:List<String>):List<String>
     @Transaction @Query("SELECT e.* FROM entries e WHERE e.occurredAt BETWEEN :from AND :until AND (e.kind=:kind OR (:kind IN ('EXPENSE','INCOME') AND e.kind IN ('TRANSFER','INSTALLMENT'))) AND e.id IN (SELECT entryId FROM postings WHERE accountId=:account) AND e.id NOT IN (SELECT reversesId FROM entries WHERE reversesId IS NOT NULL) ORDER BY e.occurredAt DESC") suspend fun activePayments(account:String,kind:String,from:Long,until:Long):List<EntryWithPostings>
