@@ -95,6 +95,13 @@ jobs:
             app/src/main/assets/speech-ar
             scripts
             docs/evidence/fixtures
+      - uses: actions/checkout@v4
+        if: matrix.check == 'upgrade'
+        with:
+          ref: ${{ inputs.source }}
+          path: candidate_source
+          persist-credentials: false
+          sparse-checkout: scripts
       - name: Verify the exact owner-signed inputs
         env:
           GH_TOKEN: ${{ github.token }}

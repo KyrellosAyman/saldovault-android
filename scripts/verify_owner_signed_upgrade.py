@@ -3,9 +3,10 @@
 import argparse
 import re
 import subprocess
+import sys
 import time
 
-from seed_published_android_wallet import PACKAGE, bounds, click, defer_setup, first_run_action, label, launch_wallet, main as seed_wallet, shell, tap, wait_for, window
+from seed_published_android_wallet import PACKAGE, bounds, click, defer_setup, first_run_action, label, launch_wallet, shell, tap, wait_for, window
 
 
 def package_identity(version):
@@ -121,7 +122,7 @@ def main():
         print("Minified owner-signed native database startup passed with the same wallet key in a new process.")
         return
     subprocess.run(["adb", "install", "--no-incremental", old], check=True, timeout=90)
-    seed_wallet()
+    subprocess.run([sys.executable, "candidate_source/scripts/seed_published_android_wallet.py"], check=True, timeout=350)
     start_as_root()
     key = wallet_key_digest()
     identity = package_identity(24)
