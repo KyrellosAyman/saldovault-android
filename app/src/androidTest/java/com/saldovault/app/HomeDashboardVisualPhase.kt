@@ -61,7 +61,7 @@ class HomeDashboardVisualPhase {
             }
             ui.onNodeWithTag("home-manual-entry").performScrollTo().performClick()
             // Unlocking the dialog is not part of the fixture; cancel without saving a record.
-            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            ui.onNodeWithText("إلغاء").performClick()
             runBlocking { repo.setting("hideAmounts","true") }
             ui.waitUntil(30_000) { ui.onAllNodesWithText("مخفي · EGP",useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty() }
             ui.onNodeWithTag("home-total").assertTextEquals("مخفي · EGP")

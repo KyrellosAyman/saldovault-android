@@ -53,7 +53,9 @@ data class Instrument(val accountId: String,val method: PaymentMethod,val suffix
 }
 data class CaptureCandidate(
     val fingerprint: String,val text: String,val amount: Money?,val kind: EntryKind?,val method: PaymentMethod?,
-    val accountId: String?,val categoryId: String?,val issues: Set<String>,val evidenceStart: Int,val evidenceEnd: Int
+    val accountId: String?,val categoryId: String?,val issues: Set<String>,val evidenceStart: Int,val evidenceEnd: Int,
+    /** The number as heard when no currency could be grounded (amount stays null). Never a guess at currency. */
+    val rawAmount: String? = null
 ) {
     fun canAutoPost(trustedSource: Boolean,verifiedParser: Boolean,duplicate: Boolean): Boolean =
         trustedSource && verifiedParser && !duplicate && issues.isEmpty() && amount!=null && amount.minor>0 && kind!=null && accountId!=null && categoryId!=null
@@ -95,12 +97,17 @@ object FinancialParser {
         }
         return result
     }
-    fun parse(text: String,accounts: List<Account>,instruments: List<Instrument>,categories: List<Category>,learned: Map<String,String> = emptyMap()): List<CaptureCandidate> {
+    fun parse(text: String,accounts: List<Account>,instruments: List<Instrument>,categories: List<Category>,learned: Map<String,String> = emptyMap(),splitClauses: Boolean = true): List<CaptureCandidate> {
         val validInstruments=instruments.filter { i->accounts.any(i::supports) }
         val normalized=Digits.normalize(text)
-        val parts=Regex("(?i)(?<=;)|(?<=؛)|(?<=\\n)|(?=\\b(?:I paid|I spent|I received)\\b)|(?=(?:ودفعت|واستلمت))").split(normalized).filter { it.isNotBlank() }
+        val parts=Regex("(?i)(?<=;)|(?<=؛)|(?<=\\n)|(?=\\b(?:I paid|I spent|I received)\\b)|(?=(?:ودفعت|واستلمت))").split(normalized).filter { it.isNotBlank() }.flatMap {
+            val clauses=if(splitClauses)clauseSplit(it)else listOf(Triple(it,false,false))
+            clauses.map { clause->clause to (clauses.size>1) }
+        }
         var offset=0
-        return parts.flatMap { part ->
+        var carryOutgoing=false
+        val raw=parts.flatMap { (clause,multipleClauses) ->
+            val (part,attachmentReview,soft)=clause
             val start=normalized.indexOf(part,offset).coerceAtLeast(offset);offset=start+part.length
             val n=CategoryResolver.normalize(part)
             // Account names such as "Salary bank" are not income evidence when explicitly
@@ -116,44 +123,35 @@ object FinancialParser {
             val negated=Regex("(?i)\\b(?:not paid|not spent|did(?: not|n t|nt) (?:pay|spend)|have not (?:paid|spent)|haven t (?:paid|spent)|do not log|don t (?:log|add)|tomorrow|will (?:pay|spend))\\b|(?:^| )(?:ما دفعتش|لم ادفع|لن ادفع|ما دفعت|ما صرفتش|ما صرفت|مدفعتش|مصرفتش|مش دفعت|لسه مدفعتش|هدفع|هصرف|بكره|بكرة|سوف|مش مسجل)(?: |$)").containsMatchIn(intentText)||purchaseReviewPattern.containsMatchIn(intentText)
             val income=Regex("(?i)\\b(?:received|credited|salary|income)\\b|استلمت|تم ايداع|تم إيداع|راتب|مرتب").containsMatchIn(intentText)
             val outgoing=Regex("(?i)\\b(?:paid|spent|bought|purchased|purchase|withdrawal|debited)\\b|دفعت|شراء|خصم|سداد|(?:^| )(?:و)?(?:اشتريت|صرفت)(?= |\\p{N}|$)").containsMatchIn(intentText)
-            val ownTransfer=Regex("(?i)own account|between my accounts|transfer|withdrawal|تحويل|سحب").containsMatchIn(intentText)
+            val ownTransfer=Regex("(?i)own account|between my accounts|transfer|withdrawal|تحويل|حولت|سحب").containsMatchIn(intentText)
+            val deposit=Regex("(?i)\\bdeposit(?:s|ed|ing)?\\b|(?<!تم )ايداع|اودعت|ودعت").containsMatchIn(intentText)
+            // An elliptical later clause ("I paid 500 for gas, 300 for groceries") may inherit ONLY an explicit outgoing verb
+            // from the previous clause of the same sentence, and only when it has no other intent cue. It stays flagged.
+            val inherited=soft&&carryOutgoing&&!outgoing&&!income&&!refund&&!deposit&&!ownTransfer&&!notSettled&&!negated
+            val outgoingEff=outgoing||inherited
+            carryOutgoing=outgoingEff&&!income&&!deposit&&!ownTransfer&&!negated&&!notSettled&&!refund
             val methods=buildSet { if(Regex("(?i)\\bcash\\b|كاش|نقدي").containsMatchIn(n))add(PaymentMethod.CASH)
                 if(Regex("(?i)\\bdebit(?: card)?\\b|خصم مباشر").containsMatchIn(n))add(PaymentMethod.DEBIT)
                 if(Regex("(?i)\\bcredit card\\b|بطاقة ائتمان|بالائتمان").containsMatchIn(n))add(PaymentMethod.CREDIT) }
-            val suffix=Regex("(?i)(?:ending|ends|آخر|تنتهي|منتهية|\\*{2,})\\s*(\\d{4})").find(part)?.groupValues?.get(1)
+            val suffix=cardSuffix(part)
             val matching=instruments.filter { i -> suffix!=null&&Digits.normalize(i.suffix.orEmpty())==suffix || i.aliases.any { a -> CategoryResolver.containsPhrase(part,a) } }
             val invalidMapping=matching.any { it !in validInstruments }
             val explicitAccount=matching.map { it.accountId }.distinct().singleOrNull()
             val method=matching.map { it.method }.distinct().singleOrNull() ?: methods.singleOrNull()
-            val possible=accounts.filter { !invalidMapping&&it.type in Ledger.userTypes && !it.archived }.filter { a ->
+            val possible=accounts.filter { !invalidMapping&&Ledger.isFundingAccount(it) }.filter { a ->
                 if(explicitAccount!=null) a.id==explicitAccount else when(method) { PaymentMethod.CREDIT -> a.type==AccountType.LIABILITY;PaymentMethod.DEBIT -> a.type==AccountType.ASSET&&validInstruments.any { it.accountId==a.id&&it.method==method };PaymentMethod.CASH -> validInstruments.any { it.accountId==a.id&&it.method==method };else -> false }
             }
             val category=CategoryResolver.resolve(part,categories,learned).categoryId
-            val dates=CaptureDates.datePattern.findAll(part).map { it.range }.toList()
-            fun excluded(start:Int,value:String):Boolean {
-                val before=part.substring(maxOf(0,start-25),start).lowercase(Locale.ROOT)
-                return dates.any { start in it }||suffix!=null&&value==suffix||Regex("(?i)(balance|available|رصيد|المتاح|ending|ref(?:erence)?|transaction id|auth code|مرجع|رقم العملية)\\s*[:=#]?\\s*$").containsMatchIn(before)
+            val all=amountTokens(part,suffix)
+            val correctionIndexes=HashSet<Int>();val repeatIndexes=HashSet<Int>()
+            for(i in 0 until all.size-1) {
+                val gap=part.substring(minOf(all[i].end,all[i+1].start),all[i+1].start)
+                val g=CategoryResolver.normalize(gap)
+                val sameValue=all[i].value==all[i+1].value
+                if(sameValue&&g.replace(Regex("\\band\\b|و"),"").isBlank())repeatIndexes+=listOf(i,i+1)
+                else if(correctionCue.containsMatchIn(g)){correctionIndexes+=listOf(i,i+1)}
             }
-            val digits=amountPattern.findAll(part).filter { !excluded(it.range.first,it.groupValues[2].replace(",","")) }.map { m->
-                val prefix=m.groupValues[1];val suffixUnit=m.groupValues[3];val explicit=prefix.ifBlank { suffixUnit }
-                val unit=amountUnit(explicit)
-                val conflict=prefix.isNotBlank()&&suffixUnit.isNotBlank()&&
-                    (amountUnit(prefix)!=amountUnit(suffixUnit)||currency(prefix)!=currency(suffixUnit))
-                AmountToken(amountValue(m.groupValues[2].replace(",",""),unit),currency(explicit),m.range.first,m.range.last+1,conflict,unit)
-            }.toList()
-            val spoken=NumberWords.find(part).filter { !excluded(it.start,it.value.toPlainString()) }.map { number->
-                val after=part.substring(number.end);val before=part.substring(0,number.start)
-                val suffixMatch=Regex("(?i)^\\s*(EGP|EUR|USD|pounds?|euros?|dollars?|piastres?|cents?|جنيهات|جنيه|قروش|قرش|يورو|دولار|€)(?!\\p{L})").find(after)
-                val prefixMatch=Regex("(?i)(?<![\\p{L}\\p{N}])(EGP|EUR|USD|€)\\s*$").find(before)
-                val suffixUnit=suffixMatch?.groupValues?.get(1).orEmpty();val prefix=prefixMatch?.groupValues?.get(1).orEmpty()
-                val explicit=suffixUnit.ifBlank { prefix };val unit=amountUnit(explicit)
-                val conflict=prefix.isNotBlank()&&suffixUnit.isNotBlank()&&
-                    (amountUnit(prefix)!=amountUnit(suffixUnit)||currency(prefix)!=currency(suffixUnit))
-                AmountToken(amountValue(number.value.toPlainString(),unit),currency(explicit),prefixMatch?.range?.first?:number.start,
-                    number.end+(suffixMatch?.value?.length?:0),number.ambiguous||conflict,unit)
-            }
-            val all=compoundAmounts(part,(digits+spoken).sortedBy { it.start })
-            all.map { m ->
+            all.mapIndexed { index,m ->
                 val code=m.code
                 val candidateAccounts=possible.filter { code==null||it.currency==code }
                 val account=candidateAccounts.singleOrNull()
@@ -165,20 +163,89 @@ object FinancialParser {
                     if(notSettled)add("not_a_confirmed_payment")
                     if(cardCredit)add("card_credit_requires_refund_or_transfer")
                     if(m.uncertain)add("number_phrase_needs_review")
-                    if(all.size!=1)add("multiple_amounts_require_review")
+                    if(all.size!=1||multipleClauses)add("multiple_amounts_require_review")
                     if(ownTransfer)add("transfer_requires_source_and_destination")
+                    if(deposit)add("deposit_direction_review")
+                    if(attachmentReview)add("clause_attachment_review")
+                    if(index in correctionIndexes)add("possible_self_correction")
+                    if(index in repeatIndexes)add("repeated_amount_in_recording")
                     if(amount==null||amount.minor<=0)add("amount_or_currency_unknown")
+                    if(amount==null&&cur==null&&runCatching { java.math.BigDecimal(m.value).signum()>0 }.getOrDefault(false))add("currency_not_stated")
                     if(account==null)add("account_ambiguous")
                     if(category==null&&(!income||refund))add("category_unknown")
-                    if(!refund&&income==outgoing)add("intent_ambiguous")
+                    if(!refund&&income==outgoingEff)add("intent_ambiguous")
+                    if(inherited)add("intent_inherited_from_previous_clause")
                     if(invalidMapping)add("instrument_mapping_invalid")
                     if(methods.size>1||matching.map { it.method }.distinct().size>1||matching.map { it.accountId }.distinct().size>1||method!=null&&methods.isNotEmpty()&&method !in methods)add("method_conflict")
                     if(suffix!=null&&matching.none { Digits.normalize(it.suffix.orEmpty())==suffix })add("unknown_card_suffix")
                 }
                 CaptureCandidate(fingerprint("$start:${m.start}:$part"),part.trim(),amount,
-                    if(notSettled||ownTransfer||cardCredit)null else if(refund)EntryKind.REFUND else if(income&&!outgoing)EntryKind.INCOME else if(outgoing&&!income)EntryKind.EXPENSE else null,
-                    method,account?.id,if(income&&!refund&&!cardCredit)"income" else category,issues,start+m.start,start+m.end)
+                    if(notSettled||ownTransfer||cardCredit||deposit)null else if(refund)EntryKind.REFUND else if(income&&!outgoingEff)EntryKind.INCOME else if(outgoingEff&&!income)EntryKind.EXPENSE else null,
+                    method,account?.id,if(income&&!refund&&!cardCredit)"income" else category,issues,start+m.start,start+m.end,if(amount==null&&cur==null)m.value.takeIf { v->runCatching { java.math.BigDecimal(v).signum()>0 }.getOrDefault(false) } else null)
             }
         }
+        // Identical amount+category+currency more than once in ONE recording: keep every candidate, flag all of them.
+        val keyed=raw.mapIndexedNotNull { i,c -> c.amount?.let { i to Triple(it.minor,it.currency,c.categoryId) } }
+        val repeated=keyed.groupBy({ it.second },{ it.first }).values.filter { it.size>1 }.flatten().toSet()
+        return raw.mapIndexed { i,c -> if(i in repeated&&"repeated_amount_in_recording" !in c.issues)c.copy(issues=c.issues+"repeated_amount_in_recording") else c }
     }
+    private fun cardSuffix(part:String)=Regex("(?i)(?:ending|ends|آخر|تنتهي|منتهية|\\*{2,})\\s*(\\d{4})").find(part)?.groupValues?.get(1)
+    private fun amountTokens(part:String,suffix:String?):List<AmountToken> {
+    val dates=CaptureDates.datePattern.findAll(part).map { it.range }.toList()
+    fun excluded(start:Int,value:String):Boolean {
+        val before=part.substring(maxOf(0,start-25),start).lowercase(Locale.ROOT)
+        return dates.any { start in it }||suffix!=null&&value==suffix||Regex("(?i)(balance|available|رصيد|المتاح|ending|ref(?:erence)?|transaction id|auth code|مرجع|رقم العملية)\\s*[:=#]?\\s*$").containsMatchIn(before)
+    }
+    val digits=amountPattern.findAll(part).filter { !excluded(it.range.first,it.groupValues[2].replace(",","")) }.map { m->
+        val prefix=m.groupValues[1];val suffixUnit=m.groupValues[3];val explicit=prefix.ifBlank { suffixUnit }
+        val unit=amountUnit(explicit)
+        val conflict=prefix.isNotBlank()&&suffixUnit.isNotBlank()&&
+            (amountUnit(prefix)!=amountUnit(suffixUnit)||currency(prefix)!=currency(suffixUnit))
+        AmountToken(amountValue(m.groupValues[2].replace(",",""),unit),currency(explicit),m.range.first,m.range.last+1,conflict,unit)
+    }.toList()
+    val spoken=NumberWords.find(part).filter { !excluded(it.start,it.value.toPlainString()) }.map { number->
+        val after=part.substring(number.end);val before=part.substring(0,number.start)
+        val suffixMatch=Regex("(?i)^\\s*(EGP|EUR|USD|pounds?|euros?|dollars?|piastres?|cents?|جنيهات|جنيه|قروش|قرش|يورو|دولار|€)(?!\\p{L})").find(after)
+        val prefixMatch=Regex("(?i)(?<![\\p{L}\\p{N}])(EGP|EUR|USD|€)\\s*$").find(before)
+        val suffixUnit=suffixMatch?.groupValues?.get(1).orEmpty();val prefix=prefixMatch?.groupValues?.get(1).orEmpty()
+        val explicit=suffixUnit.ifBlank { prefix };val unit=amountUnit(explicit)
+        val conflict=prefix.isNotBlank()&&suffixUnit.isNotBlank()&&
+            (amountUnit(prefix)!=amountUnit(suffixUnit)||currency(prefix)!=currency(suffixUnit))
+        AmountToken(amountValue(number.value.toPlainString(),unit),currency(explicit),prefixMatch?.range?.first?:number.start,
+            number.end+(suffixMatch?.value?.length?:0),number.ambiguous||conflict,unit)
+    }
+    return compoundAmounts(part,(digits+spoken).sortedBy { it.start })
+    }
+    private val correctionCue=Regex("(?i)\\b(?:actually|i mean|sorry|no wait|wait no|scratch that|correction|make that|rather|no no|no)\\b|قصدي|اقصد|لا لا|تصحيح|بل|(?:^| )لا(?: |$)")
+    private val clauseWord=Regex("(?i)(?<=\\s)(?:and|then|plus|also|ثم|و)(?=\\s)|(?<=\\s)و(?=\\d)|(?<=\\s)و(?=[إا]يداع|[أا]ودعت|حولت)")
+    /**
+     * Split one part into per-amount clauses at commas, "and/then/plus/also", ثم and a standalone و, never inside a number
+     * (1,000 or "one hundred and fifty"). A clause without an amount joins the previous clause and is flagged for review.
+     * If the cut would not leave at least two amount-bearing clauses the part is returned whole (the old behavior).
+     */
+    private fun clauseSplit(part:String):List<Triple<String,Boolean,Boolean>> {
+        val amounts=amountTokens(part,cardSuffix(part))
+        if(amounts.size<2)return listOf(Triple(part,false,false))
+        fun insideNumber(pos:Int)=amounts.any { pos>it.start&&pos<it.end }
+        val cuts=sortedSetOf<Int>()
+        for(i in part.indices) if(part[i] in ",،") { if(!(i>0&&part[i-1].isDigit()&&i+1<part.length&&part[i+1].isDigit())&&!insideNumber(i+1))cuts+=i+1 }
+        for(m in clauseWord.findAll(part)) if(!insideNumber(m.range.first))cuts+=m.range.first
+        if(cuts.isEmpty())return listOf(Triple(part,false,false))
+        val bounds=listOf(0)+cuts.filter { it>0&&it<part.length }+listOf(part.length)
+        val raw=bounds.zipWithNext().map { (a,b)->part.substring(a,b) }.filter { it.isNotBlank() }
+        val merged=ArrayList<Pair<String,Boolean>>()
+        var pendingLead:String?=null
+        for(seg in raw) {
+            val hasAmount=amountTokens(seg,cardSuffix(seg)).isNotEmpty()
+            if(hasAmount) {merged+=((pendingLead.orEmpty()+seg) to (pendingLead!=null));pendingLead=null}
+            else if(merged.isNotEmpty())merged[merged.lastIndex]=merged.last().let { (t,f)->(t+seg) to (f||seg.any(Char::isLetter)) }
+            else pendingLead=(pendingLead.orEmpty())+seg
+        }
+        if(pendingLead!=null&&merged.isNotEmpty())merged[0]=(pendingLead+merged[0].first) to true
+        return guardedClauses(part,merged)
+    }
+    /** Fidelity guard: the clauses must reassemble to exactly the original text (ignoring whitespace) or the whole part is kept. */
+    fun guardedClauses(part:String,merged:List<Pair<String,Boolean>>):List<Triple<String,Boolean,Boolean>> =
+        if(merged.size>=2&&merged.joinToString("") { it.first }.filterNot(Char::isWhitespace)==part.filterNot(Char::isWhitespace))merged.mapIndexed { i,(t,f)->Triple(t,f,i>0) } else listOf(Triple(part,false,false))
+    fun clauseSplitForTest(part:String)=clauseSplit(part)
 }

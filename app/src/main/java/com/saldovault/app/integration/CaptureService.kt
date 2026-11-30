@@ -1,5 +1,6 @@
 package com.saldovault.app.integration
 
+import java.util.UUID
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -15,6 +16,9 @@ import java.time.Instant
 
 class CaptureService(private val repo:VaultRepository) {
     suspend fun approveTemplate(sender:String,text:String,account:String,currency:Currency,kind:EntryKind,category:String) {
+        val paymentAccount=repo.dao.accounts().firstOrNull { it.id==account }?.domain()
+        require(paymentAccount!=null&&Ledger.isFundingAccount(paymentAccount)&&paymentAccount.currency==currency)
+        require(kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))
         val signature=SmsTemplate.shape(text)
         repo.dao.document(DocumentRow("sms-template:"+FinancialParser.fingerprint("$sender:$signature"),"smsTemplate",JSONObject().put("sender",sender).put("signature",signature).put("account",account).put("currency",currency.name).put("kind",kind.name).put("category",category).put("enabled",true).toString()))
     }
@@ -38,7 +42,7 @@ class CaptureService(private val repo:VaultRepository) {
         val possibleDuplicate=indexed!=null
         val dateHint=CaptureDates.resolve(text,occurredAt,s.homeZone())
         val eventAt=if(dateHint.issues.isEmpty()&&dateHint.date!=null)CaptureDates.at(dateHint.date!!,occurredAt,s.homeZone())else occurredAt
-        val candidates=FinancialParser.parse(text,s.accounts.map { it.domain() },instruments,s.categoryRows(),learned).map { parsed->
+        val candidates=FinancialParser.parse(text,s.accounts.map { it.domain() },instruments,s.categoryRows(),learned,splitClauses=sender==null).map { parsed->
             val c=parsed.copy(issues=parsed.issues+dateHint.issues)
             val account=c.accountId;val amount=c.amount;val kind=c.kind
             val ledgerMatch=account!=null&&amount!=null&&kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND)&&repo.possiblePayments(account,amount,kind!!,eventAt).isNotEmpty()
@@ -55,7 +59,7 @@ class CaptureService(private val repo:VaultRepository) {
                 if(automatic!=null) {
                     repo.postPayment(automatic.accountId!!,automatic.categoryId!!,automatic.amount!!.minor,automatic.kind!!,automatic.text,eventAt,key,evidenceId)
                     repo.dao.document(DocumentRow("capture-result:$key","captureResult",JSONObject().put("evidence",evidenceId).put("status","automatically_posted").put("key",key).toString()))
-                }else repo.dao.document(DocumentRow(key,"candidate",JSONObject().put("evidence",evidenceId).put("provisional",provisional).put("occurredAt",eventAt.toEpochMilli()).put("text",c.text).put("minor",c.amount?.minor).put("currency",c.amount?.currency?.name).put("kind",c.kind?.name).put("method",c.method?.name).put("account",c.accountId).put("category",c.categoryId).put("issues",JSONArray(c.issues.toList())).toString()))
+                }else repo.dao.document(DocumentRow(key,"candidate",JSONObject().put("evidence",evidenceId).put("provisional",provisional).put("occurredAt",eventAt.toEpochMilli()).put("text",c.text).put("minor",c.amount?.minor).put("rawAmount",c.rawAmount).put("currency",c.amount?.currency?.name).put("kind",c.kind?.name).put("method",c.method?.name).put("account",c.accountId).put("category",c.categoryId).put("issues",JSONArray(c.issues.toList())).toString()))
             }
         }
         candidates.size
@@ -66,7 +70,7 @@ class CaptureService(private val repo:VaultRepository) {
         if(repo.dao.countKey(candidateId)>0||repo.dao.document("capture-link:$candidateId")!=null){repo.dao.deleteDocument(candidateId);return@ledgerTransaction}
         val j=JSONObject(row.payload);require(!j.optBoolean("provisional",false));require(amount.minor>0&&kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))
         if(kind==EntryKind.EXPENSE)require(repo.metadata(listOf("category")).categoryRows().any { it.id==category&&it.archivedAt==null }) { "Choose an active category" }
-        val a=repo.dao.accounts().first { it.id==account };require(a.currency==amount.currency.name&&!a.archived)
+        val a=repo.dao.accounts().first { it.id==account };require(a.currency==amount.currency.name&&Ledger.isFundingAccount(a.domain()))
         require(at<=Instant.now().plusSeconds(60))
         val matches=repo.possiblePayments(account,amount,kind,at)
         if(existingEntryId!=null) {
@@ -85,6 +89,31 @@ class CaptureService(private val repo:VaultRepository) {
             repo.dao.document(DocumentRow("capture-learning:$candidateId","captureLearning",JSONObject().put("entry",entry).put("evidence",j.getString("evidence")).put("phrase",CategoryResolver.normalize(j.getString("text"))).put("category",category).toString(),savedAt))
         }
         repo.dao.deleteDocument(candidateId)
+    }
+    /**
+     * Confirms a reviewed candidate as an own-account transfer. Direction (from/to) is always the user's choice.
+     * One database transaction: the transfer, the evidence link and the candidate delete commit together or not at all
+     * (any failure rolls all of them back and the candidate stays reviewable for retry). The candidate id is the
+     * idempotency key, so a retry after success posts nothing a second time. An existing similar transfer is only a
+     * suggestion; the user must pass [separateTransfer] to post anyway. Cross-currency needs an explicit [received] amount.
+     */
+    suspend fun confirmTransfer(candidateId:String,fromAccount:String,toAccount:String,debit:Money,received:Money?,at:Instant,separateTransfer:Boolean=false)=repo.ledgerTransaction {
+        val row=repo.dao.document(candidateId)?:return@ledgerTransaction false
+        require(row.kind=="candidate")
+        if(repo.dao.countKey(candidateId)>0){repo.dao.deleteDocument(candidateId);return@ledgerTransaction false}
+        val j=JSONObject(row.payload);require(!j.optBoolean("provisional",false))
+        require(repo.dao.document(j.getString("evidence"))?.kind=="source") { "Original source is unavailable." }
+        require(at<=Instant.now().plusSeconds(60))
+        val accounts=repo.dao.accounts().associateBy { it.id }
+        val from=requireNotNull(accounts[fromAccount]) { "Choose the account the money left." }.domain()
+        val to=requireNotNull(accounts[toAccount]) { "Choose the account the money went to." }.domain()
+        val entries=repo.snapshot().entries
+        require(separateTransfer||CaptureTransfer.possibleDuplicates(entries,from,to,debit,at).isEmpty()) { "A similar transfer already exists. Open it, or confirm this was a separate transfer." }
+        val fx=repo.metadata(listOf("fx")).fxAt(at)
+        val entry=CaptureTransfer.build(UUID.randomUUID().toString(),candidateId,j.optional("evidence"),from,to,debit,received,at,j.optString("text"),fx?.id)
+        repo.post(entry)
+        repo.dao.deleteDocument(candidateId)
+        true
     }
     suspend fun unlink(linkId:String)=repo.ledgerTransaction {
         val row=requireNotNull(repo.dao.document(linkId));require(row.kind=="captureLink")
