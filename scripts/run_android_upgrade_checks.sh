@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # This runner owns a disposable emulator and uses a fresh CI key for both APKs.
 set -euo pipefail
+[[ $(adb shell getprop ro.kernel.qemu | tr -d '\r') == 1 ]]
+[[ $(adb shell getprop ro.product.cpu.abi | tr -d '\r') == x86_64 ]]
 shopt -s globstar nullglob
 app=(qa/**/*x86_64*debug*.apk)
 test=(qa/**/*androidTest*.apk)
@@ -9,7 +11,12 @@ release=(qa/**/*x86_64*release*.apk)
 old="qa/baseline/SaldoVault-0.1.0-dev.24-x86_64-EMULATOR-TEST.apk"
 echo "6fee2627d221d4c1f542b2893fd90dad6bad51c4c5e32bde09772d3d162f33b7  $old" | sha256sum -c
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+cleanup() {
+  local status=$?
+  if (( status != 0 )); then adb logcat -b crash -d | tail -90 || true; fi
+  rm -rf "$work"
+}
+trap cleanup EXIT
 export SALDO_CI_KEY_PASSWORD="$(openssl rand -hex 20)"
 keytool -genkeypair -keystore "$work/upgrade.p12" -storetype PKCS12 -alias ci-fixture \
   -keyalg RSA -keysize 2048 -validity 1 -dname CN=SaldoVault-CI-Fixture -storepass:env SALDO_CI_KEY_PASSWORD
@@ -27,23 +34,27 @@ sign "${release[0]}" "$work/minified.apk"
 unset SALDO_CI_KEY_PASSWORD
 pkg=com.saldovault.app
 runner="$pkg.test/$pkg.VaultTestRunner"
-run_method() {
-  timeout 165s adb shell am instrument -w -r -e class "$pkg.$1#$2" "$runner" | tee "$work/$2.log"
-  grep -Eq '^OK [(]1 test[)]' "$work/$2.log"
-}
 app_identity() {
   adb shell dumpsys package "$pkg" | awk '/firstInstallTime=|userId=/{print $1}'
 }
-adb install "$work/old.apk"
-adb install -t "$work/test.apk"
-run_method PublishedUpgradeFixtureTest seedPublishedWalletThroughItsUi
+adb root
+timeout 30s adb wait-for-device
+[[ $(adb shell id -u | tr -d '\r') == 0 ]]
+adb logcat -b crash -c
+adb install --no-incremental "$work/old.apk"
+timeout 310s python3 scripts/seed_published_android_wallet.py
+key_digest=$(adb shell sha256sum "/data/user/0/$pkg/no_backup/database-key.v1" | awk '{print $1}')
+[[ $key_digest =~ ^[0-9a-f]{64}$ ]]
 old_identity=$(app_identity)
 [[ -n "$old_identity" ]]
-adb install -r "$work/new.apk"
+adb install --no-incremental -r "$work/new.apk"
 [[ "$old_identity" == "$(app_identity)" ]]
-run_method PublishedUpgradeReadbackTest readPublishedWalletAfterUpdate
+adb install --no-incremental -t "$work/test.apk"
+timeout 165s adb shell am instrument -w -r -e legacyKeySha256 "$key_digest" \
+  -e class "$pkg.PublishedUpgradeReadbackTest" "$runner" | tee "$work/readback.log"
+grep -Eq '^OK [(]1 test[)]' "$work/readback.log"
 # This same-code release install is a separate smoke probe for minified startup.
-adb install -r "$work/minified.apk"
+adb install --no-incremental -r "$work/minified.apk"
 [[ "$old_identity" == "$(app_identity)" ]]
 adb logcat -b crash -c
 adb shell am start -W -n "$pkg/.MainActivity" | tee minified-startup-test.log

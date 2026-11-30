@@ -1,0 +1,98 @@
+"""Exercise the minified v24 UI from outside its process on a disposable emulator."""
+
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+
+
+PACKAGE = "com.saldovault.app"
+DUMP = "/data/local/tmp/saldo-upgrade-window.xml"
+
+
+def shell(*args, timeout=12):
+    return subprocess.run(["adb", "shell", *args], text=True, capture_output=True,
+                          check=True, timeout=timeout).stdout.strip()
+
+
+def window():
+    shell("uiautomator", "dump", DUMP)
+    return ET.fromstring(shell("cat", DUMP))
+
+
+def bounds(node):
+    return tuple(map(int, re.findall(r"\d+", node.get("bounds", ""))))
+
+
+def wait_for(description, selector):
+    deadline = time.monotonic() + 45
+    while time.monotonic() < deadline:
+        try:
+            item = selector(window())
+            if item is not None:
+                return item
+        except (subprocess.SubprocessError, ET.ParseError):
+            pass
+        time.sleep(0.25)
+    raise RuntimeError(f"Published v24 fixture could not find {description}")
+
+
+def label(tree, text):
+    return next((node for node in tree.iter("node") if node.get("package") == PACKAGE
+                 and node.get("enabled") == "true" and len(bounds(node)) == 4
+                 and text in (node.get("text"), node.get("content-desc"))), None)
+
+
+def tap(node):
+    left, top, right, bottom = bounds(node)
+    shell("input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+
+
+def click(text):
+    tap(wait_for(text, lambda tree: label(tree, text)))
+
+
+def edit(index, value):
+    def field(tree):
+        fields = sorted((node for node in tree.iter("node") if node.get("package") == PACKAGE
+                         and node.get("class") == "android.widget.EditText" and len(bounds(node)) == 4),
+                        key=lambda node: (bounds(node)[1], bounds(node)[0]))
+        return fields[index] if len(fields) > index else None
+
+    node = wait_for(f"editable field {index}", field)
+    tap(node)
+    existing = node.get("text", "")
+    if existing and existing.isnumeric():
+        shell("input", "keyevent", "KEYCODE_MOVE_END")
+        shell("input", "keyevent", *(["KEYCODE_DEL"] * len(existing)))
+    shell("input", "text", value.replace(" ", "%s"))
+    # The fixture uses the normal software keyboard, so Back returns to the form's Save control.
+    if "mInputShown=true" in shell("dumpsys", "input_method"):
+        shell("input", "keyevent", "KEYCODE_BACK")
+
+
+def main():
+    if shell("getprop", "ro.kernel.qemu") != "1" or shell("getprop", "ro.product.cpu.abi") != "x86_64":
+        raise RuntimeError("A disposable x86_64 Android emulator is required")
+    package = shell("dumpsys", "package", PACKAGE)
+    if not re.search(r"\bversionCode=24\b", package):
+        raise RuntimeError("Install the pinned published v24 APK on this emulator first")
+    shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity", timeout=30)
+    choice = wait_for("first-run choice", lambda tree: label(tree, "Not now") or label(tree, "Create account"))
+    if choice.get("text") == "Not now":
+        tap(choice)
+    click("Create account")
+    edit(0, "QA published upgrade account")
+    edit(1, "1234.56")
+    click("Save")
+    wait_for("created account", lambda tree: label(tree, "QA published upgrade account"))
+    click("Add entry")
+    edit(0, "123.45")
+    edit(1, "Synthetic published upgrade expense")
+    click("Save")
+    wait_for("closed transaction editor", lambda tree: label(tree, "Add entry"))
+    print("Created the v24 account and expense through the published app.")
+
+
+if __name__ == "__main__":
+    main()

@@ -116,7 +116,7 @@ class ManualAssetsPersistenceTest {
     private suspend fun refuses(h:ManualAssetHeader,r:ManualAssetRequest)=refusal { repo.applyManualAsset(h,r) }
     private fun explicitNull(j:JSONObject,key:String)=assertTrue("Expected explicit JSON null for $key",j.has(key)&&j.isNull(key))
 
-    @Test fun g01ExactLifecycleAndKnownUnknownBasis()=runBlocking {
+    @Test fun g01ExactLifecycleAndKnownUnknownBasis():Unit=runBlocking {
         val h=header();val initial=create(h)
         assertEquals(EntryKind.ADJUSTMENT,initial.journal!!.kind)
         assertEquals(listOf(managed(h),"system:valuation:EGP"),initial.journal!!.postings.map { it.accountId })
@@ -164,7 +164,7 @@ class ManualAssetsPersistenceTest {
         AppManualAssets.validate(repo.snapshot())
     }
 
-    @Test fun g02ExactRetryBeforeStaleRevisionDoesNotWrite()=runBlocking {
+    @Test fun g02ExactRetryBeforeStaleRevisionDoesNotWrite():Unit=runBlocking {
         val h=header();val first=request(ManualAssetAction.Create(100000),0)
         repo.applyManualAsset(h,first)
         repo.applyManualAsset(h,request(ManualAssetAction.Estimate(120000),1))
@@ -173,19 +173,19 @@ class ManualAssetsPersistenceTest {
         assertTrue("Replay changed full state, raw rows or timestamps",before==rows())
     }
 
-    @Test fun g03ImmutableHeaderComparedEvenOnExactMetadataRetry()=runBlocking {
+    @Test fun g03ImmutableHeaderComparedEvenOnExactMetadataRetry():Unit=runBlocking {
         val h=header();val r=request(ManualAssetAction.Create(0),0);repo.applyManualAsset(h,r)
         for(changed in listOf(h.copy(name="Changed"),h.copy(kind=ManualAssetKind.GOLD),h.copy(currency=Currency.EUR),
             h.copy(costBasisMinor=null),h.copy(units="3"),h.copy(unitLabel="other units")))refuses(changed,r)
     }
 
-    @Test fun g04ChangedRequestAndStaleNewRequestRefuseExactly()=runBlocking {
+    @Test fun g04ChangedRequestAndStaleNewRequestRefuseExactly():Unit=runBlocking {
         val h=header();val r=request(ManualAssetAction.Create(100000),0);repo.applyManualAsset(h,r)
         refuses(h,r.copy(action=ManualAssetAction.Create(99999)))
         refuses(h,request(ManualAssetAction.Estimate(120000),0))
     }
 
-    @Test fun g05MetadataOnlyEventsAndFinalValidation()=runBlocking {
+    @Test fun g05MetadataOnlyEventsAndFinalValidation():Unit=runBlocking {
         val h=header();val entryCount=repo.snapshot().entries.size
         create(h,0)
         repo.applyManualAsset(h,request(ManualAssetAction.Estimate(0),1))
@@ -211,7 +211,7 @@ class ManualAssetsPersistenceTest {
         finally { db.openHelper.writableDatabase.execSQL("DROP TRIGGER wealth_metadata_fault") }
     }
 
-    @Test fun g06ExistingJournalAndOperationCollisionsLeaveNoDocuments()=runBlocking {
+    @Test fun g06ExistingJournalAndOperationCollisionsLeaveNoDocuments():Unit=runBlocking {
         val h=header();val r=request(ManualAssetAction.Create(100000),0)
         val e=JournalEntry(r.journalId,"ordinary-${uuid()}",EntryKind.ADJUSTMENT,at,"Synthetic collision",
             listOf(Posting(bank,1,Currency.EGP),Posting("equity:EGP",-1,Currency.EGP)))
@@ -223,7 +223,7 @@ class ManualAssetsPersistenceTest {
         assertTrue(repo.snapshot().docs("manualAsset").isEmpty())
     }
 
-    @Test fun g07PublicPostingAndReservedAccountBypassesRefuse()=runBlocking {
+    @Test fun g07PublicPostingAndReservedAccountBypassesRefuse():Unit=runBlocking {
         val h=header();val original=create(h).journal!!
         val forged=original.copy(id=uuid(),idempotencyKey="ordinary-${uuid()}")
         val publicAttempts=listOf(forged,
@@ -239,7 +239,7 @@ class ManualAssetsPersistenceTest {
             refusal { repo.createAccount("Unowned",Currency.USD,AccountType.ASSET,0,null,null,id) }
     }
 
-    @Test fun g08RealSqliteFailureProvesDocumentsPrecedeJournalAndRollback()=runBlocking {
+    @Test fun g08RealSqliteFailureProvesDocumentsPrecedeJournalAndRollback():Unit=runBlocking {
         val h=header();val r=request(ManualAssetAction.Create(100000),0)
         db.openHelper.writableDatabase.execSQL("CREATE TEMP TRIGGER wealth_doc_fault BEFORE INSERT ON entries WHEN NEW.id='${r.journalId}' BEGIN SELECT CASE WHEN EXISTS(SELECT 1 FROM documents WHERE id='manualAsset:${h.id}' AND kind='manualAsset') AND EXISTS(SELECT 1 FROM documents WHERE id='manualAssetEvent:${r.eventId}' AND kind='manualAssetEvent') THEN RAISE(ABORT,'owned-doc-seen') ELSE RAISE(ABORT,'docs-missing-before-journal') END; END")
         try {
@@ -248,7 +248,7 @@ class ManualAssetsPersistenceTest {
         } finally { db.openHelper.writableDatabase.execSQL("DROP TRIGGER wealth_doc_fault") }
     }
 
-    @Test fun g09PerAccountOverflowRollsBackWithoutAggregateWealthAdmission()=runBlocking {
+    @Test fun g09PerAccountOverflowRollsBackWithoutAggregateWealthAdmission():Unit=runBlocking {
         val maximum=header();create(maximum,Long.MAX_VALUE)
         assertEquals(Long.MAX_VALUE,repo.snapshot().balance(managed(maximum)))
         assertEquals(8750L,repo.snapshot().balance(bank))
@@ -257,7 +257,7 @@ class ManualAssetsPersistenceTest {
         refuses(maximum,request(ManualAssetAction.Dispose(Long.MAX_VALUE,bank),1))
     }
 
-    @Test fun g10MultipleHoldingsValidateAsOneGlobalState()=runBlocking {
+    @Test fun g10MultipleHoldingsValidateAsOneGlobalState():Unit=runBlocking {
         val a=header();val b=header();val first=create(a,100);create(b,200)
         assertEquals(1,repo.snapshot().accounts.count { it.id=="system:valuation:EGP" })
         assertEquals(-300L,repo.snapshot().balance("system:valuation:EGP"))
@@ -268,7 +268,7 @@ class ManualAssetsPersistenceTest {
         refuses(a,first.event.request)
     }
 
-    @Test fun g11ArchivedCashRejectsNewSaleButAllowsExactRetryAndVoid()=runBlocking {
+    @Test fun g11ArchivedCashRejectsNewSaleButAllowsExactRetryAndVoid():Unit=runBlocking {
         val h=header();create(h)
         repo.archiveAccount(bank,true)
         val r=request(ManualAssetAction.Dispose(125000,bank),1)
@@ -285,7 +285,7 @@ class ManualAssetsPersistenceTest {
         AppManualAssets.validate(repo.snapshot())
     }
 
-    @Test fun g12PriorReceiptRequiresExactCurrentCandidatesAndReason()=runBlocking {
+    @Test fun g12PriorReceiptRequiresExactCurrentCandidatesAndReason():Unit=runBlocking {
         repo.postPayment(bank,"income",125000,EntryKind.INCOME,"Synthetic earlier receipt",at,"receipt-one")
         val h=header();create(h)
         val original=repo.snapshot().entries.single { it.idempotencyKey=="receipt-one" }
@@ -323,7 +323,7 @@ class ManualAssetsPersistenceTest {
         }
     }
 
-    @Test fun g13HistoricalConsentRetainsFactsAfterOriginalReceiptReversal()=runBlocking {
+    @Test fun g13HistoricalConsentRetainsFactsAfterOriginalReceiptReversal():Unit=runBlocking {
         repo.postPayment(bank,"income",125000,EntryKind.INCOME,"Synthetic receipt",at,"historical-receipt")
         val old=repo.snapshot().entries.single { it.idempotencyKey=="historical-receipt" }
         val h=header();create(h)
@@ -335,7 +335,7 @@ class ManualAssetsPersistenceTest {
         repo.restoreJson(repo.exportJson());AppManualAssets.validate(repo.snapshot())
     }
 
-    @Test fun g14OnlyExistingSourceEvidenceCanBeReferenced()=runBlocking {
+    @Test fun g14OnlyExistingSourceEvidenceCanBeReferenced():Unit=runBlocking {
         CaptureService(repo).ingest(captureText,"wealth-evidence-positive",occurredAt=at)
         val source=repo.snapshot().docs("source").single()
         val h=header();repo.applyManualAsset(h,request(ManualAssetAction.Create(100),0).copy(evidenceId=source.id))
@@ -346,7 +346,7 @@ class ManualAssetsPersistenceTest {
         restoreRefuses(base) { j->j.put("documents",JSONArray(j.getJSONArray("documents").objects().filter { it.getString("id")!=source.id })) }
     }
 
-    @Test fun g15MalformedOwnedRestoreRefusesBeforeDestructiveClears()=runBlocking {
+    @Test fun g15MalformedOwnedRestoreRefusesBeforeDestructiveClears():Unit=runBlocking {
         val h=header(null).copy(units=null,unitLabel=null);val first=create(h)
         val estimate=repo.applyManualAsset(h,request(ManualAssetAction.Estimate(120000),1))
         val undo=repo.applyManualAsset(h,request(ManualAssetAction.Void(2,"Synthetic correction"),2,estimate.event.request.effectiveAt))
@@ -418,7 +418,7 @@ class ManualAssetsPersistenceTest {
         restoreRefuses(base) { j->j.getJSONArray("accounts").put(JSONObject().put("id","managed:wealth:${uuid()}").put("name","Orphan").put("currency","EGP").put("type","ASSET").put("archived",false)) }
     }
 
-    @Test fun g16RestoreRejectsEveryActualManagedFundingReferenceButAllowsBudgetScope()=runBlocking {
+    @Test fun g16RestoreRejectsEveryActualManagedFundingReferenceButAllowsBudgetScope():Unit=runBlocking {
         val h=header();create(h,1000)
         repo.createAccount("Synthetic loan",Currency.EGP,AccountType.LIABILITY,0,PaymentMethod.CREDIT,null,"manual-loan")
         PlanningService(repo).create("Synthetic plan",bank,"housing",100,Recurrence("wealth-rule",LocalDate.of(2026,8,15),maxCount=1),loanAccount="manual-loan")
@@ -455,7 +455,7 @@ class ManualAssetsPersistenceTest {
         repo.restoreJson(scoped.toString().toByteArray(Charsets.UTF_8));AppManualAssets.validate(repo.snapshot())
     }
 
-    @Test fun g17SqlcipherReopenAndEncryptedPortableRestorePreserveDomain()=runBlocking {
+    @Test fun g17SqlcipherReopenAndEncryptedPortableRestorePreserveDomain():Unit=runBlocking {
         val h=header();create(h)
         repo.applyManualAsset(h,request(ManualAssetAction.Estimate(120000),1))
         val before=rows();db.close();reopen();assertTrue("Reopen changed full state, raw rows or timestamps",before==rows())
@@ -489,7 +489,7 @@ class ManualAssetsPersistenceTest {
         }
     }
 
-    @Test fun g18LaterSmsAndCsvReceiptEnterReviewWithoutNewIncome()=runBlocking {
+    @Test fun g18LaterSmsAndCsvReceiptEnterReviewWithoutNewIncome():Unit=runBlocking {
         val h=header();create(h)
         repo.applyManualAsset(h,request(ManualAssetAction.Dispose(12500,bank),1,at))
         val text="Received EGP 125 with debit card ending 4821 at Merchant"
