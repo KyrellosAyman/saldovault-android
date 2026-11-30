@@ -1,0 +1,102 @@
+name: Android release checks
+
+on:
+  push:
+    branches: [main, 'release/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            app
+            core
+            gradle
+            scripts
+            third_party
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install pinned Android build tools
+        run: |
+          sdkmanager --install 'platforms;android-36' 'build-tools;36.0.0' 'cmake;3.22.1'
+          for attempt in 1 2 3; do
+            if sdkmanager --install 'ndk;27.0.12077973'; then exit 0; fi
+            sleep "$((attempt * 5))"
+          done
+          exit 1
+      - name: Test Kotlin code and lint
+        run: |
+          node scripts/check_feature_progress.mjs
+          ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug --console=plain --stacktrace
+      - name: Build debug, instrumentation and minified release
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease --console=plain --stacktrace
+      - name: Save verification reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-verification-reports
+          path: |
+            core/build/test-results/
+            app/build/test-results/
+            app/build/reports/lint-results-debug.*
+            app/build/outputs/mapping/release/
+          if-no-files-found: warn
+      - name: Save internal build inputs for emulator QA
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-test-artifacts
+          path: |
+            app/build/outputs/apk/debug/*x86_64*.apk
+            app/build/outputs/apk/androidTest/debug/*.apk
+          if-no-files-found: error
+
+  emulator:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-test-artifacts
+          path: qa
+      - name: Enable emulator access to KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run synthetic dashboard and privacy smoke tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install qa/debug/*x86_64*.apk
+            adb install -t qa/androidTest/debug/*.apk
+            adb shell am instrument -w -r -e class com.saldovault.app.HomeDashboardVisualPhase com.saldovault.app.test/com.saldovault.app.VaultTestRunner | tee dashboard-test.log
+            grep -Eq '^OK [(]1 test[)]' dashboard-test.log
+      - name: Save dashboard test output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-emulator-result
+          path: dashboard-test.log
+          if-no-files-found: warn
