@@ -5,7 +5,7 @@ import re
 import subprocess
 import time
 
-from seed_published_android_wallet import PACKAGE, click, label, main as seed_wallet, shell, wait_for
+from seed_published_android_wallet import PACKAGE, click, first_run_action, label, launch_wallet, main as seed_wallet, shell, wait_for
 
 
 def package_identity(version):
@@ -65,7 +65,7 @@ def android_page_size():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("page_size", choices=("4096", "16384"))
-    parser.add_argument("check", choices=("fresh", "upgrade"))
+    parser.add_argument("check", choices=("startup", "fresh", "upgrade"))
     args = parser.parse_args()
     if shell("getprop", "ro.kernel.qemu") != "1" or shell("getprop", "ro.product.cpu.abi") != "x86_64":
         raise RuntimeError("A disposable x86_64 Android emulator is required")
@@ -78,6 +78,20 @@ def main():
     old = "qa/baseline/SaldoVault-0.1.0-dev.24-x86_64-EMULATOR-TEST.apk"
     new = "qa/owner/SaldoVault-0.1.0-dev.26-x86_64-OWNER-TEST.apk"
     shell("logcat", "-c", "-b", "crash")
+    if args.check == "startup":
+        subprocess.run(["adb", "install", "--no-incremental", new], check=True, timeout=90)
+        launch_wallet()
+        wait_for("initial SaldoVault setup", first_run_action)
+        start_as_root()
+        identity, key = package_identity(26), wallet_key_digest()
+        shell("am", "force-stop", PACKAGE)
+        launch_wallet()
+        wait_for("SaldoVault setup after cold restart", first_run_action)
+        if package_identity(26) != identity or wallet_key_digest() != key:
+            raise RuntimeError("Fresh wallet identity changed on cold restart")
+        assert_no_app_crash()
+        print("Minified owner-signed startup smoke passed with the same wallet key after cold restart.")
+        return
     if args.check == "fresh":
         subprocess.run(["adb", "install", "--no-incremental", new], check=True, timeout=90)
         seed_wallet(version=26)
