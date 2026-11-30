@@ -173,6 +173,21 @@ def picker_click(text):
     tap(wait_for(text, document_label))
 
 
+def dismiss_first_run_sheet():
+    for _ in range(4):
+        action = wait_for("first-run sheet or normal navigation", lambda tree:
+                          label(tree, "Not now") or label(tree, "Close sheet") or label(tree, "More"))
+        text = action.get("text") or action.get("content-desc")
+        if text == "More":
+            return
+        if text == "Not now":
+            click("Not now")
+        else:
+            shell("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(0.4)
+    wait_for("normal navigation after first-run access setup", lambda tree: label(tree, "More"))
+
+
 def verify_local_recovery(version_code):
     import hashlib
     from pathlib import Path
@@ -182,9 +197,9 @@ def verify_local_recovery(version_code):
     shell("cmd", "connectivity", "airplane-mode", "enable")
     shell("svc", "wifi", "disable")
     shell("svc", "data", "disable")
-    launch_wallet()
-    defer_setup(wait_for("first-run setup", first_run_action))
     start_as_root()
+    launch_wallet()
+    dismiss_first_run_sheet()
     key = wallet_key_digest()
     fixture_name = "saldo-qa-recovery.svbackup"
     subprocess.run(["adb", "push", str(fixture), f"/sdcard/Download/{fixture_name}"], check=True, timeout=30)
