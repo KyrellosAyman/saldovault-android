@@ -37,7 +37,7 @@ data class VaultState(val accounts:List<AccountRow> = emptyList(),val entries:Li
     private val documentsById by lazy(LazyThreadSafetyMode.PUBLICATION) { documents.associateBy { it.id } }
     private val balancesByAccount by lazy(LazyThreadSafetyMode.PUBLICATION) {
         buildMap<String,BigInteger> {
-            for(entry in entries)for(posting in entry.postings) {
+            for(entry in this@VaultState.entries)for(posting in entry.postings) {
                 val id=posting.accountId
                 put(id,getOrDefault(id,BigInteger.ZERO)+BigInteger.valueOf(posting.signedMinor))
             }

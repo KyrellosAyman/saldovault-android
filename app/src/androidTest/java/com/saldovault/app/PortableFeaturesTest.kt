@@ -44,6 +44,10 @@ class PortableFeaturesTest {
                     val statement=database.compileStatement(sql)
                     if(!sql.replace("`", "").trim().equals("DELETE FROM postings",ignoreCase=true))return statement
                     return object:SupportSQLiteStatement by statement {
+                        override fun execute() {
+                            statement.execute()
+                            afterPostingDelete.getAndSet(null)?.invoke()
+                        }
                         override fun executeUpdateDelete():Int {
                             val affected=statement.executeUpdateDelete()
                             afterPostingDelete.getAndSet(null)?.invoke()
