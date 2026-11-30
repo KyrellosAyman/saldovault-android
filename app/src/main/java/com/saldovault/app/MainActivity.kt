@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -26,6 +27,7 @@ import com.google.android.gms.common.api.ApiException
 import android.content.pm.PackageManager
 import com.saldovault.app.integration.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -38,6 +40,7 @@ class MainActivity:FragmentActivity() {
     private var onToken:((String)->Unit)?=null
     private var locked by mutableStateOf(true)
     private var opening by mutableStateOf(true)
+    private var openFailed by mutableStateOf(false)
     private val lockPreference=LockPreferenceState()
     private var lockError by mutableStateOf<String?>(null)
     private var error by mutableStateOf<String?>(null)
@@ -142,6 +145,16 @@ class MainActivity:FragmentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContent { MaterialTheme(colorScheme=vaultColorScheme(darkAppearance),typography=compactTypography(arabicAppearance)) {
             if(opening)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){CircularProgressIndicator();Spacer(Modifier.height(24.dp));Text(trDeviceMessage(arabicAppearance,"Opening your ledger","جارٍ فتح السجل"))}}
+            else if(openFailed)Surface(Modifier.fillMaxSize()) {
+                Column(Modifier.padding(24.dp),verticalArrangement=Arrangement.spacedBy(12.dp,Alignment.CenterVertically)) {
+                    Text(trDeviceMessage(arabicAppearance,"Wallet unavailable","المحفظة غير متاحة"),
+                        style=MaterialTheme.typography.headlineSmall,modifier=Modifier.testTag("wallet-unavailable").semantics { heading() })
+                    Text(trDeviceMessage(arabicAppearance,
+                        "Keep this installation and any encrypted backup. To recover, restore a verified backup on a separate device with its recovery secret.",
+                        "احتفظ بالتطبيق الحالي وأي نسخة مشفرة. للاستعادة، افتح نسخة متحققة على جهاز آخر باستخدام عبارة الاستعادة."))
+                    Button(onClick=::openWallet) { Text(trDeviceMessage(arabicAppearance,"Try again","حاول مجددًا")) }
+                }
+            }
             else if(locked)Surface(Modifier.fillMaxSize()){Column(Modifier.padding(32.dp),verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally){Text("SaldoVault",style=MaterialTheme.typography.headlineLarge,modifier=Modifier.semantics { heading() });Text(trDeviceMessage(arabicAppearance,"Your private ledger","سجلك المالي الخاص"));Spacer(Modifier.height(24.dp));Button(onClick=::unlock){Text(trDeviceMessage(arabicAppearance,"Unlock","فتح"))};lockError?.let { Text(it) }}}
             else VaultUi(this,initialDark=darkAppearance)
             error?.let { message->AlertDialog(onDismissRequest={error=null},title={Text("SaldoVault",modifier=Modifier.semantics { heading() })},text={Text(when(message) {
@@ -157,10 +170,23 @@ class MainActivity:FragmentActivity() {
     override fun onResume(){super.onResume();permissionRevision++}
     override fun onStart() {
         super.onStart()
-        VaultJobs.refreshNow(this)
+        openWallet()
+    }
+    private fun openWallet() {
+        opening=true
         val revision=lockPreference.revision
         lifecycleScope.launch {
-            val s=withContext(Dispatchers.IO){(application as VaultApp).repository.metadata(listOf("setting"))}
+            val s=try {
+                withContext(Dispatchers.IO) { (application as VaultApp).repository.metadata(listOf("setting")) }
+            } catch(e:CancellationException) {
+                throw e
+            } catch(_:Exception) {
+                openFailed=true
+                opening=false
+                return@launch
+            }
+            openFailed=false
+            VaultJobs.refreshNow(this)
             arabicAppearance=s.setting("language","en")=="ar"
             darkAppearance=com.saldovault.core.AppearanceMode.fromStored(s.setting("theme","system")).isDark((resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES)
             // A delayed settings read must not undo a preference just changed in the UI.
