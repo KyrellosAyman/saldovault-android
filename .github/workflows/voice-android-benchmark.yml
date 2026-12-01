@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      PUBLIC_FIXTURE_RUN: '46739170158'
+      PUBLIC_FIXTURE_RUN: '46741447148'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,6 +45,21 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Await the pinned public fixture artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$PUBLIC_FIXTURE_RUN"
+          for attempt in {1..45}; do
+            if gh api "$endpoint/artifacts" --jq '.artifacts[].name' | grep -Fxq voice-inputs; then exit 0; fi
+            if [[ $(gh api "$endpoint/jobs" --jq '.jobs[] | select(.name == "freeze") | .conclusion') =~ ^(failure|cancelled|timed_out)$ ]]; then
+              echo 'The source fixture job failed'
+              exit 1
+            fi
+            sleep 24
+          done
+          echo 'No public fixture artifact within the wait window'
+          exit 1
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
