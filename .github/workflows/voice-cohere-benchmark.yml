@@ -1,0 +1,59 @@
+name: Reconcile the complete Cohere benchmark
+
+on:
+  push:
+    branches: ['qa/voice-90-cohere']
+    paths: ['scripts/benchmark_voice_models.py', '.github/workflows/voice-cohere-benchmark.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  cohere:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46741447148'
+          name: voice-inputs
+          path: voice-inputs
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46741447148'
+          name: voice-results-cohere-q5
+          path: initial-cohere
+      - name: Prepare the identical pinned CLI
+        run: |
+          runtime_revision=af4ea6d44ebf23ab6b70b6d698b8bb50d2ec3982
+          git init --quiet transcribe-runtime
+          git -C transcribe-runtime fetch --depth 1 https://github.com/handy-computer/transcribe.cpp.git "$runtime_revision"
+          git -C transcribe-runtime checkout --detach --quiet FETCH_HEAD
+          test "$(git -C transcribe-runtime rev-parse HEAD)" = "$runtime_revision"
+          cmake -S transcribe-runtime -B transcribe-runtime/build -DTRANSCRIBE_BUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release
+          cmake --build transcribe-runtime/build --target transcribe-cli -j 3
+          python -m pip install huggingface-hub==0.36.0
+      - name: Score the retained Arabic inference and add the English control
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+        run: |
+          python scripts/benchmark_voice_models.py cohere-q5 voice-inputs voice-results \
+            --binary transcribe-runtime/build/bin/transcribe-cli --reuse-cohere-ar initial-cohere
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-results-cohere-q5
+          path: voice-results
+          if-no-files-found: warn
+          retention-days: 7

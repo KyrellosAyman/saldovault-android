@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -15,6 +16,7 @@ from score_speech_comparison import distance, normalize
 
 COHERE = "handy-computer/cohere-transcribe-arabic-07-2026-gguf"
 COHERE_FILE = "cohere-transcribe-arabic-07-2026-Q5_K_M.gguf"
+COHERE_REVISION = "11a54d6895f94cce78d0ece142b8e552e7822539"
 MEDIUM = "Seif-Eldeen-Sameh/whisper-medium-arabic-codeswitched-ct2"
 QWEN = "mohammedaly22/QwenCleo-ASR"
 QWEN_REVISION = "50f6b901a3b882bdf28e71efd91f9f561510fc6f"
@@ -107,7 +109,20 @@ def speech_language(row):
     return "en" if row["source"] == "english" else "ar"
 
 
-def run_cohere(root, rows, model, binary, reports, threads):
+def cohere_rows(report, expected):
+    result = {}
+    for line in report.read_text(encoding="utf-8").splitlines():
+        got = json.loads(line)
+        if got.get("type") == "batch_header":
+            continue
+        name = Path(got["file"]).name
+        if name not in expected or name in result:
+            raise ValueError(f"Unexpected Cohere result: {name}")
+        result[name] = {"text": got["text"].strip(), "error": got.get("error")}
+    return result
+
+
+def run_cohere(root, rows, model, binary, reports, threads, previous_arabic):
     result = {}
     for lang in ("ar", "en"):
         files = [root / row["file"] for row in rows if speech_language(row) == lang]
@@ -115,21 +130,20 @@ def run_cohere(root, rows, model, binary, reports, threads):
         manifest = reports / f"cohere-{lang}-batch.txt"
         manifest.write_text("".join(f"{file}\n" for file in files), encoding="utf-8")
         report = reports / f"cohere-{lang}.jsonl"
-        with report.open("w", encoding="utf-8") as stream:
-            status = subprocess.run([str(binary), "-m", str(model), "-l", lang, "--backend", "cpu",
-                                     "--threads", str(threads), "--batch", str(manifest),
-                                     "--batch-jsonl", "--batch-size", "1", "--timestamps", "none"],
-                                    stdout=stream, check=False, timeout=2100)
-        for line in report.read_text(encoding="utf-8").splitlines():
-            if not line.startswith("{"):
-                continue
-            got = json.loads(line)
-            name = Path(got["file"]).name
-            if name not in expected or name in result:
-                raise ValueError(f"Unexpected Cohere result: {name}")
-            result[name] = {"text": got["text"].strip(), "error": got.get("error")}
-        if status.returncode != 0:
-            print(f"Cohere returned {status.returncode} for {lang}; incomplete clips remain failures", flush=True)
+        if lang == "ar" and previous_arabic:
+            shutil.copyfile(previous_arabic / "cohere-ar.jsonl", report)
+        else:
+            with report.open("w", encoding="utf-8") as stream:
+                status = subprocess.run([str(binary), "-m", str(model), "-l", lang, "--backend", "cpu",
+                                         "--threads", str(threads), "--batch", str(manifest),
+                                         "--batch-jsonl", "--batch-size", "1", "--timestamps", "none"],
+                                        stdout=stream, check=False, timeout=2100)
+            if status.returncode != 0:
+                print(f"Cohere returned {status.returncode} for {lang}; incomplete clips remain failures", flush=True)
+        language_results = cohere_rows(report, expected)
+        if lang == "ar" and previous_arabic and set(language_results) != expected:
+            raise ValueError("The retained Arabic batch must contain all original clips")
+        result.update(language_results)
     return result
 
 
@@ -189,8 +203,11 @@ def main():
     parser.add_argument("inputs", type=Path)
     parser.add_argument("reports", type=Path)
     parser.add_argument("--binary", type=Path)
+    parser.add_argument("--reuse-cohere-ar", type=Path)
     parser.add_argument("--require-target", action="store_true")
     args = parser.parse_args()
+    if args.reuse_cohere_ar and args.engine != "cohere-q5":
+        parser.error("--reuse-cohere-ar requires cohere-q5")
     root = args.inputs.resolve()
     rows = checked_inputs(root)
     reports = args.reports.resolve()
@@ -200,12 +217,17 @@ def main():
     files = [COHERE_FILE] if args.engine == "cohere-q5" else None
     if args.engine == "medium-int8":
         files = ["config.json", "model.bin", "tokenizer.json", "vocabulary.*", "preprocessor_config.json"]
-    model, info = snapshot(repo, files, QWEN_REVISION if args.engine == "qwencleo" else None)
+    pinned = {"qwencleo": QWEN_REVISION, "cohere-q5": COHERE_REVISION}.get(args.engine)
+    model, info = snapshot(repo, files, pinned)
     info["runtime"] = {"cohere-q5": RUNTIME_REVISION, "qwencleo": "qwen-asr 0.0.6"}.get(args.engine, args.engine)
     info["manifestSha256"] = file_hash(root / "manifest.json")
     (reports / "provenance.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     if args.engine == "cohere-q5":
-        outputs = run_cohere(root, rows, model / COHERE_FILE, args.binary.resolve(), reports, threads)
+        if args.reuse_cohere_ar:
+            previous = json.loads((args.reuse_cohere_ar / "provenance.json").read_text(encoding="utf-8"))
+            if previous != info:
+                raise ValueError("The retained Arabic batch uses different audio, weights, or runtime")
+        outputs = run_cohere(root, rows, model / COHERE_FILE, args.binary.resolve(), reports, threads, args.reuse_cohere_ar)
     elif args.engine == "medium-int8":
         outputs = run_medium(root, rows, model, reports, threads)
     else:
