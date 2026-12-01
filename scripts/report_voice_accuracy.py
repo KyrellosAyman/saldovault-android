@@ -33,6 +33,14 @@ def summarize(report):
                 "p95Milliseconds": elapsed[math.ceil(0.95 * len(elapsed)) - 1],
                 "meetsObservedTarget": incomplete == 0 and edits * 20 <= words,
             }
+            finance = [row for row in rows if "expectedFields" in row]
+            if finance:
+                fields = ("amount", "currency", "kind", "method")
+                for key in ("financialFields", "fieldsFromReference"):
+                    exact = {field: sum(row[key].get(field) == row["expectedFields"][field] for row in finance)
+                             for field in fields}
+                    exact["all"] = sum(row[key] == row["expectedFields"] for row in finance)
+                    result[model][group][key] = {"correct": exact, "clips": len(finance)}
     return result
 
 
