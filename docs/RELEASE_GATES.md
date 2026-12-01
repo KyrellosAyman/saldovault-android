@@ -1,5 +1,11 @@
 # Release gates — final release withheld
 
+## Development 30 owner test
+
+[Development 30 phone feedback](DEV30_PHONE_FEEDBACK.md) records the signed ARM64 and x86_64 package hashes, bounded automated results and checks still needed on the Samsung. The settings entry point exposes Google Drive sign-in and encrypted import/export even in amount privacy mode. The recorder provides a waveform, timer, hard two-minute limit and encrypted audio review before transcription.
+
+Google Drive API and the Android OAuth client are configured in Testing for one approved account using the file-specific `drive.file` scope. Live backup/restore and automatic backup after authorization expiry remain hardware acceptance. The exact owner-signed candidate still needs a preserved Samsung upgrade, acoustic testing and physical SMS installer qualification.
+
 1 December 2026. [Development 29 verification](DEV29_VERIFICATION.md) records the bounded journal reads, recovery checks and exact candidate evidence. [Development 28 verification](DEV28_VERIFICATION.md) records the startup and dated funding work. [Development 27 verification](DEV27_VERIFICATION.md) retains the generated recovery key and original large-wallet results. [Development 26 integration](DEV26_INTEGRATION.md) records the earlier delivered build.
 
 ### Wallet recovery and import hardening

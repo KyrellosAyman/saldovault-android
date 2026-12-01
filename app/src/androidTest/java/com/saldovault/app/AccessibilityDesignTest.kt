@@ -484,12 +484,18 @@ class AccessibilityDesignTest {
     }
 
     @Test fun navigationAndPeriodWordsStayWhole() {
+        val arguments=InstrumentationRegistry.getArguments()
+        if(arguments.getString("qaLandscape")=="true") {
+            assertEquals(android.content.res.Configuration.ORIENTATION_LANDSCAPE,context.resources.configuration.orientation)
+        }
+        assertEquals(1.4f,context.resources.configuration.fontScale,0.01f)
         try {
             for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
                 mode(ar,theme);ui.onNodeWithTag("nav-home").performClick()
+                ui.onNodeWithTag("home-all-records").performScrollTo().performClick()
                 capture("whole-labels-$ar-$theme")
-                val labels=if(ar)listOf("السجل","الإحصائيات","الحسابات","المزيد","يومي","تقويم","أسبوعي","شهري","الإجمالي")
-                    else listOf("Records","Statistics","Accounts","More","Daily","Calendar","Weekly","Monthly","Total")
+                val labels=if(ar)listOf("الرئيسية","الإحصائيات","الحسابات","المزيد","يومي","تقويم","أسبوعي","شهري","الإجمالي")
+                    else listOf("Home","Statistics","Accounts","More","Daily","Calendar","Weekly","Monthly","Total")
                 for(label in labels) {
                     val target=ui.onNodeWithText(label,useUnmergedTree=true)
                     val layouts=mutableListOf<TextLayoutResult>()
@@ -509,6 +515,7 @@ class AccessibilityDesignTest {
         try {
             for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
                 mode(ar,theme);ui.onNodeWithTag("nav-home").performClick()
+                ui.onNodeWithTag("home-all-records").performScrollTo().performClick()
                 ui.onNodeWithTag("records-period-calendar").performScrollTo().performClick()
                 for(day in listOf(start,start+6)) {
                     var moves=0
@@ -517,6 +524,8 @@ class AccessibilityDesignTest {
                         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_TAB)
                         ui.waitForIdle()
                     }
+                    // Focus is reported before its automatic scroll has finished. Do not scroll it for the user.
+                    ui.waitUntil(5000) { ui.onNode(focused).isDisplayed() }
                     ui.onNode(focused).assertIsDisplayed()
                     val nodes=(start..start+6).map { ui.onNodeWithTag("records-day-$it").fetchSemanticsNode() }
                     val visible=nodes.filter { it.boundsInRoot.width+1>=it.size.width&&it.boundsInRoot.height+1>=it.size.height }

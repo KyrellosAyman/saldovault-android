@@ -1,6 +1,6 @@
-# Native Google Drive setup — owner action required
+# Native Google Drive setup and verification
 
-The release signer is now generated and privately backed up. Development11 was owner-delivered as a labelled test APK under this signer; no final release is approved. Development12 is an unfinished handoff candidate. This file contains only its public certificate fingerprints; private signing material is kept outside the source repository.
+The owner-controlled `saldovault-testlab` project was configured on 1 December 2026. Google Auth Platform shows External / Testing with one approved test account. The Google Drive API is enabled, the Android OAuth client matches the signed APK, and `drive.file` is the sole declared scope. These settings establish the test environment. Live consent, backup and restore on the owner's Samsung still require verification.
 
 | Setting | Exact value |
 | --- | --- |
@@ -12,7 +12,7 @@ The release signer is now generated and privately backed up. Development11 was o
 
 In an owner-controlled Google Cloud project, enable Google Drive API, complete accurate branding/privacy/terms information, declare only the scope above, and create the Android OAuth client with this exact package and certificate. Google's setup guide also describes a web client for a backend; SaldoVault's current client-only flow does not request a server authorization code or embed a client secret. Follow current Console requirements and do not place credentials in Git or the APK. Test-user/production consent settings and authorization expiry must be validated for unattended backups; being in testing mode is not a production-readiness claim.
 
-Then test on a Google Play services device signed with the release certificate: user-initiated Connect, cancellation/denial, upload and verified download, complete listing, scheduled backup, revoked access, offline/full-storage failures and restore into a fresh installation using the wallet recovery secret. A connected ChatGPT Drive account is not evidence that the native Android OAuth registration works.
+Install the owner-signed test APK as an update. In SaldoVault, open **Settings → Google Drive sign-in & backups → Sign in to Google Drive** and select the approved test account. With a synthetic wallet, check cancellation and denial, upload and verified download, complete listing, scheduled backup, revoked access, offline/full-storage failures and restore into a fresh installation using the wallet recovery key. Use the encrypted file controls on the same page to check local export and restore separately.
 
 Google Play app ownership verification is optional in Google's Android authorization setup; publishing, paid developer registration and billing activation are not performed by this implementation. `drive.file` is a recommended non-sensitive per-file scope and still requires correct basic app/consent configuration. Free API use does not remove the user's Drive storage quota or Google's policy requirements.
 
