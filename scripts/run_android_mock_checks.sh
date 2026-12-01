@@ -49,6 +49,7 @@ adb shell run-as "$pkg" mkdir -p files
 adb shell -T "run-as $pkg sh -c 'cat > files/jfk-vendored.wav'" < "$wav"
 run_suite speech-inference 1 "$pkg.BundledSpeechPhase#apkAssetTranscribesOfflineWithoutInstalledRecognitionFile" -e publicAudioFixture vendored || failed=1
 run_suite speech-permission 1 "$pkg.SpeechServicePermissionTest" || failed=1
+run_suite local-file-picker 1 "$pkg.AndroidBackupFilePickerTest" || failed=1
 adb shell pm clear "$pkg"
 adb shell settings put system font_scale 1.4
 accessibility="$pkg.AccessibilityDesignTest"
