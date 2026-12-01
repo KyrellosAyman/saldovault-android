@@ -1,5 +1,8 @@
 package com.saldovault.app
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import java.io.File
 
@@ -10,10 +13,12 @@ internal class BackupPickerState : ViewModel() {
 
     var export: Export? = null
     var restore: Restore? = null
+    var authorization: ((String) -> Unit)? by mutableStateOf(null)
 
     override fun onCleared() {
         export?.file?.delete()
         export = null
         restore = null
+        authorization = null
     }
 }

@@ -38,7 +38,10 @@ private const val FILE_IMPORT_INTERRUPTED="file-import-interrupted"
 private const val PERMISSION_DENIED="permission-denied"
 
 class MainActivity:FragmentActivity() {
-    private var onToken:((String)->Unit)?=null
+    private var onToken:((String)->Unit)?
+        get() = picker.authorization
+        set(value) { picker.authorization=value }
+    internal val authorizingDrive: Boolean get() = onToken!=null
     private var locked by mutableStateOf(true)
     private var opening by mutableStateOf(true)
     private var openFailed by mutableStateOf(false)
@@ -277,6 +280,8 @@ class MainActivity:FragmentActivity() {
         onToken=action
         try {
             Identity.getAuthorizationClient(this).authorize(DriveAccess.request()).addOnSuccessListener { result ->
+                if(onToken!==action)return@addOnSuccessListener
+                if(isDestroyed){onToken=null;return@addOnSuccessListener}
                 try {
                     if(result.hasResolution()) {
                         val pending=result.pendingIntent
@@ -286,7 +291,7 @@ class MainActivity:FragmentActivity() {
                         if(token.isNullOrBlank())authFailure()else continuation?.invoke(token)
                     }
                 }catch(e:Exception){authFailure(e)}
-            }.addOnFailureListener { authFailure(it) }
+            }.addOnFailureListener { if(onToken===action)authFailure(it) }
         }catch(e:Exception){authFailure(e)}
     }
     fun exportFile(bytes:ByteArray,name:String){lifecycleScope.launch { outputBytes=bytes;createBackup.launch(name) }}

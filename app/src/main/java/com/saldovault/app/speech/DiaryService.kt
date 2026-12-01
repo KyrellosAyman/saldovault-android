@@ -127,7 +127,11 @@ class DiaryService:Service() {
         val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         require(min > 0) { "Microphone capture unavailable" }
         for (source in listOf(MediaRecorder.AudioSource.VOICE_RECOGNITION, MediaRecorder.AudioSource.MIC)) {
-            val candidate = AudioRecord(source, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 64000))
+            val candidate = try {
+                AudioRecord(source, rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 64000))
+            } catch (_: IllegalArgumentException) {
+                continue
+            }
             try {
                 if (candidate.state == AudioRecord.STATE_INITIALIZED) {
                     candidate.startRecording()
@@ -157,6 +161,7 @@ class DiaryService:Service() {
         var captured = 0
         var pending = 0
         var captureError: String? = null
+        var audioWriteFailed = false
         var deadline: Job? = null
         repo.dao.document(DocumentRow(id, "voice", payload.toString()))
 
@@ -166,6 +171,7 @@ class DiaryService:Service() {
             val file = AtomicFile(File(dir, "${sequence.toString().padStart(8, '0')}.pcm.aes"))
             val raw = bytes.array()
             try {
+                check(slice.startSample+slice.overlapSamples==storedSamples.toLong()) { "Audio windows are not contiguous" }
                 val out = file.startWrite()
                 try { out.write(secrets.seal(raw)); file.finishWrite(out) }
                 catch (e: Exception) { file.failWrite(out); throw e }
@@ -202,7 +208,15 @@ class DiaryService:Service() {
                     _liveNote.value = LiveVoiceNote(captured, level, starting = false)
                     val slice = windows.accept(frame, speech = level >= 0.006f)
                     pending = 0
-                    if (slice != null) save(slice)
+                    if (slice != null) try {
+                        save(slice)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        audioWriteFailed = true
+                        captureError = "Final audio could not be saved"
+                        break
+                    }
                 }
             }
         } catch (e: CancellationException) {
@@ -214,7 +228,12 @@ class DiaryService:Service() {
             stopCapture()
             synchronized(recorderLock) { audio?.release(); audio = null }
             try {
-                if (currentCoroutineContext().isActive) windows.finish(frame.copyOf(pending))?.let { save(it) }
+                val tail=frame.copyOf(pending)
+                try {
+                    windows.finish(tail)?.let { slice ->
+                        if (!audioWriteFailed&&currentCoroutineContext().isActive) save(slice) else slice.samples.fill(0)
+                    }
+                } finally { tail.fill(0) }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
