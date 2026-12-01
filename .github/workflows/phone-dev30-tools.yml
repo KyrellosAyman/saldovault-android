@@ -16,11 +16,12 @@ jobs:
           if [[ ! -x "$sdkmanager" ]]; then sdkmanager="$(command -v sdkmanager)"; fi
           "$sdkmanager" --install 'build-tools;36.0.0'
           root="$ANDROID_HOME/build-tools/36.0.0"
-          mkdir -p staging/lib
+          mkdir -p staging/lib staging/lib64
           for tool in aapt2 zipalign apksigner; do cp "$root/$tool" "staging/$tool"; done
           cp "$root/lib/apksigner.jar" staging/lib/
+          cp "$(find "$root" -name "libc++.so" -type f -print -quit)" staging/lib64/
           cd staging
-          sha256sum aapt2 zipalign apksigner lib/apksigner.jar > SHA256SUMS.txt
+          sha256sum aapt2 zipalign apksigner lib/apksigner.jar lib64/libc++.so > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: android-build-tools-36-linux-sign-verify
