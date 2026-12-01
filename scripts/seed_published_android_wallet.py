@@ -95,31 +95,58 @@ def recorded_expense(tree):
 def edit(index, value):
     def field(tree):
         fields = sorted((node for node in tree.iter("node") if node.get("package") == PACKAGE
-                         and node.get("class") == "android.widget.EditText" and len(bounds(node)) == 4),
+                         and node.get("class") == "android.widget.EditText"
+                         and len(bounds(node)) == 4 and bounds(node)[3] - bounds(node)[1] >= 32),
                         key=lambda node: (bounds(node)[1], bounds(node)[0]))
         return fields[index] if len(fields) > index else None
 
-    node = wait_for(f"editable field {index}", field)
-    tap(node)
+    def focused(tree):
+        node = field(tree)
+        if node is not None and node.get("focused") == "true":
+            return node
+        return label(tree, "Cash") if label(tree, "Bank / debit") is not None else None
+
+    for _ in range(3):
+        prior_bounds = None
+
+        def settled(tree):
+            nonlocal prior_bounds
+            node = field(tree)
+            position = bounds(node) if node is not None else None
+            unchanged = position == prior_bounds
+            prior_bounds = position
+            return node if unchanged else None
+
+        tap(wait_for(f"settled editable field {index}", settled))
+        node = wait_for(f"focused editable field {index}", focused)
+        if node.get("class") == "android.widget.EditText":
+            break
+        # When the older dialog moves, a tap can open the adjacent account-type selector.
+        shell("input", "keyevent", "KEYCODE_BACK")
+    else:
+        raise RuntimeError(f"Could not focus published v24 editable field {index}")
+
     existing = node.get("text", "")
     if existing and existing.isnumeric():
         shell("input", "keyevent", "KEYCODE_MOVE_END")
         shell("input", "keyevent", *(["KEYCODE_DEL"] * len(existing)))
     shell("input", "text", value.replace(" ", "%s"))
 
-    def typed(tree):
-        node = field(tree)
-        return node if node is not None and node.get("text") in (value, value + value) else None
-
-    entered = wait_for(f"typed fixture value in field {index}", typed).get("text")
-    if entered == value + value:
-        # The Android 9 input bridge can replay text. Verify and correct the fixture before Save.
+    entered = wait_for(f"typed fixture value in field {index}", lambda tree: typed(field(tree), value))
+    if entered.get("text") == value + value:
+        # A replayed input must be corrected before Save.
         shell("input", "keyevent", "KEYCODE_MOVE_END")
         shell("input", "keyevent", *(["KEYCODE_DEL"] * len(value)))
-        wait_for(f"exact fixture value in field {index}", lambda tree: node if (node := field(tree)) is not None and node.get("text") == value else None)
-    # The fixture uses the normal software keyboard, so Back returns to the form's Save control.
+        wait_for(f"exact fixture value in field {index}", lambda tree: typed(field(tree), value, allow_repeat=False))
     if "mInputShown=true" in shell("dumpsys", "input_method"):
         shell("input", "keyevent", "KEYCODE_BACK")
+        wait_for(f"form after closing the keyboard for field {index}", lambda tree: typed(field(tree), value, allow_repeat=False))
+
+
+def typed(node, value, allow_repeat=True):
+    if node is not None and (node.get("text") == value or allow_repeat and node.get("text") == value + value):
+        return node
+    return None
 
 
 def launch_wallet():
