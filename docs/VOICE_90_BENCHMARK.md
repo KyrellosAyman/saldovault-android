@@ -15,20 +15,22 @@ The added clips were selected by a deterministic hash before any engine decoded 
 
 ## Measured word accuracy
 
-| Cohort | Cohere Q5 | Whisper Medium INT8 | Verto INT8 | Best whole transcript per clip |
-| --- | ---: | ---: | ---: | ---: |
-| English original | 100.0% | 97.9% | 76.1% | 100.0% |
-| Read Arabic original | 91.3% | 75.4% | 78.3% | 91.3% |
-| Read Arabic added | 96.1% | 83.1% | 70.0% | 96.1% |
-| Egyptian Arabic and English original | 84.7% | 85.7% | 75.5% | 93.9% |
-| Egyptian Arabic and English added | 78.5% | 77.4% | 65.1% | 88.4% |
-| Saudi Arabic and English added | 78.3% | 54.8% | 33.4% | 79.1% |
+| Cohort | Dev.31 Android | Cohere Q5 | Whisper Medium INT8 | Verto INT8 | Best whole transcript per clip |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| English original | 97.9% | 100.0% | 97.9% | 76.1% | 100.0% |
+| Read Arabic original | 79.7% | 91.3% | 75.4% | 78.3% | 91.3% |
+| Read Arabic added | 88.4% | 96.1% | 83.1% | 70.0% | 96.1% |
+| Egyptian Arabic and English original | 39.8% | 84.7% | 85.7% | 75.5% | 93.9% |
+| Egyptian Arabic and English added | 45.7% | 78.5% | 77.4% | 65.1% | 88.4% |
+| Saudi Arabic and English added | 45.9% | 78.3% | 54.8% | 33.4% | 79.1% |
 
-The right column uses the known reference to choose the lowest-error whole transcript per clip. It is an upper bound for switching among these three engines on this corpus. The added Egyptian and Saudi mixed cohorts remain below 90% even at this bound. The finished engines processed every clip with zero incomplete results.
+The right column uses the known reference to choose the lowest-error whole transcript per clip. It is an upper bound for switching among the four measured engines on this corpus. The added Egyptian and Saudi mixed cohorts remain below 90% even at this bound. The finished engines processed every clip with zero incomplete results.
 
-The independent rerun verified that all 16 original publisher files, reference texts and decoded PCM hashes match the Dev.31 diagnostic. The expanded manifest SHA-256 is `37f2b4b2af33204da7b37e97bac0acb5f6e8dfbd5f590667623e87fc90b5360f`. [Audit and exact word counts](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46747449014) · [Saved metrics](evidence/voice-90/paired-metrics.json)
+The independent rerun verified that all 16 original publisher files, reference texts and decoded PCM hashes match the Dev.31 diagnostic. The expanded manifest SHA-256 is `37f2b4b2af33204da7b37e97bac0acb5f6e8dfbd5f590667623e87fc90b5360f`. [Audit and exact word counts](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46747449014/attempts/2) · [Saved metrics](evidence/voice-90/paired-metrics.json)
 
-The Android replay and QwenCleo are active. The current owner test remains Dev.31. Cohere's 1,770,270,112-byte weights and Whisper Medium's 774,731,149-byte weights exceed the 150 MB installer budget on their own. Verto is compact relative to those two candidates and misses the mixed-language target. [Cohere CPU run](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46743892120) · [Whisper Medium job](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46741447148/job/142982224948) · [Verto run](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46741694384)
+The Android replay used the selected language for English and read Arabic, and Automatic for both mixed groups. The original three read-Arabic clips had 14 edits in this replay and 13 in the previous diagnostic using the same PCM and reference text. Native language selection and silence checks passed. [Android run](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46741726813)
+
+The QwenCleo run is active. The current owner test remains Dev.31. Cohere's 1,770,270,112-byte weights and Whisper Medium's 774,731,149-byte weights exceed the 150 MB installer budget on their own. Verto is compact relative to those two candidates and misses the mixed-language target. [Cohere CPU run](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46743892120) · [Whisper Medium job](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46741447148/job/142982224948) · [Verto run](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46741694384)
 
 ## Checks before an APK release
 
