@@ -123,6 +123,9 @@ class DiaryService:Service() {
 
     private fun startMicrophone(): AudioRecord? = synchronized(recorderLock) {
         if (!recording) return@synchronized null
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            throw SecurityException("Microphone permission was revoked")
+        }
         val rate = VoiceNoteLimit.sampleRate
         val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         require(min > 0) { "Microphone capture unavailable" }
