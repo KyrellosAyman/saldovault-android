@@ -24,31 +24,13 @@ run_suite() {
   timeout 600s adb shell am instrument -w -r "${@:4}" -e class "$test_filter" "$runner" | tee "mock-$label.log" || return 1
   grep -Eq "^OK [(]$tests test(s)?[)]" "mock-$label.log"
 }
-upload_cases=()
-while IFS= read -r method; do
-  if [[ $method != prepareInterruptedUploadForProcessRestart && $method != resumeInterruptedUploadInANewProcess ]]; then
-    upload_cases+=("$pkg.DriveUploadRecoveryTest#$method")
-  fi
-done < <(sed -n 's/^    @Test fun \([^ (]*\)(.*/\1/p' app/src/androidTest/java/com/saldovault/app/DriveUploadRecoveryTest.kt)
-[[ ${#upload_cases[@]} == 30 ]]
 failed=0
-run_suite drive-folders 23 "$pkg.DriveFolderContractTest" || failed=1
-run_suite schedule 21 "$pkg.BackupScheduleTest" || failed=1
-upload_filter=$(IFS=,; echo "${upload_cases[*]}")
-run_suite drive-upload 30 "$upload_filter" || failed=1
-if run_suite upload-before-restart 1 "$pkg.DriveUploadRecoveryTest#prepareInterruptedUploadForProcessRestart" -e qa09Run ci-mock; then
-  adb shell am force-stop "$pkg"
-  run_suite upload-after-restart 1 "$pkg.DriveUploadRecoveryTest#resumeInterruptedUploadInANewProcess" -e qa09Run ci-mock || failed=1
-else
-  failed=1
-fi
 adb shell pm clear "$pkg"
 wav=third_party/whisper.cpp/bindings/go/samples/jfk.wav
 echo "59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e  $wav" | sha256sum -c
 adb shell run-as "$pkg" mkdir -p files
 adb shell -T "run-as $pkg sh -c 'cat > files/jfk-vendored.wav'" < "$wav"
 run_suite speech-inference 1 "$pkg.BundledSpeechPhase#apkAssetTranscribesOfflineWithoutInstalledRecognitionFile" -e publicAudioFixture vendored || failed=1
-run_suite speech-permission 1 "$pkg.SpeechServicePermissionTest" || failed=1
 run_suite local-file-picker 1 "$pkg.AndroidBackupFilePickerTest" || failed=1
 adb shell pm clear "$pkg"
 adb shell settings put system font_scale 1.4

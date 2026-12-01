@@ -38,11 +38,16 @@ class AndroidBackupFilePickerTest {
         val name="SaldoVault-${LocalDate.now(zone)}.svbackup"
         val ui=instrument.uiAutomation
         val previousFlags=ui.serviceInfo.flags
-        ui.serviceInfo=ui.serviceInfo.apply { flags=previousFlags or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS }
+        ui.serviceInfo=ui.serviceInfo.apply {
+            flags=previousFlags or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        }
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 scenario.onActivity { activity -> activity.exportArchive(zip,zone,onSaved={saved.complete(Unit)}) }
-                clickPicker(ui,"Save")
+                if(!clickPickerIfVisible(ui,"Save",5000)) {
+                    if(clickPickerIfVisible(ui,"Show roots",4500)) clickPicker(ui,"Downloads")
+                    clickPicker(ui,"Save")
+                }
                 withTimeout(25000) { saved.await() }
                 scenario.onActivity { activity -> activity.importArchive { file ->
                     try { reopened.complete(MessageDigest.getInstance("SHA-256").digest(file.readBytes())) }
@@ -62,14 +67,17 @@ class AndroidBackupFilePickerTest {
     }
 
     private suspend fun clickPicker(ui:UiAutomation,text:String) {
-        assertTrue("Android's document provider did not show $text",clickPickerIfVisible(ui,text,25000))
+        if(!clickPickerIfVisible(ui,text,25000)) {
+            val nodes=mutableListOf<String>()
+            pickerRoots(ui).forEach { collectLabels(it,nodes) }
+            fail("Android's document provider did not show $text. Picker labels: ${nodes.distinct().take(24)}")
+        }
     }
 
     private suspend fun clickPickerIfVisible(ui:UiAutomation,text:String,timeoutMillis:Long):Boolean {
         val timeout=android.os.SystemClock.elapsedRealtime()+timeoutMillis
         do {
-            val root=ui.rootInActiveWindow
-            if(root?.packageName?.contains("documentsui",ignoreCase=true)==true) {
+            for(root in pickerRoots(ui)) {
                 val target=find(root,text)
                 if(target?.performAction(AccessibilityNodeInfo.ACTION_CLICK)==true)return true
             }
@@ -78,8 +86,18 @@ class AndroidBackupFilePickerTest {
         return false
     }
 
+    private fun pickerRoots(ui:UiAutomation):List<AccessibilityNodeInfo> =
+        (ui.windows.mapNotNull { it.root }+listOfNotNull(ui.rootInActiveWindow))
+            .filter { it.packageName?.contains("documentsui",ignoreCase=true)==true }
+
+    private fun collectLabels(node:AccessibilityNodeInfo,labels:MutableList<String>) {
+        if(labels.size>=32)return
+        if(node.isVisibleToUser) (node.text?:node.contentDescription)?.toString()?.takeIf { it.isNotBlank() }?.let { labels.add(it) }
+        for(index in 0 until node.childCount) node.getChild(index)?.let { collectLabels(it,labels) }
+    }
+
     private fun find(node:AccessibilityNodeInfo,text:String):AccessibilityNodeInfo? {
-        if(node.isVisibleToUser&&(node.text?.toString()==text||node.contentDescription?.toString()==text)) {
+        if(node.isVisibleToUser&&(node.text?.toString().equals(text,ignoreCase=true)||node.contentDescription?.toString().equals(text,ignoreCase=true))) {
             var target:AccessibilityNodeInfo?=node
             while(target!=null) {
                 if(target.isClickable&&target.isEnabled)return target

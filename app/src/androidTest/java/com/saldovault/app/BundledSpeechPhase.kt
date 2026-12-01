@@ -73,7 +73,9 @@ class BundledSpeechPhase {
         assertFalse("No recognition model may be staged outside the APK",installed.listFiles().orEmpty().any { it.name.startsWith("ggml-base") })
         assertFalse(context.filesDir.listFiles().orEmpty().any { it.name.startsWith("ggml-base") })
         context.assets.openFd(BundledSpeech.asset).use { assertEquals(BundledSpeech.bytes,it.length) }
-        val pcm=fixturePcm();val buffer=ByteBuffer.wrap(pcm).order(ByteOrder.LITTLE_ENDIAN)
+        val useVendoredFixture=InstrumentationRegistry.getArguments().getString("publicAudioFixture")=="vendored"
+        val pcm=if(useVendoredFixture)fixturePcm("jfk-vendored.wav","59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e")else fixturePcm()
+        val buffer=ByteBuffer.wrap(pcm).order(ByteOrder.LITTLE_ENDIAN)
         val samples=FloatArray(pcm.size/2){buffer.short/32768f}
         val begun=SystemClock.elapsedRealtimeNanos();val handle=BundledSpeech.open(context);assertTrue(handle!=0L)
         try {
