@@ -1,5 +1,11 @@
 # Change log
 
+## 0.1.0-dev.31 — owner test candidate
+
+- Choose Automatic, Arabic or English for a saved voice note, independently of the app language. Automatic handles mixed notes. Keep the choice when resuming transcription.
+- Handle short audio and digital silence without changing the encrypted original. Improve Arabic amount and currency parsing and retain mandatory transaction review.
+- See [voice recognition measurements and remaining accuracy gates](docs/DEV31_VOICE_ACCURACY.md).
+
 ## 0.1.0-dev.30 — owner test candidate
 
 - Add Google Drive sign-in and backups to Settings. Keep encrypted file export and restore accessible when amounts are hidden and guide the first export through recovery-key confirmation.

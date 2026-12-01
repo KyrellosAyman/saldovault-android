@@ -50,12 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-12-01T10:57:00+02:00",
+  "updatedAt": "2026-12-01T14:56:07+02:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "SaldoVault 0.1.0-dev.30 / owner TEST",
+  "working": "SaldoVault 0.1.0-dev.31 / owner TEST",
   "currentTicket": "PLAN-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "Dev.31 adds per-note English and Arabic recognition, silence handling and Arabic amount and currency forms. The paired native tests found 2.1% English, 18.8% read Arabic in explicit Arabic mode, and 60.2% Automatic mixed word error. The weaker dedicated mixed variant was removed. The 95% speech gate remains open. See docs/DEV31_VOICE_ACCURACY.md.",
     "Dev.30 brings Google Drive sign-in and encrypted file controls into Settings, including when amounts are hidden. The owner test APK adds a two-minute voice note with waveform, encrypted playback and explicit transcription. Native Google is configured for one test account. Exact emulator, mock, packaging and remaining physical results are in docs/DEV30_PHONE_FEEDBACK.md.",
     "Dev.29 verifies manual holdings and reimbursements on synthetic Android wallets. It also adds generated backup keys and measures the 110,001-entry journal in the native UI. The emulator mock, signed owner and remaining production scopes are recorded in docs/DEV29_VERIFICATION.md.",
     "SPEC review requires three corrections to the private persistence draft: wrap-to-valid Long values before Int narrowing; required nulls, omissions and nested unknown fields; and portable equality excluding only the exact fresh device:restoreEpoch row. The original draft and review are retained. A new numbered candidate is being prepared; QUALITY, compilation, owning implementation and native persistence remain pending. Strict reader GREEN33 remains committed; no ticket or execution-step status changes.",
@@ -6017,6 +6018,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "check": "Predeclare exact-field quality/control thresholds and speed gates before evaluating a new variant",
               "evidence": []
             }
+          ],
+          "note": "The dev.31 diagnostic corpus includes public English, read Arabic and Egyptian Arabic–English clips, plus synthetic financial notes. A consented, independent, broad dialect and natural financial corpus is still required for the 95% target.",
+          "evidence": [
+            "docs/DEV31_VOICE_ACCURACY.md"
           ]
         },
         {
@@ -6046,6 +6051,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "check": "Keep only measured improvement meeting declared gates and sub150MB/offline constraints; retain rejected outputs",
               "evidence": []
             }
+          ],
+          "note": "Development 31 tested automatic and explicit models on identical PCM. Selected Arabic and English matched the baseline diagnostic word edits, and the mixed-only override was worse and removed. Synthetic audio still recovered all four payment fields in 1/9 cases. See the exact cohort counts and open hardware/quality gates.",
+          "evidence": [
+            "docs/DEV31_VOICE_ACCURACY.md"
           ]
         },
         {
@@ -6121,7 +6130,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "evidence": [
             "docs/QA04_MOONSHINE.md",
             "docs/QA04_DUAL_SPEECH.md",
-            "docs/QA04_FINETUNED_SMALL.md"
+            "docs/QA04_FINETUNED_SMALL.md",
+            "docs/DEV31_VOICE_ACCURACY.md"
           ],
           "steps": [
             {
@@ -6142,7 +6152,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "check": "Archive rejected experiments and reproduce one result; never substitute host-only or short-clip timing for hardware acceptance",
               "evidence": []
             }
-          ]
+          ],
+          "note": "The paired dev.31 Android runs verify PCM identity, retain exact raw measurements in the linked runs and score word edits and financial field matches separately. The rejected mixed route is retained on the QA branch."
         },
         {
           "id": "UX-F12",
@@ -6223,9 +6234,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "evidence": []
             }
           ],
-          "note": "Dev.30 Android emulator reaches the two-minute cap with contiguous encrypted frames and no automatically created drafts. The microphone is tested with natural speech on the Samsung in the remaining physical acceptance.",
+          "note": "Dev.30 Android emulator reaches the two-minute cap with contiguous encrypted frames and no automatically created drafts. The microphone is tested with natural speech on the Samsung in the remaining physical acceptance. Development 31 persists a spoken-language choice independent of UI language and confirms a silent saved note creates no financial entry or candidate.",
           "evidence": [
-            "docs/DEV30_PHONE_FEEDBACK.md"
+            "docs/DEV30_PHONE_FEEDBACK.md",
+            "docs/DEV31_VOICE_ACCURACY.md"
           ]
         },
         {

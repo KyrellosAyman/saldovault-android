@@ -1,5 +1,9 @@
 # Release gates — final release withheld
 
+## Development 31 voice recognition
+
+[Development 31 voice recognition](DEV31_VOICE_ACCURACY.md) records the frozen diagnostic corpus, language choices, parser changes and comparison with dev.30. The English diagnostic scored 2.1% word error. Read Arabic scored 18.8% in the selected path and Egyptian Arabic–English measured 60.2% in Automatic. The mixed-only experiment produced more errors and was removed. Broader dialects, natural financial audio and physical playback remain open. The 95% voice requirement still blocks production acceptance.
+
 ## Development 30 owner test
 
 [Development 30 phone feedback](DEV30_PHONE_FEEDBACK.md) records the signed ARM64 and x86_64 package hashes, bounded automated results and checks still needed on the Samsung. The settings entry point exposes Google Drive sign-in and encrypted import/export even in amount privacy mode. The recorder provides a waveform, timer, hard two-minute limit and encrypted audio review before transcription.
