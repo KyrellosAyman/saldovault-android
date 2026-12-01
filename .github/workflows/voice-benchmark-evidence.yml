@@ -29,7 +29,7 @@ jobs:
           BENCHMARK_RUN: '46741447148'
           COMPACT_RUN: '46741694384'
           ANDROID_RUN: '46741726813'
-          QWEN_RUN: '46743081728'
+          QWEN_RUN: '46752770439'
           COHERE_RUN: '46743892120'
         run: |
           mkdir -p benchmark
@@ -47,7 +47,7 @@ jobs:
           download_candidate "$ANDROID_RUN" dev31-android || echo 'No complete Dev.31 Android artifact in this comparison'
       - name: Independently recompute every candidate's score and the per-clip upper bound
         env:
-          MIN_ENGINES: '3'
+          MIN_ENGINES: '5'
         run: |
           mkdir -p evidence
           candidates=()
