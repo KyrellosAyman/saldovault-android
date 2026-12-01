@@ -1,0 +1,50 @@
+name: Benchmark Jais ASR with the publisher's offline runtime
+
+on:
+  push:
+    branches: ['qa/voice-jais']
+    paths: ['scripts/benchmark_jais_voice.py', '.github/workflows/voice-jais-benchmark.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  jais:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      NO_PROXY: '127.0.0.1,localhost'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46741447148'
+          name: voice-inputs
+          path: voice-inputs
+      - name: Fetch the exact publisher runtime base
+        run: |
+          revision=35999d101cf2233fc54f09c3c8d599da7303ce02
+          git init --quiet jais-runtime
+          git -C jais-runtime fetch --depth 1 https://github.com/MBZUAI-IFM/llama.cpp.git "$revision"
+          git -C jais-runtime checkout --detach --quiet FETCH_HEAD
+          test "$(git -C jais-runtime rev-parse HEAD)" = "$revision"
+          python -m pip install huggingface-hub==0.36.0
+      - name: Score the identical recordings using local CPU inference
+        run: python scripts/benchmark_jais_voice.py voice-inputs voice-results jais-runtime
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-results-jais
+          path: voice-results
+          if-no-files-found: warn
+          retention-days: 14
