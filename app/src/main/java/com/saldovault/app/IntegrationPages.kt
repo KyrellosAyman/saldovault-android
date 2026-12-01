@@ -166,7 +166,7 @@ import kotlinx.coroutines.withContext
         val connected=s.setting("driveConnected","false")=="true"
         Caption(if(connected) tr("Connected for automatic backup","مرتبط للنسخ الاحتياطي التلقائي") else
             tr("Sign in to link backup to your Google account.","سجّل الدخول لربط النسخ الاحتياطي بحساب جوجل."))
-        Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={
+        Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&!activity.authorizingDrive,onClick={
             copies=emptyList();selected=null;model.reviewBackup(null)
             activity.drive { token -> model.execute(failureMessage=::driveConnectFailureMessage) {
                 val files=DriveFiles(activity.applicationContext,model.repo)
@@ -176,7 +176,11 @@ import kotlinx.coroutines.withContext
                 model.report("Google Drive connected.","تم ربط Google Drive.")
             } }
         },modifier=Modifier.fillMaxWidth().testTag("backup-google-sign-in")) {
-            Text(if(connected)tr("Reconnect Google Drive","إعادة ربط Google Drive")else tr("Sign in to Google Drive","تسجيل الدخول إلى Google Drive"))
+            Text(when {
+                activity.authorizingDrive->tr("Waiting for Google…","في انتظار جوجل…")
+                connected->tr("Reconnect Google Drive","إعادة ربط Google Drive")
+                else->tr("Sign in to Google Drive","تسجيل الدخول إلى Google Drive")
+            })
         }
         val lastBackup=s.setting("backupLastSuccess","").takeIf { it.isNotBlank() }?.let { at->runCatching { displayDateTime(Instant.parse(at),s.homeZone(),arabic) }.getOrElse { tr("Date unavailable","التاريخ غير متاح") } }?:tr("None","لا يوجد")
         Caption(tr("Last Drive backup: ","آخر نسخة على Drive: ")+lastBackup)
