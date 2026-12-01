@@ -51,7 +51,7 @@ def checked_inputs(root):
     return rows
 
 
-def summarize(rows, outputs):
+def summarize(rows, outputs, limits=LIMITS):
     files = {item["file"] for item in rows}
     if set(outputs) - files:
         raise ValueError("Unexpected transcription filename")
@@ -70,7 +70,7 @@ def summarize(rows, outputs):
         if got.get("error") or not actual:
             group["incomplete"] += 1
     counts = {key: result["clips"] for key, result in groups.items()}
-    if counts != LIMITS:
+    if counts != limits:
         raise ValueError(f"Unexpected subgroup sizes: {counts}")
     result = {}
     for (language, cohort), metrics in groups.items():

@@ -1,0 +1,117 @@
+name: Fit and validate bilingual decoder calibration on disjoint public audio
+
+on:
+  push:
+    branches: ['qa/voice-bias-adaptation']
+    paths: ['scripts/benchmark_voice_adaptation.py', '.github/workflows/voice-bias-adaptation.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46768259160'
+          name: voice-adaptation-only
+          path: training
+      - name: Install the pinned CPU runtime
+        run: |
+          python -m pip install torch==2.9.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install transformers==5.20.0 accelerate==1.12.0 librosa==0.11.0 soundfile==0.13.1 sentencepiece==0.2.1
+      - name: Fit on the 96 public adaptation clips
+        run: python scripts/benchmark_voice_adaptation.py fit training fitted
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-fitted-token-bias
+          path: fitted
+          if-no-files-found: error
+          retention-days: 14
+  evaluate:
+    needs: fit
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: voice-fitted-token-bias
+          path: fitted
+      - name: Retrieve the untouched diagnostic and fresh evaluation partitions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 46741447148 --name voice-inputs --dir previous
+          gh run download 46768259160 --name voice-fresh-only --dir fresh
+          gh run download 46766876618 --name voice-results-sawt-rescore --dir control
+      - name: Install the same CPU runtime
+        run: |
+          python -m pip install torch==2.9.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install transformers==5.20.0 accelerate==1.12.0 librosa==0.11.0 soundfile==0.13.1 sentencepiece==0.2.1
+      - name: Evaluate before and after calibration on the fresh clips
+        env:
+          PART: ${{ matrix.part }}
+        run: python scripts/benchmark_voice_adaptation.py decode previous fresh control/sawt-beam fitted output "$PART"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-adapt-${{ matrix.part }}
+          path: output
+          if-no-files-found: warn
+          retention-days: 7
+  merge:
+    needs: evaluate
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Retrieve the paired benchmark audio and references
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 46741447148 --name voice-inputs --dir previous
+          gh run download 46768259160 --name voice-fresh-only --dir fresh
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: voice-adapt-*
+          path: slices
+      - name: Validate every clip identity and score the two corpora
+        run: python scripts/benchmark_voice_adaptation.py merge previous fresh slices evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-results-bias-calibration
+          path: evidence
+          if-no-files-found: error
+          retention-days: 14
