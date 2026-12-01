@@ -6,6 +6,7 @@ import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.saldovault.app.speech.DiaryRecognizer
+import com.saldovault.app.speech.VoiceLanguage
 import com.saldovault.core.FinancialParser
 import java.io.File
 import java.nio.ByteBuffer
@@ -53,25 +54,37 @@ class VoiceAccuracyPhase {
                     val samples = FloatArray(bytes.size / 2) { buffer.short / 32768f }
                     bytes.fill(0)
                     try {
-                        val started = SystemClock.elapsedRealtimeNanos()
-                        val text = recognizer.transcribe(samples, 2)
-                        val elapsed = (SystemClock.elapsedRealtimeNanos() - started) / 1e6
-                        try {
-                            val transcript = text?.toString(Charsets.UTF_8).orEmpty().trim()
-                            val row = JSONObject(clip.toString())
-                                .put("model", "automatic")
-                                .put("transcript", transcript)
-                                .put("complete", transcript.isNotBlank() && transcript != "[BLANK_AUDIO]")
-                                .put("elapsedMs", elapsed)
-                            if (clip.has("expectedFields")) {
-                                row.put("financialFields", financialFields(transcript))
-                                row.put("fieldsFromReference", financialFields(clip.getString("reference")))
+                        val preferred = VoiceLanguage.fromId(clip.getString("preferredLanguage"))
+                        check(preferred != VoiceLanguage.AUTOMATIC)
+                        for ((label, mode) in listOf("automatic" to VoiceLanguage.AUTOMATIC, "selected" to preferred)) {
+                            val started = SystemClock.elapsedRealtimeNanos()
+                            val text = recognizer.transcribe(samples, 2, mode)
+                            val elapsed = (SystemClock.elapsedRealtimeNanos() - started) / 1e6
+                            try {
+                                val transcript = text?.toString(Charsets.UTF_8).orEmpty().trim()
+                                val row = JSONObject(clip.toString())
+                                    .put("model", label).put("mode", mode.id)
+                                    .put("transcript", transcript)
+                                    .put("complete", transcript.isNotBlank() && transcript != "[BLANK_AUDIO]")
+                                    .put("elapsedMs", elapsed)
+                                if (clip.has("expectedFields")) {
+                                    row.put("financialFields", financialFields(transcript))
+                                    row.put("fieldsFromReference", financialFields(clip.getString("reference")))
+                                }
+                                runs.put(row)
+                            } finally {
+                                text?.fill(0)
                             }
-                            runs.put(row)
-                        } finally { text?.fill(0) }
+                        }
                     } finally { samples.fill(0f) }
                     output.writeText(report.toString())
                 }
+                for (mode in VoiceLanguage.entries) {
+                    check(recognizer.transcribe(FloatArray(16_000), 2, mode)?.isEmpty() == true)
+                    check(recognizer.transcribe(floatArrayOf(Float.NaN), 2, mode) == null)
+                }
+                recognizer.cancel()
+                check(recognizer.transcribe(floatArrayOf(0.1f, 0.2f), 2, VoiceLanguage.MIXED) == null)
             }
         } finally {
             output.writeText(report.toString())

@@ -15,3 +15,5 @@ adb shell am instrument -w -r -e class "$pkg.VoiceAccuracyPhase" "$test_pkg" | t
 adb exec-out run-as "$pkg" cat files/voice-accuracy-result.json > qa/results/voice-accuracy.json
 grep -Eq '^OK \(1 test\)' qa/results/instrumentation.log
 python3 scripts/report_voice_accuracy.py qa/results/voice-accuracy.json | tee qa/results/metrics.json
+adb shell am instrument -w -r -e class "$pkg.VoiceLanguageModeTest" "$test_pkg" | tee qa/results/voice-language-ui.log
+grep -Eq '^OK \(1 test\)' qa/results/voice-language-ui.log
