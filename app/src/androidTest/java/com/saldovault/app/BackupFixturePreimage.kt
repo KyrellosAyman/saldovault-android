@@ -41,7 +41,7 @@ class BackupFixturePreimage:TestRule {
         write(context,journal)
     }
     companion object {
-        private val ids=(listOf("language","theme","appLock","privacyScreen","backupAudio","backupEnabled","backupGeneration","backupLastError","backupLastSuccess","backupRetentionError","driveConnected").map { "setting:$it" }+"device:driveAccount").toSet()
+        private val ids=(listOf("language","theme","appLock","privacyScreen","hideAmounts","backupAudio","backupEnabled","backupGeneration","backupLastError","backupLastSuccess","backupRetentionError","driveConnected").map { "setting:$it" }+"device:driveAccount").toSet()
         private val secretNames=listOf("backup-secret.v1","backup-secret.v1.bak","backup-secret.v1.new")
         private fun context():Context=InstrumentationRegistry.getInstrumentation().targetContext.also {
             check(Build.HARDWARE in listOf("ranchu","goldfish")&&it.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE!=0) { "Requires a dedicated debug emulator" }
