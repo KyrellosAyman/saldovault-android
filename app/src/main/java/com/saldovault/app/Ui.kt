@@ -173,7 +173,7 @@ internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
                 Column(Modifier.padding(padding).fillMaxSize().then(if(route=="categories")Modifier else Modifier.verticalScroll(if(route=="more")moreScroll else pageScroll)).padding(horizontal=16.dp,vertical=if(shortIme){if(route=="categories")0.dp else 4.dp}else 12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
                     if(state.userAccounts().isEmpty()&&route in listOf("home","accounts")){Title(tr("Your money, in balance.","أموالك، في توازن."));Text(tr("Create your first account. Your records stay on this device.","أنشئ حسابك الأول. بياناتك تبقى على هذا الجهاز."));Button(onClick={editor="account"}){Text(tr("Create account","إنشاء حساب"))}}
-                    pages.SaveableStateProvider(route) { if(amountsHidden&&route !in listOf("home","accounts","more","settings","categories","rates","voice"))AmountPrivacyNotice({model.setting("hideAmounts","false")})else when(route) {
+                    pages.SaveableStateProvider(route) { if(amountsHidden&&route !in listOf("home","accounts","more","settings","categories","rates","voice","backup"))AmountPrivacyNotice({model.setting("hideAmounts","false")})else when(route) {
                         "more"->MorePage(moreReturn) { moreReturn=it;route=it }
                         "home"->HomeDashboard(state,onVoice={route="voice"},onAdd={editor="entry"},onReview={route="review"},onRecords={route="transactions"},onAccounts={route="accounts"},onAccount=openAccount,onEntry={selectedId=it;editor="detail"})
                         "transactions"->TransactionPage(state,{editor="entry"},{editor="capture"},{route="voice"},{route="review"}){selectedId=it;editor="detail"}
@@ -182,7 +182,7 @@ internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
                         "wealth"->ManualHoldings(state,model)
                         "reimbursements"->ReimbursementPage(state,model){selectedId=it;editor="detail"}
                         "rates"->RatesPage(state,model)
-                        "settings"->SettingsPage(state,model,activity)
+                        "settings"->SettingsPage(state,model,activity) { route="backup" }
                         "categories"->CategoriesPage(state,model){selectedId=it;editor="category"}
                         "audit"->AuditPage(state,model)
                         "review"->ReviewPage(state,model)
@@ -585,7 +585,9 @@ private data class RecordsResult(
     }
     return offline
 }
-@Composable internal fun SettingsPage(s:VaultState,model:VaultModel,activity:MainActivity) {
+@Composable internal fun SettingsPage(s:VaultState,model:VaultModel,activity:MainActivity,openBackup:()->Unit={}) {
+    MenuRow(tr("Google Drive sign-in & backups","تسجيل الدخول والنسخ على Google Drive"),icon=R.drawable.lc_shield_check,
+        modifier=Modifier.testTag("settings-drive-backup"),onClick=openBackup)
     SectionLabel(tr("Preferences","التفضيلات"))
     Choice(tr("Language","اللغة"),s.setting("language","en"),listOf("en" to "English","ar" to "العربية")){model.setting("language",it)}
     Choice(tr("Appearance","المظهر"),s.setting("theme","system"),listOf("system" to tr("Follow phone","حسب الهاتف"),"light" to tr("Light","فاتح"),"dark" to tr("Dark","داكن"))){model.setting("theme",it)}

@@ -50,12 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-12-01T02:28:45+02:00",
+  "updatedAt": "2026-12-01T10:57:00+02:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "SaldoVault 0.1.0-dev.29 / owner TEST",
+  "working": "SaldoVault 0.1.0-dev.30 / owner TEST",
   "currentTicket": "PLAN-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "Dev.30 brings Google Drive sign-in and encrypted file controls into Settings, including when amounts are hidden. The owner test APK adds a two-minute voice note with waveform, encrypted playback and explicit transcription. Native Google is configured for one test account. Exact emulator, mock, packaging and remaining physical results are in docs/DEV30_PHONE_FEEDBACK.md.",
     "Dev.29 verifies manual holdings and reimbursements on synthetic Android wallets. It also adds generated backup keys and measures the 110,001-entry journal in the native UI. The emulator mock, signed owner and remaining production scopes are recorded in docs/DEV29_VERIFICATION.md.",
     "SPEC review requires three corrections to the private persistence draft: wrap-to-valid Long values before Int narrowing; required nulls, omissions and nested unknown fields; and portable equality excluding only the exact fresh device:restoreEpoch row. The original draft and review are retained. A new numbered candidate is being prepared; QUALITY, compilation, owning implementation and native persistence remain pending. Strict reader GREEN33 remains committed; no ticket or execution-step status changes.",
     "Strict reader GREEN33 is committed as d9d313af0. The next private source-only draft retains 18 isolated persistence methods and an exact owning API/payload contract; Root rehashed and archived all 26 members and verified 17 current source preimages. SPEC review is active, followed by QUALITY and an actual compilation check for the absent owner API. No persistence tests have compiled or executed yet; no production owner, caller, editor, ticket or release acceptance is claimed.",
@@ -6078,32 +6079,35 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         },
         {
           "id": "ASR-04",
-          "title": "Run realistic 5/30/60/120-minute sessions",
+          "title": "Exercise repeated voice notes on physical Android devices",
           "status": "blocked",
           "accept": [
-            "Measure exact fields, latency, memory, backlog, battery/thermal and recovery across realistic long recordings.",
+            "Measure exact fields, latency, memory, backlog, battery and thermal behavior during realistic workloads made of recordings up to 120 seconds.",
             "Demonstrate sustained processing or honest deferred-processing behavior, with no acknowledged chunk loss."
           ],
-          "note": "Emulator stress is useful but cannot qualify phone thermal/battery or low-end performance.",
+          "note": "Dev.30 caps a single recording at 120 seconds at the owner's request. The previous 5/30/60/120-minute stress durations now apply to cumulative workloads. Emulator stress does not qualify phone thermal, battery or low-end performance.",
           "steps": [
             {
               "id": "ASR-04.1",
               "status": "queued",
-              "check": "Run a natural 5-minute hardware control before longer sessions",
+              "check": "Run natural two-minute samples on hardware across the supported languages and recording conditions",
               "evidence": []
             },
             {
               "id": "ASR-04.2",
               "status": "queued",
-              "check": "Complete 30/60/120-minute sessions one at a time with lock/call/recovery events",
+              "check": "Exercise 5/30/60/120 minutes of cumulative use with lock, call and recovery events between or during supported recordings",
               "evidence": []
             },
             {
               "id": "ASR-04.3",
               "status": "queued",
-              "check": "Report exact-field accuracy, backlog, memory, battery/thermal and acknowledged audio retention for each duration",
+              "check": "Report exact-field accuracy, backlog, memory, battery/thermal and acknowledged audio retention for each workload",
               "evidence": []
             }
+          ],
+          "evidence": [
+            "docs/DEV30_PHONE_FEEDBACK.md"
           ]
         },
         {
@@ -6196,14 +6200,14 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "title": "Verify live start, pause, resume, stop and cancel",
           "status": "review",
           "accept": [
-            "User-started microphone service, notification actions and UI reflect actual capture/processing states.",
+            "User-started microphone service, notification actions and UI show capture and reflect actual processing states. Notes provide reviewable encrypted audio before the user authorizes transcription.",
             "Pause/resume preserves segment offsets and originals; cancellation creates no financial record."
           ],
           "steps": [
             {
               "id": "VOICE-01.1",
               "status": "queued",
-              "check": "Start actual capture and verify foreground notification plus incremental transcript/drafts",
+              "check": "Start capture, check the waveform/timer and notification, then explicitly start transcription after audio review",
               "evidence": []
             },
             {
@@ -6218,6 +6222,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "check": "Stop/cancel through UI and notification; assert truthful processing state and no unwanted money",
               "evidence": []
             }
+          ],
+          "note": "Dev.30 Android emulator reaches the two-minute cap with contiguous encrypted frames and no automatically created drafts. The microphone is tested with natural speech on the Samsung in the remaining physical acceptance.",
+          "evidence": [
+            "docs/DEV30_PHONE_FEEDBACK.md"
           ]
         },
         {
@@ -6269,7 +6277,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "status": "queued",
           "accept": [
             "Kill during real capture and processing; restart with persisted acknowledgements and bounded backlog.",
-            "Low storage, interrupted writes and cancellation fail visibly without an arbitrary recording-duration cap."
+            "Low storage, interrupted writes and cancellation fail visibly while preserving acknowledged audio. A voice note stops at the owner-requested 120-second cap."
           ],
           "steps": [
             {
@@ -6287,9 +6295,12 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             {
               "id": "VOICE-03.3",
               "status": "queued",
-              "check": "Cancel with backlog; verify bounded resources, truthful deferred work and no arbitrary duration limit",
+              "check": "Cancel with backlog; verify bounded resources, truthful deferred work and the 120-second recording limit",
               "evidence": []
             }
+          ],
+          "evidence": [
+            "docs/DEV30_PHONE_FEEDBACK.md"
           ]
         },
         {
@@ -6401,6 +6412,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "check": "Cancel/fail the picker and retry; verify no broad permission or orphaned plaintext",
               "evidence": []
             }
+          ],
+          "note": "Dev.30 exposes encrypted local controls in amount privacy mode, guides the first export through recovery-key verification and retains encrypted-restore identity checks. See the exact Android file-picker and archive evidence.",
+          "evidence": [
+            "docs/DEV30_PHONE_FEEDBACK.md"
           ]
         },
         {
@@ -7813,16 +7828,19 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Use owner-controlled Cloud consent/Drive API and Android OAuth registration for the stable package and pinned owner SHA1, drive.file only.",
             "Test live Connect, cancel, useful numeric errors and authorization expiry on a Play-services device; no billing or client secret."
           ],
-          "note": "Owner asked to leave Google until last; use an existing signed-in account when accessible. A ChatGPT Drive connection is not native registration.",
+          "note": "Dev.30 owner-controlled project has a single approved test account in Testing. Google Drive API, the exact stable package and owner SHA-1, and the sole drive.file scope are verified. Live phone authorization, cancellation and expiry remain pending.",
           "evidence": [
-            "docs/OAUTH_SETUP.md"
+            "docs/OAUTH_SETUP.md",
+            "docs/DEV30_PHONE_FEEDBACK.md"
           ],
           "steps": [
             {
               "id": "QA-05A.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Validate native package/owner SHA1/drive.file against owner-controlled Cloud registration and consent",
-              "evidence": []
+              "evidence": [
+                "docs/OAUTH_SETUP.md"
+              ]
             },
             {
               "id": "QA-05A.2",
@@ -8394,9 +8412,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           ],
           "evidence": [
             "docs/DEV26_INTEGRATION.md",
-            "docs/DEV29_VERIFICATION.md"
+            "docs/DEV29_VERIFICATION.md",
+            "docs/DEV30_PHONE_FEEDBACK.md"
           ],
-          "note": "Both Development 26 owner-test APKs were downloaded and checksum-confirmed for 7b27384a. Its exact-source run passes 312 core JVM, 73 app JVM and 117 native feature checks plus a separate upgrade and minified smoke. The exact x86_64 APK verifies encrypted startup and cold key read on Android 9 and a 16 KB Android 16 emulator, v24-to-v26 in-place upgrade, and independent encrypted recovery on Android 15. The APKs were delivered directly in the private owner session. Development 29 passes the same-certificate dev.24 and dev.26 in-place updates, Android 9 and 16 native startup, and independent Android 15 archive recovery. Both owner downloads matched their signed SHA-256 values. A private GitHub TEST prerelease remains queued."
+          "note": "Both Development 26 owner-test APKs were downloaded and checksum-confirmed for 7b27384a. Its exact-source run passes 312 core JVM, 73 app JVM and 117 native feature checks plus a separate upgrade and minified smoke. The exact x86_64 APK verifies encrypted startup and cold key read on Android 9 and a 16 KB Android 16 emulator, v24-to-v26 in-place upgrade, and independent encrypted recovery on Android 15. The APKs were delivered directly in the private owner session. Development 29 passes the same-certificate dev.24 and dev.26 in-place updates, Android 9 and 16 native startup, and independent Android 15 archive recovery. Both owner downloads matched their signed SHA-256 values. A private GitHub TEST prerelease remains queued. Development 30 preserves the owner signer and stable package. The private Drive ZIP and installation APK were checksum-confirmed after download. Exact owner-signed in-place execution and live acceptance on the Samsung are separate gates."
         },
         {
           "id": "UX-F27",

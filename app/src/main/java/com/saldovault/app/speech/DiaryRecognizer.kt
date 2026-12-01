@@ -17,7 +17,7 @@ class DiaryRecognizer(context:Context):AutoCloseable {
     private val cancelled=AtomicBoolean(false)
     private var closed=false
     private val handle=BundledSpeech.open(context).also { check(it!=0L){"Bundled speech could not load"} }
-    private val arabic=try {
+    private val arabic=lazy(LazyThreadSafetyMode.NONE) {
         val models=linkedMapOf<String,ByteArray>()
         val pins=JSONObject(context.assets.open("speech-ar/manifest.json").bufferedReader().use { it.readText() }).getJSONArray("files")
         check(pins.length()==8)
@@ -38,18 +38,22 @@ class DiaryRecognizer(context:Context):AutoCloseable {
             }
         }
         finally { models.values.forEach { it.fill(0) } }
-    }catch(e:Throwable){WhisperNative.close(handle);throw e}
+    }
 
     @Synchronized fun transcribe(samples:FloatArray,threads:Int):ByteArray? {
         if(closed||cancelled.get())return null
         val language=WhisperNative.detectLanguage(handle,samples,threads)?:return null
         if(cancelled.get())return null
-        val result=if(language=="ar") synchronized(arabicRuntime) {
-            if(cancelled.get())return null
-            val transcript=arabic.transcribeWithoutStreaming(samples,16000)?:return null
-            if(transcript.lines.isEmpty()||transcript.lines.any { !it.isComplete })return null
-            transcript.text().toByteArray(Charsets.UTF_8)
-        }else WhisperNative.transcribe(handle,samples,threads)?:return null
+        val preferred=if(language=="ar") try {
+            synchronized(arabicRuntime) {
+                if(cancelled.get())return null
+                val result=arabic.value.transcribeWithoutStreaming(samples,16000)
+                result?.takeIf { it.lines.isNotEmpty()&&it.lines.all { line->line.isComplete } }
+                    ?.text()?.trim()?.takeIf { it.isNotEmpty() }?.toByteArray(Charsets.UTF_8)
+            }
+        }catch(_:Exception){null}else null
+        if(cancelled.get()){ preferred?.fill(0);return null }
+        val result=preferred?:WhisperNative.transcribe(handle,samples,threads)?:return null
         if(cancelled.get()){result.fill(0);return null}
         return result
     }
@@ -57,6 +61,6 @@ class DiaryRecognizer(context:Context):AutoCloseable {
     @Synchronized override fun close() {
         if(closed)return
         closed=true;cancel()
-        try { synchronized(arabicRuntime){arabic.close()} }finally{WhisperNative.close(handle)}
+        try { if(arabic.isInitialized())synchronized(arabicRuntime){arabic.value.close()} }finally{WhisperNative.close(handle)}
     }
 }

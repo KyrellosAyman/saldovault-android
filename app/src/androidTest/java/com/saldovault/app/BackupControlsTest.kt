@@ -40,6 +40,20 @@ class BackupControlsTest {
         ui.onNodeWithText("Backup & restore").performScrollTo().performClick()
     }
 
+    @Test fun settingsOffersDriveAndEncryptedFilesWhenAmountsAreHidden() {
+        runBlocking { repo.setting("hideAmounts","true") }
+        ui.waitUntil(10000) { model.state.value?.setting("hideAmounts","false")=="true" }
+        ui.onNodeWithContentDescription("Settings").performClick()
+        ui.onNodeWithTag("settings-drive-backup").performScrollTo().performClick()
+        ui.onNodeWithTag("backup-google-sign-in").assertIsDisplayed()
+        ui.onNodeWithTag("backup-local-export").performScrollTo().performTouchInput { click() }
+        ui.onNodeWithTag("generated-recovery-key").assertIsDisplayed()
+        ui.onNodeWithText("Cancel").performClick()
+        ui.onNodeWithTag("backup-local-restore").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Import & export CSV").performScrollTo().performClick()
+        ui.onNodeWithText("Export ledger CSV").assertDoesNotExist()
+    }
+
     @Test fun generatedKeyRequiresFullConfirmationInEnglishAndArabic() {
         val before=runBlocking { repo.snapshot().entries }
         openBackup()

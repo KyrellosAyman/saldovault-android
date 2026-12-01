@@ -1,5 +1,21 @@
 package com.saldovault.app
 
+import com.saldovault.app.integration.BackupPrivacyChanged
+import com.saldovault.app.integration.DriveAccountChanged
+import com.saldovault.app.integration.RemoteFailure
+import com.saldovault.app.integration.driveAccountChangedMessage
+
+internal fun driveConnectFailureMessage(error:Exception,arabic:Boolean):String=when(error) {
+    is DriveAccountChanged->driveAccountChangedMessage(arabic)
+    is BackupPrivacyChanged->trDeviceMessage(arabic,"Backup options changed. Try signing in again.","تغيرت خيارات النسخ. حاول تسجيل الدخول مجدداً.")
+    is RemoteFailure->when(error.status) {
+        401->trDeviceMessage(arabic,"Google authorization expired. Tap Sign in to Google Drive again.","انتهى تفويض جوجل. اضغط تسجيل الدخول إلى Google Drive مجدداً.")
+        403->trDeviceMessage(arabic,"Google refused access to Drive (code 403). You can still export or restore a file below.","رفضت جوجل الوصول إلى Drive (رمز 403). لا يزال بإمكانك تصدير ملف أو استعادته أدناه.")
+        else->trDeviceMessage(arabic,"Drive could not finish linking (code ${error.status}). Try again or use a file backup.","تعذر إكمال الربط مع Drive (رمز ${error.status}). حاول مجدداً أو استخدم نسخة ملف.")
+    }
+    else->trDeviceMessage(arabic,"Drive could not finish linking. Check your connection or use a file backup.","تعذر إكمال الربط مع Drive. تحقق من الاتصال أو استخدم نسخة ملف.")
+}
+
 /** Numeric Google status only; never surface tokens, account data or raw exception bodies. */
 internal fun googleAuthorizationMessage(code:Int?,cancelled:Boolean,arabic:Boolean):String {
     fun text(en:String,ar:String)=if(arabic)ar else en

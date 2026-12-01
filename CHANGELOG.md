@@ -1,5 +1,11 @@
 # Change log
 
+## 0.1.0-dev.30 — owner test candidate
+
+- Add Google Drive sign-in and backups to Settings. Keep encrypted file export and restore accessible when amounts are hidden and guide the first export through recovery-key confirmation.
+- Record voice notes with a live waveform and timer, a two-minute limit, and encrypted playback or discard before optional offline transcription.
+- Keep the existing application identity and signing certificate. See [development 30 verification](docs/DEV30_PHONE_FEEDBACK.md).
+
 ## 0.1.0-dev.29 — owner test candidate
 
 - Read large encrypted wallets in smaller database pages. Refresh the open journal from newly committed entries and re-read the wallet after a restore, including when the two wallets have the same number of entries.
