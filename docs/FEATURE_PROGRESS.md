@@ -1,5 +1,7 @@
 # Feature tracking
 
+1 December 2026. [Development 29 verification](DEV29_VERIFICATION.md) records the new recovery format, large-wallet timings, offline mocks and exact signed test APKs. The release ticket tracks owner delivery. Physical phone, live Drive and the full accessibility and performance gates remain open.
+
 30 November 2026. [Development 26 integration](DEV26_INTEGRATION.md) records source reconciliation, tested core behavior, APK controls and the pending native and external gates. Historical acceptance continues to apply to its recorded builds.
 
 29 October 2026, UX-F18 acceptance28: all three design steps have scoped

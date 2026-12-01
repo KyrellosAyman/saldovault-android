@@ -22,7 +22,7 @@ import kotlinx.coroutines.withContext
             context.assets.list("licenses").orEmpty().sorted().map { name->name to context.assets.open("licenses/$name").bufferedReader().use { it.readText() } }
         } }
         AlertDialog(onDismissRequest={open=false},title={Text(tr("Licenses & acknowledgements","التراخيص والشكر"),modifier=Modifier.semantics { heading() })},text={Column(Modifier.verticalScroll(rememberScrollState())) {
-            Text(tr("SaldoVault uses the components acknowledged below. Large speech models are downloaded separately with their license and source disclosed.","يستخدم SaldoVault المكونات المذكورة أدناه. تُنزّل نماذج التعرف الكبيرة بشكل منفصل مع بيان مصدرها وترخيصها."))
+            Text(tr("Licenses for the components and offline speech models included in SaldoVault.","تراخيص المكونات ونماذج التعرف على الكلام المضمّنة في SaldoVault للعمل دون إنترنت."))
             notices?.forEach { (name,text)->Text(name,style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() });Text(text,style=MaterialTheme.typography.bodySmall) }?:LinearProgressIndicator(Modifier.fillMaxWidth())
         }},confirmButton={TextButton(onClick={open=false}){Text(tr("Close","إغلاق"))}})
     }

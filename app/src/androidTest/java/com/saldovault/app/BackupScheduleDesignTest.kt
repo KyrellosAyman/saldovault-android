@@ -174,7 +174,7 @@ class BackupScheduleDesignTest {
         for(ar in listOf(false,true))for(theme in listOf("dark","light")) {
             mode(ar,theme);scenario.onActivity { model.clearMessage() }
             val secret=ui.onNodeWithText(tr(ar,"Recovery secret · 12+ characters","سر الاستعادة · ١٢ حرفاً أو أكثر"))
-            secret.performScrollTo().performTextReplacement("Synthetic schedule secret 2026");hideKeyboard()
+            secret.performScrollTo().performTextReplacement(com.saldovault.core.BackupRecoveryKey.generate());hideKeyboard()
             val time=ui.onNodeWithText(tr(ar,"Time · HH:mm · ","الوقت · ساعة:دقيقة · ")+timeZoneLabel(ZoneId.of("Africa/Cairo"),ar))
             val enable=ui.onNodeWithText(tr(ar,"Enable scheduled backup","تفعيل النسخ المجدول"))
             val error=tr(ar,"Check the backup time, interval and day.","تحقق من وقت النسخ والتكرار واليوم.")

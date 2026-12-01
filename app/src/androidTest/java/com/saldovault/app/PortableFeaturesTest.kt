@@ -1,9 +1,11 @@
 package com.saldovault.app
 
 import android.graphics.Bitmap
+import android.database.sqlite.SQLiteFullException
 import androidx.room.Room
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
+import androidx.sqlite.db.SupportSQLiteStatement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.saldovault.app.data.*
@@ -31,12 +33,28 @@ class PortableFeaturesTest {
     private val files=mutableListOf<File>()
     private val password="Synthetic recovery 1234"
     private val cancelAfterCommit=AtomicReference<Job?>()
+    private val afterPostingDelete=AtomicReference<(() -> Unit)?>()
     @Before fun setup()=runBlocking {
         System.loadLibrary("sqlcipher")
         val factory=SupportOpenHelperFactory(ByteArray(32){42})
         db=Room.databaseBuilder(context,VaultDatabase::class.java,name).openHelperFactory { config->
             val helper=factory.create(config)
             fun wrapped(database:SupportSQLiteDatabase)=object:SupportSQLiteDatabase by database {
+                override fun compileStatement(sql:String):SupportSQLiteStatement {
+                    val statement=database.compileStatement(sql)
+                    if(!sql.replace("`", "").trim().equals("DELETE FROM postings",ignoreCase=true))return statement
+                    return object:SupportSQLiteStatement by statement {
+                        override fun execute() {
+                            statement.execute()
+                            afterPostingDelete.getAndSet(null)?.invoke()
+                        }
+                        override fun executeUpdateDelete():Int {
+                            val affected=statement.executeUpdateDelete()
+                            afterPostingDelete.getAndSet(null)?.invoke()
+                            return affected
+                        }
+                    }
+                }
                 override fun endTransaction() {
                     database.endTransaction()
                     if(!database.inTransaction())cancelAfterCommit.getAndSet(null)?.cancel()
@@ -56,6 +74,42 @@ class PortableFeaturesTest {
         val bytes=ByteArray(64000){(it%251).toByte()};val file=File(context.noBackupFilesDir,"voice/$id/00000000.pcm.aes");file.parentFile!!.mkdirs();file.writeBytes(DeviceSecrets(context).seal(bytes))
         repo.dao.document(DocumentRow("chunk:$id:0","voicechunk",JSONObject().put("session",id).put("sequence",0).put("path",file.absolutePath).put("status","done").put("transcript","دفعت 25 euro for coffee").toString()))
         return id to bytes
+    }
+    @Test fun generatedRecoveryKeyRestoresAcrossDifferentDatabaseKeys()=runBlocking {
+        val key=BackupRecoveryKey.generate()
+        val (session,pcm)=audio()
+        val archive=PortableBackup(context,repo).create(key.toCharArray(),true).also { files+=it }
+        val prefix=ByteArray(8)
+        java.io.DataInputStream(archive.inputStream()).use { it.readFully(prefix) }
+        assertEquals("SVBK0003",String(prefix,Charsets.US_ASCII))
+        val secondName="generated-key-${UUID.randomUUID()}.db"
+        val second=Room.databaseBuilder(context,VaultDatabase::class.java,secondName)
+            .openHelperFactory(SupportOpenHelperFactory(ByteArray(32){79})).build()
+        try {
+            val destination=VaultRepository(second)
+            destination.seed()
+            destination.createAccount("Local cash",Currency.EGP,AccountType.ASSET,12500,null,null,"local")
+            val before=destination.fingerprint()
+            val backup=PortableBackup(context,destination)
+            for(wrong in listOf(password,BackupRecoveryKey.generate())) {
+                val secret=wrong.toCharArray()
+                assertTrue(runCatching { backup.restore(archive,secret,expectedFingerprint=before) }.exceptionOrNull() is BackupUnlockFailure)
+                assertTrue(secret.all { it=='\u0000' })
+                assertEquals(before,destination.fingerprint())
+            }
+            val damaged=File.createTempFile("portable-",".svbackup",context.cacheDir).also { files+=it }
+            val truncated=archive.readBytes().let { it.copyOf(it.size-1) }
+            damaged.writeBytes(truncated)
+            assertTrue(runCatching { backup.restore(damaged,key.toCharArray(),expectedFingerprint=before) }.isFailure)
+            assertEquals(before,destination.fingerprint())
+            val secret=key.toCharArray()
+            backup.restore(archive,secret,expectedFingerprint=before)
+            assertTrue(secret.all { it=='\u0000' })
+            assertEquals(100000L,destination.snapshot().balance("euro"))
+            assertEquals(repo.snapshot().entries,destination.snapshot().entries)
+            val chunk=requireNotNull(destination.dao.document("chunk:$session:0"))
+            assertArrayEquals(pcm,DiaryAudio.read(context,chunk))
+        } finally { second.close(); context.deleteDatabase(secondName) }
     }
     @Test fun supportedPersonalImageFormatsCropStripMetadataAndRecoverWithFreshKey()=runBlocking {
         val marker="F14 private image metadata"
@@ -173,6 +227,60 @@ class PortableFeaturesTest {
         assertTrue("Committed original audio was deleted after cancellation",File(path).isFile)
         assertArrayEquals(original,DiaryAudio.read(context,restored))
     }
+
+    @Test fun cancellationAfterReplacementStartsRollsBackLedgerAndAudio():Unit=runBlocking {
+        interruptedReplacement(cancel=true)
+    }
+
+    @Test fun storageFullAfterReplacementStartsRollsBackLedgerAndAudio():Unit=runBlocking {
+        interruptedReplacement(cancel=false)
+    }
+
+    @Test fun localRestoreRetainsPaymentsWrittenWhileTheFilePickerIsOpen():Unit=runBlocking {
+        val archive=PortableBackup(context,repo).create(password.toCharArray(),false).also { files+=it }
+        val reviewedFingerprint=repo.fingerprint()
+        repo.postPayment("euro","food",650,EntryKind.EXPENSE,"A newer receipt",java.time.Instant.now(),"picker-open-payment")
+        val newerFingerprint=repo.fingerprint()
+        val secret=password.toCharArray()
+        val error=runCatching { PortableBackup(context,repo).restore(archive,secret,expectedFingerprint=reviewedFingerprint) }.exceptionOrNull()
+        assertTrue(error is IllegalArgumentException&&error.message.orEmpty().startsWith("Your records changed"))
+        assertEquals(newerFingerprint,repo.fingerprint())
+        assertEquals(99350L,repo.snapshot().balance("euro"))
+        assertTrue(secret.all { it=='\u0000' })
+    }
+
+    private suspend fun interruptedReplacement(cancel:Boolean)=coroutineScope {
+        val (_,audioBytes)=audio()
+        val archive=PortableBackup(context,repo).create(password.toCharArray(),true).also { files+=it }
+        repo.postPayment("euro","food",640,EntryKind.EXPENSE,"Keep this newer entry",java.time.Instant.now(),"restore-concurrent-marker")
+        val before=repo.fingerprint()
+        val oldChunk=repo.snapshot().docs("voicechunk").single()
+        fun folders()=context.noBackupFilesDir.walkTopDown().filter { it.isDirectory&&
+            (it.name.startsWith("restore-")||it.name.startsWith("restored-restore-")) }.map { it.path }.toSet()
+        val originalFolders=folders()
+        val secret=password.toCharArray()
+        val fired=CompletableDeferred<Unit>()
+        val attempted=async {
+            runCatching { PortableBackup(context,repo,beforeCommit={
+                val caller=checkNotNull(currentCoroutineContext()[Job])
+                afterPostingDelete.set {
+                    fired.complete(Unit)
+                    if(cancel)caller.cancel() else throw SQLiteFullException("Synthetic storage failure")
+                }
+            }).restore(archive,secret) }
+        }
+        val error=try { withTimeout(20000) { attempted.await() }.exceptionOrNull() }
+        catch(timeout:TimeoutCancellationException) { throw timeout }
+        catch(cancellation:CancellationException) { cancellation }
+        assertTrue("The fault must occur after a real SQL delete",fired.isCompleted)
+        if(cancel)assertTrue(error is CancellationException) else assertTrue(error is SQLiteFullException)
+        assertTrue(secret.all { it=='\u0000' })
+        assertEquals(before,repo.fingerprint())
+        assertEquals(99360L,repo.snapshot().balance("euro"))
+        assertEquals(oldChunk,repo.snapshot().docs("voicechunk").single())
+        assertArrayEquals(audioBytes,DiaryAudio.read(context,oldChunk))
+        assertEquals(originalFolders,folders())
+    }
     @Test fun wrongSecretHasSafeFailureAndPreservesLedgerOriginalsAndSecretWiping()=runBlocking {
         val (session,original)=audio();val archive=PortableBackup(context,repo).create(password.toCharArray(),true).also { files+=it }
         val wrong="Synthetic incorrect phrase 2026".toCharArray()
@@ -196,6 +304,51 @@ class PortableFeaturesTest {
         assertEquals(1,service.commit(changed,true));assertEquals(95000L,repo.snapshot().balance("euro"))
         val invalid=text+"2026-10-20,EXPENSE,10,USD,euro,food,Bad currency\n"
         assertTrue(runCatching { service.commit(invalid,true) }.isFailure);assertEquals(95000L,repo.snapshot().balance("euro"))
+    }
+    @Test fun csvRechecksTheReviewedAccountMappingBeforeWriting():Unit=runBlocking {
+        val importer=CsvImport(repo)
+        val input=TransactionCsv.template()+"2026-10-20,EXPENSE,25,EUR,Euro bank,food,Coffee\n"
+        val review=importer.preview(input)
+        assertTrue(review.issues.isEmpty())
+        repo.renameAccount("euro","Original euro bank")
+        repo.createAccount("Euro bank",Currency.EUR,AccountType.ASSET,3000,null,null,"different-euro")
+        val before=repo.fingerprint()
+        val error=runCatching { importer.commit(input,true,review) }.exceptionOrNull()
+        assertEquals("The import preview changed. Reopen the file and review it again.",error?.message)
+        assertEquals(before,repo.fingerprint())
+    }
+
+    @Test fun csvDuplicateInsideTheBatchRejectsEveryRow():Unit=runBlocking {
+        val importer=CsvImport(repo)
+        val input=TransactionCsv.template()+"2026-10-20,EXPENSE,25,EUR,euro,food,First\n"+
+            "2026-10-21,EXPENSE,25,EUR,euro,food,Second\n"
+        val before=repo.fingerprint()
+        val failure=runCatching { importer.commit(input,false) }.exceptionOrNull()
+        assertTrue(failure?.message.orEmpty().startsWith("Row 3 resembles an existing payment"))
+        assertEquals(before,repo.fingerprint())
+        assertEquals(2,importer.commit(input,true))
+        assertEquals(95000L,repo.snapshot().balance("euro"))
+    }
+
+    @Test fun tenThousandCsvRowsKeepExactBalanceAndImportOnlyOnce():Unit=runBlocking {
+        val importer=CsvImport(repo)
+        val input=buildString {
+            append(TransactionCsv.template())
+            for(i in 1..TransactionCsv.MAX_ROWS)append("2026-10-20,INCOME,$i,EUR,euro,,Batch row $i\n")
+        }
+        val before=android.os.SystemClock.elapsedRealtime()
+        val preview=importer.preview(input)
+        val parsed=android.os.SystemClock.elapsedRealtime()
+        assertTrue(preview.issues.isEmpty())
+        assertEquals(TransactionCsv.MAX_ROWS,importer.commit(input,false,preview))
+        val committed=android.os.SystemClock.elapsedRealtime()
+        assertEquals(0,importer.commit(input,false,preview))
+        val after=repo.snapshot()
+        assertEquals(10001,after.entries.size)
+        assertEquals(5_000_600_000L,after.balance("euro"))
+        InstrumentationRegistry.getInstrumentation().sendStatus(2,android.os.Bundle().apply {
+            putString("stream","CSV_SCALE rows=10000 previewMs=${parsed-before} commitMs=${committed-parsed}\n")
+        })
     }
     private suspend fun cloudRestoreGuard(stage:String,legacy:Boolean=false) {
         val permission="qa09-restore-"+UUID.randomUUID();val account=DriveUploadCheckpoint.account(permission)

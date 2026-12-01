@@ -32,4 +32,36 @@ class TransactionCsvTest {
         val p=parse("2026-10-20,INCOME,2000,EUR,bank,,Salary\n2026-10-20,EXPENSE,25,EUR,bank,Missing,x")
         assertEquals(1,p.transactions.size);assertEquals(3,p.issues.single().row);assertNull(p.transactions.single().categoryId)
     }
+
+    @Test fun previewRejectsManagedFundingAndFlagsArchivedExpenseButAllowsRefund() {
+        val managed=bank.copy(id="managed:wealth:example")
+        val legacy=cats.single().copy(archivedAt=1)
+        val text=TransactionCsv.template()+"2026-10-20,EXPENSE,25,EUR,bank,Food,New expense\n"+
+            "2026-10-20,REFUND,10,EUR,bank,Food,Historical refund\n"+
+            "2026-10-20,EXPENSE,25,EUR,${managed.id},Food,Managed\n"
+        val parsed=TransactionCsv.parse(text,listOf(bank,managed),listOf(legacy),today)
+        assertEquals(listOf(EntryKind.REFUND),parsed.transactions.map { it.kind })
+        assertEquals(listOf("Choose an active category","Account must match one active account in this currency"),parsed.issues.map { it.message })
+    }
+
+    @Test fun batchMatchingKeepsExactKindMoneyAndTimeRules() {
+        val at=java.time.Instant.parse("2026-10-20T12:00:00Z")
+        val expense=Account("food:EUR","Food",Currency.EUR,AccountType.EXPENSE)
+        val credit=Account("cash","Cash",Currency.EUR,AccountType.ASSET)
+        val entries=listOf(
+            Ledger.payment("x","x",bank,expense,Money(2500,Currency.EUR),EntryKind.REFUND,"refund",at.minusSeconds(86400)),
+            Ledger.transfer("y","y",bank,credit,Money(2500,Currency.EUR),Money(2500,Currency.EUR),at.plusSeconds(10),"move"),
+        )
+        val index=RecordMatcher.BatchIndex(entries,setOf(bank.id,credit.id))
+        for(account in listOf(bank,credit))for(kind in listOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))
+            for(whenPaid in listOf(at.minusNanos(1),at,at.plusNanos(1))) {
+                val amount=Money(2500,Currency.EUR)
+                assertEquals(RecordMatcher.possible(entries,account.id,amount,kind,whenPaid).isNotEmpty(),
+                    index.contains(account.id,amount,kind,whenPaid))
+            }
+        val additional=Ledger.payment("z","z",bank,expense,Money(900,Currency.EUR),EntryKind.EXPENSE,"new",at)
+        index.add(additional)
+        assertTrue(index.contains(bank.id,Money(900,Currency.EUR),EntryKind.EXPENSE,at))
+        assertFalse(index.contains(bank.id,Money(900,Currency.USD),EntryKind.EXPENSE,at))
+    }
 }

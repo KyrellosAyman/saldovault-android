@@ -85,6 +85,8 @@ import java.math.RoundingMode
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 internal val LocalBusy=staticCompositionLocalOf { false }
 internal val LocalArabic=staticCompositionLocalOf { false }
@@ -143,7 +145,14 @@ internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
     CompositionLocalProvider(LocalBusy provides busy,LocalArabic provides ar,LocalAmountsHidden provides amountsHidden,LocalLayoutDirection provides if(ar)LayoutDirection.Rtl else LayoutDirection.Ltr) {
         val typography=compactTypography(ar)
         MaterialTheme(colorScheme=colors,typography=typography) {
-            val pageTitle=if(route=="home")"SaldoVault"else when(route){"transactions"->tr("Transactions","المعاملات");"stats"->tr("Statistics","الإحصائيات");"accounts"->tr("Accounts","الحسابات");"more"->tr("More","المزيد");"bills"->tr("Recurring expenses","المصروفات المتكررة");"categories"->tr("Categories","الفئات");"review"->tr("Review inbox","مراجعة المعاملات");"voice"->tr("Voice diary","اليومية الصوتية");"backup"->tr("Backup & restore","النسخ والاستعادة");"settings"->tr("Settings","الإعدادات");"rates"->tr("Currencies & rates","العملات وأسعار الصرف");"rules"->tr("Message rules","قواعد الرسائل");"audit"->tr("Corrections & history","التصحيح والتاريخ");"budgets"->tr("Budgets","الميزانيات");"wealth"->tr("Holdings","الأصول");else->tr("Savings goals","أهداف الادخار")}
+            val pageTitle=if(route=="home")"SaldoVault"else when(route){"transactions"->tr("Transactions","المعاملات");"stats"->tr("Statistics","الإحصائيات");"accounts"->tr("Accounts","الحسابات");"more"->tr("More","المزيد");"bills"->tr("Recurring expenses","المصروفات المتكررة");"categories"->tr("Categories","الفئات");"review"->tr("Review inbox","مراجعة المعاملات");"voice"->tr("Voice diary","اليومية الصوتية");"backup"->tr("Backup & restore","النسخ والاستعادة");"settings"->tr("Settings","الإعدادات");"rates"->tr("Currencies & rates","العملات وأسعار الصرف");"rules"->tr("Message rules","قواعد الرسائل");"audit"->tr("Corrections & history","التصحيح والتاريخ");"budgets"->tr("Budgets","الميزانيات");"wealth"->tr("Holdings","الأصول");"reimbursements"->tr("Reimbursements","المبالغ المستحقة");else->tr("Savings goals","أهداف الادخار")}
+            val openAccount: (String) -> Unit = {
+                when {
+                    Reimbursements.ownsAccount(it) -> route = "reimbursements"
+                    Ledger.isManagedAccountId(it) -> route = "wealth"
+                    else -> { selectedId = it; editor = "accountDetail" }
+                }
+            }
             SideEffect { activity.title=pageTitle }
             val snackbar=remember { SnackbarHostState() }
             LaunchedEffect(message,amountsHidden){message?.let { snackbar.showSnackbar(if(amountsHidden){if(ar)"أظهر المبالغ لمراجعة تفاصيل الرسالة."else"Show amounts to review message details."}else it,actionLabel=if(ar)"إغلاق"else"Dismiss",duration=SnackbarDuration.Long);model.clearMessage() }}
@@ -166,11 +175,12 @@ internal fun categoryName(c:Category,ar:Boolean)=if(ar)c.arabic else c.english
                     if(state.userAccounts().isEmpty()&&route in listOf("home","accounts")){Title(tr("Your money, in balance.","أموالك، في توازن."));Text(tr("Create your first account. Your records stay on this device.","أنشئ حسابك الأول. بياناتك تبقى على هذا الجهاز."));Button(onClick={editor="account"}){Text(tr("Create account","إنشاء حساب"))}}
                     pages.SaveableStateProvider(route) { if(amountsHidden&&route !in listOf("home","accounts","more","settings","categories","rates","voice"))AmountPrivacyNotice({model.setting("hideAmounts","false")})else when(route) {
                         "more"->MorePage(moreReturn) { moreReturn=it;route=it }
-                        "home"->HomeDashboard(state,onVoice={route="voice"},onAdd={editor="entry"},onReview={route="review"},onRecords={route="transactions"},onAccounts={route="accounts"},onAccount={if(Ledger.isManagedAccountId(it))route="wealth"else{selectedId=it;editor="accountDetail"}},onEntry={selectedId=it;editor="detail"})
+                        "home"->HomeDashboard(state,onVoice={route="voice"},onAdd={editor="entry"},onReview={route="review"},onRecords={route="transactions"},onAccounts={route="accounts"},onAccount=openAccount,onEntry={selectedId=it;editor="detail"})
                         "transactions"->TransactionPage(state,{editor="entry"},{editor="capture"},{route="voice"},{route="review"}){selectedId=it;editor="detail"}
                         "stats"->ReportsPage(state,activity){selectedId=it;editor="detail"}
-                        "accounts"->{AccountsPage(state,{editor="account"},{route="rates"},{editor="transfer"}){if(Ledger.isManagedAccountId(it))route="wealth"else{selectedId=it;editor="accountDetail"}};FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){TextButton(onClick={editor="reconcile"}){Text(tr("Reconcile a statement","مطابقة كشف حساب"))};TextButton(onClick={editor="split"}){Text(tr("Split purchase","تقسيم مصروف"))}}}
+                        "accounts"->{AccountsPage(state,{editor="account"},{route="rates"},{editor="transfer"},openAccount);val paymentAccountAvailable=accountOptions(state).isNotEmpty();FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){TextButton(enabled=paymentAccountAvailable,onClick={editor="reconcile"}){Text(tr("Reconcile a statement","مطابقة كشف حساب"))};TextButton(enabled=paymentAccountAvailable,onClick={editor="split"}){Text(tr("Split purchase","تقسيم مصروف"))}}}
                         "wealth"->ManualHoldings(state,model)
+                        "reimbursements"->ReimbursementPage(state,model){selectedId=it;editor="detail"}
                         "rates"->RatesPage(state,model)
                         "settings"->SettingsPage(state,model,activity)
                         "categories"->CategoriesPage(state,model){selectedId=it;editor="category"}
@@ -277,12 +287,12 @@ private val dateVisualTransformation=VisualTransformation { text->TransformedTex
 }
 
 @OptIn(ExperimentalMaterial3Api::class,ExperimentalLayoutApi::class)
-@Composable internal fun VaultDialog(onDismissRequest:()->Unit,title:@Composable ()->Unit,text:@Composable ()->Unit,confirmButton:@Composable ()->Unit,dismissButton:@Composable ()->Unit={},scrollTitle:Boolean=false,scroll:ScrollState=rememberScrollState()) {
+@Composable internal fun VaultDialog(onDismissRequest:()->Unit,title:@Composable ()->Unit,text:@Composable ()->Unit,confirmButton:@Composable ()->Unit,dismissButton:@Composable ()->Unit={},scrollTitle:Boolean=false,scroll:ScrollState=rememberScrollState(),securePolicy:androidx.compose.ui.window.SecureFlagPolicy=androidx.compose.ui.window.SecureFlagPolicy.Inherit) {
     val heading:@Composable ()->Unit={ProvideTextStyle(MaterialTheme.typography.headlineSmall) { CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface){title()} }}
     val configuration=LocalConfiguration.current
     val dialogWidth=configuration.screenWidthDp.dp-48.dp
     val wideShort=configuration.screenHeightDp<480&&configuration.screenWidthDp>=600
-    BasicAlertDialog(properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false),modifier=Modifier.safeDrawingPadding().widthIn(min=if(wideShort)dialogWidth else 0.dp,max=dialogWidth).semantics { paneTitle="" },onDismissRequest=onDismissRequest) {
+    BasicAlertDialog(properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false,securePolicy=securePolicy),modifier=Modifier.safeDrawingPadding().widthIn(min=if(wideShort)dialogWidth else 0.dp,max=dialogWidth).semantics { paneTitle="" },onDismissRequest=onDismissRequest) {
         BoxWithConstraints {
             // Dialog-local inset constraints depend on its centered size; do not feed them back into its layout mode.
             val compact=configuration.screenHeightDp<480||WindowInsets.isImeVisible
@@ -332,6 +342,7 @@ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { Ledger.isFun
 
 @Composable internal fun AccountsPage(s:VaultState,onAdd:()->Unit,onRates:()->Unit,onTransfer:()->Unit,onAccount:(String)->Unit = {}) {
     val main=Currency.valueOf(s.setting("currency","EGP"));val valuation=s.currentValuation(main)
+    val canTransfer=accountOptions(s).size>=2
     SurfaceCard {
         Caption(if(valuation.complete)tr("Net worth","صافي الثروة")else tr("Partial total","إجمالي جزئي"))
         Text(displayMoney(valuation.total.minor,main),style=MaterialTheme.typography.headlineMedium,modifier=Modifier.fillMaxWidth().testTag("accounts-total"))
@@ -345,7 +356,7 @@ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { Ledger.isFun
     s.userAccounts().forEach { a ->SurfaceCard(Modifier.heightIn(min=48.dp).clickable(role=Role.Button){onAccount(a.id)}) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                Text(a.name,style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold)
+                Text(if(Reimbursements.ownsAccount(a.id))tr("Reimbursements","المبالغ المستحقة")else a.name,style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.SemiBold)
                 Text(displayMoney(s.balance(a.id),Currency.valueOf(a.currency)),style=MaterialTheme.typography.titleLarge)
                 if(a.currency!=main.name)s.latestFx()?.let { Caption("≈ "+displayMoney(it.convert(Money(s.balance(a.id),Currency.valueOf(a.currency)),main).minor,main)) }
                 if(a.type=="LIABILITY")Caption(tr("Liability · reduces total","التزام · يُخصم من الإجمالي"))
@@ -355,8 +366,8 @@ internal fun accountOptions(s:VaultState)=s.userAccounts().filter { Ledger.isFun
     } }
     FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         Button(onClick=onAdd){Text(tr("Add account","إضافة حساب"))}
-        OutlinedButton(onClick=onTransfer,enabled=s.userAccounts().size>=2,colors=readableOutlinedButtonColors()){Text(tr("Transfer between accounts","تحويل بين الحسابات"))}
-        if(s.userAccounts().size<2)Caption(tr("Transfers need at least two accounts.","يتطلب التحويل حسابين على الأقل."))
+        OutlinedButton(onClick=onTransfer,enabled=canTransfer,colors=readableOutlinedButtonColors()){Text(tr("Transfer between accounts","تحويل بين الحسابات"))}
+        if(!canTransfer)Caption(tr("Transfers need at least two accounts.","يتطلب التحويل حسابين على الأقل."))
     }
 }
 
@@ -364,6 +375,11 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     val result=FinancialReports.total(s.accounts.map { it.domain() },entries,s.fxSnapshots(),AccountType.valueOf(type),target,zone=s.homeZone())
     return result.amount.minor to result.complete
 }
+
+private data class RecordsResult(
+    val entries:List<JournalEntry>,val income:Long,val expense:Long,val net:Long,val complete:Boolean
+)
+
 @Composable internal fun TransactionPage(s:VaultState,onAdd:()->Unit,onCapture:()->Unit,onVoice:()->Unit,onReview:()->Unit,onEntry:(String)->Unit = {}) {
     var monthText by rememberSaveable { mutableStateOf(YearMonth.now(s.homeZone()).toString()) }
     val month=YearMonth.parse(monthText)
@@ -374,9 +390,22 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     LaunchedEffect(month){day=minOf(day,month.lengthOfMonth())}
     val selectedDay=minOf(day,month.lengthOfMonth());val zone=s.homeZone();val ar=LocalArabic.current
     val main=Currency.valueOf(s.setting("currency","EGP"));val scope=runCatching { RecordsSelection.scope(month,from,through,account) }.getOrNull()
-    val shown=scope?.let { RecordsSelection.select(s.entries,s::tags,month,zone,it,tag,search,if(period=="calendar")selectedDay else null,displayNote={entry->entryDisplayNote(entry,ar)}) }
-        .orEmpty().sortedWith(compareByDescending<JournalEntry> { it.occurredAt }.thenBy { it.id })
-    val income=report(s,shown,"INCOME",main);val expense=report(s,shown,"EXPENSE",main)
+    val dateFilter=selectedDay.takeIf { period=="calendar" }
+    val request=remember(s,month,scope,tag,search,dateFilter,ar) { Any() }
+    val calculated by produceState<Pair<Any,Result<RecordsResult>>?>(null,request) {
+        if(scope!=null)value=request to withContext(Dispatchers.Default) {
+            runCatching {
+                val entries=RecordsSelection.select(s.entries,s::tags,month,zone,scope,tag,search,dateFilter,
+                    displayNote={entry->entryDisplayNote(entry,ar)})
+                    .sortedWith(compareByDescending<JournalEntry> { it.occurredAt }.thenBy { it.id })
+                val income=report(s,entries,"INCOME",main)
+                val expense=report(s,entries,"EXPENSE",main)
+                RecordsResult(entries,income.first,expense.first,Math.subtractExact(income.first,expense.first),income.second&&expense.second)
+            }
+        }
+    }
+    val result=calculated?.takeIf { it.first===request }?.second
+    val records=result?.getOrNull()
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         IconButton(onClick={monthText=month.minusMonths(1).toString()}) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft,tr("Previous month","الشهر السابق")) }
         Text(month.format(DateTimeFormatter.ofPattern("LLLL yyyy",java.util.Locale.forLanguageTag(if(LocalArabic.current)"ar"else"en"))),style=MaterialTheme.typography.titleLarge,textAlign=TextAlign.Center,modifier=Modifier.weight(1f).testTag("records-month").semantics { heading() })
@@ -400,11 +429,11 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
     }
     FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){OutlinedButton(onClick=onCapture){Text(tr("Quick entry","إدخال سريع"))};OutlinedButton(onClick=onVoice){Text(tr("Speak","تحدث"))}}
     OutlinedButton(onClick=onReview,modifier=Modifier.fillMaxWidth()){Text(tr("Review inbox","مراجعة المعاملات")+" · "+s.docs("candidate").size)}
-    if(scope!=null)SurfaceCard {
+    if(records!=null)SurfaceCard {
         Caption(tr("Selected-period flow · transaction-date rates","التدفق للفترة المحددة · أسعار تاريخ المعاملة"))
         val expanded=LocalDensity.current.fontScale>1.3f
         FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp),maxItemsInEachRow=if(expanded)1 else 3) {
-            listOf(Triple(tr("Income","الدخل"),income.first,MaterialTheme.colorScheme.secondary),Triple(tr("Expenses","المصروفات"),expense.first,MaterialTheme.colorScheme.error),Triple(tr("Net change","صافي التغير"),Math.subtractExact(income.first,expense.first),MaterialTheme.colorScheme.onSurface)).forEachIndexed { i,(label,value,color)->
+            listOf(Triple(tr("Income","الدخل"),records.income,MaterialTheme.colorScheme.secondary),Triple(tr("Expenses","المصروفات"),records.expense,MaterialTheme.colorScheme.error),Triple(tr("Net change","صافي التغير"),records.net,MaterialTheme.colorScheme.onSurface)).forEachIndexed { i,(label,value,color)->
                 if(expanded)Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                     Text(label,style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.weight(1f))
                     Text(displayMoney(value,main),style=MaterialTheme.typography.titleLarge,color=color,textAlign=TextAlign.End,modifier=Modifier.weight(1f).testTag("records-amount-$i"))
@@ -415,7 +444,7 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
             }
         }
     }
-    if(!income.second||!expense.second)Notice(tr("Some historical conversions are unresolved. Native transactions are preserved.","بعض التحويلات التاريخية غير متاحة. المعاملات الأصلية محفوظة."))
+    if(records?.complete==false)Notice(tr("Some historical conversions are unresolved. Native transactions are preserved.","بعض التحويلات التاريخية غير متاحة. المعاملات الأصلية محفوظة."))
     if(!LocalAmountsHidden.current) {
       Field(tr("Search entries","البحث في المعاملات"),search,{search=it})
       TextButton(onClick={filtersExpanded=!filtersExpanded},modifier=Modifier.testTag("records-filters")){Text(if(filtersExpanded)tr("Hide filters","إخفاء الفلاتر")else tr("Filters","الفلاتر"))}
@@ -426,7 +455,9 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
         }
         Caption(tr("Blank dates use the selected month's bounds.","التواريخ الفارغة تستخدم بداية الشهر المحدد ونهايته."))
         Choice(tr("Account","الحساب"),account,listOf("" to tr("All accounts","كل الحسابات"))+s.userAccounts().map { it.id to (it.name+" · "+it.currency) }){account=it}
-        val tags=s.entries.flatMap { s.tags(it.id) }.distinctBy(EntryTags::key).sorted()
+        val tags by produceState(emptyList<String>(),s.entries,s.documents) {
+            value=withContext(Dispatchers.Default) { s.entries.flatMap { s.tags(it.id) }.distinctBy(EntryTags::key).sorted() }
+        }
         Choice(tr("Tag","الوسم"),tag,listOf("" to tr("All tags","كل الوسوم"))+tags.map { it to it }){tag=it}
       }
     }
@@ -469,6 +500,12 @@ internal fun report(s:VaultState,entries:List<JournalEntry>,type:String,target:C
         }
         }
     }
+    if(records==null) {
+        if(result==null)Caption(tr("Loading entries…","جارٍ تحميل المعاملات…"))
+        else Notice(tr("This range could not be calculated. Choose a shorter date range.","تعذر حساب هذه الفترة. اختر فترة أقصر."))
+        return
+    }
+    val shown=records.entries
     if(shown.isEmpty())Caption(tr("No entries for this period.","لا توجد معاملات لهذه الفترة."))
     else {
         if(period=="monthly")StatisticsPage(s,shown)

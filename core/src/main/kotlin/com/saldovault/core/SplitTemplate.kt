@@ -33,7 +33,7 @@ data class SplitTemplate(
         }
         val base=BigInteger.valueOf(total.minor)
         val scaled=parts.map { (base*BigInteger.valueOf(it.value)).divideAndRemainder(BigInteger.valueOf(10_000L)) }
-        val units=scaled.map { it[0].longValueExact() }.toMutableList()
+        val units=scaled.map { it[0].checkedLongValue() }.toMutableList()
         val remainder=Math.toIntExact(total.minor-units.sum())
         val order=parts.indices.sortedWith(compareByDescending<Int> { scaled[it][1] }.thenBy { it })
         order.take(remainder).forEach { units[it]++ }

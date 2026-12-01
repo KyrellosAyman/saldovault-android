@@ -61,6 +61,9 @@ object ManualAssets {
         return header.copy(name=text(header.name,80),units=units,unitLabel=header.unitLabel?.let { text(it,80) })
     }
     fun account(header:ManualAssetHeader)=normalize(header).let { Account("managed:wealth:${it.id}",it.name,it.currency,AccountType.ASSET) }
+    fun ownsAccount(id: String) = id.startsWith("managed:wealth:") || id.startsWith("system:valuation:")
+    private fun checksReservedAccount(id: String) = ownsAccount(id) ||
+        (Ledger.isManagedAccountId(id) && !Reimbursements.ownsAccount(id))
     fun equity(currency:Currency)=Account("system:valuation:$currency","Valuation",currency,AccountType.EQUITY)
 
     fun prepare(header:ManualAssetHeader,events:List<ManualAssetEvent>,request:ManualAssetRequest,accounts:List<Account>,entries:List<JournalEntry>):ManualAssetChange {
@@ -110,7 +113,7 @@ object ManualAssets {
         require(events.all { it.assetId in headerIds&&it.request.eventId !in headerIds })
         val ownedAccounts=(headers.map(::account)+headers.map { equity(it.currency) }).associateBy { it.id }
         require(ownedAccounts.all { (id,row)->accounts.singleOrNull { it.id==id }==row })
-        require(accounts.filter { Ledger.isManagedAccountId(it.id)||it.id.startsWith("system:valuation:") }.all { ownedAccounts[it.id]==it })
+        require(accounts.filter { checksReservedAccount(it.id) }.all { ownedAccounts[it.id]==it })
         val expected=headers.flatMap { h->
             val history=changes(h,events.filter { it.assetId==h.id })
             require(history.isNotEmpty()) { "Initial recognition is missing" }
@@ -120,7 +123,7 @@ object ManualAssets {
         val ownedJournalIds=expected.map { it.id }.toSet()
         val plannedJournalIds=events.map { it.request.journalId }.toSet()
         val operationKeys=events.map { it.request.operationKey }.toSet()
-        for(entry in entries)if(entry.id in plannedJournalIds||entry.idempotencyKey in operationKeys||entry.idempotencyKey.startsWith("manual-asset:")||entry.reversesId?.let(ownedJournalIds::contains)==true||entry.postings.any { Ledger.isManagedAccountId(it.accountId)||it.accountId.startsWith("system:valuation:") }) {
+        for(entry in entries)if(entry.id in plannedJournalIds||entry.idempotencyKey in operationKeys||entry.idempotencyKey.startsWith("manual-asset:")||entry.reversesId?.let(ownedJournalIds::contains)==true||entry.postings.any { checksReservedAccount(it.accountId) }) {
             require(entry.id in ownedJournalIds) { "Unowned manual asset journal" }
         }
     }

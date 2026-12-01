@@ -17,7 +17,7 @@ internal object ManualAssets {
     private const val HEADER = "manualAsset"
     private const val EVENT = "manualAssetEvent"
 
-    fun ownsAccount(id:String)=Ledger.isManagedAccountId(id)||id.startsWith("system:valuation:")
+    fun ownsAccount(id:String)=AssetLedger.ownsAccount(id)
     fun ownsDocument(row:DocumentRow)=row.kind in setOf(HEADER,EVENT)||row.id.startsWith("$HEADER:")||row.id.startsWith("$EVENT:")
 
     fun headerRow(header:ManualAssetHeader,recorded:Instant)=DocumentRow("$HEADER:${header.id}",HEADER,JSONObject()
@@ -103,13 +103,18 @@ internal object ManualAssets {
         val sourceIds=state.docs("source").map { it.id }.toSet()
         require(events.all { it.request.evidenceId?.let(sourceIds::contains)!=false })
         AssetLedger.validate(headers,events,state.accounts.map { it.domain() },state.entries)
-        if(headers.isEmpty())return
+    }
+
+    fun validateFunding(state:VaultState) {
+        if(state.accounts.none { Ledger.isManagedAccountId(it.id)||ownsAccount(it.id) })return
         val fundingKinds=setOf("instrument","recurring","occurrence","goals","smsTemplate","candidate","captureLink","planRevision")
         for(row in state.documents.filter { it.kind in fundingKinds }) {
             val j=JSONObject(row.payload)
             val values=if(row.kind=="captureLink")listOf(j.optJSONObject("review")?.optional("account"))
                 else listOf(j.optional("account"),j.optional("loanAccount"))
-            require(values.filterNotNull().none(::ownsAccount)) { "A holding cannot fund an ordinary transaction or plan" }
+            require(values.filterNotNull().none { Ledger.isManagedAccountId(it)||ownsAccount(it) }) {
+                "A holding or receivable cannot fund an ordinary transaction or plan"
+            }
         }
     }
 

@@ -44,6 +44,7 @@ import kotlinx.coroutines.withContext
     var reverseError by rememberSaveable(id) { mutableStateOf<String?>(null) }
     val arabic by rememberUpdatedState(LocalArabic.current)
     val reversed=s.entries.any { it.reversesId==id }
+    val reimbursement=remember(s,id) { ReimbursementLinks.active(s).any { it.source==id } }
     val accounts=s.userAccounts().map { it.id }.toSet()
     val category=s.categoryRows().firstOrNull { c->entry.postings.any { it.accountId=="${c.id}:${it.currency}" } }
     VaultDialog(onDismissRequest={if(unlinkId!=null)unlinkId=null else if(reversing)reversing=false else close()},title={DialogHeading(tr("Transaction details","تفاصيل المعاملة"))},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -54,8 +55,9 @@ import kotlinx.coroutines.withContext
         category?.let { Text(categoryName(it,arabic)) }
         Caption(displayDateTime(entry.occurredAt,s.homeZone(),arabic))
         if(reversed)Notice(tr("Reversed · original retained in history","معكوس · الأصل محفوظ في التاريخ"))
-        if(!reversed&&entry.kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))OutlinedButton(enabled=unlinkId==null&&!reversing&&!LocalBusy.current,colors=readableOutlinedButtonColors(),onClick=correct){Text(tr("Correct transaction","تصحيح المعاملة"))}
-        if(!reversed&&entry.kind!=EntryKind.REVERSAL&&!entry.idempotencyKey.startsWith("manual-asset:"))TextButton(colors=readableTextButtonColors(),enabled=unlinkId==null&&!LocalBusy.current,onClick={reason="";reverseError=null;reversing=!reversing}){Text(if(reversing)tr("Cancel reversal","إلغاء عكس القيد")else tr("Reverse record","عكس القيد"))}
+        if(reimbursement)Caption(tr("Linked reimbursement. Manage its link under More.","هذه المعاملة مرتبطة بمبلغ مستحق. أدر الربط من قائمة المزيد."))
+        if(!reversed&&!reimbursement&&entry.kind in setOf(EntryKind.EXPENSE,EntryKind.INCOME,EntryKind.REFUND))OutlinedButton(enabled=unlinkId==null&&!reversing&&!LocalBusy.current,colors=readableOutlinedButtonColors(),onClick=correct){Text(tr("Correct transaction","تصحيح المعاملة"))}
+        if(!reversed&&!reimbursement&&entry.kind!=EntryKind.REVERSAL&&!entry.idempotencyKey.startsWith("manual-asset:")&&!Reimbursements.ownsJournal(entry.idempotencyKey))TextButton(colors=readableTextButtonColors(),enabled=unlinkId==null&&!LocalBusy.current,onClick={reason="";reverseError=null;reversing=!reversing}){Text(if(reversing)tr("Cancel reversal","إلغاء عكس القيد")else tr("Reverse record","عكس القيد"))}
         if(reversing) {
             Text(tr("Reverse this record?","عكس هذا القيد؟"),style=MaterialTheme.typography.titleSmall,modifier=Modifier.semantics { heading() })
             Text(tr("An opposite record restores the balance. The original and its evidence stay in history.","يعيد قيد عكسي الرصيد. يظل الأصل ودليله في التاريخ."))

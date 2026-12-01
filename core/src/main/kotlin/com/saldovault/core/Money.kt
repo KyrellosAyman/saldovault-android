@@ -88,6 +88,12 @@ internal class MinorUnitSum {
         val parts=numerator.divideAndRemainder(denominator)
         val distance=parts[1].abs().shiftLeft(1).compareTo(denominator)
         val up=distance>0||distance==0&&parts[0].testBit(0)
-        return (if(up)parts[0]+BigInteger.valueOf(numerator.signum().toLong())else parts[0]).longValueExact()
+        return (if(up)parts[0]+BigInteger.valueOf(numerator.signum().toLong())else parts[0]).checkedLongValue()
     }
+}
+
+internal fun BigInteger.checkedLongValue():Long {
+    // BigInteger.longValueExact() is available from Android API 31.
+    if(bitLength()>=Long.SIZE_BITS)throw ArithmeticException("BigInteger out of long range")
+    return toLong()
 }

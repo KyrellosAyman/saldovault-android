@@ -238,8 +238,9 @@ import java.util.UUID
     val rows=s.docs("occurrence").sortedWith(compareBy<DocumentRow> { JSONObject(it.payload).getLong("dueAt") }.thenBy { it.id })
     val unpaid=rows.filter { PlanCodec.installment(it.id,JSONObject(it.payload)).remaining()>0 }
     var unpaidLimit by rememberSaveable { mutableStateOf(30) };var historyLimit by rememberSaveable { mutableStateOf(12) }
-    Button(enabled=s.userAccounts().any { !it.archived },onClick=onAdd){Text(tr("New recurring expense","مصروف متكرر جديد"))}
-    if(s.userAccounts().none { !it.archived })Notice(tr("Add an account from Accounts before creating a recurring expense.","أضف حساباً من الحسابات قبل إنشاء مصروف متكرر."))
+    val hasPaymentAccount=accountOptions(s).isNotEmpty()
+    Button(enabled=hasPaymentAccount,onClick=onAdd){Text(tr("New recurring expense","مصروف متكرر جديد"))}
+    if(!hasPaymentAccount)Notice(tr("Add an account from Accounts before creating a recurring expense.","أضف حساباً من الحسابات قبل إنشاء مصروف متكرر."))
     if(funding.isFailure)Text(operationFailureMessage(funding.exceptionOrNull()?.message,arabic),color=MaterialTheme.colorScheme.error)
     if(suggestions.isNotEmpty()) {
         SectionLabel(tr("Suggested schedules","جداول مقترحة"))
@@ -481,7 +482,8 @@ internal fun recurringPreview(r:Recurrence,today:LocalDate):List<Occurrence> {
     var saveError by rememberSaveable { mutableStateOf<String?>(null) };val arabic by rememberUpdatedState(LocalArabic.current)
     val original=s.documents.firstOrNull { it.id==id&&it.kind==kind }?.let { JSONObject(it.payload) }
     var name by rememberSaveable { mutableStateOf(original?.getString("name")?:"") };var target by rememberSaveable { mutableStateOf(original?.getLong("target")?.let { BigDecimal.valueOf(it,2).toPlainString() }?:"") };var allocated by rememberSaveable { mutableStateOf(BigDecimal.valueOf(original?.optLong("allocated",0)?:0,2).toPlainString()) }
-    var account by rememberSaveable { mutableStateOf(original?.optional("account")?:if(kind=="goals")s.accounts.firstOrNull { it.type=="ASSET"&&!it.archived }?.id?:""else"") }
+    val savingsAccounts=remember(s.accounts) { s.accounts.filter { it.type=="ASSET"&&Ledger.isFundingAccount(it.domain()) } }
+    var account by rememberSaveable { mutableStateOf(original?.optional("account")?:if(kind=="goals")savingsAccounts.firstOrNull()?.id?:""else"") }
     var category by rememberSaveable { mutableStateOf(original?.optional("category")?:"") };var cur by rememberSaveable { mutableStateOf(original?.getString("currency")?:s.setting("currency","EGP")) }
     val currency=if(kind=="goals")s.accounts.firstOrNull { it.id==account }?.let { Currency.valueOf(it.currency) }?:Currency.valueOf(cur)else Currency.valueOf(cur)
     var rollover by rememberSaveable { mutableStateOf(original?.optJSONArray("rules")?.let { a->if(a.length()>0)a.getJSONObject(a.length()-1).getString("rollover")else "RESET" }?:"RESET") }
@@ -493,7 +495,7 @@ internal fun recurringPreview(r:Recurrence,today:LocalDate):List<Occurrence> {
     }},error=saveError) {
         Field(tr("Name","الاسم"),name,{name=it;saveError=null})
         if(kind=="budgets") { if(original==null){Choice(tr("Currency","العملة"),cur,Currency.entries.map { it.name to it.name }){cur=it;saveError=null};Choice(tr("Account scope","نطاق الحساب"),account,listOf("" to tr("All accounts","كل الحسابات"))+accountOptions(s)){account=it;saveError=null};Choice(tr("Category scope","نطاق الفئة"),category,listOf("" to tr("All categories","كل الفئات"))+categoryOptions(s)){category=it;saveError=null};}else{Caption(tr("Fixed currency and scope: ","العملة والنطاق الثابتان: ")+cur+" · "+(s.accounts.firstOrNull { it.id==account }?.name?:tr("All accounts","كل الحسابات"))+" · "+(s.categoryRows().firstOrNull { it.id==category }?.let { categoryName(it,LocalArabic.current) }?:tr("All categories","كل الفئات")))};Choice(tr("Rollover","الترحيل"),rollover,listOf("RESET" to tr("Reset monthly","تجديد شهري"),"UNUSED" to tr("Carry unused funds","ترحيل المتبقي فقط"))){rollover=it;saveError=null};Choice(tr("Apply target from","تطبيق الهدف من"),effective,(0L..1L).map { YearMonth.now(s.homeZone()).plusMonths(it).toString().let { m->m to m } }){effective=it;saveError=null};Caption(tr("Unused funds may carry forward; overspending does not become next month’s debt. Currency and scope stay fixed. Earlier months keep their dated targets.","يمكن ترحيل المتبقي؛ التجاوز لا يصبح ديناً للشهر التالي. العملة والنطاق ثابتان. تحتفظ الأشهر السابقة بأهدافها المؤرخة.")) }
-        else Choice(tr("Savings account","حساب الادخار"),account,s.accounts.filter { it.type=="ASSET"&&!it.archived }.map { it.id to (it.name+" · "+it.currency) }){account=it;saveError=null}
+        else Choice(tr("Savings account","حساب الادخار"),account,savingsAccounts.map { it.id to (it.name+" · "+it.currency) }){account=it;saveError=null}
         Field(tr("Target","الهدف")+" · $currency",target,{target=it;saveError=null},numeric=true)
         if(kind=="goals")Field(tr("Allocated savings","مدخرات مخصصة")+" · $currency",allocated,{allocated=it;saveError=null},numeric=true)
     }
@@ -502,7 +504,7 @@ internal fun recurringPreview(r:Recurrence,today:LocalDate):List<Occurrence> {
 @Composable fun ReconcileEditor(s:VaultState,model:VaultModel,close:()->Unit) {
     val editorScope=rememberCoroutineScope()
     val closeEditor={editorScope.cancel();close()}
-    var account by rememberSaveable { mutableStateOf(s.userAccounts().firstOrNull()?.id?:"") };var actual by rememberSaveable { mutableStateOf("") };var reason by rememberSaveable { mutableStateOf("") }
+    var account by rememberSaveable { mutableStateOf(accountOptions(s).firstOrNull()?.first?:"") };var actual by rememberSaveable { mutableStateOf("") };var reason by rememberSaveable { mutableStateOf("") }
     var saveError by rememberSaveable { mutableStateOf<String?>(null) };val arabic by rememberUpdatedState(LocalArabic.current)
     Editor(tr("Reconcile a statement","مطابقة كشف حساب"),closeEditor,{saveError=null;model.clearMessage();model.execute(reportFailure={!editorScope.isActive},onSuccess=closeEditor,onFailure={saveError=operationFailureMessage(it.message,arabic)}) { val a=s.accounts.first { it.id==account };model.repo.reconcile(account,Money.parse(actual,Currency.valueOf(a.currency)).minor,reason) }}) {
         saveError?.let { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall) }

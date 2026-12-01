@@ -34,8 +34,13 @@ class CaptureService(private val repo:VaultRepository) {
         if(sender!=null&&s.docs("sender").none { val j=JSONObject(it.payload);j.optString("sender")==sender&&j.optBoolean("enabled") })return@ledgerTransaction 0
         val instruments=s.docs("instrument").map { val j=JSONObject(it.payload);val account=j.getString("account");Instrument(account,PaymentMethod.valueOf(j.getString("method")),j.optional("suffix")?.let(Digits::normalize),listOfNotNull(s.accounts.firstOrNull { it.id==account }?.name)+(j.optJSONArray("aliases")?.let { a->(0 until a.length()).map { a.getString(it) } }?:emptyList())) }
         val learned=s.docs("learned").associate { val j=JSONObject(it.payload);j.getString("phrase") to j.getString("category") }.toMutableMap()
-        val active=repo.dao.activeEntryIds().toHashSet()
-        s.docs("captureLearning").sortedWith(compareBy<DocumentRow> { it.updatedAt }.thenBy { it.id }).forEach { row->val j=JSONObject(row.payload);if(!j.optBoolean("voided")&&j.getString("entry") in active)learned[j.getString("phrase")]=j.getString("category") }
+        val decisions=s.docs("captureLearning").sortedWith(compareBy<DocumentRow> { it.updatedAt }.thenBy { it.id })
+            .map { JSONObject(it.payload) }.filterNot { it.optBoolean("voided") }
+        val active=decisions.map { it.getString("entry") }.distinct().chunked(512)
+            .flatMap { repo.dao.activeEntryIdsAmong(it) }.toHashSet()
+        for(decision in decisions)if(decision.getString("entry") in active) {
+            learned[decision.getString("phrase")]=decision.getString("category")
+        }
         val indexId="source-index:"+FinancialParser.fingerprint("$sender:$text")
         val indexed=if(sender!=null)repo.dao.document(indexId)?.let { JSONObject(it.payload) }else null
         // Identical receipts can arrive late; keep them reviewable beyond the matching window.
@@ -112,8 +117,11 @@ class CaptureService(private val repo:VaultRepository) {
         val accounts=repo.dao.accounts().associateBy { it.id }
         val from=requireNotNull(accounts[fromAccount]) { "Choose the account the money left." }.domain()
         val to=requireNotNull(accounts[toAccount]) { "Choose the account the money went to." }.domain()
-        val entries=repo.snapshot().entries
-        require(separateTransfer||CaptureTransfer.possibleDuplicates(entries,from,to,debit,at).isEmpty()) { "A similar transfer already exists. Open it, or confirm this was a separate transfer." }
+        if(!separateTransfer) {
+            val candidates=repo.dao.activePayments(from.id,EntryKind.TRANSFER.name,
+                at.minusSeconds(86400).toEpochMilli(),at.plusSeconds(86400).toEpochMilli()).map { it.domain() }
+            require(CaptureTransfer.possibleDuplicates(candidates,from,to,debit,at).isEmpty()) { "A similar transfer already exists. Open it, or confirm this was a separate transfer." }
+        }
         val fx=repo.metadata(listOf("fx")).fxAt(at)
         val entry=CaptureTransfer.build(UUID.randomUUID().toString(),candidateId,evidence,from,to,debit,received,at,j.optString("text"),fx?.id)
         repo.post(entry)
@@ -143,7 +151,7 @@ class CaptureService(private val repo:VaultRepository) {
     }
     suspend fun importEnabledMessages(context:Context):Int {
         check(context.checkSelfPermission(android.Manifest.permission.READ_SMS)==PackageManager.PERMISSION_GRANTED){"SMS read permission is required"}
-        val senders=repo.snapshot().docs("sender").mapNotNull { val j=JSONObject(it.payload);if(j.optBoolean("enabled"))j.getString("sender")else null }
+        val senders=repo.dao.documentsOfKinds(listOf("sender")).mapNotNull { val j=JSONObject(it.payload);if(j.optBoolean("enabled"))j.getString("sender")else null }
         if(senders.isEmpty())return 0
         var count=0
         val since=Instant.now().minusSeconds(30*86400).toEpochMilli()

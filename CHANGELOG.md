@@ -1,5 +1,21 @@
 # Change log
 
+## 0.1.0-dev.29 — owner test candidate
+
+- Read large encrypted wallets in smaller database pages. Refresh the open journal from newly committed entries and re-read the wallet after a restore, including when the two wallets have the same number of entries.
+- Check releases using a synthetic 110,001-entry wallet, a mocked Drive service and permission and accessibility scenarios. See [Development 29 verification](docs/DEV29_VERIFICATION.md).
+
+## 0.1.0-dev.28 — owner test candidate
+
+- Cut full-wallet reads from the due worker. Check dated installment balances and resolve warnings without reloading the journal.
+- Run the home cash-flow calculation off the main thread. Use only the results for the current wallet, month and currency. See [Development 28 verification](docs/DEV28_VERIFICATION.md).
+
+## 0.1.0-dev.27 — internal candidate
+
+- Generate and verify a recovery key before creating a new local or Drive backup. Older backups still open with their original secrets. Existing schedules keep their saved secret until re-enabled with a new key.
+- Improve large-wallet reads, exact balance checks and transaction filtering. Capture looks up only the sender rules, learned entries and recent transfers it needs.
+- Keep the stable Android package, database schema and owner certificate. See [Development 27 verification](docs/DEV27_VERIFICATION.md) for test evidence and remaining production acceptance.
+
 ## 0.1.0-dev.15 — experimental speech test build
 
 - Include the compact model in the app, with no extra download and mandatory voice-draft review, as introduced in the internal development14 checkpoint.

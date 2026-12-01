@@ -49,10 +49,15 @@ class FxWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,
 class DueWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params) {
     override suspend fun doWork():Result=withContext(Dispatchers.IO) {
         try {
-            val repo=(applicationContext as VaultApp).repository;val now=Instant.now();PlanningService(repo).sync(now);val s=repo.snapshot()
-            com.saldovault.app.speech.DiaryAudio.prune(applicationContext,repo,s.setting("audioRetentionDays","0").toInt())
-            PlanningService(repo).checkFunding(applicationContext,now)
+            val repo=(applicationContext as VaultApp).repository
+            val now=Instant.now()
+            val planning=PlanningService(repo)
+            planning.sync(now)
+            val retention=repo.dao.document("setting:audioRetentionDays")?.payload ?: "0"
+            com.saldovault.app.speech.DiaryAudio.prune(applicationContext,repo,retention.toInt())
+            planning.checkFunding(applicationContext,now)
             Result.success()
-        } catch(e:Exception) { if(runAttemptCount<5)Result.retry()else Result.failure() }
+        } catch(e:CancellationException) { throw e }
+        catch(e:Exception) { if(runAttemptCount<5)Result.retry()else Result.failure() }
     }
 }

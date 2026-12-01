@@ -1,12 +1,16 @@
 package com.saldovault.app
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
+import android.os.PersistableBundle
 import androidx.room.withTransaction
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.saldovault.core.BackupCadence
+import com.saldovault.core.BackupRecoveryKey
 import com.saldovault.core.Digits
 import android.content.pm.PackageManager
 import androidx.compose.foundation.layout.*
@@ -28,6 +32,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.window.SecureFlagPolicy
 import com.saldovault.app.data.*
 import com.saldovault.app.integration.*
 import com.saldovault.app.speech.DiaryService
@@ -95,12 +101,13 @@ import kotlinx.coroutines.withContext
     }
     val pending by model.pendingBackup.collectAsState()
     var password by remember { mutableStateOf("") }
+    var generatedKey by remember { mutableStateOf<String?>(null) }
     var secretError by remember { mutableStateOf<String?>(null) }
     val secretTarget=remember { BringIntoViewRequester() }
     LaunchedEffect(secretError) { if(secretError!=null){withFrameNanos { };secretTarget.bringIntoView()} }
     var copies by remember { mutableStateOf<List<ReviewedDriveCopy>>(emptyList()) }
     var selected by remember { mutableStateOf<Pair<ReviewedDriveCopy,String>?>(null) }
-    var localConfirmation by remember { mutableStateOf(false) }
+    var localConfirmation by remember { mutableStateOf<String?>(null) }
     var returnLocalExport by remember { mutableStateOf(false) }
     var returnLocalRestore by remember { mutableStateOf(false) }
     var preparedArchive by rememberSaveable { mutableStateOf<Pair<Long,Long>?>(null) }
@@ -108,7 +115,13 @@ import kotlinx.coroutines.withContext
     var returnRestartFocus by remember(pending) { mutableStateOf(false) }
     val cancelRestart={restart=null;returnRestartFocus=true}
     val arabic by rememberUpdatedState(LocalArabic.current)
-    fun valid():Boolean { secretError=recoverySecretError(password,arabic);return secretError==null }
+    fun valid(newBackup:Boolean=false):Boolean {
+        secretError=recoverySecretError(password,arabic) ?: if(newBackup&&!BackupRecoveryKey.isValid(password)) {
+            if(arabic)"أنشئ مفتاح استعادة أو أدخل مفتاحاً محفوظاً لإنشاء نسخة جديدة." else
+                "Generate a recovery key or enter a saved key to create a new backup."
+        } else null
+        return secretError==null
+    }
     fun connectedDrive(expected:BackupPrivacy?=null,action:(String,BackupPrivacy)->Unit) { model.execute {
         val privacy=expected?:model.repo.backupPrivacy();privacy.requireDriveConnection();model.repo.guardBackupPrivacy(privacy)
         withContext(Dispatchers.Main) { activity.drive { token->model.execute {
@@ -157,6 +170,19 @@ import kotlinx.coroutines.withContext
         Field(tr("Recovery secret · 12+ characters","سر الاستعادة · ١٢ حرفاً أو أكثر"),password,{password=it;if(secretError!=null)secretError=recoverySecretError(it,arabic)},password=true,error=secretError)
     }
     Caption(tr("Keep this secret. You need it to restore on another phone.","احتفظ بالسر لاستعادة النسخة على هاتف آخر."))
+    OutlinedButton(
+        colors=readableOutlinedButtonColors(),
+        enabled=!LocalBusy.current,
+        onClick={ focusManager.clearFocus(); generatedKey=BackupRecoveryKey.generate() }
+    ) { Text(tr("Generate recovery key","إنشاء مفتاح استعادة")) }
+    generatedKey?.let { generated ->
+        RecoveryKeyDialog(generated, activity, onDismiss={ generatedKey=null }) {
+            password=generated
+            secretError=null
+            generatedKey=null
+            model.report("Recovery key selected for this backup. To update scheduled backup, enable the schedule again.","تم اختيار مفتاح الاستعادة لهذه النسخة. لتحديث النسخ المجدول، فعّله مجدداً.")
+        }
+    }
     pending?.let { copy->SurfaceCard {
         Text(tr("Unfinished backup","نسخة غير مكتملة"),style=MaterialTheme.typography.titleMedium,modifier=Modifier.semantics { heading() })
         copy.snapshotAt?.let { Caption(displayDateTime(Instant.parse(it),s.homeZone(),arabic)) }
@@ -164,10 +190,10 @@ import kotlinx.coroutines.withContext
         if(copy.damaged)Caption(tr("This copy cannot resume. Start a new backup.","لا يمكن استكمال هذه النسخة. ابدأ نسخة جديدة."))
         else Caption(tr("Resume saves this earlier snapshot.","الاستكمال يحفظ هذه النسخة السابقة."))
         Button(colors=readableButtonColors(),enabled=!LocalBusy.current&&!copy.damaged,onClick={if(valid())connectedDrive { token,privacy->upload(token,privacy,copy) }},modifier=Modifier.fillMaxWidth()){Text(tr("Resume backup","استكمال النسخة"))}
-        LocalBackupAction(tr("Start a new backup","بدء نسخة جديدة"),"backup-restart",!LocalBusy.current,returnRestartFocus,{returnRestartFocus=false}) {if(valid()){focusManager.clearFocus();restart=copy}}
+    LocalBackupAction(tr("Start a new backup","بدء نسخة جديدة"),"backup-restart",!LocalBusy.current,returnRestartFocus,{returnRestartFocus=false}) {if(valid(newBackup=true)){focusManager.clearFocus();restart=copy}}
     } }
-    if(restart!=null)VaultDialog(onDismissRequest=cancelRestart,title={DialogHeading(tr("Start a new backup?","بدء نسخة جديدة؟"))},text={Text(tr("Replace the unfinished copy on this phone with your current records. Your ledger stays unchanged. A verified new backup keeps the newest three Drive copies.","استبدل النسخة غير المكتملة على الهاتف ببياناتك الحالية دون تغيير سجلك. بعد التحقق من النسخة الجديدة تُحفظ أحدث ثلاث نسخ على Drive."))},confirmButton={Button(colors=readableButtonColors(),onClick={val copy=requireNotNull(restart);restart=null;if(valid())connectedDrive { token,privacy->upload(token,privacy,copy,replace=true) }}){Text(tr("Start new backup","بدء نسخة جديدة الآن"))}},dismissButton={TextButton(colors=readableTextButtonColors(),onClick=cancelRestart){Text(tr("Cancel","إلغاء"))}})
-    Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid())connectedDrive { token,privacy->upload(token,privacy) }},modifier=Modifier.fillMaxWidth()){Text(tr("Back up now","نسخ الآن"))}
+    if(restart!=null)VaultDialog(onDismissRequest=cancelRestart,title={DialogHeading(tr("Start a new backup?","بدء نسخة جديدة؟"))},text={Text(tr("Replace the unfinished copy on this phone with your current records. Your ledger stays unchanged. A verified new backup keeps the newest three Drive copies.","استبدل النسخة غير المكتملة على الهاتف ببياناتك الحالية دون تغيير سجلك. بعد التحقق من النسخة الجديدة تُحفظ أحدث ثلاث نسخ على Drive."))},confirmButton={Button(colors=readableButtonColors(),onClick={val copy=requireNotNull(restart);restart=null;if(valid(newBackup=true))connectedDrive { token,privacy->upload(token,privacy,copy,replace=true) }}){Text(tr("Start new backup","بدء نسخة جديدة الآن"))}},dismissButton={TextButton(colors=readableTextButtonColors(),onClick=cancelRestart){Text(tr("Cancel","إلغاء"))}})
+    Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid(newBackup=true))connectedDrive { token,privacy->upload(token,privacy) }},modifier=Modifier.fillMaxWidth()){Text(tr("Back up now","نسخ الآن"))}
     OutlinedButton(colors=readableOutlinedButtonColors(),enabled=!LocalBusy.current,onClick={connectedDrive { token,privacy->model.execute {
         val files=DriveFiles(activity.applicationContext,model.repo);files.folder(token,privacy)
         model.repo.db.withTransaction { model.repo.guardBackupPrivacy(privacy);model.repo.setting("driveConnected","true") }
@@ -181,14 +207,33 @@ import kotlinx.coroutines.withContext
     SectionLabel(tr("On this phone","على هذا الهاتف"))
     Caption(tr("Records, icons, transcripts and settings. ","المعاملات والأيقونات والنصوص والإعدادات. ")+if(s.setting("backupAudio","false")=="true")tr("Original audio will be included in the next backup.","سيتضمن النسخ التالي الصوت الأصلي.")else tr("The next backup will not include original audio.","لن يتضمن النسخ التالي الصوت الأصلي."))
     preparedArchive?.let { (at,bytes)->Caption(tr("Last prepared: ","آخر تجهيز: ")+displayDateTime(Instant.ofEpochMilli(at),s.homeZone(),arabic)+" · "+java.text.NumberFormat.getIntegerInstance(java.util.Locale.forLanguageTag(if(arabic)"ar"else"en")).format(bytes)+tr(" bytes"," بايت")) }
-    LocalBackupAction(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"),"backup-local-export",!LocalBusy.current,returnLocalExport,{returnLocalExport=false}) {if(valid()){focusManager.clearFocus();model.execute {
+    LocalBackupAction(tr("Export encrypted local backup","تصدير نسخة محلية مشفرة"),"backup-local-export",!LocalBusy.current,returnLocalExport,{returnLocalExport=false}) {if(valid(newBackup=true)){focusManager.clearFocus();model.execute {
         val file=PortableBackup(activity,model.repo).create(password.toCharArray(),s.setting("backupAudio","false")=="true")
         preparedArchive=file.lastModified() to file.length()
         activity.exportArchive(file,s.homeZone()){returnLocalExport=true}
     }}}
-    LocalBackupAction(tr("Restore local copy · replaces records","استعادة نسخة محلية · تستبدل البيانات"),"backup-local-restore",!LocalBusy.current,returnLocalRestore,{returnLocalRestore=false}) {if(valid()){focusManager.clearFocus();localConfirmation=true}}
-    val cancelLocalRestore={localConfirmation=false;returnLocalRestore=true}
-    if(localConfirmation)VaultDialog(onDismissRequest=cancelLocalRestore,title={DialogHeading(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a backup first. Choosing a file starts restore; it must decrypt and validate before replacing your records.","احفظ نسخة أولاً. اختيار الملف يبدأ الاستعادة؛ يجب فك تشفيره والتحقق منه قبل استبدال بياناتك."))},confirmButton={Button(colors=readableButtonColors(),onClick={localConfirmation=false;if(valid())activity.importArchive(onReturn={returnLocalRestore=true}) { file->model.execute { try { PortableBackup(activity,model.repo).restore(file,password.toCharArray()) }finally{file.delete()} } }}){Text(tr("Choose backup","اختيار النسخة"))}},dismissButton={TextButton(colors=readableTextButtonColors(),onClick=cancelLocalRestore){Text(tr("Cancel","إلغاء"))}})
+    LocalBackupAction(tr("Restore local copy · replaces records","استعادة نسخة محلية · تستبدل البيانات"),"backup-local-restore",!LocalBusy.current,returnLocalRestore,{returnLocalRestore=false}) {
+        if(valid()) {
+            focusManager.clearFocus()
+            model.execute {
+                val fingerprint=model.repo.fingerprint()
+                withContext(Dispatchers.Main) { localConfirmation=fingerprint }
+            }
+        }
+    }
+    val cancelLocalRestore={localConfirmation=null;returnLocalRestore=true}
+    localConfirmation?.let { fingerprint->
+        VaultDialog(onDismissRequest=cancelLocalRestore,title={DialogHeading(tr("Replace local records?","استبدال البيانات المحلية؟"))},text={Text(tr("Save a backup first. Choosing a file starts restore; it must decrypt and validate before replacing your records.","احفظ نسخة أولاً. اختيار الملف يبدأ الاستعادة؛ يجب فك تشفيره والتحقق منه قبل استبدال بياناتك."))},confirmButton={Button(colors=readableButtonColors(),onClick={
+            localConfirmation=null
+            if(valid()) {
+                val recoverySecret=password
+                activity.importArchive(onReturn={returnLocalRestore=true}) { file->model.execute {
+                    try { PortableBackup(activity,model.repo).restore(file,recoverySecret.toCharArray(),expectedFingerprint=fingerprint) }
+                    finally { file.delete() }
+                } }
+            }
+        }){Text(tr("Choose backup","اختيار النسخة"))}},dismissButton={TextButton(colors=readableTextButtonColors(),onClick=cancelLocalRestore){Text(tr("Cancel","إلغاء"))}})
+    }
     if(selected!=null)AlertDialog(onDismissRequest={selected=null},title={Text(tr("Replace local records?","استبدال البيانات المحلية؟"),modifier=Modifier.semantics { heading() })},text={Text(tr("Save a local backup before restoring.","احفظ نسخة محلية قبل الاستعادة."))},confirmButton={Button(onClick={val (copy,fingerprint)=requireNotNull(selected);selected=null;if(valid())connectedDrive(expected=copy.privacy) { token,_->model.execute {
         DriveFiles(activity,model.repo).restore(token,copy,password.toCharArray(),expectedFingerprint=fingerprint)
         withContext(Dispatchers.Main){copies=emptyList();model.reviewBackup(null)}
@@ -242,7 +287,7 @@ import kotlinx.coroutines.withContext
         LaunchedEffect(scheduleError) { if(scheduleError)scheduleFeedback.bringIntoView() }
         Column(Modifier.bringIntoViewRequester(scheduleFeedback),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         if(scheduleError)Text(tr("Check the backup time, interval and day.","تحقق من وقت النسخ والتكرار واليوم."),color=MaterialTheme.colorScheme.error,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite })
-        Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid()) {
+        Button(colors=readableButtonColors(),enabled=!LocalBusy.current,onClick={if(valid(newBackup=true)) {
             val normalizedTime=Digits.normalize(time);val normalizedEvery=Digits.normalize(every);val normalizedDay=Digits.normalize(day)
             val selectedUnit=frequency;val selectedWeekday=weekday;val selectedWifi=wifi;val selectedSecret=password
             val validSchedule=try { BackupCadence.initial(Instant.now(),scheduleZone,LocalTime.parse(normalizedTime),selectedUnit,normalizedEvery.toInt(),DayOfWeek.of(selectedWeekday.toInt()),normalizedDay.toInt());true }
@@ -263,6 +308,45 @@ import kotlinx.coroutines.withContext
         OutlinedButton(onClick={model.execute { val snapshot=model.repo.snapshot();activity.exportFile(com.saldovault.core.LedgerCsv.export(snapshot.entries,snapshot.accounts.map { it.domain() }.associateBy { it.id }).toByteArray(),"SaldoVault-ledger.csv") }}){Text(tr("Export ledger CSV","تصدير السجل بصيغة CSV"))}
         ImportControls(s,model,activity)
     }
+}
+
+@Composable
+private fun RecoveryKeyDialog(key: String, activity: MainActivity, onDismiss: () -> Unit, onConfirmed: () -> Unit) {
+    var verify by remember { mutableStateOf(false) }
+    var entered by remember { mutableStateOf("") }
+    var invalid by remember { mutableStateOf(false) }
+    VaultDialog(
+        onDismissRequest=onDismiss,
+        securePolicy=SecureFlagPolicy.SecureOn,
+        title={ DialogHeading(if(verify) tr("Verify your recovery key","تحقق من مفتاح الاستعادة") else tr("Save your recovery key","احفظ مفتاح الاستعادة")) },
+        text={
+            if(verify) {
+                Text(tr("Enter the key you saved. You can paste it from a password manager.","أدخل المفتاح الذي حفظته. يمكنك لصقه من مدير كلمات المرور."))
+                Field(tr("Saved recovery key","مفتاح الاستعادة المحفوظ"),entered,{ entered=it; invalid=false },password=true,
+                    error=if(invalid) tr("The keys do not match. Check the saved key.","المفتاحان غير متطابقين. تحقق من المفتاح المحفوظ.") else null,leftToRight=true)
+            } else {
+                Text(tr("Save this key outside SaldoVault. You'll need it on a new phone. Keep the secret for any older backups too.","احفظ هذا المفتاح خارج SaldoVault. ستحتاجه على هاتف جديد. احتفظ أيضاً بسر النسخ الأقدم."))
+                Text(key,style=MaterialTheme.typography.bodyLarge.copy(textDirection=TextDirection.Ltr),modifier=Modifier.testTag("generated-recovery-key"))
+                OutlinedButton(colors=readableOutlinedButtonColors(),onClick={
+                    val clip=ClipData.newPlainText("SaldoVault recovery key",key)
+                    clip.description.extras=PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE",true) }
+                    activity.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
+                }) { Text(tr("Copy key","نسخ المفتاح")) }
+            }
+        },
+        confirmButton={
+            Button(colors=readableButtonColors(),onClick={
+                if(!verify) verify=true
+                else if(BackupRecoveryKey.matches(key,entered)) onConfirmed()
+                else invalid=true
+            }) { Text(if(verify) tr("Use this key","استخدم هذا المفتاح") else tr("I saved my key","حفظت المفتاح")) }
+        },
+        dismissButton={
+            TextButton(colors=readableTextButtonColors(),onClick={ if(verify) { verify=false; entered=""; invalid=false } else onDismiss() }) {
+                Text(if(verify) tr("Show key again","عرض المفتاح مجدداً") else tr("Cancel","إلغاء"))
+            }
+        }
+    )
 }
 @Composable fun VoicePage(s:VaultState,model:VaultModel,activity:MainActivity) {
     val ar=LocalArabic.current
