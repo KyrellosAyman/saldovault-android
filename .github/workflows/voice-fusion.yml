@@ -1,0 +1,46 @@
+name: Rule-based bilingual transcript fusion
+
+on:
+  push:
+    branches: ['qa/voice-fusion']
+    paths: ['scripts/fuse_voice_candidates.py', 'scripts/test_voice_fusion.py', '.github/workflows/voice-fusion.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  fusion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check alignment, family voting and the oracle
+        run: python -m unittest discover -s scripts -p test_voice_fusion.py -v
+      - name: Retrieve exact benchmark inputs and saved model outputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 46741447148 --name voice-inputs --dir benchmark/inputs
+          fetch() { gh run download "$1" --name "voice-results-$2" --dir "benchmark/$2"; }
+          fetch 46743892120 cohere-q5
+          fetch 46741447148 medium-int8
+          fetch 46741694384 verto
+          fetch 46752770439 qwencleo
+          fetch 46741726813 dev31-android
+      - name: Evaluate the fixed reference-free word vote
+        run: |
+          python scripts/fuse_voice_candidates.py benchmark/inputs evidence \
+            benchmark/{cohere-q5,medium-int8,verto,qwencleo,dev31-android}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-results-fusion
+          path: evidence
+          if-no-files-found: error
+          retention-days: 14
