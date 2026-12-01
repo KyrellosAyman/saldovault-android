@@ -1,0 +1,85 @@
+name: Audio-conditioned word selection and beam decoding
+
+on:
+  push:
+    branches: ['qa/voice-audio-rescore']
+    paths: ['scripts/benchmark_audio_rescoring.py', '.github/workflows/voice-audio-rescore.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Retrieve the verified audio and prior hypotheses
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 46741447148 --name voice-inputs --dir benchmark/inputs
+          fetch() { gh run download "$1" --name "voice-results-$2" --dir "benchmark/hypotheses/$2"; }
+          fetch 46743892120 cohere-q5
+          fetch 46741447148 medium-int8
+          fetch 46741694384 verto
+          fetch 46752770439 qwencleo
+          fetch 46741726813 dev31-android
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install torch==2.9.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install transformers==5.20.0 accelerate==1.12.0 librosa==0.11.0 soundfile==0.13.1 sentencepiece==0.2.1
+      - name: Score alternative words against the audio and decode with four beams
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+          PART: ${{ matrix.part }}
+        run: python scripts/benchmark_audio_rescoring.py benchmark/inputs output --part "$PART" --preceding benchmark/hypotheses
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-rescore-${{ matrix.part }}
+          path: output
+          if-no-files-found: warn
+          retention-days: 7
+  merge:
+    needs: decode
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46741447148'
+          name: voice-inputs
+          path: voice-inputs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: voice-rescore-*
+          path: slices
+      - name: Validate partition identities and score both methods
+        run: python scripts/benchmark_audio_rescoring.py voice-inputs evidence --merge slices
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-results-sawt-rescore
+          path: evidence
+          if-no-files-found: error
+          retention-days: 14
