@@ -16,6 +16,7 @@ def shell(*args, timeout=12):
 
 
 def window():
+    shell("rm", "-f", DUMP)
     shell("uiautomator", "dump", DUMP)
     return ET.fromstring(shell("cat", DUMP))
 
@@ -133,6 +134,10 @@ def main():
     package = shell("dumpsys", "package", PACKAGE)
     if not re.search(r"\bversionCode=24\b", package):
         raise RuntimeError("Install the pinned published v24 APK on this emulator first")
+    # The feature suite can leave this disposable emulator asleep before v24 begins.
+    shell("input", "keyevent", "KEYCODE_WAKEUP")
+    shell("wm", "dismiss-keyguard")
+    shell("svc", "power", "stayon", "true")
     shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity", timeout=30)
     choice = wait_for("first-run choice", first_run_action)
     if "Not now" in (choice.get("text"), choice.get("content-desc")):
