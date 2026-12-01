@@ -166,6 +166,10 @@ def main(version=24):
         choice = wait_for("first-run choice", first_run_action)
     except RuntimeError as failure:
         print(f"Retrying the first-run window: {failure}", flush=True)
+        launcher = "com.google.android.apps.nexuslauncher"
+        if f"Application Not Responding: {launcher}" in shell("dumpsys", "window", "windows"):
+            print("Closing the disposable emulator's unresponsive Pixel Launcher.", flush=True)
+            shell("am", "force-stop", launcher)
         launch_wallet()
         choice = wait_for("first-run choice after reactivation", first_run_action)
     defer_setup(choice)
