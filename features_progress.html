@@ -50,12 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-11-30T16:32:12+02:00",
+  "updatedAt": "2026-12-01T02:28:45+02:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "Development56 WEALTH-01 persistence test oracle corrections",
-  "currentTicket": "WEALTH-01",
+  "working": "SaldoVault 0.1.0-dev.29 / owner TEST",
+  "currentTicket": "PLAN-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "Dev.29 verifies manual holdings and reimbursements on synthetic Android wallets. It also adds generated backup keys and measures the 110,001-entry journal in the native UI. The emulator mock, signed owner and remaining production scopes are recorded in docs/DEV29_VERIFICATION.md.",
     "SPEC review requires three corrections to the private persistence draft: wrap-to-valid Long values before Int narrowing; required nulls, omissions and nested unknown fields; and portable equality excluding only the exact fresh device:restoreEpoch row. The original draft and review are retained. A new numbered candidate is being prepared; QUALITY, compilation, owning implementation and native persistence remain pending. Strict reader GREEN33 remains committed; no ticket or execution-step status changes.",
     "Strict reader GREEN33 is committed as d9d313af0. The next private source-only draft retains 18 isolated persistence methods and an exact owning API/payload contract; Root rehashed and archived all 26 members and verified 17 current source preimages. SPEC review is active, followed by QUALITY and an actual compilation check for the absent owner API. No persistence tests have compiled or executed yet; no production owner, caller, editor, ticket or release acceptance is claimed.",
     "Independent runtime review and Root readback accept all 33 unchanged Android tests on BUILD20, following complete BUILD19 RED with 21 passes and 12 genuine assertions. Only two production reader files changed; all grouped cases now complete. The production-only install and native run preserve the original full wallet, OS, UID and known database set, with all SDK clients completing naturally. BUILD20 has 73 fresh app JVM cases; core 224 remains reused with all 60 inputs unchanged. This accepts the strict reader boundary only. Immutable manual-event ownership, callers, range presentation and native editors remain unfinished; no ticket or release status changes.",
@@ -4955,16 +4956,17 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         {
           "id": "WEALTH-01",
           "title": "Audit and complete manual asset valuations",
-          "status": "active",
+          "status": "verified",
           "accept": [
             "Track dated property/investment/deposit/gold estimates in a native currency, with optional units.",
             "Revaluation changes wealth through valuation/equity rather than salary; disposal separates proceeds, cost and gain."
           ],
-          "note": "PDF A9 requires this backlog item; end-to-end native implementation has not been established. 30 October2026: pure-core Task2 and the journal integer-reader boundary have scoped acceptance. Native JSON12 GREEN follows genuine8/4 RED and preserves the original wallet/OS. Strict FX/reference/restore fields, immutable event ownership, callers, overflow presentation and native editors remain unfinished; this ticket and all three existing execution-step statuses remain unchanged. 30 November integration adds encrypted persistence, bilingual holdings controls, owned journals and schema-2 backup validation. Native acceptance is still open.",
+          "note": "All 18 persistence cases and the separate bilingual Android journey passed. The scoped test wallet retained the original dated estimates, optional units, separate sale proceeds, cost, gain and journal history.",
+          "scope": "Development 29 synthetic Android 15 debug emulator. Coverage includes the native USD holding editor in English and sale in Arabic, exact lifecycle accounting, reversal, encrypted reopen and portable restore.",
           "steps": [
             {
               "id": "WEALTH-01.1",
-              "status": "active",
+              "status": "verified",
               "check": "Trace existing asset representation; implement only missing dated manual value/currency/optional-unit fields",
               "evidence": [
                 "docs/evidence/compact-native/f19-inventory01.json",
@@ -5031,20 +5033,25 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
                 "docs/evidence/compact-native/f19-green20-root-readback01.json",
                 "docs/evidence/compact-native/f19-install20-root-readback01.json",
                 "docs/evidence/compact-native/f19-wealth01-persistence-tdd03-source01/archive.json",
-                "docs/evidence/compact-native/f19-wealth01-persistence-tdd03-spec01/archive.json"
+                "docs/evidence/compact-native/f19-wealth01-persistence-tdd03-spec01/archive.json",
+                "docs/DEV29_VERIFICATION.md"
               ]
             },
             {
               "id": "WEALTH-01.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Revalue an asset and assert equity/wealth change without salary or cashflow",
-              "evidence": []
+              "evidence": [
+                "docs/DEV29_VERIFICATION.md"
+              ]
             },
             {
               "id": "WEALTH-01.3",
-              "status": "queued",
+              "status": "verified",
               "check": "Dispose at a different price; separate proceeds, cost and gain, then reverse and restore",
-              "evidence": []
+              "evidence": [
+                "docs/DEV29_VERIFICATION.md"
+              ]
             }
           ],
           "evidence": [
@@ -5113,14 +5120,16 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/compact-native/f19-install20-root-readback01.json",
             "docs/evidence/compact-native/f19-wealth01-persistence-tdd03-source01/archive.json",
             "docs/evidence/compact-native/f19-wealth01-persistence-tdd03-spec01/archive.json",
-            "docs/DEV26_INTEGRATION.md"
+            "docs/DEV26_INTEGRATION.md",
+            "docs/DEV29_VERIFICATION.md"
           ]
         },
         {
           "id": "WEALTH-02",
           "title": "Audit and complete linked reimbursements",
-          "status": "review",
-          "note": "Development 26 follow-up implements explicit allocation, same-currency repayment and undo using the original source records. Core accounting tests pass. Android persistence, wallet restore and bilingual interface acceptance remain open.",
+          "status": "verified",
+          "note": "Core accounting, Android persistence, edited-archive refusal and bilingual gross/share/outstanding views passed. Screens show the original payment and linked receivable amounts.",
+          "scope": "Development 29 core JVM and synthetic Android 15 debug emulator. Coverage includes exact full and partial allocation, journal ownership, portable restore and the bilingual partial-repayment view.",
           "accept": [
             "Link a payment to a receivable and later repayment, distinguishing gross cash paid from personal consumption.",
             "No phantom income, duplicate repayment or ambiguous automatic allocation; retain evidence and reversals."
@@ -5128,33 +5137,34 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "steps": [
             {
               "id": "WEALTH-02.1",
-              "status": "review",
+              "status": "verified",
               "check": "Link an outlay to an explicit receivable and display gross payment versus personal consumption",
-              "evidence": ["docs/DEV26_INTEGRATION.md"]
+              "evidence": ["docs/DEV26_INTEGRATION.md", "docs/DEV29_VERIFICATION.md"]
             },
             {
               "id": "WEALTH-02.2",
-              "status": "review",
+              "status": "verified",
               "check": "Apply partial/full repayment with exact balances and no phantom income",
-              "evidence": ["docs/DEV26_INTEGRATION.md"]
+              "evidence": ["docs/DEV26_INTEGRATION.md", "docs/DEV29_VERIFICATION.md"]
             },
             {
               "id": "WEALTH-02.3",
-              "status": "review",
+              "status": "verified",
               "check": "Reject ambiguous allocation; reverse/relink while preserving evidence and recovery",
-              "evidence": ["docs/DEV26_INTEGRATION.md"]
+              "evidence": ["docs/DEV26_INTEGRATION.md", "docs/DEV29_VERIFICATION.md"]
             }
-          ]
+          ],
+          "evidence": ["docs/DEV29_VERIFICATION.md"]
         },
         {
           "id": "PLAN-01",
           "title": "Audit recurring detection and reusable split templates",
-          "status": "queued",
+          "status": "active",
           "accept": [
             "Suggest recurring/subscription changes from supporting local records and require confirmation.",
             "Fixed/percentage merchant/account splits sum exactly, round predictably and preview any effect on historical records."
           ],
-          "note": "These are audit/implementation tickets, not claims that current category labels implement subscription intelligence.",
+          "note": "Dev.29 contains local recurring suggestions and fixed and percentage split templates. Core rounding and Android template persistence tests passed. The full native suggestion confirmation and historical preview journeys remain open.",
           "steps": [
             {
               "id": "PLAN-01.1",
@@ -5164,9 +5174,9 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             },
             {
               "id": "PLAN-01.2",
-              "status": "queued",
+              "status": "verified",
               "check": "Save/reuse fixed and percentage splits; verify deterministic rounding and sum equality",
-              "evidence": []
+              "evidence": ["docs/DEV29_VERIFICATION.md"]
             },
             {
               "id": "PLAN-01.3",
@@ -6397,6 +6407,11 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
           "id": "BKP-02",
           "title": "Verify wrong secret, corruption and future schema",
           "status": "review",
+          "note": "Dev.29 uses generated recovery keys for new backups. The current mock suite covers protected upload retries and account changes. Earlier archive compatibility passed on the exact owner-signed Android 15 build. The linked verification records corruption, reference and cleanup checks by test scope.",
+          "evidence": [
+            "docs/DEV27_VERIFICATION.md",
+            "docs/DEV29_VERIFICATION.md"
+          ],
           "accept": [
             "Reject incorrect secrets, truncation, reordered frames, damaged hashes and unsupported schemas before changing live data.",
             "Validate references, balanced postings, counts and audio timelines; wipe temporary plaintext/key buffers."
@@ -8032,7 +8047,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "Measure navigation/save, report queries, SMS parse and backlog under representative large data, without changing correctness assertions.",
             "Record memory/CPU/GPU separately and avoid simultaneous heavy build/inference jobs; hardware targets remain separately unverified."
           ],
-          "note": "PERF-01A keeps one onStart metadata read in bounded development21 debug scope. Same pinned three-cold-start comparison: median16.516→12.657s improves23.4percent; worst16.922→14.687s also improves.13/13 native checks and standalone unchanged Maestro settings1/1 in73s pass;4 EN/AR dark/light images inspected. Wrapper01 Settings failure remains preserved with cause unproved.28 app JVM execute/142 unchanged core reports reused; lint0errors/24warnings; debug/test/R8 compile; unsigned ARM/x86137709741/138894140bytes. Original ledger-loading failure, exact cause, large-wallet responsiveness and full current regression remain open. No owner-signed/minified/ARM or production acceptance. LED-04 current app1186689f/native82 and final writer-bound15 complete; large snapshot25.772s in green04/14.689s in separate fresh-AVD07, actual GUI post-save visibility12966ms remains open. English end-only PSS223686KiB/RSS361252KiB; gfxinfo reports retained per renderer/window, no peak/leak/VRAM/hardware pass. These observations do not transfer into a responsiveness acceptance.",
+          "note": "PERF-01A keeps one onStart metadata read in bounded development21 debug scope. Same pinned three-cold-start comparison: median16.516→12.657s improves23.4percent; worst16.922→14.687s also improves.13/13 native checks and standalone unchanged Maestro settings1/1 in73s pass;4 EN/AR dark/light images inspected. Wrapper01 Settings failure remains preserved with cause unproved.28 app JVM execute/142 unchanged core reports reused; lint0errors/24warnings; debug/test/R8 compile; unsigned ARM/x86137709741/138894140bytes. Original ledger-loading failure, exact cause, large-wallet responsiveness and full current regression remain open. No owner-signed/minified/ARM or production acceptance. LED-04 current app1186689f/native82 and final writer-bound15 complete; large snapshot25.772s in green04/14.689s in separate fresh-AVD07, actual GUI post-save visibility12966ms remains open. English end-only PSS223686KiB/RSS361252KiB; gfxinfo reports retained per renderer/window, no peak/leak/VRAM/hardware pass. These observations do not transfer into a responsiveness acceptance. Dev.29 profiles 110,001 entries in the native UI and checks the original digest and exact balances. Launch is 11.071 s, save to visible is 4.308 s, search is 8.646 s and report is 5.958 s. SMS backlog and physical ARM64 resource use still need measurement.",
           "evidence": [
             "docs/evidence/clean01-restore-staging/maestro-connect-02.xml",
             "docs/evidence/clean01-restore-staging/maestro-preparation-commands-02.json",
@@ -8061,14 +8076,18 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             "docs/evidence/led04-stress/scale-memory-ar-07.txt",
             "docs/evidence/led04-stress/scale-gfx-en-07.txt",
             "docs/evidence/led04-stress/scale-gfx-ar-07.txt",
-            "docs/DEV26_INTEGRATION.md"
+            "docs/DEV26_INTEGRATION.md",
+            "docs/DEV28_VERIFICATION.md",
+            "docs/DEV29_VERIFICATION.md"
           ],
           "steps": [
             {
               "id": "PERF-01.1",
-              "status": "queued",
+              "status": "verified",
               "check": "Seed a declared large synthetic wallet and measure navigation, commit and report paths",
-              "evidence": []
+              "evidence": [
+                "docs/DEV29_VERIFICATION.md"
+              ]
             },
             {
               "id": "PERF-01.2",
@@ -8353,7 +8372,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "status": "verified",
               "check": "Freeze the selected coherent source commit and run required build/static/package checks; record exact per-ABI identities.",
               "evidence": [
-                "docs/DEV26_INTEGRATION.md"
+                "docs/DEV26_INTEGRATION.md",
+                "docs/DEV29_VERIFICATION.md"
               ]
             },
             {
@@ -8361,7 +8381,8 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
               "status": "verified",
               "check": "Run same-owner-signer preserved update, minified smoke and independent recovery on authorized synthetic emulators; retain any failures.",
               "evidence": [
-                "docs/DEV26_INTEGRATION.md"
+                "docs/DEV26_INTEGRATION.md",
+                "docs/DEV29_VERIFICATION.md"
               ]
             },
             {
@@ -8372,9 +8393,10 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             }
           ],
           "evidence": [
-            "docs/DEV26_INTEGRATION.md"
+            "docs/DEV26_INTEGRATION.md",
+            "docs/DEV29_VERIFICATION.md"
           ],
-          "note": "Both Development 26 owner-test APKs were downloaded and checksum-confirmed for 7b27384a. Its exact-source run passes 312 core JVM, 73 app JVM and 117 native feature checks plus a separate upgrade and minified smoke. The exact x86_64 APK verifies encrypted startup and cold key read on Android 9 and a 16 KB Android 16 emulator, v24-to-v26 in-place upgrade, and independent encrypted recovery on Android 15. The APKs were delivered directly in the private owner session. A private GitHub TEST prerelease remains queued."
+          "note": "Both Development 26 owner-test APKs were downloaded and checksum-confirmed for 7b27384a. Its exact-source run passes 312 core JVM, 73 app JVM and 117 native feature checks plus a separate upgrade and minified smoke. The exact x86_64 APK verifies encrypted startup and cold key read on Android 9 and a 16 KB Android 16 emulator, v24-to-v26 in-place upgrade, and independent encrypted recovery on Android 15. The APKs were delivered directly in the private owner session. Development 29 passes the same-certificate dev.24 and dev.26 in-place updates, Android 9 and 16 native startup, and independent Android 15 archive recovery. Both owner downloads matched their signed SHA-256 values. A private GitHub TEST prerelease remains queued."
         },
         {
           "id": "UX-F27",
