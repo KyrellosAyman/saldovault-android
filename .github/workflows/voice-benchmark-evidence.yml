@@ -47,7 +47,7 @@ jobs:
           download_candidate "$ANDROID_RUN" dev31-android || echo 'No complete Dev.31 Android artifact in this comparison'
       - name: Independently recompute every candidate's score and the per-clip upper bound
         env:
-          MIN_ENGINES: '2'
+          MIN_ENGINES: '3'
         run: |
           mkdir -p evidence
           candidates=()
