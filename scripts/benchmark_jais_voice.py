@@ -22,7 +22,8 @@ def prepare(repo):
     subprocess.run(["git", "-C", str(repo), "apply", "--check", str(model / PATCH)], check=True)
     subprocess.run(["git", "-C", str(repo), "apply", str(model / PATCH)], check=True)
     subprocess.run(["cmake", "-S", str(repo), "-B", str(repo / "build"), "-DGGML_CUDA=OFF",
-                    "-DLLAMA_BUILD_TESTS=OFF", "-DLLAMA_BUILD_UI=OFF", "-DCMAKE_BUILD_TYPE=Release"], check=True)
+                    "-DLLAMA_BUILD_TESTS=OFF", "-DLLAMA_BUILD_UI=OFF", "-DLLAMA_USE_PREBUILT_UI=OFF",
+                    "-DCMAKE_BUILD_TYPE=Release"], check=True)
     subprocess.run(["cmake", "--build", str(repo / "build"), "--target", "llama-server", "-j", "3"], check=True)
     provenance.update(runtime=RUNTIME, runtimePatchSha256=sha)
     return model, provenance
