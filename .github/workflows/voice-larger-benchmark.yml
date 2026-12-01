@@ -1,0 +1,68 @@
+name: SaldoVault larger offline voice benchmark
+
+on:
+  push:
+    branches: ['qa/voice-larger-models']
+    paths: ['scripts/benchmark_larger_voice.py', '.github/workflows/voice-larger-benchmark.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [cohere-q8, sawt-q8, turbo-eg-int8]
+    env:
+      ENGINE: ${{ matrix.engine }}
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46741447148'
+          name: voice-inputs
+          path: voice-inputs
+      - name: Prepare the CPU runtime
+        run: |
+          python -m pip install huggingface-hub==0.36.0
+          if [[ "$ENGINE" != turbo-eg-int8 ]]; then
+            runtime_revision=af4ea6d44ebf23ab6b70b6d698b8bb50d2ec3982
+            git init --quiet transcribe-runtime
+            git -C transcribe-runtime fetch --depth 1 https://github.com/handy-computer/transcribe.cpp.git "$runtime_revision"
+            git -C transcribe-runtime checkout --detach --quiet FETCH_HEAD
+            test "$(git -C transcribe-runtime rev-parse HEAD)" = "$runtime_revision"
+            cmake -S transcribe-runtime -B transcribe-runtime/build -DTRANSCRIBE_BUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release
+            targets=(transcribe-cli)
+            if [[ "$ENGINE" == sawt-q8 ]]; then targets+=(transcribe-quantize); fi
+            cmake --build transcribe-runtime/build --target "${targets[@]}" -j 3
+          fi
+          if [[ "$ENGINE" != cohere-q8 ]]; then
+            python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          fi
+          if [[ "$ENGINE" == sawt-q8 ]]; then
+            python -m pip install 'gguf>=0.10,<1' safetensors==0.7.0 sentencepiece==0.2.1
+          elif [[ "$ENGINE" == turbo-eg-int8 ]]; then
+            python -m pip install faster-whisper==1.2.1 ctranslate2==4.6.2 transformers==4.57.6
+          fi
+      - name: Score the same 76 recordings without a hosted speech service
+        run: python scripts/benchmark_larger_voice.py "$ENGINE" voice-inputs voice-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-results-${{ matrix.engine }}
+          path: voice-results
+          if-no-files-found: warn
+          retention-days: 14
