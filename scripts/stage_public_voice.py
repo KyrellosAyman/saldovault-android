@@ -23,9 +23,10 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def fetch(url, path):
+def fetch(url, path, *, timeout=210, retries=2, resume=False):
     subprocess.run(["curl", "--fail", "--silent", "--show-error", "--location",
-                    "--retry", "2", "--connect-timeout", "15", "--max-time", "210",
+                    "--retry", str(retries), "--connect-timeout", "15", "--max-time", str(timeout),
+                    *(["--continue-at", "-"] if resume else []),
                     "--output", str(path), url], check=True)
 
 
@@ -73,7 +74,7 @@ def mixed(output, temp, split, group, count, legacy):
         row = json.loads(line)
         name = PurePosixPath(row["file_name"]).name
         if name.endswith(".mp3"):
-            rows[name] = row["text"]
+            rows[name] = row["transcript"]
     known = {row["sourceFile"]: row for row in legacy}
     if not known.keys() <= rows.keys():
         raise ValueError("The historical mixed records are absent at the pinned revision")
@@ -125,7 +126,13 @@ def read_arabic(output, temp, legacy, count):
 
 def english(output, temp, root):
     archive = temp / "test-clean.tar.gz"
-    fetch("https://www.openslr.org/resources/12/test-clean.tar.gz", archive)
+    for mirror in ("https://openslr.trmal.net", "https://www.openslr.org"):
+        try:
+            fetch(f"{mirror}/resources/12/test-clean.tar.gz", archive, timeout=420, retries=0, resume=True)
+        except subprocess.CalledProcessError:
+            print(f"LibriSpeech download interrupted on {mirror}; trying the next publisher mirror", flush=True)
+        else:
+            break
     with archive.open("rb") as stream:
         if hashlib.file_digest(stream, "md5").hexdigest() != "32fa31d27d2e1cad72775fee3f4849a9":
             raise ValueError("LibriSpeech publisher archive checksum failed")
@@ -174,7 +181,11 @@ def main():
                 pool.submit(read_arabic, output, temp, legacy_arabic, 12),
                 pool.submit(english, output, temp, root),
             ]
-            all_rows = [row for result in jobs for row in result.result()]
+            all_rows = []
+            for job in jobs:
+                result = job.result()
+                print(f"Verified {len(result)} {result[0]['source']} recordings", flush=True)
+                all_rows.extend(result)
     if len(all_rows) != 76 or len({row["file"] for row in all_rows}) != len(all_rows):
         raise ValueError("The frozen comparison requires all 76 named recordings")
     header = {"perleRevision": PERLE, "fleursRevision": FLEURS, "rows": all_rows}

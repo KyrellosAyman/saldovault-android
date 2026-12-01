@@ -8,9 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-import tempfile
 import time
-from urllib.parse import quote
 import wave
 
 from score_speech_comparison import distance, normalize
@@ -167,11 +165,9 @@ def run_qwen(root, rows, model, reports, threads):
             with wave.open(str(root / name)) as file:
                 audio = np.frombuffer(file.readframes(file.getnframes()), dtype="<i2").astype(np.float32) / 32768
             started = time.monotonic()
-            inputs = processor.apply_transcription_request(audio=audio, sampling_rate=16000).to(engine.device, engine.dtype)
+            inputs = processor.apply_transcription_request(audio).to(engine.device, engine.dtype)
             prediction = engine.generate(**inputs, max_new_tokens=256, do_sample=False)
-            raw = processor.decode(prediction[:, inputs["input_ids"].shape[1]:])[0]
-            if "<asr_text>" in raw:
-                raw = raw.split("<asr_text>", 1)[1]
+            raw = processor.decode(prediction[:, inputs["input_ids"].shape[1]:], return_format="transcription_only")[0]
             result[name] = {"text": raw.strip(), "elapsedSeconds": time.monotonic() - started}
             stream.write(json.dumps({"file": name, **result[name]}, ensure_ascii=False) + "\n")
             stream.flush()
