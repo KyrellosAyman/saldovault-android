@@ -1,5 +1,7 @@
 # Feature tracking
 
+1 December 2026. [Voice accuracy benchmark](VOICE_90_BENCHMARK.md) sets the current minimum at 90% word accuracy for every tested group. Three offline models completed the 76-clip comparison. Mixed Egyptian and Saudi Arabic–English are below target. The broader dialect, payment-field and Samsung release checks remain open.
+
 1 December 2026. [Development 31 voice recognition](DEV31_VOICE_ACCURACY.md) records the per-note spoken language controls, Arabic number parsing, paired native word error rates and the financial and physical gates still open.
 
 1 December 2026. [Development 30 phone feedback](DEV30_PHONE_FEEDBACK.md) records Settings access to Drive and encrypted backup in amount privacy mode, the two-minute voice note, the private owner package and the production closure plan. [Google Drive setup](OAUTH_SETUP.md) records the verified test registration. Live Drive consent and backup, physical sound quality and installer qualification remain open.

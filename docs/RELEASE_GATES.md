@@ -1,8 +1,12 @@
 # Release gates — final release withheld
 
+## Current voice accuracy release gate
+
+[Voice accuracy benchmark](VOICE_90_BENCHMARK.md) sets the current minimum at 90% word accuracy for every tested group. Three offline models completed the 76-clip comparison. Mixed Egyptian and Saudi Arabic–English are below target. The broader dialect, payment-field and Samsung release checks remain open.
+
 ## Development 31 voice recognition
 
-[Development 31 voice recognition](DEV31_VOICE_ACCURACY.md) records the frozen diagnostic corpus, language choices, parser changes and comparison with dev.30. The English diagnostic scored 2.1% word error. Read Arabic scored 18.8% in the selected path and Egyptian Arabic–English measured 60.2% in Automatic. The mixed-only experiment produced more errors and was removed. Broader dialects, natural financial audio and physical playback remain open. The 95% voice requirement still blocks production acceptance.
+[Development 31 voice recognition](DEV31_VOICE_ACCURACY.md) records the frozen diagnostic corpus, language choices, parser changes and comparison with dev.30. The English diagnostic scored 2.1% word error. Read Arabic scored 18.8% in the selected path and Egyptian Arabic–English measured 60.2% in Automatic. The mixed-only experiment produced more errors and was removed. Broader dialects, natural financial audio and physical playback remain open. Development 31 fell short of the 95% criterion used for that diagnostic.
 
 ## Development 30 owner test
 
