@@ -1,0 +1,68 @@
+name: Compare completed voice benchmark evidence
+
+on:
+  push:
+    branches: ['qa/voice-90-review']
+    paths: ['.github/workflows/voice-benchmark-evidence.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test the accuracy gate and retained-result parser
+        run: python -m unittest discover -s scripts -p test_voice_benchmark.py -v
+      - name: Download exact candidate artifacts and the earlier native report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BENCHMARK_RUN: '46741447148'
+          COMPACT_RUN: '46741694384'
+          ANDROID_RUN: '46741726813'
+          QWEN_RUN: '46743081728'
+          COHERE_RUN: '46743892120'
+        run: |
+          mkdir -p benchmark
+          gh run download "$BENCHMARK_RUN" --name voice-inputs --dir benchmark/inputs
+          gh run download 46626644855 --name voice-accuracy-5b186b3e5073a7107eca9692e5259d1bd1b852f6 --dir benchmark/dev31
+          download_candidate() {
+            local run="$1" engine="$2"
+            gh run download "$run" --name "voice-results-$engine" --dir "benchmark/$engine" || return 1
+            test -s "benchmark/$engine/outputs.json" && test -s "benchmark/$engine/provenance.json"
+          }
+          download_candidate "$COHERE_RUN" cohere-q5
+          download_candidate "$COMPACT_RUN" verto
+          download_candidate "$BENCHMARK_RUN" medium-int8 || echo 'No complete Medium artifact in this comparison'
+          download_candidate "$QWEN_RUN" qwencleo || echo 'No complete QwenCleo artifact in this comparison'
+          download_candidate "$ANDROID_RUN" dev31-android || echo 'No complete Dev.31 Android artifact in this comparison'
+      - name: Independently recompute every candidate's score and the per-clip upper bound
+        env:
+          MIN_ENGINES: '2'
+        run: |
+          mkdir -p evidence
+          candidates=()
+          for dir in benchmark/{cohere-q5,medium-int8,verto,qwencleo,dev31-android}; do
+            if [[ -s "$dir/outputs.json" && -s "$dir/provenance.json" ]]; then
+              candidates+=("$dir")
+              cp "$dir/provenance.json" "evidence/${dir##*/}.json"
+            fi
+          done
+          [[ ${#candidates[@]} -ge "$MIN_ENGINES" ]]
+          python scripts/compare_voice_candidates.py benchmark/inputs --previous-report benchmark/dev31/voice-accuracy.json \
+            "${candidates[@]}" | tee evidence/paired-metrics.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-90-benchmark-evidence
+          path: evidence
+          if-no-files-found: error
+          retention-days: 14
