@@ -67,16 +67,4 @@ jobs:
           disk-size: 2048M
           emulator-boot-timeout: 240
           disable-animations: true
-          script: |
-            bash -eu -o pipefail -c '
-              package=com.saldovault.app
-              test "$(adb shell getprop ro.kernel.qemu | tr -d "\r")" = 1
-              adb install --no-incremental qa/debug/*x86_64*.apk
-              adb install --no-incremental -t qa/instrumentation/*.apk
-              adb shell cmd connectivity airplane-mode enable
-              adb shell svc wifi disable
-              adb shell svc data disable
-              adb shell am instrument -w -r -e class "$package.ManualHoldingsPageTest" "$package.test/$package.VaultTestRunner" | tee holdings-ui.log
-              grep -Fqx "OK (1 test)" holdings-ui.log
-            '
-
+          script: bash scripts/run_android_holdings_checks.sh
