@@ -1,0 +1,45 @@
+name: QwenCleo offline benchmark with its original model runtime
+
+on:
+  push:
+    branches: ['qa/voice-90-qwencleo']
+    paths: ['scripts/benchmark_voice_models.py', '.github/workflows/voice-qwencleo-benchmark.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  qwencleo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46741447148'
+          name: voice-inputs
+          path: voice-inputs
+      - name: Install the checkpoint publisher's CPU inference stack
+        run: |
+          python -m pip install torch==2.9.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-asr==0.0.6 huggingface-hub==0.36.0
+      - name: Score the pinned weights on the identical public recordings
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+        run: python scripts/benchmark_voice_models.py qwencleo voice-inputs voice-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-results-qwencleo
+          path: voice-results
+          if-no-files-found: warn
+          retention-days: 7

@@ -17,6 +17,7 @@ COHERE = "handy-computer/cohere-transcribe-arabic-07-2026-gguf"
 COHERE_FILE = "cohere-transcribe-arabic-07-2026-Q5_K_M.gguf"
 MEDIUM = "Seif-Eldeen-Sameh/whisper-medium-arabic-codeswitched-ct2"
 QWEN = "mohammedaly22/QwenCleo-ASR"
+QWEN_REVISION = "50f6b901a3b882bdf28e71efd91f9f561510fc6f"
 RUNTIME_REVISION = "af4ea6d44ebf23ab6b70b6d698b8bb50d2ec3982"
 LIMITS = {
     ("english", "dev31"): 7, ("read-arabic", "dev31"): 3,
@@ -77,11 +78,11 @@ def summarize(rows, outputs):
     return {"qualified": all(value["meets90"] for value in result.values()), "groups": result}
 
 
-def snapshot(repo, files=None):
+def snapshot(repo, files=None, pinned_revision=None):
     from huggingface_hub import HfApi, snapshot_download
-    info = HfApi().model_info(repo, files_metadata=True, token=False)
+    info = HfApi().model_info(repo, revision=pinned_revision, files_metadata=True, token=False)
     revision = info.sha
-    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+    if not re.fullmatch(r"[0-9a-f]{40}", revision) or (pinned_revision and revision != pinned_revision):
         raise ValueError(f"No immutable Hugging Face revision for {repo}")
     directory = Path(snapshot_download(repo, revision=revision, token=False, max_workers=3,
                                        allow_patterns=files, ignore_patterns=["*.py", "*.pt", "*.onnx", "*.gguf"] if files is None else None))
@@ -153,11 +154,20 @@ def run_medium(root, rows, model, reports, threads):
 def run_qwen(root, rows, model, reports, threads):
     import numpy as np
     import torch
-    from transformers import AutoProcessor, Qwen3ASRForConditionalGeneration
+    # This checkpoint uses the publisher's pre-Transformers-5 thinker layout.
+    from qwen_asr import Qwen3ASRModel
+    from transformers import AutoModel, AutoProcessor
     torch.set_num_threads(threads)
-    processor = AutoProcessor.from_pretrained(model, local_files_only=True, trust_remote_code=False)
-    engine = Qwen3ASRForConditionalGeneration.from_pretrained(model, dtype=torch.bfloat16,
-                                                              local_files_only=True, low_cpu_mem_usage=True).eval()
+    processor = AutoProcessor.from_pretrained(model, local_files_only=True, trust_remote_code=False,
+                                              fix_mistral_regex=True)
+    network, loading = AutoModel.from_pretrained(model, dtype=torch.bfloat16, local_files_only=True,
+                                                 low_cpu_mem_usage=True, trust_remote_code=False,
+                                                 output_loading_info=True)
+    for name in ("missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs"):
+        if loading.get(name):
+            raise ValueError(f"Incompatible Qwen checkpoint {name}: {loading[name][:5]}")
+    engine = Qwen3ASRModel(backend="transformers", model=network.eval(), processor=processor,
+                           max_inference_batch_size=1, max_new_tokens=256)
     result = {}
     with torch.inference_mode(), (reports / "qwen-progress.jsonl").open("w", encoding="utf-8") as stream:
         for row in rows:
@@ -165,9 +175,8 @@ def run_qwen(root, rows, model, reports, threads):
             with wave.open(str(root / name)) as file:
                 audio = np.frombuffer(file.readframes(file.getnframes()), dtype="<i2").astype(np.float32) / 32768
             started = time.monotonic()
-            inputs = processor.apply_transcription_request(audio).to(engine.device, engine.dtype)
-            prediction = engine.generate(**inputs, max_new_tokens=256, do_sample=False)
-            raw = processor.decode(prediction[:, inputs["input_ids"].shape[1]:], return_format="transcription_only")[0]
+            transcription, = engine.transcribe(audio=(audio, 16000))
+            raw = transcription.text
             result[name] = {"text": raw.strip(), "elapsedSeconds": time.monotonic() - started}
             stream.write(json.dumps({"file": name, **result[name]}, ensure_ascii=False) + "\n")
             stream.flush()
@@ -191,8 +200,8 @@ def main():
     files = [COHERE_FILE] if args.engine == "cohere-q5" else None
     if args.engine == "medium-int8":
         files = ["config.json", "model.bin", "tokenizer.json", "vocabulary.*", "preprocessor_config.json"]
-    model, info = snapshot(repo, files)
-    info["runtime"] = RUNTIME_REVISION if args.engine == "cohere-q5" else args.engine
+    model, info = snapshot(repo, files, QWEN_REVISION if args.engine == "qwencleo" else None)
+    info["runtime"] = {"cohere-q5": RUNTIME_REVISION, "qwencleo": "qwen-asr 0.0.6"}.get(args.engine, args.engine)
     info["manifestSha256"] = file_hash(root / "manifest.json")
     (reports / "provenance.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     if args.engine == "cohere-q5":
