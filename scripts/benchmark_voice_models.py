@@ -1,0 +1,217 @@
+"""Run pinned model revisions locally on public audio and score every language group."""
+import argparse
+from collections import defaultdict
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.parse import quote
+import wave
+
+from score_speech_comparison import distance, normalize
+
+COHERE = "handy-computer/cohere-transcribe-arabic-07-2026-gguf"
+COHERE_FILE = "cohere-transcribe-arabic-07-2026-Q5_K_M.gguf"
+MEDIUM = "Seif-Eldeen-Sameh/whisper-medium-arabic-codeswitched-ct2"
+QWEN = "mohammedaly22/QwenCleo-ASR"
+RUNTIME_REVISION = "af4ea6d44ebf23ab6b70b6d698b8bb50d2ec3982"
+LIMITS = {
+    ("english", "dev31"): 7, ("read-arabic", "dev31"): 3,
+    ("egyptian-english", "dev31"): 6, ("read-arabic", "held-out"): 12,
+    ("egyptian-english", "held-out"): 24, ("saudi-english", "held-out"): 24,
+}
+
+
+def file_hash(path):
+    with Path(path).open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
+
+
+def checked_inputs(root):
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    rows = manifest["rows"]
+    seen = set()
+    for row in rows:
+        name = row["file"]
+        if not re.fullmatch(r"[a-zA-Z0-9-]+\.wav", name) or name in seen:
+            raise ValueError(f"Invalid or duplicate fixture: {name}")
+        seen.add(name)
+        with wave.open(str(root / name)) as audio:
+            if (audio.getframerate(), audio.getnchannels(), audio.getsampwidth()) != (16000, 1, 2):
+                raise ValueError(f"Unexpected fixture format: {name}")
+            payload = audio.readframes(audio.getnframes())
+        if hashlib.sha256(payload).hexdigest() != row["pcmSha256"]:
+            raise ValueError(f"Fixture checksum differs: {name}")
+    return rows
+
+
+def summarize(rows, outputs):
+    files = {item["file"] for item in rows}
+    if set(outputs) - files:
+        raise ValueError("Unexpected transcription filename")
+    groups = defaultdict(lambda: {"clips": 0, "words": 0, "edits": 0, "incomplete": 0})
+    for item in rows:
+        pair = (item["source"], item["cohort"])
+        got = outputs.get(item["file"], {"text": "", "error": "Missing transcription"})
+        reference = normalize(item["reference"]).split()
+        if not reference:
+            raise ValueError("An empty reference cannot be scored")
+        actual = normalize(got["text"]).split()
+        group = groups[pair]
+        group["clips"] += 1
+        group["words"] += len(reference)
+        group["edits"] += distance(reference, actual)
+        if got.get("error") or not actual:
+            group["incomplete"] += 1
+    counts = {key: result["clips"] for key, result in groups.items()}
+    if counts != LIMITS:
+        raise ValueError(f"Unexpected subgroup sizes: {counts}")
+    result = {}
+    for (language, cohort), metrics in groups.items():
+        metrics["wer"] = metrics["edits"] / metrics["words"]
+        metrics["meets90"] = metrics["edits"] * 10 <= metrics["words"] and metrics["incomplete"] == 0
+        result[f"{language}/{cohort}"] = metrics
+    return {"qualified": all(value["meets90"] for value in result.values()), "groups": result}
+
+
+def snapshot(repo, files=None):
+    from huggingface_hub import HfApi, snapshot_download
+    info = HfApi().model_info(repo, files_metadata=True, token=False)
+    revision = info.sha
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError(f"No immutable Hugging Face revision for {repo}")
+    directory = Path(snapshot_download(repo, revision=revision, token=False, max_workers=3,
+                                       allow_patterns=files, ignore_patterns=["*.py", "*.pt", "*.onnx", "*.gguf"] if files is None else None))
+    hashes = {}
+    for item in info.siblings:
+        name = item.rfilename
+        path = directory / name
+        if not path.is_file() or not name.endswith((".gguf", ".bin", ".safetensors")):
+            continue
+        digest = file_hash(path)
+        if not item.lfs or item.lfs.sha256 != digest:
+            raise ValueError(f"Upstream LFS checksum differs for {name}")
+        hashes[name] = {"sha256": digest, "bytes": path.stat().st_size}
+    if not hashes:
+        raise ValueError(f"No verified model weights for {repo}")
+    print(f"{repo} {revision}: {sum(x['bytes'] for x in hashes.values()):,} verified weight bytes", flush=True)
+    return directory, {"repository": repo, "revision": revision, "weights": hashes,
+                       "upstreamLicense": getattr(info.card_data, "license", None)}
+
+
+def speech_language(row):
+    return "en" if row["source"] == "english" else "ar"
+
+
+def run_cohere(root, rows, model, binary, reports, threads):
+    result = {}
+    for lang in ("ar", "en"):
+        files = [root / row["file"] for row in rows if speech_language(row) == lang]
+        expected = {file.name for file in files}
+        manifest = reports / f"cohere-{lang}-batch.txt"
+        manifest.write_text("".join(f"{file}\n" for file in files), encoding="utf-8")
+        report = reports / f"cohere-{lang}.jsonl"
+        with report.open("w", encoding="utf-8") as stream:
+            status = subprocess.run([str(binary), "-m", str(model), "-l", lang, "--backend", "cpu",
+                                     "--threads", str(threads), "--batch", str(manifest),
+                                     "--batch-jsonl", "--batch-size", "1", "--timestamps", "none"],
+                                    stdout=stream, check=False, timeout=2100)
+        for line in report.read_text(encoding="utf-8").splitlines():
+            if not line.startswith("{"):
+                continue
+            got = json.loads(line)
+            name = Path(got["file"]).name
+            if name not in expected or name in result:
+                raise ValueError(f"Unexpected Cohere result: {name}")
+            result[name] = {"text": got["text"].strip(), "error": got.get("error")}
+        if status.returncode != 0:
+            print(f"Cohere returned {status.returncode} for {lang}; incomplete clips remain failures", flush=True)
+    return result
+
+
+def run_medium(root, rows, model, reports, threads):
+    from faster_whisper import WhisperModel
+    engine = WhisperModel(str(model), device="cpu", compute_type="int8", cpu_threads=threads, num_workers=1)
+    result = {}
+    with (reports / "medium-progress.jsonl").open("w", encoding="utf-8") as stream:
+        for row in rows:
+            name = row["file"]
+            started = time.monotonic()
+            segments, _ = engine.transcribe(str(root / name), language=speech_language(row), task="transcribe",
+                                            beam_size=5, temperature=0.0, condition_on_previous_text=False,
+                                            vad_filter=False, without_timestamps=True)
+            result[name] = {"text": "".join(piece.text for piece in segments).strip(),
+                            "elapsedSeconds": time.monotonic() - started}
+            stream.write(json.dumps({"file": name, **result[name]}, ensure_ascii=False) + "\n")
+            stream.flush()
+    return result
+
+
+def run_qwen(root, rows, model, reports, threads):
+    import numpy as np
+    import torch
+    from transformers import AutoProcessor, Qwen3ASRForConditionalGeneration
+    torch.set_num_threads(threads)
+    processor = AutoProcessor.from_pretrained(model, local_files_only=True, trust_remote_code=False)
+    engine = Qwen3ASRForConditionalGeneration.from_pretrained(model, dtype=torch.bfloat16,
+                                                              local_files_only=True, low_cpu_mem_usage=True).eval()
+    result = {}
+    with torch.inference_mode(), (reports / "qwen-progress.jsonl").open("w", encoding="utf-8") as stream:
+        for row in rows:
+            name = row["file"]
+            with wave.open(str(root / name)) as file:
+                audio = np.frombuffer(file.readframes(file.getnframes()), dtype="<i2").astype(np.float32) / 32768
+            started = time.monotonic()
+            inputs = processor.apply_transcription_request(audio=audio, sampling_rate=16000).to(engine.device, engine.dtype)
+            prediction = engine.generate(**inputs, max_new_tokens=256, do_sample=False)
+            raw = processor.decode(prediction[:, inputs["input_ids"].shape[1]:])[0]
+            if "<asr_text>" in raw:
+                raw = raw.split("<asr_text>", 1)[1]
+            result[name] = {"text": raw.strip(), "elapsedSeconds": time.monotonic() - started}
+            stream.write(json.dumps({"file": name, **result[name]}, ensure_ascii=False) + "\n")
+            stream.flush()
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("engine", choices=("cohere-q5", "medium-int8", "qwencleo"))
+    parser.add_argument("inputs", type=Path)
+    parser.add_argument("reports", type=Path)
+    parser.add_argument("--binary", type=Path)
+    parser.add_argument("--require-target", action="store_true")
+    args = parser.parse_args()
+    root = args.inputs.resolve()
+    rows = checked_inputs(root)
+    reports = args.reports.resolve()
+    reports.mkdir(parents=True, exist_ok=True)
+    threads = min(4, os.cpu_count() or 1)
+    repo = {"cohere-q5": COHERE, "medium-int8": MEDIUM, "qwencleo": QWEN}[args.engine]
+    files = [COHERE_FILE] if args.engine == "cohere-q5" else None
+    if args.engine == "medium-int8":
+        files = ["config.json", "model.bin", "tokenizer.json", "vocabulary.*", "preprocessor_config.json"]
+    model, info = snapshot(repo, files)
+    info["runtime"] = RUNTIME_REVISION if args.engine == "cohere-q5" else args.engine
+    info["manifestSha256"] = file_hash(root / "manifest.json")
+    (reports / "provenance.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+    if args.engine == "cohere-q5":
+        outputs = run_cohere(root, rows, model / COHERE_FILE, args.binary.resolve(), reports, threads)
+    elif args.engine == "medium-int8":
+        outputs = run_medium(root, rows, model, reports, threads)
+    else:
+        outputs = run_qwen(root, rows, model, reports, threads)
+    score = summarize(rows, outputs)
+    (reports / "metrics.json").write_text(json.dumps(score, indent=2) + "\n", encoding="utf-8")
+    (reports / "outputs.json").write_text(json.dumps(outputs, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(score, indent=2), flush=True)
+    if args.require_target and not score["qualified"]:
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()
