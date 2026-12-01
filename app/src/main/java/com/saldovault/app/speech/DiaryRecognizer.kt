@@ -60,7 +60,7 @@ class DiaryRecognizer(context:Context):AutoCloseable {
             val result = preferred ?: when (mode) {
                 VoiceLanguage.ARABIC -> WhisperNative.transcribeWithLanguage(handle, input, threads, arabic = true)
                 VoiceLanguage.ENGLISH -> WhisperNative.transcribeWithLanguage(handle, input, threads, arabic = false)
-                VoiceLanguage.AUTOMATIC, VoiceLanguage.MIXED -> WhisperNative.transcribe(handle, input, threads)
+                VoiceLanguage.AUTOMATIC -> WhisperNative.transcribe(handle, input, threads)
             } ?: return null
             if (cancelled.get()) { result.fill(0); return null }
             return result

@@ -61,6 +61,8 @@ class VoiceLanguageModeTest {
                 ui.onNodeWithTag("nav-more").performClick()
                 ui.onNodeWithText("Voice diary").performScrollTo().performClick()
                 ui.onNodeWithTag("voice-language").performScrollTo().assertIsDisplayed().performClick()
+                ui.onNodeWithTag("voice-language-mixed").assertDoesNotExist()
+                ui.onNodeWithTag("voice-language-auto").assertIsDisplayed()
                 ui.onNodeWithTag("voice-language-ar").performClick()
                 ui.onNodeWithText("Spoken language · Arabic").assertIsDisplayed()
                 ui.onNodeWithTag("voice-note-transcribe").performScrollTo().performClick()

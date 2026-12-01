@@ -20,7 +20,6 @@ import java.time.*
     VoiceLanguage.AUTOMATIC -> tr("Automatic", "تلقائي")
     VoiceLanguage.ARABIC -> tr("Arabic", "العربية")
     VoiceLanguage.ENGLISH -> tr("English", "الإنجليزية")
-    VoiceLanguage.MIXED -> tr("Arabic and English", "العربية والإنجليزية")
 }
 
 @Composable internal fun VoiceSessions(s:VaultState,model:VaultModel,activity:MainActivity,ready:Boolean) {
@@ -96,6 +95,7 @@ import java.time.*
                             }
                         }
                     }
+                    Caption(tr("Choose Automatic if the note mixes Arabic and English.", "اختر تلقائي إذا كان المقطع يجمع بين العربية والإنجليزية."))
                     Button(colors=readableButtonColors(),onClick=resume,enabled=ready&&!recording&&!LocalBusy.current,
                         modifier=Modifier.testTag("voice-note-transcribe")) { Text(tr("Transcribe voice note","تفريغ المقطع الصوتي")) }
                     TextButton(enabled=!recording&&!LocalBusy.current,onClick={discard=row.id}) { Text(tr("Discard voice note","حذف المقطع الصوتي")) }

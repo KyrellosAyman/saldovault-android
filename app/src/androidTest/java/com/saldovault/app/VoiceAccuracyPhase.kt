@@ -55,8 +55,9 @@ class VoiceAccuracyPhase {
                     bytes.fill(0)
                     try {
                         val preferred = VoiceLanguage.fromId(clip.getString("preferredLanguage"))
-                        check(preferred != VoiceLanguage.AUTOMATIC)
-                        for ((label, mode) in listOf("automatic" to VoiceLanguage.AUTOMATIC, "selected" to preferred)) {
+                        val modes = if (preferred == VoiceLanguage.AUTOMATIC) listOf("automatic" to preferred)
+                            else listOf("automatic" to VoiceLanguage.AUTOMATIC, "selected" to preferred)
+                        for ((label, mode) in modes) {
                             val started = SystemClock.elapsedRealtimeNanos()
                             val text = recognizer.transcribe(samples, 2, mode)
                             val elapsed = (SystemClock.elapsedRealtimeNanos() - started) / 1e6
@@ -84,7 +85,7 @@ class VoiceAccuracyPhase {
                     check(recognizer.transcribe(floatArrayOf(Float.NaN), 2, mode) == null)
                 }
                 recognizer.cancel()
-                check(recognizer.transcribe(floatArrayOf(0.1f, 0.2f), 2, VoiceLanguage.MIXED) == null)
+                check(recognizer.transcribe(floatArrayOf(0.1f, 0.2f), 2, VoiceLanguage.AUTOMATIC) == null)
             }
         } finally {
             output.writeText(report.toString())
