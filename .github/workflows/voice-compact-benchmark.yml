@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      PUBLIC_FIXTURE_RUN: '46739170158'
+      PUBLIC_FIXTURE_RUN: '46741447148'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,7 +30,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$PUBLIC_FIXTURE_RUN"
-          for attempt in {1..25}; do
+          for attempt in {1..45}; do
             if gh api "$endpoint/artifacts" --jq '.artifacts[].name' | grep -Fxq voice-inputs; then exit 0; fi
             if [[ $(gh api "$endpoint/jobs" --jq '.jobs[] | select(.name == "freeze") | .conclusion') =~ ^(failure|cancelled|timed_out)$ ]]; then
               echo 'The source fixture job failed'
