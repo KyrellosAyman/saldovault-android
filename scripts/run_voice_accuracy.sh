@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+expected="${1:-25}"
+[[ "$expected" == 25 || "$expected" == 76 ]]
 pkg=com.saldovault.app
 test_pkg="$pkg.test/$pkg.VaultTestRunner"
 adb shell svc data disable
@@ -11,7 +13,7 @@ for file in qa/fixtures/*; do
     adb shell -T "run-as $pkg sh -c 'cat > files/voice-accuracy/${file##*/}'" < "$file"
 done
 mkdir -p qa/results
-adb shell am instrument -w -r -e class "$pkg.VoiceAccuracyPhase" "$test_pkg" | tee qa/results/instrumentation.log
+adb shell am instrument -w -r -e publicFixtureCount "$expected" -e class "$pkg.VoiceAccuracyPhase" "$test_pkg" | tee qa/results/instrumentation.log
 adb exec-out run-as "$pkg" cat files/voice-accuracy-result.json > qa/results/voice-accuracy.json
 grep -Eq '^OK \(1 test\)' qa/results/instrumentation.log
 python3 scripts/report_voice_accuracy.py qa/results/voice-accuracy.json | tee qa/results/metrics.json

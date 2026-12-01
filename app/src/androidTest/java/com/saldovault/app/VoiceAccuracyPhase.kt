@@ -33,7 +33,8 @@ class VoiceAccuracyPhase {
         check(context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
         val fixture = File(context.filesDir, "voice-accuracy")
         val clips = JSONArray(File(fixture, "manifest.json").readText())
-        check(clips.length() == 25)
+        val expected = InstrumentationRegistry.getArguments().getString("publicFixtureCount")?.toInt() ?: 25
+        check(expected in listOf(25, 76) && clips.length() == expected)
         val runs = JSONArray()
         val report = JSONObject().put("sdk", Build.VERSION.SDK_INT)
             .put("abi", Build.SUPPORTED_ABIS.first()).put("scope", "Public speech diagnostics")
