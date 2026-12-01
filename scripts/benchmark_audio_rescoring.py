@@ -146,18 +146,18 @@ def decode(inputs, rows, outputs, preceding, digest, part):
     write(outputs / "outputs.json", result)
 
 
-def merge(slices, output, rows, digest):
-    result = {mode: {} for mode in MODES}
-    provenance = read(slices / "voice-rescore-0" / "provenance.json")
+def merge(slices, output, rows, digest, modes=MODES, prefix="voice-rescore"):
+    result = {mode: {} for mode in modes}
+    provenance = read(slices / f"{prefix}-0" / "provenance.json")
     if provenance["manifestSha256"] != digest:
         raise ValueError("Mismatched audio manifest")
     for part in range(PARTS):
-        folder = slices / f"voice-rescore-{part}"
+        folder = slices / f"{prefix}-{part}"
         if read(folder / "provenance.json") != provenance:
             raise ValueError(f"Model snapshot drift in partition {part}")
         values = read(folder / "outputs.json")
         expected = {row["file"] for row in rows[part::PARTS]}
-        for mode in MODES:
+        for mode in modes:
             if set(values[mode]) != expected or set(result[mode]) & expected:
                 raise ValueError(f"Incomplete partition {part}")
             result[mode].update(values[mode])

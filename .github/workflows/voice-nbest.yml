@@ -1,0 +1,80 @@
+name: Wider bilingual beam search and transcript ranking
+
+on:
+  push:
+    branches: ['qa/voice-nbest']
+    paths: ['scripts/benchmark_voice_nbest.py', '.github/workflows/voice-nbest.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46741447148'
+          name: voice-inputs
+          path: voice-inputs
+      - name: Install the verified CPU model runtime
+        run: |
+          python -m pip install torch==2.9.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install transformers==5.20.0 accelerate==1.12.0 librosa==0.11.0 soundfile==0.13.1 sentencepiece==0.2.1
+      - name: Decode with eight beams and score reference-free alternatives
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+          PART: ${{ matrix.part }}
+        run: python scripts/benchmark_voice_nbest.py voice-inputs output --part "$PART"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-nbest-${{ matrix.part }}
+          path: output
+          if-no-files-found: warn
+          retention-days: 7
+  merge:
+    needs: decode
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46741447148'
+          name: voice-inputs
+          path: voice-inputs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: voice-nbest-*
+          path: slices
+      - name: Score all three methods with the strict word error gate
+        run: python scripts/benchmark_voice_nbest.py voice-inputs evidence --merge slices
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-results-sawt-nbest
+          path: evidence
+          if-no-files-found: error
+          retention-days: 14
