@@ -4,6 +4,7 @@ import android.content.Context
 import ai.moonshine.voice.JNI
 import ai.moonshine.voice.Transcriber
 import ai.moonshine.voice.TranscriberOption
+import com.saldovault.core.VoiceNoteLimit
 import org.json.JSONObject
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicBoolean
@@ -40,23 +41,42 @@ class DiaryRecognizer(context:Context):AutoCloseable {
         finally { models.values.forEach { it.fill(0) } }
     }
 
-    @Synchronized fun transcribe(samples:FloatArray,threads:Int):ByteArray? {
-        if(closed||cancelled.get())return null
-        val language=WhisperNative.detectLanguage(handle,samples,threads)?:return null
-        if(cancelled.get())return null
-        val preferred=if(language=="ar") try {
+    fun transcribe(samples: FloatArray, threads: Int): ByteArray? =
+        transcribe(samples, threads, VoiceLanguage.AUTOMATIC)
+
+    @Synchronized internal fun transcribe(samples: FloatArray, threads: Int, mode: VoiceLanguage): ByteArray? {
+        if (closed || cancelled.get() || samples.isEmpty() || samples.size > VoiceNoteLimit.maxSamples) return null
+        if (samples.any { !it.isFinite() }) return null
+        // A constant PCM window contains no speech. Keep the original audio for playback.
+        if (samples.all { it == samples[0] }) return byteArrayOf()
+        // Give native language detection enough input for short confirmations and amounts.
+        val input = if (samples.size < VoiceNoteLimit.sampleRate) samples.copyOf(VoiceNoteLimit.sampleRate) else samples
+        try {
+            val useArabic = mode == VoiceLanguage.ARABIC ||
+                mode == VoiceLanguage.AUTOMATIC && WhisperNative.detectLanguage(handle, input, threads) == "ar"
+            if (cancelled.get()) return null
+            val preferred = if (useArabic) transcribeArabic(input) else null
+            if (cancelled.get()) { preferred?.fill(0); return null }
+            val result = preferred ?: when (mode) {
+                VoiceLanguage.ARABIC -> WhisperNative.transcribeWithLanguage(handle, input, threads, arabic = true)
+                VoiceLanguage.ENGLISH -> WhisperNative.transcribeWithLanguage(handle, input, threads, arabic = false)
+                VoiceLanguage.AUTOMATIC -> WhisperNative.transcribe(handle, input, threads)
+            } ?: return null
+            if (cancelled.get()) { result.fill(0); return null }
+            return result
+        } finally {
+            if (input !== samples) input.fill(0f)
+        }
+    }
+
+    private fun transcribeArabic(samples: FloatArray): ByteArray? = try {
             synchronized(arabicRuntime) {
-                if(cancelled.get())return null
+                if (cancelled.get()) return@synchronized null
                 val result=arabic.value.transcribeWithoutStreaming(samples,16000)
                 result?.takeIf { it.lines.isNotEmpty()&&it.lines.all { line->line.isComplete } }
                     ?.text()?.trim()?.takeIf { it.isNotEmpty() }?.toByteArray(Charsets.UTF_8)
             }
-        }catch(_:Exception){null}else null
-        if(cancelled.get()){ preferred?.fill(0);return null }
-        val result=preferred?:WhisperNative.transcribe(handle,samples,threads)?:return null
-        if(cancelled.get()){result.fill(0);return null}
-        return result
-    }
+        } catch (_: Exception) { null }
     fun cancel(){cancelled.set(true);WhisperNative.cancel(handle)}
     @Synchronized override fun close() {
         if(closed)return

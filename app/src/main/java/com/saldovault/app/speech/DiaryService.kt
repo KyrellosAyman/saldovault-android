@@ -78,6 +78,7 @@ class DiaryService:Service() {
         if(intent?.action !in listOf("start","resume")){stopSelf();return START_NOT_STICKY}
         val resume=intent?.action=="resume"
         arabic=intent?.getBooleanExtra("arabic",false)==true
+        val requestedLanguage = VoiceLanguage.fromId(intent?.getStringExtra(VoiceLanguage.extra))
         if(!resume&&checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){stopSelf();return START_NOT_STICKY}
         val id=if(resume)intent?.getStringExtra("session")?:run { stopSelf();return START_NOT_STICKY }else UUID.randomUUID().toString()
         if(!Regex("[a-f0-9-]{36}").matches(id)){stopSelf();return START_NOT_STICKY}
@@ -87,7 +88,7 @@ class DiaryService:Service() {
         wake=getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"SaldoVault:diary")
         keepAwake()
         scope.launch {
-            try { (application as VaultApp).repository.setting("speechAttention","");if(resume)process(id)else record(id) }
+            try { (application as VaultApp).repository.setting("speechAttention","");if(resume)process(id, requestedLanguage)else record(id) }
             finally {
                 _liveNote.value=null;processingActive=false
                 wake?.takeIf { it.isHeld }?.release();wake=null
@@ -259,21 +260,23 @@ class DiaryService:Service() {
             }
         }
     }
-    private suspend fun process(id:String) {
+    private suspend fun process(id: String, requestedLanguage: VoiceLanguage) {
         val repo=(application as VaultApp).repository;val secrets=DeviceSecrets(this)
         var recognizer:DiaryRecognizer?=null
         try {
-            val available = repo.db.withTransaction {
-                val row = repo.dao.document(id) ?: return@withTransaction false
+            val language = repo.db.withTransaction {
+                val row = repo.dao.document(id) ?: return@withTransaction null
                 val payload = JSONObject(row.payload)
-                if (payload.optString("status") != "interrupted") return@withTransaction false
+                if (payload.optString("status") != "interrupted") return@withTransaction null
+                val selected = if (payload.optBoolean("reviewAudio")) requestedLanguage
+                    else VoiceLanguage.fromId(payload.optString(VoiceLanguage.extra))
+                payload.put(VoiceLanguage.extra, selected.id)
                 payload.put("status", "processing")
                 payload.remove("processingError")
                 payload.remove("reviewAudio")
                 repo.dao.document(row.copy(payload=payload.toString()))
-                true
-            }
-            if (!available) return
+                selected
+            } ?: return
             recognizer=DiaryRecognizer(this);activeRecognizer=recognizer;currentCoroutineContext().ensureActive()
             var transcript=JSONObject(repo.dao.document(id)?.payload?:"{}").optString("transcript")
             while(true) {
@@ -286,21 +289,21 @@ class DiaryService:Service() {
                 val bytes=secrets.unseal(AtomicFile(file).readFully())
                 val buffer=ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
                 val pcm=FloatArray(bytes.size/2){buffer.short/32768f}
-                val result=try { requireNotNull(recognizer.transcribe(pcm,minOf(4,Runtime.getRuntime().availableProcessors()))){"Local transcription failed"} }finally { bytes.fill(0);pcm.fill(0f) }
-                val text=try { currentCoroutineContext().ensureActive();String(result,Charsets.UTF_8).trim() }finally{result.fill(0)}
+                val result=try { requireNotNull(recognizer.transcribe(pcm,minOf(4,Runtime.getRuntime().availableProcessors()),language)){"Local transcription failed"} }finally { bytes.fill(0);pcm.fill(0f) }
+                val text=try { currentCoroutineContext().ensureActive();String(result,Charsets.UTF_8).trim().let { if (it == "[BLANK_AUDIO]") "" else it } }finally{result.fill(0)}
                 transcript=TranscriptJoiner.append(transcript,text)
                 // A crash can commit the chunk, transcript and extracted draft only together.
                 repo.db.withTransaction {
                     val voice=JSONObject(requireNotNull(repo.dao.document(id)).payload).put("status",if(recording)"recording"else"processing").put("transcript",transcript)
                     repo.dao.document(queued.copy(payload=j.put("status","done").put("transcript",text).toString()))
                     repo.dao.document(DocumentRow(id,"voice",voice.toString()))
-                    CaptureService(repo).ingest(transcript,"voice:$id",replaceDraft=true,provisional=true,occurredAt=Instant.ofEpochMilli(voice.optLong("startedAt",System.currentTimeMillis())))
+                    if (transcript.isNotBlank()) CaptureService(repo).ingest(transcript,"voice:$id",replaceDraft=true,provisional=true,occurredAt=Instant.ofEpochMilli(voice.optLong("startedAt",System.currentTimeMillis())))
                 }
             }
             repo.db.withTransaction {
                 val j=JSONObject(requireNotNull(repo.dao.document(id)).payload)
                 j.put("status",if(j.has("error"))"partial"else"ready")
-                CaptureService(repo).ingest(transcript,"voice:$id",replaceDraft=true,provisional=false,occurredAt=Instant.ofEpochMilli(j.optLong("startedAt",System.currentTimeMillis())))
+                if (transcript.isNotBlank()) CaptureService(repo).ingest(transcript,"voice:$id",replaceDraft=true,provisional=false,occurredAt=Instant.ofEpochMilli(j.optLong("startedAt",System.currentTimeMillis())))
                 repo.dao.document(DocumentRow(id,"voice",j.toString()))
             }
         }catch(e:CancellationException){throw e}

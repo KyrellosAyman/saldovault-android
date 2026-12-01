@@ -113,12 +113,12 @@ extern "C" JNIEXPORT void JNICALL Java_com_saldovault_app_speech_WhisperNative_c
 extern "C" JNIEXPORT void JNICALL Java_com_saldovault_app_speech_WhisperNative_cancel(JNIEnv *,jobject,jlong handle) {
     auto owner=engine(handle);if(owner)owner->cancelled.store(true);
 }
-extern "C" JNIEXPORT jbyteArray JNICALL Java_com_saldovault_app_speech_WhisperNative_transcribe(JNIEnv *env,jobject,jlong handle,jfloatArray samples,jint threads) {
+static jbyteArray transcribe(JNIEnv *env, jlong handle, jfloatArray samples, jint threads, const char *language) {
     auto owner=engine(handle);if(!owner||!samples||owner->cancelled.load())return nullptr;
     std::lock_guard<std::mutex> lock(owner->inference);if(owner->cancelled.load())return nullptr;
     auto *ctx=owner->ctx;
     auto params=whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
-    params.language="auto";params.translate=false;params.no_context=true;
+    params.language=language;params.translate=false;params.no_context=true;
     params.print_realtime=false;params.print_progress=false;params.print_timestamps=false;
     params.abort_callback=[](void *data){return static_cast<SpeechEngine*>(data)->cancelled.load();};
     params.abort_callback_user_data=owner.get();
@@ -132,6 +132,16 @@ extern "C" JNIEXPORT jbyteArray JNICALL Java_com_saldovault_app_speech_WhisperNa
     if(status!=0||owner->cancelled.load())return nullptr;
     std::string text;for(int i=0;i<whisper_full_n_segments(ctx);i++)text+=whisper_full_get_segment_text(ctx,i);
     auto output=env->NewByteArray(static_cast<jsize>(text.size()));if(!output)return nullptr;env->SetByteArrayRegion(output,0,static_cast<jsize>(text.size()),reinterpret_cast<const jbyte*>(text.data()));return output;
+}
+
+extern "C" JNIEXPORT jbyteArray JNICALL Java_com_saldovault_app_speech_WhisperNative_transcribe(
+        JNIEnv *env, jobject, jlong handle, jfloatArray samples, jint threads) {
+    return transcribe(env, handle, samples, threads, "auto");
+}
+
+extern "C" JNIEXPORT jbyteArray JNICALL Java_com_saldovault_app_speech_WhisperNative_transcribeWithLanguage(
+        JNIEnv *env, jobject, jlong handle, jfloatArray samples, jint threads, jboolean arabic) {
+    return transcribe(env, handle, samples, threads, arabic ? "ar" : "en");
 }
 
 extern "C" JNIEXPORT jstring JNICALL Java_com_saldovault_app_speech_WhisperNative_detectLanguage(JNIEnv *env,jobject,jlong handle,jfloatArray samples,jint threads) {

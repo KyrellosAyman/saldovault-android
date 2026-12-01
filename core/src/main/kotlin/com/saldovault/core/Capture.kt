@@ -66,11 +66,17 @@ object FinancialParser {
     private val purchaseReviewPattern=Regex("\\b(?:not|never|didn t|didnt|haven t|havent|hasn t|hasnt|hadn t|hadnt)(?: [\\p{L}]+){0,3} (?:pay|paid|spend|spent|buy|bought|purchase|purchased)\\b|\\b(?:will|would|may|might|could|should)(?: have)? (?:pay|paid|spend|spent|buy|bought|purchase|purchased)\\b|\\b(?:going to|plan to|planning to|want to|need to) (?:buy|purchase)\\b|(?:^| )(?:ما اشتريتش|ماشتريتش|مشتريتش|ما اشتريت|مااشتريت|ما صرفتش|ماصرفتش|مصرفتش|ما دفعتش|مادفعتش|مدفعتش|هشتري|هاشتري|حشتري|حاشتري|هصرف|هاصرف|حاصرف|حصرف|هدفع|هادفع|حدفع|حادفع)(?= |\\p{N}|$)|(?:^| )مش(?: [\\p{L}]+){0,4} (?:اشتريت|صرفت|دفعت)(?= |\\p{N}|$)")
     private enum class AmountUnit { NONE, MAJOR, MINOR }
     private data class AmountToken(val value:String,val code:Currency?,val start:Int,val end:Int,val uncertain:Boolean=false,val unit:AmountUnit=AmountUnit.NONE)
-    private val amountPattern=Regex("(?i)(?:(?<![\\p{L}\\p{N}])(EGP|EUR|USD|pounds?|euros?|dollars?|piastres?|cents?|جنيهات|جنيه|قروش|قرش|يورو|دولار|€|\\$)(?!\\p{L})\\s*)?(\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d+(?:\\.\\d{1,2})?)(?:\\s*(EGP|EUR|USD|pounds?|euros?|dollars?|piastres?|cents?|جنيهات|جنيه|قروش|قرش|يورو|دولار|€|\\$)(?!\\p{L}))?")
+    private const val arabicMarks = "[\u064B-\u065F\u0670\u0640]"
+    private val arabicCurrencyMarks = Regex(arabicMarks)
+    private val spokenCurrency = "EGP|EUR|USD|pounds?|euros?|dollars?|piastres?|cents?|€|" +
+        listOf("جنيهات", "جنيها", "جنيه", "قروش", "قرشا", "قرش", "يورو", "دولارات", "دولارا", "دولار")
+            .joinToString("|") { name -> name.map { Regex.escape(it.toString()) }.joinToString("$arabicMarks*") + "$arabicMarks*" }
+    private fun currencyKey(unit: String) = arabicCurrencyMarks.replace(unit, "").lowercase(Locale.ROOT)
+    private val amountPattern=Regex("(?i)(?:(?<![\\p{L}\\p{N}])($spokenCurrency|\\$)(?![\\p{L}\\p{M}])\\s*)?(\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d+(?:\\.\\d{1,2})?)(?:\\s*($spokenCurrency|\\$)(?![\\p{L}\\p{M}]))?")
     fun fingerprint(text: String): String = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
-    private fun currency(code: String): Currency? = when(code.lowercase(Locale.ROOT)) { "egp","pound","pounds","جنيه","جنيهات","قرش","قروش","piastre","piastres" -> Currency.EGP;"eur","euro","euros","يورو","€" -> Currency.EUR;"usd","dollar","dollars","دولار","$" -> Currency.USD;else->null }
-    private fun amountUnit(unit:String):AmountUnit = when(unit.lowercase(Locale.ROOT)) {
-        "قرش","قروش","piastre","piastres","cent","cents" -> AmountUnit.MINOR
+    private fun currency(code: String): Currency? = when(currencyKey(code)) { "egp","pound","pounds","جنيه","جنيهات","جنيها","قرش","قرشا","قروش","piastre","piastres" -> Currency.EGP;"eur","euro","euros","يورو","€" -> Currency.EUR;"usd","dollar","dollars","دولار","دولارا","دولارات","$" -> Currency.USD;else->null }
+    private fun amountUnit(unit:String):AmountUnit = when(currencyKey(unit)) {
+        "قرش","قرشا","قروش","piastre","piastres","cent","cents" -> AmountUnit.MINOR
         else -> if(currency(unit)!=null)AmountUnit.MAJOR else AmountUnit.NONE
     }
     private fun amountValue(value:String,unit:AmountUnit)=if(unit==AmountUnit.MINOR)value.toBigDecimal().movePointLeft(2).toPlainString()else value
@@ -206,7 +212,7 @@ object FinancialParser {
     }.toList()
     val spoken=NumberWords.find(part).filter { !excluded(it.start,it.value.toPlainString()) }.map { number->
         val after=part.substring(number.end);val before=part.substring(0,number.start)
-        val suffixMatch=Regex("(?i)^\\s*(EGP|EUR|USD|pounds?|euros?|dollars?|piastres?|cents?|جنيهات|جنيه|قروش|قرش|يورو|دولار|€)(?!\\p{L})").find(after)
+        val suffixMatch=Regex("(?i)^\\s*($spokenCurrency)(?![\\p{L}\\p{M}])").find(after)
         val prefixMatch=Regex("(?i)(?<![\\p{L}\\p{N}])(EGP|EUR|USD|€)\\s*$").find(before)
         val suffixUnit=suffixMatch?.groupValues?.get(1).orEmpty();val prefix=prefixMatch?.groupValues?.get(1).orEmpty()
         val explicit=suffixUnit.ifBlank { prefix };val unit=amountUnit(explicit)

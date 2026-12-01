@@ -1,5 +1,7 @@
 # Feature tracking
 
+1 December 2026. [Development 31 voice recognition](DEV31_VOICE_ACCURACY.md) records the per-note spoken language controls, Arabic number parsing, paired native word error rates and the financial and physical gates still open.
+
 1 December 2026. [Development 30 phone feedback](DEV30_PHONE_FEEDBACK.md) records Settings access to Drive and encrypted backup in amount privacy mode, the two-minute voice note, the private owner package and the production closure plan. [Google Drive setup](OAUTH_SETUP.md) records the verified test registration. Live Drive consent and backup, physical sound quality and installer qualification remain open.
 
 1 December 2026. [Development 29 verification](DEV29_VERIFICATION.md) records the new recovery format, large-wallet timings, offline mocks and exact signed test APKs. The release ticket tracks owner delivery. Physical phone, live Drive and the full accessibility and performance gates remain open.

@@ -16,6 +16,12 @@ import kotlinx.coroutines.*
 import org.json.JSONObject
 import java.time.*
 
+@Composable private fun voiceLanguageLabel(language: VoiceLanguage): String = when (language) {
+    VoiceLanguage.AUTOMATIC -> tr("Automatic", "تلقائي")
+    VoiceLanguage.ARABIC -> tr("Arabic", "العربية")
+    VoiceLanguage.ENGLISH -> tr("English", "الإنجليزية")
+}
+
 @Composable internal fun VoiceSessions(s:VaultState,model:VaultModel,activity:MainActivity,ready:Boolean) {
     val ar by rememberUpdatedState(LocalArabic.current)
     val scope=rememberCoroutineScope();var player by remember { mutableStateOf<Job?>(null) };var playing by remember { mutableStateOf<String?>(null) }
@@ -65,12 +71,31 @@ import java.time.*
                 if(status!="interrupted")TextButton(onClick={removal=row.id}){Text(tr("Remove original audio","إزالة الصوت الأصلي"))}
             }
             if(status=="interrupted"&&hasAudio) {
+                var selectedLanguage by rememberSaveable { mutableStateOf(j.optString(VoiceLanguage.extra)) }
+                var languageMenu by remember { mutableStateOf(false) }
                 val resume = { scope.launch {
                     player?.cancelAndJoin()
-                    try { activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction("resume").putExtra("session",row.id).putExtra("arabic",ar)) }
+                    try { activity.startForegroundService(Intent(activity,DiaryService::class.java).setAction("resume")
+                        .putExtra("session",row.id).putExtra("arabic",ar).putExtra(VoiceLanguage.extra,selectedLanguage)) }
                     catch(e:Exception){model.report(voiceFailureMessage(e.message?:"Saved audio could not resume",ar))}
                 }; Unit }
                 if(preview) {
+                    Box {
+                        OutlinedButton(onClick = { languageMenu = true }, enabled = !recording && !LocalBusy.current,
+                            modifier = Modifier.testTag("voice-language")) {
+                            val label = voiceLanguageLabel(VoiceLanguage.fromId(selectedLanguage))
+                            Text(tr("Spoken language · $label", "لغة المقطع · $label"))
+                        }
+                        DropdownMenu(expanded = languageMenu, onDismissRequest = { languageMenu = false }) {
+                            for (option in VoiceLanguage.entries) {
+                                DropdownMenuItem(text = { Text(voiceLanguageLabel(option)) }, onClick = {
+                                    selectedLanguage = option.id
+                                    languageMenu = false
+                                }, modifier = Modifier.testTag("voice-language-${option.id}"))
+                            }
+                        }
+                    }
+                    Caption(tr("Choose Automatic if the note mixes Arabic and English.", "اختر تلقائي إذا كان المقطع يجمع بين العربية والإنجليزية."))
                     Button(colors=readableButtonColors(),onClick=resume,enabled=ready&&!recording&&!LocalBusy.current,
                         modifier=Modifier.testTag("voice-note-transcribe")) { Text(tr("Transcribe voice note","تفريغ المقطع الصوتي")) }
                     TextButton(enabled=!recording&&!LocalBusy.current,onClick={discard=row.id}) { Text(tr("Discard voice note","حذف المقطع الصوتي")) }

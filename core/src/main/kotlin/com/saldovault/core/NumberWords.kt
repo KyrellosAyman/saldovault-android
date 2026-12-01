@@ -15,10 +15,10 @@ object NumberWords {
     }
     private val small=buildMap<String,Int> {
         fun add(n:Int,vararg names:String){names.forEach { put(CategoryResolver.normalize(it),n) }}
-        add(0,"zero","صفر");add(1,"one","واحد","واحدة","احد");add(2,"two","اثنين","اثنان","اتنين","اثنا");add(3,"three","ثلاثة","تلاتة","تلاته","ثلاث","تلات");add(4,"four","اربعة","اربعه","اربع");add(5,"five","خمسة","خمسه","خمس");add(6,"six","ستة","سته","ست");add(7,"seven","سبعة","سبعه","سبع");add(8,"eight","ثمانية","تمانية","تمانيه","تمنية","ثمان","تمان");add(9,"nine","تسعة","تسعه","تسع");add(10,"ten","عشرة","عشره","عشر")
+        add(0,"zero","صفر");add(1,"one","واحد","واحدة","احد","إحدى");add(2,"two","اثنين","اثنان","اتنين","اثنا","اثنتا","اثنتي","اثنتان","اثنتين");add(3,"three","ثلاثة","تلاتة","تلاته","ثلاث","تلات");add(4,"four","اربعة","اربعه","اربع");add(5,"five","خمسة","خمسه","خمس");add(6,"six","ستة","سته","ست");add(7,"seven","سبعة","سبعه","سبع");add(8,"eight","ثمانية","تمانية","تمانيه","تمنية","ثمان","تمان");add(9,"nine","تسعة","تسعه","تسع");add(10,"ten","عشرة","عشره","عشر")
         add(11,"eleven","حداشر","احدعشر");add(12,"twelve","اتناشر");add(13,"thirteen","تلاتاشر");add(14,"fourteen","اربعتاشر");add(15,"fifteen","خمستاشر");add(16,"sixteen","ستاشر");add(17,"seventeen","سبعتاشر");add(18,"eighteen","تمنتاشر");add(19,"nineteen","تسعتاشر")
         add(20,"twenty","عشرين","عشرون");add(30,"thirty","تلاتين","ثلاثين","ثلاثون");add(40,"forty","اربعين","اربعون");add(50,"fifty","خمسين","خمسون");add(60,"sixty","ستين","ستون");add(70,"seventy","سبعين","سبعون");add(80,"eighty","تمانين","ثمانين","ثمانون");add(90,"ninety","تسعين","تسعون")
-        add(200,"ميتين","متين","مائتين","مئتين","مئتان");add(300,"تلتمية","تلتميه","ثلاثمائة");add(400,"ربعمية","اربعمية","اربعمائة");add(500,"خمسمية","خمسمائة");add(600,"ستمية","ستمائة");add(700,"سبعمية","سبعمائة");add(800,"تمنمية","ثمانمائة");add(900,"تسعمية","تسعمائة")
+        add(200,"ميتين","متين","مائتين","مئتين","مئتان","مائتان","مئتا","مائتا");add(300,"تلتمية","تلتميه","ثلاثمائة","ثلاثمئة");add(400,"ربعمية","اربعمية","اربعمائة","أربعمئة");add(500,"خمسمية","خمسمائة","خمسمئة");add(600,"ستمية","ستمائة","ستمئة");add(700,"سبعمية","سبعمائة","سبعمئة");add(800,"تمنمية","ثمانمائة","ثمانمئة");add(900,"تسعمية","تسعمائة","تسعمئة")
     }
     private val scales=mapOf("hundred" to 100L,"مية" to 100L,"ميه" to 100L,"مائة" to 100L,"مئة" to 100L,"thousand" to 1000L,"thousands" to 1000L,"الف" to 1000L,"الاف" to 1000L,"الفين" to 2000L,"million" to 1000000L,"مليون" to 1000000L,"مليونين" to 2000000L,"ملايين" to 1000000L,"billion" to 1000000000L,"مليار" to 1000000000L)
     private val fractions=mapOf("half" to BigDecimal("0.5"),"نص" to BigDecimal("0.5"),"نصف" to BigDecimal("0.5"),"quarter" to BigDecimal("0.25"),"ربع" to BigDecimal("0.25"))
@@ -29,7 +29,7 @@ object NumberWords {
     }
     private fun numeric(k:String)=k in small||k in scales||k in fractions
     fun find(text:String):List<WordNumber> {
-        val words=Regex("[\\p{L}]+").findAll(text).toList();val out=mutableListOf<WordNumber>();var i=0
+        val words=Regex("\\p{L}[\\p{L}\\p{M}\\u0640]*").findAll(text).toList();val out=mutableListOf<WordNumber>();var i=0
         while(i<words.size) {
             if(!numeric(key(words[i].value))){i++;continue}
             val start=words[i].range.first;var end=words[i].range.last+1;var group=BigDecimal.ZERO;var total=BigDecimal.ZERO;var ambiguous=false;var sawScale=false;var decimal=false;var decimalDigits="";var j=i
