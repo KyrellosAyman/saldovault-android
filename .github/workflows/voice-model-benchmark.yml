@@ -1,0 +1,90 @@
+name: Offline Arabic and bilingual voice accuracy
+on:
+  push:
+    branches: ['qa/voice-90-models']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: voice-90-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  freeze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            docs/evidence/dev13
+            docs/evidence/dev16
+            third_party/whisper.cpp/bindings/go/samples
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Stage the pinned public recordings
+        run: |
+          python -m pip install imageio-ffmpeg==0.6.0
+          python scripts/stage_public_voice.py voice-inputs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-inputs
+          path: voice-inputs
+          if-no-files-found: error
+          retention-days: 7
+  benchmark:
+    needs: freeze
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [cohere-q5, medium-int8, qwencleo]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: voice-inputs
+          path: voice-inputs
+      - name: Prepare the pinned local inference runtime
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          if [[ "$ENGINE" == cohere-q5 ]]; then
+            runtime_revision=af4ea6d44ebf23ab6b70b6d698b8bb50d2ec3982
+            git init --quiet transcribe-runtime
+            git -C transcribe-runtime fetch --depth 1 https://github.com/handy-computer/transcribe.cpp.git "$runtime_revision"
+            git -C transcribe-runtime checkout --detach --quiet FETCH_HEAD
+            test "$(git -C transcribe-runtime rev-parse HEAD)" = "$runtime_revision"
+            cmake -S transcribe-runtime -B transcribe-runtime/build -DTRANSCRIBE_BUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release
+            cmake --build transcribe-runtime/build --target transcribe-cli -j 3
+            python -m pip install huggingface-hub==0.36.0
+          elif [[ "$ENGINE" == medium-int8 ]]; then
+            python -m pip install faster-whisper==1.2.1 ctranslate2==4.6.2 huggingface-hub==0.36.0
+          else
+            python -m pip install torch==2.9.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+            python -m pip install transformers==5.20.0 accelerate==1.12.0 librosa==0.11.0 soundfile==0.13.1
+          fi
+      - name: Run the benchmark without a hosted speech service
+        env:
+          ENGINE: ${{ matrix.engine }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+        run: |
+          python scripts/benchmark_voice_models.py "$ENGINE" voice-inputs voice-results             --binary transcribe-runtime/build/bin/transcribe-cli
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-results-${{ matrix.engine }}
+          path: voice-results
+          if-no-files-found: warn
+          retention-days: 7
