@@ -90,12 +90,14 @@ adb shell pm clear com.saldovault.app
 run_suite ReimbursementPageTest reimbursement-ui-test.log 1 || failed=1
 run_suite PortableFeaturesTest portable-backup-test.log 39 540 || failed=1
 run_suite 'BackupControlsTest#generatedKeyRequiresFullConfirmationInEnglishAndArabic' recovery-key-ui-test.log 1 180 || failed=1
+run_suite 'BackupControlsTest#settingsOffersDriveAndEncryptedFilesWhenAmountsAreHidden' drive-entry-ui-test.log 1 180 || failed=1
 run_suite RestoreJsonStrictTypesTest restore-types-test.log 11 || failed=1
 run_restore_boundary before || failed=1
 run_restore_boundary after || failed=1
 run_suite LedgerStressPhase wallet-scale-test.log 15 600 || failed=1
 run_suite 'AccessibilityDesignTest#pageAndSectionTitlesExposeHeadingSemantics' bilingual-heading-test.log 1 420 || failed=1
 run_suite SpeechBoundaryTest offline-vad-test.log 1 || failed=1
+run_suite VoiceNoteCaptureTest voice-note-limit-test.log 1 230 || failed=1
 run_fresh_install_recovery || failed=1
 run_sms_emulator || failed=1
 exit "$failed"

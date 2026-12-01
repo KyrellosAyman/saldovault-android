@@ -41,13 +41,30 @@ object DiaryAudio {
             player.play()
             rows.forEach { row->
                 ensureActive();val bytes=read(context,row)
-                try { var offset=if(JSONObject(row.payload).getInt("sequence")==0)0 else minOf(32000,bytes.size)
+                try {
+                    val metadata=JSONObject(row.payload)
+                    val overlap=metadata.optInt("overlapSamples",if(metadata.getInt("sequence")==0)0 else 16000)
+                    require(overlap in 0 until bytes.size/2) { "Invalid audio window" }
+                    var offset=overlap*2
                     while(offset<bytes.size){ensureActive();val n=player.write(bytes,offset,minOf(8000,bytes.size-offset),AudioTrack.WRITE_BLOCKING);require(n>0){"Audio playback failed"};offset+=n}
                 }finally{bytes.fill(0)}
             }
             // Let the final bounded playback buffer drain before releasing it.
             delay(1000)
         }finally{playback=null;owned?.let { player->runCatching{player.stop()};player.release() };manager.abandonAudioFocusRequest(focus)}
+    } }
+    internal suspend fun discardVoiceNote(context:Context,repo:VaultRepository,session:String)=withContext(Dispatchers.IO) { lock.withLock {
+        val paths=repo.db.withTransaction {
+            val current=requireNotNull(repo.dao.document(session))
+            val value=JSONObject(current.payload)
+            require(value.optString("status")=="interrupted"&&value.optBoolean("reviewAudio")&&value.optString("transcript").isBlank())
+            val rows=repo.dao.documentsByPrefix("voicechunk","chunk:$session:%")
+            val files=rows.map { path(context,session,JSONObject(it.payload).getString("path")) }
+            rows.forEach { repo.dao.deleteDocument(it.id) }
+            repo.dao.deleteDocument(session)
+            files
+        }
+        paths.forEach { file -> AtomicFile(file).delete();file.parentFile?.delete() }
     } }
     suspend fun remove(context:Context,repo:VaultRepository,session:String)=lock.withLock {
         val voice=requireNotNull(repo.dao.document(session));val j=JSONObject(voice.payload)

@@ -21,6 +21,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.biometric.BiometricPrompt
 import androidx.biometric.BiometricManager
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.auth.api.identity.Identity
 import com.google.android.gms.common.api.ApiException
@@ -50,6 +51,7 @@ class MainActivity:FragmentActivity() {
     internal var accessSetupBusy by mutableStateOf(false);private set
     internal var permissionRevision by mutableIntStateOf(0);private set
     private var accessStep=-1
+    private var onMicrophoneGranted: (() -> Unit)? = null
     internal fun updateUiAppearance(dark:Boolean,arabic:Boolean){darkAppearance=dark;arabicAppearance=arabic;updateNotificationChannelNames(this,arabic)}
     private fun authFailure(e:Exception?=null,cancelled:Boolean=false) { onToken=null;error=googleAuthorizationMessage((e as? ApiException)?.statusCode,cancelled,arabicAppearance) }
     private val authorize=registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
@@ -65,8 +67,11 @@ class MainActivity:FragmentActivity() {
     private val credential=registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { if(it.resultCode==RESULT_OK){locked=false;lockError=null}else lockError=trDeviceMessage(arabicAppearance,"Unlock cancelled. Try again.","أُلغي فتح القفل. حاول مجدداً.") }
     private val permissions=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         permissionRevision++
+        val microphone = onMicrophoneGranted
+        onMicrophoneGranted = null
         if(accessStep>=0){accessStep++;launchNextAccess()}
         else if(grants.values.any { !it })error=PERMISSION_DENIED
+        else if (grants[Manifest.permission.RECORD_AUDIO] == true) microphone?.invoke()
     }
     internal fun finishAccessSetup(){getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).edit().putInt("completed",AccessPlan.version).apply();needsAccessSetup=false;accessSetupBusy=false;accessStep=-1}
     internal fun beginAccessSetup(selected:Set<String>){if(accessSetupBusy)return;getSharedPreferences(AccessPlan.preferences,MODE_PRIVATE).edit().putStringSet("selected",selected).apply();accessSetupBusy=true;accessStep=0;launchNextAccess()}
@@ -80,39 +85,57 @@ class MainActivity:FragmentActivity() {
     private var outputBytes:ByteArray?=null
     private var inputHandler:((ByteArray)->Unit)?=null
     private var inputLimit=128*1024*1024+52
-    private var outputFile:java.io.File?=null
-    private var fileHandler:((java.io.File)->Unit)?=null
-    private var archiveExportReturn:(()->Unit)?=null
-    private var archiveImportReturn:(()->Unit)?=null
-    private val createArchive=registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri->
-        val returned=archiveExportReturn;archiveExportReturn=null;returned?.invoke()
-        val file=outputFile;outputFile=null
-        if(uri!=null&&file==null)error=EXPORT_INTERRUPTED
-        if(file!=null)lifecycleScope.launch(Dispatchers.IO) {
-            try { if(uri!=null)requireNotNull(contentResolver.openOutputStream(uri)).use { out->file.inputStream().use { it.copyTo(out) } } }
-            catch(e:Exception){withContext(Dispatchers.Main){error=trDeviceMessage(arabicAppearance,"Backup file could not be saved. Try another location.","تعذر حفظ ملف النسخة. جرّب مكاناً آخر.")}}
-            finally { file.delete() }
+    private val picker by lazy { ViewModelProvider(this)[BackupPickerState::class.java] }
+    private val createArchive=registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        val operation=picker.export.also { picker.export=null }
+        operation?.returned?.invoke()
+        if(uri==null)operation?.file?.delete()
+        else if(operation==null)error=EXPORT_INTERRUPTED
+        else lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    requireNotNull(contentResolver.openOutputStream(uri,"w")).use { out ->
+                        operation.file.inputStream().use { input -> input.copyTo(out) }
+                    }
+                }
+                operation.saved()
+            } catch(e:CancellationException) {
+                throw e
+            } catch(_:Exception) {
+                error=trDeviceMessage(arabicAppearance,"Backup file could not be saved. Choose another location and try again.","تعذر حفظ ملف النسخة. اختر مكاناً آخر وحاول مجدداً.")
+            } finally { operation.file.delete() }
         }
     }
-    private val openArchive=registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri->
-        val returned=archiveImportReturn;archiveImportReturn=null;returned?.invoke()
-        val action=fileHandler;fileHandler=null
-        if(uri!=null&&action==null)error=IMPORT_INTERRUPTED
-        if(uri!=null&&action!=null)lifecycleScope.launch(Dispatchers.IO) {
-            val file=java.io.File.createTempFile("incoming-",".svbackup",cacheDir)
+    private val openArchive=registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val operation=picker.restore.also { picker.restore=null }
+        operation?.returned?.invoke()
+        if(uri!=null&&operation==null)error=IMPORT_INTERRUPTED
+        if(uri!=null&&operation!=null)lifecycleScope.launch {
+            var incoming:java.io.File?=null
             try {
-                requireNotNull(contentResolver.openInputStream(uri)).use { input->file.outputStream().use { out->
-                    val buffer=ByteArray(65536);var total=0L
-                    while(true) {
-                        val n=input.read(buffer)
-                        if(n<0) { break }
-                        total+=n
-                        require(total<=com.saldovault.core.FramedBackup.MAX_BYTES+4*1024*1024)
-                        out.write(buffer,0,n)
+                val file=withContext(Dispatchers.IO) {
+                    java.io.File.createTempFile("incoming-",".svbackup",cacheDir).also { local ->
+                        incoming=local
+                        requireNotNull(contentResolver.openInputStream(uri)).use { input -> local.outputStream().use { out ->
+                            val buffer=ByteArray(65536)
+                            var total=0L
+                            while(true) {
+                                val count=input.read(buffer)
+                                if(count<0)break
+                                total+=count
+                                require(total<=com.saldovault.core.FramedBackup.MAX_BYTES+4*1024*1024)
+                                out.write(buffer,0,count)
+                            }
+                        } }
                     }
-                } }
-                withContext(Dispatchers.Main){action.invoke(file)}
-            }catch(e:Exception){file.delete();withContext(Dispatchers.Main){error=trDeviceMessage(arabicAppearance,"Backup could not be opened. The local ledger is unchanged.","تعذر فتح النسخة. لم يتغير السجل المحلي.")}}
+                }
+                operation.opened(file)
+                incoming=null
+            } catch(e:CancellationException) {
+                throw e
+            } catch(_:Exception) {
+                error=trDeviceMessage(arabicAppearance,"Backup could not be opened. Try downloading it to this phone first.","تعذر فتح النسخة. جرب تنزيلها على هذا الهاتف أولاً.")
+            } finally { incoming?.delete() }
         }
     }
     private val createBackup=registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
@@ -232,6 +255,23 @@ class MainActivity:FragmentActivity() {
         else if(android.os.Build.VERSION.SDK_INT>=33)requestFeaturePermissions(listOf(Manifest.permission.POST_NOTIFICATIONS))
     }
     fun requestMicrophone()=requestFeaturePermissions(listOf(Manifest.permission.RECORD_AUDIO))
+    internal fun startVoiceNote(onFailure: (String) -> Unit) {
+        if (accessSetupBusy) return
+        val start = {
+            try {
+                startForegroundService(Intent(this, com.saldovault.app.speech.DiaryService::class.java)
+                    .setAction("start").putExtra("arabic", arabicAppearance))
+            } catch (_: Exception) {
+                onFailure("Microphone capture interrupted")
+            }
+            Unit
+        }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) start()
+        else if (onMicrophoneGranted == null) {
+            onMicrophoneGranted = start
+            requestMicrophone()
+        }
+    }
     fun drive(action:(String)->Unit) {
         if(onToken!=null)return
         onToken=action
@@ -253,6 +293,22 @@ class MainActivity:FragmentActivity() {
     fun exportBackup(bytes:ByteArray)=exportFile(bytes,"SaldoVault-${java.time.LocalDate.now()}.svbackup")
     fun importBackup(action:(ByteArray)->Unit){inputLimit=128*1024*1024+52;inputHandler=action;openBackup.launch(arrayOf("application/octet-stream","*/*"))}
     fun importCsv(action:(String)->Unit){inputLimit=8*1024*1024;inputHandler={bytes->try { action(java.nio.charset.StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()) }catch(e:java.nio.charset.CharacterCodingException){error=trDeviceMessage(arabicAppearance,"This CSV must use UTF-8 text. Export it as UTF-8 and try again.","يجب حفظ ملف CSV بترميز UTF-8 ثم المحاولة مجدداً.")}finally{bytes.fill(0)}};openBackup.launch(arrayOf("text/csv","text/comma-separated-values","text/plain","application/csv","*/*"))}
-    fun exportArchive(file:java.io.File,zone:java.time.ZoneId,onReturn:()->Unit={}){lifecycleScope.launch { outputFile?.delete();outputFile=file;archiveExportReturn=onReturn;createArchive.launch("SaldoVault-${java.time.LocalDate.now(zone)}.svbackup") }}
-    fun importArchive(onReturn:()->Unit={},action:(java.io.File)->Unit){fileHandler=action;archiveImportReturn=onReturn;openArchive.launch(arrayOf("application/octet-stream","*/*"))}
+    fun exportArchive(file:java.io.File,zone:java.time.ZoneId,onSaved:()->Unit={},onReturn:()->Unit={})=lifecycleScope.launch {
+        if(picker.export!=null) { file.delete(); return@launch }
+        picker.export=BackupPickerState.Export(file,onReturn,onSaved)
+        try { createArchive.launch("SaldoVault-${java.time.LocalDate.now(zone)}.svbackup") }
+        catch(_:Exception) {
+            picker.export=null;file.delete();onReturn()
+            error=trDeviceMessage(arabicAppearance,"Android's file picker is unavailable. Reopen the app and try again.","محدد ملفات أندرويد غير متاح. أعد فتح التطبيق وحاول مجدداً.")
+        }
+    }
+    fun importArchive(onReturn:()->Unit={},action:(java.io.File)->Unit) {
+        if(picker.restore!=null)return
+        picker.restore=BackupPickerState.Restore(action,onReturn)
+        try { openArchive.launch(arrayOf("*/*")) }
+        catch(_:Exception) {
+            picker.restore=null;onReturn()
+            error=trDeviceMessage(arabicAppearance,"Android's file picker is unavailable. Reopen the app and try again.","محدد ملفات أندرويد غير متاح. أعد فتح التطبيق وحاول مجدداً.")
+        }
+    }
 }
