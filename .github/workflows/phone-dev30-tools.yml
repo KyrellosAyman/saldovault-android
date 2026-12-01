@@ -1,0 +1,28 @@
+name: Prepare Android test signing tools
+on:
+  push:
+    branches: [qa/phone-dev30-sign-tools]
+permissions:
+  contents: read
+jobs:
+  tools:
+    if: github.repository == 'KyrellosAyman/saldovault-android' && github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Collect the pinned Android SDK tools
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$sdkmanager" ]]; then sdkmanager="$(command -v sdkmanager)"; fi
+          "$sdkmanager" --install 'build-tools;36.0.0'
+          root="$ANDROID_HOME/build-tools/36.0.0"
+          mkdir -p staging/lib
+          for tool in aapt2 zipalign apksigner; do cp "$root/$tool" "staging/$tool"; done
+          cp "$root/lib/apksigner.jar" staging/lib/
+          cd staging
+          sha256sum aapt2 zipalign apksigner lib/apksigner.jar > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-build-tools-36-linux-sign-verify
+          path: staging/
+          retention-days: 4
