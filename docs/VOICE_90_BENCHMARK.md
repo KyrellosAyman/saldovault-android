@@ -1,5 +1,7 @@
 # SaldoVault voice accuracy benchmark
 
+This is the first-round benchmark. [Larger offline voice candidates](VOICE_LARGER_BENCHMARK.md) records the subsequent owner approval and current test results.
+
 The current target is at least 90% word accuracy in each test group. Word accuracy is one minus word error rate. The scorer counts substitutions, deletions and insertions against reference words, with identical normalization for every model. A group passes only when its word error rate is at most 10% and all transcripts complete. Payment-field accuracy is a separate check.
 
 ## Frozen recordings

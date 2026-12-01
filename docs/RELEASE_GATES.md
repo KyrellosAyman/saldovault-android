@@ -2,7 +2,7 @@
 
 ## Current voice accuracy release gate
 
-[Voice accuracy benchmark](VOICE_90_BENCHMARK.md) sets the current minimum at 90% word accuracy for every tested group. The Dev.31 Android build and four offline models completed the 76-clip comparison. Mixed Egyptian and Saudi Arabic–English are below target. The broader dialect, payment-field and Samsung release checks remain open.
+[Larger offline voice candidates](VOICE_LARGER_BENCHMARK.md). The owner approved larger speech APKs for improved recognition. Offline operation and at least 90% word accuracy in every tested group are still required. Sawt reached 89.2% Egyptian mixed and 85.5% Saudi mixed in the repeated diagnostic. A separate fresh evaluation is underway. The earlier comparison retains its original evidence and release scope.
 
 ## Development 31 voice recognition
 

@@ -50,12 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-12-02T00:02:56+02:00",
+  "updatedAt": "2026-12-02T01:20:36+02:00",
   "published": "0.1.0-dev.24 / code 24",
   "working": "SaldoVault 0.1.0-dev.31 / owner TEST",
   "currentTicket": "PLAN-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
+    "The owner approved larger speech APKs for improved recognition. Offline operation and at least 90% word accuracy in every tested group are still required. Sawt reached 89.2% Egyptian mixed and 85.5% Saudi mixed in the repeated diagnostic. A separate fresh evaluation is underway. See docs/VOICE_LARGER_BENCHMARK.md.",
     "The latest voice accuracy target is 90% per group. The Dev.31 Android build and four offline models completed 76 clips. The added Egyptian and Saudi mixed-language cohorts remain below target. See docs/VOICE_90_BENCHMARK.md.",
     "Dev.31 adds per-note English and Arabic recognition, silence handling and Arabic amount and currency forms. The paired native tests found 2.1% English, 18.8% read Arabic in explicit Arabic mode, and 60.2% Automatic mixed word error. The weaker dedicated mixed variant was removed. See the original diagnostic in docs/DEV31_VOICE_ACCURACY.md.",
     "Dev.30 brings Google Drive sign-in and encrypted file controls into Settings, including when amounts are hidden. The owner test APK adds a two-minute voice note with waveform, encrypted playback and explicit transcription. Native Google is configured for one test account. Exact emulator, mock, packaging and remaining physical results are in docs/DEV30_PHONE_FEEDBACK.md.",
@@ -208,7 +209,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
   ],
   "constraints": [
     "Native Kotlin/Compose Android app, package com.saldovault.app. Preserve Git history, schema and owner signer; no web wrapper or destructive reset.",
-    "Delivered APK below 150,000,000 bytes, with bundled recognition weights. No extra recognition download or required paid service.",
+    "Larger speech APKs are allowed with the explicit package check. Record exact bytes and verify install compatibility. Bundle recognition weights without extra runtime model downloads or paid speech services.",
     "Use GPU graphics and speech acceleration where the backend supports it. Builds/JVM and the current Arabic runtime use CPU; GPU VRAM cannot replace system RAM.",
     "English default; Arabic selectable, proper RTL, font scaling, readable contrast and accessible touch targets. Keep ordinary screens compact.",
     "All automatic tests use synthetic data on dedicated emulators. No real phone actions under the current scope.",
@@ -6027,17 +6028,17 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
         },
         {
           "id": "ASR-02",
-          "title": "Measure and improve one compact variant at a time",
+          "title": "Measure and improve offline recognition",
           "status": "queued",
           "accept": [
             "Compare unchanged paired clips on the emulator, including mono-language controls and hallucination/number errors.",
-            "Keep a change only for measured improvement without control regression, paid service, runtime download or an APK over 150 MB."
+            "Keep measured improvement that clears every accuracy group, passes control tests and works without a paid service or required runtime model download."
           ],
           "steps": [
             {
               "id": "ASR-02.1",
               "status": "queued",
-              "check": "Run unchanged paired held-out clips on baseline and one compact candidate",
+              "check": "Compare candidates on the frozen diagnostic clips and verify qualifying results on fresh audio",
               "evidence": []
             },
             {
@@ -6049,7 +6050,7 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
             {
               "id": "ASR-02.3",
               "status": "queued",
-              "check": "Keep only measured improvement meeting declared gates and sub150MB/offline constraints; retain rejected outputs",
+              "check": "Preserve rejected outputs and keep only measured improvements that qualify for Android and offline use.",
               "evidence": []
             }
           ],

@@ -1,5 +1,7 @@
 # Feature tracking
 
+2 December 2026. [Larger offline voice candidates](VOICE_LARGER_BENCHMARK.md). The owner approved larger speech APKs for improved recognition. Offline operation and at least 90% word accuracy in every tested group are still required. Sawt reached 89.2% Egyptian mixed and 85.5% Saudi mixed in the repeated diagnostic. A separate fresh evaluation is underway.
+
 1 December 2026. [Voice accuracy benchmark](VOICE_90_BENCHMARK.md) sets the current minimum at 90% word accuracy for every tested group. The Dev.31 Android build and four offline models completed the 76-clip comparison. Mixed Egyptian and Saudi Arabic–English are below target. The broader dialect, payment-field and Samsung release checks remain open.
 
 1 December 2026. [Development 31 voice recognition](DEV31_VOICE_ACCURACY.md) records the per-note spoken language controls, Arabic number parsing, paired native word error rates and the financial and physical gates still open.
