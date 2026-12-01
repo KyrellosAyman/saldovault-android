@@ -35,8 +35,24 @@ def prepare_turbo(output):
     names = ["model.safetensors", "config.json", "generation_config.json", "processor_config.json", "tokenizer*.json",
              "vocab.json", "merges.txt", "normalizer.json", "special_tokens_map.json", "added_tokens.json"]
     model, provenance = snapshot(TURBO, names)
+    compatible = output / "converter-input"
+    compatible.mkdir()
+    for path in model.iterdir():
+        if path.name != "tokenizer_config.json":
+            (compatible / path.name).symlink_to(path)
+    config = json.loads((model / "tokenizer_config.json").read_text(encoding="utf-8"))
+    tokens = config.get("extra_special_tokens")
+    if isinstance(tokens, list):
+        from tokenizers import Tokenizer
+        tokenizer = Tokenizer.from_file(str(model / "tokenizer.json"))
+        if any(not isinstance(token, str) or tokenizer.token_to_id(token) is None for token in tokens):
+            raise ValueError("A special token is missing from the pinned tokenizer vocabulary")
+        old = config.get("additional_special_tokens", [])
+        config["additional_special_tokens"] = old + [token for token in tokens if token not in old]
+        del config["extra_special_tokens"]
+    (compatible / "tokenizer_config.json").write_text(json.dumps(config), encoding="utf-8")
     quantized = output / "turbo-ct2"
-    subprocess.run(["ct2-transformers-converter", "--model", str(model), "--output_dir", str(quantized),
+    subprocess.run(["ct2-transformers-converter", "--model", str(compatible), "--output_dir", str(quantized),
                     "--quantization", "int8", "--copy_files", "tokenizer.json"], check=True)
     config = json.loads((model / "processor_config.json").read_text(encoding="utf-8"))["feature_extractor"]
     if config["feature_size"] != 128 or config["sampling_rate"] != 16000:

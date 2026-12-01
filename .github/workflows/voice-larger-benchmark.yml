@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [cohere-q8, sawt-q8, turbo-eg-int8]
+        engine: [sawt-q8, turbo-eg-int8]
     env:
       ENGINE: ${{ matrix.engine }}
       HF_HUB_DISABLE_TELEMETRY: '1'
@@ -44,7 +44,7 @@ jobs:
             git -C transcribe-runtime fetch --depth 1 https://github.com/handy-computer/transcribe.cpp.git "$runtime_revision"
             git -C transcribe-runtime checkout --detach --quiet FETCH_HEAD
             test "$(git -C transcribe-runtime rev-parse HEAD)" = "$runtime_revision"
-            cmake -S transcribe-runtime -B transcribe-runtime/build -DTRANSCRIBE_BUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release
+            cmake -S transcribe-runtime -B transcribe-runtime/build -DTRANSCRIBE_BUILD_TESTS=OFF -DTRANSCRIBE_BUILD_TOOLS=ON -DCMAKE_BUILD_TYPE=Release
             targets=(transcribe-cli)
             if [[ "$ENGINE" == sawt-q8 ]]; then targets+=(transcribe-quantize); fi
             cmake --build transcribe-runtime/build --target "${targets[@]}" -j 3
