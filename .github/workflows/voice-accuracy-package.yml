@@ -1,0 +1,84 @@
+name: Package the dev.31 owner test
+on:
+  push:
+    branches: [qa/voice-accuracy-package]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.repository == 'KyrellosAyman/saldovault-android' && github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            app
+            core
+            gradle
+            scripts
+            third_party
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android build tools
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$sdkmanager" ]]; then sdkmanager="$(command -v sdkmanager)"; fi
+          "$sdkmanager" --install 'platforms;android-36' 'build-tools;36.0.0' 'cmake;3.22.1' 'ndk;27.0.12077973'
+          echo "$ANDROID_HOME/cmake/3.22.1/bin" >> "$GITHUB_PATH"
+      - name: Build and check both release variants
+        run: |
+          ./gradlew :app:assembleRelease --console=plain
+          mkdir -p staging
+          for abi in arm64-v8a x86_64; do
+            apk=(app/build/outputs/apk/release/*"$abi"*-unsigned.apk)
+            [[ "${#apk[@]}" == 1 && -f "${apk[0]}" ]]
+            python3 scripts/check_apk.py "${apk[0]}" --build-tools "$ANDROID_HOME/build-tools/36.0.0" --consumer-abi "$abi" --version-code 31 --unsigned --output "staging/$abi.json"
+            cp "${apk[0]}" "staging/$abi-unsigned.apk"
+          done
+          cd staging
+          sha256sum *.apk > SHA256SUMS.txt
+          split -b 70M -d -a 1 arm64-v8a-unsigned.apk arm64.part
+          split -b 70M -d -a 1 x86_64-unsigned.apk x86-64.part
+      - uses: actions/upload-artifact@v4
+        with:
+          name: saldovault-dev31-${{ github.sha }}-arm64-0
+          path: |
+            staging/arm64.part0
+            staging/arm64-v8a.json
+            staging/SHA256SUMS.txt
+          compression-level: 0
+          retention-days: 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: saldovault-dev31-${{ github.sha }}-arm64-1
+          path: |
+            staging/arm64.part1
+            staging/arm64-v8a.json
+            staging/SHA256SUMS.txt
+          compression-level: 0
+          retention-days: 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: saldovault-dev31-${{ github.sha }}-x86-64-0
+          path: |
+            staging/x86-64.part0
+            staging/x86_64.json
+            staging/SHA256SUMS.txt
+          compression-level: 0
+          retention-days: 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: saldovault-dev31-${{ github.sha }}-x86-64-1
+          path: |
+            staging/x86-64.part1
+            staging/x86_64.json
+            staging/SHA256SUMS.txt
+          compression-level: 0
+          retention-days: 5
