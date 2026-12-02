@@ -53,6 +53,20 @@ The prototype expands compressed weights back to the compute dtype during infere
 
 The public calibration split has 96 recordings and the fresh bilingual split has 56. A deterministic selection excluded repeated recording IDs, normalized transcripts, source hashes and decoded PCM hashes across the splits and the original corpus. The CPU fitting job logged 32 of 96 calibration clips before its 25-minute runner limit. The fresh 56-clip evaluation did not start in that run. The current accuracy results come from the repeated 76-clip diagnostic. [Frozen corpus](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46768259160)
 
+## Native repeat and calibration
+
+2 December 2026. The app's pinned native runtime ran all 56 fresh recordings with the installed-model format, two beams and the Arabic language hint on Linux CPU. Egyptian Arabic–English had 65 word edits in 454 reference words (85.68%) and Saudi Arabic–English had 124 in 684 (81.87%). All 56 transcripts completed. The result reproduced the previous native scores. [Frozen corpus](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46768259160) · [Independent audit data](evidence/voice-larger/native-sawt-fresh.json)
+
+Sixteen recordings from the separate calibration split were selected across clip durations before decoding. All candidates used the same quantized weights and completed the same eight clips per group.
+
+| Configuration | Egyptian Arabic–English | Saudi Arabic–English |
+| --- | ---: | ---: |
+| Two beams, Arabic hint | 82.03% (23/128) | 84.97% (29/193) |
+| Four beams, Arabic hint | 82.03% (23/128) | 83.94% (31/193) |
+| Two beams, English hint | 85.94% (18/128) | 83.94% (31/193) |
+
+The wider search and a global hint change each lost accuracy in Saudi mixed speech. Neither qualified for fresh validation.
+
 ## APK acceptance
 
 The package checker accepts an explicit larger speech APK allowance for a consumer candidate and records when it applies. Publisher weights remain subject to provenance and digest verification. ABI, package identity, test and debug flags, native and ZIP alignment, and the pinned owner signer continue to apply through the same checker. Three synthetic tests cover the old exact byte boundary, the larger allowance and refusal of a wrong signer.
