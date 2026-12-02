@@ -12,11 +12,12 @@ permissions:
 jobs:
   measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 42
+    timeout-minutes: 33
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3]
+        part: [0, 3]
+        slice: [0, 1]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,11 +61,12 @@ jobs:
           HF_HUB_DISABLE_TELEMETRY: '1'
           HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
           PART: ${{ matrix.part }}
-        run: python scripts/benchmark_voice_optimization.py voice-inputs output --part "$PART"
+          SLICE: ${{ matrix.slice }}
+        run: python scripts/benchmark_voice_optimization.py voice-inputs output --part "$PART" --slice-index "$SLICE"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: voice-opt-${{ matrix.part }}
+          name: voice-opt-${{ matrix.part }}-${{ matrix.slice }}
           path: output
           if-no-files-found: warn
           retention-days: 7
@@ -90,8 +92,20 @@ jobs:
         with:
           pattern: voice-opt-*
           path: slices
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46775036777'
+          name: voice-opt-1
+          path: slices/voice-opt-1
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46775036777'
+          name: voice-opt-2
+          path: slices/voice-opt-2
       - name: Independently merge and score the complete pairs
-        run: python scripts/benchmark_voice_optimization.py voice-inputs evidence --merge slices
+        run: python scripts/benchmark_voice_optimization.py voice-inputs evidence --merge slices --split-parts 0 3
       - uses: actions/upload-artifact@v4
         with:
           name: voice-results-optimization

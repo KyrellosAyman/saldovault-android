@@ -52,13 +52,18 @@ def summarize_speed(values):
     return {"medianSeconds": median(times), "p95Seconds": times[math.ceil(0.95 * len(times)) - 1]}
 
 
-def run(inference, inputs, rows, result, part, destination):
+def partition(rows, part, slice_index):
+    subset = rows[part::PARTS]
+    return subset if slice_index is None else subset[slice_index::2]
+
+
+def run(inference, inputs, rows, result, part, destination, slice_index):
     import torch
     from benchmark_voice_adaptation import encode_audio
 
     engine, processor = inference
     modes = (MODES[0],) if MODES[0] not in result else MODES[1:]
-    subset = rows[part::PARTS]
+    subset = partition(rows, part, slice_index)
     result.update({mode: {} for mode in modes})
     with torch.inference_mode():
         for index, row in enumerate(subset, 1):
@@ -80,7 +85,7 @@ def run(inference, inputs, rows, result, part, destination):
             print(f"Decoded {index}/{len(subset)} clips in partition {part}, {modes[0]}", flush=True)
 
 
-def evaluate(inputs, rows, digest, destination, part):
+def evaluate(inputs, rows, digest, destination, part, slice_index):
     import torch
     from transformers import AutoProcessor, CohereAsrForConditionalGeneration
 
@@ -98,7 +103,7 @@ def evaluate(inputs, rows, digest, destination, part):
     engine.eval()
     result = {}
     size = {"baselineTensorBytes": tensor_bytes(engine)}
-    run((engine, processor), inputs, rows, result, part, destination)
+    run((engine, processor), inputs, rows, result, part, destination, slice_index)
     with torch.no_grad():
         size["compressedLinearLayers"] = compress_encoder(engine.model.encoder)
     size["compressedTensorBytes"] = tensor_bytes(engine)
@@ -107,25 +112,31 @@ def evaluate(inputs, rows, digest, destination, part):
     provenance["weightsInMemory"] = size
     write(destination / "provenance.json", provenance)
     write(destination / "cpu.json", {"threads": threads})
-    run((engine, processor), inputs, rows, result, part, destination)
+    run((engine, processor), inputs, rows, result, part, destination, slice_index)
 
 
-def merge(rows, digest, slices, destination):
-    provenance = read(slices / "voice-opt-0" / "provenance.json")
-    if provenance["manifestSha256"] != digest:
-        raise ValueError("Incorrect frozen audio")
+def merge(rows, digest, slices, destination, split_parts):
     combined = {mode: {} for mode in MODES}
     cpus = []
-    for part in range(PARTS):
-        folder = slices / f"voice-opt-{part}"
-        if read(folder / "provenance.json") != provenance:
-            raise ValueError(f"Inconsistent model or weight sizes in shard {part}")
-        cpus.append(read(folder / "cpu.json"))
+    provenance = None
+    positions = [(part, index) for part in range(PARTS)
+                 for index in ((0, 1) if part in split_parts else (None,))]
+    for part, index in positions:
+        shard = f"voice-opt-{part}" if index is None else f"voice-opt-{part}-{index}"
+        folder = slices / shard
+        metadata = read(folder / "provenance.json")
+        if metadata["manifestSha256"] != digest:
+            raise ValueError(f"Incorrect frozen audio in {shard}")
+        if provenance is None:
+            provenance = metadata
+        if metadata != provenance:
+            raise ValueError(f"Inconsistent model or weight sizes in {shard}")
+        cpus.append({"partition": part, "slice": index, **read(folder / "cpu.json")})
         outcome = read(folder / "outputs.json")
-        expected = {row["file"] for row in rows[part::PARTS]}
+        expected = {row["file"] for row in partition(rows, part, index)}
         for mode in MODES:
             if set(outcome[mode]) != expected or set(combined[mode]) & expected:
-                raise ValueError(f"Missing, extra or duplicate results for partition {part}")
+                raise ValueError(f"Missing, extra or duplicate results for {shard}")
             combined[mode].update(outcome[mode])
     summary = {mode: summarize(rows, results) for mode, results in combined.items()}
     bench = {"model": provenance, "cpuShards": cpus, "methods": summary,
@@ -142,14 +153,20 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--part", type=int, choices=range(PARTS))
     mode.add_argument("--merge", type=Path)
+    parser.add_argument("--slice-index", type=int, choices=(0, 1))
+    parser.add_argument("--split-parts", type=int, choices=range(PARTS), nargs="*", default=())
     args = parser.parse_args()
+    if args.slice_index is not None and args.part is None:
+        parser.error("--slice-index requires --part")
+    if args.split_parts and not args.merge:
+        parser.error("--split-parts requires --merge")
     rows = checked_inputs(args.inputs)
     digest = file_hash(args.inputs / "manifest.json")
     args.destination.mkdir(parents=True, exist_ok=False)
     if args.merge:
-        merge(rows, digest, args.merge, args.destination)
+        merge(rows, digest, args.merge, args.destination, args.split_parts)
     else:
-        evaluate(args.inputs, rows, digest, args.destination, args.part)
+        evaluate(args.inputs, rows, digest, args.destination, args.part, args.slice_index)
 
 
 if __name__ == "__main__":
