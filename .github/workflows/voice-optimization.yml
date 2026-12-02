@@ -1,0 +1,100 @@
+name: Paired Sawt encoder size, accuracy, and CPU latency
+
+on:
+  push:
+    branches: ['qa/voice-optimization']
+    paths: ['scripts/benchmark_voice_optimization.py', '.github/workflows/voice-optimization.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46741447148'
+          name: voice-inputs
+          path: voice-inputs
+      - name: Install the pinned CPU inference stack
+        run: |
+          python -m pip install torch==2.9.1 torchaudio==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install transformers==5.20.0 accelerate==1.12.0 librosa==0.11.0 soundfile==0.13.1 sentencepiece==0.2.1
+      - name: Check packed weights, zero rows, and bias against floating point
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import torch
+          from torch import nn
+          from benchmark_voice_optimization import compress_encoder, tensor_bytes
+          torch.manual_seed(7)
+          layer = nn.Linear(32, 4, dtype=torch.bfloat16).eval()
+          with torch.no_grad():
+              layer.weight[0].zero_()
+              probe = torch.randn(3, 32, dtype=torch.bfloat16)
+              expected = layer(probe)
+              module = nn.Sequential(layer)
+              before = tensor_bytes(module)
+              assert compress_encoder(module) == 1
+              assert tensor_bytes(module) < before
+              assert module[0].packed_weight.dtype == torch.int8
+              assert torch.equal(module(probe)[:, 0], expected[:, 0])
+              torch.testing.assert_close(module(probe), expected, rtol=0.02, atol=0.028)
+          PY
+      - name: Compare the same recordings before and after compression
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+          PART: ${{ matrix.part }}
+        run: python scripts/benchmark_voice_optimization.py voice-inputs output --part "$PART"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-opt-${{ matrix.part }}
+          path: output
+          if-no-files-found: warn
+          retention-days: 7
+  merge:
+    needs: measure
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '46741447148'
+          name: voice-inputs
+          path: voice-inputs
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: voice-opt-*
+          path: slices
+      - name: Independently merge and score the complete pairs
+        run: python scripts/benchmark_voice_optimization.py voice-inputs evidence --merge slices
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-results-optimization
+          path: evidence
+          if-no-files-found: error
+          retention-days: 14
