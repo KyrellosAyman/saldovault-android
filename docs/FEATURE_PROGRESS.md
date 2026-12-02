@@ -1,5 +1,7 @@
 # Feature tracking
 
+2 December 2026. Sawt with two beams and an 8-bit encoder qualifies above 85% in all six language groups on the 76-recording Linux benchmark. Its Android model file is 2,552,059,904 bytes. The branch adds checksum-verified model import and native routing for both Android ABIs. APK, emulator and physical-device results are pending. [Native scores](evidence/voice-larger/native-sawt-85.json)
+
 2 December 2026. [Larger offline voice candidates](VOICE_LARGER_BENCHMARK.md). The owner approved larger speech APKs for improved recognition. Offline operation and at least 90% word accuracy in every tested group are still required. The paired Sawt benchmark reduced model tensor storage by 40.0% using an 8-bit encoder. At four beams, word accuracy was 89.2% on the added Egyptian mixed set and 85.0% on Saudi mixed speech. The release accuracy gate remains open for fresh audio and Android.
 
 1 December 2026. [Voice accuracy benchmark](VOICE_90_BENCHMARK.md) sets the current minimum at 90% word accuracy for every tested group. The Dev.31 Android build and four offline models completed the 76-clip comparison. Mixed Egyptian and Saudi Arabic–English are below target. The broader dialect, payment-field and Samsung release checks remain open.

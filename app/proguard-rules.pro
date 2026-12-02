@@ -10,3 +10,4 @@
 -keep class ai.moonshine.voice.SpeechClip { *; }
 -keep class ai.moonshine.voice.TtsChunk { *; }
 -keep class ai.moonshine.voice.TtsSynthesisResult { *; }
+-keep class com.saldovault.app.speech.SawtNative { *; }

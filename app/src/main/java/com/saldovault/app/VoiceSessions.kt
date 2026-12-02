@@ -37,6 +37,7 @@ import java.time.*
     }
     val live by DiaryService.liveNote.collectAsState()
     val recording=live!=null||s.docs("voice").any { JSONObject(it.payload).optString("status") in setOf("recording","processing") }
+    OfflineVoiceModel(activity, enabled = ready && !recording && !LocalBusy.current)
     val rows=s.docs("voice").sortedByDescending { JSONObject(it.payload).optLong("startedAt",it.updatedAt) }
     rows.take(visible).forEach { row->key(row.id) {
         val j=JSONObject(row.payload);val transcript=j.optString("transcript")

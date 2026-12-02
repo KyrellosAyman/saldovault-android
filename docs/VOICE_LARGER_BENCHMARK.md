@@ -58,3 +58,7 @@ The public calibration split has 96 recordings and the fresh bilingual split has
 The package checker accepts an explicit larger speech APK allowance for a consumer candidate and records when it applies. Publisher weights remain subject to provenance and digest verification. ABI, package identity, test and debug flags, native and ZIP alignment, and the pinned owner signer continue to apply through the same checker. Three synthetic tests cover the old exact byte boundary, the larger allowance and refusal of a wrong signer.
 
 An updated APK requires a qualifying pronunciation and bilingual accuracy result, fresh Android runtime proof and the approved signed update path. Physical Samsung microphone, playback and payment-field verification remain open.
+
+## Android candidate above 85%
+
+2 December 2026. Sawt with two beams and an 8-bit encoder qualifies above 85% in all six language groups on the 76-recording Linux benchmark. Its Android model file is 2,552,059,904 bytes. The branch adds checksum-verified model import and native routing for both Android ABIs. APK, emulator and physical-device results are pending. [Native scores](evidence/voice-larger/native-sawt-85.json)

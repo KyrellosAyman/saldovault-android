@@ -1,0 +1,559 @@
+diff --git a/scripts/convert-cohere.py b/scripts/convert-cohere.py
+index d624e80..d1cbffd 100755
+--- a/scripts/convert-cohere.py
++++ b/scripts/convert-cohere.py
+@@ -73,14 +73,14 @@ from __future__ import annotations
+ 
+ import argparse
+ import json
++import math
+ import re
++import struct
+ import sys
+ from pathlib import Path
+ 
+ import numpy as np
+-import torch
+ from gguf import GGMLQuantizationType, LlamaFileType
+-from safetensors import safe_open
+ import sentencepiece as spm
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parent))
+@@ -129,6 +129,28 @@ def extract_tokenizer(tokenizer_model_path: Path):
+     embed table, so we do NOT append a <blank> row. The vocab is exactly
+     what SentencePiece provides (16384 tokens).
+     """
++    if tokenizer_model_path.suffix == ".json":
++        tokenizer = json.loads(tokenizer_model_path.read_text(encoding="utf-8"))
++        model = tokenizer["model"]
++        if model["type"] != "BPE" or not model.get("byte_fallback"):
++            raise ValueError("Expected the Sawt byte-fallback BPE tokenizer")
++        vocab = model["vocab"]
++        if sorted(vocab.values()) != list(range(len(vocab))):
++            raise ValueError("Tokenizer has duplicate or missing token IDs")
++        specials = {entry["id"] for entry in tokenizer["added_tokens"] if entry["special"]}
++        tokens = sorted(vocab, key=vocab.__getitem__)
++        unknown = vocab[model["unk_token"]]
++        types = []
++        for idx, piece in enumerate(tokens):
++            if idx == unknown:
++                types.append(TOKEN_TYPE_UNKNOWN)
++            elif idx in specials:
++                types.append(TOKEN_TYPE_CONTROL)
++            elif re.fullmatch(r"<0x[0-9A-F]{2}>", piece):
++                types.append(TOKEN_TYPE_BYTE)
++            else:
++                types.append(TOKEN_TYPE_NORMAL)
++        return {"tokens": tokens, "scores": [0.0] * len(tokens), "types": types, "unk_id": unknown}
+     sp = spm.SentencePieceProcessor()
+     sp.load(str(tokenizer_model_path))
+ 
+@@ -403,17 +425,65 @@ def _compute_size_label(total_params: int) -> str:
+         return f"{total_params / 1_000:.0f}K"
+ 
+ 
++class SafetensorInput:
++    def __init__(self, path: Path):
++        with path.open("rb") as source:
++            header_size, = struct.unpack("<Q", source.read(8))
++            if not 0 < header_size <= 10 * 1024 * 1024:
++                raise ValueError("Safetensors header exceeds the expected size")
++            self.header = json.loads(source.read(header_size))
++        self.header.pop("__metadata__", None)
++        self.payload = np.memmap(path, offset=8 + header_size, mode="r", dtype=np.uint8)
++
++    def keys(self):
++        return self.header.keys()
++
++    def element_count(self, name):
++        return math.prod(self.header[name]["shape"])
++
++    def load(self, name):
++        record = self.header[name]
++        start, end = record["data_offsets"]
++        if record["dtype"] != "BF16" or end - start != self.element_count(name) * 2:
++            raise ValueError(f"Unexpected dtype or shape for {name}")
++        stored = self.payload[start:end].view("<u2").reshape(record["shape"])
++        return (stored.astype(np.uint32) << 16).view(np.float32)
++
++    def __enter__(self):
++        return self
++
++    def __exit__(self, *exc):
++        del self.payload
++
++
++def encode_q8_row_weights(values):
++    if values.ndim != 2 or values.shape[1] % 32:
++        raise ValueError("Q8_0 needs rank-two tensors aligned to 32 columns")
++    # The reference used a single symmetric scale per output channel. GGML's
++    # block format stores that scale once per block at binary16 precision.
++    scales = (np.abs(values).max(axis=1, keepdims=True) / 127).clip(min=1e-12)
++    rounded = np.rint(values / scales).clip(-127, 127).astype(np.int8)
++    scale_bytes = scales.astype("<f2").view(np.uint8)
++    rows, columns = values.shape
++    blocks = np.empty((rows, columns // 32, 34), dtype=np.uint8)
++    blocks[:, :, :2] = scale_bytes[:, None, :]
++    blocks[:, :, 2:] = rounded.reshape(rows, -1, 32).view(np.uint8)
++    return blocks.reshape(rows, -1)
++
++
+ # ---------------------------------------------------------------------------
+ # Main converter
+ # ---------------------------------------------------------------------------
+ 
+ 
+ def convert(model_dir: Path, out_path: Path, repo_id: str | None = None) -> None:
+-    print(f"Output dtype: {REFERENCE_DTYPE_LABEL} (source/reference dtype)")
++    print("Output dtype: Q8_0 encoder projections with a BF16 decoder")
+ 
+     config_path      = model_dir / "config.json"
+     gen_config_path  = model_dir / "generation_config.json"
+     tokenizer_path   = model_dir / "tokenizer.model"
++    if not tokenizer_path.is_file():
++        tokenizer_path = model_dir / "tokenizer.json"
+     safetensors_path = model_dir / "model.safetensors"
+ 
+     for p in (config_path, gen_config_path, tokenizer_path, safetensors_path):
+@@ -448,20 +518,17 @@ def convert(model_dir: Path, out_path: Path, repo_id: str | None = None) -> None
+         )
+ 
+     print(f"Opening safetensors at {safetensors_path}")
+-    # Use framework="pt" because safetensors are bfloat16 (numpy can't
+-    # handle bf16). We convert to fp32 numpy via .float().numpy().
+-    with safe_open(str(safetensors_path), framework="pt") as st:
++    with SafetensorInput(safetensors_path) as st:
+         st_keys = set(st.keys())
+ 
+         # Count total params for size label.
+         total_params = 0
+         for k in st_keys:
+-            t = st.get_tensor(k)
+-            total_params += t.numel()
++            total_params += st.element_count(k)
+         # Subtract tied weight (counted twice in safetensors).
+         tied_key = "log_softmax.mlp.layer0.weight"
+         if tied_key in st_keys:
+-            total_params -= st.get_tensor(tied_key).numel()
++            total_params -= st.element_count(tied_key)
+         size_label = _compute_size_label(total_params)
+         print(f"Total params (deduplicated): {total_params:,} -> size_label={size_label}")
+ 
+@@ -471,14 +538,14 @@ def convert(model_dir: Path, out_path: Path, repo_id: str | None = None) -> None
+         # ----- general.* metadata -----
+         add_general_identity(
+             writer,
+-            name="Cohere Transcribe",
++            name="Sawt Arabic and English",
+             version=version,
+             basename=basename,
+             size_label=size_label,
+-            file_type=REFERENCE_FILE_TYPE,
++            file_type=LlamaFileType.MOSTLY_Q8_0,
+             languages=hp["languages"],
+-            author="Cohere",
+-            organization="CohereLabs",
++            author="bnsaid",
++            organization="CohereLabs (base model)",
+             license="apache-2.0",
+             license_name="Apache License 2.0",
+             license_link="https://www.apache.org/licenses/LICENSE-2.0",
+@@ -545,32 +612,37 @@ def convert(model_dir: Path, out_path: Path, repo_id: str | None = None) -> None
+         n_added       = 0
+         bytes_in  = 0
+         bytes_out = 0
++        write_queue = []
+ 
+-        def add(src_name: str, gguf_name: str, transform) -> None:
++        def register(gguf_name, load, target_type):
+             nonlocal n_added, bytes_in, bytes_out
+-            if src_name not in st_keys:
+-                raise KeyError(
+-                    f"safetensors missing tensor: {src_name!r}"
+-                )
+-            # Read as torch bf16 tensor, convert to fp32 numpy.
+-            t = st.get_tensor(src_name)
+-            if t.dtype != torch.bfloat16:
+-                raise ValueError(
+-                    f"{src_name}: expected source dtype torch.bfloat16, got {t.dtype}"
+-                )
+-            arr = t.float().numpy()
+-            arr = transform(arr)
+-            if arr.dtype != np.float32:
+-                raise ValueError(
+-                    f"{src_name}: expected float32 after conversion, got {arr.dtype}"
+-                )
+-            target_type = reference_dtype_for(gguf_name, REFERENCE_GGML_TYPE)
+-            encoded, raw_dtype = encode_for_gguf(arr, target_type)
+-            writer.add_tensor(gguf_name, encoded, raw_dtype=raw_dtype)
++            arr = load()
++            if target_type == GGMLQuantizationType.Q8_0:
++                encode = encode_q8_row_weights
++            else:
++                encode = lambda value: encode_for_gguf(value, target_type)[0]
++            encoded = encode(arr)
++            writer.add_tensor_info(gguf_name, encoded.shape, encoded.dtype, encoded.nbytes, raw_dtype=target_type)
++            write_queue.append(lambda: encode(load()))
+             bytes_in  += int(arr.nbytes)
+             bytes_out += int(encoded.nbytes)
+             n_added += 1
+ 
++        def add(src_name: str, gguf_name: str, transform) -> None:
++            if src_name not in st_keys:
++                raise KeyError(f"safetensors missing tensor: {src_name!r}")
++            shape = st.header[src_name]["shape"]
++            encoder_linear = (
++                src_name == "encoder.pre_encode.out.weight"
++                or src_name.startswith("encoder.layers.")
++                and (".linear" in src_name or ".linear_" in src_name)
++            )
++            target_type = (
++                GGMLQuantizationType.Q8_0
++                if encoder_linear and len(shape) == 2 else reference_dtype_for(gguf_name, REFERENCE_GGML_TYPE)
++            )
++            register(gguf_name, lambda: transform(st.load(src_name)), target_type)
++
+         # pre_encode (12 tensors)
+         for src_name, gguf_name, transform in PRE_ENCODE_TABLE:
+             add(src_name, gguf_name, transform)
+@@ -613,13 +685,8 @@ def convert(model_dir: Path, out_path: Path, repo_id: str | None = None) -> None
+         # These are the exact values the model was trained with; using them
+         # instead of recomputing from scratch eliminates mel-level divergence.
+         fb_src = "preprocessor.featurizer.fb"
+-        fb_tensor = st.get_tensor(fb_src).float().numpy()
+-        if fb_tensor.ndim == 3:
+-            fb_tensor = fb_tensor.squeeze(0)  # [1, 128, 257] -> [128, 257]
+-        writer.add_tensor("frontend.mel_filterbank", fb_tensor)
+-        n_added += 1
+-        bytes_in += int(fb_tensor.nbytes)
+-        bytes_out += int(fb_tensor.nbytes)
++        register("frontend.mel_filterbank", lambda: st.load(fb_src).reshape(hp["fe_num_mels"], -1),
++                 GGMLQuantizationType.F32)
+ 
+         # Compute the Hann window to match the Transformers
+         # CohereAsrFeatureExtractor, which uses
+@@ -628,13 +695,8 @@ def convert(model_dir: Path, out_path: Path, repo_id: str | None = None) -> None
+         # differs slightly (flat 1.0 region near center), so we
+         # don't bake it — we compute the correct one here.
+         win_src = "preprocessor.featurizer.window"  # consumed below
+-        win_tensor = torch.hann_window(
+-            hp["fe_win_length"], periodic=False,
+-        ).float().numpy()
+-        writer.add_tensor("frontend.window", win_tensor)
+-        n_added += 1
+-        bytes_in += int(win_tensor.nbytes)
+-        bytes_out += int(win_tensor.nbytes)
++        register("frontend.window", lambda: np.hanning(hp["fe_win_length"]).astype(np.float32),
++                 GGMLQuantizationType.F32)
+ 
+         # Validate tensor count.
+         expected = (
+@@ -706,7 +768,9 @@ def convert(model_dir: Path, out_path: Path, repo_id: str | None = None) -> None
+         writer.write_header_to_file()
+         writer.write_kv_data_to_file()
+         print("Writing tensor data...")
+-        writer.write_tensors_to_file()
++        writer.write_ti_data_to_file()
++        for load in write_queue:
++            writer.write_tensor_data(load())
+         writer.close()
+ 
+     print(f"Done. Wrote {out_path} ({out_path.stat().st_size / (1024 * 1024):.1f} MB)")
+diff --git a/src/arch/cohere/model.cpp b/src/arch/cohere/model.cpp
+index e7f9e05..250354a 100644
+--- a/src/arch/cohere/model.cpp
++++ b/src/arch/cohere/model.cpp
+@@ -6,6 +6,7 @@
+ // on the ggml graph (not host-side like Parakeet's LSTM).
+ 
+ #include "cohere.h"
++#include "beam_search.h"
+ #include "decoder.h"
+ #include "encoder.h"
+ #include "ggml-alloc.h"
+@@ -974,6 +975,123 @@ transcribe_status run(transcribe_session *          session,
+         cc->kv_cache.cross_populated = true;
+     }
+ 
++    auto publish_tokens = [&](const std::vector<int> & tokens) {
++        cc->t_decode_us = ggml_time_us() - t_dec_start;
++        if (tokens.empty()) {
++            return;
++        }
++        std::string full = cm->tok.decode(tokens.data(), static_cast<int>(tokens.size()));
++        cc->raw_text = full;
++        if (!full.empty() && full.front() == ' ') {
++            full.erase(full.begin());
++        }
++        transcribe_session::SegmentEntry segment{};
++        segment.text = full;
++        cc->segments.push_back(std::move(segment));
++        cc->full_text = std::move(full);
++        cc->result_kind = TRANSCRIBE_TIMESTAMPS_NONE;
++        cc->has_result = true;
++    };
++
++    if (cm->variant == "sawt-asr-ar-en-2b-v1") {
++        struct CachePrefix {
++            std::vector<uint8_t> key;
++            std::vector<uint8_t> value;
++        };
++        auto & cache = cc->kv_cache;
++        const int layers = cm->hparams.dec_n_layers;
++        const size_t token_bytes = cm->hparams.dec_hidden * ggml_element_size(cache.self_k);
++        const size_t layer_stride = cache.n_ctx * token_bytes;
++        const int budget = std::min(192, cache.n_ctx - prompt_len);
++        if (budget <= 0) {
++            return TRANSCRIBE_ERR_OUTPUT_TRUNCATED;
++        }
++        cc->clear_result();
++        transcribe_status status = TRANSCRIBE_ERR_BACKEND;
++        const auto evaluate = [&](const SpeechBeam<CachePrefix> & beam, std::vector<float> & logits,
++                                  std::shared_ptr<const CachePrefix> & state) {
++            if (cc->poll_abort()) {
++                status = TRANSCRIBE_ERR_ABORTED;
++                return false;
++            }
++            const bool is_prompt = beam.tokens.empty();
++            const int n_past = is_prompt ? 0 : prompt_len + static_cast<int>(beam.tokens.size()) - 1;
++            const int count = is_prompt ? prompt_len : 1;
++            if (!is_prompt) {
++                const size_t prefix_bytes = n_past * token_bytes;
++                if (!beam.cache || beam.cache->key.size() != prefix_bytes * layers) {
++                    return false;
++                }
++                for (int layer = 0; layer < layers; ++layer) {
++                    ggml_backend_tensor_set(cache.self_k, beam.cache->key.data() + layer * prefix_bytes,
++                                            layer * layer_stride, prefix_bytes);
++                    ggml_backend_tensor_set(cache.self_v, beam.cache->value.data() + layer * prefix_bytes,
++                                            layer * layer_stride, prefix_bytes);
++                }
++            }
++            if (!new_compute_ctx(4 * 1024 * 1024)) {
++                status = TRANSCRIBE_ERR_OOM;
++                return false;
++            }
++            DecoderBuild db = build_decoder_graph_kv(cc->compute_ctx, cm->weights, cm->hparams, cache, count,
++                                                       n_past, T_enc, true, cc->decoder_use_flash);
++            if (!db.graph || !db.out || db.out->type != GGML_TYPE_F32) {
++                return false;
++            }
++            ggml_backend_sched_reset(cc->sched);
++            if (!TRANSCRIBE_ALLOC_SCHED_GRAPH(cc->sched, db.graph, "sawt")) {
++                status = TRANSCRIBE_ERR_OOM;
++                return false;
++            }
++            std::vector<int32_t> position_ids(count);
++            for (int i = 0; i < count; ++i) {
++                position_ids[i] = n_past + i;
++            }
++            const int32_t last = is_prompt ? 0 : beam.tokens.back();
++            const int32_t * ids = is_prompt ? prompt_ids.data() : &last;
++            ggml_backend_tensor_set(db.token_ids_in, ids, 0, count * sizeof(int32_t));
++            ggml_backend_tensor_set(db.pos_ids_in, position_ids.data(), 0, count * sizeof(int32_t));
++            if (is_prompt && count > 1) {
++                ggml_tensor * mask = find_mask_input();
++                if (!mask) {
++                    return false;
++                }
++                std::vector<float> causal(static_cast<size_t>(count) * count);
++                for (int i = 0; i < count; ++i) {
++                    for (int j = i + 1; j < count; ++j) {
++                        causal[static_cast<size_t>(i) * count + j] = -1e9f;
++                    }
++                }
++                ggml_backend_tensor_set(mask, causal.data(), 0, causal.size() * sizeof(float));
++            }
++            if (ggml_backend_sched_graph_compute(cc->sched, db.graph) != GGML_STATUS_SUCCESS) {
++                return false;
++            }
++            const size_t vocab = db.out->ne[0];
++            logits.resize(vocab);
++            ggml_backend_tensor_get(db.out, logits.data(), (count - 1) * vocab * sizeof(float), vocab * sizeof(float));
++            const size_t prefix_bytes = (n_past + count) * token_bytes;
++            auto saved = std::make_shared<CachePrefix>();
++            saved->key.resize(prefix_bytes * layers);
++            saved->value.resize(prefix_bytes * layers);
++            for (int layer = 0; layer < layers; ++layer) {
++                ggml_backend_tensor_get(cache.self_k, saved->key.data() + layer * prefix_bytes,
++                                        layer * layer_stride, prefix_bytes);
++                ggml_backend_tensor_get(cache.self_v, saved->value.data() + layer * prefix_bytes,
++                                        layer * layer_stride, prefix_bytes);
++            }
++            state = std::move(saved);
++            return true;
++        };
++        SpeechBeamResult beam;
++        if (!speech_beam_search<CachePrefix>(cm->hparams.eos_token_id, budget, evaluate, beam)) {
++            return status;
++        }
++        cc->was_truncated = !beam.completed;
++        publish_tokens(beam.tokens);
++        return beam.completed ? TRANSCRIBE_OK : TRANSCRIBE_ERR_OUTPUT_TRUNCATED;
++    }
++
+     // ----- Prompt pass with KV cache -----
+     {
+         if (!new_compute_ctx(4 * 1024 * 1024)) {
+@@ -1092,33 +1210,7 @@ transcribe_status run(transcribe_session *          session,
+         // text-only segment with zeroed timings and no token/word
+         // substructure.
+         auto commit_result = [&]() {
+-            cc->t_decode_us = ggml_time_us() - t_dec_start;
+-
+-            if (generated_ids.empty()) {
+-                return;
+-            }
+-
+-            const transcribe::Tokenizer & tok = cm->tok;
+-
+-            std::string full = tok.decode(generated_ids.data(), static_cast<int>(generated_ids.size()));
+-            cc->raw_text     = full;  // pre-trim decode, via transcribe_raw_text
+-            if (!full.empty() && full.front() == ' ') {
+-                full.erase(full.begin());
+-            }
+-
+-            transcribe_session::SegmentEntry seg;
+-            seg.t0_ms       = 0;
+-            seg.t1_ms       = 0;
+-            seg.first_token = 0;
+-            seg.n_tokens    = 0;
+-            seg.first_word  = 0;
+-            seg.n_words     = 0;
+-            seg.text        = full;
+-
+-            cc->segments.push_back(std::move(seg));
+-            cc->full_text   = std::move(full);
+-            cc->result_kind = TRANSCRIBE_TIMESTAMPS_NONE;
+-            cc->has_result  = true;
++            publish_tokens(generated_ids);
+         };
+ 
+         // ----- Autoregressive step passes -----
+diff --git a/src/arch/cohere/beam_search.h b/src/arch/cohere/beam_search.h
+new file mode 100644
+index 0000000..b8079fd
+--- /dev/null
++++ b/src/arch/cohere/beam_search.h
+@@ -0,0 +1,121 @@
++#pragma once
++
++#include <algorithm>
++#include <cmath>
++#include <limits>
++#include <memory>
++#include <vector>
++
++namespace transcribe::cohere {
++
++template <class Cache>
++struct SpeechBeam {
++    std::vector<int> tokens;
++    float score = 0;
++    std::shared_ptr<const Cache> cache;
++
++    float normalized() const {
++        return score / std::max<size_t>(1, tokens.size());
++    }
++};
++
++struct SpeechBeamResult {
++    std::vector<int> tokens;
++    bool completed = false;
++};
++
++template <class Cache, class Evaluate>
++bool speech_beam_search(int eos, int max_tokens, Evaluate evaluate, SpeechBeamResult & result) {
++    constexpr int width = 2;
++    struct Extension {
++        int parent;
++        int token;
++        float score;
++    };
++    using Beam = SpeechBeam<Cache>;
++    std::vector<Beam> active(1);
++    std::vector<Beam> completed;
++    for (int step = 0; step < max_tokens && !active.empty(); ++step) {
++        std::vector<Extension> best;
++        std::vector<std::shared_ptr<const Cache>> caches(active.size());
++        for (size_t parent = 0; parent < active.size(); ++parent) {
++            std::vector<float> logits;
++            if (!evaluate(active[parent], logits, caches[parent]) || logits.empty()) {
++                return false;
++            }
++            const float maximum = *std::max_element(logits.begin(), logits.end());
++            if (!std::isfinite(maximum)) {
++                return false;
++            }
++            double total = 0;
++            for (float logit : logits) {
++                total += std::exp(static_cast<double>(logit) - maximum);
++            }
++            if (!(std::isfinite(total) && total > 0)) {
++                return false;
++            }
++            const float offset = active[parent].score - maximum - static_cast<float>(std::log(total));
++            for (size_t token = 0; token < logits.size(); ++token) {
++                const Extension item{static_cast<int>(parent), static_cast<int>(token), offset + logits[token]};
++                if (!std::isfinite(item.score)) {
++                    continue;
++                }
++                const auto place = std::find_if(best.begin(), best.end(), [&item](const Extension & other) {
++                    return item.score > other.score;
++                });
++                if (place != best.end() || best.size() < 2 * width) {
++                    best.insert(place, item);
++                    if (best.size() > 2 * width) {
++                        best.pop_back();
++                    }
++                }
++            }
++        }
++
++        std::vector<Beam> next;
++        for (size_t rank = 0; rank < best.size() && next.size() < width; ++rank) {
++            const Extension & item = best[rank];
++            Beam candidate = active[item.parent];
++            candidate.score = item.score;
++            candidate.tokens.push_back(item.token);
++            if (item.token == eos) {
++                if (rank < width) {
++                    candidate.cache.reset();
++                    completed.push_back(std::move(candidate));
++                }
++            } else {
++                candidate.cache = caches[item.parent];
++                next.push_back(std::move(candidate));
++            }
++        }
++        std::stable_sort(completed.begin(), completed.end(), [](const Beam & a, const Beam & b) {
++            return a.normalized() > b.normalized();
++        });
++        if (completed.size() > width) {
++            completed.resize(width);
++        }
++        active = std::move(next);
++        if (completed.size() == width && (active.empty() || completed.back().normalized() >= active.front().normalized())) {
++            break;
++        }
++    }
++
++    const Beam * best = completed.empty() ? nullptr : &completed.front();
++    bool ended = best != nullptr;
++    if (!active.empty() && (!best || (static_cast<int>(active.front().tokens.size()) == max_tokens
++                                      && active.front().normalized() > best->normalized()))) {
++        best = &active.front();
++        ended = false;
++    }
++    if (!best) {
++        return false;
++    }
++    result.tokens = best->tokens;
++    result.completed = ended;
++    if (ended) {
++        result.tokens.pop_back();
++    }
++    return true;
++}
++
++} // namespace transcribe::cohere

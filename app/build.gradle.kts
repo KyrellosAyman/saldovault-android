@@ -14,6 +14,8 @@ plugins {
     kotlin("kapt")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+val sawtRuntime = providers.gradleProperty("saldovaultSawtRuntime").map { file(it) }
+
 android {
     namespace = "com.saldovault.app"
     compileSdk = 36
@@ -21,8 +23,9 @@ android {
         applicationId = "com.saldovault.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 31
-        versionName = "0.1.0-dev.31"
+        versionCode = 32
+        versionName = "0.1.0-dev.32"
+        buildConfigField("boolean", "SAWT_RUNTIME_ENABLED", sawtRuntime.isPresent.toString())
         testInstrumentationRunner = "com.saldovault.app.VaultTestRunner"
         externalNativeBuild { cmake { cppFlags += "-std=c++17"; targets += listOf("vaultwhisper","moonshine-jni"); arguments += listOf("-DGGML_OPENMP=OFF", "-DGGML_NATIVE=OFF") } }
         kapt { arguments { arg("room.schemaLocation", "$projectDir/schemas") } }
@@ -39,6 +42,14 @@ android {
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     androidResources { noCompress += "bin" }
     sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/speechAssets"))
+    if (sawtRuntime.isPresent) {
+        val runtime = sawtRuntime.get()
+        for (abi in listOf("arm64-v8a", "x86_64")) {
+            check(File(runtime, "$abi/libvaultsawt.so").isFile) { "Missing Sawt runtime for $abi" }
+        }
+        sourceSets.getByName("main").jniLibs.srcDir(runtime)
+        sourceSets.getByName("main").assets.srcDir(File(runtime, "assets"))
+    }
     testOptions { unitTests.isReturnDefaultValues = true }
 }
 

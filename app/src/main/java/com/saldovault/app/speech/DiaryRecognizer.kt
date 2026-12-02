@@ -17,6 +17,7 @@ class DiaryRecognizer(context:Context):AutoCloseable {
     }
     private val cancelled=AtomicBoolean(false)
     private var closed=false
+    private val sawt = SawtRecognizer(context)
     private val handle=BundledSpeech.open(context).also { check(it!=0L){"Bundled speech could not load"} }
     private val arabic=lazy(LazyThreadSafetyMode.NONE) {
         val models=linkedMapOf<String,ByteArray>()
@@ -55,7 +56,9 @@ class DiaryRecognizer(context:Context):AutoCloseable {
             val useArabic = mode == VoiceLanguage.ARABIC ||
                 mode == VoiceLanguage.AUTOMATIC && WhisperNative.detectLanguage(handle, input, threads) == "ar"
             if (cancelled.get()) return null
-            val preferred = if (useArabic) transcribeArabic(input) else null
+            val nativeResult = sawt.transcribe(input, threads, useArabic)
+            if (cancelled.get()) { nativeResult?.fill(0); return null }
+            val preferred = nativeResult ?: if (useArabic) transcribeArabic(input) else null
             if (cancelled.get()) { preferred?.fill(0); return null }
             val result = preferred ?: when (mode) {
                 VoiceLanguage.ARABIC -> WhisperNative.transcribeWithLanguage(handle, input, threads, arabic = true)
@@ -77,10 +80,13 @@ class DiaryRecognizer(context:Context):AutoCloseable {
                     ?.text()?.trim()?.takeIf { it.isNotEmpty() }?.toByteArray(Charsets.UTF_8)
             }
         } catch (_: Exception) { null }
-    fun cancel(){cancelled.set(true);WhisperNative.cancel(handle)}
+    fun cancel(){cancelled.set(true);sawt.cancel();WhisperNative.cancel(handle)}
     @Synchronized override fun close() {
         if(closed)return
         closed=true;cancel()
-        try { if(arabic.isInitialized())synchronized(arabicRuntime){arabic.value.close()} }finally{WhisperNative.close(handle)}
+        try {
+            sawt.close()
+            if (arabic.isInitialized()) synchronized(arabicRuntime) { arabic.value.close() }
+        } finally { WhisperNative.close(handle) }
     }
 }
