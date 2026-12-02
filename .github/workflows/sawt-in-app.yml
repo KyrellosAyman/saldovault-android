@@ -1,8 +1,9 @@
 name: Sawt in-app installation
 
 on:
-  push:
-    branches: ['feature/sawt-in-app']
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: ['feature/sawt-android-owner']
     paths:
       - 'app/**'
       - 'core/**'
@@ -19,12 +20,14 @@ concurrency:
 
 jobs:
   build:
+    if: github.head_ref == 'feature/sawt-in-app' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -92,6 +95,7 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: scripts/sawt
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/download-artifact@v4
         with:
           name: sawt-in-app-android-build
