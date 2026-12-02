@@ -67,6 +67,18 @@ Sixteen recordings from the separate calibration split were selected across clip
 
 The wider search and a global hint change each lost accuracy in Saudi mixed speech. Neither qualified for fresh validation.
 
+## Audar offline candidates
+
+2 December 2026. The existing 16-recording calibration sample was replayed using the same word scorer. Each group used the same eight recordings across the three configurations. The reference texts and the 56-recording held-out split were kept separate from candidate selection.
+
+| Configuration | Egyptian Arabic–English | Saudi Arabic–English |
+| --- | ---: | ---: |
+| Sawt Q8, two beams and Arabic hint | 82.03% (23/128) | 84.97% (29/193) |
+| Audar Flash Q8, explicit bilingual system prompt | 35.16% (83/128) | 50.78% (95/193) |
+| Audar Turbo Q4, Arabic system prompt | 54.69% (58/128) | 59.07% (79/193) |
+
+All three scored configurations produced 16 transcripts. Audar Turbo Q8 exhausted the host's available memory and could not be scored. The Audar decoder and BF16 projector files were verified against their published SHA-256 values. Sawt remains the best tested candidate on the calibration sample. Its separate 56-recording audit remains at 85.68% Egyptian mixed and 81.87% Saudi mixed, below the 90% release minimum. [Flash weights](https://huggingface.co/audarai/Audar-ASR-V1-Flash/tree/54274d39245beba38f30048128e231d4176bd91d) · [Turbo weights](https://huggingface.co/audarai/Audar-ASR-V1-Turbo/tree/371428bea487c7aec82b27dc21f8d4324002e98e)
+
 ## APK acceptance
 
 The package checker accepts an explicit larger speech APK allowance for a consumer candidate and records when it applies. Publisher weights remain subject to provenance and digest verification. ABI, package identity, test and debug flags, native and ZIP alignment, and the pinned owner signer continue to apply through the same checker. Three synthetic tests cover the old exact byte boundary, the larger allowance and refusal of a wrong signer.
