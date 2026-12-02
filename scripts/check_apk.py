@@ -86,10 +86,14 @@ def main():
     parser.add_argument("--output", type=pathlib.Path)
     parser.add_argument("--consumer-abi", choices=("arm64-v8a", "x86_64"))
     parser.add_argument("--version-code", type=int)
+    parser.add_argument("--allow-larger-consumer", action="store_true",
+                        help="Apply the owner's larger speech APK allowance to a consumer candidate")
     parser.add_argument("--unsigned", action="store_true", help="Check a CI build without claiming signature validation")
     args = parser.parse_args()
     if (args.consumer_abi is None) != (args.version_code is None) or (args.unsigned and not args.consumer_abi):
         parser.error("Consumer checks require both --consumer-abi and --version-code")
+    if args.allow_larger_consumer and not args.consumer_abi:
+        parser.error("--allow-larger-consumer requires consumer checks")
 
     def run(tool, *arguments):
         suffix = (".bat" if tool == "apksigner" else ".exe") if os.name == "nt" else ""
@@ -105,7 +109,10 @@ def main():
     size = args.apk.stat().st_size
     result = {"apk_sha256": apk_digest(), "bytes": size, "release_authorized": False}
     if args.consumer_abi:
-        require(size < MAX_CONSUMER_BYTES, f"Consumer APK is {size} bytes. Limit is under {MAX_CONSUMER_BYTES}.")
+        if args.allow_larger_consumer:
+            result["former_consumer_size_cap_waived"] = True
+        else:
+            require(size < MAX_CONSUMER_BYTES, f"Consumer APK is {size} bytes. Limit is under {MAX_CONSUMER_BYTES}.")
         result.update(consumer_manifest(run, args.apk, args.version_code))
         result["abi"] = args.consumer_abi
     with zipfile.ZipFile(args.apk) as archive:

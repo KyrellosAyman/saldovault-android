@@ -1,8 +1,12 @@
 # Release gates — final release withheld
 
+## Current voice accuracy release gate
+
+[Larger offline voice candidates](VOICE_LARGER_BENCHMARK.md). The owner approved larger speech APKs for improved recognition. Offline operation and at least 90% word accuracy in every tested group are still required. The paired Sawt benchmark reduced model tensor storage by 40.0% using an 8-bit encoder. At four beams, word accuracy was 89.2% on the added Egyptian mixed set and 85.0% on Saudi mixed speech. The release accuracy gate remains open for fresh audio and Android. The earlier comparison retains its original evidence and release scope.
+
 ## Development 31 voice recognition
 
-[Development 31 voice recognition](DEV31_VOICE_ACCURACY.md) records the frozen diagnostic corpus, language choices, parser changes and comparison with dev.30. The English diagnostic scored 2.1% word error. Read Arabic scored 18.8% in the selected path and Egyptian Arabic–English measured 60.2% in Automatic. The mixed-only experiment produced more errors and was removed. Broader dialects, natural financial audio and physical playback remain open. The 95% voice requirement still blocks production acceptance.
+[Development 31 voice recognition](DEV31_VOICE_ACCURACY.md) records the frozen diagnostic corpus, language choices, parser changes and comparison with dev.30. The English diagnostic scored 2.1% word error. Read Arabic scored 18.8% in the selected path and Egyptian Arabic–English measured 60.2% in Automatic. The mixed-only experiment produced more errors and was removed. Broader dialects, natural financial audio and physical playback remain open. Development 31 fell short of the 95% criterion used for that diagnostic.
 
 ## Development 30 owner test
 

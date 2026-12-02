@@ -1,0 +1,60 @@
+# Larger offline voice candidates
+
+The owner approved larger SaldoVault APKs to improve voice recognition. The acceptance gate is at least 90% word accuracy in each group and zero incomplete transcripts. The Android app requires local inference with no paid service.
+
+## Paired diagnostic
+
+The original 76 recordings have an unchanged manifest and scoring method. This is now a repeated diagnostic corpus. An additional audit uses recordings excluded from this round's calibration and the original 76. Model publisher training overlap is unknown.
+
+| Engine or method | English | Read Arabic, added | Egyptian Arabic and English, added | Saudi Arabic and English, added |
+| --- | ---: | ---: | ---: | ---: |
+| Dev.31 Android | 97.9% | 88.4% | 45.7% | 45.9% |
+| Cohere Q5 | 100.0% | 96.1% | 78.5% | 78.3% |
+| Cohere Q8 | 100.0% | 95.7% | 78.8% | 80.2% |
+| Independent model word vote | 100.0% | 96.1% | 77.4% | 78.1% |
+| Sawt audio-conditioned word selection | 100.0% | 95.7% | 78.0% | 78.4% |
+| Sawt BF16 with four beams | 100.0% | 95.7% | 89.2% | 85.5% |
+| Sawt BF16 with eight beams | 100.0% | 95.7% | 88.7% | 85.5% |
+| Sawt BF16 minimum expected word error | 100.0% | 95.7% | 87.1% | 85.2% |
+| Sawt BF16 posterior word voting | 100.0% | 95.7% | 88.4% | 85.5% |
+| Egyptian Whisper Turbo INT8 | 98.9% | 90.8% | 73.4% | 60.5% |
+| Jais Q4 with Q6 audio encoder | 91.5% | 87.9% | 49.5% | 57.6% |
+
+Cohere Q8 uses 2,410,655,136 bytes of verified weights. It improves both mixed-language scores over Q5. Sawt BF16 reduces Egyptian mixed errors from 80 to 40 and Saudi mixed errors from 126 to 84 against Cohere Q5. Every listed engine or method has zero incomplete results. [Cohere Q8 test](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46765161845/job/143063815449) · [Sawt beam and audio confidence test](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46766876618)
+
+The diagnostic with access to reference words found a maximum of 96.8% for Egyptian and 90.5% for Saudi mixed speech from aligned token options across the older five engines. This is a ceiling for those aligned choices. The reference-free vote and audio-based selection were below the 90% minimum. [Word vote and diagnostic ceiling](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46765766114)
+
+Four-beam Sawt remains the best measured configuration for both mixed groups. Increasing the search from four to eight added two Egyptian word errors and left Saudi errors at 84. The test used the same verified Sawt checkpoint and frozen corpus. [Eight-beam comparison](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46767974279) · [Whisper Turbo test](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46766043093/job/143066884575) · [Jais CPU test](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46766566521)
+
+## Weight and inference optimization
+
+The paired benchmark ran all 76 public recordings with the pinned Sawt checkpoint and the same supplied language hints across configurations. It checked all six groups and scored zero incomplete transcripts in each configuration. The table reports word accuracy and word edits per reference word count.
+
+| Group | BF16, four beams | 8-bit encoder, four beams | 8-bit encoder, two beams |
+| --- | ---: | ---: | ---: |
+| English | 100.0% (0/188) | 100.0% (0/188) | 100.0% (0/188) |
+| Read Arabic, original | 91.3% (6/69) | 89.9% (7/69) | 89.9% (7/69) |
+| Read Arabic, added | 95.7% (9/207) | 95.7% (9/207) | 95.7% (9/207) |
+| Egyptian Arabic and English, original | 89.8% (10/98) | 89.8% (10/98) | 88.8% (11/98) |
+| Egyptian Arabic and English, added | 89.0% (41/372) | 89.2% (40/372) | 87.9% (45/372) |
+| Saudi Arabic and English, added | 85.5% (84/580) | 85.0% (87/580) | 85.5% (84/580) |
+
+Quantizing the weights of 433 encoder linear layers with per-output-channel scales reduced the stored model tensors from `4131541888` to `2478483328` bytes (40.0%). The decoder stayed in BF16. The measured time includes model inference and token decoding, with preprocessing and loading excluded.
+
+| Configuration | Stored tensors | CPU median | CPU p95 | Median per-clip time ratio to BF16 |
+| --- | ---: | ---: | ---: | ---: |
+| BF16 encoder and decoder, four beams | 4.13 GB | 6.0 s | 84.1 s | 1.000× |
+| 8-bit encoder, BF16 decoder, four beams | 2.48 GB | 6.9 s | 85.7 s | 1.133× |
+| 8-bit encoder, BF16 decoder, two beams | 2.48 GB | 5.9 s | 75.7 s | 0.978× |
+
+The prototype expands compressed weights back to the compute dtype during inference. These Linux CPU timings and stored tensor sizes leave native Android latency, peak RAM, and packaged APK size open. Four-beam compression saved one word edit in the added Egyptian set and added three in the Saudi set and one in the original read-Arabic set. Two-beam compression added four word edits in the added Egyptian set and one in each original read-Arabic and Egyptian group. The four-beam BF16 baseline remains the accuracy reference. Its added Egyptian score was 89.0% in this paired run and 89.2% in the earlier CPU run. The compressed configuration needs evaluation on fresh audio in a native build before release. A separate scoring replay verified the saved outputs, model revision, weight digests and input manifest. [Paired benchmark](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46778154149) · [Metrics JSON](evidence/voice-larger/encoder-optimization.json)
+
+## Calibration and fresh validation
+
+The public calibration split has 96 recordings and the fresh bilingual split has 56. A deterministic selection excluded repeated recording IDs, normalized transcripts, source hashes and decoded PCM hashes across the splits and the original corpus. The CPU fitting job logged 32 of 96 calibration clips before its 25-minute runner limit. The fresh 56-clip evaluation did not start in that run. The current accuracy results come from the repeated 76-clip diagnostic. [Frozen corpus](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46768259160)
+
+## APK acceptance
+
+The package checker accepts an explicit larger speech APK allowance for a consumer candidate and records when it applies. Publisher weights remain subject to provenance and digest verification. ABI, package identity, test and debug flags, native and ZIP alignment, and the pinned owner signer continue to apply through the same checker. Three synthetic tests cover the old exact byte boundary, the larger allowance and refusal of a wrong signer.
+
+An updated APK requires a qualifying pronunciation and bilingual accuracy result, fresh Android runtime proof and the approved signed update path. Physical Samsung microphone, playback and payment-field verification remain open.

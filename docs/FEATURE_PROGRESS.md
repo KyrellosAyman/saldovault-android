@@ -1,5 +1,9 @@
 # Feature tracking
 
+2 December 2026. [Larger offline voice candidates](VOICE_LARGER_BENCHMARK.md). The owner approved larger speech APKs for improved recognition. Offline operation and at least 90% word accuracy in every tested group are still required. The paired Sawt benchmark reduced model tensor storage by 40.0% using an 8-bit encoder. At four beams, word accuracy was 89.2% on the added Egyptian mixed set and 85.0% on Saudi mixed speech. The release accuracy gate remains open for fresh audio and Android.
+
+1 December 2026. [Voice accuracy benchmark](VOICE_90_BENCHMARK.md) sets the current minimum at 90% word accuracy for every tested group. The Dev.31 Android build and four offline models completed the 76-clip comparison. Mixed Egyptian and Saudi Arabic–English are below target. The broader dialect, payment-field and Samsung release checks remain open.
+
 1 December 2026. [Development 31 voice recognition](DEV31_VOICE_ACCURACY.md) records the per-note spoken language controls, Arabic number parsing, paired native word error rates and the financial and physical gates still open.
 
 1 December 2026. [Development 30 phone feedback](DEV30_PHONE_FEEDBACK.md) records Settings access to Drive and encrypted backup in amount privacy mode, the two-minute voice note, the private owner package and the production closure plan. [Google Drive setup](OAUTH_SETUP.md) records the verified test registration. Live Drive consent and backup, physical sound quality and installer qualification remain open.
