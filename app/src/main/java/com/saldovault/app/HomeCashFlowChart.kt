@@ -39,13 +39,14 @@ internal fun HomeCashFlowChart(income: Pair<Long, Boolean>, expense: Pair<Long, 
 @Composable
 private fun HomeFlowRow(label: String, minor: Long, currency: Currency, color: Color, scale: Long, draw: Boolean) {
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        val amount = money(minor, currency)
         Text(label, style = MaterialTheme.typography.bodyMedium)
-        Text(money(minor, currency), style = MaterialTheme.typography.titleLarge)
+        Text(amount, style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.semantics { contentDescription = "$label, $amount" })
         if (draw) {
             val fraction = (minor.toDouble() / scale.toDouble()).toFloat().coerceIn(0f, 1f)
             Box(Modifier.fillMaxWidth().height(10.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(5.dp))
-                .testTag(if (label == tr("Income", "الدخل")) "home-income-bar" else "home-expense-bar")
-                .semantics { contentDescription = label + ": " + money(minor, currency) }) {
+                .testTag(if (label == tr("Income", "الدخل")) "home-income-bar" else "home-expense-bar")) {
                 if (fraction > 0f) Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(color, RoundedCornerShape(5.dp)))
             }
         }

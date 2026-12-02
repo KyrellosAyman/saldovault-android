@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -54,11 +55,13 @@ internal fun HomeDashboard(
         Surface(shape = RoundedCornerShape(24.dp), color = colors.primaryContainer,
             modifier = Modifier.fillMaxWidth().testTag("home-balance-card")) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(if (valuation.complete) tr("Tracked net worth", "صافي حساباتك المسجلة") else tr("Partial account total", "إجمالي حسابات جزئي"),
-                    style = MaterialTheme.typography.bodyLarge, color = colors.onPrimaryContainer)
-                Text(displayMoney(valuation.total.minor, main), fontSize = 24.sp, lineHeight = 32.sp,
+                val totalLabel = if (valuation.complete) tr("Tracked net worth", "صافي حساباتك المسجلة") else tr("Partial account total", "إجمالي حسابات جزئي")
+                val totalAmount = displayMoney(valuation.total.minor, main)
+                Text(totalLabel, style = MaterialTheme.typography.bodyLarge, color = colors.onPrimaryContainer)
+                Text(totalAmount, fontSize = 24.sp, lineHeight = 32.sp,
                     fontWeight = FontWeight.SemiBold, color = colors.onPrimaryContainer,
-                    modifier = Modifier.fillMaxWidth().testTag("home-total"))
+                    modifier = Modifier.fillMaxWidth().testTag("home-total")
+                        .semantics { contentDescription = "$totalLabel, $totalAmount" })
                 if (!valuation.complete) Text(
                     tr("Missing exchange rates: ", "أسعار صرف غير متاحة: ") + "\u2066" + valuation.missingCurrencies.joinToString(" · ") + "\u2069",
                     style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer,
