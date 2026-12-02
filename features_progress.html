@@ -50,13 +50,13 @@ main{min-width:0;padding:2rem 2.5rem 3rem}.masthead{display:flex;align-items:fle
 <script type="application/json" id="feature-data">
 {
   "schema": 1,
-  "updatedAt": "2026-12-02T12:07:09+02:00",
+  "updatedAt": "2026-12-02T17:21:06+02:00",
   "published": "0.1.0-dev.24 / code 24",
-  "working": "SaldoVault 0.1.0-dev.31 / owner TEST",
+  "working": "SaldoVault 0.1.0-dev.33 / owner TEST",
   "currentTicket": "PLAN-01",
   "release": "https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24",
   "current": [
-    "Dev.33 replaces the model file picker with one in-app install action. Setup requires Wi-Fi and about 7 GB free. The app verifies both the downloaded source and the final 2.55 GB offline model, deletes the temporary checkpoint after installation and reuses the previously installed model from Dev.32.",
+    "Dev.33 moves offline speech setup into the app. The owner-test APK was built locally from commit 873ee18 with the verified Dev.32 native speech binaries. Release lint and 392 JVM tests passed. APK identity, original signer, 16 KB alignment, and the bundled model recipe were verified. The full Android model install, physical Samsung acceptance, live Drive backup and restore, and the 90% per-group accuracy gate remain open.",
     "Sawt with an 8-bit encoder and two beams exceeded 85% in all six groups on the original Linux test. The signed 0.1.0-dev.32 ARM64 owner test passed package identity, 16 KB alignment and original signer verification. The Android API 35 emulator passed all six fixture transcriptions and cancellation. The independent 56-recording check scored 85.7% Egyptian mixed and 81.9% Saudi mixed. Physical Samsung verification and the production accuracy gate remain open. See docs/VOICE_LARGER_BENCHMARK.md.",
     "The owner approved larger speech APKs for improved recognition. Offline operation and at least 90% word accuracy in every tested group are still required. The paired Sawt benchmark reduced model tensor storage by 40.0% using an 8-bit encoder. At four beams, word accuracy was 89.2% on the added Egyptian mixed set and 85.0% on Saudi mixed speech. The release accuracy gate remains open for fresh audio and Android. See docs/VOICE_LARGER_BENCHMARK.md.",
     "The latest voice accuracy target is 90% per group. The Dev.31 Android build and four offline models completed 76 clips. The added Egyptian and Saudi mixed-language cohorts remain below target. See docs/VOICE_90_BENCHMARK.md.",
