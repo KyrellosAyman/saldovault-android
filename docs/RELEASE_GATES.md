@@ -2,7 +2,7 @@
 
 ## Current voice accuracy release gate
 
-[Larger offline voice candidates](VOICE_LARGER_BENCHMARK.md). The owner approved larger speech APKs for improved recognition. Offline operation and at least 90% word accuracy in every tested group are still required. Sawt reached 89.2% Egyptian mixed and 85.5% Saudi mixed in the repeated diagnostic. A separate fresh evaluation is underway. The earlier comparison retains its original evidence and release scope.
+[Larger offline voice candidates](VOICE_LARGER_BENCHMARK.md). The owner approved larger speech APKs for improved recognition. Offline operation and at least 90% word accuracy in every tested group are still required. Sawt with four beams remains the best tested offline candidate for mixed speech at 89.2% Egyptian and 85.5% Saudi on repeated diagnostic audio. The fresh evaluation remains open after calibration exceeded its runner limit. The paired eight-bit encoder benchmark is running. The earlier comparison retains its original evidence and release scope.
 
 ## Development 31 voice recognition
 
