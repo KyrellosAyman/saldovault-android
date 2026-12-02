@@ -1,0 +1,240 @@
+{
+  "recordedAt": "2026-12-02T02:48:15+02:00",
+  "benchmarkRun": "https://github.com/KyrellosAyman/saldovault-android/actions/runs/46778154149",
+  "benchmarkCommit": "8c3c6258b16ec63d7f2e74c6373f7c3ebc2e6635",
+  "baselineArtifactRun": "https://github.com/KyrellosAyman/saldovault-android/actions/runs/46775036777",
+  "clips": 76,
+  "languageHintsSupplied": true,
+  "differentBaselineTranscriptsComparedWithEarlierRun": 3,
+  "pairedMedianTimeRatios": {
+    "encoder-int8-beam4": 1.1325109418460002,
+    "encoder-int8-beam2": 0.9776455112185367
+  },
+  "result": {
+    "model": {
+      "repository": "bnsaid/sawt-asr-ar-en-2b-v1",
+      "revision": "3ad86468bf0efa9e1c910a084c47e53cab3b3cc3",
+      "weights": {
+        "model.safetensors": {
+          "sha256": "ada47dab05441fc5edd2f663cc5799cf7335be44589a906a763cde3afdd04cc3",
+          "bytes": 4131863008
+        }
+      },
+      "upstreamLicense": "apache-2.0",
+      "manifestSha256": "37f2b4b2af33204da7b37e97bac0acb5f6e8dfbd5f590667623e87fc90b5360f",
+      "runtime": "transformers 5.20.0 CPU",
+      "weightsInMemory": {
+        "baselineTensorBytes": 4131541888,
+        "compressedLinearLayers": 433,
+        "compressedTensorBytes": 2478483328
+      }
+    },
+    "cpuShards": [
+      {
+        "partition": 0,
+        "slice": 0,
+        "threads": 2
+      },
+      {
+        "partition": 0,
+        "slice": 1,
+        "threads": 2
+      },
+      {
+        "partition": 1,
+        "slice": null,
+        "threads": 2
+      },
+      {
+        "partition": 2,
+        "slice": null,
+        "threads": 2
+      },
+      {
+        "partition": 3,
+        "slice": 0,
+        "threads": 2
+      },
+      {
+        "partition": 3,
+        "slice": 1,
+        "threads": 2
+      }
+    ],
+    "methods": {
+      "bf16-beam4": {
+        "qualified": false,
+        "groups": {
+          "egyptian-english/dev31": {
+            "clips": 6,
+            "words": 98,
+            "edits": 10,
+            "incomplete": 0,
+            "wer": 0.10204081632653061,
+            "meets90": false
+          },
+          "egyptian-english/held-out": {
+            "clips": 24,
+            "words": 372,
+            "edits": 41,
+            "incomplete": 0,
+            "wer": 0.11021505376344086,
+            "meets90": false
+          },
+          "saudi-english/held-out": {
+            "clips": 24,
+            "words": 580,
+            "edits": 84,
+            "incomplete": 0,
+            "wer": 0.14482758620689656,
+            "meets90": false
+          },
+          "read-arabic/dev31": {
+            "clips": 3,
+            "words": 69,
+            "edits": 6,
+            "incomplete": 0,
+            "wer": 0.08695652173913043,
+            "meets90": true
+          },
+          "read-arabic/held-out": {
+            "clips": 12,
+            "words": 207,
+            "edits": 9,
+            "incomplete": 0,
+            "wer": 0.043478260869565216,
+            "meets90": true
+          },
+          "english/dev31": {
+            "clips": 7,
+            "words": 188,
+            "edits": 0,
+            "incomplete": 0,
+            "wer": 0,
+            "meets90": true
+          }
+        }
+      },
+      "encoder-int8-beam4": {
+        "qualified": false,
+        "groups": {
+          "egyptian-english/dev31": {
+            "clips": 6,
+            "words": 98,
+            "edits": 10,
+            "incomplete": 0,
+            "wer": 0.10204081632653061,
+            "meets90": false
+          },
+          "egyptian-english/held-out": {
+            "clips": 24,
+            "words": 372,
+            "edits": 40,
+            "incomplete": 0,
+            "wer": 0.10752688172043011,
+            "meets90": false
+          },
+          "saudi-english/held-out": {
+            "clips": 24,
+            "words": 580,
+            "edits": 87,
+            "incomplete": 0,
+            "wer": 0.15,
+            "meets90": false
+          },
+          "read-arabic/dev31": {
+            "clips": 3,
+            "words": 69,
+            "edits": 7,
+            "incomplete": 0,
+            "wer": 0.10144927536231885,
+            "meets90": false
+          },
+          "read-arabic/held-out": {
+            "clips": 12,
+            "words": 207,
+            "edits": 9,
+            "incomplete": 0,
+            "wer": 0.043478260869565216,
+            "meets90": true
+          },
+          "english/dev31": {
+            "clips": 7,
+            "words": 188,
+            "edits": 0,
+            "incomplete": 0,
+            "wer": 0,
+            "meets90": true
+          }
+        }
+      },
+      "encoder-int8-beam2": {
+        "qualified": false,
+        "groups": {
+          "egyptian-english/dev31": {
+            "clips": 6,
+            "words": 98,
+            "edits": 11,
+            "incomplete": 0,
+            "wer": 0.11224489795918367,
+            "meets90": false
+          },
+          "egyptian-english/held-out": {
+            "clips": 24,
+            "words": 372,
+            "edits": 45,
+            "incomplete": 0,
+            "wer": 0.12096774193548387,
+            "meets90": false
+          },
+          "saudi-english/held-out": {
+            "clips": 24,
+            "words": 580,
+            "edits": 84,
+            "incomplete": 0,
+            "wer": 0.14482758620689656,
+            "meets90": false
+          },
+          "read-arabic/dev31": {
+            "clips": 3,
+            "words": 69,
+            "edits": 7,
+            "incomplete": 0,
+            "wer": 0.10144927536231885,
+            "meets90": false
+          },
+          "read-arabic/held-out": {
+            "clips": 12,
+            "words": 207,
+            "edits": 9,
+            "incomplete": 0,
+            "wer": 0.043478260869565216,
+            "meets90": true
+          },
+          "english/dev31": {
+            "clips": 7,
+            "words": 188,
+            "edits": 0,
+            "incomplete": 0,
+            "wer": 0,
+            "meets90": true
+          }
+        }
+      }
+    },
+    "inference": {
+      "bf16-beam4": {
+        "medianSeconds": 5.998244646499998,
+        "p95Seconds": 84.05519965299993
+      },
+      "encoder-int8-beam4": {
+        "medianSeconds": 6.902885464999997,
+        "p95Seconds": 85.74711593999996
+      },
+      "encoder-int8-beam2": {
+        "medianSeconds": 5.935211617499988,
+        "p95Seconds": 75.69105367599991
+      }
+    }
+  }
+}

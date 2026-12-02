@@ -28,7 +28,26 @@ Four-beam Sawt remains the best measured configuration for both mixed groups. In
 
 ## Weight and inference optimization
 
-The paired CPU experiment compares Sawt BF16 with an eight-bit encoder and keeps the decoder in BF16. It checks two and four beams on the same 76 clips, records resident weight bytes, and times inference. An eight-bit storage test with temporary dequantization can establish accuracy retention and weight savings. Android latency and APK size require a separate native build measurement. [Paired optimization run](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46775036777)
+The paired benchmark ran all 76 public recordings with the pinned Sawt checkpoint and the same supplied language hints across configurations. It checked all six groups and scored zero incomplete transcripts in each configuration. The table reports word accuracy and word edits per reference word count.
+
+| Group | BF16, four beams | 8-bit encoder, four beams | 8-bit encoder, two beams |
+| --- | ---: | ---: | ---: |
+| English | 100.0% (0/188) | 100.0% (0/188) | 100.0% (0/188) |
+| Read Arabic, original | 91.3% (6/69) | 89.9% (7/69) | 89.9% (7/69) |
+| Read Arabic, added | 95.7% (9/207) | 95.7% (9/207) | 95.7% (9/207) |
+| Egyptian Arabic and English, original | 89.8% (10/98) | 89.8% (10/98) | 88.8% (11/98) |
+| Egyptian Arabic and English, added | 89.0% (41/372) | 89.2% (40/372) | 87.9% (45/372) |
+| Saudi Arabic and English, added | 85.5% (84/580) | 85.0% (87/580) | 85.5% (84/580) |
+
+Quantizing the weights of 433 encoder linear layers with per-output-channel scales reduced the stored model tensors from `4131541888` to `2478483328` bytes (40.0%). The decoder stayed in BF16. The measured time includes model inference and token decoding, with preprocessing and loading excluded.
+
+| Configuration | Stored tensors | CPU median | CPU p95 | Median per-clip time ratio to BF16 |
+| --- | ---: | ---: | ---: | ---: |
+| BF16 encoder and decoder, four beams | 4.13 GB | 6.0 s | 84.1 s | 1.000× |
+| 8-bit encoder, BF16 decoder, four beams | 2.48 GB | 6.9 s | 85.7 s | 1.133× |
+| 8-bit encoder, BF16 decoder, two beams | 2.48 GB | 5.9 s | 75.7 s | 0.978× |
+
+The prototype expands compressed weights back to the compute dtype during inference. These Linux CPU timings and stored tensor sizes leave native Android latency, peak RAM, and packaged APK size open. Four-beam compression saved one word edit in the added Egyptian set and added three in the Saudi set and one in the original read-Arabic set. Two-beam compression added four word edits in the added Egyptian set and one in each original read-Arabic and Egyptian group. The four-beam BF16 baseline remains the accuracy reference. Its added Egyptian score was 89.0% in this paired run and 89.2% in the earlier CPU run. The compressed configuration needs evaluation on fresh audio in a native build before release. A separate scoring replay verified the saved outputs, model revision, weight digests and input manifest. [Paired benchmark](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46778154149) · [Metrics JSON](evidence/voice-larger/encoder-optimization.json)
 
 ## Calibration and fresh validation
 
