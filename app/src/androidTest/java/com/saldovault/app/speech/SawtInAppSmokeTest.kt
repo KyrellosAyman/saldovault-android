@@ -37,6 +37,9 @@ class SawtInAppSmokeTest {
         assertEquals(SawtPack.modelBytes, requireNotNull(SawtPack.installed(context)).length())
         assertEquals(SawtPhase.READY, SawtPack.status(context).phase)
         assertEquals(SawtPhase.READY, SawtPack.start(context).phase)
-        assertTrue(SawtPack.source(context)?.exists() == false)
+        val checkpoint = requireNotNull(SawtPack.source(context))
+        withTimeout(15_000L) {
+            while (checkpoint.exists()) delay(250L)
+        }
     }
 }
