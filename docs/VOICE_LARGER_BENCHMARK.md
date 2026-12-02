@@ -61,4 +61,8 @@ An updated APK requires a qualifying pronunciation and bilingual accuracy result
 
 ## Android candidate above 85%
 
-2 December 2026. Sawt with two beams and an 8-bit encoder qualifies above 85% in all six language groups on the 76-recording Linux benchmark. Its Android model file is 2,552,059,904 bytes. The branch adds checksum-verified model import and native routing for both Android ABIs. APK, emulator and physical-device results are pending. [Native scores](evidence/voice-larger/native-sawt-85.json)
+2 December 2026. Sawt with two beams and an 8-bit encoder qualifies above 85% in all six language groups on the 76-recording Linux benchmark. Its Android model file is 2,552,059,904 bytes. The branch adds checksum-verified model import and native routing for both Android ABIs. The signed 0.1.0-dev.32 ARM64 owner test passed package identity, 16 KB alignment and original signer verification. The Android API 35 emulator passed all six fixture transcriptions and cancellation. The independent 56-recording check scored 85.7% Egyptian mixed and 81.9% Saudi mixed. Physical Samsung verification and the production accuracy gate remain open. [Native scores](evidence/voice-larger/native-sawt-85.json)
+
+[Android build and emulator checks](https://github.com/KyrellosAyman/saldovault-android/actions/runs/46794340754) · [Independent audit data](evidence/voice-larger/native-sawt-fresh.json)
+
+The Drive delivery wraps the exact signed APK in a ZIP and stores the model in 25 numbered files. The included join script recreates the model and verifies its SHA-256. The full model file is 2,552,059,904 bytes. Android imports the assembled GGUF as a separate offline model.
