@@ -1,0 +1,53 @@
+name: Owner release signer
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_tag:
+        description: Private unsigned staging draft tag
+        required: true
+        type: string
+      manifest_commit:
+        description: Full reviewed commit containing the input manifest
+        required: true
+        type: string
+      manifest_path:
+        description: Reviewed owner release manifest in docs/evidence
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: saldovault-owner-signing
+  cancel-in-progress: false
+
+jobs:
+  owner-sign:
+    if: github.repository == 'KyrellosAyman/saldovault-android' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Windows, saldovault-owner-signer]
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CANDIDATE_TAG: ${{ inputs.candidate_tag }}
+      MANIFEST_COMMIT: ${{ inputs.manifest_commit }}
+      MANIFEST_PATH: ${{ inputs.manifest_path }}
+    steps:
+      # The dedicated signing runner uses only its owner-installed trusted scripts.
+      # Candidate repository code is never checked out or executed by this job.
+      - name: Verify reviewed packages, sign and publish
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($name in @('SALDOVAULT_SIGNER_HOME', 'SALDOVAULT_SIGNING_DIR', 'SALDOVAULT_BUILD_TOOLS', 'SALDOVAULT_KEYTOOL', 'SALDOVAULT_RELEASE_OUTPUT')) {
+            if (-not [Environment]::GetEnvironmentVariable($name)) {
+              throw "Missing local owner-signer configuration: $name"
+            }
+          }
+          $script = Join-Path $env:SALDOVAULT_SIGNER_HOME 'scripts/sign_owner_candidate.py'
+          if (-not (Test-Path -LiteralPath $script -PathType Leaf)) {
+            throw 'The trusted local signer installation is unavailable.'
+          }
+          py -3.11 $script --candidate-tag $env:CANDIDATE_TAG --manifest-commit $env:MANIFEST_COMMIT --manifest-path $env:MANIFEST_PATH --build-tools $env:SALDOVAULT_BUILD_TOOLS --signing-dir $env:SALDOVAULT_SIGNING_DIR --keytool $env:SALDOVAULT_KEYTOOL --output-root $env:SALDOVAULT_RELEASE_OUTPUT
+          if ($LASTEXITCODE -ne 0) { throw 'Owner signing failed. No unverified APK should be installed.' }
