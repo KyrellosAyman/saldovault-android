@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify, locally owner-sign and archive tested APKs in private GitHub Releases."""
+"""Verify reviewed APKs and archive owner-signed packages in private GitHub Releases."""
 import argparse
 import hashlib
 import json
@@ -98,16 +98,26 @@ def sign_inputs(data, inputs, output, signing_dir, build_tools, keytool):
             and not output.is_relative_to(signing_dir),
             "Keep signing material outside the repository and release output.")
     output.mkdir(parents=True, exist_ok=True)
+    for row in data["artifacts"]:
+        abi = row["abi"]
+        apk = inputs / row["filename"]
+        signed = output / f"SaldoVault-{data['version_name']}-{abi}-OWNER-TEST.apk"
+        if not signed.exists():
+            run([sys.executable, ROOT / "scripts/sign_release.py",
+                 "--signing-dir", signing_dir, "--build-tools", build_tools,
+                 "--keytool", keytool, "--apk", apk, "--out", signed])
+    return signed_release_assets(data, inputs, output, build_tools)
+
+
+def signed_release_assets(data, inputs, output, build_tools):
+    """Validate owner-provided signatures and payloads without any signing credentials."""
     assets = []
     for row in data["artifacts"]:
         abi = row["abi"]
         apk = inputs / row["filename"]
         signed = output / f"SaldoVault-{data['version_name']}-{abi}-OWNER-TEST.apk"
+        require(signed.is_file(), f"Missing owner-signed APK: {signed.name}")
         report = output / f"{abi}-signed-verification.json"
-        if not signed.exists():
-            run([sys.executable, ROOT / "scripts/sign_release.py",
-                 "--signing-dir", signing_dir, "--build-tools", build_tools,
-                 "--keytool", keytool, "--apk", apk, "--out", signed])
         apk_check(signed, row, data, build_tools, unsigned=False, report=report)
         require(payload_identity(apk) == payload_identity(signed),
                 f"Signed APK payload differs from the reviewed input: {abi}")
@@ -243,14 +253,21 @@ def main():
     mode.add_argument("--sign-only", action="store_true")
     mode.add_argument("--stage", action="store_true", help="Archive reviewed inputs as a private draft for the signer.")
     mode.add_argument("--publish", action="store_true")
+    mode.add_argument("--publish-signed", action="store_true",
+                      help="Verify and publish APKs already signed by the owner; no signing key needed.")
     args = parser.parse_args()
     if (args.sign_only or args.publish) and not all((args.signing_dir, args.keytool, args.output)):
         parser.error("Signing requires --signing-dir, --keytool and --output.")
+    if args.publish_signed and (not args.output or args.signing_dir or args.keytool):
+        parser.error("Publishing existing signed APKs requires --output and does not accept signing credentials.")
     try:
         data = load_candidate(args.manifest)
         validate_inputs(data, args.inputs.resolve(), args.build_tools.resolve())
         if args.stage:
             stage(data, args.inputs.resolve())
+        elif args.publish_signed:
+            publish(data, signed_release_assets(data, args.inputs.resolve(),
+                                               args.output.resolve(), args.build_tools.resolve()))
         elif not args.verify_only:
             assets = sign_inputs(data, args.inputs.resolve(), args.output.resolve(), args.signing_dir.resolve(),
                                  args.build_tools.resolve(), args.keytool.resolve())

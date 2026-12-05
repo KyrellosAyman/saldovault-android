@@ -1,6 +1,6 @@
 # SaldoVault Android
 
-For durable owner-signed APKs, use the [owner release archive and signing workflow](docs/OWNER_RELEASE_ARCHIVE.md). The final reviewed Dev.34 input manifest includes both ABI builds. Owner signing and publication are pending one-time owner setup.
+For durable owner-signed APKs, use the [cloud-only GitHub release archive](docs/OWNER_RELEASE_ARCHIVE.md). The final reviewed Dev.34 input manifest includes both ABI builds. Owner-controlled cloud signing and authenticated release upload are pending.
 
 The available private test artifacts are the owner-signed [v25-fix01 ARM64 test](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.25-fix01) and the [v24 emulator test](https://github.com/KyrellosAyman/saldovault-android/releases/tag/v0.1.0-dev.24). Development 26 work and acceptance are tracked in [the integration record](docs/DEV26_INTEGRATION.md).
 

@@ -58,6 +58,37 @@ class OwnerReleaseTest(unittest.TestCase):
                 archive.writestr("assets/injected", b"unexpected")
             self.assertNotEqual(owner.payload_identity(a), owner.payload_identity(b))
 
+    def test_existing_signed_packages_require_no_signing_credentials(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp)
+            inputs = path / "inputs"
+            signed = path / "signed"
+            inputs.mkdir()
+            signed.mkdir()
+            for row in self.data["artifacts"]:
+                with zipfile.ZipFile(inputs / row["filename"], "w") as archive:
+                    archive.writestr("classes.dex", b"reviewed payload")
+                with zipfile.ZipFile(signed / f"SaldoVault-{self.data['version_name']}-{row['abi']}-OWNER-TEST.apk", "w") as archive:
+                    archive.writestr("classes.dex", b"reviewed payload")
+                    archive.writestr("META-INF/CERT.RSA", b"owner signature")
+
+            def mock_check(apk, row, data, build_tools, unsigned, report=None):
+                self.assertFalse(unsigned)
+                report.write_text('{}')
+
+            with mock.patch.object(owner, "apk_check", side_effect=mock_check), \
+                 mock.patch.object(owner, "run") as command:
+                assets = owner.signed_release_assets(self.data, inputs, signed, path)
+                self.assertEqual(len(assets), 6)
+                self.assertEqual(len((signed / "SHA256SUMS.txt").read_text().splitlines()), 5)
+                command.assert_not_called()
+                target = signed / f"SaldoVault-{self.data['version_name']}-arm64-v8a-OWNER-TEST.apk"
+                with zipfile.ZipFile(target, "a") as archive:
+                    archive.writestr("assets/changed", b"changed")
+                with self.assertRaisesRegex(ValueError, "payload differs"):
+                    owner.signed_release_assets(self.data, inputs, signed, path)
+                command.assert_not_called()
+
     def test_remote_checksums_and_missing_assets(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / "apk"
