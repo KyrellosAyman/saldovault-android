@@ -128,10 +128,12 @@ def publish_record(record):
     require(json.loads(base64.b64decode(existing["content"])) == record, "Public certificate was not persisted.")
 
 
-def initialize(keytool):
+def initialize(keytool, with_actions=False):
     verify_destination()
-    require(not secret_exists("codespaces") and not secret_exists("actions"),
+    require(not secret_exists("codespaces"),
             "The signing identity already exists. Reopen the Codespace and run resume instead.")
+    if with_actions:
+        require(not secret_exists("actions"), "An Actions signer already exists. Refusing to replace it.")
     listing = gh_json("api", f"repos/{REPOSITORY}/contents/docs/evidence?ref={BRANCH}")
     require(not any(item["name"] == pathlib.Path(RECORD_PATH).name for item in listing),
             "A public signing identity already exists. Refusing to regenerate it.")
@@ -142,11 +144,13 @@ def initialize(keytool):
         store_secret(bundle, "codespaces")
         print("New signing identity is stored in GitHub Codespaces secrets.", flush=True)
         publish_record(bundle["certificate"])
-        store_secret(bundle, "actions")
-        print("Public certificate and encrypted Actions signing secret stored. Setup completed.", flush=True)
+        if with_actions:
+            store_secret(bundle, "actions")
+            print("Encrypted Actions signing secret stored.", flush=True)
+        print("Public certificate and encrypted Codespaces signing secret stored. Setup completed.", flush=True)
 
 
-def resume(keytool):
+def resume(keytool, with_actions=False):
     verify_destination()
     raw = os.environ.get(SECRET_NAME)
     require(raw, "Reopen the Codespace to load its signing secret. Do not generate another key.")
@@ -154,7 +158,7 @@ def resume(keytool):
         bundle = json.loads(raw)
         record = restore_bundle(bundle, pathlib.Path(tmp), keytool)
         publish_record(record)
-        if not secret_exists("actions"):
+        if with_actions and not secret_exists("actions"):
             store_secret(bundle, "actions")
     print("Existing cloud signing identity and public certificate verified.", flush=True)
 
@@ -258,12 +262,14 @@ def main():
     parser.add_argument("--inputs", type=pathlib.Path)
     parser.add_argument("--build-tools", type=pathlib.Path)
     parser.add_argument("--output", type=pathlib.Path)
+    parser.add_argument("--with-actions", action="store_true",
+                        help="Additionally configure Actions secrets when the owner credential permits it.")
     args = parser.parse_args()
     try:
         if args.mode == "initialize":
-            initialize(args.keytool)
+            initialize(args.keytool, args.with_actions)
         elif args.mode == "resume":
-            resume(args.keytool)
+            resume(args.keytool, args.with_actions)
         elif args.mode == "publish-staged":
             require(args.manifest and args.build_tools, "Supply the reviewed manifest and Android build-tools directory.")
             publish_staged(args.manifest.resolve(), args.build_tools.resolve(), args.keytool)

@@ -47,6 +47,19 @@ class CloudSignerTest(unittest.TestCase):
                 cloud.initialize("keytool")
             create.assert_not_called()
 
+    def test_codespaces_only_setup_does_not_access_actions_secrets(self):
+        bundle = {"certificate": {"generation": 2}}
+        with mock.patch.object(cloud, "verify_destination"), \
+             mock.patch.object(cloud, "secret_exists", return_value=False) as exists, \
+             mock.patch.object(cloud, "gh_json", return_value=[]), \
+             mock.patch.object(cloud, "create_bundle", return_value=bundle), \
+             mock.patch.object(cloud, "store_secret") as store, \
+             mock.patch.object(cloud, "publish_record") as record:
+            cloud.initialize("keytool")
+            exists.assert_called_once_with("codespaces")
+            store.assert_called_once_with(bundle, "codespaces")
+            record.assert_called_once_with(bundle["certificate"])
+
     def test_staged_release_requires_exact_assets(self):
         manifest = cloud.publisher.ROOT / "docs/evidence/dev34-owner-release-inputs.json"
         data = cloud.publisher.load_candidate(manifest)
