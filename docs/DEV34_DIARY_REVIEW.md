@@ -10,7 +10,13 @@
 - A finalized source and an explicit confirmation remain necessary before posting. Ledger posts use integer minor units, existing atomic repository transactions, stable idempotency and duplicate-payment decisions.
 - Existing SMS template parsing retains its established path. The package, schema and pinned native recognition runtime remain compatible with prior wallets.
 
-## Verification
+## Final compatibility refinement
+
+The established service accepted older transfer drafts lacking an evidence reference. Preserve that internal legacy path only when a current expected payload has not been supplied. Current Review confirmations, creation actions and non-transfer confirmation continue requiring their source. A new Android test exercises both paths. The older candidate's APK identities and device results below are retained for that build's scope; the refined candidate is rebuilding and supersedes those unsigned packages.
+
+The earlier unfiltered LedgerUndoTest invocation reached the seven-minute limit after 14 progress markers. It did not emit a completed test-class summary or any assertion failure before the limit. The existing PaymentEvidenceTest invocation is running; final targeted ledger cases are planned.
+
+## Verification of the preceding candidate
 
 The frozen production inputs use the verified Dev.32 native libraries from the prior official build archive and the same pinned speech assets. The QA build reused those native binaries and SDK 36 build tools, independent of the unavailable hosted CI. All ten native library hashes for each ABI matched. No paid ASR or AI service was introduced.
 

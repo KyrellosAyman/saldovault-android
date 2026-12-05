@@ -90,6 +90,23 @@ class DiaryDraftIntegrationTest {
         assertEquals(current,repo.dao.document(current.id))
     }
 
+    @Test fun legacyTransferCompatibilityDoesNotRelaxCurrentReviewSourceChecks()=runBlocking {
+        repo.createAccount("Bank",Currency.EGP,AccountType.ASSET,10000,PaymentMethod.DEBIT,null,"bank")
+        repo.createAccount("Wallet",Currency.EGP,AccountType.ASSET,0,PaymentMethod.CASH,null,"wallet")
+        val id="candidate:legacy-transfer"
+        val payload=JSONObject().put("text","Moved 25 EGP").put("provisional",false).toString()
+        repo.dao.document(DocumentRow(id,"candidate",payload))
+        val amount=Money(2500,Currency.EGP)
+        val at=Instant.now()
+        assertTrue(runCatching { capture.confirmTransfer(id,"bank","wallet",amount,null,at,expectedPayload=payload) }.isFailure)
+        assertEquals(10000L,repo.snapshot().balance("bank"))
+        assertNotNull(repo.dao.document(id))
+        assertTrue(capture.confirmTransfer(id,"bank","wallet",amount,null,at))
+        assertEquals(7500L,repo.snapshot().balance("bank"))
+        assertEquals(2500L,repo.snapshot().balance("wallet"))
+        assertNull(repo.dao.document(id))
+    }
+
     @Test fun explicitTransferPostsBalancedNativeCurrencyAmounts()=runBlocking {
         repo.createAccount("USD Cash",Currency.USD,AccountType.ASSET,15000,PaymentMethod.CASH,null,"usd")
         repo.createAccount("CIB",Currency.EGP,AccountType.ASSET,0,PaymentMethod.DEBIT,null,"egp")

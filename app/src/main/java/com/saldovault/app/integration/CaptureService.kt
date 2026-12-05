@@ -82,13 +82,14 @@ class CaptureService(private val repo:VaultRepository) {
         }
         candidates.size
     }
-    private suspend fun reviewable(candidateId:String,expectedPayload:String?=null):JSONObject {
+    private suspend fun reviewable(candidateId:String,expectedPayload:String?=null,allowMissingEvidence:Boolean=false):JSONObject {
         val row=requireNotNull(repo.dao.document(candidateId)) { "This entry was already handled. Review the current list." }
         require(row.kind=="candidate")
         require(expectedPayload==null||row.payload==expectedPayload) { "This draft changed. Review the current details again." }
         val j=JSONObject(row.payload)
         require(!j.optBoolean("provisional",false)) { "Finish the recording before reviewing this entry." }
-        require(repo.dao.document(j.getString("evidence"))?.kind=="source") { "Original source is unavailable." }
+        val evidence=j.optional("evidence")
+        require(if(evidence==null)allowMissingEvidence else repo.dao.document(evidence)?.kind=="source") { "Original source is unavailable." }
         return j
     }
 
@@ -177,7 +178,9 @@ class CaptureService(private val repo:VaultRepository) {
         val row=repo.dao.document(candidateId)?:return@ledgerTransaction false
         require(row.kind=="candidate")
         if(repo.dao.countKey(candidateId)>0){repo.dao.deleteDocument(candidateId);return@ledgerTransaction false}
-        val j=reviewable(candidateId,expectedPayload);checkReviewedCurrency(j,debit,currencyCorrected)
+        // Imported legacy transfer records may predate evidence. A live Review confirmation
+        // always supplies its expected payload and still requires its original source.
+        val j=reviewable(candidateId,expectedPayload,allowMissingEvidence=expectedPayload==null);checkReviewedCurrency(j,debit,currencyCorrected)
         val evidence=j.optional("evidence")
         require(evidence==null||repo.dao.document(evidence)?.kind=="source") { "Original source is unavailable." }
         require(at<=Instant.now().plusSeconds(60))
