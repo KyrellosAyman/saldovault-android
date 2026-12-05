@@ -10,6 +10,29 @@
 - A finalized source and an explicit confirmation remain necessary before posting. Ledger posts use integer minor units, existing atomic repository transactions, stable idempotency and duplicate-payment decisions.
 - Existing SMS template parsing retains its established path. The package, schema and pinned native recognition runtime remain compatible with prior wallets.
 
+## Final candidate build evidence
+
+All ten modified source and test files in commit `636dac418449c2a255202caab2d5adeb25ec331f` were individually compared with their local Git blob hashes and matched. The QA build uses the same source files, with the verified previous native speech binaries and Android SDK Build Tools 36. All ten native library hashes per ABI are unchanged and ZIP integrity, package identity and 16 KB alignment passed.
+
+| Check | Result |
+| --- | --- |
+| Core JVM | 332 passed, zero failed/errors/skipped |
+| App JVM | 73 passed, zero failed/errors/skipped |
+| Debug and instrumentation build | Passed |
+| Minified release build, full lint | Passed; zero errors, 44 warnings, 2 hints |
+| Final focused Android device regression | Running |
+| Owner signing | Approved, existing signing file unavailable |
+| Physical owner acceptance | Open |
+
+Final SHA-256 identities:
+
+- x86_64 debug APK: `c4484bde56ca65c45d5e1a2923fa6e74ee45505153fe652cfca8cf1c05464e70`
+- Android instrumentation APK: `bf7de43bb7411fa046c77af0276ecf2faf43d1963777f5c6f7469ad213a7a0ff`
+- ARM64 unsigned release: 141,748,069 bytes, `9a7ca2033f5f74275ecdf5b0d01b0c5ad56fc04f1a57530ea9fb5da583db27de`
+- x86_64 unsigned release: 151,587,225 bytes, `2c749c3b9143c1c1742549701d5c02190c486e83078e31cbc1895f34dc28247b`
+
+The earlier unsigned packages are superseded.
+
 ## Mixed-language date correction
 
 The earlier Android PaymentEvidenceTest invocation reached a failure in diaryRelativeDateUsesCairoAndFutureDateStaysInReview: expected Cairo yesterday (2026-12-04) but observed today (2026-12-05). The lead-in date was split away by a verb boundary. The new diary-only contextual split keeps Arabic or English date prefixes with the following payment, and recognizes conjunction-plus-date boundaries for distinct payments. Tests cover Arabic and English yesterday, an explicit calendar date, tomorrow requiring review and two payments on different dates. All 332 core tests passed against the corrected source. The original payment-evidence invocation reached its execution bound and was incomplete, with that observed date assertion failure. The final date-corrected device build is pending.
