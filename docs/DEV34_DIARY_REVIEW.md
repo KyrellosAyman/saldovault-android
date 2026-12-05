@@ -10,6 +10,10 @@
 - A finalized source and an explicit confirmation remain necessary before posting. Ledger posts use integer minor units, existing atomic repository transactions, stable idempotency and duplicate-payment decisions.
 - Existing SMS template parsing retains its established path. The package, schema and pinned native recognition runtime remain compatible with prior wallets.
 
+## Mixed-language date correction
+
+The earlier Android PaymentEvidenceTest invocation reached a failure in diaryRelativeDateUsesCairoAndFutureDateStaysInReview: expected Cairo yesterday (2026-12-04) but observed today (2026-12-05). The lead-in date was split away by a verb boundary. The new diary-only contextual split keeps Arabic or English date prefixes with the following payment, and recognizes conjunction-plus-date boundaries for distinct payments. Tests cover Arabic and English yesterday, an explicit calendar date, tomorrow requiring review and two payments on different dates. All 332 core tests passed against the corrected source. The original payment-evidence invocation reached its execution bound and was incomplete, with that observed date assertion failure. The final date-corrected device build is pending.
+
 ## Final compatibility refinement
 
 The established service accepted older transfer drafts lacking an evidence reference. Preserve that internal legacy path only when a current expected payload has not been supplied. Current Review confirmations, creation actions and non-transfer confirmation continue requiring their source. A new Android test exercises both paths. The older candidate's APK identities and device results below are retained for that build's scope; the refined candidate is rebuilding and supersedes those unsigned packages.

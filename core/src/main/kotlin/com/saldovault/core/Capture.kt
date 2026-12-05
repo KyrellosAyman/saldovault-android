@@ -116,9 +116,25 @@ object FinancialParser {
         val validInstruments=instruments.filter { i->accounts.any(i::supports) }
         val normalized=Digits.normalize(text)
         val boundaries=if(diaryHints)
-            Regex("(?i)(?<=;)|(?<=؛)|(?<=\\n)|(?<=\\.)\\s+(?=[\\p{L}])|(?=\\b(?:I paid|I spent|I received|I bought|I ordered|I earned)\\b)|(?=(?:ودفعت|واستلمت|واشتريت|وصرفت|وجبت|وقبضت))")
+            Regex("(?i)(?<=;)|(?<=؛)|(?<=\\n)|(?<=\\.)\\s+(?=[\\p{L}])|(?=\\b(?:and|then)\\s+(?:day before yesterday|yesterday|today|tomorrow)\\s+I (?:paid|spent|received|bought|ordered|earned)\\b)|(?=\\b(?:I paid|I spent|I received|I bought|I ordered|I earned)\\b)|(?=(?:ودفعت|واستلمت|واشتريت|وصرفت|وجبت|وقبضت))")
         else Regex("(?i)(?<=;)|(?<=؛)|(?<=\\n)|(?=\\b(?:I paid|I spent|I received)\\b)|(?=(?:ودفعت|واستلمت))")
-        val parts=boundaries.split(normalized).filter { it.isNotBlank() }.flatMap {
+        val fragments=boundaries.split(normalized).filter { it.isNotBlank() }
+        val diaryStart=Regex("(?i)^(?:I paid|I spent|I received|I bought|I ordered|I earned)\\b|^(?:ودفعت|واستلمت|واشتريت|وصرفت|وجبت|وقبضت)")
+        val contextualFragments=if(!diaryHints||!splitClauses)fragments else buildList<String> {
+            for(fragment in fragments) {
+                val previous=lastOrNull()
+                val date=previous?.let { CaptureDates.resolve(it,java.time.Instant.EPOCH) }
+                // A leading date is contextual evidence for the following payment, not its own clause.
+                // Keep the split only after an actual payment or an explicit sentence boundary.
+                if(previous!=null&&date!=null&&(date.date!=null||date.issues.isNotEmpty())&&
+                    diaryStart.containsMatchIn(fragment.trimStart())&&!diaryStart.containsMatchIn(previous.trimStart())&&
+                    previous.trimEnd().lastOrNull() !in listOf('.', ';', '؛', '!', '?')&&
+                    amountTokens(previous,cardSuffix(previous),true).isEmpty())
+                    set(lastIndex,previous+fragment)
+                else add(fragment)
+            }
+        }
+        val parts=contextualFragments.flatMap {
             val clauses=if(splitClauses)clauseSplit(it,diaryHints)else listOf(Triple(it,false,false))
             val joinedByConjunction=clauses.size>1&&clauseWord.containsMatchIn(it)
             clauses.map { clause->clause to joinedByConjunction }

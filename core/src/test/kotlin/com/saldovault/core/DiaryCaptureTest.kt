@@ -174,6 +174,25 @@ class DiaryCaptureTest {
         ))
     }
 
+    @Test fun leadingDatesStayWithTheCorrectBilingualPaymentClause() {
+        val reference=java.time.Instant.parse("2026-12-05T10:00:00Z")
+        val yesterday=java.time.LocalDate.of(2026,12,4)
+        for(note in listOf("امبارح I paid EGP 125 debit card ending 1234 coffee",
+            "Yesterday I paid 125 EGP for coffee using CIB")) {
+            val draft=parse(note).single().payment
+            assertEquals(note,Money(12500,Currency.EGP),draft.amount)
+            assertEquals(note,yesterday,CaptureDates.resolve(draft.text,reference).date)
+        }
+        val explicit=parse("2026-10-20 I paid 30 EGP for coffee using CIB").single().payment
+        assertEquals(java.time.LocalDate.of(2026,10,20),CaptureDates.resolve(explicit.text,reference).date)
+        val future=parse("Tomorrow I paid 25 EGP for coffee using CIB").single().payment
+        assertNull(future.kind)
+        assertTrue("future_payment_date" in CaptureDates.resolve(future.text,reference).issues)
+        val two=parse("I paid 10 EGP for coffee today using CIB and yesterday I paid 20 EGP for taxi using CIB")
+        assertEquals(listOf(1000L,2000L),two.map { it.payment.amount?.minor })
+        assertEquals(listOf(java.time.LocalDate.of(2026,12,5),yesterday),two.map { CaptureDates.resolve(it.payment.text,reference).date })
+    }
+
     @Test fun merchantInPurchaseDoesNotBecomeSuggestedAccount() {
         val draft=parse("I bought shoes for 500 EGP from Amazon").single()
         assertEquals(Money(50000,Currency.EGP),draft.payment.amount)
