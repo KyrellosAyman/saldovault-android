@@ -59,6 +59,19 @@ class CloudSignerTest(unittest.TestCase):
                 cloud.publish_staged(manifest, pathlib.Path("sdk"), "keytool")
             call.assert_not_called()
 
+    def test_staged_branch_must_resolve_to_reviewed_commit(self):
+        manifest = cloud.publisher.ROOT / "docs/evidence/dev34-owner-release-inputs.json"
+        data = cloud.publisher.load_candidate(manifest)
+        release = {"isDraft": True, "tagName": cloud.publisher.candidate_tag(data),
+                   "targetCommitish": "qa/dev34-reviewed-inputs", "assets": []}
+        with mock.patch.object(cloud, "verify_destination"), \
+             mock.patch.object(cloud.publisher, "release_view", return_value=release), \
+             mock.patch.object(cloud, "gh_json", return_value={"object": {"sha": "0" * 40}}), \
+             mock.patch.object(cloud, "call") as call:
+            with self.assertRaisesRegex(ValueError, "no longer points"):
+                cloud.publish_staged(manifest, pathlib.Path("sdk"), "keytool")
+            call.assert_not_called()
+
     def test_legacy_and_new_pins_are_distinct(self):
         self.assertEqual(check_apk.owner_certificate(33), check_apk.OWNER_CERTIFICATE)
         with tempfile.TemporaryDirectory() as temp:

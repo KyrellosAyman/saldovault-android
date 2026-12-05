@@ -179,8 +179,18 @@ def publish_staged(manifest, build_tools, keytool):
     data = publisher.load_candidate(manifest)
     tag = publisher.candidate_tag(data)
     release = publisher.release_view(tag)
-    require(release and release["isDraft"] and release["tagName"] == tag
-            and release["targetCommitish"] == data["source_commit"], "Reviewed staging draft is unavailable.")
+    require(release and release["isDraft"] and release["tagName"] == tag,
+            "Reviewed staging draft is unavailable.")
+    target = release["targetCommitish"]
+    if target != data["source_commit"]:
+        # GitHub's web release composer selects a branch rather than an arbitrary
+        # historical commit. Accept only the dedicated reviewed-input branch and
+        # resolve its SHA before downloading anything.
+        expected_branch = f"qa/dev{data['version_code']}-reviewed-inputs"
+        require(target == expected_branch, "Unexpected staging draft target.")
+        ref = gh_json("api", f"repos/{REPOSITORY}/git/ref/heads/{expected_branch}")
+        require(ref.get("object", {}).get("sha") == data["source_commit"],
+                "The staging branch no longer points to the reviewed commit.")
     expected = {row["filename"] for row in data["artifacts"]} | {"owner-release-inputs.json"}
     require({item["name"] for item in release["assets"]} == expected, "Staging draft has unexpected assets.")
     with tempfile.TemporaryDirectory(prefix="saldovault-review-") as tmp:
