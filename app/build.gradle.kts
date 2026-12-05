@@ -23,8 +23,8 @@ android {
         applicationId = "com.saldovault.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 33
-        versionName = "0.1.0-dev.33"
+        versionCode = 34
+        versionName = "0.1.0-dev.34"
         buildConfigField("boolean", "SAWT_RUNTIME_ENABLED", sawtRuntime.isPresent.toString())
         testInstrumentationRunner = "com.saldovault.app.VaultTestRunner"
         externalNativeBuild { cmake { cppFlags += "-std=c++17"; targets += listOf("vaultwhisper","moonshine-jni"); arguments += listOf("-DGGML_OPENMP=OFF", "-DGGML_NATIVE=OFF") } }

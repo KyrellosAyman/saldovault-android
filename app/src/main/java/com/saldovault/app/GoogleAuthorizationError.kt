@@ -140,7 +140,20 @@ private val operationFailureTranslations=listOf(
     "The uploaded backup could not be verified. Retry the backup." to "تعذر التحقق من النسخة المرفوعة. أعد محاولة النسخ.",
     "This backup is incomplete or damaged. Choose another backup." to "هذه النسخة غير مكتملة أو تالفة. اختر نسخة أخرى.",
     "This backup exceeds the supported size. Use a smaller backup." to "حجم هذه النسخة يتجاوز الحد المتاح. استخدم نسخة أصغر.",
-    "The saved audio could not be opened. Try another recording." to "تعذر فتح الصوت المحفوظ. جرّب تسجيلاً آخر."
+    "The saved audio could not be opened. Try another recording." to "تعذر فتح الصوت المحفوظ. جرّب تسجيلاً آخر.",
+    "This entry was already handled. Review the current list." to "تمت معالجة هذه المعاملة بالفعل. راجع القائمة الحالية.",
+    "This draft changed. Review the current details again." to "تغيرت المسودة. راجع التفاصيل الحالية مرة أخرى.",
+    "Finish the recording before reviewing this entry." to "أنهِ التسجيل قبل مراجعة هذه المعاملة.",
+    "Original source is unavailable." to "المصدر الأصلي غير متاح.",
+    "Choose an account type." to "اختر نوع الحساب.",
+    "Choose the actual currency." to "اختر العملة الفعلية.",
+    "A matching account already exists. Select it or restore it from Accounts." to "يوجد حساب مطابق بالفعل. اختره أو استعده من الحسابات.",
+    "Choose the existing account. Its opening balance is already recorded." to "اختر الحساب الموجود. رصيده الافتتاحي مسجل بالفعل.",
+    "Enter a category name." to "أدخل اسم الفئة.",
+    "A matching category already exists. Select it or restore it from Categories." to "توجد فئة مطابقة بالفعل. اخترها أو استعدها من الفئات.",
+    "This category was already saved. Review the current choices." to "تم حفظ الفئة بالفعل. راجع الاختيارات الحالية.",
+    "Review the spoken currency before using a different account currency." to "راجع العملة المذكورة قبل استخدام عملة حساب مختلفة.",
+    "Review the unsupported spoken currency before confirming." to "راجع العملة المذكورة غير المدعومة قبل التأكيد."
 )
 
 internal fun operationFailureMessage(raw:String?,arabic:Boolean):String {
