@@ -7,10 +7,13 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import secrets
+import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 
 import publish_owner_release as publisher
 
@@ -173,6 +176,41 @@ def sign_and_publish(manifest, inputs, build_tools, output, keytool):
         publisher.publish(data, assets)
 
 
+def restore_staged_archive(inputs, data):
+    """Reassemble transport parts; verify the original reviewed payloads before signing."""
+    inventory = json.loads((inputs / "archive-parts.json").read_text())
+    parts = inventory["parts"]
+    require(inventory.get("schema") == 1 and 0 < len(parts) <= 128,
+            "Invalid staged archive inventory.")
+    require({file.name for file in inputs.iterdir()} ==
+            {"owner-release-inputs.json", "archive-parts.json"} | {row["name"] for row in parts},
+            "Staged archive asset list differs from its inventory.")
+    archive = inputs / "reviewed-inputs.zip"
+    with archive.open("wb") as target:
+        for index, row in enumerate(parts, start=1):
+            name = f"input-part-{index:03d}.bin"
+            require(row["name"] == name and 0 < row["bytes"] <= 32 * 1024**2,
+                    "Invalid staged archive part.")
+            part = inputs / name
+            require(part.stat().st_size == row["bytes"] and publisher.digest(part) == row["sha256"],
+                    "Staged archive part verification failed.")
+            with part.open("rb") as source:
+                shutil.copyfileobj(source, target)
+    require(archive.stat().st_size == inventory["bytes"] and publisher.digest(archive) == inventory["sha256"],
+            "Reassembled staged archive differs from the inventory.")
+    with zipfile.ZipFile(archive) as source:
+        require(len(source.namelist()) == len(set(source.namelist())), "Duplicate archive entries.")
+        require(json.loads(source.read("owner-release-inputs.json")) == data,
+                "Archived manifest differs from the reviewed source manifest.")
+        for row in data["artifacts"]:
+            entry = source.getinfo("inputs/" + row["filename"])
+            require(entry.file_size == row["bytes"], "Archived APK size differs from reviewed input.")
+            apk = inputs / row["filename"]
+            with source.open(entry) as src, apk.open("wb") as dst:
+                shutil.copyfileobj(src, dst)
+            require(publisher.digest(apk) == row["sha256"], "Archived APK digest differs from reviewed input.")
+
+
 def publish_staged(manifest, build_tools, keytool):
     """Fetch the exact reviewed draft and release it from disposable cloud storage."""
     verify_destination()
@@ -192,13 +230,23 @@ def publish_staged(manifest, build_tools, keytool):
         require(ref.get("object", {}).get("sha") == data["source_commit"],
                 "The staging branch no longer points to the reviewed commit.")
     expected = {row["filename"] for row in data["artifacts"]} | {"owner-release-inputs.json"}
-    require({item["name"] for item in release["assets"]} == expected, "Staging draft has unexpected assets.")
+    names = {item["name"] for item in release["assets"]}
+    archive_mode = "archive-parts.json" in names
+    if archive_mode:
+        remaining = names - {"owner-release-inputs.json", "archive-parts.json"}
+        require("owner-release-inputs.json" in names and 0 < len(remaining) <= 128
+                and all(re.fullmatch(r"input-part-[0-9]{3}\.bin", name) for name in remaining),
+                "Staging draft has unexpected archive parts.")
+    else:
+        require(names == expected, "Staging draft has unexpected assets.")
     with tempfile.TemporaryDirectory(prefix="saldovault-review-") as tmp:
         inputs = pathlib.Path(tmp) / "inputs"
         inputs.mkdir()
         call(["gh", "release", "download", tag, "--repo", REPOSITORY, "--dir", inputs, "--pattern", "*"])
         require(json.loads((inputs / "owner-release-inputs.json").read_text()) == data,
                 "Downloaded candidate manifest differs from the reviewed GitHub manifest.")
+        if archive_mode:
+            restore_staged_archive(inputs, data)
         sign_and_publish(manifest, inputs, build_tools, pathlib.Path(tmp) / "signed", keytool)
 
 
