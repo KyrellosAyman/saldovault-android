@@ -2,9 +2,9 @@
 
 On 5 December 2026 the owner explicitly authorized a fresh signing identity (V2) for Dev.34 because no existing wallet data needs to be preserved. V1 remains the historical certificate for versions up to Dev.33. Preserve the new V2 identity for every subsequent release; never regenerate it when a build fails or a workspace expires. The first V2 installation will require uninstalling the V1 app on the phone after the signed replacement is available. The application package remains `com.saldovault.app`.
 
-## One-time cloud setup
+## One-time cloud setup — completed 6 December 2026
 
-Use the repository owner's GitHub Codespace on `feature/sawt-in-app`. Run the following command in its terminal, with an authenticated owner GitHub CLI session, JDK 17 and Python 3.11 or later:
+The V2 identity is already created, stored in encrypted Codespaces secrets and restored successfully. Do not run initialization again. This historical command was used in the repository owner's GitHub Codespace on `feature/sawt-in-app`:
 
 ```sh
 python3 scripts/cloud_signer.py initialize
@@ -32,7 +32,9 @@ A separate release environment may use the key-free `scripts/publish_owner_relea
 
 ## Current evidence and outstanding actions
 
-The Dev.34 source and both exact unsigned packages are recorded in [Dev.34 verification](DEV34_DIARY_REVIEW.md). 405 JVM and 17 selected Android tests passed. The prior release-process tests passed and the new signer setup was tested with a disposable real RSA key, secret-storage mocks, certificate mismatch checks and replacement prevention. The real new owner identity and actual GitHub secrets have not been provisioned yet: the current repository connector supports source changes but has no secret or release asset write operation. The owner must run the single initialization command in authenticated GitHub Codespaces. The reviewed unsigned binary staging upload completed and all fifteen remote asset hashes were verified. See [staging evidence](evidence/dev34-staged-release.json). After the new public certificate is persisted, verify the Android OAuth client registration for Google Drive sign-in; certificate-bound registrations may need the new SHA-1. No APK signed with the new identity has been delivered yet.
+6 December 2026. The owner-authorized fresh V2 RSA-4096 signing identity was created in encrypted SaldoVault GitHub Codespaces secrets and successfully restored after applying the secret to a reloaded Codespace. Its public certificate was committed. All nine cloud signer tests and ten release-process tests passed. Official Android Build Tools 36 verified both exact reviewed unsigned inputs; both signed APKs matched the pinned V2 certificate, package identity, payload bytes, native/model assets and 16 KB alignment. Six final release assets were uploaded and verified. The published private owner-test `v0.1.0-dev.34` points to c6b972f3ac431fe793371315c1aeb6697be543ba. A one-time clean install is needed because the owner authorized changing the signing identity. Future updates must preserve V2 and increase version codes. GitHub Actions secrets are not configured; the Codespaces route works within the zero-dollar spending cap. Physical phone acceptance and Google OAuth registration for the new SHA-1 remain open. [Signed release evidence](evidence/dev34-v2-signed-release.json)
+
+The exact Dev.34 app evidence records 405 JVM and 17 selected Android tests. The owner-test APK for an ARM64 phone is available in the release. Uninstall Dev.33 only once, then install Dev.34. Future signed versions use the same V2 certificate and increasing version codes. Register the public V2 SHA-1 in the owner-controlled Android OAuth client before claiming Google Drive sign-in acceptance. The original signing key was never accessed.
 
 [Private SaldoVault Releases](https://github.com/KyrellosAyman/saldovault-android/releases)
 
